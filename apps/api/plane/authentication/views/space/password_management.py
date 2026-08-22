@@ -116,55 +116,63 @@ class ResetPasswordSpaceEndpoint(View):
             # Decode the id from the uidb64
             id = smart_str(urlsafe_base64_decode(uidb64))
             user = User.objects.get(id=id)
-
-            # check if the token is valid for the user
-            if not PasswordResetTokenGenerator().check_token(user, token):
-                exc = AuthenticationException(
-                    error_code=AUTHENTICATION_ERROR_CODES["INVALID_PASSWORD_TOKEN"],
-                    error_message="INVALID_PASSWORD_TOKEN",
-                )
-                params = exc.get_error_dict()
-                url = f"{base_host(request=request, is_space=True)}/accounts/reset-password/?{urlencode(params)}"
-                return HttpResponseRedirect(url)
-
-            password = request.POST.get("password", False)
-
-            if not password:
-                exc = AuthenticationException(
-                    error_code=AUTHENTICATION_ERROR_CODES["INVALID_PASSWORD"],
-                    error_message="INVALID_PASSWORD",
-                )
-                url = f"{base_host(request=request, is_space=True)}/accounts/reset-password/?{urlencode(exc.get_error_dict())}"  # noqa: E501
-                return HttpResponseRedirect(url)
-
-            # Check the password complexity
-            if not is_password_strong(password):
-                exc = AuthenticationException(
-                    error_code=AUTHENTICATION_ERROR_CODES["PASSWORD_TOO_WEAK"],
-                    error_message="PASSWORD_TOO_WEAK",
-                )
-                url = f"{base_host(request=request, is_space=True)}/accounts/reset-password/?{urlencode(exc.get_error_dict())}"  # noqa: E501
-                return HttpResponseRedirect(url)
-
-            # set_password also hashes the password that the user will get
-            user.set_password(password)
-            user.is_password_autoset = False
-            # Saved before ending access, so the old password can't open a session that outlives it
-            user.save()
-            # The reset link is only sent to the account's mailbox; if this is its first proof, end the
-            # access of whoever signed it up. Instance admins are exempt, as on sign-in. The account is
-            # marked verified only after the cleanup, so a failed cleanup runs again on the next proof
-            if not user.is_email_verified:
-                if not InstanceAdmin.objects.filter(user=user).exists():
-                    end_unverified_access(user)
-                user.is_email_verified = True
-                user.save(update_fields=["is_email_verified"])
-
-            return HttpResponseRedirect(base_host(request=request, is_space=True))
-        except (DjangoUnicodeDecodeError, ValueError, ValidationError, User.DoesNotExist):
+        except DjangoUnicodeDecodeError:
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["EXPIRED_PASSWORD_TOKEN"],
                 error_message="EXPIRED_PASSWORD_TOKEN",
             )
             url = f"{base_host(request=request, is_space=True)}/accounts/reset-password/?{urlencode(exc.get_error_dict())}"  # noqa: E501
             return HttpResponseRedirect(url)
+        except (ValueError, ValidationError, User.DoesNotExist):
+            # Malformed base64, a non-UUID id or an id that matches no user
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["INVALID_PASSWORD_TOKEN"],
+                error_message="INVALID_PASSWORD_TOKEN",
+            )
+            url = f"{base_host(request=request, is_space=True)}/accounts/reset-password/?{urlencode(exc.get_error_dict())}"  # noqa: E501
+            return HttpResponseRedirect(url)
+
+        # check if the token is valid for the user
+        if not PasswordResetTokenGenerator().check_token(user, token):
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["INVALID_PASSWORD_TOKEN"],
+                error_message="INVALID_PASSWORD_TOKEN",
+            )
+            params = exc.get_error_dict()
+            url = f"{base_host(request=request, is_space=True)}/accounts/reset-password/?{urlencode(params)}"
+            return HttpResponseRedirect(url)
+
+        password = request.POST.get("password", False)
+
+        if not password:
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["INVALID_PASSWORD"],
+                error_message="INVALID_PASSWORD",
+            )
+            url = f"{base_host(request=request, is_space=True)}/accounts/reset-password/?{urlencode(exc.get_error_dict())}"  # noqa: E501
+            return HttpResponseRedirect(url)
+
+        # Check the password complexity
+        if not is_password_strong(password):
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["PASSWORD_TOO_WEAK"],
+                error_message="PASSWORD_TOO_WEAK",
+            )
+            url = f"{base_host(request=request, is_space=True)}/accounts/reset-password/?{urlencode(exc.get_error_dict())}"  # noqa: E501
+            return HttpResponseRedirect(url)
+
+        # set_password also hashes the password that the user will get
+        user.set_password(password)
+        user.is_password_autoset = False
+        # Saved before ending access, so the old password can't open a session that outlives it
+        user.save()
+        # The reset link is only sent to the account's mailbox; if this is its first proof, end the
+        # access of whoever signed it up. Instance admins are exempt, as on sign-in. The account is
+        # marked verified only after the cleanup, so a failed cleanup runs again on the next proof
+        if not user.is_email_verified:
+            if not InstanceAdmin.objects.filter(user=user).exists():
+                end_unverified_access(user)
+            user.is_email_verified = True
+            user.save(update_fields=["is_email_verified"])
+
+        return HttpResponseRedirect(base_host(request=request, is_space=True))
