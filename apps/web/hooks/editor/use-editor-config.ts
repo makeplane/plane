@@ -7,7 +7,12 @@
 import { useCallback } from "react";
 // plane imports
 import type { TFileHandler } from "@plane/editor";
-import { getEditorAssetDownloadSrc, getEditorAssetSrc, isValidAssetId } from "@plane/utils";
+import {
+  getEditorAssetDownloadSrc,
+  getEditorAssetSrc,
+  getAssetIdFromEditorV2AssetUrl,
+  isValidAssetId,
+} from "@plane/utils";
 // hooks
 import { useEditorAsset } from "@/hooks/store/use-editor-asset";
 // plane web hooks
@@ -86,7 +91,10 @@ export const useEditorConfig = () => {
           }
         },
         restore: async (src: string) => {
-          if (src?.startsWith("http")) {
+          const v2AssetId = getAssetIdFromEditorV2AssetUrl(src);
+          if (v2AssetId) {
+            await fileService.restoreNewAsset(workspaceSlug, v2AssetId);
+          } else if (src?.startsWith("http")) {
             await fileService.restoreOldEditorAsset(workspaceId, src);
           } else if (isValidAssetId(src)) {
             await fileService.restoreNewAsset(workspaceSlug, src);
