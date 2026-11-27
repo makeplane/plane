@@ -246,5 +246,14 @@ class PageBinaryUpdateSerializer(serializers.Serializer):
         if "description_json" in validated_data:
             instance.description_json = validated_data.get("description_json")
 
-        instance.save()
+        instance.save(
+            update_fields=[
+                "description_binary",
+                "description_html",
+                "description_json",
+                "description_stripped",
+                "updated_at",
+                "updated_by",
+            ]
+        )
         return instance

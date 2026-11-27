@@ -8,7 +8,7 @@ from datetime import datetime
 from django.core.serializers.json import DjangoJSONEncoder
 
 # Django imports
-from django.db import connection
+from django.db import connection, transaction
 from django.db.models import (
     Exists,
     OuterRef,
@@ -247,7 +247,7 @@ class PageViewSet(BaseViewSet):
         )
 
         page.is_locked = True
-        page.save()
+        page.save(update_fields=["is_locked", "updated_at", "updated_by"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def unlock(self, request, slug, project_id, page_id):
@@ -259,7 +259,7 @@ class PageViewSet(BaseViewSet):
         )
 
         page.is_locked = False
-        page.save()
+        page.save(update_fields=["is_locked", "updated_at", "updated_by"])
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -524,35 +524,41 @@ class PagesDescriptionViewSet(BaseViewSet):
             project_pages__deleted_at__isnull=True,
         )
 
-        if page.is_locked:
-            return Response(
-                {
-                    "error_code": ERROR_CODES["PAGE_LOCKED"],
-                    "error_message": "PAGE_LOCKED",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        with transaction.atomic():
+            # Re-read with a row lock so a concurrent lock or archive cannot be bypassed
+            page = Page.objects.select_for_update().get(pk=page.pk)
 
-        if page.archived_at:
-            return Response(
-                {
-                    "error_code": ERROR_CODES["PAGE_ARCHIVED"],
-                    "error_message": "PAGE_ARCHIVED",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            if page.is_locked:
+                return Response(
+                    {
+                        "error_code": ERROR_CODES["PAGE_LOCKED"],
+                        "error_message": "PAGE_LOCKED",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
-        # Store the old description_html before saving (needed for both tasks)
-        old_description_html = page.description_html
+            if page.archived_at:
+                return Response(
+                    {
+                        "error_code": ERROR_CODES["PAGE_ARCHIVED"],
+                        "error_message": "PAGE_ARCHIVED",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
-        # Serialize the existing instance
-        existing_instance = json.dumps({"description_html": old_description_html}, cls=DjangoJSONEncoder)
+            # Store the old description_html before saving (needed for both tasks)
+            old_description_html = page.description_html
 
-        # Use serializer for validation and update
-        serializer = PageBinaryUpdateSerializer(page, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
+            # Serialize the existing instance
+            existing_instance = json.dumps({"description_html": old_description_html}, cls=DjangoJSONEncoder)
 
+            # Use serializer for validation and update
+            serializer = PageBinaryUpdateSerializer(page, data=request.data, partial=True)
+            is_valid = serializer.is_valid()
+            if is_valid:
+                serializer.save()
+
+        if is_valid:
             # Capture the page transaction
             if request.data.get("description_html"):
                 page_transaction.delay(
