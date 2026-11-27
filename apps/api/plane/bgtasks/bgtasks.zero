@@ -1,0 +1,17 @@
+apps/api/plane/bgtasks in makeplane/plane
+
+What must hold:
+
+1. Once all queued transaction tasks for a page have run, in any order, its log matches the mentions and
+   embeds in its current saved HTML. Removing a mention from one page never deletes log entries of another
+   page.
+
+What we assume:
+
+2. Mention and embed ids in the HTML are unique within a page but may repeat across pages, for example after a
+   page is duplicated.
+3. Tasks are delivered at least once and may run in any order, after later saves of the same page.
+4. The page row the task reads is the latest committed one, which can be newer than the save that queued the
+   task.
+5. The Celery broker delivers tasks at least once and in no particular order. A task can run long after its
+   save, after later saves, or after the page is deleted.

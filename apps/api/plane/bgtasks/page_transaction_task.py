@@ -6,6 +6,7 @@
 import logging
 
 # Django imports
+from django.db import transaction
 from django.utils import timezone
 
 # Third-party imports
@@ -88,52 +89,54 @@ def page_transaction(new_description_html, old_description_html, page_id):
     and logs them in PageLog for audit and reference.
     """
     try:
-        page = Page.objects.get(pk=page_id)
+        # Sync to the page's current saved HTML rather than the queued diff, so
+        # duplicate or out-of-order task runs converge; the row lock serializes runs per page
+        with transaction.atomic():
+            page = Page.objects.select_for_update().get(pk=page_id)
 
-        has_existing_logs = PageLog.objects.filter(page_id=page_id).exists()
+            existing_ids = set(
+                PageLog.objects.filter(page_id=page_id).values_list("transaction", flat=True)
+            )
 
-        # Extract all components in a single pass (optimized)
-        old_components = extract_all_components(old_description_html)
-        new_components = extract_all_components(new_description_html)
+            # Extract all components in a single pass (optimized)
+            current_components = extract_all_components(page.description_html)
 
-        new_transactions = []
-        deleted_transaction_ids = set()
+            new_transactions = []
+            current_ids = set()
 
-        for component in component_map.keys():
-            old_entities = old_components[component]
-            new_entities = new_components[component]
+            for component in component_map.keys():
+                for mention in current_components[component]:
+                    mention_id = mention.get("id")
+                    if not mention_id:
+                        continue
+                    current_ids.add(mention_id)
+                    if mention_id in existing_ids:
+                        continue
 
-            old_ids = {m.get("id") for m in old_entities if m.get("id")}
-            new_ids = {m.get("id") for m in new_entities if m.get("id")}
-            deleted_transaction_ids.update(old_ids - new_ids)
+                    details = get_entity_details(component, mention)
+                    current_time = timezone.now()
 
-            for mention in new_entities:
-                mention_id = mention.get("id")
-                if not mention_id or (mention_id in old_ids and has_existing_logs):
-                    continue
-
-                details = get_entity_details(component, mention)
-                current_time = timezone.now()
-
-                new_transactions.append(
-                    PageLog(
-                        transaction=mention_id,
-                        page_id=page_id,
-                        entity_identifier=details["entity_identifier"],
-                        entity_name=details["entity_name"],
-                        entity_type=details["entity_type"],
-                        workspace_id=page.workspace_id,
-                        created_at=current_time,
-                        updated_at=current_time,
+                    new_transactions.append(
+                        PageLog(
+                            transaction=mention_id,
+                            page_id=page_id,
+                            entity_identifier=details["entity_identifier"],
+                            entity_name=details["entity_name"],
+                            entity_type=details["entity_type"],
+                            workspace_id=page.workspace_id,
+                            created_at=current_time,
+                            updated_at=current_time,
+                        )
                     )
-                )
 
-        # Bulk insert and cleanup
-        if new_transactions:
-            PageLog.objects.bulk_create(new_transactions, batch_size=50, ignore_conflicts=True)
+            deleted_transaction_ids = existing_ids - current_ids
 
-        if deleted_transaction_ids:
-            PageLog.objects.filter(transaction__in=deleted_transaction_ids).delete()
+            # Bulk insert and cleanup
+            if new_transactions:
+                PageLog.objects.bulk_create(new_transactions, batch_size=50, ignore_conflicts=True)
+
+            if deleted_transaction_ids:
+                PageLog.objects.filter(page_id=page_id, transaction__in=deleted_transaction_ids).delete()
 
     except Page.DoesNotExist:
         return
