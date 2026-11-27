@@ -47,6 +47,8 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
   // Use refs for values that need to be mutated from callbacks
   const retryCountRef = useRef(0);
   const forcedCloseSignalRef = useRef(false);
+  // Set after a server-initiated forced close; blocks focus/online auto-reconnect
+  const serverForcedCloseRef = useRef(false);
   const isDisposedRef = useRef(false);
   const stageRef = useRef<CollabStage>({ kind: "initial" });
   const lastReconnectTimeRef = useRef(0);
@@ -57,6 +59,7 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
     retryCountRef.current = 0;
     isDisposedRef.current = false;
     forcedCloseSignalRef.current = false;
+    serverForcedCloseRef.current = false;
     stageRef.current = { kind: "initial" };
 
     const provider = new HocuspocusProvider({
@@ -76,6 +79,7 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
           return;
         }
         retryCountRef.current = 0;
+        serverForcedCloseRef.current = false;
         // After successful connection, transition to awaiting-sync (onSynced will move to synced)
         const newStage = { kind: "awaiting-sync" as const };
         stageRef.current = newStage;
@@ -170,6 +174,7 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
         // Only pause if it's a real forced close (not manual disconnect)
         // Manual disconnect leaves it as is (shouldConnect=false already set if manual)
         if (!isManualDisconnect) {
+          serverForcedCloseRef.current = true;
           pauseProvider();
         }
       } else {
@@ -204,6 +209,7 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
     // Handle page visibility changes (sleep/wake, tab switching)
     const handleVisibilityChange = (event?: Event) => {
       if (isDisposedRef.current) return;
+      if (serverForcedCloseRef.current) return;
 
       const isVisible = document.visibilityState === "visible";
       const isFocus = event?.type === "focus";
@@ -228,9 +234,6 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
           // Re-enable connection on tab focus (even if manually disconnected before sleep)
           wsProvider.shouldConnect = true;
 
-          // Reset retry count for fresh reconnection attempt
-          retryCountRef.current = 0;
-
           // Move to connecting state
           const newStage = { kind: "connecting" as const };
           stageRef.current = newStage;
@@ -245,6 +248,7 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
     // Handle online/offline events
     const handleOnline = () => {
       if (isDisposedRef.current) return;
+      if (serverForcedCloseRef.current) return;
 
       const wsProvider = provider.configuration.websocketProvider;
       if (wsProvider) {
