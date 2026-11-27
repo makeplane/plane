@@ -76,7 +76,7 @@ export class TitleUpdateManager {
    */
   async forceSave(): Promise<void> {
     // Ensure we have the current title
-    if (!this.lastTitle) {
+    if (this.lastTitle === null) {
       return;
     }
 

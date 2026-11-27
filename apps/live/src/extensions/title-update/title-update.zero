@@ -1,0 +1,14 @@
+apps/live/src/extensions/title-update in makeplane/plane
+
+What must hold:
+
+1. When one live server shuts down gracefully, no edit it has acknowledged is lost. Every document it holds is
+   stored, and its title saves are flushed, before it disconnects from Redis, unless the shutdown deadline
+   runs out first, in which case the shutdown is reported as failed.
+
+What we assume:
+
+2. A live server process can be killed (SIGKILL, OOM, node loss) at any moment, including between a debounced
+   edit and its store. The container stop grace period is about 30 seconds after SIGTERM.
+3. The API stores the description binary and the page name by overwriting them (last writer wins). It does not
+   merge concurrent writes.
