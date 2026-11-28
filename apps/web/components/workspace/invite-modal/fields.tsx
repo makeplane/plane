@@ -55,9 +55,9 @@ export const InvitationFields = observer(function InvitationFields(props: TInvit
       {fields.map((field, index) => (
         <div
           key={field.id}
-          className="group relative mb-1 flex w-full items-start justify-between gap-x-4 text-body-xs-regular"
+          className="group relative mb-1 flex w-full items-start justify-between gap-x-2 text-body-xs-regular sm:gap-x-4"
         >
-          <div className="w-full">
+          <div className="min-w-0 flex-1">
             <Controller
               control={control}
               name={`emails.${index}.email`}
