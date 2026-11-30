@@ -11,6 +11,7 @@ from plane.bgtasks.copy_s3_object import (
     extract_asset_ids,
     copy_s3_objects_of_description_and_assets,
     copy_assets,
+    sync_with_external_service,
 )
 import base64
 
@@ -190,3 +191,17 @@ def test_extract_asset_ids_skips_external_urls():
     )
 
     assert extract_asset_ids(html, "image-component") == [asset_id]
+
+
+@pytest.mark.unit
+def test_sync_with_external_service_sends_the_live_server_secret(settings):
+    settings.LIVE_URL = "http://live:3000/live/"
+    settings.LIVE_SERVER_SECRET_KEY = "shared-secret"
+    with patch("plane.bgtasks.copy_s3_object.requests.post") as mock_post:
+        mock_post.return_value = MagicMock(status_code=200, json=lambda: {"description_binary": "x"})
+
+        assert sync_with_external_service("PAGE", "<p>hi</p>") == {"description_binary": "x"}
+
+    _, kwargs = mock_post.call_args
+    assert kwargs["headers"] == {"live-server-secret-key": "shared-secret"}
+    assert kwargs["timeout"]
