@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { createServer } from "node:http";
+import { createServer, get } from "node:http";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -82,6 +82,15 @@ describe("fetchPublicImage", () => {
   ])("refuses a source that reaches a non-public address (%#)", async (build) => {
     await expect(fetchPublicImage(build(port))).rejects.toThrow();
     expect(requests).toBe(0);
+  });
+
+  it("does not reuse a pooled connection to a non-public host", async () => {
+    // another client (the API calls) may leave a keep-alive socket to the same host open
+    await new Promise<void>((resolve, reject) =>
+      get(`http://localhost:${port}/warm`, (res) => res.resume().on("end", resolve)).on("error", reject)
+    );
+    await expect(fetchPublicImage(`http://localhost:${port}/a.png`)).rejects.toThrow();
+    expect(requests).toBe(1);
   });
 
   it.each(["file:///etc/passwd", "/etc/passwd", "ftp://example.com/a.png", "data:image/png;base64,AA=="])(

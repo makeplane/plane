@@ -80,7 +80,8 @@ export const fetchPublicImage = (src: string): Promise<Buffer> =>
 
     const request = (url.protocol === "https:" ? https : http).get(
       url,
-      { lookup: publicLookup, timeout: SOCKET_TIMEOUT_MS },
+      // agent: false opens a fresh connection; a pooled keep-alive socket would skip publicLookup.
+      { agent: false, lookup: publicLookup, timeout: SOCKET_TIMEOUT_MS },
       (response) => {
         if (response.statusCode !== 200) {
           response.resume();
