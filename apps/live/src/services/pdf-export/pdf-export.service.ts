@@ -33,6 +33,8 @@ type TipTapNode = {
   content?: TipTapNode[];
 };
 
+const isExternalUrl = (src: string) => /^https?:\/\//i.test(src);
+
 // An uploaded asset's URL comes from the API (a presigned storage URL, which may be internal by design).
 const downloadAsset = async (url: string): Promise<Buffer> => {
   const response = await fetch(url);
@@ -171,8 +173,8 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
           count: sources.length,
         });
 
-        const externalUrls = sources.filter((src) => /^https?:\/\//i.test(src));
-        const assetIds = sources.filter((src) => !externalUrls.includes(src));
+        const externalUrls = sources.filter(isExternalUrl);
+        const assetIds = sources.filter((src) => !isExternalUrl(src));
 
         // Resolve URLs first
         const resolvedUrlMap = yield* tryAsync(

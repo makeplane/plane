@@ -11,7 +11,7 @@ import { BlockList, isIP } from "node:net";
 import type { LookupFunction } from "node:net";
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const SOCKET_TIMEOUT_MS = 8000;
+const DOWNLOAD_TIMEOUT_MS = 8000;
 
 // Ranges that are not the public internet, kept in step with apps/api/plane/utils/ip_address.py.
 const NON_PUBLIC = new BlockList();
@@ -67,7 +67,7 @@ const publicLookup: LookupFunction = (hostname, options, callback) => {
 
 /**
  * Downloads an image from a public http(s) URL. Refuses any other scheme, any host that is or resolves to a
- * non-public address, redirects, non-200 answers and bodies over 10 MB.
+ * non-public address, redirects, non-200 answers, bodies over 10 MB and downloads longer than 8 seconds.
  */
 export const fetchPublicImage = (src: string): Promise<Buffer> =>
   new Promise((resolve, reject) => {
@@ -81,11 +81,10 @@ export const fetchPublicImage = (src: string): Promise<Buffer> =>
     const request = (url.protocol === "https:" ? https : http).get(
       url,
       // agent: false opens a fresh connection; a pooled keep-alive socket would skip publicLookup.
-      { agent: false, lookup: publicLookup, timeout: SOCKET_TIMEOUT_MS },
+      { agent: false, lookup: publicLookup },
       (response) => {
         if (response.statusCode !== 200) {
-          response.resume();
-          reject(new Error(`Image source answered ${response.statusCode}`));
+          request.destroy(new Error(`Image source answered ${response.statusCode}`));
           return;
         }
         const chunks: Buffer[] = [];
@@ -102,6 +101,8 @@ export const fetchPublicImage = (src: string): Promise<Buffer> =>
         response.on("error", reject);
       }
     );
-    request.on("timeout", () => request.destroy(new Error("Image download timed out")));
+    // An absolute deadline: a socket timeout only measures inactivity, so a slow trickle would never trip it.
+    const deadline = setTimeout(() => request.destroy(new Error("Image download timed out")), DOWNLOAD_TIMEOUT_MS);
+    request.on("close", () => clearTimeout(deadline));
     request.on("error", reject);
   });
