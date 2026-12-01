@@ -32,7 +32,12 @@ import { getPublishViewLink } from "@plane/utils";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { SwitcherIcon, SwitcherLabel } from "@/components/common/switcher-label";
-import { DisplayFiltersSelection, FiltersDropdown, LayoutSelection } from "@/components/issues/issue-layouts/filters";
+import {
+  DisplayFiltersSelection,
+  FiltersDropdown,
+  LayoutSelection,
+  MobileLayoutSelection,
+} from "@/components/issues/issue-layouts/filters";
 import { ViewQuickActions } from "@/components/views/quick-actions";
 import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-toggle";
 // hooks
@@ -205,17 +210,35 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
         )}
         <>
           {!viewDetails.is_locked && (
-            <LayoutSelection
-              layouts={[
-                EIssueLayoutTypes.LIST,
-                EIssueLayoutTypes.KANBAN,
-                EIssueLayoutTypes.CALENDAR,
-                EIssueLayoutTypes.SPREADSHEET,
-                EIssueLayoutTypes.GANTT,
-              ]}
-              onChange={(layout) => handleLayoutChange(layout)}
-              selectedLayout={activeLayout}
-            />
+            <>
+              {/* five layout buttons do not fit a phone header next to the view name, so a layout menu is used there */}
+              <div className="hidden @4xl:flex">
+                <LayoutSelection
+                  layouts={[
+                    EIssueLayoutTypes.LIST,
+                    EIssueLayoutTypes.KANBAN,
+                    EIssueLayoutTypes.CALENDAR,
+                    EIssueLayoutTypes.SPREADSHEET,
+                    EIssueLayoutTypes.GANTT,
+                  ]}
+                  onChange={(layout) => handleLayoutChange(layout)}
+                  selectedLayout={activeLayout}
+                />
+              </div>
+              <div className="flex @4xl:hidden">
+                <MobileLayoutSelection
+                  layouts={[
+                    EIssueLayoutTypes.LIST,
+                    EIssueLayoutTypes.KANBAN,
+                    EIssueLayoutTypes.CALENDAR,
+                    EIssueLayoutTypes.SPREADSHEET,
+                    EIssueLayoutTypes.GANTT,
+                  ]}
+                  onChange={(layout) => handleLayoutChange(layout)}
+                  activeLayout={activeLayout}
+                />
+              </div>
+            </>
           )}
           {viewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.PROJECT_VIEW} entityId={viewId} />}
           {!viewDetails.is_locked && (
