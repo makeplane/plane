@@ -19,8 +19,9 @@ import { useTranslation } from "@plane/i18n";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
 import { IconButton as IconButtonElement } from "@makeplane/propel/elements/icon-button";
-import { LockOutline, PreferencesOutline, ViewsOutline } from "@makeplane/propel/icons";
+import { AddOutline, LockOutline, PreferencesOutline, ViewsOutline } from "@makeplane/propel/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
 import { EIssuesStoreType, EViewAccess, EIssueLayoutTypes } from "@plane/types";
@@ -242,15 +243,31 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
           )}
         </>
         {canUserCreateIssue && (
-          <Button
-            variant="primary"
-            size="md"
-            stretch="auto"
-            label="Add work item"
-            onClick={() => {
-              toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
-            }}
-          />
+          <>
+            {/* the labelled button needs more room than a phone header has, so it is an icon button below md */}
+            <div className="hidden md:block">
+              <Button
+                variant="primary"
+                size="md"
+                stretch="auto"
+                label="Add work item"
+                onClick={() => {
+                  toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
+                }}
+              />
+            </div>
+            <div className="md:hidden">
+              <IconButton
+                variant="primary"
+                size="md"
+                icon={<Icon icon={AddOutline} />}
+                aria-label="Add work item"
+                onClick={() => {
+                  toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
+                }}
+              />
+            </div>
+          </>
         )}
         <div className="hidden md:block">
           <ViewQuickActions
