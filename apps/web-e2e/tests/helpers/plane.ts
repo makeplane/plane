@@ -142,6 +142,16 @@ export async function getWorkItem(
   return call(session, "GET", `/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${workItemId}/`);
 }
 
+/** Reads an archived work item (upstream answers 404 for a work item that is not archived). */
+export async function getArchivedWorkItem(
+  session: PlaneSession,
+  workspaceSlug: string,
+  projectId: string,
+  workItemId: string
+): Promise<TWorkItem & { archived_at: string | null }> {
+  return call(session, "GET", `/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${workItemId}/archive/`);
+}
+
 export type TProjectDisplayFilters = {
   layout: "list" | "kanban" | "spreadsheet" | "gantt_chart";
   group_by?: string | null;

@@ -358,6 +358,25 @@
       "modal_body": "Tant que Guest access est désactivé, les guests ne voient que les tickets qu'ils ont créés. Activez Guest access pour qu'ils voient tous les tickets du projet, puis assignez-les.",
       "modal_body_member": "Demandez à une admin du projet d'activer Guest access dans les réglages du projet.",
       "enable_and_assign": "Activer Guest access et assigner"
+    },
+    "lifecycle": {
+      "archive": {
+        "modal_title": "{count, plural, one{Archiver # ticket ?} many{Archiver # tickets ?} other{Archiver # tickets ?}}",
+        "modal_message": "{count, plural, one{Le ticket disparaît des vues du projet. Vous le retrouverez dans les Archives du projet, d'où vous pourrez le restaurer.} many{Les tickets disparaissent des vues du projet. Vous les retrouverez dans les Archives du projet, d'où vous pourrez les restaurer.} other{Les tickets disparaissent des vues du projet. Vous les retrouverez dans les Archives du projet, d'où vous pourrez les restaurer.}}",
+        "not_archivable": "Seuls les tickets dans un état Terminé ou Annulé peuvent être archivés.",
+        "success_title": "Tickets archivés",
+        "success_message": "{count, plural, one{# ticket archivé} many{# tickets archivés} other{# tickets archivés}}",
+        "error_title": "Impossible d'archiver les tickets",
+        "error_message": "Une erreur s'est produite. Aucun ticket n'a été archivé."
+      },
+      "delete": {
+        "modal_title": "{count, plural, one{Supprimer # ticket ?} many{Supprimer # tickets ?} other{Supprimer # tickets ?}}",
+        "modal_message": "{count, plural, one{Le ticket et toutes ses données seront définitivement supprimés. Cette action est irréversible.} many{Les tickets et toutes leurs données seront définitivement supprimés. Cette action est irréversible.} other{Les tickets et toutes leurs données seront définitivement supprimés. Cette action est irréversible.}}",
+        "success_title": "Tickets supprimés",
+        "success_message": "{count, plural, one{# ticket supprimé} many{# tickets supprimés} other{# tickets supprimés}}",
+        "error_title": "Impossible de supprimer les tickets",
+        "error_message": "Une erreur s'est produite. Aucun ticket n'a été supprimé."
+      }
     }
   },
   "recurring_work_items": {

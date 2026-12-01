@@ -358,6 +358,25 @@
       "modal_body": "Guests only see the work items they created while Guest access is off. Turn on Guest access to let guests see every work item of this project, then assign them.",
       "modal_body_member": "Ask a project admin to turn on Guest access in the project settings.",
       "enable_and_assign": "Turn on Guest access and assign"
+    },
+    "lifecycle": {
+      "archive": {
+        "modal_title": "{count, plural, one{Archive # work item?} other{Archive # work items?}}",
+        "modal_message": "{count, plural, one{The work item leaves the project's views. You can find it and restore it in the project's Archives.} other{The work items leave the project's views. You can find them and restore them in the project's Archives.}}",
+        "not_archivable": "Only work items in a Completed or Cancelled state can be archived.",
+        "success_title": "Work items archived",
+        "success_message": "{count, plural, one{# work item archived} other{# work items archived}}",
+        "error_title": "Unable to archive work items",
+        "error_message": "Something went wrong. No work item was archived."
+      },
+      "delete": {
+        "modal_title": "{count, plural, one{Delete # work item?} other{Delete # work items?}}",
+        "modal_message": "{count, plural, one{The work item and all its data will be permanently removed. This action cannot be undone.} other{The work items and all their data will be permanently removed. This action cannot be undone.}}",
+        "success_title": "Work items deleted",
+        "success_message": "{count, plural, one{# work item deleted} other{# work items deleted}}",
+        "error_title": "Unable to delete work items",
+        "error_message": "Something went wrong. No work item was deleted."
+      }
     }
   },
   "recurring_work_items": {

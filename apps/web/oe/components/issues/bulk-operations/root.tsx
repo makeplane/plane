@@ -13,6 +13,7 @@ import { setToast, TOAST_TYPE } from "@plane/propel/toast";
 import { cn } from "@plane/utils";
 import { useMultipleSelectStore } from "@/hooks/store/use-multiple-select-store";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
+import { BulkLifecycleActions } from "./lifecycle-actions";
 import { BulkPropertiesBar } from "./properties";
 import type { TBulkProperties } from "./types";
 import { useBulkUpdate } from "./use-bulk-update";
@@ -49,6 +50,7 @@ export const BulkOperationsBar = observer(function BulkOperationsBar(props: Prop
   const bulkUpdate = useBulkUpdate();
   // states
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLifecycleBusy, setIsLifecycleBusy] = useState(false);
   const counterId = useId();
 
   const { handleClearSelection } = selectionHelpers;
@@ -129,9 +131,17 @@ export const BulkOperationsBar = observer(function BulkOperationsBar(props: Prop
         <div className="h-5 border-l border-subtle" />
         <BulkPropertiesBar
           projectId={projectId}
-          disabled={isSubmitting}
+          disabled={isSubmitting || isLifecycleBusy}
           onApply={(properties) => void applyProperty(properties)}
         />
+        <div className="ml-auto">
+          <BulkLifecycleActions
+            issueIds={selectedEntityIds}
+            disabled={isSubmitting || isLifecycleBusy}
+            onBusyChange={setIsLifecycleBusy}
+            onDone={handleClearSelection}
+          />
+        </div>
       </div>
     </div>
   );

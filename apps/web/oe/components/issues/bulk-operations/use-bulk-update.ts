@@ -10,12 +10,11 @@ import { runInAction } from "mobx";
 import { useParams } from "react-router";
 import { EIssuesStoreType } from "@plane/types";
 import type { TIssue } from "@plane/types";
-import { useCycle } from "@/hooks/store/use-cycle";
 import { useIssues } from "@/hooks/store/use-issues";
-import { useModule } from "@/hooks/store/use-module";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { IssueService } from "@/services/issue";
 import type { TBulkIssueRemovals, TBulkProperties } from "./types";
+import { useRefreshParentStats } from "./use-refresh-parent-stats";
 
 // Work items read back per request after an update: their ids go in the query string.
 const SYNC_CHUNK_SIZE = 100;
@@ -65,12 +64,11 @@ const getLocalChanges = (issue: TIssue, properties: TBulkProperties): Partial<TI
  * work items are read back in the background and the cycle or module progress is refreshed.
  */
 export const useBulkUpdate = () => {
-  const { workspaceSlug, projectId, cycleId, moduleId } = useParams();
+  const { workspaceSlug, projectId, moduleId } = useParams();
   const storeType = useIssueStoreType();
   const { issues, issueMap } = useIssues(storeType);
   const { issues: moduleIssues } = useIssues(EIssuesStoreType.MODULE);
-  const { getCycleById, fetchCycleDetails, fetchActiveCycleProgressPro } = useCycle();
-  const { fetchModuleDetails } = useModule();
+  const refreshParentStats = useRefreshParentStats();
 
   const updateLocally = useCallback(
     (issueId: string, data: Partial<TIssue>) => {
@@ -102,24 +100,6 @@ export const useBulkUpdate = () => {
     },
     [issueMap, projectId, updateLocally, workspaceSlug]
   );
-
-  const refreshParentStats = useCallback(() => {
-    if (!workspaceSlug || !projectId) return;
-    if (cycleId) {
-      void fetchCycleDetails(workspaceSlug, projectId, cycleId);
-      if (getCycleById(cycleId)?.version === 2) void fetchActiveCycleProgressPro(workspaceSlug, projectId, cycleId);
-    }
-    if (moduleId) void fetchModuleDetails(workspaceSlug, projectId, moduleId);
-  }, [
-    cycleId,
-    fetchActiveCycleProgressPro,
-    fetchCycleDetails,
-    fetchModuleDetails,
-    getCycleById,
-    moduleId,
-    projectId,
-    workspaceSlug,
-  ]);
 
   // Sends one request; throws the API error after reverting the store.
   const bulkUpdate = useCallback(
