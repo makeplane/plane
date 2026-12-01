@@ -167,9 +167,8 @@ There are many other settings you can play with. We suggest you also set up emai
 
 Some endpoints are rate-limited per client IP. Two settings in `plane.env` control how that IP is determined:
 
-- **Plane directly on the internet behind the bundled proxy:** set `TRUSTED_PROXIES=private_ranges` (or your load balancer's ranges) and `NUM_PROXIES=1`.
-- **Behind an additional load balancer or CDN:** add its ranges to `TRUSTED_PROXIES` (space-separated, e.g. `TRUSTED_PROXIES=private_ranges 203.0.113.0/24`) and raise `NUM_PROXIES` by one per extra hop (e.g. `NUM_PROXIES=2`).
-- **Leaving `NUM_PROXIES` empty and `TRUSTED_PROXIES` at its default (`0.0.0.0/0`)** keeps the current behaviour.
+- **Plane directly on the internet behind the bundled proxy:** leave `NUM_PROXIES` empty (it defaults to `1`). Setting `TRUSTED_PROXIES=private_ranges` (or your load balancer's ranges) is also recommended.
+- **Behind an additional load balancer or CDN:** add its ranges to `TRUSTED_PROXIES` (space-separated, e.g. `TRUSTED_PROXIES=private_ranges 203.0.113.0/24`) and raise `NUM_PROXIES` by one per extra hop (e.g. `NUM_PROXIES=2`). Otherwise every client is rate-limited as the load balancer's IP.
 
 Restart the services after changing these values.
 
