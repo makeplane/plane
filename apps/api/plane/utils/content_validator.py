@@ -158,6 +158,11 @@ ATTRIBUTES = {
 
 SAFE_PROTOCOLS = {"http", "https", "mailto", "tel"}
 
+# CSS properties kept in inline `style` attributes: what the editor writes for text and
+# highlight colours, text alignment and table column widths. Anything else (position,
+# url(), etc.) could overlay the page or load remote content, so it is dropped.
+ALLOWED_STYLE_PROPERTIES = {"color", "background-color", "text-align", "width", "min-width"}
+
 
 def _compute_html_sanitization_diff(before_html: str, after_html: str):
     """
@@ -226,6 +231,7 @@ def validate_html_content(html_content: str):
             tags=ALLOWED_TAGS,
             attributes=ATTRIBUTES,
             url_schemes=SAFE_PROTOCOLS,
+            filter_style_properties=ALLOWED_STYLE_PROPERTIES,
         )
         # Report removals to logger (Sentry) if anything was stripped
         diff = _compute_html_sanitization_diff(html_content, clean_html)
