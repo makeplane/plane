@@ -13,6 +13,7 @@ from .project import ProjectLiteSerializer
 from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
 
+from plane.utils.content_validator import validate_html_content
 from plane.db.models import (
     User,
     Module,
@@ -59,6 +60,12 @@ class ModuleWriteSerializer(BaseSerializer):
             and data.get("start_date", None) > data.get("target_date", None)
         ):
             raise serializers.ValidationError("Start date cannot exceed target date")
+
+        if data.get("description_html"):
+            is_valid, _, sanitized_html = validate_html_content(str(data["description_html"]))
+            if not is_valid:
+                raise serializers.ValidationError({"error": "html content is not valid"})
+            data["description_html"] = sanitized_html
         return data
 
     def create(self, validated_data):

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Contract tests: rich text written through the page and public-board comment
-endpoints is stored sanitised, like work item descriptions and comments.
+"""Contract tests: rich text written through the page, module and public-board
+comment endpoints is stored sanitised, like work item descriptions and comments.
 """
 
 from unittest import mock
@@ -11,7 +11,17 @@ from unittest import mock
 import pytest
 from rest_framework import status
 
-from plane.db.models import DeployBoard, Issue, IssueComment, Page, Project, ProjectMember, ProjectPage, State
+from plane.db.models import (
+    DeployBoard,
+    Issue,
+    IssueComment,
+    Module,
+    Page,
+    Project,
+    ProjectMember,
+    ProjectPage,
+    State,
+)
 
 RICH_TEXT = '<p>hello</p><script>alert(1)</script><img src="https://example.com/a.png" onerror="alert(1)">'
 
@@ -60,6 +70,35 @@ class TestPageDescriptionSanitised:
         _assert_sanitised(response.data["description_html"])
         page.refresh_from_db()
         _assert_sanitised(page.description_html)
+
+
+def _modules_url(workspace, project):
+    return f"/api/workspaces/{workspace.slug}/projects/{project.id}/modules/"
+
+
+@pytest.mark.contract
+@pytest.mark.usefixtures("mock_celery")
+class TestModuleDescriptionSanitised:
+    @pytest.mark.django_db
+    def test_create_stores_sanitised_description(self, session_client, workspace, project):
+        response = session_client.post(
+            _modules_url(workspace, project), {"name": "Mod", "description_html": RICH_TEXT}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED, response.data
+        _assert_sanitised(Module.objects.get(pk=response.data["id"]).description_html)
+
+    @pytest.mark.django_db
+    def test_update_stores_sanitised_description(self, session_client, workspace, project):
+        module = Module.objects.create(name="Mod", project=project, workspace=workspace)
+
+        response = session_client.patch(
+            f"{_modules_url(workspace, project)}{module.id}/", {"description_html": RICH_TEXT}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_200_OK, response.data
+        module.refresh_from_db()
+        _assert_sanitised(module.description_html)
 
 
 @pytest.mark.contract
