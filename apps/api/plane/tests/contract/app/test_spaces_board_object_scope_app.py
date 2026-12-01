@@ -23,6 +23,7 @@ from unittest import mock
 from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -421,9 +422,22 @@ class TestSpacesBoardObjectScope:
         response = session_client.get(votes_url(board["anchor"], board["issue"].id))
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data) == 1
+        # Same shape as the issue detail's vote_items, which the Spaces store replaces with this list.
+        assert str(response.data[0]["actor_details"]["id"]) == str(create_user.id)
 
         # The workspace slug is not an anchor.
         response = session_client.get(votes_url(workspace.slug, board["issue"].id))
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == []
+
+    @pytest.mark.django_db
+    def test_vote_list_hides_issues_the_board_does_not_show(self, session_client, board, workspace, create_user):
+        IssueVote.objects.create(
+            issue=board["issue"], actor=create_user, vote=1, project=board["project"], workspace=workspace
+        )
+        Issue.objects.filter(pk=board["issue"].pk).update(archived_at=timezone.now())
+
+        response = session_client.get(votes_url(board["anchor"], board["issue"].id))
         assert response.status_code == status.HTTP_200_OK
         assert response.data == []
 
