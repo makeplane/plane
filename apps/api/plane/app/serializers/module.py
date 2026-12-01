@@ -61,8 +61,9 @@ class ModuleWriteSerializer(BaseSerializer):
         ):
             raise serializers.ValidationError("Start date cannot exceed target date")
 
-        if data.get("description_html"):
-            is_valid, _, sanitized_html = validate_html_content(str(data["description_html"]))
+        # description_html is a JSONField: sanitize HTML strings, leave other JSON values as they are.
+        if isinstance(data.get("description_html"), str) and data["description_html"]:
+            is_valid, _, sanitized_html = validate_html_content(data["description_html"])
             if not is_valid:
                 raise serializers.ValidationError({"error": "html content is not valid"})
             data["description_html"] = sanitized_html

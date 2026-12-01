@@ -100,6 +100,16 @@ class TestModuleDescriptionSanitised:
         module.refresh_from_db()
         _assert_sanitised(module.description_html)
 
+    @pytest.mark.django_db
+    def test_non_string_description_is_stored_unchanged(self, session_client, workspace, project):
+        doc = {"type": "doc", "content": []}
+        response = session_client.post(
+            _modules_url(workspace, project), {"name": "Doc Mod", "description_html": doc}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED, response.data
+        assert Module.objects.get(pk=response.data["id"]).description_html == doc
+
 
 @pytest.mark.contract
 class TestPublicBoardCommentSanitised:
