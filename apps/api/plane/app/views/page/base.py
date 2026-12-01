@@ -195,10 +195,20 @@ class PageViewSet(BaseViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            serializer = PageDetailSerializer(page, data=request.data, partial=True)
-            page_description = page.description_html
-            if serializer.is_valid():
-                serializer.save()
+            with transaction.atomic():
+                # Re-read with a row lock so a concurrent lock or description save is not overwritten
+                page = Page.objects.select_for_update().get(pk=page.pk)
+
+                if page.is_locked:
+                    return Response({"error": "Page is locked"}, status=status.HTTP_400_BAD_REQUEST)
+
+                serializer = PageDetailSerializer(page, data=request.data, partial=True)
+                page_description = page.description_html
+                is_valid = serializer.is_valid()
+                if is_valid:
+                    serializer.save()
+
+            if is_valid:
                 # capture the page transaction
                 if request.data.get("description_html"):
                     page_transaction.delay(
@@ -280,7 +290,7 @@ class PageViewSet(BaseViewSet):
             )
 
         page.access = access
-        page.save()
+        page.save(update_fields=["access", "updated_at", "updated_by"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def list(self, request, slug, project_id):

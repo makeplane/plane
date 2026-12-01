@@ -4,6 +4,7 @@
 
 # Python imports
 import logging
+import uuid
 
 # Django imports
 from django.db import transaction
@@ -72,6 +73,16 @@ def extract_all_components(description_html):
         return {component: [] for component in component_map.keys()}
 
 
+def to_uuid(value):
+    """
+    Returns value as a UUID, or None if it is not a valid UUID.
+    """
+    try:
+        return uuid.UUID(str(value))
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
 def get_entity_details(component: str, mention: dict):
     """
     Normalizes mention attributes into entity_name, entity_type, entity_identifier.
@@ -106,7 +117,8 @@ def page_transaction(new_description_html, old_description_html, page_id):
 
             for component in component_map.keys():
                 for mention in current_components[component]:
-                    mention_id = mention.get("id")
+                    # PageLog.transaction is a UUIDField, so compare as UUIDs
+                    mention_id = to_uuid(mention.get("id"))
                     if not mention_id:
                         continue
                     current_ids.add(mention_id)
@@ -120,7 +132,8 @@ def page_transaction(new_description_html, old_description_html, page_id):
                         PageLog(
                             transaction=mention_id,
                             page_id=page_id,
-                            entity_identifier=details["entity_identifier"],
+                            # Non UUID values (e.g. external image URLs) are stored as null
+                            entity_identifier=to_uuid(details["entity_identifier"]),
                             entity_name=details["entity_name"],
                             entity_type=details["entity_type"],
                             workspace_id=page.workspace_id,

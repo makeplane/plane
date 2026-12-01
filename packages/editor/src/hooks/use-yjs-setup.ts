@@ -248,7 +248,7 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
     // Handle online/offline events
     const handleOnline = () => {
       if (isDisposedRef.current) return;
-      if (serverForcedCloseRef.current) return;
+      if (serverForcedCloseRef.current || forcedCloseSignalRef.current) return;
 
       const wsProvider = provider.configuration.websocketProvider;
       if (wsProvider) {
