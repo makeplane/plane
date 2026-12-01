@@ -52,6 +52,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
+import type { TPendingIssueRelation } from "./relations";
 
 export interface IssueFormProps {
   data?: Partial<TIssue>;
@@ -61,7 +62,7 @@ export interface IssueFormProps {
   onCreateMoreToggleChange: (value: boolean) => void;
   onChange?: (formData: Partial<TIssue> | null) => void;
   onClose: () => void;
-  onSubmit: (values: Partial<TIssue>, is_draft_issue?: boolean) => Promise<void>;
+  onSubmit: (values: Partial<TIssue>, is_draft_issue?: boolean, relations?: TPendingIssueRelation[]) => Promise<void>;
   projectId: string;
   isDraft: boolean;
   moveToIssue?: boolean;
@@ -105,6 +106,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   // states
   const [gptAssistantModal, setGptAssistantModal] = useState(false);
   const [isMoving, setIsMoving] = useState<boolean>(false);
+  const [pendingRelations, setPendingRelations] = useState<TPendingIssueRelation[]>([]);
 
   // refs
   const editorRef = useRef<EditorRefApi>(null);
@@ -161,6 +163,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
 
   //reset few fields on projectId change
   useEffect(() => {
+    setPendingRelations([]);
     if (isDirty) {
       if (workItemTemplateId) {
         // reset work item template id
@@ -243,8 +246,9 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     // this condition helps to move the issues from draft to project issues
     if (formData.hasOwnProperty("is_draft")) submitData.is_draft = formData.is_draft;
 
-    await onSubmit(submitData, is_draft_issue)
+    await onSubmit(submitData, is_draft_issue, pendingRelations)
       .then(() => {
+        setPendingRelations([]);
         setGptAssistantModal(false);
         if (isCreateMoreToggleEnabled && workItemTemplateId) {
           handleTemplateChange({
@@ -428,6 +432,9 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 isDraft={isDraft}
                 handleFormChange={handleFormChange}
                 setSelectedParentIssue={setSelectedParentIssue}
+                pendingRelations={pendingRelations}
+                onRelationsChange={setPendingRelations}
+                disabled={isDisabled}
               />
             </div>
           </DialogMain>

@@ -25,13 +25,18 @@ import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
 // services
 import { FileService } from "@/services/file.service";
+import { IssueRelationService } from "@/services/issue/issue_relation.service";
+import { useTimeLineRelationOptions } from "@/components/relations";
 const fileService = new FileService();
+const issueRelationService = new IssueRelationService();
 // local imports
 import { useCreateIssueToastActions } from "../create-issue-toast-action-items";
 import { DraftIssueLayout } from "./draft-issue-layout";
 import { IssueFormRoot } from "./form";
 import type { IssueFormProps } from "./form";
 import type { IssuesModalProps } from "./modal";
+import { savePendingIssueRelations } from "./relations";
+import type { TPendingIssueRelation } from "./relations";
 
 export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueModalBase(props: IssuesModalProps) {
   const {
@@ -68,6 +73,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
   const [isDuplicateModalOpen, setIsDuplicateModalOpen] = useState(false);
   // store hooks
   const { t } = useTranslation();
+  const relationOptions = useTimeLineRelationOptions();
   const { workspaceSlug, projectId: routerProjectId, cycleId, moduleId, workItem } = useParams();
   const { fetchCycleDetails } = useCycle();
   const { fetchModuleDetails } = useModule();
@@ -126,11 +132,11 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data?.project_id, data?.id, data?.sourceIssueId, projectId, isOpen, activeProjectId]);
 
-  const addIssueToCycle = async (issue: TIssue, cycleId: string) => {
+  const addIssueToCycle = async (issue: TIssue, selectedCycleId: string) => {
     if (!workspaceSlug || !issue.project_id) return;
 
-    await issues.addIssueToCycle(workspaceSlug.toString(), issue.project_id, cycleId, [issue.id]);
-    fetchCycleDetails(workspaceSlug.toString(), issue.project_id, cycleId);
+    await issues.addIssueToCycle(workspaceSlug.toString(), issue.project_id, selectedCycleId, [issue.id]);
+    fetchCycleDetails(workspaceSlug.toString(), issue.project_id, selectedCycleId);
   };
 
   const addIssueToModule = async (issue: TIssue, moduleIds: string[]) => {
@@ -139,7 +145,8 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     await Promise.all([
       issues.changeModulesInIssue(workspaceSlug.toString(), issue.project_id, issue.id, moduleIds, []),
       ...moduleIds.map(
-        (moduleId) => issue.project_id && fetchModuleDetails(workspaceSlug.toString(), issue.project_id, moduleId)
+        (selectedModuleId) =>
+          issue.project_id && fetchModuleDetails(workspaceSlug.toString(), issue.project_id, selectedModuleId)
       ),
     ]);
   };
@@ -161,7 +168,8 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
 
   const handleCreateIssue = async (
     payload: Partial<TIssue>,
-    is_draft_issue: boolean = false
+    is_draft_issue: boolean = false,
+    pendingRelations: TPendingIssueRelation[] = []
   ): Promise<TIssue | undefined> => {
     if (!workspaceSlug || !payload.project_id) return;
 
@@ -198,6 +206,16 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
       }
 
       if (!response) throw new Error();
+
+      const createdIssue = response;
+      const failedRelations = is_draft_issue
+        ? []
+        : await savePendingIssueRelations(pendingRelations, (relationType, issueIds) =>
+            issueRelationService.createIssueRelations(workspaceSlug.toString(), payload.project_id!, createdIssue.id, {
+              relation_type: relationType,
+              issues: issueIds,
+            })
+          );
 
       // check if we should add issue to cycle/module
       if (!is_draft_issue) {
@@ -244,6 +262,18 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
             ? buildCreateIssueToastActions({ workspaceSlug: workspaceSlug.toString(), issueId: response.id })
             : undefined,
       });
+      if (failedRelations.length > 0) {
+        setToast({
+          type: "error",
+          title: t("common.relations"),
+          message: `Work item created, but these relations could not be added: ${failedRelations
+            .map(
+              ({ relationType, issue }) =>
+                `${t(relationOptions[relationType].i18n_label)}: ${issue.project__identifier}-${issue.sequence_id}`
+            )
+            .join(", ")}`,
+        });
+      }
       if (!createMore) handleClose();
       if (createMore && issueTitleRef) issueTitleRef?.current?.focus();
       setDescription("<p></p>");
@@ -259,20 +289,20 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     }
   };
 
-  const handleCycleChange = async (data: Partial<TIssue> | undefined, payload: Partial<TIssue>) => {
-    if (!workspaceSlug || !data?.project_id || !data?.id) return;
+  const handleCycleChange = async (originalIssue: Partial<TIssue> | undefined, payload: Partial<TIssue>) => {
+    if (!workspaceSlug || !originalIssue?.project_id || !originalIssue?.id) return;
     // return if user is not trying to change the cycle, i.e
     // - cycle_id is not present in payload
     // - cycle_id is the same as the current cycle id
-    if (!("cycle_id" in payload) || isEqual(data?.cycle_id, payload.cycle_id)) return;
+    if (!("cycle_id" in payload) || isEqual(originalIssue?.cycle_id, payload.cycle_id)) return;
 
     const slug = workspaceSlug.toString();
 
     // Removing the cycle
-    const currentCycleId = data?.cycle_id;
+    const currentCycleId = originalIssue?.cycle_id;
     if (currentCycleId && payload.cycle_id === null) {
-      await issues.removeIssueFromCycle(slug, data.project_id, currentCycleId, data.id);
-      fetchCycleDetails(slug, data.project_id, currentCycleId).catch((error) => {
+      await issues.removeIssueFromCycle(slug, originalIssue.project_id, currentCycleId, originalIssue.id);
+      fetchCycleDetails(slug, originalIssue.project_id, currentCycleId).catch((error) => {
         console.error(error);
       });
     }
@@ -280,12 +310,12 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     // Adding the cycle
     const newCycleId = payload.cycle_id;
     if (newCycleId && newCycleId !== "" && (payload.cycle_id !== cycleId || storeType !== EIssuesStoreType.CYCLE)) {
-      await addIssueToCycle(data as TBaseIssue, newCycleId);
+      await addIssueToCycle(originalIssue as TBaseIssue, newCycleId);
     }
   };
 
-  const handleModuleChange = async (data: Partial<TIssue>, payload: Partial<TIssue>) => {
-    if (!workspaceSlug || !data?.project_id || !data?.id) return;
+  const handleModuleChange = async (originalIssue: Partial<TIssue>, payload: Partial<TIssue>) => {
+    if (!workspaceSlug || !originalIssue?.project_id || !originalIssue?.id) return;
     // return if user is not trying to change the module, i.e
     // - module_ids is not present in payload
     // - module_ids is not an array
@@ -293,27 +323,27 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     if (
       !("module_ids" in payload) ||
       !Array.isArray(payload.module_ids) ||
-      isEqual(data?.module_ids, payload.module_ids)
+      isEqual(originalIssue?.module_ids, payload.module_ids)
     )
       return;
 
-    const updatedModuleIds = xor(data.module_ids, payload.module_ids);
+    const updatedModuleIds = xor(originalIssue.module_ids, payload.module_ids);
     const modulesToAdd: string[] = [];
     const modulesToRemove: string[] = [];
 
-    for (const moduleId of updatedModuleIds) {
-      if (data.module_ids?.includes(moduleId)) {
-        modulesToRemove.push(moduleId);
+    for (const changedModuleId of updatedModuleIds) {
+      if (originalIssue.module_ids?.includes(changedModuleId)) {
+        modulesToRemove.push(changedModuleId);
       } else {
-        modulesToAdd.push(moduleId);
+        modulesToAdd.push(changedModuleId);
       }
     }
     // update modules if there are modules to add or remove
     if (modulesToAdd.length > 0 || modulesToRemove.length > 0) {
       await issues.changeModulesInIssue(
         workspaceSlug.toString(),
-        data.project_id,
-        data.id,
+        originalIssue.project_id,
+        originalIssue.id,
         modulesToAdd,
         modulesToRemove
       );
@@ -359,7 +389,11 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     }
   };
 
-  const handleFormSubmit = async (payload: Partial<TIssue>, is_draft_issue: boolean = false) => {
+  const handleFormSubmit = async (
+    payload: Partial<TIssue>,
+    is_draft_issue: boolean = false,
+    pendingRelations: TPendingIssueRelation[] = []
+  ) => {
     if (!workspaceSlug || !payload.project_id || !storeType) return;
     // remove sourceIssueId from payload since it is not needed
     if (data?.sourceIssueId) delete data.sourceIssueId;
@@ -368,7 +402,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
 
     try {
       if (beforeFormSubmit) await beforeFormSubmit();
-      if (!data?.id) response = await handleCreateIssue(payload, is_draft_issue);
+      if (!data?.id) response = await handleCreateIssue(payload, is_draft_issue, pendingRelations);
       else response = await handleUpdateIssue(payload);
     } finally {
       if (response != undefined && onSubmit) await onSubmit(response);
@@ -394,7 +428,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     },
     onAssetUpload: handleUpdateUploadedAssetIds,
     onClose: handleClose,
-    onSubmit: (payload) => handleFormSubmit(payload, isDraft),
+    onSubmit: (payload, _isDraftIssue, relations) => handleFormSubmit(payload, isDraft, relations),
     projectId: activeProjectId,
     isCreateMoreToggleEnabled: createMore,
     onCreateMoreToggleChange: handleCreateMoreToggleChange,
