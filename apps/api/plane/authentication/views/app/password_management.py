@@ -32,7 +32,7 @@ from plane.authentication.adapter.error import (
     AuthenticationException,
     AUTHENTICATION_ERROR_CODES,
 )
-from plane.authentication.rate_limit import AuthenticationThrottle
+from plane.authentication.rate_limit import AuthenticationThrottle, throttle_auth_redirect
 
 
 def generate_password_token(user):
@@ -97,13 +97,14 @@ class ForgotPasswordEndpoint(APIView):
 
 
 class ResetPasswordEndpoint(View):
+    @throttle_auth_redirect(is_app=True)
     def post(self, request, uidb64, token):
         try:
             # Decode the id from the uidb64
             try:
                 id = smart_str(urlsafe_base64_decode(uidb64))
                 user = User.objects.get(id=id)
-            except (ValueError, User.DoesNotExist):
+            except (ValueError, ValidationError, User.DoesNotExist):
                 exc = AuthenticationException(
                     error_code=AUTHENTICATION_ERROR_CODES["INVALID_PASSWORD_TOKEN"],
                     error_message="INVALID_PASSWORD_TOKEN",
