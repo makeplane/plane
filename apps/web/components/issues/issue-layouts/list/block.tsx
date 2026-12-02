@@ -35,6 +35,9 @@ import { calculateIdentifierWidth } from "../utils";
 import { getExpandedBlockKey, persistIssueBlockExpandedState } from "./expanded-issues-storage";
 import type { TRenderQuickActions } from "./list-view-types";
 
+// parents whose sub-work items were requested since the page loaded, by an expand click or by a restored row
+const requestedSubIssues = new Set<string>();
+
 interface IssueBlockProps {
   issueId: string;
   issuesMap: TIssueMap;
@@ -137,12 +140,16 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   }, [isDraggingAllowed, issueId, groupId, setIsCurrentBlockDragging]);
 
   // A row restored as expanded after a refresh loads its sub-work items here, not in `IssueBlockRoot`, because this
-  // component only mounts once the row is rendered. That way only rows on or near the screen send a request, and rows
-  // that already have their sub-work items loaded (e.g. scrolled back into view) send none.
+  // component only mounts once the row is rendered. That way only rows on or near the screen send a request. The
+  // cache is not trusted to be complete (assigning a sub-work item elsewhere can leave it holding just that one), so
+  // each parent is fetched once per page load, and a row that mounts again does not ask again.
   useEffect(() => {
     if (!isExpanded || !workspaceSlug || !issue?.project_id || subIssuesCount === 0) return;
-    if (subIssuesStore.subIssuesByIssueId(issue.id)) return;
-    void subIssuesStore.fetchSubIssues(workspaceSlug, issue.project_id, issue.id);
+    if (requestedSubIssues.has(issue.id)) return;
+    requestedSubIssues.add(issue.id);
+    subIssuesStore
+      .fetchSubIssues(workspaceSlug, issue.project_id, issue.id)
+      .catch(() => requestedSubIssues.delete(issue.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -163,8 +170,10 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
       handleIssuePeekOverview(issue);
     } else {
       const nextState = !isExpanded;
-      if (nextState && workspaceSlug && issue && issue.project_id)
+      if (nextState && workspaceSlug && issue && issue.project_id) {
+        requestedSubIssues.add(issue.id);
         subIssuesStore.fetchSubIssues(workspaceSlug.toString(), issue.project_id, issue.id);
+      }
       persistIssueBlockExpandedState(getExpandedBlockKey(issue.id, groupId, nestingLevel), nextState);
       setExpanded(nextState);
     }
