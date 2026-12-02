@@ -154,7 +154,7 @@
   },
   "get_started": {
     "title": "こんにちは{name}さん、ようこそ！",
-    "description": "Planeでの旅を始めるために必要なすべてがここにあります。",
+    "description": "Planeを使い始めるために必要なものがすべて揃っています。",
     "checklist_section": {
       "title": "始める",
       "description": "セットアップを進めて、アイデアをすばやく形にしましょう。",
@@ -188,7 +188,7 @@
       "more_integrations": "その他の統合を参照"
     },
     "switch_to_plane_section": {
-      "title": "チームがPlaneに切り替える理由を発見",
+      "title": "チームがPlaneに乗り換える理由",
       "description": "今日使用しているツールとPlaneを比較して、違いを確認してください。"
     }
   }

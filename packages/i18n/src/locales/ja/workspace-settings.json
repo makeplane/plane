@@ -43,7 +43,7 @@
       "members": {
         "title": "メンバー",
         "add_member": "メンバーを追加",
-        "pending_invites": "保留中の招待",
+        "pending_invites": "承諾待ちの招待",
         "invitations_sent_successfully": "招待が正常に送信されました",
         "leave_confirmation": "ワークスペースから退出してもよろしいですか？このワークスペースにアクセスできなくなります。この操作は取り消せません。",
         "details": {
