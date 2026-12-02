@@ -6,7 +6,6 @@
 
 import { useState, useEffect } from "react";
 import { observer } from "mobx-react";
-import { useRouter } from "next/navigation";
 import { LogOutOutline, PreferencesOutline, SettingsOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -20,6 +19,7 @@ import { setToast } from "@plane/blocks/toast";
 import { getFileURL } from "@plane/utils";
 // components
 import { CoverImage } from "@/components/common/cover-image";
+import { ensureTrailingSlash } from "@/app/compat/next/helper";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -28,8 +28,6 @@ import { useUser } from "@/hooks/store/user";
 export const UserMenuRoot = observer(function UserMenuRoot() {
   // states
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
-  // router
-  const router = useRouter();
   // store hooks
   const { toggleAnySidebarDropdown } = useAppTheme();
   const { data: currentUser } = useUser();
@@ -123,7 +121,12 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
                 }
               />
               {isUserInstanceAdmin && (
-                <MenuItem variant="accent" label={t("enter_god_mode")} onClick={() => router.push(GOD_MODE_URL)} />
+                <MenuItem
+                  variant="accent"
+                  label={t("enter_god_mode")}
+                  // God mode is the admin app, usually on another origin, which router navigation refuses to leave for.
+                  onClick={() => window.location.assign(ensureTrailingSlash(GOD_MODE_URL))}
+                />
               )}
             </div>
             <MenuSeparator />
