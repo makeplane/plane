@@ -66,6 +66,11 @@ describe("TitleUpdateManager", () => {
     manager.scheduleUpdate("Renamed", contextFor("u1"));
 
     await expect(manager.forceSave()).rejects.toThrow("was not saved");
+
+    // The pending title is kept, so the next forced save stores it once the API recovers.
+    mockUpdatePageProperties.mockResolvedValue({});
+    await expect(manager.forceSave()).resolves.toBeUndefined();
+    expect((mockUpdatePageProperties.mock.calls[1] as [string, { data: unknown }])[1].data).toEqual({ name: "Renamed" });
     manager.cancel();
   });
 });

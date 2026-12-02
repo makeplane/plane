@@ -72,6 +72,8 @@ export class TitleUpdateManager {
         context: { operation: "updateTitle", documentName: this.documentName },
       });
       logger.error("Error updating title", appError);
+      // Rethrow so the debounce manager keeps the pending title and retries it
+      throw error;
     }
   }
 

@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { Connection } from "@hocuspocus/server";
+import { Connection, Hocuspocus } from "@hocuspocus/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TitleUpdateManager } from "@/extensions/title-update/title-update-manager";
 import { REDIS_TRANSACTION_ORIGIN } from "@/lib/yjs/redis-origin";
@@ -57,5 +57,30 @@ describe("title saves use the editing connection's credential", () => {
   it("does not save changes relayed from another replica or of unknown origin", () => {
     expect(change(REDIS_TRANSACTION_ORIGIN)).not.toHaveBeenCalled();
     expect(change(null)).not.toHaveBeenCalled();
+  });
+});
+
+describe("title save on document unload", () => {
+  afterEach(() => vi.clearAllMocks());
+
+  it("keeps the document loaded when the title save fails and saves it on the next unload", async () => {
+    const saveTitle = vi.fn().mockRejectedValue(new Error("api down"));
+    getPageService.mockReturnValue({ updatePageProperties: saveTitle });
+    const ext = new TitleSyncExtension();
+    const server = new Hocuspocus({ quiet: true, extensions: [ext] });
+
+    const direct = await server.openDirectConnection("page", ctx("editor"));
+    const document = server.documents.get("page")!;
+    (ext as any).titleUpdateManagers.get("page").scheduleUpdate("renamed", ctx("editor"));
+    await direct.disconnect();
+    await server.unloadDocument(document);
+
+    expect(server.documents.has("page")).toBe(true);
+
+    saveTitle.mockResolvedValue({});
+    await server.unloadDocument(document);
+
+    expect(server.documents.has("page")).toBe(false);
+    expect(saveTitle).toHaveBeenLastCalledWith("page", expect.objectContaining({ data: { name: "renamed" } }));
   });
 });
