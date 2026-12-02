@@ -50,6 +50,10 @@ export class TitleUpdateManager {
     const service = getPageService(context.documentType, context);
     if (!service.updatePageProperties) {
       logger.warn(`No updateTitle method found for document ${this.documentName}`);
+      // This document type has no title to save, so there is nothing left to flush
+      if (this.lastTitle === title) {
+        this.lastTitle = null;
+      }
       return;
     }
 
@@ -73,6 +77,7 @@ export class TitleUpdateManager {
 
   /**
    * Force save the current title immediately
+   * Rejects if the title is still unsaved afterwards, so the unload fails instead of dropping the edit
    */
   async forceSave(): Promise<void> {
     // Ensure we have the current title
@@ -82,6 +87,12 @@ export class TitleUpdateManager {
 
     // Use the debounce manager to flush the operation
     await this.debounceManager.flush(this.updateTitle.bind(this));
+
+    if (this.lastTitle !== null) {
+      throw new AppError(`Title for document ${this.documentName} was not saved`, {
+        context: { operation: "forceSave", documentName: this.documentName },
+      });
+    }
   }
 
   /**
