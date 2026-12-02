@@ -26,39 +26,35 @@ class WorkspaceUserPreferenceViewSet(BaseAPIView):
     def get(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)
 
-        get_preference = WorkspaceUserPreference.objects.filter(user=request.user, workspace_id=workspace.id)
+        existing_keys = set(
+            WorkspaceUserPreference.objects.filter(user=request.user, workspace_id=workspace.id).values_list(
+                "key", flat=True
+            )
+        )
+        missing_keys = [
+            key for key, _ in WorkspaceUserPreference.UserPreferenceKeys.choices if key not in existing_keys
+        ]
+        pinned_keys = [
+            WorkspaceUserPreference.UserPreferenceKeys.DRAFTS,
+            WorkspaceUserPreference.UserPreferenceKeys.YOUR_WORK,
+            WorkspaceUserPreference.UserPreferenceKeys.STICKIES,
+        ]
 
-        create_preference_keys = []
-
-        keys = [key for key, _ in WorkspaceUserPreference.UserPreferenceKeys.choices]
-
-        for preference in keys:
-            if preference not in get_preference.values_list("key", flat=True):
-                create_preference_keys.append(preference)
-
-                preference = WorkspaceUserPreference.objects.bulk_create(
-                    [
-                        WorkspaceUserPreference(
-                            key=key,
-                            user=request.user,
-                            workspace=workspace,
-                            sort_order=(65535 + (i * 10000)),
-                            is_pinned=(
-                                True
-                                if key
-                                in [
-                                    WorkspaceUserPreference.UserPreferenceKeys.DRAFTS,
-                                    WorkspaceUserPreference.UserPreferenceKeys.YOUR_WORK,
-                                    WorkspaceUserPreference.UserPreferenceKeys.STICKIES,
-                                ]
-                                else False
-                            ),
-                        )
-                        for i, key in enumerate(create_preference_keys)
-                    ],
-                    batch_size=10,
-                    ignore_conflicts=True,
+        # Create every missing preference in one insert; the ith (from 0) gets sort_order 65535 + i * 10000.
+        WorkspaceUserPreference.objects.bulk_create(
+            [
+                WorkspaceUserPreference(
+                    key=key,
+                    user=request.user,
+                    workspace=workspace,
+                    sort_order=(65535 + (i * 10000)),
+                    is_pinned=key in pinned_keys,
                 )
+                for i, key in enumerate(missing_keys)
+            ],
+            batch_size=10,
+            ignore_conflicts=True,
+        )
 
         preferences = (
             WorkspaceUserPreference.objects.filter(user=request.user, workspace_id=workspace.id)
