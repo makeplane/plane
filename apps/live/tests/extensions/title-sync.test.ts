@@ -83,4 +83,25 @@ describe("title save on document unload", () => {
     expect(server.documents.has("page")).toBe(false);
     expect(saveTitle).toHaveBeenLastCalledWith("page", expect.objectContaining({ data: { name: "renamed" } }));
   });
+
+  it("unloads an idle document once the background title retry succeeds", async () => {
+    const saveTitle = vi.fn().mockRejectedValue(new Error("api down"));
+    getPageService.mockReturnValue({ updatePageProperties: saveTitle });
+    const ext = new TitleSyncExtension();
+    const server = new Hocuspocus({ quiet: true, extensions: [ext] });
+
+    const direct = await server.openDirectConnection("page", ctx("editor"));
+    const document = server.documents.get("page")!;
+    const manager = (ext as any).titleUpdateManagers.get("page");
+    manager.scheduleUpdate("renamed", ctx("editor"));
+    await direct.disconnect();
+    await server.unloadDocument(document);
+    expect(server.documents.has("page")).toBe(true);
+
+    // Run the pending retry the debounce timer would run
+    saveTitle.mockResolvedValue({});
+    await manager.debounceManager.flush(manager.updateTitle.bind(manager));
+
+    await vi.waitFor(() => expect(server.documents.has("page")).toBe(false));
+  });
 });

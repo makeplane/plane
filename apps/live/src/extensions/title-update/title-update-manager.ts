@@ -18,12 +18,15 @@ export class TitleUpdateManager {
   private documentName: string;
   private debounceManager: DebounceManager;
   private lastTitle: string | null = null;
+  private onSaved?: () => void;
 
   /**
    * Create a new TitleUpdateManager instance
+   * onSaved runs each time the latest pending title has been stored
    */
-  constructor(documentName: string, wait: number = 5000) {
+  constructor(documentName: string, wait: number = 5000, onSaved?: () => void) {
     this.documentName = documentName;
+    this.onSaved = onSaved;
 
     // Set up debounce manager with logging
     this.debounceManager = new DebounceManager({
@@ -66,6 +69,7 @@ export class TitleUpdateManager {
       // Clear last title only if it matches what we just updated
       if (this.lastTitle === title) {
         this.lastTitle = null;
+        this.onSaved?.();
       }
     } catch (error) {
       const appError = new AppError(error, {

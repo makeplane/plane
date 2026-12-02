@@ -26,10 +26,12 @@ export async function drainCollaborationServer(instance: Hocuspocus, timeoutMs =
   // One failed save must not abort the others: record it, skip it on later passes, and report after the drain.
   const failures = new Map<string, unknown>();
   const pendingDocuments = () => [...instance.documents.values()].filter((document) => !failures.has(document.name));
+  // A document that stays loaded after its unload (its title save failed) is retried after a growing delay.
+  const retries = new Map<string, { attempts: number; at: number }>();
   instance.closeConnections();
   while (pendingDocuments().length || instance.loadingDocuments.size || instance.unloadingDocuments.size) {
     if (Date.now() >= deadline) throw new Error(timeoutMessage);
-    const documents = pendingDocuments();
+    const documents = pendingDocuments().filter((document) => (retries.get(document.name)?.at ?? 0) <= Date.now());
     // oxlint-disable-next-line no-await-in-loop -- each pass waits for the previous one's saves
     const results = await Promise.allSettled(
       documents.map(async (document) => {
@@ -40,6 +42,10 @@ export async function drainCollaborationServer(instance: Hocuspocus, timeoutMs =
           await beforeDeadline(new Promise((resolve) => setTimeout(resolve, 10)));
         }
         await beforeDeadline(instance.unloadDocument(document));
+        if (instance.documents.get(document.name) === document) {
+          const attempts = (retries.get(document.name)?.attempts ?? 0) + 1;
+          retries.set(document.name, { attempts, at: Date.now() + Math.min(100 * 2 ** (attempts - 1), 5_000) });
+        }
       })
     );
     results.forEach((result, index) => {
