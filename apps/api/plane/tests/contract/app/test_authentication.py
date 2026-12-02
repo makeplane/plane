@@ -866,6 +866,20 @@ class TestAuthenticationThrottle:
             assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
 
     @pytest.mark.django_db
+    @pytest.mark.parametrize("path", ["/auth/reset-password/", "/auth/spaces/reset-password/"])
+    def test_reset_password_throttled(self, django_client, setup_instance, path):
+        """Reset-password POSTs share the per-IP budget, so reset tokens cannot be guessed at line rate."""
+        url = f"{path}MQ/invalid-token/"
+        with patch.object(AuthenticationThrottle, "rate", "1/minute"):
+            response = django_client.post(url, {"password": "a-Much-Stronger-Pass-2024!"}, follow=False)
+            assert response.status_code == 302
+            assert "RATE_LIMIT_EXCEEDED" not in response.url
+
+            response = django_client.post(url, {"password": "a-Much-Stronger-Pass-2024!"}, follow=False)
+            assert response.status_code == 302
+            assert "RATE_LIMIT_EXCEEDED" in response.url
+
+    @pytest.mark.django_db
     @pytest.mark.parametrize("path", ["/api/instances/admins/sign-in/", "/api/instances/admins/sign-up/"])
     def test_instance_admin_auth_throttled(self, django_client, setup_instance, path):
         """Instance-admin sign-in / sign-up share the per-IP budget and redirect to the admin app."""
