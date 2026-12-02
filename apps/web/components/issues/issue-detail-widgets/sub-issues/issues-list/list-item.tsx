@@ -91,6 +91,7 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
 
   const subIssueHelpers = subIssueHelpersByIssueId(parentIssueId);
   const subIssueCount = issue?.sub_issues_count ?? 0;
+  const isLoading = subIssueHelpers.preview_loader.includes(issueId);
 
   // derived values
   const subIssueFilters = getSubIssueFilters(parentIssueId);
@@ -128,39 +129,41 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
             <div className="flex size-5 flex-shrink-0 items-center justify-center">
               {/* disable the chevron when current issue is also the root issue*/}
               {subIssueCount > 0 && !isCurrentIssueRoot && (
-                <>
-                  {subIssueHelpers.preview_loader.includes(issue.id) ? (
-                    <div className="flex h-full w-full cursor-not-allowed items-center justify-center rounded-xs bg-layer-1 transition-all">
-                      <LinkOutline width={14} height={14} className="animate-spin" />
-                    </div>
+                <button
+                  type="button"
+                  aria-label={t("issue.display.extra.show_sub_issues")}
+                  aria-expanded={subIssueHelpers.issue_visibility.includes(issue.id)}
+                  aria-busy={isLoading}
+                  aria-disabled={isLoading}
+                  className={cn("flex h-full w-full items-center justify-center", {
+                    "cursor-not-allowed rounded-xs bg-layer-1 transition-all": isLoading,
+                    "cursor-pointer text-placeholder hover:text-tertiary": !isLoading,
+                  })}
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (isLoading) return;
+                    if (!subIssueHelpers.issue_visibility.includes(issueId)) {
+                      setSubIssueHelpers(parentIssueId, "preview_loader", issueId);
+                      await fetchSubIssues(workspaceSlug, projectId, issueId);
+                      setSubIssueHelpers(parentIssueId, "preview_loader", issueId);
+                    }
+                    setSubIssueHelpers(parentIssueId, "issue_visibility", issueId);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") e.stopPropagation();
+                  }}
+                >
+                  {isLoading ? (
+                    <LinkOutline width={14} height={14} className="animate-spin" />
                   ) : (
-                    <button
-                      type="button"
-                      aria-label={t("issue.display.extra.show_sub_issues")}
-                      aria-expanded={subIssueHelpers.issue_visibility.includes(issue.id)}
-                      className="flex h-full w-full cursor-pointer items-center justify-center text-placeholder hover:text-tertiary"
-                      onClick={async (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        if (!subIssueHelpers.issue_visibility.includes(issueId)) {
-                          setSubIssueHelpers(parentIssueId, "preview_loader", issueId);
-                          await fetchSubIssues(workspaceSlug, projectId, issueId);
-                          setSubIssueHelpers(parentIssueId, "preview_loader", issueId);
-                        }
-                        setSubIssueHelpers(parentIssueId, "issue_visibility", issueId);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") e.stopPropagation();
-                      }}
-                    >
-                      <ChevronRightOutline
-                        className={cn("size-3.5 transition-all", {
-                          "rotate-90": subIssueHelpers.issue_visibility.includes(issue.id),
-                        })}
-                      />
-                    </button>
+                    <ChevronRightOutline
+                      className={cn("size-3.5 transition-all", {
+                        "rotate-90": subIssueHelpers.issue_visibility.includes(issue.id),
+                      })}
+                    />
                   )}
-                </>
+                </button>
               )}
             </div>
 

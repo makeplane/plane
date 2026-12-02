@@ -6,8 +6,9 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { observable, runInAction } from "mobx";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EIssueServiceType } from "@plane/types";
 import type { TSubIssueOperations } from "@plane/types";
@@ -29,6 +30,8 @@ const fixture = vi.hoisted(() => ({
   toggleDeleteIssueModal: vi.fn(),
   setSubIssueHelpers: vi.fn(),
 }));
+
+const subIssueHelpers = observable({ preview_loader: [] as string[], issue_visibility: [] as string[] });
 
 const localesDirectory = path.resolve(process.cwd(), "../../packages/i18n/src/locales");
 const english = JSON.parse(readFileSync(path.join(localesDirectory, "en", "work-item.json"), "utf8")) as Record<
@@ -65,7 +68,7 @@ vi.mock("@/hooks/store/use-issue-detail", () => ({
     issue: { getIssueById: () => fixture.issue },
     subIssues: {
       filters: { getSubIssueFilters: () => undefined },
-      subIssueHelpersByIssueId: () => ({ preview_loader: [], issue_visibility: [] }),
+      subIssueHelpersByIssueId: () => subIssueHelpers,
       setSubIssueHelpers: fixture.setSubIssueHelpers,
     },
     toggleCreateIssueModal: vi.fn(),
@@ -117,6 +120,21 @@ describe("SubIssuesListItem actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     fixture.issue.sub_issues_count = 0;
+    fixture.fetchSubIssues.mockReset();
+    runInAction(() => {
+      subIssueHelpers.preview_loader = [];
+      subIssueHelpers.issue_visibility = [];
+    });
+    fixture.setSubIssueHelpers.mockImplementation(
+      (_parentId: string, key: keyof typeof subIssueHelpers, id: string) => {
+        runInAction(() => {
+          const values = subIssueHelpers[key];
+          const index = values.indexOf(id);
+          if (index === -1) values.push(id);
+          else values.splice(index, 1);
+        });
+      }
+    );
   });
 
   it("uses the dedicated unlink label and only removes the parent relation", async () => {
@@ -161,6 +179,48 @@ describe("SubIssuesListItem actions", () => {
 
     expect(fixture.fetchSubIssues).toHaveBeenCalledWith("workspace", "project-1", "child-1");
     expect(fixture.setSubIssueHelpers).toHaveBeenCalledWith("parent-1", "issue_visibility", "child-1");
+    expect(fixture.handleRedirection).not.toHaveBeenCalled();
+  });
+
+  it.each(["{Enter}", " "])("preserves focus while loading with %s and prevents duplicate requests", async (key) => {
+    fixture.issue.sub_issues_count = 1;
+    let finishLoading!: () => void;
+    fixture.fetchSubIssues.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishLoading = resolve;
+        })
+    );
+    renderItem();
+    const user = userEvent.setup();
+    const name = translate("issue.display.extra.show_sub_issues");
+    const expand = screen.getByRole("button", { name });
+
+    expand.focus();
+    await user.keyboard(key);
+
+    expect(screen.getByRole("button", { name })).toBe(expand);
+    expect(document.activeElement).toBe(expand);
+    expect(expand.getAttribute("aria-busy")).toBe("true");
+    expect(expand.getAttribute("aria-disabled")).toBe("true");
+    expect(expand.getAttribute("aria-expanded")).toBe("false");
+    await user.keyboard(key);
+    await user.click(expand);
+    expect(fixture.fetchSubIssues).toHaveBeenCalledTimes(1);
+    expect(fixture.handleRedirection).not.toHaveBeenCalled();
+
+    await act(async () => {
+      finishLoading();
+    });
+
+    expect(screen.getByRole("button", { name })).toBe(expand);
+    expect(document.activeElement).toBe(expand);
+    expect(expand.getAttribute("aria-busy")).toBe("false");
+    expect(expand.getAttribute("aria-disabled")).toBe("false");
+    expect(expand.getAttribute("aria-expanded")).toBe("true");
+    await user.keyboard(key);
+    expect(expand.getAttribute("aria-expanded")).toBe("false");
+    expect(fixture.fetchSubIssues).toHaveBeenCalledTimes(1);
     expect(fixture.handleRedirection).not.toHaveBeenCalled();
   });
 
