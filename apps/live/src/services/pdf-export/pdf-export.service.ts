@@ -9,6 +9,7 @@ import sharp from "sharp";
 import { getAllDocumentFormatsFromDocumentEditorBinaryData } from "@plane/editor/server";
 import type { PDFExportMetadata, TipTapDocument } from "@/lib/pdf";
 import { renderPlaneDocToPdfBuffer } from "@/lib/pdf";
+import { fetchPublicImage } from "@/lib/public-image-fetch";
 import { getPageService } from "@/services/page/handler";
 import type { TDocumentTypes } from "@/types";
 import {
@@ -32,6 +33,15 @@ type TipTapNode = {
   content?: TipTapNode[];
 };
 
+const isExternalUrl = (src: string) => /^https?:\/\//i.test(src);
+
+// An uploaded asset's URL comes from the API (a presigned storage URL, which may be internal by design).
+const downloadAsset = async (url: string): Promise<Buffer> => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Image fetch returned ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+};
+
 /**
  * PDF Export Service
  */
@@ -45,15 +55,16 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
     },
 
     /**
-     * Extracts image asset IDs from document content
+     * Extracts image sources (uploaded asset IDs and external URLs) from document content. Inline data needs no
+     * download.
      */
-    extractImageAssetIds: (doc: TipTapNode): string[] => {
+    extractImageSources: (doc: TipTapNode): string[] => {
       const assetIds: string[] = [];
 
       const traverse = (node: TipTapNode) => {
         if ((node.type === "imageComponent" || node.type === "image") && node.attrs?.src) {
           const src = node.attrs.src as string;
-          if (src && !src.startsWith("http") && !src.startsWith("data:")) {
+          if (src && !src.startsWith("data:")) {
             assetIds.push(src);
           }
         }
@@ -142,24 +153,28 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
       }),
 
     /**
-     * Resolves and processes images for PDF embedding
+     * Downloads images and re-encodes them as inline JPEG data for PDF embedding, keyed by their source.
+     * Uploaded assets are fetched from the URL the API resolves; external URLs only through fetchPublicImage.
      */
     processImages: (
       pageService: ReturnType<typeof getPageService>,
       workspaceSlug: string,
       projectId: string | undefined,
-      assetIds: string[],
+      sources: string[],
       requestId: string
     ): Effect.Effect<Record<string, string>> =>
       Effect.gen(function* () {
-        if (assetIds.length === 0) {
+        if (sources.length === 0) {
           return {};
         }
 
         yield* Effect.logDebug("PDF_EXPORT: Processing images", {
           requestId,
-          count: assetIds.length,
+          count: sources.length,
         });
+
+        const externalUrls = sources.filter(isExternalUrl);
+        const assetIds = sources.filter((src) => !isExternalUrl(src));
 
         // Resolve URLs first
         const resolvedUrlMap = yield* tryAsync(
@@ -175,15 +190,23 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
           () => new Map<string, string>()
         ).pipe(recoverWithDefault(new Map<string, string>()));
 
-        if (resolvedUrlMap.size === 0) {
+        const downloads: Array<[string, () => Promise<Buffer>]> = [
+          ...Array.from(resolvedUrlMap, ([assetId, url]): [string, () => Promise<Buffer>] => [
+            assetId,
+            () => downloadAsset(url),
+          ]),
+          ...externalUrls.map((url): [string, () => Promise<Buffer>] => [url, () => fetchPublicImage(url)]),
+        ];
+
+        if (downloads.length === 0) {
           return {};
         }
 
         // Process each image
-        const processSingleImage = ([assetId, url]: [string, string]) =>
+        const processSingleImage = ([assetId, download]: [string, () => Promise<Buffer>]) =>
           Effect.gen(function* () {
-            const response = yield* tryAsync(
-              () => fetch(url),
+            const imageBuffer = yield* tryAsync(
+              download,
               (cause) =>
                 new PdfImageProcessingError({
                   message: "Failed to fetch image",
@@ -192,28 +215,9 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
                 })
             );
 
-            if (!response.ok) {
-              return yield* Effect.fail(
-                new PdfImageProcessingError({
-                  message: `Image fetch returned ${response.status}`,
-                  assetId,
-                })
-              );
-            }
-
-            const arrayBuffer = yield* tryAsync(
-              () => response.arrayBuffer(),
-              (cause) =>
-                new PdfImageProcessingError({
-                  message: "Failed to read image body",
-                  assetId,
-                  cause,
-                })
-            );
-
             const processedBuffer = yield* tryAsync(
               () =>
-                sharp(Buffer.from(arrayBuffer))
+                sharp(imageBuffer)
                   .rotate()
                   .flatten({ background: { r: 255, g: 255, b: 255 } })
                   .resize(IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, { fit: "inside", withoutEnlargement: true })
@@ -244,8 +248,7 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
             Effect.catchAll(() => Effect.succeed(null as readonly [string, string] | null))
           );
 
-        const entries = Array.from(resolvedUrlMap.entries());
-        const pairs = yield* Effect.forEach(entries, processSingleImage, {
+        const pairs = yield* Effect.forEach(downloads, processSingleImage, {
           concurrency: IMAGE_CONCURRENCY,
         });
 
@@ -326,19 +329,19 @@ export const exportToPdf = (
     // Fetch content
     const content = yield* service.fetchPageContent(pageService, pageId, requestId);
 
-    // Extract image asset IDs
-    const imageAssetIds = service.extractImageAssetIds(content.contentJSON as TipTapNode);
+    // Extract image sources
+    const imageSources = service.extractImageSources(content.contentJSON as TipTapNode);
 
     // Fetch user mentions
     let metadata = yield* service.fetchUserMentions(pageService, pageId, requestId);
 
     // Process images if needed
-    if (!noAssets && imageAssetIds.length > 0) {
+    if (!noAssets && imageSources.length > 0) {
       const resolvedImages = yield* service.processImages(
         pageService,
         workspaceSlug,
         projectId,
-        imageAssetIds,
+        imageSources,
         requestId
       );
       metadata = { ...metadata, resolvedImageUrls: resolvedImages };

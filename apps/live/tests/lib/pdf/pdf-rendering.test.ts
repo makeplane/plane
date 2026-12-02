@@ -4,8 +4,11 @@
  * See the LICENSE file for details.
  */
 
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { describe, it, expect } from "vitest";
 import { PDFParse } from "pdf-parse";
+import sharp from "sharp";
 import { renderPlaneDocToPdfBuffer } from "@/lib/pdf";
 import type { TipTapDocument, PDFExportMetadata } from "@/lib/pdf";
 
@@ -727,6 +730,51 @@ describe("PDF Rendering Integration", () => {
       const text = await extractPdfText(buffer);
 
       expect(text).toContain("Text after image");
+    });
+  });
+
+  describe("image sources", () => {
+    // Counts the requests the renderer makes while drawing a document.
+    const renderCountingRequests = async (
+      buildDoc: (url: string) => TipTapDocument,
+      metadata?: (url: string) => PDFExportMetadata
+    ) => {
+      let requests = 0;
+      const server = createServer((_req, res) => {
+        requests += 1;
+        res.end();
+      });
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+      const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/a.png`;
+      try {
+        const buffer = await renderPlaneDocToPdfBuffer(buildDoc(url), { metadata: metadata?.(url) });
+        return { requests, text: await extractPdfText(buffer) };
+      } finally {
+        await new Promise((resolve) => server.close(resolve));
+      }
+    };
+
+    it.each(["image", "imageComponent"])("never fetches a URL from a %s node", async (type) => {
+      const { requests, text } = await renderCountingRequests((src) => ({
+        type: "doc",
+        content: [{ type, attrs: { src } }],
+      }));
+
+      expect(requests).toBe(0);
+      expect(text).toContain("[Image");
+    });
+
+    it("draws an image node from the data the export resolved for its source", async () => {
+      const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#f00" } })
+        .png()
+        .toBuffer();
+      const { requests, text } = await renderCountingRequests(
+        (src) => ({ type: "doc", content: [{ type: "image", attrs: { src } }] }),
+        (src) => ({ resolvedImageUrls: { [src]: `data:image/png;base64,${png.toString("base64")}` } })
+      );
+
+      expect(requests).toBe(0);
+      expect(text).not.toContain("[Image");
     });
   });
 });
