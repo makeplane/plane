@@ -88,3 +88,12 @@ class TestTitleRichFilter:
             "Login backlog",
             "Unrelated",
         }
+
+    def test_empty_title_does_not_filter_or_widen_or_group(self, title_issues):
+        """Verify an empty title leaf is ignored alone and does not swallow sibling OR conditions."""
+        all_titles = set(title_issues.values_list("name", flat=True))
+        assert filtered_titles(title_issues, {"name__icontains": ""}) == all_titles
+        assert filtered_titles(
+            title_issues,
+            {"or": [{"name__icontains": ""}, {"name__icontains": "screen"}]},
+        ) == {"login screen"}
