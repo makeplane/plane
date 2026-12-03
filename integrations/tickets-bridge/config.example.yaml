@@ -1,0 +1,79 @@
+# Configuración del sistema de tickets.
+# Copiá este archivo como config.yaml y adaptalo: todo lo que el equipo quiera
+# personalizar está acá, sin tocar código.
+
+# El "slug" del workspace: lo ves en la URL de Plane, ej. http://servidor/tienda-negocio/
+workspace_slug: tienda-negocio
+
+project:
+  name: Tickets
+  identifier: TCK # los tickets se numeran TCK-1, TCK-2, ...
+  description: Pedidos internos entre Desarrollo, Atención al cliente y Marketing
+  # Estados extra que se crean además de los que Plane trae por defecto
+  # (Backlog, Todo, In Progress, Done, Cancelled).
+  states:
+    - { name: Esperando respuesta, group: started, color: "#f59e0b" }
+    - { name: En revisión, group: started, color: "#8b5cf6" }
+
+# Equipos. Cada uno se representa con una etiqueta en el proyecto, así cada
+# equipo tiene su vista filtrada. Los emails deben coincidir con las cuentas de Plane.
+teams:
+  - key: dev
+    name: Desarrollo
+    label: "Equipo: Desarrollo"
+    color: "#3b82f6"
+    description: Web, tienda online, integraciones, bugs y datos.
+    members:
+      - { email: dev1@tiendanegocio.com, skills: [backend, integraciones, datos], max_open: 8 }
+      - { email: dev2@tiendanegocio.com, skills: [frontend, web, diseño], max_open: 8 }
+      - { email: dev3@tiendanegocio.com, skills: [backend, infraestructura], max_open: 6 }
+
+  - key: atencion
+    name: Atención al cliente
+    label: "Equipo: Atención al cliente"
+    color: "#10b981"
+    description: Reclamos, devoluciones, consultas de clientes y pedidos.
+    members:
+      - { email: atc1@tiendanegocio.com, skills: [reclamos, devoluciones], max_open: 10 }
+      - { email: atc2@tiendanegocio.com, skills: [pedidos, envíos], max_open: 10 }
+      - { email: atc3@tiendanegocio.com, skills: [reclamos, pedidos], max_open: 10 }
+
+  - key: marketing
+    name: Marketing
+    label: "Equipo: Marketing"
+    color: "#ec4899"
+    description: Campañas, redes sociales, contenido, banners y promociones.
+    members:
+      - { email: mkt1@tiendanegocio.com, skills: [campañas, email, promociones], max_open: 8 }
+      - { email: mkt2@tiendanegocio.com, skills: [redes, contenido, diseño], max_open: 8 }
+
+# Tipo de pedido, también como etiqueta.
+categories:
+  - { key: bug, label: "Tipo: Error", color: "#ef4444", description: Algo que funcionaba y dejó de funcionar. }
+  - { key: pedido, label: "Tipo: Pedido", color: "#6366f1", description: Algo nuevo o un cambio que alguien necesita. }
+  - { key: consulta, label: "Tipo: Consulta", color: "#a3a3a3", description: Una pregunta o pedido de información. }
+  - { key: contenido, label: "Tipo: Contenido", color: "#f97316", description: Textos, imágenes, banners o publicaciones. }
+
+# Reglas por palabras clave. Funcionan siempre, con o sin IA.
+# La primera regla que coincide decide equipo y tipo; la prioridad queda en la más alta.
+rules:
+  - { keywords: [caído, caida, no anda, no funciona, error 500, urgente], priority: urgent, category: bug }
+  - { keywords: [web, página, checkout, carrito, login, api, bug, error], team: dev, category: bug }
+  - { keywords: [cliente, reclamo, devolución, envío, pedido], team: atencion }
+  - { keywords: [campaña, banner, instagram, redes, newsletter, promo], team: marketing, category: contenido }
+
+default_team: atencion # si nada coincide
+default_priority: medium
+auto_assign: true # asigna a la persona del equipo con menos carga y mejores habilidades
+comment_on_triage: true # deja un comentario explicando la decisión
+
+notifications:
+  kind: none # none | slack | discord | google_chat | mattermost (la URL va en CHAT_WEBHOOK_URL)
+  notify_on: [created, urgent, completed]
+
+ai:
+  enabled: true # sin ANTHROPIC_API_KEY se usa solo las reglas
+  model: claude-opus-5-5
+  effort: low # low alcanza para clasificar; subilo si ves malas decisiones
+  extra_instructions: |
+    Los pedidos sobre stock o precios de productos van a Atención al cliente.
