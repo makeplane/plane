@@ -1,0 +1,73 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""avisa de los tickets que nadie empezó."""
+
+from __future__ import annotations
+
+import html
+import logging
+from datetime import datetime
+from typing import TYPE_CHECKING, Any
+
+from .config import FORGOTTEN_LABEL
+from .store import Ticket
+from .worktime import human_hours, is_working, local, work_hours_between
+
+if TYPE_CHECKING:
+    from .service import TicketService
+
+logger = logging.getLogger(__name__)
+
+
+def check(service: TicketService, items: list[dict[str, Any]]) -> int:
+    """revisa los tickets abiertos y devuelve cuántos avisos mandó."""
+    config, now = service.config, service.now()
+    if not config.reminders or not is_working(config.work_hours, now):
+        return 0
+    sent = 0
+    for item in items:
+        ticket = service.store.ticket(str(item["id"]))
+        steps = config.reminders.get(item.get("priority") or "none")
+        if ticket is None or steps is None or ticket.started_at or ticket.closed:
+            continue
+        waited = work_hours_between(config.work_hours, ticket.created_at, now)
+        level = 2 if steps.again is not None and waited >= steps.again else 1 if waited >= steps.first else 0
+        if level <= ticket.reminders:
+            continue
+        _send(service, item, ticket, level, waited, now)
+        service.store.update_ticket(ticket.id, reminders=level)
+        sent += 1
+    return sent
+
+
+def _send(
+    service: TicketService, item: dict[str, Any], ticket: Ticket, level: int, waited: float, now: datetime
+) -> None:
+    from .service import PRIORITY_LABELS
+
+    ctx, config = service.context(), service.config
+    waiting = human_hours(config.work_hours, waited)
+    priority = PRIORITY_LABELS[item.get("priority") or "none"].lower()
+    service.plane.add_comment(
+        ctx.project_id,
+        ticket.id,
+        f"<p>⏰ Este ticket de prioridad {priority} lleva {waiting} de trabajo sin que nadie lo empiece. "
+        "Si ya lo estás viendo, pasalo a un estado en curso.</p>",
+    )
+    # la etiqueta es lo que hace que plane le avise al responsable
+    service.add_alert(item, FORGOTTEN_LABEL)
+    if level == 2 or not item.get("assignees"):
+        today = local(config.work_hours, now).date()
+        team = config.team(ticket.final_team)
+        emails = [member.email.lower() for member in team.members if not member.is_away(today)]
+        service.create_own_ticket(
+            f"⏰ {service.short_ref(ticket)} necesita que alguien de {team.name} lo tome",
+            f"<p>{service.link(ticket)}: {html.escape(ticket.name)}</p><p>Es de prioridad {priority} y lleva {waiting} "
+            "de trabajo sin que nadie lo empiece. El que lo toma se lo asigna y lo pasa a un estado en curso.</p>",
+            [ctx.user_ids_by_email[email] for email in emails if email in ctx.user_ids_by_email],
+            closed=True,
+        )
+    service.notifier.send(f"⏰ Sin empezar hace {waiting}: {service.ticket_ref(item)} {item.get('name', '')}")
+    logger.info("Reminder %s for %s", level, ticket.id)

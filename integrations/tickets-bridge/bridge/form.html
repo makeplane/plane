@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --fondo: light-dark(#f4f5f7, #15171c);
+        --tarjeta: light-dark(#ffffff, #1e2128);
+        --texto: light-dark(#1b1e25, #eceef2);
+        --suave: light-dark(#5b6270, #a2a9b8);
+        --borde: light-dark(#c9ced8, #434956);
+        --acento: light-dark(#1f5fd6, #7aa7ff);
+        --sobre-acento: light-dark(#ffffff, #10131a);
+        --error: light-dark(#b3261e, #ff9b93);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: clamp(1rem, 5vw, 4rem) 1rem;
+        background: var(--fondo);
+        color: var(--texto);
+        font: 1rem/1.5 system-ui, sans-serif;
+      }
+      main {
+        max-width: 34rem;
+        margin: auto;
+        padding: clamp(1.25rem, 5vw, 2.25rem);
+        background: var(--tarjeta);
+        border-radius: 14px;
+      }
+      h1 { margin: 0 0 1.5rem; font-size: 1.6rem; line-height: 1.2; }
+      label { display: block; margin-bottom: 1.25rem; font-weight: 600; }
+      small { display: block; font-size: 0.9rem; font-weight: 400; color: var(--suave); }
+      input, select, textarea {
+        display: block;
+        width: 100%;
+        margin-top: 0.4rem;
+        padding: 0.7rem 0.8rem;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: var(--fondo);
+        color: inherit;
+        font: inherit;
+        font-weight: 400;
+      }
+      textarea { min-height: 8rem; resize: vertical; }
+      button {
+        width: 100%;
+        padding: 0.8rem;
+        border: 0;
+        border-radius: 8px;
+        background: var(--acento);
+        color: var(--sobre-acento);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.6; cursor: progress; }
+      :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+      a { color: var(--acento); }
+      #error { color: var(--error); font-weight: 600; }
+      #error:empty { display: none; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form id="formulario">
+        <h1>{{title}}</h1>
+        <label>
+          ¿Quién sos?
+          <select name="person" required>
+            <option value="">Elegí tu nombre</option>
+            {{people}}
+          </select>
+        </label>
+        <label>
+          Contalo en una línea
+          <small>Por ejemplo: el checkout no deja pagar con tarjeta</small>
+          <input name="title" required minlength="3" maxlength="200" autocomplete="off" />
+        </label>
+        <label>
+          Más detalles
+          <small>Opcional. Dónde pasa, a qué cliente o pedido, qué probaste</small>
+          <textarea name="details" maxlength="5000"></textarea>
+        </label>
+        <label>
+          ¿Para cuándo?
+          <small>Opcional</small>
+          <input name="due" type="date" />
+        </label>
+        <p id="error" role="alert"></p>
+        <button>Enviar pedido</button>
+      </form>
+      <section id="listo" hidden>
+        <h1 tabindex="-1">Listo, tu pedido es el <span id="numero"></span></h1>
+        <p>Ya le llegó al sistema, que lo pasa al equipo que corresponde. <a id="ver">Ver el ticket</a></p>
+        <button type="button" id="otro">Hacer otro pedido</button>
+      </section>
+    </main>
+    <script>
+      const formulario = document.getElementById("formulario");
+      const listo = document.getElementById("listo");
+      const error = document.getElementById("error");
+      const boton = formulario.querySelector("button");
+      const persona = formulario.elements.person;
+      // recuerda quién sos en esta computadora
+      persona.value = localStorage.getItem("persona") ?? "";
+      if (persona.selectedIndex < 0) persona.value = "";
+
+      formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        error.textContent = "";
+        boton.disabled = true;
+        const datos = Object.fromEntries(new FormData(formulario));
+        datos.due ||= null;
+        try {
+          const respuesta = await fetch("/pedidos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(datos),
+          });
+          if (!respuesta.ok) throw new Error();
+          const ticket = await respuesta.json();
+          localStorage.setItem("persona", datos.person);
+          document.getElementById("numero").textContent = ticket.ref;
+          document.getElementById("ver").href = ticket.url;
+          formulario.hidden = true;
+          listo.hidden = false;
+          listo.querySelector("h1").focus();
+        } catch {
+          error.textContent = "No se pudo enviar. Lo que escribiste sigue acá: probá de nuevo en un minuto.";
+        } finally {
+          boton.disabled = false;
+        }
+      });
+
+      document.getElementById("otro").addEventListener("click", () => {
+        for (const campo of ["title", "details", "due"]) formulario.elements[campo].value = "";
+        listo.hidden = true;
+        formulario.hidden = false;
+        formulario.elements.title.focus();
+      });
+    </script>
+  </body>
+</html>

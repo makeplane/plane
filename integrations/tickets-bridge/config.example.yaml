@@ -21,6 +21,8 @@ project:
 #   - skills: en qué es buena. Tienen que escribirse igual que en las reglas (punto 5).
 #   - max_open: con cuántos tickets abiertos deja de recibir nuevos.
 #   - max_difficulty: hasta qué dificultad recibe, de 1 a 5 (si no se pone, 5).
+#   - away: días en los que no recibe, por ejemplo
+#     away: [{ from: 2027-01-10, to: 2027-01-20 }]
 teams:
   - key: dev
     name: Desarrollo
@@ -52,31 +54,38 @@ teams:
       - { email: mkt2@tiendanegocio.com, skills: [redes, contenido, diseño], max_open: 8 }
 
 # tiempo estimado de resolución, también como etiqueta: cuánto trabajo lleva el
-# ticket. Van de menor a mayor.
+# ticket. Van de menor a mayor. "hours" son las horas de trabajo que representa (un día de 9
+# horas) y sirve para comparar con lo que tardó de verdad.
 estimates:
   - key: 1h
     name: 1 hora
     label: "Tiempo: 1 hora"
+    hours: 1
     description: "Algo puntual: una respuesta, un acceso, un texto."
   - key: 4h
     name: 4 horas
     label: "Tiempo: 4 horas"
+    hours: 4
     description: "Media jornada: una revisión o un cambio chico."
   - key: 1d
     name: 1 día
     label: "Tiempo: 1 día"
+    hours: 9
     description: "Un error común o una pieza de contenido."
   - key: 3d
     name: 3 días
     label: "Tiempo: 3 días"
+    hours: 27
     description: "Un pedido con varias partes."
   - key: 1s
     name: 1 semana
     label: "Tiempo: 1 semana"
+    hours: 45
     description: "Una integración, una campaña o una sección nueva."
   - key: 2s
     name: 2 semanas o más
     label: "Tiempo: 2 semanas o más"
+    hours: 90
     description: "Un proyecto: conviene dividirlo en tickets más chicos."
 
 # dificultad, también como etiqueta: cuánto hay que saber para resolverlo, no
@@ -244,3 +253,54 @@ ai:
   effort: low # low alcanza para clasificar; subilo si ves malas decisiones
   extra_instructions: |
     Los pedidos sobre stock o precios de productos van a Atención al cliente.
+
+# horario de la oficina. Las alertas y los tiempos del resumen cuentan solo estas horas.
+work_hours:
+  timezone: America/Argentina/Buenos_Aires
+  days: [1, 2, 3, 4, 5] # 1 es lunes, 7 es domingo
+  from: "09:00"
+  to: "18:00"
+
+# preguntas para los tickets que llegan con pocos datos. "unless" son palabras que, si ya
+# están en el ticket, hacen innecesaria la pregunta. Para desactivarlo, borrá este bloque.
+missing_info:
+  - categories: [bug]
+    max_words: 15 # con más palabras se considera que ya está explicado
+    questions:
+      - ask: ¿En qué página o pantalla pasa?
+        unless: [checkout, carrito, login, inicio de sesión, inicio, menú, producto, categoría, backoffice, http, https]
+      - ask: ¿A quién le pasa? Si es un cliente, pasá el número o el email.
+        unless: [cliente, a todos, todos los clientes, nadie puede, a mí]
+      - ask: ¿Tenés una captura de pantalla o el texto del error?
+        unless: [captura, adjunto, foto]
+        unless_image: true
+
+# avisa si un ticket nuevo parece el mismo problema que otro abierto hace pocos días, y se lo
+# da a la misma persona. Para desactivarlo, borrá este bloque.
+duplicates:
+  categories: [bug]
+  days: 3
+  similarity: 0.5 # de 0 a 1. Subilo si marca repetidos que no lo son
+  same_assignee: true
+
+# alertas de tickets que nadie empezó, en horas laborales y según la prioridad. "first" avisa al
+# responsable y "again" a todo el equipo. Las prioridades que no están no tienen alerta.
+reminders:
+  urgent: { first: 2, again: 4 }
+  high: { first: 9, again: 18 } # un día y dos días de 9 horas
+
+# resumen de la semana. Se publica como un ticket ya terminado y también va al chat, si hay.
+weekly_report:
+  day: 1 # 1 es lunes
+  at: "09:00"
+  to: [] # emails de quienes lo reciben
+
+# cuando las personas corrigen el equipo o el tipo de varios tickets, propone agregar la palabra
+# que tienen en común. Nunca la agrega sola: alguien tiene que aceptarla.
+learning:
+  min_tickets: 2 # en cuántos tickets corregidos tiene que aparecer
+  reviewer: null # email de quien acepta o rechaza
+
+# formulario para pedir algo sin entrar a Plane: http://servidor:8090/
+form:
+  title: ¿Qué necesitás?

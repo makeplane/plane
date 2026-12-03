@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
+from datetime import date
 
 from .config import Team
 from .keywords import normalize
@@ -23,16 +24,19 @@ class Candidate:
     skill_matches: int
 
 
+def ref_id(value: object) -> str:
+    """plane a veces manda solo el id y a veces el objeto entero."""
+    return str(value.get("id") if isinstance(value, dict) else value)
+
+
 def count_open_by_assignee(work_items: list[dict], state_groups: dict[str, str]) -> Counter[str]:
     """cuenta los tickets sin terminar de cada persona, por id."""
     counts: Counter[str] = Counter()
     for item in work_items:
-        state = item.get("state")
-        state_id = state.get("id") if isinstance(state, dict) else state
-        if state_groups.get(str(state_id), "backlog") not in OPEN_GROUPS:
+        if state_groups.get(ref_id(item.get("state")), "backlog") not in OPEN_GROUPS:
             continue
         for assignee in item.get("assignees") or []:
-            counts[str(assignee.get("id") if isinstance(assignee, dict) else assignee)] += 1
+            counts[ref_id(assignee)] += 1
     return counts
 
 
@@ -42,12 +46,13 @@ def pick_assignee(
     user_ids_by_email: dict[str, str],
     open_counts: Counter[str],
     difficulty: int | None = None,
+    today: date | None = None,
 ) -> Candidate | None:
     wanted = {normalize(s) for s in skills}
     candidates: list[Candidate] = []
     for member in team.members:
         user_id = user_ids_by_email.get(member.email.lower())
-        if not user_id:
+        if not user_id or (today and member.is_away(today)):
             continue
         open_count = open_counts.get(user_id, 0)
         if open_count >= member.max_open:

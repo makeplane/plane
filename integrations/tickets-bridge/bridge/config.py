@@ -12,13 +12,38 @@ palabra clave y avisos. las claves secretas vienen de variables de entorno.
 from __future__ import annotations
 
 import os
+from datetime import date, time
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Any, Literal
+from zoneinfo import ZoneInfo
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
 Priority = Literal["urgent", "high", "medium", "low", "none"]
+
+
+def _clock(value: Any) -> Any:
+    # sin comillas, yaml lee 18:00 como el número 1080 (los minutos desde la medianoche)
+    return time(value // 60, value % 60) if isinstance(value, int) and 0 <= value < 24 * 60 else value
+
+
+ClockTime = Annotated[time, BeforeValidator(_clock)]
+
+
+class Absence(BaseModel):
+    """días en los que una persona no recibe tickets, con el primero y el último incluidos."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    start: date = Field(alias="from")
+    end: date = Field(alias="to")
+
+    @model_validator(mode="after")
+    def _check_order(self) -> Absence:
+        if self.end < self.start:
+            raise ValueError(f"absence ends ({self.end}) before it starts ({self.start})")
+        return self
 
 
 class Member(BaseModel):
@@ -28,6 +53,10 @@ class Member(BaseModel):
     max_open: int = 8
     # dificultad máxima (1 a 5) que recibe automáticamente
     max_difficulty: int = Field(default=5, ge=1, le=5)
+    away: list[Absence] = Field(default_factory=list)
+
+    def is_away(self, day: date) -> bool:
+        return any(absence.start <= day <= absence.end for absence in self.away)
 
 
 class Team(BaseModel):
@@ -60,6 +89,8 @@ class Estimate(BaseModel):
     label: str
     color: str = "#14b8a6"
     description: str = ""
+    # horas de trabajo que representa, para comparar con lo que tardó de verdad en el resumen semanal
+    hours: float | None = Field(default=None, gt=0)
 
 
 class Difficulty(BaseModel):
@@ -115,6 +146,101 @@ class Notifications(BaseModel):
     notify_on: list[Literal["created", "urgent", "completed"]] = Field(default_factory=lambda: ["created", "urgent"])
 
 
+class WorkHours(BaseModel):
+    """horario de la oficina: las alertas y los tiempos del resumen cuentan solo estas horas."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    timezone: str = "America/Argentina/Buenos_Aires"
+    # 1 es lunes y 7 es domingo
+    days: list[int] = Field(default_factory=lambda: [1, 2, 3, 4, 5], min_length=1)
+    start: ClockTime = Field(default=time(9), alias="from")
+    end: ClockTime = Field(default=time(18), alias="to")
+
+    @model_validator(mode="after")
+    def _check_values(self) -> WorkHours:
+        if self.end <= self.start:
+            raise ValueError("work_hours must end after they start")
+        if not set(self.days) <= set(range(1, 8)):
+            raise ValueError("work_hours days go from 1 (monday) to 7 (sunday)")
+        ZoneInfo(self.timezone)
+        return self
+
+
+class AlertLabel(BaseModel):
+    label: str
+    color: str
+    description: str
+
+
+# plane no avisa los comentarios que entran por su api, pero sí los cambios de etiquetas.
+# por eso cada alerta pone además una etiqueta, que se saca sola cuando alguien empieza el ticket.
+MISSING_INFO_LABEL = AlertLabel(label="Faltan datos", color="#f59e0b", description="Hay preguntas en los comentarios.")
+FORGOTTEN_LABEL = AlertLabel(label="Sin atender", color="#dc2626", description="Lleva demasiado tiempo sin empezar.")
+
+
+class Question(BaseModel):
+    ask: str
+    # si el ticket ya tiene alguna de estas palabras, no hace falta preguntar
+    unless: list[str] = Field(default_factory=list)
+    # una imagen en la descripción también la responde
+    unless_image: bool = False
+
+
+class MissingInfo(BaseModel):
+    """preguntas para los tickets que llegan con pocos datos."""
+
+    categories: list[str]
+    # con más palabras que estas se considera que el ticket ya está explicado
+    max_words: int = 15
+    questions: list[Question]
+
+
+class Duplicates(BaseModel):
+    """avisa si un ticket nuevo parece el mismo problema que otro abierto hace poco."""
+
+    categories: list[str]
+    days: int = Field(default=3, ge=1)
+    # de 0 a 1: cuánto se tienen que parecer
+    similarity: float = Field(default=0.5, gt=0, le=1)
+    # lo recibe la misma persona que ya está con el primero
+    same_assignee: bool = True
+
+
+class ReminderSteps(BaseModel):
+    """horas laborales sin empezar: con ``first`` avisa al responsable y con ``again`` a todo el equipo."""
+
+    first: float = Field(gt=0)
+    again: float | None = None
+
+    @model_validator(mode="after")
+    def _check_order(self) -> ReminderSteps:
+        if self.again is not None and self.again <= self.first:
+            raise ValueError("reminder 'again' must be greater than 'first'")
+        return self
+
+
+class WeeklyReport(BaseModel):
+    # 1 es lunes y 7 es domingo
+    day: int = Field(default=1, ge=1, le=7)
+    at: ClockTime = time(9)
+    # emails de quienes lo reciben
+    to: list[str] = Field(default_factory=list)
+
+
+class Learning(BaseModel):
+    """propone palabras nuevas cuando las personas corrigen el equipo o el tipo de varios tickets."""
+
+    # en cuántos tickets corregidos tiene que aparecer una palabra para proponerla
+    min_tickets: int = Field(default=2, ge=2)
+    # email de quien acepta o rechaza las propuestas
+    reviewer: str | None = None
+
+
+class FormConfig(BaseModel):
+    title: str = "¿Qué necesitás?"
+
+
 class AIConfig(BaseModel):
     enabled: bool = True
     model: str = "claude-opus-5-5"
@@ -141,6 +267,14 @@ class BridgeConfig(BaseModel):
     comment_on_triage: bool = True
     notifications: Notifications = Field(default_factory=Notifications)
     ai: AIConfig = Field(default_factory=AIConfig)
+    work_hours: WorkHours = Field(default_factory=WorkHours)
+    # cada una de estas funciones está apagada si su bloque no está en el yaml
+    missing_info: list[MissingInfo] = Field(default_factory=list)
+    duplicates: Duplicates | None = None
+    reminders: dict[Priority, ReminderSteps] = Field(default_factory=dict)
+    weekly_report: WeeklyReport | None = None
+    learning: Learning | None = None
+    form: FormConfig | None = None
 
     @model_validator(mode="after")
     def _check_references(self) -> BridgeConfig:
@@ -155,6 +289,10 @@ class BridgeConfig(BaseModel):
                 raise ValueError(f"rule references unknown team '{rule.team}'")
             if rule.category and rule.category not in category_keys:
                 raise ValueError(f"rule references unknown category '{rule.category}'")
+        for block in [*self.missing_info, *([self.duplicates] if self.duplicates else [])]:
+            for key in block.categories:
+                if key not in category_keys:
+                    raise ValueError(f"unknown category '{key}'")
         estimate_keys = {e.key for e in self.estimates}
         if len(estimate_keys) != len(self.estimates):
             raise ValueError("estimate keys must be unique")
@@ -175,6 +313,11 @@ class BridgeConfig(BaseModel):
             if level is not None and level not in levels:
                 raise ValueError(f"unknown difficulty '{level}'")
         return self
+
+    @property
+    def alert_labels(self) -> list[AlertLabel]:
+        used = [(self.missing_info, MISSING_INFO_LABEL), (self.reminders, FORGOTTEN_LABEL)]
+        return [label for feature, label in used if feature]
 
     def team(self, key: str) -> Team:
         return next(t for t in self.teams if t.key == key)
@@ -197,6 +340,8 @@ class Settings(BaseModel):
     webhook_secret: str = ""
     chat_webhook_url: str = ""
     config_path: str = "config.yaml"
+    # la memoria del servicio: qué decidió en cada ticket y qué palabras aprendió
+    db_path: str = "bridge.db"
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -206,6 +351,7 @@ class Settings(BaseModel):
             webhook_secret=os.environ.get("PLANE_WEBHOOK_SECRET", ""),
             chat_webhook_url=os.environ.get("CHAT_WEBHOOK_URL", ""),
             config_path=os.environ.get("BRIDGE_CONFIG", "config.yaml"),
+            db_path=os.environ.get("BRIDGE_DB", "bridge.db"),
         )
 
 

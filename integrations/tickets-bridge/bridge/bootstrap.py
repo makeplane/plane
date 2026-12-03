@@ -37,7 +37,7 @@ def bootstrap(config: BridgeConfig, plane: PlaneClient, log=print) -> str:
     existing_labels = {l["name"].lower() for l in plane.list_labels(project_id)}
     wanted_labels = [(t.label, t.color, f"Equipo {t.name}") for t in config.teams] + [
         (option.label, option.color, option.description)
-        for option in [*config.categories, *config.estimates, *config.difficulties]
+        for option in [*config.categories, *config.estimates, *config.difficulties, *config.alert_labels]
     ]
     for name, color, description in wanted_labels:
         if name.lower() not in existing_labels:

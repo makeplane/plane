@@ -9,14 +9,18 @@ from __future__ import annotations
 import json
 import logging
 import os
+import threading
+from contextlib import asynccontextmanager
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 
+from . import form, jobs
 from .config import Settings, load_config
 from .notifier import ChatNotifier
 from .plane_client import PlaneClient
 from .service import TicketService
 from .signature import verify_signature
+from .store import Store
 from .triage import ClaudeTriageModel
 
 logger = logging.getLogger("bridge")
@@ -34,19 +38,36 @@ def build_service(settings: Settings) -> TicketService:
     if config.ai.enabled and model is None:
         logger.warning("AI triage enabled in config but no Anthropic credentials found; using rules only")
     return TicketService(
-        config, plane, notifier, model, plane_web_url=os.environ.get("PLANE_WEB_URL", settings.plane_base_url)
+        config,
+        plane,
+        notifier,
+        model,
+        plane_web_url=os.environ.get("PLANE_WEB_URL", settings.plane_base_url),
+        store=Store(settings.db_path),
     )
 
 
 def create_app(service: TicketService | None = None, settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
-    app = FastAPI(title="Tickets bridge")
     state: dict[str, TicketService] = {}
+    building = threading.Lock()
 
     def get_service() -> TicketService:
-        if "service" not in state:
-            state["service"] = service or build_service(settings)
-        return state["service"]
+        with building:
+            if "service" not in state:
+                state["service"] = service or build_service(settings)
+            return state["service"]
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        stop = threading.Event()
+        threading.Thread(target=jobs.run_forever, args=(get_service, stop), daemon=True).start()
+        yield
+        stop.set()
+
+    # sin las páginas de documentación: este puerto lo ve toda la oficina
+    app = FastAPI(title="Tickets bridge", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.include_router(form.router(get_service))
 
     def process(payload: dict) -> None:
         try:

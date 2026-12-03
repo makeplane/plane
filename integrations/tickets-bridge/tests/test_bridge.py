@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import httpx
 import pytest
@@ -13,35 +12,13 @@ from fastapi.testclient import TestClient
 
 from bridge.app import create_app
 from bridge.bootstrap import bootstrap
-from bridge.config import BridgeConfig, Settings, load_config
+from bridge.config import BridgeConfig, Settings
 from bridge.keywords import find_keywords
 from bridge.notifier import ChatNotifier
 from bridge.plane_client import PlaneClient, PlaneError
 from bridge.service import TicketService
 from bridge.signature import sign, verify_signature
 from bridge.triage import AITriage, triage, triage_with_rules
-
-from .fake_plane import FakePlane
-
-EXAMPLE_CONFIG = Path(__file__).resolve().parent.parent / "config.example.yaml"
-
-
-@pytest.fixture
-def config() -> BridgeConfig:
-    cfg = load_config(EXAMPLE_CONFIG)
-    cfg.workspace_slug = "tienda"
-    return cfg
-
-
-@pytest.fixture
-def plane(config: BridgeConfig) -> FakePlane:
-    emails = [m.email for t in config.teams for m in t.members]
-    return FakePlane(slug="tienda", members=emails)
-
-
-@pytest.fixture
-def client(plane: FakePlane) -> PlaneClient:
-    return PlaneClient("http://plane.local", "test-key", "tienda", transport=plane.transport)
 
 
 class RecordingNotifier(ChatNotifier):
@@ -336,6 +313,7 @@ def test_new_ticket_is_triaged_assigned_and_announced(config, plane, client):
         "Tipo: Error",
         "Tiempo: 1 día",
         "Dificultad: 3",
+        "Faltan datos",
     }
     assert item["priority"] == "urgent"
     # dev1 tiene 3 tickets abiertos, así que se elige a alguien de dev con menos
@@ -450,7 +428,7 @@ def test_pagination_is_followed(config, plane, client):
     plane.page_size = 2
     project_id = bootstrap(config, client, log=lambda _: None)
     assert len(client.list_labels(project_id)) == len(
-        config.teams + config.categories + config.estimates + config.difficulties
+        config.teams + config.categories + config.estimates + config.difficulties + config.alert_labels
     )
 
 
