@@ -620,6 +620,7 @@ class IssueVotePublicViewSet(BaseViewSet):
                 return (
                     super()
                     .get_queryset()
+                    .select_related("actor")
                     .filter(issue_id=self.kwargs.get("issue_id"))
                     .filter(workspace_id=project_deploy_board.workspace_id)
                     .filter(project_id=project_deploy_board.project_id)
