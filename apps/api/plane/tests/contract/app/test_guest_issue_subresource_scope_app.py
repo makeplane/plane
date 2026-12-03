@@ -14,6 +14,7 @@ Admins, members, unrestricted guests and the guest's own issues (including
 archived ones) are unaffected.
 """
 
+from unittest import mock
 from uuid import uuid4
 
 import pytest
@@ -25,6 +26,7 @@ from plane.db.models import (
     FileAsset,
     Issue,
     IssueComment,
+    IssueReaction,
     Project,
     ProjectMember,
     User,
@@ -39,6 +41,7 @@ COMMENT_DETAIL_URL = "/api/workspaces/{slug}/projects/{project_id}/issues/{issue
 REACTION_URL = "/api/workspaces/{slug}/projects/{project_id}/comments/{comment_id}/reactions/"
 REACTION_DETAIL_URL = "/api/workspaces/{slug}/projects/{project_id}/comments/{comment_id}/reactions/{reaction_code}/"
 ISSUE_REACTION_URL = "/api/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/reactions/"
+ISSUE_REACTION_DETAIL_URL = "/api/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/reactions/{reaction_code}/"
 VERSIONS_URL = "/api/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/versions/"
 RELATION_URL = "/api/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/issue-relation/"
 
@@ -377,3 +380,101 @@ class TestGuestIssueSubresourceScope:
         )
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data) == 1
+
+
+@pytest.fixture
+def member_client(db, workspace, project):
+    """A client for an active project MEMBER (role 15) who authored no issues."""
+    user = User.objects.create(
+        email=f"member-{uuid4().hex[:8]}@plane.so",
+        username=f"member_{uuid4().hex[:8]}",
+        first_name="Member",
+    )
+    WorkspaceMember.objects.create(workspace=workspace, member=user, role=15)
+    ProjectMember.objects.create(project=project, member=user, workspace=workspace, role=15)
+    client = APIClient()
+    client.force_authenticate(user=user)
+    return client
+
+
+@pytest.fixture
+def reaction_activity():
+    with mock.patch("plane.app.views.issue.reaction.issue_activity") as task:
+        yield task
+
+
+def _react(client, workspace, project, issue):
+    return client.post(
+        ISSUE_REACTION_URL.format(slug=workspace.slug, project_id=project.id, issue_id=issue.id),
+        {"reaction": "like"},
+        format="json",
+    )
+
+
+def _unreact(client, workspace, project, issue):
+    return client.delete(
+        ISSUE_REACTION_DETAIL_URL.format(
+            slug=workspace.slug, project_id=project.id, issue_id=issue.id, reaction_code="like"
+        )
+    )
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestGuestIssueReactionWriteScope:
+    """Issue reaction create and delete follow the same visibility rule as list:
+    a restricted guest may only react to issues they created."""
+
+    def test_guest_cannot_react_to_foreign_issue(
+        self, guest_client, workspace, project, foreign_issue, reaction_activity
+    ):
+        response = _react(guest_client, workspace, project, foreign_issue)
+        assert response.status_code == status.HTTP_403_FORBIDDEN, (
+            f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
+        )
+        assert response.data == {"error": "You are not allowed to view this issue"}
+        assert not IssueReaction.objects.filter(issue=foreign_issue).exists()
+        reaction_activity.delay.assert_not_called()
+
+    def test_guest_cannot_remove_reaction_from_foreign_issue(
+        self, guest, guest_client, workspace, project, foreign_issue, reaction_activity
+    ):
+        # A reaction left while the guest could still see the issue.
+        IssueReaction.objects.create(issue=foreign_issue, project=project, actor=guest, reaction="like")
+
+        response = _unreact(guest_client, workspace, project, foreign_issue)
+        assert response.status_code == status.HTTP_403_FORBIDDEN, (
+            f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
+        )
+        assert response.data == {"error": "You are not allowed to view this issue"}
+        assert IssueReaction.objects.filter(issue=foreign_issue, actor=guest, reaction="like").exists()
+        reaction_activity.delay.assert_not_called()
+
+    def test_guest_reacts_to_own_issue(self, guest, guest_client, workspace, project, own_issue, reaction_activity):
+        response = _react(guest_client, workspace, project, own_issue)
+        assert response.status_code == status.HTTP_201_CREATED, (
+            f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
+        )
+        assert IssueReaction.objects.filter(issue=own_issue, actor=guest, reaction="like").exists()
+
+        response = _unreact(guest_client, workspace, project, own_issue)
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        assert not IssueReaction.objects.filter(issue=own_issue, actor=guest).exists()
+        assert reaction_activity.delay.call_count == 2
+
+    def test_member_reacts_to_foreign_issue(self, member_client, workspace, project, foreign_issue, reaction_activity):
+        response = _react(member_client, workspace, project, foreign_issue)
+        assert response.status_code == status.HTTP_201_CREATED
+        response = _unreact(member_client, workspace, project, foreign_issue)
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+
+    def test_unrestricted_guest_reacts_to_foreign_issue(
+        self, guest_client, workspace, project, foreign_issue, reaction_activity
+    ):
+        project.guest_view_all_features = True
+        project.save(update_fields=["guest_view_all_features"])
+
+        response = _react(guest_client, workspace, project, foreign_issue)
+        assert response.status_code == status.HTTP_201_CREATED
+        response = _unreact(guest_client, workspace, project, foreign_issue)
+        assert response.status_code == status.HTTP_204_NO_CONTENT
