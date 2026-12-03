@@ -45,6 +45,7 @@ import {
   getSubGroupIssueKeyActions,
 } from "./base-issues-utils";
 import type { IBaseIssueFilterStore } from "./issue-filter-helper.store";
+import { refreshCreatedIssue } from "./refresh-created-issue";
 
 export type TIssueDisplayFilterOptions = Exclude<TIssueGroupByOptions, null> | "target_date";
 
@@ -535,6 +536,16 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     // add Issue to Store
     this.addIssue(response, shouldUpdateList);
+
+    // show what webhook automations fill in after the creation, without blocking it
+    void refreshCreatedIssue({
+      getLocalIssue: () => this.rootIssueStore.issues.getIssueById(response.id),
+      fetchIssue: async () => (await this.issueService.retrieveIssues(workspaceSlug, projectId, [response.id]))?.[0],
+      applyChanges: (changes, issueBeforeUpdate) => {
+        this.rootIssueStore.issues.updateIssue(response.id, changes);
+        if (shouldUpdateList) this.updateIssueList({ ...issueBeforeUpdate, ...changes }, issueBeforeUpdate);
+      },
+    });
 
     // If shouldUpdateList is true, call fetchParentStats
     // oxlint-disable-next-line no-unused-expressions

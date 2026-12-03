@@ -1,0 +1,246 @@
+# Configuración del sistema de tickets.
+# Copiá este archivo como config.yaml y adaptalo: todo lo que el equipo quiera
+# personalizar está acá, sin tocar código.
+
+# El "slug" del workspace: lo ves en la URL de Plane, ej. http://servidor/tienda-negocio/
+workspace_slug: tienda-negocio
+
+project:
+  name: Tickets
+  identifier: TCK # los tickets se numeran TCK-1, TCK-2, ...
+  description: Pedidos internos entre Desarrollo, Atención al cliente y Marketing
+  # Estados extra que se crean además de los que Plane trae por defecto
+  # (Backlog, Todo, In Progress, Done, Cancelled).
+  states:
+    - { name: Esperando respuesta, group: started, color: "#f59e0b" }
+    - { name: En revisión, group: started, color: "#8b5cf6" }
+
+# Equipos. Cada uno se representa con una etiqueta en el proyecto, así cada
+# equipo tiene su vista filtrada. Los emails deben coincidir con las cuentas de Plane.
+# De cada persona:
+#   - skills: en qué es buena. Tienen que escribirse igual que en las reglas (punto 5).
+#   - max_open: con cuántos tickets abiertos deja de recibir nuevos.
+#   - max_difficulty: hasta qué dificultad recibe, de 1 a 5 (si no se pone, 5).
+teams:
+  - key: dev
+    name: Desarrollo
+    label: "Equipo: Desarrollo"
+    color: "#3b82f6"
+    description: Web, tienda online, integraciones, bugs y datos.
+    members:
+      - { email: dev1@tiendanegocio.com, skills: [backend, integraciones, datos], max_open: 8 }
+      - { email: dev2@tiendanegocio.com, skills: [frontend, web, diseño], max_open: 8 }
+      - { email: dev3@tiendanegocio.com, skills: [backend, infraestructura], max_open: 6, max_difficulty: 3 }
+
+  - key: atencion
+    name: Atención al cliente
+    label: "Equipo: Atención al cliente"
+    color: "#10b981"
+    description: Reclamos, devoluciones, consultas de clientes y pedidos.
+    members:
+      - { email: atc1@tiendanegocio.com, skills: [reclamos, devoluciones], max_open: 10 }
+      - { email: atc2@tiendanegocio.com, skills: [pedidos, envíos], max_open: 10 }
+      - { email: atc3@tiendanegocio.com, skills: [reclamos, pedidos], max_open: 10 }
+
+  - key: marketing
+    name: Marketing
+    label: "Equipo: Marketing"
+    color: "#ec4899"
+    description: Campañas, redes sociales, contenido, banners y promociones.
+    members:
+      - { email: mkt1@tiendanegocio.com, skills: [campañas, email, promociones], max_open: 8 }
+      - { email: mkt2@tiendanegocio.com, skills: [redes, contenido, diseño], max_open: 8 }
+
+# Tiempo estimado de resolución, también como etiqueta: cuánto trabajo lleva el
+# ticket. Van de menor a mayor.
+estimates:
+  - key: 1h
+    name: 1 hora
+    label: "Tiempo: 1 hora"
+    description: "Algo puntual: una respuesta, un acceso, un texto."
+  - key: 4h
+    name: 4 horas
+    label: "Tiempo: 4 horas"
+    description: "Media jornada: una revisión o un cambio chico."
+  - key: 1d
+    name: 1 día
+    label: "Tiempo: 1 día"
+    description: "Un error común o una pieza de contenido."
+  - key: 3d
+    name: 3 días
+    label: "Tiempo: 3 días"
+    description: "Un pedido con varias partes."
+  - key: 1s
+    name: 1 semana
+    label: "Tiempo: 1 semana"
+    description: "Una integración, una campaña o una sección nueva."
+  - key: 2s
+    name: 2 semanas o más
+    label: "Tiempo: 2 semanas o más"
+    description: "Un proyecto: conviene dividirlo en tickets más chicos."
+
+# Dificultad, también como etiqueta: cuánto hay que saber para resolverlo, no
+# cuántas horas lleva. Van de 1 a 5.
+difficulties:
+  - { level: 1, label: "Dificultad: 1", color: "#86efac", description: "Lo resuelve cualquiera del equipo." }
+  - { level: 2, label: "Dificultad: 2", color: "#bef264", description: "Simple, con algo de práctica." }
+  - { level: 3, label: "Dificultad: 3", color: "#fde047", description: "Hay que conocer el tema o investigar." }
+  - { level: 4, label: "Dificultad: 4", color: "#fdba74", description: "Necesita experiencia o toca algo delicado." }
+  - { level: 5, label: "Dificultad: 5", color: "#fca5a5", description: "Un proyecto para alguien experto." }
+
+# Lo fácil y corto pasa a esta prioridad, para sacarlo rápido. Vale solo si ninguna
+# regla decidió la prioridad. Para desactivarlo, borrá este bloque.
+quick_tasks: { max_difficulty: 2, max_estimate: 4h, priority: high }
+
+# Tipo de pedido, también como etiqueta. "estimate" y "difficulty" son lo habitual de
+# ese tipo, y se usan cuando ninguna regla da algo más específico.
+categories:
+  - key: bug
+    label: "Tipo: Error"
+    color: "#ef4444"
+    description: Algo que funcionaba y dejó de funcionar.
+    estimate: 1d
+    difficulty: 3
+  - key: contenido
+    label: "Tipo: Contenido"
+    color: "#f97316"
+    description: Textos, imágenes, banners o publicaciones.
+    estimate: 1d
+    difficulty: 2
+  - key: consulta
+    label: "Tipo: Consulta"
+    color: "#a3a3a3"
+    description: Una pregunta o pedido de información.
+    estimate: 1h
+    difficulty: 1
+  - key: pedido
+    label: "Tipo: Pedido"
+    color: "#6366f1"
+    description: Algo nuevo o un cambio que alguien necesita.
+    estimate: 3d
+    difficulty: 2
+
+# Reglas por palabras clave. Funcionan siempre, con o sin IA.
+#
+# Cómo comparan: no importan mayúsculas, tildes ni plurales simples ("página"
+# encuentra "paginas"), y aceptan un pronombre en el medio ("no funciona"
+# encuentra "no le funciona").
+#
+# Cómo deciden:
+#   - equipo y tipo: cada palabra encontrada es un voto; gana el más votado y, si
+#     empatan, el que está primero en esta lista.
+#   - prioridad, tiempo y dificultad: gana el más alto.
+#   - habilidades: se suman todas.
+#   - and_keywords: la regla vale solo si además aparece alguna de esas palabras.
+rules:
+  # 1. ¿Qué tipo de ticket? (qué pasa)
+  - category: bug
+    priority: high
+    keywords: &fallas
+      - no funciona
+      - no anda
+      - no carga
+      - no abre
+      - no responde
+      - no deja
+      - no puedo
+      - no puede
+      - no podemos
+      - dejó de funcionar
+      - dejó de andar
+      - se cayó
+      - caído
+      - caída
+      - se rompió
+      - falla
+      - fallando
+      - error
+      - bug
+  - category: contenido
+    keywords: [banner, flyer, foto, imagen, diseño, texto, publicación, posteo, newsletter]
+  - category: consulta
+    keywords: [consulta, pregunta, duda, cómo hago, cómo se hace, quería saber, quisiera saber, me pueden decir]
+  - category: pedido
+    keywords: [necesito, necesitamos, quiero, quiere, queremos, agregar, sumar, crear, armar, cambiar, comprar, nuevo, nueva]
+
+  # 2. ¿Qué equipo? (de qué se habla)
+  # Una falla en algo que frena ventas es de Desarrollo y urgente, aunque la cuente un cliente.
+  - { team: dev, priority: urgent, difficulty: 4, keywords: [checkout, carrito, pagar, pago, cobrar], and_keywords: *fallas }
+  - team: dev
+    keywords:
+      - web
+      - página
+      - sitio
+      - tienda online
+      - checkout
+      - carrito
+      - login
+      - iniciar sesión
+      - inicio de sesión
+      - ingresar
+      - acceder
+      - api
+      - app
+      - servidor
+      - sistema
+      - backoffice
+  - team: atencion
+    keywords: [cliente, reclamo, devolución, devolver, reembolso, garantía, envío, pedido, factura, stock, precio]
+  - team: marketing
+    keywords: [campaña, banner, flyer, instagram, facebook, tiktok, redes, newsletter, promo, promoción, publicidad]
+
+  # 3. ¿Qué tan urgente?
+  - { priority: urgent, keywords: [urgente, urgencia, error 500, nadie puede, todos los clientes] }
+  - { priority: urgent, difficulty: 4, keywords: [se cayó, caído, caída], and_keywords: [web, página, sitio, sistema, servidor] }
+  - { priority: high, keywords: [cuanto antes, lo antes posible, para hoy, para mañana, reclamo, defensa al consumidor] }
+  - { priority: low, keywords: [no es urgente, sin urgencia, sin apuro, no hay apuro, cuando puedan, idea, sugerencia] }
+
+  # 4. ¿Cuánto tiempo lleva y qué tan difícil es? (si no coincide ninguna, se usa lo del tipo)
+  # Una frase larga tapa a las palabras que tiene adentro, por eso acá se repite el tipo.
+  - { estimate: 1h, difficulty: 1, category: contenido, keywords: [cambiar el texto, error de ortografía] }
+  - { estimate: 1h, difficulty: 1, category: pedido, keywords: [contraseña, acceso, permiso] }
+  - { estimate: 1s, difficulty: 3, category: pedido, keywords: [campaña, landing] }
+  - estimate: 1s
+    difficulty: 4
+    category: pedido
+    team: dev
+    keywords: [integrar, integración, migrar, migración, automatizar, rediseñar]
+  - estimate: 2s
+    difficulty: 5
+    category: pedido
+    team: dev
+    keywords: [desde cero, sistema nuevo, nuevo sistema, app nueva, nueva app, web nueva, nueva web]
+
+  # 5. ¿Qué habilidades hacen falta? Dentro del equipo elegido, va primero quien las tenga.
+  - { skills: [frontend], keywords: [web, página, sitio, checkout, carrito, botón, celular, pantalla] }
+  - { skills: [backend], keywords: [api, login, iniciar sesión, inicio de sesión, ingresar, acceder, sistema, backoffice, error 500] }
+  - { skills: [integraciones], keywords: [integrar, integración, mercado libre, webhook] }
+  - { skills: [datos], keywords: [base de datos, reporte, exportar, excel] }
+  - { skills: [infraestructura], keywords: [servidor, dominio, hosting, se cayó, caído, caída, error 500] }
+  - { skills: [reclamos], keywords: [reclamo, queja, garantía, defensa al consumidor] }
+  - { skills: [devoluciones], keywords: [devolución, devolver, reembolso] }
+  - { skills: [pedidos], keywords: [pedido, factura, stock] }
+  - { skills: [envíos], keywords: [envío, correo, transporte] }
+  - { skills: [campañas], keywords: [campaña, publicidad] }
+  - { skills: [email], keywords: [newsletter, mailing] }
+  - { skills: [promociones], keywords: [promo, promoción, descuento] }
+  - { skills: [redes], keywords: [instagram, facebook, tiktok, redes, posteo] }
+  - { skills: [diseño], keywords: [banner, flyer, diseño, imagen] }
+
+default_team: atencion # si nada coincide
+default_priority: medium
+default_estimate: 1d
+default_difficulty: 2
+auto_assign: true # asigna a quien tenga las habilidades, el nivel y menos tickets abiertos
+comment_on_triage: true # deja un comentario explicando la decisión
+
+notifications:
+  kind: none # none | slack | discord | google_chat | mattermost (la URL va en CHAT_WEBHOOK_URL)
+  notify_on: [created, urgent, completed]
+
+ai:
+  enabled: true # sin ANTHROPIC_API_KEY se usa solo las reglas
+  model: claude-opus-5-5
+  effort: low # low alcanza para clasificar; subilo si ves malas decisiones
+  extra_instructions: |
+    Los pedidos sobre stock o precios de productos van a Atención al cliente.

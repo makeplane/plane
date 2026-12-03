@@ -1,0 +1,6 @@
+anthropic==2.16.0
+fastapi==0.165.1
+httpx==0.29.0
+pydantic==2.13.5
+PyYAML==6.0.3
+uvicorn==0.54.0

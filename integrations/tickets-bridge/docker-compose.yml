@@ -1,0 +1,13 @@
+# Corre en el mismo servidor que Plane. Plane le manda los webhooks a
+# http://IP-DEL-SERVIDOR:8090/webhooks/plane (ver README, pasos 1 y 6).
+services:
+  tickets-bridge:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BRIDGE_CONFIG: /app/config.yaml
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    ports:
+      - "8090:8090"
