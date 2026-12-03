@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.core.cache import cache
 from django.test import Client
 from django.utils.encoding import DjangoUnicodeDecodeError, smart_bytes, smart_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -40,6 +41,19 @@ def _pin_web_url(settings):
     settings.SPACE_BASE_URL = None
     settings.APP_BASE_URL = None
     settings.SPACE_BASE_PATH = "/spaces/"
+
+
+@pytest.fixture(autouse=True)
+def _reset_auth_throttle_cache():
+    """Clear the per-IP AuthenticationThrottle history around every test.
+
+    Both reset endpoints are throttled and the history lives in the cache the whole
+    session shares, so without this the POSTs below trip RATE_LIMIT_EXCEEDED partway
+    through the module. Mirrors ``_reset_auth_throttle_cache`` in test_authentication.py.
+    """
+    cache.delete_pattern("throttle_authentication_*")
+    yield
+    cache.delete_pattern("throttle_authentication_*")
 
 
 @pytest.fixture
