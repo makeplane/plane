@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Ticket triage: decide team, category, priority, size and skills for a new ticket.
+"""clasificación: decide equipo, tipo, prioridad, tiempo, dificultad y habilidades de un ticket nuevo.
 
-Two layers, applied in order:
+son dos capas, en orden:
 
-1. Keyword rules from the YAML config (free, deterministic, always on).
-2. Optional AI triage with Claude, which can override the rules and explains
-   its reasoning. If the AI is disabled, unavailable or fails, the rule
-   result is used, so the bridge keeps working without an API key.
+1. reglas por palabra clave del yaml (gratis, predecibles y siempre activas).
+2. ia opcional con claude, que puede corregir a las reglas y explica el motivo.
+   si está apagada o falla, queda el resultado de las reglas, así que el
+   servicio funciona sin api key.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ def ticket_text(item: dict) -> str:
 
 
 def _most_voted(votes: dict[str, set[str]]) -> str | None:
-    """Option with most keywords; on a tie, the one that comes first in the config."""
+    """opción con más palabras; si empatan, la que está primero en la config."""
     return max(votes, key=lambda option: len(votes[option]), default=None)
 
 
@@ -61,7 +61,7 @@ def _quoted(keywords: Iterable[str]) -> str:
 
 
 def _highest(matches: list[tuple[Any, list[str]]], order: list[Any]) -> tuple[Any, list[str]]:
-    """Highest value among the matching rules, with the keywords behind it."""
+    """valor más alto entre las reglas que coinciden, con las palabras que lo causaron."""
     return max(matches, key=lambda match: order.index(match[0]), default=(None, []))
 
 
@@ -74,7 +74,7 @@ def triage_with_rules(config: BridgeConfig, text: str) -> TriageResult:
         and (not rule.and_keywords or present.intersection(rule.and_keywords))
     ]
 
-    # Team and category: each keyword is a vote.
+    # equipo y tipo: cada palabra es un voto
     teams: dict[str, set[str]] = {}
     categories: dict[str, set[str]] = {}
     for rule, hits in matches:
@@ -90,7 +90,7 @@ def triage_with_rules(config: BridgeConfig, text: str) -> TriageResult:
         f"tipo por {_quoted(categories[category])}" if category else "tipo sin definir",
     ]
 
-    # Estimate and difficulty: the highest rule, then the usual for the category, then the default.
+    # tiempo y dificultad: la regla más alta, después lo habitual del tipo y después el valor por defecto
     def size(name: str, matched: list, order: list, from_category: Any, default: Any) -> Any:
         value, hits = _highest(matched, order)
         if value is not None:
@@ -102,7 +102,7 @@ def triage_with_rules(config: BridgeConfig, text: str) -> TriageResult:
         return from_category if from_category is not None else default
 
     estimate = difficulty = None
-    estimate_order = [e.key for e in config.estimates]  # from shortest to longest
+    estimate_order = [e.key for e in config.estimates]  # de menor a mayor
     if config.estimates:
         estimate = size(
             "tiempo",
@@ -120,7 +120,7 @@ def triage_with_rules(config: BridgeConfig, text: str) -> TriageResult:
             config.default_difficulty,
         )
 
-    # Priority: the highest rule. If no rule decides, easy and short tickets go first.
+    # prioridad: la regla más alta; si ninguna decide, lo fácil y corto va primero
     priority, priority_hits = _highest(
         [(rule.priority, hits) for rule, hits in matches if rule.priority], list(PRIORITY_ORDER)
     )
@@ -139,7 +139,7 @@ def triage_with_rules(config: BridgeConfig, text: str) -> TriageResult:
     else:
         reasons.append("prioridad por valor por defecto")
 
-    # Skills: only the ones somebody in the chosen team has, the rest would not help to choose.
+    # habilidades: solo las que tiene alguien del equipo elegido, el resto no ayuda a elegir
     team = team or config.default_team
     team_skills = {normalize(s) for member in config.team(team).members for s in member.skills}
     skills = dict.fromkeys(s for rule, _ in matches for s in rule.skills if normalize(s) in team_skills)
@@ -155,7 +155,7 @@ def triage_with_rules(config: BridgeConfig, text: str) -> TriageResult:
     )
 
 
-# -- AI triage -----------------------------------------------------------------------
+# -- clasificación con ia ------------------------------------------------------------
 
 
 class AITriage(BaseModel):
@@ -173,7 +173,7 @@ class TriageModel(Protocol):
 
 
 class ClaudeTriageModel:
-    """Calls Claude with structured outputs so the answer is always valid JSON."""
+    """consulta a claude con un formato de respuesta fijo, para recibir siempre un json válido."""
 
     def __init__(self, model: str, effort: str):
         import anthropic
@@ -193,7 +193,7 @@ class ClaudeTriageModel:
                 messages=[{"role": "user", "content": ticket}],
                 output_config={"effort": self._effort},
                 output_format=AITriage,
-                # If a request is declined, the API retries it on a fallback model.
+                # si el modelo rechaza un pedido, la api lo reintenta con otro de respaldo
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
             )

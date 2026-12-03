@@ -537,7 +537,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     // add Issue to Store
     this.addIssue(response, shouldUpdateList);
 
-    // show what webhook automations fill in after the creation, without blocking it
+    // muestra lo que completan las automatizaciones después de crear el ticket, sin frenar la creación
     void refreshCreatedIssue({
       getLocalIssue: () => this.rootIssueStore.issues.getIssueById(response.id),
       fetchIssue: async () => (await this.issueService.retrieveIssues(workspaceSlug, projectId, [response.id]))?.[0],

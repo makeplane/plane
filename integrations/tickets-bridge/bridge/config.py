@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Configuration for the tickets bridge.
+"""configuración del tickets-bridge.
 
-Everything a team may want to customize lives in a YAML file (see
-``config.example.yaml``): teams, members and their skills, categories,
-keyword rules and notifications. Secrets come from environment variables.
+todo lo que un equipo puede querer personalizar está en un archivo yaml (ver
+``config.example.yaml``): equipos, personas y sus habilidades, tipos, reglas por
+palabra clave y avisos. las claves secretas vienen de variables de entorno.
 """
 
 from __future__ import annotations
@@ -24,9 +24,9 @@ Priority = Literal["urgent", "high", "medium", "low", "none"]
 class Member(BaseModel):
     email: str
     skills: list[str] = Field(default_factory=list)
-    # Open tickets above which the member is not picked automatically.
+    # con esta cantidad de tickets abiertos deja de recibir nuevos automáticamente
     max_open: int = 8
-    # Hardest ticket (1 to 5) this person gets automatically.
+    # dificultad máxima (1 a 5) que recibe automáticamente
     max_difficulty: int = Field(default=5, ge=1, le=5)
 
 
@@ -44,15 +44,15 @@ class Category(BaseModel):
     label: str
     color: str = "#a3a3a3"
     description: str = ""
-    # Used for this kind of ticket when no rule gives something more specific.
+    # lo habitual para este tipo de ticket, si ninguna regla da algo más específico
     estimate: str | None = None
     difficulty: int | None = None
 
 
 class Estimate(BaseModel):
-    """Estimated time to resolve a ticket, shown as a label.
+    """tiempo estimado para resolver un ticket, se muestra como etiqueta.
 
-    Plane has its own "Estimate" field, but its public API does not expose it.
+    plane tiene su propio campo "estimate", pero su api pública no lo expone.
     """
 
     key: str
@@ -63,7 +63,7 @@ class Estimate(BaseModel):
 
 
 class Difficulty(BaseModel):
-    """How hard a ticket is, from 1 (anyone can do it) to 5 (a project for an expert)."""
+    """qué tan difícil es un ticket, de 1 (lo hace cualquiera) a 5 (un proyecto para alguien experto)."""
 
     level: int = Field(ge=1, le=5)
     label: str
@@ -72,7 +72,7 @@ class Difficulty(BaseModel):
 
 
 class QuickTasks(BaseModel):
-    """Easy and short tickets get this priority, unless a rule already decided one."""
+    """los tickets fáciles y cortos reciben esta prioridad, salvo que una regla ya haya decidido otra."""
 
     max_difficulty: int = Field(ge=1, le=5)
     max_estimate: str
@@ -80,9 +80,9 @@ class QuickTasks(BaseModel):
 
 
 class Rule(BaseModel):
-    """Keyword rule: if any keyword appears in the ticket, apply the rest.
+    """regla por palabra clave: si alguna aparece en el ticket, se aplica el resto.
 
-    With ``and_keywords``, at least one of those has to appear too.
+    con ``and_keywords``, además tiene que aparecer al menos una de esas.
     """
 
     keywords: list[str]
@@ -92,7 +92,7 @@ class Rule(BaseModel):
     priority: Priority | None = None
     estimate: str | None = None
     difficulty: int | None = None
-    # Skills the ticket needs: whoever has them in the chosen team goes first.
+    # habilidades que pide el ticket: dentro del equipo elegido va primero quien las tenga
     skills: list[str] = Field(default_factory=list)
 
 
@@ -110,7 +110,7 @@ class ProjectConfig(BaseModel):
 
 
 class Notifications(BaseModel):
-    # slack, google_chat and mattermost accept {"text": ...}; discord uses {"content": ...}
+    # slack, google_chat y mattermost aceptan {"text": ...}; discord usa {"content": ...}
     kind: Literal["none", "slack", "discord", "google_chat", "mattermost"] = "none"
     notify_on: list[Literal["created", "urgent", "completed"]] = Field(default_factory=lambda: ["created", "urgent"])
 
@@ -127,9 +127,9 @@ class BridgeConfig(BaseModel):
     project: ProjectConfig = Field(default_factory=ProjectConfig)
     teams: list[Team]
     categories: list[Category] = Field(default_factory=list)
-    # From shortest to longest. Empty turns estimates off.
+    # de menor a mayor; vacío desactiva los tiempos
     estimates: list[Estimate] = Field(default_factory=list)
-    # From easiest to hardest. Empty turns difficulty off.
+    # de más fácil a más difícil; vacío desactiva la dificultad
     difficulties: list[Difficulty] = Field(default_factory=list)
     rules: list[Rule] = Field(default_factory=list)
     default_team: str
@@ -190,7 +190,7 @@ class BridgeConfig(BaseModel):
 
 
 class Settings(BaseModel):
-    """Values that come from the environment (secrets and URLs)."""
+    """valores que vienen del entorno (claves secretas y urls)."""
 
     plane_base_url: str
     plane_api_key: str

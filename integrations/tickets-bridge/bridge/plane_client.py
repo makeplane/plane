@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Small client for Plane's public REST API (``/api/v1``).
+"""cliente chico para la api pública de plane (``/api/v1``).
 
-Authenticates with an API token (``X-Api-Key``), created in Plane under
-Profile settings > API tokens.
+se identifica con un token (``X-Api-Key``), que se crea en plane en
+perfil > api tokens.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
-# Plane allows 60 requests per minute per API key by default (API_KEY_RATE_LIMIT).
+# plane acepta por defecto 60 pedidos por minuto por clave (API_KEY_RATE_LIMIT)
 RATE_LIMIT_RETRIES = 5
 RATE_LIMIT_MAX_WAIT = 60.0
 
@@ -50,14 +50,14 @@ class PlaneClient:
     def close(self) -> None:
         self._http.close()
 
-    # -- low level -----------------------------------------------------------------
+    # -- base ----------------------------------------------------------------------
 
     def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         response = self._http.request(method, path, **kwargs)
         for _ in range(RATE_LIMIT_RETRIES):
             if response.status_code != 429:
                 break
-            # Plane did not process the request, so repeating it is safe.
+            # plane no procesó el pedido, así que repetirlo es seguro
             wait = self._rate_limit_wait(response)
             logger.warning("Plane rate limit reached; retrying in %.0f s", wait)
             time.sleep(wait)
@@ -77,7 +77,7 @@ class PlaneClient:
         return min(max(seconds, 1.0), RATE_LIMIT_MAX_WAIT)
 
     def _list(self, path: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-        """Return every item of a list endpoint, following cursor pagination."""
+        """devuelve todos los elementos de una lista, recorriendo sus páginas."""
         params = {"per_page": 100, **(params or {})}
         items: list[dict[str, Any]] = []
         while True:
@@ -101,7 +101,17 @@ class PlaneClient:
         return self._request(
             "POST",
             "/projects/",
-            json={"name": name, "identifier": identifier, "description": description, "intake_view": True},
+            json={
+                "name": name,
+                "identifier": identifier,
+                "description": description,
+                # las vistas sirven para el tablero de cada equipo; lo demás no hace falta para tickets
+                "issue_views_view": True,
+                "intake_view": False,
+                "page_view": False,
+                "cycle_view": False,
+                "module_view": False,
+            },
         )
 
     def add_project_member(self, project_id: str, member_id: str, role: int = 15) -> dict[str, Any]:
@@ -112,7 +122,7 @@ class PlaneClient:
     def list_project_members(self, project_id: str) -> list[dict[str, Any]]:
         return self._list(f"/projects/{project_id}/project-members/")
 
-    # -- states and labels ---------------------------------------------------------
+    # -- estados y etiquetas -------------------------------------------------------
 
     def list_states(self, project_id: str) -> list[dict[str, Any]]:
         return self._list(f"/projects/{project_id}/states/")
@@ -132,7 +142,7 @@ class PlaneClient:
             json={"name": name, "color": color, "description": description},
         )
 
-    # -- work items (tickets) ------------------------------------------------------
+    # -- tickets (work items) ------------------------------------------------------
 
     def list_work_items(self, project_id: str) -> list[dict[str, Any]]:
         return self._list(f"/projects/{project_id}/work-items/")

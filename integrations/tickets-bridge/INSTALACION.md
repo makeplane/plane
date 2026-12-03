@@ -1,0 +1,253 @@
+# Instalación en el servidor de la oficina
+
+Esta guía deja el sistema andando en una computadora de la oficina, para que el resto entre
+desde el navegador. Calculá una o dos horas, casi todo de espera.
+
+En los ejemplos la IP del servidor es `192.168.1.50`: reemplazala por la tuya en todos lados.
+
+## Cómo queda armado
+
+Pensalo como un edificio con una sola puerta a la calle:
+
+```
+Computadoras de la oficina
+        │  http://192.168.1.50
+        ▼
+┌────────────── servidor ───────────────────────────┐
+│ proxy (la puerta) ──▶ web, admin, api             │
+│                        │                          │
+│                        ├─▶ base de datos          │
+│                        ├─▶ archivos adjuntos      │
+│                        └─▶ tickets-bridge         │
+└───────────────────────────────────────────────────┘
+```
+
+- **Plane** usa las imágenes oficiales (v1.5.1). Solo la **web** se compila desde este repo,
+  porque tiene el agregado que muestra los cambios automáticos sin recargar.
+- **tickets-bridge** habla con Plane por adentro, así que no abre ningún puerto a la oficina.
+- **Está apagado lo que un sistema de tickets no usa**: los tableros públicos (`space`) y la edición de páginas en vivo
+  (`live`). Para prenderlos, poné `SPACE_REPLICAS=1` o `LIVE_REPLICAS=1` en `servidor/.env` y corré `docker compose up -d`.
+  Las páginas, además, se activan en la configuración del proyecto.
+
+Los archivos de la instalación están en `integrations/tickets-bridge/servidor/`:
+
+| Archivo              | Para qué sirve                                     |
+| -------------------- | -------------------------------------------------- |
+| `docker-compose.yml` | Junta Plane y el tickets-bridge                    |
+| `plane-cambios.yml`  | Lo único que cambia del Plane oficial: nuestra web |
+| `preparar.sh`        | Crea la configuración con claves al azar           |
+| `backup.sh`          | Hace una copia de seguridad                        |
+| `restaurar.sh`       | Vuelve a una copia                                 |
+
+## 1. Preparar la computadora
+
+Necesitás:
+
+- **Linux de 64 bits**, por ejemplo Ubuntu Server 24.04.
+- **8 GB de RAM** y **40 GB de disco libres** como punto de partida. Compilar la web es lo que más memoria pide.
+- **IP fija**: reservala en el router para esa computadora. Si la IP cambia, nadie puede entrar.
+- **Que no se suspenda** y que se prenda sola si vuelve la luz (opción del BIOS).
+
+Instalá Git y Docker con la [guía oficial de Docker](https://docs.docker.com/engine/install/ubuntu/).
+Después, para usar Docker sin `sudo`:
+
+```bash
+sudo usermod -aG docker $USER
+```
+
+Cerrá la sesión, volvé a entrar y comprobá que responda:
+
+```bash
+docker compose version
+```
+
+## 2. Bajar el proyecto
+
+```bash
+git clone https://github.com/GFacundoN/plane-test.git ~/tickets
+```
+
+```bash
+cd ~/tickets/integrations/tickets-bridge/servidor
+```
+
+**Todos los comandos que siguen se corren desde esa carpeta.**
+
+## 3. Crear la configuración
+
+```bash
+./preparar.sh 192.168.1.50
+```
+
+```bash
+cp ../.env.example ../.env && cp ../config.example.yaml ../config.yaml && chmod 600 ../.env
+```
+
+Quedan tres archivos que no se suben a GitHub:
+
+| Archivo          | Qué tiene                                     | ¿Lo editás?            |
+| ---------------- | --------------------------------------------- | ---------------------- |
+| `servidor/.env`  | Dirección y claves internas de Plane          | No hace falta          |
+| `../.env`        | Las dos claves que conectan el bridge a Plane | Sí, en los pasos 6 y 8 |
+| `../config.yaml` | Equipos, personas, habilidades y reglas       | Sí, en el paso 7       |
+
+No cambies `POSTGRES_PASSWORD` en `servidor/.env` después del primer arranque: la base de datos se
+crea con esa clave y Plane dejaría de poder entrar.
+
+## 4. Compilar y arrancar
+
+```bash
+docker compose build
+```
+
+```bash
+docker compose up -d
+```
+
+La primera vez, crear la base de datos tarda unos 5 minutos. La página abre antes, pero no te deja entrar hasta que termine.
+Para ver si está listo:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://192.168.1.50/api/instances/
+```
+
+Cuando responda `200`, seguí (`502` es que todavía está arrancando). Es normal que el tickets-bridge todavía no haga nada: le faltan las claves.
+
+## 5. Crear la cuenta administradora y el workspace
+
+1. Entrá a `http://192.168.1.50/god-mode/` y creá la cuenta. Usá una contraseña larga: si es débil,
+   la página puede volver al mismo formulario sin decir por qué. Ahí mismo podés destildar el envío de datos de uso a Plane.
+2. Entrá a `http://192.168.1.50` con esa cuenta y creá el workspace con la dirección `tienda-negocio`.
+   Si elegís otra, ponela también en `workspace_slug` de `config.yaml`.
+
+## 6. Crear el token
+
+En Plane, entrá a la configuración de tu perfil, sección de tokens de API, y creá uno con la cuenta administradora. Copialo en `../.env`:
+
+```env
+PLANE_API_KEY=plane_api_...
+```
+
+`PLANE_BASE_URL` y `PLANE_WEB_URL` dejalos como están: acá los completa `docker-compose.yml`.
+
+## 7. Sumar a las personas y crear el proyecto
+
+1. En _Configuración del workspace → Miembros_, invitá a cada persona con su email.
+2. Plane no manda mails hasta que se configure un servidor de correo en god-mode. Mientras tanto, pasales la
+   dirección `http://192.168.1.50`: cada una se registra **con el mismo email** y acepta la invitación.
+3. Completá `teams` en `../config.yaml` con esos emails y las habilidades de cada persona.
+4. Creá el proyecto, las etiquetas y los estados:
+
+```bash
+docker compose run --rm tickets-bridge python -m bridge.bootstrap
+```
+
+Si avisa que un email no está en el workspace, es que esa persona todavía no aceptó. Corrélo de nuevo cuando lo haga.
+
+Cuando estén todas adentro, desactivá el registro en god-mode (_Autenticación_) para que no se cree cuentas
+cualquiera que esté en la red.
+
+## 8. Conectar el webhook
+
+En _Configuración del workspace → Webhooks → Agregar webhook_:
+
+- **URL:** `http://tickets-bridge.interno:8090/webhooks/plane`. Copiala tal cual: es un nombre que existe solo adentro
+  del servidor. Con la IP de la oficina no funciona, porque Plane rechaza un webhook hacia su propia dirección.
+- **Eventos:** elegí eventos individuales y marcá **Elementos de trabajo** (Work items).
+
+Al guardarlo, Plane muestra el _secret key_ una sola vez. Copialo en `../.env`:
+
+```env
+PLANE_WEBHOOK_SECRET=plane_wh_...
+```
+
+Y aplicá los cambios:
+
+```bash
+docker compose up -d --force-recreate tickets-bridge
+```
+
+## 9. Probar
+
+Creá un ticket en el proyecto Tickets: **"El checkout de la web no funciona"**. En unos segundos tiene que aparecer con
+`Equipo: Desarrollo`, prioridad Urgente, una persona asignada y un comentario que explica por qué.
+
+Si no pasa nada, mirá qué dice el servicio:
+
+```bash
+docker compose logs --tail 50 tickets-bridge
+```
+
+## 10. Copias de seguridad
+
+Hacé una a mano para comprobar que anda:
+
+```bash
+./backup.sh
+```
+
+Guarda en `~/backups-tickets` la base de datos, los adjuntos y la configuración, y borra las copias de más de 14 días.
+Tienen claves adentro, así que no las compartas.
+
+Para que se haga sola todos los días a las 3 de la mañana, abrí el programador de tareas con `crontab -e` y agregá:
+
+```
+0 3 * * * $HOME/tickets/integrations/tickets-bridge/servidor/backup.sh >> $HOME/backup-tickets.log 2>&1
+```
+
+**Copiá esa carpeta también a otro lugar** (otra computadora o un disco externo). Si se rompe el disco del servidor, las
+copias que están en ese mismo disco se pierden con él.
+
+Para volver a una copia, que **reemplaza todos los datos actuales**:
+
+```bash
+./restaurar.sh ~/backups-tickets/2026-12-10_030000
+```
+
+Si el servidor es nuevo, hacé antes los pasos 1 y 2 y recuperá la configuración de la copia en vez de crearla:
+`plane.env` va como `servidor/.env`, `bridge.env` como `../.env` y `config.yaml` como `../config.yaml`. Después corré
+`docker compose build`, `docker compose up -d` y `./restaurar.sh`.
+
+## Tareas de todos los días
+
+**Cambié `config.yaml` o se sumó una persona.** Corré los dos, en este orden:
+
+```bash
+docker compose run --rm tickets-bridge python -m bridge.bootstrap
+```
+
+```bash
+docker compose restart tickets-bridge
+```
+
+**Hay cambios nuevos en el repo.** Primero la copia, después la actualización:
+
+```bash
+./backup.sh && git pull && docker compose build && docker compose up -d
+```
+
+**Salió una versión nueva de Plane.** Primero hay que traerla a este repo. Recién ahí se cambia `APP_RELEASE` en
+`servidor/.env` por la misma versión, para que nuestra web y el resto de Plane coincidan.
+
+**Quiero frenar todo.** Esto no borra datos:
+
+```bash
+docker compose stop
+```
+
+Nunca uses `docker compose down -v`: la `-v` borra la base de datos y los adjuntos.
+
+## Si algo falla
+
+| Qué pasa                                           | Qué revisar                                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Nadie puede entrar                                 | Que el servidor esté prendido y siga con la misma IP. Después, `docker compose ps`                      |
+| Entra por otra dirección y no puede iniciar sesión | Usar siempre la dirección que le pasaste a `preparar.sh`                                                |
+| Los tickets no se clasifican                       | Los logs del paso 9 y que el webhook siga activo: Plane lo apaga si falla muchas veces seguidas         |
+| `401 Unauthorized` en los logs                     | Que `PLANE_WEBHOOK_SECRET` sea el del webhook actual                                                    |
+| El ticket queda sin asignar                        | El comentario del ticket dice el motivo. Suele ser `max_open`, `max_difficulty` o alguien que no aceptó |
+
+## Seguridad
+
+Esto está pensado para usarse **solo dentro de la oficina**: la conexión es `http`, sin cifrar. No abras el puerto 80 del
+router hacia internet. Si alguien necesita entrar desde su casa, conviene una VPN.

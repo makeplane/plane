@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Keyword matching that tolerates how people really write.
+"""búsqueda de palabras clave que tolera cómo escribe la gente de verdad.
 
-``página`` also matches ``pagina`` and ``páginas``, and ``no funciona`` also
-matches ``no le funciona`` and ``no me funcionan``.
+``página`` también encuentra ``pagina`` y ``páginas``, y ``no funciona`` también
+encuentra ``no le funciona`` y ``no me funcionan``.
 """
 
 from __future__ import annotations
@@ -15,14 +15,14 @@ import unicodedata
 from collections.abc import Iterable
 from functools import lru_cache
 
-# Short pronouns people put in the middle of a phrase: "no LE funciona", "se NOS cayó".
+# pronombres que la gente pone en el medio de una frase: "no LE funciona", "se NOS cayó"
 _FILLERS = "me|te|se|le|les|nos|lo|la|los|las"
 
 Span = tuple[int, int]
 
 
 def normalize(text: str) -> str:
-    """Lower case, without accents."""
+    """pasa a minúsculas y saca las tildes."""
     decomposed = unicodedata.normalize("NFKD", text.lower())
     return "".join(c for c in decomposed if not unicodedata.combining(c))
 
@@ -30,17 +30,17 @@ def normalize(text: str) -> str:
 @lru_cache(maxsize=4096)
 def _pattern(keyword: str) -> re.Pattern[str]:
     words = [re.escape(word) for word in normalize(keyword).split()]
-    # Words may be separated by fillers, but not by a line break or punctuation.
+    # entre las palabras puede haber pronombres, pero no un salto de línea ni puntuación
     phrase = rf"[ \t]+(?:(?:{_FILLERS})[ \t]+)*".join(words)
-    # Optional ending for simple plurals: clienteS, devolucionES, funcionaN.
+    # final opcional para plurales simples: clienteS, devolucionES, funcionaN
     return re.compile(rf"(?<!\w){phrase}(?:s|es|n)?(?!\w)")
 
 
 def find_keywords(text: str, keywords: Iterable[str]) -> set[str]:
-    """Return the keywords present in the text.
+    """devuelve las palabras clave que aparecen en el texto.
 
-    When one match is inside a longer one, only the longer counts: in "no es
-    urgente", the keyword "no es urgente" hides "urgente".
+    si una está adentro de otra más larga, cuenta solo la larga: en "no es
+    urgente", la frase "no es urgente" tapa a "urgente".
     """
     normalized = normalize(text)
     spans: dict[str, list[Span]] = {

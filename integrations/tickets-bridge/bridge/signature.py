@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Verify the ``X-Plane-Signature`` header Plane adds to every webhook."""
+"""verifica el encabezado ``X-Plane-Signature`` que plane agrega a cada webhook."""
 
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ def verify_signature(secret: str, raw_body: bytes, signature: str | None) -> boo
         return False
     if hmac.compare_digest(sign(secret, raw_body), signature):
         return True
-    # Plane signs json.dumps(payload) with default separators; re-serialize in
-    # case a proxy re-encoded the body on the way.
+    # plane firma json.dumps(payload) con los separadores por defecto; se vuelve a
+    # armar por si un proxy modificó el formato en el camino
     try:
         canonical = json.dumps(json.loads(raw_body)).encode("utf-8")
     except ValueError:

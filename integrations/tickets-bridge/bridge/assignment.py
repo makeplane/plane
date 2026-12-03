@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Pick who should take a ticket: the best skill match with the lightest load."""
+"""elige quién toma un ticket: quien mejor coincide en habilidades y tiene menos carga."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ class Candidate:
 
 
 def count_open_by_assignee(work_items: list[dict], state_groups: dict[str, str]) -> Counter[str]:
-    """Count unfinished tickets per assignee id."""
+    """cuenta los tickets sin terminar de cada persona, por id."""
     counts: Counter[str] = Counter()
     for item in work_items:
         state = item.get("state")
@@ -58,6 +58,6 @@ def pick_assignee(
         candidates.append(Candidate(user_id, member.email, open_count, matches))
     if not candidates:
         return None
-    # More matching skills first, then fewer open tickets, then config order (stable sort).
+    # primero más habilidades buscadas, después menos tickets abiertos y después el orden de la config
     candidates.sort(key=lambda c: (-c.skill_matches, c.open_count))
     return candidates[0]

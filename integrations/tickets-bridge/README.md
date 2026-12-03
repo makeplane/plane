@@ -79,90 +79,18 @@ Los tiempos y las dificultades son un punto de partida, no una medición. Ajusta
 tarda de verdad cada tipo de ticket.
 
 Después de editar, reiniciá el servicio (`docker compose restart`) y, si agregaste
-equipos, tipos, estados, tiempos o dificultades, corré otra vez el paso 4.
+equipos, personas, tipos, estados, tiempos o dificultades, corré antes
+`docker compose run --rm tickets-bridge python -m bridge.bootstrap`.
 
-## Puesta en marcha (servidor propio)
+## Puesta en marcha
 
-Necesitás un servidor Linux con Docker. En los ejemplos, su IP en la red de la
-oficina es `192.168.1.50`: reemplazala por la real.
+La guía paso a paso, con copias de seguridad, está en [INSTALACION.md](INSTALACION.md).
 
-### 1. Instalar Plane
+Para sumar la IA o los avisos al chat, completá en `.env` y reiniciá el servicio:
 
-Usá el instalador oficial de la versión Community. Más detalle en
-`deployments/cli/community/README.md` de este repo.
-
-```bash
-mkdir plane-selfhost && cd plane-selfhost
-curl -fsSL -o setup.sh https://github.com/makeplane/plane/releases/latest/download/setup.sh
-chmod +x setup.sh
-./setup.sh install
-```
-
-Antes de arrancarlo, editá `plane-app/plane.env`:
-
-```env
-APP_DOMAIN=192.168.1.50
-# Permite que Plane mande webhooks a este mismo servidor (por defecto los bloquea
-# por seguridad cuando el destino es una IP privada).
-WEBHOOK_ALLOWED_IPS=192.168.1.50/32
-```
-
-Después corré `./setup.sh start` y entrá a `http://192.168.1.50`.
-
-### 2. Crear el workspace e invitar al equipo
-
-- En el primer ingreso, creá el workspace (por ejemplo `tienda-negocio`). Ese
-  nombre corto que aparece en la URL es el `workspace_slug`.
-- Invitá a las 10 personas desde _Configuración del workspace → Miembros_.
-
-### 3. Configurar este servicio
-
-```bash
-cd integrations/tickets-bridge
-cp config.example.yaml config.yaml   # editá equipos, emails y habilidades
-cp .env.example .env
-```
-
-En `.env` completá:
-
-- `PLANE_BASE_URL=http://192.168.1.50` y `PLANE_WEB_URL=http://192.168.1.50`.
-- `PLANE_API_KEY`: en Plane, _Perfil → Configuración → API tokens → Crear_. Usá una
-  cuenta **admin**, porque el servicio necesita ver los emails de los miembros.
-- `ANTHROPIC_API_KEY` (opcional): habilita el agente de IA. Sin esto, se usan solo
-  las reglas.
-- `CHAT_WEBHOOK_URL` (opcional): la URL de un webhook entrante de tu chat, y en
-  `config.yaml` poné `notifications.kind` con el tipo de chat.
-
-### 4. Crear el proyecto con sus etiquetas y estados
-
-```bash
-docker compose run --rm tickets-bridge python -m bridge.bootstrap
-```
-
-Crea el proyecto `Tickets` (`TCK`), las etiquetas de equipos, tipos, tiempos y
-dificultades, los estados extra, y suma a los miembros. Se puede correr las veces que quieras: solo crea
-lo que falta. Si avisa que un email no está en el workspace, invitalo y corrélo
-de nuevo.
-
-### 5. Levantar el servicio
-
-```bash
-docker compose up -d --build
-curl http://localhost:8090/health    # {"status":"ok"}
-```
-
-### 6. Crear el webhook en Plane
-
-En _Configuración del workspace → Webhooks → Agregar webhook_:
-
-- URL: `http://192.168.1.50:8090/webhooks/plane`
-- Eventos: elegí eventos individuales y marcá **Work items** (y Proyectos/Ciclos si después los usás).
-- Al guardarlo, Plane muestra un **secret key**: copialo en `PLANE_WEBHOOK_SECRET`
-  dentro de `.env` y corré `docker compose up -d` para aplicarlo.
-
-Listo: creá un ticket de prueba como "El checkout de la web no funciona" y en unos
-segundos debería aparecer con etiqueta `Equipo: Desarrollo`, prioridad Urgente,
-un responsable y el comentario del triage.
+- `ANTHROPIC_API_KEY`: habilita el agente de IA. Sin esto, se usan solo las reglas.
+- `CHAT_WEBHOOK_URL`: la URL de un webhook entrante de tu chat. En `config.yaml` poné también
+  `notifications.kind` con el tipo de chat.
 
 ## Uso diario
 
@@ -172,7 +100,7 @@ un responsable y el comentario del triage.
   cuando el ticket se crea y no vuelve a tocarlo.
 - **Muchos tickets juntos:** Plane acepta 60 pedidos por minuto a su API. Si se pasa, el
   servicio espera y reintenta, así que algún ticket puede tardar un minuto en clasificarse.
-  Para subirlo, cambiá `API_KEY_RATE_LIMIT` en `plane.env`.
+  Para subirlo, cambiá `API_KEY_RATE_LIMIT` en la configuración de Plane (la instalación de la guía usa 300).
 - **Logs:** `docker compose logs -f tickets-bridge`. En Plane, cada webhook enviado
   queda registrado con su respuesta (en la pantalla del webhook).
 

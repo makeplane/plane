@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Create (or complete) the tickets project in Plane from the YAML config.
+"""crea (o completa) el proyecto de tickets en plane a partir del yaml.
 
-Safe to run many times: it only creates what is missing.
+se puede correr las veces que haga falta: solo crea lo que falta.
 
     python -m bridge.bootstrap
 """

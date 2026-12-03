@@ -1,0 +1,9 @@
+# lo único que cambia respecto del plane oficial: la web se compila desde este repo,
+# porque tiene el agregado que muestra los cambios automáticos sin recargar la página.
+services:
+  web:
+    image: tienda-negocio/plane-web:local
+    pull_policy: never
+    build:
+      context: ../../..
+      dockerfile: apps/web/Dockerfile.web
