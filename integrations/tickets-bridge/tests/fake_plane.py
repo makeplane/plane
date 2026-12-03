@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""In-memory stand-in for Plane's /api/v1 used through httpx.MockTransport."""
+"""plane de mentira en memoria: imita /api/v1 a través de httpx.MockTransport."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ class FakePlane:
         self.items[project_id].append(item)
         return item
 
-    # -- routing -------------------------------------------------------------------
+    # -- rutas ---------------------------------------------------------------------
 
     def _paginate(self, request: httpx.Request, rows: list[dict]) -> httpx.Response:
         page = int(request.url.params.get("cursor", "0"))
@@ -120,7 +120,7 @@ class FakePlane:
             self.project_members[pid].add(body["member"])
             return httpx.Response(201, json=body)
 
-        # work items
+        # tickets
         if comments:
             self.comments.append({"item": obj_id, **body})
             return httpx.Response(201, json={"id": str(uuid.uuid4()), **body})

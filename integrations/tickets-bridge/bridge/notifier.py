@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Send short messages to a team chat through an incoming webhook URL."""
+"""manda mensajes cortos al chat del equipo por un webhook entrante."""
 
 from __future__ import annotations
 
@@ -31,5 +31,5 @@ class ChatNotifier:
             response = self._http.post(self.url, json=payload)
             response.raise_for_status()
         except httpx.HTTPError as exc:
-            # A chat outage must never break ticket processing.
+            # si el chat está caído, el ticket se tiene que procesar igual
             logger.warning("Chat notification failed: %s", exc)

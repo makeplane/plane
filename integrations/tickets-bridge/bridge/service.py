@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Reacts to Plane webhook events for the tickets project."""
+"""reacciona a los webhooks de plane del proyecto de tickets."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ PRIORITY_LABELS = {"urgent": "Urgente", "high": "Alta", "medium": "Media", "low"
 class ProjectContext:
     project_id: str
     state_groups: dict[str, str]
-    label_ids: dict[str, str]  # label name (lower case) -> id
+    label_ids: dict[str, str]  # nombre de la etiqueta (en minúsculas) -> id
     user_ids_by_email: dict[str, str]
 
 
@@ -46,7 +46,7 @@ class TicketService:
         self.plane_web_url = plane_web_url.rstrip("/")
         self._context: ProjectContext | None = None
 
-    # -- context -------------------------------------------------------------------
+    # -- contexto ------------------------------------------------------------------
 
     def context(self, refresh: bool = False) -> ProjectContext:
         if self._context is not None and not refresh:
@@ -68,7 +68,7 @@ class TicketService:
         )
         return self._context
 
-    # -- events --------------------------------------------------------------------
+    # -- eventos -------------------------------------------------------------------
 
     def handle_event(self, payload: dict[str, Any]) -> str:
         event = payload.get("event")
@@ -93,10 +93,10 @@ class TicketService:
 
         changes: dict[str, Any] = {}
 
-        # Labels: keep the ones the author chose and add team, category and estimated time.
+        # etiquetas: deja las que eligió el autor y agrega equipo, tipo, tiempo y dificultad
         current_labels = [str(l) for l in item.get("labels") or []]
         wanted = [team.label] + ([self.config.category(result.category).label] if result.category else [])
-        # If the author already chose a time or a difficulty, that one stays.
+        # si el autor ya eligió un tiempo o una dificultad, se respeta
         estimate = self._chosen_by_author(self.config.estimates, current_labels)
         if estimate is None and result.estimate:
             estimate = self.config.estimate(result.estimate)
@@ -110,12 +110,12 @@ class TicketService:
         if merged != current_labels:
             changes["labels"] = merged
 
-        # Priority: only raise it, never lower what the author set.
+        # prioridad: solo la sube, nunca baja la que puso el autor
         current_priority = item.get("priority") or "none"
         if PRIORITY_ORDER[result.priority] > PRIORITY_ORDER.get(current_priority, 0):
             changes["priority"] = result.priority
 
-        # Assignee: only if nobody was assigned by hand.
+        # responsable: solo si nadie lo asignó a mano
         assignee = None
         should_assign = self.config.auto_assign and not item.get("assignees")
         if should_assign:
@@ -158,7 +158,7 @@ class TicketService:
         self.notifier.send(f"✅ Resuelto: {self._ticket_ref(data)} {data.get('name', '')}")
         return "notified"
 
-    # -- helpers -------------------------------------------------------------------
+    # -- auxiliares ----------------------------------------------------------------
 
     def _chosen_by_author(self, options: list[Any], current_labels: list[str]) -> Any | None:
         label_ids = self.context().label_ids

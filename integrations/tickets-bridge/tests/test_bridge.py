@@ -107,14 +107,14 @@ def test_config_rejects_unknown_difficulty(config: BridgeConfig):
         BridgeConfig.model_validate(data)
 
 
-# -- signature ------------------------------------------------------------------------
+# -- firma ----------------------------------------------------------------------------
 
 
 def test_signature_matches_plane_format():
     payload = {"event": "issue", "action": "created", "data": {"id": "1", "name": "ñandú"}}
-    body = json.dumps(payload).encode()  # same as Plane: json.dumps with default separators
+    body = json.dumps(payload).encode()  # igual que plane: json.dumps con los separadores por defecto
     assert verify_signature("s3cret", body, sign("s3cret", body))
-    # Same JSON re-encoded compactly by a proxy still verifies.
+    # el mismo json compactado por un proxy también se acepta
     compact = json.dumps(payload, separators=(",", ":")).encode()
     assert verify_signature("s3cret", compact, sign("s3cret", body))
 
@@ -126,16 +126,16 @@ def test_signature_rejects_wrong_or_missing():
     assert not verify_signature("", body, sign("", body))
 
 
-# -- keywords -------------------------------------------------------------------------
+# -- palabras clave -------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
     ("text", "keyword"),
     [
-        ("no carga la pagina", "página"),  # missing accent
-        ("LOS CLIENTES SE QUEJAN", "cliente"),  # upper case and plural
+        ("no carga la pagina", "página"),  # sin tilde
+        ("LOS CLIENTES SE QUEJAN", "cliente"),  # mayúsculas y plural
         ("varias devoluciones", "devolución"),
-        ("al cliente no le funciona", "no funciona"),  # pronoun in the middle
+        ("al cliente no le funciona", "no funciona"),  # pronombre en el medio
         ("a varios no les funcionan", "no funciona"),
         ("se nos cayo el sitio", "se cayó"),
     ],
@@ -147,9 +147,9 @@ def test_keywords_tolerate_everyday_writing(text: str, keyword: str):
 @pytest.mark.parametrize(
     ("text", "keyword"),
     [
-        ("algo rapido", "api"),  # inside another word
-        ("no, funciona bien", "no funciona"),  # punctuation in the middle
-        ("creo que no\nfunciona bien", "no funciona"),  # title and description are separate
+        ("algo rapido", "api"),  # adentro de otra palabra
+        ("no, funciona bien", "no funciona"),  # puntuación en el medio
+        ("creo que no\nfunciona bien", "no funciona"),  # el título y la descripción van separados
     ],
 )
 def test_keywords_do_not_overmatch(text: str, keyword: str):
@@ -162,7 +162,7 @@ def test_longer_keyword_hides_the_one_inside():
     assert find_keywords("No es urgente. Bueno, sí: urgente", keywords) == set(keywords)
 
 
-# -- rules ----------------------------------------------------------------------------
+# -- reglas ---------------------------------------------------------------------------
 
 
 def test_rules_route_and_raise_priority(config: BridgeConfig):
@@ -173,7 +173,7 @@ def test_rules_route_and_raise_priority(config: BridgeConfig):
 
 
 def test_rules_match_whole_words_only(config: BridgeConfig):
-    # "api" must not match inside "rapido".
+    # "api" no tiene que coincidir adentro de "rapido"
     result = triage_with_rules(config, "Necesito algo rapido")
     assert result.team == config.default_team
     assert result.priority == config.default_priority
@@ -195,13 +195,13 @@ def test_rules_marketing(config: BridgeConfig):
         ("un cliente no puede acceder hace dos dias", ("dev", "bug", "high", "1d", 3)),
         ("un cliente quiere ingresar un reclamo por su pedido", ("atencion", "pedido", "high", "3d", 2)),
         ("un cliente quiere devolver su pedido de la web", ("atencion", "pedido", "medium", "3d", 2)),
-        ("Quisiera saber como se hace una factura", ("atencion", "consulta", "high", "1h", 1)),  # easy and short
+        ("Quisiera saber como se hace una factura", ("atencion", "consulta", "high", "1h", 1)),  # fácil y corto
         ("Necesitamos un banner para Instagram", ("marketing", "contenido", "medium", "1d", 2)),
         ("Armar la campaña de verano en redes", ("marketing", "pedido", "medium", "1s", 3)),
         ("Integrar Mercado Libre con el sistema de stock", ("dev", "pedido", "medium", "1s", 4)),
         ("Desarrollar una app nueva desde cero", ("dev", "pedido", "medium", "2s", 5)),
         ("Idea: cambiar el color del sitio, no es urgente", ("dev", "pedido", "low", "3d", 2)),
-        ("Hola", ("atencion", None, "medium", "1d", 2)),  # nothing matches: defaults
+        ("Hola", ("atencion", None, "medium", "1d", 2)),  # nada coincide: valores por defecto
     ],
 )
 def test_example_rules_on_real_phrases(config: BridgeConfig, text: str, expected: tuple):
@@ -215,7 +215,10 @@ def test_example_rules_on_real_phrases(config: BridgeConfig, text: str, expected
         ("el checkout no funciona", ["frontend"]),
         ("error en el login de la web", ["frontend", "backend"]),
         ("reclamo por un envio", ["reclamos", "envíos"]),
-        ("un cliente quiere devolver su pedido de la web", ["devoluciones", "pedidos"]),  # not frontend: other team
+        (
+            "un cliente quiere devolver su pedido de la web",
+            ["devoluciones", "pedidos"],
+        ),  # frontend no, es de otro equipo
         ("Hola", []),
     ],
 )
@@ -251,20 +254,20 @@ def test_estimates_and_difficulty_are_optional(config: BridgeConfig):
 def test_ai_estimate_is_used_only_if_it_exists(config: BridgeConfig):
     item = {"name": "no funciona la web"}
     assert triage(config, item, FakeModel(ai_answer(team="dev", estimate="3d"))).estimate == "3d"
-    assert triage(config, item, FakeModel(ai_answer(team="dev", estimate="un rato"))).estimate == "1d"  # from rules
+    assert triage(config, item, FakeModel(ai_answer(team="dev", estimate="un rato"))).estimate == "1d"  # de las reglas
 
 
 def test_ai_difficulty_is_used_only_if_it_exists(config: BridgeConfig):
     item = {"name": "no funciona la web"}
     assert triage(config, item, FakeModel(ai_answer(team="dev", difficulty=5))).difficulty == 5
-    assert triage(config, item, FakeModel(ai_answer(team="dev", difficulty=9))).difficulty == 3  # from rules
+    assert triage(config, item, FakeModel(ai_answer(team="dev", difficulty=9))).difficulty == 3  # de las reglas
 
 
 def test_ai_overrides_rules_and_ignores_unknown_keys(config: BridgeConfig):
     model = FakeModel(ai_answer(team="ventas", category="contenido", priority="high"))
     result = triage(config, {"name": "algo del checkout"}, model)
     assert result.source == "ai"
-    assert result.team == "dev"  # unknown AI team falls back to the rule result
+    assert result.team == "dev"  # si la ia inventa un equipo, queda el de las reglas
     assert result.category == "contenido"
     assert result.priority == "high"
     system, ticket = model.calls[0]
@@ -302,7 +305,7 @@ def test_bootstrap_warns_about_skills_nobody_has(config, plane, client):
     assert any("cobol" in m for m in messages)
 
 
-# -- service --------------------------------------------------------------------------
+# -- servicio -------------------------------------------------------------------------
 
 
 def created_event(item: dict) -> dict:
@@ -328,7 +331,7 @@ def test_new_ticket_is_triaged_assigned_and_announced(config, plane, client):
         "Dificultad: 3",
     }
     assert item["priority"] == "urgent"
-    # dev1 has 3 open tickets, so someone from dev with fewer is chosen.
+    # dev1 tiene 3 tickets abiertos, así que se elige a alguien de dev con menos
     assert item["assignees"] and item["assignees"][0] != busy
     assert plane.comments and "Triage automático" in plane.comments[0]["comment_html"]
     assert "Tiempo estimado: 1 día" in plane.comments[0]["comment_html"]
@@ -352,13 +355,13 @@ def test_manual_choices_are_respected(config, plane, client):
     item = plane.add_item(project_id, name="Una consulta", priority="high", assignees=[chosen])
     make_service(config, client).handle_event(created_event(item))
     assert item["assignees"] == [chosen]
-    assert item["priority"] == "high"  # rules said medium; never lowered
+    assert item["priority"] == "high"  # las reglas decían media; nunca se baja
 
 
 def test_rules_assign_by_skill(config, plane, client):
     project_id = bootstrap(config, client, log=lambda _: None)
     frontend = plane.member_id("dev2@tiendanegocio.com")
-    plane.add_item(project_id, name="otro", assignees=[frontend])  # busier than the rest, but it is their skill
+    plane.add_item(project_id, name="otro", assignees=[frontend])  # tiene más carga que el resto, pero es su habilidad
     item = plane.add_item(project_id, name="El botón de la página no funciona")
     make_service(config, client).handle_event(created_event(item))
     assert item["assignees"] == [frontend]
@@ -370,7 +373,7 @@ def test_hard_tickets_skip_people_below_that_level(config, plane, client):
     service = make_service(config, client)
     expert, junior = plane.member_id("dev1@tiendanegocio.com"), plane.member_id("dev3@tiendanegocio.com")
     plane.add_item(project_id, name="otro", assignees=[expert])
-    # Both have "backend" and dev3 is free, but takes tickets only up to difficulty 3.
+    # los dos tienen "backend" y dev3 está libre, pero recibe solo hasta dificultad 3
     normal = plane.add_item(project_id, name="Error en el login")
     hard = plane.add_item(project_id, name="Migración del login")
     service.handle_event(created_event(normal))
@@ -406,12 +409,12 @@ def test_time_chosen_by_the_author_is_kept(config, plane, client):
 
 
 def test_ticket_is_triaged_even_if_time_labels_are_missing(config, plane, client):
-    # Bridge updated but bootstrap not run again yet.
+    # servicio actualizado, pero todavía sin volver a correr el bootstrap
     project_id = bootstrap(config, client, log=lambda _: None)
     plane.labels[project_id] = [l for l in plane.labels[project_id] if not l["name"].startswith("Tiempo")]
     item = plane.add_item(project_id, name="Banner nuevo")
     assert make_service(config, client).handle_event(created_event(item)) == "triaged"
-    assert len(item["labels"]) == 3  # team, type and difficulty
+    assert len(item["labels"]) == 3  # equipo, tipo y dificultad
 
 
 def test_full_members_are_skipped(config, plane, client):
@@ -483,11 +486,11 @@ def test_completion_is_announced(config, plane, client):
     }
     assert service.handle_event(event) == "notified"
     assert notifier.messages[0].startswith("✅ Resuelto: TCK-")
-    # Our own label/priority edits must not trigger anything (no loops).
+    # nuestros propios cambios de etiquetas o prioridad no tienen que disparar nada (sin bucles)
     assert service.handle_event({**event, "activity": {"field": "labels"}}) == "ignored"
 
 
-# -- notifier -------------------------------------------------------------------------
+# -- avisos ---------------------------------------------------------------------------
 
 
 def test_notifier_payload_shapes_and_failures():
@@ -500,10 +503,10 @@ def test_notifier_payload_shapes_and_failures():
     ChatNotifier("discord", "http://x", transport=httpx.MockTransport(handler)).send("hola")
     ChatNotifier("slack", "http://x", transport=httpx.MockTransport(handler)).send("hola")
     ChatNotifier("none", "http://x", transport=httpx.MockTransport(handler)).send("hola")
-    assert sent == [{"content": "hola"}, {"text": "hola"}]  # 500s are logged, not raised
+    assert sent == [{"content": "hola"}, {"text": "hola"}]  # los errores 500 se registran, no cortan el proceso
 
 
-# -- HTTP endpoint --------------------------------------------------------------------
+# -- entrada http ---------------------------------------------------------------------
 
 
 def test_webhook_endpoint(config, plane, client):
@@ -518,5 +521,5 @@ def test_webhook_endpoint(config, plane, client):
 
     response = http.post("/webhooks/plane", content=body, headers={"X-Plane-Signature": sign("s3cret", body)})
     assert response.status_code == 200
-    assert item["assignees"]  # background task ran
+    assert item["assignees"]  # corrió la tarea de fondo
     assert http.get("/health").json() == {"status": "ok"}

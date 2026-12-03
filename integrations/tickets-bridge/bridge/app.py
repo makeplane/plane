@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""HTTP entry point: receives Plane webhooks and hands them to the service."""
+"""entrada http: recibe los webhooks de plane y se los pasa al servicio."""
 
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ def create_app(service: TicketService | None = None, settings: Settings | None =
             payload = json.loads(raw)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail="invalid json") from exc
-        # Answer right away; Plane gives up after 30 seconds and the AI call may take a while.
+        # responde enseguida: plane corta a los 30 segundos y la consulta a la ia puede tardar
         background.add_task(process, payload)
         return {"status": "accepted"}
 
