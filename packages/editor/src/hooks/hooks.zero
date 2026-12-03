@@ -1,0 +1,18 @@
+packages/editor/src/hooks in makeplane/plane
+
+What must hold:
+
+1. After a forced close, the client does not reconnect to that document when the tab becomes visible, regains
+   focus or goes back online. Today the visibility and focus handlers re-enable reconnecting whenever the
+   client is disconnected, and the online handler reconnects whatever the state.
+2. The editor client treats a force_close stateless message as permanent and does not reconnect after it.
+
+What we assume:
+
+3. The live server sends the force_close stateless message before it closes the socket, and the provider
+   delivers the two in that order.
+4. The editor client treats a force_close stateless message as permanent and does not reconnect after it.
+5. The load balancer may send different tabs or reconnects of the same user to different live servers, and a
+   reconnect may land on a server that has never loaded the document.
+6. Browser clients keep their local Yjs state (in memory and in IndexedDB) and send any missing updates during
+   the sync handshake when they reconnect.

@@ -1,0 +1,26 @@
+apps/api/plane/app/serializers in makeplane/plane
+
+What must hold:
+
+1. Once a lock or archive request has succeeded, no description save from any live server is applied to the
+   page afterwards. If a save is refused because the page is locked or archived, every connected editor is
+   told the edits were not saved and why, rather than the edits being silently dropped.
+2. A general page update never changes the lock state, archive date or audit fields. Lock and archive change
+   only through their own endpoints.
+3. A description save never undoes a lock, archive, access or name change committed at the same time. It
+   writes only the description fields, never fields it read before the other change committed.
+4. A lock, unlock or access change never undoes a description saved at the same time. It never writes back a
+   description it read before that save committed.
+
+What we assume:
+
+5. PostgreSQL runs at read committed. The page read, update, lock and archive paths take no row locks and
+   check no version, so two requests on the same page can each read the row before either writes.
+6. Each live server loads a document from Django once, when its first connection arrives, keeps it in memory,
+   and stores it on a debounce. Two live servers can each load and store the same page independently.
+7. Each request runs in its own short database transaction with no row lock, so the lock and archive checks
+   before a save can be stale by the time it is written.
+8. A live server can crash or be redeployed between receiving edits and its next debounced save. Edits since
+   the last successful save survive only if a client that still holds them reconnects and resyncs.
+9. Browser clients (several tabs, several users) keep their own Yjs copy and resend missing updates when they
+   reconnect, possibly to a different live server.
