@@ -4,8 +4,9 @@
  * See the LICENSE file for details.
  */
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
+import { usePathname } from "next/navigation";
 import { useOutsideClickDetector } from "@plane/hooks";
 import { useTranslation } from "@plane/i18n";
 import { ChevronRightOutline, MenuOutline } from "@makeplane/propel/icons";
@@ -26,9 +27,17 @@ export const SettingsMobileNav = observer(function SettingsMobileNav(props: Prop
   const { sidebarCollapsed, toggleSidebar } = useUserSettings();
   const { t } = useTranslation();
 
+  const pathname = usePathname();
+
   useOutsideClickDetector(sidebarRef, () => {
     if (!sidebarCollapsed) toggleSidebar(true);
   });
+
+  // Choosing an item is a click inside the menu, so the outside-click handler never closes it. Close it on navigation.
+  useEffect(() => {
+    toggleSidebar(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run on route change only
+  }, [pathname]);
 
   return (
     <div className="flex items-center gap-4 border-b border-subtle px-page-x py-3 md:hidden">
