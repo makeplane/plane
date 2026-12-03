@@ -26,6 +26,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 // types
 import { HIGHLIGHT_CLASS, getIssueBlockId, isIssueNew } from "../utils";
 import { IssueBlock } from "./block";
+import { getExpandedBlockKey, isIssueBlockExpanded } from "./expanded-issues-storage";
 import type { TRenderQuickActions } from "./list-view-types";
 
 type Props = {
@@ -69,7 +70,12 @@ export const IssueBlockRoot = observer(function IssueBlockRoot(props: Props) {
     isEpic = false,
   } = props;
   // states
-  const [isExpanded, setExpanded] = useState<boolean>(false);
+  // rows that were left expanded are restored from local storage. `IssueBlock` fetches their sub-work items once it
+  // renders, so a restored row is never force-rendered below, otherwise off screen rows would send requests too
+  const [isRestoredExpanded] = useState(
+    () => !isEpic && nestingLevel < 3 && isIssueBlockExpanded(getExpandedBlockKey(issueId, groupId, nestingLevel))
+  );
+  const [isExpanded, setExpanded] = useState<boolean>(isRestoredExpanded);
   const [instruction, setInstruction] = useState<"DRAG_OVER" | "DRAG_BELOW" | undefined>(undefined);
   const [isCurrentBlockDragging, setIsCurrentBlockDragging] = useState(false);
   // ref
@@ -138,7 +144,10 @@ export const IssueBlockRoot = observer(function IssueBlockRoot(props: Props) {
         root={containerRef}
         classNames={`relative ${isLastChild && !isExpanded ? "" : "border-b border-b-subtle"}`}
         verticalOffset={100}
-        defaultValue={shouldRenderByDefault || (issuesMap[issueId] ? isIssueNew(issuesMap[issueId]) : false)}
+        defaultValue={
+          !isRestoredExpanded &&
+          (shouldRenderByDefault || (issuesMap[issueId] ? isIssueNew(issuesMap[issueId]) : false))
+        }
         placeholderChildren={<ListLoaderItemRow shouldAnimate={false} renderForPlaceHolder defaultPropertyCount={4} />}
         shouldRecordHeights={isMobile}
       >

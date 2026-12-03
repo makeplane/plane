@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+// oxlint-disable-next-line import/no-unassigned-import -- side effect: installs the Reflect metadata API
 import "reflect-metadata";
 import type { RequestHandler } from "express";
 
@@ -44,14 +45,14 @@ export const Patch = createHttpMethodDecorator("patch");
 export const Delete = createHttpMethodDecorator("delete");
 
 /**
- * Middleware decorator
+ * Middleware decorator. Stacked decorators run in the order they are written, top to bottom.
  * @param middleware
  * @returns
  */
 export function Middleware(middleware: RequestHandler): MethodDecorator {
   return function (target: object, propertyKey: string | symbol) {
-    const middlewares = Reflect.getMetadata("middlewares", target, propertyKey) || [];
-    middlewares.push(middleware);
-    Reflect.defineMetadata("middlewares", middlewares, target, propertyKey);
+    const middlewares = (Reflect.getMetadata("middlewares", target, propertyKey) as RequestHandler[]) || [];
+    // Decorators apply bottom-up, so prepend to keep the written order.
+    Reflect.defineMetadata("middlewares", [middleware, ...middlewares], target, propertyKey);
   };
 }
