@@ -438,7 +438,7 @@
       "title": "خطأ في التحقق!",
       "content": {
         "intro": "نوع عنصر العمل {workItemTypeName} لديه:",
-        "parent_items": "{count, plural, zero {عناصر عمل أصلية} one {عنصر عمل أصلي} two {عنصرا عمل أصليان} few {عناصر عمل أصلية} many {عنصر عمل أصلي} other {عنصر عمل أصلي}}",
+        "parent_items": "{count, plural, zero {عناصر العمل الأم} one {عنصر العمل الأم} two {عنصرا العمل الأم} few {عناصر العمل الأم} many {عنصر العمل الأم} other {عنصر العمل الأم}}",
         "child_items": "{count, plural, zero {عناصر عمل فرعية} one {عنصر عمل فرعي} two {عنصرا عمل فرعيان} few {عناصر عمل فرعية} many {عنصر عمل فرعي} other {عنصر عمل فرعي}}",
         "parent_line_suffix_when_also_children": "، و",
         "footer": "سيزيل هذا التغيير علاقات الأصل والفرع من عناصر العمل الحالية من نوع عنصر العمل {workItemTypeName}."

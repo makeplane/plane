@@ -22,7 +22,7 @@
     },
     "delete_modal": {
       "title": "حذف المجموعة",
-      "page_count": "تحتوي هذه المجموعة على {pageCount} {pageCount, plural, zero {صفحة} one {صفحة} two {صفحة} few {صفحات} many {صفحة} other {صفحة}}. اختر ما سيحدث لها.",
+      "page_count": "تحتوي هذه المجموعة على {pageCount, plural, zero {لا توجد صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}. اختر ما سيحدث لها.",
       "transfer_title": "نقل الصفحات وحذف المجموعة",
       "transfer_description": "انقل جميع الصفحات إلى مجموعة أخرى قبل الحذف. سيتم الاحتفاظ بالصفحات وأذوناتها.",
       "transfer_warning": "سترث الصفحات المنقولة أذونات المجموعة المحددة.",
@@ -43,7 +43,7 @@
     },
     "add_existing_page_modal": {
       "search_placeholder": "ابحث عن الصفحات",
-      "success_message": "تمت إضافة {count} {count, plural, zero {صفحة} one {صفحة} two {صفحة} few {صفحات} many {صفحة} other {صفحة}} إلى المجموعة.",
+      "success_message": "تمت إضافة {count, plural, zero {لا توجد صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}} إلى المجموعة.",
       "error_message": "تعذّر نقل الصفحات. يُرجى المحاولة مرة أخرى.",
       "no_pages_found": "لم يتم العثور على صفحات تطابق بحثك",
       "no_pages_available": "لا توجد صفحات متاحة للنقل",

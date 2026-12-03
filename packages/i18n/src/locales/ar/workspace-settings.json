@@ -452,7 +452,7 @@
         "contact_email_error": "البريد الإلكتروني للتواصل مطلوب",
         "invalid_contact_email_error": "البريد الإلكتروني للتواصل غير صالح",
         "upload_attachments": "رفع المرفقات",
-        "uploading_images": "جارٍ رفع {count} {count, plural, zero {صورة} one {صورة} two {صورة} few {صور} many {صورة} other {صورة}}",
+        "uploading_images": "جارٍ رفع {count, plural, zero {لا توجد صور} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}}",
         "drop_images_here": "أفلت الصور هنا",
         "click_to_upload_images": "انقر لرفع الصور",
         "invalid_file_or_exceeds_size_limit": "ملف غير صالح أو يتجاوز الحد الأقصى للحجم ({size} ميغابايت)",

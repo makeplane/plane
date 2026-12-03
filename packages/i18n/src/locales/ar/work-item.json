@@ -1,6 +1,6 @@
 {
   "issue": {
-    "label": "{count, plural, zero {عناصر العمل} one {عنصر عمل} two {عنصرا عمل} few {عناصر عمل} many {عناصر عمل} other {عناصر عمل}}",
+    "label": "{count, plural, zero {عناصر العمل} one {عنصر عمل} two {عناصر عمل} few {عناصر عمل} many {عناصر عمل} other {عناصر عمل}}",
     "all": "جميع عناصر العمل",
     "edit": "تعديل عنصر العمل",
     "properties_overflow": {
@@ -432,7 +432,7 @@
   },
   "epic": {
     "new": "إيبك جديد",
-    "label": "{count, plural, zero {الإيبكات} one {إيبك} two {إيبكان} few {إيبكات} many {إيبكات} other {إيبكات}}",
+    "label": "{count, plural, zero {الإيبكات} one {إيبك} two {إيبكات} few {إيبكات} many {إيبكات} other {إيبكات}}",
     "adding": "جارٍ إضافة الإيبك",
     "create": {
       "success": "تم إنشاء الإيبك بنجاح"
