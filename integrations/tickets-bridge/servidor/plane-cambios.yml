@@ -1,5 +1,6 @@
 # lo único que cambia respecto del plane oficial: la web se compila desde este repo,
-# porque tiene el agregado que muestra los cambios automáticos sin recargar la página.
+# porque muestra los cambios automáticos sin recargar y las tarjetas con el color del equipo,
+# las etiquetas a la vista y ordenadas por prioridad.
 services:
   web:
     image: tienda-negocio/plane-web:local

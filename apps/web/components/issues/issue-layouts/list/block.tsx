@@ -31,6 +31,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useListRowPropertiesBudget } from "@/hooks/use-list-row-properties-budget";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useTeamColor } from "../properties/use-team-color";
 import { calculateIdentifierWidth } from "../utils";
 import type { TRenderQuickActions } from "./list-view-types";
 
@@ -104,6 +105,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
 
   // derived values
   const issue = issuesMap[issueId];
+  const teamColor = useTeamColor(issue?.label_ids);
   const subIssuesCount = issue?.sub_issues_count ?? 0;
   const canEditIssueProperties = canEditProperties(issue?.project_id ?? undefined);
   const isDraggingAllowed = canDrag && canEditIssueProperties;
@@ -190,6 +192,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
         }}
         className={cn(
           "group/list-block relative flex min-h-11 flex-col gap-3 bg-layer-transparent py-3 text-body-xs-regular transition-colors hover:bg-layer-transparent-hover",
+          teamColor.rowClassName,
           {
             "border-accent-strong": getIsIssuePeeked(issue.id) && peekIssue?.nestingLevel === nestingLevel,
             "border-strong-1": isIssueActive,
@@ -200,6 +203,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
             "lg:flex-row lg:items-center": !isSidebarCollapsed,
           }
         )}
+        style={teamColor.style}
         onDragStart={() => {
           if (!isDraggingAllowed) {
             setToast({

@@ -23,6 +23,7 @@ export { WorkItemPropertiesList } from "./properties-list";
 export type { WorkItemPropertiesListProps } from "./properties-list";
 export { PropertiesOverflowRow } from "./properties-overflow-row";
 export type { PropertiesOverflowRowProps } from "./properties-overflow-row";
+export { getTicketLabelShortName, getTicketTeamColor, sortTicketLabels } from "./ticket-labels";
 export type { WorkItemPropertyEntry, WorkItemPropertyMenuRow, WorkItemPropertyVariant } from "./types";
 export { UNMEASURED_CHIP_WIDTH_PX, getChipMeasureId, usePropertiesOverflow } from "./use-properties-overflow";
 export type { PropertiesOverflowLayout } from "./use-properties-overflow";

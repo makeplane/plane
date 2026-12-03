@@ -35,6 +35,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { IssueProperties } from "../properties/all-properties";
+import { useTeamColor } from "../properties/use-team-color";
 
 interface IssueBlockProps {
   issueId: string;
@@ -174,6 +175,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
   const handleIssuePeekOverview = (issue: TIssue) => handleRedirection(workspaceSlug, issue, isMobile);
 
   const issue = issuesMap[issueId];
+  const teamColor = useTeamColor(issue?.label_ids);
 
   const { setIsDragging: setIsKanbanDragging } = useKanbanView();
 
@@ -267,10 +269,12 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           ref={cardRef}
           className={cn(
             "block w-full rounded-lg border border-subtle-1 bg-layer-2 p-3 text-body-xs-regular outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
+            teamColor.cardClassName,
             { "hover:cursor-pointer": isDragAllowed },
             { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
             { "z-[100] bg-layer-1": isCurrentBlockDragging }
           )}
+          style={teamColor.style}
           onClick={() => handleIssuePeekOverview(issue)}
           disabled={!!issue?.tempId}
         >

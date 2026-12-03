@@ -23,7 +23,8 @@ Computadoras de la oficina
 ```
 
 - **Plane** usa las imágenes oficiales (v1.5.1). Solo la **web** se compila desde este repo,
-  porque tiene el agregado que muestra los cambios automáticos sin recargar.
+  porque tiene nuestros agregados: los cambios automáticos se ven sin recargar, y las tarjetas muestran el color del
+  equipo y las etiquetas a la vista, ordenadas por prioridad.
 - **tickets-bridge** habla con Plane por adentro. El puerto 8090 es para el formulario de pedidos.
 - **Está apagado lo que un sistema de tickets no usa**: los tableros públicos (`space`) y la edición de páginas en vivo
   (`live`). Para prenderlos, poné `SPACE_REPLICAS=1` o `LIVE_REPLICAS=1` en `servidor/.env` y corré `docker compose up -d`.

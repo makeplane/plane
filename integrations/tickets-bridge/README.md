@@ -135,6 +135,26 @@ Los comandos se corren desde la carpeta del `docker-compose.yml` que uses.
 7. **Ausencias:** agregale a una persona `away: [{ from: 2026-12-01, to: 2026-12-31 }]` con fechas que incluyan hoy y
    reiniciá el servicio. Los tickets nuevos van a otra persona del equipo.
 
+## Cómo se ven los tickets en Plane
+
+Esto no lo hace el servicio: son cambios chicos en la web de Plane.
+
+- **Color del equipo:** la tarjeta y la fila toman el color de la etiqueta `Equipo: …`. Para cambiarlo, editá el color de
+  esa etiqueta en Plane. Un ticket sin equipo queda sin color.
+- **Etiquetas a la vista:** primero los avisos (`Sin atender`, `Faltan datos`), después equipo, tipo, tiempo y dificultad.
+  En el tablero se ven todas. En la lista, las que entran (hasta 5) y un `+2` con las que faltan. Un clic las edita.
+- **Orden:** los urgentes van arriba. Si alguien elige otro orden en **Display > Order by**, se respeta el suyo.
+
+| Qué                                   | Archivo                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------- |
+| Orden y nombre corto de las etiquetas | `packages/blocks/src/work-item-properties/ticket-labels.ts`               |
+| Color de la tarjeta                   | `apps/web/components/issues/issue-layouts/properties/use-team-color.ts`   |
+| Cuántas etiquetas se muestran         | `apps/web/components/issues/issue-layouts/properties/label-step-down.tsx` |
+| Orden por prioridad                   | `apps/web/store/issue/helpers/default-order.ts`                           |
+
+Si cambiás los prefijos (`Equipo:`, `Tipo:`…) o los nombres de los avisos en `config.yaml`, cambialos también en
+`ticket-labels.ts`.
+
 ## Uso diario
 
 - **Vistas por equipo:** en el proyecto, filtrá por la etiqueta `Equipo: …` y

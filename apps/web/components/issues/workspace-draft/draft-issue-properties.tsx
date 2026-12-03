@@ -22,7 +22,11 @@ import {
 import { LabelPropertyIcon, PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
 import { DateSelect } from "@plane/blocks/property-select";
 import type { WorkItemPropertyEntry } from "@plane/blocks/work-item-properties";
-import { getWorkItemPropertyHidePriority, PropertiesOverflowRow } from "@plane/blocks/work-item-properties";
+import {
+  getWorkItemPropertyHidePriority,
+  PropertiesOverflowRow,
+  sortTicketLabels,
+} from "@plane/blocks/work-item-properties";
 import { ISSUE_PRIORITIES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // types
@@ -216,10 +220,12 @@ export const DraftIssueProperties = observer(function DraftIssueProperties(props
 
   // label
   const labelIds = issue.label_ids ?? [];
-  const labels = labelIds.flatMap((id) => {
-    const label = labelMap[id];
-    return label ? [{ id: label.id, name: label.name, color: label.color }] : [];
-  });
+  const labels = sortTicketLabels(
+    labelIds.flatMap((id) => {
+      const label = labelMap[id];
+      return label ? [{ id: label.id, name: label.name, color: label.color }] : [];
+    })
+  );
   const renderLabelPicker = (triggerClassName?: string) => (
     <IssuePropertyLabels
       projectId={issue?.project_id || null}
@@ -229,7 +235,12 @@ export const DraftIssueProperties = observer(function DraftIssueProperties(props
       className={triggerClassName ? "size-full" : undefined}
     />
   );
-  const labelStepDownProps = { labels, disabled: false, renderPicker: renderLabelPicker };
+  const labelStepDownProps = {
+    labels,
+    disabled: false,
+    renderPicker: renderLabelPicker,
+    wrap: overflowBudgetPx === null,
+  };
   entries.push({
     key: "labels",
     hidePriority: getWorkItemPropertyHidePriority("labels"),
@@ -237,8 +248,7 @@ export const DraftIssueProperties = observer(function DraftIssueProperties(props
     chip: <LabelsStepDownChip {...labelStepDownProps} pillCount={0} />,
     variants: buildLabelStepDownVariants({
       ...labelStepDownProps,
-      getOverflowText: (count) => t("issue.properties_overflow.label_overflow_indicator", { count }),
-      getSummaryText: (count) => t("labels_count", { count }),
+      getOverflowText: (count) => `+${count}`,
     }),
     menuRow: {
       icon: <LabelPropertyIcon className="size-4" />,
