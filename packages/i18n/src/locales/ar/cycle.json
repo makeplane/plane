@@ -19,7 +19,7 @@
     }
   },
   "cycle": {
-    "label": "{count, plural, zero {الدورات} one {دورة} two {دورتان} few {دورات} many {دورات} other {دورات}}",
+    "label": "{count, plural, zero {الدورات} one {دورة} two {دورتان} few {دورات} many {دورةً} other {دورات}}",
     "no_cycle": "بدون دورة"
   },
   "active_cycle_analytics": {

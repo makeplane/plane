@@ -1,6 +1,6 @@
 {
   "integrations": {
-    "integrations": "عمليات التكامل",
+    "integrations": "التكاملات",
     "loading": "جارٍ التحميل",
     "unauthorized": "ليس لديك صلاحية لعرض هذه الصفحة.",
     "configure": "تهيئة",
@@ -10,8 +10,8 @@
     "not_configured_message_admin": "تكامل {name} غير مُهيّأ. يُرجى التواصل مع مسؤول النسخة لتهيئته.",
     "not_configured_message_support": "تكامل {name} غير مُهيّأ. يُرجى التواصل مع الدعم لتهيئته.",
     "external_api_unreachable": "تعذّر الوصول إلى API الخارجي. يُرجى المحاولة لاحقًا.",
-    "error_fetching_supported_integrations": "تعذّر جلب عمليات التكامل المدعومة. يُرجى المحاولة لاحقًا.",
-    "back_to_integrations": "العودة إلى عمليات التكامل",
+    "error_fetching_supported_integrations": "تعذّر جلب التكاملات المدعومة. يُرجى المحاولة لاحقًا.",
+    "back_to_integrations": "العودة إلى التكاملات",
     "select_state": "اختر الحالة",
     "set_state": "تعيين الحالة",
     "choose_project": "اختر مشروعًا...",
@@ -273,7 +273,7 @@
     "app_id_description": "ID التطبيق الذي أنشأته في مؤسستك على GitHub Enterprise.",
     "app_id_placeholder": "مثلًا، \"1234567890\"",
     "app_id_error": "ID التطبيق مطلوب",
-    "app_name_title": "الاسم المختصر للتطبيق (Slug)",
+    "app_name_title": "المعرّف النصي (Slug)",
     "app_name_description": "الاسم المختصر (Slug) للتطبيق الذي أنشأته في مؤسستك على GitHub Enterprise.",
     "app_name_error": "الاسم المختصر للتطبيق مطلوب",
     "app_name_placeholder": "مثلًا، \"plane-github-enterprise\"",

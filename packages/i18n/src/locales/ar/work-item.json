@@ -1,10 +1,10 @@
 {
   "issue": {
-    "label": "{count, plural, zero {عناصر العمل} one {عنصر عمل} two {عناصر عمل} few {عناصر عمل} many {عناصر عمل} other {عناصر عمل}}",
+    "label": "{count, plural, zero {عناصر العمل} one {عنصر عمل} two {عنصرا عمل} few {عناصر عمل} many {عنصرَ عمل} other {عناصر عمل}}",
     "all": "جميع عناصر العمل",
     "edit": "تعديل عنصر العمل",
     "properties_overflow": {
-      "trigger_aria_label": "{count, plural, zero {لا توجد خصائص أخرى} one {خاصية أخرى واحدة} two {خاصيتان أخريان} few {# خصائص أخرى} many {# خاصية أخرى} other {# خاصية أخرى}}",
+      "trigger_aria_label": "{count, plural, zero {لا توجد خصائص أخرى} one {خاصية أخرى واحدة} two {خاصيتان أخريان} few {# خصائص أخرى} many {# خاصيةً أخرى} other {# خاصية أخرى}}",
       "label_overflow_indicator": "{count, plural, zero {+# وسم} one {+# وسم} two {+# وسم} few {+# وسوم} many {+# وسمًا} other {+# وسم}}"
     },
     "title": {
@@ -16,8 +16,8 @@
       "label": "إضافة عنصر عمل",
       "cycle": {
         "failed": "تعذّرت إضافة عنصر العمل إلى الدورة. يُرجى المحاولة مرة أخرى.",
-        "success": "تمت إضافة {count, plural, zero {عناصر العمل} one {عنصر العمل} two {عنصرَي العمل} few {عناصر العمل} many {عناصر العمل} other {عناصر العمل}} إلى الدورة بنجاح.",
-        "loading": "جارٍ إضافة {count, plural, zero {عناصر العمل} one {عنصر العمل} two {عنصرَي العمل} few {عناصر العمل} many {عناصر العمل} other {عناصر العمل}} إلى الدورة"
+        "success": "تمت إضافة {count, plural, zero {عناصر العمل} one {عنصر العمل} two {عنصرَي العمل} few {عناصر العمل} many {عنصرَ العمل} other {عناصر العمل}} إلى الدورة بنجاح.",
+        "loading": "جارٍ إضافة {count, plural, zero {عناصر العمل} one {عنصر العمل} two {عنصرَي العمل} few {عناصر العمل} many {عنصرَ العمل} other {عناصر العمل}} إلى الدورة"
       },
       "assignee": "إضافة مُكلَّفين",
       "start_date": "إضافة تاريخ البدء",
@@ -42,7 +42,7 @@
         "failed": "تعذّرت إزالة عنصر العمل من الوحدة. يُرجى المحاولة مرة أخرى."
       },
       "parent": {
-        "label": "إزالة عنصر العمل الأب"
+        "label": "إزالة عنصر العمل الأصل"
       }
     },
     "new": "عنصر عمل جديد",
@@ -432,7 +432,7 @@
   },
   "epic": {
     "new": "إيبك جديد",
-    "label": "{count, plural, zero {الإيبكات} one {إيبك} two {إيبكات} few {إيبكات} many {إيبكات} other {إيبكات}}",
+    "label": "{count, plural, zero {الإيبكات} one {إيبك} two {إيبكان} few {إيبكات} many {إيبكًا} other {إيبكات}}",
     "adding": "جارٍ إضافة الإيبك",
     "create": {
       "success": "تم إنشاء الإيبك بنجاح"

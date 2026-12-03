@@ -175,7 +175,7 @@
           "title": "جرّب محادثة Plane AI"
         },
         "item_6": {
-          "title": "اربط عمليات التكامل"
+          "title": "اربط التكاملات"
         }
       }
     },
@@ -185,7 +185,7 @@
     },
     "integrations_section": {
       "title": "عزّز مساحة عملك",
-      "more_integrations": "تصفّح المزيد من عمليات التكامل"
+      "more_integrations": "تصفّح المزيد من التكاملات"
     },
     "switch_to_plane_section": {
       "title": "اكتشف لماذا تنتقل الفرق إلى Plane",

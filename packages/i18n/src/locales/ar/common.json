@@ -261,12 +261,12 @@
   "back_to_home": "العودة إلى الرئيسية",
   "workspace_name": "اسم-مساحة-العمل",
   "deactivate_your_account": "إلغاء تنشيط حسابك",
-  "deactivate_your_account_description": "بعد إلغاء التنشيط، لن يمكن إسناد عناصر عمل إليك ولن تُحتسب ضمن فوترة مساحة عملك. لإعادة تنشيط حسابك، ستحتاج إلى دعوة إلى مساحة عمل على عنوان البريد الإلكتروني هذا.",
+  "deactivate_your_account_description": "بعد إلغاء التنشيط، لن يكون بالإمكان إسناد عناصر العمل إليك، ولن تُحتسب ضمن فوترة مساحة عملك. لإعادة تنشيط حسابك، ستحتاج إلى دعوة إلى مساحة عمل على عنوان البريد الإلكتروني هذا.",
   "deactivating": "جارٍ إلغاء التنشيط",
   "confirm": "تأكيد",
   "confirming": "جارٍ التأكيد",
   "draft_created": "أُنشئت المسودة",
-  "issue_created_successfully": "أُنشئ عنصر العمل بنجاح",
+  "issue_created_successfully": "أُنشئ عنصر عمل بنجاح",
   "draft_creation_failed": "تعذّر إنشاء المسودة",
   "issue_creation_failed": "تعذّر إنشاء عنصر العمل",
   "draft_issue": "مسودة عنصر عمل",
@@ -378,7 +378,7 @@
   "copied_to_clipboard": "نُسخ إلى الحافظة",
   "copied_to_clipboard_description": "نُسخ عنوان URL إلى الحافظة بنجاح",
   "toast": {
-    "success": "نجاح!",
+    "success": "تم بنجاح!",
     "error": "خطأ!"
   },
   "links": {
@@ -460,7 +460,7 @@
     "activity": "النشاط",
     "analytics": "التحليلات",
     "dates": "التواريخ",
-    "success": "نجاح!",
+    "success": "تم بنجاح!",
     "something_went_wrong": "حدث خطأ ما",
     "error": {
       "label": "خطأ!",
@@ -469,7 +469,7 @@
     "group_by": "التجميع حسب",
     "epic": "إيبك",
     "epics": "الإيبكات",
-    "work_item": "عنصر العمل",
+    "work_item": "عنصر عمل",
     "work_items": "عناصر العمل",
     "sub_work_item": "عنصر عمل فرعي",
     "views": "طرق العرض",
@@ -791,7 +791,7 @@
     }
   },
   "view": {
-    "label": "{count, plural, zero {طرق العرض} one {طريقة العرض} two {طريقتا العرض} few {طرق العرض} many {طرق العرض} other {طرق العرض}}",
+    "label": "{count, plural, zero {طرق العرض} one {طريقة العرض} two {طريقتا العرض} few {طرق العرض} many {طريقةً} other {طرق العرض}}",
     "create": {
       "label": "إنشاء طريقة عرض"
     },

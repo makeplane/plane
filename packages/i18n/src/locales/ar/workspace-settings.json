@@ -167,7 +167,7 @@
           "title": "حذف رمز الوصول",
           "description": "لن يتمكن أي تطبيق يستخدم هذا الرمز من الوصول إلى بيانات Plane بعد الآن. لا يمكن التراجع عن هذا الإجراء.",
           "success": {
-            "title": "نجاح!",
+            "title": "تم بنجاح!",
             "message": "حُذف الرمز بنجاح"
           },
           "error": {
@@ -379,8 +379,8 @@
         "app_short_description_title": "الوصف المختصر",
         "app_short_description_error": "الوصف المختصر للتطبيق مطلوب",
         "app_description_error": "وصف التطبيق مطلوب",
-        "app_slug_title": "المعرّف النصي للتطبيق",
-        "app_slug_error": "المعرّف النصي للتطبيق مطلوب",
+        "app_slug_title": "المعرّف النصي (Slug)",
+        "app_slug_error": "المعرّف النصي (Slug) مطلوب",
         "invalid_website_error": "موقع إلكتروني غير صالح",
         "webhook_url_title": "عنوان URL لـ Webhook",
         "webhook_url_error": "عنوان URL لـ Webhook مطلوب",

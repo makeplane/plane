@@ -1,6 +1,6 @@
 {
   "module": {
-    "label": "{count, plural, zero {الوحدات} one {وحدة} two {وحدتان} few {وحدات} many {وحدات} other {وحدات}}",
+    "label": "{count, plural, zero {الوحدات} one {وحدة} two {وحدتان} few {وحدات} many {وحدةً} other {وحدات}}",
     "no_module": "بدون وحدة",
     "select": "إضافة وحدات",
     "details_drawer": {

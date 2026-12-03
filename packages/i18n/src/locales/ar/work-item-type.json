@@ -235,7 +235,7 @@
         "title": "الأنواع",
         "description": "أنشئ أنواع عناصر العمل وخصّصها بالخصائص.",
         "sort_options": {
-          "project_count": "عدد المشاريع التي يتبع لها"
+          "project_count": "عدد المشاريع التي ينتمي إليها"
         },
         "filter_options": {
           "show_active": "عرض النشطة",
