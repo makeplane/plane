@@ -1,7 +1,7 @@
 {
   "project_settings": {
     "general": {
-      "enter_project_id": "أدخل معرّف المشروع",
+      "enter_project_id": "أدخل ID المشروع",
       "please_select_a_timezone": "يُرجى اختيار منطقة زمنية",
       "archive_project": {
         "title": "أرشفة المشروع",
@@ -378,7 +378,7 @@
         "email": {
           "title": "البريد الإلكتروني",
           "description": "اجمع عناصر عمل جديدة من أي شخص يرسل رسالة إلى عنوان بريد إلكتروني خاص بـ Plane.",
-          "fieldName": "معرّف البريد الإلكتروني"
+          "fieldName": "ID البريد الإلكتروني"
         },
         "form": {
           "title": "النماذج",

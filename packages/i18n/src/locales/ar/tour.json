@@ -113,7 +113,7 @@
     "mcp_connectors": {
       "step_zero": {
         "title": "توقف عن التنقل بين علامات التبويب. اربط عالمك.",
-        "description": "اربط GitHub وSlack لتتبّع طلبات الدمج وتلخيص المحادثات مباشرة في Plane AI."
+        "description": "اربط GitHub وSlack لتتبّع طلبات السحب وتلخيص المحادثات مباشرة في Plane AI."
       }
     },
     "navigation": {

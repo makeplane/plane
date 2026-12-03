@@ -55,7 +55,7 @@
     "order_by": {
       "created_at": "تاريخ الإنشاء",
       "updated_at": "تاريخ التحديث",
-      "id": "المعرّف"
+      "id": "ID"
     },
     "label": "Intake",
     "page_label": "{workspace} - Intake",

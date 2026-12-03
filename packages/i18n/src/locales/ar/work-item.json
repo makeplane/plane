@@ -59,7 +59,7 @@
     "display": {
       "properties": {
         "label": "خصائص العرض",
-        "id": "المعرّف",
+        "id": "ID",
         "issue_type": "نوع عنصر العمل",
         "sub_issue_count": "عدد عناصر العمل الفرعية",
         "attachment_count": "عدد المرفقات",
