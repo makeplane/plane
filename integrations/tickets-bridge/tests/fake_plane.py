@@ -94,7 +94,9 @@ class FakePlane:
             if method == "GET":
                 return self._paginate(request, self.projects)
             pid = self.add_project(body["name"], body["identifier"])
-            return httpx.Response(201, json=next(p for p in self.projects if p["id"] == pid))
+            project = next(p for p in self.projects if p["id"] == pid)
+            project.update(body)
+            return httpx.Response(201, json=project)
 
         m = re.fullmatch(
             r"/projects/([^/]+)/(states|labels|project-members|work-items)/(?:([^/]+)/)?(comments/)?", path

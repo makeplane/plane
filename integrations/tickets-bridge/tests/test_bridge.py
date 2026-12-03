@@ -296,6 +296,13 @@ def test_bootstrap_is_idempotent(config, plane, client):
     assert (len(plane.projects), len(plane.labels[project_id]), len(plane.states[project_id])) == counts
 
 
+def test_bootstrap_turns_on_only_the_sections_tickets_need(config, plane, client):
+    bootstrap(config, client, log=lambda _: None)
+    project = plane.projects[0]
+    assert project["issue_views_view"] is True
+    assert not any(project[section] for section in ("intake_view", "page_view", "cycle_view", "module_view"))
+
+
 def test_bootstrap_warns_about_skills_nobody_has(config, plane, client):
     messages: list[str] = []
     bootstrap(config, client, log=messages.append)

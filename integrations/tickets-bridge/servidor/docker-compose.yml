@@ -1,0 +1,28 @@
+# todo el sistema para el servidor de la oficina: plane oficial, nuestra web y el tickets-bridge.
+# la guía paso a paso está en INSTALACION.md.
+name: tickets
+
+include:
+  - path:
+      - ../../../deployments/cli/community/docker-compose.yml
+      - ./plane-cambios.yml
+    project_directory: .
+    env_file: .env
+
+services:
+  tickets-bridge:
+    build: ..
+    restart: always
+    env_file: ../.env
+    environment:
+      BRIDGE_CONFIG: /app/config.yaml
+      # adentro del servidor se hablan directo, sin pasar por la red de la oficina
+      PLANE_BASE_URL: http://api:8000
+      PLANE_WEB_URL: http://${APP_DOMAIN}
+    volumes:
+      - ../config.yaml:/app/config.yaml:ro
+    networks:
+      default:
+        aliases:
+          # plane no acepta nombres sin punto en la dirección de un webhook
+          - tickets-bridge.interno

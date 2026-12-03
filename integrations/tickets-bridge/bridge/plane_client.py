@@ -101,7 +101,17 @@ class PlaneClient:
         return self._request(
             "POST",
             "/projects/",
-            json={"name": name, "identifier": identifier, "description": description, "intake_view": True},
+            json={
+                "name": name,
+                "identifier": identifier,
+                "description": description,
+                # las vistas sirven para el tablero de cada equipo; lo demás no hace falta para tickets
+                "issue_views_view": True,
+                "intake_view": False,
+                "page_view": False,
+                "cycle_view": False,
+                "module_view": False,
+            },
         )
 
     def add_project_member(self, project_id: str, member_id: str, role: int = 15) -> dict[str, Any]:
