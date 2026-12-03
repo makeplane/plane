@@ -8,12 +8,13 @@ import type { ReactNode, SyntheticEvent } from "react";
 import { Pill as PillChrome, PillLabel } from "@makeplane/propel/elements/pill";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { LABEL_PILL_MAX_WIDTH_PX, LabelPill } from "@plane/blocks/property-select";
+import { getTicketLabelShortName } from "@plane/blocks/work-item-properties";
 import type { WorkItemPropertyVariant } from "@plane/blocks/work-item-properties";
 import { cn, measureTextWidth } from "@plane/utils";
 import { PROPERTY_EDITOR_OVERLAY_CLASSNAME } from "./property-editor";
 
-/** The richest labels rendering shows at most this many label pills. */
-const MAX_LABEL_PILLS = 3;
+/** The richest labels rendering of a list row shows at most this many label pills. */
+const MAX_LABEL_PILLS = 5;
 
 // Off-DOM width estimates for the 24px pills (Propel `Pill` sm): 8px inline padding and a 1px
 // border on each side, plus a 14px swatch box and its 4px gap where the pill has one. The row
@@ -49,7 +50,7 @@ const swallowRowEvent = (event: SyntheticEvent<HTMLElement>) => {
   event.preventDefault();
 };
 
-/** A display-only count pill, e.g. "+2 labels". */
+/** A display-only count pill, e.g. "+2". */
 function CountPill({ text }: { text: string }) {
   return (
     <PillChrome
@@ -67,29 +68,30 @@ function CountPill({ text }: { text: string }) {
 
 export type TLabelsStepDownChipProps = {
   labels: TStepDownLabel[];
-  /** Label pills to show; 0 shows the label picker's own trigger ("Bug" / "4 labels"). */
+  /** Label pills to show; 0 shows the label picker's own trigger. */
   pillCount: number;
-  /** Count pill after the label pills, e.g. "+2 labels". */
+  /** Count pill after the label pills, e.g. "+2". */
   overflowText?: string;
   disabled: boolean;
+  /** Lets the pills take several lines, for cards whose height is free. */
+  wrap?: boolean;
   /** Renders the label picker. Pass `triggerClassName` to its trigger so it can sit over the pills. */
   renderPicker: (triggerClassName?: string) => ReactNode;
 };
 
 /**
- * The labels chip of a list row at one step of its step-down: up to three outlined label pills, a
- * "+N labels" pill for the rest, or — at the smallest step — the label picker's own "N labels"
- * trigger. Every step renders the picker at the same position in the tree, stretched invisibly
+ * The labels chip of a card, or of a list row at one step of its step-down: outlined label pills and
+ * a "+N" pill for the rest, or — without labels — the label picker's own trigger. Every step renders the picker at the same position in the tree, stretched invisibly
  * over the pills when they show, so stepping up or down while it is open never closes it.
  */
 export function LabelsStepDownChip(props: TLabelsStepDownChipProps) {
-  const { labels, pillCount, overflowText, disabled, renderPicker } = props;
+  const { labels, pillCount, overflowText, disabled, wrap = false, renderPicker } = props;
   const showPills = pillCount > 0;
 
   return (
     <div
       role="presentation"
-      className={cn("relative flex min-w-0 shrink-0 items-center rounded-md", {
+      className={cn("relative flex min-w-0 items-center rounded-md", wrap ? "max-w-full" : "shrink-0", {
         "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-strong": showPills,
       })}
       // Read-only pills let presses through to the row; keep them from opening the work item.
@@ -104,10 +106,18 @@ export function LabelsStepDownChip(props: TLabelsStepDownChipProps) {
         // Editable: the invisible picker trigger is what is announced and focused, so the pills are
         // decoration. Read-only: the disabled trigger takes no pointer, so the pills carry the names.
         <Tooltip label={labels.map((label) => label.name).join(", ")} disabled={!disabled}>
-          <div className="flex min-w-0 shrink-0 items-center gap-1" aria-hidden={disabled ? undefined : true}>
+          <div
+            className={cn("flex min-w-0 items-center gap-1", wrap ? "flex-wrap" : "shrink-0")}
+            aria-hidden={disabled ? undefined : true}
+          >
             {labels.slice(0, pillCount).map((label) => (
               // Fixed cap: this auto-width row would let the pill's 100% cap grow to the full name.
-              <LabelPill key={label.id} label={label} variant="outline" className="max-w-56" />
+              <LabelPill
+                key={label.id}
+                label={{ ...label, name: getTicketLabelShortName(label.name) }}
+                variant="outline"
+                className="max-w-56"
+              />
             ))}
             {overflowText && <CountPill text={overflowText} />}
           </div>
@@ -118,27 +128,27 @@ export function LabelsStepDownChip(props: TLabelsStepDownChipProps) {
 }
 
 type TBuildLabelStepDownParams = Omit<TLabelsStepDownChipProps, "pillCount" | "overflowText"> & {
-  /** Text of the "+N labels" pill for `hiddenCount` labels. */
+  /** Text of the pill for the `hiddenCount` labels that do not fit, e.g. "+2". */
   getOverflowText: (hiddenCount: number) => string;
-  /** Text of the picker trigger for `count` labels, e.g. "4 labels". */
-  getSummaryText: (count: number) => string;
 };
 
 /**
- * The labels chip's renderings for a list row, richest first: up to three label pills, fewer pills
- * plus a "+N labels" pill, and finally the picker's "N labels" trigger. A single label has nothing
- * to step down to, so it gets no variants and the row shows the picker trigger as is.
+ * The labels chip's renderings for a list row, richest first: up to five label pills, then fewer
+ * pills plus a "+N" pill. The most important label always shows: a bare "4 labels" tells nothing
+ * until it is opened. Without labels there are no variants and the row shows the picker trigger.
  */
 export function buildLabelStepDownVariants(params: TBuildLabelStepDownParams): WorkItemPropertyVariant[] | undefined {
-  const { labels, getOverflowText, getSummaryText, ...chipProps } = params;
+  const { labels, getOverflowText, ...chipProps } = params;
   const total = labels.length;
-  if (total < 2) return undefined;
+  if (total === 0) return undefined;
 
   const variants: WorkItemPropertyVariant[] = [];
   for (let pillCount = Math.min(MAX_LABEL_PILLS, total); pillCount >= 1; pillCount--) {
     const hiddenCount = total - pillCount;
     const overflowText = hiddenCount > 0 ? getOverflowText(hiddenCount) : undefined;
-    const pillsWidth = labels.slice(0, pillCount).reduce((sum, label) => sum + labelPillWidth(label.name), 0);
+    const pillsWidth = labels
+      .slice(0, pillCount)
+      .reduce((sum, label) => sum + labelPillWidth(getTicketLabelShortName(label.name)), 0);
     const gaps = (pillCount - 1 + (overflowText ? 1 : 0)) * PILLS_GAP_PX;
     variants.push({
       id: `pills-${pillCount}`,
@@ -146,10 +156,5 @@ export function buildLabelStepDownVariants(params: TBuildLabelStepDownParams): W
       chip: <LabelsStepDownChip {...chipProps} labels={labels} pillCount={pillCount} overflowText={overflowText} />,
     });
   }
-  variants.push({
-    id: "summary",
-    widthPx: PILL_CHROME_PX + SWATCH_CHROME_PX + textWidth(getSummaryText(total)) + ESTIMATE_MARGIN_PX,
-    chip: <LabelsStepDownChip {...chipProps} labels={labels} pillCount={0} />,
-  });
   return variants;
 }

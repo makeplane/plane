@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { cn } from "@plane/utils";
 import { PropertiesOverflowMenu } from "./properties-overflow-menu";
 import type { WorkItemPropertyEntry } from "./types";
 import { getChipMeasureId, usePropertiesOverflow } from "./use-properties-overflow";
@@ -80,7 +81,7 @@ export function PropertiesOverflowRow(props: PropertiesOverflowRowProps) {
             key={key}
             ref={getChipRef(key)}
             data-measure-id={getChipMeasureId(entry, variant)}
-            className="flex min-w-0 shrink-0 items-center"
+            className={cn("flex min-w-0 shrink-0 items-center", { "max-w-full": availableWidth === null })}
           >
             {variant ? variant.chip : entry.chip}
           </div>
