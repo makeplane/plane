@@ -10,6 +10,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 from .config import Team
+from .keywords import normalize
 
 OPEN_GROUPS = {"backlog", "unstarted", "started", "triage"}
 
@@ -40,8 +41,9 @@ def pick_assignee(
     skills: list[str],
     user_ids_by_email: dict[str, str],
     open_counts: Counter[str],
+    difficulty: int | None = None,
 ) -> Candidate | None:
-    wanted = {s.lower() for s in skills}
+    wanted = {normalize(s) for s in skills}
     candidates: list[Candidate] = []
     for member in team.members:
         user_id = user_ids_by_email.get(member.email.lower())
@@ -50,7 +52,9 @@ def pick_assignee(
         open_count = open_counts.get(user_id, 0)
         if open_count >= member.max_open:
             continue
-        matches = len(wanted & {s.lower() for s in member.skills})
+        if difficulty is not None and difficulty > member.max_difficulty:
+            continue
+        matches = len(wanted & {normalize(s) for s in member.skills})
         candidates.append(Candidate(user_id, member.email, open_count, matches))
     if not candidates:
         return None

@@ -10,9 +10,17 @@ Profile settings > API tokens.
 
 from __future__ import annotations
 
+import logging
+import time
 from typing import Any
 
 import httpx
+
+logger = logging.getLogger(__name__)
+
+# Plane allows 60 requests per minute per API key by default (API_KEY_RATE_LIMIT).
+RATE_LIMIT_RETRIES = 5
+RATE_LIMIT_MAX_WAIT = 60.0
 
 
 class PlaneError(RuntimeError):
@@ -46,11 +54,27 @@ class PlaneClient:
 
     def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         response = self._http.request(method, path, **kwargs)
+        for _ in range(RATE_LIMIT_RETRIES):
+            if response.status_code != 429:
+                break
+            # Plane did not process the request, so repeating it is safe.
+            wait = self._rate_limit_wait(response)
+            logger.warning("Plane rate limit reached; retrying in %.0f s", wait)
+            time.sleep(wait)
+            response = self._http.request(method, path, **kwargs)
         if response.status_code >= 400:
             raise PlaneError(response.status_code, response.text, str(response.request.url))
         if response.status_code == 204 or not response.content:
             return None
         return response.json()
+
+    @staticmethod
+    def _rate_limit_wait(response: httpx.Response) -> float:
+        try:
+            seconds = float(response.headers.get("Retry-After", ""))
+        except ValueError:
+            seconds = 10.0
+        return min(max(seconds, 1.0), RATE_LIMIT_MAX_WAIT)
 
     def _list(self, path: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         """Return every item of a list endpoint, following cursor pagination."""

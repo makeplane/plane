@@ -14,6 +14,7 @@ from __future__ import annotations
 import sys
 
 from .config import BridgeConfig, Settings, load_config
+from .keywords import normalize
 from .plane_client import PlaneClient
 
 
@@ -35,7 +36,8 @@ def bootstrap(config: BridgeConfig, plane: PlaneClient, log=print) -> str:
 
     existing_labels = {l["name"].lower() for l in plane.list_labels(project_id)}
     wanted_labels = [(t.label, t.color, f"Equipo {t.name}") for t in config.teams] + [
-        (c.label, c.color, c.description) for c in config.categories
+        (option.label, option.color, option.description)
+        for option in [*config.categories, *config.estimates, *config.difficulties]
     ]
     for name, color, description in wanted_labels:
         if name.lower() not in existing_labels:
@@ -53,6 +55,11 @@ def bootstrap(config: BridgeConfig, plane: PlaneClient, log=print) -> str:
                 plane.add_project_member(project_id, user_id)
                 in_project.add(user_id)
                 log(f"+ miembro {member.email}")
+
+    known_skills = {normalize(s) for team in config.teams for member in team.members for s in member.skills}
+    for skill in dict.fromkeys(s for rule in config.rules for s in rule.skills):
+        if normalize(skill) not in known_skills:
+            log(f"! ninguna persona tiene la habilidad '{skill}' que piden las reglas")
     return project_id
 
 

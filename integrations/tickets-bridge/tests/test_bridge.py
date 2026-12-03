@@ -14,8 +14,9 @@ from fastapi.testclient import TestClient
 from bridge.app import create_app
 from bridge.bootstrap import bootstrap
 from bridge.config import BridgeConfig, Settings, load_config
+from bridge.keywords import find_keywords
 from bridge.notifier import ChatNotifier
-from bridge.plane_client import PlaneClient
+from bridge.plane_client import PlaneClient, PlaneError
 from bridge.service import TicketService
 from bridge.signature import sign, verify_signature
 from bridge.triage import AITriage, triage, triage_with_rules
@@ -62,6 +63,18 @@ class FakeModel:
         return self.answer
 
 
+def ai_answer(**fields) -> AITriage:
+    defaults = {
+        "category": "contenido",
+        "priority": "low",
+        "estimate": "4h",
+        "difficulty": 2,
+        "skills": [],
+        "reason": "r",
+    }
+    return AITriage(**{**defaults, **fields})
+
+
 def make_service(config, client, model=None, notifier=None) -> TicketService:
     return TicketService(config, client, notifier or RecordingNotifier(), model, plane_web_url="http://plane.local")
 
@@ -77,6 +90,20 @@ def test_config_rejects_unknown_team_in_rule(config: BridgeConfig):
     data = config.model_dump()
     data["rules"].append({"keywords": ["x"], "team": "ventas"})
     with pytest.raises(ValueError, match="unknown team"):
+        BridgeConfig.model_validate(data)
+
+
+def test_config_rejects_unknown_estimate(config: BridgeConfig):
+    data = config.model_dump()
+    data["categories"][0]["estimate"] = "5 minutos"
+    with pytest.raises(ValueError, match="unknown estimate"):
+        BridgeConfig.model_validate(data)
+
+
+def test_config_rejects_unknown_difficulty(config: BridgeConfig):
+    data = config.model_dump()
+    data["difficulties"] = data["difficulties"][:2]
+    with pytest.raises(ValueError, match="unknown difficulty"):
         BridgeConfig.model_validate(data)
 
 
@@ -97,6 +124,42 @@ def test_signature_rejects_wrong_or_missing():
     assert not verify_signature("s3cret", body, sign("other", body))
     assert not verify_signature("s3cret", body, None)
     assert not verify_signature("", body, sign("", body))
+
+
+# -- keywords -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "keyword"),
+    [
+        ("no carga la pagina", "página"),  # missing accent
+        ("LOS CLIENTES SE QUEJAN", "cliente"),  # upper case and plural
+        ("varias devoluciones", "devolución"),
+        ("al cliente no le funciona", "no funciona"),  # pronoun in the middle
+        ("a varios no les funcionan", "no funciona"),
+        ("se nos cayo el sitio", "se cayó"),
+    ],
+)
+def test_keywords_tolerate_everyday_writing(text: str, keyword: str):
+    assert find_keywords(text, [keyword]) == {keyword}
+
+
+@pytest.mark.parametrize(
+    ("text", "keyword"),
+    [
+        ("algo rapido", "api"),  # inside another word
+        ("no, funciona bien", "no funciona"),  # punctuation in the middle
+        ("creo que no\nfunciona bien", "no funciona"),  # title and description are separate
+    ],
+)
+def test_keywords_do_not_overmatch(text: str, keyword: str):
+    assert find_keywords(text, [keyword]) == set()
+
+
+def test_longer_keyword_hides_the_one_inside():
+    keywords = ["urgente", "no es urgente"]
+    assert find_keywords("No es urgente", keywords) == {"no es urgente"}
+    assert find_keywords("No es urgente. Bueno, sí: urgente", keywords) == set(keywords)
 
 
 # -- rules ----------------------------------------------------------------------------
@@ -121,8 +184,84 @@ def test_rules_marketing(config: BridgeConfig):
     assert (result.team, result.category) == ("marketing", "contenido")
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("el cliente 123 no le funciona la pagina", ("dev", "bug", "high", "1d", 3)),
+        ("se nos cayó la pagina", ("dev", "bug", "urgent", "1d", 4)),
+        ("Los clientes no pueden pagar", ("dev", "bug", "urgent", "1d", 4)),
+        ("un cliente le da error al intentar iniciar sesion", ("dev", "bug", "high", "1d", 3)),
+        ("un cliente no puede ingresar", ("dev", "bug", "high", "1d", 3)),
+        ("un cliente no puede acceder hace dos dias", ("dev", "bug", "high", "1d", 3)),
+        ("un cliente quiere ingresar un reclamo por su pedido", ("atencion", "pedido", "high", "3d", 2)),
+        ("un cliente quiere devolver su pedido de la web", ("atencion", "pedido", "medium", "3d", 2)),
+        ("Quisiera saber como se hace una factura", ("atencion", "consulta", "high", "1h", 1)),  # easy and short
+        ("Necesitamos un banner para Instagram", ("marketing", "contenido", "medium", "1d", 2)),
+        ("Armar la campaña de verano en redes", ("marketing", "pedido", "medium", "1s", 3)),
+        ("Integrar Mercado Libre con el sistema de stock", ("dev", "pedido", "medium", "1s", 4)),
+        ("Desarrollar una app nueva desde cero", ("dev", "pedido", "medium", "2s", 5)),
+        ("Idea: cambiar el color del sitio, no es urgente", ("dev", "pedido", "low", "3d", 2)),
+        ("Hola", ("atencion", None, "medium", "1d", 2)),  # nothing matches: defaults
+    ],
+)
+def test_example_rules_on_real_phrases(config: BridgeConfig, text: str, expected: tuple):
+    result = triage_with_rules(config, text)
+    assert (result.team, result.category, result.priority, result.estimate, result.difficulty) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "skills"),
+    [
+        ("el checkout no funciona", ["frontend"]),
+        ("error en el login de la web", ["frontend", "backend"]),
+        ("reclamo por un envio", ["reclamos", "envíos"]),
+        ("un cliente quiere devolver su pedido de la web", ["devoluciones", "pedidos"]),  # not frontend: other team
+        ("Hola", []),
+    ],
+)
+def test_rules_find_skills_of_the_chosen_team(config: BridgeConfig, text: str, skills: list[str]):
+    assert triage_with_rules(config, text).skills == skills
+
+
+def test_quick_tasks_never_change_a_priority_set_by_a_rule(config: BridgeConfig):
+    assert triage_with_rules(config, "Necesito acceso al drive").priority == "high"
+    assert triage_with_rules(config, "Necesito acceso al drive, sin apuro").priority == "low"
+    config.quick_tasks = None
+    assert triage_with_rules(config, "Necesito acceso al drive").priority == "medium"
+
+
+def test_reason_explains_each_decision(config: BridgeConfig):
+    reason = triage_with_rules(config, "no me funciona la pagina").reason
+    assert "equipo por “página”" in reason
+    assert "prioridad por “no funciona”" in reason
+    assert "tiempo según el tipo" in reason
+    assert "dificultad según el tipo" in reason
+
+
+def test_estimates_and_difficulty_are_optional(config: BridgeConfig):
+    data = config.model_dump()
+    data.update(estimates=[], default_estimate=None, difficulties=[], default_difficulty=None, quick_tasks=None)
+    for entry in data["categories"] + data["rules"]:
+        entry.update(estimate=None, difficulty=None)
+    result = triage_with_rules(BridgeConfig.model_validate(data), "no funciona la web")
+    assert result.team == "dev"
+    assert result.estimate is None and result.difficulty is None
+
+
+def test_ai_estimate_is_used_only_if_it_exists(config: BridgeConfig):
+    item = {"name": "no funciona la web"}
+    assert triage(config, item, FakeModel(ai_answer(team="dev", estimate="3d"))).estimate == "3d"
+    assert triage(config, item, FakeModel(ai_answer(team="dev", estimate="un rato"))).estimate == "1d"  # from rules
+
+
+def test_ai_difficulty_is_used_only_if_it_exists(config: BridgeConfig):
+    item = {"name": "no funciona la web"}
+    assert triage(config, item, FakeModel(ai_answer(team="dev", difficulty=5))).difficulty == 5
+    assert triage(config, item, FakeModel(ai_answer(team="dev", difficulty=9))).difficulty == 3  # from rules
+
+
 def test_ai_overrides_rules_and_ignores_unknown_keys(config: BridgeConfig):
-    model = FakeModel(AITriage(team="ventas", category="contenido", priority="high", skills=["redes"], reason="r"))
+    model = FakeModel(ai_answer(team="ventas", category="contenido", priority="high"))
     result = triage(config, {"name": "algo del checkout"}, model)
     assert result.source == "ai"
     assert result.team == "dev"  # unknown AI team falls back to the rule result
@@ -147,10 +286,20 @@ def test_bootstrap_is_idempotent(config, plane, client):
     assert "Equipo: Desarrollo" in labels and "Tipo: Error" in labels
     assert {"Esperando respuesta", "En revisión"} <= {s["name"] for s in plane.states[project_id]}
     assert len(plane.project_members[project_id]) == 8
+    assert {o.label for o in config.estimates + config.difficulties} <= labels
 
     counts = (len(plane.projects), len(plane.labels[project_id]), len(plane.states[project_id]))
     bootstrap(config, client, log=lambda _: None)
     assert (len(plane.projects), len(plane.labels[project_id]), len(plane.states[project_id])) == counts
+
+
+def test_bootstrap_warns_about_skills_nobody_has(config, plane, client):
+    messages: list[str] = []
+    bootstrap(config, client, log=messages.append)
+    assert not any("habilidad" in m for m in messages)
+    config.rules[0].skills = ["cobol"]
+    bootstrap(config, client, log=messages.append)
+    assert any("cobol" in m for m in messages)
 
 
 # -- service --------------------------------------------------------------------------
@@ -165,18 +314,26 @@ def test_new_ticket_is_triaged_assigned_and_announced(config, plane, client):
     busy = plane.member_id("dev1@tiendanegocio.com")
     for _ in range(3):
         plane.add_item(project_id, name="otro", assignees=[busy])
-    item = plane.add_item(project_id, name="Error en el login de la web", description_html="<p>no anda</p>")
+    item = plane.add_item(project_id, name="Error en el login de la web", description_html="<p>no anda, urgente</p>")
 
     notifier = RecordingNotifier()
     service = make_service(config, client, notifier=notifier)
     assert service.handle_event(created_event(item)) == "triaged"
 
     label_names = {l["id"]: l["name"] for l in plane.labels[project_id]}
-    assert {label_names[i] for i in item["labels"]} == {"Equipo: Desarrollo", "Tipo: Error"}
+    assert {label_names[i] for i in item["labels"]} == {
+        "Equipo: Desarrollo",
+        "Tipo: Error",
+        "Tiempo: 1 día",
+        "Dificultad: 3",
+    }
     assert item["priority"] == "urgent"
     # dev1 has 3 open tickets, so someone from dev with fewer is chosen.
     assert item["assignees"] and item["assignees"][0] != busy
     assert plane.comments and "Triage automático" in plane.comments[0]["comment_html"]
+    assert "Tiempo estimado: 1 día" in plane.comments[0]["comment_html"]
+    assert "Dificultad: 3 de 5" in plane.comments[0]["comment_html"]
+    assert "Tiempo estimado: 1 día · Dificultad: 3/5" in notifier.messages[0]
     assert notifier.messages and notifier.messages[0].startswith("🚨 URGENTE TCK-")
     assert "http://plane.local/tienda/browse/TCK-" in notifier.messages[0]
 
@@ -184,7 +341,7 @@ def test_new_ticket_is_triaged_assigned_and_announced(config, plane, client):
 def test_skills_win_over_load(config, plane, client):
     project_id = bootstrap(config, client, log=lambda _: None)
     item = plane.add_item(project_id, name="Post para instagram")
-    model = FakeModel(AITriage(team="marketing", category="contenido", priority="low", skills=["redes"], reason="r"))
+    model = FakeModel(ai_answer(team="marketing", skills=["redes"]))
     make_service(config, client, model=model).handle_event(created_event(item))
     assert item["assignees"] == [plane.member_id("mkt2@tiendanegocio.com")]
 
@@ -196,6 +353,65 @@ def test_manual_choices_are_respected(config, plane, client):
     make_service(config, client).handle_event(created_event(item))
     assert item["assignees"] == [chosen]
     assert item["priority"] == "high"  # rules said medium; never lowered
+
+
+def test_rules_assign_by_skill(config, plane, client):
+    project_id = bootstrap(config, client, log=lambda _: None)
+    frontend = plane.member_id("dev2@tiendanegocio.com")
+    plane.add_item(project_id, name="otro", assignees=[frontend])  # busier than the rest, but it is their skill
+    item = plane.add_item(project_id, name="El botón de la página no funciona")
+    make_service(config, client).handle_event(created_event(item))
+    assert item["assignees"] == [frontend]
+    assert "Habilidades buscadas: frontend" in plane.comments[0]["comment_html"]
+
+
+def test_hard_tickets_skip_people_below_that_level(config, plane, client):
+    project_id = bootstrap(config, client, log=lambda _: None)
+    service = make_service(config, client)
+    expert, junior = plane.member_id("dev1@tiendanegocio.com"), plane.member_id("dev3@tiendanegocio.com")
+    plane.add_item(project_id, name="otro", assignees=[expert])
+    # Both have "backend" and dev3 is free, but takes tickets only up to difficulty 3.
+    normal = plane.add_item(project_id, name="Error en el login")
+    hard = plane.add_item(project_id, name="Migración del login")
+    service.handle_event(created_event(normal))
+    service.handle_event(created_event(hard))
+    assert normal["assignees"] == [junior]
+    assert hard["assignees"] == [expert]
+
+
+def test_difficulty_chosen_by_the_author_is_kept_and_used(config, plane, client):
+    project_id = bootstrap(config, client, log=lambda _: None)
+    for member in config.team("dev").members:
+        member.max_difficulty = 4
+    ids = {l["name"]: l["id"] for l in plane.labels[project_id]}
+    item = plane.add_item(project_id, name="Error en el login", labels=[ids["Dificultad: 5"]])
+    make_service(config, client).handle_event(created_event(item))
+    assert [n for n, i in ids.items() if i in item["labels"] and n.startswith("Dificultad")] == ["Dificultad: 5"]
+    assert item["assignees"] == []
+    assert "Sin asignar" in plane.comments[0]["comment_html"]
+
+
+def test_time_chosen_by_the_author_is_kept(config, plane, client):
+    project_id = bootstrap(config, client, log=lambda _: None)
+    ids = {l["name"]: l["id"] for l in plane.labels[project_id]}
+    item = plane.add_item(project_id, name="Banner nuevo", labels=[ids["Tiempo: 2 semanas o más"]])
+    make_service(config, client).handle_event(created_event(item))
+    assert {n for n, i in ids.items() if i in item["labels"]} == {
+        "Equipo: Marketing",
+        "Tipo: Contenido",
+        "Tiempo: 2 semanas o más",
+        "Dificultad: 2",
+    }
+    assert "Tiempo estimado: 2 semanas o más" in plane.comments[0]["comment_html"]
+
+
+def test_ticket_is_triaged_even_if_time_labels_are_missing(config, plane, client):
+    # Bridge updated but bootstrap not run again yet.
+    project_id = bootstrap(config, client, log=lambda _: None)
+    plane.labels[project_id] = [l for l in plane.labels[project_id] if not l["name"].startswith("Tiempo")]
+    item = plane.add_item(project_id, name="Banner nuevo")
+    assert make_service(config, client).handle_event(created_event(item)) == "triaged"
+    assert len(item["labels"]) == 3  # team, type and difficulty
 
 
 def test_full_members_are_skipped(config, plane, client):
@@ -223,7 +439,25 @@ def test_completed_tickets_do_not_count_as_load(config, plane, client):
 def test_pagination_is_followed(config, plane, client):
     plane.page_size = 2
     project_id = bootstrap(config, client, log=lambda _: None)
-    assert len(client.list_labels(project_id)) == len(config.teams) + len(config.categories)
+    assert len(client.list_labels(project_id)) == len(
+        config.teams + config.categories + config.estimates + config.difficulties
+    )
+
+
+def test_rate_limit_is_waited_out(monkeypatch):
+    waits: list[float] = []
+    monkeypatch.setattr("bridge.plane_client.time.sleep", waits.append)
+    answers = [httpx.Response(429, headers={"Retry-After": "7"}), httpx.Response(429), httpx.Response(200, json=[])]
+    client = PlaneClient("http://x", "k", "t", transport=httpx.MockTransport(lambda _: answers.pop(0)))
+    assert client.list_members() == []
+    assert waits == [7.0, 10.0]
+
+
+def test_rate_limit_gives_up_eventually(monkeypatch):
+    monkeypatch.setattr("bridge.plane_client.time.sleep", lambda _: None)
+    client = PlaneClient("http://x", "k", "t", transport=httpx.MockTransport(lambda _: httpx.Response(429)))
+    with pytest.raises(PlaneError):
+        client.list_members()
 
 
 def test_other_projects_and_events_are_ignored(config, plane, client):

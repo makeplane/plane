@@ -7,11 +7,12 @@ sin romper nada de esto.
 Cuando alguien crea un ticket en el proyecto `Tickets`:
 
 1. Plane avisa a este servicio con un webhook firmado.
-2. El servicio decide **equipo**, **tipo** y **prioridad**:
+2. El servicio decide **equipo**, **tipo**, **prioridad**, **tiempo
+   estimado**, **dificultad** (1 a 5) y **habilidades** necesarias según lo que dice el ticket:
    - primero con reglas de palabras clave (`config.yaml`), que funcionan siempre;
    - después, si hay API key de Anthropic, con un agente de IA (Claude) que lee el
      ticket y puede corregir a las reglas.
-3. Le pone las etiquetas `Equipo: …` y `Tipo: …`, sube la prioridad si hace falta y
+3. Le pone las etiquetas `Equipo: …`, `Tipo: …`, `Tiempo: …` y `Dificultad: …`, sube la prioridad si hace falta y
    **lo asigna** a la persona del equipo con mejores habilidades para el pedido y
    menos tickets abiertos. Respeta lo que el autor eligió a mano.
 4. Deja un comentario en el ticket explicando por qué decidió eso.
@@ -30,18 +31,55 @@ Empleado crea ticket ──▶ Plane ──webhook──▶ tickets-bridge ─�
 
 Todo lo de negocio está en `config.yaml`, sin tocar código:
 
-| Querés cambiar…                         | Editá en `config.yaml`                   |
-| --------------------------------------- | ---------------------------------------- |
-| Equipos, personas y sus habilidades     | `teams`                                  |
-| Cuántos tickets abiertos puede tener c/u | `max_open` de cada persona               |
-| Tipos de ticket                          | `categories`                             |
-| Palabras que mandan a un equipo/prioridad | `rules`                                 |
-| Estados extra del tablero               | `project.states`                         |
-| Cuándo avisar al chat                   | `notifications`                          |
-| Criterios extra para la IA              | `ai.extra_instructions`                  |
+| Querés cambiar…                                       | Editá en `config.yaml`                      |
+| ----------------------------------------------------- | ------------------------------------------- |
+| Equipos, personas y sus habilidades                   | `teams`                                     |
+| Cuántos tickets abiertos puede tener c/u              | `max_open` de cada persona                  |
+| Tipos de ticket                                       | `categories`                                |
+| Palabras que definen equipo, tipo, prioridad o tiempo | `rules`                                     |
+| Opciones de tiempo estimado                           | `estimates`                                 |
+| Niveles de dificultad                                 | `difficulties`                              |
+| Tiempo y dificultad habituales de cada tipo           | `estimate` y `difficulty` de cada categoría |
+| Hasta qué dificultad recibe cada persona              | `max_difficulty` de cada persona            |
+| Prioridad de lo fácil y corto                         | `quick_tasks`                               |
+| Estados extra del tablero                             | `project.states`                            |
+| Cuándo avisar al chat                                 | `notifications`                             |
+| Criterios extra para la IA                            | `ai.extra_instructions`                     |
+
+### Cómo deciden las reglas
+
+Ejemplo: "el cliente 123 no le funciona la pagina".
+
+| Decisión    | Cómo se elige                                                     | En el ejemplo                                                              |
+| ----------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Equipo      | Cada palabra es un voto; si empatan, gana la regla de más arriba  | "página" vota a Desarrollo y "cliente" a Atención: empate, gana Desarrollo |
+| Tipo        | Igual que el equipo                                               | "no funciona" → Error                                                      |
+| Prioridad   | La más alta entre las reglas que coinciden                        | "no funciona" → Alta                                                       |
+| Tiempo      | El más largo entre las reglas; si ninguna coincide, el del tipo   | Ninguna regla de tiempo coincide → el de Error: 1 día                      |
+| Dificultad  | La más alta entre las reglas; si ninguna coincide, la del tipo    | Ninguna regla de dificultad coincide → la de Error: 3                      |
+| Habilidades | Se suman las de todas las reglas, si alguien del equipo las tiene | "página" → frontend                                                        |
+
+Si ninguna regla define la prioridad y el ticket es fácil y corto (`quick_tasks`), pasa a
+Alta para resolverlo rápido.
+
+**A quién se asigna:** dentro del equipo se descarta a quien llegó a su `max_open` o tiene un
+`max_difficulty` menor a la dificultad del ticket. Del resto, va primero quien tenga más
+habilidades de las buscadas y, si empatan, menos tickets abiertos. Si no queda nadie, el
+ticket queda sin asignar y el comentario lo avisa.
+
+No importan mayúsculas, tildes ni plurales simples, y "no funciona" también encuentra
+"no le funciona". Una frase larga tapa a las palabras que contiene: "no es urgente" no
+cuenta como "urgente".
+
+El tiempo va como etiqueta y no en el campo "Estimación" de Plane, porque la API pública
+de Plane todavía no permite usar ese campo. Si el autor ya eligió una etiqueta
+`Tiempo: …` o `Dificultad: …`, se respeta.
+
+Los tiempos y las dificultades son un punto de partida, no una medición. Ajustalos cuando vean cuánto
+tarda de verdad cada tipo de ticket.
 
 Después de editar, reiniciá el servicio (`docker compose restart`) y, si agregaste
-equipos, tipos o estados, corré otra vez el paso 4.
+equipos, tipos, estados, tiempos o dificultades, corré otra vez el paso 4.
 
 ## Puesta en marcha (servidor propio)
 
@@ -75,7 +113,7 @@ Después corré `./setup.sh start` y entrá a `http://192.168.1.50`.
 
 - En el primer ingreso, creá el workspace (por ejemplo `tienda-negocio`). Ese
   nombre corto que aparece en la URL es el `workspace_slug`.
-- Invitá a las 10 personas desde *Configuración del workspace → Miembros*.
+- Invitá a las 10 personas desde _Configuración del workspace → Miembros_.
 
 ### 3. Configurar este servicio
 
@@ -88,7 +126,7 @@ cp .env.example .env
 En `.env` completá:
 
 - `PLANE_BASE_URL=http://192.168.1.50` y `PLANE_WEB_URL=http://192.168.1.50`.
-- `PLANE_API_KEY`: en Plane, *Perfil → Configuración → API tokens → Crear*. Usá una
+- `PLANE_API_KEY`: en Plane, _Perfil → Configuración → API tokens → Crear_. Usá una
   cuenta **admin**, porque el servicio necesita ver los emails de los miembros.
 - `ANTHROPIC_API_KEY` (opcional): habilita el agente de IA. Sin esto, se usan solo
   las reglas.
@@ -101,8 +139,8 @@ En `.env` completá:
 docker compose run --rm tickets-bridge python -m bridge.bootstrap
 ```
 
-Crea el proyecto `Tickets` (`TCK`), las etiquetas de equipos y tipos, los estados
-extra, y suma a los miembros. Se puede correr las veces que quieras: solo crea
+Crea el proyecto `Tickets` (`TCK`), las etiquetas de equipos, tipos, tiempos y
+dificultades, los estados extra, y suma a los miembros. Se puede correr las veces que quieras: solo crea
 lo que falta. Si avisa que un email no está en el workspace, invitalo y corrélo
 de nuevo.
 
@@ -115,7 +153,7 @@ curl http://localhost:8090/health    # {"status":"ok"}
 
 ### 6. Crear el webhook en Plane
 
-En *Configuración del workspace → Webhooks → Agregar webhook*:
+En _Configuración del workspace → Webhooks → Agregar webhook_:
 
 - URL: `http://192.168.1.50:8090/webhooks/plane`
 - Eventos: elegí eventos individuales y marcá **Work items** (y Proyectos/Ciclos si después los usás).
@@ -132,6 +170,9 @@ un responsable y el comentario del triage.
   guardala como vista. Cada equipo tiene así su propio tablero.
 - **Si el triage se equivoca:** cambiá el ticket a mano. El servicio solo actúa
   cuando el ticket se crea y no vuelve a tocarlo.
+- **Muchos tickets juntos:** Plane acepta 60 pedidos por minuto a su API. Si se pasa, el
+  servicio espera y reintenta, así que algún ticket puede tardar un minuto en clasificarse.
+  Para subirlo, cambiá `API_KEY_RATE_LIMIT` en `plane.env`.
 - **Logs:** `docker compose logs -f tickets-bridge`. En Plane, cada webhook enviado
   queda registrado con su respuesta (en la pantalla del webhook).
 
