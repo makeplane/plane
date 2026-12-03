@@ -847,7 +847,7 @@ class IssueListDetailSerializer(serializers.Serializer):
         return [module.module_id for module in obj.issue_module.all()]
 
     def get_label_ids(self, obj):
-        return [label.label_id for label in obj.label_issue.all()]
+        return [label.label_id for label in obj.label_issue.filter(deleted_at__isnull=True)]
 
     def get_assignee_ids(self, obj):
         return [assignee.assignee_id for assignee in obj.issue_assignee.all()]
