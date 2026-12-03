@@ -92,12 +92,55 @@ Para sumar la IA o los avisos al chat, completá en `.env` y reiniciá el servic
 - `CHAT_WEBHOOK_URL`: la URL de un webhook entrante de tu chat. En `config.yaml` poné también
   `notifications.kind` con el tipo de chat.
 
+## Funciones que ayudan después de clasificar
+
+Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
+
+| Función           | Qué hace                                                                                            | Bloque           | Código                               |
+| ----------------- | --------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------ |
+| Aprender          | Si corrigen el equipo o el tipo de 2 tickets con una palabra en común, propone agregarla            | `learning`       | `bridge/learning.py`                 |
+| Pedir datos       | Si un error llega con poca información, pregunta lo que falta y pone `Faltan datos`                 | `missing_info`   | `bridge/service.py`                  |
+| Ausencias         | Quien está de vacaciones no recibe tickets                                                          | `away` (persona) | `bridge/assignment.py`               |
+| Tickets olvidados | Si nadie lo empieza, pone `Sin atender` y le avisa al responsable; si sigue igual, a todo el equipo | `reminders`      | `bridge/reminders.py`                |
+| Repetidos         | Si parece el mismo error que otro de estos días, lo dice y se lo da a la misma persona              | `duplicates`     | `bridge/similarity.py`               |
+| Resumen semanal   | Publica cuántos entraron y se resolvieron, y compara lo estimado con lo que tardó                   | `weekly_report`  | `bridge/report.py`                   |
+| Formulario        | Una página para pedir algo sin entrar a Plane, en el puerto 8090                                    | `form`           | `bridge/form.py`, `bridge/form.html` |
+
+- **Aceptar una palabra:** la propuesta es un ticket. Pasarlo a un estado terminado la acepta y cancelarlo la
+  rechaza. Si te arrepentís, volvé a abrirlo. El cambio vale para los tickets siguientes.
+- **Horario:** las alertas y los tiempos del resumen cuentan solo las horas de `work_hours`. El servicio revisa cada
+  5 minutos.
+- **Memoria:** lo que aprende y lo que necesita para el resumen se guarda en `/data/bridge.db`, en un volumen de Docker.
+  Los tickets creados antes de instalar estas funciones no cuentan.
+- **Avisos dentro de Plane:** Plane no le avisa a una cuenta de los cambios que hace ella misma. Por eso el token tiene
+  que ser de una cuenta aparte, no de alguien del equipo (ver el paso 6 de la instalación).
+- **Formulario:** no pide contraseña, así que cualquiera en la red de la oficina puede mandar un pedido a nombre de otra
+  persona. En Plane el autor es la cuenta del servicio y la persona figura mencionada en la descripción.
+
+### Cómo probarlas
+
+Los comandos se corren desde la carpeta del `docker-compose.yml` que uses.
+
+1. **Pedir datos:** creá "No anda la web". Aparece un comentario con preguntas y la etiqueta `Faltan datos`.
+2. **Repetidos:** creá "El checkout no funciona" y después "No anda el checkout". El segundo señala al primero.
+3. **Aprender:** creá "El posnet hace ruido" y "Batería del posnet agotada". En los dos cambiá la etiqueta
+   `Equipo: Atención al cliente` por `Equipo: Desarrollo`. Aparece un ticket que pregunta si agregar "posnet": pasalo a Done
+   y creá "posnet lento", que va a Desarrollo.
+4. **Formulario:** entrá a `http://localhost:8090` (o la IP del servidor) y mandá un pedido.
+5. **Olvidados:** en `config.yaml` poné `urgent: { first: 0.01, again: 0.05 }` y corré `docker compose restart tickets-bridge`.
+   Creá un ticket urgente, esperá un minuto **en horario laboral** y corré
+   `docker compose exec tickets-bridge python -m bridge.jobs`. Después volvé a los valores de antes.
+6. **Resumen:** `docker compose exec tickets-bridge python -m bridge.report` lo muestra en la terminal, y con `--publicar`
+   al final crea el ticket.
+7. **Ausencias:** agregale a una persona `away: [{ from: 2026-12-01, to: 2026-12-31 }]` con fechas que incluyan hoy y
+   reiniciá el servicio. Los tickets nuevos van a otra persona del equipo.
+
 ## Uso diario
 
 - **Vistas por equipo:** en el proyecto, filtrá por la etiqueta `Equipo: …` y
   guardala como vista. Cada equipo tiene así su propio tablero.
-- **Si el triage se equivoca:** cambiá el ticket a mano. El servicio solo actúa
-  cuando el ticket se crea y no vuelve a tocarlo.
+- **Si el triage se equivoca:** cambiá la etiqueta y el responsable a mano. El servicio no lo
+  vuelve a clasificar y toma nota de la corrección.
 - **Muchos tickets juntos:** Plane acepta 60 pedidos por minuto a su API. Si se pasa, el
   servicio espera y reintenta, así que algún ticket puede tardar un minuto en clasificarse.
   Para subirlo, cambiá `API_KEY_RATE_LIMIT` en la configuración de Plane (la instalación de la guía usa 300).

@@ -9,5 +9,9 @@ services:
       BRIDGE_CONFIG: /app/config.yaml
     volumes:
       - ./config.yaml:/app/config.yaml:ro
+      - datos:/data
     ports:
       - "8090:8090"
+
+volumes:
+  datos:

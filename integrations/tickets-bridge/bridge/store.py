@@ -1,0 +1,152 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""memoria del servicio en un archivo sqlite.
+
+plane guarda los tickets, pero no qué había decidido el servicio en cada uno. con eso se sabe si
+alguien lo corrigió, cuánto tardó y si ya se avisó que estaba olvidado.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+import threading
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id TEXT PRIMARY KEY,
+    sequence_id INTEGER,
+    name TEXT NOT NULL,
+    text TEXT NOT NULL,
+    team TEXT NOT NULL,            -- lo que decidió el servicio
+    category TEXT,
+    estimate TEXT,
+    final_team TEXT NOT NULL,      -- lo que tiene ahora, después de las correcciones
+    final_category TEXT,
+    duplicate_of TEXT,
+    created_at TEXT NOT NULL,
+    started_at TEXT,
+    completed_at TEXT,
+    closed INTEGER NOT NULL DEFAULT 0,
+    reminders INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS suggestions (
+    word TEXT NOT NULL,
+    field TEXT NOT NULL,           -- team o category
+    target TEXT NOT NULL,
+    item_id TEXT,
+    status TEXT NOT NULL DEFAULT 'pending',
+    PRIMARY KEY (word, field, target)
+);
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+"""
+
+
+@dataclass
+class Ticket:
+    id: str
+    sequence_id: int | None
+    name: str
+    text: str
+    team: str
+    category: str | None
+    estimate: str | None
+    final_team: str
+    final_category: str | None
+    created_at: datetime
+    duplicate_of: str | None = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    closed: bool = False
+    reminders: int = 0
+
+
+@dataclass
+class Suggestion:
+    word: str
+    field: str
+    target: str
+    item_id: str | None
+    status: str
+
+
+DATES = ("created_at", "started_at", "completed_at")
+
+
+def _save(value: Any) -> Any:
+    return value.astimezone(UTC).isoformat() if isinstance(value, datetime) else value
+
+
+def _ticket(row: sqlite3.Row) -> Ticket:
+    data = dict(row)
+    for key in DATES:
+        data[key] = datetime.fromisoformat(data[key]) if data[key] else None
+    data["closed"] = bool(data["closed"])
+    return Ticket(**data)
+
+
+class Store:
+    def __init__(self, path: str = ":memory:"):
+        # lo usan a la vez los webhooks y el reloj, por eso cada operación va con candado
+        self._lock = threading.RLock()
+        self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        self._db.row_factory = sqlite3.Row
+        self._db.executescript(SCHEMA)
+
+    def _run(self, sql: str, *params: Any) -> list[sqlite3.Row]:
+        with self._lock:
+            return self._db.execute(sql, [_save(p) for p in params]).fetchall()
+
+    # -- tickets -------------------------------------------------------------------
+
+    def add_ticket(self, ticket: Ticket) -> bool:
+        """guarda el ticket; devuelve False si ya estaba, por ejemplo porque plane repitió el aviso."""
+        data = vars(ticket)
+        sql = f"INSERT OR IGNORE INTO tickets ({', '.join(data)}) VALUES ({', '.join('?' * len(data))}) RETURNING id"
+        return bool(self._run(sql, *data.values()))
+
+    def update_ticket(self, ticket_id: str, **changes: Any) -> None:
+        if changes:
+            fields = ", ".join(f"{key} = ?" for key in changes)
+            self._run(f"UPDATE tickets SET {fields} WHERE id = ?", *changes.values(), ticket_id)
+
+    def delete_ticket(self, ticket_id: str) -> None:
+        self._run("DELETE FROM tickets WHERE id = ?", ticket_id)
+
+    def ticket(self, ticket_id: str) -> Ticket | None:
+        rows = self._run("SELECT * FROM tickets WHERE id = ?", ticket_id)
+        return _ticket(rows[0]) if rows else None
+
+    def tickets(self) -> list[Ticket]:
+        return [_ticket(row) for row in self._run("SELECT * FROM tickets ORDER BY created_at")]
+
+    # -- palabras propuestas -------------------------------------------------------
+
+    def add_suggestion(self, word: str, field: str, target: str) -> None:
+        self._run("INSERT OR IGNORE INTO suggestions (word, field, target) VALUES (?, ?, ?)", word, field, target)
+
+    def update_suggestion(self, suggestion: Suggestion, **changes: Any) -> None:
+        fields = ", ".join(f"{key} = ?" for key in changes)
+        key = (suggestion.word, suggestion.field, suggestion.target)
+        self._run(
+            f"UPDATE suggestions SET {fields} WHERE word = ? AND field = ? AND target = ?", *changes.values(), *key
+        )
+
+    def delete_suggestion(self, word: str, field: str, target: str) -> None:
+        self._run("DELETE FROM suggestions WHERE word = ? AND field = ? AND target = ?", word, field, target)
+
+    def suggestions(self) -> list[Suggestion]:
+        return [Suggestion(**dict(row)) for row in self._run("SELECT * FROM suggestions ORDER BY rowid")]
+
+    # -- datos sueltos -------------------------------------------------------------
+
+    def get(self, key: str) -> str | None:
+        rows = self._run("SELECT value FROM meta WHERE key = ?", key)
+        return rows[0]["value"] if rows else None
+
+    def set(self, key: str, value: str) -> None:
+        self._run("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", key, value)

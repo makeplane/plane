@@ -25,5 +25,10 @@ docker compose stop plane-minio
 docker run --rm -i --volumes-from "$(docker compose ps -aq plane-minio)" postgres:15.7-alpine \
   sh -c 'find /export -mindepth 1 -delete && tar -C /export -xzf -' < "$copia/adjuntos.tar.gz"
 
+# las copias hechas antes de que existiera la memoria no la tienen
+if [ -s "$copia/bridge.db" ]; then
+  docker compose run --rm -T --no-deps tickets-bridge sh -c 'cat > /data/bridge.db' < "$copia/bridge.db"
+fi
+
 docker compose up -d
 echo "listo: se restauró $copia"

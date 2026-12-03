@@ -24,7 +24,7 @@ Computadoras de la oficina
 
 - **Plane** usa las imágenes oficiales (v1.5.1). Solo la **web** se compila desde este repo,
   porque tiene el agregado que muestra los cambios automáticos sin recargar.
-- **tickets-bridge** habla con Plane por adentro, así que no abre ningún puerto a la oficina.
+- **tickets-bridge** habla con Plane por adentro. El puerto 8090 es para el formulario de pedidos.
 - **Está apagado lo que un sistema de tickets no usa**: los tableros públicos (`space`) y la edición de páginas en vivo
   (`live`). Para prenderlos, poné `SPACE_REPLICAS=1` o `LIVE_REPLICAS=1` en `servidor/.env` y corré `docker compose up -d`.
   Las páginas, además, se activan en la configuración del proyecto.
@@ -122,7 +122,11 @@ Cuando responda `200`, seguí (`502` es que todavía está arrancando). Es norma
 
 ## 6. Crear el token
 
-En Plane, entrá a la configuración de tu perfil, sección de tokens de API, y creá uno con la cuenta administradora. Copialo en `../.env`:
+Conviene que el token sea de **una cuenta aparte**, por ejemplo `sistema@tiendanegocio.com` con el nombre "Sistema de
+tickets". Plane no le avisa a una cuenta de sus propios cambios: si usás la tuya, a vos no te llegan los avisos.
+Registrala, invitala al workspace como **administradora** y entrá con ella.
+
+En la configuración del perfil, sección de tokens de API, creá uno. Copialo en `../.env`:
 
 ```env
 PLANE_API_KEY=plane_api_...
@@ -178,6 +182,11 @@ Si no pasa nada, mirá qué dice el servicio:
 docker compose logs --tail 50 tickets-bridge
 ```
 
+Las demás funciones (repetidos, alertas, aprendizaje, resumen) se prueban como dice el
+[README](README.md#cómo-probarlas).
+
+**Formulario:** pasale al equipo la dirección `http://192.168.1.50:8090`. Sirve para pedir algo sin entrar a Plane.
+
 ## 10. Copias de seguridad
 
 Hacé una a mano para comprobar que anda:
@@ -186,7 +195,7 @@ Hacé una a mano para comprobar que anda:
 ./backup.sh
 ```
 
-Guarda en `~/backups-tickets` la base de datos, los adjuntos y la configuración, y borra las copias de más de 14 días.
+Guarda en `~/backups-tickets` la base de datos, los adjuntos, lo que aprendió el sistema y la configuración, y borra las copias de más de 14 días.
 Tienen claves adentro, así que no las compartas.
 
 Para que se haga sola todos los días a las 3 de la mañana, abrí el programador de tareas con `crontab -e` y agregá:
@@ -249,5 +258,5 @@ Nunca uses `docker compose down -v`: la `-v` borra la base de datos y los adjunt
 
 ## Seguridad
 
-Esto está pensado para usarse **solo dentro de la oficina**: la conexión es `http`, sin cifrar. No abras el puerto 80 del
+Esto está pensado para usarse **solo dentro de la oficina**: la conexión es `http`, sin cifrar. No abras los puertos 80 ni 8090 del
 router hacia internet. Si alguien necesita entrar desde su casa, conviene una VPN.

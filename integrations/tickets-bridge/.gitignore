@@ -1,4 +1,5 @@
 .env
 config.yaml
+bridge.db*
 __pycache__/
 .pytest_cache/

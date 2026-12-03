@@ -21,8 +21,15 @@ services:
       PLANE_WEB_URL: http://${APP_DOMAIN}
     volumes:
       - ../config.yaml:/app/config.yaml:ro
+      - memoria:/data
+    ports:
+      # el formulario para pedir cosas; los avisos de plane que entran por acá van firmados
+      - "8090:8090"
     networks:
       default:
         aliases:
           # plane no acepta nombres sin punto en la dirección de un webhook
           - tickets-bridge.interno
+
+volumes:
+  memoria:
