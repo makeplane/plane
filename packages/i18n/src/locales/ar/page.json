@@ -17,8 +17,8 @@
           "read_time": "مدة القراءة"
         },
         "actors_info": {
-          "edited_by": "عدّلها",
-          "created_by": "أنشأها"
+          "edited_by": "عُدِّلت بواسطة",
+          "created_by": "أُنشئت بواسطة"
         },
         "version_history": {
           "label": "سجل الإصدارات",

@@ -19,7 +19,7 @@
         "subscribe": "الاشتراك في الإشعارات",
         "unsubscribe": "إلغاء الاشتراك في الإشعارات",
         "delete": "حذف",
-        "copy_id": "نسخ الID",
+        "copy_id": "نسخ ID",
         "copy_id_toast_success": "تم نسخ ID عنصر العمل إلى الحافظة.",
         "copy_id_toast_error": "حدث خطأ أثناء نسخ ID عنصر العمل إلى الحافظة.",
         "copy_title": "نسخ العنوان",
@@ -68,7 +68,7 @@
     "creation_actions": {
       "create_work_item": "عنصر عمل جديد",
       "create_page": "صفحة جديدة",
-      "create_view": "عرض جديد",
+      "create_view": "طريقة عرض جديدة",
       "create_cycle": "دورة جديدة",
       "create_module": "وحدة جديدة",
       "create_project": "مشروع جديد",
@@ -140,7 +140,7 @@
     },
     "help_actions": {
       "open_keyboard_shortcuts": "فتح اختصارات لوحة المفاتيح",
-      "open_plane_documentation": "فتح وثائق Plane",
+      "open_plane_documentation": "فتح توثيق Plane",
       "join_forum": "انضم إلى منتدانا",
       "report_bug": "الإبلاغ عن خطأ",
       "chat_with_us": "تحدّث معنا"

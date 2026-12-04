@@ -5,7 +5,7 @@
     "edit": "تعديل عنصر العمل",
     "properties_overflow": {
       "trigger_aria_label": "{count, plural, zero {لا توجد خصائص أخرى} one {خاصية أخرى واحدة} two {خاصيتان أخريان} few {# خصائص أخرى} many {# خاصيةً أخرى} other {# خاصية أخرى}}",
-      "label_overflow_indicator": "{count, plural, zero {+# وسم} one {+# وسم} two {+# وسم} few {+# وسوم} many {+# وسمًا} other {+# وسم}}"
+      "label_overflow_indicator": "{count, plural, zero {+# وسم} one {+# وسم} two {+# وسمان} few {+# وسوم} many {+# وسمًا} other {+# وسم}}"
     },
     "title": {
       "label": "عنوان عنصر العمل",
@@ -22,7 +22,7 @@
       "assignee": "إضافة مُكلَّفين",
       "start_date": "إضافة تاريخ البدء",
       "due_date": "إضافة تاريخ الاستحقاق",
-      "parent": "إضافة عنصر عمل أب",
+      "parent": "إضافة عنصر العمل الأصل",
       "sub_issue": "إضافة عنصر عمل فرعي",
       "dependency": "إضافة اعتمادية",
       "relation": "إضافة علاقة",
