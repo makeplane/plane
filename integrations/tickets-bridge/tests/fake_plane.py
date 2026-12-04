@@ -32,6 +32,7 @@ class FakePlane:
         self.project_members: dict[str, set[str]] = {}
         self.items: dict[str, list[dict]] = {}
         self.comments: list[dict] = []
+        self.uploads: list[dict] = []
         self.requests: list[tuple[str, str]] = []
 
     @property
@@ -79,6 +80,11 @@ class FakePlane:
         return httpx.Response(200, json={"results": chunk, "next_cursor": str(page + 1), "next_page_results": more})
 
     def handle(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/uploads":
+            # acá no tiene que llegar la clave de plane
+            assert "X-Api-Key" not in request.headers
+            self.uploads[-1].update(url=str(request.url), body=request.content)
+            return httpx.Response(204)
         assert request.headers.get("X-Api-Key"), "missing API key"
         path = request.url.path
         prefix = f"/api/v1/workspaces/{self.slug}"
@@ -101,6 +107,18 @@ class FakePlane:
         if by_ref := re.fullmatch(r"/work-items/([A-Z]+)-(\d+)/", path):
             found = [i for items in self.items.values() for i in items if str(i["sequence_id"]) == by_ref[2]]
             return httpx.Response(200, json=found[0]) if found else httpx.Response(404, json={"error": "not found"})
+
+        if attachment := re.fullmatch(r"/projects/[^/]+/work-items/([^/]+)/attachments/(?:([^/]+)/)?", path):
+            if method == "PATCH":
+                self.uploads[-1]["confirmed"] = attachment[2] == self.uploads[-1]["external_id"]
+                return httpx.Response(204)
+            if body["type"] == "application/x-msdownload":
+                return httpx.Response(400, json={"error": "Invalid file type."})
+            if any(u["external_id"] == body["external_id"] for u in self.uploads):
+                return httpx.Response(409, json={"error": "already exists"})
+            self.uploads.append({"item": attachment[1], **body})
+            upload = {"url": "http://localhost:9000/uploads", "fields": {"key": "clave-del-archivo"}}
+            return httpx.Response(200, json={"upload_data": upload, "asset_id": body["external_id"]})
 
         m = re.fullmatch(
             r"/projects/([^/]+)/(states|labels|project-members|work-items)/(?:([^/]+)/)?(comments/)?", path

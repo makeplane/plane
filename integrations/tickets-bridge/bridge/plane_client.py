@@ -38,7 +38,11 @@ class PlaneClient:
         workspace_slug: str,
         transport: httpx.BaseTransport | None = None,
         timeout: float = 20.0,
+        upload_url: str = "",
     ):
+        self._upload_url = upload_url
+        # aparte, para no mandarle la clave de plane a donde se guardan los archivos
+        self._files = httpx.Client(transport=transport, timeout=60.0)
         self.workspace_slug = workspace_slug
         self._http = httpx.Client(
             base_url=f"{base_url.rstrip('/')}/api/v1/workspaces/{workspace_slug}",
@@ -49,6 +53,7 @@ class PlaneClient:
 
     def close(self) -> None:
         self._http.close()
+        self._files.close()
 
     # -- base ----------------------------------------------------------------------
 
@@ -166,3 +171,21 @@ class PlaneClient:
             f"/projects/{project_id}/work-items/{item_id}/comments/",
             json={"comment_html": comment_html, "external_source": source},
         )
+
+    def attach(
+        self, project_id: str, item_id: str, name: str, mime: str, content: bytes, source: str, external_id: str
+    ) -> None:
+        """adjunta un archivo: plane da una dirección para subirlo y después hay que confirmarle que llegó."""
+        path = f"/projects/{project_id}/work-items/{item_id}/attachments/"
+        details = {"name": name, "type": mime, "size": len(content)}
+        answer = self._request("POST", path, json={**details, "external_source": source, "external_id": external_id})
+        upload = answer["upload_data"]
+        url = httpx.URL(upload["url"])
+        if self._upload_url:
+            # la firma no incluye el servidor, así que se puede entrar por otro lado
+            base = httpx.URL(self._upload_url)
+            url = url.copy_with(scheme=base.scheme, host=base.host, port=base.port)
+        response = self._files.post(url, data=upload["fields"], files={"file": (name, content, mime)})
+        if not response.is_success:
+            raise PlaneError(response.status_code, response.text, str(url))
+        self._request("PATCH", f"{path}{answer['asset_id']}/", json={})

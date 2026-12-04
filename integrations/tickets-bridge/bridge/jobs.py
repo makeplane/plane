@@ -16,7 +16,7 @@ import threading
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from . import daily, learning, reminders, report
+from . import daily, learning, recurring, reminders, report
 
 if TYPE_CHECKING:
     from .service import TicketService
@@ -38,6 +38,7 @@ def tick(service: TicketService) -> None:
         ("reminders", lambda: reminders.check(service, items)),
         ("learning", lambda: learning.propose(service)),
         ("report", lambda: report.check(service)),
+        ("recurring", lambda: recurring.check(service, items)),
         ("daily", lambda: daily.check(service, items)),
     ):
         try:

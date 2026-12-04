@@ -74,7 +74,7 @@ def build(service: TicketService, items: list[dict[str, Any]], person: str) -> s
 def messages(service: TicketService, items: list[dict[str, Any]]) -> dict[str, str]:
     """el mensaje de cada persona (id) que conectó su telegram y hoy trabaja."""
     today = local(service.config.work_hours, service.now()).date()
-    away = {m.email.lower() for team in service.config.teams for m in team.members if m.is_away(today)}
+    away = {m.email.lower() for team in service.config.teams for m in team.members if service.is_away(m, today)}
     emails = service.context().user_ids_by_email
     people = set(service.private_chats()) - {emails.get(email) for email in away}
     found = {person: build(service, items, person) for person in sorted(people)}

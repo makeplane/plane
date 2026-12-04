@@ -62,7 +62,7 @@ def _send(
     if level == 2 or not item.get("assignees"):
         today = local(config.work_hours, now).date()
         team = config.team(ticket.final_team)
-        emails = [member.email.lower() for member in team.members if not member.is_away(today)]
+        emails = [member.email.lower() for member in team.members if not service.is_away(member, today)]
         service.create_own_ticket(
             f"⏰ {service.short_ref(ticket)} necesita que alguien de {team.name} lo tome",
             f"<p>{service.link(ticket)}: {html.escape(ticket.name)}</p><p>Es de prioridad {priority} y lleva {waiting} "

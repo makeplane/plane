@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
+from .config import Absence
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tickets (
     id TEXT PRIMARY KEY,
@@ -42,6 +44,7 @@ CREATE TABLE IF NOT EXISTS suggestions (
     status TEXT NOT NULL DEFAULT 'pending',
     PRIMARY KEY (word, field, target)
 );
+CREATE TABLE IF NOT EXISTS absences (email TEXT NOT NULL, start TEXT NOT NULL, end TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
@@ -142,6 +145,19 @@ class Store:
     def suggestions(self) -> list[Suggestion]:
         return [Suggestion(**dict(row)) for row in self._run("SELECT * FROM suggestions ORDER BY rowid")]
 
+    # -- ausencias que las personas cargaron por telegram ----------------------------
+
+    def add_absence(self, email: str, absence: Absence) -> None:
+        days = absence.start.isoformat(), absence.end.isoformat()
+        self._run("INSERT INTO absences (email, start, end) VALUES (?, ?, ?)", email.lower(), *days)
+
+    def absences(self, email: str) -> list[Absence]:
+        rows = self._run("SELECT start, end FROM absences WHERE email = ? ORDER BY start", email.lower())
+        return [Absence(start=row["start"], end=row["end"]) for row in rows]
+
+    def delete_absences(self, email: str) -> None:
+        self._run("DELETE FROM absences WHERE email = ?", email.lower())
+
     # -- datos sueltos -------------------------------------------------------------
 
     def get(self, key: str) -> str | None:
@@ -150,3 +166,6 @@ class Store:
 
     def set(self, key: str, value: str) -> None:
         self._run("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", key, value)
+
+    def delete(self, key: str) -> None:
+        self._run("DELETE FROM meta WHERE key = ?", key)

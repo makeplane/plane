@@ -18,6 +18,7 @@ services:
       BRIDGE_CONFIG: /app/config.yaml
       # adentro del servidor se hablan directo, sin pasar por la red de la oficina
       PLANE_BASE_URL: http://api:8000
+      PLANE_UPLOAD_URL: http://plane-minio:9000
       PLANE_WEB_URL: http://${APP_DOMAIN}
     volumes:
       - ../config.yaml:/app/config.yaml:ro

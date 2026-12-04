@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 
-from . import form, inbound, jobs, telegram
+from . import dashboard, form, inbound, jobs, telegram
 from .config import Settings, load_config
 from .notifier import ChatNotifier
 from .plane_client import PlaneClient
@@ -32,7 +32,9 @@ def _ai_available() -> bool:
 
 def build_service(settings: Settings) -> TicketService:
     config = load_config(settings.config_path)
-    plane = PlaneClient(settings.plane_base_url, settings.plane_api_key, config.workspace_slug)
+    plane = PlaneClient(
+        settings.plane_base_url, settings.plane_api_key, config.workspace_slug, upload_url=settings.plane_upload_url
+    )
     notifier = ChatNotifier.from_settings(config, settings)
     if notifier.kind != "none" and not notifier.enabled:
         logger.warning("Chat notifications are on in config but their credentials are missing in .env")
@@ -73,6 +75,7 @@ def create_app(service: TicketService | None = None, settings: Settings | None =
     # sin las páginas de documentación: este puerto lo ve toda la oficina
     app = FastAPI(title="Tickets bridge", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.include_router(form.router(get_service))
+    app.include_router(dashboard.router(get_service))
     app.include_router(inbound.router(get_service, settings))
 
     def process(payload: dict) -> None:
