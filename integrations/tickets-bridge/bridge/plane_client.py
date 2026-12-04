@@ -156,9 +156,13 @@ class PlaneClient:
     def update_work_item(self, project_id: str, item_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         return self._request("PATCH", f"/projects/{project_id}/work-items/{item_id}/", json=payload)
 
-    def add_comment(self, project_id: str, item_id: str, comment_html: str) -> dict[str, Any]:
+    def get_by_ref(self, ref: str) -> dict[str, Any]:
+        """busca un ticket por su número, como TCK-5."""
+        return self._request("GET", f"/work-items/{ref}/")
+
+    def add_comment(self, project_id: str, item_id: str, comment_html: str, source: str) -> dict[str, Any]:
         return self._request(
             "POST",
             f"/projects/{project_id}/work-items/{item_id}/comments/",
-            json={"comment_html": comment_html},
+            json={"comment_html": comment_html, "external_source": source},
         )

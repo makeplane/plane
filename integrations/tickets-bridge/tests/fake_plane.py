@@ -98,6 +98,10 @@ class FakePlane:
             project.update(body)
             return httpx.Response(201, json=project)
 
+        if by_ref := re.fullmatch(r"/work-items/([A-Z]+)-(\d+)/", path):
+            found = [i for items in self.items.values() for i in items if str(i["sequence_id"]) == by_ref[2]]
+            return httpx.Response(200, json=found[0]) if found else httpx.Response(404, json={"error": "not found"})
+
         m = re.fullmatch(
             r"/projects/([^/]+)/(states|labels|project-members|work-items)/(?:([^/]+)/)?(comments/)?", path
         )
@@ -134,7 +138,9 @@ class FakePlane:
             if all(external) and same:
                 return httpx.Response(409, json={"error": "already exists", "id": same[0]["id"]})
             return httpx.Response(201, json=self.add_item(pid, **body))
-        item = next(i for i in self.items[pid] if i["id"] == obj_id)
+        item = next((i for i in self.items[pid] if i["id"] == obj_id), None)
+        if item is None:
+            return httpx.Response(404, json={"error": "not found"})
         if method == "PATCH":
             item.update(body)
         return httpx.Response(200, json=item)

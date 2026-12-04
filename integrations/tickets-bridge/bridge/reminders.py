@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 from .assignment import ref_id
 from .config import FORGOTTEN_LABEL
 from .store import Ticket
+from .telegram import ticket_buttons
 from .worktime import human_hours, is_working, local, work_hours_between
 
 if TYPE_CHECKING:
@@ -51,8 +52,7 @@ def _send(
     ctx, config = service.context(), service.config
     waiting = human_hours(config.work_hours, waited)
     priority = PRIORITY_LABELS[item.get("priority") or "none"].lower()
-    service.plane.add_comment(
-        ctx.project_id,
+    service.comment(
         ticket.id,
         f"<p>⏰ Este ticket de prioridad {priority} lleva {waiting} de trabajo sin que nadie lo empiece. "
         "Si ya lo estás viendo, pasalo a un estado en curso.</p>",
@@ -73,5 +73,6 @@ def _send(
     service.notify(
         [ref_id(assignee) for assignee in item.get("assignees") or []],
         f"⏰ Sin empezar hace {waiting}: {service.ticket_ref(item)} {item.get('name', '')}",
+        ticket_buttons(ticket.id),
     )
     logger.info("Reminder %s for %s", level, ticket.id)

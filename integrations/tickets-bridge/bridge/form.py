@@ -16,8 +16,6 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, StringConstraints
 
-from .triage import FORM_SIGNATURE
-
 if TYPE_CHECKING:
     from .service import TicketService
 
@@ -51,21 +49,13 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
     # recibe solo json: así otra página web no puede mandar pedidos desde el navegador de alguien
     @routes.post("/pedidos")
     def send(data: FormRequest) -> dict[str, str]:
-        from .service import FORM_SOURCE, mention
+        from .service import FORM_SOURCE
 
         service = service_with_form()
-        ctx = service.context()
-        if data.person not in ctx.people:
+        if data.person not in service.context().people:
             raise HTTPException(status_code=422, detail="persona desconocida")
-        details = "".join(f"<p>{html.escape(line)}</p>" for line in data.details.splitlines() if line.strip())
-        payload = {
-            "name": data.title,
-            "description_html": f"{details}<p>{FORM_SIGNATURE} {mention(data.person)}</p>",
-            "external_source": FORM_SOURCE,
-        }
-        if data.due:
-            payload["target_date"] = data.due.isoformat()
-        item = service.plane.create_work_item(ctx.project_id, payload)
+        extra = {"target_date": data.due.isoformat()} if data.due else {}
+        item = service.create_request(data.person, data.title, data.details, FORM_SOURCE, **extra)
         return service.created(item)
 
     return routes
