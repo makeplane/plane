@@ -30,6 +30,7 @@ teams:
     color: "#3b82f6"
     description: Web, tienda online, integraciones, bugs y datos.
     members:
+      # con Telegram, telegram_chat_id: "123456789" hace que sus avisos le lleguen por privado (ver el README)
       - { email: dev1@tiendanegocio.com, skills: [backend, integraciones, datos], max_open: 8 }
       - { email: dev2@tiendanegocio.com, skills: [frontend, web, diseño], max_open: 8 }
       - { email: dev3@tiendanegocio.com, skills: [backend, infraestructura], max_open: 6, max_difficulty: 3 }
@@ -247,7 +248,8 @@ notifications:
   # none | slack | discord | google_chat | mattermost (la URL va en CHAT_WEBHOOK_URL, en .env)
   # telegram (TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID, en .env; los pasos están en el README)
   kind: none
-  notify_on: [created, urgent, completed]
+  # assigned avisa cuando alguien le pasa un ticket a otra persona
+  notify_on: [created, urgent, assigned, completed]
 
 ai:
   enabled: true # sin ANTHROPIC_API_KEY se usa solo las reglas

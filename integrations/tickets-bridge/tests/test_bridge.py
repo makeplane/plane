@@ -25,9 +25,12 @@ class RecordingNotifier(ChatNotifier):
     def __init__(self):
         super().__init__("slack", "http://chat.local")
         self.messages: list[str] = []
+        self.chats: list[list[str]] = []
 
-    def send(self, text: str) -> None:
+    def send(self, text: str, chats=()) -> bool:
         self.messages.append(text)
+        self.chats.append(list(chats))
+        return True
 
 
 class FakeModel:
