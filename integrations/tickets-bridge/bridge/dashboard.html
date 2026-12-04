@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --fondo: light-dark(#f4f5f7, #15171c);
+        --tarjeta: light-dark(#ffffff, #1e2128);
+        --texto: light-dark(#1b1e25, #eceef2);
+        --suave: light-dark(#5b6270, #a2a9b8);
+        --linea: light-dark(#e3e6eb, #343945);
+        --acento: light-dark(#1f5fd6, #7aa7ff);
+        --entraron: light-dark(#257de0, #338ced);
+        --resueltos: light-dark(#f47230, #e76624);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: clamp(1rem, 4vw, 3rem) 1rem;
+        background: var(--fondo);
+        color: var(--texto);
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 64rem;
+        margin: auto;
+        display: grid;
+        gap: 1rem;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        line-height: 1.2;
+      }
+      h2 {
+        margin: 0 0 1rem;
+        font-size: 1.05rem;
+      }
+      h2 small,
+      .nota {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 400;
+        color: var(--suave);
+      }
+      nav {
+        display: flex;
+        gap: 0.25rem;
+      }
+      nav a {
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        color: var(--suave);
+        text-decoration: none;
+      }
+      nav a[aria-current] {
+        background: var(--tarjeta);
+        color: var(--texto);
+        font-weight: 600;
+      }
+      :focus-visible {
+        outline: 3px solid var(--acento);
+        outline-offset: 2px;
+      }
+      section,
+      dl > div {
+        padding: 1.25rem;
+        background: var(--tarjeta);
+        border-radius: 14px;
+        min-width: 0;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: 1rem;
+        margin: 0;
+      }
+      dt {
+        color: var(--suave);
+        font-size: 0.9rem;
+      }
+      dd {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .dos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+        gap: 1rem;
+      }
+      .vacio {
+        margin: 0;
+        color: var(--suave);
+      }
+
+      .leyenda {
+        display: flex;
+        gap: 1.25rem;
+        margin: 0 0 1rem;
+        font-size: 0.9rem;
+        color: var(--suave);
+      }
+      .leyenda i {
+        display: inline-block;
+        width: 0.7rem;
+        height: 0.7rem;
+        margin-right: 0.4rem;
+        border-radius: 3px;
+      }
+      .entraron {
+        background: var(--entraron);
+      }
+      .resueltos {
+        background: var(--resueltos);
+      }
+      .grafico {
+        position: relative;
+        height: 13rem;
+        margin: 0.75rem 0 2rem 2rem;
+      }
+      .linea {
+        position: absolute;
+        inset-inline: 0;
+        border-top: 1px solid var(--linea);
+      }
+      .linea small {
+        position: absolute;
+        right: 100%;
+        padding-right: 0.5rem;
+        transform: translateY(-50%);
+      }
+      .grafico small {
+        font-size: 0.8rem;
+        color: var(--suave);
+        font-variant-numeric: tabular-nums;
+      }
+      .semanas {
+        position: absolute;
+        inset: 0;
+        display: flex;
+      }
+      .semana {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 2px;
+      }
+      .semana:hover {
+        background: color-mix(in srgb, var(--suave) 10%, transparent);
+      }
+      .semana i {
+        width: min(24px, 35%);
+        border-radius: 4px 4px 0 0;
+      }
+      .semana small {
+        position: absolute;
+        top: calc(100% + 0.4rem);
+        white-space: nowrap;
+      }
+      .globo {
+        position: absolute;
+        bottom: calc(100% - 3rem);
+        z-index: 1;
+        padding: 0.5rem 0.75rem;
+        border-radius: 8px;
+        background: var(--texto);
+        color: var(--tarjeta);
+        font-size: 0.85rem;
+        white-space: nowrap;
+        pointer-events: none;
+        visibility: hidden;
+      }
+      .semana:is(:hover, :focus) .globo {
+        visibility: visible;
+      }
+      .semana:first-child .globo {
+        left: 0;
+      }
+      .semana:last-child .globo {
+        right: 0;
+      }
+
+      .barras {
+        display: grid;
+        gap: 0.6rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .barras li {
+        display: grid;
+        grid-template-columns: minmax(0, 9rem) 1fr;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .barras li > span:first-child {
+        font-size: 0.9rem;
+        overflow-wrap: anywhere;
+      }
+      .pista {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-right: 2rem;
+      }
+      .pista i {
+        flex-shrink: 0;
+        height: 14px;
+        border-radius: 0 4px 4px 0;
+        background: var(--entraron);
+      }
+      .pista b {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .ancha {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+      }
+      th,
+      td {
+        padding: 0.5rem 0.75rem;
+        border-bottom: 1px solid var(--linea);
+        text-align: right;
+        white-space: nowrap;
+      }
+      th:first-child {
+        padding-left: 0;
+        text-align: left;
+      }
+      tbody th {
+        font-weight: 400;
+      }
+      tbody tr:last-child > * {
+        border-bottom: 0;
+      }
+      thead th {
+        font-size: 0.85rem;
+        font-weight: 400;
+        color: var(--suave);
+      }
+      td {
+        font-variant-numeric: tabular-nums;
+      }
+      summary {
+        color: var(--suave);
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>{{title}}</h1>
+        <nav aria-label="Período">{{periods}}</nav>
+      </header>
+      <dl>{{tiles}}</dl>
+      <section>
+        <h2>Tickets por semana</h2>
+        {{weeks}}
+      </section>
+      <section>
+        <h2>Por área</h2>
+        <div class="ancha">
+          <table>
+            <thead>
+              <tr>
+                <th>Área</th>
+                <th>Entraron</th>
+                <th>Resueltos</th>
+                <th>Abiertos ahora</th>
+                <th>Tiempo habitual</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{teams}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <div class="dos">
+        <section>
+          <h2>Tipos de pedido</h2>
+          {{categories}}
+        </section>
+        <section>
+          <h2>Temas que se repiten <small>Un ticket puede tener varios</small></h2>
+          {{topics}}
+        </section>
+      </div>
+      <p class="nota">
+        El tiempo habitual va desde que se pide hasta que se resuelve, en horas de oficina: la mitad tarda menos y la
+        otra mitad, más.
+      </p>
+    </main>
+  </body>
+</html>

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
-from datetime import date
 
 from .config import Team
 from .keywords import normalize
@@ -46,13 +45,12 @@ def pick_assignee(
     user_ids_by_email: dict[str, str],
     open_counts: Counter[str],
     difficulty: int | None = None,
-    today: date | None = None,
 ) -> Candidate | None:
     wanted = {normalize(s) for s in skills}
     candidates: list[Candidate] = []
     for member in team.members:
         user_id = user_ids_by_email.get(member.email.lower())
-        if not user_id or (today and member.is_away(today)):
+        if not user_id:
             continue
         open_count = open_counts.get(user_id, 0)
         if open_count >= member.max_open:

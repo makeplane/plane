@@ -357,6 +357,24 @@ learning:
 form:
   title: ¿Qué necesitás?
 
+# totales por área, tipo y tema: http://servidor:8090/numeros. No pide contraseña ni muestra nombres.
+dashboard:
+  title: Tickets en números
+
+# tickets que se crean solos. Cada uno lleva weekdays (1 es lunes) o month_day. Si el anterior sigue
+# abierto, no crea otro. Para sumar uno, sacale el # a estos ejemplos.
+recurring: []
+#  - name: stock
+#    title: Revisar el stock
+#    details: Comparar el depósito con la tienda.
+#    weekdays: [1]
+#    at: "09:00"
+#    team: atencion # opcional, como assignee (un email) y priority
+#  - name: backup
+#    title: Probar la copia de seguridad
+#    month_day: 1
+#    team: dev
+
 # otros sistemas que pueden crear tickets mandando un aviso (webhook) a
 # http://servidor:8090/webhooks/entrada/<name>. Para sumar uno, sacale el # a este ejemplo y
 # poné su clave en .env (INBOUND_TIENDA_KEY). En los textos, {pedido.numero} es un dato del aviso.

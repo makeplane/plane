@@ -139,9 +139,19 @@ El código está en `bridge/telegram.py`. Solo le hace caso a quien tiene su `te
 
 - **Lo tomo:** te asigna el ticket, en lugar de quien lo tenía, y lo pasa a un estado en curso.
 - **Terminado:** lo pasa a un estado terminado.
+- **Me trabé:** pregunta si falta un dato (le avisa a quien lo pidió) o si necesitás ayuda (le avisa al equipo) y pone la
+  etiqueta `Trabado`. Se va sola cuando alguien contesta, lo toma o se cierra.
+- **¿Quedó resuelto?:** al cerrarse un ticket, se lo pregunta a quien lo pidió, salvo que lo haya resuelto esa misma persona.
+  "Sigue igual" lo reabre y le avisa al responsable.
 - **Contestar:** respondé al aviso de un ticket (deslizando el mensaje) y tu texto queda como comentario.
 - **Crear un ticket:** escribile al bot por privado. El primer renglón es el título y el resto, el detalle. Antes de crearlo
-  pregunta. Las fotos no se copian.
+  pregunta.
+- **Fotos y archivos:** se adjuntan al ticket, hasta 5 MB cada uno. Pueden ir con el texto o antes, y también al contestar.
+- **Vacaciones:** `/ausente 10/12 al 20/12`, `/ausente mañana` o `/ausente hasta el 20/12`. Esos días no te llegan tickets
+  nuevos; los que ya tenés siguen a tu nombre. `/volvi` borra lo que avisaste. Se suma a lo que diga `away` en `config.yaml`.
+
+La etiqueta `Trabado` la crea `python -m bridge.bootstrap`. Las fotos necesitan `PLANE_UPLOAD_URL` en `.env` (en el servidor
+ya está puesta).
 
 En Plane estos cambios figuran hechos por la cuenta del servicio; un comentario aclara quién fue.
 
@@ -157,18 +167,20 @@ además del que ya usa este servicio, y borralo al terminar. Es una página de t
 
 Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
 
-| Función           | Qué hace                                                                                            | Bloque           | Código                               |
-| ----------------- | --------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------ |
-| Aprender          | Si corrigen el equipo o el tipo de 2 tickets con una palabra en común, propone agregarla            | `learning`       | `bridge/learning.py`                 |
-| Pedir datos       | Si un error llega con poca información, pregunta lo que falta y pone `Faltan datos`                 | `missing_info`   | `bridge/service.py`                  |
-| Ausencias         | Quien está de vacaciones no recibe tickets                                                          | `away` (persona) | `bridge/assignment.py`               |
-| Tickets olvidados | Si nadie lo empieza, pone `Sin atender` y le avisa al responsable; si sigue igual, a todo el equipo | `reminders`      | `bridge/reminders.py`                |
-| Repetidos         | Si parece el mismo error que otro de estos días, lo dice y se lo da a la misma persona              | `duplicates`     | `bridge/similarity.py`               |
-| Guías             | Muestra los pasos que escribió el equipo para ese problema, en el chat y en el ticket               | `guides`         | `bridge/guidance.py`                 |
-| Casos resueltos   | Señala un ticket parecido que ya se resolvió, para ver cómo se hizo                                 | `solved_cases`   | `bridge/guidance.py`                 |
-| Resumen semanal   | Publica cuántos entraron y se resolvieron, y compara lo estimado con lo que tardó                   | `weekly_report`  | `bridge/report.py`                   |
-| Tickets de hoy    | Cada mañana le manda a cada persona sus tickets abiertos y por cuál empezar, por Telegram           | `daily_summary`  | `bridge/daily.py`                    |
-| Formulario        | Una página para pedir algo sin entrar a Plane, en el puerto 8090                                    | `form`           | `bridge/form.py`, `bridge/form.html` |
+| Función                | Qué hace                                                                                            | Bloque           | Código                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------- |
+| Aprender               | Si corrigen el equipo o el tipo de 2 tickets con una palabra en común, propone agregarla            | `learning`       | `bridge/learning.py`                           |
+| Pedir datos            | Si un error llega con poca información, pregunta lo que falta y pone `Faltan datos`                 | `missing_info`   | `bridge/service.py`                            |
+| Ausencias              | Quien está de vacaciones no recibe tickets                                                          | `away` (persona) | `bridge/assignment.py`                         |
+| Tickets olvidados      | Si nadie lo empieza, pone `Sin atender` y le avisa al responsable; si sigue igual, a todo el equipo | `reminders`      | `bridge/reminders.py`                          |
+| Repetidos              | Si parece el mismo error que otro de estos días, lo dice y se lo da a la misma persona              | `duplicates`     | `bridge/similarity.py`                         |
+| Guías                  | Muestra los pasos que escribió el equipo para ese problema, en el chat y en el ticket               | `guides`         | `bridge/guidance.py`                           |
+| Casos resueltos        | Señala un ticket parecido que ya se resolvió, para ver cómo se hizo                                 | `solved_cases`   | `bridge/guidance.py`                           |
+| Resumen semanal        | Publica cuántos entraron y se resolvieron, y compara lo estimado con lo que tardó                   | `weekly_report`  | `bridge/report.py`                             |
+| Tickets de hoy         | Cada mañana le manda a cada persona sus tickets abiertos y por cuál empezar, por Telegram           | `daily_summary`  | `bridge/daily.py`                              |
+| Tickets que se repiten | Los crea solos cada semana o cada mes. Si el anterior sigue abierto, no crea otro                   | `recurring`      | `bridge/recurring.py`                          |
+| Números                | Una página con totales por semana, área, tipo y tema, en el puerto 8090, `/numeros`                 | `dashboard`      | `bridge/dashboard.py`, `bridge/dashboard.html` |
+| Formulario             | Una página para pedir algo sin entrar a Plane, en el puerto 8090                                    | `form`           | `bridge/form.py`, `bridge/form.html`           |
 
 - **Aceptar una palabra:** la propuesta es un ticket. Pasarlo a un estado terminado la acepta y cancelarlo la
   rechaza. Si te arrepentís, volvé a abrirlo. El cambio vale para los tickets siguientes.
@@ -182,6 +194,8 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
   Los tickets creados antes de instalar estas funciones no cuentan.
 - **Avisos dentro de Plane:** Plane no le avisa a una cuenta de los cambios que hace ella misma. Por eso el token tiene
   que ser de una cuenta aparte, no de alguien del equipo (ver el paso 6 de la instalación).
+- **Números:** no pide contraseña, así que muestra solo totales, sin títulos ni personas. Cuenta los tickets que clasificó
+  este servicio.
 - **Formulario:** no pide contraseña, así que cualquiera en la red de la oficina puede mandar un pedido a nombre de otra
   persona. En Plane el autor es la cuenta del servicio y la persona figura mencionada en la descripción.
 

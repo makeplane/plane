@@ -14,17 +14,17 @@ import threading
 import time
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from . import guidance, learning
 from .assignment import OPEN_GROUPS, Candidate, count_open_by_assignee, pick_assignee, ref_id
-from .config import MISSING_INFO_LABEL, AlertLabel, BridgeConfig, Difficulty, Estimate, Rule
+from .config import MISSING_INFO_LABEL, STUCK_LABEL, AlertLabel, BridgeConfig, Difficulty, Estimate, Member, Rule
 from .keywords import find_keywords
 from .notifier import Button, ChatNotifier
 from .plane_client import PlaneClient, PlaneError
 from .store import Store, Ticket
-from .telegram import ticket_buttons
+from .telegram import confirm_buttons, ticket_buttons
 from .triage import (
     FORM_SIGNATURE,
     PRIORITY_ORDER,
@@ -42,8 +42,12 @@ logger = logging.getLogger(__name__)
 OWN_SOURCE = "tickets-bridge"
 FORM_SOURCE = "tickets-formulario"
 TELEGRAM_SOURCE = "tickets-telegram"
+RECURRING_SOURCE = "tickets-recurrentes"
 # de dónde vienen los pedidos que carga el servicio en nombre de alguien, y cómo se firman
 SIGNATURES = {FORM_SOURCE: FORM_SIGNATURE, TELEGRAM_SOURCE: TELEGRAM_SIGNATURE}
+
+# se agrega a la firma: los archivos se suben después de crear el ticket, cuando ya se lo está clasificando
+WITH_FILES = ", con archivos adjuntos"
 
 # para que un comentario larguísimo no tape el chat
 MAX_COMMENT = 1000
@@ -70,7 +74,7 @@ def _person_name(member: dict[str, Any]) -> str:
     return full_name or member.get("display_name") or member.get("email") or "Sin nombre"
 
 
-def _paragraphs(text: str) -> str:
+def paragraphs(text: str) -> str:
     return "".join(f"<p>{html.escape(line)}</p>" for line in text.splitlines() if line.strip())
 
 
@@ -80,6 +84,9 @@ def requester_id(item: dict[str, Any]) -> str | None:
         found = re.search(r'entity_identifier="([0-9a-f-]{36})"', item.get("description_html") or "")
         if found:
             return found.group(1)
+    # lo creó otro sistema o el calendario: no hay una persona esperando
+    if str(item.get("external_source") or "").startswith(("webhook-", RECURRING_SOURCE)):
+        return None
     return str(item["created_by"]) if item.get("created_by") else None
 
 
@@ -237,13 +244,13 @@ class TicketService:
             if original and self.config.duplicates and self.config.duplicates.same_assignee:
                 assignee = self._assignee_of(original, work_items, open_counts)
             if assignee is None:
+                present = [member for member in team.members if not self.is_away(member, today)]
                 assignee = pick_assignee(
-                    team,
+                    team.model_copy(update={"members": present}),
                     result.skills,
                     ctx.user_ids_by_email,
                     open_counts,
                     difficulty.level if difficulty else None,
-                    today,
                 )
             if assignee:
                 changes["assignees"] = [assignee.user_id]
@@ -275,6 +282,7 @@ class TicketService:
                 f"{f' · Tiempo estimado: {estimate.name}' if estimate else ''}"
                 f"{f' · Dificultad: {difficulty.level}/5' if difficulty else ''} · Responsable: {who}"
                 f"{f' · Parece repetido de {self.short_ref(original)}' if original else ''}"
+                f"{' · 📎 Con archivos' if self._has_files(item) else ''}"
                 f"{guidance.chat_text(guide, solved, solved_ref)}",
                 ticket_buttons(item_id),
             )
@@ -297,9 +305,15 @@ class TicketService:
             return "suggestion answered"
         if self.state_group(data) != "completed" or "completed" not in self.config.notifications.notify_on:
             return "ignored"
+        if data.get("external_source") == RECURRING_SOURCE:
+            return "ignored"
         requester = requester_id(data)
         text = f"✅ Resuelto: {self.ticket_ref(data)} {data.get('name', '')}"
-        self.notify([requester] if requester else [], text)
+        # no se le pregunta a quien lo resolvió, ni al chat general
+        if requester in self.private_chats() and requester not in map(ref_id, data.get("assignees") or []):
+            self.notify([requester], f"{text}\n\n¿Quedó resuelto?", confirm_buttons(str(data["id"])))
+        else:
+            self.notify([requester] if requester else [], text)
         return "notified"
 
     def _on_reassigned(self, data: dict[str, Any], activity: dict[str, Any]) -> str:
@@ -321,7 +335,7 @@ class TicketService:
         return "notified"
 
     def _on_comment(self, data: dict[str, Any]) -> str:
-        if data.get("external_source") == OWN_SOURCE or "commented" not in self.config.notifications.notify_on:
+        if data.get("external_source") == OWN_SOURCE:
             return "ignored"
         item = self.plane.get_work_item(self.context().project_id, ref_id(data["issue"]))
         content = data.get("comment_html") or ""
@@ -330,7 +344,11 @@ class TicketService:
 
     def _notify_comment(self, item: dict[str, Any], author: str, content: str, mentioned: Iterable[str] = ()) -> bool:
         """les avisa al responsable, a quien lo pidió y a los mencionados, menos a quien escribió."""
-        involved = [*(ref_id(i) for i in item.get("assignees") or []), requester_id(item), *mentioned]
+        assignees = [ref_id(assignee) for assignee in item.get("assignees") or []]
+        if author not in assignees:
+            # alguien le contestó a quien estaba trabado
+            self._drop_labels(item, {self._label_id(STUCK_LABEL)})
+        involved = [*assignees, requester_id(item), *mentioned]
         people = [person for person in dict.fromkeys(involved) if person and person != author]
         if not people or "commented" not in self.config.notifications.notify_on:
             return False
@@ -416,6 +434,13 @@ class TicketService:
     def comment(self, item_id: str, comment_html: str) -> None:
         self.plane.add_comment(self.context().project_id, item_id, comment_html, OWN_SOURCE)
 
+    def is_away(self, member: Member, day: date) -> bool:
+        """si ese día no trabaja, según config.yaml o lo que avisó por telegram."""
+        return member.is_away(day) or any(a.start <= day <= a.end for a in self.store.absences(member.email))
+
+    def email_of(self, person: str) -> str:
+        return next(email for email, user_id in self.context().user_ids_by_email.items() if user_id == person)
+
     def name_of(self, person: str) -> str:
         return self.context().people.get(person, "Alguien")
 
@@ -439,36 +464,50 @@ class TicketService:
 
     def clear_alerts(self, item: dict[str, Any]) -> None:
         """saca las etiquetas de alerta cuando alguien empieza o cierra el ticket."""
-        ctx = self.context()
-        alerts = {ctx.label_ids.get(alert.label.lower()) for alert in self.config.alert_labels}
-        if self.state_group(item) in WAITING_GROUPS or not alerts & {ref_id(i) for i in item.get("labels") or []}:
+        group = self.state_group(item)
+        # la de trabado sigue mientras esté en curso
+        alerts = [a for a in self.config.alert_labels if a != STUCK_LABEL or group not in OPEN_GROUPS]
+        if group not in WAITING_GROUPS:
+            self._drop_labels(item, {self._label_id(alert) for alert in alerts})
+
+    def _label_id(self, alert: AlertLabel) -> str | None:
+        return self.context().label_ids.get(alert.label.lower())
+
+    def _drop_labels(self, item: dict[str, Any], dropped: set[str | None]) -> None:
+        if not dropped & {ref_id(i) for i in item.get("labels") or []}:
             return
-        labels = [ref_id(i) for i in self.plane.get_work_item(ctx.project_id, str(item["id"])).get("labels") or []]
-        kept = [label for label in labels if label not in alerts]
+        # se vuelve a leer, por si cambió hace un instante
+        project_id, item_id = self.context().project_id, str(item["id"])
+        labels = [ref_id(i) for i in self.plane.get_work_item(project_id, item_id).get("labels") or []]
+        kept = [label for label in labels if label not in dropped]
         if kept != labels:
-            self.plane.update_work_item(ctx.project_id, str(item["id"]), {"labels": kept})
+            self.plane.update_work_item(project_id, item_id, {"labels": kept})
 
     # -- lo que hace una persona sin entrar a plane --------------------------------
 
-    def create_request(self, person: str, title: str, details: str, source: str, **fields: Any) -> dict[str, Any]:
+    def create_request(
+        self, person: str, title: str, details: str, source: str, files: bool = False, **fields: Any
+    ) -> dict[str, Any]:
         """crea un ticket en nombre de alguien (id). después llega el aviso de plane y se clasifica como cualquiera."""
         payload = {
             "name": title,
-            "description_html": f"{_paragraphs(details)}<p>{SIGNATURES[source]} {mention(person)}</p>",
+            "description_html": f"{paragraphs(details)}<p>{SIGNATURES[source]} {mention(person)}{WITH_FILES if files else ''}</p>",
             "external_source": source,
             **fields,
         }
         return self.plane.create_work_item(self.context().project_id, payload)
 
-    def create_from_telegram(self, person: str, title: str, details: str, message_id: str) -> dict[str, str]:
+    def create_from_telegram(
+        self, person: str, title: str, details: str, message_id: str, files: bool = False
+    ) -> dict[str, str]:
         try:
-            item = self.create_request(person, title, details, TELEGRAM_SOURCE, external_id=message_id)
+            item = self.create_request(person, title, details, TELEGRAM_SOURCE, files, external_id=message_id)
         except PlaneError as exc:
             if exc.status_code != 409:
                 raise
             # ya se había creado con ese mismo mensaje
             item = self.plane.get_work_item(self.context().project_id, str(json.loads(exc.body)["id"]))
-        return self.created(item)
+        return {**self.created(item), "id": str(item["id"])}
 
     def take(self, item_id: str, person: str) -> tuple[str, bool]:
         """le da el ticket a la persona y lo pone en curso. devuelve qué pasó y si sigue abierto."""
@@ -482,6 +521,9 @@ class TicketService:
         started = self._first_state("started")
         if started and self.state_group(item) in WAITING_GROUPS:
             changes["state"] = started
+        labels = [ref_id(label) for label in item.get("labels") or []]
+        if self._label_id(STUCK_LABEL) in labels:
+            changes["labels"] = [label for label in labels if label != self._label_id(STUCK_LABEL)]
         if not changes:
             return f"{ref} ya era tuyo y está en curso", True
         self._change_for(item_id, person, changes, "tomó este ticket")
@@ -503,13 +545,73 @@ class TicketService:
     def _first_state(self, group: str) -> str | None:
         return next((state_id for state_id, found in self.context().state_groups.items() if found == group), None)
 
-    def comment_as(self, person: str, ref: str, text: str) -> None:
-        """agrega un comentario en nombre de alguien (id) y les avisa a los demás."""
+    def attach(self, item_id: str, name: str, mime: str, content: bytes, external_id: str) -> None:
+        """adjunta un archivo. si ese mismo ya estaba, no lo repite."""
+        try:
+            self.plane.attach(self.context().project_id, item_id, name, mime, content, TELEGRAM_SOURCE, external_id)
+        except PlaneError as exc:
+            if exc.status_code != 409:
+                raise
+
+    def ref_of(self, item_id: str) -> str:
+        return self.created(self.plane.get_work_item(self.context().project_id, item_id))["ref"]
+
+    def confirm(self, item_id: str, person: str) -> str:
+        self.comment(item_id, f"<p>{html.escape(self.name_of(person))} confirmó que quedó resuelto.</p>")
+        return "¡Gracias por avisar!"
+
+    def reopen(self, item_id: str, person: str) -> str:
+        """quien lo pidió dice que sigue igual: vuelve a estar en curso y se le avisa al responsable."""
+        item = self.plane.get_work_item(self.context().project_id, item_id)
+        ref, name = self.created(item)["ref"], self.name_of(person)
+        if self.state_group(item) in OPEN_GROUPS:
+            return f"{ref} ya estaba abierto"
+        state = self._first_state("started") or self._first_state("unstarted")
+        self._change_for(item_id, person, {"state": state}, "avisó que sigue igual y reabrió este ticket")
+        self.notify(
+            [ref_id(assignee) for assignee in item.get("assignees") or []],
+            f"🔁 {self.ticket_ref(item)} {item.get('name', '')}\n{name} avisó que sigue igual, así que está abierto otra vez.",
+            ticket_buttons(item_id),
+        )
+        return f"{ref} abierto otra vez. Si querés contar qué pasa, respondé a este aviso"
+
+    def report_stuck(self, person: str, ref: str, text: str, missing_data: bool) -> str:
+        """marca el ticket como trabado y le avisa a quien lo pidió, si falta un dato, o al equipo."""
         item = self.plane.get_by_ref(ref)
-        content = _paragraphs(text)
+        if self.state_group(item) not in OPEN_GROUPS:
+            return f"{ref} ya estaba cerrado"
+        item_id, name = str(item["id"]), self.name_of(person)
+        requester = requester_id(item)
+        ask_requester = missing_data and requester not in (None, person)
+        needs = "necesita un dato para seguir" if missing_data else "se trabó y necesita ayuda"
+        self.add_alert(item, STUCK_LABEL)
+        self.comment(
+            item_id, f"<p><strong>{html.escape(name)}</strong> {needs} (desde Telegram):</p>{paragraphs(text)}"
+        )
+        self.notify(
+            [requester] if ask_requester else self._teammates(item_id, person),
+            f"{'❓' if missing_data else '🙋'} {self.ticket_ref(item)} {item.get('name', '')}\n{name} {needs}:\n\n"
+            f"{text[:MAX_COMMENT]}\n\n↩️ Para contestar, respondé a este mensaje.",
+            () if ask_requester else ticket_buttons(item_id),
+        )
+        return f"Listo, le avisé {f'a {self.name_of(requester)}' if ask_requester else 'al equipo'}"
+
+    def _teammates(self, item_id: str, person: str) -> list[str]:
+        """los demás del equipo del ticket que hoy trabajan."""
+        ticket = self.store.ticket(item_id)
+        today, user_ids = local(self.config.work_hours, self.now()).date(), self.context().user_ids_by_email
+        team = next((team for team in self.config.teams if ticket and team.key == ticket.final_team), None)
+        present = [m.email.lower() for m in (team.members if team else []) if not self.is_away(m, today)]
+        return [user_ids[email] for email in present if email in user_ids and user_ids[email] != person]
+
+    def comment_as(self, person: str, ref: str, text: str) -> str:
+        """agrega un comentario en nombre de alguien (id) y les avisa a los demás. devuelve el id del ticket."""
+        item = self.plane.get_by_ref(ref)
+        content = paragraphs(text)
         signature = f"<p><strong>{html.escape(self.name_of(person))}</strong> (desde Telegram):</p>"
         self.comment(str(item["id"]), signature + content)
         self._notify_comment(item, person, content)
+        return str(item["id"])
 
     def create_own_ticket(
         self, name: str, description_html: str, people: list[str], closed: bool = False, **fields: Any
@@ -584,15 +686,21 @@ class TicketService:
             self.context().user_ids_by_email.get(member.email.lower()): member.email
             for team in self.config.teams
             for member in team.members
-            if not member.is_away(today)
+            if not self.is_away(member, today)
         }
         for user_id in map(ref_id, (item or {}).get("assignees") or []):
             if user_id in emails:
                 return Candidate(user_id, emails[user_id], open_counts.get(user_id, 0), 0)
         return None
 
+    @staticmethod
+    def _has_files(item: dict[str, Any]) -> bool:
+        return item.get("external_source") in SIGNATURES and f"{WITH_FILES}</p>" in (item.get("description_html") or "")
+
     def _missing_info(self, item: dict[str, Any], text: str, category: str | None) -> list[str]:
-        has_image = bool(re.search(r"<(img|image-component)\b", item.get("description_html") or ""))
+        has_image = self._has_files(item) or bool(
+            re.search(r"<(img|image-component)\b", item.get("description_html") or "")
+        )
         return [
             question.ask
             for block in self.config.missing_info

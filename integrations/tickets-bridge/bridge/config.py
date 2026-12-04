@@ -196,6 +196,8 @@ class AlertLabel(BaseModel):
 # por eso cada alerta pone además una etiqueta, que se saca sola cuando alguien empieza el ticket.
 MISSING_INFO_LABEL = AlertLabel(label="Faltan datos", color="#f59e0b", description="Hay preguntas en los comentarios.")
 FORGOTTEN_LABEL = AlertLabel(label="Sin atender", color="#dc2626", description="Lleva demasiado tiempo sin empezar.")
+# esta sigue aunque el ticket esté en curso: se va cuando alguien contesta, lo toma o se cierra
+STUCK_LABEL = AlertLabel(label="Trabado", color="#7c3aed", description="Alguien avisó que no puede seguir.")
 
 
 class Question(BaseModel):
@@ -276,6 +278,35 @@ class DailySummary(BaseModel):
     at: ClockTime = time(9)
 
 
+class RecurringTicket(BaseModel):
+    """un ticket que se crea solo cada semana o cada mes."""
+
+    # una clave mal escrita cambiaría cuándo se crea, así que es un error
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    title: str = Field(min_length=1, max_length=200)
+    details: str = ""
+    # uno de los dos. en weekdays, 1 es lunes. si el mes no tiene ese día, se usa el último
+    weekdays: list[Annotated[int, Field(ge=1, le=7)]] = Field(default_factory=list)
+    month_day: int | None = Field(default=None, ge=1, le=31)
+    at: ClockTime = time(9)
+    team: str | None = None
+    # email del responsable. sin esto, o si está de vacaciones, se elige como en cualquier ticket
+    assignee: str | None = None
+    priority: Priority | None = None
+
+    @model_validator(mode="after")
+    def _check_days(self) -> RecurringTicket:
+        if bool(self.weekdays) == (self.month_day is not None):
+            raise ValueError(f"recurring '{self.name}' needs either weekdays or month_day")
+        return self
+
+
+class Dashboard(BaseModel):
+    title: str = "Tickets en números"
+
+
 class Learning(BaseModel):
     """propone palabras nuevas cuando las personas corrigen el equipo o el tipo de varios tickets."""
 
@@ -346,6 +377,8 @@ class BridgeConfig(BaseModel):
     daily_summary: DailySummary | None = None
     learning: Learning | None = None
     form: FormConfig | None = None
+    dashboard: Dashboard | None = None
+    recurring: list[RecurringTicket] = Field(default_factory=list)
     inbound: list[InboundSource] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -358,6 +391,11 @@ class BridgeConfig(BaseModel):
             raise ValueError(f"default_team '{self.default_team}' is not a team key")
         if len({s.name for s in self.inbound}) != len(self.inbound):
             raise ValueError("inbound names must be unique")
+        if len({r.name for r in self.recurring}) != len(self.recurring):
+            raise ValueError("recurring names must be unique")
+        for recurring in self.recurring:
+            if recurring.team and recurring.team not in team_keys:
+                raise ValueError(f"recurring '{recurring.name}' references unknown team '{recurring.team}'")
         for rule in self.rules:
             if rule.team and rule.team not in team_keys:
                 raise ValueError(f"rule references unknown team '{rule.team}'")
@@ -390,7 +428,8 @@ class BridgeConfig(BaseModel):
 
     @property
     def alert_labels(self) -> list[AlertLabel]:
-        used = [(self.missing_info, MISSING_INFO_LABEL), (self.reminders, FORGOTTEN_LABEL)]
+        telegram = self.notifications.kind == "telegram"
+        used = [(self.missing_info, MISSING_INFO_LABEL), (self.reminders, FORGOTTEN_LABEL), (telegram, STUCK_LABEL)]
         return [label for feature, label in used if feature]
 
     def team(self, key: str) -> Team:
@@ -411,6 +450,8 @@ class Settings(BaseModel):
 
     plane_base_url: str
     plane_api_key: str
+    # dónde guarda plane los archivos, visto desde este servicio. vacío: la dirección que diga plane
+    plane_upload_url: str = ""
     webhook_secret: str = ""
     chat_webhook_url: str = ""
     telegram_bot_token: str = ""
@@ -426,6 +467,7 @@ class Settings(BaseModel):
         return cls(
             plane_base_url=os.environ.get("PLANE_BASE_URL", "http://localhost").rstrip("/"),
             plane_api_key=os.environ.get("PLANE_API_KEY", ""),
+            plane_upload_url=os.environ.get("PLANE_UPLOAD_URL", ""),
             webhook_secret=os.environ.get("PLANE_WEBHOOK_SECRET", ""),
             chat_webhook_url=os.environ.get("CHAT_WEBHOOK_URL", ""),
             telegram_bot_token=os.environ.get("TELEGRAM_BOT_TOKEN", ""),
