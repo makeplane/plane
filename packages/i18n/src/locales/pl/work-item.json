@@ -193,6 +193,7 @@
         "message": "Nie udało się przywrócić elementu pracy. Spróbuj ponownie."
       }
     },
+    "mark_as_completed": "Oznacz jako ukończone",
     "archived_banner": "Ten element pracy jest zarchiwizowany. Aby wprowadzić zmiany, należy go przywrócić.",
     "updated_time_ago": "Zaktualizowano {time}",
     "description_load_failed": "Nie udało się wczytać opisu.",

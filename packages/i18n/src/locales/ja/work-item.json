@@ -193,6 +193,7 @@
         "message": "作業項目を復元できませんでした。もう一度お試しください。"
       }
     },
+    "mark_as_completed": "完了にする",
     "archived_banner": "この作業項目はアーカイブされています。変更するには復元してください。",
     "updated_time_ago": "{time}に更新",
     "description_load_failed": "説明を読み込めませんでした。",

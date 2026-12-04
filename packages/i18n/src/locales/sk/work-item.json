@@ -193,6 +193,7 @@
         "message": "Obnovenie pracovnej položky zlyhalo. Skúste to prosím znova."
       }
     },
+    "mark_as_completed": "Označiť ako dokončené",
     "archived_banner": "Táto pracovná položka je archivovaná. Ak chcete vykonať zmeny, obnovte ju.",
     "updated_time_ago": "Aktualizované {time}",
     "description_load_failed": "Popis sa nepodarilo načítať.",

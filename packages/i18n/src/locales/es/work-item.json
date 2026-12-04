@@ -193,6 +193,7 @@
         "message": "No se pudo restaurar el elemento de trabajo. Por favor, inténtalo de nuevo."
       }
     },
+    "mark_as_completed": "Marcar como terminado",
     "archived_banner": "Este elemento de trabajo está archivado. Restáurelo para hacer cambios.",
     "updated_time_ago": "Actualizado {time}",
     "description_load_failed": "No se pudo cargar la descripción.",

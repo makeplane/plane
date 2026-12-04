@@ -193,6 +193,7 @@
         "message": "Activitatea nu a putut fi restaurată. Te rugăm să încerci din nou."
       }
     },
+    "mark_as_completed": "Marchează ca finalizat",
     "archived_banner": "Această activitate este arhivată. Restaurați-o pentru a face modificări.",
     "updated_time_ago": "Actualizat {time}",
     "description_load_failed": "Descrierea nu a putut fi încărcată.",

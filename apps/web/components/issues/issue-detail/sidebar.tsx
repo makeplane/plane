@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // local imports
+import { IssueDetailMetaRow } from "./detail-meta-row";
 import type { TIssueOperations } from "./root";
 import { IssueDetailSidebarSections } from "./sidebar-sections";
 
@@ -22,6 +23,15 @@ export const IssueDetailsSidebar = observer(function IssueDetailsSidebar(props: 
 
   return (
     <div className="h-full w-full overflow-hidden overflow-y-auto px-6 py-6">
+      <div className="pb-4">
+        <IssueDetailMetaRow
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          issueId={issueId}
+          issueOperations={issueOperations}
+          disabled={!isEditable}
+        />
+      </div>
       <IssueDetailSidebarSections
         workspaceSlug={workspaceSlug}
         projectId={projectId}
