@@ -14,6 +14,7 @@ import type {
   TIssue,
   TIssueGroupByOptions,
   TIssueOrderByOptions,
+  TIssues,
 } from "@plane/types";
 import { checkDateCriteria, convertToISODateString, parseDateFilter } from "@plane/utils";
 import { store } from "@/lib/store-context";
@@ -318,14 +319,14 @@ export const getGroupedWorkItemIds = (
   }
 
   // Get the default key for the group by key
-  const getDefaultGroupKey = (groupByKey: TIssueGroupByOptions) => {
-    switch (groupByKey) {
+  const getDefaultGroupKey = (key: TIssueGroupByOptions) => {
+    switch (key) {
       case "state_detail.group":
         return "state__group";
       case null:
         return null;
       default:
-        return ISSUE_GROUP_BY_KEY[groupByKey];
+        return ISSUE_GROUP_BY_KEY[key];
     }
   };
 
@@ -336,6 +337,7 @@ export const getGroupedWorkItemIds = (
     if (Array.isArray(value)) {
       if (value.length === 0) return "None";
       // Sort & join to build deterministic set-like key
+      // oxlint-disable-next-line unicorn/no-array-sort
       return value.slice().sort().join(",");
     }
     return value ?? "None";
@@ -389,3 +391,19 @@ export const updateSubWorkItemFilters = (
       break;
   }
 };
+
+/** cuántos tickets tiene cargados el grupo más largo */
+export const largestGroup = (groups: TIssues): number =>
+  Math.max(0, ...Object.values(groups).map((group) => (Array.isArray(group) ? group.length : largestGroup(group))));
+
+/** deja en cada grupo solo las páginas que ya tenía cargadas, para que "cargar más" siga desde donde estaba */
+export const keepLoadedPages = <T extends TIssues>(groups: T, loaded: TIssues | undefined, perPage: number): T =>
+  Object.fromEntries(
+    Object.entries(groups).map(([groupId, group]) => {
+      const before = loaded?.[groupId];
+      if (!Array.isArray(group))
+        return [groupId, keepLoadedPages(group, Array.isArray(before) ? undefined : before, perPage)];
+      const pages = Math.max(1, Math.ceil((Array.isArray(before) ? before.length : 0) / perPage));
+      return [groupId, group.slice(0, pages * perPage)];
+    })
+  ) as T;

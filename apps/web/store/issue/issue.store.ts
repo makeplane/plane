@@ -19,6 +19,8 @@ export type IIssueStore = {
   // observables
   issuesMap: Record<string, TIssue>; // Record defines issue_id as key and TIssue as value
   issuesIdentifierMap: Record<string, string>; // Record defines issue_identifier as key and issue_id as value
+  // cuándo se cambió un ticket desde esta pantalla por última vez
+  lastLocalChangeAt: number;
   // actions
   getIssues(workspaceSlug: string, projectId: string, issueIds: string[]): Promise<TIssue[]>;
   addIssue(issues: TIssue[]): void;
@@ -35,6 +37,7 @@ export class IssueStore implements IIssueStore {
   // observables
   issuesMap: { [issue_id: string]: TIssue } = {};
   issuesIdentifierMap: { [issue_identifier: string]: string } = {};
+  lastLocalChangeAt = 0;
   // service
   issueService;
 
@@ -107,6 +110,7 @@ export class IssueStore implements IIssueStore {
    */
   updateIssue = (issueId: string, issue: Partial<TIssue>) => {
     if (!issue || !issueId || !this.issuesMap[issueId]) return;
+    this.lastLocalChangeAt = Date.now();
     runInAction(() => {
       set(this.issuesMap, [issueId, "updated_at"], getCurrentDateTimeInISO());
       Object.keys(issue).forEach((key) => {

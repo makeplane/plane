@@ -19,6 +19,7 @@ import { useIssues } from "@/hooks/store/use-issues";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
 // local imports
 import { IssuePeekOverview } from "../../peek-overview";
+import { ISSUES_REFRESH_MS } from "../utils";
 import { CalendarLayout } from "../calendar/roots/project-root";
 import { BaseGanttRoot } from "../gantt";
 import { KanBanLayout } from "../kanban/roots/project-root";
@@ -61,6 +62,11 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
       }
     },
     { revalidateIfStale: false, revalidateOnFocus: false }
+  );
+  useSWR(
+    workspaceSlug && projectId ? `PROJECT_ISSUES_REFRESH_${workspaceSlug}_${projectId}` : null,
+    () => (workspaceSlug && projectId ? issues.refreshIssues(workspaceSlug, projectId) : undefined),
+    { refreshInterval: ISSUES_REFRESH_MS }
   );
 
   if (!workspaceSlug || !projectId || !workItemFilters) return <></>;

@@ -74,6 +74,8 @@ import {
   SpreadsheetUpdatedOnColumn,
 } from "@/components/issues/issue-layouts/spreadsheet/columns";
 
+// cada cuánto se buscan los cambios de los demás
+export const ISSUES_REFRESH_MS = 10_000;
 export const HIGHLIGHT_CLASS = "highlight";
 export const HIGHLIGHT_WITH_LINE = "highlight-with-line";
 

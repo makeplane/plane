@@ -317,5 +317,23 @@
         otra mitad, más.
       </p>
     </main>
+    <script>
+      // trae los números nuevos sin recargar la página
+      setInterval(async () => {
+        if (document.hidden) return;
+        try {
+          const respuesta = await fetch(location.href);
+          if (!respuesta.ok) return;
+          const pagina = new DOMParser().parseFromString(await respuesta.text(), "text/html");
+          const actual = document.querySelector("main");
+          const nuevo = pagina.querySelector("main");
+          const abierta = actual.querySelector("details")?.open;
+          if (abierta) nuevo.querySelector("details")?.setAttribute("open", "");
+          if (nuevo.innerHTML !== actual.innerHTML) actual.innerHTML = nuevo.innerHTML;
+        } catch {
+          // sin conexión: quedan los números que estaban
+        }
+      }, 30_000);
+    </script>
   </body>
 </html>

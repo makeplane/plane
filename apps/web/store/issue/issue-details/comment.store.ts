@@ -4,8 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { pull, concat, update, uniq, set } from "lodash-es";
-import { action, makeObservable, observable, runInAction } from "mobx";
+import { pull, concat, isEqual, update, uniq, set } from "lodash-es";
+import { action, makeObservable, observable, runInAction, toJS } from "mobx";
 // Plane Imports
 import type { TIssueComment, TIssueCommentMap, TIssueCommentIdMap, TIssueServiceType } from "@plane/types";
 // services
@@ -43,6 +43,8 @@ export interface IIssueCommentStore extends IIssueCommentStoreActions {
   loader: TCommentLoader;
   comments: TIssueCommentIdMap;
   commentMap: TIssueCommentMap;
+  // actualización automática del chat
+  refreshComments: (workspaceSlug: string, projectId: string, issueId: string) => Promise<void>;
   // helper methods
   getCommentsByIssueId: (issueId: string) => string[] | undefined;
   getCommentById: (activityId: string) => TIssueComment | undefined;
@@ -67,6 +69,7 @@ export class IssueCommentStore implements IIssueCommentStore {
       commentMap: observable,
       // actions
       fetchComments: action,
+      refreshComments: action,
       createComment: action,
       updateComment: action,
       removeComment: action,
@@ -108,9 +111,9 @@ export class IssueCommentStore implements IIssueCommentStore {
 
     const commentIds = comments.map((comment) => comment.id);
     runInAction(() => {
-      update(this.comments, issueId, (_commentIds) => {
-        if (!_commentIds) return commentIds;
-        return uniq(concat(_commentIds, commentIds));
+      update(this.comments, issueId, (currentCommentIds) => {
+        if (!currentCommentIds) return commentIds;
+        return uniq(concat(currentCommentIds, commentIds));
       });
       comments.forEach((comment) => {
         this.rootIssueDetail.commentReaction.applyCommentReactions(comment.id, comment?.comment_reactions || []);
@@ -120,6 +123,32 @@ export class IssueCommentStore implements IIssueCommentStore {
     });
 
     return comments;
+  };
+
+  /**
+   * trae los comentarios de los demás sin recargar el ticket: los nuevos, los editados y los borrados.
+   * los pide todos porque `fetchComments` solo trae los posteriores al último, y se saltearía
+   * el que otra persona escribió justo antes que uno propio
+   */
+  refreshComments = async (workspaceSlug: string, projectId: string, issueId: string) => {
+    const getLoadedComments = () => toJS(this.comments[issueId]?.map((commentId) => this.commentMap[commentId]));
+
+    const loadedComments = getLoadedComments();
+    if (!loadedComments) return;
+
+    const comments = await this.issueCommentService.getIssueComments(workspaceSlug, projectId, issueId);
+    // si mientras tanto se escribió, editó o borró algo acá, la respuesta ya es vieja
+    if (!isEqual(loadedComments, getLoadedComments())) return;
+
+    const commentIds = comments.map((comment) => comment.id);
+    runInAction(() => {
+      comments.forEach((comment) => {
+        if (isEqual(toJS(this.commentMap[comment.id]), comment)) return;
+        this.rootIssueDetail.commentReaction.applyCommentReactions(comment.id, comment.comment_reactions || []);
+        set(this.commentMap, comment.id, comment);
+      });
+      if (!isEqual(toJS(this.comments[issueId]), commentIds)) set(this.comments, issueId, commentIds);
+    });
   };
 
   createComment = async (workspaceSlug: string, projectId: string, issueId: string, data: Partial<TIssueComment>) => {

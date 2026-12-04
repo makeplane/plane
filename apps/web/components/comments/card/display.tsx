@@ -175,6 +175,8 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
           />
         ) : (
           <LiteTextEditor
+            // el editor solo lee el texto al crearse; con esto muestra lo que otra persona editó
+            key={comment.comment_html}
             editable={false}
             ref={readOnlyEditorRef}
             id={comment.id}
