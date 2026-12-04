@@ -273,7 +273,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
                 variant="primary"
                 size="md"
                 stretch="auto"
-                label="Add work item"
+                label={t("add_work_item")}
                 onClick={() => {
                   toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
                 }}
@@ -284,7 +284,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
                 variant="primary"
                 size="md"
                 icon={<Icon icon={AddOutline} />}
-                aria-label="Add work item"
+                aria-label={t("add_work_item")}
                 onClick={() => {
                   toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
                 }}

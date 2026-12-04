@@ -45,7 +45,7 @@
     },
     "notifications": {
       "heading": "Notificaciones por correo electrónico",
-      "description": "Mantente al tanto de los elementos de trabajo a los que estás suscrito. Activa esto para recibir notificaciones.",
+      "description": "Mantente al tanto de los tickets a los que estás suscrito. Activa esto para recibir notificaciones.",
       "select_default_view": "Seleccionar vista predeterminada",
       "compact": "Compacto",
       "full": "Pantalla completa"
@@ -59,7 +59,7 @@
     },
     "activity": {
       "heading": "Actividad",
-      "description": "Realiza un seguimiento de tus acciones y cambios recientes en todos los proyectos y elementos de trabajo."
+      "description": "Realiza un seguimiento de tus acciones y cambios recientes en todos los proyectos y tickets."
     },
     "connections": {
       "title": "Conexiones",
@@ -78,16 +78,16 @@
     "stats": {
       "workload": "Carga de trabajo",
       "overview": "Resumen",
-      "created": "Elementos de trabajo creados",
-      "assigned": "Elementos de trabajo asignados",
-      "subscribed": "Elementos de trabajo suscritos",
+      "created": "Tickets creados",
+      "assigned": "Tickets asignados",
+      "subscribed": "Tickets suscritos",
       "state_distribution": {
-        "title": "Elementos de trabajo por estado",
-        "empty": "Crea elementos de trabajo para verlos por estados en el gráfico para un mejor análisis."
+        "title": "Tickets por estado",
+        "empty": "Crea tickets para verlos por estados en el gráfico para un mejor análisis."
       },
       "priority_distribution": {
-        "title": "Elementos de trabajo por Prioridad",
-        "empty": "Crea elementos de trabajo para verlos por prioridad en el gráfico para un mejor análisis."
+        "title": "Tickets por Prioridad",
+        "empty": "Crea tickets para verlos por prioridad en el gráfico para un mejor análisis."
       },
       "recent_activity": {
         "title": "Actividad reciente",
@@ -115,19 +115,19 @@
     "empty_state": {
       "activity": {
         "title": "Aún no hay actividades",
-        "description": "¡Comienza creando un nuevo elemento de trabajo! Agrégale detalles y propiedades. Explora más en Plane para ver tu actividad."
+        "description": "¡Comienza creando un nuevo ticket! Agrégale detalles y propiedades. Explora más en Plane para ver tu actividad."
       },
       "assigned": {
-        "title": "No hay elementos de trabajo asignados a ti",
-        "description": "Los elementos de trabajo asignados a ti se pueden rastrear desde aquí."
+        "title": "No hay tickets asignados a ti",
+        "description": "Los tickets asignados a ti se pueden rastrear desde aquí."
       },
       "created": {
-        "title": "Aún no hay elementos de trabajo",
-        "description": "Todos los elementos de trabajo creados por ti aparecen aquí, rastréalos directamente aquí."
+        "title": "Aún no hay tickets",
+        "description": "Todos los tickets creados por ti aparecen aquí, rastréalos directamente aquí."
       },
       "subscribed": {
-        "title": "Aún no hay elementos de trabajo",
-        "description": "Suscríbete a los elementos de trabajo que te interesen, rastréalos todos aquí."
+        "title": "Aún no hay tickets",
+        "description": "Suscríbete a los tickets que te interesen, rastréalos todos aquí."
       }
     }
   },

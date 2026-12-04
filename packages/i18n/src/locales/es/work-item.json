@@ -1,54 +1,54 @@
 {
   "issue": {
-    "label": "{count, plural, one {Elemento de trabajo} other {Elementos de trabajo}}",
-    "all": "Todos los elementos de trabajo",
-    "edit": "Editar elemento de trabajo",
+    "label": "{count, plural, one {Ticket} other {Tickets}}",
+    "all": "Todos los tickets",
+    "edit": "Editar ticket",
     "properties_overflow": {
       "trigger_aria_label": "{count, plural, one {# propiedad más} other {# propiedades más}}",
       "label_overflow_indicator": "{count, plural, one {+# etiqueta} other {+# etiquetas}}"
     },
     "title": {
-      "label": "Título del elemento de trabajo",
-      "required": "El título del elemento de trabajo es obligatorio."
+      "label": "Título del ticket",
+      "required": "El título del ticket es obligatorio."
     },
     "add": {
-      "press_enter": "Presiona 'Enter' para agregar otro elemento de trabajo",
-      "label": "Agregar elemento de trabajo",
+      "press_enter": "Presiona 'Enter' para agregar otro ticket",
+      "label": "Agregar ticket",
       "cycle": {
-        "failed": "No se pudo agregar el elemento de trabajo al ciclo. Por favor, inténtalo de nuevo.",
-        "success": "{count, plural, one {Elemento de trabajo agregado} other {Elementos de trabajo agregados}} al ciclo correctamente.",
-        "loading": "Agregando {count, plural, one {elemento de trabajo} other {elementos de trabajo}} al ciclo"
+        "failed": "No se pudo agregar el ticket al ciclo. Por favor, inténtalo de nuevo.",
+        "success": "{count, plural, one {Ticket agregado} other {Tickets agregados}} al ciclo correctamente.",
+        "loading": "Agregando {count, plural, one {ticket} other {tickets}} al ciclo"
       },
       "assignee": "Agregar asignados",
       "start_date": "Agregar fecha de inicio",
       "due_date": "Agregar fecha de vencimiento",
-      "parent": "Agregar elemento de trabajo padre",
-      "sub_issue": "Agregar sub-elemento de trabajo",
+      "parent": "Agregar ticket padre",
+      "sub_issue": "Agregar subticket",
       "dependency": "Agregar dependencia",
       "relation": "Agregar relación",
       "link": "Agregar enlace",
-      "existing": "Agregar elemento de trabajo existente"
+      "existing": "Agregar ticket existente"
     },
     "remove": {
-      "label": "Eliminar elemento de trabajo",
+      "label": "Eliminar ticket",
       "cycle": {
-        "loading": "Eliminando elemento de trabajo del ciclo",
-        "success": "Elemento de trabajo eliminado del ciclo correctamente.",
-        "failed": "No se pudo eliminar el elemento de trabajo del ciclo. Por favor, inténtalo de nuevo."
+        "loading": "Eliminando ticket del ciclo",
+        "success": "Ticket eliminado del ciclo correctamente.",
+        "failed": "No se pudo eliminar el ticket del ciclo. Por favor, inténtalo de nuevo."
       },
       "module": {
-        "loading": "Eliminando elemento de trabajo del módulo",
-        "success": "Elemento de trabajo eliminado del módulo correctamente.",
-        "failed": "No se pudo eliminar el elemento de trabajo del módulo. Por favor, inténtalo de nuevo."
+        "loading": "Eliminando ticket del módulo",
+        "success": "Ticket eliminado del módulo correctamente.",
+        "failed": "No se pudo eliminar el ticket del módulo. Por favor, inténtalo de nuevo."
       },
       "parent": {
-        "label": "Eliminar elemento de trabajo padre"
+        "label": "Eliminar ticket padre"
       }
     },
-    "new": "Nuevo elemento de trabajo",
-    "adding": "Agregando elemento de trabajo",
+    "new": "Nuevo ticket",
+    "adding": "Agregando ticket",
     "create": {
-      "success": "Elemento de trabajo creado correctamente"
+      "success": "Ticket creado correctamente"
     },
     "priority": {
       "urgent": "Urgente",
@@ -60,15 +60,15 @@
       "properties": {
         "label": "Mostrar propiedades",
         "id": "ID",
-        "issue_type": "Tipo de elemento de trabajo",
-        "sub_issue_count": "Cantidad de sub-elementos",
+        "issue_type": "Tipo de ticket",
+        "sub_issue_count": "Cantidad de subtickets",
         "attachment_count": "Cantidad de archivos adjuntos",
         "created_on": "Creado el",
-        "sub_issue": "Sub-elemento de trabajo",
-        "work_item_count": "Recuento de elementos de trabajo"
+        "sub_issue": "Subticket",
+        "work_item_count": "Recuento de tickets"
       },
       "extra": {
-        "show_sub_issues": "Mostrar sub-elementos",
+        "show_sub_issues": "Mostrar subtickets",
         "show_empty_groups": "Mostrar grupos vacíos"
       }
     },
@@ -156,45 +156,45 @@
     },
     "empty_state": {
       "issue_detail": {
-        "title": "El elemento de trabajo no existe",
-        "description": "El elemento de trabajo que buscas no existe, ha sido archivado o ha sido eliminado.",
+        "title": "El ticket no existe",
+        "description": "El ticket que buscas no existe, ha sido archivado o ha sido eliminado.",
         "primary_button": {
-          "text": "Ver otros elementos de trabajo"
+          "text": "Ver otros tickets"
         }
       },
       "no_access": {
-        "title": "No tienes acceso a este elemento de trabajo",
+        "title": "No tienes acceso a este ticket",
         "description": "Contacta con un administrador del proyecto para solicitar acceso."
       }
     },
     "sibling": {
-      "label": "Elementos de trabajo hermanos"
+      "label": "Tickets hermanos"
     },
     "archive": {
-      "description": "Solo los elementos de trabajo completados\no cancelados pueden ser archivados",
-      "label": "Archivar elemento de trabajo",
-      "confirm_message": "¿Estás seguro de que quieres archivar el elemento de trabajo? Todos tus elementos archivados pueden ser restaurados más tarde.",
+      "description": "Solo los tickets completados\no cancelados pueden ser archivados",
+      "label": "Archivar ticket",
+      "confirm_message": "¿Estás seguro de que quieres archivar el ticket? Todos tus elementos archivados pueden ser restaurados más tarde.",
       "success": {
         "label": "Archivo exitoso",
         "message": "Tus archivos se pueden encontrar en los archivos del proyecto."
       },
       "failed": {
-        "message": "No se pudo archivar el elemento de trabajo. Por favor, inténtalo de nuevo."
+        "message": "No se pudo archivar el ticket. Por favor, inténtalo de nuevo."
       },
-      "banner_message": "Este elemento de trabajo ha sido archivado. Visite la sección Archivos para restaurarlo.",
+      "banner_message": "Este ticket ha sido archivado. Visite la sección Archivos para restaurarlo.",
       "go_to_archives": "Ir a archivos"
     },
     "restore": {
       "success": {
         "title": "Restauración exitosa",
-        "message": "Tu elemento de trabajo se puede encontrar en los elementos de trabajo del proyecto."
+        "message": "Tu ticket se puede encontrar en los tickets del proyecto."
       },
       "failed": {
-        "message": "No se pudo restaurar el elemento de trabajo. Por favor, inténtalo de nuevo."
+        "message": "No se pudo restaurar el ticket. Por favor, inténtalo de nuevo."
       }
     },
     "mark_as_completed": "Marcar como terminado",
-    "archived_banner": "Este elemento de trabajo está archivado. Restáurelo para hacer cambios.",
+    "archived_banner": "Este ticket está archivado. Restáurelo para hacer cambios.",
     "updated_time_ago": "Actualizado {time}",
     "description_load_failed": "No se pudo cargar la descripción.",
     "assignee_count": "{count, plural, one {# asignado} other {# asignados}}",
@@ -210,29 +210,29 @@
       "implements": "Implementa",
       "implemented_by": "Implementado por"
     },
-    "copy_link": "Copiar enlace del elemento de trabajo",
+    "copy_link": "Copiar enlace del ticket",
     "delete": {
-      "label": "Eliminar elemento de trabajo",
-      "error": "Error al eliminar el elemento de trabajo"
+      "label": "Eliminar ticket",
+      "error": "Error al eliminar el ticket"
     },
     "subscription": {
       "actions": {
-        "subscribed": "Suscrito al elemento de trabajo correctamente",
-        "unsubscribed": "Desuscrito del elemento de trabajo correctamente"
+        "subscribed": "Suscrito al ticket correctamente",
+        "unsubscribed": "Desuscrito del ticket correctamente"
       }
     },
     "select": {
-      "error": "Por favor selecciona al menos un elemento de trabajo",
-      "empty": "No hay elementos de trabajo seleccionados",
+      "error": "Por favor selecciona al menos un ticket",
+      "empty": "No hay tickets seleccionados",
       "add_selected": "Agregar elementos seleccionados",
       "select_all": "Seleccionar todo",
       "deselect_all": "Deseleccionar todo"
     },
-    "open_in_full_screen": "Abrir elemento de trabajo en pantalla completa",
+    "open_in_full_screen": "Abrir ticket en pantalla completa",
     "duplicate": {
       "modal": {
         "title": "Hacer una copia a otro proyecto",
-        "description1": "Esto crea una copia del elemento de trabajo.",
+        "description1": "Esto crea una copia del ticket.",
         "description2": "Todos los datos de propiedades se eliminarán al duplicar.",
         "placeholder": "Selecciona un proyecto"
       }
@@ -240,10 +240,10 @@
     "toast": {
       "duplicate": {
         "success": {
-          "message": "Elemento de trabajo duplicado correctamente"
+          "message": "Ticket duplicado correctamente"
         },
         "error": {
-          "message": "Error al duplicar el elemento de trabajo"
+          "message": "Error al duplicar el ticket"
         }
       }
     },
@@ -290,22 +290,22 @@
   },
   "sub_work_item": {
     "update": {
-      "success": "Sub-elemento actualizado correctamente",
-      "error": "Error al actualizar el sub-elemento"
+      "success": "Subticket actualizado correctamente",
+      "error": "Error al actualizar el subticket"
     },
     "remove": {
-      "success": "Sub-elemento eliminado correctamente",
-      "error": "Error al eliminar el sub-elemento"
+      "success": "Subticket eliminado correctamente",
+      "error": "Error al eliminar el subticket"
     },
     "empty_state": {
       "sub_list_filters": {
-        "title": "No tienes sub-elementos de trabajo que coincidan con los filtros que has aplicado.",
-        "description": "Para ver todos los sub-elementos de trabajo, elimina todos los filtros aplicados.",
+        "title": "No tienes subtickets que coincidan con los filtros que has aplicado.",
+        "description": "Para ver todos los subtickets, elimina todos los filtros aplicados.",
         "action": "Eliminar filtros"
       },
       "list_filters": {
-        "title": "No tienes elementos de trabajo que coincidan con los filtros que has aplicado.",
-        "description": "Para ver todos los elementos de trabajo, elimina todos los filtros aplicados.",
+        "title": "No tienes tickets que coincidan con los filtros que has aplicado.",
+        "description": "Para ver todos los tickets, elimina todos los filtros aplicados.",
         "action": "Eliminar filtros"
       }
     }
@@ -313,10 +313,10 @@
   "issue_relation": {
     "empty_state": {
       "search": {
-        "title": "No se encontraron elementos de trabajo coincidentes"
+        "title": "No se encontraron tickets coincidentes"
       },
       "no_issues": {
-        "title": "No se encontraron elementos de trabajo"
+        "title": "No se encontraron tickets"
       }
     }
   },
@@ -324,31 +324,31 @@
     "empty_state": {
       "general": {
         "title": "Aún no hay comentarios",
-        "description": "Los comentarios pueden usarse como un espacio de discusión y seguimiento para los elementos de trabajo"
+        "description": "Los comentarios pueden usarse como un espacio de discusión y seguimiento para los tickets"
       }
     }
   },
   "bulk_operations": {
     "error_details": {
       "invalid_archive_state_group": {
-        "title": "No se pueden archivar elementos de trabajo",
-        "message": "Solo los elementos de trabajo pertenecientes a grupos de estado Completado o Cancelado pueden ser archivados."
+        "title": "No se pueden archivar tickets",
+        "message": "Solo los tickets pertenecientes a grupos de estado Completado o Cancelado pueden ser archivados."
       },
       "invalid_issue_start_date": {
-        "title": "No se pueden actualizar elementos de trabajo",
-        "message": "La fecha de inicio seleccionada es posterior a la fecha de vencimiento de algunos elementos de trabajo. Asegúrese de que la fecha de inicio sea anterior a la fecha de vencimiento."
+        "title": "No se pueden actualizar tickets",
+        "message": "La fecha de inicio seleccionada es posterior a la fecha de vencimiento de algunos tickets. Asegúrese de que la fecha de inicio sea anterior a la fecha de vencimiento."
       },
       "invalid_issue_target_date": {
-        "title": "No se pueden actualizar elementos de trabajo",
-        "message": "La fecha de vencimiento seleccionada es anterior a la fecha de inicio de algunos elementos de trabajo. Asegúrese de que la fecha de vencimiento sea posterior a la fecha de inicio."
+        "title": "No se pueden actualizar tickets",
+        "message": "La fecha de vencimiento seleccionada es anterior a la fecha de inicio de algunos tickets. Asegúrese de que la fecha de vencimiento sea posterior a la fecha de inicio."
       },
       "invalid_state_transition": {
-        "title": "No se pueden actualizar elementos de trabajo",
-        "message": "El cambio de estado no está permitido para algunos elementos de trabajo. Asegúrese de que el cambio de estado esté permitido."
+        "title": "No se pueden actualizar tickets",
+        "message": "El cambio de estado no está permitido para algunos tickets. Asegúrese de que el cambio de estado esté permitido."
       }
     },
     "upgrade_banner": {
-      "message": "Cambie el estado, la prioridad y más para varios elementos de trabajo a la vez. Ahorre en promedio tres minutos por operación.",
+      "message": "Cambie el estado, la prioridad y más para varios tickets a la vez. Ahorre en promedio tres minutos por operación.",
       "cta": "Actualizar a One"
     }
   },

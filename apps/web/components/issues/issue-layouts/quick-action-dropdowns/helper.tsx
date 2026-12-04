@@ -137,7 +137,7 @@ export const useIssueActionHandlers = (props: MenuItemFactoryProps) => {
       setToast({
         type: "success",
         title: "Link copied",
-        message: "Work item link copied to clipboard",
+        message: "Ticket link copied to clipboard",
       })
     );
 
@@ -154,14 +154,14 @@ export const useIssueActionHandlers = (props: MenuItemFactoryProps) => {
         setToast({
           type: "success",
           title: "Restore success",
-          message: "Your work item can be found in project work items.",
+          message: "Your ticket can be found in project tickets.",
         });
       })
       .catch(() => {
         setToast({
           type: "error",
           title: "Error!",
-          message: "Work item could not be restored. Please try again.",
+          message: "Ticket could not be restored. Please try again.",
         });
       });
   };

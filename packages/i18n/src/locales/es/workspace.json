@@ -54,7 +54,7 @@
     "empty_state": {
       "general": {
         "title": "Resumen de tus proyectos, actividad y métricas",
-        "description": "Bienvenido a Plane, estamos emocionados de tenerte aquí. Crea tu primer proyecto y rastrea tus elementos de trabajo, y esta página se transformará en un espacio que te ayuda a progresar. Los administradores también verán elementos que ayudan a su equipo a progresar.",
+        "description": "Bienvenido a Plane, estamos emocionados de tenerte aquí. Crea tu primer proyecto y rastrea tus tickets, y esta página se transformará en un espacio que te ayuda a progresar. Los administradores también verán elementos que ayudan a su equipo a progresar.",
         "primary_button": {
           "text": "Construye tu primer proyecto",
           "comic": {
@@ -70,26 +70,26 @@
     "page_label": "{workspace} - Análisis",
     "open_tasks": "Total de tareas abiertas",
     "error": "Hubo un error al obtener los datos.",
-    "work_items_closed_in": "Elementos de trabajo cerrados en",
+    "work_items_closed_in": "Tickets cerrados en",
     "selected_projects": "Proyectos seleccionados",
     "total_members": "Total de miembros",
     "total_cycles": "Total de Ciclos",
     "total_modules": "Total de Módulos",
     "pending_work_items": {
-      "title": "Elementos de trabajo pendientes",
-      "empty_state": "El análisis de elementos de trabajo pendientes por compañeros aparece aquí."
+      "title": "Tickets pendientes",
+      "empty_state": "El análisis de tickets pendientes por compañeros aparece aquí."
     },
     "work_items_closed_in_a_year": {
-      "title": "Elementos de trabajo cerrados en un año",
-      "empty_state": "Cierra elementos de trabajo para ver su análisis en forma de gráfico."
+      "title": "Tickets cerrados en un año",
+      "empty_state": "Cierra tickets para ver su análisis en forma de gráfico."
     },
     "most_work_items_created": {
-      "title": "Más elementos de trabajo creados",
-      "empty_state": "Los compañeros y el número de elementos de trabajo creados por ellos aparecen aquí."
+      "title": "Más tickets creados",
+      "empty_state": "Los compañeros y el número de tickets creados por ellos aparecen aquí."
     },
     "most_work_items_closed": {
-      "title": "Más elementos de trabajo cerrados",
-      "empty_state": "Los compañeros y el número de elementos de trabajo cerrados por ellos aparecen aquí."
+      "title": "Más tickets cerrados",
+      "empty_state": "Los compañeros y el número de tickets cerrados por ellos aparecen aquí."
     },
     "tabs": {
       "scope_and_demand": "Alcance y Demanda",
@@ -110,15 +110,15 @@
     "empty_state": {
       "project_insights": {
         "title": "Aún no hay datos",
-        "description": "Los elementos de trabajo asignados a ti, desglosados por estado, aparecerán aquí."
+        "description": "Los tickets asignados a ti, desglosados por estado, aparecerán aquí."
       },
       "created_vs_resolved": {
         "title": "Aún no hay datos",
-        "description": "Los elementos de trabajo creados y resueltos con el tiempo aparecerán aquí."
+        "description": "Los tickets creados y resueltos con el tiempo aparecerán aquí."
       },
       "customized_insights": {
         "title": "Aún no hay datos",
-        "description": "Los elementos de trabajo asignados a ti, desglosados por estado, aparecerán aquí."
+        "description": "Los tickets asignados a ti, desglosados por estado, aparecerán aquí."
       },
       "general": {
         "title": "Rastrea el progreso, las cargas de trabajo y las asignaciones. Identifica tendencias, elimina bloqueos y trabaja más rápido",
@@ -127,25 +127,25 @@
           "text": "Inicia tu primer proyecto",
           "comic": {
             "title": "Analytics funciona mejor con Ciclos + Módulos",
-            "description": "Primero, encuadra tus elementos de trabajo en Ciclos y, si puedes, agrupa elementos que abarcan más de un ciclo en Módulos. Revisa ambos en la navegación izquierda."
+            "description": "Primero, encuadra tus tickets en Ciclos y, si puedes, agrupa elementos que abarcan más de un ciclo en Módulos. Revisa ambos en la navegación izquierda."
           }
         }
       },
       "cycle_progress": {
         "title": "Aún no hay datos",
-        "description": "Los análisis de progreso del ciclo aparecerán aquí. Agrega elementos de trabajo a los ciclos para comenzar a rastrear el progreso."
+        "description": "Los análisis de progreso del ciclo aparecerán aquí. Agrega tickets a los ciclos para comenzar a rastrear el progreso."
       },
       "module_progress": {
         "title": "Aún no hay datos",
-        "description": "Los análisis de progreso del módulo aparecerán aquí. Agrega elementos de trabajo a los módulos para comenzar a rastrear el progreso."
+        "description": "Los análisis de progreso del módulo aparecerán aquí. Agrega tickets a los módulos para comenzar a rastrear el progreso."
       },
       "intake_trends": {
         "title": "Aún no hay datos",
-        "description": "Los análisis de tendencias de entrada aparecerán aquí. Agrega elementos de trabajo a la entrada para comenzar a rastrear tendencias."
+        "description": "Los análisis de tendencias de entrada aparecerán aquí. Agrega tickets a la entrada para comenzar a rastrear tendencias."
       }
     },
     "upgrade_to_plan": "Mejora a {plan} para desbloquear {tab}",
-    "workitem_resolved_vs_pending": "Elementos de trabajo resueltos vs pendientes",
+    "workitem_resolved_vs_pending": "Tickets resueltos vs pendientes",
     "projects_by_status": "Proyectos por estado",
     "active_users": "Usuarios activos",
     "intake_trends": "Tendencias de admisión"
@@ -170,7 +170,7 @@
       "permission": "No tienes permiso para realizar esta acción.",
       "cycle_delete": "Error al eliminar el ciclo",
       "module_delete": "Error al eliminar el módulo",
-      "issue_delete": "Error al eliminar el elemento de trabajo"
+      "issue_delete": "Error al eliminar el ticket"
     },
     "state": {
       "backlog": "Pendiente",
@@ -207,7 +207,7 @@
       },
       "no_projects": {
         "title": "Sin proyecto",
-        "description": "Para crear elementos de trabajo o gestionar tu trabajo, necesitas crear un proyecto o ser parte de uno.",
+        "description": "Para crear tickets o gestionar tu trabajo, necesitas crear un proyecto o ser parte de uno.",
         "primary_button": {
           "text": "Inicia tu primer proyecto",
           "comic": {
@@ -234,33 +234,33 @@
     "add_view": "Agregar vista",
     "empty_state": {
       "all-issues": {
-        "title": "No hay elementos de trabajo en el proyecto",
-        "description": "¡Primer proyecto completado! Ahora, divide tu trabajo en piezas rastreables con elementos de trabajo. ¡Vamos!",
+        "title": "No hay tickets en el proyecto",
+        "description": "¡Primer proyecto completado! Ahora, divide tu trabajo en piezas rastreables con tickets. ¡Vamos!",
         "primary_button": {
-          "text": "Crear nuevo elemento de trabajo"
+          "text": "Crear nuevo ticket"
         }
       },
       "assigned": {
-        "title": "No hay elementos de trabajo aún",
-        "description": "Los elementos de trabajo asignados a ti se pueden rastrear desde aquí.",
+        "title": "No hay tickets aún",
+        "description": "Los tickets asignados a ti se pueden rastrear desde aquí.",
         "primary_button": {
-          "text": "Crear nuevo elemento de trabajo"
+          "text": "Crear nuevo ticket"
         }
       },
       "created": {
-        "title": "No hay elementos de trabajo aún",
-        "description": "Todos los elementos de trabajo creados por ti vienen aquí, rastréalos aquí directamente.",
+        "title": "No hay tickets aún",
+        "description": "Todos los tickets creados por ti vienen aquí, rastréalos aquí directamente.",
         "primary_button": {
-          "text": "Crear nuevo elemento de trabajo"
+          "text": "Crear nuevo ticket"
         }
       },
       "subscribed": {
-        "title": "No hay elementos de trabajo aún",
-        "description": "Suscríbete a los elementos de trabajo que te interesan, rastréalos todos aquí."
+        "title": "No hay tickets aún",
+        "description": "Suscríbete a los tickets que te interesan, rastréalos todos aquí."
       },
       "custom-view": {
-        "title": "No hay elementos de trabajo aún",
-        "description": "Elementos de trabajo que aplican a los filtros, rastréalos todos aquí."
+        "title": "No hay tickets aún",
+        "description": "Tickets que aplican a los filtros, rastréalos todos aquí."
       }
     },
     "delete_view": {
@@ -269,10 +269,10 @@
     }
   },
   "workspace_draft_issues": {
-    "draft_an_issue": "Borrador de elemento de trabajo",
+    "draft_an_issue": "Borrador de ticket",
     "empty_state": {
-      "title": "Los elementos de trabajo a medio escribir y pronto los comentarios aparecerán aquí.",
-      "description": "Para probar esto, comienza a agregar un elemento de trabajo y déjalo a medias o crea tu primer borrador a continuación. 😉",
+      "title": "Los tickets a medio escribir y pronto los comentarios aparecerán aquí.",
+      "description": "Para probar esto, comienza a agregar un ticket y déjalo a medias o crea tu primer borrador a continuación. 😉",
       "primary_button": {
         "text": "Crea tu primer borrador"
       }
@@ -284,7 +284,7 @@
     "toasts": {
       "created": {
         "success": "Borrador creado",
-        "error": "No se pudo crear el elemento de trabajo. Por favor, inténtalo de nuevo."
+        "error": "No se pudo crear el ticket. Por favor, inténtalo de nuevo."
       },
       "deleted": {
         "success": "Borrador eliminado"
@@ -295,7 +295,7 @@
     "empty_state": {
       "general": {
         "title": "Escribe una nota, un documento o una base de conocimiento completa. Obtén ayuda de Galileo, el asistente de IA de Plane, para comenzar",
-        "description": "Las Pages son espacios de pensamiento en Plane. Toma notas de reuniones, fórmalas fácilmente, integra elementos de trabajo, organízalas usando una biblioteca de componentes y mantenlas todas en el contexto de tu proyecto. Para hacer cualquier documento rápidamente, invoca a Galileo, la IA de Plane, con un atajo o el clic de un botón.",
+        "description": "Las Pages son espacios de pensamiento en Plane. Toma notas de reuniones, fórmalas fácilmente, integra tickets, organízalas usando una biblioteca de componentes y mantenlas todas en el contexto de tu proyecto. Para hacer cualquier documento rápidamente, invoca a Galileo, la IA de Plane, con un atajo o el clic de un botón.",
         "primary_button": {
           "text": "Crea tu primera Page"
         }
