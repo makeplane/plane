@@ -244,7 +244,9 @@ auto_assign: true # asigna a quien tenga las habilidades, el nivel y menos ticke
 comment_on_triage: true # deja un comentario explicando la decisión
 
 notifications:
-  kind: none # none | slack | discord | google_chat | mattermost (la URL va en CHAT_WEBHOOK_URL)
+  # none | slack | discord | google_chat | mattermost (la URL va en CHAT_WEBHOOK_URL, en .env)
+  # telegram (TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID, en .env; los pasos están en el README)
+  kind: none
   notify_on: [created, urgent, completed]
 
 ai:
