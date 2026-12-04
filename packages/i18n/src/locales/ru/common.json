@@ -901,7 +901,8 @@
     "operators": {
       "is": "равно",
       "is_any_of": "любое из",
-      "between": "между"
+      "between": "между",
+      "contains": "содержит"
     },
     "properties": {
       "subscriber": "Подписчик"

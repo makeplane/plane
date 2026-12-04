@@ -81,6 +81,10 @@ class BaseFilterSet(FilterSet):
             if name not in provided_filters:
                 continue
 
+            # An empty title substring matches every row; drop it so it cannot widen OR groups
+            if name == "name__icontains" and not value:
+                continue
+
             f = self.filters[name]
 
             # Build the Q object for this filter
@@ -134,6 +138,7 @@ class BaseFilterSet(FilterSet):
 
 class IssueFilterSet(BaseFilterSet):
     # Custom filter methods to handle soft delete exclusion for relations
+    name__icontains = filters.CharFilter(field_name="name", lookup_expr="icontains")
 
     assignee_id = filters.UUIDFilter(method="filter_assignee_id")
     assignee_id__in = UUIDInFilter(method="filter_assignee_id_in", lookup_expr="in")

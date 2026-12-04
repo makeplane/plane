@@ -901,7 +901,8 @@
     "operators": {
       "is": "je",
       "is_any_of": "je ktorýkoľvek z",
-      "between": "medzi"
+      "between": "medzi",
+      "contains": "obsahuje"
     },
     "properties": {
       "subscriber": "Odberateľ"

@@ -901,7 +901,8 @@
     "operators": {
       "is": "é",
       "is_any_of": "é qualquer um de",
-      "between": "entre"
+      "between": "entre",
+      "contains": "contém"
     },
     "properties": {
       "subscriber": "Inscrito"

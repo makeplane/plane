@@ -901,7 +901,8 @@
     "operators": {
       "is": "е",
       "is_any_of": "е някой от",
-      "between": "между"
+      "between": "между",
+      "contains": "съдържа"
     },
     "properties": {
       "subscriber": "Абонат"

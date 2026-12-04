@@ -901,7 +901,8 @@
     "operators": {
       "is": "是",
       "is_any_of": "是以下任一",
-      "between": "介于"
+      "between": "介于",
+      "contains": "包含"
     },
     "properties": {
       "subscriber": "订阅者"

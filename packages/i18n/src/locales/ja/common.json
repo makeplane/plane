@@ -901,7 +901,8 @@
     "operators": {
       "is": "が次と一致",
       "is_any_of": "が次のいずれか",
-      "between": "が次の範囲内"
+      "between": "が次の範囲内",
+      "contains": "が次を含む"
     },
     "properties": {
       "subscriber": "購読者"
