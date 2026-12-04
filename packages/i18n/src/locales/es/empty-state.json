@@ -2,7 +2,7 @@
   "common_empty_state": {
     "progress": {
       "title": "Todavía no hay métricas de progreso para mostrar.",
-      "description": "Comienza a establecer valores de propiedades en los elementos de trabajo para ver las métricas de progreso aquí."
+      "description": "Comienza a establecer valores de propiedades en los tickets para ver las métricas de progreso aquí."
     },
     "updates": {
       "title": "Aún no hay actualizaciones.",
@@ -36,9 +36,9 @@
       "description": "El proyecto que buscas no existe."
     },
     "work_items": {
-      "title": "Comienza con tu primer elemento de trabajo.",
-      "description": "Los elementos de trabajo son los bloques de construcción de tu proyecto — asigna responsables, establece prioridades y realiza un seguimiento del progreso fácilmente.",
-      "cta_primary": "Crea tu primer elemento de trabajo"
+      "title": "Comienza con tu primer ticket.",
+      "description": "Los tickets son los bloques de construcción de tu proyecto — asigna responsables, establece prioridades y realiza un seguimiento del progreso fácilmente.",
+      "cta_primary": "Crea tu primer ticket"
     },
     "cycles": {
       "title": "Agrupa y delimita tu trabajo en Ciclos.",
@@ -46,21 +46,21 @@
       "cta_primary": "Establece tu primer ciclo"
     },
     "cycle_work_items": {
-      "title": "No hay elementos de trabajo para mostrar en este ciclo",
-      "description": "Crea elementos de trabajo para comenzar a monitorear el progreso de tu equipo en este ciclo y alcanzar tus objetivos a tiempo.",
-      "cta_primary": "Crear elemento de trabajo",
-      "cta_secondary": "Agregar elemento de trabajo existente"
+      "title": "No hay tickets para mostrar en este ciclo",
+      "description": "Crea tickets para comenzar a monitorear el progreso de tu equipo en este ciclo y alcanzar tus objetivos a tiempo.",
+      "cta_primary": "Crear ticket",
+      "cta_secondary": "Agregar ticket existente"
     },
     "modules": {
       "title": "Asigna los objetivos de tu proyecto a Módulos y rastrea fácilmente.",
-      "description": "Los módulos están compuestos de elementos de trabajo interconectados. Ayudan a monitorear el progreso a través de las fases del proyecto, cada una con fechas límite específicas y análisis para indicar qué tan cerca estás de alcanzar esas fases.",
+      "description": "Los módulos están compuestos de tickets interconectados. Ayudan a monitorear el progreso a través de las fases del proyecto, cada una con fechas límite específicas y análisis para indicar qué tan cerca estás de alcanzar esas fases.",
       "cta_primary": "Establece tu primer módulo"
     },
     "module_work_items": {
-      "title": "No hay elementos de trabajo para mostrar en este Módulo",
-      "description": "Crea elementos de trabajo para comenzar a monitorear este módulo.",
-      "cta_primary": "Crear elemento de trabajo",
-      "cta_secondary": "Agregar elemento de trabajo existente"
+      "title": "No hay tickets para mostrar en este Módulo",
+      "description": "Crea tickets para comenzar a monitorear este módulo.",
+      "cta_primary": "Crear ticket",
+      "cta_secondary": "Agregar ticket existente"
     },
     "views": {
       "title": "Guarda vistas personalizadas para tu proyecto",
@@ -68,18 +68,18 @@
       "cta_primary": "Crear vista"
     },
     "no_work_items_in_project": {
-      "title": "Aún no hay elementos de trabajo en el proyecto",
-      "description": "Agrega elementos de trabajo a tu proyecto y divide tu trabajo en piezas rastreables con vistas.",
-      "cta_primary": "Agregar elemento de trabajo"
+      "title": "Aún no hay tickets en el proyecto",
+      "description": "Agrega tickets a tu proyecto y divide tu trabajo en piezas rastreables con vistas.",
+      "cta_primary": "Agregar ticket"
     },
     "work_item_filter": {
-      "title": "No se encontraron elementos de trabajo",
+      "title": "No se encontraron tickets",
       "description": "Tu filtro actual no devolvió ningún resultado. Intenta cambiar los filtros.",
-      "cta_primary": "Agregar elemento de trabajo"
+      "cta_primary": "Agregar ticket"
     },
     "pages": {
       "title": "Documenta todo — desde notas hasta PRDs",
-      "description": "Las páginas te permiten capturar y organizar información en un solo lugar. Escribe notas de reuniones, documentación de proyectos y PRDs, incrusta elementos de trabajo y estructúralos con componentes listos para usar.",
+      "description": "Las páginas te permiten capturar y organizar información en un solo lugar. Escribe notas de reuniones, documentación de proyectos y PRDs, incrusta tickets y estructúralos con componentes listos para usar.",
       "cta_primary": "Crea tu primera Página"
     },
     "archive_pages": {
@@ -92,7 +92,7 @@
       "cta_primary": "Crear solicitud de Entrada"
     },
     "intake_main": {
-      "title": "Selecciona un elemento de trabajo de Entrada para ver sus detalles"
+      "title": "Selecciona un ticket de Entrada para ver sus detalles"
     },
     "epics": {
       "title": "Convierte proyectos complejos en épicas estructuradas.",
@@ -101,9 +101,9 @@
       "cta_secondary": "Documentación"
     },
     "epic_work_items": {
-      "title": "Aún no has agregado elementos de trabajo a esta épica.",
-      "description": "Comienza agregando algunos elementos de trabajo a esta épica y rastréalos aquí.",
-      "cta_secondary": "Agregar elementos de trabajo"
+      "title": "Aún no has agregado tickets a esta épica.",
+      "description": "Comienza agregando algunos tickets a esta épica y rastréalos aquí.",
+      "cta_secondary": "Agregar tickets"
     }
   },
   "workspace_empty_state": {
@@ -112,8 +112,8 @@
       "description": "Puedes archivar épicas completadas o canceladas. Encuéntralas aquí una vez archivadas."
     },
     "archive_work_items": {
-      "title": "Aún no hay elementos de trabajo archivados",
-      "description": "Manualmente o mediante automatización, puedes archivar elementos de trabajo que estén completados o cancelados. Encuéntralos aquí una vez archivados.",
+      "title": "Aún no hay tickets archivados",
+      "description": "Manualmente o mediante automatización, puedes archivar tickets que estén completados o cancelados. Encuéntralos aquí una vez archivados.",
       "cta_primary": "Configurar automatización"
     },
     "archive_cycles": {
@@ -128,26 +128,26 @@
       "title": "Mantén a mano referencias importantes, recursos o documentos para tu trabajo"
     },
     "inbox_sidebar_all": {
-      "title": "Las actualizaciones de tus elementos de trabajo suscritos aparecerán aquí"
+      "title": "Las actualizaciones de tus tickets suscritos aparecerán aquí"
     },
     "inbox_sidebar_mentions": {
-      "title": "Las menciones a tus elementos de trabajo aparecerán aquí"
+      "title": "Las menciones a tus tickets aparecerán aquí"
     },
     "your_work_by_priority": {
-      "title": "Aún no hay elementos de trabajo asignados"
+      "title": "Aún no hay tickets asignados"
     },
     "your_work_by_state": {
-      "title": "Aún no hay elementos de trabajo asignados"
+      "title": "Aún no hay tickets asignados"
     },
     "views": {
       "title": "Aún no hay Vistas",
-      "description": "Agrega elementos de trabajo a tu proyecto y usa vistas para filtrar, ordenar y monitorear el progreso sin esfuerzo.",
-      "cta_primary": "Agregar elemento de trabajo"
+      "description": "Agrega tickets a tu proyecto y usa vistas para filtrar, ordenar y monitorear el progreso sin esfuerzo.",
+      "cta_primary": "Agregar ticket"
     },
     "drafts": {
-      "title": "Elementos de trabajo a medio escribir",
-      "description": "Para probarlo, comienza a agregar un elemento de trabajo y déjalo a medias o crea tu primer borrador a continuación. 😉",
-      "cta_primary": "Crear borrador de elemento de trabajo"
+      "title": "Tickets a medio escribir",
+      "description": "Para probarlo, comienza a agregar un ticket y déjalo a medias o crea tu primer borrador a continuación. 😉",
+      "cta_primary": "Crear borrador de ticket"
     },
     "projects_archived": {
       "title": "No hay proyectos archivados",
@@ -157,7 +157,7 @@
       "title": "Crea proyectos para visualizar las métricas del proyecto aquí."
     },
     "analytics_work_items": {
-      "title": "Crea proyectos con elementos de trabajo y responsables para comenzar a rastrear el rendimiento, progreso e impacto del equipo aquí."
+      "title": "Crea proyectos con tickets y responsables para comenzar a rastrear el rendimiento, progreso e impacto del equipo aquí."
     },
     "analytics_no_cycle": {
       "title": "Crea ciclos para organizar el trabajo en fases con límite de tiempo y rastrear el progreso en los sprints."
@@ -188,7 +188,7 @@
     },
     "wiki": {
       "title": "Escribe una nota, un documento o una base de conocimientos completa.",
-      "description": "Las páginas son un espacio para capturar ideas en Plane. Toma notas de reuniones, dales formato fácilmente, incrusta elementos de trabajo, organízalas usando una biblioteca de componentes y mantenlas todas en el contexto de tu proyecto.",
+      "description": "Las páginas son un espacio para capturar ideas en Plane. Toma notas de reuniones, dales formato fácilmente, incrusta tickets, organízalas usando una biblioteca de componentes y mantenlas todas en el contexto de tu proyecto.",
       "cta_primary": "Crea tu página"
     },
     "project_overview_state_sidebar": {
@@ -199,12 +199,12 @@
   "settings_empty_state": {
     "estimates": {
       "title": "Aún no hay estimaciones",
-      "description": "Define cómo tu equipo mide el esfuerzo y rastréalo de manera consistente en todos los elementos de trabajo.",
+      "description": "Define cómo tu equipo mide el esfuerzo y rastréalo de manera consistente en todos los tickets.",
       "cta_primary": "Agregar sistema de estimación"
     },
     "labels": {
       "title": "Aún no hay etiquetas",
-      "description": "Crea etiquetas personalizadas para categorizar y gestionar efectivamente tus elementos de trabajo.",
+      "description": "Crea etiquetas personalizadas para categorizar y gestionar efectivamente tus tickets.",
       "cta_primary": "Crea tu primera etiqueta"
     },
     "exports": {
@@ -227,43 +227,43 @@
       "cta_primary": "Agregar webhook"
     },
     "work_item_types": {
-      "title": "Crea y personaliza tipos de elementos de trabajo",
-      "description": "Define tipos únicos de elementos de trabajo para tu proyecto. Cada tipo puede tener sus propias propiedades, flujos de trabajo y campos — adaptados a las necesidades de tu proyecto y equipo.",
+      "title": "Crea y personaliza tipos de tickets",
+      "description": "Define tipos únicos de tickets para tu proyecto. Cada tipo puede tener sus propias propiedades, flujos de trabajo y campos — adaptados a las necesidades de tu proyecto y equipo.",
       "cta_primary": "Habilitar"
     },
     "work_item_type_properties": {
-      "title": "Define la propiedad y los detalles que deseas capturar para este tipo de elemento de trabajo. Personalízalo para que coincida con el flujo de trabajo de tu proyecto.",
+      "title": "Define la propiedad y los detalles que deseas capturar para este tipo de ticket. Personalízalo para que coincida con el flujo de trabajo de tu proyecto.",
       "cta_secondary": "Agregar propiedad"
     },
     "templates": {
       "title": "Aún no hay plantillas",
-      "description": "Reduce el tiempo de configuración creando plantillas para elementos de trabajo y páginas — y comienza un nuevo trabajo en segundos.",
+      "description": "Reduce el tiempo de configuración creando plantillas para tickets y páginas — y comienza un nuevo trabajo en segundos.",
       "cta_primary": "Crea tu primera plantilla"
     },
     "recurring_work_items": {
-      "title": "Aún no hay elementos de trabajo recurrentes",
-      "description": "Configura elementos de trabajo recurrentes para automatizar tareas repetidas y mantenerte en el horario sin esfuerzo.",
-      "cta_primary": "Crear elemento de trabajo recurrente"
+      "title": "Aún no hay tickets recurrentes",
+      "description": "Configura tickets recurrentes para automatizar tareas repetidas y mantenerte en el horario sin esfuerzo.",
+      "cta_primary": "Crear ticket recurrente"
     },
     "worklogs": {
       "title": "Rastrea hojas de tiempo para todos los miembros",
-      "description": "Registra el tiempo en los elementos de trabajo para ver hojas de tiempo detalladas de cualquier miembro del equipo en todos los proyectos."
+      "description": "Registra el tiempo en los tickets para ver hojas de tiempo detalladas de cualquier miembro del equipo en todos los proyectos."
     },
     "group_syncing": {
       "title": "Aún no hay asignaciones de grupos"
     },
     "template_setting": {
       "title": "Aún no hay plantillas",
-      "description": "Reduce el tiempo de configuración creando plantillas para proyectos, elementos de trabajo y páginas — y comienza un nuevo trabajo en segundos.",
+      "description": "Reduce el tiempo de configuración creando plantillas para proyectos, tickets y páginas — y comienza un nuevo trabajo en segundos.",
       "cta_primary": "Crear plantilla"
     },
     "workflows": {
       "title": "Aún no hay flujos de trabajo",
-      "description": "Crea flujos de trabajo para gestionar el progreso de tus elementos de trabajo.",
+      "description": "Crea flujos de trabajo para gestionar el progreso de tus tickets.",
       "cta_primary": "Agregar nuevo flujo de trabajo",
       "states": {
         "title": "Agregar estados",
-        "description": "Selecciona los estados por los que avanza el elemento de trabajo."
+        "description": "Selecciona los estados por los que avanza el ticket."
       }
     }
   }
