@@ -45,6 +45,7 @@ Todo lo de negocio está en `config.yaml`, sin tocar código:
 | Estados extra del tablero                             | `project.states`                            |
 | Cuándo avisar al chat                                 | `notifications`                             |
 | Criterios extra para la IA                            | `ai.extra_instructions`                     |
+| Otros sistemas que pueden crear tickets               | `inbound`                                   |
 
 ### Cómo deciden las reglas
 
@@ -135,6 +136,53 @@ Los comandos se corren desde la carpeta del `docker-compose.yml` que uses.
 7. **Ausencias:** agregale a una persona `away: [{ from: 2026-12-01, to: 2026-12-31 }]` con fechas que incluyan hoy y
    reiniciá el servicio. Los tickets nuevos van a otra persona del equipo.
 
+## Recibir avisos de otros sistemas
+
+Otro sistema (la tienda, un monitor, un formulario externo) puede crear tickets mandando un webhook. El código está en
+`bridge/inbound.py` y cada sistema se configura en el bloque `inbound` de `config.yaml`.
+
+1. Agregá el sistema en `config.yaml` (hay un ejemplo al final de `config.example.yaml`):
+
+   ```yaml
+   inbound:
+     - name: tienda
+       title: "Pago rechazado en el pedido {pedido.numero}"
+       description: "Motivo: {motivo}"
+       external_id: "{pedido.numero}"
+       when: { estado: [rechazado, vencido] }
+   ```
+
+2. Poné su clave en `.env`, creada con `openssl rand -hex 32`. Para `tienda` es `INBOUND_TIENDA_KEY`; para `mi-tienda`,
+   `INBOUND_MI_TIENDA_KEY`.
+3. Aplicá los cambios con `docker compose up -d --force-recreate tickets-bridge`.
+4. En el otro sistema, configurá la dirección `http://servidor:8090/webhooks/entrada/tienda` y el encabezado
+   `X-Webhook-Key` con esa clave.
+
+Para probarlo sin el otro sistema, desde la carpeta del `.env`:
+
+```bash
+curl -X POST http://localhost:8090/webhooks/entrada/tienda \
+  -H "X-Webhook-Key: $(grep '^INBOUND_TIENDA_KEY=' .env | cut -d= -f2-)" \
+  -H "Content-Type: application/json" \
+  -d '{"estado":"rechazado","motivo":"tarjeta vencida","pedido":{"numero":1234}}'
+```
+
+| Respuesta  | Qué pasó                                                                           |
+| ---------- | ---------------------------------------------------------------------------------- |
+| `creado`   | Se creó el ticket. Se clasifica solo, como cualquier otro                          |
+| `repetido` | Ya hay un ticket con ese `external_id`                                             |
+| `ignorado` | No cumple `when`                                                                   |
+| `401`      | La clave está mal o falta en `.env`                                                |
+| `404`      | La clave está, pero el sistema no está en `config.yaml`                            |
+| `400`      | El aviso no es JSON                                                                |
+| `422`      | Al aviso le falta un dato que usan `title` o `external_id`; la respuesta dice cuál |
+| `502`      | Plane no aceptó el ticket                                                          |
+
+- El sistema que avisa tiene que mandar JSON y poder agregar un encabezado. Los que firman a su manera (GitHub, Mercado
+  Pago) necesitan un poco de código.
+- Para recibir avisos de internet hace falta un dominio con HTTPS que deje pasar **solo** `/webhooks/entrada/`: el
+  formulario de este mismo puerto no pide contraseña.
+
 ## Cómo se ven los tickets en Plane
 
 Esto no lo hace el servicio: son cambios chicos en la web de Plane.
@@ -187,8 +235,8 @@ hace falta tener Plane corriendo.
 
 - **Otro evento de Plane** (comentarios, ciclos…): agregá el caso en
   `TicketService.handle_event` (`bridge/service.py`) y marcá ese evento en el webhook.
-- **Crear tickets desde otro sistema** (un formulario, el e-commerce, un mail):
-  usá `PlaneClient.create_work_item` (`bridge/plane_client.py`). El ticket pasa por
+- **Crear tickets desde otro sistema:** si puede mandar un webhook, alcanza con configurarlo en `inbound`. Si no (un
+  mail, por ejemplo), usá `PlaneClient.create_work_item` (`bridge/plane_client.py`). En los dos casos el ticket pasa por
   el triage automáticamente, porque Plane dispara el mismo webhook.
 - **Otra acción después del triage** (por ejemplo, avisar por mail): agregala al
   final de `TicketService.on_ticket_created`.

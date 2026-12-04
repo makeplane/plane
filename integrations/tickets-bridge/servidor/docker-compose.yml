@@ -23,7 +23,7 @@ services:
       - ../config.yaml:/app/config.yaml:ro
       - memoria:/data
     ports:
-      # el formulario para pedir cosas; los avisos de plane que entran por acá van firmados
+      # el formulario para pedir cosas y los avisos: los de plane van firmados y los demás, con clave
       - "8090:8090"
     networks:
       default:
