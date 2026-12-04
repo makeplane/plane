@@ -31,6 +31,7 @@ import { IssueDetailWidgets } from "../issue-detail-widgets";
 import { NameDescriptionUpdateStatus } from "../issue-update-status";
 import { PeekOverviewProperties } from "../peek-overview/properties";
 import { IssueTitleInput } from "../title-input";
+import { IssueCompleteButton } from "./complete-button";
 import { DescriptionOverflow } from "./description-overflow";
 import { IssueDetailMetaRow } from "./detail-meta-row";
 import { IssueActivity } from "./issue-activity";
@@ -123,6 +124,14 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             </div>
             <div className="flex shrink-0 items-center gap-3">
               <NameDescriptionUpdateStatus isSubmitting={isSubmitting} />
+              {isEditable && !isArchived && (
+                <IssueCompleteButton
+                  workspaceSlug={workspaceSlug}
+                  projectId={projectId}
+                  issueId={issueId}
+                  issueOperations={issueOperations}
+                />
+              )}
             </div>
           </div>
 
@@ -139,14 +148,6 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             readOnlyClassName="text-h3-semibold"
           />
         </div>
-
-        <IssueDetailMetaRow
-          workspaceSlug={workspaceSlug}
-          projectId={projectId}
-          issueId={issueId}
-          issueOperations={issueOperations}
-          disabled={isArchived || !isEditable}
-        />
 
         {descriptionState === "loading" ? (
           <Loader className="space-y-2">
@@ -165,7 +166,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             />
           </div>
         ) : (
-          <DescriptionOverflow>
+          <DescriptionOverflow maxHeight={320}>
             <DescriptionInput
               issueSequenceId={issue.sequence_id}
               containerClassName="-ml-6 border-none p-0! pl-6!"
@@ -223,6 +224,8 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
         </div>
       </div>
 
+      <IssueActivity workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={isArchived} />
+
       <IssueDetailWidgets
         workspaceSlug={workspaceSlug}
         projectId={projectId}
@@ -233,16 +236,23 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
       />
 
       {windowSize[0] < 768 && (
-        <PeekOverviewProperties
-          workspaceSlug={workspaceSlug}
-          projectId={projectId}
-          issueId={issueId}
-          issueOperations={issueOperations}
-          disabled={!isEditable || isArchived}
-        />
+        <div className="pt-6">
+          <IssueDetailMetaRow
+            workspaceSlug={workspaceSlug}
+            projectId={projectId}
+            issueId={issueId}
+            issueOperations={issueOperations}
+            disabled={!isEditable || isArchived}
+          />
+          <PeekOverviewProperties
+            workspaceSlug={workspaceSlug}
+            projectId={projectId}
+            issueId={issueId}
+            issueOperations={issueOperations}
+            disabled={!isEditable || isArchived}
+          />
+        </div>
       )}
-
-      <IssueActivity workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={isArchived} />
     </>
   );
 });

@@ -193,6 +193,7 @@
         "message": "Work item could not be restored. Please try again."
       }
     },
+    "mark_as_completed": "Mark as done",
     "archived_banner": "This work item is archived. Restore it to make changes.",
     "updated_time_ago": "Updated {time}",
     "description_load_failed": "Couldn't load the description.",

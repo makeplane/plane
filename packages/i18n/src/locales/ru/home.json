@@ -62,6 +62,7 @@
       "reordered_successfully": "Виджет успешно перемещен.",
       "reordering_failed": "Ошибка при изменении порядка виджетов."
     },
+    "make_request": "Отправить запрос",
     "manage_widgets": "Управление виджетами",
     "title": "Главная",
     "star_us_on_github": "Оцените нас на GitHub",

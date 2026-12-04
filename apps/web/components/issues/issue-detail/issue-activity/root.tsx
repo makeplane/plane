@@ -37,7 +37,8 @@ type TIssueActivity = {
 
 type TActivityTabKey = "all" | "activity" | "comment";
 
-const DEFAULT_ACTIVITY_TAB: TActivityTabKey = "all";
+// se abre en los comentarios, que son el chat del ticket; el historial queda en las otras pestañas
+const DEFAULT_ACTIVITY_TAB: TActivityTabKey = "comment";
 
 /** Filters each activity tab covers; the filter menu refines within the active tab. */
 const ACTIVITY_TAB_FILTERS: Record<TActivityTabKey, TActivityFilters[]> = {
@@ -76,9 +77,9 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   const tabIdPrefix = useId();
 
   const activityTabs: TActivityTab<TActivityTabKey>[] = [
-    { key: "all", label: t("common.all") },
-    { key: "activity", label: t("common.activity") },
     { key: "comment", label: t("common.comments") },
+    { key: "activity", label: t("common.activity") },
+    { key: "all", label: t("common.all") },
   ];
   const activeTabKey = isActivityTabKey(storedActiveTabKey) ? storedActiveTabKey : DEFAULT_ACTIVITY_TAB;
   const activeTabFilters = ACTIVITY_TAB_FILTERS[activeTabKey];

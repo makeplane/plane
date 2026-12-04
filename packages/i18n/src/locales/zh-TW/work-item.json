@@ -193,6 +193,7 @@
         "message": "無法還原工作事項。請再試一次。"
       }
     },
+    "mark_as_completed": "標記為已完成",
     "archived_banner": "此工作事項已封存。請還原後再進行變更。",
     "updated_time_ago": "更新於 {time}",
     "description_load_failed": "無法載入描述。",

@@ -62,6 +62,7 @@
       "reordered_successfully": "위젯이 성공적으로 재정렬되었습니다.",
       "reordering_failed": "위젯 재정렬 중 오류가 발생했습니다."
     },
+    "make_request": "요청하기",
     "manage_widgets": "위젯 관리",
     "title": "홈",
     "star_us_on_github": "GitHub에서 별표",

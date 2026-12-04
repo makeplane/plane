@@ -193,6 +193,7 @@
         "message": "Wiederherstellung des Arbeitselements fehlgeschlagen. Bitte versuchen Sie es erneut."
       }
     },
+    "mark_as_completed": "Als erledigt markieren",
     "archived_banner": "Dieses Arbeitselement ist archiviert. Zum Bearbeiten muss es wiederhergestellt werden.",
     "updated_time_ago": "Aktualisiert {time}",
     "description_load_failed": "Die Beschreibung konnte nicht geladen werden.",

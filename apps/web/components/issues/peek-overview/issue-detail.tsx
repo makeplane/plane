@@ -26,8 +26,8 @@ import { IssueTypeSwitcher } from "@/components/issues/issue-type-switcher";
 import { WorkItemVersionService } from "@/services/issue";
 // local components
 import type { TIssueOperations } from "../issue-detail";
+import { IssueCompleteButton } from "../issue-detail/complete-button";
 import { DescriptionOverflow } from "../issue-detail/description-overflow";
-import { IssueDetailMetaRow } from "../issue-detail/detail-meta-row";
 import { IssueParentDetail } from "../issue-detail/parent";
 import { IssueReaction } from "../issue-detail/reactions";
 import { IssueTitleInput } from "../title-input";
@@ -102,6 +102,14 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
           )}
           <IssueTypeSwitcher issueId={issueId} disabled={isArchived || disabled} />
         </div>
+        {!disabled && !isArchived && (
+          <IssueCompleteButton
+            workspaceSlug={workspaceSlug}
+            projectId={issue.project_id}
+            issueId={issueId}
+            issueOperations={issueOperations}
+          />
+        )}
       </div>
       <IssueTitleInput
         workspaceSlug={workspaceSlug}
@@ -116,15 +124,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         readOnlyClassName="text-h4-semibold"
       />
 
-      <IssueDetailMetaRow
-        workspaceSlug={workspaceSlug}
-        projectId={issue.project_id}
-        issueId={issueId}
-        issueOperations={issueOperations}
-        disabled={disabled || isArchived}
-      />
-
-      <DescriptionOverflow>
+      <DescriptionOverflow maxHeight={320}>
         <DescriptionInput
           issueSequenceId={issue.sequence_id}
           containerClassName="-ml-3 border-none"

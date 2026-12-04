@@ -193,6 +193,7 @@
         "message": "İş öğesi geri yüklenemedi. Lütfen tekrar deneyin."
       }
     },
+    "mark_as_completed": "Tamamlandı olarak işaretle",
     "archived_banner": "Bu iş öğesi arşivlendi. Değişiklik yapmak için geri yükleyin.",
     "updated_time_ago": "{time} güncellendi",
     "description_load_failed": "Açıklama yüklenemedi.",

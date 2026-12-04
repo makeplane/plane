@@ -62,6 +62,7 @@
       "reordered_successfully": "ウィジェットの並び替えが完了しました。",
       "reordering_failed": "ウィジェットの並び替え中にエラーが発生しました。"
     },
+    "make_request": "依頼する",
     "manage_widgets": "ウィジェットを管理",
     "title": "ホーム",
     "star_us_on_github": "GitHubでスターをつける",
