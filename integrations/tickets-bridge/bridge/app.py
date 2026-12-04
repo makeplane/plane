@@ -33,7 +33,9 @@ def _ai_available() -> bool:
 def build_service(settings: Settings) -> TicketService:
     config = load_config(settings.config_path)
     plane = PlaneClient(settings.plane_base_url, settings.plane_api_key, config.workspace_slug)
-    notifier = ChatNotifier(config.notifications.kind, settings.chat_webhook_url)
+    notifier = ChatNotifier.from_settings(config, settings)
+    if notifier.kind != "none" and not notifier.enabled:
+        logger.warning("Chat notifications are on in config but their credentials are missing in .env")
     model = ClaudeTriageModel(config.ai.model, config.ai.effort) if config.ai.enabled and _ai_available() else None
     if config.ai.enabled and model is None:
         logger.warning("AI triage enabled in config but no Anthropic credentials found; using rules only")
@@ -102,3 +104,5 @@ def create_app(service: TicketService | None = None, settings: Settings | None =
 
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"))
+# httpx anota la dirección completa de cada pedido, y la de los chats tiene la clave adentro
+logging.getLogger("httpx").setLevel(logging.WARNING)

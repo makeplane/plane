@@ -16,7 +16,7 @@ Cuando alguien crea un ticket en el proyecto `Tickets`:
    **lo asigna** a la persona del equipo con mejores habilidades para el pedido y
    menos tickets abiertos. Respeta lo que el autor eligió a mano.
 4. Deja un comentario en el ticket explicando por qué decidió eso.
-5. Avisa al chat del equipo (Slack, Discord, Google Chat o Mattermost), si está configurado.
+5. Avisa al chat del equipo (Slack, Discord, Google Chat, Mattermost o Telegram), si está configurado.
 
 También avisa al chat cuando un ticket pasa a un estado "completado".
 
@@ -93,6 +93,26 @@ Para sumar la IA o los avisos al chat, completá en `.env` y reiniciá el servic
 - `CHAT_WEBHOOK_URL`: la URL de un webhook entrante de tu chat. En `config.yaml` poné también
   `notifications.kind` con el tipo de chat.
 
+### Avisos por Telegram
+
+1. En Telegram, escribile a **@BotFather**, mandá `/newbot` y seguí los pasos. Te da un token: es una contraseña.
+2. Poné el token en `.env` (`TELEGRAM_BOT_TOKEN`) y `kind: telegram` en `notifications`, en `config.yaml`.
+3. Escribile cualquier cosa a tu bot, o agregalo a un grupo. Un bot no puede hablarle primero a nadie.
+4. Aplicá los cambios y pedí los números de chat:
+
+   ```bash
+   docker compose up -d --force-recreate tickets-bridge
+   docker compose exec tickets-bridge python -m bridge.notifier
+   ```
+
+5. Copiá el número en `TELEGRAM_CHAT_ID` (los de grupo empiezan con `-`) y repetí el paso 4. Ahora manda un mensaje de
+   prueba. Sirve igual para comprobar cualquiera de los otros chats.
+
+### Ver qué avisos manda Plane
+
+[webhook.cool](https://webhook.cool) da una dirección y muestra lo que le llega. Creá un webhook en Plane con esa dirección,
+además del que ya usa este servicio, y borralo al terminar. Es una página de terceros: usala solo con tickets inventados.
+
 ## Funciones que ayudan después de clasificar
 
 Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
@@ -127,7 +147,8 @@ Los comandos se corren desde la carpeta del `docker-compose.yml` que uses.
 3. **Aprender:** creá "El posnet hace ruido" y "Batería del posnet agotada". En los dos cambiá la etiqueta
    `Equipo: Atención al cliente` por `Equipo: Desarrollo`. Aparece un ticket que pregunta si agregar "posnet": pasalo a Done
    y creá "posnet lento", que va a Desarrollo.
-4. **Formulario:** entrá a `http://localhost:8090` (o la IP del servidor) y mandá un pedido.
+4. **Formulario:** entrá a `http://localhost:8090` (o la IP del servidor) y mandá un pedido. También se abre con el botón
+   "Pedir algo" del inicio de Plane, que usa siempre el puerto 8090 de la misma dirección.
 5. **Olvidados:** en `config.yaml` poné `urgent: { first: 0.01, again: 0.05 }` y corré `docker compose restart tickets-bridge`.
    Creá un ticket urgente, esperá un minuto **en horario laboral** y corré
    `docker compose exec tickets-bridge python -m bridge.jobs`. Después volvé a los valores de antes.

@@ -151,8 +151,8 @@ class ProjectConfig(BaseModel):
 
 
 class Notifications(BaseModel):
-    # slack, google_chat y mattermost aceptan {"text": ...}; discord usa {"content": ...}
-    kind: Literal["none", "slack", "discord", "google_chat", "mattermost"] = "none"
+    # slack, google_chat y mattermost aceptan {"text": ...}; discord usa {"content": ...}; telegram, un bot
+    kind: Literal["none", "slack", "discord", "google_chat", "mattermost", "telegram"] = "none"
     notify_on: list[Literal["created", "urgent", "completed"]] = Field(default_factory=lambda: ["created", "urgent"])
 
 
@@ -372,6 +372,8 @@ class Settings(BaseModel):
     plane_api_key: str
     webhook_secret: str = ""
     chat_webhook_url: str = ""
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
     # la clave de cada sistema que puede crear tickets, por nombre
     inbound_keys: dict[str, str] = Field(default_factory=dict)
     config_path: str = "config.yaml"
@@ -385,6 +387,8 @@ class Settings(BaseModel):
             plane_api_key=os.environ.get("PLANE_API_KEY", ""),
             webhook_secret=os.environ.get("PLANE_WEBHOOK_SECRET", ""),
             chat_webhook_url=os.environ.get("CHAT_WEBHOOK_URL", ""),
+            telegram_bot_token=os.environ.get("TELEGRAM_BOT_TOKEN", ""),
+            telegram_chat_id=os.environ.get("TELEGRAM_CHAT_ID", ""),
             # INBOUND_MI_TIENDA_KEY es la clave de la entrada "mi-tienda"
             inbound_keys={
                 match[1].lower().replace("_", "-"): value
