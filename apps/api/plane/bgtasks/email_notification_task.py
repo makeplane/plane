@@ -156,6 +156,38 @@ def process_html_content(content):
     return processed_content_list
 
 
+# Block level tags that end a line in the plain text version of a comment
+COMMENT_BLOCK_TAGS = ["p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre", "tr"]
+
+
+def comment_html_to_text(comment_html):
+    """Plain text for the email from a comment's rich text.
+
+    Every tag is dropped, so nothing from the comment can become markup in the email (the template escapes the
+    result). Paragraphs, line breaks and list items are kept as line breaks so a multi paragraph comment is not
+    squashed into one block.
+    """
+    if comment_html is None:
+        return None
+    soup = BeautifulSoup(comment_html, "html.parser")
+    for br in soup.find_all("br"):
+        br.replace_with("\n")
+    for li in soup.find_all("li"):
+        li.insert(0, "\u2022 ")
+    for block in soup.find_all(COMMENT_BLOCK_TAGS):
+        # A block that holds other blocks (a list item wrapping a paragraph) gets its line break from the inner one
+        if not block.find(COMMENT_BLOCK_TAGS):
+            block.append("\n")
+    text = soup.get_text().replace("\r\n", "\n")
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def comments_html_to_text(content):
+    if content is None:
+        return None
+    return [comment_html_to_text(html_content) for html_content in content]
+
+
 @shared_task
 def send_email_notification(issue_id, notification_data, receiver_id, email_notification_ids):
     # Convert UUIDs to a sorted, concatenated string
@@ -200,6 +232,7 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
                 mention = changes.pop("mention", False)
                 actors_involved.append(actor_id)
                 if comment:
+                    comment["new_value"] = comments_html_to_text(comment.get("new_value"))
                     comments.append(
                         {
                             "actor_comments": comment,
@@ -211,7 +244,7 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
                         }
                     )
                 if mention:
-                    mention["new_value"] = process_html_content(mention.get("new_value"))
+                    mention["new_value"] = comments_html_to_text(process_html_content(mention.get("new_value")))
                     mention["old_value"] = process_html_content(mention.get("old_value"))
                     comments.append(
                         {
