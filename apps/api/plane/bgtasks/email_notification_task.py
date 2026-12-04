@@ -15,6 +15,8 @@ from django.template.loader import render_to_string
 
 # Django imports
 from django.utils import timezone
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
 
 # Module imports
 from plane.db.models import EmailNotificationLog, Issue, User
@@ -182,10 +184,22 @@ def comment_html_to_text(comment_html):
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
+def comment_text_to_email_html(text):
+    """Escape the text from ``comment_html_to_text`` and turn its line breaks into ``<br>``.
+
+    The newline is kept after each ``<br>`` so the text/plain part of the email, which is made by stripping the
+    tags, still has the line breaks (Django's ``linebreaksbr`` filter would replace the newline).
+    """
+    if text is None:
+        return None
+    # Safe to mark: the text is escaped first, so the only markup in the result is the <br> added here
+    return mark_safe(escape(text).replace("\n", "<br>\n"))
+
+
 def comments_html_to_text(content):
     if content is None:
         return None
-    return [comment_html_to_text(html_content) for html_content in content]
+    return [comment_text_to_email_html(comment_html_to_text(html_content)) for html_content in content]
 
 
 @shared_task

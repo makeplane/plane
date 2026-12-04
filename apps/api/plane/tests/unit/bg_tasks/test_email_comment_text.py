@@ -12,6 +12,7 @@ import pytest
 from django.template.loader import render_to_string
 
 from plane.bgtasks.email_notification_task import comment_html_to_text, comments_html_to_text
+from plane.utils.email import generate_plain_text_from_html
 
 
 @pytest.mark.unit
@@ -49,7 +50,7 @@ def test_empty_paragraphs_do_not_pile_up_blank_lines():
 def test_none_and_lists_are_handled():
     assert comment_html_to_text(None) is None
     assert comments_html_to_text(None) is None
-    assert comments_html_to_text(["<p>a</p><p>b</p>"]) == ["a\nb"]
+    assert comments_html_to_text(["<p>a</p><p>b</p>"]) == ["a<br>\nb"]
 
 
 @pytest.mark.unit
@@ -75,3 +76,7 @@ def test_template_breaks_lines_and_escapes_markup():
     assert "<img src=x" not in html
     assert "onerror" not in html
     assert "1 &lt; 2 &amp; bold" in html
+    # the text/plain part is made by stripping the tags, so it must keep the line breaks too
+    plain = generate_plain_text_from_html(html)
+    assert "Hi\n" in plain
+    assert "1 < 2 & bold" in plain
