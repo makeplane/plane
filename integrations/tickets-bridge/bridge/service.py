@@ -11,7 +11,7 @@ import logging
 import re
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -242,16 +242,18 @@ class TicketService:
         ticket_ref = self.ticket_ref(item)
         notify_on = self.config.notifications.notify_on
         if "created" in notify_on or ("urgent" in notify_on and final_priority == "urgent"):
-            who = assignee.email if assignee else "sin asignar"
+            people = [assignee.user_id] if assignee else [ref_id(i) for i in item.get("assignees") or []]
+            who = self._names(people) or "sin asignar"
             solved_ref = self.ticket_ref({"sequence_id": solved.sequence_id}) if solved else ""
             prefix = "🚨 URGENTE " if final_priority == "urgent" else "🎫 "
-            self.notifier.send(
+            self.notify(
+                people,
                 f"{prefix}{ticket_ref} {item.get('name', '')}\n"
                 f"Equipo: {team.name} · Prioridad: {PRIORITY_LABELS[final_priority]}"
                 f"{f' · Tiempo estimado: {estimate.name}' if estimate else ''}"
                 f"{f' · Dificultad: {difficulty.level}/5' if difficulty else ''} · Responsable: {who}"
                 f"{f' · Parece repetido de {self.short_ref(original)}' if original else ''}"
-                f"{guidance.chat_text(guide, solved, solved_ref)}"
+                f"{guidance.chat_text(guide, solved, solved_ref)}",
             )
         logger.info("Triaged %s -> team=%s priority=%s source=%s", item_id, result.team, final_priority, result.source)
         return "triaged"
@@ -260,6 +262,10 @@ class TicketService:
         field = activity.get("field")
         if field in ("labels", "label_ids"):
             return self._on_labels_changed(data)
+        # así se llama cuando lo cambia una persona en la pantalla. lo que asigna este servicio llega como
+        # "assignees" y ya se avisó al crear el ticket
+        if field == "assignee_ids":
+            return self._on_reassigned(data, activity)
         if field not in ("state", "state_id"):
             return "ignored"
         self.track_state(data)
@@ -268,7 +274,26 @@ class TicketService:
             return "suggestion answered"
         if self.state_group(data) != "completed" or "completed" not in self.config.notifications.notify_on:
             return "ignored"
-        self.notifier.send(f"✅ Resuelto: {self.ticket_ref(data)} {data.get('name', '')}")
+        requester = requester_id(data)
+        text = f"✅ Resuelto: {self.ticket_ref(data)} {data.get('name', '')}"
+        self.notify([requester] if requester else [], text)
+        return "notified"
+
+    def _on_reassigned(self, data: dict[str, Any], activity: dict[str, Any]) -> str:
+        if "assigned" not in self.config.notifications.notify_on or data.get("external_source") == OWN_SOURCE:
+            return "ignored"
+        before = {str(user_id) for user_id in activity.get("old_value") or []}
+        actor = str((activity.get("actor") or {}).get("id") or "")
+        # quien se lo asigna a sí mismo ya lo sabe
+        added = [i for i in map(str, activity.get("new_value") or []) if i not in before and i != actor]
+        if not added:
+            return "ignored"
+        author = self._names([actor])
+        self.notify(
+            added,
+            f"👉 Ticket para {self._names(added)}: {self.ticket_ref(data)} {data.get('name', '')}\n"
+            f"Prioridad: {PRIORITY_LABELS[data.get('priority') or 'none']}{f' · Lo asignó: {author}' if author else ''}",
+        )
         return "notified"
 
     def _on_labels_changed(self, data: dict[str, Any]) -> str:
@@ -306,6 +331,21 @@ class TicketService:
         self.store.update_ticket(ticket.id, **changes)
 
     # -- auxiliares ----------------------------------------------------------------
+
+    def notify(self, people: Iterable[str], text: str) -> None:
+        """le avisa a cada persona (ids) en su chat privado. si no tiene, o no hay nadie, va al chat general."""
+        user_ids = self.context().user_ids_by_email
+        chats = {
+            user_ids.get(member.email.lower()): member.telegram_chat_id
+            for team in self.config.teams
+            for member in team.members
+            if member.telegram_chat_id
+        }
+        self.notifier.send(text, [chats.get(user_id, "") for user_id in people])
+
+    def _names(self, people: Iterable[str]) -> str:
+        names = self.context().people
+        return ", ".join(names[user_id] for user_id in people if user_id in names)
 
     def forget_missing(self, existing: set[str]) -> None:
         """da por cerrados los tickets que ya no están en el proyecto, porque se borraron o archivaron."""

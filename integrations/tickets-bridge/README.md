@@ -18,7 +18,8 @@ Cuando alguien crea un ticket en el proyecto `Tickets`:
 4. Deja un comentario en el ticket explicando por qué decidió eso.
 5. Avisa al chat del equipo (Slack, Discord, Google Chat, Mattermost o Telegram), si está configurado.
 
-También avisa al chat cuando un ticket pasa a un estado "completado".
+También avisa al chat cuando un ticket cambia de responsable o pasa a un estado "completado". Con Telegram, cada persona
+puede recibir solo los suyos.
 
 ```
 Empleado crea ticket ──▶ Plane ──webhook──▶ tickets-bridge ──API──▶ Plane
@@ -108,6 +109,31 @@ Para sumar la IA o los avisos al chat, completá en `.env` y reiniciá el servic
 
 5. Copiá el número en `TELEGRAM_CHAT_ID` (los de grupo empiezan con `-`) y repetí el paso 4. Ahora manda un mensaje de
    prueba. Sirve igual para comprobar cualquiera de los otros chats.
+
+#### Que a cada persona le lleguen solo sus tickets
+
+El chat de `TELEGRAM_CHAT_ID` es el general. Para que alguien reciba los suyos por privado:
+
+1. La persona busca el bot en Telegram y toca **Iniciar**.
+2. Corré `docker compose exec tickets-bridge python -m bridge.notifier`: muestra el número de quienes le escribieron al bot
+   en las últimas 24 horas.
+3. Ponelo junto a su email, en `config.yaml`, y reiniciá con `docker compose restart tickets-bridge`:
+
+   ```yaml
+   - { email: ana@tienda.com, telegram_chat_id: "123456789" }
+   ```
+
+| Aviso                                            | `notify_on`            | A quién le llega |
+| ------------------------------------------------ | ---------------------- | ---------------- |
+| Ticket nuevo                                     | `created`, `urgent`    | Responsable      |
+| Le pasaron el ticket a otra persona, desde Plane | `assigned`             | La persona nueva |
+| Nadie lo empezó                                  | bloque `reminders`     | Responsable      |
+| Resuelto                                         | `completed`            | Quien lo pidió   |
+| Resumen semanal                                  | bloque `weekly_report` | Chat general     |
+
+Va al chat general si el ticket no tiene responsable, si la persona no tiene `telegram_chat_id` o si Telegram rechaza el
+mensaje. Quien se asigna un ticket a sí mismo no recibe aviso. Los otros chats (Slack, Discord, etc.) usan siempre el
+canal general.
 
 ### Ver qué avisos manda Plane
 

@@ -57,7 +57,12 @@ class Absence(BaseModel):
 
 
 class Member(BaseModel):
+    # el número de chat se puede escribir sin comillas
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+
     email: str
+    # su chat privado con el bot. vacío: sus avisos van al chat general
+    telegram_chat_id: str = ""
     skills: list[str] = Field(default_factory=list)
     # con esta cantidad de tickets abiertos deja de recibir nuevos automáticamente
     max_open: int = 8
@@ -153,7 +158,10 @@ class ProjectConfig(BaseModel):
 class Notifications(BaseModel):
     # slack, google_chat y mattermost aceptan {"text": ...}; discord usa {"content": ...}; telegram, un bot
     kind: Literal["none", "slack", "discord", "google_chat", "mattermost", "telegram"] = "none"
-    notify_on: list[Literal["created", "urgent", "completed"]] = Field(default_factory=lambda: ["created", "urgent"])
+    # assigned: alguien le pasó el ticket a otra persona desde plane
+    notify_on: list[Literal["created", "urgent", "assigned", "completed"]] = Field(
+        default_factory=lambda: ["created", "urgent"]
+    )
 
 
 class WorkHours(BaseModel):

@@ -11,6 +11,7 @@ import logging
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
+from .assignment import ref_id
 from .config import FORGOTTEN_LABEL
 from .store import Ticket
 from .worktime import human_hours, is_working, local, work_hours_between
@@ -69,5 +70,8 @@ def _send(
             [ctx.user_ids_by_email[email] for email in emails if email in ctx.user_ids_by_email],
             closed=True,
         )
-    service.notifier.send(f"⏰ Sin empezar hace {waiting}: {service.ticket_ref(item)} {item.get('name', '')}")
+    service.notify(
+        [ref_id(assignee) for assignee in item.get("assignees") or []],
+        f"⏰ Sin empezar hace {waiting}: {service.ticket_ref(item)} {item.get('name', '')}",
+    )
     logger.info("Reminder %s for %s", level, ticket.id)
