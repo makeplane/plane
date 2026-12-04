@@ -285,6 +285,48 @@ duplicates:
   similarity: 0.5 # de 0 a 1. Subilo si marca repetidos que no lo son
   same_assignee: true
 
+# guías: pasos para los problemas comunes. Aparecen en el aviso del chat y en un comentario del ticket si el
+# ticket tiene alguna de las "keywords" (y, si hay "and_keywords", también alguna de esas). Si coinciden
+# varias, va la que tenga más palabras. SON EJEMPLOS: cambialos por cómo trabaja de verdad cada equipo.
+guides:
+  - title: Pago rechazado
+    keywords: [pago rechazado, pagos rechazados, rechaza el pago, rechazaron el pago, tarjeta rechazada, pago de cliente]
+    steps:
+      - Mirá en el medio de pago el motivo del rechazo.
+      - Si es por fondos o datos de la tarjeta, ofrecele al cliente otro medio de pago.
+      - Si el motivo es otro o les pasa a varios, pasalo a Desarrollo con el número de pedido y la hora.
+  - title: No puede entrar a su cuenta
+    keywords: [no puede entrar, no puedo entrar, no puede ingresar, no puedo ingresar, contraseña, inicio de sesión, iniciar sesión, login]
+    steps:
+      - Confirmá con qué email intenta entrar y si está bien escrito.
+      - Pedile que use "Olvidé mi contraseña" y que revise el correo no deseado.
+      - Si sigue igual, pasalo a Desarrollo con el email, la hora y una captura del error.
+  - title: El checkout no funciona
+    keywords: [checkout, carrito, finalizar compra]
+    and_keywords: [no anda, no funciona, no deja, error, falla, roto, se cuelga, se traba]
+    steps:
+      - Hacé una compra de prueba para ver si les pasa a todos o a un solo cliente.
+      - Probá en otro navegador y en el celular.
+      - Anotá en qué paso se corta, con una captura, y qué se cambió hace poco en la tienda.
+  - title: Pedido que no llegó
+    keywords: [no llegó, no le llegó, no me llegó, envío demorado, pedido demorado, seguimiento]
+    steps:
+      - Buscá el número de seguimiento y fijate el último movimiento.
+      - Contale al cliente en qué estado está y cuándo le vas a volver a escribir.
+      - Si no tiene movimientos hace varios días, hacé el reclamo al correo.
+  - title: Pedido de diseño
+    keywords: [banner, flyer, placa, diseño]
+    steps:
+      - Confirmá dónde se va a publicar, la medida y para qué fecha.
+      - Pedí el texto final y las imágenes antes de empezar.
+      - Mandá una primera versión para aprobar.
+
+# en un ticket nuevo, señala uno parecido que ya se resolvió. Sirve más si al cerrar cada ticket
+# alguien escribe en los comentarios cómo lo solucionó. Para desactivarlo, borrá este bloque.
+solved_cases:
+  days: 180
+  similarity: 0.5 # de 0 a 1. Subilo si señala tickets que no tienen nada que ver
+
 # alertas de tickets que nadie empezó, en horas laborales y según la prioridad. "first" avisa al
 # responsable y "again" a todo el equipo. Las prioridades que no están no tienen alerta.
 reminders:

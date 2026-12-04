@@ -16,13 +16,12 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from . import learning
+from . import guidance, learning
 from .assignment import OPEN_GROUPS, Candidate, count_open_by_assignee, pick_assignee, ref_id
 from .config import MISSING_INFO_LABEL, AlertLabel, BridgeConfig, Difficulty, Estimate, Rule
 from .keywords import find_keywords
 from .notifier import ChatNotifier
 from .plane_client import PlaneClient
-from .similarity import similarity
 from .store import Store, Ticket
 from .triage import PRIORITY_ORDER, TriageModel, TriageResult, ticket_text, triage
 from .worktime import local
@@ -157,6 +156,10 @@ class TicketService:
         team = self.config.team(result.team)
         text = ticket_text(item)
         original = self._find_duplicate(item_id, text, result.category)
+        guide = guidance.find_guide(self.config.guides, text)
+        solved = guidance.find_solved(
+            self.config.solved_cases, self.store.tickets(), text, self._category_words(result.category), self.now()
+        )
         ticket = Ticket(
             id=item_id,
             sequence_id=item.get("sequence_id"),
@@ -230,6 +233,9 @@ class TicketService:
         if self.config.comment_on_triage:
             comment = self._triage_comment(result, team.name, estimate, difficulty, assignee, should_assign, original)
             self.plane.add_comment(ctx.project_id, item_id, comment)
+        if guide or solved:
+            link = self.link(solved) if solved else ""
+            self.plane.add_comment(ctx.project_id, item_id, guidance.comment_html(guide, solved, link))
         if questions:
             self._ask(item, questions)
 
@@ -237,6 +243,7 @@ class TicketService:
         notify_on = self.config.notifications.notify_on
         if "created" in notify_on or ("urgent" in notify_on and final_priority == "urgent"):
             who = assignee.email if assignee else "sin asignar"
+            solved_ref = self.ticket_ref({"sequence_id": solved.sequence_id}) if solved else ""
             prefix = "🚨 URGENTE " if final_priority == "urgent" else "🎫 "
             self.notifier.send(
                 f"{prefix}{ticket_ref} {item.get('name', '')}\n"
@@ -244,6 +251,7 @@ class TicketService:
                 f"{f' · Tiempo estimado: {estimate.name}' if estimate else ''}"
                 f"{f' · Dificultad: {difficulty.level}/5' if difficulty else ''} · Responsable: {who}"
                 f"{f' · Parece repetido de {self.short_ref(original)}' if original else ''}"
+                f"{guidance.chat_text(guide, solved, solved_ref)}"
             )
         logger.info("Triaged %s -> team=%s priority=%s source=%s", item_id, result.team, final_priority, result.source)
         return "triaged"
@@ -361,16 +369,19 @@ class TicketService:
         created_at = item.get("created_at")
         return datetime.fromisoformat(created_at) if created_at else self.now()
 
+    def _category_words(self, category: str | None) -> set[str]:
+        """las palabras que definen el tipo ("no anda", "error"): no dicen de qué problema se trata."""
+        return {keyword for rule in self.config.rules if rule.category == category for keyword in rule.keywords}
+
     def _find_duplicate(self, item_id: str, text: str, category: str | None) -> Ticket | None:
         settings = self.config.duplicates
         if settings is None or category not in settings.categories:
             return None
-        ignored = {keyword for rule in self.config.rules if rule.category == category for keyword in rule.keywords}
+        ignored = self._category_words(category)
         since = self.now() - timedelta(days=settings.days)
 
         def score(other: Ticket) -> float:
-            titles = similarity(text.split("\n")[0], other.name, ignored)
-            return max(titles, similarity(text, other.text, ignored))
+            return guidance.ticket_similarity(text, other, ignored)
 
         tickets = {ticket.id: ticket for ticket in self.store.tickets()}
         candidates = [

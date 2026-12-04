@@ -149,7 +149,7 @@ def test_short_errors_get_questions_for_the_author(office):
 
 def test_only_what_is_missing_is_asked(office):
     item = office.ticket("No anda el checkout al cliente 123", description_html='<image-component src="x"/>')
-    assert len(office.comments(item)) == 1
+    assert "Faltan datos" not in office.labels(item)
     item = office.ticket("No anda el carrito al cliente 123")
     assert "captura" in office.comments(item)[-1] and "¿En qué página" not in office.comments(item)[-1]
 
@@ -158,8 +158,8 @@ def test_explained_tickets_and_other_types_get_no_questions(office):
     long_text = (
         "<p>" + "Probé en dos computadoras distintas y en las dos aparece lo mismo después de un rato largo" + "</p>"
     )
-    assert len(office.comments(office.ticket("No anda la web", description_html=long_text))) == 1
-    assert len(office.comments(office.ticket("Necesito un banner"))) == 1
+    assert "Faltan datos" not in office.labels(office.ticket("No anda la web", description_html=long_text))
+    assert "Faltan datos" not in office.labels(office.ticket("Necesito un banner"))
 
 
 # -- repetidos ------------------------------------------------------------------------
