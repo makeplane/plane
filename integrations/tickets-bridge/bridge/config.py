@@ -217,6 +217,29 @@ class Duplicates(BaseModel):
     same_assignee: bool = True
 
 
+class Guide(BaseModel):
+    """pasos que escribió el equipo para un problema común.
+
+    se muestra si aparece alguna de las ``keywords`` y, con ``and_keywords``, además alguna de esas.
+    """
+
+    # una clave mal escrita haría aparecer la guía donde no va, así que es un error
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1)
+    keywords: list[str] = Field(min_length=1)
+    and_keywords: list[str] = Field(default_factory=list)
+    steps: list[str] = Field(min_length=1)
+
+
+class SolvedCases(BaseModel):
+    """en un ticket nuevo, señala uno parecido que ya se resolvió."""
+
+    days: int = Field(default=180, ge=1)
+    # de 0 a 1: cuánto se tienen que parecer
+    similarity: float = Field(default=0.5, gt=0, le=1)
+
+
 class ReminderSteps(BaseModel):
     """horas laborales sin empezar: con ``first`` avisa al responsable y con ``again`` a todo el equipo."""
 
@@ -301,6 +324,8 @@ class BridgeConfig(BaseModel):
     # cada una de estas funciones está apagada si su bloque no está en el yaml
     missing_info: list[MissingInfo] = Field(default_factory=list)
     duplicates: Duplicates | None = None
+    guides: list[Guide] = Field(default_factory=list)
+    solved_cases: SolvedCases | None = None
     reminders: dict[Priority, ReminderSteps] = Field(default_factory=dict)
     weekly_report: WeeklyReport | None = None
     learning: Learning | None = None

@@ -44,6 +44,7 @@ Todo lo de negocio está en `config.yaml`, sin tocar código:
 | Prioridad de lo fácil y corto                         | `quick_tasks`                               |
 | Estados extra del tablero                             | `project.states`                            |
 | Cuándo avisar al chat                                 | `notifications`                             |
+| Pasos para los problemas comunes                      | `guides`                                    |
 | Criterios extra para la IA                            | `ai.extra_instructions`                     |
 | Otros sistemas que pueden crear tickets               | `inbound`                                   |
 
@@ -124,11 +125,17 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
 | Ausencias         | Quien está de vacaciones no recibe tickets                                                          | `away` (persona) | `bridge/assignment.py`               |
 | Tickets olvidados | Si nadie lo empieza, pone `Sin atender` y le avisa al responsable; si sigue igual, a todo el equipo | `reminders`      | `bridge/reminders.py`                |
 | Repetidos         | Si parece el mismo error que otro de estos días, lo dice y se lo da a la misma persona              | `duplicates`     | `bridge/similarity.py`               |
+| Guías             | Muestra los pasos que escribió el equipo para ese problema, en el chat y en el ticket               | `guides`         | `bridge/guidance.py`                 |
+| Casos resueltos   | Señala un ticket parecido que ya se resolvió, para ver cómo se hizo                                 | `solved_cases`   | `bridge/guidance.py`                 |
 | Resumen semanal   | Publica cuántos entraron y se resolvieron, y compara lo estimado con lo que tardó                   | `weekly_report`  | `bridge/report.py`                   |
 | Formulario        | Una página para pedir algo sin entrar a Plane, en el puerto 8090                                    | `form`           | `bridge/form.py`, `bridge/form.html` |
 
 - **Aceptar una palabra:** la propuesta es un ticket. Pasarlo a un estado terminado la acepta y cancelarlo la
   rechaza. Si te arrepentís, volvé a abrirlo. El cambio vale para los tickets siguientes.
+- **Guías:** las de `config.example.yaml` son ejemplos; cada equipo tiene que escribir sus pasos. Si ninguna coincide con
+  el ticket, no se muestra nada.
+- **Casos resueltos:** compara las palabras, no entiende el problema, así que a veces puede errar. Sirve más si al cerrar un
+  ticket alguien cuenta en los comentarios cómo lo solucionó.
 - **Horario:** las alertas y los tiempos del resumen cuentan solo las horas de `work_hours`. El servicio revisa cada
   5 minutos.
 - **Memoria:** lo que aprende y lo que necesita para el resumen se guarda en `/data/bridge.db`, en un volumen de Docker.
