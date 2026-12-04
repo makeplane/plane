@@ -19,7 +19,7 @@
     "start_date": "تاريخ البدء",
     "end_date": "تاريخ الانتهاء",
     "in_your_timezone": "بحسب منطقتك الزمنية",
-    "transfer_work_items": "نقل {count} من عناصر العمل",
+    "transfer_work_items": "{count, plural, one {نقل عنصر عمل واحد} two {نقل عنصري عمل} few {نقل # عناصر عمل} many {نقل # عنصرًا عمل} other {نقل # عنصر عمل}}",
     "transfer": {
       "no_cycles_available": "لا توجد دورات أخرى متاحة لنقل عناصر العمل إليها."
     },
