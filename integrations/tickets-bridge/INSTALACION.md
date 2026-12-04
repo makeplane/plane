@@ -158,7 +158,7 @@ En _Configuración del workspace → Webhooks → Agregar webhook_:
 
 - **URL:** `http://tickets-bridge.interno:8090/webhooks/plane`. Copiala tal cual: es un nombre que existe solo adentro
   del servidor. Con la IP de la oficina no funciona, porque Plane rechaza un webhook hacia su propia dirección.
-- **Eventos:** elegí eventos individuales y marcá **Elementos de trabajo** (Work items).
+- **Eventos:** elegí eventos individuales y marcá **Work items** y **Work item comments** (los comentarios).
 
 Al guardarlo, Plane muestra el _secret key_ una sola vez. Copialo en `../.env`:
 

@@ -99,41 +99,54 @@ Para sumar la IA o los avisos al chat, completá en `.env` y reiniciá el servic
 
 1. En Telegram, escribile a **@BotFather**, mandá `/newbot` y seguí los pasos. Te da un token: es una contraseña.
 2. Poné el token en `.env` (`TELEGRAM_BOT_TOKEN`) y `kind: telegram` en `notifications`, en `config.yaml`.
-3. Escribile cualquier cosa a tu bot, o agregalo a un grupo. Un bot no puede hablarle primero a nadie.
-4. Aplicá los cambios y pedí los números de chat:
+3. Aplicá los cambios con `docker compose up -d --force-recreate tickets-bridge`.
+4. Escribile cualquier cosa al bot: te contesta con tu número. Para usar un grupo, agregalo al grupo y manda el número ahí
+   (empieza con `-`).
+5. Poné ese número en `TELEGRAM_CHAT_ID`: es el **chat general**. Repetí el paso 3 y probalo con
+   `docker compose exec tickets-bridge python -m bridge.notifier`, que sirve también para los otros chats.
 
-   ```bash
-   docker compose up -d --force-recreate tickets-bridge
-   docker compose exec tickets-bridge python -m bridge.notifier
-   ```
-
-5. Copiá el número en `TELEGRAM_CHAT_ID` (los de grupo empiezan con `-`) y repetí el paso 4. Ahora manda un mensaje de
-   prueba. Sirve igual para comprobar cualquiera de los otros chats.
+Cada instalación necesita su propio bot: si dos usan el mismo token, se roban los mensajes entre sí.
 
 #### Que a cada persona le lleguen solo sus tickets
 
-El chat de `TELEGRAM_CHAT_ID` es el general. Para que alguien reciba los suyos por privado:
-
-1. La persona busca el bot en Telegram y toca **Iniciar**.
-2. Corré `docker compose exec tickets-bridge python -m bridge.notifier`: muestra el número de quienes le escribieron al bot
-   en las últimas 24 horas.
-3. Ponelo junto a su email, en `config.yaml`, y reiniciá con `docker compose restart tickets-bridge`:
+1. La persona busca el bot en Telegram y toca **Iniciar**. El bot le contesta con su número.
+2. Poné ese número junto a su email, en `config.yaml`, y reiniciá con `docker compose restart tickets-bridge`:
 
    ```yaml
    - { email: ana@tienda.com, telegram_chat_id: "123456789" }
    ```
 
-| Aviso                                            | `notify_on`            | A quién le llega |
-| ------------------------------------------------ | ---------------------- | ---------------- |
-| Ticket nuevo                                     | `created`, `urgent`    | Responsable      |
-| Le pasaron el ticket a otra persona, desde Plane | `assigned`             | La persona nueva |
-| Nadie lo empezó                                  | bloque `reminders`     | Responsable      |
-| Resuelto                                         | `completed`            | Quien lo pidió   |
-| Resumen semanal                                  | bloque `weekly_report` | Chat general     |
+| Aviso                                            | Se activa con          | A quién le llega                          |
+| ------------------------------------------------ | ---------------------- | ----------------------------------------- |
+| Ticket nuevo                                     | `created`, `urgent`    | Responsable                               |
+| Le pasaron el ticket a otra persona, desde Plane | `assigned`             | La persona nueva                          |
+| Comentario nuevo                                 | `commented`            | Responsable, quien lo pidió y mencionados |
+| Nadie lo empezó                                  | bloque `reminders`     | Responsable                               |
+| Resuelto                                         | `completed`            | Quien lo pidió                            |
+| Tus tickets de hoy                               | bloque `daily_summary` | Cada persona con tickets abiertos         |
+| Resumen semanal                                  | bloque `weekly_report` | Chat general                              |
 
 Va al chat general si el ticket no tiene responsable, si la persona no tiene `telegram_chat_id` o si Telegram rechaza el
-mensaje. Quien se asigna un ticket a sí mismo no recibe aviso. Los otros chats (Slack, Discord, etc.) usan siempre el
-canal general.
+mensaje. Los comentarios y los tickets de hoy son solo por privado. Quien escribe un
+comentario o se asigna un ticket a sí mismo no recibe aviso de eso. Los otros chats (Slack, Discord, etc.) usan siempre el
+canal general y no avisan comentarios.
+
+Para los comentarios, el webhook de Plane tiene que tener marcado **Work item comments**.
+
+#### Lo que se puede hacer desde Telegram
+
+El código está en `bridge/telegram.py`. Solo le hace caso a quien tiene su `telegram_chat_id` en `config.yaml`.
+
+- **Lo tomo:** te asigna el ticket, en lugar de quien lo tenía, y lo pasa a un estado en curso.
+- **Terminado:** lo pasa a un estado terminado.
+- **Contestar:** respondé al aviso de un ticket (deslizando el mensaje) y tu texto queda como comentario.
+- **Crear un ticket:** escribile al bot por privado. El primer renglón es el título y el resto, el detalle. Antes de crearlo
+  pregunta. Las fotos no se copian.
+
+En Plane estos cambios figuran hechos por la cuenta del servicio; un comentario aclara quién fue.
+
+Para ver los tickets de hoy sin esperar: `docker compose exec tickets-bridge python -m bridge.daily` los muestra en la
+terminal, y con `--enviar` al final se los manda a cada uno.
 
 ### Ver qué avisos manda Plane
 
@@ -154,6 +167,7 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
 | Guías             | Muestra los pasos que escribió el equipo para ese problema, en el chat y en el ticket               | `guides`         | `bridge/guidance.py`                 |
 | Casos resueltos   | Señala un ticket parecido que ya se resolvió, para ver cómo se hizo                                 | `solved_cases`   | `bridge/guidance.py`                 |
 | Resumen semanal   | Publica cuántos entraron y se resolvieron, y compara lo estimado con lo que tardó                   | `weekly_report`  | `bridge/report.py`                   |
+| Tickets de hoy    | Cada mañana le manda a cada persona sus tickets abiertos y por cuál empezar, por Telegram           | `daily_summary`  | `bridge/daily.py`                    |
 | Formulario        | Una página para pedir algo sin entrar a Plane, en el puerto 8090                                    | `form`           | `bridge/form.py`, `bridge/form.html` |
 
 - **Aceptar una palabra:** la propuesta es un ticket. Pasarlo a un estado terminado la acepta y cancelarlo la

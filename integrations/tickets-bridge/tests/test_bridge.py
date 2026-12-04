@@ -27,7 +27,7 @@ class RecordingNotifier(ChatNotifier):
         self.messages: list[str] = []
         self.chats: list[list[str]] = []
 
-    def send(self, text: str, chats=()) -> bool:
+    def send(self, text: str, chats=(), buttons=(), only_private=False) -> bool:
         self.messages.append(text)
         self.chats.append(list(chats))
         return True

@@ -13,9 +13,8 @@ import httpx
 import pytest
 
 from bridge import jobs
-from bridge import notifier as notifier_module
 from bridge.config import Member, Settings
-from bridge.notifier import TELEGRAM_MAX_TEXT, ChatNotifier, telegram_chats
+from bridge.notifier import TELEGRAM_MAX_TEXT, ChatNotifier
 
 from .test_features import Office, at
 
@@ -75,20 +74,6 @@ def test_failures_do_not_raise_or_log_the_token(config, caplog):
     assert TOKEN not in caplog.text
 
 
-def test_telegram_chats():
-    updates = [
-        {"message": {"chat": {"id": 7, "first_name": "Ana"}}},
-        {"my_chat_member": {"chat": {"id": -100, "title": "Soporte"}}},
-        {"edited_message": {}},
-    ]
-    answer = httpx.MockTransport(lambda _: httpx.Response(200, json={"ok": True, "result": updates}))
-    assert telegram_chats(TOKEN, answer) == {"7": "Ana", "-100": "Soporte"}
-
-    wrong = httpx.MockTransport(lambda _: httpx.Response(401, json={"ok": False, "description": "Unauthorized"}))
-    with pytest.raises(ValueError, match="Unauthorized"):
-        telegram_chats(TOKEN, wrong)
-
-
 # -- a cada persona lo suyo -----------------------------------------------------------
 
 
@@ -112,6 +97,19 @@ def test_private_chats(config, chats, blocked, expected):
 
     assert telegram(config, handler).send("hola", chats)
     assert sent == expected
+
+
+def test_private_only_messages_never_reach_the_general_chat(config):
+    sent: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content)["chat_id"])
+        return httpx.Response(403 if sent[-1] == "7" else 200, json={})
+
+    notifier = telegram(config, handler)
+    assert not notifier.send("hola", ["7", "", "8"], only_private=True)
+    assert not notifier.send("hola", [""], only_private=True)
+    assert sent == ["7", "8"]
 
 
 def test_other_chats_have_only_one_channel():
@@ -189,14 +187,3 @@ def test_resolved_goes_to_the_requester_and_forgotten_to_the_assignee(office):
 
     office.move(item, "completed")
     assert "Resuelto" in office.notifier.messages[-1] and office.notifier.chats[-1] == ["2"]
-
-
-def test_command_shows_who_is_missing(config, monkeypatch, capsys):
-    config.teams[0].members[0].telegram_chat_id = "7"
-    ready = telegram(config, lambda _: httpx.Response(200, json={"ok": True}))
-    monkeypatch.setattr(notifier_module, "load_config", lambda _: config)
-    monkeypatch.setattr(notifier_module.ChatNotifier, "from_settings", lambda *_: ready)
-    monkeypatch.setattr(notifier_module, "telegram_chats", lambda _: {"7": "Ana", "8": "Beto", "-100": "Soporte"})
-    assert notifier_module.main() is None
-    output = capsys.readouterr().out
-    assert "8  Beto" in output and "Ana" not in output and "Soporte" not in output

@@ -159,7 +159,8 @@ class Notifications(BaseModel):
     # slack, google_chat y mattermost aceptan {"text": ...}; discord usa {"content": ...}; telegram, un bot
     kind: Literal["none", "slack", "discord", "google_chat", "mattermost", "telegram"] = "none"
     # assigned: alguien le pasó el ticket a otra persona desde plane
-    notify_on: list[Literal["created", "urgent", "assigned", "completed"]] = Field(
+    # commented: alguien comentó en un ticket. solo por privado en telegram, para no llenar el chat general
+    notify_on: list[Literal["created", "urgent", "assigned", "commented", "completed"]] = Field(
         default_factory=lambda: ["created", "urgent"]
     )
 
@@ -269,6 +270,12 @@ class WeeklyReport(BaseModel):
     to: list[str] = Field(default_factory=list)
 
 
+class DailySummary(BaseModel):
+    """cada día laboral, a cada persona con telegram, sus tickets abiertos."""
+
+    at: ClockTime = time(9)
+
+
 class Learning(BaseModel):
     """propone palabras nuevas cuando las personas corrigen el equipo o el tipo de varios tickets."""
 
@@ -336,6 +343,7 @@ class BridgeConfig(BaseModel):
     solved_cases: SolvedCases | None = None
     reminders: dict[Priority, ReminderSteps] = Field(default_factory=dict)
     weekly_report: WeeklyReport | None = None
+    daily_summary: DailySummary | None = None
     learning: Learning | None = None
     form: FormConfig | None = None
     inbound: list[InboundSource] = Field(default_factory=list)

@@ -47,13 +47,17 @@ def _strip_html(html: str) -> str:
     return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", html or ""))).strip()
 
 
-# el formulario agrega este renglón a la descripción; no es parte de lo que escribió la persona
+# el formulario y el bot agregan este renglón a la descripción; no es parte de lo que escribió la persona
 FORM_SIGNATURE = "Enviado desde el formulario por"
+TELEGRAM_SIGNATURE = "Enviado desde Telegram por"
 
 
 def ticket_text(item: dict) -> str:
     description_html = re.sub(
-        rf"<p[^>]*>\s*{FORM_SIGNATURE}.*?</p>", " ", item.get("description_html") or "", flags=re.DOTALL
+        rf"<p[^>]*>\s*(?:{FORM_SIGNATURE}|{TELEGRAM_SIGNATURE}).*?</p>",
+        " ",
+        item.get("description_html") or "",
+        flags=re.DOTALL,
     )
     description = _strip_html(description_html)
     return f"{item.get('name', '')}\n{description}".strip()

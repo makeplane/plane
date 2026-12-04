@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 
-from . import form, inbound, jobs
+from . import form, inbound, jobs, telegram
 from .config import Settings, load_config
 from .notifier import ChatNotifier
 from .plane_client import PlaneClient
@@ -64,6 +64,9 @@ def create_app(service: TicketService | None = None, settings: Settings | None =
     async def lifespan(_: FastAPI):
         stop = threading.Event()
         threading.Thread(target=jobs.run_forever, args=(get_service, stop), daemon=True).start()
+        if settings.telegram_bot_token:
+            bot = (get_service, settings.telegram_bot_token, stop)
+            threading.Thread(target=telegram.run_forever, args=bot, daemon=True).start()
         yield
         stop.set()
 

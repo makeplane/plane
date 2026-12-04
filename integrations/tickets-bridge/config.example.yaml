@@ -249,7 +249,8 @@ notifications:
   # telegram (TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID, en .env; los pasos están en el README)
   kind: none
   # assigned avisa cuando alguien le pasa un ticket a otra persona
-  notify_on: [created, urgent, assigned, completed]
+  # commented avisa los comentarios, solo con Telegram y por privado
+  notify_on: [created, urgent, assigned, commented, completed]
 
 ai:
   enabled: true # sin ANTHROPIC_API_KEY se usa solo las reglas
@@ -340,6 +341,11 @@ weekly_report:
   day: 1 # 1 es lunes
   at: "09:00"
   to: [] # emails de quienes lo reciben
+
+# cada día laboral a esta hora, con Telegram: a cada persona, sus tickets abiertos y por cuál empezar.
+# Para desactivarlo, borrá este bloque.
+daily_summary:
+  at: "09:00"
 
 # cuando las personas corrigen el equipo o el tipo de varios tickets, propone agregar la palabra
 # que tienen en común. Nunca la agrega sola: alguien tiene que aceptarla.

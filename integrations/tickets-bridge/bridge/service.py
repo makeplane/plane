@@ -7,11 +7,12 @@
 from __future__ import annotations
 
 import html
+import json
 import logging
 import re
 import threading
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -20,17 +21,32 @@ from . import guidance, learning
 from .assignment import OPEN_GROUPS, Candidate, count_open_by_assignee, pick_assignee, ref_id
 from .config import MISSING_INFO_LABEL, AlertLabel, BridgeConfig, Difficulty, Estimate, Rule
 from .keywords import find_keywords
-from .notifier import ChatNotifier
-from .plane_client import PlaneClient
+from .notifier import Button, ChatNotifier
+from .plane_client import PlaneClient, PlaneError
 from .store import Store, Ticket
-from .triage import PRIORITY_ORDER, TriageModel, TriageResult, ticket_text, triage
+from .telegram import ticket_buttons
+from .triage import (
+    FORM_SIGNATURE,
+    PRIORITY_ORDER,
+    TELEGRAM_SIGNATURE,
+    TriageModel,
+    TriageResult,
+    ticket_text,
+    triage,
+)
 from .worktime import local
 
 logger = logging.getLogger(__name__)
 
-# marca los tickets que crea el propio servicio, para no clasificarlos como si fueran pedidos
+# marca los tickets y comentarios del propio servicio, para no tratarlos como si los hubiera escrito una persona
 OWN_SOURCE = "tickets-bridge"
 FORM_SOURCE = "tickets-formulario"
+TELEGRAM_SOURCE = "tickets-telegram"
+# de dónde vienen los pedidos que carga el servicio en nombre de alguien, y cómo se firman
+SIGNATURES = {FORM_SOURCE: FORM_SIGNATURE, TELEGRAM_SOURCE: TELEGRAM_SIGNATURE}
+
+# para que un comentario larguísimo no tape el chat
+MAX_COMMENT = 1000
 
 # cada cuánto vuelve a leer personas, etiquetas y estados: así toma los cambios sin reiniciar
 CONTEXT_SECONDS = 600
@@ -54,9 +70,13 @@ def _person_name(member: dict[str, Any]) -> str:
     return full_name or member.get("display_name") or member.get("email") or "Sin nombre"
 
 
+def _paragraphs(text: str) -> str:
+    return "".join(f"<p>{html.escape(line)}</p>" for line in text.splitlines() if line.strip())
+
+
 def requester_id(item: dict[str, Any]) -> str | None:
-    """quién pidió el ticket. en los del formulario, plane figura como autor a la cuenta del servicio."""
-    if item.get("external_source") == FORM_SOURCE:
+    """quién pidió el ticket. en los del formulario y telegram, plane pone como autor a la cuenta del servicio."""
+    if item.get("external_source") in SIGNATURES:
         found = re.search(r'entity_identifier="([0-9a-f-]{36})"', item.get("description_html") or "")
         if found:
             return found.group(1)
@@ -124,11 +144,13 @@ class TicketService:
         event = payload.get("event")
         action = payload.get("action")
         data = payload.get("data") or {}
-        if event != "issue":
+        if event not in ("issue", "issue_comment"):
             return "ignored"
         ctx = self.context()
         if str(data.get("project") or data.get("project_id")) != ctx.project_id:
             return "ignored: other project"
+        if event == "issue_comment":
+            return self._on_comment(data) if action in ("create", "created") else "ignored"
         if action in ("create", "created"):
             return self.on_ticket_created(str(data["id"]))
         if action in ("update", "updated"):
@@ -232,10 +254,10 @@ class TicketService:
         final_priority = changes.get("priority", current_priority)
         if self.config.comment_on_triage:
             comment = self._triage_comment(result, team.name, estimate, difficulty, assignee, should_assign, original)
-            self.plane.add_comment(ctx.project_id, item_id, comment)
+            self.comment(item_id, comment)
         if guide or solved:
             link = self.link(solved) if solved else ""
-            self.plane.add_comment(ctx.project_id, item_id, guidance.comment_html(guide, solved, link))
+            self.comment(item_id, guidance.comment_html(guide, solved, link))
         if questions:
             self._ask(item, questions)
 
@@ -254,6 +276,7 @@ class TicketService:
                 f"{f' · Dificultad: {difficulty.level}/5' if difficulty else ''} · Responsable: {who}"
                 f"{f' · Parece repetido de {self.short_ref(original)}' if original else ''}"
                 f"{guidance.chat_text(guide, solved, solved_ref)}",
+                ticket_buttons(item_id),
             )
         logger.info("Triaged %s -> team=%s priority=%s source=%s", item_id, result.team, final_priority, result.source)
         return "triaged"
@@ -293,8 +316,43 @@ class TicketService:
             added,
             f"👉 Ticket para {self._names(added)}: {self.ticket_ref(data)} {data.get('name', '')}\n"
             f"Prioridad: {PRIORITY_LABELS[data.get('priority') or 'none']}{f' · Lo asignó: {author}' if author else ''}",
+            ticket_buttons(str(data["id"])),
         )
         return "notified"
+
+    def _on_comment(self, data: dict[str, Any]) -> str:
+        if data.get("external_source") == OWN_SOURCE or "commented" not in self.config.notifications.notify_on:
+            return "ignored"
+        item = self.plane.get_work_item(self.context().project_id, ref_id(data["issue"]))
+        content = data.get("comment_html") or ""
+        mentioned = re.findall(r'entity_identifier="([0-9a-f-]{36})"', content)
+        return "notified" if self._notify_comment(item, ref_id(data["actor"]), content, mentioned) else "ignored"
+
+    def _notify_comment(self, item: dict[str, Any], author: str, content: str, mentioned: Iterable[str] = ()) -> bool:
+        """les avisa al responsable, a quien lo pidió y a los mencionados, menos a quien escribió."""
+        involved = [*(ref_id(i) for i in item.get("assignees") or []), requester_id(item), *mentioned]
+        people = [person for person in dict.fromkeys(involved) if person and person != author]
+        if not people or "commented" not in self.config.notifications.notify_on:
+            return False
+        text = self._comment_text(content)
+        self.notify(
+            people,
+            f"💬 {self.ticket_ref(item)} {item.get('name', '')}\n{self.name_of(author)} comentó:\n\n"
+            f"{text[:MAX_COMMENT]}{'…' if len(text) > MAX_COMMENT else ''}\n\n↩️ Para contestar, respondé a este mensaje.",
+            only_private=True,
+        )
+        return True
+
+    def _comment_text(self, content: str) -> str:
+        """el comentario sin html, con un renglón por párrafo y los nombres de los mencionados."""
+        names = re.sub(
+            r'<mention-component[^>]*entity_identifier="([^"]*)"[^>]*>',
+            lambda found: html.escape(f"@{self.name_of(found[1])}"),
+            content,
+        )
+        lines = re.sub(r"<br\s*/?>|</(?:p|li|h\d|blockquote|pre)>", "\n", names)
+        text = html.unescape(re.sub(r"<[^>]+>", "", lines))
+        return re.sub(r"\s*\n\s*", "\n", text).strip() or "(una imagen o un archivo)"
 
     def _on_labels_changed(self, data: dict[str, Any]) -> str:
         """anota si una persona cambió el equipo o el tipo que había puesto el servicio."""
@@ -332,16 +390,34 @@ class TicketService:
 
     # -- auxiliares ----------------------------------------------------------------
 
-    def notify(self, people: Iterable[str], text: str) -> None:
-        """le avisa a cada persona (ids) en su chat privado. si no tiene, o no hay nadie, va al chat general."""
+    def private_chats(self) -> dict[str, str]:
+        """el chat de telegram de cada persona (id) que lo conectó."""
         user_ids = self.context().user_ids_by_email
-        chats = {
-            user_ids.get(member.email.lower()): member.telegram_chat_id
+        return {
+            user_ids[member.email.lower()]: member.telegram_chat_id
             for team in self.config.teams
             for member in team.members
-            if member.telegram_chat_id
+            if member.telegram_chat_id and member.email.lower() in user_ids
         }
-        self.notifier.send(text, [chats.get(user_id, "") for user_id in people])
+
+    def person_of_chat(self, chat_id: str) -> str | None:
+        return next((person for person, chat in self.private_chats().items() if chat == chat_id), None)
+
+    def notify(
+        self, people: Iterable[str], text: str, buttons: Sequence[Button] = (), only_private: bool = False
+    ) -> None:
+        """le avisa a cada persona (ids) en su chat privado. si no tiene, o no hay nadie, va al chat general.
+
+        con ``only_private``, al general no va nunca.
+        """
+        chats = self.private_chats()
+        self.notifier.send(text, [chats.get(user_id, "") for user_id in people], buttons, only_private)
+
+    def comment(self, item_id: str, comment_html: str) -> None:
+        self.plane.add_comment(self.context().project_id, item_id, comment_html, OWN_SOURCE)
+
+    def name_of(self, person: str) -> str:
+        return self.context().people.get(person, "Alguien")
 
     def _names(self, people: Iterable[str]) -> str:
         names = self.context().people
@@ -372,13 +448,76 @@ class TicketService:
         if kept != labels:
             self.plane.update_work_item(ctx.project_id, str(item["id"]), {"labels": kept})
 
+    # -- lo que hace una persona sin entrar a plane --------------------------------
+
+    def create_request(self, person: str, title: str, details: str, source: str, **fields: Any) -> dict[str, Any]:
+        """crea un ticket en nombre de alguien (id). después llega el aviso de plane y se clasifica como cualquiera."""
+        payload = {
+            "name": title,
+            "description_html": f"{_paragraphs(details)}<p>{SIGNATURES[source]} {mention(person)}</p>",
+            "external_source": source,
+            **fields,
+        }
+        return self.plane.create_work_item(self.context().project_id, payload)
+
+    def create_from_telegram(self, person: str, title: str, details: str, message_id: str) -> dict[str, str]:
+        try:
+            item = self.create_request(person, title, details, TELEGRAM_SOURCE, external_id=message_id)
+        except PlaneError as exc:
+            if exc.status_code != 409:
+                raise
+            # ya se había creado con ese mismo mensaje
+            item = self.plane.get_work_item(self.context().project_id, str(json.loads(exc.body)["id"]))
+        return self.created(item)
+
+    def take(self, item_id: str, person: str) -> tuple[str, bool]:
+        """le da el ticket a la persona y lo pone en curso. devuelve qué pasó y si sigue abierto."""
+        item = self.plane.get_work_item(self.context().project_id, item_id)
+        ref = self.created(item)["ref"]
+        if self.state_group(item) not in OPEN_GROUPS:
+            return f"{ref} ya estaba cerrado", False
+        changes: dict[str, Any] = {}
+        if person not in map(ref_id, item.get("assignees") or []):
+            changes["assignees"] = [person]
+        started = self._first_state("started")
+        if started and self.state_group(item) in WAITING_GROUPS:
+            changes["state"] = started
+        if not changes:
+            return f"{ref} ya era tuyo y está en curso", True
+        self._change_for(item_id, person, changes, "tomó este ticket")
+        return f"{ref} tomado y en curso", True
+
+    def finish(self, item_id: str, person: str) -> str:
+        item = self.plane.get_work_item(self.context().project_id, item_id)
+        ref = self.created(item)["ref"]
+        if self.state_group(item) not in OPEN_GROUPS:
+            return f"{ref} ya estaba cerrado"
+        self._change_for(item_id, person, {"state": self._first_state("completed")}, "terminó este ticket")
+        return f"{ref} terminado"
+
+    def _change_for(self, item_id: str, person: str, changes: dict[str, Any], done: str) -> None:
+        self.plane.update_work_item(self.context().project_id, item_id, changes)
+        # en la actividad de plane figura la cuenta del servicio, así que se anota quién fue
+        self.comment(item_id, f"<p>{html.escape(self.name_of(person))} {done} desde Telegram.</p>")
+
+    def _first_state(self, group: str) -> str | None:
+        return next((state_id for state_id, found in self.context().state_groups.items() if found == group), None)
+
+    def comment_as(self, person: str, ref: str, text: str) -> None:
+        """agrega un comentario en nombre de alguien (id) y les avisa a los demás."""
+        item = self.plane.get_by_ref(ref)
+        content = _paragraphs(text)
+        signature = f"<p><strong>{html.escape(self.name_of(person))}</strong> (desde Telegram):</p>"
+        self.comment(str(item["id"]), signature + content)
+        self._notify_comment(item, person, content)
+
     def create_own_ticket(
         self, name: str, description_html: str, people: list[str], closed: bool = False, **fields: Any
     ) -> str:
         """crea un ticket del propio servicio y les avisa a ``people`` (ids)."""
         ctx = self.context()
         payload = {"name": name, "description_html": description_html, "external_source": OWN_SOURCE, **fields}
-        done = next((state_id for state_id, group in ctx.state_groups.items() if group == "completed"), None)
+        done = self._first_state("completed")
         if closed and done:
             # nace terminado para no contar como trabajo pendiente
             payload["state"] = done
@@ -466,8 +605,7 @@ class TicketService:
         who = requester_id(item)
         greeting = f"{mention(who)} para" if who else "Para"
         asks = "".join(f"<li>{html.escape(question)}</li>" for question in questions)
-        self.plane.add_comment(
-            self.context().project_id,
+        self.comment(
             str(item["id"]),
             f"<p>{greeting} resolverlo más rápido, ¿podés contestar esto en un comentario?</p><ul>{asks}</ul>",
         )
