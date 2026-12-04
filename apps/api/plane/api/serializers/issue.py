@@ -601,6 +601,32 @@ class IssueRelationCreateSerializer(serializers.Serializer):
         return value
 
 
+class WorkItemDependencyCreateSerializer(serializers.Serializer):
+    """Serializer for creating work item dependency relations."""
+
+    DEPENDENCY_TYPE_CHOICES = [
+        ("blocking", "Blocking"),
+        ("blocked_by", "Blocked By"),
+        ("start_before", "Start Before"),
+        ("start_after", "Start After"),
+        ("finish_before", "Finish Before"),
+        ("finish_after", "Finish After"),
+    ]
+
+    relation_type = serializers.ChoiceField(
+        choices=DEPENDENCY_TYPE_CHOICES,
+        required=True,
+        help_text="Dependency direction from the perspective of this work item",
+    )
+    work_item_ids = serializers.ListField(
+        child=serializers.UUIDField(),
+        required=True,
+        min_length=1,
+        max_length=100,
+        help_text="Array of work item IDs to create dependencies with (1 to 100)",
+    )
+
+
 class IssueRelationRemoveSerializer(serializers.Serializer):
     """
     Serializer for removing issue relations.
