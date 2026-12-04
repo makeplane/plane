@@ -66,7 +66,6 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
         if data.due:
             payload["target_date"] = data.due.isoformat()
         item = service.plane.create_work_item(ctx.project_id, payload)
-        ref = f"{service.config.project.identifier}-{item['sequence_id']}"
-        return {"ref": ref, "url": f"{service.plane_web_url}/{service.config.workspace_slug}/browse/{ref}/"}
+        return service.created(item)
 
     return routes

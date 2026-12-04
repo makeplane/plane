@@ -129,6 +129,10 @@ class FakePlane:
         if obj_id is None:
             if method == "GET":
                 return self._paginate(request, self.items[pid])
+            external = (body.get("external_source"), body.get("external_id"))
+            same = [i for i in self.items[pid] if (i.get("external_source"), i.get("external_id")) == external]
+            if all(external) and same:
+                return httpx.Response(409, json={"error": "already exists", "id": same[0]["id"]})
             return httpx.Response(201, json=self.add_item(pid, **body))
         item = next(i for i in self.items[pid] if i["id"] == obj_id)
         if method == "PATCH":

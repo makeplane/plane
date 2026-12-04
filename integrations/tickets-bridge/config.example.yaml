@@ -304,3 +304,16 @@ learning:
 # formulario para pedir algo sin entrar a Plane: http://servidor:8090/
 form:
   title: ¿Qué necesitás?
+
+# otros sistemas que pueden crear tickets mandando un aviso (webhook) a
+# http://servidor:8090/webhooks/entrada/<name>. Para sumar uno, sacale el # a este ejemplo y
+# poné su clave en .env (INBOUND_TIENDA_KEY). En los textos, {pedido.numero} es un dato del aviso.
+inbound: []
+#  - name: tienda
+#    title: "Pago rechazado en el pedido {pedido.numero}"
+#    description: |
+#      Cliente: {pedido.cliente}
+#      Motivo: {motivo}
+#    external_id: "{pedido.numero}" # si llega dos veces, se crea un solo ticket
+#    when: { estado: [rechazado, vencido] } # los demás avisos se ignoran
+#    priority: high # opcional: sin esto la deciden las reglas

@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 
-from . import form, jobs
+from . import form, inbound, jobs
 from .config import Settings, load_config
 from .notifier import ChatNotifier
 from .plane_client import PlaneClient
@@ -68,6 +68,7 @@ def create_app(service: TicketService | None = None, settings: Settings | None =
     # sin las páginas de documentación: este puerto lo ve toda la oficina
     app = FastAPI(title="Tickets bridge", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.include_router(form.router(get_service))
+    app.include_router(inbound.router(get_service, settings))
 
     def process(payload: dict) -> None:
         try:

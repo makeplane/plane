@@ -12,6 +12,7 @@ palabra clave y avisos. las claves secretas vienen de variables de entorno.
 from __future__ import annotations
 
 import os
+import re
 from datetime import date, time
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -29,6 +30,15 @@ def _clock(value: Any) -> Any:
 
 
 ClockTime = Annotated[time, BeforeValidator(_clock)]
+
+
+def plain_text(value: Any) -> str:
+    """un valor simple como texto, escrito igual que en json: true y no True."""
+    return str(value).lower() if isinstance(value, bool) else str(value)
+
+
+def _text_list(value: Any) -> Any:
+    return [plain_text(v) for v in (value if isinstance(value, list) else [value])]
 
 
 class Absence(BaseModel):
@@ -241,6 +251,26 @@ class FormConfig(BaseModel):
     title: str = "¿Qué necesitás?"
 
 
+class InboundSource(BaseModel):
+    """un sistema que puede crear tickets mandando un aviso (webhook) a /webhooks/entrada/<name>.
+
+    en los textos, {pedido.numero} se reemplaza por ese dato del aviso.
+    """
+
+    # un "when" mal escrito dejaría pasar todos los avisos, así que una clave desconocida es un error
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    title: str = Field(min_length=1)
+    description: str = ""
+    # lo que identifica al aviso en el otro sistema: si llega dos veces, se crea un solo ticket
+    external_id: str = Field(pattern=r"\{[\w.-]+\}")
+    # solo crea el ticket si cada dato tiene alguno de estos valores
+    when: dict[str, Annotated[list[str], BeforeValidator(_text_list)]] = Field(default_factory=dict)
+    # sin esto, la prioridad la deciden las reglas
+    priority: Priority | None = None
+
+
 class AIConfig(BaseModel):
     enabled: bool = True
     model: str = "claude-opus-5-5"
@@ -275,6 +305,7 @@ class BridgeConfig(BaseModel):
     weekly_report: WeeklyReport | None = None
     learning: Learning | None = None
     form: FormConfig | None = None
+    inbound: list[InboundSource] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_references(self) -> BridgeConfig:
@@ -284,6 +315,8 @@ class BridgeConfig(BaseModel):
             raise ValueError("team keys must be unique")
         if self.default_team not in team_keys:
             raise ValueError(f"default_team '{self.default_team}' is not a team key")
+        if len({s.name for s in self.inbound}) != len(self.inbound):
+            raise ValueError("inbound names must be unique")
         for rule in self.rules:
             if rule.team and rule.team not in team_keys:
                 raise ValueError(f"rule references unknown team '{rule.team}'")
@@ -339,6 +372,8 @@ class Settings(BaseModel):
     plane_api_key: str
     webhook_secret: str = ""
     chat_webhook_url: str = ""
+    # la clave de cada sistema que puede crear tickets, por nombre
+    inbound_keys: dict[str, str] = Field(default_factory=dict)
     config_path: str = "config.yaml"
     # la memoria del servicio: qué decidió en cada ticket y qué palabras aprendió
     db_path: str = "bridge.db"
@@ -350,6 +385,12 @@ class Settings(BaseModel):
             plane_api_key=os.environ.get("PLANE_API_KEY", ""),
             webhook_secret=os.environ.get("PLANE_WEBHOOK_SECRET", ""),
             chat_webhook_url=os.environ.get("CHAT_WEBHOOK_URL", ""),
+            # INBOUND_MI_TIENDA_KEY es la clave de la entrada "mi-tienda"
+            inbound_keys={
+                match[1].lower().replace("_", "-"): value
+                for variable, value in os.environ.items()
+                if value and (match := re.fullmatch(r"INBOUND_(\w+)_KEY", variable))
+            },
             config_path=os.environ.get("BRIDGE_CONFIG", "config.yaml"),
             db_path=os.environ.get("BRIDGE_DB", "bridge.db"),
         )

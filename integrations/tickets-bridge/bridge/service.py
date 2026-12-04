@@ -437,6 +437,11 @@ class TicketService:
             ref += f" ({self.plane_web_url}/{self.config.workspace_slug}/browse/{ref}/)"
         return ref
 
+    def created(self, item: dict[str, Any]) -> dict[str, str]:
+        """el número y el link de un ticket recién creado, para responderle a quien lo pidió."""
+        ref = f"{self.config.project.identifier}-{item['sequence_id']}"
+        return {"ref": ref, "url": f"{self.plane_web_url}/{self.config.workspace_slug}/browse/{ref}/"}
+
     def short_ref(self, ticket: Ticket) -> str:
         return f"{self.config.project.identifier}-{ticket.sequence_id}"
 
