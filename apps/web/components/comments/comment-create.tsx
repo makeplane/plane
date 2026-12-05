@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useForm, Controller } from "react-hook-form";
 // plane imports
@@ -21,27 +21,32 @@ import { IssueCommentToolbar } from "@/components/editor/lite-text/toolbar";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 // services
 import { FileService } from "@/services/file.service";
+import { createCommentDraft } from "./comment-draft";
 
 type TCommentCreate = {
   entityId: string;
   workspaceSlug: string;
   activityOperations: TCommentsOperations;
   projectId?: string;
+  draftKey?: string;
   onSubmitCallback?: (elementId: string) => void;
 };
 
 // services
 const fileService = new FileService();
+const EMPTY_COMMENT = "<p></p>";
 
 export const CommentCreate = observer(function CommentCreate(props: TCommentCreate) {
-  const { workspaceSlug, entityId, activityOperations, projectId, onSubmitCallback } = props;
+  const { workspaceSlug, entityId, activityOperations, projectId, onSubmitCallback, draftKey } = props;
   // translation
   const { t } = useTranslation();
   // states
-  const [uploadedAssetIds, setUploadedAssetIds] = useState<string[]>([]);
+  const [draft] = useState(() => (draftKey ? createCommentDraft(draftKey) : undefined));
   const [isEditorReady, setIsEditorReady] = useState(false);
   // refs
   const editorRef = useRef<EditorRefApi>(null);
+  const uploadedAssetIds = useRef(draft?.initial?.assetIds ?? []);
+  const posting = useRef(false);
   // store hooks
   const workspaceStore = useWorkspace();
   // derived values
@@ -49,39 +54,79 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
   // form info
   const {
     handleSubmit,
+    getValues,
     control,
     watch,
     formState: { isSubmitting },
     reset,
   } = useForm<Partial<TIssueComment>>({
     defaultValues: {
-      comment_html: "<p></p>",
+      comment_html: draft?.initial?.html ?? EMPTY_COMMENT,
     },
   });
 
+  useEffect(() => {
+    if (!draft) return;
+    const flushWhenHidden = () => {
+      if (document.visibilityState === "hidden") draft.flush();
+    };
+    window.addEventListener("pagehide", draft.flush);
+    document.addEventListener("visibilitychange", flushWhenHidden);
+    return () => {
+      window.removeEventListener("pagehide", draft.flush);
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+      draft.flush();
+    };
+  }, [draft]);
+
+  const saveDraft = (html: string) => {
+    if (isCommentEmpty(html)) {
+      draft?.clear();
+    } else {
+      draft?.save({ html, assetIds: uploadedAssetIds.current });
+    }
+  };
+
   const onSubmit = async (formData: Partial<TIssueComment>) => {
+    if (posting.current || isCommentEmpty(formData.comment_html) || !editorRef.current?.isEditorReadyToDiscard())
+      return;
+    posting.current = true;
+    draft?.flush();
+    const assetIds = uploadedAssetIds.current;
     try {
       const comment = await activityOperations.createComment(formData);
-      if (comment?.id) onSubmitCallback?.(comment.id);
-      if (uploadedAssetIds.length > 0) {
+      if (!comment?.id) return;
+
+      const currentHTML = getValues("comment_html");
+      if (currentHTML === formData.comment_html) {
+        draft?.clear();
+        uploadedAssetIds.current = [];
+        reset({ comment_html: EMPTY_COMMENT });
+        editorRef.current?.clearEditor();
+      } else if (assetIds.length > 0) {
+        // Keep edits made while the request was in flight, excluding assets on the posted comment.
+        uploadedAssetIds.current = uploadedAssetIds.current.filter((id) => !assetIds.includes(id));
+        if (currentHTML && !isCommentEmpty(currentHTML)) {
+          draft?.updateIfCurrent({ html: currentHTML, assetIds: uploadedAssetIds.current });
+        }
+      }
+
+      onSubmitCallback?.(comment.id);
+      if (assetIds.length > 0) {
         if (projectId) {
-          await fileService.updateBulkProjectAssetsUploadStatus(workspaceSlug, projectId.toString(), entityId, {
-            asset_ids: uploadedAssetIds,
+          await fileService.updateBulkProjectAssetsUploadStatus(workspaceSlug, projectId, comment.id, {
+            asset_ids: assetIds,
           });
         } else {
-          await fileService.updateBulkWorkspaceAssetsUploadStatus(workspaceSlug, entityId, {
-            asset_ids: uploadedAssetIds,
+          await fileService.updateBulkWorkspaceAssetsUploadStatus(workspaceSlug, comment.id, {
+            asset_ids: assetIds,
           });
         }
-        setUploadedAssetIds([]);
       }
     } catch (error) {
       console.error(error);
     } finally {
-      reset({
-        comment_html: "<p></p>",
-      });
-      editorRef.current?.clearEditor();
+      posting.current = false;
     }
   };
 
@@ -90,21 +135,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
   const canSubmit = !isEmpty && isEditorReady && !!editorRef.current?.isEditorReadyToDiscard();
 
   return (
-    <div
-      className="sticky bottom-0 z-[4] bg-surface-1 sm:static"
-      onKeyDown={(e) => {
-        if (
-          e.key === "Enter" &&
-          !e.shiftKey &&
-          !e.ctrlKey &&
-          !e.metaKey &&
-          !isEmpty &&
-          !isSubmitting &&
-          editorRef.current?.isEditorReadyToDiscard()
-        )
-          handleSubmit(onSubmit)(e);
-      }}
-    >
+    <div className="sticky bottom-0 z-[4] bg-surface-1 sm:static">
       <Controller
         name="access"
         control={control}
@@ -143,28 +174,27 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
                     editable
                     workspaceId={workspaceId}
                     id={"add_comment_" + entityId}
-                    value={"<p></p>"}
+                    value={null}
                     workspaceSlug={workspaceSlug}
                     projectId={projectId}
-                    onEnterKeyPress={(e) => {
-                      if (!isEmpty && !isSubmitting) {
-                        handleSubmit(onSubmit)(e);
-                      }
-                    }}
+                    onEnterKeyPress={() => void handleSubmit(onSubmit)()}
                     ref={editorRef}
                     handleEditorReady={setIsEditorReady}
-                    initialValue={value ?? "<p></p>"}
+                    initialValue={value ?? EMPTY_COMMENT}
                     containerClassName="min-h-min max-h-[200px] overflow-y-auto overscroll-contain"
-                    onChange={(comment_json, comment_html) => onChange(comment_html)}
+                    onChange={(_json, html) => {
+                      onChange(html);
+                      saveDraft(html);
+                    }}
                     isSubmitting={isSubmitting}
                     uploadFile={async (blockId, file) => {
                       const { asset_id } = await activityOperations.uploadCommentAsset(blockId, file);
-                      setUploadedAssetIds((prev) => [...prev, asset_id]);
+                      uploadedAssetIds.current = [...uploadedAssetIds.current, asset_id];
                       return asset_id;
                     }}
                     duplicateFile={async (assetId: string) => {
                       const { asset_id } = await activityOperations.duplicateCommentAsset(assetId);
-                      setUploadedAssetIds((prev) => [...prev, asset_id]);
+                      uploadedAssetIds.current = [...uploadedAssetIds.current, asset_id];
                       return asset_id;
                     }}
                     variant="none"
