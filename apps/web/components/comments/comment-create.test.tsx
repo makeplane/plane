@@ -207,6 +207,66 @@ describe("unsent work item comments", () => {
     expect(editor().value).toBe(nextDraft);
   });
 
+  it("blocks a duplicate post after remount and clears the submitted draft on success", async () => {
+    let finish: ((result: { id: string }) => void) | undefined;
+    const pending = new Promise<{ id: string }>((resolve) => {
+      finish = resolve;
+    });
+    const createComment = vi.fn<TCommentsOperations["createComment"]>().mockReturnValue(pending);
+    const first = mountComposer(createComment);
+    typeComment("<p>Posting</p>");
+    await postComment();
+    first.unmount();
+
+    mountComposer(createComment);
+    expect(editor().value).toBe("<p>Posting</p>");
+    await postComment();
+    expect(createComment).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finish?.({ id: "posted" });
+    });
+    expect(editor().value).toBe("<p></p>");
+    expect(window.localStorage.getItem(DRAFT_KEY)).toBeNull();
+  });
+
+  it("keeps edits in a replacement composer without retaining the posted upload IDs", async () => {
+    window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ html: "<p>First</p>", assetIds: ["posted-upload"] }));
+    let finish: ((result: { id: string }) => void) | undefined;
+    const pending = new Promise<{ id: string }>((resolve) => {
+      finish = resolve;
+    });
+    const first = mountComposer(() => pending);
+    await postComment();
+    first.unmount();
+
+    const replacement = mountComposer();
+    typeComment("<p>Later edit</p>");
+    await act(async () => {
+      finish?.({ id: "posted" });
+    });
+
+    expect(editor().value).toBe("<p>Later edit</p>");
+    replacement.unmount();
+    expect(window.localStorage.getItem(DRAFT_KEY)).toBe(JSON.stringify({ html: "<p>Later edit</p>", assetIds: [] }));
+  });
+
+  it("retries a failed storage write when leaving", () => {
+    vi.useFakeTimers();
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
+      throw new DOMException("Storage unavailable");
+    });
+    const view = mountComposer();
+    typeComment("<p>Persist after storage recovers</p>");
+    vi.advanceTimersByTime(400);
+    expect(setItem).toHaveBeenCalledTimes(1);
+    view.unmount();
+
+    mountComposer();
+    expect(editor().value).toBe("<p>Persist after storage recovers</p>");
+    expect(window.localStorage.getItem(DRAFT_KEY)).toContain("Persist after storage recovers");
+  });
+
   it("allows posting when local storage is unavailable", async () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new DOMException("Storage blocked");

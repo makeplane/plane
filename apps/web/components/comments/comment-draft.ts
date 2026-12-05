@@ -14,6 +14,9 @@ type CommentDraft = {
 
 // A replacement composer can render before the previous composer's cleanup flushes.
 const pendingDrafts = new Map<string, CommentDraft>();
+const posting = new Set<string>();
+type SubmissionListener = (isPosting: boolean, submitted?: CommentDraft) => void;
+const listeners = new Map<string, Set<SubmissionListener>>();
 
 export function createCommentDraft(key: string) {
   let lastSaved: string | undefined;
@@ -44,31 +47,54 @@ export function createCommentDraft(key: string) {
     lastSaved = serialized;
   };
 
-  let queued: CommentDraft | undefined;
-  const save = debounce(
-    (draft: CommentDraft) => {
-      if (pendingDrafts.get(key) !== draft) return;
-      pendingDrafts.delete(key);
+  let queued = pendingDrafts.get(key);
+  const persist = () => {
+    const draft = pendingDrafts.get(key);
+    if (draft && draft === queued) {
       try {
         write(draft);
+        pendingDrafts.delete(key);
       } catch {
         // The editor still holds the draft when storage is unavailable or full.
       }
-    },
-    350,
-    { maxWait: 1000 }
-  );
+    }
+  };
+  const save = debounce(persist, 350, { maxWait: 1000 });
+  const flush = () => {
+    save.cancel();
+    persist();
+  };
 
   return {
     initial,
     save: (draft: CommentDraft) => {
       queued = draft;
       pendingDrafts.set(key, draft);
-      save(draft);
+      save();
     },
-    flush: () => void save.flush(),
+    flush,
+    isPosting: () => posting.has(key),
+    subscribe: (listener: SubmissionListener) => {
+      const subscribers = listeners.get(key) ?? new Set<SubmissionListener>();
+      listeners.set(key, subscribers);
+      subscribers.add(listener);
+      listener(posting.has(key));
+      return () => {
+        subscribers.delete(listener);
+        if (!subscribers.size) listeners.delete(key);
+      };
+    },
+    beginSubmission: () => {
+      if (posting.has(key)) return;
+      posting.add(key);
+      listeners.get(key)?.forEach((listener) => listener(true));
+      return (submitted?: CommentDraft) => {
+        posting.delete(key);
+        listeners.get(key)?.forEach((listener) => listener(false, submitted));
+      };
+    },
     updateIfCurrent: (draft: CommentDraft) => {
-      save.flush();
+      flush();
       try {
         if (!pendingDrafts.has(key) && storage.get(key) === lastSaved) write(draft);
       } catch {

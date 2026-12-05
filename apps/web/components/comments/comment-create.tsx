@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useForm, Controller } from "react-hook-form";
 // plane imports
@@ -43,6 +43,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
   // states
   const [draft] = useState(() => (draftKey ? createCommentDraft(draftKey) : undefined));
   const [isEditorReady, setIsEditorReady] = useState(false);
+  const [isPostingDraft, setIsPostingDraft] = useState(() => draft?.isPosting() ?? false);
   // refs
   const editorRef = useRef<EditorRefApi>(null);
   const uploadedAssetIds = useRef(draft?.initial?.assetIds ?? []);
@@ -57,7 +58,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
     getValues,
     control,
     watch,
-    formState: { isSubmitting },
+    formState: { isSubmitting: isSubmittingForm },
     reset,
   } = useForm<Partial<TIssueComment>>({
     defaultValues: {
@@ -87,29 +88,47 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
     }
   };
 
-  const onSubmit = async (formData: Partial<TIssueComment>) => {
-    if (posting.current || isCommentEmpty(formData.comment_html) || !editorRef.current?.isEditorReadyToDiscard())
-      return;
-    posting.current = true;
-    draft?.flush();
-    const assetIds = uploadedAssetIds.current;
-    try {
-      const comment = await activityOperations.createComment(formData);
-      if (!comment?.id) return;
-
+  const reconcilePostedComment = useCallback(
+    (html: string, assetIds: string[]) => {
       const currentHTML = getValues("comment_html");
-      if (currentHTML === formData.comment_html) {
+      if (currentHTML === html) {
         draft?.clear();
         uploadedAssetIds.current = [];
         reset({ comment_html: EMPTY_COMMENT });
         editorRef.current?.clearEditor();
       } else if (assetIds.length > 0) {
-        // Keep edits made while the request was in flight, excluding assets on the posted comment.
         uploadedAssetIds.current = uploadedAssetIds.current.filter((id) => !assetIds.includes(id));
         if (currentHTML && !isCommentEmpty(currentHTML)) {
           draft?.updateIfCurrent({ html: currentHTML, assetIds: uploadedAssetIds.current });
         }
       }
+    },
+    [draft, getValues, reset]
+  );
+
+  useLayoutEffect(
+    () =>
+      draft?.subscribe((pending, submitted) => {
+        setIsPostingDraft(pending);
+        if (submitted) reconcilePostedComment(submitted.html, submitted.assetIds);
+      }),
+    [draft, reconcilePostedComment]
+  );
+
+  const onSubmit = async (formData: Partial<TIssueComment>) => {
+    const html = formData.comment_html;
+    if (!html || posting.current || isCommentEmpty(html) || !editorRef.current?.isEditorReadyToDiscard()) return;
+    const finish = draft?.beginSubmission();
+    if (draft && !finish) return;
+
+    posting.current = true;
+    draft?.flush();
+    const assetIds = uploadedAssetIds.current;
+    let submitted = false;
+    try {
+      const comment = await activityOperations.createComment(formData);
+      if (!comment?.id) return;
+      submitted = true;
 
       onSubmitCallback?.(comment.id);
       if (assetIds.length > 0) {
@@ -127,9 +146,17 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
       console.error(error);
     } finally {
       posting.current = false;
+      if (submitted) {
+        // The submitting composer may already be unmounted. Its storage snapshot still
+        // guards deletion, and the listeners reconcile any currently mounted replacements.
+        if (draft && getValues("comment_html") === html) draft.clear();
+        if (!draft) reconcilePostedComment(html, assetIds);
+      }
+      finish?.(submitted ? { html, assetIds } : undefined);
     }
   };
 
+  const isSubmitting = isSubmittingForm || isPostingDraft;
   const commentHTML = watch("comment_html");
   const isEmpty = isCommentEmpty(commentHTML ?? undefined);
   const canSubmit = !isEmpty && isEditorReady && !!editorRef.current?.isEditorReadyToDiscard();
