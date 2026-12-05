@@ -57,6 +57,8 @@ export const IssueAttachmentsDetail = observer(function IssueAttachmentsDetail(p
 
   if (!attachment) return <></>;
 
+  const uploadedAt = renderFormattedDate(new Date(attachment.created_at), "MMM dd, yyyy, HH:mm");
+
   return (
     <>
       {isDeleteIssueAttachmentModalOpen && (
@@ -79,18 +81,17 @@ export const IssueAttachmentsDetail = observer(function IssueAttachmentsDetail(p
             <Tooltip label={fileName} layout="stacked" disabled={isMobile}>
               <span className="truncate text-body-xs-medium text-primary">{fileName}</span>
             </Tooltip>
-            <div className="flex items-center gap-2 text-caption-sm-regular text-tertiary">
+            <div className="flex flex-wrap items-center gap-x-2 text-caption-sm-regular text-tertiary">
               <span>{fileExtension.toUpperCase()}</span>
               <span>{convertBytesToSize(attachment.attributes.size)}</span>
+              <time dateTime={attachment.created_at}>{uploadedAt}</time>
             </div>
           </div>
         </Link>
 
         <div className="flex shrink-0 items-center gap-1">
           <Tooltip
-            label={`${
-              getUserDetails(attachment.updated_by)?.display_name ?? ""
-            } uploaded on ${renderFormattedDate(attachment.updated_at)}`}
+            label={`${getUserDetails(attachment.created_by)?.display_name ?? ""} uploaded on ${uploadedAt}`}
             layout="stacked"
             disabled={isMobile}
           >
