@@ -152,8 +152,10 @@ REST_FRAMEWORK = {
 }
 
 # Number of reverse proxies in front of the API. DRF throttles use it to pick the
-# client IP from X-Forwarded-For. Unset keeps DRF's default (None).
+# client IP from X-Forwarded-For. It defaults to 1 (the bundled proxy): DRF's own
+# default (None) keys on the whole header, which the client controls.
 _num_proxies_raw = os.environ.get("NUM_PROXIES", "").strip()
+REST_FRAMEWORK["NUM_PROXIES"] = 1
 if _num_proxies_raw.isdecimal() and len(_num_proxies_raw) <= 3:
     REST_FRAMEWORK["NUM_PROXIES"] = int(_num_proxies_raw)
 elif _num_proxies_raw:
@@ -186,15 +188,36 @@ TEMPLATES = [
 ]
 
 
+def _cors_settings(cors_allowed_origins, base_urls):
+    """
+    Returns (CORS_ALLOWED_ORIGINS, CORS_ALLOW_ALL_ORIGINS, CORS_ALLOW_CREDENTIALS).
+
+    The configured CORS origins are used as they are. Without any, the allowed
+    origins are those of the instance's own base URLs that are set and valid.
+    Only when there are none of those either is every origin allowed, and then
+    without credentials.
+    """
+    origins = list(cors_allowed_origins)
+    if not origins:
+        for base_url in base_urls:
+            try:
+                parsed_url = urlparse((base_url or "").strip())
+            except ValueError:
+                continue
+            origin = f"{parsed_url.scheme}://{parsed_url.netloc}".lower()
+            if parsed_url.scheme and parsed_url.netloc and origin not in origins:
+                origins.append(origin)
+    return origins, not origins, bool(origins)
+
+
 # CORS Settings
-CORS_ALLOW_CREDENTIALS = True
 cors_origins_raw = os.environ.get("CORS_ALLOWED_ORIGINS", "")
 # filter out empty strings
 cors_allowed_origins = [origin.strip() for origin in cors_origins_raw.split(",") if origin.strip()]
-if cors_allowed_origins:
-    CORS_ALLOWED_ORIGINS = cors_allowed_origins
-else:
-    CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOWED_ORIGINS, CORS_ALLOW_ALL_ORIGINS, CORS_ALLOW_CREDENTIALS = _cors_settings(
+    cors_allowed_origins,
+    [os.environ.get(name) for name in ("WEB_URL", "APP_BASE_URL", "ADMIN_BASE_URL", "SPACE_BASE_URL", "LIVE_BASE_URL")],
+)
 
 CORS_ALLOW_HEADERS = [*default_headers, "X-API-Key"]
 
@@ -465,6 +488,8 @@ if LIVE_BASE_URL and not is_valid_url(LIVE_BASE_URL):
 LIVE_BASE_PATH = os.environ.get("LIVE_BASE_PATH", "/live/")
 
 LIVE_URL = urljoin(LIVE_BASE_URL, LIVE_BASE_PATH) if LIVE_BASE_URL else None
+# Shared secret for server-to-server calls to the live server
+LIVE_SERVER_SECRET_KEY = os.environ.get("LIVE_SERVER_SECRET_KEY")
 
 # WEB URL
 WEB_URL = os.environ.get("WEB_URL")

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Unit tests for the optional NUM_PROXIES setting."""
+"""Unit tests for the NUM_PROXIES setting."""
 
 import importlib
 
@@ -30,9 +30,9 @@ def load_rest_framework(monkeypatch):
 @pytest.mark.unit
 class TestNumProxiesSetting:
     @pytest.mark.parametrize("value", [None, "", "abc", "-1", "9" * 5000])
-    def test_unset_or_invalid_keeps_drf_default(self, load_rest_framework, value):
-        assert "NUM_PROXIES" not in load_rest_framework(value)
+    def test_unset_or_invalid_defaults_to_one_proxy(self, load_rest_framework, value):
+        assert load_rest_framework(value)["NUM_PROXIES"] == 1
 
-    @pytest.mark.parametrize("value, expected", [("1", 1), ("0", 0)])
+    @pytest.mark.parametrize("value, expected", [("2", 2), ("0", 0)])
     def test_non_negative_integer_is_applied(self, load_rest_framework, value, expected):
         assert load_rest_framework(value)["NUM_PROXIES"] == expected

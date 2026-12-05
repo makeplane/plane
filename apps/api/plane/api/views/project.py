@@ -31,6 +31,7 @@ from plane.db.models import (
     State,
     DEFAULT_STATES,
     Workspace,
+    WorkspaceMember,
     UserFavorite,
     Label,
     Issue,
@@ -50,6 +51,7 @@ from plane.api.serializers import (
     ProjectUpdateSerializer,
 )
 from plane.app.permissions import (
+    ROLE,
     ProjectArchiveUnarchivePermission,
     ProjectBasePermission,
     WorkSpaceAdminPermission,
@@ -78,6 +80,13 @@ from plane.utils.openapi import (
 )
 
 
+def has_workspace_role(user, **role):
+    """Exists(): the user is an active member of the project's workspace with a role matching the lookup."""
+    return Exists(
+        WorkspaceMember.objects.filter(workspace_id=OuterRef("workspace_id"), member=user, is_active=True, **role)
+    )
+
+
 class ProjectListCreateAPIEndpoint(BaseAPIView):
     """Project List and Create Endpoint"""
 
@@ -95,7 +104,8 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
                     project_projectmember__member=self.request.user,
                     project_projectmember__is_active=True,
                 )
-                | Q(network=2)
+                # Workspace guests only see the projects they belong to, as in the web app
+                | (Q(network=2) & has_workspace_role(self.request.user, role__gt=ROLE.GUEST.value))
             )
             .select_related("project_lead")
             .annotate(
@@ -203,7 +213,9 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
             request=request,
             queryset=(projects),
             on_results=lambda projects: (
-                ProjectSerializer(projects, many=True, fields=self.fields, expand=self.expand).data
+                ProjectSerializer(
+                    projects, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+                ).data
             ),
         )
 
@@ -353,7 +365,7 @@ class ProjectListLiteAPIEndpoint(BaseAPIView):
 
     def get_queryset(self):
         # Projects the user can access: those they are an active member of, plus
-        # public (network=2) ones.
+        # public (network=2) ones unless they are a workspace guest.
         return (
             Project.objects.filter(workspace__slug=self.kwargs.get("slug"))
             .filter(
@@ -361,7 +373,7 @@ class ProjectListLiteAPIEndpoint(BaseAPIView):
                     project_projectmember__member=self.request.user,
                     project_projectmember__is_active=True,
                 )
-                | Q(network=2)
+                | (Q(network=2) & has_workspace_role(self.request.user, role__gt=ROLE.GUEST.value))
             )
             .distinct()
         )
@@ -449,7 +461,8 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
                     project_projectmember__member=self.request.user,
                     project_projectmember__is_active=True,
                 )
-                | Q(network=2)
+                # Workspace guests only see the projects they belong to, as in the web app
+                | (Q(network=2) & has_workspace_role(self.request.user, role__gt=ROLE.GUEST.value))
             )
             .select_related("workspace", "workspace__owner", "default_assignee", "project_lead")
             .annotate(
@@ -523,7 +536,9 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
         Retrieve details of a specific project.
         """
         project = self.get_queryset().get(workspace__slug=slug, pk=pk)
-        serializer = ProjectSerializer(project, fields=self.fields, expand=self.expand)
+        serializer = ProjectSerializer(
+            project, fields=self.fields, expand=self.expand, context={"request": self.request}
+        )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @project_docs(
@@ -726,7 +741,15 @@ class ProjectSummaryAPIEndpoint(BaseAPIView):
 
         Get the summary of a project
         """
-        project = Project.objects.filter(pk=project_id, workspace__slug=slug).first()
+        # Only the project's active members and workspace admins get its summary
+        project = (
+            Project.objects.filter(pk=project_id, workspace__slug=slug)
+            .filter(
+                Q(project_projectmember__member=request.user, project_projectmember__is_active=True)
+                | has_workspace_role(request.user, role=ROLE.ADMIN.value)
+            )
+            .first()
+        )
         if not project:
             return Response({"error": "Project not found"}, status=status.HTTP_404_NOT_FOUND)
         fields = request.GET.get("fields", "").split(",")

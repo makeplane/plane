@@ -133,6 +133,21 @@ class TestMagicLinkGenerate:
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_generated_code_is_eight_digits(self, mock_magic_link, api_client, setup_user, setup_instance):
+        """The emailed sign-in code is an 8-digit number"""
+        ri = redis_instance()
+        ri.delete("magic_user@plane.so")
+        ri.delete("magic_user@plane.so:issued")
+
+        response = api_client.post(reverse("magic-generate"), {"email": "user@plane.so"}, format="json")
+        assert response.status_code == status.HTTP_200_OK
+
+        code = mock_magic_link.call_args[0][2]
+        assert len(code) == 8
+        assert code.isdigit()
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
     def test_max_generate_attempt(self, mock_magic_link, api_client, setup_user, setup_instance):
         """Test exceeding maximum magic link generation attempts"""
         url = reverse("magic-generate")
@@ -218,6 +233,17 @@ class TestSignInEndpoint:
 
         # The user should be authenticated regardless of the final page
         assert "_auth_user_id" in django_client.session
+
+    @pytest.mark.django_db
+    def test_password_sign_in_leaves_email_unverified(self, django_client, setup_user, setup_instance):
+        """A password sign-in does not show control of the mailbox"""
+        response = django_client.post(
+            reverse("sign-in"), {"email": "user@plane.so", "password": "user@123"}, follow=False
+        )
+
+        assert "error_code" not in response.url
+        setup_user.refresh_from_db()
+        assert setup_user.is_email_verified is False
 
     @pytest.mark.django_db
     def test_next_path_redirection(self, django_client, setup_user, setup_instance):
@@ -320,6 +346,25 @@ class TestMagicSignIn:
         # The user should now be authenticated
         assert "_auth_user_id" in django_client.session
         assert not ri.exists("magic_user@plane.so:issued")
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_magic_code_sign_in_marks_email_verified(
+        self, mock_magic_link, django_client, api_client, setup_user, setup_instance
+    ):
+        """Signing in with the emailed code verifies an existing account's email"""
+        ri = redis_instance()
+        ri.delete("magic_user@plane.so")
+        ri.delete("magic_user@plane.so:issued")
+        assert setup_user.is_email_verified is False
+
+        api_client.post(reverse("magic-generate"), {"email": "user@plane.so"}, format="json")
+        token = json.loads(ri.get("magic_user@plane.so"))["token"]
+        response = django_client.post(reverse("magic-sign-in"), {"email": "user@plane.so", "code": token}, follow=False)
+
+        assert "error_code" not in response.url
+        setup_user.refresh_from_db()
+        assert setup_user.is_email_verified is True
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
@@ -819,6 +864,43 @@ class TestAuthenticationThrottle:
 
             response = session_client.post(url, payload, format="json")
             assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+
+    @pytest.mark.django_db
+    def test_spoofed_forwarded_for_shares_the_client_budget(self, django_client, setup_instance, settings):
+        """A client-supplied X-Forwarded-For entry does not get its own budget: the
+        throttle keys on the address the proxy appended (NUM_PROXIES defaults to 1)."""
+        # Pin the default so a local NUM_PROXIES override in apps/api/.env cannot change the result.
+        settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK, "NUM_PROXIES": 1}
+        url = reverse("sign-in")
+        with patch.object(AuthenticationThrottle, "rate", "1/minute"):
+            response = django_client.post(
+                url,
+                {"email": "throttle@plane.so", "password": "secret123"},
+                HTTP_X_FORWARDED_FOR="198.51.100.1, 203.0.113.9",
+                follow=False,
+            )
+            assert "RATE_LIMIT_EXCEEDED" not in response.url
+
+            response = django_client.post(
+                url,
+                {"email": "throttle@plane.so", "password": "secret123"},
+                HTTP_X_FORWARDED_FOR="198.51.100.2, 203.0.113.9",
+                follow=False,
+            )
+            assert "RATE_LIMIT_EXCEEDED" in response.url
+
+    @pytest.mark.parametrize("path", ["/auth/reset-password/", "/auth/spaces/reset-password/"])
+    def test_reset_password_throttled(self, django_client, setup_instance, path):
+        """Reset-password POSTs share the per-IP budget, so reset tokens cannot be guessed at line rate."""
+        url = f"{path}MQ/invalid-token/"
+        with patch.object(AuthenticationThrottle, "rate", "1/minute"):
+            response = django_client.post(url, {"password": "a-Much-Stronger-Pass-2024!"}, follow=False)
+            assert response.status_code == 302
+            assert "RATE_LIMIT_EXCEEDED" not in response.url
+
+            response = django_client.post(url, {"password": "a-Much-Stronger-Pass-2024!"}, follow=False)
+            assert response.status_code == 302
+            assert "RATE_LIMIT_EXCEEDED" in response.url
 
     @pytest.mark.django_db
     @pytest.mark.parametrize("path", ["/api/instances/admins/sign-in/", "/api/instances/admins/sign-up/"])
