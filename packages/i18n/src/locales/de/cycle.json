@@ -19,7 +19,7 @@
     }
   },
   "cycle": {
-    "label": "{count, plural, one {Zyklus} few {Zyklen} other {Zyklen}}",
+    "label": "{count, plural, one {Zyklus} other {Zyklen}}",
     "no_cycle": "Kein Zyklus"
   },
   "active_cycle_analytics": {

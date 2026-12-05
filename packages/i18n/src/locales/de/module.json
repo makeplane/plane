@@ -1,6 +1,6 @@
 {
   "module": {
-    "label": "{count, plural, one {Modul} few {Module} other {Module}}",
+    "label": "{count, plural, one {Modul} other {Module}}",
     "no_module": "Kein Modul",
     "select": "Module hinzufügen",
     "details_drawer": {
