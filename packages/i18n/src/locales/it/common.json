@@ -904,6 +904,7 @@
       "between": "tra"
     },
     "properties": {
+      "has_unresolved_blockers": "Ha blocchi irrisolti",
       "subscriber": "Iscritto"
     }
   }

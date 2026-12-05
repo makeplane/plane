@@ -5,10 +5,12 @@
 import copy
 
 from django.db import models
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django_filters import FilterSet, filters
 
-from plane.db.models import Issue
+from plane.db.models import Issue, IssueRelation, StateGroup
+from plane.db.models.issue import IssueRelationChoices
+from plane.utils.permissions.project import visible_issues_q
 
 
 class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
@@ -154,6 +156,7 @@ class IssueFilterSet(BaseFilterSet):
     created_by_id = filters.UUIDFilter(field_name="created_by_id")
     created_by_id__in = UUIDInFilter(field_name="created_by_id", lookup_expr="in")
 
+    has_unresolved_blockers = filters.BooleanFilter(method="filter_has_unresolved_blockers")
     is_archived = filters.BooleanFilter(method="filter_is_archived")
 
     state_group = filters.CharFilter(field_name="state__group")
@@ -198,6 +201,24 @@ class IssueFilterSet(BaseFilterSet):
             "is_draft": ["exact"],
             "priority": ["exact", "in"],
         }
+
+    def filter_has_unresolved_blockers(self, queryset, name, value):
+        user = getattr(self.request, "user", None)
+        if user is None or not user.is_authenticated:
+            return Q(pk__in=[]) if value else Q()
+
+        unresolved = Issue.issue_objects.filter(
+            visible_issues_q(user),
+            workspace_id=OuterRef("workspace_id"),
+            project__deleted_at__isnull=True,
+        ).exclude(state__group__in=[StateGroup.COMPLETED, StateGroup.CANCELLED])
+        blockers = IssueRelation.objects.filter(
+            issue_id=OuterRef("pk"),
+            workspace_id=OuterRef("workspace_id"),
+            relation_type=IssueRelationChoices.BLOCKED_BY,
+            related_issue_id__in=unresolved.values("pk"),
+        )
+        return Q(Exists(blockers)) if value else ~Q(Exists(blockers))
 
     def filter_is_archived(self, queryset, name, value):
         """

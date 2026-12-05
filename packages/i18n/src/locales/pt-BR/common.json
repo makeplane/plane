@@ -904,6 +904,7 @@
       "between": "entre"
     },
     "properties": {
+      "has_unresolved_blockers": "Tem bloqueios pendentes",
       "subscriber": "Inscrito"
     }
   }

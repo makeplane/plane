@@ -904,6 +904,7 @@
       "between": "entre"
     },
     "properties": {
+      "has_unresolved_blockers": "Tiene bloqueos pendientes",
       "subscriber": "Suscriptor"
     }
   }
