@@ -19,6 +19,7 @@ import type { TFileSignedURLResponse, TIssueComment } from "@plane/types";
 import { CommentCreate } from "@/components/comments/comment-create";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useUser } from "@/hooks/store/user";
 // local imports
 import { IssueActivityCommentRoot } from "./activity-comment-root";
 import type { TActivityTab } from "./activity-tabs";
@@ -68,6 +69,7 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   const { setValue: setSortOrder, storedValue: sortOrder } = useLocalStorage("activity_sort_order", E_SORT_ORDER.ASC);
 
   const { getProjectById } = useProject();
+  const userId = useUser().data?.id;
 
   const { setValue: setActiveTabKey, storedValue: storedActiveTabKey } = useLocalStorage<string>(
     "issue_activity_active_tab",
@@ -107,16 +109,21 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   const activityOperations = useWorkItemCommentOperations(workspaceSlug, projectId, issueId);
 
   const project = getProjectById(projectId);
+  const draftKey = userId
+    ? `plane:work-item-comment-draft:${userId}:${workspaceSlug}:${projectId}:${issueId}`
+    : undefined;
   const renderCommentCreationBox = useMemo(
     () => (
       <CommentCreate
+        key={draftKey ?? issueId}
+        draftKey={draftKey}
         workspaceSlug={workspaceSlug}
         entityId={issueId}
         activityOperations={activityOperations}
         projectId={projectId}
       />
     ),
-    [workspaceSlug, issueId, activityOperations, projectId]
+    [workspaceSlug, issueId, activityOperations, projectId, draftKey]
   );
   if (!project) return <></>;
 
