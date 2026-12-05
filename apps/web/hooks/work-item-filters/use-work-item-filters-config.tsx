@@ -7,6 +7,7 @@
 import { useCallback, useMemo } from "react";
 import {
   AtOutline,
+  BlockingOutline,
   CalendarOutline,
   CyclesOutline,
   DueDateOutline,
@@ -24,6 +25,7 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { CycleGroupIcon, PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
 import { useTranslation } from "@plane/i18n";
+import { EQUALITY_OPERATOR, FILTER_FIELD_TYPE } from "@plane/types";
 import type {
   ICycle,
   IState,
@@ -166,6 +168,32 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
    * @returns True if the filter is enabled, false otherwise.
    */
   const isFilterEnabled = useCallback((key: TWorkItemFilterProperty) => filtersToShow.has(key), [filtersToShow]);
+
+  const blockersLabel = t("rich_filters.properties.has_unresolved_blockers");
+  const yesLabel = t("common.yes");
+  const noLabel = t("common.no");
+  const blockersFilterConfig = useMemo<TFilterConfig<TWorkItemFilterProperty>>(
+    () => ({
+      id: "has_unresolved_blockers",
+      label: blockersLabel,
+      icon: BlockingOutline,
+      isEnabled: isFilterEnabled("has_unresolved_blockers"),
+      supportedOperatorConfigsMap: new Map([
+        [
+          EQUALITY_OPERATOR.EXACT,
+          {
+            type: FILTER_FIELD_TYPE.SINGLE_SELECT,
+            isOperatorEnabled: operatorConfigs.allowedOperators.has(EQUALITY_OPERATOR.EXACT),
+            getOptions: () => [
+              { id: "true", value: "true", label: yesLabel },
+              { id: "false", value: "false", label: noLabel },
+            ],
+          },
+        ],
+      ]),
+    }),
+    [blockersLabel, yesLabel, noLabel, isFilterEnabled, operatorConfigs]
+  );
 
   // state group filter config
   const stateGroupFilterConfig = useMemo(
@@ -402,6 +430,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     configs: [
       stateFilterConfig,
       stateGroupFilterConfig,
+      blockersFilterConfig,
       assigneeFilterConfig,
       priorityFilterConfig,
       projectFilterConfig,
@@ -419,6 +448,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     configMap: {
       project_id: projectFilterConfig,
       state_group: stateGroupFilterConfig,
+      has_unresolved_blockers: blockersFilterConfig,
       state_id: stateFilterConfig,
       label_id: labelFilterConfig,
       cycle_id: cycleFilterConfig,

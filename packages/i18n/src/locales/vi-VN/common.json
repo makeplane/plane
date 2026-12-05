@@ -904,6 +904,7 @@
       "between": "trong khoảng"
     },
     "properties": {
+      "has_unresolved_blockers": "Có trở ngại chưa được giải quyết",
       "subscriber": "Người đăng ký"
     }
   }

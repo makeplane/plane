@@ -904,6 +904,7 @@
       "between": "mezi"
     },
     "properties": {
+      "has_unresolved_blockers": "Má nevyřešené blokující úkoly",
       "subscriber": "Odběratel"
     }
   }

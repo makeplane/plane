@@ -51,3 +51,21 @@ class TestFilterUpdatedAt:
         params = {"updated_at": ""}
         filter_updated_at(params, issue_filter, method="GET")
         assert issue_filter == {}
+
+
+@pytest.mark.unit
+def test_unresolved_blocker_filter_uses_one_query(workspace, django_assert_num_queries):
+    from plane.db.models import Issue, IssueRelation, Project
+    from plane.utils.filters.filterset import IssueFilterSet
+
+    project = Project.objects.create(workspace=workspace, name="App", identifier="APP")
+    item = Issue.objects.create(project=project, name="Waiting")
+    for name in ["First dependency", "Second dependency"]:
+        dependency = Issue.objects.create(project=project, name=name)
+        IssueRelation.objects.create(project=project, issue=item, related_issue=dependency, relation_type="blocked_by")
+
+    with django_assert_num_queries(1):
+        filtered = IssueFilterSet(
+            {"has_unresolved_blockers__exact": "true"}, queryset=Issue.objects.filter(project=project)
+        )
+        assert list(filtered.qs.values_list("pk", flat=True)) == [item.pk]

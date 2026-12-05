@@ -904,6 +904,7 @@
       "between": "arasında"
     },
     "properties": {
+      "has_unresolved_blockers": "Çözülmemiş engelleri var",
       "subscriber": "Abone"
     }
   }
