@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Ongedaan maken",
+      "changed": "Status gewijzigd",
+      "command": "Statuswijziging ongedaan maken",
+      "reverted": "Statuswijziging ongedaan gemaakt",
+      "failed": "De statuswijziging kon niet ongedaan worden gemaakt"
+    },
     "label": "{count, plural, one {Werkitem} other {Werkitems}}",
     "all": "Alle werkitems",
     "edit": "Werkitem bewerken",

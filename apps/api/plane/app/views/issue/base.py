@@ -10,6 +10,7 @@ import json
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import (
     Count,
     Exists,
@@ -28,7 +29,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
 
 # Third Party imports
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.response import Response
 
 # Module imports
@@ -204,6 +205,11 @@ class IssueListEndpoint(BaseAPIView):
             datetime_fields = ["created_at", "updated_at"]
             issues = user_timezone_converter(issues, datetime_fields, request.user.user_timezone)
         return Response(issues, status=status.HTTP_200_OK)
+
+
+class IssueStatePreconditionSerializer(serializers.Serializer):
+    state_id = serializers.UUIDField(allow_null=True)
+    sort_order = serializers.FloatField(required=False)
 
 
 class IssueViewSet(BaseViewSet):
@@ -627,6 +633,41 @@ class IssueViewSet(BaseViewSet):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], creator=True, model=Issue)
     def partial_update(self, request, slug, project_id, pk=None):
+        expected_fields = request.data.get("expected_state")
+        track_state_change = request.data.get("track_state_change") is True
+        if expected_fields is None and not track_state_change:
+            return self._update_issue(request, slug, project_id, pk)
+
+        expected = {}
+        if expected_fields is not None:
+            precondition = IssueStatePreconditionSerializer(data=expected_fields)
+            precondition.is_valid(raise_exception=True)
+            expected = precondition.validated_data
+
+        with transaction.atomic():
+            current = (
+                Issue.issue_objects.select_for_update(of=("self",))
+                .filter(pk=pk, project_id=project_id, workspace__slug=slug)
+                .values("state_id", "sort_order")
+                .first()
+            )
+            if current is None:
+                return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
+            if any(current[field] != value for field, value in expected.items()):
+                return Response(
+                    {"error": "Work item state or position has changed", "code": "work_item_state_changed"},
+                    status=status.HTTP_409_CONFLICT,
+                )
+            return self._update_issue(
+                request,
+                slug,
+                project_id,
+                pk,
+                defer_activity=True,
+                previous_state=current if track_state_change else None,
+            )
+
+    def _update_issue(self, request, slug, project_id, pk, defer_activity=False, previous_state=None):
         queryset = self.get_queryset()
         queryset = self.apply_annotations(queryset)
 
@@ -682,10 +723,13 @@ class IssueViewSet(BaseViewSet):
             serializer.save()
             # Read-only fields are ignored on save, so they are not reported as changes either.
             accepted_data = writable_data(serializer, request.data)
+            accepted_data.pop("expected_state", None)
+            accepted_data.pop("track_state_change", None)
             # Check if the update is a migration description update
             is_migration_description_update = skip_activity and is_description_update
+
             # Log all the updates
-            if not is_migration_description_update:
+            def publish_activity():
                 issue_activity.delay(
                     type="issue.activity.updated",
                     requested_data=json.dumps(accepted_data, cls=DjangoJSONEncoder),
@@ -711,6 +755,22 @@ class IssueViewSet(BaseViewSet):
                     updated_issue=current_instance,
                     issue_id=str(serializer.data.get("id", None)),
                     user_id=request.user.id,
+                )
+
+            if not is_migration_description_update:
+                if defer_activity:
+                    transaction.on_commit(publish_activity, robust=True)
+                else:
+                    publish_activity()
+            if previous_state is not None:
+                return Response(
+                    {
+                        "previous": previous_state,
+                        "current": {
+                            "state_id": issue.state_id,
+                            "sort_order": issue.sort_order,
+                        },
+                    }
                 )
             return Response(status=status.HTTP_204_NO_CONTENT)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Geri al",
+      "changed": "Durum değiştirildi",
+      "command": "Durum değişikliğini geri al",
+      "reverted": "Durum değişikliği geri alındı",
+      "failed": "Durum değişikliği geri alınamadı"
+    },
     "label": "{count, plural, one {İş öğesi} other {İş öğeleri}}",
     "all": "Tüm İş Öğeleri",
     "edit": "İş öğesini düzenle",

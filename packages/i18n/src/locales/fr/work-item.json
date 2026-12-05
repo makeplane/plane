@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Annuler",
+      "changed": "Statut modifié",
+      "command": "Annuler le changement de statut",
+      "reverted": "Changement de statut annulé",
+      "failed": "Impossible d’annuler le changement de statut"
+    },
     "label": "{count, plural, one {Élément de travail} other {Éléments de travail}}",
     "all": "Tous les éléments de travail",
     "edit": "Modifier l’élément de travail",

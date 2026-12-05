@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Urungkan",
+      "changed": "Status diubah",
+      "command": "Urungkan perubahan status",
+      "reverted": "Perubahan status diurungkan",
+      "failed": "Perubahan status tidak dapat diurungkan"
+    },
     "label": "{count, plural, one {Item Kerja} other {Item Kerja}}",
     "all": "Semua Item Kerja",
     "edit": "Edit item kerja",
