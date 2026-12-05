@@ -8,6 +8,7 @@ import pytest
 from django.utils import timezone
 
 from plane.db.models import Issue, IssueRelation, Project, ProjectMember, State, StateGroup
+from plane.db.models.project import ProjectNetwork
 
 pytestmark = pytest.mark.contract
 
@@ -15,8 +16,11 @@ pytestmark = pytest.mark.contract
 @pytest.fixture
 def projects(workspace, create_user):
     target = Project.objects.create(workspace=workspace, name="App", identifier="APP")
-    library = Project.objects.create(workspace=workspace, name="Library", identifier="LIB")
+    library = Project.objects.create(
+        workspace=workspace, name="Library", identifier="LIB", network=ProjectNetwork.SECRET.value
+    )
     ProjectMember.objects.create(project=target, workspace=workspace, member=create_user, role=20)
+    ProjectMember.objects.create(project=library, workspace=workspace, member=create_user, role=15)
     return target, library
 
 
@@ -99,3 +103,47 @@ def test_filter_respects_guest_visibility(session_client, projects, create_user)
     assert filtered_ids(session_client, project, {"has_unresolved_blockers__exact": "true"}, items) == [
         str(guest_item.pk)
     ]
+
+
+@pytest.mark.parametrize("membership", ["absent", "inactive", "removed", "restricted_guest"])
+def test_filter_ignores_blocker_outside_viewer_access(session_client, projects, create_user, membership):
+    project, library = projects
+    member = ProjectMember.objects.filter(project=library, member=create_user)
+    if membership == "absent":
+        member.delete(soft=False)
+    elif membership == "inactive":
+        member.update(is_active=False)
+    elif membership == "removed":
+        member.delete()
+    else:
+        member.update(role=5)
+    item = Issue.objects.create(project=project, name="App item", state=make_state(project, StateGroup.UNSTARTED))
+    blocker = Issue.objects.create(project=library, name="Dependency", state=make_state(library, StateGroup.STARTED))
+    link(item, blocker)
+    ready = {"has_unresolved_blockers__exact": "false"}
+    assert filtered_ids(session_client, project, ready, [item]) == [str(item.pk)]
+    blocker.state = make_state(library, StateGroup.COMPLETED)
+    blocker.save()
+    assert filtered_ids(session_client, project, ready, [item]) == [str(item.pk)]
+
+
+def test_filter_ignores_blocker_immediately_after_project_deletion(session_client, projects):
+    project, library = projects
+    item = Issue.objects.create(project=project, name="App item", state=make_state(project, StateGroup.UNSTARTED))
+    blocker = Issue.objects.create(project=library, name="Dependency", state=make_state(library, StateGroup.STARTED))
+    link(item, blocker)
+    ready = {"has_unresolved_blockers__exact": "false"}
+    assert filtered_ids(session_client, project, ready, [item]) == []
+    Project.objects.filter(pk=library.pk).update(deleted_at=timezone.now())
+    assert filtered_ids(session_client, project, ready, [item]) == [str(item.pk)]
+
+
+def test_guest_can_count_their_own_sibling_project_blocker(session_client, projects, create_user):
+    project, library = projects
+    ProjectMember.objects.filter(project=library, member=create_user).update(role=5)
+    item = Issue.objects.create(project=project, name="App item", state=make_state(project, StateGroup.UNSTARTED))
+    blocker = Issue(project=library, name="Guest dependency", state=make_state(library, StateGroup.STARTED))
+    blocker.save(created_by_id=create_user.pk)
+    link(item, blocker)
+
+    assert filtered_ids(session_client, project, {"has_unresolved_blockers__exact": "true"}, [item]) == [str(item.pk)]

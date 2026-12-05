@@ -10,6 +10,7 @@ from django_filters import FilterSet, filters
 
 from plane.db.models import Issue, IssueRelation, StateGroup
 from plane.db.models.issue import IssueRelationChoices
+from plane.utils.permissions.project import visible_issues_q
 
 
 class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
@@ -202,11 +203,15 @@ class IssueFilterSet(BaseFilterSet):
         }
 
     def filter_has_unresolved_blockers(self, queryset, name, value):
-        # Use the same active work items as the relation detail view, including
-        # dependencies in sibling projects. Only the outer work item is returned.
-        unresolved = Issue.issue_objects.filter(workspace_id=OuterRef("workspace_id")).exclude(
-            state__group__in=[StateGroup.COMPLETED, StateGroup.CANCELLED]
-        )
+        user = getattr(self.request, "user", None)
+        if user is None or not user.is_authenticated:
+            return Q(pk__in=[]) if value else Q()
+
+        unresolved = Issue.issue_objects.filter(
+            visible_issues_q(user),
+            workspace_id=OuterRef("workspace_id"),
+            project__deleted_at__isnull=True,
+        ).exclude(state__group__in=[StateGroup.COMPLETED, StateGroup.CANCELLED])
         blockers = IssueRelation.objects.filter(
             issue_id=OuterRef("pk"),
             workspace_id=OuterRef("workspace_id"),

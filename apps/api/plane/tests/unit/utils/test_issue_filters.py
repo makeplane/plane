@@ -54,11 +54,14 @@ class TestFilterUpdatedAt:
 
 
 @pytest.mark.unit
-def test_unresolved_blocker_filter_uses_one_query(workspace, django_assert_num_queries):
-    from plane.db.models import Issue, IssueRelation, Project
+def test_unresolved_blocker_filter_uses_one_query(workspace, create_user, rf, django_assert_num_queries):
+    from plane.db.models import Issue, IssueRelation, Project, ProjectMember
     from plane.utils.filters.filterset import IssueFilterSet
 
     project = Project.objects.create(workspace=workspace, name="App", identifier="APP")
+    ProjectMember.objects.create(project=project, member=create_user, role=20)
+    request = rf.get("/")
+    request.user = create_user
     item = Issue.objects.create(project=project, name="Waiting")
     for name in ["First dependency", "Second dependency"]:
         dependency = Issue.objects.create(project=project, name=name)
@@ -66,6 +69,6 @@ def test_unresolved_blocker_filter_uses_one_query(workspace, django_assert_num_q
 
     with django_assert_num_queries(1):
         filtered = IssueFilterSet(
-            {"has_unresolved_blockers__exact": "true"}, queryset=Issue.objects.filter(project=project)
+            {"has_unresolved_blockers__exact": "true"}, queryset=Issue.objects.filter(project=project), request=request
         )
         assert list(filtered.qs.values_list("pk", flat=True)) == [item.pk]
