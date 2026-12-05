@@ -210,7 +210,6 @@ class IssueListEndpoint(BaseAPIView):
 class IssueStatePreconditionSerializer(serializers.Serializer):
     state_id = serializers.UUIDField(allow_null=True)
     sort_order = serializers.FloatField(required=False)
-    updated_at = serializers.DateTimeField()
 
 
 class IssueViewSet(BaseViewSet):
@@ -649,7 +648,7 @@ class IssueViewSet(BaseViewSet):
             current = (
                 Issue.issue_objects.select_for_update(of=("self",))
                 .filter(pk=pk, project_id=project_id, workspace__slug=slug)
-                .values("state_id", "sort_order", "updated_at")
+                .values("state_id", "sort_order")
                 .first()
             )
             if current is None:
@@ -770,7 +769,6 @@ class IssueViewSet(BaseViewSet):
                         "current": {
                             "state_id": issue.state_id,
                             "sort_order": issue.sort_order,
-                            "updated_at": issue.updated_at,
                         },
                     }
                 )

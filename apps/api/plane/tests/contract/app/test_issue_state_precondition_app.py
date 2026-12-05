@@ -14,7 +14,7 @@ from plane.db.models import Issue, Project, ProjectMember, State
 
 @pytest.mark.contract
 @pytest.mark.django_db
-@pytest.mark.parametrize("later_change", [None, "state", "sort_order", "revision"])
+@pytest.mark.parametrize("later_change", [None, "state", "sort_order", "activity_timestamp"])
 def test_status_undo_requires_expected_state_and_position(
     workspace, create_user, later_change, django_capture_on_commit_callbacks
 ):
@@ -28,7 +28,7 @@ def test_status_undo_requires_expected_state_and_position(
     if later_change == "sort_order":
         Issue.objects.filter(pk=issue.pk).update(sort_order=30000)
 
-    if later_change == "revision":
+    if later_change == "activity_timestamp":
         Issue.objects.filter(pk=issue.pk).update(updated_at=issue.updated_at + timedelta(seconds=1))
 
     client = APIClient()
@@ -47,14 +47,13 @@ def test_status_undo_requires_expected_state_and_position(
                 "expected_state": {
                     "state_id": str(after.id),
                     "sort_order": 20000,
-                    "updated_at": issue.updated_at.isoformat(),
                 },
             },
             format="json",
         )
 
     issue.refresh_from_db()
-    if later_change:
+    if later_change in {"state", "sort_order"}:
         assert response.status_code == status.HTTP_409_CONFLICT, response.data
         issue_activity.delay.assert_not_called()
         assert issue.state_id == (before.id if later_change == "state" else after.id)
@@ -89,4 +88,3 @@ def test_tracking_returns_the_actual_state_before_and_after_the_update(workspace
     assert result["previous"]["sort_order"] == 10000
     assert result["current"]["state_id"] == str(after.id)
     assert result["current"]["sort_order"] == 20000
-    assert result["current"]["updated_at"] > result["previous"]["updated_at"]

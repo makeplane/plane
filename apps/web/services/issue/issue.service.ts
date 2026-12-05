@@ -21,7 +21,7 @@ import type {
 // services
 import { APIService } from "@/services/api.service";
 
-type TIssueStateRevision = Pick<TIssue, "state_id" | "sort_order" | "updated_at">;
+type TIssueStatePosition = Pick<TIssue, "state_id" | "sort_order">;
 
 export class IssueService extends APIService {
   private serviceType: TIssueServiceType;
@@ -230,8 +230,8 @@ export class IssueService extends APIService {
     projectId: string,
     issueId: string,
     data: Partial<TIssue>,
-    options?: { trackStateChange: true } | { expectedState: TIssueStateRevision }
-  ): Promise<{ previous: TIssueStateRevision; current: TIssueStateRevision } | undefined> {
+    options?: { trackStateChange: true } | { expectedState: TIssueStatePosition }
+  ): Promise<{ previous: TIssueStatePosition; current: TIssueStatePosition } | undefined> {
     const payload = { ...data };
     if (options && "trackStateChange" in options) {
       Object.assign(payload, { track_state_change: true });
