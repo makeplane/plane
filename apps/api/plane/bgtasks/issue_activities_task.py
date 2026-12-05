@@ -1629,6 +1629,22 @@ def issue_activity(
         # Save all the values to database
         issue_activities_created = IssueActivity.objects.bulk_create(issue_activities)
 
+        # Trigger Google Calendar sync for all assignees of this issue (non-blocking)
+        if issue_id is not None and type in (
+            "issue.activity.created",
+            "issue.activity.updated",
+            "issue.activity.deleted",
+        ):
+            try:
+                from plane.bgtasks.google_calendar_sync_task import queue_issue_google_calendar_sync
+
+                queue_issue_google_calendar_sync(
+                    issue_id,
+                    additional_user_ids=[actor_id] if actor_id else (),
+                )
+            except Exception as error:
+                log_exception(error, warning=True)
+
         if notification:
             notifications.delay(
                 type=type,

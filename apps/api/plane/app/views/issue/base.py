@@ -10,6 +10,7 @@ import json
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import (
     Count,
     Exists,
@@ -70,6 +71,7 @@ from plane.utils.grouper import (
 )
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
+from plane.utils.exception_logger import log_exception
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
@@ -782,7 +784,8 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
 
         issues = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=issue_ids)
 
-        total_issues = len(issues)
+        deleted_issue_ids = list(issues.values_list("id", flat=True))
+        total_issues = len(deleted_issue_ids)
 
         # First, delete all related cycle issues
         CycleIssue.objects.filter(issue__in=issues).delete()
@@ -792,6 +795,16 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
 
         # Finally, delete the issues themselves
         issues.delete()
+
+        def queue_calendar_syncs():
+            try:
+                from plane.bgtasks.google_calendar_sync_task import queue_google_calendar_sync_for_issues
+
+                queue_google_calendar_sync_for_issues(deleted_issue_ids)
+            except Exception as error:
+                log_exception(error, warning=True)
+
+        transaction.on_commit(queue_calendar_syncs)
 
         return Response(
             {"message": f"{total_issues} issues were deleted"},

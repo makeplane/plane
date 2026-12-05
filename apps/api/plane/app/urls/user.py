@@ -20,6 +20,12 @@ from plane.app.views import (
     ## Workspaces
     UserWorkSpacesEndpoint,
 )
+from plane.app.views.google_calendar import (
+    GoogleCalendarConnectView,
+    GoogleCalendarCallbackView,
+    GoogleCalendarDisconnectView,
+    GoogleCalendarStatusView,
+)
 
 urlpatterns = [
     # User Profile
@@ -63,6 +69,11 @@ urlpatterns = [
         name="user-tour",
     ),
     path("users/me/activities/", UserActivityEndpoint.as_view(), name="user-activities"),
+    # Google Calendar
+    path("users/me/google-calendar/connect/", GoogleCalendarConnectView.as_view(), name="google-calendar-connect"),
+    path("users/me/google-calendar/callback/", GoogleCalendarCallbackView.as_view(), name="google-calendar-callback"),
+    path("users/me/google-calendar/disconnect/", GoogleCalendarDisconnectView.as_view(), name="google-calendar-disconnect"),
+    path("users/me/google-calendar/status/", GoogleCalendarStatusView.as_view(), name="google-calendar-status"),
     # user workspaces
     path("users/me/workspaces/", UserWorkSpacesEndpoint.as_view(), name="user-workspace"),
     # User Graphs

@@ -103,7 +103,7 @@
       "preferences": "Preferences",
       "notifications": "Notifications",
       "api-tokens": "Personal Access Tokens",
-      "connections": "Connections"
+      "integrations": "Integrations"
     },
     "tabs": {
       "summary": "Summary",
