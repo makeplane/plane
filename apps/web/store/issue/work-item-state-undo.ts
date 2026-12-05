@@ -18,6 +18,7 @@ type Entry = {
 };
 
 export class WorkItemStateUndo {
+  private readonly pendingUpdates = new Map<string, Promise<void>>();
   private sequence = 0;
   private lastOffered = 0;
   private entry: Entry | undefined;
@@ -28,6 +29,21 @@ export class WorkItemStateUndo {
       offer: action,
       undo: action,
     });
+  }
+
+  async runUpdate(issueId: string, update: () => Promise<void>) {
+    const previous = this.pendingUpdates.get(issueId);
+    const result = previous ? previous.then(update) : update();
+    const settled = result.then(
+      () => undefined,
+      () => undefined
+    );
+    this.pendingUpdates.set(issueId, settled);
+    try {
+      await result;
+    } finally {
+      if (this.pendingUpdates.get(issueId) === settled) this.pendingUpdates.delete(issueId);
+    }
   }
 
   nextSequence() {

@@ -58,6 +58,30 @@ describe("work item status undo", () => {
     }
   );
 
+  it("applies a later edit after the undo settles", async () => {
+    const undo = new WorkItemStateUndo(() => scope);
+    let status = "B";
+    let finishUndo: (() => void) | undefined;
+    const pendingUndo = new Promise<void>((resolve) => {
+      finishUndo = resolve;
+    });
+    const revert = undo.runUpdate("issue", async () => {
+      await pendingUndo;
+      status = "A";
+    });
+    const failedEdit = undo.runUpdate("issue", async () => {
+      const previous = status;
+      status = "C";
+      status = previous;
+      throw new Error("Failed to save");
+    });
+    expect(status).toBe("B");
+    finishUndo?.();
+    await revert;
+    await expect(failedEdit).rejects.toThrow("Failed to save");
+    expect(status).toBe("A");
+  });
+
   it("reports a rejected update", async () => {
     const undo = new WorkItemStateUndo(() => scope);
     undo.offer(undo.nextSequence(), scope, vi.fn().mockRejectedValue(new Error("Conflict")));
