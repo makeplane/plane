@@ -13,7 +13,7 @@ import uuid
 import pytest
 from rest_framework import status
 
-from plane.db.models import Issue, IssueSubscriber, Project, ProjectMember, State
+from plane.db.models import Issue, IssueLabel, IssueSubscriber, Label, Project, ProjectMember, State
 
 
 @pytest.fixture
@@ -40,6 +40,21 @@ def test_priority_filter_narrows_subscribed_count(session_client, stats_setup):
     assert response.data["subscribed_issues"] == 2
 
     response = session_client.get(url, {"priority": "high"})
+    assert response.status_code == status.HTTP_200_OK
+    assert response.data["subscribed_issues"] == 1
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_subscribed_issue_matching_several_labels_counts_once(session_client, stats_setup, workspace):
+    url, _ = stats_setup
+    issue = Issue.objects.get(name="high")
+    labels = [Label.objects.create(name=name, project=issue.project, workspace=workspace) for name in ("L1", "L2")]
+    for label in labels:
+        IssueLabel.objects.create(issue=issue, label=label, project=issue.project, workspace=workspace)
+
+    response = session_client.get(url, {"labels": ",".join(str(label.id) for label in labels)})
+
     assert response.status_code == status.HTTP_200_OK
     assert response.data["subscribed_issues"] == 1
 

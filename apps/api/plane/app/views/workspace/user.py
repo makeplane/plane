@@ -530,6 +530,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
                 project__archived_at__isnull=True,
             )
             .filter(**subscriber_filters)
+            .distinct()
             .count()
         )
 
