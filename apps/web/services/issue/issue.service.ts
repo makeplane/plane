@@ -21,6 +21,8 @@ import type {
 // services
 import { APIService } from "@/services/api.service";
 
+type TIssueStateRevision = Pick<TIssue, "state_id" | "sort_order" | "updated_at">;
+
 export class IssueService extends APIService {
   private serviceType: TIssueServiceType;
 
@@ -223,9 +225,21 @@ export class IssueService extends APIService {
       });
   }
 
-  async patchIssue(workspaceSlug: string, projectId: string, issueId: string, data: Partial<TIssue>): Promise<any> {
-    return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issueId}/`, data)
-      .then((response) => response?.data)
+  async patchIssue(
+    workspaceSlug: string,
+    projectId: string,
+    issueId: string,
+    data: Partial<TIssue>,
+    options?: { trackStateChange: true } | { expectedState: TIssueStateRevision }
+  ): Promise<{ previous: TIssueStateRevision; current: TIssueStateRevision } | undefined> {
+    const payload = { ...data };
+    if (options && "trackStateChange" in options) {
+      Object.assign(payload, { track_state_change: true });
+    } else if (options) {
+      Object.assign(payload, { expected_state: options.expectedState });
+    }
+    return this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issueId}/`, payload)
+      .then((response) => response?.data || undefined)
       .catch((error) => {
         throw error?.response?.data;
       });

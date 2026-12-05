@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "復原",
+      "changed": "狀態已更新",
+      "command": "復原狀態變更",
+      "reverted": "已復原狀態變更",
+      "failed": "無法復原狀態變更"
+    },
     "label": "{count, plural, one {工作事項} other {工作事項}}",
     "all": "所有工作事項",
     "edit": "編輯工作事項",

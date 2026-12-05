@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Cofnij",
+      "changed": "Zmieniono status",
+      "command": "Cofnij zmianę statusu",
+      "reverted": "Cofnięto zmianę statusu",
+      "failed": "Nie udało się cofnąć zmiany statusu"
+    },
     "label": "{count, plural, one {Element pracy} few {Elementy pracy} other {Elementów pracy}}",
     "all": "Wszystkie elementy pracy",
     "edit": "Edytuj element pracy",

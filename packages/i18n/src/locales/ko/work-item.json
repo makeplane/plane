@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "실행 취소",
+      "changed": "상태가 변경되었습니다",
+      "command": "상태 변경 실행 취소",
+      "reverted": "상태 변경을 취소했습니다",
+      "failed": "상태 변경을 취소할 수 없습니다"
+    },
     "label": "{count, plural, one {작업 항목} other {작업 항목}}",
     "all": "모든 작업 항목",
     "edit": "작업 항목 편집",

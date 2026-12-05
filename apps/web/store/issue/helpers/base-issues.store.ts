@@ -557,10 +557,22 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     projectId: string,
     issueId: string,
     data: Partial<TIssue>,
-    shouldSync = true
+    shouldSync = true,
+    trackUndo = true
   ) {
     // Store Before state of the issue
     const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(issueId));
+    const { stateUndo } = this.rootIssueStore;
+    const userId = this.rootIssueStore.rootStore.user.data?.id;
+    const canOfferUndo =
+      shouldSync &&
+      trackUndo &&
+      userId &&
+      issueBeforeUpdate?.state_id &&
+      data.state_id &&
+      data.state_id !== issueBeforeUpdate.state_id &&
+      Object.keys(data).every((key) => ["id", "project_id", "state_id", "sort_order"].includes(key));
+    const sequence = canOfferUndo ? stateUndo.nextSequence() : undefined;
     try {
       // Update the Respective Stores
       this.rootIssueStore.issues.updateIssue(issueId, data);
@@ -575,8 +587,42 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         ...data,
       } as TIssue);
 
-      // call API to update the issue
-      await this.issueService.patchIssue(workspaceSlug, projectId, issueId, data);
+      const change = await this.issueService.patchIssue(
+        workspaceSlug,
+        projectId,
+        issueId,
+        data,
+        sequence === undefined ? undefined : { trackStateChange: true }
+      );
+
+      if (sequence !== undefined && change?.previous.state_id && change.previous.state_id !== change.current.state_id) {
+        const expected = change.current;
+        const previous = {
+          state_id: change.previous.state_id,
+          ...(data.sort_order === undefined ? {} : { sort_order: change.previous.sort_order }),
+        };
+        const matchesExpected = (issue: TIssue | undefined) =>
+          issue?.state_id === expected.state_id &&
+          (data.sort_order === undefined || issue?.sort_order === expected.sort_order);
+
+        if (matchesExpected(this.rootIssueStore.issues.getIssueById(issueId))) {
+          stateUndo.offer(sequence, { workspaceSlug, userId }, async () => {
+            if (!matchesExpected(this.rootIssueStore.issues.getIssueById(issueId))) {
+              throw new Error("Work item state or position has changed");
+            }
+            await this.issueService.patchIssue(workspaceSlug, projectId, issueId, previous, {
+              expectedState: expected,
+            });
+            const current = this.rootIssueStore.issues.getIssueById(issueId);
+            if (current && matchesExpected(current)) {
+              const beforeUndo = clone(current);
+              await this.issueUpdate(workspaceSlug, projectId, issueId, previous, false);
+              this.updateParentStats(beforeUndo, { ...beforeUndo, ...previous });
+              void this.fetchParentStats(workspaceSlug, projectId);
+            }
+          });
+        }
+      }
 
       // call fetch Parent Stats
       this.fetchParentStats(workspaceSlug, projectId);

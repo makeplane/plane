@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "撤销",
+      "changed": "状态已更新",
+      "command": "撤销状态更改",
+      "reverted": "已撤销状态更改",
+      "failed": "无法撤销状态更改"
+    },
     "label": "{count, plural, one {工作项} other {工作项}}",
     "all": "所有工作项",
     "edit": "编辑工作项",

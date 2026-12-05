@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Rückgängig",
+      "changed": "Status geändert",
+      "command": "Statusänderung rückgängig machen",
+      "reverted": "Statusänderung rückgängig gemacht",
+      "failed": "Die Statusänderung konnte nicht rückgängig gemacht werden"
+    },
     "label": "{count, plural, one {Arbeitselement} few {Arbeitselemente} other {Arbeitselemente}}",
     "all": "Alle Arbeitselemente",
     "edit": "Arbeitselement bearbeiten",
