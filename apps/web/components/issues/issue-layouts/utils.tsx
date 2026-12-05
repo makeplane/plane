@@ -7,7 +7,7 @@
 
 import type { CSSProperties } from "react";
 import { extractInstruction } from "@atlaskit/pragmatic-drag-and-drop-hitbox/tree-item";
-import { clone, isNil, pull, uniq, concat } from "lodash-es";
+import { clone, isNil } from "lodash-es";
 import scrollIntoView from "smooth-scroll-into-view-if-needed";
 import type { FC } from "react";
 import {
@@ -50,9 +50,11 @@ import { EIssuesStoreType } from "@plane/types";
 // plane ui
 
 import { renderFormattedDate, getFileURL } from "@plane/utils";
+// helpers
+import { getGroupDropUpdate } from "@/helpers/issue-group-drop.helper";
+import type { IssueUpdates } from "@/helpers/issue-group-drop.helper";
 // store
 import { store } from "@/lib/store-context";
-import { ISSUE_FILTER_DEFAULT_DATA } from "@/store/issue/helpers/base-issues.store";
 import { DEFAULT_DISPLAY_PROPERTIES } from "@/store/issue/issue-details/sub_issues_filter.store";
 // constants
 import { ISSUE_GROUP_BY_OPTIONS } from "@plane/constants";
@@ -85,12 +87,7 @@ export type GroupDropLocation = {
   canAddIssueBelow?: boolean;
 };
 
-export type IssueUpdates = {
-  [groupKey: string]: {
-    ADD: string[];
-    REMOVE: string[];
-  };
-};
+export type { IssueUpdates } from "@/helpers/issue-group-drop.helper";
 
 export const isWorkspaceLevel = (type: EIssuesStoreType) =>
   // oxlint-disable-next-line no-unneeded-ternary
@@ -540,16 +537,6 @@ const handleSortOrder = (
 export const getIssueBlockId = (issueId: string | undefined, groupId: string | undefined, subGroupId?: string) =>
   `issue_${issueId}_${groupId}_${subGroupId}`;
 
-/**
- * returns empty Array if groupId is None
- * @param groupId
- * @returns
- */
-const getGroupId = (groupId: string) => {
-  if (groupId === "None") return [];
-  return [groupId];
-};
-
 export const handleGroupDragDrop = async (
   source: GroupDropLocation,
   destination: GroupDropLocation,
@@ -587,43 +574,15 @@ export const handleGroupDragDrop = async (
     ),
   };
 
-  // update updatedIssue values based on the source and destination groupIds
-  if (source.groupId && destination.groupId && source.groupId !== destination.groupId && groupBy) {
-    const groupKey = ISSUE_FILTER_DEFAULT_DATA[groupBy];
-    let groupValue: any = clone(sourceIssue[groupKey]);
-
-    // If groupValues is an array, remove source groupId and add destination groupId
-    if (Array.isArray(groupValue)) {
-      pull(groupValue, source.groupId);
-      if (destination.groupId !== "None") groupValue = uniq(concat(groupValue, [destination.groupId]));
-    } // else just update the groupValue based on destination groupId
-    else {
-      groupValue = destination.groupId === "None" ? null : destination.groupId;
-    }
-
-    // keep track of updates on what was added and what was removed
-    issueUpdates[groupKey] = { ADD: getGroupId(destination.groupId), REMOVE: getGroupId(source.groupId) };
-    updatedIssue = { ...updatedIssue, [groupKey]: groupValue };
-  }
-
-  // do the same for subgroup
-  // update updatedIssue values based on the source and destination subGroupIds
-  if (subGroupBy && source.subGroupId && destination.subGroupId && source.subGroupId !== destination.subGroupId) {
-    const subGroupKey = ISSUE_FILTER_DEFAULT_DATA[subGroupBy];
-    let subGroupValue: any = clone(sourceIssue[subGroupKey]);
-
-    // If subGroupValue is an array, remove source subGroupId and add destination subGroupId
-    if (Array.isArray(subGroupValue)) {
-      pull(subGroupValue, source.subGroupId);
-      if (destination.subGroupId !== "None") subGroupValue = uniq(concat(subGroupValue, [destination.subGroupId]));
-    } // else just update the subGroupValue based on destination subGroupId
-    else {
-      subGroupValue = destination.subGroupId === "None" ? null : destination.subGroupId;
-    }
-
-    // keep track of updates on what was added and what was removed
-    issueUpdates[subGroupKey] = { ADD: getGroupId(destination.subGroupId), REMOVE: getGroupId(source.subGroupId) };
-    updatedIssue = { ...updatedIssue, [subGroupKey]: subGroupValue };
+  // write the destination group, and sub-group, onto the work item when it moved to another one
+  const groupDropUpdates = [
+    getGroupDropUpdate(sourceIssue, groupBy, source.groupId, destination.groupId),
+    getGroupDropUpdate(sourceIssue, subGroupBy, source.subGroupId, destination.subGroupId),
+  ];
+  for (const groupDropUpdate of groupDropUpdates) {
+    if (!groupDropUpdate) continue;
+    updatedIssue = { ...updatedIssue, ...groupDropUpdate.data };
+    Object.assign(issueUpdates, groupDropUpdate.issueUpdates);
   }
 
   if (updatedIssue && sourceIssue?.project_id) {

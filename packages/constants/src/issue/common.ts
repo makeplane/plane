@@ -33,6 +33,8 @@ export enum EIssueGroupByToServerOptions {
   "cycle" = "cycle_id",
   "module" = "issue_module__module_id",
   "target_date" = "target_date",
+  // team_project and project both group by the project on the server
+  // oxlint-disable-next-line typescript-eslint/no-duplicate-enum-values
   "project" = "project_id",
   "created_by" = "created_by",
   // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
@@ -88,15 +90,6 @@ export const ISSUE_PRIORITIES: {
     key: "none",
     title: "None",
   },
-];
-
-export const DRAG_ALLOWED_GROUPS: TIssueGroupByOptions[] = [
-  "state",
-  "priority",
-  "assignees",
-  "labels",
-  "module",
-  "cycle",
 ];
 
 export type TCreateModalStoreTypes =
