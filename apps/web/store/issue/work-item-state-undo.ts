@@ -14,18 +14,18 @@ type Entry = {
   sequence: number;
   scope: Scope;
   toastId: string;
-  revert: () => Promise<void>;
+  revert: () => Promise<void | boolean>;
 };
 
 export class WorkItemStateUndo {
   private readonly pendingUpdates = new Map<string, Promise<void>>();
   private sequence = 0;
-  private lastOffered = 0;
   private entry: Entry | undefined;
 
   constructor(private readonly getScope: () => Scope) {
     makeObservable<this, "entry">(this, {
       entry: observable.ref,
+      nextSequence: action,
       offer: action,
       undo: action,
     });
@@ -46,7 +46,22 @@ export class WorkItemStateUndo {
     }
   }
 
+  async runUndo(issueId: string, scope: Scope, update: () => Promise<void>) {
+    let applied = false;
+    await this.runUpdate(issueId, async () => {
+      const current = this.getScope();
+      if (current.userId !== scope.userId || current.workspaceSlug !== scope.workspaceSlug) return;
+      await update();
+      applied = true;
+    });
+    return applied;
+  }
+
   nextSequence() {
+    if (this.entry) {
+      dismissToast(this.entry.toastId);
+      this.entry = undefined;
+    }
     return ++this.sequence;
   }
 
@@ -61,14 +76,9 @@ export class WorkItemStateUndo {
 
   offer(sequence: number, scope: Scope, revert: Entry["revert"]) {
     const current = this.getScope();
-    if (
-      sequence <= this.lastOffered ||
-      current.userId !== scope.userId ||
-      current.workspaceSlug !== scope.workspaceSlug
-    )
+    if (sequence !== this.sequence || current.userId !== scope.userId || current.workspaceSlug !== scope.workspaceSlug)
       return;
 
-    this.lastOffered = sequence;
     if (this.entry) dismissToast(this.entry.toastId);
     const toastId = setToast({
       type: "success",
@@ -86,7 +96,7 @@ export class WorkItemStateUndo {
     const current = this.getScope();
     try {
       if (entry.scope.userId !== current.userId || entry.scope.workspaceSlug !== current.workspaceSlug) return;
-      await entry.revert();
+      if ((await entry.revert()) === false) return;
       setToast({ type: "success", title: i18nInstance.t("issue.state_undo.reverted") });
     } catch {
       setToast({ type: "error", title: i18nInstance.t("issue.state_undo.failed") });

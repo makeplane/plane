@@ -177,9 +177,9 @@ export class IssueRootStore implements IIssueRootStore {
   projectEpicsFilter: IProjectIssuesFilter;
   projectEpics: IProjectIssues;
 
-  stateUndo = new WorkItemStateUndo(() => ({
-    userId: this.rootStore.user.data?.id,
-    workspaceSlug: this.workspaceSlug,
+  stateUndo: WorkItemStateUndo = new WorkItemStateUndo(() => ({
+    userId: this.rootStore.issue === this ? this.rootStore.user.data?.id : undefined,
+    workspaceSlug: this.rootStore.router.workspaceSlug,
   }));
 
   constructor(rootStore: RootStore, serviceType: TIssueServiceType = EIssueServiceType.ISSUES) {

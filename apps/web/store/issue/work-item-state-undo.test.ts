@@ -69,17 +69,52 @@ describe("work item status undo", () => {
       await pendingUndo;
       status = "A";
     });
+    const editStarted = vi.fn();
     const failedEdit = undo.runUpdate("issue", async () => {
+      editStarted();
       const previous = status;
       status = "C";
       status = previous;
       throw new Error("Failed to save");
     });
-    expect(status).toBe("B");
+    expect(editStarted).not.toHaveBeenCalled();
     finishUndo?.();
     await revert;
     await expect(failedEdit).rejects.toThrow("Failed to save");
+    expect(editStarted).toHaveBeenCalledOnce();
     expect(status).toBe("A");
+  });
+
+  it("does not offer an older status change while the latest one is pending", () => {
+    const undo = new WorkItemStateUndo(() => scope);
+    const prior = undo.nextSequence();
+    undo.offer(prior, scope, vi.fn());
+    expect(undo.canUndo()).toBe(true);
+
+    const latest = undo.nextSequence();
+    undo.offer(prior, scope, vi.fn());
+    expect(undo.canUndo()).toBe(false);
+    undo.offer(latest, scope, vi.fn());
+    expect(undo.canUndo()).toBe(true);
+  });
+
+  it("skips a queued undo if the account or workspace changes before dispatch", async () => {
+    let currentScope = scope;
+    const undo = new WorkItemStateUndo(() => currentScope);
+    let finishEdit: (() => void) | undefined;
+    const pending = new Promise<void>((resolve) => {
+      finishEdit = resolve;
+    });
+    const edit = undo.runUpdate("issue", () => pending);
+    const patch = vi.fn();
+    const result = undo.runUndo("issue", scope, patch);
+
+    currentScope = { ...scope, workspaceSlug: "other" };
+    finishEdit?.();
+    await edit;
+
+    await expect(result).resolves.toBe(false);
+    expect(patch).not.toHaveBeenCalled();
   });
 
   it("reports a rejected update", async () => {
