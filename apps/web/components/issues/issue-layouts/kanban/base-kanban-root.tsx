@@ -14,12 +14,15 @@ import { EIssueFilterType, EUserPermissions, EUserPermissionsLevel } from "@plan
 import type { EIssuesStoreType } from "@plane/types";
 import { EIssueServiceType, EIssueLayoutTypes } from "@plane/types";
 //hooks
+import { MultipleSelectGroup } from "@/components/core/multiple-select";
+import { IssueBulkOperationsRoot } from "@/components/issues/bulk-operations";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useGroupIssuesDragNDrop } from "@/hooks/use-group-dragndrop";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
+import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 // store
 // ui
 // types
@@ -29,6 +32,7 @@ import type { IQuickActionProps, TRenderQuickActions } from "../list/list-view-t
 //components
 import { KanBan } from "./default";
 import { KanbanDeleteDropZone } from "./kanban-delete-drop-zone";
+import { KanbanSelectionContext, getKanbanSelectionEntities } from "./selection";
 import { KanBanSwimLanes } from "./swimlanes";
 
 export type KanbanStoreType =
@@ -113,6 +117,7 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
   const { enableInlineEditing, enableQuickAdd, enableIssueCreation } = issues?.viewFlags || {};
 
   const scrollableContainerRef = useRef<HTMLDivElement | null>(null);
+  const isBulkOperationsEnabled = useBulkOperationStatus();
 
   // states
   const [draggedIssueId, setDraggedIssueId] = useState<string | undefined>(undefined);
@@ -218,38 +223,55 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
       />
       <KanbanDeleteDropZone onRequestDelete={handleRequestDelete} />
       <IssueLayoutHOC layout={EIssueLayoutTypes.KANBAN}>
-        <div
-          className={`horizontal-scrollbar relative scrollbar-sm flex h-full w-full ${sub_group_by ? "vertical-scrollbar overflow-y-auto" : "overflow-x-auto overflow-y-hidden"}`}
-          ref={scrollableContainerRef}
+        <MultipleSelectGroup
+          containerRef={scrollableContainerRef}
+          entities={getKanbanSelectionEntities(groupedIssueIds ?? {}, !!sub_group_by)}
+          disabled={!isBulkOperationsEnabled || isEpic}
         >
-          <div className="relative h-full w-max min-w-full">
-            <div className="h-full w-max">
-              <KanBanView
-                issuesMap={issueMap}
-                groupedIssueIds={groupedIssueIds ?? {}}
-                getGroupIssueCount={issues.getGroupIssueCount}
-                displayProperties={displayProperties}
-                sub_group_by={sub_group_by}
-                group_by={group_by}
-                orderBy={orderBy}
-                updateIssue={updateIssue}
-                quickActions={renderQuickActions}
-                handleCollapsedGroups={handleCollapsedGroups}
-                collapsedGroups={collapsedGroups}
-                enableQuickIssueCreate={enableQuickAdd}
-                showEmptyGroup={userDisplayFilters?.show_empty_groups ?? true}
-                quickAddCallback={quickAddIssue}
-                disableIssueCreation={!enableIssueCreation || !isEditingAllowed || isCompletedCycle}
-                canEditProperties={canEditProperties}
-                addIssuesToView={addIssuesToView}
-                scrollableContainerRef={scrollableContainerRef}
-                handleOnDrop={handleOnDrop}
-                loadMoreIssues={fetchMoreIssues}
-                isEpic={isEpic}
-              />
-            </div>
-          </div>
-        </div>
+          {(selectionHelpers) => (
+            <KanbanSelectionContext.Provider value={selectionHelpers}>
+              <div className="relative size-full">
+                <div
+                  className={`horizontal-scrollbar relative scrollbar-sm flex h-full w-full ${sub_group_by ? "vertical-scrollbar overflow-y-auto" : "overflow-x-auto overflow-y-hidden"}`}
+                  ref={scrollableContainerRef}
+                >
+                  <div className="relative h-full w-max min-w-full">
+                    <div className="h-full w-max">
+                      <KanBanView
+                        issuesMap={issueMap}
+                        groupedIssueIds={groupedIssueIds ?? {}}
+                        getGroupIssueCount={issues.getGroupIssueCount}
+                        displayProperties={displayProperties}
+                        sub_group_by={sub_group_by}
+                        group_by={group_by}
+                        orderBy={orderBy}
+                        updateIssue={updateIssue}
+                        quickActions={renderQuickActions}
+                        handleCollapsedGroups={handleCollapsedGroups}
+                        collapsedGroups={collapsedGroups}
+                        enableQuickIssueCreate={enableQuickAdd}
+                        showEmptyGroup={userDisplayFilters?.show_empty_groups ?? true}
+                        quickAddCallback={quickAddIssue}
+                        disableIssueCreation={!enableIssueCreation || !isEditingAllowed || isCompletedCycle}
+                        canEditProperties={canEditProperties}
+                        addIssuesToView={addIssuesToView}
+                        scrollableContainerRef={scrollableContainerRef}
+                        handleOnDrop={handleOnDrop}
+                        loadMoreIssues={fetchMoreIssues}
+                        isEpic={isEpic}
+                      />
+                    </div>
+                  </div>
+                </div>
+                {/* sobre el tablero, abajo: el tablero se desplaza para los costados y la barra tiene que quedar a la vista */}
+                <IssueBulkOperationsRoot
+                  className="pointer-events-none absolute inset-x-0 bottom-0"
+                  selectionHelpers={selectionHelpers}
+                />
+              </div>
+            </KanbanSelectionContext.Provider>
+          )}
+        </MultipleSelectGroup>
       </IssueLayoutHOC>
     </>
   );

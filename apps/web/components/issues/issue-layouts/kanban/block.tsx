@@ -23,19 +23,23 @@ import { ControlLink } from "@plane/blocks/layout";
 import { DropIndicator } from "@plane/blocks/common";
 import { cn, generateWorkItemLink } from "@plane/utils";
 // components
+import { MultipleSelectEntityAction } from "@/components/core/multiple-select";
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { HIGHLIGHT_CLASS, getIssueBlockId } from "@/components/issues/issue-layouts/utils";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
+import { useMultipleSelectStore } from "@/hooks/store/use-multiple-select-store";
 import { useProject } from "@/hooks/store/use-project";
 import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-redirection";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
 import type { TRenderQuickActions } from "../list/list-view-types";
+import { IssueSelectionMenuProvider } from "../quick-action-dropdowns/selection-menu";
 import { IssueProperties } from "../properties/all-properties";
 import { useTeamColor } from "../properties/use-team-color";
+import { getKanbanSelectionGroupId, useKanbanSelection } from "./selection";
 
 interface IssueBlockProps {
   issueId: string;
@@ -57,6 +61,8 @@ interface IssueBlockProps {
 interface IssueDetailsBlockProps {
   cardRef: React.RefObject<HTMLElement | null>;
   issue: TIssue;
+  selectionGroupId: string;
+  canSelect: boolean;
   displayProperties: IIssueDisplayProperties | undefined;
   updateIssue: ((projectId: string | null, issueId: string, data: Partial<TIssue>) => Promise<void>) | undefined;
   quickActions: TRenderQuickActions;
@@ -65,13 +71,25 @@ interface IssueDetailsBlockProps {
 }
 
 const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props: IssueDetailsBlockProps) {
-  const { cardRef, issue, updateIssue, quickActions, isReadOnly, displayProperties, isEpic = false } = props;
+  const {
+    cardRef,
+    issue,
+    selectionGroupId,
+    canSelect,
+    updateIssue,
+    quickActions,
+    isReadOnly,
+    displayProperties,
+    isEpic = false,
+  } = props;
   // refs
   const menuActionRef = useRef<HTMLButtonElement | null>(null);
   // states
   const [isMenuActive, setIsMenuActive] = useState(false);
   // hooks
   const { isMobile } = usePlatformOS();
+  const selectionHelpers = useKanbanSelection();
+  const { isSelectionActive } = useMultipleSelectStore();
 
   const customActionButton = (
     // The quick-action menu grafts its trigger behaviour (and accessible name) onto this element via
@@ -98,7 +116,21 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 
   return (
     <>
-      <div className="relative">
+      <div className="relative flex items-center gap-1.5">
+        {/* casilla para elegir varios: aparece al pasar el mouse y queda a la vista mientras haya alguno elegido */}
+        {selectionHelpers && canSelect && (
+          // la tarjeta es un link: sin esto, marcar la casilla abriría el ticket
+          // oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions
+          <span
+            className={cn("flex", {
+              "opacity-0 transition-opacity group-focus-within/kanban-block:opacity-100 group-hover/kanban-block:opacity-100":
+                !isSelectionActive && !isMobile,
+            })}
+            onClickCapture={(e) => e.preventDefault()}
+          >
+            <MultipleSelectEntityAction groupId={selectionGroupId} id={issue.id} selectionHelpers={selectionHelpers} />
+          </span>
+        )}
         {issue.project_id && (
           <IssueIdentifier
             issueId={issue.id}
@@ -117,11 +149,19 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
           })}
           onClick={handleEventPropagation}
         >
-          {quickActions({
-            issue,
-            parentRef: cardRef,
-            customActionButton,
-          })}
+          {/* suma "seleccionar" al menú de "⋯" y del clic derecho */}
+          <IssueSelectionMenuProvider
+            canSelect={canSelect}
+            groupId={selectionGroupId}
+            issueId={issue.id}
+            selectionHelpers={selectionHelpers}
+          >
+            {quickActions({
+              issue,
+              parentRef: cardRef,
+              customActionButton,
+            })}
+          </IssueSelectionMenuProvider>
         </div>
       </div>
 
@@ -185,6 +225,18 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
   const canEditIssueProperties = canEditProperties(issue?.project_id ?? undefined);
 
   const isDragAllowed = canDragIssuesInCurrentGrouping && !issue?.tempId && canEditIssueProperties;
+  const selectionHelpers = useKanbanSelection();
+  const canSelect =
+    !!selectionHelpers && !selectionHelpers.isSelectionDisabled && canEditIssueProperties && !issue?.tempId && !isEpic;
+  const isSelected = canSelect && selectionHelpers.getIsEntitySelected(issueId);
+  const { isSelectionActive } = useMultipleSelectStore();
+  const selectionGroupId = getKanbanSelectionGroupId(groupId, subGroupId);
+
+  // mientras se están eligiendo tickets, tocar cualquier parte de la tarjeta la marca o desmarca, en vez de abrirla
+  const handleCardClick = (event: React.MouseEvent) => {
+    if (canSelect && isSelectionActive) selectionHelpers.handleEntityClick(event, issueId, selectionGroupId);
+    else if (issue) handleIssuePeekOverview(issue);
+  };
   const projectIdentifier = getProjectIdentifierById(issue?.project_id);
 
   const workItemLink = generateWorkItemLink({
@@ -272,10 +324,11 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
             teamColor.cardClassName,
             { "hover:cursor-pointer": isDragAllowed },
             { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
+            { "border-accent-strong bg-accent-primary/5": isSelected },
             { "z-[100] bg-layer-1": isCurrentBlockDragging }
           )}
           style={teamColor.style}
-          onClick={() => handleIssuePeekOverview(issue)}
+          onClick={handleCardClick}
           disabled={!!issue?.tempId}
         >
           <RenderIfVisible
@@ -289,6 +342,8 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
             <KanbanIssueDetailsBlock
               cardRef={cardRef}
               issue={issue}
+              selectionGroupId={selectionGroupId}
+              canSelect={canSelect}
               displayProperties={displayProperties}
               updateIssue={updateIssue}
               quickActions={quickActions}

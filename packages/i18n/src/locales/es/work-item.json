@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Cambie el estado, la prioridad y más para varios tickets a la vez. Ahorre en promedio tres minutos por operación.",
       "cta": "Actualizar a One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}",
+      "archive": "Archivar",
+      "archive_not_closed": "Solo se pueden archivar los tickets terminados o cancelados",
+      "archived": "{count, plural, one {# ticket archivado} other {# tickets archivados}}",
+      "archive_skipped": "{count, plural, one {# seguía abierto y quedó como estaba.} other {# seguían abiertos y quedaron como estaban.}}",
+      "delete": "Borrar",
+      "deleting": "Borrando",
+      "delete_title": "{count, plural, one {¿Borrar # ticket?} other {¿Borrar # tickets?}}",
+      "delete_message": "Van a desaparecer de todas las listas. No se puede deshacer.",
+      "deleted": "{count, plural, one {# ticket borrado} other {# tickets borrados}}",
+      "clear": "Quitar selección",
+      "error_title": "Algo salió mal",
+      "error_message": "Probá de nuevo en un momento.",
+      "deselect": "Quitar de la selección",
+      "updated": "{count, plural, one {# ticket actualizado} other {# tickets actualizados}}",
+      "assign_to": "Asignar a"
     }
   },
   "recurring_work_items": {

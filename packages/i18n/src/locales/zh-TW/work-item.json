@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "一次性變更多個工作事項的狀態、優先順序等。平均每次操作可節省三分鐘。",
       "cta": "升級到 One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {已選取 # 項} other {已選取 # 項}}",
+      "archive": "封存",
+      "archive_not_closed": "只能封存已完成或已取消的工作項目",
+      "archived": "{count, plural, one {已封存 # 個工作項目} other {已封存 # 個工作項目}}",
+      "archive_skipped": "{count, plural, one {# 個仍未關閉，維持不變。} other {# 個仍未關閉，維持不變。}}",
+      "delete": "刪除",
+      "deleting": "正在刪除",
+      "delete_title": "{count, plural, one {要刪除 # 個工作項目嗎？} other {要刪除 # 個工作項目嗎？}}",
+      "delete_message": "它們會從所有清單中消失。此操作無法復原。",
+      "deleted": "{count, plural, one {已刪除 # 個工作項目} other {已刪除 # 個工作項目}}",
+      "clear": "清除選取",
+      "error_title": "發生錯誤",
+      "error_message": "請稍後再試。",
+      "deselect": "從選取中移除",
+      "updated": "{count, plural, other {已更新 # 個工作項目}}",
+      "assign_to": "指派給"
     }
   },
   "recurring_work_items": {

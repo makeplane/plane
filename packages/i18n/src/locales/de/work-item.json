@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Status, Priorität und mehr für mehrere Arbeitselemente gleichzeitig ändern. Im Schnitt drei Minuten pro Vorgang sparen.",
       "cta": "Upgrade auf One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# ausgewählt} other {# ausgewählt}}",
+      "archive": "Archivieren",
+      "archive_not_closed": "Nur abgeschlossene oder abgebrochene Arbeitselemente können archiviert werden",
+      "archived": "{count, plural, one {# Arbeitselement archiviert} other {# Arbeitselemente archiviert}}",
+      "archive_skipped": "{count, plural, one {# war noch offen und wurde nicht geändert.} other {# waren noch offen und wurden nicht geändert.}}",
+      "delete": "Löschen",
+      "deleting": "Wird gelöscht",
+      "delete_title": "{count, plural, one {# Arbeitselement löschen?} other {# Arbeitselemente löschen?}}",
+      "delete_message": "Sie verschwinden aus allen Listen. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleted": "{count, plural, one {# Arbeitselement gelöscht} other {# Arbeitselemente gelöscht}}",
+      "clear": "Auswahl aufheben",
+      "error_title": "Etwas ist schiefgelaufen",
+      "error_message": "Bitte versuche es gleich noch einmal.",
+      "deselect": "Aus Auswahl entfernen",
+      "updated": "{count, plural, one {# Arbeitselement aktualisiert} other {# Arbeitselemente aktualisiert}}",
+      "assign_to": "Zuweisen an"
     }
   },
   "recurring_work_items": {

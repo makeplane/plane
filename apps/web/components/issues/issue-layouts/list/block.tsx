@@ -27,12 +27,14 @@ import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifi
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useMultipleSelectStore } from "@/hooks/store/use-multiple-select-store";
 import { useProject } from "@/hooks/store/use-project";
 import { useListRowPropertiesBudget } from "@/hooks/use-list-row-properties-budget";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useTeamColor } from "../properties/use-team-color";
 import { calculateIdentifierWidth } from "../utils";
+import { IssueSelectionMenuProvider } from "../quick-action-dropdowns/selection-menu";
 import type { TRenderQuickActions } from "./list-view-types";
 
 interface IssueBlockProps {
@@ -88,6 +90,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
     setPeekIssue,
     subIssues: subIssuesStore,
   } = useIssueDetail(isEpic ? EIssueServiceType.EPICS : EIssueServiceType.ISSUES);
+  const { isSelectionActive } = useMultipleSelectStore();
 
   const handleIssuePeekOverview = (issue: TIssue) =>
     workspaceSlug &&
@@ -144,6 +147,14 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   const isIssueActive = selectionHelpers.getIsEntityActive(issue.id);
   const isSubIssue = nestingLevel !== 0;
   const canSelectIssues = canEditIssueProperties && !selectionHelpers.isSelectionDisabled;
+  // solo se eligen los del proyecto que se está viendo
+  const canSelectThisIssue = !!projectId && canSelectIssues && !isEpic && issue.project_id === projectId;
+
+  // mientras se están eligiendo tickets, tocar cualquier parte de la fila la marca o desmarca, en vez de abrirla
+  const handleRowClick = (event: MouseEvent) => {
+    if (canSelectThisIssue && isSelectionActive) selectionHelpers.handleEntityClick(event, issue.id, groupId);
+    else handleIssuePeekOverview(issue);
+  };
 
   const marginLeft = `${spacingLeft}px`;
 
@@ -181,7 +192,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
     <ControlLink
       id={`issue-${issue.id}`}
       href={workItemLink}
-      onClick={() => handleIssuePeekOverview(issue)}
+      onClick={handleRowClick}
       className="w-full cursor-pointer"
       disabled={!!issue?.tempId || issue?.is_draft}
     >
@@ -289,10 +300,18 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                 "lg:hidden": !isSidebarCollapsed,
               })}
             >
-              {quickActions({
-                issue,
-                parentRef: issueRef,
-              })}
+              {/* suma "seleccionar" al menú de "⋯" y del clic derecho */}
+              <IssueSelectionMenuProvider
+                canSelect={canSelectThisIssue}
+                groupId={groupId}
+                issueId={issue.id}
+                selectionHelpers={selectionHelpers}
+              >
+                {quickActions({
+                  issue,
+                  parentRef: issueRef,
+                })}
+              </IssueSelectionMenuProvider>
             </div>
           )}
         </div>
@@ -322,10 +341,18 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                   e.stopPropagation();
                 }}
               >
-                {quickActions({
-                  issue,
-                  parentRef: issueRef,
-                })}
+                {/* suma "seleccionar" al menú de "⋯" y del clic derecho */}
+                <IssueSelectionMenuProvider
+                  canSelect={canSelectThisIssue}
+                  groupId={groupId}
+                  issueId={issue.id}
+                  selectionHelpers={selectionHelpers}
+                >
+                  {quickActions({
+                    issue,
+                    parentRef: issueRef,
+                  })}
+                </IssueSelectionMenuProvider>
               </div>
             </>
           ) : (

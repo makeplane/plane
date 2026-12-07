@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Schimbă starea, prioritatea și multe altele pentru mai multe activități simultan. Economisește în medie trei minute per operațiune.",
       "cta": "Treci la One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# selectat} other {# selectate}}",
+      "archive": "Arhivează",
+      "archive_not_closed": "Se pot arhiva doar elementele de lucru finalizate sau anulate",
+      "archived": "{count, plural, one {# element de lucru arhivat} other {# elemente de lucru arhivate}}",
+      "archive_skipped": "{count, plural, one {# era încă deschis și a rămas neschimbat.} other {# erau încă deschise și au rămas neschimbate.}}",
+      "delete": "Șterge",
+      "deleting": "Se șterge",
+      "delete_title": "{count, plural, one {Ștergi # element de lucru?} other {Ștergi # elemente de lucru?}}",
+      "delete_message": "Vor dispărea din toate listele. Această acțiune nu poate fi anulată.",
+      "deleted": "{count, plural, one {# element de lucru șters} other {# elemente de lucru șterse}}",
+      "clear": "Golește selecția",
+      "error_title": "Ceva nu a mers bine",
+      "error_message": "Încearcă din nou în câteva momente.",
+      "deselect": "Elimină din selecție",
+      "updated": "{count, plural, one {# element de lucru actualizat} other {# elemente de lucru actualizate}}",
+      "assign_to": "Atribuie lui"
     }
   },
   "recurring_work_items": {

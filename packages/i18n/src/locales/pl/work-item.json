@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Zmieniaj stan, priorytet i inne właściwości wielu elementów pracy jednocześnie. Zaoszczędź średnio trzy minuty na operację.",
       "cta": "Uaktualnij do One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# zaznaczony} other {# zaznaczonych}}",
+      "archive": "Archiwizuj",
+      "archive_not_closed": "Archiwizować można tylko ukończone lub anulowane elementy pracy",
+      "archived": "{count, plural, one {Zarchiwizowano # element pracy} other {Zarchiwizowano # elementów pracy}}",
+      "archive_skipped": "{count, plural, one {# był nadal otwarty i pozostał bez zmian.} other {# było nadal otwartych i pozostały bez zmian.}}",
+      "delete": "Usuń",
+      "deleting": "Usuwanie",
+      "delete_title": "{count, plural, one {Usunąć # element pracy?} other {Usunąć # elementów pracy?}}",
+      "delete_message": "Znikną ze wszystkich list. Tej operacji nie można cofnąć.",
+      "deleted": "{count, plural, one {Usunięto # element pracy} other {Usunięto # elementów pracy}}",
+      "clear": "Wyczyść zaznaczenie",
+      "error_title": "Coś poszło nie tak",
+      "error_message": "Spróbuj ponownie za chwilę.",
+      "deselect": "Usuń z zaznaczenia",
+      "updated": "{count, plural, one {# element pracy zaktualizowany} few {# elementy pracy zaktualizowane} other {# elementów pracy zaktualizowanych}}",
+      "assign_to": "Przypisz do"
     }
   },
   "recurring_work_items": {

@@ -143,7 +143,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
                         editorRef={isEditorReady ? editorRef.current : null}
                       />
                     </div>
-                    <QuickReplies editorRef={isEditorReady ? editorRef.current : null} />
+                    <QuickReplies editorRef={isEditorReady ? editorRef.current : null} issueId={entityId} />
                   </div>
                 }
                 editor={

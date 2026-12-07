@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Modifiez l’état, la priorité et bien plus pour plusieurs éléments de travail à la fois. Économisez en moyenne trois minutes par opération.",
       "cta": "Mettre à niveau vers One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# sélectionné} other {# sélectionnés}}",
+      "archive": "Archiver",
+      "archive_not_closed": "Seuls les éléments de travail terminés ou annulés peuvent être archivés",
+      "archived": "{count, plural, one {# élément de travail archivé} other {# éléments de travail archivés}}",
+      "archive_skipped": "{count, plural, one {# était encore ouvert et n'a pas été modifié.} other {# étaient encore ouverts et n'ont pas été modifiés.}}",
+      "delete": "Supprimer",
+      "deleting": "Suppression",
+      "delete_title": "{count, plural, one {Supprimer # élément de travail ?} other {Supprimer # éléments de travail ?}}",
+      "delete_message": "Ils disparaîtront de toutes les listes. Cette action est irréversible.",
+      "deleted": "{count, plural, one {# élément de travail supprimé} other {# éléments de travail supprimés}}",
+      "clear": "Effacer la sélection",
+      "error_title": "Une erreur s'est produite",
+      "error_message": "Veuillez réessayer dans un instant.",
+      "deselect": "Retirer de la sélection",
+      "updated": "{count, plural, one {# élément de travail mis à jour} other {# éléments de travail mis à jour}}",
+      "assign_to": "Assigner à"
     }
   },
   "recurring_work_items": {

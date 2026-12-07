@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Cambia stato, priorità e altro per più elementi di lavoro contemporaneamente. Risparmia in media tre minuti per operazione.",
       "cta": "Aggiorna a One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# selezionato} other {# selezionati}}",
+      "archive": "Archivia",
+      "archive_not_closed": "Si possono archiviare solo gli elementi di lavoro completati o annullati",
+      "archived": "{count, plural, one {# elemento di lavoro archiviato} other {# elementi di lavoro archiviati}}",
+      "archive_skipped": "{count, plural, one {# era ancora aperto ed è rimasto com'era.} other {# erano ancora aperti e sono rimasti com'erano.}}",
+      "delete": "Elimina",
+      "deleting": "Eliminazione",
+      "delete_title": "{count, plural, one {Eliminare # elemento di lavoro?} other {Eliminare # elementi di lavoro?}}",
+      "delete_message": "Spariranno da tutti gli elenchi. Questa azione non può essere annullata.",
+      "deleted": "{count, plural, one {# elemento di lavoro eliminato} other {# elementi di lavoro eliminati}}",
+      "clear": "Cancella selezione",
+      "error_title": "Qualcosa è andato storto",
+      "error_message": "Riprova tra un momento.",
+      "deselect": "Rimuovi dalla selezione",
+      "updated": "{count, plural, one {# elemento di lavoro aggiornato} other {# elementi di lavoro aggiornati}}",
+      "assign_to": "Assegna a"
     }
   },
   "recurring_work_items": {

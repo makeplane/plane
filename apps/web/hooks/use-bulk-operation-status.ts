@@ -4,4 +4,5 @@
  * See the LICENSE file for details.
  */
 
-export const useBulkOperationStatus = () => false;
+// prendido: deja marcar varios tickets para archivarlos o borrarlos juntos
+export const useBulkOperationStatus = () => true;

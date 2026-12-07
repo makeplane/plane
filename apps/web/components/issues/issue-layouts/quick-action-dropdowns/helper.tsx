@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import {
   ArchiveOutline,
   CloseCircleOutline,
+  TickOutline,
   CopyOutline,
   DeleteOutline,
   EditOutline,
@@ -22,6 +23,7 @@ import type { EIssuesStoreType, TIssue } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { copyUrlToClipboard, generateWorkItemLink } from "@plane/utils";
 import { createCopyMenuWithDuplication } from "./copy-menu-helper";
+import { useIssueSelectionMenu } from "./selection-menu";
 
 /**
  * The quick-action menus sit inside clickable rows (ControlLink anchors, row `onClick`s). The legacy
@@ -177,6 +179,7 @@ export const useIssueActionHandlers = (props: MenuItemFactoryProps) => {
 export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
   const { t } = useTranslation();
   const actionHandlers = useIssueActionHandlers(props);
+  const selectionMenu = useIssueSelectionMenu();
 
   const {
     issue,
@@ -276,6 +279,15 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
     shouldRender: isRestoringAllowed,
   });
 
+  // solo aparece donde se puede elegir de a varios (lista, planilla y tablero)
+  const createSelectMenuItem = (): TContextMenuItem => ({
+    key: "select",
+    title: selectionMenu?.isSelected ? t("bulk_operations.toolbar.deselect") : t("common.select"),
+    icon: TickOutline,
+    action: () => selectionMenu?.toggle(),
+    shouldRender: !!selectionMenu,
+  });
+
   const createDeleteMenuItem = (): TContextMenuItem => ({
     key: "delete",
     title: t("common.actions.delete"),
@@ -297,6 +309,7 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
     createArchiveMenuItem,
     createRestoreMenuItem,
     createDeleteMenuItem,
+    createSelectMenuItem,
   };
 };
 
@@ -306,6 +319,7 @@ export const useProjectIssueMenuItems = (props: MenuItemFactoryProps): TContextM
 
   return useMemo(
     () => [
+      factory.createSelectMenuItem(),
       factory.createEditMenuItem(),
       factory.createCopyMenuItem(),
       factory.createOpenInNewTabMenuItem(),
@@ -338,6 +352,7 @@ export const useAllIssueMenuItems = (props: MenuItemFactoryProps): TContextMenuI
 
   return useMemo(
     () => [
+      factory.createSelectMenuItem(),
       factory.createEditMenuItem(),
       factory.createCopyMenuItem(),
       factory.createOpenInNewTabMenuItem(),
@@ -362,6 +377,7 @@ export const useCycleIssueMenuItems = (props: MenuItemFactoryProps): TContextMen
 
   return useMemo(
     () => [
+      factory.createSelectMenuItem(),
       factory.createEditMenuItem(customEditAction),
       factory.createCopyMenuItem(),
       factory.createOpenInNewTabMenuItem(),
@@ -388,6 +404,7 @@ export const useModuleIssueMenuItems = (props: MenuItemFactoryProps): TContextMe
 
   return useMemo(
     () => [
+      factory.createSelectMenuItem(),
       factory.createEditMenuItem(customEditAction),
       factory.createCopyMenuItem(),
       factory.createOpenInNewTabMenuItem(),
