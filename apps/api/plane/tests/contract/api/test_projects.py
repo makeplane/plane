@@ -119,6 +119,21 @@ class TestProjectListCreateAPIEndpoint:
         assert ProjectMember.objects.get(project_id=response.data["id"], member=other_workspace_member).role == 5
 
     @pytest.mark.django_db
+    def test_create_project_rejects_deactivated_lead(self, api_key_client, workspace, other_workspace_member):
+        """A removed (inactive) workspace member cannot be named project lead."""
+        WorkspaceMember.objects.filter(workspace=workspace, member=other_workspace_member).update(is_active=False)
+
+        response = api_key_client.post(
+            self.get_url(workspace.slug),
+            {"name": "Inactive Lead Project", "identifier": "IL", "project_lead": str(other_workspace_member.id)},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "project_lead" in response.data
+        assert not Project.objects.filter(name="Inactive Lead Project").exists()
+
+    @pytest.mark.django_db
     def test_create_project_without_lead(self, api_key_client, workspace, create_user):
         """Baseline regression: omitting project_lead must succeed and the
         creator becomes the sole admin."""
