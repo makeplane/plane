@@ -113,6 +113,8 @@ def _ticket(row: sqlite3.Row) -> Ticket:
     return Ticket(**data)
 
 
+# la base propia del servicio (sqlite, en /data/bridge.db dentro de docker): palabras aprendidas,
+# vacaciones, respuestas de conformidad y todo lo que hace falta recordar. no toca la base de plane
 class Store:
     def __init__(self, path: str = ":memory:"):
         # lo usan a la vez los webhooks y el reloj, por eso cada operación va con candado

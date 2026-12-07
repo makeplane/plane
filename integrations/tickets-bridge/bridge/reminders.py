@@ -23,6 +23,8 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+# tickets olvidados: si nadie lo empieza en las horas de trabajo que marca su prioridad, pone sin atender
+# y avisa al responsable. si sigue igual, avisa a todo el equipo
 def check(service: TicketService, items: list[dict[str, Any]]) -> int:
     """revisa los tickets abiertos y devuelve cuántos avisos mandó."""
     config, now = service.config, service.now()
@@ -85,6 +87,8 @@ def _waiting_keys(item_id: str) -> tuple[str, str]:
     return f"waiting_since:{item_id}", f"waiting_reminded:{item_id}"
 
 
+# esperando al cliente: con esa etiqueta no hay alertas de olvidado. pasadas remind_after horas de trabajo
+# (16 por defecto) le recuerda una sola vez al responsable
 def check_waiting(service: TicketService, items: list[dict[str, Any]]) -> int:
     """si un ticket lleva mucho "Esperando al cliente", le recuerda al responsable que vuelva a escribirle.
 

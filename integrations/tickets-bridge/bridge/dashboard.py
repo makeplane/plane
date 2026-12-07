@@ -211,6 +211,7 @@ def render(title: str, numbers: Numbers, weeks: int) -> str:
 def router(get_service: Callable[[], TicketService]) -> APIRouter:
     routes = APIRouter()
 
+    # totales por semana, área, tipo y tema. no muestra nombres ni títulos porque no pide contraseña
     @routes.get("/numeros", response_class=HTMLResponse)
     def show(semanas: Literal["4", "12"] = "4") -> str:
         service = get_service()

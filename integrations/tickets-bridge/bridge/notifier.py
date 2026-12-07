@@ -37,6 +37,7 @@ def keyboard(buttons: Sequence[Button], stacked: bool = False) -> dict[str, Any]
     return {"inline_keyboard": [row] if row else []}
 
 
+# manda los avisos al chat general (telegram, slack, google chat, mattermost o discord)
 class ChatNotifier:
     def __init__(self, kind: str, url: str, chat_id: str = "", transport: httpx.BaseTransport | None = None):
         self.kind = kind

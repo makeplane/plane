@@ -7,6 +7,7 @@
 // tipos
 import type { IIssueDisplayFilterOptions } from "@plane/types";
 
+// los urgentes van arriba. si alguien elige otro orden en display > order by, se respeta el suyo
 /**
  * @description ordena por prioridad (urgente arriba) a quien nunca tocó cómo ve el proyecto. el servidor crea esas
  * preferencias sin la clave "calendar" y la web la agrega la primera vez que guarda un cambio: si está, la persona ya

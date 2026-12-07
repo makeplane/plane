@@ -45,6 +45,7 @@ type Props = {
   userId: string;
 };
 
+// acá también está el botón pedir algo, que abre el formulario de tickets-bridge (ver FORM_PORT)
 /** tickets sin terminar de la persona, con lo más urgente arriba. es lo primero que se ve al entrar. */
 export const MyTickets = observer(function MyTickets(props: Props) {
   const { workspaceSlug, userId } = props;

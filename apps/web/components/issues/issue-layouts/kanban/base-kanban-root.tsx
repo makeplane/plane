@@ -223,6 +223,7 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
       />
       <KanbanDeleteDropZone onRequestDelete={handleRequestDelete} />
       <IssueLayoutHOC layout={EIssueLayoutTypes.KANBAN}>
+        {/* marcar varios tickets en el tablero: una vez marcado el primero, tocar una tarjeta la suma o la saca */}
         <MultipleSelectGroup
           containerRef={scrollableContainerRef}
           entities={getKanbanSelectionEntities(groupedIssueIds ?? {}, !!sub_group_by)}

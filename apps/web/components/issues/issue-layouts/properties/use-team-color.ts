@@ -18,6 +18,7 @@ const ROW_CLASSNAME =
 
 type TTeamColor = { style?: CSSProperties; cardClassName?: string; rowClassName?: string };
 
+// el color sale de la etiqueta del equipo: para cambiarlo, se edita el color de esa etiqueta en plane
 /** estilos que pintan un ticket con el color de su equipo. sin equipo no devuelve nada y queda como lo dibuja plane. */
 export const useTeamColor = (labelIds: string[] | undefined): TTeamColor => {
   const { labelMap } = useLabel();

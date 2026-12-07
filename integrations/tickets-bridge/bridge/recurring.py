@@ -79,6 +79,7 @@ def _create(service: TicketService, ticket: RecurringTicket, day: date) -> None:
             raise
 
 
+# tickets que se repiten cada semana o cada mes. si el anterior sigue abierto, no crea otro
 def check(service: TicketService, items: list[dict[str, Any]]) -> int:
     """crea los que tocan. si el servicio estuvo apagado, crea uno solo y no todos los que faltaron."""
     created = 0

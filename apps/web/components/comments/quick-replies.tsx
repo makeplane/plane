@@ -64,6 +64,7 @@ type Props = {
   issueId?: string;
 };
 
+// el botón respuestas rápidas, arriba del cuadro de comentarios. los textos los da tickets-bridge en /respuestas
 /** textos ya armados de config.yaml. si tickets-bridge no está o no tiene ninguno, no se muestra */
 export const QuickReplies = observer(function QuickReplies(props: Props) {
   const { editorRef, issueId } = props;

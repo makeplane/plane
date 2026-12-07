@@ -77,6 +77,7 @@ def _highest(matches: list[tuple[Any, list[str]]], order: list[Any]) -> tuple[An
     return max(matches, key=lambda match: order.index(match[0]), default=(None, []))
 
 
+# reglas por palabras: cada palabra del ticket vota un equipo, un tipo, una prioridad, un tiempo y una dificultad
 def triage_with_rules(
     config: BridgeConfig, text: str, team: str | None = None, category: str | None = None
 ) -> TriageResult:
@@ -192,6 +193,7 @@ class TriageModel(Protocol):
     def classify(self, system: str, ticket: str) -> AITriage | None: ...
 
 
+# si las reglas no alcanzan, se le pregunta a la ia. las instrucciones se arman en build_system_prompt
 class ClaudeTriageModel:
     """consulta a claude con un formato de respuesta fijo, para recibir siempre un json válido."""
 
@@ -235,6 +237,7 @@ class ClaudeTriageModel:
         return response.parsed_output
 
 
+# las instrucciones para la ia salen de config.yaml: equipos, tipos, opciones y ai.extra_instructions
 def build_system_prompt(config: BridgeConfig) -> str:
     teams = "\n".join(
         f"- {t.key}: {t.name}. {t.description} Habilidades: "

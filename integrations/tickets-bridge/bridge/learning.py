@@ -78,6 +78,8 @@ def find_candidate(
     return best, corrected[best]
 
 
+# si corrigen a mano el equipo o el tipo de dos tickets con una palabra en común, propone sumarla a las reglas.
+# la propuesta es un ticket: pasarlo a done la acepta y cancelarlo la rechaza
 def propose(service: TicketService) -> int:
     """crea los tickets con propuestas nuevas; devuelve cuántos creó."""
     settings = service.config.learning

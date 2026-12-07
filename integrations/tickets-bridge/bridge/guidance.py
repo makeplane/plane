@@ -22,6 +22,7 @@ def ticket_similarity(text: str, other: Ticket, ignored: set[str]) -> float:
     return max(titles, similarity(text, other.text, ignored))
 
 
+# busca la guía del problema en el bloque guides de config.yaml
 def find_guide(guides: Iterable[Guide], text: str) -> Guide | None:
     """la guía con más palabras en el ticket; si empatan, la de más arriba. una sola, para no mezclar pasos."""
 
@@ -34,6 +35,7 @@ def find_guide(guides: Iterable[Guide], text: str) -> Guide | None:
     return best if best and votes(best) else None
 
 
+# busca un ticket parecido que ya se resolvió (bloque solved_cases)
 def find_solved(
     settings: SolvedCases | None, tickets: Iterable[Ticket], text: str, ignored: set[str], now: datetime
 ) -> Ticket | None:

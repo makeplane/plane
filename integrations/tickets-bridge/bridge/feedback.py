@@ -63,6 +63,7 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
             return "Este ticket está abierto otra vez: te van a volver a preguntar cuando se resuelva."
         return None
 
+    # la página con los dos botones para quien no tiene telegram. el link va firmado para que nadie conteste por otro
     @routes.get("/conformidad/{item_id}/{person}/{signature}", response_class=HTMLResponse)
     def show(item_id: str, person: str, signature: str) -> str:
         service = checked(item_id, person, signature)

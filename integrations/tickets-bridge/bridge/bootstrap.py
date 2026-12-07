@@ -21,6 +21,7 @@ from .plane_client import PlaneClient
 SUMMARY_COLOR = "#64748b"
 
 
+# crea en plane el proyecto, los estados y las etiquetas que falten. se corre con: python -m bridge.bootstrap
 def bootstrap(config: BridgeConfig, plane: PlaneClient, log=print) -> str:
     identifier = config.project.identifier.upper()
     project = next((p for p in plane.list_projects() if str(p.get("identifier", "")).upper() == identifier), None)

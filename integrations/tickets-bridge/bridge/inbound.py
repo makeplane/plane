@@ -112,6 +112,7 @@ def router(get_service: Callable[[], TicketService], settings: Settings) -> APIR
             raise HTTPException(status_code=502, detail="plane no aceptó el ticket") from exc
         return {"status": "creado", **service.created(item)}
 
+    # para que otros sistemas creen tickets solos. cada uno tiene su clave en .env
     @routes.post("/webhooks/entrada/{name}")
     async def inbound(name: str, request: Request, x_webhook_key: str | None = Header(default=None)) -> dict[str, str]:
         key = settings.inbound_keys.get(name)

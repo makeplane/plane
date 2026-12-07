@@ -79,6 +79,7 @@ class FormRequest(SimilarQuery):
         default_factory=dict, max_length=10
     )
 
+    # si eligieron un tipo de pedido, sus respuestas van primero en la descripción
     def full_details(self, form: FormConfig) -> str:
         """el tipo y las respuestas van primero en el detalle, un renglón cada una, así se leen como datos.
 
@@ -127,6 +128,8 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
             raise HTTPException(status_code=404)
         return service
 
+    # el formulario para pedir algo sin entrar a plane (la pantalla está en form.html).
+    # acepta hasta 5 archivos y se pueden pegar capturas con ctrl+v. no pide contraseña: solo para la red de la oficina
     @routes.get("/", response_class=HTMLResponse)
     def show() -> str:
         service = service_with_form()

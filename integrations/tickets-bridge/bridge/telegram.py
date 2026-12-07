@@ -164,6 +164,9 @@ class Bot:
     def _send_group_number(self, chat: dict[str, Any]) -> None:
         self._send(chat["id"], f"El número de este grupo es {chat['id']}. Va en TELEGRAM_CHAT_ID, en .env.")
 
+    # lo que le escriben al bot. el primer renglón es el título y el resto el detalle;
+    # las fotos y archivos se adjuntan (hasta 5 mb). responder a un aviso deja el texto como comentario.
+    # solo le hace caso a quien tiene su telegram_chat_id en config.yaml
     def _on_message(self, message: dict[str, Any]) -> None:
         chat, text = message["chat"], _text(message)
         private = chat["type"] == "private"
@@ -301,6 +304,7 @@ class Bot:
         asked = next((missing for text, missing in STUCK_QUESTIONS.items() if first_line.endswith(text)), None)
         return (found.group() if found else None), asked if first_line.startswith("✍️") else None
 
+    # antes de crear muestra la guía, el caso resuelto y los parecidos, si hay
     def _offer_ticket(self, message: dict[str, Any], text: str) -> None:
         """pregunta antes de crear, para que un "gracias" no termine siendo un ticket."""
         title, _ = split_request(text)
@@ -373,6 +377,7 @@ class Bot:
         # telegram no acepta más de 200 letras. los errores se muestran en un cartel, para que no pasen de largo
         self._try("answerCallbackQuery", callback_query_id=query["id"], text=answer[:200], show_alert=failed)
 
+    # los botones: lo tomo, terminado, me trabé, sumarme, quedó resuelto, sigue igual, crear y no crear
     def _press(self, query: dict[str, Any], person: str) -> str:
         action, _, item_id = str(query.get("data") or "").partition(":")
         message = query.get("message")

@@ -79,6 +79,7 @@ export type TLabelsStepDownChipProps = {
   renderPicker: (triggerClassName?: string) => ReactNode;
 };
 
+// las etiquetas se ven sueltas en vez de juntas en una. en la lista entran las que caben y el resto queda en un "+2"
 /**
  * The labels chip of a card, or of a list row at one step of its step-down: outlined label pills and
  * a "+N" pill for the rest, or — without labels — the label picker's own trigger. Every step renders the picker at the same position in the tree, stretched invisibly

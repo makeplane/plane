@@ -26,6 +26,8 @@ logger = logging.getLogger(__name__)
 CHECK_SECONDS = 300
 
 
+# la revisión de cada 5 minutos: alertas, resúmenes y lo que dependa del tiempo.
+# también levanta lo que se haya perdido mientras el servicio estaba apagado
 def tick(service: TicketService) -> None:
     items = service.plane.list_work_items(service.context().project_id)
     # por si se perdió algún aviso, por ejemplo porque el servicio estaba apagado

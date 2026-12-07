@@ -42,7 +42,11 @@ const byProject = (issues: TIssue[]) =>
     return groups;
   }, {});
 
-/** barra para archivar o borrar varios tickets juntos. aparece al marcar uno o más */
+/**
+ * barra de abajo para cambiar varios tickets juntos: estado, prioridad, responsable, archivar y borrar. aparece al marcar
+ * uno o más. estado y responsable solo si son todos del mismo proyecto; archivar, solo los terminados o cancelados;
+ * borrar varios, solo quien administra el proyecto
+ */
 export const IssueBulkOperationsRoot = observer(function IssueBulkOperationsRoot(props: Props) {
   const { className, selectionHelpers } = props;
   // states

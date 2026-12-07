@@ -184,6 +184,7 @@ class TicketService:
 
     # -- eventos -------------------------------------------------------------------
 
+    # recibe cada aviso de plane y decide qué hacer según el tipo de evento
     def handle_event(self, payload: dict[str, Any]) -> str:
         event = payload.get("event")
         action = payload.get("action")
@@ -204,6 +205,7 @@ class TicketService:
             return "deleted"
         return "ignored"
 
+    # ticket nuevo: lo clasifica, lo asigna y deja un comentario explicando por qué
     def on_ticket_created(self, item_id: str) -> str:
         ctx = self.context()
         item = self.plane.get_work_item(ctx.project_id, item_id)
@@ -326,6 +328,7 @@ class TicketService:
         logger.info("Triaged %s -> team=%s priority=%s source=%s", item_id, result.team, final_priority, result.source)
         return "triaged"
 
+    # cambios de estado, de responsable o de etiquetas
     def on_ticket_updated(self, data: dict[str, Any], activity: dict[str, Any]) -> str:
         field = activity.get("field")
         if field in ("labels", "label_ids"):
@@ -401,6 +404,7 @@ class TicketService:
         )
         return "notified"
 
+    # comentario nuevo en plane: se avisa con _notify_comment
     def _on_comment(self, data: dict[str, Any]) -> str:
         if data.get("external_source") == OWN_SOURCE:
             return "ignored"
@@ -409,6 +413,7 @@ class TicketService:
         mentioned = re.findall(r'entity_identifier="([0-9a-f-]{36})"', content)
         return "notified" if self._notify_comment(item, ref_id(data["actor"]), content, mentioned) else "ignored"
 
+    # si contesta alguien que no es el responsable, se van las etiquetas de trabado y de esperando al cliente
     def _notify_comment(self, item: dict[str, Any], author: str, content: str, mentioned: Iterable[str] = ()) -> bool:
         """les avisa al responsable, a quien lo pidió y a los mencionados, menos a quien escribió."""
         assignees = [ref_id(assignee) for assignee in item.get("assignees") or []]
@@ -581,6 +586,7 @@ class TicketService:
             item = self.plane.get_work_item(self.context().project_id, str(json.loads(exc.body)["id"]))
         return {**self.created(item), "id": str(item["id"])}
 
+    # el botón lo tomo de telegram
     def take(self, item_id: str, person: str) -> tuple[str, bool]:
         """le da el ticket a la persona y lo pone en curso. devuelve qué pasó y si sigue abierto."""
         item = self.plane.get_work_item(self.context().project_id, item_id)
@@ -601,6 +607,7 @@ class TicketService:
         self._change_for(item_id, person, changes, "tomó este ticket")
         return f"{ref} tomado y en curso", True
 
+    # el botón terminado de telegram. nunca manda a la columna resúmenes
     def finish(self, item_id: str, person: str) -> str:
         item = self.plane.get_work_item(self.context().project_id, item_id)
         ref = self.created(item)["ref"]
@@ -628,6 +635,7 @@ class TicketService:
             None,
         )
 
+    # la columna resúmenes la crea el bootstrap; el nombre se cambia con column en weekly_report
     def summary_state(self) -> str | None:
         """la columna de los resúmenes, si está configurada y ya existe en plane."""
         report = self.config.weekly_report
@@ -727,6 +735,7 @@ class TicketService:
         self._notify_comment(item, person, content)
         return str(item["id"])
 
+    # el ¿no es este?: los pedidos abiertos que se parecen, para sumarse en vez de crear otro
     def similar_open(self, text: str) -> list[Ticket]:
         """tickets abiertos que parecen lo mismo que un pedido que todavía no se cargó, primero el más parecido.
 
@@ -746,6 +755,8 @@ class TicketService:
         found = sorted((pair for pair in scored if pair[0] >= settings.similarity), key=lambda pair: -pair[0])
         return [ticket for _, ticket in found[:MAX_SIMILAR]]
 
+    # antes de crear un pedido, por el formulario o por telegram, se muestran los pasos para probar primero
+    # y el caso ya resuelto. si con eso se arregló, la persona toca se resolvió y no se crea nada
     def help_before_request(self, text: str) -> tuple[Guide | None, Ticket | None]:
         """la guía y el caso ya resuelto que podrían alcanzar para no tener que cargar el pedido."""
         if not text.strip():
@@ -764,6 +775,7 @@ class TicketService:
         ticket = self.store.ticket(item_id)
         return ticket is not None and not ticket.closed
 
+    # sumarse a un ticket abierto: el pedido queda como comentario y a la persona le llegan las novedades
     def join(
         self, person: str, item_id: str, text: str, images: Sequence[str] = (), where: str = "Telegram"
     ) -> dict[str, str]:
@@ -827,6 +839,8 @@ class TicketService:
         """las palabras que definen el tipo ("no anda", "error"): no dicen de qué problema se trata."""
         return {keyword for rule in self.config.rules if rule.category == category for keyword in rule.keywords}
 
+    # si parece el mismo problema que otro de estos días, se dice y va a la misma persona.
+    # el parecido se calcula en similarity.py
     def _find_duplicate(self, item_id: str, text: str, category: str | None) -> Ticket | None:
         settings = self.config.duplicates
         if settings is None or category not in settings.categories:
@@ -870,6 +884,7 @@ class TicketService:
     def _has_files(item: dict[str, Any]) -> bool:
         return item.get("external_source") in SIGNATURES and f"{WITH_FILES}</p>" in (item.get("description_html") or "")
 
+    # si un error llega con pocos datos, se pregunta lo que falta y se pone la etiqueta faltan datos
     def _missing_info(self, item: dict[str, Any], text: str, category: str | None) -> list[str]:
         has_image = self._has_files(item) or bool(
             re.search(r"<(img|image-component)\b", item.get("description_html") or "")
