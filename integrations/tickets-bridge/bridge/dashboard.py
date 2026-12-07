@@ -20,7 +20,7 @@ from fastapi.responses import HTMLResponse
 
 from .keywords import find_keywords, normalize
 from .similarity import COMMON_WORDS
-from .store import Ticket
+from .store import Feedback, Ticket
 from .worktime import human_hours, local, work_hours_between
 
 if TYPE_CHECKING:
@@ -44,6 +44,7 @@ class TeamRow:
     resolved: int
     still_open: int
     usual_time: str
+    satisfied: str
 
 
 @dataclass
@@ -52,6 +53,7 @@ class Numbers:
     resolved: int
     still_open: int
     usual_time: str
+    satisfied: str
     weeks: list[Week]
     teams: list[TeamRow]
     categories: list[tuple[str, int]]
@@ -66,6 +68,12 @@ def _topics(service: TicketService, tickets: list[Ticket]) -> list[tuple[str, in
         keywords.pop(word, None)
     counts = Counter(keyword for ticket in tickets for keyword in find_keywords(ticket.text, keywords.values()))
     return [(keyword, count) for keyword, count in counts.most_common(MAX_ROWS) if count > 1]
+
+
+def satisfied(answers: list[Feedback]) -> str:
+    """cuántos de quienes contestaron dijeron que quedó bien."""
+    good = sum(1 for answer in answers if answer.good)
+    return f"{good} de {len(answers)}" if answers else "—"
 
 
 def build(service: TicketService, weeks: int) -> Numbers:
@@ -87,13 +95,18 @@ def build(service: TicketService, weeks: int) -> Numbers:
     entered = [t for t in tickets if t.created_at >= since]
     resolved = [t for t in tickets if t.completed_at and t.completed_at >= since]
     still_open = [t for t in tickets if not t.closed]
+    answers = [
+        f for f in service.store.all_feedback() if f.good is not None and f.answered_at and f.answered_at >= since
+    ]
+    team_of = {t.id: t.final_team for t in tickets}
     came, done = (
         Counter(map(week_of, m)) for m in ([t.created_at for t in entered], [t.completed_at for t in resolved])
     )
     teams = []
     for team in service.config.teams:
         mine = [[t for t in group if t.final_team == team.key] for group in (entered, resolved, still_open)]
-        teams.append(TeamRow(team.name, *map(len, mine), usual_time(mine[1])))
+        answered = [f for f in answers if team_of.get(f.ticket_id) == team.key]
+        teams.append(TeamRow(team.name, *map(len, mine), usual_time(mine[1]), satisfied(answered)))
     labels = {
         category.key: category.label.partition(": ")[2] or category.label for category in service.config.categories
     }
@@ -103,6 +116,7 @@ def build(service: TicketService, weeks: int) -> Numbers:
         resolved=len(resolved),
         still_open=len(still_open),
         usual_time=usual_time(resolved),
+        satisfied=satisfied(answers),
         weeks=[Week(start, came[start], done[start]) for start in starts],
         teams=teams,
         categories=categories.most_common(MAX_ROWS),
@@ -169,10 +183,11 @@ def render(title: str, numbers: Numbers, weeks: int) -> str:
         ("Resueltos", numbers.resolved),
         ("Abiertos ahora", numbers.still_open),
         ("Tiempo habitual", numbers.usual_time),
+        ("Quedaron conformes", numbers.satisfied),
     ]
     teams = "".join(
         f"<tr><th>{html.escape(t.name)}</th><td>{t.entered}</td><td>{t.resolved}</td><td>{t.still_open}</td>"
-        f"<td>{t.usual_time}</td></tr>"
+        f"<td>{t.usual_time}</td><td>{t.satisfied}</td></tr>"
         for t in numbers.teams
     )
     values = {

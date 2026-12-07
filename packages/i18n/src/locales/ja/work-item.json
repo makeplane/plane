@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "コメントを追加",
+      "quick_replies": "クイック返信",
       "switch": {
         "private": "プライベートコメントに切り替え",
         "public": "公開コメントに切り替え"

@@ -115,7 +115,7 @@ class FakePlane:
             if body["type"] == "application/x-msdownload":
                 return httpx.Response(400, json={"error": "Invalid file type."})
             if any(u["external_id"] == body["external_id"] for u in self.uploads):
-                return httpx.Response(409, json={"error": "already exists"})
+                return httpx.Response(409, json={"error": "already exists", "id": body["external_id"]})
             self.uploads.append({"item": attachment[1], **body})
             upload = {"url": "http://localhost:9000/uploads", "fields": {"key": "clave-del-archivo"}}
             return httpx.Response(200, json={"upload_data": upload, "asset_id": body["external_id"]})

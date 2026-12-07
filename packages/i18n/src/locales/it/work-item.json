@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "Aggiungi commento",
+      "quick_replies": "Risposte rapide",
       "switch": {
         "private": "Passa a commento privato",
         "public": "Passa a commento pubblico"

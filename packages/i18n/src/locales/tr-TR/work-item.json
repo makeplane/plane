@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "Yorum ekle",
+      "quick_replies": "Hızlı yanıtlar",
       "switch": {
         "private": "Özel yoruma geç",
         "public": "Genel yoruma geç"

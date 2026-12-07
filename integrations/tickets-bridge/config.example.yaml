@@ -361,6 +361,21 @@ form:
 dashboard:
   title: Tickets en números
 
+# textos ya armados para contestar en un ticket. En Plane aparecen con el botón "Respuestas rápidas", arriba del cuadro
+# de comentarios: elegís una, la completás si hace falta y la mandás. Cambiarlas no necesita reiniciar Plane, solo
+# este servicio.
+quick_replies:
+  - title: Pedir el número de pedido
+    text: Hola, ¿me pasás el número de pedido? Así lo busco y te aviso.
+  - title: Pedir una captura
+    text: ¿Me mandás una captura de pantalla de lo que ves? Si podés, que se vea la dirección de la página.
+  - title: Lo estoy viendo
+    text: Ya lo estoy revisando. Te aviso por acá apenas tenga novedades.
+  - title: Ya está resuelto
+    text: |
+      Listo, ya quedó resuelto.
+      Si algo sigue sin andar, contestá acá y lo vuelvo a abrir.
+
 # tickets que se crean solos. Cada uno lleva weekdays (1 es lunes) o month_day. Si el anterior sigue
 # abierto, no crea otro. Para sumar uno, sacale el # a estos ejemplos.
 recurring: []
