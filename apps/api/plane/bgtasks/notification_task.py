@@ -9,6 +9,7 @@ from uuid import UUID
 
 
 # Module imports
+from plane.app.permissions import issue_hidden_from_guest_user
 from plane.utils.exception_logger import log_exception
 from plane.db.models import (
     IssueMention,
@@ -98,6 +99,7 @@ def extract_mentions_as_subscribers(project_id, issue_id, mentions):
             ).exists()
             and not Issue.objects.filter(project_id=project_id, pk=issue_id, created_by_id=mention_id).exists()
             and ProjectMember.objects.filter(project_id=project_id, member_id=mention_id, is_active=True).exists()
+            and not issue_hidden_from_guest_user(mention_id, project_id, issue_id)
         ):
             project = Project.objects.get(pk=project_id)
 
@@ -307,7 +309,11 @@ def notifications(
                 assignee__in=Subquery(project_members),
             ).values_list("assignee", flat=True)
 
-            issue_subscribers = list(set(issue_subscribers) - {uuid.UUID(actor_id)})
+            issue_subscribers = [
+                subscriber_id
+                for subscriber_id in set(issue_subscribers) - {uuid.UUID(actor_id)}
+                if not issue_hidden_from_guest_user(subscriber_id, project_id, issue_id)
+            ]
 
             for subscriber in issue_subscribers:
                 if issue.created_by_id and issue.created_by_id == subscriber:
@@ -464,7 +470,7 @@ def notifications(
             actor = User.objects.get(pk=actor_id)
 
             for mention_id in comment_mentions:
-                if mention_id != actor_id:
+                if mention_id != actor_id and not issue_hidden_from_guest_user(mention_id, project_id, issue_id):
                     preference = UserNotificationPreference.objects.get(user_id=mention_id)
                     for issue_activity in issue_activities_created:
                         notification = create_mention_notification(
@@ -520,8 +526,9 @@ def notifications(
                             )
                         bulk_notifications.append(notification)
 
+            # new_mentions stays unfiltered: update_mentions_for_issue still records every mention
             for mention_id in new_mentions:
-                if mention_id != actor_id:
+                if mention_id != actor_id and not issue_hidden_from_guest_user(mention_id, project_id, issue_id):
                     preference = UserNotificationPreference.objects.get(user_id=mention_id)
                     if (
                         last_activity is not None
@@ -574,7 +581,7 @@ def notifications(
                             bulk_email_logs.append(
                                 EmailNotificationLog(
                                     triggered_by_id=actor_id,
-                                    receiver_id=subscriber,
+                                    receiver_id=mention_id,
                                     entity_identifier=issue_id,
                                     entity_name="issue",
                                     data={
@@ -623,7 +630,7 @@ def notifications(
                                 bulk_email_logs.append(
                                     EmailNotificationLog(
                                         triggered_by_id=actor_id,
-                                        receiver_id=subscriber,
+                                        receiver_id=mention_id,
                                         entity_identifier=issue_id,
                                         entity_name="issue",
                                         data={
