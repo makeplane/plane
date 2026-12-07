@@ -47,6 +47,8 @@ def invite(request, workspace, create_user):
         # The invitee still gets the accept link by email.
         assert len(mail.outbox) == 1
         assert f"token={INVITE_TOKEN}" in mail.outbox[0].body
+        invite.refresh_from_db()
+        assert invite.message is None
     return invite
 
 
@@ -88,6 +90,7 @@ class TestWorkspaceInvitationMessage:
         assert f"token={INVITE_TOKEN}" in response.data["invite_link"]
 
 
+@pytest.mark.unit
 @pytest.mark.django_db
 def test_migration_clears_stored_invitation_emails(workspace):
     stored = WorkspaceMemberInvite.objects.create(
