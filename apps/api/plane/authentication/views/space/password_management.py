@@ -24,7 +24,7 @@ from django.views import View
 # Module imports
 from plane.bgtasks.forgot_password_task import forgot_password
 from plane.license.models import Instance
-from plane.db.models import User
+from plane.db.models import APIToken, User
 from plane.license.utils.instance_value import get_configuration_value
 from plane.authentication.utils.host import base_host
 from plane.authentication.utils.password import is_password_strong
@@ -151,6 +151,8 @@ class ResetPasswordSpaceEndpoint(View):
             # The reset link is only sent to the account's mailbox
             user.is_email_verified = True
             user.save()
+            # A reset proves only the mailbox, so API tokens issued before it stop working too.
+            APIToken.objects.filter(user=user).delete()
 
             return HttpResponseRedirect(base_host(request=request, is_space=True))
         except (DjangoUnicodeDecodeError, ValueError, ValidationError, User.DoesNotExist):

@@ -1044,3 +1044,34 @@ class TestBotUserAdminSignInBlocked:
         assert response.status_code == 302
         assert "ADMIN_AUTHENTICATION_FAILED" in response.url
         assert "_auth_user_id" not in django_client.session
+
+
+@pytest.mark.contract
+class TestPasswordResetRevokesApiTokens:
+    """A reset proves only control of the mailbox, so it must also end the user's API tokens."""
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("prefix", ["/auth/reset-password/", "/auth/spaces/reset-password/"])
+    def test_reset_deletes_the_users_api_tokens(self, django_client, setup_instance, prefix):
+        from django.contrib.auth.tokens import PasswordResetTokenGenerator
+        from django.utils.encoding import smart_bytes
+        from django.utils.http import urlsafe_base64_encode
+
+        from plane.db.models import APIToken
+
+        user = User.objects.create(email="reset-owner@plane.so", username=uuid.uuid4().hex)
+        user.set_password("old-Password-123!")
+        user.save()
+        other = User.objects.create(email="reset-other@plane.so", username=uuid.uuid4().hex)
+        own_token = APIToken.objects.create(user=user, label="own")
+        other_token = APIToken.objects.create(user=other, label="other")
+
+        uidb64 = urlsafe_base64_encode(smart_bytes(user.id))
+        token = PasswordResetTokenGenerator().make_token(user)
+        response = django_client.post(f"{prefix}{uidb64}/{token}/", {"password": "new-Str0ng-Passw0rd!#"})
+
+        assert response.status_code == 302
+        user.refresh_from_db()
+        assert user.check_password("new-Str0ng-Passw0rd!#")
+        assert not APIToken.objects.filter(pk=own_token.pk).exists()
+        assert APIToken.objects.filter(pk=other_token.pk).exists()
