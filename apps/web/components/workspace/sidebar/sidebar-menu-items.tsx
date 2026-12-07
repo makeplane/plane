@@ -4,12 +4,15 @@
  * See the LICENSE file for details.
  */
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
-import { MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { MoreHorizontalOutline, TableLayoutOutline } from "@makeplane/propel/icons";
 // plane imports
 import {
+  EUserPermissions,
+  EUserPermissionsLevel,
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS,
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS,
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS,
@@ -19,8 +22,10 @@ import { useTranslation } from "@plane/i18n";
 // components
 import { ListItem, ListItemLabel } from "@makeplane/propel/components/list";
 import { ListItemButton } from "@makeplane/propel/elements/list";
+import { WorkRecapModal } from "@/components/recap/work-recap-modal";
 // store hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
+import { useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
 import {
   usePersonalNavigationPreferences,
@@ -29,7 +34,10 @@ import {
 import { SidebarItemBase } from "./sidebar-item";
 
 export const SidebarMenuItems = observer(function SidebarMenuItems() {
+  // states
+  const [isRecapModalOpen, setIsRecapModalOpen] = useState(false);
   // routers
+  const { workspaceSlug } = useParams();
   const { setValue: toggleWorkspaceMenu, storedValue: isWorkspaceMenuOpen } = useLocalStorage<boolean>(
     "is_workspace_menu_open",
     true
@@ -37,6 +45,11 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
 
   // store hooks
   const { isExtendedSidebarOpened, toggleExtendedSidebar } = useAppTheme();
+  const { allowPermissions } = useUserPermissions();
+  const canAccessRecap = allowPermissions(
+    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+    EUserPermissionsLevel.WORKSPACE
+  );
   // hooks
   const { preferences: personalPreferences } = usePersonalNavigationPreferences();
   const { preferences: workspacePreferences } = useWorkspaceNavigationPreferences();
@@ -95,11 +108,31 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
 
   return (
     <>
+      {workspaceSlug && (
+        <WorkRecapModal
+          isOpen={isRecapModalOpen}
+          onClose={() => setIsRecapModalOpen(false)}
+          workspaceSlug={workspaceSlug.toString()}
+        />
+      )}
       <div className="flex w-full flex-col gap-px">
         {filteredStaticNavigationItems.map((item, _index) => (
           // oxlint-disable-next-line react/no-array-index-key
           <SidebarItemBase key={`static_${_index}`} item={item} />
         ))}
+        {canAccessRecap && (
+          <ListItem density="comfortable">
+            <ListItemButton
+              type="button"
+              onClick={() => setIsRecapModalOpen(true)}
+              id="work-recap-sidebar-trigger"
+              aria-label={t("work_recap.trigger_label")}
+            >
+              <TableLayoutOutline className="size-4 flex-shrink-0 text-tertiary" />
+              <ListItemLabel>{t("work_recap.trigger_label")}</ListItemLabel>
+            </ListItemButton>
+          </ListItem>
+        )}
       </div>
       <Collapsible
         placement="sidebar"

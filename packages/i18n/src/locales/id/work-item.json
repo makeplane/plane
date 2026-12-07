@@ -445,5 +445,74 @@
       "label": "Judul Epik",
       "required": "Judul epik wajib diisi."
     }
+  },
+  "bulk_ops": {
+    "bar": {
+      "selected": "dipilih",
+      "clear": "Bersihkan pilihan",
+      "wizard": "Bulk Edit",
+      "move": "Pindah",
+      "archive": "Arsipkan",
+      "delete": "Hapus"
+    },
+    "wizard": {
+      "title": "Bulk Operations",
+      "step_1": "Pilih Aksi",
+      "step_2": "Konfigurasi",
+      "step_3": "Konfirmasi",
+      "confirm": "Konfirmasi & Jalankan",
+      "executing": "Memproses..."
+    },
+    "actions": {
+      "edit": "Edit Work Items",
+      "edit_desc": "Ubah status, prioritas, assignee, label, cycle, module, atau tanggal secara massal.",
+      "move": "Pindahkan ke Project Lain",
+      "move_desc": "Pindahkan semua tugas terpilih ke project tujuan dan tentukan status barunya.",
+      "watch": "Watch / Unwatch",
+      "watch_desc": "Aktifkan atau matikan langganan notifikasi untuk semua tugas terpilih.",
+      "archive": "Arsipkan Work Items",
+      "archive_desc": "Arsipkan tugas yang sudah selesai (Completed) atau dibatalkan (Cancelled).",
+      "delete": "Hapus Work Items",
+      "delete_desc": "Hapus tugas terpilih secara permanen. Tindakan ini tidak dapat dibatalkan.",
+      "delete_admin_only": "Hanya Project Admin yang dapat melakukan bulk delete."
+    },
+    "modes": {
+      "add": "Tambahkan",
+      "replace": "Ganti semua",
+      "remove": "Hapus yang dipilih"
+    },
+    "move": {
+      "target_project": "Project Tujuan",
+      "select_project": "Pilih project tujuan...",
+      "target_state": "Status di Project Tujuan",
+      "notice": "Cycle, module, dan label khusus project lama akan dibersihkan setelah dipindahkan."
+    },
+    "watch": {
+      "subscribe": "Watch (Berlangganan notifikasi)",
+      "unsubscribe": "Stop Watching (Berhenti berlangganan)"
+    },
+    "archive": {
+      "notice": "Hanya tugas dengan status Completed atau Cancelled yang dapat diarsipkan.",
+      "invalid_state_warning": "{count} tugas yang dipilih belum berstatus Completed atau Cancelled. Ubah statusnya terlebih dahulu."
+    },
+    "delete": {
+      "warning": "Kamu akan menghapus {count} tugas. Lanjut ke tahap berikutnya untuk meninjau dan konfirmasi."
+    },
+    "review": {
+      "changes_heading": "Ringkasan Perubahan",
+      "affected_items": "Tugas Terdampak ({count})"
+    },
+    "clear_value": "Kosongkan / Tidak ada",
+    "no_options": "Belum ada opsi tersedia di project ini.",
+    "toasts": {
+      "success_title": "Bulk operation berhasil",
+      "edit_success": "{count} tugas berhasil diperbarui.",
+      "move_success": "{count} tugas berhasil dipindahkan ke project tujuan.",
+      "subscribe_success": "Berhasil mengikuti {count} tugas.",
+      "unsubscribe_success": "Berhenti mengikuti {count} tugas.",
+      "archive_success": "{count} tugas berhasil diarsipkan.",
+      "delete_success": "{count} tugas berhasil dihapus.",
+      "error_message": "Gagal menjalankan bulk operation. Silakan coba lagi."
+    }
   }
 }
