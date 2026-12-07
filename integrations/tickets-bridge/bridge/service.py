@@ -6,12 +6,15 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import html
 import json
 import logging
 import re
 import threading
 import time
+import uuid
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -52,6 +55,9 @@ WITH_FILES = ", con archivos adjuntos"
 # para que un comentario larguísimo no tape el chat
 MAX_COMMENT = 1000
 
+# lo que ocupa una foto en el comentario: se ve entera y con un clic se agranda
+IMAGE_WIDTH = "60%"
+
 # cada cuánto vuelve a leer personas, etiquetas y estados: así toma los cambios sin reiniciar
 CONTEXT_SECONDS = 600
 
@@ -72,6 +78,15 @@ def mention(user_id: str) -> str:
 def _person_name(member: dict[str, Any]) -> str:
     full_name = f"{member.get('first_name') or ''} {member.get('last_name') or ''}".strip()
     return full_name or member.get("display_name") or member.get("email") or "Sin nombre"
+
+
+def images_html(asset_ids: Iterable[str]) -> str:
+    """las fotos ya subidas, como las muestra el editor de plane. también quedan en los adjuntos para bajarlas."""
+    return "".join(
+        f'<image-component src="{html.escape(asset_id)}" id="{uuid.uuid4()}" width="{IMAGE_WIDTH}" '
+        'status="uploaded"></image-component>'
+        for asset_id in asset_ids
+    )
 
 
 def paragraphs(text: str) -> str:
@@ -109,12 +124,17 @@ class TicketService:
         plane_web_url: str = "",
         store: Store | None = None,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
+        bridge_web_url: str = "",
+        link_secret: str = "",
     ):
         self.config = config
         self.plane = plane
         self.notifier = notifier
         self.triage_model = triage_model
         self.plane_web_url = plane_web_url.rstrip("/")
+        # dónde ven las personas las páginas de este servicio, y con qué se firman los links que se les mandan
+        self.bridge_web_url = bridge_web_url.rstrip("/")
+        self.link_secret = link_secret
         self.store = store or Store()
         self.now = now
         self._context: ProjectContext | None = None
@@ -305,16 +325,41 @@ class TicketService:
             return "suggestion answered"
         if self.state_group(data) != "completed" or "completed" not in self.config.notifications.notify_on:
             return "ignored"
-        if data.get("external_source") == RECURRING_SOURCE:
+        if data.get("external_source") in (RECURRING_SOURCE, OWN_SOURCE):
             return "ignored"
         requester = requester_id(data)
         text = f"✅ Resuelto: {self.ticket_ref(data)} {data.get('name', '')}"
         # no se le pregunta a quien lo resolvió, ni al chat general
-        if requester in self.private_chats() and requester not in map(ref_id, data.get("assignees") or []):
-            self.notify([requester], f"{text}\n\n¿Quedó resuelto?", confirm_buttons(str(data["id"])))
-        else:
+        if requester not in self.context().people or requester in map(ref_id, data.get("assignees") or []):
             self.notify([requester] if requester else [], text)
+            return "notified"
+        item_id = str(data["id"])
+        self.store.ask_feedback(item_id, self.now())
+        if requester in self.private_chats():
+            self.notify([requester], f"{text}\n\n¿Quedó resuelto?", confirm_buttons(item_id))
+        else:
+            self.notify([requester], text)
+            self._ask_feedback_in_plane(item_id, requester)
         return "notified"
+
+    def feedback_link(self, item_id: str, person: str) -> str:
+        """la página donde quien pidió el ticket dice si quedó bien. la firma impide contestar por otro."""
+        return f"{self.bridge_web_url}/conformidad/{item_id}/{person}/{self.feedback_signature(item_id, person)}"
+
+    def feedback_signature(self, item_id: str, person: str) -> str:
+        message = f"conformidad:{item_id}:{person}".encode()
+        return hmac.new(self.link_secret.encode(), message, hashlib.sha256).hexdigest()[:32]
+
+    def _ask_feedback_in_plane(self, item_id: str, person: str) -> None:
+        """para quien no tiene telegram: un comentario que lo nombra, así plane le avisa, con el link para contestar."""
+        if not (self.bridge_web_url and self.link_secret):
+            return
+        link = html.escape(self.feedback_link(item_id, person))
+        self.comment(
+            item_id,
+            f"<p>{mention(person)} ¿quedó resuelto? Contestá con un clic: "
+            f'<a href="{link}" target="_blank" rel="noopener noreferrer">{link}</a></p>',
+        )
 
     def _on_reassigned(self, data: dict[str, Any], activity: dict[str, Any]) -> str:
         if "assigned" not in self.config.notifications.notify_on or data.get("external_source") == OWN_SOURCE:
@@ -537,43 +582,67 @@ class TicketService:
         self._change_for(item_id, person, {"state": self._first_state("completed")}, "terminó este ticket")
         return f"{ref} terminado"
 
-    def _change_for(self, item_id: str, person: str, changes: dict[str, Any], done: str) -> None:
+    def _change_for(
+        self, item_id: str, person: str, changes: dict[str, Any], done: str, where: str = "Telegram"
+    ) -> None:
         self.plane.update_work_item(self.context().project_id, item_id, changes)
         # en la actividad de plane figura la cuenta del servicio, así que se anota quién fue
-        self.comment(item_id, f"<p>{html.escape(self.name_of(person))} {done} desde Telegram.</p>")
+        self.comment(item_id, f"<p>{html.escape(self.name_of(person))} {done} desde {where}.</p>")
 
     def _first_state(self, group: str) -> str | None:
         return next((state_id for state_id, found in self.context().state_groups.items() if found == group), None)
 
-    def attach(self, item_id: str, name: str, mime: str, content: bytes, external_id: str) -> None:
-        """adjunta un archivo. si ese mismo ya estaba, no lo repite."""
+    def attach(self, item_id: str, name: str, mime: str, content: bytes, external_id: str) -> str | None:
+        """adjunta un archivo y devuelve su id. si ese mismo ya estaba, no lo repite."""
+        project_id = self.context().project_id
         try:
-            self.plane.attach(self.context().project_id, item_id, name, mime, content, TELEGRAM_SOURCE, external_id)
+            return self.plane.attach(project_id, item_id, name, mime, content, TELEGRAM_SOURCE, external_id)
         except PlaneError as exc:
             if exc.status_code != 409:
                 raise
+            # plane dice cuál era el que ya estaba
+            try:
+                return str(json.loads(exc.body)["id"])
+            except (ValueError, KeyError, TypeError):
+                return None
+
+    def add_images(self, item_id: str, person: str, images: Sequence[str]) -> None:
+        """las fotos que llegaron después del comentario, por ejemplo las de un álbum, en un comentario aparte."""
+        if images:
+            self.comment(item_id, self._signature(person) + images_html(images))
+
+    def add_images_to_description(self, item_id: str, images: Sequence[str]) -> None:
+        """muestra las fotos de un pedido nuevo en la descripción, además de dejarlas como adjuntos."""
+        if not images:
+            return
+        project_id = self.context().project_id
+        description = self.plane.get_work_item(project_id, item_id).get("description_html") or ""
+        self.plane.update_work_item(project_id, item_id, {"description_html": description + images_html(images)})
 
     def ref_of(self, item_id: str) -> str:
         return self.created(self.plane.get_work_item(self.context().project_id, item_id))["ref"]
 
     def confirm(self, item_id: str, person: str) -> str:
+        self.store.answer_feedback(item_id, True, self.now())
         self.comment(item_id, f"<p>{html.escape(self.name_of(person))} confirmó que quedó resuelto.</p>")
         return "¡Gracias por avisar!"
 
-    def reopen(self, item_id: str, person: str) -> str:
+    def reopen(self, item_id: str, person: str, where: str = "Telegram") -> str:
         """quien lo pidió dice que sigue igual: vuelve a estar en curso y se le avisa al responsable."""
         item = self.plane.get_work_item(self.context().project_id, item_id)
         ref, name = self.created(item)["ref"], self.name_of(person)
         if self.state_group(item) in OPEN_GROUPS:
             return f"{ref} ya estaba abierto"
+        self.store.answer_feedback(item_id, False, self.now())
         state = self._first_state("started") or self._first_state("unstarted")
-        self._change_for(item_id, person, {"state": state}, "avisó que sigue igual y reabrió este ticket")
+        self._change_for(item_id, person, {"state": state}, "avisó que sigue igual y reabrió este ticket", where)
         self.notify(
             [ref_id(assignee) for assignee in item.get("assignees") or []],
             f"🔁 {self.ticket_ref(item)} {item.get('name', '')}\n{name} avisó que sigue igual, así que está abierto otra vez.",
             ticket_buttons(item_id),
         )
-        return f"{ref} abierto otra vez. Si querés contar qué pasa, respondé a este aviso"
+        where_to_tell = "respondé a este aviso" if where == "Telegram" else "dejá un comentario en el ticket"
+        return f"{ref} abierto otra vez. Si querés contar qué pasa, {where_to_tell}"
 
     def report_stuck(self, person: str, ref: str, text: str, missing_data: bool) -> str:
         """marca el ticket como trabado y le avisa a quien lo pidió, si falta un dato, o al equipo."""
@@ -604,14 +673,22 @@ class TicketService:
         present = [m.email.lower() for m in (team.members if team else []) if not self.is_away(m, today)]
         return [user_ids[email] for email in present if email in user_ids and user_ids[email] != person]
 
-    def comment_as(self, person: str, ref: str, text: str) -> str:
-        """agrega un comentario en nombre de alguien (id) y les avisa a los demás. devuelve el id del ticket."""
+    def comment_as(self, person: str, ref: str, text: str, images: Sequence[str] = ()) -> str:
+        """agrega un comentario en nombre de alguien (id), con sus fotos a la vista, y les avisa a los demás.
+
+        devuelve el id del ticket.
+        """
         item = self.plane.get_by_ref(ref)
         content = paragraphs(text)
-        signature = f"<p><strong>{html.escape(self.name_of(person))}</strong> (desde Telegram):</p>"
-        self.comment(str(item["id"]), signature + content)
+        self.comment(str(item["id"]), self._signature(person) + content + images_html(images))
         self._notify_comment(item, person, content)
         return str(item["id"])
+
+    def item_id_of(self, ref: str) -> str:
+        return str(self.plane.get_by_ref(ref)["id"])
+
+    def _signature(self, person: str) -> str:
+        return f"<p><strong>{html.escape(self.name_of(person))}</strong> (desde Telegram):</p>"
 
     def create_own_ticket(
         self, name: str, description_html: str, people: list[str], closed: bool = False, **fields: Any

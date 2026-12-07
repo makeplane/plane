@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "Reactie toevoegen",
+      "quick_replies": "Snelle antwoorden",
       "switch": {
         "private": "Naar privéreactie schakelen",
         "public": "Naar openbare reactie schakelen"

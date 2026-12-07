@@ -294,6 +294,7 @@
                 <th>Resueltos</th>
                 <th>Abiertos ahora</th>
                 <th>Tiempo habitual</th>
+                <th>Quedaron conformes</th>
               </tr>
             </thead>
             <tbody>
@@ -314,8 +315,27 @@
       </div>
       <p class="nota">
         El tiempo habitual va desde que se pide hasta que se resuelve, en horas de oficina: la mitad tarda menos y la
-        otra mitad, más.
+        otra mitad, más. "Quedaron conformes" cuenta las respuestas de quienes pidieron los tickets cuando se
+        resolvieron: cuántos dijeron que quedó bien, de todos los que contestaron.
       </p>
     </main>
+    <script>
+      // trae los números nuevos sin recargar la página
+      setInterval(async () => {
+        if (document.hidden) return;
+        try {
+          const respuesta = await fetch(location.href);
+          if (!respuesta.ok) return;
+          const pagina = new DOMParser().parseFromString(await respuesta.text(), "text/html");
+          const actual = document.querySelector("main");
+          const nuevo = pagina.querySelector("main");
+          const abierta = actual.querySelector("details")?.open;
+          if (abierta) nuevo.querySelector("details")?.setAttribute("open", "");
+          if (nuevo.innerHTML !== actual.innerHTML) actual.innerHTML = nuevo.innerHTML;
+        } catch {
+          // sin conexión: quedan los números que estaban
+        }
+      }, 30_000);
+    </script>
   </body>
 </html>

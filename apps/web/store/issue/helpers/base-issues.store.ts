@@ -5,7 +5,7 @@
  */
 
 import { isEqual, concat, get, indexOf, isEmpty, orderBy, pull, set, uniq, update, clone } from "lodash-es";
-import { action, computed, makeObservable, observable, runInAction } from "mobx";
+import { action, computed, makeObservable, observable, runInAction, toJS } from "mobx";
 import { computedFn } from "mobx-utils";
 // plane constants
 import { ALL_ISSUES, ISSUE_PRIORITIES } from "@plane/constants";
@@ -43,11 +43,18 @@ import {
   getIssueIds,
   getSortOrderToFilterEmptyValues,
   getSubGroupIssueKeyActions,
+  keepLoadedPages,
+  largestGroup,
 } from "./base-issues-utils";
 import type { IBaseIssueFilterStore } from "./issue-filter-helper.store";
 import { refreshCreatedIssue } from "./refresh-created-issue";
 
 export type TIssueDisplayFilterOptions = Exclude<TIssueGroupByOptions, null> | "target_date";
+
+// un cambio recién hecho acá puede no haber llegado al servidor todavía
+const LOCAL_CHANGE_WAIT_MS = 3000;
+// el máximo que acepta la api
+const MAX_PER_PAGE = 1000;
 
 export enum EIssueGroupedAction {
   ADD = "ADD",
@@ -486,6 +493,59 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     // store Pagination options for next subsequent calls and data like next cursor etc
     this.storePreviousPaginationValues(issuesResponse, options);
+  }
+
+  /**
+   * vuelve a pedir lo que ya está en pantalla y cambia solo lo distinto, sin vaciar la lista ni perder el lugar.
+   * si mientras tanto la persona movió o editó algo, descarta la respuesta: la próxima vez sale.
+   */
+  protected async refreshLoadedIssues(
+    fetchPage: (options: IssuePaginationOptions, signal: AbortSignal) => Promise<TIssuesResponse>
+  ) {
+    const { controller, paginationOptions: options } = this;
+    const { issues } = this.rootIssueStore;
+    const isLoading = () =>
+      Object.values(this.loader).some(
+        (loader) => loader === "init-loader" || loader === "mutation" || loader === "pagination"
+      );
+    if (!options || !this.groupedIssueIds || isLoading()) return;
+
+    const startedAt = Date.now();
+    if (startedAt - issues.lastLocalChangeAt < LOCAL_CHANGE_WAIT_MS) return;
+
+    const idsBefore = toJS(this.groupedIssueIds);
+    // una sola página que abarque todas las que ya se cargaron
+    const pages = Math.max(1, Math.ceil(largestGroup(idsBefore) / options.perPageCount));
+    const perPageCount = pages * options.perPageCount;
+    if (perPageCount > MAX_PER_PAGE) return;
+
+    let response: TIssuesResponse;
+    try {
+      response = await fetchPage({ ...options, perPageCount }, controller.signal);
+    } catch {
+      // sin conexión o la persona cambió el filtro: queda lo que estaba
+      return;
+    }
+    const changedMeanwhile =
+      controller !== this.controller ||
+      isLoading() ||
+      issues.lastLocalChangeAt >= startedAt ||
+      !isEqual(toJS(this.groupedIssueIds), idsBefore);
+    if (!response?.results || changedMeanwhile) return;
+
+    const { issueList, groupedIssues, groupedIssueCount } = this.processIssueResponse(response);
+    const changedIssues = issueList.filter((issue) => {
+      const current = toJS(issues.getIssueById(issue.id));
+      return !current || Object.entries(issue).some(([key, value]) => !isEqual(current[key as keyof TIssue], value));
+    });
+    runInAction(() => {
+      issues.addIssue(changedIssues);
+      this.groupedIssueIds = undefined;
+      this.groupedIssueCount = {};
+      this.updateGroupedIssueIds(keepLoadedPages(groupedIssues, idsBefore, options.perPageCount), groupedIssueCount);
+      // con más de una página cargada, los cursores que había siguen sirviendo
+      if (pages === 1) this.storePreviousPaginationValues(response);
+    });
   }
 
   /**

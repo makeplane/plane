@@ -46,6 +46,13 @@ CREATE TABLE IF NOT EXISTS suggestions (
 );
 CREATE TABLE IF NOT EXISTS absences (email TEXT NOT NULL, start TEXT NOT NULL, end TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- qué contestó quien pidió el ticket cuando se resolvió. se pregunta de nuevo cada vez que se resuelve
+CREATE TABLE IF NOT EXISTS feedback (
+    ticket_id TEXT PRIMARY KEY,
+    asked_at TEXT NOT NULL,
+    good INTEGER,                  -- 1 quedó bien, 0 sigue igual, vacío todavía no contestó
+    answered_at TEXT
+);
 """
 
 
@@ -66,6 +73,14 @@ class Ticket:
     completed_at: datetime | None = None
     closed: bool = False
     reminders: int = 0
+
+
+@dataclass
+class Feedback:
+    ticket_id: str
+    asked_at: datetime
+    good: bool | None = None
+    answered_at: datetime | None = None
 
 
 @dataclass
@@ -157,6 +172,43 @@ class Store:
 
     def delete_absences(self, email: str) -> None:
         self._run("DELETE FROM absences WHERE email = ?", email.lower())
+
+    # -- conformidad de quien pidió el ticket --------------------------------------
+
+    def ask_feedback(self, ticket_id: str, at: datetime) -> None:
+        """anota que se preguntó. borra la respuesta anterior: si se resolvió de nuevo, vale la nueva."""
+        self._run(
+            "INSERT OR REPLACE INTO feedback (ticket_id, asked_at, good, answered_at) VALUES (?, ?, NULL, NULL)",
+            ticket_id,
+            at,
+        )
+
+    def answer_feedback(self, ticket_id: str, good: bool, at: datetime) -> None:
+        self._run(
+            "INSERT INTO feedback (ticket_id, asked_at, good, answered_at) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT (ticket_id) DO UPDATE SET good = excluded.good, answered_at = excluded.answered_at",
+            ticket_id,
+            at,
+            int(good),
+            at,
+        )
+
+    def feedback(self, ticket_id: str) -> Feedback | None:
+        rows = self.all_feedback(ticket_id)
+        return rows[0] if rows else None
+
+    def all_feedback(self, ticket_id: str | None = None) -> list[Feedback]:
+        where, params = ("WHERE ticket_id = ?", [ticket_id]) if ticket_id else ("", [])
+        rows = self._run(f"SELECT * FROM feedback {where} ORDER BY asked_at", *params)
+        return [
+            Feedback(
+                ticket_id=row["ticket_id"],
+                asked_at=datetime.fromisoformat(row["asked_at"]),
+                good=None if row["good"] is None else bool(row["good"]),
+                answered_at=datetime.fromisoformat(row["answered_at"]) if row["answered_at"] else None,
+            )
+            for row in rows
+        ]
 
     # -- datos sueltos -------------------------------------------------------------
 

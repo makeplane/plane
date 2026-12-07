@@ -292,7 +292,10 @@ def test_photo_with_text_is_attached_to_the_new_ticket(office, bot, chat):
     assert upload["url"] == "http://archivos:9000/uploads"
     assert b"contenido" in upload["body"] and b"clave-del-archivo" in upload["body"]
 
-    # no pide una captura si ya la mandó, y la marca no cuenta como parte del pedido
+    # la foto se ve en la descripción
+    assert item["description_html"].endswith('status="uploaded"></image-component>')
+    assert '<image-component src="b50"' in item["description_html"]
+    # no pide una captura si ya la mandó, y ni la marca ni la foto cuentan como parte del pedido
     assert ticket_text(item) == "No anda la web"
     office.service.handle_event(created_event(item))
     assert not any("captura" in text for text in office.comments(item))
@@ -328,8 +331,12 @@ def test_files_in_a_comment_and_the_ones_that_cannot_be_copied(office, bot, chat
     for number in (50, 51):
         bot.handle({"message": photo(number, media_group_id="m", **notice("🎫 TCK-1 x"))})
     assert [u["item"] for u in office.plane.uploads] == [item["id"]] * 2
-    assert "Adjuntó un archivo" in office.notifier.messages[-1]
-    assert sum("Adjuntó" in text for text in office.comments(item)) == 1
+    assert "Mandó una foto" in office.notifier.messages[-1]
+    # las dos se ven en el ticket: la primera con el comentario y la otra del álbum, aparte y sin otro aviso
+    comments = office.comments(item)
+    assert sum("Mandó una foto" in text for text in comments) == 1
+    assert 'src="b50"' in comments[-2] and 'src="b51"' in comments[-1] and "Mandó" not in comments[-1]
+    assert sum("Mandó una foto" in text for text in office.notifier.messages) == 1
 
     def document(**extra) -> dict:
         file = {"file_id": "d", "file_unique_id": "d", "file_name": "x.bin", **extra}
@@ -340,6 +347,22 @@ def test_files_in_a_comment_and_the_ones_that_cannot_be_copied(office, bot, chat
     bot.handle({"message": document(mime_type="application/x-msdownload")})
     assert "Plane no acepta ese tipo" in chat.last("sendMessage")["text"]
     assert len(office.plane.uploads) == 2
+    # un archivo que no es foto queda solo como adjunto
+    bot.handle({"message": document(file_size=9, mime_type="application/pdf")})
+    assert "Adjuntó un archivo" in office.comments(item)[-1] and "image-component" not in office.comments(item)[-1]
+
+
+def test_photo_with_text_shows_in_the_comment(office, bot, chat):
+    item = office.ticket("Cambiar el dominio", assignees=[dev(office, 1)], created_by=dev(office, 2))
+    bot.handle({"message": {**photo(50, **notice("🎫 TCK-1 x")), "caption": "Así se ve"}})
+    comment = office.comments(item)[-1]
+    assert comment.index("Así se ve") < comment.index('<image-component src="b50"')
+    assert 'status="uploaded"' in comment
+    # el aviso a los demás lleva el texto, sin la etiqueta de la foto
+    assert "Así se ve" in office.notifier.messages[-1] and "image-component" not in office.notifier.messages[-1]
+    # la misma foto otra vez no se sube de nuevo, pero se ve igual
+    bot.handle({"message": {**photo(50, **notice("🎫 TCK-1 x")), "message_id": 70}})
+    assert len(office.plane.uploads) == 1 and 'src="b50"' in office.comments(item)[-1]
 
 
 # -- ¿quedó resuelto? -----------------------------------------------------------------

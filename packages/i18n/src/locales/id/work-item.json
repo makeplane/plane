@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "Tambah komentar",
+      "quick_replies": "Balasan cepat",
       "switch": {
         "private": "Beralih ke komentar pribadi",
         "public": "Beralih ke komentar publik"

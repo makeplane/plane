@@ -11,10 +11,11 @@ import logging
 import os
 import threading
 from contextlib import asynccontextmanager
+from urllib.parse import urlsplit
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 
-from . import dashboard, form, inbound, jobs, telegram
+from . import dashboard, feedback, form, inbound, jobs, quick_replies, telegram
 from .config import Settings, load_config
 from .notifier import ChatNotifier
 from .plane_client import PlaneClient
@@ -25,9 +26,21 @@ from .triage import ClaudeTriageModel
 
 logger = logging.getLogger("bridge")
 
+# el puerto donde escucha este servicio, en docker-compose.yml y en el Dockerfile
+PORT = 8090
+
 
 def _ai_available() -> bool:
     return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+
+
+def bridge_url_from(plane_web_url: str) -> str:
+    """este servicio está en la misma máquina que plane, en el puerto 8090."""
+    parts = urlsplit(plane_web_url)
+    if not parts.hostname:
+        return ""
+    host = f"[{parts.hostname}]" if ":" in parts.hostname else parts.hostname
+    return f"{parts.scheme}://{host}:{PORT}"
 
 
 def build_service(settings: Settings) -> TicketService:
@@ -41,13 +54,17 @@ def build_service(settings: Settings) -> TicketService:
     model = ClaudeTriageModel(config.ai.model, config.ai.effort) if config.ai.enabled and _ai_available() else None
     if config.ai.enabled and model is None:
         logger.warning("AI triage enabled in config but no Anthropic credentials found; using rules only")
+    plane_web_url = os.environ.get("PLANE_WEB_URL", settings.plane_base_url)
     return TicketService(
         config,
         plane,
         notifier,
         model,
-        plane_web_url=os.environ.get("PLANE_WEB_URL", settings.plane_base_url),
+        plane_web_url=plane_web_url,
         store=Store(settings.db_path),
+        bridge_web_url=os.environ.get("BRIDGE_WEB_URL") or bridge_url_from(plane_web_url),
+        # la clave del webhook ya es secreta y existe en todas las instalaciones
+        link_secret=settings.webhook_secret,
     )
 
 
@@ -77,6 +94,8 @@ def create_app(service: TicketService | None = None, settings: Settings | None =
     app.include_router(form.router(get_service))
     app.include_router(dashboard.router(get_service))
     app.include_router(inbound.router(get_service, settings))
+    app.include_router(quick_replies.router(get_service))
+    app.include_router(feedback.router(get_service))
 
     def process(payload: dict) -> None:
         try:

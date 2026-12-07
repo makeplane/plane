@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "Přidat komentář",
+      "quick_replies": "Rychlé odpovědi",
       "switch": {
         "private": "Přepnout na soukromý komentář",
         "public": "Přepnout na veřejný komentář"

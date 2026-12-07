@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "添加评论",
+      "quick_replies": "快捷回复",
       "switch": {
         "private": "切换为私密评论",
         "public": "切换为公开评论"

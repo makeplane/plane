@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "댓글 추가",
+      "quick_replies": "빠른 답장",
       "switch": {
         "private": "비공개 댓글로 전환",
         "public": "공개 댓글로 전환"

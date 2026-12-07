@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "Thêm bình luận",
+      "quick_replies": "Trả lời nhanh",
       "switch": {
         "private": "Chuyển sang bình luận riêng tư",
         "public": "Chuyển sang bình luận công khai"

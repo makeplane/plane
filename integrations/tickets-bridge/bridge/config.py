@@ -320,6 +320,13 @@ class FormConfig(BaseModel):
     title: str = "¿Qué necesitás?"
 
 
+class QuickReply(BaseModel):
+    """un texto ya armado para contestar en un ticket. aparece en el cuadro de comentarios de plane."""
+
+    title: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=5000)
+
+
 class InboundSource(BaseModel):
     """un sistema que puede crear tickets mandando un aviso (webhook) a /webhooks/entrada/<name>.
 
@@ -379,6 +386,7 @@ class BridgeConfig(BaseModel):
     form: FormConfig | None = None
     dashboard: Dashboard | None = None
     recurring: list[RecurringTicket] = Field(default_factory=list)
+    quick_replies: list[QuickReply] = Field(default_factory=list)
     inbound: list[InboundSource] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -393,6 +401,8 @@ class BridgeConfig(BaseModel):
             raise ValueError("inbound names must be unique")
         if len({r.name for r in self.recurring}) != len(self.recurring):
             raise ValueError("recurring names must be unique")
+        if len({r.title for r in self.quick_replies}) != len(self.quick_replies):
+            raise ValueError("quick reply titles must be unique")
         for recurring in self.recurring:
             if recurring.team and recurring.team not in team_keys:
                 raise ValueError(f"recurring '{recurring.name}' references unknown team '{recurring.team}'")

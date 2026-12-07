@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "新增留言",
+      "quick_replies": "快速回覆",
       "switch": {
         "private": "切換為私人留言",
         "public": "切換為公開留言"

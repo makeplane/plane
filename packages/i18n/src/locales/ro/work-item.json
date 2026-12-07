@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "Adaugă comentariu",
+      "quick_replies": "Răspunsuri rapide",
       "switch": {
         "private": "Comută pe comentariu privat",
         "public": "Comută pe comentariu public"

@@ -142,7 +142,9 @@ El código está en `bridge/telegram.py`. Solo le hace caso a quien tiene su `te
 - **Me trabé:** pregunta si falta un dato (le avisa a quien lo pidió) o si necesitás ayuda (le avisa al equipo) y pone la
   etiqueta `Trabado`. Se va sola cuando alguien contesta, lo toma o se cierra.
 - **¿Quedó resuelto?:** al cerrarse un ticket, se lo pregunta a quien lo pidió, salvo que lo haya resuelto esa misma persona.
-  "Sigue igual" lo reabre y le avisa al responsable.
+  "Sigue igual" lo reabre y le avisa al responsable. La respuesta se guarda y suma a **Números**. A quien no tiene
+  Telegram se le pregunta en un comentario de Plane que lo nombra, con un link a una página con los dos botones (ver
+  _Conformidad_, más abajo).
 - **Contestar:** respondé al aviso de un ticket (deslizando el mensaje) y tu texto queda como comentario.
 - **Crear un ticket:** escribile al bot por privado. El primer renglón es el título y el resto, el detalle. Antes de crearlo
   pregunta.
@@ -181,6 +183,8 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
 | Tickets que se repiten | Los crea solos cada semana o cada mes. Si el anterior sigue abierto, no crea otro                   | `recurring`      | `bridge/recurring.py`                          |
 | Números                | Una página con totales por semana, área, tipo y tema, en el puerto 8090, `/numeros`                 | `dashboard`      | `bridge/dashboard.py`, `bridge/dashboard.html` |
 | Formulario             | Una página para pedir algo sin entrar a Plane, en el puerto 8090                                    | `form`           | `bridge/form.py`, `bridge/form.html`           |
+| Respuestas rápidas     | Textos ya armados que se eligen con un botón arriba del cuadro de comentarios de Plane              | `quick_replies`  | `bridge/quick_replies.py`                      |
+| Conformidad            | Al resolverse, quien lo pidió dice si quedó bien. Números muestra cuántos quedaron conformes        | (siempre)        | `bridge/feedback.py`, `bridge/feedback.html`   |
 
 - **Aceptar una palabra:** la propuesta es un ticket. Pasarlo a un estado terminado la acepta y cancelarlo la
   rechaza. Si te arrepentís, volvé a abrirlo. El cambio vale para los tickets siguientes.
@@ -198,6 +202,13 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
   este servicio.
 - **Formulario:** no pide contraseña, así que cualquiera en la red de la oficina puede mandar un pedido a nombre de otra
   persona. En Plane el autor es la cuenta del servicio y la persona figura mencionada en la descripción.
+- **Respuestas rápidas:** el botón aparece en el cuadro de comentarios solo si hay alguna en `config.yaml`. Plane las pide a
+  este servicio en el puerto 8090 de la misma dirección, así que para cambiarlas alcanza con reiniciar el servicio.
+- **Conformidad:** se pregunta cuando el ticket pasa a un estado terminado y tiene `completed` en `notify_on`. Si se
+  vuelve a resolver, se pregunta de nuevo y vale la última respuesta. El link de la página va firmado con
+  `PLANE_WEBHOOK_SECRET`, así que nadie puede contestar por otro; sin esa clave no se manda. La dirección sale de
+  `PLANE_WEB_URL` con el puerto 8090; si este servicio está en otro lado, ponela en `BRIDGE_WEB_URL`. En Números,
+  "Quedaron conformes" dice cuántos contestaron que quedó bien, de todos los que contestaron en esas semanas.
 
 ### Cómo probarlas
 
@@ -217,6 +228,9 @@ Los comandos se corren desde la carpeta del `docker-compose.yml` que uses.
    al final crea el ticket.
 7. **Ausencias:** agregale a una persona `away: [{ from: 2026-12-01, to: 2026-12-31 }]` con fechas que incluyan hoy y
    reiniciá el servicio. Los tickets nuevos van a otra persona del equipo.
+8. **Respuestas rápidas:** abrí un ticket en Plane y tocá "Respuestas rápidas", arriba del cuadro de comentarios.
+9. **Conformidad:** que una persona cree un ticket y otra lo pase a Done. A quien lo creó le llega la pregunta por Telegram
+   o, si no tiene, un comentario en el ticket con el link. Su respuesta aparece en `/numeros`.
 
 ## Recibir avisos de otros sistemas
 

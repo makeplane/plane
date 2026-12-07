@@ -7,6 +7,7 @@
 import { useId, useMemo } from "react";
 import uniq from "lodash-es/uniq";
 import { observer } from "mobx-react";
+import useSWR from "swr";
 // plane package imports
 import type { TActivityFilters } from "@plane/constants";
 import { E_SORT_ORDER, EActivityFilterType, defaultActivityFilters } from "@plane/constants";
@@ -17,7 +18,9 @@ import { useTranslation } from "@plane/i18n";
 import type { TFileSignedURLResponse, TIssueComment } from "@plane/types";
 // components
 import { CommentCreate } from "@/components/comments/comment-create";
+import { ISSUES_REFRESH_MS } from "@/components/issues/issue-layouts/utils";
 // hooks
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 // local imports
 import { IssueActivityCommentRoot } from "./activity-comment-root";
@@ -69,6 +72,25 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   const { setValue: setSortOrder, storedValue: sortOrder } = useLocalStorage("activity_sort_order", E_SORT_ORDER.ASC);
 
   const { getProjectById } = useProject();
+  const {
+    activity: { getActivitiesByIssueId },
+    comment: { refreshComments },
+    fetchActivities,
+  } = useIssueDetail();
+
+  // el chat y el historial se actualizan solos mientras el ticket está abierto
+  useSWR(
+    `ISSUE_ACTIVITY_REFRESH_${workspaceSlug}_${projectId}_${issueId}`,
+    async () => {
+      // la primera carga la hace el ticket al abrirse
+      if (!getActivitiesByIssueId(issueId)) return;
+      await Promise.all([
+        refreshComments(workspaceSlug, projectId, issueId),
+        fetchActivities(workspaceSlug, projectId, issueId, "mutate"),
+      ]);
+    },
+    { refreshInterval: ISSUES_REFRESH_MS }
+  );
 
   const { setValue: setActiveTabKey, storedValue: storedActiveTabKey } = useLocalStorage<string>(
     "issue_activity_active_tab",

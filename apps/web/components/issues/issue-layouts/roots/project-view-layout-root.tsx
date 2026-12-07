@@ -19,6 +19,7 @@ import { useProjectView } from "@/hooks/store/use-project-view";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
 // local imports
 import { IssuePeekOverview } from "../../peek-overview";
+import { ISSUES_REFRESH_MS } from "../utils";
 import { ProjectViewCalendarLayout } from "../calendar/roots/project-view-root";
 import { BaseGanttRoot } from "../gantt";
 import { ProjectViewKanBanLayout } from "../kanban/roots/project-view-root";
@@ -49,7 +50,7 @@ export const ProjectViewLayoutRoot = observer(function ProjectViewLayoutRoot() {
   const projectId = routerProjectId ? routerProjectId?.toString() : undefined;
   const viewId = routerViewId ? routerViewId?.toString() : undefined;
   // hooks
-  const { issuesFilter } = useIssues(EIssuesStoreType.PROJECT_VIEW);
+  const { issues, issuesFilter } = useIssues(EIssuesStoreType.PROJECT_VIEW);
   const { getViewById } = useProjectView();
   // derived values
   const projectView = viewId ? getViewById(viewId) : undefined;
@@ -71,6 +72,11 @@ export const ProjectViewLayoutRoot = observer(function ProjectViewLayoutRoot() {
         await issuesFilter?.fetchFilters(workspaceSlug, projectId, viewId);
       }
     }
+  );
+  useSWR(
+    workspaceSlug && projectId && viewId ? `PROJECT_VIEW_ISSUES_REFRESH_${workspaceSlug}_${projectId}_${viewId}` : null,
+    () => (workspaceSlug && projectId && viewId ? issues.refreshIssues(workspaceSlug, projectId, viewId) : undefined),
+    { refreshInterval: ISSUES_REFRESH_MS }
   );
 
   useEffect(

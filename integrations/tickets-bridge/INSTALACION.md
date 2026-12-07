@@ -62,6 +62,15 @@ Cerrá la sesión, volvé a entrar y comprobá que responda:
 docker compose version
 ```
 
+Para que todo vuelva solo después de un corte de luz, Docker tiene que arrancar con la computadora. Esto lo deja así y
+tiene que contestar `enabled`:
+
+```bash
+sudo systemctl enable docker && systemctl is-enabled docker
+```
+
+Del resto se encarga Docker: cada parte del sistema está configurada para volver a prenderse sola.
+
 ## 2. Bajar el proyecto
 
 ```bash
@@ -188,7 +197,34 @@ Las demás funciones (repetidos, alertas, aprendizaje, resumen) se prueban como 
 
 **Formulario:** pasale al equipo la dirección `http://192.168.1.50:8090`. Sirve para pedir algo sin entrar a Plane.
 
-## 10. Copias de seguridad
+**Respuestas rápidas:** abrí un ticket y fijate que arriba del cuadro de comentarios esté el botón "Respuestas rápidas". Los
+textos se cambian en `quick_replies`, en `../config.yaml`.
+
+## 10. Avisos por Telegram
+
+Es opcional, pero es lo que más se usa: cada persona recibe en el celular sus tickets, con botones para tomarlos,
+terminarlos o avisar que se trabó, y puede contestar desde ahí. El servidor necesita salida a internet, pero no hay que
+abrir ningún puerto: el servicio le pregunta a Telegram si hay mensajes nuevos.
+
+1. En Telegram, escribile a **@BotFather**, mandá `/newbot` y seguí los pasos. Te da un token, que es una contraseña.
+   **Creá un bot nuevo para el servidor:** si la compu de pruebas y el servidor usan el mismo, se roban los mensajes.
+2. Ponelo en `../.env`, en `TELEGRAM_BOT_TOKEN`, y en `../config.yaml` poné `kind: telegram` dentro de `notifications`.
+3. Aplicá los cambios:
+
+   ```bash
+   docker compose up -d --force-recreate tickets-bridge
+   ```
+
+4. Armá un grupo de Telegram con el equipo y agregá el bot: contesta con el número del grupo. Ponelo en
+   `TELEGRAM_CHAT_ID`, en `../.env`. Ahí van los avisos que no son de nadie en particular.
+5. Cada persona busca el bot y toca **Iniciar**: el bot le contesta con su número. Ponelo junto a su email en
+   `../config.yaml`, por ejemplo `- { email: ana@tiendanegocio.com, telegram_chat_id: "123456789" }`.
+6. Repetí el paso 3 y creá un ticket de prueba asignado a alguien: le tiene que llegar por privado.
+
+Los links de los avisos llevan a `http://192.168.1.50`, así que desde el celular se abren solo conectado al wifi de la
+oficina.
+
+## 11. Copias de seguridad
 
 Hacé una a mano para comprobar que anda:
 

@@ -174,8 +174,8 @@ class PlaneClient:
 
     def attach(
         self, project_id: str, item_id: str, name: str, mime: str, content: bytes, source: str, external_id: str
-    ) -> None:
-        """adjunta un archivo: plane da una dirección para subirlo y después hay que confirmarle que llegó."""
+    ) -> str:
+        """adjunta un archivo y devuelve su id. plane da una dirección para subirlo y después hay que confirmar."""
         path = f"/projects/{project_id}/work-items/{item_id}/attachments/"
         details = {"name": name, "type": mime, "size": len(content)}
         answer = self._request("POST", path, json={**details, "external_source": source, "external_id": external_id})
@@ -189,3 +189,4 @@ class PlaneClient:
         if not response.is_success:
             raise PlaneError(response.status_code, response.text, str(url))
         self._request("PATCH", f"{path}{answer['asset_id']}/", json={})
+        return str(answer["asset_id"])

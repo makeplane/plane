@@ -17,6 +17,7 @@ import { isCommentEmpty } from "@plane/utils";
 // components
 import { LiteTextEditor } from "@/components/editor/lite-text";
 import { IssueCommentToolbar } from "@/components/editor/lite-text/toolbar";
+import { QuickReplies } from "./quick-replies";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 // services
@@ -90,6 +91,8 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
   const canSubmit = !isEmpty && isEditorReady && !!editorRef.current?.isEditorReadyToDiscard();
 
   return (
+    // el enter manda el comentario: las teclas llegan desde el editor que está adentro
+    // oxlint-disable-next-line jsx_a11y/no-static-element-interactions
     <div
       className="sticky bottom-0 z-[4] bg-surface-1 sm:static"
       onKeyDown={(e) => {
@@ -119,24 +122,29 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
                 canSubmit={canSubmit}
                 isSubmitting={isSubmitting}
                 toolbar={
-                  <IssueCommentToolbar
-                    accessSpecifier={accessValue ?? EIssueCommentAccessSpecifier.INTERNAL}
-                    handleAccessChange={onAccessChange}
-                    executeCommand={(item) => {
-                      // TODO: update this while toolbar homogenization
-                      // @ts-expect-error type mismatch here
-                      editorRef.current?.executeMenuItemCommand({
-                        itemKey: item.itemKey,
-                        ...item.extraProps,
-                      });
-                    }}
-                    handleSubmit={(e) => void handleSubmit(onSubmit)(e)}
-                    isCommentEmpty={isEmpty}
-                    isSubmitting={isSubmitting}
-                    showAccessSpecifier={false}
-                    showSubmitButton={false}
-                    editorRef={isEditorReady ? editorRef.current : null}
-                  />
+                  <div className="flex w-full min-w-0 items-center gap-1">
+                    <div className="min-w-0 flex-1">
+                      <IssueCommentToolbar
+                        accessSpecifier={accessValue ?? EIssueCommentAccessSpecifier.INTERNAL}
+                        handleAccessChange={onAccessChange}
+                        executeCommand={(item) => {
+                          // TODO: update this while toolbar homogenization
+                          // @ts-expect-error type mismatch here
+                          editorRef.current?.executeMenuItemCommand({
+                            itemKey: item.itemKey,
+                            ...item.extraProps,
+                          });
+                        }}
+                        handleSubmit={(e) => void handleSubmit(onSubmit)(e)}
+                        isCommentEmpty={isEmpty}
+                        isSubmitting={isSubmitting}
+                        showAccessSpecifier={false}
+                        showSubmitButton={false}
+                        editorRef={isEditorReady ? editorRef.current : null}
+                      />
+                    </div>
+                    <QuickReplies editorRef={isEditorReady ? editorRef.current : null} />
+                  </div>
                 }
                 editor={
                   <LiteTextEditor

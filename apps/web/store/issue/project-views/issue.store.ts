@@ -37,6 +37,7 @@ export interface IProjectViewIssues extends IBaseIssuesStore {
     viewId: string,
     loadType: TLoader
   ) => Promise<TIssuesResponse | undefined>;
+  refreshIssues: (workspaceSlug: string, projectId: string, viewId: string) => Promise<void>;
   fetchNextIssues: (
     workspaceSlug: string,
     projectId: string,
@@ -119,6 +120,13 @@ export class ProjectViewIssues extends BaseIssuesStore implements IProjectViewIs
       throw error;
     }
   };
+
+  /** trae los cambios de los demás sin que se note la recarga */
+  refreshIssues = (workspaceSlug: string, projectId: string, viewId: string) =>
+    this.refreshLoadedIssues((options, signal) => {
+      const params = this.issueFilterStore.getFilterParams(options, viewId, undefined, undefined, undefined);
+      return this.issueService.getIssues(workspaceSlug, projectId, params, { signal });
+    });
 
   /**
    * This method is called subsequent pages of pagination

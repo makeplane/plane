@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "Agregar comentario",
+      "quick_replies": "Respuestas rápidas",
       "switch": {
         "private": "Cambiar a comentario privado",
         "public": "Cambiar a comentario público"

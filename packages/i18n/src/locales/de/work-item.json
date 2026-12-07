@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "Kommentar hinzufügen",
+      "quick_replies": "Schnellantworten",
       "switch": {
         "private": "Zu privatem Kommentar wechseln",
         "public": "Zu öffentlichem Kommentar wechseln"

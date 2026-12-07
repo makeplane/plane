@@ -93,6 +93,7 @@
     },
     "comments": {
       "placeholder": "Add comment",
+      "quick_replies": "Quick replies",
       "switch": {
         "private": "Switch to private comment",
         "public": "Switch to public comment"

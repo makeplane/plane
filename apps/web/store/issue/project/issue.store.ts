@@ -36,6 +36,7 @@ export interface IProjectIssues extends IBaseIssuesStore {
     projectId: string,
     loadType: TLoader
   ) => Promise<TIssuesResponse | undefined>;
+  refreshIssues: (workspaceSlug: string, projectId: string) => Promise<void>;
   fetchNextIssues: (
     workspaceSlug: string,
     projectId: string,
@@ -83,7 +84,7 @@ export class ProjectIssues extends BaseIssuesStore implements IProjectIssues {
    * @param projectId
    */
   fetchParentStats = async (workspaceSlug: string, projectId?: string) => {
-    projectId && this.rootIssueStore.rootStore.projectRoot.project.fetchProjectDetails(workspaceSlug, projectId);
+    if (projectId) this.rootIssueStore.rootStore.projectRoot.project.fetchProjectDetails(workspaceSlug, projectId);
   };
 
   /** */
@@ -127,6 +128,13 @@ export class ProjectIssues extends BaseIssuesStore implements IProjectIssues {
       throw error;
     }
   };
+
+  /** trae los cambios de los demás sin que se note la recarga */
+  refreshIssues = (workspaceSlug: string, projectId: string) =>
+    this.refreshLoadedIssues((options, signal) => {
+      const params = this.issueFilterStore.getFilterParams(options, projectId, undefined, undefined, undefined);
+      return this.issueService.getIssues(workspaceSlug, projectId, params, { signal });
+    });
 
   /**
    * This method is called subsequent pages of pagination

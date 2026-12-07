@@ -228,11 +228,16 @@ class Bot:
         more = album is not None and album in self._albums
         if more and not text:
             item_id = self._albums[album]
+            problems, images = self._copy_files(item_id, files)
+            self.service.add_images(item_id, person, images)
         else:
-            item_id = self.service.comment_as(person, ref, text or "📎 Adjuntó un archivo.")
+            # primero se suben los archivos, así las fotos se ven dentro del comentario
+            item_id = self.service.item_id_of(ref)
+            problems, images = self._copy_files(item_id, files)
+            empty = "📷 Mandó una foto." if images else "📎 Adjuntó un archivo."
+            self.service.comment_as(person, ref, text or empty, images)
         if album:
             self._remember_album(album, item_id)
-        problems = self._copy_files(item_id, files)
         if problems or not more:
             self._reply(message, f"💬 Comentario agregado en {ref}{problems}")
 
@@ -260,15 +265,18 @@ class Bot:
         arrived, files = self._waiting.get(chat, (0.0, []))
         return files if files and time.monotonic() - arrived < FILES_WAIT_SECONDS else []
 
-    def _copy_files(self, item_id: str, files: list[File]) -> str:
-        """adjunta los archivos al ticket. devuelve qué no se pudo, para agregarlo a la respuesta."""
-        problems = []
+    def _copy_files(self, item_id: str, files: list[File]) -> tuple[str, list[str]]:
+        """adjunta los archivos al ticket. devuelve qué no se pudo, para la respuesta, y los ids de las fotos."""
+        problems, images = [], []
         for file in files:
             if file.size > MAX_FILE:
                 problems.append(f"{file.name} pesa más de 5 MB")
                 continue
             try:
-                self.service.attach(item_id, file.name, file.mime, self.api.download(file.file_id), file.unique_id)
+                content = self.api.download(file.file_id)
+                asset_id = self.service.attach(item_id, file.name, file.mime, content, file.unique_id)
+                if asset_id and file.mime.startswith("image/"):
+                    images.append(asset_id)
             except (TelegramError, PlaneError, httpx.HTTPError) as exc:
                 # el ticket ya está: que falle un archivo no puede taparlo
                 reason = str(exc) if isinstance(exc, TelegramError | PlaneError) else type(exc).__name__
@@ -277,7 +285,7 @@ class Bot:
                 problems.append(
                     f"{file.name}: {'Plane no acepta ese tipo de archivo' if refused else 'no se pudo copiar'}"
                 )
-        return "".join(f"\n⚠️ {problem}. Subilo desde Plane." for problem in problems)
+        return "".join(f"\n⚠️ {problem}. Subilo desde Plane." for problem in problems), images
 
     def _replied_ticket(self, message: dict[str, Any]) -> tuple[str | None, bool | None]:
         """el ticket del aviso al que está respondiendo, que siempre figura en el primer renglón.
@@ -389,7 +397,8 @@ class Bot:
         files = [File(**file) for file in json.loads(self.service.store.get(key) or "[]")]
         number = f"{message['chat']['id']}-{original['message_id']}"
         created = self.service.create_from_telegram(person, title, details, number, bool(files))
-        problems = self._copy_files(created["id"], files)
+        problems, images = self._copy_files(created["id"], files)
+        self.service.add_images_to_description(created["id"], images)
         self.service.store.delete(key)
         self._edit(message, f"🎫 {created['ref']} ({created['url']}) {title}\nYa lo cargué a tu nombre.{problems}")
         return f"Creado: {created['ref']}"
