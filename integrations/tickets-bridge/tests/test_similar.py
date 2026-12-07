@@ -32,6 +32,9 @@ def a_file(name: str, mime: str, content: bytes = b"contenido") -> dict:
     return {"name": name, "type": mime, "data": base64.b64encode(content).decode()}
 
 
+NOTHING = {"similar": [], "guide": None, "solved": None}
+
+
 def request(office, **extra) -> dict:
     return {"person": dev(office, 2), "title": "No anda el checkout", **extra}
 
@@ -85,26 +88,24 @@ def test_similar_open_tickets_are_offered(office, web):
     first = office.ticket("El checkout no funciona", assignees=[dev(office, 1)])
     office.ticket("Cambiar el banner de la home")
     found = web.post("/parecidos", json={"title": "No anda el checkout", "details": "da error al pagar"}).json()
-    assert found == {
-        "similar": [
-            {
-                "id": first["id"],
-                "ref": "TCK-1",
-                "name": "El checkout no funciona",
-                "url": "http://plane.local/tienda/browse/TCK-1/",
-            }
-        ]
+    summary = {
+        "id": first["id"],
+        "ref": "TCK-1",
+        "name": "El checkout no funciona",
+        "url": "http://plane.local/tienda/browse/TCK-1/",
     }
-    assert web.post("/parecidos", json={"title": "Pedir sillas nuevas"}).json() == {"similar": []}
-    # los cerrados ya no sirven para sumarse
+    assert found["similar"] == [summary] and found["solved"] is None
+    assert web.post("/parecidos", json={"title": "Pedir sillas nuevas"}).json() == NOTHING
+    # los cerrados ya no sirven para sumarse, pero sí como caso resuelto
     office.move(first, "completed")
-    assert web.post("/parecidos", json={"title": "No anda el checkout"}).json() == {"similar": []}
+    found = web.post("/parecidos", json={"title": "No anda el checkout"}).json()
+    assert found["similar"] == [] and found["solved"] == summary
 
 
 def test_without_duplicates_settings_nothing_is_offered(office, web):
     office.ticket("El checkout no funciona")
     office.config.duplicates = None
-    assert web.post("/parecidos", json={"title": "No anda el checkout"}).json() == {"similar": []}
+    assert web.post("/parecidos", json={"title": "No anda el checkout"}).json()["similar"] == []
 
 
 def test_joining_from_the_form(office, web):
@@ -155,7 +156,8 @@ def test_telegram_offers_the_similar_ones(office, bot, chat):
     offer = chat.last("sendMessage")
     assert "👀 Puede que ya esté pedido:\n• TCK-1 El checkout no funciona (http://plane.local/" in offer["text"]
     rows = offer["reply_markup"]["inline_keyboard"]
-    assert [row[0]["callback_data"] for row in rows] == [f"sumarme:{item['id']}", "crear", "cancelar"]
+    assert [row[0]["callback_data"] for row in rows] == [f"sumarme:{item['id']}", "crear", "resuelto"]
+    assert "💡 Probá esto primero (El checkout no funciona):\n1. Hacé una compra de prueba" in offer["text"]
 
     assert press(bot, BETO, f"sumarme:{item['id']}", reply_to_message=original) == "Sumado a TCK-1"
     assert len(office.plane.items[office.project_id]) == 1
@@ -191,3 +193,112 @@ def test_telegram_cannot_join_a_closed_one(office, bot, chat):
     buttons = chat.last("editMessageReplyMarkup")["reply_markup"]["inline_keyboard"][0]
     assert [button["callback_data"] for button in buttons] == ["crear", "cancelar"]
     assert office.service.store.followers(item["id"]) == []
+
+
+# -- "¿probaste esto?" antes de crear --------------------------------------------------
+
+
+def test_the_form_shows_what_to_try_first(office, web):
+    found = web.post("/parecidos", json={"title": "Pago rechazado", "details": "pedido 7284"}).json()
+    # a quien pide le tocan los pasos de "try_first", no los del equipo
+    assert found["guide"] == {
+        "title": "Pago rechazado",
+        "steps": [
+            "Fijate en el medio de pago el motivo del rechazo.",
+            "Si es por fondos o datos de la tarjeta, ofrecele al cliente pagar con otro medio.",
+        ],
+    }
+    # sin "try_first" van los pasos de siempre
+    steps = web.post("/parecidos", json={"title": "No anda el checkout"}).json()["guide"]["steps"]
+    assert steps[0].startswith("Hacé una compra de prueba")
+    assert web.post("/parecidos", json={"title": "  "}).json() == NOTHING
+
+
+def test_telegram_shows_what_to_try_first_and_can_skip_the_ticket(office, bot, chat):
+    original = {**photo(50), "caption": "Pago rechazado en el pedido 7284"}
+    bot.handle({"message": original})
+    offer = chat.last("sendMessage")
+    assert "💡 Probá esto primero (Pago rechazado):\n1. Fijate en el medio de pago" in offer["text"]
+    assert "Puede que ya esté pedido" not in offer["text"]
+    buttons = [row[0] for row in offer["reply_markup"]["inline_keyboard"]]
+    assert [(b["text"], b["callback_data"]) for b in buttons] == [
+        ("✅ No se resolvió, crear ticket", "crear"),
+        ("👍 Se resolvió, no crear nada", "resuelto"),
+    ]
+    key = bot._files_key(original)
+    assert office.service.store.get(key)
+
+    assert press(bot, test_telegram.ANA, "resuelto", reply_to_message=original) == "No creé nada."
+    assert chat.last("editMessageText")["text"] == "¡Bien! No hizo falta crear el ticket."
+    assert office.service.store.get(key) is None and office.plane.items[office.project_id] == []
+
+
+def test_telegram_points_to_a_solved_case(office, bot, chat):
+    office.config.guides = []
+    old = office.ticket("La impresora de etiquetas no imprime")
+    office.move(old, "completed")
+    bot.handle({"message": message(BETO, "No imprime la impresora de etiquetas")})
+    text = chat.last("sendMessage")["text"]
+    assert "🔎 Algo parecido ya se resolvió: TCK-1 La impresora de etiquetas no imprime (http://plane.local/" in text
+
+
+def test_without_help_the_question_stays_simple(office, bot, chat):
+    bot.handle({"message": message(BETO, "Pedir sillas nuevas")})
+    rows = chat.last("sendMessage")["reply_markup"]["inline_keyboard"]
+    assert [button["callback_data"] for row in rows for button in row] == ["crear", "cancelar"]
+
+
+# -- tipos de pedido en el formulario ---------------------------------------------------
+
+
+def test_the_page_carries_the_request_types(office, web):
+    office.config.form.request_types[0].questions[0].placeholder = "</script><b>"
+    page = web.get("/").text
+    assert '"name": "Problema con un pedido de un cliente"' in page
+    # un texto de la configuración no puede cerrar el script de la página
+    assert "\\u003c/script>\\u003cb>" in page and "</script><b>" not in page
+
+
+def test_answers_go_first_in_the_ticket(office, web):
+    answers = {"Número de pedido": "7284", "Email del cliente": "ana@correo.com", "Otra": "no va"}
+    data = request(office, kind="Problema con un pedido de un cliente", answers=answers, details="no le llegó")
+    assert web.post("/pedidos", json=data).status_code == 200
+    (item,) = office.plane.items[office.project_id]
+    text = item["description_html"]
+    assert text.index("Tipo de pedido") < text.index("Número de pedido: 7284") < text.index("Email del cliente")
+    assert text.index("ana@correo.com") < text.index("no le llegó") and "no va" not in text
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"kind": "Pedido inventado"},
+        {"kind": "Problema con un pedido de un cliente"},
+        {"kind": "Problema con un pedido de un cliente", "answers": {"Número de pedido": "  "}},
+    ],
+)
+def test_unknown_types_and_missing_answers_are_rejected(office, web, change):
+    assert web.post("/pedidos", json=request(office, **change)).status_code == 422
+    assert office.plane.items[office.project_id] == []
+
+
+def test_joining_keeps_the_answers(office, web):
+    item = office.ticket("El checkout no funciona")
+    data = request(office, kind="Error en la tienda o el sistema", answers={"¿En qué página pasa?": "el checkout"})
+    web.post(f"/pedidos/{item['id']}/sumarme", json=data)
+    joined = office.comments(item)[-1]
+    assert "Tipo de pedido: Error en la tienda o el sistema" in joined and "¿En qué página pasa?: el checkout" in joined
+
+
+def test_request_types_must_have_unique_names_and_questions(config):
+    from pydantic import ValidationError
+
+    from bridge.config import FormConfig, RequestType
+
+    question = {"label": "Número de pedido"}
+    with pytest.raises(ValidationError):
+        RequestType(name="Pedido", questions=[question, question])
+    with pytest.raises(ValidationError):
+        FormConfig(request_types=[{"name": "Pedido"}, {"name": "Pedido"}])
+    with pytest.raises(ValidationError):
+        RequestType(name="Pedido", questions=[{**question, "requerido": True}])

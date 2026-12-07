@@ -79,6 +79,11 @@
       #lista-parecidos li { padding: 0.9rem 0; border-bottom: 1px solid var(--borde); }
       #lista-parecidos li:first-child { border-top: 1px solid var(--borde); }
       #lista-parecidos p { margin: 0 0 0.6rem; }
+      h2 { margin: 1.25rem 0 0.5rem; font-size: 1.1rem; }
+      h2 small { display: inline; font-size: 0.95rem; }
+      #pasos { margin: 0 0 0.75rem; padding-left: 1.4rem; }
+      #pasos li { margin-bottom: 0.35rem; }
+      #ayuda, #bloque-parecidos { margin-bottom: 1.25rem; }
       .secundario { margin-top: 0.75rem; background: transparent; color: var(--acento); border: 1px solid var(--borde); }
       #error:empty { display: none; }
       [hidden] { display: none; }
@@ -95,6 +100,14 @@
             {{people}}
           </select>
         </label>
+        <label id="campo-tipo" hidden>
+          ¿Qué tipo de pedido es?
+          <small>Así ya mandás los datos que el equipo va a necesitar</small>
+          <select name="kind">
+            <option value="">Otra cosa</option>
+          </select>
+        </label>
+        <div id="preguntas"></div>
         <label>
           Contalo en una línea
           <small>Por ejemplo: el checkout no deja pagar con tarjeta</small>
@@ -120,11 +133,20 @@
         <button>Enviar pedido</button>
       </form>
       <section id="parecidos" hidden>
-        <h1 tabindex="-1">¿No es alguno de estos?</h1>
-        <p>Ya hay pedidos abiertos que se parecen. Si es lo mismo, sumate: tu pedido queda como comentario y te
-          avisamos cuando se resuelva.</p>
-        <ul id="lista-parecidos"></ul>
-        <button type="button" id="crear-igual">No, es otra cosa: enviar mi pedido</button>
+        <h1 tabindex="-1" id="titulo-antes"></h1>
+        <div id="ayuda" hidden>
+          <h2>💡 Probá esto primero <small id="guia-titulo"></small></h2>
+          <ol id="pasos"></ol>
+          <p id="resuelto" hidden>🔎 Algo parecido ya se resolvió: <a id="link-resuelto" target="_blank"
+              rel="noopener noreferrer"></a>. Fijate cómo se hizo.</p>
+          <button type="button" id="ya-esta" class="secundario">Se resolvió con esto: no hace falta el pedido</button>
+        </div>
+        <div id="bloque-parecidos" hidden>
+          <h2>Ya hay pedidos abiertos que se parecen</h2>
+          <p>Si es lo mismo, sumate: tu pedido queda como comentario y te avisamos cuando se resuelva.</p>
+          <ul id="lista-parecidos"></ul>
+        </div>
+        <button type="button" id="crear-igual"></button>
         <button type="button" id="volver" class="secundario">Volver a lo que escribí</button>
       </section>
       <section id="listo" hidden>
@@ -134,6 +156,7 @@
         <button type="button" id="otro">Hacer otro pedido</button>
       </section>
     </main>
+    <script type="application/json" id="tipos">{{types}}</script>
     <script>
       const MAX_ARCHIVOS = 5;
       const MAX_PESO = 5 * 1024 * 1024;
@@ -145,6 +168,9 @@
       const selector = formulario.elements.files;
       const listaArchivos = document.getElementById("archivos");
       let archivos = [];
+      const tipos = JSON.parse(document.getElementById("tipos").textContent);
+      const selectorTipo = formulario.elements.kind;
+      const preguntas = document.getElementById("preguntas");
       // lo que se mandó a revisar, para no preguntar dos veces por lo mismo
       let revisado = null;
       // recuerda quién sos en esta computadora
@@ -155,6 +181,33 @@
         for (const otra of [formulario, parecidos, listo]) otra.hidden = otra !== seccion;
         seccion.querySelector("h1")?.focus();
       }
+
+      // tipos de pedido de config.yaml: cada uno trae sus preguntas
+      if (tipos.length) {
+        for (const tipo of tipos) selectorTipo.add(new Option(tipo.name, tipo.name), selectorTipo.options.length - 1);
+        document.getElementById("campo-tipo").hidden = false;
+      }
+
+      function dibujarPreguntas() {
+        const tipo = tipos.find((cada) => cada.name === selectorTipo.value);
+        preguntas.replaceChildren(
+          ...(tipo?.questions ?? []).map((pregunta) => {
+            const etiqueta = document.createElement("label");
+            const ayuda = document.createElement("small");
+            ayuda.textContent = pregunta.required ? "Obligatorio" : "Opcional";
+            const campo = document.createElement("input");
+            campo.name = "answer";
+            campo.dataset.label = pregunta.label;
+            campo.placeholder = pregunta.placeholder;
+            campo.maxLength = 1000;
+            campo.autocomplete = "off";
+            campo.required = pregunta.required;
+            etiqueta.append(pregunta.label, ayuda, campo);
+            return etiqueta;
+          })
+        );
+      }
+      selectorTipo.addEventListener("change", dibujarPreguntas);
 
       function sumarArchivos(nuevos) {
         error.textContent = "";
@@ -225,11 +278,17 @@
 
       function datosDelPedido() {
         const campos = formulario.elements;
+        const respuestas = {};
+        for (const campo of preguntas.querySelectorAll("input")) {
+          if (campo.value.trim()) respuestas[campo.dataset.label] = campo.value;
+        }
         return {
           person: campos.person.value,
           title: campos.title.value,
           details: campos.details.value,
           due: campos.due.value || null,
+          kind: selectorTipo.value,
+          answers: respuestas,
         };
       }
 
@@ -256,10 +315,39 @@
           ? "Tu pedido quedó como comentario y te avisamos cuando se resuelva."
           : "Ya le llegó al sistema, que lo pasa al equipo que corresponde.";
         document.getElementById("ver").href = ticket.url;
+        document.getElementById("ver").hidden = false;
         document.getElementById("avisos").textContent = (ticket.problems ?? [])
           .map((problema) => `⚠️ ${problema}. Subilo desde Plane.`)
           .join(" ");
         mostrar(listo);
+      }
+
+      // antes de mandar: lo que puede probar primero y los pedidos abiertos parecidos
+      function mostrarAntes({ similar, guide, solved }) {
+        document.getElementById("titulo-antes").textContent = similar.length
+          ? "¿No es alguno de estos?"
+          : "Antes de mandarlo, ¿probaste esto?";
+        document.getElementById("crear-igual").textContent = similar.length
+          ? "No, es otra cosa: enviar mi pedido"
+          : "No se resolvió: enviar mi pedido";
+        document.getElementById("ayuda").hidden = !guide && !solved;
+        document.getElementById("guia-titulo").textContent = guide ? `(${guide.title})` : "";
+        document.getElementById("pasos").replaceChildren(
+          ...(guide?.steps ?? []).map((paso) => {
+            const fila = document.createElement("li");
+            fila.textContent = paso;
+            return fila;
+          })
+        );
+        document.getElementById("resuelto").hidden = !solved;
+        if (solved) {
+          const link = document.getElementById("link-resuelto");
+          link.href = solved.url;
+          link.textContent = `${solved.ref} ${solved.name}`;
+        }
+        document.getElementById("bloque-parecidos").hidden = !similar.length;
+        mostrarParecidos(similar);
+        mostrar(parecidos);
       }
 
       function mostrarParecidos(tickets) {
@@ -285,7 +373,6 @@
             return fila;
           })
         );
-        mostrar(parecidos);
       }
 
       // mientras se manda algo no se puede tocar nada, así no sale dos veces
@@ -306,14 +393,16 @@
       formulario.addEventListener("submit", (evento) => {
         evento.preventDefault();
         conBotones(async () => {
-          const { title, details } = datosDelPedido();
-          const consulta = JSON.stringify({ title, details });
+          const { title, details, answers } = datosDelPedido();
+          // las respuestas también cuentan para encontrar parecidos
+          const texto = [...Object.values(answers), details].join("\n");
+          const consulta = JSON.stringify({ title, details: texto });
           if (consulta !== revisado) {
             revisado = consulta;
             // si no se pudo revisar, se manda igual: es solo una ayuda
-            const { similar } = await enviar("/parecidos", { title, details }).catch(() => ({ similar: [] }));
-            if (similar.length) {
-              mostrarParecidos(similar);
+            const ayuda = await enviar("/parecidos", { title, details: texto }).catch(() => ({ similar: [] }));
+            if (ayuda.similar.length || ayuda.guide || ayuda.solved) {
+              mostrarAntes(ayuda);
               return;
             }
           }
@@ -325,13 +414,23 @@
         conBotones(() => mandarPedido("/pedidos", false))
       );
 
+      document.getElementById("ya-esta").addEventListener("click", () => {
+        document.getElementById("titulo-listo").textContent = "¡Bien! No hizo falta cargar el pedido";
+        document.getElementById("numero").textContent = "";
+        document.getElementById("texto-listo").textContent = "Si vuelve a pasar, mandalo de nuevo.";
+        document.getElementById("ver").hidden = true;
+        document.getElementById("avisos").textContent = "";
+        mostrar(listo);
+      });
+
       document.getElementById("volver").addEventListener("click", () => {
         mostrar(formulario);
         formulario.elements.title.focus();
       });
 
       document.getElementById("otro").addEventListener("click", () => {
-        for (const campo of ["title", "details", "due"]) formulario.elements[campo].value = "";
+        for (const campo of ["title", "details", "due", "kind"]) formulario.elements[campo].value = "";
+        dibujarPreguntas();
         archivos = [];
         revisado = null;
         dibujarArchivos();

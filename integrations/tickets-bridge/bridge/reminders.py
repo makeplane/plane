@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""avisa de los tickets que nadie empezó."""
+"""avisa de los tickets que nadie empezó, y de los que hace mucho esperan una respuesta del cliente."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ import logging
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
-from .assignment import ref_id
-from .config import FORGOTTEN_LABEL
+from .assignment import OPEN_GROUPS, ref_id
+from .config import FORGOTTEN_LABEL, WAITING_LABEL
 from .store import Ticket
 from .telegram import ticket_buttons
 from .worktime import human_hours, is_working, local, work_hours_between
@@ -33,6 +33,9 @@ def check(service: TicketService, items: list[dict[str, Any]]) -> int:
         ticket = service.store.ticket(str(item["id"]))
         steps = config.reminders.get(item.get("priority") or "none")
         if ticket is None or steps is None or ticket.started_at or ticket.closed:
+            continue
+        # se está esperando una respuesta de afuera: no es que se olvidaron
+        if service.has_alert(item, WAITING_LABEL):
             continue
         waited = work_hours_between(config.work_hours, ticket.created_at, now)
         level = 2 if steps.again is not None and waited >= steps.again else 1 if waited >= steps.first else 0
@@ -76,3 +79,52 @@ def _send(
         ticket_buttons(ticket.id),
     )
     logger.info("Reminder %s for %s", level, ticket.id)
+
+
+def _waiting_keys(item_id: str) -> tuple[str, str]:
+    return f"waiting_since:{item_id}", f"waiting_reminded:{item_id}"
+
+
+def check_waiting(service: TicketService, items: list[dict[str, Any]]) -> int:
+    """si un ticket lleva mucho "Esperando al cliente", le recuerda al responsable que vuelva a escribirle.
+
+    cuenta desde que el servicio vio la etiqueta. avisa una vez por espera: si la sacan y la vuelven a poner,
+    empieza de nuevo.
+    """
+    config, now = service.config, service.now()
+    if config.waiting is None:
+        return 0
+    sent = 0
+    for item in items:
+        since_key, reminded_key = _waiting_keys(str(item["id"]))
+        if not service.has_alert(item, WAITING_LABEL) or service.state_group(item) not in OPEN_GROUPS:
+            if service.store.get(since_key):
+                service.store.delete(since_key)
+                service.store.delete(reminded_key)
+            continue
+        since = service.store.get(since_key)
+        if since is None:
+            service.store.set(since_key, now.isoformat())
+            continue
+        waited = work_hours_between(config.work_hours, datetime.fromisoformat(since), now)
+        if (
+            waited < config.waiting.remind_after
+            or service.store.get(reminded_key)
+            or not is_working(config.work_hours, now)
+        ):
+            continue
+        waiting = human_hours(config.work_hours, waited)
+        service.comment(
+            str(item["id"]),
+            f"<p>⏳ Hace {waiting} de trabajo que este ticket espera una respuesta del cliente. "
+            "¿Le escribiste de nuevo? Si ya no hace falta esperar, sacale la etiqueta "
+            f"{html.escape(WAITING_LABEL.label)}.</p>",
+        )
+        service.notify(
+            [ref_id(assignee) for assignee in item.get("assignees") or []],
+            f"⏳ Esperando al cliente hace {waiting}: {service.ticket_ref(item)} {item.get('name', '')}\n"
+            "¿Le escribiste de nuevo?",
+        )
+        service.store.set(reminded_key, now.isoformat())
+        sent += 1
+    return sent

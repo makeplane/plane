@@ -36,6 +36,7 @@ def tick(service: TicketService) -> None:
     service.forget_missing({str(item["id"]) for item in items})
     for name, check in (
         ("reminders", lambda: reminders.check(service, items)),
+        ("waiting", lambda: reminders.check_waiting(service, items)),
         ("learning", lambda: learning.propose(service)),
         ("report", lambda: report.check(service)),
         ("recurring", lambda: recurring.check(service, items)),

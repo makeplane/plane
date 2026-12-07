@@ -147,7 +147,9 @@ El código está en `bridge/telegram.py`. Solo le hace caso a quien tiene su `te
   _Conformidad_, más abajo).
 - **Contestar:** respondé al aviso de un ticket (deslizando el mensaje) y tu texto queda como comentario.
 - **Crear un ticket:** escribile al bot por privado. El primer renglón es el título y el resto, el detalle. Antes de crearlo
-  pregunta. Si ya hay uno abierto que se parece, lo muestra con un botón para sumarse (ver _¿No es este?_, más abajo).
+  pregunta. Si ya hay uno abierto que se parece, lo muestra con un botón para sumarse (ver _¿No es este?_, más abajo). Si
+  hay una guía para ese problema o un caso parecido ya resuelto, también los muestra, con un botón "Se resolvió, no crear
+  nada" (ver _¿Probaste esto?_).
 - **Fotos y archivos:** se adjuntan al ticket, hasta 5 MB cada uno. Pueden ir con el texto o antes, y también al contestar.
 - **Vacaciones:** `/ausente 10/12 al 20/12`, `/ausente mañana` o `/ausente hasta el 20/12`. Esos días no te llegan tickets
   nuevos; los que ya tenés siguen a tu nombre. `/volvi` borra lo que avisaste. Se suma a lo que diga `away` en `config.yaml`.
@@ -184,6 +186,9 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
 | Números                | Una página con totales por semana, área, tipo y tema, en el puerto 8090, `/numeros`                 | `dashboard`      | `bridge/dashboard.py`, `bridge/dashboard.html` |
 | Formulario             | Una página para pedir algo sin entrar a Plane, con capturas y archivos, en el puerto 8090           | `form`           | `bridge/form.py`, `bridge/form.html`           |
 | ¿No es este?           | Antes de crear un pedido muestra los abiertos que se parecen, para sumarse en vez de repetirlo      | `duplicates`     | `bridge/service.py` (`similar_open`)           |
+| ¿Probaste esto?        | Antes de crear un pedido muestra los pasos de la guía y un caso parecido ya resuelto                | `guides`         | `bridge/service.py` (`help_before_request`)    |
+| Tipos de pedido        | El formulario pregunta qué tipo de pedido es y muestra las preguntas de ese tipo                    | `form`           | `bridge/form.py`, `bridge/form.html`           |
+| Esperando al cliente   | Con esa etiqueta no hay alertas de olvidado; si la espera se alarga, le recuerda volver a escribir  | `waiting`        | `bridge/reminders.py`                          |
 | Respuestas rápidas     | Textos ya armados que se eligen con un botón arriba del cuadro de comentarios de Plane              | `quick_replies`  | `bridge/quick_replies.py`                      |
 | Conformidad            | Al resolverse, quien lo pidió dice si quedó bien. Números muestra cuántos quedaron conformes        | (siempre)        | `bridge/feedback.py`, `bridge/feedback.html`   |
 
@@ -210,8 +215,21 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
   se crea otro: su pedido y sus archivos van como comentario en ese ticket, y se le avisa de los comentarios nuevos y de
   cuando se resuelva. La pregunta de si quedó bien sigue siendo solo para quien lo pidió primero. Si no es ninguno, se crea
   como siempre.
+- **¿Probaste esto?:** antes de crear un pedido, por el formulario o por Telegram, muestra los pasos de la guía que
+  coincide y el ticket parecido ya resuelto, si hay. A quien pide le tocan los pasos de `try_first` de la guía; si la guía
+  no tiene, ve los `steps` del equipo. Si con eso se arregló, toca "Se resolvió" y no se crea nada.
+- **Tipos de pedido:** en `form.request_types` cada tipo tiene sus preguntas (`label`, `placeholder` de ejemplo y
+  `required` si es obligatoria). Las respuestas van al principio del detalle, un renglón cada una, y "Otra cosa" siempre
+  está para lo que no encaja. Sin tipos, el formulario es el de siempre.
+- **Esperando al cliente:** poné la etiqueta a mano cuando el ticket depende de una respuesta de afuera. Mientras la tenga
+  no hay alertas de `reminders`, y en _Tus tickets de hoy_ va al final. Pasadas `remind_after` horas de trabajo (16 son
+  casi dos días) le comenta en el ticket y le avisa al responsable, una sola vez. Se va sola cuando comenta alguien que no es el
+  responsable o cuando se cierra. Sin el bloque `waiting` no se crea la etiqueta. Si tu `config.yaml` no lo tiene,
+  copialo de `config.example.yaml` y corré `python -m bridge.bootstrap`.
 - **Respuestas rápidas:** el botón aparece en el cuadro de comentarios solo si hay alguna en `config.yaml`. Plane las pide a
-  este servicio en el puerto 8090 de la misma dirección, así que para cambiarlas alcanza con reiniciar el servicio.
+  este servicio en el puerto 8090 de la misma dirección, así que para cambiarlas alcanza con reiniciar el servicio. Al
+  elegir una, Plane completa `{nombre}` (quien lo pidió), `{ticket}` (el número), `{titulo}`, `{responsable}` y `{yo}`
+  (quien contesta). Si no sabe un dato, deja la palabra entre llaves para que la completes vos.
 - **Conformidad:** se pregunta cuando el ticket pasa a un estado terminado y tiene `completed` en `notify_on`. Si se
   vuelve a resolver, se pregunta de nuevo y vale la última respuesta. El link de la página va firmado con
   `PLANE_WEBHOOK_SECRET`, así que nadie puede contestar por otro; sin esa clave no se manda. La dirección sale de
@@ -237,9 +255,16 @@ Los comandos se corren desde la carpeta del `docker-compose.yml` que uses.
    al final crea el ticket.
 7. **Ausencias:** agregale a una persona `away: [{ from: 2026-12-01, to: 2026-12-31 }]` con fechas que incluyan hoy y
    reiniciá el servicio. Los tickets nuevos van a otra persona del equipo.
-8. **Respuestas rápidas:** abrí un ticket en Plane y tocá "Respuestas rápidas", arriba del cuadro de comentarios.
+8. **Respuestas rápidas:** abrí un ticket en Plane y tocá "Respuestas rápidas", arriba del cuadro de comentarios. La de
+   ejemplo empieza con "Hola {nombre}": tiene que aparecer el nombre de quien lo pidió.
 9. **Conformidad:** que una persona cree un ticket y otra lo pase a Done. A quien lo creó le llega la pregunta por Telegram
    o, si no tiene, un comentario en el ticket con el link. Su respuesta aparece en `/numeros`.
+10. **¿Probaste esto?:** en el formulario o por Telegram pedí "Pago rechazado en el pedido 7284". Antes de crearlo
+    muestra los pasos de la guía de pagos.
+11. **Tipos de pedido:** en el formulario elegí "Problema con un pedido de un cliente": aparecen sus preguntas, y sin el
+    número de pedido no deja mandarlo.
+12. **Esperando al cliente:** poné la etiqueta en un ticket y comentá con otra cuenta que no sea la del responsable: la
+    etiqueta se va.
 
 ## Recibir avisos de otros sistemas
 
@@ -297,6 +322,10 @@ Esto no lo hace el servicio: son cambios chicos en la web de Plane.
 - **Etiquetas a la vista:** primero los avisos (`Sin atender`, `Faltan datos`), después equipo, tipo, tiempo y dificultad.
   En el tablero se ven todas. En la lista, las que entran (hasta 5) y un `+2` con las que faltan. Un clic las edita.
 - **Orden:** los urgentes van arriba. Si alguien elige otro orden en **Display > Order by**, se respeta el suyo.
+- **Varios a la vez:** en la lista y en el tablero, marcá un ticket (el cuadrito o clic derecho > Seleccionar) y después
+  tocá las tarjetas para sumar más. Abajo aparece una barra para cambiarles el estado, la prioridad o el responsable,
+  archivarlos o borrarlos juntos. El estado y el responsable se ofrecen solo si son todos del mismo proyecto; archivar,
+  solo los terminados o cancelados; borrar, solo quien administra el proyecto.
 
 | Qué                                   | Archivo                                                                   |
 | ------------------------------------- | ------------------------------------------------------------------------- |
@@ -304,6 +333,8 @@ Esto no lo hace el servicio: son cambios chicos en la web de Plane.
 | Color de la tarjeta                   | `apps/web/components/issues/issue-layouts/properties/use-team-color.ts`   |
 | Cuántas etiquetas se muestran         | `apps/web/components/issues/issue-layouts/properties/label-step-down.tsx` |
 | Orden por prioridad                   | `apps/web/store/issue/helpers/default-order.ts`                           |
+| Barra de varios a la vez              | `apps/web/components/issues/bulk-operations/root.tsx`                     |
+| Variables de las respuestas rápidas   | `apps/web/components/comments/quick-replies.tsx`                          |
 
 Si cambiás los prefijos (`Equipo:`, `Tipo:`…) o los nombres de los avisos en `config.yaml`, cambialos también en
 `ticket-labels.ts`.

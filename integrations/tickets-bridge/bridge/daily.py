@@ -18,6 +18,7 @@ from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from .assignment import OPEN_GROUPS, ref_id
+from .config import WAITING_LABEL
 from .triage import PRIORITY_ORDER
 from .worktime import local
 
@@ -44,6 +45,8 @@ def _line(service: TicketService, item: dict[str, Any], today: date) -> str:
     notes = [PRIORITY_LABELS[item.get("priority") or "none"]]
     if service.state_group(item) == "started":
         notes.append("en curso")
+    if service.has_alert(item, WAITING_LABEL):
+        notes.append("⏳ esperando al cliente")
     if item.get("target_date"):
         due = date.fromisoformat(item["target_date"])
         notes.append("vencido" if due < today else "vence hoy" if due == today else f"vence el {due:%d/%m}")
@@ -60,7 +63,9 @@ def build(service: TicketService, items: list[dict[str, Any]], person: str) -> s
     if not mine:
         return None
     today = local(service.config.work_hours, service.now()).date()
-    first, *others = [_line(service, item, today) for item in sorted(mine, key=_order)]
+    # los que esperan una respuesta de afuera van al final: hoy no se puede avanzar con esos
+    ordered = sorted(mine, key=lambda item: (service.has_alert(item, WAITING_LABEL), *_order(item)))
+    first, *others = [_line(service, item, today) for item in ordered]
     count = "1 ticket abierto" if len(mine) == 1 else f"{len(mine)} tickets abiertos"
     text = f"☀️ Buen día, {service.name_of(person)}. Tenés {count}.\n\n👉 Empezá por este:\n{first}"
     if others:

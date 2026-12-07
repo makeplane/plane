@@ -22,7 +22,18 @@ from typing import Any
 
 from . import guidance, learning
 from .assignment import OPEN_GROUPS, Candidate, count_open_by_assignee, pick_assignee, ref_id
-from .config import MISSING_INFO_LABEL, STUCK_LABEL, AlertLabel, BridgeConfig, Difficulty, Estimate, Member, Rule
+from .config import (
+    MISSING_INFO_LABEL,
+    STUCK_LABEL,
+    WAITING_LABEL,
+    AlertLabel,
+    BridgeConfig,
+    Difficulty,
+    Estimate,
+    Guide,
+    Member,
+    Rule,
+)
 from .keywords import find_keywords
 from .notifier import Button, ChatNotifier
 from .plane_client import PlaneClient, PlaneError
@@ -399,8 +410,8 @@ class TicketService:
         """les avisa al responsable, a quien lo pidió y a los mencionados, menos a quien escribió."""
         assignees = [ref_id(assignee) for assignee in item.get("assignees") or []]
         if author not in assignees:
-            # alguien le contestó a quien estaba trabado
-            self._drop_labels(item, {self._label_id(STUCK_LABEL)})
+            # alguien le contestó a quien estaba trabado o esperando una respuesta
+            self._drop_labels(item, {self._label_id(STUCK_LABEL), self._label_id(WAITING_LABEL)})
         involved = [*assignees, requester_id(item), *self.store.followers(str(item["id"])), *mentioned]
         people = [person for person in dict.fromkeys(involved) if person and person != author]
         if not people or "commented" not in self.config.notifications.notify_on:
@@ -518,10 +529,15 @@ class TicketService:
     def clear_alerts(self, item: dict[str, Any]) -> None:
         """saca las etiquetas de alerta cuando alguien empieza o cierra el ticket."""
         group = self.state_group(item)
-        # la de trabado sigue mientras esté en curso
-        alerts = [a for a in self.config.alert_labels if a != STUCK_LABEL or group not in OPEN_GROUPS]
+        # la de trabado y la de esperando siguen mientras esté abierto
+        kept = (STUCK_LABEL, WAITING_LABEL)
+        alerts = [a for a in self.config.alert_labels if a not in kept or group not in OPEN_GROUPS]
         if group not in WAITING_GROUPS:
             self._drop_labels(item, {self._label_id(alert) for alert in alerts})
+
+    def has_alert(self, item: dict[str, Any], alert: AlertLabel) -> bool:
+        label_id = self._label_id(alert)
+        return bool(label_id) and label_id in {ref_id(label) for label in item.get("labels") or []}
 
     def _label_id(self, alert: AlertLabel) -> str | None:
         return self.context().label_ids.get(alert.label.lower())
@@ -712,6 +728,15 @@ class TicketService:
         ]
         found = sorted((pair for pair in scored if pair[0] >= settings.similarity), key=lambda pair: -pair[0])
         return [ticket for _, ticket in found[:MAX_SIMILAR]]
+
+    def help_before_request(self, text: str) -> tuple[Guide | None, Ticket | None]:
+        """la guía y el caso ya resuelto que podrían alcanzar para no tener que cargar el pedido."""
+        if not text.strip():
+            return None, None
+        ignored = {keyword for rule in self.config.rules if rule.category for keyword in rule.keywords}
+        guide = guidance.find_guide(self.config.guides, text)
+        solved = guidance.find_solved(self.config.solved_cases, self.store.tickets(), text, ignored, self.now())
+        return guide, solved
 
     def similar_summary(self, ticket: Ticket) -> dict[str, str]:
         ref = self.short_ref(ticket)

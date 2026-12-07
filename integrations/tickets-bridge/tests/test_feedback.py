@@ -171,7 +171,7 @@ def test_quick_replies(office, web):
     replies = answer.json()["replies"]
     assert replies[0] == {
         "title": "Pedir el número de pedido",
-        "text": "Hola, ¿me pasás el número de pedido? Así lo busco y te aviso.",
+        "text": "Hola {nombre}, ¿me pasás el número de pedido? Así lo busco y te aviso.",
     }
     office.config.quick_replies = []
     assert web.get("/respuestas").json() == {"replies": []}
