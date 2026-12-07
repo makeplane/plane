@@ -4,11 +4,16 @@
 
 import copy
 
+from django import forms
 from django.db import models
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django_filters import FilterSet, filters
 
-from plane.db.models import Issue
+from plane.db.models import Issue, ModuleIssue
+
+# Value of a relation filter that matches work items with no related object
+# (same convention as the legacy GET filters, e.g. module=None).
+NO_VALUE = "None"
 
 
 class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
@@ -16,6 +21,21 @@ class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
 
 
 class CharInFilter(filters.BaseInFilter, filters.CharFilter):
+    pass
+
+
+class UUIDOrNoneField(forms.UUIDField):
+    def to_python(self, value):
+        if value == NO_VALUE:
+            return NO_VALUE
+        return super().to_python(value)
+
+
+class UUIDOrNoneFilter(filters.UUIDFilter):
+    field_class = UUIDOrNoneField
+
+
+class UUIDOrNoneInFilter(filters.BaseInFilter, UUIDOrNoneFilter):
     pass
 
 
@@ -141,8 +161,8 @@ class IssueFilterSet(BaseFilterSet):
     cycle_id = filters.UUIDFilter(method="filter_cycle_id")
     cycle_id__in = UUIDInFilter(method="filter_cycle_id_in", lookup_expr="in")
 
-    module_id = filters.UUIDFilter(method="filter_module_id")
-    module_id__in = UUIDInFilter(method="filter_module_id_in", lookup_expr="in")
+    module_id = UUIDOrNoneFilter(method="filter_module_id")
+    module_id__in = UUIDOrNoneInFilter(method="filter_module_id_in", lookup_expr="in")
 
     mention_id = filters.UUIDFilter(method="filter_mention_id")
     mention_id__in = UUIDInFilter(method="filter_mention_id_in", lookup_expr="in")
@@ -241,18 +261,34 @@ class IssueFilterSet(BaseFilterSet):
         )
 
     def filter_module_id(self, queryset, name, value):
-        """Filter by module ID, excluding soft deleted modules"""
-        return Q(
-            issue_module__module_id=value,
-            issue_module__deleted_at__isnull=True,
-        )
+        """Filter by module ID, excluding soft deleted modules; None matches work items without a module"""
+        return self._module_q([value])
 
     def filter_module_id_in(self, queryset, name, value):
-        """Filter by module IDs (in), excluding soft deleted modules"""
-        return Q(
-            issue_module__module_id__in=value,
-            issue_module__deleted_at__isnull=True,
+        """Filter by module IDs (in), excluding soft deleted modules; None matches work items without a module"""
+        return self._module_q(value)
+
+    def _module_q(self, values):
+        # Exists instead of a join: OR-ing a join with NOT EXISTS turns it into a LEFT JOIN,
+        # which returns a work item once per stale (soft deleted) module link.
+        # ModuleIssue.objects already skips links removed from a module (soft deleted).
+        module_ids = [value for value in values if value != NO_VALUE]
+        q = (
+            Q(Exists(ModuleIssue.objects.filter(issue_id=OuterRef("pk"), module_id__in=module_ids)))
+            if module_ids
+            else Q()
         )
+        if NO_VALUE in values:
+            # Same modules the work item's Module property shows: not archived, not deleted.
+            has_module = Exists(
+                ModuleIssue.objects.filter(
+                    issue_id=OuterRef("pk"),
+                    module__archived_at__isnull=True,
+                    module__deleted_at__isnull=True,
+                )
+            )
+            q |= Q(~has_module)
+        return q
 
     def filter_mention_id(self, queryset, name, value):
         """Filter by mention ID, excluding soft deleted users"""

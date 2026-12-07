@@ -17,7 +17,12 @@ import { createFilterConfig, getMultiSelectConfig, createOperatorConfigEntry } f
 export type TCreateModuleFilterParams = TCreateFilterConfigParams &
   IFilterIconConfig<undefined> & {
     modules: IModule[];
+    /** When set, adds an option with this label that matches work items without a module */
+    noModuleLabel?: string;
   };
+
+/** Filter value for work items without a module, understood by the API's module_id filters */
+const NO_MODULE_FILTER_VALUE = "None";
 
 /**
  * Helper to get the module multi select config
@@ -25,9 +30,11 @@ export type TCreateModuleFilterParams = TCreateFilterConfigParams &
  * @returns The module multi select config
  */
 export const getModuleMultiSelectConfig = (params: TCreateModuleFilterParams) =>
-  getMultiSelectConfig<IModule, string, undefined>(
+  getMultiSelectConfig<Pick<IModule, "id" | "name">, string, undefined>(
     {
-      items: params.modules,
+      items: params.noModuleLabel
+        ? [{ id: NO_MODULE_FILTER_VALUE, name: params.noModuleLabel }, ...params.modules]
+        : params.modules,
       getId: (module) => module.id,
       getLabel: (module) => module.name,
       getValue: (module) => module.id,
