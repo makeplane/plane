@@ -419,7 +419,7 @@ def test_form_creates_a_ticket_for_the_person(office, web):
         "/pedidos",
         json={"person": person, "title": "No anda la web", "details": "<b>hola</b>\nchau", "due": "2026-12-20"},
     )
-    assert answer.json() == {"ref": "TCK-1", "url": "http://plane.local/tienda/browse/TCK-1/"}
+    assert answer.json() == {"ref": "TCK-1", "url": "http://plane.local/tienda/browse/TCK-1/", "problems": []}
     (item,) = office.plane.items[office.project_id]
     assert item["target_date"] == "2026-12-20" and "&lt;b&gt;hola" in item["description_html"]
     assert ticket_text(item) == "No anda la web\n<b>hola</b> chau"

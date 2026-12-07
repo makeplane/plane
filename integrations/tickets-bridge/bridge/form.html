@@ -61,7 +61,25 @@
       button:disabled { opacity: 0.6; cursor: progress; }
       :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
       a { color: var(--acento); }
-      #error { color: var(--error); font-weight: 600; }
+      #error, #avisos { color: var(--error); font-weight: 600; }
+      #avisos:empty { display: none; }
+      input[type="file"] { padding: 0.5rem; }
+      #archivos { list-style: none; margin: 0.5rem 0 0; padding: 0; font-weight: 400; }
+      #archivos li { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0; }
+      #archivos span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .chico {
+        width: auto;
+        padding: 0.3rem 0.7rem;
+        background: transparent;
+        color: var(--acento);
+        border: 1px solid var(--borde);
+        font-weight: 600;
+      }
+      #lista-parecidos { margin: 0 0 1.5rem; padding: 0; list-style: none; }
+      #lista-parecidos li { padding: 0.9rem 0; border-bottom: 1px solid var(--borde); }
+      #lista-parecidos li:first-child { border-top: 1px solid var(--borde); }
+      #lista-parecidos p { margin: 0 0 0.6rem; }
+      .secundario { margin-top: 0.75rem; background: transparent; color: var(--acento); border: 1px solid var(--borde); }
       #error:empty { display: none; }
       [hidden] { display: none; }
     </style>
@@ -88,6 +106,12 @@
           <textarea name="details" maxlength="5000"></textarea>
         </label>
         <label>
+          Capturas o archivos
+          <small>Opcional. Hasta 5, de 5 MB cada uno. También podés pegar una captura con Ctrl+V</small>
+          <input name="files" type="file" multiple />
+        </label>
+        <ul id="archivos" aria-label="Archivos que van con el pedido"></ul>
+        <label>
           ¿Para cuándo?
           <small>Opcional</small>
           <input name="due" type="date" />
@@ -95,53 +119,223 @@
         <p id="error" role="alert"></p>
         <button>Enviar pedido</button>
       </form>
+      <section id="parecidos" hidden>
+        <h1 tabindex="-1">¿No es alguno de estos?</h1>
+        <p>Ya hay pedidos abiertos que se parecen. Si es lo mismo, sumate: tu pedido queda como comentario y te
+          avisamos cuando se resuelva.</p>
+        <ul id="lista-parecidos"></ul>
+        <button type="button" id="crear-igual">No, es otra cosa: enviar mi pedido</button>
+        <button type="button" id="volver" class="secundario">Volver a lo que escribí</button>
+      </section>
       <section id="listo" hidden>
-        <h1 tabindex="-1">Listo, tu pedido es el <span id="numero"></span></h1>
-        <p>Ya le llegó al sistema, que lo pasa al equipo que corresponde. <a id="ver">Ver el ticket</a></p>
+        <h1 tabindex="-1"><span id="titulo-listo"></span> <span id="numero"></span></h1>
+        <p><span id="texto-listo"></span> <a id="ver">Ver el ticket</a></p>
+        <p id="avisos" role="alert"></p>
         <button type="button" id="otro">Hacer otro pedido</button>
       </section>
     </main>
     <script>
+      const MAX_ARCHIVOS = 5;
+      const MAX_PESO = 5 * 1024 * 1024;
       const formulario = document.getElementById("formulario");
+      const parecidos = document.getElementById("parecidos");
       const listo = document.getElementById("listo");
       const error = document.getElementById("error");
-      const boton = formulario.querySelector("button");
       const persona = formulario.elements.person;
+      const selector = formulario.elements.files;
+      const listaArchivos = document.getElementById("archivos");
+      let archivos = [];
+      // lo que se mandó a revisar, para no preguntar dos veces por lo mismo
+      let revisado = null;
       // recuerda quién sos en esta computadora
       persona.value = localStorage.getItem("persona") ?? "";
       if (persona.selectedIndex < 0) persona.value = "";
 
-      formulario.addEventListener("submit", async (evento) => {
-        evento.preventDefault();
+      function mostrar(seccion) {
+        for (const otra of [formulario, parecidos, listo]) otra.hidden = otra !== seccion;
+        seccion.querySelector("h1")?.focus();
+      }
+
+      function sumarArchivos(nuevos) {
         error.textContent = "";
-        boton.disabled = true;
-        const datos = Object.fromEntries(new FormData(formulario));
-        datos.due ||= null;
+        for (const archivo of nuevos) {
+          if (archivos.length >= MAX_ARCHIVOS) {
+            error.textContent = `Van hasta ${MAX_ARCHIVOS} archivos por pedido.`;
+            break;
+          }
+          if (archivo.size > MAX_PESO) {
+            error.textContent = `${archivo.name} pesa más de 5 MB. Mandá uno más liviano o subilo desde Plane.`;
+            continue;
+          }
+          archivos.push(archivo);
+        }
+        dibujarArchivos();
+      }
+
+      function dibujarArchivos() {
+        listaArchivos.replaceChildren(
+          ...archivos.map((archivo, numero) => {
+            const fila = document.createElement("li");
+            const nombre = document.createElement("span");
+            nombre.textContent = archivo.name;
+            const quitar = document.createElement("button");
+            quitar.type = "button";
+            quitar.className = "chico";
+            quitar.textContent = "Quitar";
+            quitar.setAttribute("aria-label", `Quitar ${archivo.name}`);
+            quitar.addEventListener("click", () => {
+              archivos.splice(numero, 1);
+              dibujarArchivos();
+              selector.focus();
+            });
+            fila.append(nombre, quitar);
+            return fila;
+          })
+        );
+      }
+
+      selector.addEventListener("change", () => {
+        sumarArchivos([...selector.files]);
+        selector.value = "";
+      });
+
+      // una captura copiada se pega en cualquier parte del formulario
+      formulario.addEventListener("paste", (evento) => {
+        const pegados = [...evento.clipboardData.files];
+        if (!pegados.length) return;
+        evento.preventDefault();
+        const hora = new Date().toTimeString().slice(0, 8).replaceAll(":", "-");
+        sumarArchivos(
+          pegados.map((archivo, numero) =>
+            archivo.name && archivo.name !== "image.png"
+              ? archivo
+              : new File([archivo], `captura-${hora}${numero ? `-${numero}` : ""}.png`, { type: archivo.type })
+          )
+        );
+      });
+
+      function enBase64(archivo) {
+        return new Promise((resolver, fallar) => {
+          const lector = new FileReader();
+          lector.onload = () => resolver(String(lector.result).split(",")[1] ?? "");
+          lector.onerror = () => fallar(lector.error);
+          lector.readAsDataURL(archivo);
+        });
+      }
+
+      function datosDelPedido() {
+        const campos = formulario.elements;
+        return {
+          person: campos.person.value,
+          title: campos.title.value,
+          details: campos.details.value,
+          due: campos.due.value || null,
+        };
+      }
+
+      async function enviar(direccion, datos) {
+        const respuesta = await fetch(direccion, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos),
+        });
+        if (!respuesta.ok) throw new Error(String(respuesta.status));
+        return respuesta.json();
+      }
+
+      async function mandarPedido(direccion, sumado) {
+        const datos = datosDelPedido();
+        datos.files = await Promise.all(
+          archivos.map(async (archivo) => ({ name: archivo.name, type: archivo.type, data: await enBase64(archivo) }))
+        );
+        const ticket = await enviar(direccion, datos);
+        localStorage.setItem("persona", datos.person);
+        document.getElementById("titulo-listo").textContent = sumado ? "Listo, te sumaste al" : "Listo, tu pedido es el";
+        document.getElementById("numero").textContent = ticket.ref;
+        document.getElementById("texto-listo").textContent = sumado
+          ? "Tu pedido quedó como comentario y te avisamos cuando se resuelva."
+          : "Ya le llegó al sistema, que lo pasa al equipo que corresponde.";
+        document.getElementById("ver").href = ticket.url;
+        document.getElementById("avisos").textContent = (ticket.problems ?? [])
+          .map((problema) => `⚠️ ${problema}. Subilo desde Plane.`)
+          .join(" ");
+        mostrar(listo);
+      }
+
+      function mostrarParecidos(tickets) {
+        const lista = document.getElementById("lista-parecidos");
+        lista.replaceChildren(
+          ...tickets.map((ticket) => {
+            const fila = document.createElement("li");
+            const texto = document.createElement("p");
+            const link = document.createElement("a");
+            link.href = ticket.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = ticket.ref;
+            texto.append(link, ` ${ticket.name}`);
+            const sumarme = document.createElement("button");
+            sumarme.type = "button";
+            sumarme.className = "chico";
+            sumarme.textContent = `Es este, sumarme a ${ticket.ref}`;
+            sumarme.addEventListener("click", () =>
+              conBotones(() => mandarPedido(`/pedidos/${encodeURIComponent(ticket.id)}/sumarme`, true))
+            );
+            fila.append(texto, sumarme);
+            return fila;
+          })
+        );
+        mostrar(parecidos);
+      }
+
+      // mientras se manda algo no se puede tocar nada, así no sale dos veces
+      async function conBotones(accion) {
+        const botones = document.querySelectorAll("button");
+        error.textContent = "";
+        for (const cada of botones) cada.disabled = true;
         try {
-          const respuesta = await fetch("/pedidos", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(datos),
-          });
-          if (!respuesta.ok) throw new Error();
-          const ticket = await respuesta.json();
-          localStorage.setItem("persona", datos.person);
-          document.getElementById("numero").textContent = ticket.ref;
-          document.getElementById("ver").href = ticket.url;
-          formulario.hidden = true;
-          listo.hidden = false;
-          listo.querySelector("h1").focus();
+          await accion();
         } catch {
           error.textContent = "No se pudo enviar. Lo que escribiste sigue acá: probá de nuevo en un minuto.";
+          mostrar(formulario);
         } finally {
-          boton.disabled = false;
+          for (const cada of botones) cada.disabled = false;
         }
+      }
+
+      formulario.addEventListener("submit", (evento) => {
+        evento.preventDefault();
+        conBotones(async () => {
+          const { title, details } = datosDelPedido();
+          const consulta = JSON.stringify({ title, details });
+          if (consulta !== revisado) {
+            revisado = consulta;
+            // si no se pudo revisar, se manda igual: es solo una ayuda
+            const { similar } = await enviar("/parecidos", { title, details }).catch(() => ({ similar: [] }));
+            if (similar.length) {
+              mostrarParecidos(similar);
+              return;
+            }
+          }
+          await mandarPedido("/pedidos", false);
+        });
+      });
+
+      document.getElementById("crear-igual").addEventListener("click", () =>
+        conBotones(() => mandarPedido("/pedidos", false))
+      );
+
+      document.getElementById("volver").addEventListener("click", () => {
+        mostrar(formulario);
+        formulario.elements.title.focus();
       });
 
       document.getElementById("otro").addEventListener("click", () => {
         for (const campo of ["title", "details", "due"]) formulario.elements[campo].value = "";
-        listo.hidden = true;
-        formulario.hidden = false;
+        archivos = [];
+        revisado = null;
+        dibujarArchivos();
+        mostrar(formulario);
         formulario.elements.title.focus();
       });
     </script>

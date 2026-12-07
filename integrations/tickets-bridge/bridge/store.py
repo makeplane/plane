@@ -53,6 +53,12 @@ CREATE TABLE IF NOT EXISTS feedback (
     good INTEGER,                  -- 1 quedó bien, 0 sigue igual, vacío todavía no contestó
     answered_at TEXT
 );
+-- quienes pidieron lo mismo y se sumaron a un ticket que ya estaba, en vez de crear otro
+CREATE TABLE IF NOT EXISTS followers (
+    ticket_id TEXT NOT NULL,
+    person TEXT NOT NULL,
+    PRIMARY KEY (ticket_id, person)
+);
 """
 
 
@@ -134,6 +140,7 @@ class Store:
 
     def delete_ticket(self, ticket_id: str) -> None:
         self._run("DELETE FROM tickets WHERE id = ?", ticket_id)
+        self._run("DELETE FROM followers WHERE ticket_id = ?", ticket_id)
 
     def ticket(self, ticket_id: str) -> Ticket | None:
         rows = self._run("SELECT * FROM tickets WHERE id = ?", ticket_id)
@@ -209,6 +216,15 @@ class Store:
             )
             for row in rows
         ]
+
+    # -- quienes se sumaron ---------------------------------------------------------
+
+    def add_follower(self, ticket_id: str, person: str) -> None:
+        self._run("INSERT OR IGNORE INTO followers (ticket_id, person) VALUES (?, ?)", ticket_id, person)
+
+    def followers(self, ticket_id: str) -> list[str]:
+        rows = self._run("SELECT person FROM followers WHERE ticket_id = ? ORDER BY rowid", ticket_id)
+        return [row["person"] for row in rows]
 
     # -- datos sueltos -------------------------------------------------------------
 
