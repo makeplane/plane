@@ -34,7 +34,9 @@ CREATE TABLE IF NOT EXISTS tickets (
     started_at TEXT,
     completed_at TEXT,
     closed INTEGER NOT NULL DEFAULT 0,
-    reminders INTEGER NOT NULL DEFAULT 0
+    reminders INTEGER NOT NULL DEFAULT 0,
+    first_response_at TEXT,        -- el primer comentario de alguien que no es quien lo pidió
+    resolution TEXT                -- cómo se resolvió, contado por quien lo cerró
 );
 CREATE TABLE IF NOT EXISTS suggestions (
     word TEXT NOT NULL,
@@ -79,6 +81,8 @@ class Ticket:
     completed_at: datetime | None = None
     closed: bool = False
     reminders: int = 0
+    first_response_at: datetime | None = None
+    resolution: str | None = None
 
 
 @dataclass
@@ -98,7 +102,7 @@ class Suggestion:
     status: str
 
 
-DATES = ("created_at", "started_at", "completed_at")
+DATES = ("created_at", "started_at", "completed_at", "first_response_at")
 
 
 def _save(value: Any) -> Any:
@@ -113,6 +117,8 @@ def _ticket(row: sqlite3.Row) -> Ticket:
     return Ticket(**data)
 
 
+# la base propia del servicio (sqlite, en /data/bridge.db dentro de docker): palabras aprendidas,
+# vacaciones, respuestas de conformidad y todo lo que hace falta recordar. no toca la base de plane
 class Store:
     def __init__(self, path: str = ":memory:"):
         # lo usan a la vez los webhooks y el reloj, por eso cada operación va con candado
@@ -120,6 +126,14 @@ class Store:
         self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self._db.row_factory = sqlite3.Row
         self._db.executescript(SCHEMA)
+        self._add_missing_columns()
+
+    def _add_missing_columns(self) -> None:
+        """una base creada con una versión anterior no tiene las columnas nuevas: se agregan vacías."""
+        found = {row["name"] for row in self._db.execute("PRAGMA table_info(tickets)")}
+        for column in ("first_response_at", "resolution"):
+            if column not in found:
+                self._db.execute(f"ALTER TABLE tickets ADD COLUMN {column} TEXT")
 
     def _run(self, sql: str, *params: Any) -> list[sqlite3.Row]:
         with self._lock:
@@ -221,6 +235,9 @@ class Store:
 
     def add_follower(self, ticket_id: str, person: str) -> None:
         self._run("INSERT OR IGNORE INTO followers (ticket_id, person) VALUES (?, ?)", ticket_id, person)
+
+    def followed_by(self, person: str) -> set[str]:
+        return {row["ticket_id"] for row in self._run("SELECT ticket_id FROM followers WHERE person = ?", person)}
 
     def followers(self, ticket_id: str) -> list[str]:
         rows = self._run("SELECT person FROM followers WHERE ticket_id = ? ORDER BY rowid", ticket_id)

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{title}}</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --fondo: light-dark(#f4f5f7, #15171c);
+        --tarjeta: light-dark(#ffffff, #1e2128);
+        --texto: light-dark(#1b1e25, #eceef2);
+        --suave: light-dark(#5b6270, #a2a9b8);
+        --borde: light-dark(#c9ced8, #434956);
+        --acento: light-dark(#1f5fd6, #7aa7ff);
+        --bien: light-dark(#1d7a46, #7fd6a2);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: clamp(1rem, 5vw, 4rem) 1rem;
+        background: var(--fondo);
+        color: var(--texto);
+        font: 1rem/1.5 system-ui, sans-serif;
+      }
+      main {
+        max-width: 40rem;
+        margin: auto;
+        padding: clamp(1.25rem, 5vw, 2.25rem);
+        background: var(--tarjeta);
+        border-radius: 14px;
+      }
+      h1 { margin: 0 0 1rem; font-size: 1.6rem; line-height: 1.2; }
+      h2 { margin: 1.75rem 0 0.5rem; font-size: 1.1rem; }
+      a { color: var(--acento); }
+      label { display: block; margin-bottom: 1rem; font-weight: 600; }
+      input, select {
+        display: block;
+        width: 100%;
+        margin-top: 0.4rem;
+        padding: 0.7rem 0.8rem;
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+        background: var(--fondo);
+        color: inherit;
+        font: inherit;
+        font-weight: 400;
+      }
+      ul.lista { list-style: none; margin: 0; padding: 0; }
+      ul.lista > li { padding: 0.75rem 0; border-top: 1px solid var(--borde); }
+      ul.lista > li:first-child { border-top: 0; }
+      .estado { display: inline-block; margin-right: 0.4rem; font-weight: 600; }
+      .estado.cerrado { color: var(--bien); }
+      .detalle, .vacio, nav { color: var(--suave); font-size: 0.95rem; }
+      nav { margin-top: 2rem; }
+      details { padding: 0.6rem 0; border-top: 1px solid var(--borde); }
+      summary { cursor: pointer; font-weight: 600; }
+      details ol, details p { margin: 0.5rem 0 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>{{title}}</h1>
+      {{body}}
+      <nav><a href="/">Hacer un pedido</a> · <a href="/mispedidos">Mis pedidos</a> · <a href="/ayuda">Ayuda</a></nav>
+    </main>
+    <script>
+      // mis pedidos: recuerda quién sos, como el formulario
+      const persona = document.getElementById("persona");
+      if (persona) {
+        const elegida = new URLSearchParams(location.search).get("persona");
+        const guardada = localStorage.getItem("persona");
+        if (!elegida && guardada && [...persona.options].some((opcion) => opcion.value === guardada)) {
+          location.replace(`?persona=${encodeURIComponent(guardada)}`);
+        }
+        persona.addEventListener("change", () => {
+          localStorage.setItem("persona", persona.value);
+          persona.form.submit();
+        });
+      }
+      // ayuda: filtra mientras se escribe, sin importar tildes ni mayúsculas
+      const buscar = document.getElementById("buscar");
+      if (buscar) {
+        const limpio = (texto) => texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+        buscar.addEventListener("input", () => {
+          const palabras = limpio(buscar.value).split(/\s+/).filter(Boolean);
+          for (const item of document.querySelectorAll("[data-buscar]")) {
+            const texto = limpio(item.textContent);
+            item.hidden = !palabras.every((palabra) => texto.includes(palabra));
+          }
+          for (const grupo of document.querySelectorAll("[data-grupo]")) {
+            grupo.hidden = !grupo.querySelector("[data-buscar]:not([hidden])");
+          }
+          document.getElementById("nada").hidden = !!document.querySelector("[data-buscar]:not([hidden])");
+        });
+      }
+    </script>
+  </body>
+</html>

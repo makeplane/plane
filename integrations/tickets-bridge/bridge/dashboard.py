@@ -44,6 +44,7 @@ class TeamRow:
     resolved: int
     still_open: int
     usual_time: str
+    first_response: str
     satisfied: str
 
 
@@ -53,6 +54,7 @@ class Numbers:
     resolved: int
     still_open: int
     usual_time: str
+    first_response: str
     satisfied: str
     weeks: list[Week]
     teams: list[TeamRow]
@@ -92,6 +94,11 @@ def build(service: TicketService, weeks: int) -> Numbers:
         hours = [work_hours_between(schedule, t.created_at, t.completed_at) for t in group if t.completed_at]
         return human_hours(schedule, median(hours)) if hours else "—"
 
+    def first_response(group: list[Ticket]) -> str:
+        # cuánto se tardó en contestarle a quien lo pidió, en horas de trabajo
+        hours = [work_hours_between(schedule, t.created_at, t.first_response_at) for t in group if t.first_response_at]
+        return human_hours(schedule, median(hours)) if hours else "—"
+
     entered = [t for t in tickets if t.created_at >= since]
     resolved = [t for t in tickets if t.completed_at and t.completed_at >= since]
     still_open = [t for t in tickets if not t.closed]
@@ -106,7 +113,9 @@ def build(service: TicketService, weeks: int) -> Numbers:
     for team in service.config.teams:
         mine = [[t for t in group if t.final_team == team.key] for group in (entered, resolved, still_open)]
         answered = [f for f in answers if team_of.get(f.ticket_id) == team.key]
-        teams.append(TeamRow(team.name, *map(len, mine), usual_time(mine[1]), satisfied(answered)))
+        teams.append(
+            TeamRow(team.name, *map(len, mine), usual_time(mine[1]), first_response(mine[0]), satisfied(answered))
+        )
     labels = {
         category.key: category.label.partition(": ")[2] or category.label for category in service.config.categories
     }
@@ -116,6 +125,7 @@ def build(service: TicketService, weeks: int) -> Numbers:
         resolved=len(resolved),
         still_open=len(still_open),
         usual_time=usual_time(resolved),
+        first_response=first_response(entered),
         satisfied=satisfied(answers),
         weeks=[Week(start, came[start], done[start]) for start in starts],
         teams=teams,
@@ -183,11 +193,12 @@ def render(title: str, numbers: Numbers, weeks: int) -> str:
         ("Resueltos", numbers.resolved),
         ("Abiertos ahora", numbers.still_open),
         ("Tiempo habitual", numbers.usual_time),
+        ("Primera respuesta", numbers.first_response),
         ("Quedaron conformes", numbers.satisfied),
     ]
     teams = "".join(
         f"<tr><th>{html.escape(t.name)}</th><td>{t.entered}</td><td>{t.resolved}</td><td>{t.still_open}</td>"
-        f"<td>{t.usual_time}</td><td>{t.satisfied}</td></tr>"
+        f"<td>{t.usual_time}</td><td>{t.first_response}</td><td>{t.satisfied}</td></tr>"
         for t in numbers.teams
     )
     values = {
@@ -211,6 +222,7 @@ def render(title: str, numbers: Numbers, weeks: int) -> str:
 def router(get_service: Callable[[], TicketService]) -> APIRouter:
     routes = APIRouter()
 
+    # totales por semana, área, tipo y tema. no muestra nombres ni títulos porque no pide contraseña
     @routes.get("/numeros", response_class=HTMLResponse)
     def show(semanas: Literal["4", "12"] = "4") -> str:
         service = get_service()

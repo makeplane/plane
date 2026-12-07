@@ -495,6 +495,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     this.storePreviousPaginationValues(issuesResponse, options);
   }
 
+  // con esto el tablero se actualiza solo, sin recargar la página
   /**
    * vuelve a pedir lo que ya está en pantalla y cambia solo lo distinto, sin vaciar la lista ni perder el lugar.
    * si mientras tanto la persona movió o editó algo, descarta la respuesta: la próxima vez sale.

@@ -21,6 +21,7 @@ const getRank = (name: string): number => {
   return ALERT_NAMES.length + (prefixIndex === -1 ? PREFIX_ORDER.length : prefixIndex);
 };
 
+// si en config.yaml cambian los prefijos (equipo:, tipo:) o los nombres de los avisos, hay que cambiarlos acá también
 /** ordena las etiquetas de un ticket de la más a la menos importante, sin tocar la lista original. */
 export const sortTicketLabels = <T extends TTicketLabel>(labels: readonly T[]): T[] =>
   labels.toSorted((a, b) => getRank(a.name) - getRank(b.name));

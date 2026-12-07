@@ -90,6 +90,8 @@ def build(service: TicketService, end: datetime) -> tuple[str, list[str]]:
     return title, lines
 
 
+# resumen semanal: va al chat general y queda como ticket en la columna resúmenes del tablero.
+# esa columna cuenta como terminada, así que no suma trabajo pendiente
 def publish(service: TicketService, end: datetime) -> None:
     title, lines = build(service, end)
     emails = service.context().user_ids_by_email

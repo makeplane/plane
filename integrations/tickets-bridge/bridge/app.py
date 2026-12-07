@@ -43,6 +43,7 @@ def bridge_url_from(plane_web_url: str) -> str:
     return f"{parts.scheme}://{host}:{PORT}"
 
 
+# arma todo al arrancar: lee config.yaml, se conecta a plane y prepara los avisos
 def build_service(settings: Settings) -> TicketService:
     config = load_config(settings.config_path)
     plane = PlaneClient(
@@ -108,6 +109,7 @@ def create_app(service: TicketService | None = None, settings: Settings | None =
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    # por acá entran los avisos de plane: ticket creado o cambiado y comentarios nuevos
     @app.post("/webhooks/plane")
     async def plane_webhook(
         request: Request,

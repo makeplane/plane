@@ -30,6 +30,7 @@ type Props = {
   selectionHelpers: TSelectionHelper | undefined;
 };
 
+// con esto aparece la opción seleccionar en el clic derecho de la tarjeta o la fila
 export const IssueSelectionMenuProvider = observer(function IssueSelectionMenuProvider(props: Props) {
   const { canSelect, children, groupId, issueId, selectionHelpers } = props;
   const isSelected = !!selectionHelpers?.getIsEntitySelected(issueId);

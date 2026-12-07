@@ -82,6 +82,8 @@
       h2 { margin: 1.25rem 0 0.5rem; font-size: 1.1rem; }
       h2 small { display: inline; font-size: 0.95rem; }
       #pasos { margin: 0 0 0.75rem; padding-left: 1.4rem; }
+      #enlaces { margin: -1rem 0 1.5rem; font-size: 0.95rem; }
+      #enlaces a, #listo a { color: var(--acento); }
       #pasos li { margin-bottom: 0.35rem; }
       #ayuda, #bloque-parecidos { margin-bottom: 1.25rem; }
       .secundario { margin-top: 0.75rem; background: transparent; color: var(--acento); border: 1px solid var(--borde); }
@@ -93,6 +95,7 @@
     <main>
       <form id="formulario">
         <h1>{{title}}</h1>
+        <p id="enlaces"><a href="/mispedidos">Mis pedidos</a> · <a href="/ayuda">Guías y casos resueltos</a></p>
         <label>
           ¿Quién sos?
           <select name="person" required>
@@ -138,7 +141,7 @@
           <h2>💡 Probá esto primero <small id="guia-titulo"></small></h2>
           <ol id="pasos"></ol>
           <p id="resuelto" hidden>🔎 Algo parecido ya se resolvió: <a id="link-resuelto" target="_blank"
-              rel="noopener noreferrer"></a>. Fijate cómo se hizo.</p>
+              rel="noopener noreferrer"></a>. <span id="como-resuelto"></span></p>
           <button type="button" id="ya-esta" class="secundario">Se resolvió con esto: no hace falta el pedido</button>
         </div>
         <div id="bloque-parecidos" hidden>
@@ -154,6 +157,7 @@
         <p><span id="texto-listo"></span> <a id="ver">Ver el ticket</a></p>
         <p id="avisos" role="alert"></p>
         <button type="button" id="otro">Hacer otro pedido</button>
+        <p><a href="/mispedidos">Ver cómo van mis pedidos</a></p>
       </section>
     </main>
     <script type="application/json" id="tipos">{{types}}</script>
@@ -344,6 +348,9 @@
           const link = document.getElementById("link-resuelto");
           link.href = solved.url;
           link.textContent = `${solved.ref} ${solved.name}`;
+          document.getElementById("como-resuelto").textContent = solved.how
+            ? `Así se resolvió: ${solved.how}`
+            : "Fijate cómo se hizo.";
         }
         document.getElementById("bloque-parecidos").hidden = !similar.length;
         mostrarParecidos(similar);

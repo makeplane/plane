@@ -39,6 +39,7 @@ def count_open_by_assignee(work_items: list[dict], state_groups: dict[str, str])
     return counts
 
 
+# elige a quién darle el ticket: que tenga las habilidades, que llegue a la dificultad y que tenga menos abiertos
 def pick_assignee(
     team: Team,
     skills: list[str],

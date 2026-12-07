@@ -23,6 +23,8 @@ def _parse(word: str, today: date) -> tuple[date, bool]:
     return date(year[0] if year else today.year, month, day), bool(year)
 
 
+# vacaciones cargadas por telegram con /ausente (también se pueden poner en config.yaml con away).
+# quien está ausente no recibe tickets nuevos
 def parse_absence(text: str, today: date) -> Absence | None:
     """ "10/12 al 20/12", "hasta el 20/12", "mañana" o "hoy". devuelve None si no se entiende o ya pasó."""
     normalized = normalize(text)

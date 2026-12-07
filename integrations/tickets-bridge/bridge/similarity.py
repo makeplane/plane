@@ -45,6 +45,7 @@ def _weight(found: set[str]) -> float:
     return sum(0.5 if word in COMMON_WORDS else 1.0 for word in found)
 
 
+# lo usan los repetidos, el ¿no es este? y los casos resueltos
 def similarity(one: str, other: str, ignored: set[str]) -> float:
     """de 0 (nada que ver) a 1 (las mismas palabras importantes).
 

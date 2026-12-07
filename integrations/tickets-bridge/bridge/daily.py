@@ -53,6 +53,8 @@ def _line(service: TicketService, item: dict[str, Any], today: date) -> str:
     return f"{service.ticket_ref(item)} {item.get('name', '')}\n   {' · '.join(notes)}"
 
 
+# tus tickets de hoy: cada mañana, a cada uno por telegram, sus abiertos y por cuál empezar.
+# los que esperan al cliente van al final
 def build(service: TicketService, items: list[dict[str, Any]], person: str) -> str | None:
     """el mensaje para una persona (id), o nada si no tiene tickets abiertos."""
     mine = [

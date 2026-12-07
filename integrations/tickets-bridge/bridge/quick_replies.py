@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 def router(get_service: Callable[[], TicketService]) -> APIRouter:
     routes = APIRouter()
 
+    # plane pide acá las respuestas rápidas para el botón de los comentarios
     @routes.get("/respuestas")
     def replies(response: Response) -> dict[str, list[dict[str, str]]]:
         # la pide la página de plane, que está en otro puerto. son textos de la oficina, sin datos de nadie

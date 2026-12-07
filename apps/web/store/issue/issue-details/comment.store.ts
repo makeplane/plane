@@ -125,6 +125,7 @@ export class IssueCommentStore implements IIssueCommentStore {
     return comments;
   };
 
+  // con esto los comentarios se actualizan solos, sin recargar la página
   /**
    * trae los comentarios de los demás sin recargar el ticket: los nuevos, los editados y los borrados.
    * los pide todos porque `fetchComments` solo trae los posteriores al último, y se saltearía

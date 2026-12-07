@@ -339,12 +339,22 @@ guides:
 solved_cases:
   days: 180
   similarity: 0.5 # de 0 a 1. Subilo si señala tickets que no tienen nada que ver
+  # al cerrarse un ticket, le pregunta por telegram al responsable cómo lo resolvió. la respuesta aparece
+  # en los casos parecidos y en la página de ayuda. sin telegram, un comentario que empiece con "Solución:"
+  ask_how: true
 
 # alertas de tickets que nadie empezó, en horas laborales y según la prioridad. "first" avisa al
 # responsable y "again" a todo el equipo. Las prioridades que no están no tienen alerta.
 reminders:
   urgent: { first: 2, again: 4 }
   high: { first: 9, again: 18 } # un día y dos días de 9 horas
+
+# si las revisiones automáticas fallan varias veces seguidas (por ejemplo, porque Plane no responde),
+# avisa por Telegram a los emails de "notify" y otra vez cuando vuelve a andar. Si nadie de la lista
+# tiene telegram_chat_id, va al chat general. Para desactivarlo, borrá este bloque.
+health:
+  notify: [] # emails de quienes administran
+  after_failures: 3 # revisiones seguidas, cada 5 minutos: 3 son 15 minutos
 
 # tickets con la etiqueta "Esperando al cliente" (la pone a mano el responsable): mientras la tengan no
 # hay alertas de olvidado y en el resumen de la mañana van al final. La etiqueta se va sola cuando
