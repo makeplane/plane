@@ -31,7 +31,7 @@ export class WorkItemStateUndo {
     });
   }
 
-  async runUpdate(issueId: string, update: () => Promise<void>) {
+  async runUpdate<T>(issueId: string, update: () => Promise<T>): Promise<T> {
     const previous = this.pendingUpdates.get(issueId);
     const result = previous ? previous.then(update) : update();
     const settled = result.then(
@@ -40,7 +40,7 @@ export class WorkItemStateUndo {
     );
     this.pendingUpdates.set(issueId, settled);
     try {
-      await result;
+      return await result;
     } finally {
       if (this.pendingUpdates.get(issueId) === settled) this.pendingUpdates.delete(issueId);
     }

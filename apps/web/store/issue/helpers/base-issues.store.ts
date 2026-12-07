@@ -570,7 +570,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         ? sequence
         : undefined;
     const updateIssue = () =>
-      this.applyIssueUpdate(projectId, issueId, data, shouldSync, sourceView, scope, undoSequence);
+      this.applyIssueUpdate(projectId, issueId, data, shouldSync, changesPosition, sourceView, scope, undoSequence);
     // Assignees and labels need their optimistic values immediately so each click sees the previous selection.
     return changesPosition ? stateUndo.runUpdate(issueId, updateIssue) : updateIssue();
   }
@@ -586,6 +586,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     issueId: string,
     data: Partial<TIssue>,
     shouldSync: boolean,
+    changesPosition: boolean,
     sourceView: ReturnType<BaseIssuesStore["getIssueUpdateView"]>,
     scope: { workspaceSlug: string; userId: string | undefined },
     sequence?: number
@@ -609,13 +610,17 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         this.updateParentStats(issueBeforeUpdate, { ...issueBeforeUpdate, ...data } as TIssue, parentId);
       }
 
-      const change = await this.issueService.patchIssue(
-        workspaceSlug,
-        projectId,
-        issueId,
-        data,
-        sequence === undefined ? undefined : { trackStateChange: true }
-      );
+      const write = () =>
+        this.issueService.patchIssue(
+          workspaceSlug,
+          projectId,
+          issueId,
+          data,
+          sequence === undefined ? undefined : { trackStateChange: true }
+        );
+      // Status updates already own the queue. Other fields update the UI immediately,
+      // then wait here before writing to the server.
+      const change = await (changesPosition ? write() : stateUndo.runUpdate(issueId, write));
 
       if (sequence !== undefined && change?.previous.state_id && change.previous.state_id !== change.current.state_id) {
         const expected = change.current;

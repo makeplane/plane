@@ -117,6 +117,22 @@ describe("work item status undo", () => {
     expect(patch).not.toHaveBeenCalled();
   });
 
+  it("queues a property write behind undo and returns the write result", async () => {
+    const undo = new WorkItemStateUndo(() => scope);
+    let finishUndo: (() => void) | undefined;
+    const pending = new Promise<void>((resolve) => {
+      finishUndo = resolve;
+    });
+    const reversal = undo.runUndo("issue", scope, () => pending);
+    const patchPriority = vi.fn().mockResolvedValue({ priority: "high" });
+    const edit = undo.runUpdate("issue", patchPriority);
+
+    expect(patchPriority).not.toHaveBeenCalled();
+    finishUndo?.();
+    await expect(reversal).resolves.toBe(true);
+    await expect(edit).resolves.toEqual({ priority: "high" });
+  });
+
   it("reports a rejected update", async () => {
     const undo = new WorkItemStateUndo(() => scope);
     undo.offer(undo.nextSequence(), scope, vi.fn().mockRejectedValue(new Error("Conflict")));
