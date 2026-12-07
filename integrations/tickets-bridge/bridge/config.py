@@ -259,6 +259,8 @@ class SolvedCases(BaseModel):
     days: int = Field(default=180, ge=1)
     # de 0 a 1: cuánto se tienen que parecer
     similarity: float = Field(default=0.5, gt=0, le=1)
+    # al cerrarse un ticket, le pregunta por telegram al responsable cómo lo resolvió
+    ask_how: bool = True
 
 
 class Waiting(BaseModel):
@@ -412,6 +414,17 @@ class AIConfig(BaseModel):
     extra_instructions: str = ""
 
 
+class Health(BaseModel):
+    """si las revisiones fallan varias veces seguidas, le avisa por telegram a quien administra."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # emails de quienes reciben el aviso. tienen que tener telegram_chat_id; si nadie tiene, va al chat general
+    notify: list[str] = Field(default_factory=list)
+    # cuántas revisiones seguidas tienen que fallar (son cada 5 minutos)
+    after_failures: int = Field(default=3, ge=1)
+
+
 class BridgeConfig(BaseModel):
     workspace_slug: str
     project: ProjectConfig = Field(default_factory=ProjectConfig)
@@ -439,6 +452,7 @@ class BridgeConfig(BaseModel):
     solved_cases: SolvedCases | None = None
     reminders: dict[Priority, ReminderSteps] = Field(default_factory=dict)
     waiting: Waiting | None = None
+    health: Health | None = None
     weekly_report: WeeklyReport | None = None
     daily_summary: DailySummary | None = None
     learning: Learning | None = None

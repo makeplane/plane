@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any
 import httpx
 
 from .absences import describe, parse_absence
+from .guidance import RESOLUTION_QUESTION
 from .notifier import TELEGRAM_API, Button, keyboard
 from .plane_client import PlaneError
 from .worktime import local
@@ -39,10 +40,12 @@ MAX_TITLE = 200
 HELP = (
     "Escribime lo que necesitás y lo cargo como ticket. El primer renglón es el título.\n"
     "Para comentar en un ticket, respondé al aviso de ese ticket. En los dos casos podés mandar fotos y archivos.\n\n"
+    "/mispedidos: cómo van los pedidos que hiciste\n"
     "/ausente 10/12 al 20/12: esos días no recibís tickets nuevos\n"
     "/volvi: borra las ausencias que avisaste"
 )
 COMMANDS = [
+    {"command": "mispedidos", "description": "Cómo van los pedidos que hiciste"},
     {"command": "ausente", "description": "Avisar que no vas a estar: /ausente 10/12 al 20/12"},
     {"command": "volvi", "description": "Borrar las ausencias que avisaste"},
     {"command": "ayuda", "description": "Qué se puede hacer"},
@@ -60,6 +63,8 @@ STUCK_QUESTIONS = {
     "¿En qué necesitás ayuda? Respondé a este mensaje.": False,
 }
 PLANE_DOWN = "No pude hablar con Plane. Probá de nuevo en un rato."
+# en /mispedidos: los demás se ven en la página
+MAX_LISTED = 10
 
 
 class TelegramError(RuntimeError):
@@ -185,6 +190,8 @@ class Bot:
                 self._reply(message, self._command(text, person))
             elif not text and not files_of(message):
                 self._reply(message, "Eso no lo entiendo. Mandame texto, fotos o archivos.")
+            elif ref and text and self._answers_resolution(message):
+                self._reply(message, self.service.save_resolution(person, ref, text))
             elif ref and missing_data is not None and text:
                 self._reply(message, self.service.report_stuck(person, ref, text, missing_data))
             elif ref:
@@ -211,6 +218,8 @@ class Bot:
         command, _, rest = text.partition(" ")
         command = command.partition("@")[0].lower()
         email = self.service.email_of(person)
+        if command == "/mispedidos":
+            return self._my_requests(person)
         if command == "/volvi":
             self.service.store.delete_absences(email)
             return "¡Hola de nuevo! Ya podés recibir tickets."
@@ -226,6 +235,18 @@ class Bot:
             f"🏖️ Anotado: {describe(absence)} no te llegan tickets nuevos. Los que ya tenés siguen a tu nombre.\n"
             "Si cambia algo, /volvi lo borra."
         )
+
+    def _my_requests(self, person: str) -> str:
+        found = self.service.requests_of(person)
+        if not found:
+            return "No tenés pedidos abiertos ni cerrados en los últimos 30 días."
+        lines = []
+        for request in found[:MAX_LISTED]:
+            who = ", ".join(request["assignees"]) or "nadie todavía"
+            lines.append(f"• {request['status']}: {request['ref']} {request['name']}\n   Lo tiene: {who}")
+        more = f"\n\ny {len(found) - MAX_LISTED} más." if len(found) > MAX_LISTED else ""
+        link = f"\n\nTodos: {self.service.bridge_web_url}/mispedidos" if self.service.bridge_web_url else ""
+        return "📋 Tus pedidos\n\n" + "\n".join(lines) + more + link
 
     def _comment(self, message: dict[str, Any], text: str, person: str, ref: str) -> None:
         album, files = message.get("media_group_id"), files_of(message)
@@ -291,6 +312,12 @@ class Bot:
                 )
         return "".join(f"\n⚠️ {problem}. Subilo desde Plane." for problem in problems), images
 
+    @staticmethod
+    def _answers_resolution(message: dict[str, Any]) -> bool:
+        """si está contestando la pregunta de cómo resolvió un ticket que se cerró."""
+        first_line = _text(message.get("reply_to_message") or {}).partition("\n")[0]
+        return first_line.startswith("✍️") and first_line.endswith(RESOLUTION_QUESTION)
+
     def _replied_ticket(self, message: dict[str, Any]) -> tuple[str | None, bool | None]:
         """el ticket del aviso al que está respondiendo, que siempre figura en el primer renglón.
 
@@ -337,6 +364,8 @@ class Bot:
             extra += f"\n\n💡 Probá esto primero ({guide.title}):\n{steps}"
         if solved:
             extra += f"\n\n🔎 Algo parecido ya se resolvió: {self._ticket_line(solved)}"
+            if solved.resolution:
+                extra += f"\nAsí se resolvió: {solved.resolution}"
         if similar:
             found = "\n".join(f"• {self._ticket_line(ticket)}" for ticket in similar)
             extra += f"\n\n👀 Puede que ya esté pedido:\n{found}\n\nSi es alguno de esos, sumate: te aviso cuando se resuelva."

@@ -15,6 +15,12 @@ from .keywords import find_keywords
 from .similarity import similarity
 from .store import Ticket
 
+# la pregunta que se le hace al responsable al cerrar un ticket. telegram la reconoce cuando le contestan
+RESOLUTION_QUESTION = "¿cómo lo resolviste?"
+# en un comentario de plane, empezar así deja anotado cómo se resolvió
+RESOLUTION_PREFIXES = ("solucion:", "como se resolvio:")
+MAX_RESOLUTION = 500
+
 
 def ticket_similarity(text: str, other: Ticket, ignored: set[str]) -> float:
     """compara los títulos y los textos completos, y se queda con lo que más se parece."""
@@ -60,6 +66,8 @@ def chat_text(guide: Guide | None, solved: Ticket | None, solved_ref: str) -> st
         text += f"\n\n💡 Qué podés hacer ({guide.title})\n{steps}"
     if solved:
         text += f"\n\n🔎 Parecido, ya resuelto: {solved_ref} {solved.name}"
+        if solved.resolution:
+            text += f"\nAsí se resolvió: {solved.resolution}"
     return text
 
 
@@ -69,6 +77,11 @@ def comment_html(guide: Guide | None, solved: Ticket | None, solved_link: str) -
     if guide:
         steps = "".join(f"<li>{html.escape(step)}</li>" for step in guide.steps)
         text += f"<p><strong>Qué podés hacer</strong> ({html.escape(guide.title)})</p><ol>{steps}</ol>"
-    if solved:
+    if solved and solved.resolution:
+        text += (
+            f"<p>Parecido, ya resuelto: {solved_link} ({html.escape(solved.name)}). "
+            f"Así se resolvió: {html.escape(solved.resolution)}</p>"
+        )
+    elif solved:
         text += f"<p>Parecido, ya resuelto: {solved_link} ({html.escape(solved.name)}). Fijate cómo se solucionó.</p>"
     return text

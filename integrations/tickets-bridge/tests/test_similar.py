@@ -99,7 +99,7 @@ def test_similar_open_tickets_are_offered(office, web):
     # los cerrados ya no sirven para sumarse, pero sí como caso resuelto
     office.move(first, "completed")
     found = web.post("/parecidos", json={"title": "No anda el checkout"}).json()
-    assert found["similar"] == [] and found["solved"] == summary
+    assert found["similar"] == [] and found["solved"] == {**summary, "how": ""}
 
 
 def test_without_duplicates_settings_nothing_is_offered(office, web):

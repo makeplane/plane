@@ -32,6 +32,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 PAGE = Path(__file__).with_name("form.html")
+OTHER_PAGE = Path(__file__).with_name("pagina.html")
 MAX_FILES = 5
 
 
@@ -119,6 +120,64 @@ def upload(service: TicketService, item_id: str, files: list[FormFile]) -> tuple
     return problems, images
 
 
+def page(title: str, body: str) -> str:
+    """mis pedidos y ayuda usan la misma página, con los mismos colores que el formulario."""
+    return OTHER_PAGE.read_text(encoding="utf-8").replace("{{title}}", html.escape(title)).replace("{{body}}", body)
+
+
+def requests_html(service: TicketService, person: str | None) -> str:
+    people = sorted(service.context().people.items(), key=lambda found: found[1].lower())
+    options = "".join(
+        f'<option value="{html.escape(i)}"{" selected" if i == person else ""}>{html.escape(name)}</option>'
+        for i, name in people
+    )
+    chooser = (
+        '<form method="get"><label>¿Quién sos?<select id="persona" name="persona">'
+        f'<option value="">Elegí tu nombre</option>{options}</select></label>'
+        "<noscript><button>Ver</button></noscript></form>"
+    )
+    if not person:
+        return chooser
+    if person not in service.context().people:
+        raise HTTPException(status_code=404)
+    found = service.requests_of(person)
+    if not found:
+        return chooser + '<p class="vacio">No tenés pedidos abiertos ni cerrados en los últimos 30 días.</p>'
+    rows = []
+    for request in found:
+        who = ", ".join(request["assignees"]) or "nadie todavía"
+        extra = " · te sumaste" if request["joined"] else ""
+        rows.append(
+            f'<li><span class="estado{"" if request["open"] else " cerrado"}">{html.escape(request["status"])}</span>'
+            f'<a href="{html.escape(request["url"])}" target="_blank" rel="noopener noreferrer">'
+            f"{html.escape(request['ref'])}</a> {html.escape(request['name'])}"
+            f'<div class="detalle">Lo tiene: {html.escape(who)}{extra}</div></li>'
+        )
+    return chooser + f'<ul class="lista">{"".join(rows)}</ul>'
+
+
+def help_html(service: TicketService) -> str:
+    guides = [
+        f"<details data-buscar><summary>{html.escape(guide.title)}</summary><ol>"
+        + "".join(f"<li>{html.escape(step)}</li>" for step in guide.steps_for_requester)
+        + "</ol></details>"
+        for guide in service.config.guides
+    ]
+    solved = [
+        f"<details data-buscar><summary>{html.escape(service.short_ref(ticket))} {html.escape(ticket.name)}</summary>"
+        f"<p>{html.escape(ticket.resolution or '')}</p></details>"
+        for ticket in service.solved_with_resolution()
+    ]
+    if not guides and not solved:
+        return '<p class="vacio">Todavía no hay guías ni casos resueltos.</p>'
+    body = '<label>Buscar<input id="buscar" type="search" placeholder="Por ejemplo: pago rechazado" /></label>'
+    if guides:
+        body += f"<section data-grupo><h2>Guías</h2>{''.join(guides)}</section>"
+    if solved:
+        body += f"<section data-grupo><h2>Cómo se resolvieron otros</h2>{''.join(solved)}</section>"
+    return body + '<p id="nada" class="vacio" hidden>No encontré nada con eso. Si no está, hacé el pedido.</p>'
+
+
 def router(get_service: Callable[[], TicketService]) -> APIRouter:
     routes = APIRouter()
 
@@ -144,6 +203,17 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
             .replace("{{types}}", kinds.replace("<", "\\u003c"))
         )
 
+    # mis pedidos: cómo van los pedidos de una persona, sin entrar a plane. no pide contraseña, como el formulario
+    @routes.get("/mispedidos", response_class=HTMLResponse)
+    def my_requests(persona: str | None = None) -> str:
+        service = service_with_form()
+        return page("Mis pedidos", requests_html(service, persona or None))
+
+    # ayuda: las guías y cómo se resolvieron otros casos, con un buscador. para mirar antes de pedir
+    @routes.get("/ayuda", response_class=HTMLResponse)
+    def help_page() -> str:
+        return page("Ayuda", help_html(service_with_form()))
+
     def known_person(service: TicketService, data: FormRequest) -> None:
         if data.person not in service.context().people:
             raise HTTPException(status_code=422, detail="persona desconocida")
@@ -158,7 +228,7 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
         return {
             "similar": [service.similar_summary(ticket) for ticket in service.similar_open(text)],
             "guide": {"title": guide.title, "steps": guide.steps_for_requester} if guide else None,
-            "solved": service.similar_summary(solved) if solved else None,
+            "solved": {**service.similar_summary(solved), "how": solved.resolution or ""} if solved else None,
         }
 
     # recibe solo json: así otra página web no puede mandar pedidos desde el navegador de alguien

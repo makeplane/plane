@@ -189,6 +189,10 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
 | ¿Probaste esto?        | Antes de crear un pedido muestra los pasos de la guía y un caso parecido ya resuelto                | `guides`         | `bridge/service.py` (`help_before_request`)    |
 | Tipos de pedido        | El formulario pregunta qué tipo de pedido es y muestra las preguntas de ese tipo                    | `form`           | `bridge/form.py`, `bridge/form.html`           |
 | Esperando al cliente   | Con esa etiqueta no hay alertas de olvidado; si la espera se alarga, le recuerda volver a escribir  | `waiting`        | `bridge/reminders.py`                          |
+| ¿Cómo lo resolviste?   | Al cerrarse un ticket le pregunta al responsable cómo lo arregló y lo muestra en los parecidos      | `solved_cases`   | `bridge/service.py` (`_ask_resolution`)        |
+| Mis pedidos            | Quien pidió algo ve cómo van sus pedidos, en el puerto 8090 (`/mispedidos`) o con `/mispedidos`     | `form`           | `bridge/form.py`, `bridge/pagina.html`         |
+| Ayuda                  | Una página con las guías y cómo se resolvieron otros casos, con buscador (`/ayuda`)                 | `form`           | `bridge/form.py`, `bridge/pagina.html`         |
+| Aviso si algo se cae   | Si las revisiones fallan varias veces seguidas, avisa al admin por Telegram, y cuando vuelve        | `health`         | `bridge/jobs.py`                               |
 | Respuestas rápidas     | Textos ya armados que se eligen con un botón arriba del cuadro de comentarios de Plane              | `quick_replies`  | `bridge/quick_replies.py`                      |
 | Conformidad            | Al resolverse, quien lo pidió dice si quedó bien. Números muestra cuántos quedaron conformes        | (siempre)        | `bridge/feedback.py`, `bridge/feedback.html`   |
 
@@ -229,6 +233,18 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
   casi dos días) le comenta en el ticket y le avisa al responsable, una sola vez. Se va sola cuando comenta alguien que no es el
   responsable o cuando se cierra. Sin el bloque `waiting` no se crea la etiqueta. Si tu `config.yaml` no lo tiene,
   copialo de `config.example.yaml` y corré `python -m bridge.bootstrap`.
+- **¿Cómo lo resolviste?:** cuando un ticket pasa a terminado, al responsable le llega por Telegram la pregunta. Si
+  responde a ese mensaje, queda como comentario y se guarda. Quien no tiene Telegram puede dejar en Plane un comentario
+  que empiece con "Solución:". Desde ahí, cuando aparece ese caso como parecido, se ve "Así se resolvió: …". Se apaga
+  con `ask_how: false` en `solved_cases`.
+- **Mis pedidos y Ayuda:** son páginas del puerto 8090, enlazadas desde el formulario. Como el formulario, no piden
+  contraseña: cualquiera en la red de la oficina puede ver los pedidos de otra persona eligiendo su nombre. En Telegram,
+  `/mispedidos` muestra los tuyos. Los cerrados se ven 30 días.
+- **Aviso si algo se cae:** cuenta las revisiones de cada 5 minutos que fallaron seguidas. Al llegar a `after_failures`
+  avisa una vez a los de `notify` (necesitan `telegram_chat_id`; si no, va al chat general) y otra cuando vuelve a
+  andar. El aviso dice qué falló, sin datos de la conexión.
+- **Primera respuesta (Números):** cuánto se tarda, en horas de trabajo, desde que entra un ticket hasta el primer
+  comentario de alguien que no es quien lo pidió ni alguien que se sumó. Cuenta desde que se instaló esta versión.
 - **Respuestas rápidas:** el botón aparece en el cuadro de comentarios solo si hay alguna en `config.yaml`. Plane las pide a
   este servicio en el puerto 8090 de la misma dirección, así que para cambiarlas alcanza con reiniciar el servicio. Al
   elegir una, Plane completa `{nombre}` (quien lo pidió), `{ticket}` (el número), `{titulo}`, `{responsable}` y `{yo}`
@@ -268,6 +284,12 @@ Los comandos se corren desde la carpeta del `docker-compose.yml` que uses.
     número de pedido no deja mandarlo.
 12. **Esperando al cliente:** poné la etiqueta en un ticket y comentá con otra cuenta que no sea la del responsable: la
     etiqueta se va.
+13. **¿Cómo lo resolviste?:** pasá a Done un ticket de alguien con Telegram y respondé la pregunta que le llega. Después
+    pedí algo parecido: aparece "Así se resolvió".
+14. **Mis pedidos y Ayuda:** entrá a `http://localhost:8090/mispedidos` y `http://localhost:8090/ayuda`, o mandale
+    `/mispedidos` al bot.
+15. **Aviso si algo se cae:** poné tu email en `health.notify` con `after_failures: 1`, apagá Plane y corré
+    `docker compose exec tickets-bridge python -m bridge.jobs`. Prendelo y corrélo de nuevo: llega que volvió.
 
 ## Recibir avisos de otros sistemas
 
