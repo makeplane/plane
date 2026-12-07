@@ -10,7 +10,8 @@ import { useParams } from "next/navigation";
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { ControlLink } from "@plane/blocks/layout";
-import { findTotalDaysInRange, generateWorkItemLink } from "@plane/utils";
+import { EIssueServiceType } from "@plane/types";
+import { cn, generateWorkItemLink } from "@plane/utils";
 // components
 import { SIDEBAR_WIDTH } from "@/components/gantt-chart/constants";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
@@ -41,7 +42,8 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
   const { getProjectStates } = useProjectState();
   const {
     issue: { getIssueById },
-  } = useIssueDetail();
+    getIsIssuePeeked,
+  } = useIssueDetail(isEpic ? EIssueServiceType.EPICS : EIssueServiceType.ISSUES);
   // hooks
   const { isMobile } = usePlatformOS();
   const { handleRedirection } = useIssuePeekOverviewRedirection(isEpic);
@@ -55,8 +57,6 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
 
   const handleIssuePeekOverview = () => handleRedirection(workspaceSlug, issueDetails, isMobile);
 
-  const duration = findTotalDaysInRange(issueDetails?.start_date, issueDetails?.target_date) || 0;
-
   return (
     <Popover>
       <PopoverTrigger
@@ -66,7 +66,9 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
           // oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions
           <div
             id={`issue-${issueId}`}
-            className="space-between relative flex h-full w-full cursor-pointer items-center rounded-sm"
+            className={cn("space-between relative flex h-full w-full cursor-pointer items-center rounded-sm", {
+              "ring-1 ring-accent-strong ring-inset": getIsIssuePeeked(issueId),
+            })}
             style={blockStyle}
             onClick={handleIssuePeekOverview}
           >
@@ -104,7 +106,8 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
   // store hooks
   const {
     issue: { getIssueById },
-  } = useIssueDetail();
+    getIsIssuePeeked,
+  } = useIssueDetail(isEpic ? EIssueServiceType.EPICS : EIssueServiceType.ISSUES);
   const { isMobile } = usePlatformOS();
   const storeType = useIssueStoreType() as GanttStoreType;
   const { issuesFilter } = useIssues(storeType);
@@ -137,7 +140,10 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
       id={`issue-${issueId}`}
       href={workItemLink}
       onClick={handleIssuePeekOverview}
-      className="line-clamp-1 w-full cursor-pointer text-body-xs-regular text-primary"
+      className={cn("line-clamp-1 w-full cursor-pointer text-body-xs-regular text-primary", {
+        "bg-accent-primary/10": getIsIssuePeeked(issueId),
+      })}
+      aria-current={getIsIssuePeeked(issueId) || undefined}
       disabled={!!issueDetails?.tempId}
     >
       <div className="relative flex h-full w-full cursor-pointer items-center gap-2">
