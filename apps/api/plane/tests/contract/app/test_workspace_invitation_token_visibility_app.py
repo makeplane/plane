@@ -8,8 +8,6 @@ Only workspace admins see an invitation's ``token`` and ``invite_link`` on
 (email and role) and manage those up to their own role, as for ``create()``.
 """
 
-from unittest.mock import patch
-
 import pytest
 from django.urls import reverse
 from rest_framework import status
@@ -66,7 +64,7 @@ def _assert_no_tokens(response):
 
 @pytest.mark.contract
 @pytest.mark.django_db
-@pytest.mark.usefixtures("admin_invite", "member_invite")
+@pytest.mark.usefixtures("admin_invite", "member_invite", "mock_celery")
 class TestWorkspaceInvitationTokenVisibility:
     def test_member_list_omits_tokens(self, member_client, workspace):
         response = member_client.get(_list_url(workspace.slug))
@@ -139,14 +137,17 @@ class TestWorkspaceInvitationTokenVisibility:
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
 
-    @pytest.mark.parametrize("role, expected", [(15, status.HTTP_200_OK), (20, status.HTTP_400_BAD_REQUEST)])
-    @patch("plane.app.views.workspace.invite.workspace_invitation.delay")
-    def test_member_invites_up_to_own_role(self, _delay, member_client, workspace, role, expected):
+    @pytest.mark.parametrize(
+        "role, expected, stored_roles", [(15, status.HTTP_200_OK, [15]), (20, status.HTTP_400_BAD_REQUEST, [])]
+    )
+    def test_member_invites_up_to_own_role(self, member_client, workspace, role, expected, stored_roles):
         response = member_client.post(
             _list_url(workspace.slug), {"emails": [{"email": "another@plane.so", "role": role}]}, format="json"
         )
 
         assert response.status_code == expected
+        invites = WorkspaceMemberInvite.objects.filter(workspace=workspace, email="another@plane.so")
+        assert list(invites.values_list("role", flat=True)) == stored_roles
 
     def test_invitee_joins_with_emailed_token(self, workspace, admin_invite):
         invitee = UserFactory(email=admin_invite.email)
