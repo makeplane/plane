@@ -578,6 +578,8 @@ class IssueSubscriber(ProjectBaseModel):
         on_delete=models.CASCADE,
         related_name="issue_subscribers",
     )
+    # True when someone subscribed manually
+    is_manual = models.BooleanField(default=False)
 
     class Meta:
         unique_together = ["issue", "subscriber", "deleted_at"]
