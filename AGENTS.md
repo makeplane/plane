@@ -57,3 +57,17 @@ Strings live in `packages/i18n/src/locales/<lang>/<namespace>.json`; `en` is the
 ## Pull requests
 
 Open PRs against `preview`. New `.py`, `.ts` and `.tsx` files need the `COPYRIGHT.txt` header (checked in CI, see `COPYRIGHT_CHECK.md`).
+
+---
+
+# فارسی‌سازی Plane — قواعد عامل هوش مصنوعی (FA Agent Rules)
+
+این بخش مکمل قواعد بالا است و برای پروژه فارسی‌سازی (فارسی + RTL + تقویم جلالی) الزامی است:
+
+- زبان اصلی گفتگو با Issue: فارسی.
+- ترجمه محصول: فارسی روان، راست‌به‌چپ، بدون ترجمه اصطلاحات تخصصی (Cycle, Module, Work Item, Project, Workspace, Plane AI) — مگر موارد مشخص‌شده در واژه‌نامه `docs/fa/GLOSSARY.md`.
+- تاریخ‌ها: فقط نمایش شمسی؛ ذخیره‌سازی در بک‌اند همچنان میلادی ISO 8601 می‌ماند.
+- CSS: فقط از Logical Properties (`margin-inline`, `padding-inline`, `inset-inline`) استفاده کن؛ `left`/`right` ممنوع.
+- هر تغییر در شاخه `feat/fa-*` و از طریق PR (هدف: شاخه پیش‌فرض `preview`)؛ کامیت مستقیم روی شاخه‌های اصلی ممنوع.
+- دامنه تغییر: حداکثر ۱۰ فایل در هر PR.
+- عامل اجرایی خودکار: workflow `pr-forge.yml` با برچسب `pr-forge` یا کامنت `/forge` فعال می‌شود.
