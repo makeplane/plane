@@ -17,6 +17,9 @@ from .config import BridgeConfig, Settings, load_config
 from .keywords import normalize
 from .plane_client import PlaneClient
 
+# gris: la columna de resúmenes no tiene que llamar la atención
+SUMMARY_COLOR = "#64748b"
+
 
 def bootstrap(config: BridgeConfig, plane: PlaneClient, log=print) -> str:
     identifier = config.project.identifier.upper()
@@ -29,10 +32,15 @@ def bootstrap(config: BridgeConfig, plane: PlaneClient, log=print) -> str:
     project_id = str(project["id"])
 
     existing_states = {s["name"].lower() for s in plane.list_states(project_id)}
-    for state in config.project.states:
-        if state.name.lower() not in existing_states:
-            plane.create_state(project_id, state.name, state.group, state.color)
-            log(f"+ estado {state.name}")
+    wanted_states = [(state.name, state.group, state.color) for state in config.project.states]
+    if config.weekly_report:
+        # cuenta como terminado: los resúmenes no son trabajo pendiente
+        wanted_states.append((config.weekly_report.column, "completed", SUMMARY_COLOR))
+    for name, group, color in wanted_states:
+        if name.lower() not in existing_states:
+            plane.create_state(project_id, name, group, color)
+            existing_states.add(name.lower())
+            log(f"+ estado {name}")
 
     existing_labels = {l["name"].lower() for l in plane.list_labels(project_id)}
     wanted_labels = [(t.label, t.color, f"Equipo {t.name}") for t in config.teams] + [

@@ -291,7 +291,9 @@ duplicates:
 
 # guías: pasos para los problemas comunes. Aparecen en el aviso del chat y en un comentario del ticket si el
 # ticket tiene alguna de las "keywords" (y, si hay "and_keywords", también alguna de esas). Si coinciden
-# varias, va la que tenga más palabras. SON EJEMPLOS: cambialos por cómo trabaja de verdad cada equipo.
+# varias, va la que tenga más palabras. También se le muestran a quien pide algo por el formulario o por Telegram,
+# antes de cargarlo ("try_first", o "steps" si no hay): si con eso se arregla, no se crea el ticket.
+# SON EJEMPLOS: cambialos por cómo trabaja de verdad cada equipo.
 guides:
   - title: Pago rechazado
     keywords: [pago rechazado, pagos rechazados, rechaza el pago, rechazaron el pago, tarjeta rechazada, pago de cliente]
@@ -299,12 +301,19 @@ guides:
       - Mirá en el medio de pago el motivo del rechazo.
       - Si es por fondos o datos de la tarjeta, ofrecele al cliente otro medio de pago.
       - Si el motivo es otro o les pasa a varios, pasalo a Desarrollo con el número de pedido y la hora.
+    # lo que ve quien pide, antes de cargar el pedido. Sin "try_first" ve los "steps"
+    try_first:
+      - Fijate en el medio de pago el motivo del rechazo.
+      - Si es por fondos o datos de la tarjeta, ofrecele al cliente pagar con otro medio.
   - title: No puede entrar a su cuenta
     keywords: [no puede entrar, no puedo entrar, no puede ingresar, no puedo ingresar, contraseña, inicio de sesión, iniciar sesión, login]
     steps:
       - Confirmá con qué email intenta entrar y si está bien escrito.
       - Pedile que use "Olvidé mi contraseña" y que revise el correo no deseado.
       - Si sigue igual, pasalo a Desarrollo con el email, la hora y una captura del error.
+    try_first:
+      - Pedile al cliente que use "Olvidé mi contraseña" y que revise el correo no deseado.
+      - Confirmá que el email con el que intenta entrar esté bien escrito.
   - title: El checkout no funciona
     keywords: [checkout, carrito, finalizar compra]
     and_keywords: [no anda, no funciona, no deja, error, falla, roto, se cuelga, se traba]
@@ -337,11 +346,20 @@ reminders:
   urgent: { first: 2, again: 4 }
   high: { first: 9, again: 18 } # un día y dos días de 9 horas
 
+# tickets con la etiqueta "Esperando al cliente" (la pone a mano el responsable): mientras la tengan no
+# hay alertas de olvidado y en el resumen de la mañana van al final. La etiqueta se va sola cuando
+# comenta alguien que no es el responsable o cuando se cierra el ticket. Si la espera pasa de
+# "remind_after" horas laborales, le recuerda al responsable que vuelva a escribirle. Para desactivarlo,
+# borrá este bloque.
+waiting:
+  remind_after: 16 # horas de trabajo: casi dos días de 9 a 18
+
 # resumen de la semana. Se publica como un ticket ya terminado y también va al chat, si hay.
 weekly_report:
   day: 1 # 1 es lunes
   at: "09:00"
   to: [] # emails de quienes lo reciben
+  column: Resúmenes # columna del tablero donde quedan todos, aparte de los terminados
 
 # cada día laboral a esta hora, con Telegram: a cada persona, sus tickets abiertos y por cuál empezar.
 # Para desactivarlo, borrá este bloque.
@@ -357,6 +375,27 @@ learning:
 # formulario para pedir algo sin entrar a Plane: http://servidor:8090/
 form:
   title: ¿Qué necesitás?
+  # tipos de pedido: el formulario pregunta cuál es y muestra sus preguntas, para que no falten datos.
+  # Las respuestas van primero en el detalle del ticket. "Otra cosa" siempre está. Sin tipos, no pregunta.
+  request_types:
+    - name: Problema con un pedido de un cliente
+      questions:
+        - label: Número de pedido
+          placeholder: Por ejemplo, 7284
+          required: true
+        - label: Email del cliente
+    - name: Error en la tienda o el sistema
+      questions:
+        - label: ¿En qué página pasa?
+          placeholder: Por ejemplo, el checkout o la página de un producto
+          required: true
+        - label: ¿Le pasa a todos o a un cliente?
+    - name: Pedido de diseño
+      questions:
+        - label: ¿Dónde se va a publicar?
+          placeholder: Instagram, la web, un cartel...
+          required: true
+        - label: Medida o formato
 
 # totales por área, tipo y tema: http://servidor:8090/numeros. No pide contraseña ni muestra nombres.
 dashboard:
@@ -364,10 +403,11 @@ dashboard:
 
 # textos ya armados para contestar en un ticket. En Plane aparecen con el botón "Respuestas rápidas", arriba del cuadro
 # de comentarios: elegís una, la completás si hace falta y la mandás. Cambiarlas no necesita reiniciar Plane, solo
-# este servicio.
+# este servicio. Estas palabras se completan solas: {nombre} (quien pidió el ticket), {ticket} (TCK-12), {titulo},
+# {responsable} y {yo} (quien contesta).
 quick_replies:
   - title: Pedir el número de pedido
-    text: Hola, ¿me pasás el número de pedido? Así lo busco y te aviso.
+    text: Hola {nombre}, ¿me pasás el número de pedido? Así lo busco y te aviso.
   - title: Pedir una captura
     text: ¿Me mandás una captura de pantalla de lo que ves? Si podés, que se vea la dirección de la página.
   - title: Lo estoy viendo

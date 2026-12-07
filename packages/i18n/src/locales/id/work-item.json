@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Ubah status, prioritas, dan lainnya untuk beberapa item kerja sekaligus. Hemat rata-rata tiga menit per operasi.",
       "cta": "Tingkatkan ke One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# dipilih} other {# dipilih}}",
+      "archive": "Arsipkan",
+      "archive_not_closed": "Hanya item kerja yang selesai atau dibatalkan yang dapat diarsipkan",
+      "archived": "{count, plural, one {# item kerja diarsipkan} other {# item kerja diarsipkan}}",
+      "archive_skipped": "{count, plural, one {# masih terbuka dan dibiarkan apa adanya.} other {# masih terbuka dan dibiarkan apa adanya.}}",
+      "delete": "Hapus",
+      "deleting": "Menghapus",
+      "delete_title": "{count, plural, one {Hapus # item kerja?} other {Hapus # item kerja?}}",
+      "delete_message": "Item akan hilang dari semua daftar. Tindakan ini tidak dapat dibatalkan.",
+      "deleted": "{count, plural, one {# item kerja dihapus} other {# item kerja dihapus}}",
+      "clear": "Hapus pilihan",
+      "error_title": "Terjadi kesalahan",
+      "error_message": "Silakan coba lagi sebentar lagi.",
+      "deselect": "Hapus dari pilihan",
+      "updated": "{count, plural, other {# item kerja diperbarui}}",
+      "assign_to": "Tugaskan ke"
     }
   },
   "recurring_work_items": {

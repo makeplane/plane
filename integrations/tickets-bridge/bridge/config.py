@@ -198,6 +198,10 @@ MISSING_INFO_LABEL = AlertLabel(label="Faltan datos", color="#f59e0b", descripti
 FORGOTTEN_LABEL = AlertLabel(label="Sin atender", color="#dc2626", description="Lleva demasiado tiempo sin empezar.")
 # esta sigue aunque el ticket esté en curso: se va cuando alguien contesta, lo toma o se cierra
 STUCK_LABEL = AlertLabel(label="Trabado", color="#7c3aed", description="Alguien avisó que no puede seguir.")
+# la pone a mano el responsable: mientras esté, el ticket no cuenta como olvidado. se va cuando contesta otro
+WAITING_LABEL = AlertLabel(
+    label="Esperando al cliente", color="#0ea5e9", description="Se espera una respuesta de afuera para seguir."
+)
 
 
 class Question(BaseModel):
@@ -241,6 +245,12 @@ class Guide(BaseModel):
     keywords: list[str] = Field(min_length=1)
     and_keywords: list[str] = Field(default_factory=list)
     steps: list[str] = Field(min_length=1)
+    # lo que puede probar quien pide, antes de cargar el ticket. sin esto se le muestran los ``steps``
+    try_first: list[str] = Field(default_factory=list)
+
+    @property
+    def steps_for_requester(self) -> list[str]:
+        return self.try_first or self.steps
 
 
 class SolvedCases(BaseModel):
@@ -249,6 +259,13 @@ class SolvedCases(BaseModel):
     days: int = Field(default=180, ge=1)
     # de 0 a 1: cuánto se tienen que parecer
     similarity: float = Field(default=0.5, gt=0, le=1)
+
+
+class Waiting(BaseModel):
+    """tickets con la etiqueta "Esperando al cliente": no hay avisos de olvidado mientras se espera."""
+
+    # horas laborales esperando: después se le recuerda al responsable que vuelva a escribirle
+    remind_after: float = Field(default=16, gt=0)
 
 
 class ReminderSteps(BaseModel):
@@ -270,6 +287,8 @@ class WeeklyReport(BaseModel):
     at: ClockTime = time(9)
     # emails de quienes lo reciben
     to: list[str] = Field(default_factory=list)
+    # columna del tablero donde quedan todos los resúmenes, aparte de los tickets terminados
+    column: str = Field(default="Resúmenes", min_length=1, max_length=60)
 
 
 class DailySummary(BaseModel):
@@ -316,8 +335,47 @@ class Learning(BaseModel):
     reviewer: str | None = None
 
 
+class FormQuestion(BaseModel):
+    """una pregunta del formulario para un tipo de pedido."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    label: str = Field(min_length=1, max_length=120)
+    # ejemplo que se ve gris dentro del cuadro
+    placeholder: str = Field(default="", max_length=200)
+    required: bool = False
+
+
+class RequestType(BaseModel):
+    """un tipo de pedido del formulario, con lo que hay que contestar para que no falten datos."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=80)
+    questions: list[FormQuestion] = Field(default_factory=list, max_length=10)
+
+    @model_validator(mode="after")
+    def _labels_are_unique(self) -> RequestType:
+        labels = [question.label for question in self.questions]
+        if len(labels) != len(set(labels)):
+            raise ValueError(f"{self.name}: hay dos preguntas iguales")
+        return self
+
+
 class FormConfig(BaseModel):
     title: str = "¿Qué necesitás?"
+    # si hay tipos, el formulario pregunta cuál es y muestra sus preguntas. "Otra cosa" siempre está
+    request_types: list[RequestType] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _names_are_unique(self) -> FormConfig:
+        names = [kind.name for kind in self.request_types]
+        if len(names) != len(set(names)):
+            raise ValueError("form.request_types: hay dos tipos con el mismo nombre")
+        return self
+
+    def request_type(self, name: str) -> RequestType | None:
+        return next((kind for kind in self.request_types if kind.name == name), None)
 
 
 class QuickReply(BaseModel):
@@ -380,6 +438,7 @@ class BridgeConfig(BaseModel):
     guides: list[Guide] = Field(default_factory=list)
     solved_cases: SolvedCases | None = None
     reminders: dict[Priority, ReminderSteps] = Field(default_factory=dict)
+    waiting: Waiting | None = None
     weekly_report: WeeklyReport | None = None
     daily_summary: DailySummary | None = None
     learning: Learning | None = None
@@ -439,7 +498,12 @@ class BridgeConfig(BaseModel):
     @property
     def alert_labels(self) -> list[AlertLabel]:
         telegram = self.notifications.kind == "telegram"
-        used = [(self.missing_info, MISSING_INFO_LABEL), (self.reminders, FORGOTTEN_LABEL), (telegram, STUCK_LABEL)]
+        used = [
+            (self.missing_info, MISSING_INFO_LABEL),
+            (self.reminders, FORGOTTEN_LABEL),
+            (telegram, STUCK_LABEL),
+            (self.waiting, WAITING_LABEL),
+        ]
         return [label for feature, label in used if feature]
 
     def team(self, key: str) -> Team:

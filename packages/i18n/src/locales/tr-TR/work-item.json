@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Birden fazla iş öğesinin durumunu, önceliğini ve daha fazlasını tek seferde değiştirin. İşlem başına ortalama üç dakika kazanın.",
       "cta": "One'a yükseltin"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# seçildi} other {# seçildi}}",
+      "archive": "Arşivle",
+      "archive_not_closed": "Yalnızca tamamlanmış veya iptal edilmiş iş öğeleri arşivlenebilir",
+      "archived": "{count, plural, one {# iş öğesi arşivlendi} other {# iş öğesi arşivlendi}}",
+      "archive_skipped": "{count, plural, one {# öğe hâlâ açıktı ve olduğu gibi bırakıldı.} other {# öğe hâlâ açıktı ve olduğu gibi bırakıldı.}}",
+      "delete": "Sil",
+      "deleting": "Siliniyor",
+      "delete_title": "{count, plural, one {# iş öğesi silinsin mi?} other {# iş öğesi silinsin mi?}}",
+      "delete_message": "Tüm listelerden kaybolacaklar. Bu işlem geri alınamaz.",
+      "deleted": "{count, plural, one {# iş öğesi silindi} other {# iş öğesi silindi}}",
+      "clear": "Seçimi temizle",
+      "error_title": "Bir şeyler ters gitti",
+      "error_message": "Lütfen birazdan tekrar deneyin.",
+      "deselect": "Seçimden çıkar",
+      "updated": "{count, plural, other {# iş öğesi güncellendi}}",
+      "assign_to": "Ata"
     }
   },
   "recurring_work_items": {

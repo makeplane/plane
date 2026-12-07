@@ -22,7 +22,18 @@ from typing import Any
 
 from . import guidance, learning
 from .assignment import OPEN_GROUPS, Candidate, count_open_by_assignee, pick_assignee, ref_id
-from .config import MISSING_INFO_LABEL, STUCK_LABEL, AlertLabel, BridgeConfig, Difficulty, Estimate, Member, Rule
+from .config import (
+    MISSING_INFO_LABEL,
+    STUCK_LABEL,
+    WAITING_LABEL,
+    AlertLabel,
+    BridgeConfig,
+    Difficulty,
+    Estimate,
+    Guide,
+    Member,
+    Rule,
+)
 from .keywords import find_keywords
 from .notifier import Button, ChatNotifier
 from .plane_client import PlaneClient, PlaneError
@@ -112,6 +123,7 @@ def requester_id(item: dict[str, Any]) -> str | None:
 class ProjectContext:
     project_id: str
     state_groups: dict[str, str]
+    state_names: dict[str, str]  # nombre del estado (en minúsculas) -> id
     label_ids: dict[str, str]  # nombre de la etiqueta (en minúsculas) -> id
     user_ids_by_email: dict[str, str]
     people: dict[str, str]  # id -> nombre, de quienes están en el proyecto
@@ -156,9 +168,11 @@ class TicketService:
         if project is None:
             raise RuntimeError(f"Project '{identifier}' not found. Run the bootstrap command first.")
         project_id = str(project["id"])
+        states = self.plane.list_states(project_id)
         self._context = ProjectContext(
             project_id=project_id,
-            state_groups={str(s["id"]): s["group"] for s in self.plane.list_states(project_id)},
+            state_groups={str(s["id"]): s["group"] for s in states},
+            state_names={str(s["name"]).lower(): str(s["id"]) for s in states},
             label_ids={l["name"].lower(): str(l["id"]) for l in self.plane.list_labels(project_id)},
             user_ids_by_email={
                 str(m.get("email", "")).lower(): str(m["id"]) for m in self.plane.list_members() if m.get("email")
@@ -399,8 +413,8 @@ class TicketService:
         """les avisa al responsable, a quien lo pidió y a los mencionados, menos a quien escribió."""
         assignees = [ref_id(assignee) for assignee in item.get("assignees") or []]
         if author not in assignees:
-            # alguien le contestó a quien estaba trabado
-            self._drop_labels(item, {self._label_id(STUCK_LABEL)})
+            # alguien le contestó a quien estaba trabado o esperando una respuesta
+            self._drop_labels(item, {self._label_id(STUCK_LABEL), self._label_id(WAITING_LABEL)})
         involved = [*assignees, requester_id(item), *self.store.followers(str(item["id"])), *mentioned]
         people = [person for person in dict.fromkeys(involved) if person and person != author]
         if not people or "commented" not in self.config.notifications.notify_on:
@@ -518,10 +532,15 @@ class TicketService:
     def clear_alerts(self, item: dict[str, Any]) -> None:
         """saca las etiquetas de alerta cuando alguien empieza o cierra el ticket."""
         group = self.state_group(item)
-        # la de trabado sigue mientras esté en curso
-        alerts = [a for a in self.config.alert_labels if a != STUCK_LABEL or group not in OPEN_GROUPS]
+        # la de trabado y la de esperando siguen mientras esté abierto
+        kept = (STUCK_LABEL, WAITING_LABEL)
+        alerts = [a for a in self.config.alert_labels if a not in kept or group not in OPEN_GROUPS]
         if group not in WAITING_GROUPS:
             self._drop_labels(item, {self._label_id(alert) for alert in alerts})
+
+    def has_alert(self, item: dict[str, Any], alert: AlertLabel) -> bool:
+        label_id = self._label_id(alert)
+        return bool(label_id) and label_id in {ref_id(label) for label in item.get("labels") or []}
 
     def _label_id(self, alert: AlertLabel) -> str | None:
         return self.context().label_ids.get(alert.label.lower())
@@ -598,7 +617,21 @@ class TicketService:
         self.comment(item_id, f"<p>{html.escape(self.name_of(person))} {done} desde {where}.</p>")
 
     def _first_state(self, group: str) -> str | None:
-        return next((state_id for state_id, found in self.context().state_groups.items() if found == group), None)
+        # la columna de resúmenes también es "terminado", pero ahí no va un ticket que se cierra
+        summaries = self.summary_state()
+        return next(
+            (
+                state_id
+                for state_id, found in self.context().state_groups.items()
+                if found == group and state_id != summaries
+            ),
+            None,
+        )
+
+    def summary_state(self) -> str | None:
+        """la columna de los resúmenes, si está configurada y ya existe en plane."""
+        report = self.config.weekly_report
+        return self.context().state_names.get(report.column.lower()) if report else None
 
     def attach(
         self, item_id: str, name: str, mime: str, content: bytes, external_id: str, source: str = TELEGRAM_SOURCE
@@ -713,6 +746,15 @@ class TicketService:
         found = sorted((pair for pair in scored if pair[0] >= settings.similarity), key=lambda pair: -pair[0])
         return [ticket for _, ticket in found[:MAX_SIMILAR]]
 
+    def help_before_request(self, text: str) -> tuple[Guide | None, Ticket | None]:
+        """la guía y el caso ya resuelto que podrían alcanzar para no tener que cargar el pedido."""
+        if not text.strip():
+            return None, None
+        ignored = {keyword for rule in self.config.rules if rule.category for keyword in rule.keywords}
+        guide = guidance.find_guide(self.config.guides, text)
+        solved = guidance.find_solved(self.config.solved_cases, self.store.tickets(), text, ignored, self.now())
+        return guide, solved
+
     def similar_summary(self, ticket: Ticket) -> dict[str, str]:
         ref = self.short_ref(ticket)
         url = f"{self.plane_web_url}/{self.config.workspace_slug}/browse/{ref}/"
@@ -739,12 +781,18 @@ class TicketService:
         return f"<p><strong>{html.escape(self.name_of(person))}</strong> (desde {html.escape(where)}):</p>"
 
     def create_own_ticket(
-        self, name: str, description_html: str, people: list[str], closed: bool = False, **fields: Any
+        self,
+        name: str,
+        description_html: str,
+        people: list[str],
+        closed: bool = False,
+        state: str | None = None,
+        **fields: Any,
     ) -> str:
         """crea un ticket del propio servicio y les avisa a ``people`` (ids)."""
         ctx = self.context()
         payload = {"name": name, "description_html": description_html, "external_source": OWN_SOURCE, **fields}
-        done = self._first_state("completed")
+        done = state or self._first_state("completed")
         if closed and done:
             # nace terminado para no contar como trabajo pendiente
             payload["state"] = done

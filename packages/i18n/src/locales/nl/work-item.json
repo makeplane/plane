@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Wijzig de status, prioriteit en meer van meerdere werkitems tegelijk. Bespaar gemiddeld drie minuten per handeling.",
       "cta": "Upgrade naar One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# geselecteerd} other {# geselecteerd}}",
+      "archive": "Archiveren",
+      "archive_not_closed": "Alleen voltooide of geannuleerde werkitems kunnen worden gearchiveerd",
+      "archived": "{count, plural, one {# werkitem gearchiveerd} other {# werkitems gearchiveerd}}",
+      "archive_skipped": "{count, plural, one {# was nog open en is ongewijzigd gebleven.} other {# waren nog open en zijn ongewijzigd gebleven.}}",
+      "delete": "Verwijderen",
+      "deleting": "Verwijderen",
+      "delete_title": "{count, plural, one {# werkitem verwijderen?} other {# werkitems verwijderen?}}",
+      "delete_message": "Ze verdwijnen uit alle lijsten. Deze actie kan niet ongedaan worden gemaakt.",
+      "deleted": "{count, plural, one {# werkitem verwijderd} other {# werkitems verwijderd}}",
+      "clear": "Selectie wissen",
+      "error_title": "Er is iets misgegaan",
+      "error_message": "Probeer het zo opnieuw.",
+      "deselect": "Uit selectie verwijderen",
+      "updated": "{count, plural, one {# werkitem bijgewerkt} other {# werkitems bijgewerkt}}",
+      "assign_to": "Toewijzen aan"
     }
   },
   "recurring_work_items": {

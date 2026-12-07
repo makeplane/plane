@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "複数の作業項目の状態や優先度などを一括で変更できます。1回の操作につき平均3分を節約できます。",
       "cta": "One にアップグレード"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {#件選択中} other {#件選択中}}",
+      "archive": "アーカイブ",
+      "archive_not_closed": "アーカイブできるのは完了またはキャンセルされた作業項目のみです",
+      "archived": "{count, plural, one {#件の作業項目をアーカイブしました} other {#件の作業項目をアーカイブしました}}",
+      "archive_skipped": "{count, plural, one {#件はまだ未完了のため、そのままにしました。} other {#件はまだ未完了のため、そのままにしました。}}",
+      "delete": "削除",
+      "deleting": "削除中",
+      "delete_title": "{count, plural, one {#件の作業項目を削除しますか?} other {#件の作業項目を削除しますか?}}",
+      "delete_message": "すべての一覧から表示されなくなります。この操作は元に戻せません。",
+      "deleted": "{count, plural, one {#件の作業項目を削除しました} other {#件の作業項目を削除しました}}",
+      "clear": "選択を解除",
+      "error_title": "問題が発生しました",
+      "error_message": "しばらくしてからもう一度お試しください。",
+      "deselect": "選択から外す",
+      "updated": "{count, plural, other {#件の作業項目を更新しました}}",
+      "assign_to": "担当者を設定"
     }
   },
   "recurring_work_items": {

@@ -10,6 +10,7 @@ import base64
 import binascii
 import hashlib
 import html
+import json
 import logging
 from collections.abc import Callable
 from datetime import date
@@ -25,6 +26,7 @@ from .plane_client import PlaneError
 from .telegram import MAX_FILE
 
 if TYPE_CHECKING:
+    from .config import FormConfig
     from .service import TicketService
 
 logger = logging.getLogger(__name__)
@@ -63,15 +65,36 @@ class SimilarQuery(BaseModel):
     details: Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)] = ""
 
 
+Answer = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)]
+
+
 class FormRequest(SimilarQuery):
     person: str
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)]
     due: date | None = None
     files: list[FormFile] = Field(default_factory=list, max_length=MAX_FILES)
+    # el tipo de pedido elegido y sus respuestas, por pregunta. vacío es "otra cosa"
+    kind: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] = ""
+    answers: dict[Annotated[str, StringConstraints(max_length=120)], Answer] = Field(
+        default_factory=dict, max_length=10
+    )
 
-    @property
-    def text(self) -> str:
-        return f"{self.title}\n{self.details}".strip()
+    def full_details(self, form: FormConfig) -> str:
+        """el tipo y las respuestas van primero en el detalle, un renglón cada una, así se leen como datos.
+
+        si falta una respuesta obligatoria o el tipo no existe, el pedido no vale.
+        """
+        if not self.kind:
+            return self.details
+        kind = form.request_type(self.kind)
+        if kind is None:
+            raise HTTPException(status_code=422, detail="tipo de pedido desconocido")
+        missing = [q.label for q in kind.questions if q.required and not self.answers.get(q.label)]
+        if missing:
+            raise HTTPException(status_code=422, detail=f"falta contestar: {', '.join(missing)}")
+        lines = [f"Tipo de pedido: {kind.name}"]
+        lines += [f"{q.label}: {self.answers[q.label]}" for q in kind.questions if self.answers.get(q.label)]
+        return "\n".join([*lines, self.details]).strip()
 
 
 def upload(service: TicketService, item_id: str, files: list[FormFile]) -> tuple[list[str], list[str]]:
@@ -109,19 +132,31 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
         service = service_with_form()
         people = sorted(service.context().people.items(), key=lambda person: person[1].lower())
         options = "".join(f'<option value="{html.escape(i)}">{html.escape(name)}</option>' for i, name in people)
+        # "<" escapado: así el json no puede cerrar la etiqueta <script> en la que va
+        kinds = json.dumps([kind.model_dump() for kind in service.config.form.request_types], ensure_ascii=False)
         page = PAGE.read_text(encoding="utf-8")
-        return page.replace("{{title}}", html.escape(service.config.form.title)).replace("{{people}}", options)
+        return (
+            page.replace("{{title}}", html.escape(service.config.form.title))
+            .replace("{{people}}", options)
+            .replace("{{types}}", kinds.replace("<", "\\u003c"))
+        )
 
     def known_person(service: TicketService, data: FormRequest) -> None:
         if data.person not in service.context().people:
             raise HTTPException(status_code=422, detail="persona desconocida")
 
-    # antes de crear: si ya hay uno abierto que parece lo mismo, la persona puede sumarse a ese
+    # antes de crear: si ya hay uno abierto que parece lo mismo, la persona puede sumarse a ese; y si hay una
+    # guía o un caso parecido ya resuelto, puede probar eso primero
     @routes.post("/parecidos")
-    def similar(data: SimilarQuery) -> dict[str, list[dict[str, str]]]:
+    def similar(data: SimilarQuery) -> dict[str, Any]:
         service = service_with_form()
         text = f"{data.title}\n{data.details}".strip()
-        return {"similar": [service.similar_summary(ticket) for ticket in service.similar_open(text)]}
+        guide, solved = service.help_before_request(text)
+        return {
+            "similar": [service.similar_summary(ticket) for ticket in service.similar_open(text)],
+            "guide": {"title": guide.title, "steps": guide.steps_for_requester} if guide else None,
+            "solved": service.similar_summary(solved) if solved else None,
+        }
 
     # recibe solo json: así otra página web no puede mandar pedidos desde el navegador de alguien
     @routes.post("/pedidos")
@@ -131,7 +166,8 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
         service = service_with_form()
         known_person(service, data)
         extra = {"target_date": data.due.isoformat()} if data.due else {}
-        item = service.create_request(data.person, data.title, data.details, FORM_SOURCE, bool(data.files), **extra)
+        details = data.full_details(service.config.form)
+        item = service.create_request(data.person, data.title, details, FORM_SOURCE, bool(data.files), **extra)
         problems, images = upload(service, str(item["id"]), data.files)
         service.add_images_to_description(str(item["id"]), images)
         return {**service.created(item), "problems": problems}
@@ -142,7 +178,8 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
         known_person(service, data)
         if not service.can_join(item_id):
             raise HTTPException(status_code=404, detail="ese ticket ya se cerró")
+        text = f"{data.title}\n{data.full_details(service.config.form)}".strip()
         problems, images = upload(service, item_id, data.files)
-        return {**service.join(data.person, item_id, data.text, images, where="el formulario"), "problems": problems}
+        return {**service.join(data.person, item_id, text, images, where="el formulario"), "problems": problems}
 
     return routes

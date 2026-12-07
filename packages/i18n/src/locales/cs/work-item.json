@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Měňte stav, prioritu a další vlastnosti u více pracovních položek najednou. V průměru ušetříte tři minuty na operaci.",
       "cta": "Upgradovat na One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# vybrán} other {# vybráno}}",
+      "archive": "Archivovat",
+      "archive_not_closed": "Archivovat lze jen dokončené nebo zrušené pracovní položky",
+      "archived": "{count, plural, one {Archivována # pracovní položka} other {Archivováno # pracovních položek}}",
+      "archive_skipped": "{count, plural, one {# byla stále otevřená a zůstala beze změny.} other {# bylo stále otevřených a zůstaly beze změny.}}",
+      "delete": "Smazat",
+      "deleting": "Mazání",
+      "delete_title": "{count, plural, one {Smazat # pracovní položku?} other {Smazat # pracovních položek?}}",
+      "delete_message": "Zmizí ze všech seznamů. Tuto akci nelze vrátit zpět.",
+      "deleted": "{count, plural, one {Smazána # pracovní položka} other {Smazáno # pracovních položek}}",
+      "clear": "Zrušit výběr",
+      "error_title": "Něco se pokazilo",
+      "error_message": "Zkuste to prosím za chvíli znovu.",
+      "deselect": "Odebrat z výběru",
+      "updated": "{count, plural, one {# pracovní položka aktualizována} few {# pracovní položky aktualizovány} other {# pracovních položek aktualizováno}}",
+      "assign_to": "Přiřadit"
     }
   },
   "recurring_work_items": {

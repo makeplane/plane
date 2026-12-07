@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "여러 작업 항목의 상태, 우선순위 등을 한 번에 변경할 수 있습니다. 작업당 평균 3분을 절약합니다.",
       "cta": "One으로 업그레이드"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {#개 선택됨} other {#개 선택됨}}",
+      "archive": "보관",
+      "archive_not_closed": "완료되었거나 취소된 작업 항목만 보관할 수 있습니다",
+      "archived": "{count, plural, one {작업 항목 #개를 보관했습니다} other {작업 항목 #개를 보관했습니다}}",
+      "archive_skipped": "{count, plural, one {#개는 아직 열려 있어 그대로 두었습니다.} other {#개는 아직 열려 있어 그대로 두었습니다.}}",
+      "delete": "삭제",
+      "deleting": "삭제 중",
+      "delete_title": "{count, plural, one {작업 항목 #개를 삭제할까요?} other {작업 항목 #개를 삭제할까요?}}",
+      "delete_message": "모든 목록에서 사라집니다. 이 작업은 되돌릴 수 없습니다.",
+      "deleted": "{count, plural, one {작업 항목 #개를 삭제했습니다} other {작업 항목 #개를 삭제했습니다}}",
+      "clear": "선택 해제",
+      "error_title": "문제가 발생했습니다",
+      "error_message": "잠시 후 다시 시도해 주세요.",
+      "deselect": "선택 해제",
+      "updated": "{count, plural, other {작업 항목 #개 업데이트됨}}",
+      "assign_to": "담당자 지정"
     }
   },
   "recurring_work_items": {

@@ -27,6 +27,7 @@ from .worktime import local
 
 if TYPE_CHECKING:
     from .service import TicketService
+    from .store import Ticket
 
 logger = logging.getLogger(__name__)
 
@@ -316,7 +317,8 @@ class Bot:
             self._remember_album(album, key)
         attached = "\n📎 Con lo que adjuntaste." if files else ""
         similar = self.service.similar_open(text)
-        if not similar:
+        guide, solved = self.service.help_before_request(text)
+        if not similar and not guide and not solved:
             # va como respuesta a su mensaje: al tocar el botón, telegram devuelve el texto original
             self._reply(
                 message,
@@ -324,23 +326,31 @@ class Bot:
                 [("✅ Crear ticket", "crear"), ("❌ No", "cancelar")],
             )
             return
-        # antes de crear un repetido, que vea si ya lo pidió otro y se sume a ese
-        found = "\n".join(
-            f"• {self.service.short_ref(ticket)} {ticket.name}"
-            + (f" ({self.service.similar_summary(ticket)['url']})" if self.service.plane_web_url else "")
-            for ticket in similar
-        )
+        # antes de crear: lo que puede probar primero, y si ya lo pidió otro, que se sume a ese
+        extra = ""
+        if guide:
+            steps = "\n".join(f"{number}. {step}" for number, step in enumerate(guide.steps_for_requester, start=1))
+            extra += f"\n\n💡 Probá esto primero ({guide.title}):\n{steps}"
+        if solved:
+            extra += f"\n\n🔎 Algo parecido ya se resolvió: {self._ticket_line(solved)}"
+        if similar:
+            found = "\n".join(f"• {self._ticket_line(ticket)}" for ticket in similar)
+            extra += f"\n\n👀 Puede que ya esté pedido:\n{found}\n\nSi es alguno de esos, sumate: te aviso cuando se resuelva."
         self._reply(
             message,
-            f"¿Creo un ticket con esto?\n\n{title}{attached}\n\n👀 Puede que ya esté pedido:\n{found}\n\n"
-            "Si es alguno de esos, sumate: te aviso cuando se resuelva.",
+            f"¿Creo un ticket con esto?\n\n{title}{attached}{extra}",
             [
                 *((f"🙋 Es {self.service.short_ref(ticket)}, sumarme", f"sumarme:{ticket.id}") for ticket in similar),
-                ("✅ Es otra cosa, crear ticket", "crear"),
-                ("❌ No crear nada", "cancelar"),
+                ("✅ Es otra cosa, crear ticket" if similar else "✅ No se resolvió, crear ticket", "crear"),
+                ("👍 Se resolvió, no crear nada" if guide or solved else "❌ No crear nada", "resuelto"),
             ],
             stacked=True,
         )
+
+    def _ticket_line(self, ticket: Ticket) -> str:
+        """número, título y link de un ticket, para listarlo en un mensaje."""
+        line = f"{self.service.short_ref(ticket)} {ticket.name}"
+        return f"{line} ({self.service.similar_summary(ticket)['url']})" if self.service.plane_web_url else line
 
     @staticmethod
     def _files_key(message: dict[str, Any]) -> str:
@@ -368,10 +378,12 @@ class Bot:
         message = query.get("message")
         if not message:
             return "Ese mensaje es muy viejo. Hacelo desde Plane."
-        if action == "cancelar":
+        if action in ("cancelar", "resuelto"):
             if message.get("reply_to_message"):
                 self.service.store.delete(self._files_key(message["reply_to_message"]))
-            self._edit(message, "Listo, no creé nada.")
+            self._edit(
+                message, "¡Bien! No hizo falta crear el ticket." if action == "resuelto" else "Listo, no creé nada."
+            )
             return "No creé nada."
         if action == "crear":
             return self._create(message, person)

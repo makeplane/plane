@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Thay đổi trạng thái, mức ưu tiên và nhiều thứ khác cho nhiều mục công việc cùng lúc. Tiết kiệm trung bình ba phút cho mỗi thao tác.",
       "cta": "Nâng cấp lên One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {Đã chọn #} other {Đã chọn #}}",
+      "archive": "Lưu trữ",
+      "archive_not_closed": "Chỉ có thể lưu trữ các mục công việc đã hoàn thành hoặc đã hủy",
+      "archived": "{count, plural, one {Đã lưu trữ # mục công việc} other {Đã lưu trữ # mục công việc}}",
+      "archive_skipped": "{count, plural, one {# mục vẫn đang mở và được giữ nguyên.} other {# mục vẫn đang mở và được giữ nguyên.}}",
+      "delete": "Xóa",
+      "deleting": "Đang xóa",
+      "delete_title": "{count, plural, one {Xóa # mục công việc?} other {Xóa # mục công việc?}}",
+      "delete_message": "Chúng sẽ biến mất khỏi mọi danh sách. Không thể hoàn tác thao tác này.",
+      "deleted": "{count, plural, one {Đã xóa # mục công việc} other {Đã xóa # mục công việc}}",
+      "clear": "Bỏ chọn",
+      "error_title": "Đã xảy ra lỗi",
+      "error_message": "Vui lòng thử lại sau giây lát.",
+      "deselect": "Bỏ khỏi lựa chọn",
+      "updated": "{count, plural, other {Đã cập nhật # mục công việc}}",
+      "assign_to": "Giao cho"
     }
   },
   "recurring_work_items": {

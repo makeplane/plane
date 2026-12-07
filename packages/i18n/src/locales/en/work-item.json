@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Change state, priority, and more for several work items at once. Save three minutes on an average per operation.",
       "cta": "Upgrade to One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "archive": "Archive",
+      "archive_not_closed": "Only completed or canceled work items can be archived",
+      "archived": "{count, plural, one {# work item archived} other {# work items archived}}",
+      "archive_skipped": "{count, plural, one {# was still open and was left as is.} other {# were still open and were left as is.}}",
+      "delete": "Delete",
+      "deleting": "Deleting",
+      "delete_title": "{count, plural, one {Delete # work item?} other {Delete # work items?}}",
+      "delete_message": "They will disappear from every list. This action cannot be undone.",
+      "deleted": "{count, plural, one {# work item deleted} other {# work items deleted}}",
+      "clear": "Clear selection",
+      "error_title": "Something went wrong",
+      "error_message": "Please try again in a moment.",
+      "deselect": "Remove from selection",
+      "updated": "{count, plural, one {# work item updated} other {# work items updated}}",
+      "assign_to": "Assign to"
     }
   },
   "recurring_work_items": {

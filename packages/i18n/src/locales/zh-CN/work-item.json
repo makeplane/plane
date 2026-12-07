@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "一次性更改多个工作项的状态、优先级等。平均每次操作可节省三分钟。",
       "cta": "升级到 One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {已选择 # 项} other {已选择 # 项}}",
+      "archive": "归档",
+      "archive_not_closed": "只能归档已完成或已取消的工作项",
+      "archived": "{count, plural, one {已归档 # 个工作项} other {已归档 # 个工作项}}",
+      "archive_skipped": "{count, plural, one {# 个仍未关闭，保持不变。} other {# 个仍未关闭，保持不变。}}",
+      "delete": "删除",
+      "deleting": "正在删除",
+      "delete_title": "{count, plural, one {删除 # 个工作项？} other {删除 # 个工作项？}}",
+      "delete_message": "它们将从所有列表中消失。此操作无法撤销。",
+      "deleted": "{count, plural, one {已删除 # 个工作项} other {已删除 # 个工作项}}",
+      "clear": "清除选择",
+      "error_title": "出了点问题",
+      "error_message": "请稍后重试。",
+      "deselect": "从选择中移除",
+      "updated": "{count, plural, other {已更新 # 个工作项}}",
+      "assign_to": "指派给"
     }
   },
   "recurring_work_items": {

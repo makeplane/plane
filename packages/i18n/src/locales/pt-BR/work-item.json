@@ -351,6 +351,24 @@
     "upgrade_banner": {
       "message": "Altere o estado, a prioridade e muito mais para vários itens de trabalho de uma vez. Economize em média três minutos por operação.",
       "cta": "Upgrade para One"
+    },
+    "toolbar": {
+      "selected": "{count, plural, one {# selecionado} other {# selecionados}}",
+      "archive": "Arquivar",
+      "archive_not_closed": "Só é possível arquivar itens de trabalho concluídos ou cancelados",
+      "archived": "{count, plural, one {# item de trabalho arquivado} other {# itens de trabalho arquivados}}",
+      "archive_skipped": "{count, plural, one {# ainda estava aberto e ficou como estava.} other {# ainda estavam abertos e ficaram como estavam.}}",
+      "delete": "Excluir",
+      "deleting": "Excluindo",
+      "delete_title": "{count, plural, one {Excluir # item de trabalho?} other {Excluir # itens de trabalho?}}",
+      "delete_message": "Eles vão desaparecer de todas as listas. Esta ação não pode ser desfeita.",
+      "deleted": "{count, plural, one {# item de trabalho excluído} other {# itens de trabalho excluídos}}",
+      "clear": "Limpar seleção",
+      "error_title": "Algo deu errado",
+      "error_message": "Tente novamente em instantes.",
+      "deselect": "Remover da seleção",
+      "updated": "{count, plural, one {# item de trabalho atualizado} other {# itens de trabalho atualizados}}",
+      "assign_to": "Atribuir a"
     }
   },
   "recurring_work_items": {
