@@ -264,7 +264,8 @@ class UserEndpoint(BaseViewSet):
         # delete the cache
         cache.delete(cache_key)
 
-        # Logout the user
+        # End every session, not just this one, so a session opened elsewhere can't keep using the account
+        Session.objects.filter(user_id=str(user.id)).delete()
         logout(request)
 
         # Send confirmation email to the new email address
