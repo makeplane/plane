@@ -292,9 +292,33 @@ def test_weekly_report_counts_and_compares_times(office):
     assert "Entraron 2, se resolvieron 1 y quedan 1 abiertos." in text
     assert "Tipo: Error: se estimó 1 día y tardó 2 días" in text
     assert office.plane.member_id("dev1@tiendanegocio.com") in summary["assignees"]
-    assert office.service.state_group(summary) == "completed"
+    # queda en su columna, que cuenta como terminada
+    column = next(s for s in office.plane.states[office.project_id] if s["id"] == summary["state"])
+    assert column["name"] == "Resúmenes" and office.service.state_group(summary) == "completed"
     # el resumen no se clasifica como si fuera un pedido
     assert office.service.handle_event(created_event(summary)) == "ignored: own ticket"
+
+
+def test_closed_tickets_do_not_go_to_the_summaries_column(office):
+    names = [state["name"] for state in office.plane.states[office.project_id]]
+    assert names.count("Resúmenes") == 1
+    # aunque la columna quede primera, terminar un ticket lo manda a la de siempre
+    states = office.plane.states[office.project_id]
+    states.insert(0, states.pop(names.index("Resúmenes")))
+    office.service.context(refresh=True)
+    item = office.ticket("Se rompió el botón de la web", assignees=[office.plane.member_id("dev1@tiendanegocio.com")])
+    office.service.finish(str(item["id"]), office.plane.member_id("dev1@tiendanegocio.com"))
+    column = next(s for s in states if s["id"] == item["state"])
+    assert column["name"] != "Resúmenes" and column["group"] == "completed"
+
+
+def test_without_the_column_the_summary_goes_to_done(config, plane, client):
+    office = Office(config, plane, client)
+    plane.states[office.project_id] = [s for s in plane.states[office.project_id] if s["name"] != "Resúmenes"]
+    office.service.context(refresh=True)
+    report.publish(office.service, at(14, 9))
+    (summary,) = office.own_tickets()
+    assert office.service.state_group(summary) == "completed"
 
 
 def test_report_title_and_lines_without_tickets(office):

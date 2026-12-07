@@ -287,6 +287,8 @@ class WeeklyReport(BaseModel):
     at: ClockTime = time(9)
     # emails de quienes lo reciben
     to: list[str] = Field(default_factory=list)
+    # columna del tablero donde quedan todos los resúmenes, aparte de los tickets terminados
+    column: str = Field(default="Resúmenes", min_length=1, max_length=60)
 
 
 class DailySummary(BaseModel):

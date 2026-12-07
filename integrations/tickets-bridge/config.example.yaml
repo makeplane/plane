@@ -359,6 +359,7 @@ weekly_report:
   day: 1 # 1 es lunes
   at: "09:00"
   to: [] # emails de quienes lo reciben
+  column: Resúmenes # columna del tablero donde quedan todos, aparte de los terminados
 
 # cada día laboral a esta hora, con Telegram: a cada persona, sus tickets abiertos y por cuál empezar.
 # Para desactivarlo, borrá este bloque.

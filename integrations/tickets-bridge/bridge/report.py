@@ -95,7 +95,8 @@ def publish(service: TicketService, end: datetime) -> None:
     emails = service.context().user_ids_by_email
     people = [emails[email.lower()] for email in service.config.weekly_report.to if email.lower() in emails]
     items = "".join(f"<li>{html.escape(line)}</li>" for line in lines)
-    service.create_own_ticket(title, f"<ul>{items}</ul>", people, closed=True)
+    # si la columna todavía no existe (falta correr el bootstrap), va a la de terminados
+    service.create_own_ticket(title, f"<ul>{items}</ul>", people, closed=True, state=service.summary_state())
     service.notifier.send("📊 " + "\n".join([title, *lines]))
 
 

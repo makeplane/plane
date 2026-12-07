@@ -123,6 +123,7 @@ def requester_id(item: dict[str, Any]) -> str | None:
 class ProjectContext:
     project_id: str
     state_groups: dict[str, str]
+    state_names: dict[str, str]  # nombre del estado (en minúsculas) -> id
     label_ids: dict[str, str]  # nombre de la etiqueta (en minúsculas) -> id
     user_ids_by_email: dict[str, str]
     people: dict[str, str]  # id -> nombre, de quienes están en el proyecto
@@ -167,9 +168,11 @@ class TicketService:
         if project is None:
             raise RuntimeError(f"Project '{identifier}' not found. Run the bootstrap command first.")
         project_id = str(project["id"])
+        states = self.plane.list_states(project_id)
         self._context = ProjectContext(
             project_id=project_id,
-            state_groups={str(s["id"]): s["group"] for s in self.plane.list_states(project_id)},
+            state_groups={str(s["id"]): s["group"] for s in states},
+            state_names={str(s["name"]).lower(): str(s["id"]) for s in states},
             label_ids={l["name"].lower(): str(l["id"]) for l in self.plane.list_labels(project_id)},
             user_ids_by_email={
                 str(m.get("email", "")).lower(): str(m["id"]) for m in self.plane.list_members() if m.get("email")
@@ -614,7 +617,21 @@ class TicketService:
         self.comment(item_id, f"<p>{html.escape(self.name_of(person))} {done} desde {where}.</p>")
 
     def _first_state(self, group: str) -> str | None:
-        return next((state_id for state_id, found in self.context().state_groups.items() if found == group), None)
+        # la columna de resúmenes también es "terminado", pero ahí no va un ticket que se cierra
+        summaries = self.summary_state()
+        return next(
+            (
+                state_id
+                for state_id, found in self.context().state_groups.items()
+                if found == group and state_id != summaries
+            ),
+            None,
+        )
+
+    def summary_state(self) -> str | None:
+        """la columna de los resúmenes, si está configurada y ya existe en plane."""
+        report = self.config.weekly_report
+        return self.context().state_names.get(report.column.lower()) if report else None
 
     def attach(
         self, item_id: str, name: str, mime: str, content: bytes, external_id: str, source: str = TELEGRAM_SOURCE
@@ -764,12 +781,18 @@ class TicketService:
         return f"<p><strong>{html.escape(self.name_of(person))}</strong> (desde {html.escape(where)}):</p>"
 
     def create_own_ticket(
-        self, name: str, description_html: str, people: list[str], closed: bool = False, **fields: Any
+        self,
+        name: str,
+        description_html: str,
+        people: list[str],
+        closed: bool = False,
+        state: str | None = None,
+        **fields: Any,
     ) -> str:
         """crea un ticket del propio servicio y les avisa a ``people`` (ids)."""
         ctx = self.context()
         payload = {"name": name, "description_html": description_html, "external_source": OWN_SOURCE, **fields}
-        done = self._first_state("completed")
+        done = state or self._first_state("completed")
         if closed and done:
             # nace terminado para no contar como trabajo pendiente
             payload["state"] = done

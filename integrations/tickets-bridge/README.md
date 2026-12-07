@@ -198,6 +198,9 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
   el ticket, no se muestra nada.
 - **Casos resueltos:** compara las palabras, no entiende el problema, así que a veces puede errar. Sirve más si al cerrar un
   ticket alguien cuenta en los comentarios cómo lo solucionó.
+- **Resumen semanal:** queda como ticket en la columna `Resúmenes` del tablero (`column` en `weekly_report`), asignado a
+  los de `to`, así les llega el aviso en Plane. Esa columna cuenta como terminada: no suma trabajo pendiente, y los tickets
+  que se cierran nunca van ahí. La crea `python -m bridge.bootstrap`; si falta, el resumen va a la de terminados.
 - **Horario:** las alertas y los tiempos del resumen cuentan solo las horas de `work_hours`. El servicio revisa cada
   5 minutos.
 - **Memoria:** lo que aprende y lo que necesita para el resumen se guarda en `/data/bridge.db`, en un volumen de Docker.
