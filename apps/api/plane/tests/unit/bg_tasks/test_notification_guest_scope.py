@@ -11,6 +11,7 @@ from uuid import uuid4
 
 import pytest
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import connection
 
 from plane.app.serializers import IssueActivitySerializer
 from plane.bgtasks.notification_task import notifications
@@ -154,10 +155,8 @@ def test_comment_mention_skips_guest_on_other_members_work_item(project, make_me
 
 
 def test_description_mention_skips_guest_on_other_members_work_item(project, make_member, create_user):
-    guest, member, watcher = make_member(GUEST), make_member(MEMBER), make_member(MEMBER)
+    guest, member = make_member(GUEST), make_member(MEMBER)
     issue = _make_issue(project, create_user)
-    # Description-mention email logs take their receiver from the subscriber loop, so give it one
-    IssueSubscriber.objects.create(issue=issue, project=project, workspace=project.workspace, subscriber=watcher)
 
     _describe(issue, create_user, f"<p>{_mention(guest, member)}</p>")
 
@@ -166,6 +165,22 @@ def test_description_mention_skips_guest_on_other_members_work_item(project, mak
     assert IssueSubscriber.objects.filter(subscriber=member, issue=issue).exists()
     # The mention itself is still recorded
     assert IssueMention.objects.filter(issue=issue, mention=guest).exists()
+
+
+@pytest.mark.parametrize("other_subscriber", [True, False])
+def test_description_mention_emails_only_the_mentioned_user(project, make_member, create_user, other_subscriber):
+    guest, member = make_member(GUEST), make_member(MEMBER)
+    issue = _make_issue(project, create_user)
+    if other_subscriber:
+        watcher = make_member(MEMBER)
+        IssueSubscriber.objects.create(issue=issue, project=project, workspace=project.workspace, subscriber=watcher)
+
+    _describe(issue, create_user, f"<p>{_mention(guest, member)}</p>")
+
+    # Foreign keys are deferred; check now so a receiver that isn't a user fails here, not at teardown
+    connection.check_constraints()
+    receivers = set(EmailNotificationLog.objects.filter(entity_identifier=issue.id).values_list("receiver", flat=True))
+    assert receivers == {member.id}
 
 
 def test_existing_guest_subscription_gets_nothing_on_later_comment(project, make_member, create_user):
