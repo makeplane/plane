@@ -147,7 +147,7 @@ El código está en `bridge/telegram.py`. Solo le hace caso a quien tiene su `te
   _Conformidad_, más abajo).
 - **Contestar:** respondé al aviso de un ticket (deslizando el mensaje) y tu texto queda como comentario.
 - **Crear un ticket:** escribile al bot por privado. El primer renglón es el título y el resto, el detalle. Antes de crearlo
-  pregunta.
+  pregunta. Si ya hay uno abierto que se parece, lo muestra con un botón para sumarse (ver _¿No es este?_, más abajo).
 - **Fotos y archivos:** se adjuntan al ticket, hasta 5 MB cada uno. Pueden ir con el texto o antes, y también al contestar.
 - **Vacaciones:** `/ausente 10/12 al 20/12`, `/ausente mañana` o `/ausente hasta el 20/12`. Esos días no te llegan tickets
   nuevos; los que ya tenés siguen a tu nombre. `/volvi` borra lo que avisaste. Se suma a lo que diga `away` en `config.yaml`.
@@ -182,7 +182,8 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
 | Tickets de hoy         | Cada mañana le manda a cada persona sus tickets abiertos y por cuál empezar, por Telegram           | `daily_summary`  | `bridge/daily.py`                              |
 | Tickets que se repiten | Los crea solos cada semana o cada mes. Si el anterior sigue abierto, no crea otro                   | `recurring`      | `bridge/recurring.py`                          |
 | Números                | Una página con totales por semana, área, tipo y tema, en el puerto 8090, `/numeros`                 | `dashboard`      | `bridge/dashboard.py`, `bridge/dashboard.html` |
-| Formulario             | Una página para pedir algo sin entrar a Plane, en el puerto 8090                                    | `form`           | `bridge/form.py`, `bridge/form.html`           |
+| Formulario             | Una página para pedir algo sin entrar a Plane, con capturas y archivos, en el puerto 8090           | `form`           | `bridge/form.py`, `bridge/form.html`           |
+| ¿No es este?           | Antes de crear un pedido muestra los abiertos que se parecen, para sumarse en vez de repetirlo      | `duplicates`     | `bridge/service.py` (`similar_open`)           |
 | Respuestas rápidas     | Textos ya armados que se eligen con un botón arriba del cuadro de comentarios de Plane              | `quick_replies`  | `bridge/quick_replies.py`                      |
 | Conformidad            | Al resolverse, quien lo pidió dice si quedó bien. Números muestra cuántos quedaron conformes        | (siempre)        | `bridge/feedback.py`, `bridge/feedback.html`   |
 
@@ -201,7 +202,14 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
 - **Números:** no pide contraseña, así que muestra solo totales, sin títulos ni personas. Cuenta los tickets que clasificó
   este servicio.
 - **Formulario:** no pide contraseña, así que cualquiera en la red de la oficina puede mandar un pedido a nombre de otra
-  persona. En Plane el autor es la cuenta del servicio y la persona figura mencionada en la descripción.
+  persona. En Plane el autor es la cuenta del servicio y la persona figura mencionada en la descripción. Acepta hasta 5
+  archivos de 5 MB cada uno, elegidos o pegados con Ctrl+V; las fotos se ven en la descripción y todos quedan como
+  adjuntos. Muestra los títulos de los pedidos parecidos, así que no lo abras a internet.
+- **¿No es este?:** antes de crear un pedido, por el formulario o por Telegram, busca hasta 3 tickets abiertos que se
+  parezcan, con la misma `similarity` de `duplicates` (sin ese bloque no busca). Si la persona dice que es uno de esos, no
+  se crea otro: su pedido y sus archivos van como comentario en ese ticket, y se le avisa de los comentarios nuevos y de
+  cuando se resuelva. La pregunta de si quedó bien sigue siendo solo para quien lo pidió primero. Si no es ninguno, se crea
+  como siempre.
 - **Respuestas rápidas:** el botón aparece en el cuadro de comentarios solo si hay alguna en `config.yaml`. Plane las pide a
   este servicio en el puerto 8090 de la misma dirección, así que para cambiarlas alcanza con reiniciar el servicio.
 - **Conformidad:** se pregunta cuando el ticket pasa a un estado terminado y tiene `completed` en `notify_on`. Si se
@@ -219,8 +227,9 @@ Los comandos se corren desde la carpeta del `docker-compose.yml` que uses.
 3. **Aprender:** creá "El posnet hace ruido" y "Batería del posnet agotada". En los dos cambiá la etiqueta
    `Equipo: Atención al cliente` por `Equipo: Desarrollo`. Aparece un ticket que pregunta si agregar "posnet": pasalo a Done
    y creá "posnet lento", que va a Desarrollo.
-4. **Formulario:** entrá a `http://localhost:8090` (o la IP del servidor) y mandá un pedido. También se abre con el botón
-   "Pedir algo" del inicio de Plane, que usa siempre el puerto 8090 de la misma dirección.
+4. **Formulario:** entrá a `http://localhost:8090` (o la IP del servidor) y mandá un pedido con una captura. También se
+   abre con el botón "Pedir algo" del inicio de Plane, que usa siempre el puerto 8090 de la misma dirección. Después
+   mandá otro con casi el mismo título: antes de crearlo pregunta "¿No es alguno de estos?".
 5. **Olvidados:** en `config.yaml` poné `urgent: { first: 0.01, again: 0.05 }` y corré `docker compose restart tickets-bridge`.
    Creá un ticket urgente, esperá un minuto **en horario laboral** y corré
    `docker compose exec tickets-bridge python -m bridge.jobs`. Después volvé a los valores de antes.

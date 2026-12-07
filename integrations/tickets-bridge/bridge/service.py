@@ -55,6 +55,9 @@ WITH_FILES = ", con archivos adjuntos"
 # para que un comentario larguísimo no tape el chat
 MAX_COMMENT = 1000
 
+# cuántos tickets parecidos se muestran antes de crear uno nuevo
+MAX_SIMILAR = 3
+
 # lo que ocupa una foto en el comentario: se ve entera y con un clic se agranda
 IMAGE_WIDTH = "60%"
 
@@ -329,8 +332,13 @@ class TicketService:
             return "ignored"
         requester = requester_id(data)
         text = f"✅ Resuelto: {self.ticket_ref(data)} {data.get('name', '')}"
+        assignees = list(map(ref_id, data.get("assignees") or []))
+        # a los que se sumaron solo se les avisa: la pregunta de si quedó bien es para quien lo pidió
+        followers = [p for p in self.store.followers(str(data["id"])) if p != requester and p not in assignees]
+        if followers:
+            self.notify(followers, text)
         # no se le pregunta a quien lo resolvió, ni al chat general
-        if requester not in self.context().people or requester in map(ref_id, data.get("assignees") or []):
+        if requester not in self.context().people or requester in assignees:
             self.notify([requester] if requester else [], text)
             return "notified"
         item_id = str(data["id"])
@@ -393,7 +401,7 @@ class TicketService:
         if author not in assignees:
             # alguien le contestó a quien estaba trabado
             self._drop_labels(item, {self._label_id(STUCK_LABEL)})
-        involved = [*assignees, requester_id(item), *mentioned]
+        involved = [*assignees, requester_id(item), *self.store.followers(str(item["id"])), *mentioned]
         people = [person for person in dict.fromkeys(involved) if person and person != author]
         if not people or "commented" not in self.config.notifications.notify_on:
             return False
@@ -592,11 +600,13 @@ class TicketService:
     def _first_state(self, group: str) -> str | None:
         return next((state_id for state_id, found in self.context().state_groups.items() if found == group), None)
 
-    def attach(self, item_id: str, name: str, mime: str, content: bytes, external_id: str) -> str | None:
+    def attach(
+        self, item_id: str, name: str, mime: str, content: bytes, external_id: str, source: str = TELEGRAM_SOURCE
+    ) -> str | None:
         """adjunta un archivo y devuelve su id. si ese mismo ya estaba, no lo repite."""
         project_id = self.context().project_id
         try:
-            return self.plane.attach(project_id, item_id, name, mime, content, TELEGRAM_SOURCE, external_id)
+            return self.plane.attach(project_id, item_id, name, mime, content, source, external_id)
         except PlaneError as exc:
             if exc.status_code != 409:
                 raise
@@ -673,22 +683,60 @@ class TicketService:
         present = [m.email.lower() for m in (team.members if team else []) if not self.is_away(m, today)]
         return [user_ids[email] for email in present if email in user_ids and user_ids[email] != person]
 
-    def comment_as(self, person: str, ref: str, text: str, images: Sequence[str] = ()) -> str:
+    def comment_as(self, person: str, ref: str, text: str, images: Sequence[str] = (), where: str = "Telegram") -> str:
         """agrega un comentario en nombre de alguien (id), con sus fotos a la vista, y les avisa a los demás.
 
         devuelve el id del ticket.
         """
         item = self.plane.get_by_ref(ref)
         content = paragraphs(text)
-        self.comment(str(item["id"]), self._signature(person) + content + images_html(images))
+        self.comment(str(item["id"]), self._signature(person, where) + content + images_html(images))
         self._notify_comment(item, person, content)
         return str(item["id"])
+
+    def similar_open(self, text: str) -> list[Ticket]:
+        """tickets abiertos que parecen lo mismo que un pedido que todavía no se cargó, primero el más parecido.
+
+        sirve para preguntar "¿no es este?" antes de crear un repetido. usa el mismo parecido que los repetidos.
+        """
+        settings = self.config.duplicates
+        if settings is None or not text.strip():
+            return []
+        # todavía no tiene tipo, así que no cuentan las palabras de ningún tipo ("no anda", "error")
+        ignored = {keyword for rule in self.config.rules if rule.category for keyword in rule.keywords}
+        scored = [
+            (guidance.ticket_similarity(text, ticket, ignored), ticket)
+            for ticket in self.store.tickets()
+            # de un repetido se muestra el primero, que es donde se trabaja
+            if not ticket.closed and not ticket.duplicate_of and ticket.sequence_id is not None
+        ]
+        found = sorted((pair for pair in scored if pair[0] >= settings.similarity), key=lambda pair: -pair[0])
+        return [ticket for _, ticket in found[:MAX_SIMILAR]]
+
+    def similar_summary(self, ticket: Ticket) -> dict[str, str]:
+        ref = self.short_ref(ticket)
+        url = f"{self.plane_web_url}/{self.config.workspace_slug}/browse/{ref}/"
+        return {"id": ticket.id, "ref": ref, "name": ticket.name, "url": url}
+
+    def can_join(self, item_id: str) -> bool:
+        ticket = self.store.ticket(item_id)
+        return ticket is not None and not ticket.closed
+
+    def join(
+        self, person: str, item_id: str, text: str, images: Sequence[str] = (), where: str = "Telegram"
+    ) -> dict[str, str]:
+        """quien iba a pedir lo mismo se suma a un ticket abierto: su pedido queda como comentario y se entera
+        de las novedades. devuelve el número y el link del ticket."""
+        answer = self.created(self.plane.get_work_item(self.context().project_id, item_id))
+        self.comment_as(person, answer["ref"], f"Necesito lo mismo:\n{text}", images, where)
+        self.store.add_follower(item_id, person)
+        return answer
 
     def item_id_of(self, ref: str) -> str:
         return str(self.plane.get_by_ref(ref)["id"])
 
-    def _signature(self, person: str) -> str:
-        return f"<p><strong>{html.escape(self.name_of(person))}</strong> (desde Telegram):</p>"
+    def _signature(self, person: str, where: str = "Telegram") -> str:
+        return f"<p><strong>{html.escape(self.name_of(person))}</strong> (desde {html.escape(where)}):</p>"
 
     def create_own_ticket(
         self, name: str, description_html: str, people: list[str], closed: bool = False, **fields: Any

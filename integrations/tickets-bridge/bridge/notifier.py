@@ -29,9 +29,11 @@ TELEGRAM_MAX_TEXT = 4096
 Button = tuple[str, str]
 
 
-def keyboard(buttons: Sequence[Button]) -> dict[str, Any]:
-    """botones de telegram, en un solo renglón."""
+def keyboard(buttons: Sequence[Button], stacked: bool = False) -> dict[str, Any]:
+    """botones de telegram, en un solo renglón o uno debajo del otro, para los textos largos."""
     row = [{"text": label, "callback_data": data} for label, data in buttons]
+    if stacked:
+        return {"inline_keyboard": [[button] for button in row]}
     return {"inline_keyboard": [row] if row else []}
 
 

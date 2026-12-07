@@ -281,7 +281,8 @@ missing_info:
         unless_image: true
 
 # avisa si un ticket nuevo parece el mismo problema que otro abierto hace pocos días, y se lo
-# da a la misma persona. Para desactivarlo, borrá este bloque.
+# da a la misma persona. Con la misma "similarity", el formulario y Telegram muestran los pedidos
+# abiertos que se parecen antes de crear uno ("¿No es este?"). Para desactivar las dos cosas, borrá este bloque.
 duplicates:
   categories: [bug]
   days: 3

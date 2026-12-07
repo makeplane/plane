@@ -315,11 +315,31 @@ class Bot:
         if album:
             self._remember_album(album, key)
         attached = "\n📎 Con lo que adjuntaste." if files else ""
-        # va como respuesta a su mensaje: al tocar el botón, telegram devuelve el texto original
+        similar = self.service.similar_open(text)
+        if not similar:
+            # va como respuesta a su mensaje: al tocar el botón, telegram devuelve el texto original
+            self._reply(
+                message,
+                f"¿Creo un ticket con esto?\n\n{title}{attached}",
+                [("✅ Crear ticket", "crear"), ("❌ No", "cancelar")],
+            )
+            return
+        # antes de crear un repetido, que vea si ya lo pidió otro y se sume a ese
+        found = "\n".join(
+            f"• {self.service.short_ref(ticket)} {ticket.name}"
+            + (f" ({self.service.similar_summary(ticket)['url']})" if self.service.plane_web_url else "")
+            for ticket in similar
+        )
         self._reply(
             message,
-            f"¿Creo un ticket con esto?\n\n{title}{attached}",
-            [("✅ Crear ticket", "crear"), ("❌ No", "cancelar")],
+            f"¿Creo un ticket con esto?\n\n{title}{attached}\n\n👀 Puede que ya esté pedido:\n{found}\n\n"
+            "Si es alguno de esos, sumate: te aviso cuando se resuelva.",
+            [
+                *((f"🙋 Es {self.service.short_ref(ticket)}, sumarme", f"sumarme:{ticket.id}") for ticket in similar),
+                ("✅ Es otra cosa, crear ticket", "crear"),
+                ("❌ No crear nada", "cancelar"),
+            ],
+            stacked=True,
         )
 
     @staticmethod
@@ -355,6 +375,8 @@ class Bot:
             return "No creé nada."
         if action == "crear":
             return self._create(message, person)
+        if action == "sumarme":
+            return self._join(message, person, item_id)
         if action == "trabado":
             ref = self.service.ref_of(item_id)
             options = [("❓ Me falta un dato", f"dato:{item_id}"), ("🙋 Necesito ayuda", f"ayuda:{item_id}")]
@@ -403,6 +425,26 @@ class Bot:
         self._edit(message, f"🎫 {created['ref']} ({created['url']}) {title}\nYa lo cargué a tu nombre.{problems}")
         return f"Creado: {created['ref']}"
 
+    def _join(self, message: dict[str, Any], person: str, item_id: str) -> str:
+        """en vez de crear un repetido, su pedido y sus archivos van como comentario en el que ya estaba."""
+        original = message.get("reply_to_message")
+        if not original:
+            return "No encuentro tu mensaje. Escribilo de nuevo."
+        if not self.service.can_join(item_id):
+            self._set_buttons(message, [("✅ Crear ticket", "crear"), ("❌ No", "cancelar")])
+            return "Ese ticket ya se cerró. Si sigue pasando, creá uno nuevo."
+        key = self._files_key(original)
+        files = [File(**file) for file in json.loads(self.service.store.get(key) or "[]")]
+        problems, images = self._copy_files(item_id, files)
+        joined = self.service.join(person, item_id, _text(original), images)
+        self.service.store.delete(key)
+        self._edit(
+            message,
+            f"🙋 Te sumé a {joined['ref']} ({joined['url']}). Tu mensaje quedó como comentario y te aviso las "
+            f"novedades.{problems}",
+        )
+        return f"Sumado a {joined['ref']}"
+
     # -- envíos --------------------------------------------------------------------
 
     def _try(self, method: str, **params: Any) -> None:
@@ -415,8 +457,10 @@ class Bot:
     def _send(self, chat_id: int, text: str, **extra: Any) -> None:
         self._try("sendMessage", chat_id=chat_id, text=text, **extra)
 
-    def _reply(self, message: dict[str, Any], text: str, buttons: list[Button] | None = None) -> None:
-        extra = {"reply_markup": keyboard(buttons)} if buttons else {}
+    def _reply(
+        self, message: dict[str, Any], text: str, buttons: list[Button] | None = None, stacked: bool = False
+    ) -> None:
+        extra = {"reply_markup": keyboard(buttons, stacked)} if buttons else {}
         target = {"message_id": message["message_id"], "allow_sending_without_reply": True}
         self._send(message["chat"]["id"], text, reply_parameters=target, **extra)
 
