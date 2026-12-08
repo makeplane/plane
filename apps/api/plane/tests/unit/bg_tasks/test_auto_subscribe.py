@@ -206,3 +206,21 @@ def test_self_unassign_is_not_resubscribed_by_edit_trigger(scope):
 def test_self_unassign_with_setting_off_behaves_as_today(scope):
     _assign(scope, before=[scope["actor"]], after=[], notify=True)
     assert _subscribed(scope, scope["actor"])
+
+
+def test_unchanged_description_mention_does_not_resubscribe(scope):
+    html = {"description_html": _mention(scope["teammate"])}
+    _notify(scope, "issue.activity.updated", requested=html, current=html)
+    assert not _subscribed(scope, scope["teammate"])
+
+
+def test_unchanged_comment_mention_does_not_resubscribe(scope):
+    mention = _mention(scope["teammate"])
+    activity = {
+        "issue_comment": str(uuid.uuid4()),
+        "new_value": mention + "<p>edited</p>",
+        "old_value": mention,
+        "issue_detail": {"id": str(scope["issue"].id)},
+    }
+    _notify(scope, "comment.activity.updated", activities=[activity])
+    assert not _subscribed(scope, scope["teammate"])

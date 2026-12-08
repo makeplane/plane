@@ -263,12 +263,10 @@ def notifications(
             removed_mention = get_removed_mentions(requested_instance=requested_data, current_instance=current_instance)
 
             comment_mentions = []
-            all_comment_mentions = []
 
-            # Get New Subscribers from the mentions of the newer instance
-            requested_mentions = extract_mentions(issue_instance=requested_data)
+            # only newly mentioned users, so an unsubscribe sticks while the mention stays in the text
             mention_subscribers = extract_mentions_as_subscribers(
-                project_id=project_id, issue_id=issue_id, mentions=requested_mentions
+                project_id=project_id, issue_id=issue_id, mentions=new_mentions
             )
 
             for issue_activity in issue_activities_created:
@@ -277,8 +275,6 @@ def notifications(
                 issue_comment_old_value = issue_activity.get("old_value")
                 if issue_comment is not None:
                     # TODO: Maybe save the comment mentions, so that in future, we can filter out the issues based on comment mentions as well.
-
-                    all_comment_mentions = all_comment_mentions + extract_comment_mentions(issue_comment_new_value)
 
                     new_comment_mentions = get_new_comment_mentions(
                         old_value=issue_comment_old_value,
@@ -290,7 +286,7 @@ def notifications(
                     ]
 
             comment_mention_subscribers = extract_mentions_as_subscribers(
-                project_id=project_id, issue_id=issue_id, mentions=all_comment_mentions
+                project_id=project_id, issue_id=issue_id, mentions=comment_mentions
             )
             """
             We will not send subscription activity notification to the below mentioned user sets
