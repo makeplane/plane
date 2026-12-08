@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 import type { TPageTree } from "@plane/utils";
 // plane web hooks
 import type { EPageStoreType } from "@/hooks/store";
+import { usePageStore } from "@/hooks/store";
 // local imports
 import { PageListBlock } from "./block";
 
@@ -24,8 +25,12 @@ export const PageListTreeNode = observer(function PageListTreeNode(props: Props)
   const { pageId, childIdsByParentId, depth, storeType } = props;
   // states
   const [isExpanded, setIsExpanded] = useState(false);
+  // store hooks
+  const { filters } = usePageStore(storeType);
   // derived values
   const childIds = childIdsByParentId[pageId] ?? [];
+  // while searching, open every branch so matching subpages are not hidden under a collapsed row
+  const showChildren = isExpanded || filters.searchQuery.trim() !== "";
 
   return (
     <>
@@ -34,10 +39,10 @@ export const PageListTreeNode = observer(function PageListTreeNode(props: Props)
         storeType={storeType}
         depth={depth}
         subpageCount={childIds.length}
-        isExpanded={isExpanded}
+        isExpanded={showChildren}
         onToggleExpanded={() => setIsExpanded((prev) => !prev)}
       />
-      {isExpanded &&
+      {showChildren &&
         childIds.map((childId) => (
           <PageListTreeNode
             key={childId}
