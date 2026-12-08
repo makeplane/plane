@@ -94,10 +94,6 @@ def extract_mentions_as_subscribers(project_id, issue_id, mentions):
             not IssueSubscriber.objects.filter(
                 issue_id=issue_id, subscriber_id=mention_id, project_id=project_id
             ).exists()
-            and not IssueAssignee.objects.filter(
-                project_id=project_id, issue_id=issue_id, assignee_id=mention_id
-            ).exists()
-            and not Issue.objects.filter(project_id=project_id, pk=issue_id, created_by_id=mention_id).exists()
             and ProjectMember.objects.filter(project_id=project_id, member_id=mention_id, is_active=True).exists()
             and (preference is None or preference.auto_subscribe_mention)
         ):

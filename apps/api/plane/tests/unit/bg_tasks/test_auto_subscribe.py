@@ -16,6 +16,7 @@ from plane.bgtasks.notification_task import notifications
 from plane.db.models import (
     Issue,
     IssueActivity,
+    IssueAssignee,
     IssueSubscriber,
     Project,
     ProjectMember,
@@ -224,3 +225,29 @@ def test_unchanged_comment_mention_does_not_resubscribe(scope):
     }
     _notify(scope, "comment.activity.updated", activities=[activity])
     assert not _subscribed(scope, scope["teammate"])
+
+
+def test_mentioned_creator_subscribed_even_with_create_off(scope):
+    Issue.objects.filter(pk=scope["issue"].pk).update(created_by=scope["teammate"])
+    _prefs(scope["teammate"], auto_subscribe_create=False)
+    _notify(
+        scope,
+        "issue.activity.updated",
+        requested={"description_html": _mention(scope["teammate"])},
+        current={"description_html": ""},
+    )
+    assert _subscribed(scope, scope["teammate"])
+
+
+def test_mentioned_assignee_subscribed_even_with_assign_off(scope):
+    IssueAssignee.objects.create(
+        issue=scope["issue"], assignee=scope["teammate"], project=scope["project"], workspace=scope["workspace"]
+    )
+    _prefs(scope["teammate"], auto_subscribe_assign=False)
+    _notify(
+        scope,
+        "issue.activity.updated",
+        requested={"description_html": _mention(scope["teammate"])},
+        current={"description_html": ""},
+    )
+    assert _subscribed(scope, scope["teammate"])
