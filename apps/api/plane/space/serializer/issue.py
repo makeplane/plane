@@ -422,6 +422,17 @@ class IssueVoteSerializer(BaseSerializer):
         read_only_fields = fields
 
 
+class IssueVoteListPublicSerializer(BaseSerializer):
+    """Vote list for the public board, in the shape of the issue detail's ``vote_items``."""
+
+    actor_details = UserLiteSerializer(read_only=True, source="actor")
+
+    class Meta:
+        model = IssueVote
+        fields = ["issue", "vote", "workspace", "project", "actor", "actor_details"]
+        read_only_fields = fields
+
+
 class IssuePublicSerializer(BaseSerializer):
     reactions = IssueReactionSerializer(read_only=True, many=True, source="issue_reactions")
     votes = IssueVoteSerializer(read_only=True, many=True)

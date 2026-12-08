@@ -38,6 +38,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from .base import BaseAPIView, BaseViewSet
 
 # fetch the space app grouper function separately
+from plane.space.serializer.issue import IssueVoteListPublicSerializer
 from plane.space.utils.grouper import (
     issue_group_values,
     issue_on_results,
@@ -269,6 +270,8 @@ class IssueCommentPublicViewSet(BaseViewSet):
                     .filter(project_id=project_deploy_board.project_id)
                     .filter(issue_id=self.kwargs.get("issue_id"))
                     .filter(access="EXTERNAL")
+                    # Only comments on work items the board shows (not draft, archived or triage).
+                    .filter(issue__in=Issue.issue_objects.filter(project_id=project_deploy_board.project_id))
                     .select_related("project")
                     .select_related("workspace")
                     .select_related("issue")
@@ -509,6 +512,7 @@ class CommentReactionPublicViewSet(BaseViewSet):
                     # through the public board, matching create()'s
                     # _comment_in_board_scope check.
                     .filter(comment__access="EXTERNAL")
+                    .filter(comment__issue__in=Issue.issue_objects.filter(project_id=project_deploy_board.project_id))
                     .order_by("-created_at")
                     .distinct()
                 )
@@ -604,15 +608,22 @@ class IssueVotePublicViewSet(BaseViewSet):
     model = IssueVote
     serializer_class = IssueVoteSerializer
 
+    def get_serializer_class(self):
+        if self.action == "list":
+            return IssueVoteListPublicSerializer
+        return IssueVoteSerializer
+
     def get_queryset(self):
         try:
-            project_deploy_board = DeployBoard.objects.get(
-                workspace__slug=self.kwargs.get("anchor"), entity_name="project"
-            )
-            if project_deploy_board.is_votes_enabled:
+            project_deploy_board = DeployBoard.objects.get(anchor=self.kwargs.get("anchor"), entity_name="project")
+            # Only issues the board shows (not draft, archived or triage).
+            if project_deploy_board.is_votes_enabled and _issue_in_board_scope(
+                self.kwargs.get("issue_id"), project_deploy_board
+            ):
                 return (
                     super()
                     .get_queryset()
+                    .select_related("actor")
                     .filter(issue_id=self.kwargs.get("issue_id"))
                     .filter(workspace_id=project_deploy_board.workspace_id)
                     .filter(project_id=project_deploy_board.project_id)

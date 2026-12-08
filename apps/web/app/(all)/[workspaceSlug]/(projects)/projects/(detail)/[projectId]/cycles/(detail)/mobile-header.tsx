@@ -148,7 +148,7 @@ export const CycleIssuesMobileHeader = observer(function CycleIssuesMobileHeader
         <button
           type="button"
           onClick={() => setAnalyticsModal(true)}
-          className="flex flex-grow justify-center border-l border-subtle text-body-xs-regular text-secondary"
+          className="flex flex-grow items-center justify-center border-l border-subtle text-body-xs-regular text-secondary"
         >
           {t("common.analytics")}
         </button>

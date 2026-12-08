@@ -20,9 +20,10 @@ export const getFileExtension = (filename: string) => filename.slice(((filename.
 export const getFileName = (fileName: string) => {
   const dotIndex = fileName.lastIndexOf(".");
 
-  const nameWithoutExtension = fileName.substring(0, dotIndex);
+  // no extension ("README") or a dotfile (".env"): there is nothing to strip
+  if (dotIndex <= 0) return fileName;
 
-  return nameWithoutExtension;
+  return fileName.substring(0, dotIndex);
 };
 
 export const convertBytesToSize = (bytes: number) => {
