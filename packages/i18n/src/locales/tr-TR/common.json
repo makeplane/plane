@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "Bahsedildiğimde",
   "auto_subscribe_mention_description": "Birinin sizden @ ile bahsettiği iş öğelerine abone olun",
   "auto_unsubscribe_unassign": "Atamam kaldırıldığında abonelikten çık",
-  "auto_unsubscribe_unassign_description": "Atamanız kaldırıldığında iş öğesinin aboneliğinden çıkın; manuel olarak abone olduysanız abonelik korunur",
+  "auto_unsubscribe_unassign_description": "Atamanız kaldırıldığında iş öğesinin aboneliğinden çıkın; manuel olarak abone olduysanız abonelik korunur. Bu ayardan önce oluşturulan abonelikler otomatik kabul edilir ve atama kaldırıldığında, manuel olarak abone olmuş olsanız bile kaldırılabilir",
   "old_password": "Eski şifre",
   "general_settings": "Genel ayarlar",
   "sign_out": "Çıkış yap",

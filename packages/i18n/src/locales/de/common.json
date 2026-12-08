@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "Wenn ich erwähnt werde",
   "auto_subscribe_mention_description": "Arbeitselemente abonnieren, in denen Sie jemand mit @ erwähnt",
   "auto_unsubscribe_unassign": "Abo beenden, wenn meine Zuweisung entfernt wird",
-  "auto_unsubscribe_unassign_description": "Abo eines Arbeitselements beenden, wenn Sie nicht mehr zugewiesen sind, außer Sie haben es manuell abonniert",
+  "auto_unsubscribe_unassign_description": "Abo eines Arbeitselements beenden, wenn Sie nicht mehr zugewiesen sind, außer Sie haben es manuell abonniert. Abonnements, die vor dieser Einstellung erstellt wurden, gelten als automatisch und können bei Entzug der Zuweisung entfernt werden, auch wenn Sie sie manuell abonniert haben",
   "old_password": "Altes Passwort",
   "general_settings": "Allgemeine Einstellungen",
   "sign_out": "Abmelden",

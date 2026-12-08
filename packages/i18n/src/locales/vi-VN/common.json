@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "Khi tôi được đề cập",
   "auto_subscribe_mention_description": "Đăng ký các mục công việc mà ai đó đề cập đến bạn bằng @",
   "auto_unsubscribe_unassign": "Hủy đăng ký khi tôi bị gỡ khỏi người phụ trách",
-  "auto_unsubscribe_unassign_description": "Hủy đăng ký mục công việc khi bạn bị gỡ khỏi người phụ trách, trừ khi bạn đã đăng ký thủ công",
+  "auto_unsubscribe_unassign_description": "Hủy đăng ký mục công việc khi bạn bị gỡ khỏi người phụ trách, trừ khi bạn đã đăng ký thủ công. Các đăng ký được tạo trước khi có cài đặt này được coi là tự động và có thể bị xóa khi bạn bị gỡ phân công, ngay cả khi bạn đã đăng ký thủ công",
   "old_password": "Mật khẩu cũ",
   "general_settings": "Cài đặt chung",
   "sign_out": "Đăng xuất",

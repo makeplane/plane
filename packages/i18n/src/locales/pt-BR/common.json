@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "Quando alguém me menciona",
   "auto_subscribe_mention_description": "Inscrever-se nos itens de trabalho em que alguém menciona você com @",
   "auto_unsubscribe_unassign": "Cancelar inscrição quando a atribuição for removida",
-  "auto_unsubscribe_unassign_description": "Cancelar a inscrição em um item de trabalho quando ele deixar de estar atribuído a você, a menos que você tenha se inscrito manualmente",
+  "auto_unsubscribe_unassign_description": "Cancelar a inscrição em um item de trabalho quando ele deixar de estar atribuído a você, a menos que você tenha se inscrito manualmente. Inscrições criadas antes desta configuração são consideradas automáticas e podem ser removidas ao cancelar a atribuição, mesmo que você tenha se inscrito manualmente",
   "old_password": "Senha antiga",
   "general_settings": "Configurações gerais",
   "sign_out": "Sair",

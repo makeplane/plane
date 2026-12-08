@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "Lorsqu’on me mentionne",
   "auto_subscribe_mention_description": "S’abonner aux éléments de travail dans lesquels quelqu’un vous mentionne avec @",
   "auto_unsubscribe_unassign": "Se désabonner lorsqu’on me désassigne",
-  "auto_unsubscribe_unassign_description": "Se désabonner d’un élément de travail lorsqu’il ne vous est plus assigné, sauf en cas d’abonnement manuel",
+  "auto_unsubscribe_unassign_description": "Se désabonner d’un élément de travail lorsqu’il ne vous est plus assigné, sauf en cas d’abonnement manuel. Les abonnements créés avant l’ajout de ce paramètre sont considérés comme automatiques et peuvent être supprimés lors de la désassignation, même si vous vous êtes abonné manuellement",
   "old_password": "Ancien mot de passe",
   "general_settings": "Paramètres généraux",
   "sign_out": "Se déconnecter",

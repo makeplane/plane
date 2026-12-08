@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "Când cineva mă menționează",
   "auto_subscribe_mention_description": "Abonare la activitățile în care cineva vă menționează cu @",
   "auto_unsubscribe_unassign": "Dezabonare când atribuirea mea este eliminată",
-  "auto_unsubscribe_unassign_description": "Dezabonare de la o activitate când nu vă mai este atribuită, cu excepția cazului în care v-ați abonat manual",
+  "auto_unsubscribe_unassign_description": "Dezabonare de la o activitate când nu vă mai este atribuită, cu excepția cazului în care v-ați abonat manual. Abonamentele create înainte de această setare sunt considerate automate și pot fi eliminate la anularea atribuirii, chiar dacă v-ați abonat manual",
   "old_password": "Parolă veche",
   "general_settings": "Setări generale",
   "sign_out": "Deconectează-te",

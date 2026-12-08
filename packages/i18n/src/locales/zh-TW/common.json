@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "當我被提及時",
   "auto_subscribe_mention_description": "訂閱有人透過 @ 提及您的工作事項",
   "auto_unsubscribe_unassign": "取消指派時取消訂閱",
-  "auto_unsubscribe_unassign_description": "當您不再被指派時取消訂閱該工作事項，除非您是手動訂閱的",
+  "auto_unsubscribe_unassign_description": "當您不再被指派時取消訂閱該工作事項，除非您是手動訂閱的。在此設定推出前建立的訂閱會被視為自動訂閱，取消指派時即使您是手動訂閱的也可能被移除",
   "old_password": "舊密碼",
   "general_settings": "一般設定",
   "sign_out": "登出",

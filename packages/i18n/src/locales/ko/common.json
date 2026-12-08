@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "멘션될 때",
   "auto_subscribe_mention_description": "누군가 나를 @멘션한 작업 항목을 구독합니다",
   "auto_unsubscribe_unassign": "담당자에서 제외되면 구독 취소",
-  "auto_unsubscribe_unassign_description": "담당자에서 제외되면 작업 항목 구독을 취소합니다. 단, 수동으로 구독한 경우는 제외합니다",
+  "auto_unsubscribe_unassign_description": "담당자에서 제외되면 작업 항목 구독을 취소합니다. 단, 수동으로 구독한 경우는 제외합니다. 이 설정이 추가되기 전에 생성된 구독은 자동 구독으로 간주되어, 수동으로 구독했더라도 담당자에서 제외 시 제거될 수 있습니다",
   "old_password": "기존 비밀번호",
   "general_settings": "일반 설정",
   "sign_out": "로그아웃",

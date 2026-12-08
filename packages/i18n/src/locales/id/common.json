@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "Saat saya disebut",
   "auto_subscribe_mention_description": "Berlangganan item kerja tempat seseorang menyebut Anda dengan @",
   "auto_unsubscribe_unassign": "Berhenti berlangganan saat penugasan saya dihapus",
-  "auto_unsubscribe_unassign_description": "Berhenti berlangganan item kerja saat Anda tidak lagi ditugaskan, kecuali Anda berlangganan secara manual",
+  "auto_unsubscribe_unassign_description": "Berhenti berlangganan item kerja saat Anda tidak lagi ditugaskan, kecuali Anda berlangganan secara manual. Langganan yang dibuat sebelum pengaturan ini ada dianggap otomatis dan dapat dihapus saat penugasan dicabut, meskipun Anda berlangganan secara manual",
   "old_password": "Kata sandi lama",
   "general_settings": "Pengaturan umum",
   "sign_out": "Keluar",

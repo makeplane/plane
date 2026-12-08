@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "Gdy ktoś mnie wspomni",
   "auto_subscribe_mention_description": "Subskrybowanie elementów pracy, w których ktoś wspomni mnie przez @",
   "auto_unsubscribe_unassign": "Anuluj subskrypcję po usunięciu przypisania",
-  "auto_unsubscribe_unassign_description": "Anulowanie subskrypcji elementu pracy po usunięciu mnie z przypisanych, chyba że subskrypcja została włączona ręcznie",
+  "auto_unsubscribe_unassign_description": "Anulowanie subskrypcji elementu pracy po usunięciu mnie z przypisanych, chyba że subskrypcja została włączona ręcznie. Subskrypcje utworzone przed wprowadzeniem tego ustawienia są traktowane jako automatyczne i mogą zostać usunięte po odebraniu przypisania, nawet jeśli zostały włączone ręcznie",
   "old_password": "Stare hasło",
   "general_settings": "Ustawienia ogólne",
   "sign_out": "Wyloguj się",

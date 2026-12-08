@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "当我被提及时",
   "auto_subscribe_mention_description": "订阅有人通过 @ 提及您的工作项",
   "auto_unsubscribe_unassign": "取消分配时取消订阅",
-  "auto_unsubscribe_unassign_description": "当您不再是负责人时取消订阅该工作项，除非您是手动订阅的",
+  "auto_unsubscribe_unassign_description": "当您不再是负责人时取消订阅该工作项，除非您是手动订阅的。在此设置推出前创建的订阅被视为自动订阅，取消指派时即使您是手动订阅的也可能被移除",
   "old_password": "旧密码",
   "general_settings": "常规设置",
   "sign_out": "退出登录",

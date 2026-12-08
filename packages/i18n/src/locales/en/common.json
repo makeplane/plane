@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "When I'm mentioned",
   "auto_subscribe_mention_description": "Follow work items where someone @-mentions you",
   "auto_unsubscribe_unassign": "Unsubscribe when I'm unassigned",
-  "auto_unsubscribe_unassign_description": "Stop following a work item when you are removed as an assignee, unless you subscribed manually",
+  "auto_unsubscribe_unassign_description": "Stop following a work item when you are removed as an assignee, unless you subscribed manually. Subscriptions created before this setting existed are treated as automatic and may be removed on unassignment, even if you subscribed manually",
   "old_password": "Old password",
   "general_settings": "General settings",
   "sign_out": "Sign out",

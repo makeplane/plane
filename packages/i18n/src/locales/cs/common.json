@@ -131,7 +131,7 @@
   "auto_subscribe_mention": "Když mě někdo zmíní",
   "auto_subscribe_mention_description": "Odebírat pracovní položky, ve kterých vás někdo zmíní pomocí @",
   "auto_unsubscribe_unassign": "Zrušit odběr po zrušení přiřazení",
-  "auto_unsubscribe_unassign_description": "Přestat odebírat pracovní položku, když vám už není přiřazena, pokud jste odběr nezapnuli ručně",
+  "auto_unsubscribe_unassign_description": "Přestat odebírat pracovní položku, když vám už není přiřazena, pokud jste odběr nezapnuli ručně. Odběry vytvořené před zavedením tohoto nastavení se považují za automatické a mohou být odstraněny při odebrání přiřazení, i když jste odběr zapnuli ručně",
   "old_password": "Staré heslo",
   "general_settings": "Obecná nastavení",
   "sign_out": "Odhlásit se",
