@@ -67,6 +67,8 @@ export function InstanceSetupForm() {
   const [isPasswordInputFocused, setIsPasswordInputFocused] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRetryPasswordInputFocused, setIsRetryPasswordInputFocused] = useState(false);
+  // the inline error is about the rejected value, so hide it once that field is edited
+  const [isFieldErrorDismissed, setIsFieldErrorDismissed] = useState(false);
 
   const handleShowPassword = (key: keyof typeof showPassword) =>
     setShowPassword((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -85,6 +87,7 @@ export function InstanceSetupForm() {
 
   // derived values
   const errorData = useMemo(() => getSetupFormError(errorCode), [errorCode]);
+  const fieldError = isFieldErrorDismissed ? undefined : errorData.field;
 
   const isButtonDisabled = useMemo(
     () =>
@@ -178,13 +181,16 @@ export function InstanceSetupForm() {
               type="email"
               placeholder="name@company.com"
               value={formData.email}
-              onChange={(e) => handleFormChange("email", e.target.value)}
-              aria-invalid={errorData.field === "email"}
+              onChange={(e) => {
+                handleFormChange("email", e.target.value);
+                if (errorData.field === "email") setIsFieldErrorDismissed(true);
+              }}
+              aria-invalid={fieldError === "email"}
               autoComplete="off"
               orientation="vertical"
               label="Email"
               required
-              error={errorData.field === "email" ? errorData.message : undefined}
+              error={fieldError === "email" ? errorData.message : undefined}
             />
 
             <InputField
@@ -214,15 +220,18 @@ export function InstanceSetupForm() {
                 type={showPassword.password ? "text" : "password"}
                 placeholder="New password"
                 value={formData.password}
-                onChange={(e) => handleFormChange("password", e.target.value)}
-                aria-invalid={errorData.field === "password"}
+                onChange={(e) => {
+                  handleFormChange("password", e.target.value);
+                  if (errorData.field === "password") setIsFieldErrorDismissed(true);
+                }}
+                aria-invalid={fieldError === "password"}
                 onFocus={() => setIsPasswordInputFocused(true)}
                 onBlur={() => setIsPasswordInputFocused(false)}
                 autoComplete="new-password"
                 orientation="vertical"
                 label="Set a password"
                 required
-                error={errorData.field === "password" ? errorData.message : undefined}
+                error={fieldError === "password" ? errorData.message : undefined}
                 endIcon={
                   <IconButton
                     type="button"

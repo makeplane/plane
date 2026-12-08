@@ -26,6 +26,9 @@ export const getSetupFormError = (errorCode: string | undefined): TSetupFormErro
   switch (errorCode) {
     case EAdminAuthErrorCodes.INVALID_ADMIN_EMAIL:
       return { field: "email", message: "Please enter a valid email address." };
+    // a regular user already has this email; signing in isn't possible before setup, so ask for another email
+    case EAdminAuthErrorCodes.ADMIN_USER_ALREADY_EXIST:
+      return { field: "email", message: "A user with this email already exists. Please use a different email." };
     case EAuthErrorCodes.PASSWORD_TOO_WEAK:
       return { field: "password", message: "Password is too weak. Please choose a stronger password." };
     case EAuthErrorCodes.INSTANCE_NOT_CONFIGURED:

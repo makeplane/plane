@@ -34,10 +34,11 @@ describe("getSetupFormError", () => {
     expect(getSetupFormError(code)).toEqual({ field: "banner", message });
   });
 
-  it("shows admin user already exists (5180) in the banner with a sign-in link", () => {
-    const error = getSetupFormError("5180");
-    expect(error.field).toBe("banner");
-    expect(error.message).toBeTruthy();
+  it("asks for a different email when a user already has it (5180)", () => {
+    expect(getSetupFormError("5180")).toEqual({
+      field: "email",
+      message: "A user with this email already exists. Please use a different email.",
+    });
   });
 
   it.each(["9999", "INVALID_ADMIN_EMAIL"])("falls back to a generic banner for unknown code %j", (code) => {
