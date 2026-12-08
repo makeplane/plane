@@ -27,6 +27,7 @@ def url(workspace, create_user):
         ("page.HTML", "text/html", ".html files aren't supported."),
         ("notes.txt", "", "This file type isn't supported."),
         ("README", "", "This file type isn't supported."),
+        ("report.doc", "application/x-cfb", "This file type isn't supported."),
     ],
 )
 def test_unsupported_type_names_the_extension(session_client, url, name, content_type, rejected):
