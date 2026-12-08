@@ -7,6 +7,7 @@ import logging
 import os
 import uuid
 from io import BytesIO
+from urllib.parse import parse_qs, urlparse
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -104,8 +105,8 @@ class Adapter:
             {"key": "ENABLE_SIGNUP", "default": os.environ.get("ENABLE_SIGNUP", "1")}
         ])
 
-        # Check if sign up is disabled and invite is present or not
-        if ENABLE_SIGNUP == "0" and not WorkspaceMemberInvite.objects.filter(email=email).exists():
+        # With sign up disabled only an invitee can sign up, and only by proving the address is theirs
+        if ENABLE_SIGNUP == "0" and not self.__is_proven_invitee(email):
             self.logger.warning("Sign up is disabled and invite is not present")
             # Raise exception
             raise AuthenticationException(
@@ -115,6 +116,19 @@ class Adapter:
             )
 
         return True
+
+    def __is_proven_invitee(self, email):
+        """Whether the email has a pending invitation and the sign-up proves the mailbox is the invitee's.
+
+        A magic code or OAuth sign-up proves it. A password sign-up does not, so it must carry the
+        invite link's token, which reaches the form as next_path.
+        """
+        invites = WorkspaceMemberInvite.objects.filter(email=email)
+        if self.user_data.get("user", {}).get("is_password_autoset"):
+            return invites.exists()
+        next_path = self.request.POST.get("next_path") or ""
+        token = parse_qs(urlparse(next_path).query).get("token", [""])[0]
+        return bool(token) and invites.filter(token=token).exists()
 
     def get_avatar_download_headers(self):
         return {}
