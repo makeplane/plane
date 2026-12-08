@@ -47,9 +47,10 @@ Create a pull request using the repo's PR template, a Plane work item ID as the 
 
 Upload images and videos with the GitHub CLI's `--attach` flag (gh 2.99.0 or later; uploading needs push access to the repo). It uploads to `github.com/user-attachments/assets/...`, and those links follow the repo's visibility, so don't host screenshots in gists or on external image hosts.
 
-- Keep the body file and the media in one directory and run gh from there, referencing each file by its name, e.g. `![After: error toast](./after.png)`. gh uploads every `--attach` file and rewrites the matching reference to the uploaded URL. (gh 2.99 resolves paths against the working directory; later versions also try the body file's directory.) Attached files that the body doesn't reference are appended at the end.
+- Keep the body file and the media in one directory inside the checkout (don't commit them) and run gh from there (from a directory outside the checkout, pass `--repo` and `--head` so gh can find the repo and branch), referencing each file by its name, e.g. `![After: error toast](./after.png)`. gh uploads every `--attach` file and rewrites the matching reference to the uploaded URL. (gh 2.99 resolves paths against the working directory; later versions also try the body file's directory.) Attached files that the body doesn't reference are appended at the end.
 - Write descriptive alt text in the Markdown reference: a reference already in the body keeps its own alt text. Alt text after `#` (`--attach './after.png#Error toast after the fix'`) only applies to files gh appends.
 - Example: `gh pr create --title "..." --body-file body.md --attach ./before.png --attach ./after.png`
+- If an upload fails, gh still creates or updates the PR with the files that succeeded, prints its URL and exits non-zero. Don't run `gh pr create` again: attach the missing file to the existing PR as described below.
 - To add screenshots to an existing PR, don't pass a body you wrote from scratch: `--body-file` replaces the whole description.
   - To append them at the end, leave out the body flag: `gh pr edit <number> --attach ./before.png --attach ./after.png`
   - To place them inline, start from the current body: `gh pr view <number> --json body --jq .body > body.md`, add the references to `body.md`, then `gh pr edit <number> --body-file body.md --attach ./after.png`
