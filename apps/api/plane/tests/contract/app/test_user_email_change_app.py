@@ -2,17 +2,19 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
 from django.core.cache import cache
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
 from plane.authentication.rate_limit import AuthenticationThrottle
-from plane.db.models import User
+from plane.db.models import Session, User
 
 NEW_EMAIL = "changed@plane.so"
 CODES_PER_TARGET = 5
@@ -165,3 +167,26 @@ class TestUserEmailChangeVerification:
         response = request_from_new_account(CODES_PER_TARGET)
         assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
         assert mock_email_tasks.call_count == CODES_PER_TARGET
+
+
+@pytest.mark.contract
+class TestUserEmailChangeEndsSessions:
+    """Changing the email signs the user out everywhere, not only in the session that made the change."""
+
+    @pytest.mark.django_db
+    def test_email_change_deletes_all_user_sessions(self, session_client, create_user, mock_email_tasks):
+        expires = timezone.now() + timedelta(days=1)
+        other_user = User.objects.create(email="bystander@plane.so", username="bystander")
+        Session.objects.create(
+            session_key="own-other-device", session_data="", expire_date=expires, user_id=str(create_user.id)
+        )
+        Session.objects.create(
+            session_key="bystander-device", session_data="", expire_date=expires, user_id=str(other_user.id)
+        )
+
+        code = _generate_code(session_client, mock_email_tasks)
+        response = session_client.patch(reverse("user-email-update"), {"email": NEW_EMAIL, "code": code}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        assert not Session.objects.filter(user_id=str(create_user.id)).exists()
+        assert Session.objects.filter(session_key="bystander-device").exists()

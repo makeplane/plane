@@ -267,7 +267,17 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
                         ProjectMember.objects.create(
                             project_id=serializer.instance.id,
                             member_id=serializer.instance.project_lead_id,
-                            role=20,
+                            # A workspace guest can only be a project guest, as when added as a member.
+                            role=(
+                                ROLE.GUEST.value
+                                if WorkspaceMember.objects.filter(
+                                    workspace=workspace,
+                                    member_id=serializer.instance.project_lead_id,
+                                    role=ROLE.GUEST.value,
+                                    is_active=True,
+                                ).exists()
+                                else ROLE.ADMIN.value
+                            ),
                         )
 
                     State.objects.bulk_create(

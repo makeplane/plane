@@ -270,6 +270,8 @@ class IssueCommentPublicViewSet(BaseViewSet):
                     .filter(project_id=project_deploy_board.project_id)
                     .filter(issue_id=self.kwargs.get("issue_id"))
                     .filter(access="EXTERNAL")
+                    # Only comments on work items the board shows (not draft, archived or triage).
+                    .filter(issue__in=Issue.issue_objects.filter(project_id=project_deploy_board.project_id))
                     .select_related("project")
                     .select_related("workspace")
                     .select_related("issue")
@@ -510,6 +512,7 @@ class CommentReactionPublicViewSet(BaseViewSet):
                     # through the public board, matching create()'s
                     # _comment_in_board_scope check.
                     .filter(comment__access="EXTERNAL")
+                    .filter(comment__issue__in=Issue.issue_objects.filter(project_id=project_deploy_board.project_id))
                     .order_by("-created_at")
                     .distinct()
                 )
