@@ -188,6 +188,21 @@ def create_mention_notification(project, notification_comment, issue, actor_id, 
     )
 
 
+AUTO_SUBSCRIBE_MAPPER = {
+    "issue.activity.created": "auto_subscribe_create",
+    "intake.activity.created": "auto_subscribe_create",
+    "comment.activity.created": "auto_subscribe_comment",
+    "comment.activity.updated": "auto_subscribe_comment",
+    "comment.activity.deleted": "auto_subscribe_comment",
+}
+
+
+def actor_auto_subscribes(actor_id, type):
+    preference = UserNotificationPreference.objects.filter(user_id=actor_id).first()
+    # no preference row subscribe as before
+    return preference is None or getattr(preference, AUTO_SUBSCRIBE_MAPPER.get(type, "auto_subscribe_edit"))
+
+
 @shared_task
 def notifications(
     type,
@@ -290,7 +305,7 @@ def notifications(
 
             issue = Issue.objects.filter(pk=issue_id).first()
 
-            if subscriber:
+            if subscriber and actor_auto_subscribes(actor_id, type):
                 # add the user to issue subscriber
                 try:
                     _ = IssueSubscriber.objects.get_or_create(
