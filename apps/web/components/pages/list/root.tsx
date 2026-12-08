@@ -13,7 +13,7 @@ import { ListLayout } from "@/components/core/list";
 import type { EPageStoreType } from "@/hooks/store";
 import { usePageStore } from "@/hooks/store";
 // local imports
-import { PageListBlock } from "./block";
+import { PageListTreeNode } from "./tree-node";
 
 type TPagesListRoot = {
   pageType: TPageNavigationTabs;
@@ -23,15 +23,21 @@ type TPagesListRoot = {
 export const PagesListRoot = observer(function PagesListRoot(props: TPagesListRoot) {
   const { pageType, storeType } = props;
   // store hooks
-  const { getCurrentProjectFilteredPageIdsByTab } = usePageStore(storeType);
+  const { getCurrentProjectFilteredPageTreeByTab } = usePageStore(storeType);
   // derived values
-  const filteredPageIds = getCurrentProjectFilteredPageIdsByTab(pageType);
+  const pageTree = getCurrentProjectFilteredPageTreeByTab(pageType);
 
-  if (!filteredPageIds) return <></>;
+  if (!pageTree) return <></>;
   return (
     <ListLayout>
-      {filteredPageIds.map((pageId) => (
-        <PageListBlock key={pageId} pageId={pageId} storeType={storeType} />
+      {pageTree.rootIds.map((pageId) => (
+        <PageListTreeNode
+          key={pageId}
+          pageId={pageId}
+          childIdsByParentId={pageTree.childIdsByParentId}
+          depth={0}
+          storeType={storeType}
+        />
       ))}
     </ListLayout>
   );

@@ -4,12 +4,15 @@
  * See the LICENSE file for details.
  */
 
-import { isValidElement, useMemo, useState } from "react";
+import { isValidElement, useCallback, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import {
+  AddOutline,
   ArchiveOutline,
   CopyOutline,
+  CornerLeftUpOutline,
+  CornerRightDownOutline,
   DeleteOutline,
   ExportOutline,
   GlobeOutline,
@@ -30,12 +33,16 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { ContextMenu, getRenderableItems, resolveItemVariant } from "@plane/blocks/context-menu";
+import { setToast } from "@plane/blocks/toast";
 // components
 import { DeletePageModal } from "@/components/pages/modals/delete-page-modal";
+import { MovePageUnderModal } from "@/components/pages/modals/move-page-under-modal";
 // hooks
+import { useAppRouter } from "@/hooks/use-app-router";
 import { usePageOperations } from "@/hooks/use-page-operations";
 // plane web hooks
 import type { EPageStoreType } from "@/hooks/store";
+import { usePageStore } from "@/hooks/store";
 import { usePageFlag } from "@/hooks/use-page-flag";
 // store types
 import type { TPageInstance } from "@/store/pages/base-page";
@@ -53,7 +60,10 @@ export type TPageActions =
   | "delete"
   | "version-history"
   | "export"
-  | "move";
+  | "move"
+  | "add-subpage"
+  | "move-under"
+  | "move-to-top-level";
 
 type Props = {
   extraOptions?: (TContextMenuItem & { key: TPageActions })[];
@@ -69,7 +79,13 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { t } = useTranslation();
   // states
   const [deletePageModal, setDeletePageModal] = useState(false);
-  const [movePageModal, setMovePageModal] = useState(false);
+  // the cross-project move dialog is not part of this edition; only the setter is wired
+  const [, setMovePageModal] = useState(false);
+  const [movePageUnderModal, setMovePageUnderModal] = useState(false);
+  // router
+  const router = useAppRouter();
+  // store hooks
+  const { createPage, canCurrentUserCreatePage } = usePageStore(storeType);
   // params
   const { workspaceSlug } = useParams();
   // page flag
@@ -85,6 +101,8 @@ export const PageActions = observer(function PageActions(props: Props) {
     access,
     archived_at,
     is_locked,
+    parent,
+    canCurrentUserEditPage,
     canCurrentUserArchivePage,
     canCurrentUserChangeAccess,
     canCurrentUserDeletePage,
@@ -92,10 +110,60 @@ export const PageActions = observer(function PageActions(props: Props) {
     canCurrentUserLockPage,
     canCurrentUserMovePage,
   } = page;
+  // moving changes the page itself, so it follows the same rules as editing it
+  const canChangeParent = canCurrentUserEditPage && !archived_at && !is_locked;
+  const handleSetParent = useCallback(
+    async (parentId: string | null) => {
+      try {
+        await page.setParent(parentId);
+      } catch (error) {
+        const message = (error as { error?: string } | undefined)?.error;
+        setToast({ type: "error", title: "Error!", message: message || "Page could not be moved. Please try again." });
+      }
+    },
+    [page]
+  );
   // menu items
   const MENU_ITEMS = useMemo(
     function MENU_ITEMS() {
       const menuItems: (TContextMenuItem & { key: TPageActions })[] = [
+        {
+          key: "add-subpage",
+          action: async () => {
+            if (!page.id) return;
+            try {
+              // a subpage starts with its parent's access so a private page's subpage stays private
+              const subpage = await createPage({ parent: page.id, access });
+              if (subpage?.id) router.push(`/${workspaceSlug}/projects/${page.project_ids?.[0]}/pages/${subpage.id}`);
+            } catch (error) {
+              const message = (error as { error?: string } | undefined)?.error;
+              setToast({
+                type: "error",
+                title: "Error!",
+                message: message || "Subpage could not be created. Please try again.",
+              });
+            }
+          },
+          title: "Add subpage",
+          icon: AddOutline,
+          shouldRender: canCurrentUserCreatePage && canCurrentUserEditPage && !archived_at,
+        },
+        {
+          key: "move-under",
+          action: () => setMovePageUnderModal(true),
+          title: "Move under page",
+          icon: CornerRightDownOutline,
+          shouldRender: canChangeParent,
+        },
+        {
+          key: "move-to-top-level",
+          action: () => {
+            handleSetParent(null);
+          },
+          title: "Move to top level",
+          icon: CornerLeftUpOutline,
+          shouldRender: canChangeParent && !!parent,
+        },
         {
           key: "toggle-lock",
           action: () => {
@@ -170,6 +238,15 @@ export const PageActions = observer(function PageActions(props: Props) {
     },
     [
       extraOptions,
+      page,
+      createPage,
+      canCurrentUserCreatePage,
+      canCurrentUserEditPage,
+      canChangeParent,
+      handleSetParent,
+      parent,
+      router,
+      workspaceSlug,
       is_locked,
       canCurrentUserLockPage,
       access,
@@ -197,6 +274,12 @@ export const PageActions = observer(function PageActions(props: Props) {
       <DeletePageModal
         isOpen={deletePageModal}
         onClose={() => setDeletePageModal(false)}
+        page={page}
+        storeType={storeType}
+      />
+      <MovePageUnderModal
+        isOpen={movePageUnderModal}
+        onClose={() => setMovePageUnderModal(false)}
         page={page}
         storeType={storeType}
       />
