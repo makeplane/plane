@@ -23,6 +23,7 @@ from unittest import mock
 from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -33,6 +34,8 @@ from plane.db.models import (
     Issue,
     IssueComment,
     IssueReaction,
+    IntakeIssue,
+    IssueVote,
     Project,
     ProjectMember,
     State,
@@ -412,6 +415,44 @@ class TestSpacesBoardObjectScope:
         )
 
     @pytest.mark.django_db
+    def test_vote_list_resolves_board_by_anchor(self, session_client, board, workspace, create_user):
+        IssueVote.objects.create(
+            issue=board["issue"], actor=create_user, vote=1, project=board["project"], workspace=workspace
+        )
+
+        response = session_client.get(votes_url(board["anchor"], board["issue"].id))
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.data) == 1
+        # Same shape as the issue detail's vote_items, which the Spaces store replaces with this list.
+        assert str(response.data[0]["actor_details"]["id"]) == str(create_user.id)
+
+        # The workspace slug is not an anchor.
+        response = session_client.get(votes_url(workspace.slug, board["issue"].id))
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == []
+
+    @pytest.mark.django_db
+    def test_vote_list_hides_issues_the_board_does_not_show(self, session_client, board, workspace, create_user):
+        IssueVote.objects.create(
+            issue=board["issue"], actor=create_user, vote=1, project=board["project"], workspace=workspace
+        )
+        Issue.objects.filter(pk=board["issue"].pk).update(archived_at=timezone.now())
+
+        response = session_client.get(votes_url(board["anchor"], board["issue"].id))
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == []
+
+    @pytest.mark.django_db
+    def test_members_need_a_project_board(self, session_client, board, workspace):
+        page_board = DeployBoard.objects.create(
+            entity_name="page", entity_identifier=uuid4(), project=board["project"], workspace=workspace
+        )
+
+        assert session_client.get(f"/api/public/anchor/{board['anchor']}/members/").status_code == status.HTTP_200_OK
+        response = session_client.get(f"/api/public/anchor/{page_board.anchor}/members/")
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    @pytest.mark.django_db
     def test_can_vote_on_issue_in_board_project(self, session_client, board):
         response = session_client.post(
             votes_url(board["anchor"], board["issue"].id),
@@ -659,3 +700,64 @@ class TestSpacesBoardCommentWritableFields:
         assert comment.actor_id == create_user.id
         assert comment.access == "EXTERNAL"
         assert comment.parent_id is None
+
+
+@pytest.mark.contract
+class TestSpacesBoardHiddenReads:
+    """Intake submissions are readable only by their author, and comments only on work items the board shows."""
+
+    @pytest.fixture
+    def intake_issue(self, db, workspace, board, create_user):
+        issue = Issue.objects.create(
+            name="Private intake submission", workspace=workspace, project=board["project"], created_by=create_user
+        )
+        intake_issue = IntakeIssue.objects.create(
+            intake=board["intake"], issue=issue, project=board["project"], workspace=workspace, status=-2
+        )
+        # save() resets created_by outside a request, so set the author directly.
+        IntakeIssue.objects.filter(pk=intake_issue.pk).update(created_by=create_user)
+        return intake_issue
+
+    @pytest.mark.django_db
+    def test_intake_list_hides_other_users_submissions(self, attacker_client, board, intake_issue):
+        response = attacker_client.get(intake_issues_url(board["anchor"], board["intake"].id))
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == []
+
+    @pytest.mark.django_db
+    def test_intake_list_shows_own_submissions(self, session_client, board, intake_issue):
+        response = session_client.get(intake_issues_url(board["anchor"], board["intake"].id))
+        assert response.status_code == status.HTTP_200_OK
+        assert [str(row["id"]) for row in response.data] == [str(intake_issue.issue_id)]
+
+    @pytest.mark.django_db
+    def test_intake_list_rejects_an_intake_the_board_does_not_publish(self, session_client, board, workspace):
+        other_intake = Intake.objects.create(name="Second Intake", project=board["project"], workspace=workspace)
+        response = session_client.get(intake_issues_url(board["anchor"], other_intake.id))
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    @pytest.mark.django_db
+    def test_intake_retrieve_hides_other_users_submissions(self, attacker_client, board, intake_issue):
+        response = attacker_client.get(f"{intake_issues_url(board['anchor'], board['intake'].id)}{intake_issue.id}/")
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    @pytest.mark.django_db
+    def test_comments_hidden_on_issue_the_board_does_not_show(self, board):
+        Issue.objects.filter(pk=board["issue"].pk).update(archived_at=timezone.now())
+        response = APIClient().get(comments_url(board["anchor"], board["issue"].id))
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == []
+
+    @pytest.mark.django_db
+    def test_comment_reactions_hidden_on_issue_the_board_does_not_show(self, session_client, board, create_user):
+        CommentReaction.objects.create(
+            comment=board["comment"],
+            project=board["project"],
+            workspace=board["project"].workspace,
+            actor=create_user,
+            reaction="+1",
+        )
+        url = comment_reactions_url(board["anchor"], board["comment"].id)
+        assert len(session_client.get(url).data) == 1
+        Issue.objects.filter(pk=board["issue"].pk).update(archived_at=timezone.now())
+        assert session_client.get(url).data == []

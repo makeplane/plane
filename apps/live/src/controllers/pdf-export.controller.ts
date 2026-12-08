@@ -6,8 +6,9 @@
 
 import type { Request, Response } from "express";
 import { Effect, Schema, Cause } from "effect";
-import { Controller, Post } from "@plane/decorators";
+import { Controller, Middleware, Post } from "@plane/decorators";
 import { logger } from "@plane/logger";
+import { requireAuth, requireWorkspaceMembership } from "@/lib/auth-middleware";
 import { AppError } from "@/lib/errors";
 import { PdfExportRequestBody, PdfValidationError, PdfAuthenticationError } from "@/schema/pdf-export";
 import { PdfExportService, exportToPdf } from "@/services/pdf-export";
@@ -92,6 +93,8 @@ export class PdfExportController {
   }
 
   @Post("/")
+  @Middleware(requireAuth)
+  @Middleware(requireWorkspaceMembership)
   async exportToPdf(req: Request, res: Response) {
     const requestId = crypto.randomUUID();
 
