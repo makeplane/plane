@@ -461,6 +461,9 @@ def track_assignees(
                 epoch=epoch,
             )
         )
+        # manual subscriptions are kept
+        if UserNotificationPreference.objects.filter(user=assignee, auto_unsubscribe_unassign=True).exists():
+            IssueSubscriber.objects.filter(issue_id=issue_id, subscriber=assignee, is_manual=False).delete()
 
 
 def track_estimate_points(

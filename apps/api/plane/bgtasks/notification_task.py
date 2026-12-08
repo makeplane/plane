@@ -199,10 +199,17 @@ AUTO_SUBSCRIBE_MAPPER = {
 }
 
 
-def actor_auto_subscribes(actor_id, type):
+def actor_auto_subscribes(actor_id, type, activities):
     preference = UserNotificationPreference.objects.filter(user_id=actor_id).first()
     # no preference row subscribe as before
-    return preference is None or getattr(preference, AUTO_SUBSCRIBE_MAPPER.get(type, "auto_subscribe_edit"))
+    if preference is None:
+        return True
+    # unassigning yourself is also an edit, which must not undo the unsubscribe-on-unassign
+    if preference.auto_unsubscribe_unassign and any(
+        activity.get("field") == "assignees" and activity.get("old_identifier") == actor_id for activity in activities
+    ):
+        return False
+    return getattr(preference, AUTO_SUBSCRIBE_MAPPER.get(type, "auto_subscribe_edit"))
 
 
 @shared_task
@@ -307,7 +314,7 @@ def notifications(
 
             issue = Issue.objects.filter(pk=issue_id).first()
 
-            if subscriber and actor_auto_subscribes(actor_id, type):
+            if subscriber and actor_auto_subscribes(actor_id, type, issue_activities_created):
                 # add the user to issue subscriber
                 try:
                     _ = IssueSubscriber.objects.get_or_create(

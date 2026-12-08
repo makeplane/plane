@@ -6,6 +6,7 @@
 
 import json
 import uuid
+from unittest import mock
 
 import pytest
 from django.utils import timezone
@@ -60,15 +61,30 @@ def _mention(user):
     return f'<mention-component entity_name="user_mention" entity_identifier="{user.id}"></mention-component>'
 
 
-def _assign(scope, before, after):
-    issue_activity(
-        type="issue.activity.updated",
-        requested_data=json.dumps({"assignee_ids": [str(user.id) for user in after]}),
-        current_instance=json.dumps({"assignee_ids": [str(user.id) for user in before]}),
-        issue_id=str(scope["issue"].id),
-        actor_id=str(scope["actor"].id),
-        project_id=str(scope["project"].id),
-        epoch=int(timezone.now().timestamp()),
+def _assign(scope, before, after, notify=False):
+    # notify=True also runs the notifications task synchronously, like the app does after an update
+    with mock.patch(
+        "plane.bgtasks.issue_activities_task.notifications.delay", side_effect=lambda **kw: notifications(**kw)
+    ):
+        issue_activity(
+            type="issue.activity.updated",
+            requested_data=json.dumps({"assignee_ids": [str(user.id) for user in after]}),
+            current_instance=json.dumps({"assignee_ids": [str(user.id) for user in before]}),
+            issue_id=str(scope["issue"].id),
+            actor_id=str(scope["actor"].id),
+            project_id=str(scope["project"].id),
+            epoch=int(timezone.now().timestamp()),
+            notification=notify,
+        )
+
+
+def _subscribe(scope, user, is_manual=False):
+    IssueSubscriber.objects.create(
+        issue=scope["issue"],
+        project=scope["project"],
+        workspace=scope["workspace"],
+        subscriber=user,
+        is_manual=is_manual,
     )
 
 
@@ -158,3 +174,35 @@ def test_new_assignee_not_subscribed_when_off_but_activity_recorded(scope):
     assert IssueActivity.objects.filter(
         issue=scope["issue"], field="assignees", new_identifier=scope["teammate"].id
     ).exists()
+
+
+def test_unassigned_user_unsubscribed_when_on(scope):
+    _prefs(scope["teammate"], auto_unsubscribe_unassign=True)
+    _subscribe(scope, scope["teammate"])
+    _assign(scope, before=[scope["teammate"]], after=[])
+    assert not _subscribed(scope, scope["teammate"])
+
+
+def test_unassign_keeps_subscription_by_default(scope):
+    _subscribe(scope, scope["teammate"])
+    _assign(scope, before=[scope["teammate"]], after=[])
+    assert _subscribed(scope, scope["teammate"])
+
+
+def test_unassign_keeps_manual_subscription(scope):
+    _prefs(scope["teammate"], auto_unsubscribe_unassign=True)
+    _subscribe(scope, scope["teammate"], is_manual=True)
+    _assign(scope, before=[scope["teammate"]], after=[])
+    assert _subscribed(scope, scope["teammate"])
+
+
+def test_self_unassign_is_not_resubscribed_by_edit_trigger(scope):
+    _prefs(scope["actor"], auto_unsubscribe_unassign=True)
+    _subscribe(scope, scope["actor"])
+    _assign(scope, before=[scope["actor"]], after=[], notify=True)
+    assert not _subscribed(scope, scope["actor"])
+
+
+def test_self_unassign_with_setting_off_behaves_as_today(scope):
+    _assign(scope, before=[scope["actor"]], after=[], notify=True)
+    assert _subscribed(scope, scope["actor"])

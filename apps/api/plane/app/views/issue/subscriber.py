@@ -46,6 +46,7 @@ class IssueSubscriberViewSet(BaseViewSet):
         serializer.save(
             project_id=self.kwargs.get("project_id"),
             issue_id=self.kwargs.get("issue_id"),
+            is_manual=True,
         )
 
     def initial(self, request, *args, **kwargs):
@@ -101,7 +102,7 @@ class IssueSubscriberViewSet(BaseViewSet):
             )
 
         subscriber = IssueSubscriber.objects.create(
-            issue_id=issue_id, subscriber_id=request.user.id, project_id=project_id
+            issue_id=issue_id, subscriber_id=request.user.id, project_id=project_id, is_manual=True
         )
         serializer = IssueSubscriberSerializer(subscriber)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
