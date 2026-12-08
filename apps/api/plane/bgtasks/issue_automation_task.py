@@ -9,14 +9,14 @@ from datetime import timedelta
 
 # Third party imports
 from celery import shared_task
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 
 # Django imports
 from django.utils import timezone
 
 # Module imports
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.db.models import IntakeIssue, Issue, Project, State
+from plane.db.models import CycleIssue, IntakeIssue, Issue, ModuleIssue, Project, State
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.exception_logger import log_exception
 
@@ -29,6 +29,33 @@ def archive_and_close_old_issues():
     close_old_issues()
 
 
+def stale_issues(project_id, months, state_groups):
+    now = timezone.now()
+    in_running_cycle = CycleIssue.objects.filter(issue=OuterRef("pk"), cycle__deleted_at__isnull=True).exclude(
+        cycle__end_date__lt=now
+    )
+    in_open_module = ModuleIssue.objects.filter(issue=OuterRef("pk"), module__deleted_at__isnull=True).exclude(
+        module__target_date__lt=now
+    )
+    return (
+        Issue.issue_objects.filter(
+            project=project_id,
+            archived_at__isnull=True,
+            updated_at__lte=now - timedelta(days=months * 30),
+            state__group__in=state_groups,
+        )
+        .exclude(Exists(in_running_cycle))
+        .exclude(Exists(in_open_module))
+        .filter(
+            Q(issue_intake__status=1)
+            | Q(issue_intake__status=-1)
+            | Q(issue_intake__status=2)
+            | Q(issue_intake__isnull=True)
+        )
+        .distinct()
+    )
+
+
 def archive_old_issues():
     try:
         # Get all the projects whose archive_in is greater than 0
@@ -38,24 +65,7 @@ def archive_old_issues():
             project_id = project.id
             archive_in = project.archive_in
 
-            # Get all the issues whose updated_at in less that the archive_in month
-            issues = Issue.issue_objects.filter(
-                Q(
-                    project=project_id,
-                    archived_at__isnull=True,
-                    updated_at__lte=(timezone.now() - timedelta(days=archive_in * 30)),
-                    state__group__in=["completed", "cancelled"],
-                ),
-                Q(issue_cycle__isnull=True)
-                | (Q(issue_cycle__cycle__end_date__lt=timezone.now()) & Q(issue_cycle__isnull=False)),
-                Q(issue_module__isnull=True)
-                | (Q(issue_module__module__target_date__lt=timezone.now()) & Q(issue_module__isnull=False)),
-            ).filter(
-                Q(issue_intake__status=1)
-                | Q(issue_intake__status=-1)
-                | Q(issue_intake__status=2)
-                | Q(issue_intake__isnull=True)
-            )
+            issues = stale_issues(project_id, archive_in, ["completed", "cancelled"])
 
             # Check if Issues
             if issues:
@@ -99,31 +109,15 @@ def close_old_issues():
             project_id = project.id
             close_in = project.close_in
 
-            # Get all the issues whose updated_at in less that the close_in month
-            issues = Issue.issue_objects.filter(
-                Q(
-                    project=project_id,
-                    archived_at__isnull=True,
-                    updated_at__lte=(timezone.now() - timedelta(days=close_in * 30)),
-                    state__group__in=["backlog", "unstarted", "started"],
-                ),
-                Q(issue_cycle__isnull=True)
-                | (Q(issue_cycle__cycle__end_date__lt=timezone.now()) & Q(issue_cycle__isnull=False)),
-                Q(issue_module__isnull=True)
-                | (Q(issue_module__module__target_date__lt=timezone.now()) & Q(issue_module__isnull=False)),
-            ).filter(
-                Q(issue_intake__status=1)
-                | Q(issue_intake__status=-1)
-                | Q(issue_intake__status=2)
-                | Q(issue_intake__isnull=True)
-            )
+            issues = stale_issues(project_id, close_in, ["backlog", "unstarted", "started"])
 
             # Check if Issues
             if issues:
-                if project.default_state is None:
-                    close_state = State.objects.filter(group="cancelled").first()
-                else:
-                    close_state = project.default_state
+                close_state = project.default_state
+                if close_state is None or close_state.project_id != project_id or close_state.deleted_at is not None:
+                    close_state = State.objects.filter(project_id=project_id, group="cancelled").first()
+                if close_state is None:
+                    continue
 
                 issues_to_update = []
                 for issue in issues:
