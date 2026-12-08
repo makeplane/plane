@@ -75,7 +75,6 @@ def unarchive_archive_page_and_descendants(page_id, archived_at):
         cursor.execute(sql, [page_id, archived_at])
 
 
-
 def get_page_ancestor_ids(page_id):
     """Return the ids of page_id and every page above it in the tree."""
     sql = """
@@ -123,6 +122,7 @@ def validate_page_parent(parent_id, slug, project_id, user, page=None):
     if page is not None and page.id in get_page_ancestor_ids(parent.id):
         return "A page cannot be moved under itself or one of its subpages"
     return None
+
 
 class PageViewSet(BaseViewSet):
     serializer_class = PageSerializer
