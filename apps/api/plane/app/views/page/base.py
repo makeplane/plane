@@ -4,6 +4,7 @@
 
 # Python imports
 import json
+import uuid
 from datetime import datetime
 from django.core.serializers.json import DjangoJSONEncoder
 
@@ -59,11 +60,11 @@ from plane.app.permissions import ProjectPagePermission
 
 
 def unarchive_archive_page_and_descendants(page_id, archived_at):
-    # Your SQL query
+    # UNION (not UNION ALL) so a cycle left in old data cannot make the CTE loop forever
     sql = """
     WITH RECURSIVE descendants AS (
         SELECT id FROM pages WHERE id = %s
-        UNION ALL
+        UNION
         SELECT pages.id FROM pages, descendants WHERE pages.parent_id = descendants.id
     )
     UPDATE pages SET archived_at = %s WHERE id IN (SELECT id FROM descendants);
@@ -72,6 +73,55 @@ def unarchive_archive_page_and_descendants(page_id, archived_at):
     # Execute the SQL query
     with connection.cursor() as cursor:
         cursor.execute(sql, [page_id, archived_at])
+
+
+def get_page_ancestor_ids(page_id):
+    """Return the ids of page_id and every page above it in the tree."""
+    sql = """
+    WITH RECURSIVE ancestors AS (
+        SELECT id, parent_id FROM pages WHERE id = %s
+        UNION
+        SELECT pages.id, pages.parent_id FROM pages JOIN ancestors ON pages.id = ancestors.parent_id
+    )
+    SELECT id FROM ancestors;
+    """
+    with connection.cursor() as cursor:
+        cursor.execute(sql, [str(page_id)])
+        return {row[0] for row in cursor.fetchall()}
+
+
+def validate_page_parent(parent_id, slug, project_id, user, page=None):
+    """
+    Return an error message when parent_id cannot be the parent of page, else None.
+
+    The parent must be a live page of the same project that the user can see, must not
+    be archived, and must not be page itself or one of its descendants (no cycles).
+    A private page of someone else gets the same answer as a missing one so the
+    endpoint does not reveal that it exists.
+    """
+    if parent_id is None:
+        return None
+    not_found = "Parent page not found in this project"
+    try:
+        parent_uuid = uuid.UUID(str(parent_id))
+    except ValueError:
+        return not_found
+
+    parent = Page.objects.filter(
+        pk=parent_uuid,
+        workspace__slug=slug,
+        project_pages__project_id=project_id,
+        project_pages__deleted_at__isnull=True,
+    ).first()
+    if parent is None:
+        return not_found
+    if parent.access == Page.PRIVATE_ACCESS and parent.owned_by_id != user.id:
+        return not_found
+    if parent.archived_at is not None:
+        return "A subpage cannot be added to an archived page"
+    if page is not None and page.id in get_page_ancestor_ids(parent.id):
+        return "A page cannot be moved under itself or one of its subpages"
+    return None
 
 
 class PageViewSet(BaseViewSet):
@@ -96,7 +146,6 @@ class PageViewSet(BaseViewSet):
                 projects__project_projectmember__is_active=True,
                 projects__archived_at__isnull=True,
             )
-            .filter(parent__isnull=True)
             .filter(Q(owned_by=self.request.user) | Q(access=0))
             .prefetch_related("projects")
             .select_related("workspace")
@@ -143,6 +192,10 @@ class PageViewSet(BaseViewSet):
         )
 
     def create(self, request, slug, project_id):
+        parent_error = validate_page_parent(request.data.get("parent"), slug, project_id, request.user)
+        if parent_error:
+            return Response({"error": parent_error}, status=status.HTTP_400_BAD_REQUEST)
+
         serializer = PageSerializer(
             data=request.data,
             context={
@@ -179,14 +232,17 @@ class PageViewSet(BaseViewSet):
             if page.is_locked:
                 return Response({"error": "Page is locked"}, status=status.HTTP_400_BAD_REQUEST)
 
-            parent = request.data.get("parent", None)
-            if parent:
-                _ = Page.objects.get(
-                    pk=parent,
-                    workspace__slug=slug,
-                    projects__id=project_id,
-                    project_pages__deleted_at__isnull=True,
-                )
+            if "parent" in request.data:
+                parent_id = request.data.get("parent")
+                if str(parent_id or "") != str(page.parent_id or ""):
+                    if page.archived_at is not None:
+                        return Response(
+                            {"error": "An archived page cannot be moved"},
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+                    parent_error = validate_page_parent(parent_id, slug, project_id, request.user, page=page)
+                    if parent_error:
+                        return Response({"error": parent_error}, status=status.HTTP_400_BAD_REQUEST)
 
             # Only update access if the page owner is the requesting  user
             if page.access != request.data.get("access", page.access) and page.owned_by_id != request.user.id:
@@ -421,7 +477,6 @@ class PageViewSet(BaseViewSet):
                 projects__project_projectmember__is_active=True,
                 projects__archived_at__isnull=True,
             )
-            .filter(parent__isnull=True)
             .filter(Q(owned_by=request.user) | Q(access=0))
             .annotate(
                 project=Exists(

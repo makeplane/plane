@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { computed, makeObservable } from "mobx";
+import { computed, makeObservable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 // constants
 import { EPageAccess, EUserPermissions } from "@plane/constants";
@@ -47,13 +47,21 @@ export class ProjectPage extends BasePage implements TProjectPage {
         if (!workspaceSlug || !projectId || !page.id) throw new Error("Missing required fields.");
         await projectPageService.unlock(workspaceSlug, projectId, page.id);
       },
+      // the server archives and restores the whole subtree; keep the loaded pages in step
       archive: async () => {
         if (!workspaceSlug || !projectId || !page.id) throw new Error("Missing required fields.");
-        return await projectPageService.archive(workspaceSlug, projectId, page.id);
+        const response = await projectPageService.archive(workspaceSlug, projectId, page.id);
+        store.projectPages.setSubtreeArchivedAt(page.id, response.archived_at);
+        return response;
       },
       restore: async () => {
         if (!workspaceSlug || !projectId || !page.id) throw new Error("Missing required fields.");
         await projectPageService.restore(workspaceSlug, projectId, page.id);
+        store.projectPages.setSubtreeArchivedAt(page.id, null);
+        // restoring a page whose parent is still archived moves it to the top level on the server
+        const instance = store.projectPages.getPageById(page.id);
+        const parent = instance?.parent ? store.projectPages.getPageById(instance.parent) : undefined;
+        if (instance && parent?.archived_at) runInAction(() => (instance.parent = null));
       },
       duplicate: async () => {
         if (!workspaceSlug || !projectId || !page.id) throw new Error("Missing required fields.");

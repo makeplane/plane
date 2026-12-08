@@ -38,6 +38,7 @@ export type TBasePage = TPage & {
   archive: (params: { shouldSync?: boolean; archived_at?: string | null }) => Promise<void>;
   restore: (params: { shouldSync?: boolean }) => Promise<void>;
   updatePageLogo: (value: ChangeHandlerPayload) => Promise<void>;
+  setParent: (parentId: string | null) => Promise<void>;
   addToFavorites: () => Promise<void>;
   removePageFromFavorites: () => Promise<void>;
   duplicate: () => Promise<TPage | undefined>;
@@ -91,6 +92,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
   color: string | undefined;
   label_ids: string[] | undefined;
   owned_by: string | undefined;
+  parent: string | null | undefined;
   access: EPageAccess | undefined;
   is_favorite: boolean;
   is_locked: boolean;
@@ -128,6 +130,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
     this.color = page?.color || undefined;
     this.label_ids = page?.label_ids || undefined;
     this.owned_by = page?.owned_by || undefined;
+    this.parent = page?.parent ?? null;
     this.access = page?.access || EPageAccess.PUBLIC;
     this.is_favorite = page?.is_favorite || false;
     this.is_locked = page?.is_locked || false;
@@ -153,6 +156,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
       color: observable.ref,
       label_ids: observable,
       owned_by: observable.ref,
+      parent: observable.ref,
       access: observable.ref,
       is_favorite: observable.ref,
       is_locked: observable.ref,
@@ -183,6 +187,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
       archive: action,
       restore: action,
       updatePageLogo: action,
+      setParent: action,
       addToFavorites: action,
       removePageFromFavorites: action,
       duplicate: action,
@@ -228,6 +233,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
       color: this.color,
       label_ids: this.label_ids,
       owned_by: this.owned_by,
+      parent: this.parent,
       access: this.access,
       logo_props: this.logo_props,
       is_favorite: this.is_favorite,
@@ -446,6 +452,25 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
       console.error(error);
       runInAction(() => {
         this.archived_at = archivedAtBeforeRestore;
+      });
+      throw error;
+    }
+  };
+
+  /**
+   * @description move the page under another page, or to the top level with null.
+   * Not done through update(), which drops null values and so cannot clear the parent.
+   */
+  setParent = async (parentId: string | null) => {
+    const previousParent = this.parent;
+    runInAction(() => {
+      this.parent = parentId;
+    });
+    try {
+      await this.services.update({ parent: parentId });
+    } catch (error) {
+      runInAction(() => {
+        this.parent = previousParent;
       });
       throw error;
     }
