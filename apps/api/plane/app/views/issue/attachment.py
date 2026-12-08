@@ -132,7 +132,8 @@ class IssueAttachmentV2Endpoint(BaseAPIView):
         size = int(request.data.get("size", settings.FILE_SIZE_LIMIT))
 
         if not type or type not in settings.ATTACHMENT_MIME_TYPES:
-            extension = os.path.splitext(name)[1].lower()
+            # without a type the extension isn't what was rejected, so only name it when a type was sent
+            extension = os.path.splitext(name)[1].lower() if type else ""
             rejected = f"{extension} files aren't supported." if extension else "This file type isn't supported."
             return Response(
                 {

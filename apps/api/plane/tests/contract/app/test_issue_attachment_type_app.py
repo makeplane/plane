@@ -25,7 +25,7 @@ def url(workspace, create_user):
     "name, content_type, rejected",
     [
         ("page.HTML", "text/html", ".html files aren't supported."),
-        ("notes.txt", "", ".txt files aren't supported."),
+        ("notes.txt", "", "This file type isn't supported."),
         ("README", "", "This file type isn't supported."),
     ],
 )
