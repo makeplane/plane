@@ -46,6 +46,7 @@ def _group_ids(results, group):
 
 @pytest.mark.contract
 @pytest.mark.django_db
+@pytest.mark.usefixtures("mock_celery")
 @pytest.mark.parametrize("group_by", ["labels__id", "assignees__id", "issue_module__module_id"])
 class TestIssueListGroupingRemovedLinks:
     def test_issue_with_only_removed_links_is_in_none_group(
