@@ -33,6 +33,7 @@ describe("getFileMetaDataForUpload", () => {
     "noextension",
     "report.constructor",
     "report.__proto__",
+    "txt",
   ])("returns an empty type for signature-less %j", async (name) => {
     const file = new File(["<script>alert(1)</script>"], name, { type: "text/html" });
     expect((await getFileMetaDataForUpload(file)).type).toBe("");

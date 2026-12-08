@@ -100,6 +100,7 @@ const SIGNATURELESS_TEXT_MIME_TYPES = new Map<string, string>([
  * @returns {string} MIME type or empty string if the extension is not a known text format
  */
 const detectTextMimeTypeFromExtension = (filename: string): string => {
+  if (!filename.includes(".")) return "";
   const extension = filename.split(".").pop()?.toLowerCase() ?? "";
   return SIGNATURELESS_TEXT_MIME_TYPES.get(extension) ?? "";
 };
