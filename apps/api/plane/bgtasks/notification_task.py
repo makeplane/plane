@@ -88,6 +88,7 @@ def extract_mentions_as_subscribers(project_id, issue_id, mentions):
     bulk_mention_subscribers = []
 
     for mention_id in mentions:
+        preference = UserNotificationPreference.objects.filter(user_id=mention_id).first()
         # If the particular mention has not already been subscribed to the issue, he must be sent the mentioned notification # noqa: E501
         if (
             not IssueSubscriber.objects.filter(
@@ -98,6 +99,7 @@ def extract_mentions_as_subscribers(project_id, issue_id, mentions):
             ).exists()
             and not Issue.objects.filter(project_id=project_id, pk=issue_id, created_by_id=mention_id).exists()
             and ProjectMember.objects.filter(project_id=project_id, member_id=mention_id, is_active=True).exists()
+            and (preference is None or preference.auto_subscribe_mention)
         ):
             project = Project.objects.get(pk=project_id)
 

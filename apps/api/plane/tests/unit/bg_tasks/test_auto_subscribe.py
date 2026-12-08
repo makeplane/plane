@@ -5,6 +5,7 @@
 """Which of a user's own actions subscribe them to a work item (UserNotificationPreference.auto_subscribe_*)."""
 
 import json
+import uuid
 
 import pytest
 
@@ -90,7 +91,41 @@ def test_actor_follows_item_only_when_its_trigger_is_on(scope, type, field):
     assert _subscribed(scope, scope["actor"])
 
 
-def test_actor_without_preference_row_behaves_as_today(scope):
+def test_actor_without_preference_row_has_default(scope):
     UserNotificationPreference.objects.filter(user=scope["actor"]).delete(soft=False)
     _notify(scope, "issue.activity.updated")
     assert _subscribed(scope, scope["actor"])
+
+
+def test_new_description_mention_subscribes_when_on(scope):
+    _notify(
+        scope,
+        "issue.activity.updated",
+        requested={"description_html": _mention(scope["teammate"])},
+        current={"description_html": ""},
+    )
+    assert _subscribed(scope, scope["teammate"])
+
+
+def test_new_description_mention_skipped_when_off(scope):
+    _prefs(scope["teammate"], auto_subscribe_mention=False)
+    _notify(
+        scope,
+        "issue.activity.updated",
+        requested={"description_html": _mention(scope["teammate"])},
+        current={"description_html": ""},
+    )
+    assert not _subscribed(scope, scope["teammate"])
+
+
+@pytest.mark.parametrize("mention_setting_on", [True, False])
+def test_new_comment_mention_follows_setting(scope, mention_setting_on):
+    _prefs(scope["teammate"], auto_subscribe_mention=mention_setting_on)
+    activity = {
+        "issue_comment": str(uuid.uuid4()),
+        "new_value": _mention(scope["teammate"]),
+        "old_value": None,
+        "issue_detail": {"id": str(scope["issue"].id)},
+    }
+    _notify(scope, "comment.activity.created", activities=[activity])
+    assert _subscribed(scope, scope["teammate"]) is mention_setting_on
