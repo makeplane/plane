@@ -184,10 +184,10 @@ def issue_group_values(
                 ProjectMember.objects.filter(workspace__slug=slug, project_id=project_id, is_active=True).values_list(
                     "member_id", flat=True
                 )
-            )
+            ) + ["None"]
         return list(
             WorkspaceMember.objects.filter(workspace__slug=slug, is_active=True).values_list("member_id", flat=True)
-        )
+        ) + ["None"]
 
     if field == "issue_module__module_id":
         queryset = Module.objects.filter(workspace__slug=slug, project_id__in=project_ids).values_list("id", flat=True)

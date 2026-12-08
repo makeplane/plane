@@ -79,3 +79,16 @@ class TestIssueListGroupingRemovedLinks:
         assert response.status_code == status.HTTP_200_OK, response.data
         sub_groups = response.data["results"][issue.priority]["results"]
         assert _group_ids(sub_groups, "None") == [str(issue.id)]
+
+    def test_issue_with_only_removed_links_is_in_none_group_with_sub_groups(
+        self, session_client, workspace, project, create_user, group_by
+    ):
+        issue = Issue.objects.create(name="Unlinked", project=project, workspace=workspace)
+        link_model, _ = _link(group_by, issue, project, create_user)
+        link_model.all_objects.filter(issue=issue).update(deleted_at=timezone.now())
+        url = ISSUES_URL.format(slug=workspace.slug, project_id=project.id)
+
+        response = session_client.get(url, {"group_by": group_by, "sub_group_by": "priority"})
+        assert response.status_code == status.HTTP_200_OK, response.data
+        sub_groups = response.data["results"]["None"]["results"]
+        assert _group_ids(sub_groups, issue.priority) == [str(issue.id)]
