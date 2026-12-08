@@ -294,8 +294,7 @@ class UserWorkspaceInvitationsViewSet(BaseViewSet):
         # apply. Authorization is the `email=request.user.email` filter in
         # get_queryset() above, as for create() below: callers see only
         # invitations addressed to their own email. Neither action asks for
-        # the emailed invite token, so both require a verified email (or an
-        # instance without SMTP, see can_claim_invites_by_email).
+        # the emailed invite token, so both require a verified email.
         if not can_claim_invites_by_email(request.user):
             return Response([], status=status.HTTP_200_OK)
         return super().list(request)
