@@ -103,8 +103,9 @@ export const QuickAddIssueRoot = observer(function QuickAddIssueRoot(props: TQui
   const onSubmitHandler = async (formData: TIssue) => {
     if (isSubmitting || !workspaceSlug || !projectId) return;
 
-    // the API rejects names over 255 characters; keep the typed title instead of sending it
-    if (formData.name.length > 255) {
+    // the API trims the name and rejects it over 255 characters (code points, not UTF-16 units);
+    // keep the typed title instead of sending it
+    if (Array.from(formData.name.trim()).length > 255) {
       const message = t("title_should_be_less_than_255_characters");
       setError("name", { type: "maxLength", message });
       setToast({ type: "error", title: t("common.error.label"), message });
