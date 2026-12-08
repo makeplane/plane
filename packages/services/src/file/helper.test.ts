@@ -24,13 +24,19 @@ describe("getFileMetaDataForUpload", () => {
     expect((await getFileMetaDataForUpload(file)).type).toBe(expected);
   });
 
-  it.each(["page.html", "icon.svg", "script.js", "feed.xml", "archive.unknown", "noextension"])(
-    "returns an empty type for signature-less %j",
-    async (name) => {
-      const file = new File(["<script>alert(1)</script>"], name, { type: "text/html" });
-      expect((await getFileMetaDataForUpload(file)).type).toBe("");
-    }
-  );
+  it.each([
+    "page.html",
+    "icon.svg",
+    "script.js",
+    "feed.xml",
+    "archive.unknown",
+    "noextension",
+    "report.constructor",
+    "report.__proto__",
+  ])("returns an empty type for signature-less %j", async (name) => {
+    const file = new File(["<script>alert(1)</script>"], name, { type: "text/html" });
+    expect((await getFileMetaDataForUpload(file)).type).toBe("");
+  });
 
   it("prefers the file signature over the extension", async () => {
     const file = new File([PNG_SIGNATURE], "image.txt", { type: "text/plain" });

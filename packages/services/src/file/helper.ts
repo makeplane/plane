@@ -85,14 +85,14 @@ const detectMimeTypeFromSignature = async (file: File): Promise<string> => {
  * Plain-text formats have no file signature, so signature detection can't identify them.
  * Only inert text types are listed here; anything that can carry script (html, svg, js, xml) is left out.
  */
-const SIGNATURELESS_TEXT_MIME_TYPES: Record<string, string> = {
-  txt: "text/plain",
-  log: "text/plain",
-  md: "text/markdown",
-  markdown: "text/markdown",
-  csv: "text/csv",
-  json: "application/json",
-};
+const SIGNATURELESS_TEXT_MIME_TYPES = new Map<string, string>([
+  ["txt", "text/plain"],
+  ["log", "text/plain"],
+  ["md", "text/markdown"],
+  ["markdown", "text/markdown"],
+  ["csv", "text/csv"],
+  ["json", "application/json"],
+]);
 
 /**
  * @description Detect the MIME type of a signature-less text file from its extension
@@ -101,7 +101,7 @@ const SIGNATURELESS_TEXT_MIME_TYPES: Record<string, string> = {
  */
 const detectTextMimeTypeFromExtension = (filename: string): string => {
   const extension = filename.split(".").pop()?.toLowerCase() ?? "";
-  return SIGNATURELESS_TEXT_MIME_TYPES[extension] ?? "";
+  return SIGNATURELESS_TEXT_MIME_TYPES.get(extension) ?? "";
 };
 
 /**
