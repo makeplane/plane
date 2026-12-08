@@ -187,6 +187,12 @@ export interface IUserEmailNotificationSettings {
   comment: boolean;
   mention: boolean;
   issue_completed: boolean;
+  auto_subscribe_create: boolean;
+  auto_subscribe_edit: boolean;
+  auto_subscribe_comment: boolean;
+  auto_subscribe_assign: boolean;
+  auto_subscribe_mention: boolean;
+  auto_unsubscribe_unassign: boolean;
 }
 
 export type TProfileViews = "assigned" | "created" | "subscribed";

@@ -14,6 +14,7 @@ import type { IUserEmailNotificationSettings } from "@plane/types";
 import { Switch } from "@makeplane/propel/components/switch";
 // components
 import { SettingsControlItem } from "@/components/settings/control-item";
+import { SettingsHeading } from "@/components/settings/heading";
 // services
 import { UserService } from "@/services/user.service";
 
@@ -23,6 +24,15 @@ type Props = {
 
 // services
 const userService = new UserService();
+
+const AUTO_SUBSCRIBE_KEYS = [
+  "auto_subscribe_create",
+  "auto_subscribe_edit",
+  "auto_subscribe_comment",
+  "auto_subscribe_assign",
+  "auto_subscribe_mention",
+  "auto_unsubscribe_unassign",
+] as const;
 
 export const NotificationsProfileSettingsForm = observer(function NotificationsProfileSettingsForm(props: Props) {
   const { data } = props;
@@ -167,6 +177,36 @@ export const NotificationsProfileSettingsForm = observer(function NotificationsP
           />
         }
       />
+      <SettingsHeading
+        className="mt-6"
+        variant="h4"
+        title={t("auto_subscribe")}
+        description={t("auto_subscribe_description")}
+      />
+      {AUTO_SUBSCRIBE_KEYS.map((key) => (
+        <SettingsControlItem
+          key={key}
+          title={t(key)}
+          description={t(`${key}_description`)}
+          control={
+            <Controller
+              control={control}
+              name={key}
+              render={({ field: { value, onChange } }) => (
+                <Switch
+                  size="sm"
+                  checked={value}
+                  onCheckedChange={(newValue) => {
+                    onChange(newValue);
+                    void handleSettingChange(key, newValue);
+                  }}
+                  aria-label={t(key)}
+                />
+              )}
+            />
+          }
+        />
+      ))}
     </div>
   );
 });
