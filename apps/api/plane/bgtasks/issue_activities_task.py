@@ -30,6 +30,7 @@ from plane.db.models import (
     Project,
     State,
     User,
+    UserNotificationPreference,
     EstimatePoint,
 )
 from plane.settings.redis import redis_instance
@@ -416,16 +417,18 @@ def track_assignees(
                 epoch=epoch,
             )
         )
-        bulk_subscribers.append(
-            IssueSubscriber(
-                subscriber_id=assignee.id,
-                issue_id=issue_id,
-                workspace_id=workspace_id,
-                project_id=project_id,
-                created_by_id=assignee.id,
-                updated_by_id=assignee.id,
+        preference = UserNotificationPreference.objects.filter(user=assignee).first()
+        if preference is None or preference.auto_subscribe_assign:
+            bulk_subscribers.append(
+                IssueSubscriber(
+                    subscriber_id=assignee.id,
+                    issue_id=issue_id,
+                    workspace_id=workspace_id,
+                    project_id=project_id,
+                    created_by_id=assignee.id,
+                    updated_by_id=assignee.id,
+                )
             )
-        )
 
     # Create assignees subscribers to the issue and ignore if already
     IssueSubscriber.objects.bulk_create(bulk_subscribers, batch_size=10, ignore_conflicts=True)

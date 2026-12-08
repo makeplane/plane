@@ -8,10 +8,13 @@ import json
 import uuid
 
 import pytest
+from django.utils import timezone
 
+from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.notification_task import notifications
 from plane.db.models import (
     Issue,
+    IssueActivity,
     IssueSubscriber,
     Project,
     ProjectMember,
@@ -55,6 +58,18 @@ def _subscribed(scope, user):
 
 def _mention(user):
     return f'<mention-component entity_name="user_mention" entity_identifier="{user.id}"></mention-component>'
+
+
+def _assign(scope, before, after):
+    issue_activity(
+        type="issue.activity.updated",
+        requested_data=json.dumps({"assignee_ids": [str(user.id) for user in after]}),
+        current_instance=json.dumps({"assignee_ids": [str(user.id) for user in before]}),
+        issue_id=str(scope["issue"].id),
+        actor_id=str(scope["actor"].id),
+        project_id=str(scope["project"].id),
+        epoch=int(timezone.now().timestamp()),
+    )
 
 
 def _notify(scope, type, requested=None, current=None, activities=(), actor=None):
@@ -129,3 +144,17 @@ def test_new_comment_mention_follows_setting(scope, mention_setting_on):
     }
     _notify(scope, "comment.activity.created", activities=[activity])
     assert _subscribed(scope, scope["teammate"]) is mention_setting_on
+
+
+def test_new_assignee_subscribed_when_on(scope):
+    _assign(scope, before=[], after=[scope["teammate"]])
+    assert _subscribed(scope, scope["teammate"])
+
+
+def test_new_assignee_not_subscribed_when_off_but_activity_recorded(scope):
+    _prefs(scope["teammate"], auto_subscribe_assign=False)
+    _assign(scope, before=[], after=[scope["teammate"]])
+    assert not _subscribed(scope, scope["teammate"])
+    assert IssueActivity.objects.filter(
+        issue=scope["issue"], field="assignees", new_identifier=scope["teammate"].id
+    ).exists()
