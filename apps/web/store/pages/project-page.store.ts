@@ -10,9 +10,17 @@ import { computedFn } from "mobx-utils";
 // types
 import { EUserPermissions } from "@plane/constants";
 import type { TPage, TPageFilters, TPageNavigationTabs } from "@plane/types";
+import type { TPageTree } from "@plane/utils";
 import { EUserProjectRoles } from "@plane/types";
 // helpers
-import { filterPagesByPageType, getPageName, orderPages, shouldFilterPage } from "@plane/utils";
+import {
+  buildPageTree,
+  filterPagesByPageType,
+  getPageDescendantIds,
+  getPageName,
+  orderPages,
+  shouldFilterPage,
+} from "@plane/utils";
 // plane web constants
 // plane web store
 // services
@@ -46,6 +54,8 @@ export interface IProjectPageStore {
   getCurrentProjectPageIdsByTab: (pageType: TPageNavigationTabs) => string[] | undefined;
   getCurrentProjectPageIds: (projectId: string) => string[];
   getCurrentProjectFilteredPageIdsByTab: (pageType: TPageNavigationTabs) => string[] | undefined;
+  getCurrentProjectFilteredPageTreeByTab: (pageType: TPageNavigationTabs) => TPageTree | undefined;
+  getPageDescendantIds: (pageId: string) => Set<string>;
   getPageById: (pageId: string) => TProjectPage | undefined;
   updateFilters: <T extends keyof TPageFilters>(filterKey: T, filterValue: TPageFilters[T]) => void;
   clearAllFilters: () => void;
@@ -63,6 +73,7 @@ export interface IProjectPageStore {
   ) => Promise<TPage | undefined>;
   createPage: (pageData: Partial<TPage>) => Promise<TPage | undefined>;
   removePage: (params: { pageId: string; shouldSync?: boolean }) => Promise<void>;
+  setSubtreeArchivedAt: (pageId: string, archivedAt: string | null) => void;
   movePage: (workspaceSlug: string, projectId: string, pageId: string, newProjectId: string) => Promise<void>;
 }
 
@@ -98,6 +109,7 @@ export class ProjectPageStore implements IProjectPageStore {
       fetchPageDetails: action,
       createPage: action,
       removePage: action,
+      setSubtreeArchivedAt: action,
       movePage: action,
     });
     this.rootStore = store;
@@ -181,6 +193,38 @@ export class ProjectPageStore implements IProjectPageStore {
 
     return pages ?? undefined;
   });
+
+  /**
+   * @description the filtered pages of the current project grouped into a tree. A page whose
+   * parent is not in the filtered list (hidden, in another tab, or not matching the search)
+   * is shown at the top level.
+   * @param {TPageNavigationTabs} pageType
+   */
+  getCurrentProjectFilteredPageTreeByTab = computedFn((pageType: TPageNavigationTabs) => {
+    const pageIds = this.getCurrentProjectFilteredPageIdsByTab(pageType);
+    if (!pageIds) return undefined;
+    return buildPageTree(pageIds.map((id) => ({ id, parent: this.data[id]?.parent })));
+  });
+
+  /**
+   * @description ids of every loaded page below the given page
+   * @param {string} pageId
+   */
+  getPageDescendantIds = (pageId: string) => getPageDescendantIds(pageId, Object.values(this.data));
+
+  /**
+   * @description mirror the server, which archives or restores a page together with its subpages
+   * @param {string} pageId
+   * @param {string | null} archivedAt
+   */
+  setSubtreeArchivedAt = (pageId: string, archivedAt: string | null) => {
+    runInAction(() => {
+      this.getPageDescendantIds(pageId).forEach((descendantId) => {
+        const descendant = this.data[descendantId];
+        if (descendant) descendant.archived_at = archivedAt;
+      });
+    });
+  };
 
   /**
    * @description get the page store by id
@@ -334,6 +378,10 @@ export class ProjectPageStore implements IProjectPageStore {
 
       await this.service.remove(workspaceSlug, projectId, pageId);
       runInAction(() => {
+        // the server moves the subpages of a deleted page to the top level
+        Object.values(this.data).forEach((page) => {
+          if (page.parent === pageId) page.parent = null;
+        });
         unset(this.data, [pageId]);
         if (this.rootStore.favorite.entityMap[pageId]) this.rootStore.favorite.removeFavoriteFromStore(pageId);
       });

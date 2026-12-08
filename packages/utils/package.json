@@ -17,6 +17,7 @@
     "dev": "tsdown --watch --no-clean",
     "check:lint": "oxlint --max-warnings=38 .",
     "check:types": "tsc --noEmit",
+    "test": "vitest run",
     "check:format": "oxfmt --check .",
     "fix:lint": "oxlint --fix .",
     "fix:format": "oxfmt .",
@@ -53,6 +54,7 @@
     "@types/react": "catalog:",
     "@types/sanitize-html": "catalog:",
     "tsdown": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
