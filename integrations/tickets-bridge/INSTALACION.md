@@ -523,7 +523,56 @@ historial. `./revisar.sh` dice cuáles faltan, sin mostrarlas.
 **Si una clave se filtró:** creá una nueva donde salió (Plane, @BotFather con `/revoke`, Anthropic), cargala con
 `./clave.sh` y borrá la vieja de su origen.
 
+## Prender y apagar el sistema
+
+Todos estos comandos se corren desde la carpeta de la instalación. Si abriste una terminal nueva, primero:
+
+```bash
+cd ~/tickets/integrations/tickets-bridge/servidor
+```
+
+**Se apagó la compu o se cortó la luz.** No hay que hacer nada: al prender, Docker arranca solo y levanta todo. Tarda
+entre 2 y 5 minutos. Para confirmar que volvió:
+
+```bash
+./revisar.sh
+```
+
+Si algo dice `FALTA` o no arrancó solo, levantalo a mano:
+
+```bash
+docker compose up -d
+```
+
+Y esperá a que Plane esté listo (el mismo comando del paso 4):
+
+```bash
+until [ "$(curl -s -o /dev/null -w '%{http_code}' "http://$(grep '^APP_DOMAIN=' .env | cut -d= -f2)/api/instances/")" = 200 ]; do echo "arrancando..."; sleep 15; done; echo "Plane está listo"
+```
+
+**Quiero apagarlo un rato.** No borra datos; queda apagado hasta que lo prendas, aunque se reinicie la compu:
+
+```bash
+docker compose stop
+```
+
+**Prenderlo de nuevo después de apagarlo:**
+
+```bash
+docker compose up -d
+```
+
+**Reiniciar todo** (por ejemplo, si algo quedó trabado):
+
+```bash
+docker compose restart
+```
+
+> **Nunca uses `docker compose down -v`**: borra la base de datos y los archivos adjuntos.
+
 ## Tareas de todos los días
+
+Desde la misma carpeta (`cd ~/tickets/integrations/tickets-bridge/servidor`).
 
 **Cambié `config.yaml` o se sumó una persona.** Hay que correr los dos, en este orden:
 
@@ -549,14 +598,6 @@ sin reiniciar nada.
 ```bash
 ./revisar.sh
 ```
-
-**Quiero frenar todo.** Esto no borra datos:
-
-```bash
-docker compose stop
-```
-
-> **Nunca uses `docker compose down -v`**: borra la base de datos y los archivos adjuntos.
 
 ## Si algo falla
 
@@ -597,3 +638,35 @@ Los archivos de la instalación están en `integrations/tickets-bridge/servidor/
 | `revisar.sh`         | Revisa que todo esté completo y andando              |
 | `backup.sh`          | Hace una copia de seguridad                          |
 | `restaurar.sh`       | Vuelve a una copia                                   |
+
+## En una compu de pruebas (desarrollo)
+
+Para quien programa: el sistema corre por partes, sin compilar la web, y los cambios se ven al guardar. Se levanta en
+tres partes, desde la carpeta del proyecto. Las dos primeras vuelven solas después de reiniciar la compu; la web no.
+
+**1. Plane** (base de datos, API y procesos de fondo, en el puerto 8000):
+
+```bash
+docker compose -f docker-compose-local.yml up -d
+```
+
+**2. El servicio de tickets** (puerto 8090), con la IA de «Pedir solución»:
+
+```bash
+cd integrations/tickets-bridge && docker compose -f docker-compose.yml --profile ia up -d && cd ../..
+```
+
+**3. La web** (puerto 3003). Queda corriendo en esa terminal; se corta con Ctrl + C:
+
+```bash
+pnpm --filter web exec react-router dev --port 3003 --strictPort
+```
+
+La primera vez, antes del paso 3, hay que instalar las dependencias con `pnpm install`. Después se entra a
+`http://localhost:3003`.
+
+Para ver qué está prendido:
+
+```bash
+docker compose -f docker-compose-local.yml ps && docker compose -f integrations/tickets-bridge/docker-compose.yml ps
+```
