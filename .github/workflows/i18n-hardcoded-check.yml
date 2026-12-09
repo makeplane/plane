@@ -14,6 +14,9 @@ on:
       # job on purpose: a job skipped by a condition reports success and would hide an earlier failure.
       - "labeled"
       - "unlabeled"
+    # Not safe as a required status check: a PR outside these paths never starts the workflow, so the
+    # check never reports and the PR waits forever. Before making it required, drop paths and skip the
+    # steps inside the job instead (a skipped step reports success).
     paths:
       - "apps/web/**"
       - "apps/admin/**"
