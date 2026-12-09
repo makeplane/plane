@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="apps/web/app/assets/images/cohete-tienda-negocio.gif" alt="Tienda Negocio" width="140">
+</p>
+
 # Instalación en el servidor
 
 Esta guía deja el sistema andando en una computadora de la oficina, para que el resto entre
