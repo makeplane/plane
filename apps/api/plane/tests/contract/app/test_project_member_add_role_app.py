@@ -11,7 +11,7 @@ the endpoint could change the role of an existing member whose role equals the r
 """
 
 from unittest import mock
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from rest_framework import status
@@ -67,6 +67,20 @@ class TestProjectMemberAddRole:
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert not ProjectMember.objects.filter(project=project, member=guest).exists()
+
+    def test_numeric_member_id_checks_and_adds_the_same_user(self, admin_client, workspace, project):
+        # A JSON number whose digits also read as a UUID: Django would store uuid.UUID(int=number)
+        number = 11111111111141118111111111111111
+        checked = User.objects.create(id=UUID(str(number)), email="checked@plane.so", username="checked")
+        WorkspaceMember.objects.create(workspace=workspace, member=checked, role=20)
+        other = User.objects.create(id=UUID(int=number), email="other@plane.so", username="other")
+        WorkspaceMember.objects.create(workspace=workspace, member=other, role=5)
+
+        response = add(admin_client, project, [{"member_id": number, "role": 20}])
+
+        assert response.status_code in (status.HTTP_200_OK, status.HTTP_201_CREATED), response.data
+        assert ProjectMember.objects.get(project=project, member=checked).role == 20
+        assert not ProjectMember.objects.filter(project=project, member=other).exists()
 
     def test_repeated_member_is_refused(self, admin_client, workspace, project):
         guest = make_user(workspace, ws_role=5)

@@ -145,7 +145,7 @@ class ProjectMemberViewSet(BaseViewSet):
         member_sort_orders = (
             ProjectUserProperty.objects.filter(
                 workspace__slug=slug,
-                user_id__in=[member.get("member_id") for member in members],
+                user_id__in=member_roles,
             )
             .values("user_id")
             .annotate(min_sort_order=Min("sort_order"))
@@ -154,15 +154,14 @@ class ProjectMemberViewSet(BaseViewSet):
         sort_order_map = {str(item["user_id"]): item["min_sort_order"] for item in member_sort_orders}
 
         # Loop through requested members
-        for member in members:
-            member_id = str(uuid.UUID(str(member.get("member_id"))))
+        for member_id, role in member_roles.items():
             # Get the minimum sort_order for this member, or use default
             min_sort_order = sort_order_map.get(member_id)
             # Create a new project member
             bulk_project_members.append(
                 ProjectMember(
-                    member_id=member.get("member_id"),
-                    role=member_roles[member_id],
+                    member_id=member_id,
+                    role=role,
                     project_id=project_id,
                     workspace_id=project.workspace_id,
                 )
@@ -170,7 +169,7 @@ class ProjectMemberViewSet(BaseViewSet):
             # Create a new issue property
             bulk_issue_props.append(
                 ProjectUserProperty(
-                    user_id=member.get("member_id"),
+                    user_id=member_id,
                     project_id=project_id,
                     workspace_id=project.workspace_id,
                     sort_order=(min_sort_order - 10000 if min_sort_order is not None else 65535),
@@ -184,7 +183,7 @@ class ProjectMemberViewSet(BaseViewSet):
 
         project_members = ProjectMember.objects.filter(
             project_id=project_id,
-            member_id__in=[member.get("member_id") for member in members],
+            member_id__in=member_roles,
         )
         # Send emails to notify the users
         [
