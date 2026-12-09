@@ -64,29 +64,39 @@ function report(): void {
 /**
  * Fails only on strings this change adds. All changed files are compared as one set against their
  * versions at the merge base, so a string that only moved between files (rename, extract, flatten)
- * cancels out. Git errors fail open: a CI hiccup must never block a PR.
+ * cancels out. A missing base ref skips the check locally (e.g. origin/preview not fetched) but fails
+ * it in CI, where the checkout always provides the base: there it means the check itself is broken.
+ * Any other error throws, so the check never passes without running.
  */
 function ci(baseRef: string, allowNew: boolean): void {
+  let mergeBase: string;
+  try {
+    mergeBase = git(["merge-base", baseRef, "HEAD"]).trim();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    if (process.env.GITHUB_ACTIONS) {
+      console.log(
+        `::error title=i18n hardcoded strings::Could not find the merge base with ${baseRef}. Check the workflow's checkout fetch-depth and --base.`
+      );
+      process.exit(1);
+    }
+    console.warn(`Skipping hardcoded string check: could not compare against ${baseRef}.`);
+    return;
+  }
+
   let baseHits: Hit[] = [];
   let headHits: Hit[] = [];
   const changed = new Map<string, Set<number>>();
-  try {
-    const mergeBase = git(["merge-base", baseRef, "HEAD"]).trim();
-    // --no-renames lists a rename as delete + add, so both sides are scanned.
-    const entries = git(["diff", "--name-status", "--no-renames", "-z", mergeBase]).split("\0").filter(Boolean);
-    for (let i = 0; i + 1 < entries.length; i += 2) {
-      const [status, file] = [entries[i], entries[i + 1]];
-      if (!isScannedFile(file)) continue;
-      if (status !== "A") baseHits = baseHits.concat(scanSource(file, git(["show", `${mergeBase}:${file}`])));
-      const head = readWorkingFile(file);
-      if (head === null) continue;
-      headHits = headHits.concat(scanSource(file, head));
-      changed.set(file, changedLines(mergeBase, file));
-    }
-  } catch (error) {
-    console.warn(`Skipping hardcoded string check: could not compare against ${baseRef}.`);
-    console.warn(error instanceof Error ? error.message : error);
-    return;
+  // --no-renames lists a rename as delete + add, so both sides are scanned.
+  const entries = git(["diff", "--name-status", "--no-renames", "-z", mergeBase]).split("\0").filter(Boolean);
+  for (let i = 0; i + 1 < entries.length; i += 2) {
+    const [status, file] = [entries[i], entries[i + 1]];
+    if (!isScannedFile(file)) continue;
+    if (status !== "A") baseHits = baseHits.concat(scanSource(file, git(["show", `${mergeBase}:${file}`])));
+    const head = readWorkingFile(file);
+    if (head === null) continue;
+    headHits = headHits.concat(scanSource(file, head));
+    changed.set(file, changedLines(mergeBase, file));
   }
 
   const added = findNewHits(baseHits, headHits, (hit) => changed.get(hit.file)?.has(hit.line) ?? false);
