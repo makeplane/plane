@@ -24,7 +24,7 @@ import httpx
 from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.responses import JSONResponse
 
-from . import guidance
+from . import guidance, session
 from .config import Settings, Solution
 from .home import allowed_origin
 from .triage import ticket_text
@@ -34,8 +34,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("bridge.solution")
 
-# la cookie con la que plane sabe quién está adentro. el navegador la manda también a este puerto
-SESSION_COOKIE = "session-id"
 OWN_SOURCE = "tickets-bridge"
 
 # lo que puede hacer opencode: leer y buscar en la copia del código. gana la última regla que coincide
@@ -219,22 +217,9 @@ class Solver:
             self._opencode = OpenCode(settings.url, self._settings.opencode_password)
         return self._opencode
 
-    def person(self, session: str | None) -> str | None:
-        """quién tocó el botón: se le pregunta a plane con la cookie de su sesión. solo gente del proyecto."""
-        if not session:
-            return None
-        try:
-            with httpx.Client(transport=self._plane_transport, timeout=10.0) as http:
-                response = http.get(
-                    f"{self._settings.plane_base_url}/api/users/me/", headers={"Cookie": f"{SESSION_COOKIE}={session}"}
-                )
-        except httpx.HTTPError:
-            logger.warning("Could not ask Plane who is asking for a solution")
-            return None
-        if response.status_code != 200:
-            return None
-        person = str(response.json().get("id") or "")
-        return person if person in self._get_service().context().people else None
+    def person(self, request: Request) -> str | None:
+        """quién tocó el botón (ver session.py)."""
+        return session.person(self._settings, self._get_service(), request, self._plane_transport)
 
     def status(self, item_id: str) -> Status:
         with self._lock:
@@ -317,17 +302,6 @@ class Solver:
         )
 
 
-def _with_cors(service: TicketService, request: Request, response: JSONResponse) -> JSONResponse:
-    # el ticket está en la página de plane, en otro puerto, y manda la cookie de la sesión
-    origin = allowed_origin(service, request.headers.get("origin"))
-    if origin:
-        response.headers["Access-Control-Allow-Origin"] = origin
-        response.headers["Access-Control-Allow-Credentials"] = "true"
-        response.headers["Vary"] = "Origin"
-    response.headers["Cache-Control"] = "no-store"
-    return response
-
-
 def router(get_service: Callable[[], TicketService], settings: Settings, solver: Solver | None = None) -> APIRouter:
     routes = APIRouter()
     solver = solver or Solver(get_service, settings)
@@ -335,13 +309,15 @@ def router(get_service: Callable[[], TicketService], settings: Settings, solver:
     # la web pregunta si mostrar el botón
     @routes.get("/solucion")
     def enabled(request: Request) -> JSONResponse:
-        return _with_cors(get_service(), request, JSONResponse({"enabled": solver.config() is not None}))
+        return session.with_cors(get_service(), request, JSONResponse({"enabled": solver.config() is not None}))
 
     # cómo va el pedido de un ticket, para que la web sepa cuándo recargar los comentarios
     @routes.get("/solucion/{item_id}")
     def status(item_id: str, request: Request) -> JSONResponse:
         current = solver.status(item_id)
-        return _with_cors(get_service(), request, JSONResponse({"state": current.state, "message": current.message}))
+        return session.with_cors(
+            get_service(), request, JSONResponse({"state": current.state, "message": current.message})
+        )
 
     # sin cuerpo y sin encabezados propios, así el navegador no tiene que preguntar antes de mandarlo
     @routes.post("/solucion/{item_id}")
@@ -349,14 +325,15 @@ def router(get_service: Callable[[], TicketService], settings: Settings, solver:
         service = get_service()
 
         def answer(code: int, message: str, state: str = "error") -> JSONResponse:
-            return _with_cors(service, request, JSONResponse({"state": state, "message": message}, status_code=code))
+            return session.with_cors(
+                service, request, JSONResponse({"state": state, "message": message}, status_code=code)
+            )
 
-        # solo desde la página de plane: así otra página no puede tocar el botón por alguien
         if allowed_origin(service, request.headers.get("origin")) is None:
             return answer(403, "Esto se pide desde el ticket, en Plane.")
         if solver.config() is None:
             return answer(404, "El botón de pedir solución no está activado.")
-        person = solver.person(request.cookies.get(SESSION_COOKIE))
+        person = solver.person(request)
         if person is None:
             return answer(401, "No pude ver quién sos. Volvé a entrar a Plane y probá de nuevo.")
         try:

@@ -184,34 +184,36 @@ además del que ya usa este servicio, y borralo al terminar. Es una página de t
 
 Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
 
-| Función                | Qué hace                                                                                                  | Bloque              | Código                                         |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------- |
-| Aprender               | Si corrigen el equipo o el tipo de 2 tickets con una palabra en común, propone agregarla                  | `learning`          | `bridge/learning.py`                           |
-| Pedir datos            | Si un error llega con poca información, pregunta lo que falta y pone `Faltan datos`                       | `missing_info`      | `bridge/service.py`                            |
-| Ausencias              | Quien está de vacaciones no recibe tickets                                                                | `away` (persona)    | `bridge/assignment.py`                         |
-| Tickets olvidados      | Si nadie lo empieza, pone `Sin atender` y le avisa al responsable; si sigue igual, a todo el equipo       | `reminders`         | `bridge/reminders.py`                          |
-| Repetidos              | Si parece el mismo error que otro de estos días, lo dice y se lo da a la misma persona                    | `duplicates`        | `bridge/similarity.py`                         |
-| Guías                  | Muestra los pasos que escribió el equipo para ese problema, en el chat y en el ticket                     | `guides`            | `bridge/guidance.py`                           |
-| Casos resueltos        | Señala un ticket parecido que ya se resolvió, para ver cómo se hizo                                       | `solved_cases`      | `bridge/guidance.py`                           |
-| Respuesta sugerida     | Con IA: si hay casos parecidos con la solución anotada, escribe en el ticket qué probar y cómo resolverlo | `ai.suggest_reply`  | `bridge/guidance.py`, `bridge/triage.py`       |
-| Resumen semanal        | Publica cuántos entraron y se resolvieron, y compara lo estimado con lo que tardó                         | `weekly_report`     | `bridge/report.py`                             |
-| Tickets de hoy         | Cada mañana le manda a cada persona sus tickets abiertos y por cuál empezar, por Telegram                 | `daily_summary`     | `bridge/daily.py`                              |
-| Tickets que se repiten | Los crea solos cada semana o cada mes. Si el anterior sigue abierto, no crea otro                         | `recurring`         | `bridge/recurring.py`                          |
-| Números                | Una página con totales por semana, área, tipo y tema, en el puerto 8090, `/numeros`                       | `dashboard`         | `bridge/dashboard.py`, `bridge/dashboard.html` |
-| Formulario             | Una página para pedir algo sin entrar a Plane, con capturas y archivos, en el puerto 8090                 | `form`              | `bridge/form.py`, `bridge/form.html`           |
-| ¿No es este?           | Antes de crear un pedido muestra los abiertos que se parecen, para sumarse en vez de repetirlo            | `duplicates`        | `bridge/service.py` (`similar_open`)           |
-| ¿Probaste esto?        | Antes de crear un pedido muestra los pasos de la guía y un caso parecido ya resuelto                      | `guides`            | `bridge/service.py` (`help_before_request`)    |
-| Tipos de pedido        | El formulario pregunta qué tipo de pedido es y muestra las preguntas de ese tipo                          | `form`              | `bridge/form.py`, `bridge/form.html`           |
-| Esperando al cliente   | Con esa etiqueta no hay alertas de olvidado; si la espera se alarga, le recuerda volver a escribir        | `waiting`           | `bridge/reminders.py`                          |
-| ¿Cómo lo resolviste?   | Al cerrarse un ticket le pregunta al responsable cómo lo arregló y lo muestra en los parecidos            | `solved_cases`      | `bridge/service.py` (`_ask_resolution`)        |
-| Mis pedidos            | Quien pidió algo ve cómo van sus pedidos, en el puerto 8090 (`/mispedidos`) o con `/mispedidos`           | `form`              | `bridge/form.py`, `bridge/pagina.html`         |
-| Ayuda                  | Una página con las guías y cómo se resolvieron otros casos, con buscador (`/ayuda`)                       | `form`              | `bridge/form.py`, `bridge/pagina.html`         |
-| Aviso si algo se cae   | Si las revisiones fallan varias veces seguidas, avisa al admin por Telegram, y cuando vuelve              | `health`            | `bridge/jobs.py`                               |
-| Respuestas rápidas     | Textos ya armados que se eligen con un botón arriba del cuadro de comentarios de Plane                    | `quick_replies`     | `bridge/quick_replies.py`                      |
-| Conformidad            | Al resolverse, quien lo pidió dice si quedó bien. Números muestra cuántos quedaron conformes              | (siempre)           | `bridge/feedback.py`, `bridge/feedback.html`   |
-| Tiempo límite          | Cada tarjeta del tablero dice cuánto le queda según su prioridad; naranja si queda poco, roja si se pasó  | `board.limits`      | `bridge/board.py`                              |
-| Tickets quietos        | La tarjeta que lleva días sin ningún cambio se ve apagada y dice hace cuánto                              | `board.still_after` | `bridge/board.py`                              |
-| Pedir solución         | Un botón en el ticket: la IA lee el ticket y el código y deja una propuesta como comentario               | `solution`          | `bridge/solution.py`                           |
+| Función                | Qué hace                                                                                                   | Bloque              | Código                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------- |
+| Aprender               | Si corrigen el equipo o el tipo de 2 tickets con una palabra en común, propone agregarla                   | `learning`          | `bridge/learning.py`                           |
+| Pedir datos            | Si un error llega con poca información, pregunta lo que falta y pone `Faltan datos`                        | `missing_info`      | `bridge/service.py`                            |
+| Ausencias              | Quien está de vacaciones no recibe tickets                                                                 | `away` (persona)    | `bridge/assignment.py`                         |
+| Tickets olvidados      | Si nadie lo empieza, pone `Sin atender` y le avisa al responsable; si sigue igual, a todo el equipo        | `reminders`         | `bridge/reminders.py`                          |
+| Repetidos              | Si parece el mismo error que otro de estos días, lo dice y se lo da a la misma persona                     | `duplicates`        | `bridge/similarity.py`                         |
+| Guías                  | Muestra los pasos que escribió el equipo para ese problema, en el chat y en el ticket                      | `guides`            | `bridge/guidance.py`                           |
+| Casos resueltos        | Señala un ticket parecido que ya se resolvió, para ver cómo se hizo                                        | `solved_cases`      | `bridge/guidance.py`                           |
+| Respuesta sugerida     | Con IA: si hay casos parecidos con la solución anotada, escribe en el ticket qué probar y cómo resolverlo  | `ai.suggest_reply`  | `bridge/guidance.py`, `bridge/triage.py`       |
+| Resumen semanal        | Publica cuántos entraron y se resolvieron, y compara lo estimado con lo que tardó                          | `weekly_report`     | `bridge/report.py`                             |
+| Tickets de hoy         | Cada mañana le manda a cada persona sus tickets abiertos y por cuál empezar, por Telegram                  | `daily_summary`     | `bridge/daily.py`                              |
+| Tickets que se repiten | Los crea solos cada semana o cada mes. Si el anterior sigue abierto, no crea otro                          | `recurring`         | `bridge/recurring.py`                          |
+| Números                | Una página con totales por semana, área, tipo y tema, en el puerto 8090, `/numeros`                        | `dashboard`         | `bridge/dashboard.py`, `bridge/dashboard.html` |
+| Formulario             | Una página para pedir algo sin entrar a Plane, con capturas y archivos, en el puerto 8090                  | `form`              | `bridge/form.py`, `bridge/form.html`           |
+| ¿No es este?           | Antes de crear un pedido muestra los abiertos que se parecen, para sumarse en vez de repetirlo             | `duplicates`        | `bridge/service.py` (`similar_open`)           |
+| ¿Probaste esto?        | Antes de crear un pedido muestra los pasos de la guía y un caso parecido ya resuelto                       | `guides`            | `bridge/service.py` (`help_before_request`)    |
+| Tipos de pedido        | El formulario pregunta qué tipo de pedido es y muestra las preguntas de ese tipo                           | `form`              | `bridge/form.py`, `bridge/form.html`           |
+| Esperando al cliente   | Con esa etiqueta no hay alertas de olvidado; si la espera se alarga, le recuerda volver a escribir         | `waiting`           | `bridge/reminders.py`                          |
+| ¿Cómo lo resolviste?   | Al cerrarse un ticket le pregunta al responsable cómo lo arregló y lo muestra en los parecidos             | `solved_cases`      | `bridge/service.py` (`_ask_resolution`)        |
+| Mis pedidos            | Quien pidió algo ve cómo van sus pedidos, en el puerto 8090 (`/mispedidos`) o con `/mispedidos`            | `form`              | `bridge/form.py`, `bridge/pagina.html`         |
+| Ayuda                  | Una página con las guías y cómo se resolvieron otros casos, con buscador (`/ayuda`)                        | `form`              | `bridge/form.py`, `bridge/pagina.html`         |
+| Aviso si algo se cae   | Si las revisiones fallan varias veces seguidas, avisa al admin por Telegram, y cuando vuelve               | `health`            | `bridge/jobs.py`                               |
+| Respuestas rápidas     | Textos ya armados que se eligen con un botón arriba del cuadro de comentarios de Plane                     | `quick_replies`     | `bridge/quick_replies.py`                      |
+| Conformidad            | Al resolverse, quien lo pidió dice si quedó bien. Números muestra cuántos quedaron conformes               | (siempre)           | `bridge/feedback.py`, `bridge/feedback.html`   |
+| Tiempo límite          | Cada tarjeta del tablero dice cuánto le queda según su prioridad; naranja si queda poco, roja si se pasó   | `board.limits`      | `bridge/board.py`                              |
+| Tickets quietos        | La tarjeta que lleva días sin ningún cambio se ve apagada y dice hace cuánto                               | `board.still_after` | `bridge/board.py`                              |
+| Pedir solución         | Un botón en el ticket: la IA lee el ticket y el código y deja una propuesta como comentario                | `solution`          | `bridge/solution.py`                           |
+| Portadas               | Cada tarjeta del tablero puede tener un color, un degradé o una imagen arriba (menú "⋯" → Cambiar portada) | (siempre)           | `bridge/covers.py`                             |
+| Fondo de pantalla      | Cada persona elige un color, un degradé o una foto suya detrás de todo el sistema; solo lo ve ella         | (siempre)           | `bridge/backgrounds.py`                        |
 
 - **Aceptar una palabra:** la propuesta es un ticket. Pasarlo a un estado terminado la acepta y cancelarlo la
   rechaza. Si te arrepentís, volvé a abrirlo. El cambio vale para los tickets siguientes.

@@ -61,6 +61,23 @@ CREATE TABLE IF NOT EXISTS followers (
     person TEXT NOT NULL,
     PRIMARY KEY (ticket_id, person)
 );
+-- la portada de cada tarjeta del tablero: un color, un degradé o una imagen del ticket
+CREATE TABLE IF NOT EXISTS covers (
+    ticket_id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,            -- color, gradient o image
+    value TEXT NOT NULL,
+    person TEXT NOT NULL,          -- quién la puso
+    updated_at TEXT NOT NULL
+);
+-- el fondo de todo el sistema que eligió cada persona. solo lo ve ella
+CREATE TABLE IF NOT EXISTS backgrounds (
+    person TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,            -- color, gradient o image
+    value TEXT NOT NULL,           -- el color o el degradé; en las fotos, cuándo se subió
+    image BLOB,
+    mime TEXT,
+    updated_at TEXT NOT NULL
+);
 """
 
 
@@ -238,6 +255,51 @@ class Store:
 
     def followed_by(self, person: str) -> set[str]:
         return {row["ticket_id"] for row in self._run("SELECT ticket_id FROM followers WHERE person = ?", person)}
+
+    # -- portadas -------------------------------------------------------------------
+
+    def set_cover(self, ticket_id: str, kind: str, value: str, person: str, when: datetime) -> None:
+        self._run(
+            "INSERT OR REPLACE INTO covers (ticket_id, kind, value, person, updated_at) VALUES (?, ?, ?, ?, ?)",
+            ticket_id,
+            kind,
+            value,
+            person,
+            when,
+        )
+
+    def delete_cover(self, ticket_id: str) -> None:
+        self._run("DELETE FROM covers WHERE ticket_id = ?", ticket_id)
+
+    def covers(self) -> dict[str, dict[str, str]]:
+        rows = self._run("SELECT ticket_id, kind, value FROM covers")
+        return {row["ticket_id"]: {"kind": row["kind"], "value": row["value"]} for row in rows}
+
+    # -- fondos -------------------------------------------------------------------
+
+    def set_background(
+        self, person: str, kind: str, value: str, when: datetime, image: bytes | None = None, mime: str | None = None
+    ) -> None:
+        self._run(
+            "INSERT OR REPLACE INTO backgrounds (person, kind, value, image, mime, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+            person,
+            kind,
+            value,
+            image,
+            mime,
+            when,
+        )
+
+    def delete_background(self, person: str) -> None:
+        self._run("DELETE FROM backgrounds WHERE person = ?", person)
+
+    def background(self, person: str) -> dict[str, str] | None:
+        rows = self._run("SELECT kind, value FROM backgrounds WHERE person = ?", person)
+        return {"kind": rows[0]["kind"], "value": rows[0]["value"]} if rows else None
+
+    def background_image(self, person: str) -> tuple[bytes, str] | None:
+        rows = self._run("SELECT image, mime FROM backgrounds WHERE person = ? AND kind = 'image'", person)
+        return (bytes(rows[0]["image"]), rows[0]["mime"]) if rows and rows[0]["image"] else None
 
     def followers(self, ticket_id: str) -> list[str]:
         rows = self._run("SELECT person FROM followers WHERE ticket_id = ? ORDER BY rowid", ticket_id)
