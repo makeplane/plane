@@ -3,6 +3,8 @@
 # See the LICENSE file for details.
 
 # Third Party imports
+import uuid
+
 from rest_framework.response import Response
 from rest_framework import status
 from django.db.models import Min
@@ -72,8 +74,24 @@ class ProjectMemberViewSet(BaseViewSet):
         bulk_project_members = []
         bulk_issue_props = []
 
-        # Create a dictionary of the member_id and their roles
-        member_roles = {member.get("member_id"): member.get("role") for member in members}
+        # One entry per member, each with a real integer role: the checks below compare integers, and
+        # bulk_create / bulk_update skip model validation, so a string "20" or a repeated member_id
+        # would otherwise reach the database unchecked
+        valid_roles = {ROLE.ADMIN.value, ROLE.MEMBER.value, ROLE.GUEST.value}
+        member_roles = {}
+        for member in members:
+            if not isinstance(member, dict):
+                return Response({"error": "Invalid member"}, status=status.HTTP_400_BAD_REQUEST)
+            try:
+                member_id = str(uuid.UUID(str(member.get("member_id"))))
+            except ValueError:
+                return Response({"error": "Invalid member_id"}, status=status.HTTP_400_BAD_REQUEST)
+            role = member.get("role", ROLE.GUEST.value)
+            if type(role) is not int or role not in valid_roles:
+                return Response({"error": "Invalid role"}, status=status.HTTP_400_BAD_REQUEST)
+            if member_id in member_roles:
+                return Response({"error": "Each member can only be added once"}, status=status.HTTP_400_BAD_REQUEST)
+            member_roles[member_id] = role
 
         # check the workspace role of the new user
         for member in member_roles:
@@ -92,12 +110,31 @@ class ProjectMemberViewSet(BaseViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
+        # Like partial_update: an active member whose role is equal to or higher than the requester's
+        # can't have it changed here, unless the requester is a workspace admin
+        is_workspace_admin = WorkspaceMember.objects.filter(
+            workspace__slug=slug, member=request.user, is_active=True, role=ROLE.ADMIN.value
+        ).exists()
+        requester_role = (
+            ProjectMember.objects.filter(project_id=project_id, member=request.user, is_active=True)
+            .values_list("role", flat=True)
+            .first()
+        )
+
         # Update roles in the members array based on the member_roles dictionary and set is_active to True
-        for project_member in ProjectMember.objects.filter(
-            project_id=project_id,
-            member_id__in=[member.get("member_id") for member in members],
-        ):
-            project_member.role = member_roles[str(project_member.member_id)]
+        for project_member in ProjectMember.objects.filter(project_id=project_id, member_id__in=member_roles):
+            new_role = member_roles[str(project_member.member_id)]
+            if (
+                not is_workspace_admin
+                and project_member.is_active
+                and project_member.role != new_role
+                and (requester_role is None or project_member.role >= requester_role)
+            ):
+                return Response(
+                    {"error": "You cannot update the role of a member with a role equal to or higher than your own"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            project_member.role = new_role
             project_member.is_active = True
             bulk_project_members.append(project_member)
 
@@ -118,14 +155,14 @@ class ProjectMemberViewSet(BaseViewSet):
 
         # Loop through requested members
         for member in members:
-            member_id = str(member.get("member_id"))
+            member_id = str(uuid.UUID(str(member.get("member_id"))))
             # Get the minimum sort_order for this member, or use default
             min_sort_order = sort_order_map.get(member_id)
             # Create a new project member
             bulk_project_members.append(
                 ProjectMember(
                     member_id=member.get("member_id"),
-                    role=member.get("role", 5),
+                    role=member_roles[member_id],
                     project_id=project_id,
                     workspace_id=project.workspace_id,
                 )
