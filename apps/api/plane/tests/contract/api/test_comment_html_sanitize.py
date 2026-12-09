@@ -5,29 +5,32 @@
 """Comment HTML written through the v1 API is sanitized like the app API.
 
 The v1 sanitizer sat on the response serializer, which never writes, so ``<script>``, ``onerror=``
-and ``javascript:`` were stored verbatim. Public-board comments (which v1 comments are also served
-to) already go through the app serializer; their test guards that path.
+and ``javascript:`` were stored verbatim, and the activity tasks received the raw request.
 """
 
+import json
 from unittest import mock
 
 import pytest
 
-from plane.db.models import DeployBoard, Issue, IssueComment, Project, ProjectMember, State
+from plane.db.models import Issue, IssueComment, Project, ProjectMember, State
 
-PAYLOAD = '<p>hi</p><script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">x</a>'
+UNSAFE = '<script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">x</a>'
 
 
-def assert_clean(html):
+def assert_clean(html, text):
     for marker in ("<script", "onerror", "javascript:"):
         assert marker not in html
-    assert "hi" in html
+    assert text in html
 
 
-@pytest.fixture(autouse=True)
-def _no_activity():
-    with mock.patch("plane.api.views.issue.issue_activity"), mock.patch("plane.space.views.issue.issue_activity"):
-        yield
+@pytest.fixture
+def tasks():
+    with (
+        mock.patch("plane.api.views.issue.issue_activity") as issue_activity,
+        mock.patch("plane.api.views.issue.model_activity") as model_activity,
+    ):
+        yield issue_activity, model_activity
 
 
 @pytest.fixture
@@ -38,43 +41,39 @@ def issue(db, workspace, create_user):
     return Issue.objects.create(name="Item", project=project, workspace=workspace, state=state)
 
 
-@pytest.fixture
-def anchor(issue):
-    board = DeployBoard.objects.create(
-        entity_name="project",
-        entity_identifier=issue.project_id,
-        project=issue.project,
-        workspace=issue.workspace,
-        is_comments_enabled=True,
-    )
-    return board.anchor
+def comments_url(workspace, issue):
+    return f"/api/v1/workspaces/{workspace.slug}/projects/{issue.project_id}/issues/{issue.id}/comments/"
+
+
+def sent_html(task):
+    data = task.delay.call_args.kwargs["requested_data"]
+    return (json.loads(data) if isinstance(data, str) else data)["comment_html"]
 
 
 @pytest.mark.contract
 @pytest.mark.django_db
-class TestCommentHtmlSanitize:
-    def test_v1_create_and_update(self, api_key_client, workspace, issue):
-        url = f"/api/v1/workspaces/{workspace.slug}/projects/{issue.project_id}/issues/{issue.id}/comments/"
+class TestV1CommentHtmlSanitize:
+    def test_create(self, api_key_client, workspace, issue, tasks):
+        response = api_key_client.post(
+            comments_url(workspace, issue), {"comment_html": f"<p>before</p>{UNSAFE}"}, format="json"
+        )
 
-        response = api_key_client.post(url, {"comment_html": PAYLOAD}, format="json")
         assert response.status_code == 201, response.data
-        comment = IssueComment.objects.get(id=response.data["id"])
-        assert_clean(comment.comment_html)
+        assert_clean(IssueComment.objects.get(id=response.data["id"]).comment_html, "before")
+        for task in tasks:
+            assert_clean(sent_html(task), "before")
 
-        response = api_key_client.patch(f"{url}{comment.id}/", {"comment_html": PAYLOAD}, format="json")
+    def test_update(self, api_key_client, workspace, issue, tasks):
+        comment = IssueComment.objects.create(
+            issue=issue, project=issue.project, workspace=workspace, comment_html="<p>before</p>"
+        )
+
+        response = api_key_client.patch(
+            f"{comments_url(workspace, issue)}{comment.id}/", {"comment_html": f"<p>after</p>{UNSAFE}"}, format="json"
+        )
+
         assert response.status_code == 200, response.data
         comment.refresh_from_db()
-        assert_clean(comment.comment_html)
-
-    def test_public_board_create_and_update(self, session_client, issue, anchor):
-        url = f"/api/public/anchor/{anchor}/issues/{issue.id}/comments/"
-
-        response = session_client.post(url, {"comment_html": PAYLOAD}, format="json")
-        assert response.status_code == 201, response.data
-        comment = IssueComment.objects.get(id=response.data["id"])
-        assert_clean(comment.comment_html)
-
-        response = session_client.patch(f"{url}{comment.id}/", {"comment_html": PAYLOAD}, format="json")
-        assert response.status_code == 200, response.data
-        comment.refresh_from_db()
-        assert_clean(comment.comment_html)
+        assert_clean(comment.comment_html, "after")
+        for task in tasks:
+            assert_clean(sent_html(task), "after")
