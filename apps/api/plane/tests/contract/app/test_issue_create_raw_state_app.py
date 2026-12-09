@@ -16,18 +16,12 @@ import pytest
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from plane.celery import app as celery_app
 from plane.db.models import Intake, Issue, Project, ProjectMember, State, User, WorkspaceMember
 
 
 @pytest.fixture(autouse=True)
-def celery_eager():
-    """Run background tasks in-process; there is no broker in the test stack."""
-    original = (celery_app.conf.task_always_eager, celery_app.conf.task_eager_propagates)
-    celery_app.conf.task_always_eager = True
-    celery_app.conf.task_eager_propagates = False
-    yield
-    celery_app.conf.task_always_eager, celery_app.conf.task_eager_propagates = original
+def _no_background_tasks(mock_celery):
+    """The state is saved before any task is dispatched, so the tasks need not run."""
 
 
 @pytest.fixture
