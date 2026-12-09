@@ -46,6 +46,10 @@ Getting started with Plane is simple. Choose the setup that works best for you:
 
 `Instance admins` can configure instance settings with [God mode](https://developers.plane.so/self-hosting/govern/instance-admin).
 
+You can also deploy it on a VPS with NodeRings:
+
+[![Deploy on NodeRings](https://noderings.com/badges/deploy-on-noderings.svg)](https://noderings.com/deploy/plane)
+
 ## 🌟 Features
 
 - **Work Items**
