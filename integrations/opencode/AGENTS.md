@@ -1,8 +1,8 @@
 ## Tickets de Tienda Negocio (Plane)
 
 Tenés acceso al sistema de tickets interno por el servidor MCP `plane` (espacio de trabajo `tienda-negocio`,
-proyecto `Tickets`, identificador `TCK`). Está en **solo lectura**: podés listar, buscar y leer tickets, comentarios y
-actividad, pero no crear, cambiar ni borrar nada. Si algo hay que cambiar en Plane, decí qué harías y la persona lo hace.
+proyecto `Tickets`, identificador `TCK`). Lo que podés hacer depende del modo, que está al final de estas reglas.
+Si una herramienta contesta "Bloqueado", no lo intentes de otra forma: decile a la persona qué harías.
 
 Cómo está armado:
 
@@ -15,6 +15,7 @@ Cuando te pidan trabajar en un ticket (por ejemplo "TCK-32"):
 
 1. Leé el ticket, sus comentarios y su actividad antes de tocar código.
 2. Buscá tickets parecidos ya resueltos y fijate si alguno tiene un comentario "Solución:".
-3. Al terminar, proponé el texto del comentario para el ticket, empezando con "Solución:", para que la persona lo pegue.
+3. Al terminar, proponé el comentario para el ticket, empezando con "Solución:". En modo escritura, con el sí de la
+   persona, dejalo vos; si no, que lo pegue ella.
 
 Contestá en español rioplatense.

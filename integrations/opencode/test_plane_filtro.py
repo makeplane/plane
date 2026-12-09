@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""el filtro de solo lectura entre opencode y el servidor mcp de plane.
+"""el filtro entre opencode y el servidor mcp de plane, en lectura y en escritura.
 
 python3 -m pytest integrations/opencode
 """
@@ -15,7 +15,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-import plane_solo_lectura as filtro
+import plane_filtro as filtro
 
 AQUI = Path(__file__).resolve().parent
 
@@ -64,7 +64,7 @@ def test_sin_accion_o_con_argumentos_raros_se_bloquea():
 def test_la_clave_se_lee_del_archivo_de_al_lado(tmp_path, monkeypatch):
     (tmp_path / "plane-token").write_text("plane_api_prueba\n", encoding="utf-8")
     monkeypatch.delenv("PLANE_API_KEY", raising=False)
-    monkeypatch.setattr(filtro, "__file__", str(tmp_path / "plane_solo_lectura.py"))
+    monkeypatch.setattr(filtro, "__file__", str(tmp_path / "plane_filtro.py"))
     assert filtro.entorno()["PLANE_API_KEY"] == "plane_api_prueba"
     # si ya viene en el entorno, manda esa
     monkeypatch.setenv("PLANE_API_KEY", "plane_api_otra")
@@ -87,7 +87,7 @@ def test_de_punta_a_punta_con_un_servidor_falso(tmp_path):
     )
     entrada = "\n".join([llamada("workitem", action="list"), llamada("workitem", action="delete")]) + "\n"
     salida = subprocess.run(
-        [sys.executable, str(AQUI / "plane_solo_lectura.py"), sys.executable, str(falso)],
+        [sys.executable, str(AQUI / "plane_filtro.py"), sys.executable, str(falso)],
         input=entrada,
         capture_output=True,
         text=True,
@@ -99,3 +99,43 @@ def test_de_punta_a_punta_con_un_servidor_falso(tmp_path):
     assert len(respuestas) == 2 and "llegó" in respuestas
     (bloqueo,) = [r for r in respuestas if r != "llegó"]
     assert bloqueo["isError"] is True and "delete" in bloqueo["content"][0]["text"]
+
+
+def test_en_escritura_se_trabaja_con_los_tickets():
+    for name, action in [
+        ("workitem", "create"),
+        ("workitem", "update"),
+        ("workitem", "manage_assignee"),
+        ("workitem_comment", "create"),
+        ("workitem_relation", "create"),
+    ]:
+        assert filtro.filtrar(llamada(name, action=action), "escritura") is None, (name, action)
+        # en lectura, lo mismo se bloquea
+        assert filtro.filtrar(llamada(name, action=action), "lectura") is not None
+
+
+def test_en_escritura_no_se_borra_ni_se_toca_la_configuracion():
+    for name, action in [
+        ("workitem", "delete"),
+        ("workitem", "archive"),
+        ("workitem_comment", "delete"),
+        ("project", "update"),
+        ("state", "create"),
+        ("label", "create"),
+        ("member", "update"),
+        ("workitem", "una_accion_nueva"),
+    ]:
+        respuesta = filtro.filtrar(llamada(name, action=action), "escritura")
+        assert respuesta is not None, (name, action)
+        assert "no borrar" in respuesta["result"]["content"][0]["text"]
+
+
+def test_el_modo_sale_del_entorno(monkeypatch):
+    monkeypatch.setenv("PLANE_MODO", "Escritura")
+    assert filtro.modo() == "escritura"
+    # cualquier otra cosa es lectura
+    for raro in ("", "todo", "admin"):
+        monkeypatch.setenv("PLANE_MODO", raro)
+        assert filtro.modo() == "lectura"
+    monkeypatch.delenv("PLANE_MODO")
+    assert filtro.modo() == "lectura"

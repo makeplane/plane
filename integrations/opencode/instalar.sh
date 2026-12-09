@@ -3,10 +3,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-# conecta opencode con los tickets de plane, en solo lectura, para la persona que lo corre.
-# se puede correr las veces que haga falta: la segunda vez solo actualiza.
+# conecta opencode con los tickets de plane para la persona que lo corre, con su propio usuario.
+# se puede correr las veces que haga falta: la segunda vez solo actualiza y mantiene el modo que había.
 #
-#   ./integrations/opencode/instalar.sh http://192.168.1.50
+#   ./integrations/opencode/instalar.sh http://192.168.1.50              solo leer (el modo de siempre)
+#   ./integrations/opencode/instalar.sh http://192.168.1.50 --escritura  también crear y cambiar tickets
+#   ./integrations/opencode/instalar.sh --lectura                         volver a solo leer
 
 set -euo pipefail
 
@@ -29,8 +31,30 @@ command -v pipx >/dev/null || falla "Falta pipx: sudo apt install pipx && pipx e
 command -v curl >/dev/null || falla "Falta curl: sudo apt install curl"
 echo "OpenCode, Python, pipx y curl están."
 
+URL=""
+MODO=""
+for argumento in "$@"; do
+  case "$argumento" in
+    --escritura) MODO=escritura ;;
+    --lectura) MODO=lectura ;;
+    -*) falla "No conozco la opción $argumento. Las que hay: --escritura y --lectura." ;;
+    *) URL="$argumento" ;;
+  esac
+done
+
+# sin opción, queda el modo y la dirección que ya tenía
+anterior() {
+  python3 - "$DESTINO/opencode.json" "$1" <<'PY' 2>/dev/null || true
+import json, sys
+datos = json.load(open(sys.argv[1], encoding="utf-8"))
+print(datos["mcp"]["servers"]["plane"]["environment"].get(sys.argv[2], ""))
+PY
+}
+[ -n "$MODO" ] || MODO="$(anterior PLANE_MODO)"
+[ "$MODO" = escritura ] || MODO=lectura
+[ -n "$URL" ] || URL="$(anterior PLANE_BASE_URL)"
+
 paso "2. Dirección de Plane"
-URL="${1:-}"
 if [ -z "$URL" ]; then
   read -r -p "Dirección de Plane (por ejemplo http://192.168.1.50): " URL
 fi
@@ -49,14 +73,16 @@ fi
 MCP="$(pipx environment --value PIPX_BIN_DIR)/plane-mcp-server"
 [ -x "$MCP" ] || falla "No encuentro plane-mcp-server en $MCP."
 
-paso "4. Filtro de solo lectura y reglas"
+paso "4. Filtro y reglas (modo $MODO)"
 mkdir -p "$CARPETA"
 chmod 700 "$CARPETA"
-install -m 700 "$AQUI/plane_solo_lectura.py" "$CARPETA/plane_solo_lectura.py"
-python3 - "$DESTINO" "$CARPETA" "$MCP" "$URL" "$ESPACIO" "$AQUI/AGENTS.md" <<'PY'
+install -m 700 "$AQUI/plane_filtro.py" "$CARPETA/plane_filtro.py"
+# el filtro se llamaba así antes de tener modo escritura
+rm -f "$CARPETA/plane_solo_lectura.py"
+python3 - "$DESTINO" "$CARPETA" "$MCP" "$URL" "$ESPACIO" "$AQUI/AGENTS.md" "$MODO" <<'PY'
 import json, os, sys
 
-destino, carpeta, mcp, url, espacio, reglas = sys.argv[1:]
+destino, carpeta, mcp, url, espacio, reglas, modo = sys.argv[1:]
 
 # el servidor "plane" en opencode.json, sin tocar los demás
 config = os.path.join(destino, "opencode.json")
@@ -70,8 +96,8 @@ if os.path.exists(config):
 servidores = datos.setdefault("mcp", {}).setdefault("servers", {})
 servidores["plane"] = {
     "type": "local",
-    "command": ["python3", os.path.join(carpeta, "plane_solo_lectura.py"), mcp, "stdio"],
-    "environment": {"PLANE_WORKSPACE_SLUG": espacio, "PLANE_BASE_URL": url},
+    "command": ["python3", os.path.join(carpeta, "plane_filtro.py"), mcp, "stdio"],
+    "environment": {"PLANE_WORKSPACE_SLUG": espacio, "PLANE_BASE_URL": url, "PLANE_MODO": modo},
 }
 with open(config, "w", encoding="utf-8") as f:
     json.dump(datos, f, indent=2, ensure_ascii=False)
@@ -79,8 +105,20 @@ with open(config, "w", encoding="utf-8") as f:
 
 # las reglas van entre marcas, así se actualizan sin pisar lo que la persona tenga en su AGENTS.md
 inicio, fin = "<!-- tickets-tienda-negocio:inicio -->", "<!-- tickets-tienda-negocio:fin -->"
+# las reglas cambian según el modo: en escritura, primero se pregunta
+if modo == "escritura":
+    permiso = (
+        "Modo actual: **escritura**. Podés crear y cambiar tickets, comentarios, links y relaciones (por ejemplo "
+        "mover de estado, asignar o cambiar la prioridad). Antes de cada cambio decí exactamente qué vas a hacer y "
+        "esperá que la persona te diga que sí. Borrar, archivar y cambiar la configuración de Plane está bloqueado."
+    )
+else:
+    permiso = (
+        "Modo actual: **solo lectura**. Podés listar, buscar y leer, pero no crear, cambiar ni borrar nada. Si algo "
+        "hay que cambiar en Plane, decí qué harías y la persona lo hace."
+    )
 with open(reglas, encoding="utf-8") as f:
-    bloque = f"{inicio}\n{f.read().strip()}\n{fin}"
+    bloque = f"{inicio}\n{f.read().strip()}\n\n{permiso}\n{fin}"
 agents = os.path.join(destino, "AGENTS.md")
 actual = open(agents, encoding="utf-8").read() if os.path.exists(agents) else ""
 if inicio in actual and fin in actual:
@@ -135,7 +173,11 @@ for _ in 1 2 3 4 5 6; do
   sleep 3
 done
 if [ "$conectado" = si ]; then
-  echo "Listo: OpenCode ya ve los tickets de Plane, en solo lectura."
+  if [ "$MODO" = escritura ]; then
+    echo "Listo: OpenCode ya trabaja con los tickets de Plane. Puede crear y cambiar, pero no borrar ni archivar."
+  else
+    echo "Listo: OpenCode ya ve los tickets de Plane, en solo lectura."
+  fi
 else
   echo "Quedó instalado. Abrí OpenCode y corré 'opencode mcp list': 'plane' tiene que decir connected."
 fi

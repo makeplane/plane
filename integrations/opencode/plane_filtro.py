@@ -3,12 +3,16 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""filtro de solo lectura para el servidor mcp de plane.
+"""filtro entre opencode y el servidor mcp de plane: decide qué puede hacer la ia en plane.
 
-se pone entre opencode y plane-mcp-server: deja pasar todo, salvo las llamadas que crean, cambian o borran
-algo en plane. a esas les contesta un error y nunca llegan a plane. lo instala instalar.sh.
+se pone entre opencode y plane-mcp-server. lo que no está permitido le contesta un error y nunca llega a plane.
+lo instala instalar.sh. hay dos modos, según PLANE_MODO:
 
-    python3 plane_solo_lectura.py plane-mcp-server stdio
+- lectura (el de siempre): solo leer y buscar.
+- escritura: además crear y cambiar tickets, comentarios, links y relaciones. borrar, archivar y tocar la
+  configuración (proyectos, estados, etiquetas, personas) sigue bloqueado.
+
+    PLANE_MODO=escritura python3 plane_filtro.py plane-mcp-server stdio
 
 la clave de plane se lee de PLANE_API_KEY o, si no está, del archivo plane-token que está al lado de este.
 """
@@ -36,29 +40,58 @@ LECTURAS = {
 }
 # herramientas que solo leen y no tienen "action"
 SIEMPRE_PERMITIDAS = {"get_pql_reference", "workitem_activity"}
+# en modo escritura, lo que se suma: solo el trabajo de todos los días con los tickets, nada que borre.
+# es una lista de lo permitido, así lo que agregue plane-mcp-server en otra versión queda bloqueado
+ESCRITURAS = {
+    "workitem": {"create", "update", "manage_assignee", "manage_label"},
+    "workitem_comment": {"create", "update"},
+    "workitem_link": {"create", "update"},
+    "workitem_relation": {"create"},
+}
+MODOS = ("lectura", "escritura")
 ARCHIVO_CLAVE = "plane-token"
 
 
-def permitida(params: dict[str, Any]) -> bool:
-    if params.get("name") in SIEMPRE_PERMITIDAS:
+def modo() -> str:
+    """el modo elegido al instalar. cualquier cosa rara cuenta como lectura."""
+    elegido = os.environ.get("PLANE_MODO", "lectura").strip().lower()
+    return elegido if elegido in MODOS else "lectura"
+
+
+def permitida(params: dict[str, Any], modo_actual: str = "lectura") -> bool:
+    nombre = params.get("name")
+    if nombre in SIEMPRE_PERMITIDAS:
         return True
     argumentos = params.get("arguments")
-    return isinstance(argumentos, dict) and argumentos.get("action") in LECTURAS
+    if not isinstance(argumentos, dict):
+        return False
+    accion = argumentos.get("action")
+    if accion in LECTURAS:
+        return True
+    return modo_actual == "escritura" and accion in ESCRITURAS.get(str(nombre), set())
 
 
-def rechazo(mensaje: dict[str, Any]) -> dict[str, Any]:
+def rechazo(mensaje: dict[str, Any], modo_actual: str = "lectura") -> dict[str, Any]:
     params = mensaje.get("params") or {}
     argumentos = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
-    texto = (
-        f"Bloqueado: Plane está en solo lectura. La acción '{argumentos.get('action', '?')}' de "
-        f"'{params.get('name')}' crea, cambia o borra datos. Decile a la persona qué harías y que lo haga ella."
-    )
+    hecho = f"La acción '{argumentos.get('action', '?')}' de '{params.get('name')}'"
+    if modo_actual == "escritura":
+        texto = (
+            f"Bloqueado: {hecho} no está permitida. Se pueden crear y cambiar tickets, comentarios, links y "
+            "relaciones, pero no borrar, archivar ni cambiar la configuración de Plane. Decile a la persona qué "
+            "harías y que lo haga ella."
+        )
+    else:
+        texto = (
+            f"Bloqueado: Plane está en solo lectura. {hecho} crea, cambia o borra datos. Decile a la persona qué "
+            "harías y que lo haga ella."
+        )
     content = [{"type": "text", "text": texto}]
     return {"jsonrpc": "2.0", "id": mensaje.get("id"), "result": {"content": content, "isError": True}}
 
 
-def filtrar(linea: str) -> dict[str, Any] | None:
-    """la respuesta de rechazo si la línea es una escritura; None si se puede mandar a plane."""
+def filtrar(linea: str, modo_actual: str = "lectura") -> dict[str, Any] | None:
+    """la respuesta de rechazo si la línea no está permitida; None si se puede mandar a plane."""
     try:
         mensaje = json.loads(linea)
     except ValueError:
@@ -66,7 +99,9 @@ def filtrar(linea: str) -> dict[str, Any] | None:
     if not isinstance(mensaje, dict) or mensaje.get("method") != "tools/call":
         return None
     params = mensaje.get("params")
-    return None if isinstance(params, dict) and permitida(params) else rechazo(mensaje)
+    if isinstance(params, dict) and permitida(params, modo_actual):
+        return None
+    return rechazo(mensaje, modo_actual)
 
 
 def entorno() -> dict[str, str]:
@@ -94,11 +129,12 @@ def main() -> int:
         for linea in servidor.stdout:
             a_opencode(linea)
 
+    modo_actual = modo()
     hilo = threading.Thread(target=respuestas, daemon=True)
     hilo.start()
     try:
         for linea in sys.stdin:
-            bloqueo = filtrar(linea)
+            bloqueo = filtrar(linea, modo_actual)
             if bloqueo is not None:
                 a_opencode(json.dumps(bloqueo, ensure_ascii=False) + "\n")
                 continue

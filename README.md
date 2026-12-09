@@ -244,8 +244,8 @@ Si el servidor es nuevo, hacé antes los pasos 1 y 2 y recuperá la configuraci�
 
 Esto no va en el servidor: lo corre **cada persona de desarrollo en su propia compu**. Conecta
 [OpenCode](https://opencode.ai) con los tickets, para pedirle cosas como "leé el TCK-32 y decime dónde está el error"
-o "¿hubo algo parecido antes?". Queda en **solo lectura**: puede leer y buscar tickets, pero no crear, cambiar ni
-borrar nada. El detalle está en [`integrations/opencode/README.md`](integrations/opencode/README.md).
+o "¿hubo algo parecido antes?". Por defecto queda en **solo lectura**. Con `--escritura` al final del comando también
+puede crear y cambiar tickets y comentarios, pidiendo el sí antes de cada cambio; borrar y archivar sigue bloqueado. El detalle está en [`integrations/opencode/README.md`](integrations/opencode/README.md).
 
 Antes hace falta tener OpenCode instalado y `pipx` (`sudo apt install pipx`). Desde la carpeta del proyecto:
 
