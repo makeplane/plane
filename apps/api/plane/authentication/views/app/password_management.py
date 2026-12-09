@@ -27,6 +27,7 @@ from plane.license.models import Instance
 from plane.db.models import User
 from plane.license.utils.instance_value import get_configuration_value
 from plane.authentication.utils.host import base_host
+from plane.authentication.utils.account_claim import end_unverified_access
 from plane.authentication.utils.password import is_password_strong
 from plane.authentication.adapter.error import (
     AuthenticationException,
@@ -157,9 +158,14 @@ class ResetPasswordEndpoint(View):
             # set_password also hashes the password that the user will get
             user.set_password(password)
             user.is_password_autoset = False
-            # The reset link is only sent to the account's mailbox
+            # The reset link is only sent to the account's mailbox; if this is its first proof,
+            # end the access of whoever signed it up
+            is_claim = not user.is_email_verified
             user.is_email_verified = True
+            # Saved before ending access, so the old password can't open a session that outlives it
             user.save()
+            if is_claim:
+                end_unverified_access(user)
 
             url = urljoin(
                 base_host(request=request, is_app=True),
