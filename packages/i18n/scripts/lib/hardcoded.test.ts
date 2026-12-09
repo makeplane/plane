@@ -80,6 +80,24 @@ test("scanSource does not honour i18n-ignore written as text in JSX children", (
   );
 });
 
+test("scanSource lets one i18n-ignore cover only a line with one string", () => {
+  const src = [
+    'const a = <Tip tooltipContent="Open settings"><b>Argus</b></Tip>; // i18n-ignore: product name',
+    "// i18n-ignore: product name",
+    'const b = <Tip tooltipContent="Open settings"><b>Argus</b></Tip>;',
+    "const c = <b>Argus</b>; // i18n-ignore: product name",
+  ].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [1, "Open settings"],
+      [1, "Argus"],
+      [3, "Open settings"],
+      [3, "Argus"],
+    ]
+  );
+});
+
 test("scanSource does not honour i18n-ignore without a reason", () => {
   const src = [
     'const a = { title: "Plane Cloud" }; // i18n-ignore:',

@@ -123,11 +123,12 @@ export function scanSource(file: string, source: string): Hit[] {
   const markers = markerLines(sf);
   const hits: Hit[] = [];
 
+  // Escape hatch: marker on the same line, or on a comment-only line directly above.
+  const isMarked = (line: number) =>
+    markers.has(line) || (markers.has(line - 1) && COMMENT_ONLY_LINE.test(lines[line - 2]?.trim() ?? ""));
+
   const add = (node: ts.Node, text: string) => {
     const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1;
-    // Escape hatch: marker on the same line, or on a comment-only line directly above.
-    const prevIsComment = COMMENT_ONLY_LINE.test(lines[line - 2]?.trim() ?? "");
-    if (markers.has(line) || (prevIsComment && markers.has(line - 1))) return;
     hits.push({ file, line, text: text.trim().replace(/\s+/g, " ") });
   };
 
@@ -174,7 +175,11 @@ export function scanSource(file: string, source: string): Hit[] {
     ts.forEachChild(node, visit);
   };
   visit(sf);
-  return hits;
+  // A marker covers one string: on a line with several, it covers none, so a string that needs
+  // translating cannot hide next to one that does not.
+  const perLine = new Map<number, number>();
+  for (const hit of hits) perLine.set(hit.line, (perLine.get(hit.line) ?? 0) + 1);
+  return hits.filter((hit) => perLine.get(hit.line) !== 1 || !isMarked(hit.line));
 }
 
 /**
