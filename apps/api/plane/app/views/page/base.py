@@ -63,7 +63,8 @@ def unarchive_archive_page_and_descendants(page_id, archived_at):
     sql = """
     WITH RECURSIVE descendants AS (
         SELECT id FROM pages WHERE id = %s
-        UNION ALL
+        -- UNION, not UNION ALL: it drops ids already seen, so a parent loop ends instead of recursing forever
+        UNION
         SELECT pages.id FROM pages, descendants WHERE pages.parent_id = descendants.id
     )
     UPDATE pages SET archived_at = %s WHERE id IN (SELECT id FROM descendants);
@@ -181,12 +182,22 @@ class PageViewSet(BaseViewSet):
 
             parent = request.data.get("parent", None)
             if parent:
-                _ = Page.objects.get(
+                parent_page = Page.objects.get(
                     pk=parent,
                     workspace__slug=slug,
                     projects__id=project_id,
                     project_pages__deleted_at__isnull=True,
                 )
+                # The new parent can't be the page itself or one of its descendants, or the tree becomes a loop
+                ancestor_id, seen = parent_page.id, set()
+                while ancestor_id and ancestor_id not in seen:
+                    if ancestor_id == page.id:
+                        return Response(
+                            {"error": "A page cannot be nested under itself or its own sub-pages"},
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+                    seen.add(ancestor_id)
+                    ancestor_id = Page.all_objects.filter(pk=ancestor_id).values_list("parent_id", flat=True).first()
 
             # Only update access if the page owner is the requesting  user
             if page.access != request.data.get("access", page.access) and page.owned_by_id != request.user.id:
