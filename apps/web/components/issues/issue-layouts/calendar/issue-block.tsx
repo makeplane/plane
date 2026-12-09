@@ -163,7 +163,9 @@ export const CalendarIssueBlock = observer(
                         !isMobile && !isMenuActive,
                     })}
                     onClick={(e) => {
-                      e.preventDefault();
+                      if (e.target instanceof Node && e.currentTarget.contains(e.target)) {
+                        e.preventDefault();
+                      }
                       e.stopPropagation();
                     }}
                   >
