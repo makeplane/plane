@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 import useSWR from "swr";
+import { useUser } from "@/hooks/store/user";
 import { setToast } from "@plane/blocks/toast";
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -43,11 +44,17 @@ const loadBackground = async (): Promise<TBackground | null> => {
   return { ...background, url: URL.createObjectURL(await photo.blob()) };
 };
 
-export const useMyBackground = () =>
-  useSWR<TBackground | null>(BACKGROUND_KEY, loadBackground, {
+// se baja una sola vez: cada vez que cambia, se vuelve a pintar toda la pantalla. lo actualiza la ventana del fondo
+export const useMyBackground = () => {
+  const { data: currentUser } = useUser();
+  return useSWR<TBackground | null>(currentUser?.id ? `${BACKGROUND_KEY}_${currentUser.id}` : null, loadBackground, {
     revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
     shouldRetryOnError: false,
+    dedupingInterval: 60_000,
   });
+};
 
 const backgroundStyle = (background: TBackground | null | undefined) =>
   background ? coverStyle(background, () => background.url ?? "") : undefined;
@@ -55,13 +62,15 @@ const backgroundStyle = (background: TBackground | null | undefined) =>
 /** el fondo que eligió la persona, detrás de toda la app. sin fondo no hace nada */
 export const AppBackground = () => {
   const { data: background } = useMyBackground();
+  const kind = background?.kind;
 
+  // cambiar esto recalcula los colores de toda la página: solo cuando se prende o se apaga el fondo
   useEffect(() => {
     const root = document.documentElement;
-    if (background) root.setAttribute(ACTIVE_ATTRIBUTE, background.kind);
+    if (kind) root.setAttribute(ACTIVE_ATTRIBUTE, kind);
     else root.removeAttribute(ACTIVE_ATTRIBUTE);
     return () => root.removeAttribute(ACTIVE_ATTRIBUTE);
-  }, [background]);
+  }, [kind]);
 
   // la foto anterior ya no se usa: se libera la memoria
   useEffect(() => {

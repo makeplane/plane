@@ -36,11 +36,6 @@
     animation: tn-aparecer var(--tn-suave) backwards;
   }
 
-  /* la primera carga entra con un fundido corto */
-  body {
-    animation: tn-aparecer 320ms ease-out backwards;
-  }
-
   ::selection {
     background-color: rgb(var(--tn-violeta) / 0.2);
   }
@@ -136,7 +131,6 @@
     }
 
     :where([role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"]),
-    body,
     .tn-widget,
     .tn-cargando::before {
       animation: none;
@@ -145,20 +139,17 @@
 }
 
 /* fondo de pantalla propio (components/tienda-negocio/app-background.tsx): con data-tn-fondo en <html>,
- * el marco de la app queda transparente y los paneles se vuelven un poco translúcidos para que se vea la foto
- * o el color de atrás. va fuera de las capas para ganarle a los colores del tema, en claro y en oscuro.
- * sin backdrop-filter: difuminar lo de atrás de cada panel se recalcula en cada movimiento y traba todo */
+ * el marco de la app queda transparente y los paneles grandes (barra lateral y zona principal) se vuelven un poco
+ * translúcidos para que se vea la foto o el color de atrás. va fuera de las capas para ganarle al tema.
+ * para que no se trabe: sin backdrop-filter (se recalcula en cada movimiento) y las tarjetas, campos y menús
+ * (layer-1 y layer-2, que son cientos) quedan sólidos, así el navegador no mezcla cada uno con la foto */
 html[data-tn-fondo] {
   --bg-canvas: transparent;
-  --bg-surface-1: color-mix(in srgb, var(--neutral-white) 90%, transparent);
-  --bg-surface-2: color-mix(in srgb, var(--neutral-100) 92%, transparent);
-  --bg-layer-1: color-mix(in srgb, var(--neutral-200) 88%, transparent);
-  --bg-layer-2: color-mix(in srgb, var(--neutral-white) 94%, transparent);
+  --bg-surface-1: color-mix(in srgb, var(--neutral-white) 88%, transparent);
+  --bg-surface-2: color-mix(in srgb, var(--neutral-100) 90%, transparent);
 }
 
 :is(html[data-tn-fondo][data-theme*="dark"], html[data-tn-fondo] [data-theme*="dark"]) {
-  --bg-surface-1: color-mix(in srgb, var(--neutral-100) 90%, transparent);
-  --bg-surface-2: color-mix(in srgb, var(--neutral-200) 92%, transparent);
-  --bg-layer-1: color-mix(in srgb, var(--neutral-200) 88%, transparent);
-  --bg-layer-2: color-mix(in srgb, var(--neutral-300) 94%, transparent);
+  --bg-surface-1: color-mix(in srgb, var(--neutral-100) 88%, transparent);
+  --bg-surface-2: color-mix(in srgb, var(--neutral-200) 90%, transparent);
 }
