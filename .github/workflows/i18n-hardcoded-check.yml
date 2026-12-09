@@ -58,4 +58,11 @@ jobs:
 
       # A maintainer can add the i18n-hardcoded-ok label to let a PR through: new strings are listed as a warning.
       - name: Run hardcoded string check
+        if: github.event_name == 'pull_request'
         run: pnpm --filter=@plane/i18n check:hardcoded --base HEAD^1 ${{ contains(github.event.pull_request.labels.*.name, 'i18n-hardcoded-ok') && '--allow-new' || '' }}
+
+      # A manual run checks out the branch tip, not a merge commit, so HEAD^1 would cover only the last
+      # commit. It prints the remaining hardcoded strings by package instead.
+      - name: Report hardcoded strings
+        if: github.event_name == 'workflow_dispatch'
+        run: pnpm --filter=@plane/i18n hardcoded:check
