@@ -465,6 +465,8 @@ class Solution(BaseModel):
     per_day: int = Field(default=20, ge=1)
     # cuánto se espera la respuesta antes de cortar
     minutes: int = Field(default=10, ge=1, le=60)
+    # cuántas búsquedas y lecturas puede hacer antes de que se le pida contestar con lo que tiene. menos es más rápido
+    max_steps: int = Field(default=14, ge=3, le=60)
     extra_instructions: str = ""
 
     @field_validator("model")

@@ -433,6 +433,7 @@ board:
 #   model: opencode/deepseek-v4.1-flash-free
 #   per_day: 20
 #   minutes: 10
+#   max_steps: 14   # búsquedas y lecturas antes de pedirle que conteste; menos es más rápido
 
 # totales por área, tipo y tema: http://servidor:8090/numeros. No pide contraseña ni muestra nombres.
 dashboard:

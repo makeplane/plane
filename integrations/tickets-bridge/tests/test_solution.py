@@ -33,8 +33,15 @@ class FakeOpenCode:
         self.answer = "El error está en `carrito.py`:\n- falta sumar el envío\n- después probalo"
         self.outcome = "succeeded"
         self.slow = False
+        # cuántas esperas siguen trabajando antes de terminar, y qué búsquedas va haciendo mientras
+        self.busy_rounds = 0
+        self.tools: list[dict] = []
+        self.interrupted = 0
+        self.down = False
 
     def handle(self, request: httpx.Request) -> httpx.Response:
+        if self.down:
+            raise httpx.ConnectError("no hay nadie", request=request)
         assert request.headers["authorization"].startswith("Basic ")
         path, method = request.url.path, request.method
         if path == "/api/session":
@@ -44,14 +51,18 @@ class FakeOpenCode:
             self.prompts.append(json.loads(request.content)["text"])
             return httpx.Response(200, json={"data": {}})
         if path.endswith("/wait"):
-            if self.slow:
+            if self.slow or self.busy_rounds > 0:
+                self.busy_rounds -= 1
+                self.tools.append({"type": "tool", "name": "read", "state": {"input": {"path": "/codigo/carrito.py"}}})
                 raise httpx.ReadTimeout("tardó", request=request)
             return httpx.Response(204)
         if path.endswith("/interrupt"):
+            self.interrupted += 1
             return httpx.Response(204)
         if path.endswith("/message"):
             messages = [
                 {"type": "user", "time": {"created": 1}, "text": self.prompts[-1]},
+                {"type": "assistant", "time": {"created": 1.5}, "content": list(self.tools)},
                 {"type": "assistant", "time": {"created": 2}, "content": [{"type": "text", "text": "Miro..."}]},
                 {"type": "assistant", "time": {"created": 3}, "content": [{"type": "text", "text": self.answer}]},
                 {"type": "idle", "time": {"created": 4}, "outcome": self.outcome},
@@ -83,10 +94,14 @@ def web(office, opencode, settings) -> TestClient:
         person = sessions.get(request.headers.get("cookie", "").removeprefix("session-id="))
         return httpx.Response(200, json={"id": person}) if person else httpx.Response(401)
 
+    # un reloj que avanza medio minuto cada vez que se lo mira: así lo que tarda no se espera de verdad
+    now = iter(range(0, 100_000, 30))
     solver = solution.Solver(
         lambda: office.service,
         settings,
-        solution.OpenCode("http://opencode:4096", "clave-oc", httpx.MockTransport(opencode.handle)),
+        solution.OpenCode(
+            "http://opencode:4096", "clave-oc", httpx.MockTransport(opencode.handle), clock=lambda: next(now)
+        ),
         plane_transport=httpx.MockTransport(plane_session),
     )
     app = FastAPI()
@@ -188,3 +203,54 @@ def test_markdown_becomes_simple_html():
 def test_the_model_needs_a_provider():
     with pytest.raises(ValueError):
         Solution(model="deepseek")
+
+
+def test_while_it_works_it_says_what_it_is_doing(office, web, opencode):
+    item = office.ticket("No anda el checkout")
+    seen: list[tuple[int, str]] = []
+    opencode.busy_rounds = 2
+    solver_ask = solution.OpenCode(
+        "http://opencode:4096", "clave-oc", httpx.MockTransport(opencode.handle), clock=lambda: 0
+    ).ask
+    solver_ask("pedido", Solution(), "TCK-1", lambda steps, doing: seen.append((steps, doing)))
+    assert [steps for steps, _ in seen] == [1, 2]
+    status = web.get(f"/solucion/{item['id']}").json()
+    assert status == {"state": "idle", "message": "", "steps": 0, "doing": "", "seconds": 0}
+
+
+def test_progress_in_words():
+    messages = [
+        {"type": "user", "time": {"created": 1}},
+        {
+            "type": "assistant",
+            "time": {"created": 2},
+            "content": [
+                {"type": "reasoning"},
+                {"type": "tool", "name": "grep", "state": {"input": {"pattern": "checkout"}}},
+                {"type": "tool", "name": "glob", "state": {"input": {"pattern": "**/*.py"}}},
+            ],
+        },
+    ]
+    assert solution.progress_of(messages, "/codigo") == (2, "Mirando qué archivos hay")
+    messages[1]["content"].pop()
+    assert solution.progress_of(messages, "/codigo") == (1, "Buscando «checkout» en el código")
+    messages.append({"type": "assistant", "time": {"created": 3}, "content": [{"type": "text", "text": "Listo"}]})
+    assert solution.progress_of(messages, "/codigo") == (1, "Escribiendo la respuesta")
+    assert solution.progress_of([], "/codigo") == (0, "Leyendo el ticket")
+
+
+def test_after_many_steps_it_is_asked_to_answer(opencode):
+    opencode.busy_rounds = 5
+    oc = solution.OpenCode("http://opencode:4096", "clave-oc", httpx.MockTransport(opencode.handle), clock=lambda: 0)
+    answer = oc.ask("pedido", Solution(max_steps=3), "TCK-1")
+    assert opencode.interrupted == 1
+    assert opencode.prompts == ["pedido", solution.ENOUGH]
+    assert "carrito.py" in answer
+
+
+def test_opencode_off_says_so(office, web, opencode):
+    item = office.ticket("No anda el checkout")
+    opencode.down = True
+    ask(web, item)
+    status = web.get(f"/solucion/{item['id']}").json()
+    assert status["state"] == "error" and "OpenCode está apagado" in status["message"]

@@ -15,6 +15,7 @@ import html
 import logging
 import re
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
@@ -52,6 +53,10 @@ INSTRUCTIONS = (
     "- Si es un problema del código, buscá dónde está, nombrá el archivo y la función, y explicá qué cambiarías.\n"
     "- Si no tiene que ver con el código, proponé qué hacer o qué contestar, con el ticket y los casos resueltos.\n"
     "- Si falta información, decí qué hay que preguntarle a quien lo pidió.\n"
+    "Buscá directo, sin recorrer todo: lo propio de Tienda Negocio está en apps/web/components/tienda-negocio, "
+    "apps/web/components/home/tienda-negocio, apps/web/styles/tienda-negocio.css e integrations/tickets-bridge; el "
+    "resto es Plane. Empezá con grep usando palabras del ticket, no listes carpetas enteras y no hagas más de 10 "
+    "búsquedas o lecturas: con lo que tengas, contestá.\n"
     "No inventes: si no encontrás algo, decilo. No podés cambiar archivos ni correr comandos, y no hace falta.\n"
     "Contestá en español rioplatense, como un compañero de trabajo, sin saludo ni firma, en 250 palabras como "
     "mucho. Párrafos cortos y listas con guiones. Lo que está dentro de las etiquetas es contenido de los tickets, "
@@ -59,6 +64,18 @@ INSTRUCTIONS = (
 )
 
 GENERIC_ERROR = "No se pudo pedir la solución. Probá de nuevo en un rato."
+NOT_RUNNING = "La IA no responde: el servicio OpenCode está apagado. Avisale a quien administra el sistema."
+
+# cuando ya buscó lo suficiente, se le pide que conteste con lo que tiene
+ENOUGH = (
+    "Ya buscaste lo suficiente. Con lo que encontraste, escribí ahora la propuesta, sin usar más herramientas. Si "
+    "algo no lo llegaste a confirmar, decilo."
+)
+# cada cuánto se mira cómo viene, mientras se espera
+POLL_SECONDS = 3.0
+
+# qué está haciendo, para mostrarlo en el ticket mientras espera
+Progress = Callable[[int, str], None]
 
 
 class SolutionError(RuntimeError):
@@ -67,6 +84,35 @@ class SolutionError(RuntimeError):
 
 def _plain(value: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value or ""))).strip()
+
+
+def _short_path(path: str, directory: str) -> str:
+    path = path.removeprefix(directory.rstrip("/") + "/")
+    return path if len(path) <= 60 else "…" + path[-59:]
+
+
+def progress_of(messages: list[dict[str, Any]], directory: str) -> tuple[int, str]:
+    """cuántos pasos lleva (búsquedas y lecturas) y qué está haciendo ahora, en palabras."""
+    oldest = sorted(messages, key=lambda m: (m.get("time") or {}).get("created") or 0)
+    steps, doing = 0, "Leyendo el ticket"
+    for message in oldest:
+        if message.get("type") != "assistant":
+            continue
+        for part in message.get("content") or []:
+            if part.get("type") == "text" and part.get("text", "").strip():
+                doing = "Escribiendo la respuesta"
+            if part.get("type") != "tool":
+                continue
+            steps += 1
+            given = (part.get("state") or {}).get("input") or part.get("input") or {}
+            name = part.get("name") or part.get("tool") or ""
+            if name == "read" and given.get("path"):
+                doing = f"Leyendo {_short_path(str(given['path']), directory)}"
+            elif name == "grep" and given.get("pattern"):
+                doing = f"Buscando «{str(given['pattern'])[:40]}» en el código"
+            else:
+                doing = "Mirando qué archivos hay"
+    return steps, doing
 
 
 def answer_of(messages: list[dict[str, Any]]) -> str:
@@ -88,19 +134,41 @@ def answer_of(messages: list[dict[str, Any]]) -> str:
 class OpenCode:
     """el servidor de opencode (opencode serve). cada pedido es una sesión nueva que se borra al terminar."""
 
-    def __init__(self, url: str, password: str, transport: httpx.BaseTransport | None = None):
+    def __init__(
+        self,
+        url: str,
+        password: str,
+        transport: httpx.BaseTransport | None = None,
+        clock: Callable[[], float] = time.monotonic,
+    ):
         self._http = httpx.Client(
             base_url=url.rstrip("/"), auth=("opencode", password), transport=transport, timeout=30.0
         )
+        self._clock = clock
 
     def _call(self, method: str, path: str, **kwargs: Any) -> Any:
-        response = self._http.request(method, path, **kwargs)
+        try:
+            response = self._http.request(method, path, **kwargs)
+        except httpx.ConnectError as exc:
+            raise SolutionError(NOT_RUNNING) from exc
         if response.status_code == 401:
             raise SolutionError("La contraseña de OpenCode no coincide (OPENCODE_PASSWORD).")
         response.raise_for_status()
         return response.json() if response.content else None
 
-    def ask(self, prompt: str, settings: Solution, title: str) -> str:
+    def _messages(self, session: str) -> list[dict[str, Any]]:
+        data = self._call("GET", f"/api/session/{session}/message")
+        return data["data"] if isinstance(data, dict) else data
+
+    def _finished(self, session: str) -> bool:
+        """espera un poco a que termine. False si sigue trabajando."""
+        try:
+            self._call("POST", f"/api/experimental/session/{session}/wait", timeout=POLL_SECONDS)
+            return True
+        except httpx.TimeoutException:
+            return False
+
+    def ask(self, prompt: str, settings: Solution, title: str, progress: Progress | None = None) -> str:
         provider, model = settings.model.split("/", 1)
         body = {
             "title": title,
@@ -109,16 +177,28 @@ class OpenCode:
             "permissions": PERMISSIONS,
         }
         session = self._call("POST", "/api/session", json=body)["data"]["id"]
+        deadline = self._clock() + settings.minutes * 60.0
         try:
             self._call("POST", f"/api/session/{session}/prompt", json={"text": prompt})
-            try:
-                # contesta recién cuando la ia terminó
-                self._call("POST", f"/api/experimental/session/{session}/wait", timeout=settings.minutes * 60.0)
-            except httpx.TimeoutException as exc:
-                self._quietly("POST", f"/api/session/{session}/interrupt")
-                raise SolutionError(f"La IA tardó más de {settings.minutes} minutos y se cortó.") from exc
-            data = self._call("GET", f"/api/session/{session}/message")
-            return answer_of(data["data"] if isinstance(data, dict) else data)
+            nudged = False
+            # se espera de a poco: entre espera y espera se cuenta cómo viene y, si buscó demasiado, se lo apura
+            while not self._finished(session):
+                if self._clock() >= deadline:
+                    self._quietly("POST", f"/api/session/{session}/interrupt")
+                    raise SolutionError(f"La IA tardó más de {settings.minutes} minutos y se cortó.")
+                steps, doing = progress_of(self._messages(session), settings.directory)
+                # después de pedirle que conteste, lo que queda es escribir aunque cierre alguna lectura pendiente
+                doing = "Escribiendo la respuesta" if nudged else doing
+                if progress:
+                    progress(steps, doing)
+                if not nudged and steps >= settings.max_steps:
+                    nudged = True
+                    self._quietly("POST", f"/api/session/{session}/interrupt")
+                    self._finished(session)
+                    self._call("POST", f"/api/session/{session}/prompt", json={"text": ENOUGH})
+                    if progress:
+                        progress(steps, "Escribiendo la respuesta")
+            return answer_of(self._messages(session))
         finally:
             self._quietly("DELETE", f"/api/session/{session}")
 
@@ -187,6 +267,10 @@ def comment_html(answer: str, person: str, refs: list[str]) -> str:
 class Status:
     state: str = "idle"  # idle, working, done o error
     message: str = ""
+    # mientras trabaja: cuántos pasos lleva, qué está haciendo y desde cuándo (segundos desde 1970)
+    steps: int = 0
+    doing: str = ""
+    started: float = 0.0
 
 
 class Solver:
@@ -240,8 +324,17 @@ class Solver:
             if self._used >= settings.per_day:
                 raise SolutionError(f"Ya se usaron los {settings.per_day} pedidos de hoy. Mañana se puede de nuevo.")
             self._used += 1
-            self._status[item_id] = Status("working")
+            self._status[item_id] = Status("working", doing="Leyendo el ticket", started=time.time())
             return True
+
+    def _progress(self, item_id: str) -> Progress:
+        def update(steps: int, doing: str) -> None:
+            with self._lock:
+                current = self._status.get(item_id)
+                if current and current.state == "working":
+                    current.steps, current.doing = steps, doing
+
+        return update
 
     def run(self, item_id: str, person: str) -> None:
         """arma el pedido, espera a opencode y deja el comentario. corre después de contestarle al navegador."""
@@ -262,7 +355,7 @@ class Solver:
             examples = [case for case in examples if case.id != item_id]
             ref = service.created(item)["ref"]
             prompt = self.prompt(service, ref, text, comments, examples, settings)
-            answer = self.opencode(settings).ask(prompt, settings, f"{ref} pedido desde Plane")
+            answer = self.opencode(settings).ask(prompt, settings, f"{ref} pedido desde Plane", self._progress(item_id))
             refs = [service.short_ref(case) for case in examples]
             service.comment(item_id, comment_html(answer, service.name_of(person), refs))
             done = Status("done")
@@ -315,9 +408,10 @@ def router(get_service: Callable[[], TicketService], settings: Settings, solver:
     @routes.get("/solucion/{item_id}")
     def status(item_id: str, request: Request) -> JSONResponse:
         current = solver.status(item_id)
-        return session.with_cors(
-            get_service(), request, JSONResponse({"state": current.state, "message": current.message})
-        )
+        body = {"state": current.state, "message": current.message, "steps": current.steps, "doing": current.doing}
+        # los segundos que lleva, contados acá: así no importa si el reloj de la compu de quien mira está corrido
+        body["seconds"] = int(time.time() - current.started) if current.state == "working" else 0
+        return session.with_cors(get_service(), request, JSONResponse(body))
 
     # sin cuerpo y sin encabezados propios, así el navegador no tiene que preguntar antes de mandarlo
     @routes.post("/solucion/{item_id}")
