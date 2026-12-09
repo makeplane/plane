@@ -100,7 +100,7 @@ export const CHAPTERS: Record<TChapterKey, TChapter> = {
         optional: true,
       },
     ],
-    next: { chapter: "ticket", label: "Seguir: un ticket por dentro", action: "abrir-tarjeta" },
+    next: { chapter: "ticket", label: "Seguir: un ticket", action: "abrir-tarjeta" },
   },
   ticket: {
     title: "Un ticket",

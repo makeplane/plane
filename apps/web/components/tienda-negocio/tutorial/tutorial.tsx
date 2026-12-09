@@ -283,7 +283,7 @@ export const Tutorial = observer(function Tutorial() {
             />
           ))}
         </div>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {isLast && !chapter.next ? (
             <span />
           ) : (
@@ -291,7 +291,7 @@ export const Tutorial = observer(function Tutorial() {
               Cerrar
             </button>
           )}
-          <div className="flex gap-2">
+          <div className="ml-auto flex flex-wrap justify-end gap-2">
             {state.index > 0 && (
               <Button type="button" variant="secondary" size="sm" stretch="auto" label="Anterior" onClick={back} />
             )}
