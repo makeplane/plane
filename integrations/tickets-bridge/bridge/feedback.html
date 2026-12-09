@@ -5,74 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>¿Quedó resuelto?</title>
+    {{head}}
     <style>
-      :root {
-        color-scheme: light dark;
-        --fondo: light-dark(#f4f5f7, #15171c);
-        --tarjeta: light-dark(#ffffff, #1e2128);
-        --texto: light-dark(#1b1e25, #eceef2);
-        --suave: light-dark(#5b6270, #a2a9b8);
-        --borde: light-dark(#c9ced8, #434956);
-        --acento: light-dark(#1f5fd6, #7aa7ff);
-        --sobre-acento: light-dark(#ffffff, #10131a);
-        --error: light-dark(#b3261e, #ff9b93);
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        padding: clamp(1rem, 5vw, 4rem) 1rem;
-        background: var(--fondo);
-        color: var(--texto);
-        font: 1rem/1.5 system-ui, sans-serif;
-      }
-      main {
-        max-width: 34rem;
-        margin: auto;
-        padding: clamp(1.25rem, 5vw, 2.25rem);
-        background: var(--tarjeta);
-        border-radius: 14px;
-      }
-      h1 { margin: 0 0 1.5rem; font-size: 1.6rem; line-height: 1.2; }
-      label { display: block; margin-bottom: 1.25rem; font-weight: 600; }
-      small { display: block; font-size: 0.9rem; font-weight: 400; color: var(--suave); }
-      input, select, textarea {
-        display: block;
-        width: 100%;
-        margin-top: 0.4rem;
-        padding: 0.7rem 0.8rem;
-        border: 1px solid var(--borde);
-        border-radius: 8px;
-        background: var(--fondo);
-        color: inherit;
-        font: inherit;
-        font-weight: 400;
-      }
-      textarea { min-height: 8rem; resize: vertical; }
-      button {
-        width: 100%;
-        padding: 0.8rem;
-        border: 0;
-        border-radius: 8px;
-        background: var(--acento);
-        color: var(--sobre-acento);
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      button:disabled { opacity: 0.6; cursor: progress; }
-      :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
-      a { color: var(--acento); }
-      #error { color: var(--error); font-weight: 600; }
+      /* lo propio de la pantalla de conformidad; lo general está en /marca/plane.css */
+      #error { color: var(--danger); font-weight: 500; }
       #error:empty { display: none; }
-      [hidden] { display: none; }
-      .ticket { margin: 0 0 1.5rem; color: var(--suave); }
-      .ticket a { font-weight: 600; }
+      .ticket { margin: -0.5rem 0 1.5rem; color: var(--text-tertiary); }
+      .ticket a { font-weight: 500; }
       .botones { display: grid; gap: 0.75rem; }
-      .secundario { background: transparent; color: var(--texto); border: 1px solid var(--borde); }
-      .respuesta { margin: 0; font-size: 1.1rem; }
+      .respuesta { margin: 0; font-size: 1rem; color: var(--text-secondary); }
     </style>
   </head>
   <body>
+    {{barra}}
     <main>
       <h1>¿Quedó resuelto?</h1>
       <p class="ticket">{{ticket}}</p>

@@ -22,6 +22,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
+from . import layout
 from .plane_client import PlaneError
 from .telegram import MAX_FILE
 
@@ -120,9 +121,10 @@ def upload(service: TicketService, item_id: str, files: list[FormFile]) -> tuple
     return problems, images
 
 
-def page(title: str, body: str) -> str:
-    """mis pedidos y ayuda usan la misma página, con los mismos colores que el formulario."""
-    return OTHER_PAGE.read_text(encoding="utf-8").replace("{{title}}", html.escape(title)).replace("{{body}}", body)
+def page(service: TicketService, title: str, body: str, current: str) -> str:
+    """mis pedidos y ayuda usan la misma página, con el estilo de plane como el formulario."""
+    filled = OTHER_PAGE.read_text(encoding="utf-8").replace("{{title}}", html.escape(title)).replace("{{body}}", body)
+    return layout.fill(filled, service, current)
 
 
 def requests_html(service: TicketService, person: str | None) -> str:
@@ -197,22 +199,24 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
         # "<" escapado: así el json no puede cerrar la etiqueta <script> en la que va
         kinds = json.dumps([kind.model_dump() for kind in service.config.form.request_types], ensure_ascii=False)
         page = PAGE.read_text(encoding="utf-8")
-        return (
+        page = (
             page.replace("{{title}}", html.escape(service.config.form.title))
             .replace("{{people}}", options)
             .replace("{{types}}", kinds.replace("<", "\\u003c"))
         )
+        return layout.fill(page, service, "/")
 
     # mis pedidos: cómo van los pedidos de una persona, sin entrar a plane. no pide contraseña, como el formulario
     @routes.get("/mispedidos", response_class=HTMLResponse)
     def my_requests(persona: str | None = None) -> str:
         service = service_with_form()
-        return page("Mis pedidos", requests_html(service, persona or None))
+        return page(service, "Mis pedidos", requests_html(service, persona or None), "/mispedidos")
 
     # ayuda: las guías y cómo se resolvieron otros casos, con un buscador. para mirar antes de pedir
     @routes.get("/ayuda", response_class=HTMLResponse)
     def help_page() -> str:
-        return page("Ayuda", help_html(service_with_form()))
+        service = service_with_form()
+        return page(service, "Ayuda", help_html(service), "/ayuda")
 
     def known_person(service: TicketService, data: FormRequest) -> None:
         if data.person not in service.context().people:

@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Literal
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 
+from . import layout
 from .assignment import OPEN_GROUPS
 
 if TYPE_CHECKING:
@@ -51,7 +52,8 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
             f'<a href="{html.escape(created["url"])}">{html.escape(created["ref"])}</a> '
             f"{html.escape(item.get('name') or '')}"
         )
-        return PAGE.read_text(encoding="utf-8").replace("{{ticket}}", ticket).replace("{{body}}", body)
+        page = PAGE.read_text(encoding="utf-8").replace("{{ticket}}", ticket).replace("{{body}}", body)
+        return layout.fill(page, service, "")
 
     def state_now(service: TicketService, item_id: str, person: str) -> str | None:
         """lo que ya pasó con el ticket, si no hay nada que preguntar."""

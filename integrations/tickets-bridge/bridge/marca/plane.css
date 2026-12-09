@@ -1,0 +1,317 @@
+/* estilo compartido de las páginas del bridge (formulario, mis pedidos, ayuda, números y conformidad).
+ * copia los colores, la letra y los bordes de plane para que se sienta el mismo sitio.
+ * los colores salen de plane en tema claro y oscuro; cada página sigue el tema de la compu */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/marca/inter.woff2") format("woff2-variations");
+}
+
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(oklch(0.9614 0.0013 286.38), oklch(0.1689 0.0021 286.18));
+  --surface: light-dark(oklch(1 0 0), oklch(0.1917 0.002 286.21));
+  --layer: light-dark(oklch(0.9821 0 0), oklch(0.2158 0.0025 230.82));
+  --layer-hover: light-dark(oklch(0.1482 0.0034 196.79 / 0.04), oklch(1 0 0 / 0.05));
+  --text-primary: light-dark(oklch(0.1689 0.0021 286.18), oklch(0.9235 0.0017 230.69));
+  --text-secondary: light-dark(oklch(0.3225 0.0045 219.62), oklch(0.8455 0.0035 230.72));
+  --text-tertiary: light-dark(oklch(0.4176 0.0072 239.98), oklch(0.7655 0.0054 230.76));
+  --text-placeholder: light-dark(oklch(0.4928 0.0079 233.77), oklch(0.6835 0.0074 230.81));
+  --border-subtle: light-dark(oklch(0.9396 0.0017 247.84), oklch(0.2593 0.0033 230.84));
+  --border-strong: light-dark(oklch(0.8782 0.0035 247.86), oklch(0.3415 0.0049 230.86));
+  --accent: light-dark(oklch(0.4799 0.1158 242.91), oklch(0.6311 0.1263 238.01));
+  --accent-text: light-dark(oklch(0.4347 0.1041 242.48), oklch(0.6311 0.1263 238.01));
+  --on-color: oklch(1 0 0);
+  --success: light-dark(oklch(0.4965 0.1172 149.18), oklch(0.7785 0.1398 151.07));
+  --warning: light-dark(oklch(0.4747 0.1358 44.98), oklch(0.7724 0.1728 65.37));
+  --danger: light-dark(oklch(0.4754 0.1647 28.98), oklch(0.791 0.0874 23.59));
+  --tn-violeta: 48 28 163;
+  --suave-ms: 160ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* los nombres que ya usaban las páginas, apuntando a los colores de plane */
+  --fondo: var(--canvas);
+  --tarjeta: var(--surface);
+  --texto: var(--text-primary);
+  --suave: var(--text-tertiary);
+  --borde: var(--border-strong);
+  --linea: var(--border-subtle);
+  --acento: var(--accent-text);
+  --sobre-acento: var(--on-color);
+  --error: var(--danger);
+  --bien: var(--success);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0 0 3rem;
+  background: var(--canvas);
+  color: var(--text-primary);
+  font:
+    0.875rem/1.5 "Inter Variable",
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  animation: tn-aparecer 320ms ease-out backwards;
+}
+
+/* barra de arriba, como la de plane: logo a la izquierda y las páginas a la derecha */
+.tn-barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: clamp(1.25rem, 4vw, 2.5rem);
+  padding: 0.6rem clamp(1rem, 4vw, 2rem);
+  background: color-mix(in oklch, var(--surface) 88%, transparent);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(8px);
+}
+
+.tn-barra .tn-logo {
+  display: flex;
+  margin-right: auto;
+}
+
+.tn-barra .tn-logo img {
+  display: block;
+  height: 30px;
+  width: auto;
+}
+
+.tn-barra nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.tn-barra nav a {
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tn-barra nav a:hover {
+  background: var(--layer-hover);
+  color: var(--text-primary);
+}
+
+.tn-barra nav a[aria-current="page"] {
+  background: var(--layer);
+  color: var(--text-primary);
+}
+
+main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+a {
+  color: var(--accent-text);
+  text-underline-offset: 2px;
+}
+
+label {
+  display: block;
+  margin-bottom: 1.1rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+small {
+  display: block;
+  color: var(--text-tertiary);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 2.25rem;
+  margin-top: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 400;
+  transition:
+    border-color var(--suave-ms),
+    box-shadow var(--suave-ms);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-placeholder);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 18%, transparent);
+}
+
+textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+input[type="file"] {
+  padding: 0.35rem;
+}
+
+button {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-color);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--suave-ms),
+    border-color var(--suave-ms),
+    box-shadow var(--suave-ms),
+    opacity var(--suave-ms);
+}
+
+button:hover {
+  background: color-mix(in oklch, var(--accent) 88%, black);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* botón secundario, como los de plane: borde y sin relleno */
+button.secundario,
+button.chico {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border-strong);
+}
+
+button.secundario:hover,
+button.chico:hover {
+  background: var(--layer-hover);
+  color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* animación de carga: el cohete de tienda negocio en el medio, con un halo que respira */
+.tn-cargando {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1rem;
+  background: color-mix(in oklch, var(--canvas) 78%, transparent);
+  backdrop-filter: blur(3px);
+  color: var(--text-secondary);
+  animation: tn-aparecer 200ms ease-out backwards;
+}
+
+.tn-cargando .tn-cohete {
+  position: relative;
+  isolation: isolate;
+}
+
+.tn-cargando .tn-cohete::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--tn-violeta) / 0.3), transparent 65%);
+  animation: tn-respirar 2.4s ease-in-out infinite;
+}
+
+.tn-cargando img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 22%;
+}
+
+@keyframes tn-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tn-respirar {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .tn-cargando,
+  .tn-cargando .tn-cohete::before {
+    animation: none;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    transition: none;
+  }
+}

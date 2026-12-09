@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 
-from . import dashboard, feedback, form, inbound, jobs, quick_replies, telegram
+from . import dashboard, feedback, form, home, inbound, jobs, layout, quick_replies, telegram
 from .config import Settings, load_config
 from .notifier import ChatNotifier
 from .plane_client import PlaneClient
@@ -97,6 +97,8 @@ def create_app(service: TicketService | None = None, settings: Settings | None =
     app.include_router(inbound.router(get_service, settings))
     app.include_router(quick_replies.router(get_service))
     app.include_router(feedback.router(get_service))
+    app.include_router(home.router(get_service))
+    layout.mount(app)
 
     def process(payload: dict) -> None:
         try:

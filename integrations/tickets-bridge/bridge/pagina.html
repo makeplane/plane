@@ -4,65 +4,39 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{title}}</title>
+    {{head}}
     <style>
-      :root {
-        color-scheme: light dark;
-        --fondo: light-dark(#f4f5f7, #15171c);
-        --tarjeta: light-dark(#ffffff, #1e2128);
-        --texto: light-dark(#1b1e25, #eceef2);
-        --suave: light-dark(#5b6270, #a2a9b8);
-        --borde: light-dark(#c9ced8, #434956);
-        --acento: light-dark(#1f5fd6, #7aa7ff);
-        --bien: light-dark(#1d7a46, #7fd6a2);
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        padding: clamp(1rem, 5vw, 4rem) 1rem;
-        background: var(--fondo);
-        color: var(--texto);
-        font: 1rem/1.5 system-ui, sans-serif;
-      }
-      main {
-        max-width: 40rem;
-        margin: auto;
-        padding: clamp(1.25rem, 5vw, 2.25rem);
-        background: var(--tarjeta);
-        border-radius: 14px;
-      }
-      h1 { margin: 0 0 1rem; font-size: 1.6rem; line-height: 1.2; }
-      h2 { margin: 1.75rem 0 0.5rem; font-size: 1.1rem; }
-      a { color: var(--acento); }
-      label { display: block; margin-bottom: 1rem; font-weight: 600; }
-      input, select {
-        display: block;
-        width: 100%;
-        margin-top: 0.4rem;
-        padding: 0.7rem 0.8rem;
-        border: 1px solid var(--borde);
-        border-radius: 8px;
-        background: var(--fondo);
-        color: inherit;
-        font: inherit;
-        font-weight: 400;
-      }
+      /* lo propio de mis pedidos y ayuda; lo general está en /marca/plane.css */
+      main { max-width: 42rem; }
       ul.lista { list-style: none; margin: 0; padding: 0; }
-      ul.lista > li { padding: 0.75rem 0; border-top: 1px solid var(--borde); }
+      ul.lista > li { padding: 0.75rem 0; border-top: 1px solid var(--border-subtle); }
       ul.lista > li:first-child { border-top: 0; }
-      .estado { display: inline-block; margin-right: 0.4rem; font-weight: 600; }
-      .estado.cerrado { color: var(--bien); }
-      .detalle, .vacio, nav { color: var(--suave); font-size: 0.95rem; }
-      nav { margin-top: 2rem; }
-      details { padding: 0.6rem 0; border-top: 1px solid var(--borde); }
-      summary { cursor: pointer; font-weight: 600; }
-      details ol, details p { margin: 0.5rem 0 0; }
+      ul.lista a { font-weight: 500; text-decoration: none; }
+      ul.lista a:hover { text-decoration: underline; }
+      .estado {
+        display: inline-block;
+        margin-right: 0.5rem;
+        padding: 0.05rem 0.5rem;
+        border-radius: 999px;
+        background: var(--layer);
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      .estado.cerrado { color: var(--success); }
+      .detalle, .vacio { color: var(--text-tertiary); font-size: 0.8125rem; }
+      .detalle { margin-top: 0.2rem; }
+      details { padding: 0.65rem 0; border-top: 1px solid var(--border-subtle); }
+      summary { cursor: pointer; font-weight: 500; }
+      summary:hover { color: var(--accent-text); }
+      details ol, details p { margin: 0.5rem 0 0; color: var(--text-secondary); }
     </style>
   </head>
   <body>
+    {{barra}}
     <main>
       <h1>{{title}}</h1>
       {{body}}
-      <nav><a href="/">Hacer un pedido</a> · <a href="/mispedidos">Mis pedidos</a> · <a href="/ayuda">Ayuda</a></nav>
     </main>
     <script>
       // mis pedidos: recuerda quién sos, como el formulario
