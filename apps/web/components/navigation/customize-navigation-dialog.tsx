@@ -48,6 +48,7 @@ import {
 } from "@/hooks/use-navigation-preferences";
 // types
 import type { TPersonalNavigationItemKey } from "@plane/types";
+import { isShownInWorkspace } from "@/components/tienda-negocio/simple";
 
 type TCustomizeNavigationDialogProps = {
   isOpen: boolean;
@@ -137,7 +138,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
   const [projectCountInput, setProjectCountInput] = useState(projectPreferences.limitedProjectsCount.toString());
 
   // Filter personal items by feature flags
-  const filteredPersonalItems = PERSONAL_ITEMS;
+  const filteredPersonalItems = PERSONAL_ITEMS.filter((item) => isShownInWorkspace(item.key));
 
   // Filter workspace items by permissions and feature flags, then get pinned/unpinned items
   const workspaceItems = useMemo(() => {
@@ -148,7 +149,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
         EUserPermissionsLevel.WORKSPACE,
         workspaceSlug?.toString() || ""
       );
-      return hasPermission;
+      return hasPermission && isShownInWorkspace(item.key);
     }).map((item) => {
       // Get pinned status and sort order from localStorage
       const preference = workspacePreferences.items[item.key];
@@ -266,8 +267,9 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
             <DialogHeading>
               <DialogTitle>{t("customize_navigation")}</DialogTitle>
               <DialogDescription>
-                Selected items will always stay visible in your sidebar. You can still find the others anytime from the
-                More menu. These changes are personal to you and won&apos;t affect anyone else on your workspace.
+                Los elementos seleccionados siempre se ven en tu barra lateral. Los demás los podés encontrar en
+                cualquier momento desde el menú Más. Estos cambios son solo tuyos y no afectan a nadie más del espacio
+                de trabajo.
               </DialogDescription>
             </DialogHeading>
           </DialogHeader>
@@ -334,13 +336,13 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
                         size="md"
                         value="ACCORDION"
                         label={t("accordion_navigation_control")}
-                        description="Feature tabs will appear as nested items under project and acts as accordion."
+                        description="Las pestañas de funciones aparecen anidadas debajo del proyecto, como un acordeón."
                       />
                       <RadioGroupFieldOption
                         size="md"
                         value="TABBED"
                         label={t("horizontal_navigation_bar")}
-                        description="Feature tabs will appear as horizontal tabs inside a project."
+                        description="Las pestañas de funciones aparecen como pestañas horizontales dentro del proyecto."
                       />
                     </RadioGroup>
                   </Field>
@@ -388,7 +390,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
                           </InputGroup>
                           {parseInt(projectCountInput) < 1 && projectCountInput !== "" && (
                             <InputFieldError id={`${projectCountId}-error`} size="md">
-                              Minimum value is 1
+                              El valor mínimo es 1
                             </InputFieldError>
                           )}
                         </InputField>
