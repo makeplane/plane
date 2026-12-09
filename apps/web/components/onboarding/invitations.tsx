@@ -66,8 +66,8 @@ export function Invitations(props: Props) {
   return invitations && invitations.length > 0 ? (
     <div className="space-y-4">
       <div className="mx-auto space-y-1 py-4 text-center">
-        <h3 className="text-h3-bold text-primary">You are invited!</h3>
-        <p className="font-medium text-placeholder">Accept the invites to collaborate with your team.</p>
+        <h3 className="text-h3-bold text-primary">¡Te invitaron!</h3>
+        <p className="font-medium text-placeholder">Aceptá las invitaciones para colaborar con tu equipo.</p>
       </div>
       <div>
         {invitations &&
@@ -93,7 +93,10 @@ export function Invitations(props: Props) {
                   <p className="text-caption-sm-regular text-secondary">{ROLE[invitation.role]}</p>
                 </div>
                 <span className="pointer-events-none flex-shrink-0">
-                  <Checkbox checked={isSelected} aria-label={invitedWorkspace?.name ?? "Select workspace invitation"} />
+                  <Checkbox
+                    checked={isSelected}
+                    aria-label={invitedWorkspace?.name ?? "Seleccionar invitación al espacio de trabajo"}
+                  />
                 </span>
               </div>
             );
@@ -107,11 +110,11 @@ export function Invitations(props: Props) {
         onClick={submitInvitations}
         disabled={isJoiningWorkspaces || !invitationsRespond.length}
       >
-        {isJoiningWorkspaces ? <Spinner height="20px" width="20px" /> : "Continue to workspace"}
+        {isJoiningWorkspaces ? <Spinner height="20px" width="20px" /> : "Continuar al espacio de trabajo"}
       </ButtonElement>
       <div className="mx-auto mt-4 flex items-center sm:w-96">
         <hr className="w-full border-strong" />
-        <p className="mx-3 flex-shrink-0 text-center text-body-xs-regular text-placeholder">or</p>
+        <p className="mx-3 flex-shrink-0 text-center text-body-xs-regular text-placeholder">o</p>
         <hr className="w-full border-strong" />
       </div>
       <Button
@@ -121,10 +124,10 @@ export function Invitations(props: Props) {
         render={<button type="button" className="bg-surface-2 text-body-sm-regular" />}
         onClick={handleCurrentViewChange}
         disabled={isJoiningWorkspaces}
-        label="Create your own workspace"
+        label="Creá tu propio espacio de trabajo"
       />
     </div>
   ) : (
-    <div>No Invitations found</div>
+    <div>No se encontraron invitaciones</div>
   );
 }

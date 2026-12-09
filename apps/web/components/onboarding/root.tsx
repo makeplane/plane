@@ -44,8 +44,8 @@ export const OnboardingRoot = observer(function OnboardingRoot({ invitations = [
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Failed",
-        message: "Failed to finish onboarding, Please try again later.",
+        title: "Error",
+        message: "No se pudo terminar la configuración inicial. Probá de nuevo más tarde.",
       });
     }
   }, [user, finishUserOnboarding]);

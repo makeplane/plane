@@ -60,7 +60,7 @@ export const useMultipleSelect = (props: Props) => {
 
   useReloadConfirmations(
     selectedEntityIds && selectedEntityIds.length > 0,
-    "Are you sure you want to leave? Your current bulk operation selections will be lost.",
+    "¿Seguro que querés salir? Se va a perder la selección actual de la operación masiva.",
     true,
     () => {
       clearSelection();

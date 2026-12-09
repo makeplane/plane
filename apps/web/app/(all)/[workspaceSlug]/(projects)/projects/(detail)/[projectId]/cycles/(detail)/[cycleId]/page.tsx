@@ -56,11 +56,11 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
           align="center"
           assetKey="cycle"
           assetClassName="size-40"
-          title="Cycle does not exist"
-          description="The cycle you are looking for does not exist or has been deleted."
+          title="El ciclo no existe"
+          description="El ciclo que buscás no existe o fue eliminado."
           actions={[
             {
-              label: "View other cycles",
+              label: "Ver otros ciclos",
               variant: "primary",
               onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/cycles`),
             },

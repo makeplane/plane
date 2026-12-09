@@ -73,7 +73,7 @@ export const WebhookSecretKey = observer(function WebhookSecretKey(props: Props)
         setToast({
           type: "success",
           title: `${t("success")}`,
-          message: "New key regenerated successfully.",
+          message: "La clave nueva se generó correctamente.",
         });
 
         if (currentWebhook && webhookSecretKey) {
@@ -94,8 +94,8 @@ export const WebhookSecretKey = observer(function WebhookSecretKey(props: Props)
   const toggleShowKey = () => setShouldShowKey((prevState) => !prevState);
 
   const SECRET_KEY_OPTIONS = [
-    { label: "View secret key", Icon: shouldShowKey ? HideOutline : ShowOutline, onClick: toggleShowKey, key: "eye" },
-    { label: "Copy secret key", Icon: CopyOutline, onClick: handleCopySecretKey, key: "copy" },
+    { label: "Ver clave secreta", Icon: shouldShowKey ? HideOutline : ShowOutline, onClick: toggleShowKey, key: "eye" },
+    { label: "Copiar clave secreta", Icon: CopyOutline, onClick: handleCopySecretKey, key: "copy" },
   ];
 
   return (

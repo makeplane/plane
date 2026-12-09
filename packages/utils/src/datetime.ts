@@ -4,8 +4,22 @@
  * See the LICENSE file for details.
  */
 
-import { differenceInDays, format, formatDistanceToNow, isAfter, isEqual, isValid, parseISO } from "date-fns";
+import {
+  differenceInDays,
+  format as formatWithoutLocale,
+  formatDistanceToNow as distanceWithoutLocale,
+  isAfter,
+  isEqual,
+  isValid,
+  parseISO,
+} from "date-fns";
+import { es } from "date-fns/locale";
 import { isNumber } from "lodash-es";
+
+// la oficina trabaja en español: meses y días se escriben así en todas las fechas
+const format = (date: Date | number, token: string): string => formatWithoutLocale(date, token, { locale: es });
+const formatDistanceToNow = (date: Date | number, options?: { addSuffix?: boolean }): string =>
+  distanceWithoutLocale(date, { ...options, locale: es });
 
 // Format Date Helpers
 /**
@@ -18,7 +32,7 @@ import { isNumber } from "lodash-es";
  */
 export const renderFormattedDate = (
   date: string | Date | undefined | null,
-  formatToken: string = "MMM dd, yyyy"
+  formatToken: string = "d MMM yyyy"
 ): string | undefined => {
   // Parse the date to check if it is valid
   const parsedDate = getDate(date);
@@ -32,7 +46,7 @@ export const renderFormattedDate = (
     formattedDate = format(parsedDate, formatToken);
   } catch (_e) {
     // Format the date in format (MMM dd, yyyy) in case of any error
-    formattedDate = format(parsedDate, "MMM dd, yyyy");
+    formattedDate = format(parsedDate, "d MMM yyyy");
   }
   return formattedDate;
 };
@@ -51,7 +65,7 @@ export const renderFormattedDateWithoutYear = (date: string | Date): string => {
   // Check if the parsed date is valid before formatting
   if (!isValid(parsedDate)) return ""; // Return empty string for invalid dates
   // Format the date in short format (MMM dd)
-  const formattedDate = format(parsedDate, "MMM dd");
+  const formattedDate = format(parsedDate, "d MMM");
   return formattedDate;
 };
 
@@ -500,12 +514,12 @@ export const formatDateRange = (
 
   // If only start date is provided
   if (parsedStartDate && !parsedEndDate) {
-    return format(parsedStartDate, "MMM dd, yyyy");
+    return format(parsedStartDate, "d MMM yyyy");
   }
 
   // If only end date is provided
   if (!parsedStartDate && parsedEndDate) {
-    return format(parsedEndDate, "MMM dd, yyyy");
+    return format(parsedEndDate, "d MMM yyyy");
   }
 
   // If both dates are provided
@@ -519,19 +533,19 @@ export const formatDateRange = (
     if (startYear === endYear && startMonth === endMonth) {
       const startDay = format(parsedStartDate, "dd");
       const endDay = format(parsedEndDate, "dd");
-      return `${format(parsedStartDate, "MMM")} ${startDay} - ${endDay}, ${startYear}`;
+      return `${startDay} - ${endDay} ${format(parsedStartDate, "MMM")} ${startYear}`;
     }
 
     // Same year, different month
     if (startYear === endYear) {
-      const startFormatted = format(parsedStartDate, "MMM dd");
-      const endFormatted = format(parsedEndDate, "MMM dd");
-      return `${startFormatted} - ${endFormatted}, ${startYear}`;
+      const startFormatted = format(parsedStartDate, "d MMM");
+      const endFormatted = format(parsedEndDate, "d MMM");
+      return `${startFormatted} - ${endFormatted} ${startYear}`;
     }
 
     // Different year
-    const startFormatted = format(parsedStartDate, "MMM dd, yyyy");
-    const endFormatted = format(parsedEndDate, "MMM dd, yyyy");
+    const startFormatted = format(parsedStartDate, "d MMM yyyy");
+    const endFormatted = format(parsedEndDate, "d MMM yyyy");
     return `${startFormatted} - ${endFormatted}`;
   }
 

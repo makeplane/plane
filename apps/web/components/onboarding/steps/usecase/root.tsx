@@ -53,14 +53,14 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
       [await updateUserProfile(profileUpdatePayload)];
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        title: "Listo",
+        message: "Perfil configurado correctamente.",
       });
     } catch {
       setToast({
         type: "error",
         title: "Error",
-        message: "Profile setup failed. Please try again!",
+        message: "No se pudo completar la configuración del perfil. Probá de nuevo.",
       });
     }
   };
@@ -83,18 +83,21 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="What brings you to Plane?" description="Tell us your goals and team size." />
+      <CommonOnboardingHeader
+        title="¿Para qué vas a usar la app?"
+        description="Contanos tus objetivos y el tamaño de tu equipo."
+      />
 
       {/* Use Case Selection */}
       <fieldset className="flex min-w-0 flex-col gap-3">
-        <legend className="mb-3 text-body-sm-semibold text-placeholder">Select one or more</legend>
+        <legend className="mb-3 text-body-sm-semibold text-placeholder">Elegí una o más opciones</legend>
 
         <Controller
           control={control}
           name="use_case"
           rules={{
-            required: "Please select at least one option",
-            validate: (value) => (value && value.length > 0) || "Please select at least one option",
+            required: "Seleccioná al menos una opción",
+            validate: (value) => (value && value.length > 0) || "Seleccioná al menos una opción",
           }}
           render={({ field: { value, onChange } }) => (
             <div className="flex flex-col gap-3">
@@ -157,8 +160,15 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
 
       {/* Action Buttons */}
       <div className="space-y-3">
-        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
-        <Button variant="ghost" onClick={handleSkip} stretch="full" size="lg" label="Skip" />
+        <Button
+          variant="primary"
+          type="submit"
+          stretch="full"
+          size="lg"
+          disabled={isButtonDisabled}
+          label="Continuar"
+        />
+        <Button variant="ghost" onClick={handleSkip} stretch="full" size="lg" label="Omitir" />
       </div>
     </form>
   );

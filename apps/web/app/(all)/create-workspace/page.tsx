@@ -78,7 +78,7 @@ const CreateWorkspacePage = observer(function CreateWorkspacePage() {
               <img
                 src={WorkspaceCreationDisabled}
                 className="mb-4 h-full w-full object-contain"
-                alt="Workspace creation disabled"
+                alt="Creación de espacios de trabajo deshabilitada"
               />
               <div className="text-center text-body-md-medium">
                 {t("workspace_creation.errors.creation_disabled.title")}

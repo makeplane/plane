@@ -107,7 +107,7 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
 
   const getDefaultViewDetailPayload: () => Partial<IProjectView> = useCallback(
     () => ({
-      name: viewDetails ? `${viewDetails?.name} 2` : "Untitled",
+      name: viewDetails ? `${viewDetails?.name} 2` : "Sin título",
       description: viewDetails ? viewDetails.description : "",
       logo_props: viewDetails ? viewDetails.logo_props : undefined,
       access: viewDetails ? viewDetails.access : EViewAccess.PUBLIC,
@@ -140,8 +140,8 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
       if (!viewDetails) {
         setToast({
           type: "error",
-          title: "We couldn't find the view",
-          message: "The view you're trying to update doesn't exist.",
+          title: "No encontramos la vista",
+          message: "La vista que querés actualizar no existe.",
         });
 
         return;
@@ -153,15 +153,15 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
         .then(() => {
           setToast({
             type: "success",
-            title: "Success!",
-            message: "Your view has been updated successfully.",
+            title: "Listo",
+            message: "La vista se actualizó correctamente.",
           });
         })
         .catch(() => {
           setToast({
             type: "error",
-            title: "Error!",
-            message: "Your view could not be updated. Please try again.",
+            title: "Error",
+            message: "No se pudo actualizar la vista. Probá de nuevo.",
           });
         });
     },

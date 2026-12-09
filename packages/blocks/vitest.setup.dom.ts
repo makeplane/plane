@@ -10,6 +10,9 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
 
+// la app arranca en español (OFFICE_LANGUAGE); los tests de los componentes se escribieron contra los textos en inglés
+localStorage.setItem("userLanguage", "en");
+
 /**
  * jsdom implements neither observer API. Base UI's floating positioning needs a `ResizeObserver`
  * that merely exists, while the Select's paging sentinel needs an `IntersectionObserver` that

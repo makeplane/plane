@@ -64,8 +64,8 @@ export const usePageOperations = (
         await copyUrlToClipboard(pageLink);
         setToast({
           type: "success",
-          title: "Link Copied!",
-          message: "Page link copied to clipboard.",
+          title: "Enlace copiado",
+          message: "Se copió el enlace de la página al portapapeles.",
         });
       },
       duplicate: async () => {
@@ -73,35 +73,37 @@ export const usePageOperations = (
           await duplicate();
           setToast({
             type: "success",
-            title: "Success!",
-            message: "Page duplicated successfully.",
+            title: "Listo",
+            message: "La página se duplicó correctamente.",
           });
         } catch (_error) {
           setToast({
             type: "error",
-            title: "Error!",
-            message: "Page could not be duplicated. Please try again later.",
+            title: "Error",
+            message: "No se pudo duplicar la página. Probá de nuevo más tarde.",
           });
         }
       },
       move: async () => {},
       openInNewTab: () => window.open(pageLink, "_blank"),
       toggleAccess: async () => {
-        const changedPageType = access === EPageAccess.PUBLIC ? "private" : "public";
+        const isNowPrivate = access === EPageAccess.PUBLIC;
         try {
           if (access === EPageAccess.PUBLIC)
             await executeCollaborativeAction({ type: "sendMessageToServer", message: "make-private" });
           else await executeCollaborativeAction({ type: "sendMessageToServer", message: "make-public" });
           setToast({
             type: "success",
-            title: "Success!",
-            message: `The page has been marked ${changedPageType} and moved to the ${changedPageType} section.`,
+            title: "Listo",
+            message: isNowPrivate
+              ? "La página ahora es privada y pasó a la sección de páginas privadas."
+              : "La página ahora es pública y pasó a la sección de páginas públicas.",
           });
         } catch (_error) {
           setToast({
             type: "error",
-            title: "Error!",
-            message: `The page couldn't be marked ${changedPageType}. Please try again.`,
+            title: "Error",
+            message: `No se pudo hacer ${isNowPrivate ? "privada" : "pública"} la página. Probá de nuevo.`,
           });
         }
       },
@@ -111,14 +113,14 @@ export const usePageOperations = (
             await executeCollaborativeAction({ type: "sendMessageToServer", message: "unarchive" });
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page restored successfully.",
+              title: "Listo",
+              message: "La página se restauró correctamente.",
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be restored. Please try again later.",
+              title: "Error",
+              message: "No se pudo restaurar la página. Probá de nuevo más tarde.",
             });
           }
         } else {
@@ -126,14 +128,14 @@ export const usePageOperations = (
             await executeCollaborativeAction({ type: "sendMessageToServer", message: "archive" });
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page archived successfully.",
+              title: "Listo",
+              message: "La página se archivó correctamente.",
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be archived. Please try again later.",
+              title: "Error",
+              message: "No se pudo archivar la página. Probá de nuevo más tarde.",
             });
           }
         }
@@ -144,14 +146,14 @@ export const usePageOperations = (
             await removePageFromFavorites();
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page removed from favorites.",
+              title: "Listo",
+              message: "Se quitó la página de favoritos.",
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be removed from favorites. Please try again later.",
+              title: "Error",
+              message: "No se pudo quitar la página de favoritos. Probá de nuevo más tarde.",
             });
           }
         } else {
@@ -160,14 +162,14 @@ export const usePageOperations = (
             if (!isFavoriteMenuOpen) toggleFavoriteMenu(true);
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page added to favorites.",
+              title: "Listo",
+              message: "Se agregó la página a favoritos.",
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be added to favorites. Please try again later.",
+              title: "Error",
+              message: "No se pudo agregar la página a favoritos. Probá de nuevo más tarde.",
             });
           }
         }
@@ -178,14 +180,14 @@ export const usePageOperations = (
             await executeCollaborativeAction({ type: "sendMessageToServer", message: "unlock" });
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page unlocked successfully.",
+              title: "Listo",
+              message: "La página se desbloqueó correctamente.",
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be unlocked. Please try again later.",
+              title: "Error",
+              message: "No se pudo desbloquear la página. Probá de nuevo más tarde.",
             });
           }
         } else {
@@ -193,14 +195,14 @@ export const usePageOperations = (
             await executeCollaborativeAction({ type: "sendMessageToServer", message: "lock" });
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page locked successfully.",
+              title: "Listo",
+              message: "La página se bloqueó correctamente.",
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be locked. Please try again later.",
+              title: "Error",
+              message: "No se pudo bloquear la página. Probá de nuevo más tarde.",
             });
           }
         }

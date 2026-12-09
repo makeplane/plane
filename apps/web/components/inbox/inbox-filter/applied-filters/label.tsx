@@ -31,7 +31,7 @@ export const InboxIssueAppliedFiltersLabel = observer(function InboxIssueApplied
   if (filteredValues.length === 0) return <></>;
   return (
     <div className={APPLIED_FILTER_GROUP_CLASSNAME}>
-      <div className="text-caption-sm-regular text-secondary">Label</div>
+      <div className="text-caption-sm-regular text-secondary">Etiqueta</div>
       {filteredValues.map((value) => {
         const optionDetail = currentOptionDetail(value);
         if (!optionDetail) return <></>;

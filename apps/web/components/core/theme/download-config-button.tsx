@@ -45,14 +45,14 @@ export const CustomThemeDownloadConfigButton = observer(function CustomThemeDown
       setToast({
         type: "success",
         title: t("success"),
-        message: "Theme configuration downloaded successfully.",
+        message: "Se descargó la configuración del tema.",
       });
     } catch (error) {
       console.error("Failed to download config:", error);
       setToast({
         type: "error",
         title: t("error"),
-        message: "Failed to download theme configuration.",
+        message: "No se pudo descargar la configuración del tema.",
       });
     }
   };
@@ -63,7 +63,7 @@ export const CustomThemeDownloadConfigButton = observer(function CustomThemeDown
       size="md"
       stretch="auto"
       type="button"
-      label="Download config"
+      label="Descargar configuración"
       onClick={handleDownloadConfig}
     />
   );

@@ -63,8 +63,8 @@ export const ViewQuickActions = observer(function ViewQuickActions(props: Props)
     copyUrlToClipboard(viewLink).then(() => {
       setToast({
         type: "success",
-        title: "Link Copied!",
-        message: "View link copied to clipboard.",
+        title: "Enlace copiado",
+        message: "Se copió el enlace de la vista al portapapeles.",
       });
     });
   const handleOpenInNewTab = () => window.open(`/${viewLink}`, "_blank");

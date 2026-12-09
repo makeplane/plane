@@ -41,14 +41,14 @@ export const ProjectSettingsFeatureControlItem = observer(function ProjectSettin
     const updateProjectPromise = updateProject(workspaceSlug, projectId, settingsPayload);
 
     setPromiseToast(updateProjectPromise, {
-      loading: "Updating project feature...",
+      loading: "Actualizando la función del proyecto...",
       success: {
-        title: "Success!",
-        message: () => "Project feature updated successfully.",
+        title: "Listo",
+        message: () => "Función del proyecto actualizada correctamente.",
       },
       error: {
-        title: "Error!",
-        message: () => "Something went wrong while updating project feature. Please try again.",
+        title: "Error",
+        message: () => "Algo salió mal al actualizar la función del proyecto. Probá de nuevo.",
       },
     });
     void updateProjectPromise.then(() => {
@@ -66,7 +66,7 @@ export const ProjectSettingsFeatureControlItem = observer(function ProjectSettin
           checked={value}
           onCheckedChange={handleSubmit}
           disabled={disabled}
-          aria-label={typeof title === "string" ? title : "Toggle project feature"}
+          aria-label={typeof title === "string" ? title : "Activar o desactivar la función del proyecto"}
         />
       }
     />

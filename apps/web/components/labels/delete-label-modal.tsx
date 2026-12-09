@@ -48,10 +48,10 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       const error =
         err && typeof err === "object" && "error" in err && typeof err.error === "string" && err.error
           ? err.error
-          : "Label could not be deleted. Please try again.";
+          : "No se pudo eliminar la etiqueta. Probá de nuevo.";
       setToast({
         type: "error",
-        title: "Error!",
+        title: "Error",
         message: error,
       });
     }
@@ -63,11 +63,11 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       handleSubmit={handleDeletion}
       isSubmitting={isDeleteLoading}
       isOpen={isOpen}
-      title="Delete Label"
+      title="Eliminar etiqueta"
       content={
         <>
-          Are you sure you want to delete <span className="font-medium text-primary">{data?.name}</span>? This will
-          remove the label from all the work item and from any views where the label is being filtered upon.
+          ¿Seguro que querés eliminar <span className="font-medium text-primary">{data?.name}</span>? Se va a quitar la
+          etiqueta de todos los tickets y de las vistas que filtren por ella.
         </>
       }
     />

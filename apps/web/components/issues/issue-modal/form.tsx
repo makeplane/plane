@@ -287,8 +287,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Failed to move work item to project. Please try again.",
+        title: "Error",
+        message: "No se pudo mover el ticket al proyecto. Probá de nuevo.",
       });
     } finally {
       setIsMoving(false);
@@ -455,8 +455,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                     } else {
                       setToast({
                         type: "error",
-                        title: "Error!",
-                        message: "Editor is still processing changes. Please wait before proceeding.",
+                        title: "Error",
+                        message: "El editor todavía está procesando los cambios. Esperá un momento antes de continuar.",
                       });
                     }
                   }}

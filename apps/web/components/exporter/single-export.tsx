@@ -21,7 +21,7 @@ export function SingleExport({ service, refreshing }: Props) {
   const provider = service.provider;
 
   const [isLoading] = useState(false);
-  const downloadLabel = isLoading ? "Downloading..." : "Download";
+  const downloadLabel = isLoading ? "Descargando..." : "Download";
 
   const checkExpiry = (inputDateString: string) => {
     const currentDate = new Date();
@@ -54,7 +54,7 @@ export function SingleExport({ service, refreshing }: Props) {
                       : ""
             }`}
           >
-            {refreshing ? "Refreshing..." : service.status}
+            {refreshing ? "Actualizando..." : service.status}
           </span>
         </h4>
         <div className="mt-2 flex items-center gap-2 text-caption-sm-regular text-secondary">
@@ -82,7 +82,7 @@ export function SingleExport({ service, refreshing }: Props) {
           )}
         </>
       ) : (
-        <div className="text-caption-sm-regular text-danger-primary">Expired</div>
+        <div className="text-caption-sm-regular text-danger-primary">Vencido</div>
       )}
     </div>
   );

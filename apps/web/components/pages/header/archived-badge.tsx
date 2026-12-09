@@ -25,7 +25,7 @@ export const PageArchivedBadge = observer(function PageArchivedBadge({ page }: P
       variant="brand"
       size="sm"
       startIcon={<Icon icon={ArchiveOutline} />}
-      label={`Archived at ${renderFormattedDate(page.archived_at) ?? ""}`}
+      label={`Archivada el ${renderFormattedDate(page.archived_at) ?? ""}`}
     />
   );
 });

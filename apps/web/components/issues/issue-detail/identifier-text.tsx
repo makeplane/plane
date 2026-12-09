@@ -35,7 +35,7 @@ export function IdentifierText(props: TIdentifierTextProps) {
         .then(() => {
           setToast({
             type: "success",
-            title: "Ticket ID copied to clipboard",
+            title: "Se copió el ID del ticket al portapapeles",
           });
           return;
         })
@@ -59,7 +59,7 @@ export function IdentifierText(props: TIdentifierTextProps) {
   }
 
   return (
-    <Tooltip label="Click to copy" disabled={!enableClickToCopyIdentifier}>
+    <Tooltip label="Hacé clic para copiar" disabled={!enableClickToCopyIdentifier}>
       <button
         type="button"
         className={cn("text-caption-md-medium whitespace-nowrap text-tertiary", textSizeClassName, variantClassName, {

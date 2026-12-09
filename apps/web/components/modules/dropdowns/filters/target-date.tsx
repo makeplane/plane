@@ -20,7 +20,7 @@ export const FilterTargetDate = observer(function FilterTargetDate(props: Props)
 
   return (
     <DateFilterSubmenu
-      label="Due date"
+      label="Fecha límite"
       options={DATE_AFTER_FILTER_OPTIONS}
       appliedFilters={appliedFilters}
       onToggleOption={handleUpdate}

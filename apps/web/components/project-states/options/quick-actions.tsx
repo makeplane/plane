@@ -35,9 +35,9 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
   // derived values
   const isDeleteDisabled = !!state.default || totalStates === 1;
   const deleteDisabledReason = state.default
-    ? "Cannot delete the default state."
+    ? "No se puede eliminar el estado por defecto."
     : totalStates === 1
-      ? "Cannot have an empty group."
+      ? "El grupo no puede quedar vacío."
       : undefined;
 
   const handleMarkAsDefault = async () => {
@@ -61,11 +61,11 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
       const errorStatus = error as { status: number; data: { error: string } };
       setToast({
         type: "error",
-        title: "Error!",
+        title: "Error",
         message:
           errorStatus.status === 400
-            ? "This state contains some work items within it, please move them to some other state to delete this state."
-            : "State could not be deleted. Please try again.",
+            ? "Este estado tiene tickets. Movelos a otro estado para poder eliminarlo."
+            : "No se pudo eliminar el estado. Probá de nuevo.",
       });
     } finally {
       setIsDeleting(false);
@@ -79,11 +79,12 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
         handleSubmit={handleDeleteState}
         isSubmitting={isDeleting}
         isOpen={isDeleteModalOpen}
-        title="Delete State"
+        title="Eliminar estado"
         content={
           <>
-            Are you sure you want to delete state- <span className="font-medium text-primary">{state?.name}</span>? All
-            of the data related to the state will be permanently removed. This action cannot be undone.
+            ¿Seguro que querés eliminar el estado <span className="font-medium text-primary">{state?.name}</span>? Se
+            van a borrar de forma permanente todos los datos relacionados con el estado. Esta acción no se puede
+            deshacer.
           </>
         }
       />
@@ -104,7 +105,7 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
           {!state.default && (
             <MenuItem
               icon={<Icon icon={DefaultTabOutline} />}
-              label={isMarkingAsDefault ? "Marking as default" : "Mark as default"}
+              label={isMarkingAsDefault ? "Marcando como predeterminado" : "Marcar como predeterminado"}
               disabled={isMarkingAsDefault}
               onClick={() => void handleMarkAsDefault()}
             />

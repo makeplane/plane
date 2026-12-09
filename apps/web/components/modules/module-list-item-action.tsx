@@ -71,14 +71,14 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
     );
 
     setPromiseToast(addToFavoritePromise, {
-      loading: "Adding module to favorites...",
+      loading: "Agregando el módulo a favoritos...",
       success: {
-        title: "Success!",
-        message: () => "Module added to favorites.",
+        title: "Listo",
+        message: () => "Módulo agregado a favoritos.",
       },
       error: {
-        title: "Error!",
-        message: () => "Couldn't add the module to favorites. Please try again.",
+        title: "Error",
+        message: () => "No se pudo agregar el módulo a favoritos. Probá de nuevo.",
       },
     });
   };
@@ -95,14 +95,14 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
     );
 
     setPromiseToast(removeFromFavoritePromise, {
-      loading: "Removing module from favorites...",
+      loading: "Quitando el módulo de favoritos...",
       success: {
-        title: "Success!",
-        message: () => "Module removed from favorites.",
+        title: "Listo",
+        message: () => "Módulo quitado de favoritos.",
       },
       error: {
-        title: "Error!",
-        message: () => "Couldn't remove the module from favorites. Please try again.",
+        title: "Error",
+        message: () => "No se pudo quitar el módulo de favoritos. Probá de nuevo.",
       },
     });
   };
@@ -114,15 +114,15 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module updated successfully.",
+          title: "Listo",
+          message: "Se actualizó el módulo.",
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? "Module could not be updated. Please try again.",
+          title: "Error",
+          message: err?.detail ?? "No se pudo actualizar el módulo. Probá de nuevo.",
         });
       });
   };
@@ -164,7 +164,7 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
         {moduleLeadDetails ? (
           <ButtonAvatars showTooltip={false} userIds={moduleLeadDetails?.id} />
         ) : (
-          <Tooltip label="No lead">
+          <Tooltip label="Sin responsable">
             <LeadOutline className="size-4 shrink-0 text-tertiary" />
           </Tooltip>
         )}

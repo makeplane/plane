@@ -62,9 +62,9 @@ export function AskPiMenu(props: Props) {
                 className="rounded-sm p-1 text-body-xs-medium text-tertiary outline-none hover:bg-layer-1"
                 onClick={() => handleInsertText(false)}
               >
-                Replace selection
+                Reemplazar la selección
               </button>
-              <Tooltip label="Add to next line">
+              <Tooltip label="Agregar en la línea siguiente">
                 <button
                   type="button"
                   className="grid size-6 flex-shrink-0 place-items-center rounded-sm outline-none hover:bg-layer-1"
@@ -73,7 +73,7 @@ export function AskPiMenu(props: Props) {
                   <CornerRightDownOutline className="size-4 text-tertiary" />
                 </button>
               </Tooltip>
-              <Tooltip label="Re-generate response">
+              <Tooltip label="Volver a generar la respuesta">
                 <button
                   type="button"
                   className="grid size-6 flex-shrink-0 place-items-center rounded-sm outline-none hover:bg-layer-1"
@@ -94,7 +94,7 @@ export function AskPiMenu(props: Props) {
             </div>
           </div>
         ) : (
-          <p className="text-body-xs-regular text-secondary">AI is answering...</p>
+          <p className="text-body-xs-regular text-secondary">La IA está respondiendo...</p>
         )}
       </div>
       <div className="px-4 py-3">
@@ -107,7 +107,7 @@ export function AskPiMenu(props: Props) {
             className="w-full border-none bg-transparent text-body-xs-regular outline-none placeholder:text-placeholder"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tell AI what to do..."
+            placeholder="Decile a la IA qué hacer..."
           />
           <span className="grid size-4 flex-shrink-0 place-items-center">
             <UpgradeOutline className="size-4 text-secondary" />

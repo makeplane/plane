@@ -176,7 +176,7 @@ describe("DateRangeSelect", () => {
         mergeDates
       />
     );
-    expect(screen.getByRole("button", { name: "Jun 10 - 24, 2025" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "jun 10 - 24, 2025" })).toBeDefined();
   });
 
   it("merges a same-year range down to one year", () => {
@@ -189,7 +189,7 @@ describe("DateRangeSelect", () => {
         mergeDates
       />
     );
-    expect(screen.getByRole("button", { name: "Jan 24 - Feb 02, 2025" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "ene 24 - feb 02, 2025" })).toBeDefined();
   });
 
   it("leaves a cross-year range whole", () => {
@@ -202,7 +202,7 @@ describe("DateRangeSelect", () => {
         mergeDates
       />
     );
-    expect(screen.getByRole("button", { name: "Dec 24, 2024 - Jan 02, 2025" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "dic 24, 2024 - ene 02, 2025" })).toBeDefined();
   });
 
   it("merges a same-month range in the user's own date format", () => {
@@ -232,7 +232,7 @@ describe("DateRangeSelect", () => {
         mergeDates
       />
     );
-    expect(screen.getByRole("button", { name: "Tuesday 10th June 2025 - Tuesday 24th June 2025" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "martes 10º junio 2025 - martes 24º junio 2025" })).toBeDefined();
   });
 
   it("places the calendar on the side the caller asks for", async () => {
@@ -286,7 +286,7 @@ describe("DateRangeSelect", () => {
         formatLabel={(_range, { from, to }) => `${from} → ${to}`}
       />
     );
-    expect(screen.getByRole("button", { name: "Jun 10, 2025 → Jun 24, 2025" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "jun 10, 2025 → jun 24, 2025" })).toBeDefined();
   });
 
   it("shows the placeholder for an empty range", () => {
@@ -337,7 +337,7 @@ describe("DateRangeSelect", () => {
       />
     );
     // One end only: nothing to merge, so the single formatted date stands as the whole label.
-    expect(screen.getByRole("button", { name: "Jun 10, 2025" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "jun 10, 2025" })).toBeDefined();
   });
 
   it("reports both ends after two picks", async () => {

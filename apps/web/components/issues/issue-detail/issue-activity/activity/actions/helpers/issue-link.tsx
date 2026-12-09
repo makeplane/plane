@@ -34,7 +34,7 @@ export function IssueLink(props: TIssueLink) {
   });
   return (
     <Tooltip
-      label={activity.issue_detail ? activity.issue_detail.name : "This ticket has been deleted"}
+      label={activity.issue_detail ? activity.issue_detail.name : "Este ticket fue eliminado"}
       layout="stacked"
       disabled={isMobile}
     >

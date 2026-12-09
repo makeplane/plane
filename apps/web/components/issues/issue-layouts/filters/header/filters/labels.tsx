@@ -31,6 +31,12 @@ export const FilterLabels = observer(function FilterLabels(props: Props) {
   );
 
   return (
-    <FilterSubmenu label="Label" options={options} appliedFilters={appliedFilters} onToggle={handleUpdate} searchable />
+    <FilterSubmenu
+      label="Etiqueta"
+      options={options}
+      appliedFilters={appliedFilters}
+      onToggle={handleUpdate}
+      searchable
+    />
   );
 });

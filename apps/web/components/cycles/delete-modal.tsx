@@ -49,12 +49,12 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
           if (cycleId || peekCycle) router.push(`/${workspaceSlug}/projects/${projectId}/cycles`);
           setToast({
             type: "success",
-            title: "Success!",
-            message: "Cycle deleted successfully.",
+            title: "Listo",
+            message: "Se eliminó el ciclo.",
           });
         })
         .catch((errors) => {
-          const isPermissionError = errors?.error === "You don't have the required permissions.";
+          const isPermissionError = errors?.error === "No tenés los permisos necesarios.";
           const currentError = isPermissionError
             ? PROJECT_ERROR_MESSAGES.permissionError
             : PROJECT_ERROR_MESSAGES.cycleDeleteError;
@@ -68,8 +68,8 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
     } catch {
       setToast({
         type: "error",
-        title: "Warning!",
-        message: "Something went wrong please try again later.",
+        title: "Atención",
+        message: "Algo salió mal. Probá de nuevo más tarde.",
       });
     }
 
@@ -82,12 +82,12 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
       handleSubmit={formSubmit}
       isSubmitting={loader}
       isOpen={isOpen}
-      title="Delete cycle"
+      title="Eliminar ciclo"
       content={
         <>
-          Are you sure you want to delete cycle{' "'}
+          ¿Seguro que querés eliminar el ciclo{' "'}
           <span className="font-medium break-words text-primary">{cycle?.name}</span>
-          {'"'}? All of the data related to the cycle will be permanently removed. This action cannot be undone.
+          {'"'}? Se van a eliminar de forma permanente todos los datos del ciclo y no se puede deshacer.
         </>
       }
     />

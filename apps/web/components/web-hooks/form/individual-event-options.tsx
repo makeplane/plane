@@ -16,28 +16,28 @@ export const INDIVIDUAL_WEBHOOK_OPTIONS: {
 }[] = [
   {
     key: "project",
-    label: "Projects",
-    description: "Project created, updated, or deleted",
+    label: "Proyectos",
+    description: "Proyecto creado, actualizado o eliminado",
   },
   {
     key: "cycle",
-    label: "Cycles",
-    description: "Cycle created, updated, or deleted",
+    label: "Ciclos",
+    description: "Ciclo creado, actualizado o eliminado",
   },
   {
     key: "issue",
-    label: "Work items",
-    description: "Work item created, updated, deleted, added to a cycle or module",
+    label: "Tickets",
+    description: "Ticket creado, actualizado, eliminado o agregado a un ciclo o módulo",
   },
   {
     key: "module",
-    label: "Modules",
-    description: "Module created, updated, or deleted",
+    label: "Módulos",
+    description: "Módulo creado, actualizado o eliminado",
   },
   {
     key: "issue_comment",
-    label: "Work item comments",
-    description: "Comment posted, updated, or deleted",
+    label: "Comentarios de tickets",
+    description: "Comentario publicado, actualizado o eliminado",
   },
 ];
 

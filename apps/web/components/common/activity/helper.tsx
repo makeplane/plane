@@ -77,6 +77,24 @@ export const iconsMap: ActivityIconMap = {
   intake_view: IntakeOutline,
 };
 
+const ACTIVITY_VERBS: Record<string, string> = {
+  created: "creó",
+  updated: "actualizó",
+  removed: "quitó",
+  added: "agregó",
+  deleted: "eliminó",
+  archived: "archivó",
+  restored: "restauró",
+};
+
+const VIEW_NAMES: Record<string, string> = {
+  module_view: "módulos",
+  cycle_view: "ciclos",
+  issue_views_view: "vistas",
+  page_view: "páginas",
+  intake_view: "entrada",
+};
+
 export const messages = (activity: TProjectActivity): { message: string | ReactNode; customUserName?: string } => {
   const activityType = activity.field;
   const newValue = activity.new_value;
@@ -84,10 +102,11 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
   const verb = activity.verb;
   const workspaceDetail = store.workspaceRoot.getWorkspaceById(activity.workspace);
 
+  const verbText = ACTIVITY_VERBS[verb] ?? verb;
   const getBooleanActionText = (value: string | undefined) => {
-    if (value === "true") return "enabled";
-    if (value === "false") return "disabled";
-    return verb;
+    if (value === "true") return "habilitó";
+    if (value === "false") return "deshabilitó";
+    return verbText;
   };
 
   switch (activityType) {
@@ -95,26 +114,26 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
       return {
         message: (
           <>
-            set the priority to <span className="font-medium text-primary">{newValue || "none"}</span>
+            estableció la prioridad en <span className="font-medium text-primary">{newValue || "ninguna"}</span>
           </>
         ),
       };
     case "archived_at":
       return {
-        message: newValue === "restore" ? "restored the project" : "archived the project",
-        customUserName: newValue === "archive" ? "Plane" : undefined,
+        message: newValue === "restore" ? "restauró el proyecto" : "archivó el proyecto",
+        customUserName: newValue === "archive" ? "Sistema" : undefined,
       };
     case "name":
       return {
         message: (
           <>
-            renamed the project to <span className="font-medium text-primary">{newValue}</span>
+            renombró el proyecto a <span className="font-medium text-primary">{newValue}</span>
           </>
         ),
       };
     case "description":
       return {
-        message: newValue ? "updated the project description" : "removed the project description",
+        message: newValue ? "actualizó la descripción del proyecto" : "quitó la descripción del proyecto",
       };
     case "start_date":
       return {
@@ -122,10 +141,10 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
           <>
             {newValue ? (
               <>
-                set the start date to <span className="font-medium text-primary">{newValue}</span>
+                estableció la fecha de inicio en <span className="font-medium text-primary">{newValue}</span>
               </>
             ) : (
-              "removed the start date"
+              "quitó la fecha de inicio"
             )}
           </>
         ),
@@ -136,10 +155,10 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
           <>
             {newValue ? (
               <>
-                set the target date to <span className="font-medium text-primary">{newValue}</span>
+                estableció la fecha objetivo en <span className="font-medium text-primary">{newValue}</span>
               </>
             ) : (
-              "removed the target date"
+              "quitó la fecha objetivo"
             )}
           </>
         ),
@@ -148,7 +167,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
       return {
         message: (
           <>
-            set the state to <span className="font-medium text-primary">{newValue || "none"}</span>
+            cambió el estado a <span className="font-medium text-primary">{newValue || "ninguno"}</span>
           </>
         ),
       };
@@ -158,11 +177,11 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
           <>
             {newValue ? (
               <>
-                set the estimate point to <span className="font-medium text-primary">{newValue}</span>
+                estableció la estimación en <span className="font-medium text-primary">{newValue}</span>
               </>
             ) : (
               <>
-                removed the estimate point
+                quitó la estimación
                 {oldValue && (
                   <>
                     {" "}
@@ -179,7 +198,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
         message: (
           <>
             <span>
-              {verb} this project {verb === "removed" ? "from" : "to"} the cycle{" "}
+              {verbText} este proyecto {verb === "removed" ? "del" : "al"} ciclo{" "}
             </span>
             {verb !== "removed" ? (
               <a
@@ -191,7 +210,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
                 {activity.new_value}
               </a>
             ) : (
-              <span className="font-medium text-primary">{activity.old_value || "Unknown cycle"}</span>
+              <span className="font-medium text-primary">{activity.old_value || "Ciclo desconocido"}</span>
             )}
           </>
         ),
@@ -201,10 +220,10 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
         message: (
           <>
             <span>
-              {verb} this project {verb === "removed" ? "from" : "to"} the module{" "}
+              {verbText} este proyecto {verb === "removed" ? "del" : "al"} módulo{" "}
             </span>
             <span className="font-medium text-primary">
-              {verb === "removed" ? oldValue : newValue || "Unknown module"}
+              {verb === "removed" ? oldValue : newValue || "Módulo desconocido"}
             </span>
           </>
         ),
@@ -213,33 +232,34 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
       return {
         message: (
           <>
-            {verb} the label{" "}
-            <span className="font-medium text-primary">{newValue || oldValue || "Untitled label"}</span>
+            {verbText} la etiqueta{" "}
+            <span className="font-medium text-primary">{newValue || oldValue || "Etiqueta sin título"}</span>
           </>
         ),
       };
     case "inbox":
       return {
-        message: <>{newValue ? "enabled" : "disabled"} inbox</>,
+        message: <>{newValue ? "habilitó" : "deshabilitó"} la entrada</>,
       };
     case "page":
       return {
         message: (
           <>
-            {newValue ? "created" : "removed"} the project page{" "}
-            <span className="font-medium text-primary">{newValue || oldValue || "Untitled page"}</span>
+            {newValue ? "creó" : "quitó"} la página del proyecto{" "}
+            <span className="font-medium text-primary">{newValue || oldValue || "Página sin título"}</span>
           </>
         ),
       };
     case "network":
       return {
-        message: <>{newValue ? "enabled" : "disabled"} network access</>,
+        message: <>{newValue ? "habilitó" : "deshabilitó"} el acceso por red</>,
       };
     case "identifier":
       return {
         message: (
           <>
-            updated project identifier to <span className="font-medium text-primary">{newValue || "none"}</span>
+            actualizó el identificador del proyecto a{" "}
+            <span className="font-medium text-primary">{newValue || "ninguno"}</span>
           </>
         ),
       };
@@ -247,7 +267,8 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
       return {
         message: (
           <>
-            changed project timezone to <span className="font-medium text-primary">{newValue || "default"}</span>
+            cambió la zona horaria del proyecto a{" "}
+            <span className="font-medium text-primary">{newValue || "predeterminada"}</span>
           </>
         ),
       };
@@ -259,33 +280,34 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
       return {
         message: (
           <>
-            {getBooleanActionText(newValue)} {activityType.replace(/_view$/, "").replace(/_/g, " ")} view
+            {getBooleanActionText(newValue)} la vista de{" "}
+            {VIEW_NAMES[activityType] ?? activityType.replace(/_view$/, "").replace(/_/g, " ")}
           </>
         ),
       };
     case "is_project_updates_enabled":
       return {
-        message: <>{getBooleanActionText(newValue)} project updates</>,
+        message: <>{getBooleanActionText(newValue)} las novedades del proyecto</>,
       };
     case "is_epic_enabled":
       return {
-        message: <>{getBooleanActionText(newValue)} epics</>,
+        message: <>{getBooleanActionText(newValue)} las épicas</>,
       };
     case "is_workflow_enabled":
       return {
-        message: <>{getBooleanActionText(newValue)} custom workflow</>,
+        message: <>{getBooleanActionText(newValue)} el flujo de trabajo personalizado</>,
       };
     case "is_time_tracking_enabled":
       return {
-        message: <>{getBooleanActionText(newValue)} time tracking</>,
+        message: <>{getBooleanActionText(newValue)} el seguimiento de tiempo</>,
       };
     case "is_issue_type_enabled":
       return {
-        message: <>{getBooleanActionText(newValue)} work item types</>,
+        message: <>{getBooleanActionText(newValue)} los tipos de ticket</>,
       };
     default:
       return {
-        message: `${verb} ${activityType?.replace(/_/g, " ")} `,
+        message: `${verbText} ${activityType?.replace(/_/g, " ")} `,
       };
   }
 };

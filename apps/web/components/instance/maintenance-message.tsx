@@ -8,7 +8,7 @@ export function MaintenanceMessage() {
   const linkMap = [
     {
       key: "mail_to",
-      label: "Contact Support",
+      label: "Contactar a soporte",
       value: "mailto:support@plane.so",
     },
   ];
@@ -17,11 +17,11 @@ export function MaintenanceMessage() {
     <>
       <div className="flex flex-col gap-2.5">
         <h1 className="text-left text-h5-semibold text-primary">
-          &#x1F6A7; Looks like Plane didn&apos;t start up correctly!
+          &#x1F6A7; Parece que la app no arrancó correctamente
         </h1>
         <span className="text-left text-body-sm-medium text-secondary">
-          Some services might have failed to start. Please check your container logs to identify and resolve the issue.
-          If you&apos;re stuck, reach out to our support team for more help.
+          Puede que algunos servicios no hayan podido iniciar. Revisá los registros de los contenedores para identificar
+          y resolver el problema. Si no podés resolverlo, contactá a soporte para pedir ayuda.
         </span>
       </div>
       <div className="mt-1 flex items-center justify-start gap-6">

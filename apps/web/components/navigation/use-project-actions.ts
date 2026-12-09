@@ -30,14 +30,14 @@ export const useProjectActions = ({ workspaceSlug, projectId, activeItem }: UseP
       await copyUrlToClipboard(pathToCopy);
       setToast({
         type: "info",
-        title: "Link copied!",
-        message: "Project link copied to clipboard.",
+        title: "Enlace copiado",
+        message: "Enlace del proyecto copiado al portapapeles.",
       });
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Copy failed",
-        message: "We couldn't copy the link. Please try again.",
+        title: "No se pudo copiar",
+        message: "No pudimos copiar el enlace. Probá de nuevo.",
       });
     }
   }, [activeItem, projectId, workspaceSlug]);

@@ -28,11 +28,11 @@ export const ProjectViewEmptyState = observer(function ProjectViewEmptyState() {
     // TODO: Add translation
     <EmptyStateDetailed
       assetKey="work-item"
-      title="View work items will appear here"
-      description="Work items help you track individual pieces of work. With work items, keep track of what's going on, who is working on it, and what's done."
+      title="Los tickets de la vista van a aparecer acá"
+      description="Los tickets te ayudan a seguir cada tarea por separado. Con ellos ves qué está pasando, quién trabaja en qué y qué ya está hecho."
       actions={[
         {
-          label: "New work item",
+          label: "Nuevo ticket",
           onClick: () => {
             toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
           },

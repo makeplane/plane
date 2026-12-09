@@ -21,19 +21,19 @@ export const isFileValid = (args: TArgs): boolean => {
   const { acceptedMimeTypes, file, maxFileSize, onError } = args;
 
   if (!file) {
-    onError(EFileError.NO_FILE_SELECTED, "No file selected. Please select a file to upload.");
+    onError(EFileError.NO_FILE_SELECTED, "No se eligió ningún archivo. Elegí un archivo para subir.");
     return false;
   }
 
   if (!acceptedMimeTypes.includes(file.type)) {
-    onError(EFileError.INVALID_FILE_TYPE, "Invalid file type.");
+    onError(EFileError.INVALID_FILE_TYPE, "El tipo de archivo no es válido.");
     return false;
   }
 
   if (file.size > maxFileSize) {
     onError(
       EFileError.FILE_SIZE_TOO_LARGE,
-      `File size too large. Please select a file smaller than ${maxFileSize / 1024 / 1024}MB.`
+      `El archivo es demasiado grande. Elegí uno que pese menos de ${maxFileSize / 1024 / 1024} MB.`
     );
     return false;
   }

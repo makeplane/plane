@@ -19,7 +19,7 @@ export const FilterMembers = observer(function FilterMembers(props: Props) {
 
   return (
     <MemberFilterSubmenu
-      label="Members"
+      label="Miembros"
       memberIds={memberIds}
       appliedFilters={appliedFilters}
       onToggle={handleUpdate}

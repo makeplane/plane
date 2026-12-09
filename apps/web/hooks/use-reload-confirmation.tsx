@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 const useReloadConfirmations = (isActive = true, message?: string, defaultShowAlert = false, onLeave?: () => void) => {
   const [showAlert, setShowAlert] = useState(defaultShowAlert);
 
-  const alertMessage = message ?? "Are you sure you want to leave? Changes you made may not be saved.";
+  const alertMessage = message ?? "¿Seguro que querés salir? Los cambios que hiciste pueden no guardarse.";
 
   const handleBeforeUnload = useCallback(
     (event: BeforeUnloadEvent) => {

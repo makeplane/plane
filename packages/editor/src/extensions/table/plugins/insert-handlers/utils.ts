@@ -31,8 +31,8 @@ export const createColumnInsertButton = (editor: Editor, tableInfo: TableInfo): 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "table-column-insert-button";
-  button.title = "Insert columns";
-  button.ariaLabel = "Insert columns";
+  button.title = "Insertar columnas";
+  button.ariaLabel = "Insertar columnas";
 
   const icon = document.createElement("span");
   icon.innerHTML = addSvg;
@@ -129,8 +129,8 @@ export const createRowInsertButton = (editor: Editor, tableInfo: TableInfo): HTM
   const button = document.createElement("button");
   button.type = "button";
   button.className = "table-row-insert-button";
-  button.title = "Insert rows";
-  button.ariaLabel = "Insert rows";
+  button.title = "Insertar filas";
+  button.ariaLabel = "Insertar filas";
 
   const icon = document.createElement("span");
   icon.innerHTML = addSvg;

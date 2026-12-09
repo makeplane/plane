@@ -24,11 +24,11 @@ function ProjectSettingsPage() {
   const resolvedPath = resolvedTheme === "dark" ? ProjectDarkEmptyState : ProjectLightEmptyState;
   return (
     <div className="mx-auto flex h-full max-w-[480px] flex-col items-center justify-center gap-4">
-      <img src={resolvedPath} alt="No projects yet" />
-      <div className="text-body-md-semibold text-tertiary">No projects yet</div>
+      <img src={resolvedPath} alt="Todavía no hay proyectos" />
+      <div className="text-body-md-semibold text-tertiary">Todavía no hay proyectos</div>
       <div className="text-center text-body-xs-regular text-tertiary">
-        Projects act as the foundation for goal-driven work. They let you manage your teams, tasks, and everything you
-        need to get things done.
+        Los proyectos son la base del trabajo por objetivos. Te permiten gestionar tus equipos, tareas y todo lo que
+        necesitás para sacar el trabajo adelante.
       </div>
       <div className="flex gap-2">
         <ButtonElement
@@ -37,13 +37,13 @@ function ProjectSettingsPage() {
           stretch="auto"
           render={<Link href="https://plane.so/" target="_blank" />}
         >
-          Learn more about projects
+          Más información sobre proyectos
         </ButtonElement>
         <Button
           variant="primary"
           size="sm"
           stretch="auto"
-          label="Start your first project"
+          label="Empezá tu primer proyecto"
           onClick={() => toggleCreateProjectModal(true)}
         />
       </div>

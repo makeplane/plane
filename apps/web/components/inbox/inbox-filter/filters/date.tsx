@@ -19,7 +19,7 @@ type Props = {
 };
 
 export const FilterDate = observer(function FilterDate(props: Props) {
-  const { filterKey, label = "Created date" } = props;
+  const { filterKey, label = "Fecha de creación" } = props;
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
   // derived values

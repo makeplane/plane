@@ -60,7 +60,7 @@ export const DateFilterSubmenu = observer(function DateFilterSubmenu(props: Prop
         ))}
         {dateFilterModal && (
           <MenuCheckboxItem
-            label="Custom"
+            label="Personalizado"
             checked={isCustomRangeApplied}
             // picking a range opens a modal, so the menu steps aside; clearing one keeps it open
             closeOnClick={!isCustomRangeApplied}

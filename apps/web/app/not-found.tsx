@@ -12,7 +12,7 @@ import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import type { Route } from "./+types/not-found";
 
 export const meta: Route.MetaFunction = () => [
-  { title: "404 - Page Not Found" },
+  { title: "404 - Página no encontrada" },
   { name: "robots", content: "noindex, nofollow" },
 ];
 
@@ -23,14 +23,14 @@ function PageNotFound() {
         align="center"
         assetKey="error-404"
         assetClassName="size-40"
-        title="Oops! Something went wrong."
-        description="Sorry, the page you are looking for cannot be found. It may have been removed, had its name changed, or is temporarily unavailable."
+        title="Ups, algo salió mal."
+        description="No pudimos encontrar la página que buscás. Puede que la hayan eliminado, que haya cambiado de nombre o que no esté disponible por el momento."
         customButton={
           <Button
             variant="primary"
             size="lg"
             stretch="auto"
-            label="Go to Home"
+            label="Ir al inicio"
             nativeButton={false}
             render={<Link href="/" />}
           />

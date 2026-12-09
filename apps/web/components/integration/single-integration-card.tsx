@@ -36,13 +36,13 @@ type Props = {
 const integrationDetails: { [key: string]: any } = {
   github: {
     logo: GithubLogo,
-    installed: "Activate GitHub on individual projects to sync with specific repositories.",
-    notInstalled: "Connect with GitHub with your Plane workspace to sync project work items.",
+    installed: "Activá GitHub en cada proyecto para sincronizar con repositorios específicos.",
+    notInstalled: "Conectá GitHub con tu espacio de trabajo para sincronizar los tickets de los proyectos.",
   },
   slack: {
     logo: SlackLogo,
-    installed: "Activate Slack on individual projects to sync with specific channels.",
-    notInstalled: "Connect with Slack with your Plane workspace to sync project work items.",
+    installed: "Activá Slack en cada proyecto para sincronizar con canales específicos.",
+    notInstalled: "Conectá Slack con tu espacio de trabajo para sincronizar los tickets de los proyectos.",
   },
 };
 
@@ -91,8 +91,8 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
 
         setToast({
           type: "success",
-          title: "Deleted successfully!",
-          message: `${integration.title} integration deleted successfully.`,
+          title: "Eliminado",
+          message: `Se eliminó la integración con ${integration.title}.`,
         });
       })
       .catch(() => {
@@ -100,8 +100,8 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
 
         setToast({
           type: "error",
-          title: "Error!",
-          message: `${integration.title} integration could not be deleted. Please try again.`,
+          title: "Error",
+          message: `No se pudo eliminar la integración con ${integration.title}. Probá de nuevo.`,
         });
       });
   };
@@ -117,7 +117,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
           <img
             src={integrationDetails[integration.provider].logo}
             className="h-full w-full object-cover"
-            alt={`${integration.title} Logo`}
+            alt={`Logo de ${integration.title}`}
           />
         </div>
         <div>
@@ -132,7 +132,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
               ? isInstalled
                 ? integrationDetails[integration.provider].installed
                 : integrationDetails[integration.provider].notInstalled
-              : "Loading..."}
+              : "Cargando..."}
           </p>
         </div>
       </div>
@@ -140,7 +140,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
       {workspaceIntegrations ? (
         isInstalled ? (
           <Tooltip
-            label={!isUserAdmin ? "You don't have permission to perform this" : ""}
+            label={!isUserAdmin ? "No tenés permiso para hacer esto" : ""}
             layout="stacked"
             disabled={isUserAdmin || isMobile}
           >
@@ -155,12 +155,12 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
               }}
               disabled={!isUserAdmin}
               loading={deletingIntegration}
-              label={deletingIntegration ? "Uninstalling..." : "Uninstall"}
+              label={deletingIntegration ? "Desinstalando..." : "Desinstalar"}
             />
           </Tooltip>
         ) : (
           <Tooltip
-            label={!isUserAdmin ? "You don't have permission to perform this" : ""}
+            label={!isUserAdmin ? "No tenés permiso para hacer esto" : ""}
             layout="stacked"
             disabled={isUserAdmin || isMobile}
           >
@@ -174,7 +174,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
                 startAuth();
               }}
               loading={isInstalling}
-              label={isInstalling ? "Installing..." : "Install"}
+              label={isInstalling ? "Instalando..." : "Instalar"}
             />
           </Tooltip>
         )

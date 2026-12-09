@@ -11,9 +11,33 @@ import type { TNotificationContentMap } from "@/components/workspace-notificatio
 export const ADDITIONAL_NOTIFICATION_CONTENT_MAP: TNotificationContentMap = {};
 
 // Fallback action renderer for fields not in the map
+const NOTIFICATION_VERBS: Record<string, string> = {
+  created: "creó",
+  updated: "actualizó",
+  deleted: "eliminó",
+  added: "agregó",
+  removed: "quitó",
+};
+
+const NOTIFICATION_FIELDS: Record<string, string> = {
+  state: "el estado",
+  priority: "la prioridad",
+  name: "el título",
+  estimate_point: "la estimación",
+  estimate_time: "el tiempo estimado",
+  cycles: "el ciclo",
+  modules: "el módulo",
+  link: "el enlace",
+  attachment: "el adjunto",
+  description: "la descripción",
+  issue: "el ticket",
+};
+
 export const renderAdditionalAction = (notificationField: string, verb: string | undefined) => {
-  const baseAction = !["comment", "archived_at"].includes(notificationField) ? verb : "";
-  return `${baseAction} ${replaceUnderscoreIfSnakeCase(notificationField)}`;
+  const baseAction = !["comment", "archived_at"].includes(notificationField)
+    ? (NOTIFICATION_VERBS[verb ?? ""] ?? verb)
+    : "";
+  return `${baseAction} ${NOTIFICATION_FIELDS[notificationField] ?? replaceUnderscoreIfSnakeCase(notificationField)}`;
 };
 
 // Fallback value renderer for fields not in the map

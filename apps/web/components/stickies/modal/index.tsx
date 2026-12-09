@@ -22,7 +22,7 @@ export function AllStickiesModal(props: TProps) {
         if (!open) handleClose();
       }}
     >
-      {/* the visible "Your stickies" heading lives inside `Stickies` as plain text, so name the popup here */}
+      {/* the visible "Tus notas" heading lives inside `Stickies` as plain text, so name the popup here */}
       <DialogContent size="xl" height="fixed" aria-label={t("stickies.title")}>
         <Stickies handleClose={handleClose} />
       </DialogContent>

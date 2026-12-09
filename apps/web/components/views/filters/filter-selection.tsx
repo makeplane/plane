@@ -48,7 +48,7 @@ export const ViewFiltersSelection = observer(function ViewFiltersSelection(props
   return (
     <>
       <MenuCheckboxItem
-        label="Favorites"
+        label="Favoritos"
         checked={!!filters.filters?.favorites}
         onCheckedChange={(checked) =>
           handleFiltersUpdate("filters", {

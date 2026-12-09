@@ -17,27 +17,27 @@ const sidebarOptions: {
 }[] = [
   {
     key: "work-items",
-    label: "Work items",
+    label: "Tickets",
     Icon: WorkItemsOutline,
   },
   {
     key: "cycles",
-    label: "Cycles",
+    label: "Ciclos",
     Icon: CyclesOutline,
   },
   {
     key: "modules",
-    label: "Modules",
+    label: "Módulos",
     Icon: ModuleOutline,
   },
   {
     key: "views",
-    label: "Views",
+    label: "Vistas",
     Icon: ViewsOutline,
   },
   {
     key: "pages",
-    label: "Pages",
+    label: "Páginas",
     Icon: PagesOutline,
   },
 ];
@@ -51,9 +51,9 @@ export function TourSidebar({ step, setStep }: Props) {
   return (
     <div className="col-span-3 hidden bg-surface-2 p-8 lg:block">
       <h3 className="text-h6-medium">
-        Let{"'"}s get started!
+        ¡Empecemos!
         <br />
-        Get more out of Plane.
+        Sacale más provecho a la app.
       </h3>
       <div className="mt-8 space-y-5">
         {sidebarOptions.map((option) => (

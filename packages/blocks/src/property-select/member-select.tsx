@@ -84,7 +84,7 @@ const OPTION_ICON_SLOT_CLASSNAME = "grid size-5 shrink-0 place-items-center over
  *  exactly `max + 1` shows every face instead of a "+1" chip. */
 export const MAX_TRIGGER_AVATARS = 3;
 
-/** Id for the "No assignee" clear option — an empty string maps to `null` via `val || null`. */
+/** Id for the "Sin asignar" clear option — an empty string maps to `null` via `val || null`. */
 const CLEAR_OPTION_ID = "";
 
 /** Initials must not see labels like " (you)" — Propel uses first+last whitespace tokens. */
@@ -114,7 +114,7 @@ type MemberSelectCommonProps = {
   tabIndex?: number;
   /** Re-filters the rendered list every render — unlike `getValues`, also catches an already-fetched, still-open list. */
   filterOption?: (member: MemberOption) => boolean;
-  /** Badge text on a {@link MemberOption.suspended} row. Defaults to "Suspended". */
+  /** Badge text on a {@link MemberOption.suspended} row. Defaults to "Suspendido". */
   suspendedLabel?: string;
   /** Trigger text when more than one member is selected (e.g. "3 assignees"), in place of the default summary. */
   multipleLabel?: (count: number) => string;
@@ -174,7 +174,7 @@ export function MemberSelect(props: MemberSelectProps) {
     filterOption,
     testId,
     tabIndex,
-    suspendedLabel = "Suspended",
+    suspendedLabel = "Suspendido",
     multipleLabel,
   } = props;
   const clearable = !props.multiple && !!props.clearable;
@@ -189,7 +189,7 @@ export function MemberSelect(props: MemberSelectProps) {
   const isSearchInput = kind === "search-input";
   // `search-input`'s box IS the trigger (no separate label), so `placeholder` doubles as its empty
   // text unless the caller sets a distinct `searchPlaceholder`.
-  const searchPlaceholder = searchPlaceholderProp ?? (isSearchInput ? placeholder : undefined) ?? "Search members...";
+  const searchPlaceholder = searchPlaceholderProp ?? (isSearchInput ? placeholder : undefined) ?? "Buscar miembros...";
 
   // A single-member pill uses a 16px face to match its sibling glyphs. Multi-member stacks keep 20px
   // faces so their remaining-count badge has room. `avatar-group-*` maps its size onto the face and is not a Select
@@ -215,7 +215,7 @@ export function MemberSelect(props: MemberSelectProps) {
   const selectedList = props.multiple ? props.value : props.value ? [props.value] : [];
   const selectedIds = new Set(selectedList.map((member) => member.id));
 
-  const clearLabel = !props.multiple ? (props.clearLabel ?? (placeholder || "No assignee")) : "No assignee";
+  const clearLabel = !props.multiple ? (props.clearLabel ?? (placeholder || "Sin asignar")) : "Sin asignar";
   const clearOption = useMemo<MemberOption>(
     () => ({ id: CLEAR_OPTION_ID, display_name: clearLabel, avatar_url: null }),
     [clearLabel]

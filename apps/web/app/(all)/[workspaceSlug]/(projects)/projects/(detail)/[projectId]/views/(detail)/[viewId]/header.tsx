@@ -151,7 +151,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
           <Breadcrumbs.Item
             component={
               <BreadcrumbLink
-                label="Views"
+                label="Vistas"
                 href={`/${workspaceSlug}/projects/${projectId}/views/`}
                 icon={<ViewsOutline className="h-4 w-4 text-tertiary" />}
               />
@@ -186,7 +186,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
 
         {viewDetails?.access === EViewAccess.PRIVATE ? (
           <div className="cursor-default text-tertiary">
-            <Tooltip label={"Private"}>
+            <Tooltip label={"Privada"}>
               <LockOutline className="h-4 w-4" />
             </Tooltip>
           </div>

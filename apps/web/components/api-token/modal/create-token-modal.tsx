@@ -43,10 +43,10 @@ export function CreateApiTokenModal(props: Props) {
 
   const downloadSecretKey = (data: IApiToken) => {
     const csvData = {
-      Title: data.label,
-      Description: data.description,
-      Expiry: data.expired_at ? (renderFormattedDate(data.expired_at)?.replace(",", " ") ?? "") : "Never expires",
-      "Secret key": data.token ?? "",
+      Título: data.label,
+      Descripción: data.description,
+      Vencimiento: data.expired_at ? (renderFormattedDate(data.expired_at)?.replace(",", " ") ?? "") : "No vence",
+      "Clave secreta": data.token ?? "",
     };
 
     csvDownload(csvData, `secret-key-${Date.now()}`);
@@ -73,7 +73,7 @@ export function CreateApiTokenModal(props: Props) {
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "Error",
           message: err.message || err.detail,
         });
 

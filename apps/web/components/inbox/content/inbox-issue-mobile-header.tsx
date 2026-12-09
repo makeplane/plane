@@ -124,14 +124,14 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
             variant="secondary"
             size="md"
             icon={<Icon icon={ChevronUpOutline} />}
-            aria-label="Previous work item"
+            aria-label="Ticket anterior"
             onClick={() => handleInboxIssueNavigation("prev")}
           />
           <IconButton
             variant="secondary"
             size="md"
             icon={<Icon icon={ChevronDownOutline} />}
-            aria-label="Next work item"
+            aria-label="Ticket siguiente"
             onClick={() => handleInboxIssueNavigation("next")}
           />
         </div>
@@ -157,14 +157,14 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
               {isAcceptedOrDeclined && (
                 <MenuItem
                   icon={<Icon icon={LinkOutline} />}
-                  label="Copy work item link"
+                  label="Copiar enlace del ticket"
                   onClick={handleCopyIssueLink}
                 />
               )}
               {isAcceptedOrDeclined && (
                 <MenuItem
                   icon={<Icon icon={NewTabOutline} />}
-                  label="Open work item"
+                  label="Abrir ticket"
                   onClick={() => router.push(workItemLink)}
                 />
               )}
@@ -176,7 +176,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
                     handleActionWithPermission(
                       isProjectAdmin,
                       handleIssueSnoozeAction,
-                      "Only project admins can snooze/Un-snooze work items"
+                      "Solo los administradores del proyecto pueden posponer o reactivar tickets"
                     )
                   }
                 />
@@ -184,12 +184,12 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
               {canMarkAsDuplicate && !isAcceptedOrDeclined && (
                 <MenuItem
                   icon={<Icon icon={DuplicateOfOutline} />}
-                  label="Mark as duplicate"
+                  label="Marcar como duplicado"
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
                       () => setSelectDuplicateIssue(true),
-                      "Only project admins can mark work items as duplicate"
+                      "Solo los administradores del proyecto pueden marcar tickets como duplicados"
                     )
                   }
                 />
@@ -198,12 +198,12 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
                 // Propel menu rows are neutral/accent/danger only, so the accept/decline tint lives on the glyph.
                 <MenuItem
                   icon={<Icon icon={<TickCircleFilled className="text-success-secondary" />} />}
-                  label="Accept"
+                  label="Aceptar"
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
                       () => setAcceptIssueModal(true),
-                      "Only project admins can accept work items"
+                      "Solo los administradores del proyecto pueden aceptar tickets"
                     )
                   }
                 />
@@ -211,12 +211,12 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
               {canMarkAsDeclined && (
                 <MenuItem
                   icon={<Icon icon={<CloseCircleFilled className="text-danger-secondary" />} />}
-                  label="Decline"
+                  label="Rechazar"
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
                       () => setDeclineIssueModal(true),
-                      "Only project admins can deny work items"
+                      "Solo los administradores del proyecto pueden rechazar tickets"
                     )
                   }
                 />
@@ -225,7 +225,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
                 <MenuItem
                   variant="danger"
                   icon={<Icon icon={DeleteOutline} />}
-                  label="Delete"
+                  label="Eliminar"
                   onClick={() => setDeleteIssueModal(true)}
                 />
               )}

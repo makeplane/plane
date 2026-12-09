@@ -24,7 +24,7 @@ export const useExportColumns = () => {
   const columns = [
     {
       key: "Exported By",
-      content: "Exported By",
+      content: "Exportado por",
       tdRender: (rowData: RowData) => {
         const { avatar_url, display_name, email } = rowData.initiated_by_detail;
         return (
@@ -42,18 +42,18 @@ export const useExportColumns = () => {
     },
     {
       key: "Exported On",
-      content: "Exported On",
+      content: "Exportado el",
       tdRender: (rowData: RowData) => <span>{renderFormattedDate(rowData.created_at)}</span>,
     },
 
     {
       key: "Exported projects",
-      content: "Exported projects",
+      content: "Proyectos exportados",
       tdRender: (rowData: RowData) => <div className="text-body-xs-regular">{rowData.project.length} project(s)</div>,
     },
     {
       key: "Format",
-      content: "Format",
+      content: "Formato",
       tdRender: (rowData: RowData) => (
         <span className="text-body-xs-regular">
           {rowData.provider === "csv"
@@ -68,7 +68,7 @@ export const useExportColumns = () => {
     },
     {
       key: "Status",
-      content: "Status",
+      content: "Estado",
       tdRender: (rowData: RowData) => (
         <Badge
           size="sm"
@@ -90,7 +90,7 @@ export const useExportColumns = () => {
     },
     {
       key: "Download",
-      content: "Download",
+      content: "Descargar",
       tdRender: (rowData: RowData) =>
         checkExpiry(rowData.created_at) ? (
           <>
@@ -103,7 +103,7 @@ export const useExportColumns = () => {
                   href={rowData?.url}
                   rel="noopener noreferrer"
                   icon={<Icon icon={DownloadOutline} />}
-                  label="Download"
+                  label="Descargar"
                 />
               </div>
             ) : (
@@ -111,7 +111,7 @@ export const useExportColumns = () => {
             )}
           </>
         ) : (
-          <div className="text-caption-sm-regular text-danger-primary">Expired</div>
+          <div className="text-caption-sm-regular text-danger-primary">Vencido</div>
         ),
     },
   ];

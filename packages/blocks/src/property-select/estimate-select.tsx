@@ -18,7 +18,7 @@ export type EstimateOption = {
   displayValue: string;
 };
 
-/** Id for the "No estimate" clear option — an empty string maps back to `null`/`undefined` via `id || undefined`. */
+/** Id for the "Sin estimación" clear option — an empty string maps back to `null`/`undefined` via `id || undefined`. */
 const CLEAR_OPTION_ID = "";
 
 export type EstimateSelectProps = {
@@ -36,9 +36,9 @@ export type EstimateSelectProps = {
   searchPlaceholder?: string;
   onClose?: () => void;
   className?: string;
-  /** Pins a "No estimate" row to the top of the list; selecting it emits an empty string (clears the selection). Defaults to `true`. */
+  /** Pins a "Sin estimación" row to the top of the list; selecting it emits an empty string (clears the selection). Defaults to `true`. */
   clearable?: boolean;
-  /** Label for the clear row. Defaults to `placeholder`, then `"No estimate"`. */
+  /** Label for the clear row. Defaults to `placeholder`, then `"Sin estimación"`. */
   clearLabel?: string;
   tooltip?: SelectTooltip;
   /** Tab order of the trigger, for forms that sequence focus explicitly (e.g. the work item create modal). */
@@ -58,7 +58,7 @@ export function EstimateSelect(props: EstimateSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search estimates...",
+    searchPlaceholder = "Buscar estimaciones...",
     onClose,
     variant,
     className,
@@ -69,7 +69,7 @@ export function EstimateSelect(props: EstimateSelectProps) {
   } = props;
   // derived values
 
-  const resolvedClearLabel = clearLabel ?? (placeholder || "No estimate");
+  const resolvedClearLabel = clearLabel ?? (placeholder || "Sin estimación");
   const clearOption = useMemo<EstimateOption>(
     () => ({ id: CLEAR_OPTION_ID, displayValue: resolvedClearLabel }),
     [resolvedClearLabel]

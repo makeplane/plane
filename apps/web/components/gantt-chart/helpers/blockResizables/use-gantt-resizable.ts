@@ -131,7 +131,7 @@ export const useGanttResizable = (
         setToast({
           type: "error",
           title: "Error",
-          message: "Something went wrong while updating block dates",
+          message: "Algo salió mal al actualizar las fechas",
         });
       }
 

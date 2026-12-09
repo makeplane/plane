@@ -239,8 +239,8 @@ export class ProjectPageStore implements IProjectPageStore {
       runInAction(() => {
         this.loader = undefined;
         this.error = {
-          title: "Failed",
-          description: "Failed to fetch the pages, Please try again later.",
+          title: "Error",
+          description: "No se pudieron cargar las páginas. Probá de nuevo más tarde.",
         };
       });
       throw error;
@@ -282,8 +282,8 @@ export class ProjectPageStore implements IProjectPageStore {
       runInAction(() => {
         this.loader = undefined;
         this.error = {
-          title: "Failed",
-          description: "Failed to fetch the page, Please try again later.",
+          title: "Error",
+          description: "No se pudo cargar la página. Probá de nuevo más tarde.",
         };
       });
       throw error;
@@ -315,8 +315,8 @@ export class ProjectPageStore implements IProjectPageStore {
       runInAction(() => {
         this.loader = undefined;
         this.error = {
-          title: "Failed",
-          description: "Failed to create a page, Please try again later.",
+          title: "Error",
+          description: "No se pudo crear la página. Probá de nuevo más tarde.",
         };
       });
       throw error;
@@ -341,8 +341,8 @@ export class ProjectPageStore implements IProjectPageStore {
       runInAction(() => {
         this.loader = undefined;
         this.error = {
-          title: "Failed",
-          description: "Failed to delete a page, Please try again later.",
+          title: "Error",
+          description: "No se pudo eliminar la página. Probá de nuevo más tarde.",
         };
       });
       throw error;

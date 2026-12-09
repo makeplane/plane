@@ -150,7 +150,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
         <Controller
           name="role"
           control={control}
-          rules={{ required: "Role is required." }}
+          rules={{ required: "El rol es obligatorio." }}
           render={() => {
             const roleOptions: TRoleOption[] = Object.entries(checkCurrentOptionWorkspaceRole(rowData.member.id)).map(
               ([key, label]) => ({ key, label })
@@ -173,8 +173,8 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
 
                       setToast({
                         type: "error",
-                        title: "You can’t change this role yet.",
-                        message: errorString ?? "An error occurred while updating member role. Please try again.",
+                        title: "Todavía no podés cambiar este rol.",
+                        message: errorString ?? "Ocurrió un error al actualizar el rol del miembro. Probá de nuevo.",
                       });
                     });
                   }}

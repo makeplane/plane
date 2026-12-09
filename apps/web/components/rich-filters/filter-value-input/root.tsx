@@ -89,7 +89,7 @@ export const AdditionalFilterValueInput = observer(function AdditionalFilterValu
   return (
     // Fallback
     <div className="flex h-full cursor-not-allowed items-center px-4 text-caption-sm-regular text-placeholder transition-opacity duration-200">
-      Filter type not supported
+      Tipo de filtro no admitido
     </div>
   );
 });

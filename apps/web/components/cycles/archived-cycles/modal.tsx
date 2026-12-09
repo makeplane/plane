@@ -43,8 +43,8 @@ export function ArchiveCycleModal(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Archive success",
-          message: "Your archives can be found in project archives.",
+          title: "Archivado",
+          message: "Podés encontrarlo en los archivos del proyecto.",
         });
         onClose();
         router.push(`/${workspaceSlug}/projects/${projectId}/cycles`);
@@ -53,8 +53,8 @@ export function ArchiveCycleModal(props: Props) {
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Cycle could not be archived. Please try again.",
+          title: "Error",
+          message: "No se pudo archivar el ciclo. Probá de nuevo.",
         });
       })
       .finally(() => setIsArchiving(false));
@@ -67,10 +67,10 @@ export function ArchiveCycleModal(props: Props) {
       handleSubmit={handleArchiveCycle}
       isSubmitting={isArchiving}
       variant="primary"
-      title={`Archive cycle ${cycleName ?? ""}`}
-      content="Are you sure you want to archive the cycle? All your archives can be restored later."
-      primaryButtonText={{ loading: "Archiving", default: "Archive" }}
-      secondaryButtonText="Cancel"
+      title={`Archivar el ciclo ${cycleName ?? ""}`}
+      content="¿Seguro que querés archivar el ciclo? Después podés restaurar todo lo que archives."
+      primaryButtonText={{ loading: "Archivando", default: "Archivar" }}
+      secondaryButtonText="Cancelar"
     />
   );
 }

@@ -52,16 +52,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await createLink(workspaceSlug, projectId, issueId, data);
           setToast({
-            message: "The link has been successfully created",
+            message: "El enlace se creó correctamente",
             type: "success",
-            title: "Link created",
+            title: "Enlace creado",
           });
           toggleIssueLinkModal(false);
         } catch (error: any) {
           setToast({
-            message: error?.data?.error ?? "The link could not be created",
+            message: error?.data?.error ?? "No se pudo crear el enlace",
             type: "error",
-            title: "Link not created",
+            title: "No se creó el enlace",
           });
           throw error;
         }
@@ -71,16 +71,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await updateLink(workspaceSlug, projectId, issueId, linkId, data);
           setToast({
-            message: "The link has been successfully updated",
+            message: "El enlace se actualizó correctamente",
             type: "success",
-            title: "Link updated",
+            title: "Enlace actualizado",
           });
           toggleIssueLinkModal(false);
         } catch (error) {
           setToast({
-            message: "The link could not be updated",
+            message: "No se pudo actualizar el enlace",
             type: "error",
-            title: "Link not updated",
+            title: "Enlace no actualizado",
           });
           throw error;
         }
@@ -90,16 +90,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await removeLink(workspaceSlug, projectId, issueId, linkId);
           setToast({
-            message: "The link has been successfully removed",
+            message: "El enlace se eliminó correctamente",
             type: "success",
-            title: "Link removed",
+            title: "Enlace eliminado",
           });
           toggleIssueLinkModal(false);
         } catch {
           setToast({
-            message: "The link could not be removed",
+            message: "No se pudo eliminar el enlace",
             type: "error",
-            title: "Link not removed",
+            title: "Enlace no eliminado",
           });
         }
       },
@@ -122,7 +122,7 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
 
       <div className="py-1 text-caption-sm-regular">
         <div className="flex items-center justify-between gap-2">
-          <h4>Links</h4>
+          <h4>Enlaces</h4>
           {!disabled && (
             <button
               type="button"

@@ -84,7 +84,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
           setToast({
             type: "error",
             title: t("toast.error"),
-            message: error instanceof Error ? error.message : "Failed to upload cover image",
+            message: error instanceof Error ? error.message : "No se pudo subir la imagen de portada",
           });
           return Promise.reject(error);
         }

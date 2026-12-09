@@ -114,10 +114,10 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
 
     const addToFavoritePromise = addProjectToFavorites(workspaceSlug.toString(), project.id);
     setPromiseToast(addToFavoritePromise, {
-      loading: "Adding project to favorites...",
+      loading: "Agregando el proyecto a favoritos...",
       success: {
-        title: "Success!",
-        message: () => "Project added to favorites.",
+        title: "Listo",
+        message: () => "Proyecto agregado a favoritos.",
         // propel: the callback exists for its side effect; a toast action is data, and there is
         // none here, so it returns an empty list rather than an empty fragment.
         actionItems: () => {
@@ -126,8 +126,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
         },
       },
       error: {
-        title: "Error!",
-        message: () => "Couldn't add the project to favorites. Please try again.",
+        title: "Error",
+        message: () => "No se pudo agregar el proyecto a favoritos. Probá de nuevo.",
       },
     });
   };
@@ -137,14 +137,14 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
 
     const removeFromFavoritePromise = removeProjectFromFavorites(workspaceSlug.toString(), project.id);
     setPromiseToast(removeFromFavoritePromise, {
-      loading: "Removing project from favorites...",
+      loading: "Quitando el proyecto de favoritos...",
       success: {
-        title: "Success!",
-        message: () => "Project removed from favorites.",
+        title: "Listo",
+        message: () => "Proyecto quitado de favoritos.",
       },
       error: {
-        title: "Error!",
-        message: () => "Couldn't remove the project from favorites. Please try again.",
+        title: "Error",
+        message: () => "No se pudo quitar el proyecto de favoritos. Probá de nuevo.",
       },
     });
   };
@@ -154,8 +154,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     copyUrlToClipboard(projectLink).then(() =>
       setToast({
         type: "info",
-        title: "Link Copied!",
-        message: "Project link copied to clipboard.",
+        title: "Enlace copiado",
+        message: "Enlace del proyecto copiado al portapapeles.",
       })
     );
   const handleOpenInNewTab = () => window.open(`/${projectLink}`, "_blank");

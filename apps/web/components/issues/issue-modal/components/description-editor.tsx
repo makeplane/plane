@@ -98,8 +98,8 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
     } else {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Editor is still processing changes. Please wait before proceeding.",
+        title: "Error",
+        message: "El editor todavía está procesando los cambios. Esperá un momento antes de continuar.",
       });
       event.preventDefault(); // Prevent default action if editor is not ready to discard
     }
@@ -128,9 +128,8 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
         if (res.response === "")
           setToast({
             type: "error",
-            title: "Error!",
-            message:
-              "Work item title isn't informative enough to generate the description. Please try with a different title.",
+            title: "Error",
+            message: "El título del ticket no alcanza para generar la descripción. Probá con otro título.",
           });
         else handleAiAssistance(res.response_html);
       })
@@ -140,14 +139,14 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
         if (err.status === 429)
           setToast({
             type: "error",
-            title: "Error!",
-            message: error || "You have reached the maximum number of requests of 50 requests per month per user.",
+            title: "Error",
+            message: error || "Llegaste al máximo de 50 solicitudes por mes por usuario.",
           });
         else
           setToast({
             type: "error",
-            title: "Error!",
-            message: error || "Some error occurred. Please try again.",
+            title: "Error",
+            message: error || "Ocurrió un error. Probá de nuevo.",
           });
       })
       .finally(() => setIAmFeelingLucky(false));
@@ -255,7 +254,7 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
                 tabIndex={getIndex("feeling_lucky")}
               >
                 {iAmFeelingLucky ? (
-                  "Generating response"
+                  "Generando respuesta"
                 ) : (
                   <>
                     <AiStar1Outline className="h-3.5 w-3.5" />I{"'"}m feeling lucky

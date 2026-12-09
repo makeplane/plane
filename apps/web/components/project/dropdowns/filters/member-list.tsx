@@ -32,16 +32,16 @@ type Props = {
 };
 
 const PROJECT_ROLE_OPTIONS: IRoleOption[] = [
-  { value: String(EUserProjectRoles.ADMIN), label: "Admin" },
-  { value: String(EUserProjectRoles.MEMBER), label: "Member" },
-  { value: String(EUserProjectRoles.GUEST), label: "Guest" },
+  { value: String(EUserProjectRoles.ADMIN), label: "Administrador" },
+  { value: String(EUserProjectRoles.MEMBER), label: "Miembro" },
+  { value: String(EUserProjectRoles.GUEST), label: "Invitado" },
 ];
 
 const WORKSPACE_ROLE_OPTIONS: IRoleOption[] = [
-  { value: String(EUserWorkspaceRoles.ADMIN), label: "Admin" },
-  { value: String(EUserWorkspaceRoles.MEMBER), label: "Member" },
-  { value: String(EUserWorkspaceRoles.GUEST), label: "Guest" },
-  { value: "suspended", label: "Suspended" },
+  { value: String(EUserWorkspaceRoles.ADMIN), label: "Administrador" },
+  { value: String(EUserWorkspaceRoles.MEMBER), label: "Miembro" },
+  { value: String(EUserWorkspaceRoles.GUEST), label: "Invitado" },
+  { value: "suspended", label: "Suspendido" },
 ];
 
 // Dropdown component for member list filters

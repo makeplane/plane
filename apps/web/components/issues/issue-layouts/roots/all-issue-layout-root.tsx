@@ -115,12 +115,12 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   if (!isLoading && !globalViewsLoading && !issuesLoading && !viewDetails && !isDefaultView) {
     return (
       <EmptyStateDetailed
-        title="View does not exist"
-        description="The view you are looking for does not exist or you don't have permission to view it."
+        title="La vista no existe"
+        description="La vista que buscás no existe o no tenés permiso para verla."
         assetKey="view"
         actions={[
           {
-            label: "Go to All work items",
+            label: "Ir a todos los tickets",
             onClick: () => router.push(`/${workspaceSlug}/workspace-views/all-issues`),
             variant: "primary",
           },

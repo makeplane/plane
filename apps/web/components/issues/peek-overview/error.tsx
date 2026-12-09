@@ -44,8 +44,8 @@ export function IssuePeekOverviewError(props: TIssuePeekOverviewError) {
       <div className="h-full w-full">
         <EmptyState
           image={emptyIssue ?? undefined}
-          title="Ticket does not exist"
-          description="The ticket you are looking for does not exist, has been archived, or has been deleted."
+          title="El ticket no existe"
+          description="El ticket que buscás no existe, fue archivado o fue eliminado."
         />
       </div>
     </div>

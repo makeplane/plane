@@ -92,7 +92,7 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
         {issue.parent_id && parentIssue ? (
           <>
             <div className="flex h-full min-w-0 flex-1 items-center gap-1.5">
-              <Tooltip label={`Title: ${parentIssue.name}`} layout="stacked" disabled={isMobile}>
+              <Tooltip label={`Título: ${parentIssue.name}`} layout="stacked" disabled={isMobile}>
                 <Link
                   href={workItemLink}
                   target="_blank"

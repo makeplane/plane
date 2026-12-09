@@ -58,7 +58,7 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
       control={control}
       name={name}
       rules={{
-        required: "Select a month between 1 and 12.",
+        required: "Elegí un mes entre 1 y 12.",
         min: 1,
         max: 12,
       }}
@@ -72,11 +72,11 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
           ref={ref}
           size="2xl"
           orientation="vertical"
-          placeholder="Enter Months"
+          placeholder="Ingresá los meses"
           min={1}
           max={12}
-          endIcon={<span className="text-body-xs-regular text-secondary">Months</span>}
-          error={errors[name] ? "Select a month between 1 and 12." : undefined}
+          endIcon={<span className="text-body-xs-regular text-secondary">Meses</span>}
+          error={errors[name] ? "Elegí un mes entre 1 y 12." : undefined}
         />
       )}
     />
@@ -94,7 +94,7 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>Customize time range</DialogTitle>
+                <DialogTitle>Personalizar el rango de tiempo</DialogTitle>
               </DialogHeading>
             </DialogHeader>
             <DialogBody>
@@ -104,13 +104,13 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
             </DialogBody>
           </DialogMain>
           <DialogActions>
-            <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={onClose} />
+            <Button variant="secondary" size="md" stretch="auto" label="Cancelar" onClick={onClose} />
             <Button
               variant="primary"
               size="md"
               stretch="auto"
               type="submit"
-              label={isSubmitting ? "Submitting..." : "Submit"}
+              label={isSubmitting ? "Enviando..." : "Guardar"}
               loading={isSubmitting}
             />
           </DialogActions>

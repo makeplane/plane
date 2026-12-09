@@ -75,7 +75,7 @@ export function LabelSelect(props: LabelSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search labels...",
+    searchPlaceholder = "Buscar etiquetas...",
     onClose,
     createLabel,
     className,
