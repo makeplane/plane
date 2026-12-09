@@ -409,6 +409,20 @@ form:
           required: true
         - label: Medida o formato
 
+# lo que muestran las tarjetas del tablero de Plane. "limits": horas de trabajo para resolver un ticket
+# desde que entra, según la prioridad (las que no están no tienen límite); la tarjeta dice cuánto le
+# queda y se pone naranja cuando queda poco ("soon", la parte del tiempo) y roja cuando se pasa.
+# "still_after": días de trabajo sin ningún cambio para marcar la tarjeta como quieta. Los tickets
+# "Esperando al cliente" no se marcan. Para desactivarlo, borrá este bloque.
+board:
+  limits:
+    urgent: 4 # medio día
+    high: 18 # dos días de 9 a 18
+    medium: 45 # una semana
+    low: 90 # dos semanas
+  soon: 0.25
+  still_after: 3
+
 # totales por área, tipo y tema: http://servidor:8090/numeros. No pide contraseña ni muestra nombres.
 dashboard:
   title: Tickets en números

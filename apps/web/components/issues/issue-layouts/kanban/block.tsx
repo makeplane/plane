@@ -27,6 +27,7 @@ import { MultipleSelectEntityAction } from "@/components/core/multiple-select";
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { HIGHLIGHT_CLASS, getIssueBlockId } from "@/components/issues/issue-layouts/utils";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+import { STILL_CARD_CLASSNAME, TicketTimes, useTicketTimes } from "@/components/tienda-negocio/board-times";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
@@ -90,6 +91,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
   const { isMobile } = usePlatformOS();
   const selectionHelpers = useKanbanSelection();
   const { isSelectionActive } = useMultipleSelectStore();
+  const times = useTicketTimes(issue.id);
 
   const customActionButton = (
     // The quick-action menu grafts its trigger behaviour (and accessible name) onto this element via
@@ -180,6 +182,8 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
         isReadOnly={isReadOnly}
         isEpic={isEpic}
       />
+
+      <TicketTimes times={times} />
     </>
   );
 });
@@ -216,6 +220,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
 
   const issue = issuesMap[issueId];
   const teamColor = useTeamColor(issue?.label_ids);
+  const isStill = !!useTicketTimes(issue?.id).still;
 
   const { setIsDragging: setIsKanbanDragging } = useKanbanView();
 
@@ -322,6 +327,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           className={cn(
             "block w-full rounded-lg border border-subtle-1 bg-layer-2 p-3 text-body-xs-regular outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
             teamColor.cardClassName,
+            { [STILL_CARD_CLASSNAME]: isStill },
             { "hover:cursor-pointer": isDragAllowed },
             { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
             { "border-accent-strong bg-accent-primary/5": isSelected },
