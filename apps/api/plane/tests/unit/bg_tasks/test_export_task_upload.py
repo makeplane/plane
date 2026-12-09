@@ -35,3 +35,21 @@ def test_export_upload_is_private_and_keyed_by_full_token(settings, workspace, c
     exporter.refresh_from_db()
     assert exporter.key == key
     assert exporter.status == "completed"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("region", ["ap-southeast-1", ""])
+def test_minio_upload_and_download_clients_use_the_configured_region(settings, workspace, create_user, region):
+    settings.USE_MINIO = True
+    settings.AWS_REGION = region
+    settings.AWS_S3_URL_PROTOCOL = "https:"
+    settings.AWS_S3_CUSTOM_DOMAIN = "files.example.test/uploads"
+    exporter = ExporterHistory.objects.create(workspace=workspace, initiated_by=create_user, provider="json")
+
+    with patch("plane.bgtasks.export_task.boto3.client") as make_client:
+        make_client.return_value.generate_presigned_url.return_value = "https://files.example.test/export.zip"
+        upload_to_s3(io.BytesIO(b"zip"), workspace.id, exporter.token, workspace.slug)
+
+    upload, presign = make_client.call_args_list
+    assert upload.kwargs.get("region_name") == (region or None)
+    assert presign.kwargs.get("region_name") == (region or None)
