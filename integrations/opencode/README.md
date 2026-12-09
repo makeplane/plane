@@ -42,6 +42,19 @@ Por ejemplo:
 
 Si algo hay que cambiar en Plane, OpenCode dice qué haría y la persona lo hace.
 
+## En la web: el botón «Pedir solución»
+
+La misma idea, pero sin instalar nada en la compu: en cada ticket de Plane hay un botón arriba de los comentarios. El
+tickets-bridge le pasa a OpenCode el ticket, sus comentarios y los casos parecidos, y OpenCode busca en el código y
+deja una propuesta como comentario. Se prende en el servidor con el paso 13 de la guía de instalación.
+
+- [`servidor/Dockerfile`](servidor/Dockerfile): OpenCode v2 bajado de su página oficial y comprobado con su suma.
+- [`servidor/entrada.sh`](servidor/entrada.sh): arma la copia del código con `git archive` (sin `.env` ni
+  `config.yaml`) y levanta `opencode serve` con contraseña. No publica ningún puerto: solo lo ve el tickets-bridge.
+- [`bridge/solution.py`](../tickets-bridge/bridge/solution.py): cada pedido es una sesión nueva con permisos para leer
+  y buscar nada más (todo lo demás, denegado), que se borra al terminar. Solo lo puede pedir alguien del proyecto,
+  desde la página de Plane, y hay un máximo por día.
+
 ## Cómo funciona el solo lectura
 
 El servidor MCP de Plane tiene una herramienta por cosa (`workitem`, `workitem_comment`, `label`...) y la acción va

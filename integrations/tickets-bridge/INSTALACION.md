@@ -252,6 +252,35 @@ Antes hace falta tener OpenCode instalado y `pipx` (`sudo apt install pipx`). De
 Pide el token personal de Plane de esa persona (no el del sistema): en Plane, en la configuración del perfil,
 _Desarrollador → Tokens de acceso personal → Agregar token de acceso_. Se puede correr de nuevo para actualizar.
 
+## 13. Botón «Pedir solución» (opcional)
+
+Suma un botón arriba de los comentarios de cada ticket: la IA (OpenCode) lee el ticket, sus comentarios, los casos
+parecidos ya resueltos y el código del sistema, y deja una propuesta como comentario. Corre en el servidor, en un
+contenedor aparte que **solo puede leer**: no cambia archivos, no corre comandos, no toca Plane y no tiene las claves
+(su copia del código sale de git, donde los `.env` y `config.yaml` no están).
+
+En `servidor/.env` agregá estas líneas. Si el `.env` se creó antes de esta versión, `OPENCODE_PASSWORD` no está y se
+crea con el primer comando:
+
+```bash
+grep -q '^OPENCODE_PASSWORD=' .env || echo "OPENCODE_PASSWORD=$(openssl rand -hex 24)" >> .env
+```
+
+```bash
+echo "COMPOSE_PROFILES=ia" >> .env
+```
+
+En `../config.yaml`, sacale el `#` al bloque `solution:` y elegí el modelo. Los gratis de OpenCode mandan los tickets a
+terceros: con datos de clientes conviene uno pago, por ejemplo `anthropic/claude-sonnet-5-5`, con su clave en
+`servidor/.env` como `OPENCODE_ANTHROPIC_API_KEY=...`. Después:
+
+```bash
+docker compose up -d --build
+```
+
+El botón aparece al recargar Plane. Cada pedido tarda entre medio minuto y unos minutos, y hay un máximo por día
+(`per_day`). La copia del código se actualiza sola cada vez que se reinicia el contenedor `opencode`.
+
 ## Tareas de todos los días
 
 **Cambié `config.yaml` o se sumó una persona.** Hay que corrrer los dos, en este orden:

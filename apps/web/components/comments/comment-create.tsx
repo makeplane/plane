@@ -17,6 +17,7 @@ import { isCommentEmpty } from "@plane/utils";
 // components
 import { LiteTextEditor } from "@/components/editor/lite-text";
 import { IssueCommentToolbar } from "@/components/editor/lite-text/toolbar";
+import { AskSolution } from "@/components/tienda-negocio/ask-solution";
 import { QuickReplies } from "./quick-replies";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -143,6 +144,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
                         editorRef={isEditorReady ? editorRef.current : null}
                       />
                     </div>
+                    <AskSolution workspaceSlug={workspaceSlug} projectId={projectId} issueId={entityId} />
                     <QuickReplies editorRef={isEditorReady ? editorRef.current : null} issueId={entityId} />
                   </div>
                 }

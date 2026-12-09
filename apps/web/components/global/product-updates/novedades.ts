@@ -16,6 +16,14 @@ export type TNovedad = {
 export const NOVEDADES: TNovedad[] = [
   {
     date: "2026-12-09",
+    title: "Pedir solución a la IA",
+    items: [
+      "Arriba del cuadro de comentarios de cada ticket hay un botón «Pedir solución»: la IA lee el ticket, sus comentarios, los casos parecidos y el código, y deja una propuesta como comentario.",
+      "Solo lee: no cambia nada del ticket ni del código. La propuesta hay que revisarla antes de usarla.",
+    ],
+  },
+  {
+    date: "2026-12-09",
     title: "Tiempo límite, tickets quietos y equipos desde /admin",
     items: [
       "Cada tarjeta dice cuánto le queda para resolverse según su prioridad: se pone naranja cuando queda poco y roja cuando se pasó.",

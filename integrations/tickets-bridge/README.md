@@ -211,6 +211,7 @@ Cada una se configura en su bloque de `config.yaml` y se apaga borrándolo.
 | Conformidad            | Al resolverse, quien lo pidió dice si quedó bien. Números muestra cuántos quedaron conformes              | (siempre)           | `bridge/feedback.py`, `bridge/feedback.html`   |
 | Tiempo límite          | Cada tarjeta del tablero dice cuánto le queda según su prioridad; naranja si queda poco, roja si se pasó  | `board.limits`      | `bridge/board.py`                              |
 | Tickets quietos        | La tarjeta que lleva días sin ningún cambio se ve apagada y dice hace cuánto                              | `board.still_after` | `bridge/board.py`                              |
+| Pedir solución         | Un botón en el ticket: la IA lee el ticket y el código y deja una propuesta como comentario               | `solution`          | `bridge/solution.py`                           |
 
 - **Aceptar una palabra:** la propuesta es un ticket. Pasarlo a un estado terminado la acepta y cancelarlo la
   rechaza. Si te arrepentís, volvé a abrirlo. El cambio vale para los tickets siguientes.
