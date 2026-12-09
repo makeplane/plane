@@ -52,7 +52,7 @@ export const CardCover = ({ issueId }: { issueId: string }) => {
   return (
     <div
       aria-hidden
-      className={cn("-mx-3 -mt-3 rounded-t-[7px] border-b border-subtle-1", cover.kind === "image" ? "h-28" : "h-10")}
+      className={cn("-mx-3 -mt-3 rounded-t-[9px]", cover.kind === "image" ? "h-28" : "h-10")}
       style={coverStyle(cover, imageUrl)}
     />
   );

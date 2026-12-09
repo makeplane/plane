@@ -10,13 +10,12 @@ import { getTicketTeamColor } from "@plane/blocks/work-item-properties";
 // hooks
 import { useLabel } from "@/hooks/store/use-label";
 
-// el color del equipo se mezcla con el fondo del tema, así se lee igual en claro y en oscuro
-const CARD_CLASSNAME =
-  "border-[color-mix(in_srgb,var(--color-equipo)_45%,transparent)] bg-[color-mix(in_srgb,var(--color-equipo)_10%,var(--background-color-layer-2))] hover:border-(--color-equipo)";
+// en el tablero la tarjeta queda blanca y el color va en la cinta de arriba (kanban/block.tsx). en la lista, la fila
+// se tiñe apenas con el color del equipo, mezclado con el fondo del tema para que se lea en claro y en oscuro
 const ROW_CLASSNAME =
   "bg-[color-mix(in_srgb,var(--color-equipo)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-equipo)_16%,transparent)]";
 
-type TTeamColor = { style?: CSSProperties; cardClassName?: string; rowClassName?: string };
+type TTeamColor = { style?: CSSProperties; rowClassName?: string };
 
 // el color sale de la etiqueta del equipo: para cambiarlo, se edita el color de esa etiqueta en plane
 /** estilos que pintan un ticket con el color de su equipo. sin equipo no devuelve nada y queda como lo dibuja plane. */
@@ -27,7 +26,6 @@ export const useTeamColor = (labelIds: string[] | undefined): TTeamColor => {
 
   return {
     style: { "--color-equipo": color } as CSSProperties,
-    cardClassName: CARD_CLASSNAME,
     rowClassName: ROW_CLASSNAME,
   };
 };

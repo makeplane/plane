@@ -27,8 +27,8 @@ import type { TCover } from "./cover-picker";
 const BACKGROUND_KEY = "TN_MY_BACKGROUND";
 // con esto en <html>, styles/tienda-negocio.css deja ver el fondo a través de los paneles
 const ACTIVE_ATTRIBUTE = "data-tn-fondo";
-// la foto se achica en el navegador antes de subirla: alcanza para una pantalla grande y pesa poco
-const MAX_SIDE = 2560;
+// la foto se achica en el navegador antes de subirla: alcanza para una pantalla full hd y ocupa poca memoria
+const MAX_SIDE = 1920;
 const PHOTO_QUALITY = 0.85;
 
 type TBackground = TCover & { url?: string };
