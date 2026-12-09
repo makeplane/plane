@@ -73,6 +73,51 @@
       "trial_ends_in_days": "试用将在{days}天后结束",
       "start_subscription": "开始订阅",
       "explore_business_features": "探索Business功能"
+    },
+    "tn": {
+      "hide": "隐藏",
+      "show_hidden": "显示已隐藏的小组件（{count}）",
+      "see_all": "查看全部",
+      "unavailable": "无法连接到工单服务。",
+      "quick": {
+        "title": "快捷入口",
+        "request": "提交请求",
+        "request_description": "向团队提出需求",
+        "my_requests": "我的请求",
+        "my_requests_description": "查看你的请求进展",
+        "help": "帮助",
+        "help_description": "指南及他人的解决方法"
+      },
+      "my_requests": {
+        "title": "我的请求",
+        "empty": "你没有未完成的请求，也没有最近 30 天内已关闭的请求。",
+        "assigned_to": "负责人：{names}",
+        "nobody": "暂无人接手",
+        "joined": "你已加入"
+      },
+      "unassigned": {
+        "title": "未分配",
+        "empty": "所有未完成的工单都有人负责。",
+        "waiting": "已等待 {time}"
+      },
+      "alerts": {
+        "title": "有提醒",
+        "empty": "没有未完成的工单收到过提醒。",
+        "reminders": "{count, plural, one {# 条提醒} other {# 条提醒}}"
+      },
+      "numbers": {
+        "title": "本周",
+        "entered": "新增",
+        "resolved": "已解决",
+        "still_open": "当前未完成",
+        "usual_time": "通常耗时",
+        "first_response": "首次响应",
+        "satisfied": "满意"
+      },
+      "solved": {
+        "title": "解决方式",
+        "empty": "还没有人分享过如何解决工单。"
+      }
     }
   }
 }

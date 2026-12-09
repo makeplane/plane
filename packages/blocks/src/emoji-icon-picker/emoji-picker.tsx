@@ -122,7 +122,7 @@ export function EmojiPicker(props: EmojiPickerProps) {
           : null,
         {
           key: "icon",
-          label: "Icon",
+          label: "Ícono",
           content: (
             <IconRoot
               defaultColor={defaultIconColor}

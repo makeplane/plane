@@ -185,18 +185,18 @@ export function CustomImageUploader(props: CustomImageUploaderProps) {
   const getDisplayMessage = useCallback(() => {
     const isUploading = isImageBeingUploaded;
     if (isErrorState) {
-      return "Error loading image";
+      return "No se pudo cargar la imagen";
     }
 
     if (isUploading) {
-      return "Uploading...";
+      return "Subiendo...";
     }
 
     if (draggedInside && editor.isEditable) {
-      return "Drop image here";
+      return "Soltá la imagen acá";
     }
 
-    return "Add an image";
+    return "Agregá una imagen";
   }, [draggedInside, editor.isEditable, isErrorState, isImageBeingUploaded]);
 
   const handleRetryClick = useCallback(
@@ -240,7 +240,7 @@ export function CustomImageUploader(props: CustomImageUploaderProps) {
       <div className="flex-1 text-body-sm-medium">{getDisplayMessage()}</div>
       {!failedToLoadImage && editor.isEditable && !hasDuplicationFailed && (
         <Button
-          label="Choose image"
+          label="Elegir imagen"
           variant="secondary"
           size="sm"
           stretch="auto"
@@ -252,8 +252,8 @@ export function CustomImageUploader(props: CustomImageUploaderProps) {
       )}
       {hasDuplicationFailed && editor.isEditable && (
         <Button
-          label="Retry"
-          aria-label="Retry duplication"
+          label="Reintentar"
+          aria-label="Reintentar la duplicación"
           variant="secondary"
           size="sm"
           stretch="auto"

@@ -364,7 +364,7 @@ export class ProjectInboxStore implements IProjectInboxStore {
       console.error("Error fetching the intake issues", error);
       this.loader = undefined;
       this.error = {
-        message: "Error fetching the intake work items please try again later.",
+        message: "No se pudieron cargar los tickets de recepción. Probá de nuevo más tarde.",
         status: "init-error",
       };
       throw error;
@@ -404,7 +404,7 @@ export class ProjectInboxStore implements IProjectInboxStore {
     } catch (error) {
       console.error("Error fetching the intake issues", error);
       this.error = {
-        message: "Error fetching the paginated intake work items please try again later.",
+        message: "No se pudieron cargar más tickets de recepción. Probá de nuevo más tarde.",
         status: "pagination-error",
       };
       throw error;

@@ -65,8 +65,8 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
     copyUrlToClipboard(moduleLink).then(() => {
       setToast({
         type: "success",
-        title: "Link Copied!",
-        message: "Module link copied to clipboard.",
+        title: "Enlace copiado",
+        message: "Enlace del módulo copiado al portapapeles.",
       });
     });
   const handleOpenInNewTab = () => window.open(`/${moduleLink}`, "_blank");
@@ -76,15 +76,15 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
       await restoreModule(workspaceSlug, projectId, moduleId);
       setToast({
         type: "success",
-        title: "Restore success",
-        message: "Your module can be found in project modules.",
+        title: "Restaurado",
+        message: "Podés encontrar el módulo en los módulos del proyecto.",
       });
       router.push(`/${workspaceSlug}/projects/${projectId}/archives/modules`);
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Module could not be restored. Please try again.",
+        title: "Error",
+        message: "No se pudo restaurar el módulo. Probá de nuevo.",
       });
     }
   };

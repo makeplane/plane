@@ -26,11 +26,11 @@ type Props = {
 const integrationDetails: { [key: string]: any } = {
   github: {
     logo: GithubLogo,
-    description: "Select GitHub repository to enable sync.",
+    description: "Seleccioná un repositorio de GitHub para activar la sincronización.",
   },
   slack: {
     logo: SlackLogo,
-    description: "Get regular updates and control which notification you want to receive.",
+    description: "Recibí novedades periódicas y elegí qué notificaciones querés recibir.",
   },
 };
 
@@ -68,16 +68,16 @@ export function IntegrationCard({ integration }: Props) {
 
         setToast({
           type: "success",
-          title: "Success!",
-          message: `${login}/${name} repository synced with the project successfully.`,
+          title: "Listo",
+          message: `El repositorio ${login}/${name} se sincronizó con el proyecto correctamente.`,
         });
       })
       .catch((err) => {
         console.error(err);
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Repository could not be synced with the project. Please try again.",
+          title: "Error",
+          message: "No se pudo sincronizar el repositorio con el proyecto. Probá de nuevo.",
         });
       });
   };
@@ -91,7 +91,7 @@ export function IntegrationCard({ integration }: Props) {
               <img
                 src={integrationDetails[integration.integration_detail.provider].logo}
                 className="h-full w-full object-cover"
-                alt={`${integration.integration_detail.title} Logo`}
+                alt={`Logo de ${integration.integration_detail.title}`}
               />
             </div>
             <div>
@@ -112,7 +112,7 @@ export function IntegrationCard({ integration }: Props) {
               label={
                 syncedGithubRepository && syncedGithubRepository.length > 0
                   ? `${syncedGithubRepository[0].repo_detail.owner}/${syncedGithubRepository[0].repo_detail.name}`
-                  : "Select Repository"
+                  : "Seleccionar repositorio"
               }
               onChange={handleChange}
             />

@@ -25,7 +25,7 @@ export function ViewIssueLabel({ labelDetails, maxRender = 1 }: Props) {
                 key={label.id}
                 className="shadow-sm flex flex-shrink-0 cursor-default items-center rounded-md border border-strong px-2.5 py-1 text-caption-sm-regular"
               >
-                <Tooltip label={`Label: ${label.name}`} layout="stacked" disabled={isMobile}>
+                <Tooltip label={`Etiqueta: ${label.name}`} layout="stacked" disabled={isMobile}>
                   <div className="flex items-center gap-1.5 text-secondary">
                     <span
                       className="h-2 w-2 flex-shrink-0 rounded-full"
@@ -42,7 +42,7 @@ export function ViewIssueLabel({ labelDetails, maxRender = 1 }: Props) {
         ) : (
           <div className="shadow-sm flex flex-shrink-0 cursor-default items-center rounded-md border border-strong px-2.5 py-1 text-caption-sm-regular">
             <Tooltip
-              label={`Labels: ${labelDetails.map((l) => l.name).join(", ")}`}
+              label={`Etiquetas: ${labelDetails.map((l) => l.name).join(", ")}`}
               layout="stacked"
               disabled={isMobile}
             >

@@ -45,7 +45,7 @@ export const QuarterChartView = observer(function QuarterChartView(_props: any) 
                     <span
                       className={cn("ml-2 rounded-sm bg-accent-primary px-1 text-caption-2xs-medium text-on-color")}
                     >
-                      Current
+                      Actual
                     </span>
                   )}
                 </div>

@@ -63,23 +63,23 @@ export function CreateUpdateModuleLinkModal(props: Props) {
         await createLink(payload);
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module link created successfully.",
+          title: "Listo",
+          message: "Se creó el enlace del módulo.",
         });
       } else {
         await updateLink(payload, data.id);
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module link updated successfully.",
+          title: "Listo",
+          message: "Se actualizó el enlace del módulo.",
         });
       }
       onClose();
     } catch (error: any) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: error?.data?.error ?? "Some error occurred. Please try again.",
+        title: "Error",
+        message: error?.data?.error ?? "Ocurrió un error. Probá de nuevo.",
       });
     }
   };
@@ -103,7 +103,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>{data ? "Update" : "Add"} link</DialogTitle>
+                <DialogTitle>{data ? "Actualizar" : "Agregar"} enlace</DialogTitle>
               </DialogHeading>
             </DialogHeader>
             <DialogBody tabIndex={0}>
@@ -112,7 +112,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
                   control={control}
                   name="url"
                   rules={{
-                    required: "URL is required",
+                    required: "La URL es obligatoria",
                   }}
                   render={({ field: { value, onChange, ref } }) => (
                     <InputField
@@ -125,7 +125,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
                       onChange={onChange}
                       ref={ref}
                       error={errors.url?.message}
-                      placeholder="Type or paste a URL"
+                      placeholder="Escribí o pegá una URL"
                     />
                   )}
                 />
@@ -138,13 +138,13 @@ export function CreateUpdateModuleLinkModal(props: Props) {
                       type="text"
                       size="lg"
                       orientation="vertical"
-                      label="Display title"
-                      description="Optional"
+                      label="Título a mostrar"
+                      description="Opcional"
                       value={value}
                       onChange={onChange}
                       ref={ref}
                       error={errors.title?.message}
-                      placeholder="What you'd like to see this link as"
+                      placeholder="Cómo querés ver este enlace"
                     />
                   )}
                 />
@@ -152,7 +152,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
             </DialogBody>
           </DialogMain>
           <DialogActions>
-            <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label="Cancel" />
+            <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label="Cancelar" />
             <Button
               variant="primary"
               size="md"
@@ -160,7 +160,13 @@ export function CreateUpdateModuleLinkModal(props: Props) {
               type="submit"
               loading={isSubmitting}
               label={
-                data ? (isSubmitting ? "Updating link" : "Update link") : isSubmitting ? "Adding link" : "Add link"
+                data
+                  ? isSubmitting
+                    ? "Actualizando enlace"
+                    : "Actualizar enlace"
+                  : isSubmitting
+                    ? "Agregando enlace"
+                    : "Agregar enlace"
               }
             />
           </DialogActions>

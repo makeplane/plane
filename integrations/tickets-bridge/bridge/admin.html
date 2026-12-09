@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Administrar tickets</title>
+    {{head}}
+    <style>
+      /* lo propio de administrar; lo general está en /marca/plane.css */
+      main { max-width: 52rem; }
+      .pestanas { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); }
+      .pestanas button {
+        width: auto; min-height: 0; padding: 0.45rem 0.8rem; border: 0; border-bottom: 2px solid transparent;
+        border-radius: 0; background: transparent; color: var(--text-tertiary);
+      }
+      .pestanas button:hover { background: transparent; color: var(--text-primary); }
+      .pestanas button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text-primary); }
+      .pestanas .cambiado::after { content: " •"; color: var(--accent-text); }
+      .ayuda { margin: 0 0 1rem; color: var(--text-tertiary); font-size: 0.8125rem; }
+      details.item { margin-bottom: 0.5rem; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--surface); }
+      details.item > summary {
+        display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem; cursor: pointer;
+        font-weight: 500; list-style: none;
+      }
+      details.item > summary::-webkit-details-marker { display: none; }
+      details.item > summary .nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      details.item[open] > summary { border-bottom: 1px solid var(--border-subtle); }
+      details.item > .campos { padding: 0.8rem; }
+      .campos label { margin-bottom: 0.8rem; }
+      .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0 0.75rem; }
+      .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 1rem; }
+      .acciones button, summary button, .agregar { width: auto; }
+      summary button { min-height: 0; padding: 0.15rem 0.5rem; font-size: 0.75rem; }
+      .personas { margin: 0.5rem 0 0; padding-left: 0.8rem; border-left: 2px solid var(--border-subtle); }
+      .personas h3 { margin: 0 0 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
+      .aviso { margin: 0; font-size: 0.8125rem; }
+      .aviso.error { color: var(--danger); }
+      .aviso.bien { color: var(--success); }
+    </style>
+  </head>
+  <body>
+    {{barra}}
+    <main>
+      <h1>Administrar tickets</h1>
+      <p class="ayuda">
+        Lo que cambies acá se aplica en el momento, sin reiniciar. <code>config.yaml</code> queda como base: si algo
+        sale mal, "Volver a lo del archivo" deshace los cambios de esa parte.
+      </p>
+      <div class="pestanas" role="tablist" id="pestanas"></div>
+      <p class="ayuda" id="explicacion"></p>
+      <div id="lista"></div>
+      <div class="acciones">
+        <button type="button" class="secundario agregar" id="agregar">Agregar</button>
+        <span style="flex: 1"></span>
+        <button type="button" class="secundario" id="deshacer" hidden>Volver a lo del archivo</button>
+        <button type="button" id="guardar">Guardar cambios</button>
+      </div>
+      <p class="aviso" id="aviso" role="status"></p>
+    </main>
+    {{cargando}}
+    <script>
+      // cada parte: qué campos tiene y cómo se muestran. los valores van tal cual a config.yaml
+      const PARTES = {
+        rules: {
+          titulo: "Reglas",
+          explicacion:
+            "Si un ticket nuevo tiene alguna de las palabras, se le pone lo que diga la regla. Se revisan de arriba hacia abajo.",
+          nombre: (r) => (r.keywords || []).join(", ") || "Regla nueva",
+          nueva: () => ({ keywords: [], and_keywords: [], skills: [] }),
+          campos: [
+            ["keywords", "palabras", "Si aparece alguna de estas palabras (separadas por coma)"],
+            ["and_keywords", "palabras", "Y además alguna de estas (opcional)"],
+            ["fila", [
+              ["team", "opcion:teams", "Equipo"],
+              ["category", "opcion:categories", "Tipo"],
+              ["priority", "opcion:priorities", "Prioridad"],
+            ]],
+            ["fila", [
+              ["estimate", "opcion:estimates", "Tiempo"],
+              ["difficulty", "opcion:difficulties", "Dificultad"],
+              ["skills", "palabras", "Habilidades que pide"],
+            ]],
+          ],
+        },
+        teams: {
+          titulo: "Equipos",
+          explicacion:
+            "Quién está en cada equipo y qué sabe hacer. Para crear o renombrar un equipo hace falta tocar config.yaml, porque tiene etiquetas en Plane.",
+          fijos: true,
+          nombre: (t) => t.name,
+          campos: [
+            ["description", "texto", "Descripción"],
+            ["members", "personas", "Personas"],
+          ],
+        },
+        guides: {
+          titulo: "Guías",
+          explicacion:
+            "Pasos para problemas comunes. Se muestran en el ticket (y en el formulario) cuando aparecen las palabras.",
+          nombre: (g) => g.title || "Guía nueva",
+          nueva: () => ({ title: "", keywords: [], and_keywords: [], steps: [], try_first: [] }),
+          campos: [
+            ["title", "texto", "Título"],
+            ["keywords", "palabras", "Se muestra si aparece alguna de estas palabras"],
+            ["and_keywords", "palabras", "Y además alguna de estas (opcional)"],
+            ["try_first", "renglones", "Qué puede probar quien pide antes de mandar el ticket (uno por renglón)"],
+            ["steps", "renglones", "Pasos para el equipo (uno por renglón)"],
+          ],
+        },
+        quick_replies: {
+          titulo: "Respuestas rápidas",
+          explicacion: "Textos ya armados que aparecen en el cuadro de comentarios de Plane.",
+          nombre: (r) => r.title || "Respuesta nueva",
+          nueva: () => ({ title: "", text: "" }),
+          campos: [
+            ["title", "texto", "Título"],
+            ["text", "largo", "Texto"],
+          ],
+        },
+      };
+      const PERSONA = [
+        ["email", "texto", "Correo (el de su cuenta de Plane)"],
+        ["fila", [
+          ["max_open", "numero", "Tickets abiertos como máximo"],
+          ["max_difficulty", "numero", "Dificultad máxima (1 a 5)"],
+          ["telegram_chat_id", "texto", "Chat de Telegram"],
+        ]],
+        ["skills", "palabras", "Qué sabe hacer (separado por coma)"],
+      ];
+
+      let datos = null;
+      let parte = "rules";
+      let borrador = [];
+      const $ = (id) => document.getElementById(id);
+
+      function avisar(texto, tipo) {
+        $("aviso").textContent = texto;
+        $("aviso").className = "aviso " + (tipo || "");
+      }
+
+      function etiqueta(texto, control) {
+        const label = document.createElement("label");
+        label.append(texto, control);
+        return label;
+      }
+
+      function control(objeto, [clave, tipo, texto]) {
+        if (clave === "fila") {
+          const fila = document.createElement("div");
+          fila.className = "fila";
+          tipo.forEach((campo) => fila.append(control(objeto, campo)));
+          return fila;
+        }
+        if (tipo === "personas") return personas(objeto);
+        let el;
+        if (tipo.startsWith("opcion:")) {
+          const opciones = datos.options[tipo.slice(7)];
+          el = document.createElement("select");
+          el.append(new Option("—", ""));
+          opciones.forEach((o, i) => el.append(new Option(o.label, String(i), false, o.value === objeto[clave])));
+          el.onchange = () => (objeto[clave] = el.value === "" ? null : opciones[Number(el.value)].value);
+        } else if (tipo === "largo" || tipo === "renglones") {
+          el = document.createElement("textarea");
+          el.value = tipo === "largo" ? objeto[clave] || "" : (objeto[clave] || []).join("\n");
+          el.oninput = () =>
+            (objeto[clave] =
+              tipo === "largo" ? el.value : el.value.split("\n").map((s) => s.trim()).filter(Boolean));
+        } else {
+          el = document.createElement("input");
+          if (tipo === "numero") {
+            el.type = "number";
+            el.min = "1";
+            el.value = objeto[clave] ?? "";
+            el.oninput = () => (objeto[clave] = el.value === "" ? undefined : Number(el.value));
+          } else if (tipo === "palabras") {
+            el.value = (objeto[clave] || []).join(", ");
+            el.oninput = () => (objeto[clave] = el.value.split(",").map((s) => s.trim()).filter(Boolean));
+          } else {
+            el.value = objeto[clave] || "";
+            el.oninput = () => (objeto[clave] = el.value);
+          }
+        }
+        return etiqueta(texto, el);
+      }
+
+      function personas(equipo) {
+        const caja = document.createElement("div");
+        caja.className = "personas";
+        const titulo = document.createElement("h3");
+        titulo.textContent = "Personas";
+        caja.append(titulo);
+        equipo.members = equipo.members || [];
+        caja.append(lista(equipo.members, { nombre: (p) => p.email || "Persona nueva", campos: PERSONA, nueva: () => ({ email: "", skills: [] }) }));
+        const agregar = document.createElement("button");
+        agregar.type = "button";
+        agregar.className = "secundario agregar";
+        agregar.textContent = "Agregar persona";
+        agregar.onclick = () => {
+          equipo.members.push({ email: "", skills: [] });
+          mostrar();
+        };
+        caja.append(agregar);
+        return caja;
+      }
+
+      function boton(texto, accion) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chico";
+        b.textContent = texto;
+        b.onclick = (e) => {
+          e.preventDefault();
+          accion();
+          mostrar();
+        };
+        return b;
+      }
+
+      function lista(items, def) {
+        const caja = document.createElement("div");
+        items.forEach((item, i) => {
+          const d = document.createElement("details");
+          d.className = "item";
+          d.open = item.__abierto || false;
+          d.ontoggle = () => (item.__abierto = d.open);
+          const s = document.createElement("summary");
+          const nombre = document.createElement("span");
+          nombre.className = "nombre";
+          nombre.textContent = def.nombre(item);
+          s.append(nombre);
+          if (!def.fijos) {
+            if (i > 0) s.append(boton("Subir", () => items.splice(i - 1, 0, items.splice(i, 1)[0])));
+            s.append(boton("Borrar", () => items.splice(i, 1)));
+          }
+          const campos = document.createElement("div");
+          campos.className = "campos";
+          def.campos.forEach((c) => campos.append(control(item, c)));
+          campos.oninput = () => (nombre.textContent = def.nombre(item));
+          d.append(s, campos);
+          caja.append(d);
+        });
+        return caja;
+      }
+
+      function mostrar() {
+        const def = PARTES[parte];
+        $("pestanas").replaceChildren(
+          ...Object.entries(PARTES).map(([clave, p]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.role = "tab";
+            b.textContent = p.titulo;
+            b.setAttribute("aria-selected", String(clave === parte));
+            if (datos.changed.includes(clave)) b.classList.add("cambiado");
+            b.onclick = () => elegir(clave);
+            return b;
+          })
+        );
+        $("explicacion").textContent = def.explicacion;
+        $("lista").replaceChildren(lista(borrador, def));
+        $("agregar").hidden = !!def.fijos;
+        $("deshacer").hidden = !datos.changed.includes(parte);
+      }
+
+      function elegir(clave) {
+        parte = clave;
+        borrador = structuredClone(datos.sections[clave]);
+        avisar("");
+        mostrar();
+      }
+
+      function limpio(valor) {
+        // los campos vacíos no se mandan, así toman el valor de siempre
+        return JSON.parse(JSON.stringify(valor, (k, v) => (k === "__abierto" || v === "" && k !== "text" && k !== "title" && k !== "email" ? undefined : v)));
+      }
+
+      async function pedir(metodo, cuerpo) {
+        $("cargando").hidden = false;
+        try {
+          const r = await fetch(location.origin + "/admin/datos" + (metodo === "GET" ? "" : "/" + parte), {
+            method: metodo,
+            headers: cuerpo ? { "Content-Type": "application/json" } : {},
+            body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+          });
+          const json = await r.json();
+          if (!r.ok) throw new Error(json.detail || "No se pudo guardar.");
+          datos = json;
+          return true;
+        } catch (e) {
+          avisar(typeof e.message === "string" ? e.message : "No se pudo guardar.", "error");
+          return false;
+        } finally {
+          $("cargando").hidden = true;
+        }
+      }
+
+      $("agregar").onclick = () => {
+        borrador.push({ ...PARTES[parte].nueva(), __abierto: true });
+        mostrar();
+      };
+      $("guardar").onclick = async () => {
+        if (await pedir("PUT", limpio(borrador))) {
+          elegir(parte);
+          avisar("Guardado. Ya se está usando.", "bien");
+        }
+      };
+      $("deshacer").onclick = async () => {
+        if (!confirm("¿Volver a lo que dice config.yaml? Se pierden los cambios hechos acá en esta parte.")) return;
+        if (await pedir("DELETE")) {
+          elegir(parte);
+          avisar("Volvió a lo del archivo.", "bien");
+        }
+      };
+      $("cargando-texto").textContent = "Guardando…";
+      pedir("GET").then((ok) => ok && elegir(parte));
+    </script>
+  </body>
+</html>

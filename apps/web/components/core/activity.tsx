@@ -52,7 +52,7 @@ export function IssueLink({ activity }: { activity: IIssueActivity }) {
 
   return (
     <Tooltip
-      label={activity?.issue_detail ? activity.issue_detail.name : "This ticket has been deleted"}
+      label={activity?.issue_detail ? activity.issue_detail.name : "Este ticket fue eliminado"}
       layout="stacked"
       disabled={isMobile}
     >
@@ -69,7 +69,7 @@ export function IssueLink({ activity }: { activity: IIssueActivity }) {
         </a>
       ) : (
         <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-primary">
-          {" a ticket"}{" "}
+          {" un ticket"}{" "}
         </span>
       )}
     </Tooltip>
@@ -113,22 +113,30 @@ const LabelPill = observer(function LabelPill({ labelId, workspaceSlug }: { labe
   );
 });
 
+const PRIORITY_LABELS: Record<string, string> = {
+  urgent: "Urgente",
+  high: "Alta",
+  medium: "Media",
+  low: "Baja",
+  none: "Ninguna",
+};
+
 const inboxActivityMessage = {
   declined: {
-    showIssue: "declined ticket",
-    noIssue: "declined this ticket from intake.",
+    showIssue: "rechazó el ticket",
+    noIssue: "rechazó este ticket de la entrada.",
   },
   snoozed: {
-    showIssue: "snoozed ticket",
-    noIssue: "snoozed this ticket.",
+    showIssue: "pospuso el ticket",
+    noIssue: "pospuso este ticket.",
   },
   accepted: {
-    showIssue: "accepted ticket",
-    noIssue: "accepted this ticket from intake.",
+    showIssue: "aceptó el ticket",
+    noIssue: "aceptó este ticket de la entrada.",
   },
   markedDuplicate: {
-    showIssue: "declined ticket",
-    noIssue: "declined this ticket from intake by marking a duplicate ticket.",
+    showIssue: "rechazó el ticket",
+    noIssue: "rechazó este ticket de la entrada por marcarlo como duplicado.",
   },
 };
 
@@ -143,7 +151,7 @@ const getInboxUserActivityMessage = (activity: IIssueActivity, showIssue: boolea
     case "2":
       return showIssue ? inboxActivityMessage.markedDuplicate.showIssue : inboxActivityMessage.markedDuplicate.noIssue;
     default:
-      return "updated intake ticket status.";
+      return "actualizó el estado del ticket de la entrada.";
   }
 };
 
@@ -158,11 +166,11 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            added a new assignee <UserLink activity={activity} />
+            asignó a <UserLink activity={activity} />
             {showIssue && (
               <>
                 {" "}
-                to <IssueLink activity={activity} />
+                en <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -170,11 +178,11 @@ const activityDetails: {
       else
         return (
           <>
-            removed the assignee <UserLink activity={activity} />
+            quitó la asignación de <UserLink activity={activity} />
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                en <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -187,13 +195,13 @@ const activityDetails: {
       if (activity.new_value === "restore")
         return (
           <>
-            restored <IssueLink activity={activity} />
+            restauró <IssueLink activity={activity} />
           </>
         );
       else
         return (
           <>
-            archived <IssueLink activity={activity} />
+            archivó <IssueLink activity={activity} />
           </>
         );
     },
@@ -204,11 +212,11 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            uploaded a new attachment
+            subió un nuevo adjunto
             {showIssue && (
               <>
                 {" "}
-                to <IssueLink activity={activity} />
+                a <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -216,11 +224,11 @@ const activityDetails: {
       else
         return (
           <>
-            removed an attachment
+            eliminó un adjunto
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                de <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -231,11 +239,11 @@ const activityDetails: {
   description: {
     message: (activity, showIssue) => (
       <>
-        updated the description
+        actualizó la descripción
         {showIssue && (
           <>
             {" "}
-            of <IssueLink activity={activity} />
+            de <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -247,11 +255,11 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the estimate point
+            quitó la estimación
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                de <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -259,11 +267,11 @@ const activityDetails: {
       else
         return (
           <>
-            set the estimate point to {activity.new_value}
+            estableció la estimación en {activity.new_value}
             {showIssue && (
               <>
                 {" "}
-                for <IssueLink activity={activity} />
+                para <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -276,19 +284,19 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            created <IssueLink activity={activity} />
+            creó <IssueLink activity={activity} />
           </>
         );
       else if (activity.verb === "converted")
         return (
           <>
-            converted <IssueLink activity={activity} /> to an epic
+            convirtió <IssueLink activity={activity} /> en una épica
           </>
         );
       else
         return (
           <>
-            deleted <IssueLink activity={activity} />
+            eliminó <IssueLink activity={activity} />
           </>
         );
     },
@@ -299,19 +307,19 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            created <IssueLink activity={activity} />
+            creó <IssueLink activity={activity} />
           </>
         );
       else if (activity.verb === "converted")
         return (
           <>
-            converted <IssueLink activity={activity} /> to a ticket
+            convirtió <IssueLink activity={activity} /> en un ticket
           </>
         );
       else
         return (
           <>
-            deleted <IssueLink activity={activity} />
+            eliminó <IssueLink activity={activity} />
           </>
         );
     },
@@ -322,7 +330,7 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <span className="overflow-hidden">
-            added a new label{" "}
+            agregó una nueva etiqueta{" "}
             <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
               <LabelPill labelId={activity.new_identifier ?? ""} workspaceSlug={workspaceSlug} />
               <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{activity.new_value}</span>
@@ -330,7 +338,7 @@ const activityDetails: {
             {showIssue && (
               <span className="">
                 {" "}
-                to <IssueLink activity={activity} />
+                a <IssueLink activity={activity} />
               </span>
             )}
           </span>
@@ -338,7 +346,7 @@ const activityDetails: {
       else
         return (
           <>
-            removed the label{" "}
+            quitó la etiqueta{" "}
             <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
               <LabelPill labelId={activity.old_identifier ?? ""} workspaceSlug={workspaceSlug} />
               <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{activity.old_value}</span>
@@ -346,7 +354,7 @@ const activityDetails: {
             {showIssue && (
               <span>
                 {" "}
-                from <IssueLink activity={activity} />
+                de <IssueLink activity={activity} />
               </span>
             )}
           </>
@@ -359,19 +367,19 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            added this{" "}
+            agregó este{" "}
             <a
               href={`${activity.new_value}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              enlace
             </a>
             {showIssue && (
               <>
                 {" "}
-                to <IssueLink activity={activity} />
+                a <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -379,19 +387,19 @@ const activityDetails: {
       else if (activity.verb === "updated")
         return (
           <>
-            updated the{" "}
+            actualizó el{" "}
             <a
               href={`${activity.old_value}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              enlace
             </a>
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                de <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -399,19 +407,19 @@ const activityDetails: {
       else
         return (
           <>
-            removed this{" "}
+            quitó este{" "}
             <a
               href={`${activity.old_value}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              enlace
             </a>
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                de <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -425,8 +433,8 @@ const activityDetails: {
         return (
           <>
             <span className="flex-shrink-0">
-              added {showIssue ? <IssueLink activity={activity} /> : "this ticket"}{" "}
-              <span className="whitespace-nowrap">to the cycle</span>{" "}
+              agregó {showIssue ? <IssueLink activity={activity} /> : "este ticket"}{" "}
+              <span className="whitespace-nowrap">al ciclo</span>{" "}
             </span>
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.new_identifier}`}
@@ -441,7 +449,7 @@ const activityDetails: {
       else if (activity.verb === "updated")
         return (
           <>
-            <span className="flex-shrink-0 whitespace-nowrap">set the cycle to </span>
+            <span className="flex-shrink-0 whitespace-nowrap">estableció el ciclo en </span>
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.new_identifier}`}
               target="_blank"
@@ -455,7 +463,7 @@ const activityDetails: {
       else
         return (
           <>
-            removed <IssueLink activity={activity} /> from the cycle{" "}
+            quitó <IssueLink activity={activity} /> del ciclo{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.old_identifier}`}
               target="_blank"
@@ -474,7 +482,7 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            added {showIssue ? <IssueLink activity={activity} /> : "this ticket"} to the module{" "}
+            agregó {showIssue ? <IssueLink activity={activity} /> : "este ticket"} al módulo{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.new_identifier}`}
               target="_blank"
@@ -488,7 +496,7 @@ const activityDetails: {
       else if (activity.verb === "updated")
         return (
           <>
-            set the module to{" "}
+            estableció el módulo en{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.new_identifier}`}
               target="_blank"
@@ -502,7 +510,7 @@ const activityDetails: {
       else
         return (
           <>
-            removed <IssueLink activity={activity} /> from the module{" "}
+            quitó <IssueLink activity={activity} /> del módulo{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.old_identifier}`}
               target="_blank"
@@ -519,11 +527,11 @@ const activityDetails: {
   name: {
     message: (activity, showIssue) => (
       <>
-        set the title to <span className="break-all">{activity.new_value}</span>
+        cambió el título a <span className="break-all">{activity.new_value}</span>
         {showIssue && (
           <>
             {" "}
-            of <IssueLink activity={activity} />
+            de <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -535,11 +543,12 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the parent <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>
+            quitó el ticket padre{" "}
+            <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                de <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -547,11 +556,12 @@ const activityDetails: {
       else
         return (
           <>
-            set the parent to <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>
+            estableció el ticket padre en{" "}
+            <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>
             {showIssue && (
               <>
                 {" "}
-                for <IssueLink activity={activity} />
+                para <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -562,14 +572,16 @@ const activityDetails: {
   priority: {
     message: (activity, showIssue) => (
       <>
-        set the priority to{" "}
+        estableció la prioridad en{" "}
         <span className="font-medium text-primary">
-          {activity.new_value ? capitalizeFirstLetter(activity.new_value) : "None"}
+          {activity.new_value
+            ? (PRIORITY_LABELS[activity.new_value] ?? capitalizeFirstLetter(activity.new_value))
+            : "Ninguna"}
         </span>
         {showIssue && (
           <>
             {" "}
-            for <IssueLink activity={activity} />
+            para <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -581,14 +593,14 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked that {showIssue ? <IssueLink activity={activity} /> : "this ticket"} relates to{" "}
+            marcó que {showIssue ? <IssueLink activity={activity} /> : "este ticket"} se relaciona con{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed the relation from{" "}
+            quitó la relación con{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -600,14 +612,14 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this ticket"} is blocking ticket{" "}
+            marcó {showIssue ? <IssueLink activity={activity} /> : "este ticket"} como bloqueante del ticket{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed the blocking ticket{" "}
+            quitó el bloqueo sobre el ticket{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -619,14 +631,14 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this ticket"} is being blocked by{" "}
+            marcó {showIssue ? <IssueLink activity={activity} /> : "este ticket"} como bloqueado por{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed {showIssue ? <IssueLink activity={activity} /> : "this ticket"} being blocked by ticket{" "}
+            quitó {showIssue ? <IssueLink activity={activity} /> : "este ticket"} como bloqueado por el ticket{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -638,14 +650,14 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this ticket"} as duplicate of{" "}
+            marcó {showIssue ? <IssueLink activity={activity} /> : "este ticket"} como duplicado de{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed {showIssue ? <IssueLink activity={activity} /> : "this ticket"} as a duplicate of{" "}
+            quitó {showIssue ? <IssueLink activity={activity} /> : "este ticket"} como duplicado de{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -655,11 +667,11 @@ const activityDetails: {
   state: {
     message: (activity, showIssue) => (
       <>
-        set the state to <span className="font-medium break-all text-primary">{activity.new_value}</span>
+        cambió el estado a <span className="font-medium break-all text-primary">{activity.new_value}</span>
         {showIssue && (
           <>
             {" "}
-            for <IssueLink activity={activity} />
+            para <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -671,11 +683,11 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the start date
+            quitó la fecha de inicio
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                de <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -683,14 +695,14 @@ const activityDetails: {
       else
         return (
           <>
-            set the start date to{" "}
+            estableció la fecha de inicio en{" "}
             <span className="font-medium whitespace-nowrap text-primary">
               {renderFormattedDate(activity.new_value)}
             </span>
             {showIssue && (
               <>
                 {" "}
-                for <IssueLink activity={activity} />
+                para <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -703,11 +715,11 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the due date
+            quitó la fecha límite
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                de <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -715,7 +727,7 @@ const activityDetails: {
       else
         return (
           <>
-            set the due date to{" "}
+            estableció la fecha límite en{" "}
             <span className="font-medium whitespace-nowrap text-primary">
               {renderFormattedDate(activity.new_value)}
             </span>
@@ -739,7 +751,7 @@ const activityDetails: {
             <IssueLink activity={activity} />
           </>
         )}
-        {activity.verb === "2" && ` from intake by marking a duplicate ticket.`}
+        {activity.verb === "2" && ` de la entrada por marcarlo como duplicado.`}
       </>
     ),
     icon: <IntakeOutline className="size-3 text-secondary" aria-hidden="true" />,

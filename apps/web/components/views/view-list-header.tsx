@@ -46,7 +46,7 @@ export const ViewListHeader = observer(function ViewListHeader() {
         />
         <FiltersDropdown
           icon={<FilterOutline className="h-3 w-3" />}
-          title="Filters"
+          title="Filtros"
           placement="bottom-end"
           isFiltersApplied={false}
         >

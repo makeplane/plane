@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Proefperiode eindigt over {days, plural, one {# dag} other {# dagen}}",
       "start_subscription": "Abonnement starten",
       "explore_business_features": "Business-functies ontdekken"
+    },
+    "tn": {
+      "hide": "Verbergen",
+      "show_hidden": "Verborgen widgets tonen ({count})",
+      "see_all": "Alles bekijken",
+      "unavailable": "De ticketservice is niet bereikbaar.",
+      "quick": {
+        "title": "Snelle toegang",
+        "request": "Een aanvraag doen",
+        "request_description": "Vraag het team om iets",
+        "my_requests": "Mijn aanvragen",
+        "my_requests_description": "Bekijk hoe het met je aanvragen gaat",
+        "help": "Help",
+        "help_description": "Handleidingen en hoe anderen het hebben opgelost"
+      },
+      "my_requests": {
+        "title": "Mijn aanvragen",
+        "empty": "Je hebt geen openstaande aanvragen of aanvragen die in de laatste 30 dagen zijn gesloten.",
+        "assigned_to": "Toegewezen aan {names}",
+        "nobody": "Nog niemand heeft het opgepakt",
+        "joined": "je bent toegevoegd"
+      },
+      "unassigned": {
+        "title": "Niet toegewezen",
+        "empty": "Elk openstaand ticket heeft iemand.",
+        "waiting": "Wacht al {time}"
+      },
+      "alerts": {
+        "title": "Met waarschuwing",
+        "empty": "Geen openstaand ticket heeft een herinnering gehad.",
+        "reminders": "{count, plural, one {# herinnering} other {# herinneringen}}"
+      },
+      "numbers": {
+        "title": "Deze week",
+        "entered": "Binnengekomen",
+        "resolved": "Opgelost",
+        "still_open": "Nu open",
+        "usual_time": "Gebruikelijke tijd",
+        "first_response": "Eerste reactie",
+        "satisfied": "Tevreden"
+      },
+      "solved": {
+        "title": "Hoe ze zijn opgelost",
+        "empty": "Nog niemand heeft verteld hoe een ticket is opgelost."
+      }
     }
   }
 }

@@ -38,7 +38,7 @@ export const EstimateTypeDropdown = observer(function EstimateTypeDropdown(props
         getOptionLabel={(option) => option.label}
         showSearch={false}
         pinSelected={false}
-        placeholder="None"
+        placeholder="Ninguno"
       >
         <Select.Trigger variant="select-ghost-md" appendIcon={null}>
           <Select.Value />

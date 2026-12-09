@@ -46,7 +46,7 @@ export const IssueAttachmentUpload = observer(function IssueAttachmentUpload(pro
   });
 
   const fileError =
-    fileRejections.length > 0 ? `Invalid file type or size (max ${maxFileSize / 1024 / 1024} MB)` : null;
+    fileRejections.length > 0 ? `Tipo o tamaño de archivo no válido (máximo ${maxFileSize / 1024 / 1024} MB)` : null;
 
   return (
     <div
@@ -62,13 +62,13 @@ export const IssueAttachmentUpload = observer(function IssueAttachmentUpload(pro
       <input {...getInputProps()} />
       <span className="flex items-center gap-2">
         {isDragActive ? (
-          <p>Drop here...</p>
+          <p>Soltá acá...</p>
         ) : fileError ? (
           <p className="text-center text-danger-primary">{fileError}</p>
         ) : isLoading ? (
-          <p className="text-center">Uploading...</p>
+          <p className="text-center">Subiendo...</p>
         ) : (
-          <p className="text-center">Click or drag a file here</p>
+          <p className="text-center">Hacé clic o arrastrá un archivo acá</p>
         )}
       </span>
     </div>

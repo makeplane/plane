@@ -40,7 +40,7 @@ export const ModuleFiltersSelection = observer(function ModuleFiltersSelection(p
       {!isArchived && (
         <>
           <MenuCheckboxItem
-            label="Favorites"
+            label="Favoritos"
             checked={!!displayFilters.favorites}
             onCheckedChange={(checked) => handleDisplayFiltersUpdate({ favorites: checked })}
           />

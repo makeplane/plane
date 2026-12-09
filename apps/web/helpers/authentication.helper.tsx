@@ -126,265 +126,266 @@ const errorCodeMessages: {
 } = {
   // global
   [EAuthenticationErrorCodes.INSTANCE_NOT_CONFIGURED]: {
-    title: `Instance not configured`,
-    message: () => `Instance not configured. Please contact your administrator.`,
+    title: `Instancia sin configurar`,
+    message: () => `La instancia no está configurada. Contactá al administrador.`,
   },
   [EAuthenticationErrorCodes.INVALID_EMAIL]: {
-    title: `Invalid email`,
-    message: () => `Invalid email. Please try again.`,
+    title: `Email inválido`,
+    message: () => `El email no es válido. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.EMAIL_REQUIRED]: {
-    title: `Email required`,
-    message: () => `Email required. Please try again.`,
+    title: `Falta el email`,
+    message: () => `Ingresá un email. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.SIGNUP_DISABLED]: {
-    title: `Sign up disabled`,
-    message: () => `Sign up disabled. Please contact your administrator.`,
+    title: `Registro deshabilitado`,
+    message: () => `El registro está deshabilitado. Contactá al administrador.`,
   },
   [EAuthenticationErrorCodes.MAGIC_LINK_LOGIN_DISABLED]: {
-    title: `Magic link login disabled`,
-    message: () => `Magic link login disabled. Please contact your administrator.`,
+    title: `Ingreso con enlace mágico deshabilitado`,
+    message: () => `El ingreso con enlace mágico está deshabilitado. Contactá al administrador.`,
   },
   [EAuthenticationErrorCodes.PASSWORD_LOGIN_DISABLED]: {
-    title: `Password login disabled`,
-    message: () => `Password login disabled. Please contact your administrator.`,
+    title: `Ingreso con contraseña deshabilitado`,
+    message: () => `El ingreso con contraseña está deshabilitado. Contactá al administrador.`,
   },
   [EAuthenticationErrorCodes.USER_ACCOUNT_DEACTIVATED]: {
-    title: `User account deactivated`,
-    message: () => `User account deactivated. Please contact ${SUPPORT_EMAIL ? SUPPORT_EMAIL : "administrator"}.`,
+    title: `Cuenta de usuario desactivada`,
+    message: () =>
+      `La cuenta de usuario está desactivada. Contactá a ${SUPPORT_EMAIL ? SUPPORT_EMAIL : "el administrador"}.`,
   },
   [EAuthenticationErrorCodes.BOT_USER_LOGIN_FORBIDDEN]: {
-    title: `Sign in not allowed`,
-    message: () => `This account cannot be used to sign in. Please use a personal account.`,
+    title: `Ingreso no permitido`,
+    message: () => `Esta cuenta no se puede usar para ingresar. Usá una cuenta personal.`,
   },
   [EAuthenticationErrorCodes.INVALID_PASSWORD]: {
-    title: `Invalid password`,
-    message: () => `Invalid password. Please try again.`,
+    title: `Contraseña inválida`,
+    message: () => `La contraseña no es válida. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.PASSWORD_TOO_WEAK]: {
-    title: `Password too weak`,
-    message: () => `Please use a stronger password.`,
+    title: `Contraseña demasiado débil`,
+    message: () => `Usá una contraseña más segura.`,
   },
   [EAuthenticationErrorCodes.SMTP_NOT_CONFIGURED]: {
-    title: `SMTP not configured`,
-    message: () => `SMTP not configured. Please contact your administrator.`,
+    title: `SMTP sin configurar`,
+    message: () => `El SMTP no está configurado. Contactá al administrador.`,
   },
 
   // sign up
   [EAuthenticationErrorCodes.USER_ALREADY_EXIST]: {
-    title: `User already exists`,
+    title: `El usuario ya existe`,
     message: (email = undefined) => (
       <div>
-        Your account is already registered.&nbsp;
+        Tu cuenta ya está registrada.&nbsp;
         <Link
           className="font-medium underline underline-offset-4 transition-all hover:font-bold"
           href={withNextPath(`/sign-in${email ? `?email=${encodeURIComponent(email)}` : ``}`)}
         >
-          Sign In
+          Ingresá
         </Link>
-        &nbsp;now.
+        &nbsp;ahora.
       </div>
     ),
   },
   [EAuthenticationErrorCodes.REQUIRED_EMAIL_PASSWORD_SIGN_UP]: {
-    title: `Email and password required`,
-    message: () => `Email and password required. Please try again.`,
+    title: `Faltan el email y la contraseña`,
+    message: () => `Ingresá el email y la contraseña. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.AUTHENTICATION_FAILED_SIGN_UP]: {
-    title: `Authentication failed`,
-    message: () => `Authentication failed. Please try again.`,
+    title: `Falló la autenticación`,
+    message: () => `No se pudo autenticar. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.INVALID_EMAIL_SIGN_UP]: {
-    title: `Invalid email`,
-    message: () => `Invalid email. Please try again.`,
+    title: `Email inválido`,
+    message: () => `El email no es válido. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.MAGIC_SIGN_UP_EMAIL_CODE_REQUIRED]: {
-    title: `Email and code required`,
-    message: () => `Email and code required. Please try again.`,
+    title: `Faltan el email y el código`,
+    message: () => `Ingresá el email y el código. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.INVALID_EMAIL_MAGIC_SIGN_UP]: {
-    title: `Invalid email`,
-    message: () => `Invalid email. Please try again.`,
+    title: `Email inválido`,
+    message: () => `El email no es válido. Probá de nuevo.`,
   },
 
   [EAuthenticationErrorCodes.USER_DOES_NOT_EXIST]: {
-    title: `User does not exist`,
+    title: `El usuario no existe`,
     message: (email = undefined) => (
       <div>
-        No account found.&nbsp;
+        No encontramos ninguna cuenta.&nbsp;
         <Link
           className="font-medium underline underline-offset-4 transition-all hover:font-bold"
           href={withNextPath(`/${email ? `?email=${encodeURIComponent(email)}` : ``}`)}
         >
-          Create one
+          Creá una
         </Link>
-        &nbsp;to get started.
+        &nbsp;para empezar.
       </div>
     ),
   },
   [EAuthenticationErrorCodes.REQUIRED_EMAIL_PASSWORD_SIGN_IN]: {
-    title: `Email and password required`,
-    message: () => `Email and password required. Please try again.`,
+    title: `Faltan el email y la contraseña`,
+    message: () => `Ingresá el email y la contraseña. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.AUTHENTICATION_FAILED_SIGN_IN]: {
-    title: `Authentication failed`,
-    message: () => `Authentication failed. Please try again.`,
+    title: `Falló la autenticación`,
+    message: () => `No se pudo autenticar. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.INVALID_EMAIL_SIGN_IN]: {
-    title: `Invalid email`,
-    message: () => `Invalid email. Please try again.`,
+    title: `Email inválido`,
+    message: () => `El email no es válido. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.MAGIC_SIGN_IN_EMAIL_CODE_REQUIRED]: {
-    title: `Email and code required`,
-    message: () => `Email and code required. Please try again.`,
+    title: `Faltan el email y el código`,
+    message: () => `Ingresá el email y el código. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.INVALID_EMAIL_MAGIC_SIGN_IN]: {
-    title: `Invalid email`,
-    message: () => `Invalid email. Please try again.`,
+    title: `Email inválido`,
+    message: () => `El email no es válido. Probá de nuevo.`,
   },
 
   // Both Sign in and Sign up
   [EAuthenticationErrorCodes.INVALID_MAGIC_CODE_SIGN_IN]: {
-    title: `Authentication failed`,
-    message: () => `Invalid magic code. Please try again.`,
+    title: `Falló la autenticación`,
+    message: () => `El código mágico no es válido. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.INVALID_MAGIC_CODE_SIGN_UP]: {
-    title: `Authentication failed`,
-    message: () => `Invalid magic code. Please try again.`,
+    title: `Falló la autenticación`,
+    message: () => `El código mágico no es válido. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.EXPIRED_MAGIC_CODE_SIGN_IN]: {
-    title: `Expired magic code`,
-    message: () => `Expired magic code. Please try again.`,
+    title: `Código mágico vencido`,
+    message: () => `El código mágico venció. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.EXPIRED_MAGIC_CODE_SIGN_UP]: {
-    title: `Expired magic code`,
-    message: () => `Expired magic code. Please try again.`,
+    title: `Código mágico vencido`,
+    message: () => `El código mágico venció. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN]: {
-    title: `Expired magic code`,
-    message: () => `Expired magic code. Please try again.`,
+    title: `Código mágico vencido`,
+    message: () => `El código mágico venció. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_UP]: {
-    title: `Expired magic code`,
-    message: () => `Expired magic code. Please try again.`,
+    title: `Código mágico vencido`,
+    message: () => `El código mágico venció. Probá de nuevo.`,
   },
 
   // Oauth
   [EAuthenticationErrorCodes.OAUTH_NOT_CONFIGURED]: {
-    title: `OAuth not configured`,
-    message: () => `OAuth not configured. Please contact your administrator.`,
+    title: `OAuth sin configurar`,
+    message: () => `OAuth no está configurado. Contactá al administrador.`,
   },
   [EAuthenticationErrorCodes.GOOGLE_NOT_CONFIGURED]: {
-    title: `Google not configured`,
-    message: () => `Google not configured. Please contact your administrator.`,
+    title: `Google sin configurar`,
+    message: () => `Google no está configurado. Contactá al administrador.`,
   },
   [EAuthenticationErrorCodes.GITHUB_NOT_CONFIGURED]: {
-    title: `GitHub not configured`,
-    message: () => `GitHub not configured. Please contact your administrator.`,
+    title: `GitHub sin configurar`,
+    message: () => `GitHub no está configurado. Contactá al administrador.`,
   },
   [EAuthenticationErrorCodes.GITLAB_NOT_CONFIGURED]: {
-    title: `GitLab not configured`,
-    message: () => `GitLab not configured. Please contact your administrator.`,
+    title: `GitLab sin configurar`,
+    message: () => `GitLab no está configurado. Contactá al administrador.`,
   },
   [EAuthenticationErrorCodes.GOOGLE_OAUTH_PROVIDER_ERROR]: {
-    title: `Google OAuth provider error`,
-    message: () => `Google OAuth provider error. Please try again.`,
+    title: `Error del proveedor de Google OAuth`,
+    message: () => `Error del proveedor de Google OAuth. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.GITHUB_OAUTH_PROVIDER_ERROR]: {
-    title: `GitHub OAuth provider error`,
-    message: () => `GitHub OAuth provider error. Please try again.`,
+    title: `Error del proveedor de GitHub OAuth`,
+    message: () => `Error del proveedor de GitHub OAuth. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.GITLAB_OAUTH_PROVIDER_ERROR]: {
-    title: `GitLab OAuth provider error`,
-    message: () => `GitLab OAuth provider error. Please try again.`,
+    title: `Error del proveedor de GitLab OAuth`,
+    message: () => `Error del proveedor de GitLab OAuth. Probá de nuevo.`,
   },
 
   // Reset Password
   [EAuthenticationErrorCodes.INVALID_PASSWORD_TOKEN]: {
-    title: `Invalid password token`,
-    message: () => `Invalid password token.`,
+    title: `Token de contraseña inválido`,
+    message: () => `El token de contraseña no es válido.`,
   },
   [EAuthenticationErrorCodes.EXPIRED_PASSWORD_TOKEN]: {
-    title: `Expired password token`,
-    message: () => `Expired password token. Please try again.`,
+    title: `Token de contraseña vencido`,
+    message: () => `El token de contraseña venció. Probá de nuevo.`,
   },
 
   // Change password
   [EAuthenticationErrorCodes.MISSING_PASSWORD]: {
-    title: `Password required`,
-    message: () => `Password required. Please try again.`,
+    title: `Falta la contraseña`,
+    message: () => `Ingresá la contraseña. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.INCORRECT_OLD_PASSWORD]: {
-    title: `Incorrect old password`,
-    message: () => `Incorrect old password. Please try again.`,
+    title: `Contraseña anterior incorrecta`,
+    message: () => `La contraseña anterior es incorrecta. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.INVALID_NEW_PASSWORD]: {
-    title: `Invalid new password`,
-    message: () => `Invalid new password. Please try again.`,
+    title: `Contraseña nueva inválida`,
+    message: () => `La contraseña nueva no es válida. Probá de nuevo.`,
   },
 
   // set password
   [EAuthenticationErrorCodes.PASSWORD_ALREADY_SET]: {
-    title: `Password already set`,
-    message: () => `Password already set. Please try again.`,
+    title: `La contraseña ya está definida`,
+    message: () => `La contraseña ya está definida. Probá de nuevo.`,
   },
 
   // admin
   [EAuthenticationErrorCodes.ADMIN_ALREADY_EXIST]: {
-    title: `Admin already exists`,
-    message: () => `Admin already exists. Please try again.`,
+    title: `El administrador ya existe`,
+    message: () => `El administrador ya existe. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.REQUIRED_ADMIN_EMAIL_PASSWORD_FIRST_NAME]: {
-    title: `Email, password and first name required`,
-    message: () => `Email, password and first name required. Please try again.`,
+    title: `Faltan el email, la contraseña y el nombre`,
+    message: () => `Ingresá el email, la contraseña y el nombre. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.INVALID_ADMIN_EMAIL]: {
-    title: `Invalid admin email`,
-    message: () => `Invalid admin email. Please try again.`,
+    title: `Email de administrador inválido`,
+    message: () => `El email del administrador no es válido. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.INVALID_ADMIN_PASSWORD]: {
-    title: `Invalid admin password`,
-    message: () => `Invalid admin password. Please try again.`,
+    title: `Contraseña de administrador inválida`,
+    message: () => `La contraseña del administrador no es válida. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.REQUIRED_ADMIN_EMAIL_PASSWORD]: {
-    title: `Email and password required`,
-    message: () => `Email and password required. Please try again.`,
+    title: `Faltan el email y la contraseña`,
+    message: () => `Ingresá el email y la contraseña. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.ADMIN_AUTHENTICATION_FAILED]: {
-    title: `Authentication failed`,
-    message: () => `Authentication failed. Please try again.`,
+    title: `Falló la autenticación`,
+    message: () => `No se pudo autenticar. Probá de nuevo.`,
   },
   [EAuthenticationErrorCodes.ADMIN_USER_ALREADY_EXIST]: {
-    title: `Admin user already exists`,
+    title: `El usuario administrador ya existe`,
     message: () => (
       <div>
-        Admin user already exists.&nbsp;
+        El usuario administrador ya existe.&nbsp;
         <Link className="font-medium underline underline-offset-4 transition-all hover:font-bold" href={`/admin`}>
-          Sign In
+          Ingresá
         </Link>
-        &nbsp;now.
+        &nbsp;ahora.
       </div>
     ),
   },
   [EAuthenticationErrorCodes.ADMIN_USER_DOES_NOT_EXIST]: {
-    title: `Admin user does not exist`,
+    title: `El usuario administrador no existe`,
     message: () => (
       <div>
-        Admin user does not exist.&nbsp;
+        El usuario administrador no existe.&nbsp;
         <Link className="font-medium underline underline-offset-4 transition-all hover:font-bold" href={`/admin`}>
-          Sign In
+          Ingresá
         </Link>
-        &nbsp;now.
+        &nbsp;ahora.
       </div>
     ),
   },
   [EAuthenticationErrorCodes.ADMIN_USER_DEACTIVATED]: {
-    title: `Admin user deactivated`,
-    message: () => <div>Your account is deactivated</div>,
+    title: `Usuario administrador desactivado`,
+    message: () => <div>Tu cuenta está desactivada</div>,
   },
   [EAuthenticationErrorCodes.RATE_LIMIT_EXCEEDED]: {
     title: "",
-    message: () => `Rate limit exceeded. Please try again later.`,
+    message: () => `Superaste el límite de intentos. Probá de nuevo más tarde.`,
   },
 };
 

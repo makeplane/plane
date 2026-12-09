@@ -57,8 +57,8 @@ export const ActiveCycleProgress = observer(function ActiveCycleProgress(props: 
           {cycle.total_issues > 0 && (
             <span className="flex gap-1 rounded-xs px-3 py-1 text-body-xs-medium whitespace-nowrap text-placeholder">
               {`${cycle.completed_issues + cycle.cancelled_issues}/${cycle.total_issues - cycle.cancelled_issues} ${
-                cycle.completed_issues + cycle.cancelled_issues > 1 ? "Work items" : "Work item"
-              } closed`}
+                cycle.completed_issues + cycle.cancelled_issues > 1 ? "tickets cerrados" : "ticket cerrado"
+              }`}
             </span>
           )}
         </div>
@@ -89,7 +89,7 @@ export const ActiveCycleProgress = observer(function ActiveCycleProgress(props: 
                       <span className="w-16 font-medium text-tertiary capitalize">{group}</span>
                     </div>
                     <span className="text-tertiary">{`${groupedIssues[group]} ${
-                      groupedIssues[group] > 1 ? "Work items" : "Work item"
+                      groupedIssues[group] > 1 ? "tickets" : "ticket"
                     }`}</span>
                   </div>
                 </div>
@@ -99,9 +99,9 @@ export const ActiveCycleProgress = observer(function ActiveCycleProgress(props: 
           {cycle.cancelled_issues > 0 && (
             <span className="flex items-center gap-2 text-body-xs-regular text-tertiary">
               <span>
-                {`${cycle.cancelled_issues} cancelled ${
-                  cycle.cancelled_issues > 1 ? "work items are" : "work item is"
-                } excluded from this report.`}{" "}
+                {`${cycle.cancelled_issues} ${
+                  cycle.cancelled_issues > 1 ? "tickets cancelados quedan excluidos" : "ticket cancelado queda excluido"
+                } de este informe.`}{" "}
               </span>
             </span>
           )}

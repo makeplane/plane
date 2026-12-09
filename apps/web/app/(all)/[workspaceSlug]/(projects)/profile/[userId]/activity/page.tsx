@@ -56,7 +56,7 @@ function ProfileActivityPage() {
 
   return (
     <>
-      <PageHead title="Profile - Activity" />
+      <PageHead title="Perfil - Actividad" />
       <div className="flex h-full w-full flex-col overflow-hidden pt-5">
         <div className="flex items-center justify-between gap-2 px-5 md:px-9">
           <h3 className="text-h6-medium">{t("profile.stats.recent_activity.title")}</h3>

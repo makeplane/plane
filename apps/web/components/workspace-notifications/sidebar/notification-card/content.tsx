@@ -46,60 +46,59 @@ export type TNotificationContentMap = {
 // Base notification content map for core fields
 export const BASE_NOTIFICATION_CONTENT_MAP: TNotificationContentMap = {
   duplicate: ({ verb }) => ({
-    action:
-      verb === "created" ? "marked that this ticket is a duplicate of" : "marked that this ticket is not a duplicate",
+    action: verb === "created" ? "marcó que este ticket es duplicado de" : "marcó que este ticket no es un duplicado",
     value: null,
     showConnector: false,
   }),
   assignees: ({ newValue, oldValue }) => ({
-    action: newValue !== "" ? "added assignee" : "removed assignee",
+    action: newValue !== "" ? "agregó a" : "quitó a",
     value: newValue !== "" ? newValue : oldValue,
     showConnector: false,
   }),
   start_date: ({ newValue }) => ({
-    action: newValue !== "" ? "set start date" : "removed the start date",
+    action: newValue !== "" ? "estableció la fecha de inicio" : "quitó la fecha de inicio",
     value: renderFormattedDate(newValue),
     showConnector: false,
   }),
   target_date: ({ newValue }) => ({
-    action: newValue !== "" ? "set due date" : "removed the due date",
+    action: newValue !== "" ? "estableció la fecha límite" : "quitó la fecha límite",
     value: renderFormattedDate(newValue),
     showConnector: false,
   }),
   labels: ({ newValue, oldValue }) => ({
-    action: newValue !== "" ? "added label" : "removed label",
+    action: newValue !== "" ? "agregó la etiqueta" : "quitó la etiqueta",
     value: newValue !== "" ? newValue : oldValue,
     showConnector: false,
   }),
   parent: ({ newValue, oldValue }) => ({
-    action: newValue !== "" ? "added parent" : "removed parent",
+    action: newValue !== "" ? "agregó el ticket padre" : "quitó el ticket padre",
     value: newValue !== "" ? newValue : oldValue,
     showConnector: false,
   }),
   relates_to: () => ({
-    action: "marked that this ticket is related to",
+    action: "marcó que este ticket está relacionado",
     value: null,
     showConnector: true,
   }),
   comment: ({ newValue }, renderCommentBox?: boolean) => ({
-    action: "commented",
+    action: "comentó",
     value: renderCommentBox ? null : sanitizeCommentForNotification(newValue),
     showConnector: false,
   }),
   archived_at: ({ newValue }) => ({
-    action: newValue === "restore" ? "restored the ticket" : "archived the ticket",
+    action: newValue === "restore" ? "restauró el ticket" : "archivó el ticket",
     value: null,
     showConnector: false,
   }),
   None: () => ({
     action: null,
-    value: "the ticket and assigned it to you.",
+    value: "creó el ticket y te lo asignó.",
     showConnector: false,
   }),
   // Fields below only define value - action falls through to default handler
   attachment: () => ({
     action: null,
-    value: "the ticket",
+    value: "este ticket",
     showConnector: true,
   }),
   description: ({ newValue }) => ({
@@ -211,7 +210,7 @@ export function NotificationContent({
       <span className="text-tertiary">{renderAction()} </span>
       {verb !== "deleted" && (
         <>
-          {showConnector && <span className="text-tertiary">to </span>}
+          {showConnector && <span className="text-tertiary">{notificationField === "relates_to" ? "con " : "a "}</span>}
           <span className={cn("text-primary", emphasisClassName)}>{renderValue()}</span>
           {notificationField === "comment" && renderCommentBox && (
             <div className="origin-left scale-75">

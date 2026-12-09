@@ -42,14 +42,14 @@ function AutomationSettingsPage({ params }: Route.ComponentProps) {
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Something went wrong. Please try again.",
+        title: "Error",
+        message: "Algo salió mal. Probá de nuevo.",
       });
     }
   };
 
   // derived values
-  const pageTitle = projectDetails?.name ? `${projectDetails?.name} - Automations` : undefined;
+  const pageTitle = projectDetails?.name ? `${projectDetails?.name} - Automatizaciones` : undefined;
 
   if (workspaceUserInfo && !canPerformProjectAdminActions) {
     return <NotAuthorizedView section="settings" isProjectView className="h-auto" />;

@@ -39,7 +39,7 @@ export const FilterProjects = observer(function FilterProjects(props: Props) {
 
   return (
     <FilterSubmenu
-      label="Project"
+      label="Proyecto"
       options={options}
       appliedFilters={appliedFilters}
       onToggle={handleUpdate}

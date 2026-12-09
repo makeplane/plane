@@ -261,10 +261,10 @@ describe("Select on Propel combobox", () => {
     await openSelect(user);
     // The sentinel has fired and the append is still pending: the loader row is up.
     await waitFor(() => expect(getValues).toHaveBeenCalledTimes(2));
-    expect(popup().getByRole("status", { name: "Loading options" })).toBeDefined();
+    expect(popup().getByRole("status", { name: "Cargando opciones" })).toBeDefined();
 
     releaseSecondPage();
-    await waitFor(() => expect(popup().queryByRole("status", { name: "Loading options" })).toBeNull());
+    await waitFor(() => expect(popup().queryByRole("status", { name: "Cargando opciones" })).toBeNull());
   });
 
   it("opens a heading row whenever the option group changes", async () => {

@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Testversion endet in {days, plural, one {# Tag} other {# Tagen}}",
       "start_subscription": "Abonnement starten",
       "explore_business_features": "Business-Funktionen entdecken"
+    },
+    "tn": {
+      "hide": "Ausblenden",
+      "show_hidden": "Ausgeblendete Widgets anzeigen ({count})",
+      "see_all": "Alle anzeigen",
+      "unavailable": "Der Ticket-Dienst ist nicht erreichbar.",
+      "quick": {
+        "title": "Schnellzugriff",
+        "request": "Anfrage stellen",
+        "request_description": "Bitte das Team um etwas",
+        "my_requests": "Meine Anfragen",
+        "my_requests_description": "Sieh, wie es um deine Anfragen steht",
+        "help": "Hilfe",
+        "help_description": "Anleitungen und wie andere es gelöst haben"
+      },
+      "my_requests": {
+        "title": "Meine Anfragen",
+        "empty": "Du hast keine offenen oder in den letzten 30 Tagen geschlossenen Anfragen.",
+        "assigned_to": "Zugewiesen an {names}",
+        "nobody": "Noch niemand hat es übernommen",
+        "joined": "du bist beigetreten"
+      },
+      "unassigned": {
+        "title": "Nicht zugewiesen",
+        "empty": "Alle offenen Tickets haben jemanden.",
+        "waiting": "Wartet seit {time}"
+      },
+      "alerts": {
+        "title": "Mit Warnung",
+        "empty": "Kein offenes Ticket hatte eine Erinnerung.",
+        "reminders": "{count, plural, one {# Erinnerung} other {# Erinnerungen}}"
+      },
+      "numbers": {
+        "title": "Diese Woche",
+        "entered": "Eingegangen",
+        "resolved": "Gelöst",
+        "still_open": "Jetzt offen",
+        "usual_time": "Übliche Dauer",
+        "first_response": "Erste Antwort",
+        "satisfied": "Zufrieden"
+      },
+      "solved": {
+        "title": "So wurden sie gelöst",
+        "empty": "Noch hat niemand erzählt, wie ein Ticket gelöst wurde."
+      }
     }
   }
 }

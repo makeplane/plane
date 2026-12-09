@@ -140,8 +140,8 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
       ]);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        title: "Listo",
+        message: "Perfil configurado correctamente.",
       });
       // For Invited Users, they will skip all other steps and finish onboarding.
       if (totalSteps <= 2) {
@@ -151,7 +151,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
       setToast({
         type: "error",
         title: "Error",
-        message: "Profile setup failed. Please try again!",
+        message: "No se pudo completar la configuración del perfil. Probá de nuevo.",
       });
     }
   };
@@ -176,7 +176,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
       setToast({
         type: "error",
         title: "Error",
-        message: "User details update failed. Please try again!",
+        message: "No se pudieron actualizar los datos del usuario. Probá de nuevo.",
       });
     }
   };
@@ -193,8 +193,8 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
       ]);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        title: "Listo",
+        message: "Perfil configurado correctamente.",
       });
       // For Invited Users, they will skip all other steps and finish onboarding.
       if (totalSteps <= 2) {
@@ -204,7 +204,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
       setToast({
         type: "error",
         title: "Error",
-        message: "Profile setup failed. Please try again!",
+        message: "No se pudo completar la configuración del perfil. Probá de nuevo.",
       });
     }
   };
@@ -278,7 +278,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                         </div>
                       </div>
                       <div className="pt-1 text-body-xs-medium text-accent-secondary hover:text-tertiary">
-                        Choose image
+                        Elegir imagen
                       </div>
                     </div>
                   ) : (
@@ -299,17 +299,17 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     className="text-body-xs-medium text-tertiary after:ml-0.5 after:text-danger-primary after:content-['*']"
                     htmlFor="first_name"
                   >
-                    First name
+                    Nombre
                   </label>
                   <Controller
                     control={control}
                     name="first_name"
                     rules={{
-                      required: "First name is required",
+                      required: "El nombre es obligatorio",
                       validate: validatePersonName,
                       maxLength: {
                         value: 50,
-                        message: "First name must be within 50 characters.",
+                        message: "El nombre no puede tener más de 50 caracteres.",
                       },
                     }}
                     render={({ field: { value, onChange, ref } }) => (
@@ -324,7 +324,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                             autoFocus
                             onChange={onChange}
                             ref={ref}
-                            placeholder="Wilbur"
+                            placeholder="Juan"
                             autoComplete="on"
                           />
                         </InputGroup>
@@ -340,17 +340,17 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     className="text-body-xs-medium text-tertiary after:ml-0.5 after:text-danger-primary after:content-['*']"
                     htmlFor="last_name"
                   >
-                    Last name
+                    Apellido
                   </label>
                   <Controller
                     control={control}
                     name="last_name"
                     rules={{
-                      required: "Last name is required",
+                      required: "El apellido es obligatorio",
                       validate: validatePersonName,
                       maxLength: {
                         value: 50,
-                        message: "Last name must be within 50 characters.",
+                        message: "El apellido no puede tener más de 50 caracteres.",
                       },
                     }}
                     render={({ field: { value, onChange, ref } }) => (
@@ -364,7 +364,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                             value={value}
                             onChange={onChange}
                             ref={ref}
-                            placeholder="Wright"
+                            placeholder="Pérez"
                             autoComplete="on"
                           />
                         </InputGroup>
@@ -400,11 +400,11 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                               value={value}
                               onChange={onChange}
                               ref={ref}
-                              placeholder="New password..."
+                              placeholder="Nueva contraseña..."
                               onFocus={() => setIsPasswordInputFocused(true)}
                               onBlur={() => setIsPasswordInputFocused(false)}
                               autoComplete="new-password"
-                              aria-label="New password..."
+                              aria-label="Nueva contraseña..."
                             />
                             <button
                               type="button"
@@ -433,7 +433,11 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                       rules={{
                         required: watch("password") ? true : false,
                         validate: (value) =>
-                          watch("password") ? (value === watch("password") ? true : "Passwords don't match") : true,
+                          watch("password")
+                            ? value === watch("password")
+                              ? true
+                              : "Las contraseñas no coinciden"
+                            : true,
                       }}
                       render={({ field: { value, onChange, ref } }) => (
                         <Field name="confirm_password" invalid={Boolean(errors.confirm_password)}>
@@ -483,13 +487,13 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                   className="text-body-xs-medium text-tertiary after:ml-0.5 after:text-danger-primary after:content-['*']"
                   htmlFor="role"
                 >
-                  What role are you working on? Choose one.
+                  ¿En qué rol trabajás? Elegí uno.
                 </label>
                 <Controller
                   control={control}
                   name="role"
                   rules={{
-                    required: "This field is required",
+                    required: "Este campo es obligatorio",
                   }}
                   render={({ field: { value, onChange } }) => (
                     <div className="flex flex-wrap gap-2 overflow-auto py-2 break-all">
@@ -518,14 +522,14 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                   className="text-body-xs-medium text-tertiary after:ml-0.5 after:text-danger-primary after:content-['*']"
                   htmlFor="use_case"
                 >
-                  What is your domain expertise? Choose one or more.
+                  ¿Cuál es tu área de especialidad? Elegí una o más.
                 </label>
                 <Controller
                   control={control}
                   name="use_case"
                   rules={{
-                    required: "Please select at least one option",
-                    validate: (value) => (value && value.length > 0) || "Please select at least one option",
+                    required: "Seleccioná al menos una opción",
+                    validate: (value) => (value && value.length > 0) || "Seleccioná al menos una opción",
                   }}
                   render={({ field: { value, onChange } }) => (
                     <div className="flex flex-wrap gap-2 overflow-auto py-2 break-all">
@@ -560,7 +564,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
             </>
           )}
           <Button variant="primary" type="submit" size="lg" stretch="full" disabled={isButtonDisabled}>
-            {isSubmitting ? <Spinner height="20px" width="20px" /> : "Continue"}
+            {isSubmitting ? <Spinner height="20px" width="20px" /> : "Continuar"}
           </Button>
         </form>
       </div>

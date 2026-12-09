@@ -79,16 +79,16 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Default tab updated successfully.",
+          title: "Listo",
+          message: "Se actualizó la pestaña predeterminada.",
         });
         return;
       })
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Failed to update default tab. Please try again later.",
+          title: "Error",
+          message: "No se pudo actualizar la pestaña predeterminada. Probá de nuevo más tarde.",
         });
       });
   };
@@ -107,8 +107,8 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       console.error("Error hiding tab:", error);
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Failed to hide tab. Please try again later.",
+        title: "Error",
+        message: "No se pudo ocultar la pestaña. Probá de nuevo más tarde.",
       });
     }
   };
@@ -127,8 +127,8 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       console.error("Error showing tab:", error);
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Something went wrong. Please try again later.",
+        title: "Error",
+        message: "Algo salió mal. Probá de nuevo más tarde.",
       });
     }
   };

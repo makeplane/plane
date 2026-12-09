@@ -28,30 +28,30 @@ type TAuthHeader = {
 const Titles = {
   [EAuthModes.SIGN_IN]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Tickets de Tienda Negocio.",
+      subHeader: "Qué bueno verte de nuevo.",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Tickets de Tienda Negocio.",
+      subHeader: "Qué bueno verte de nuevo.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Tickets de Tienda Negocio.",
+      subHeader: "Qué bueno verte de nuevo.",
     },
   },
   [EAuthModes.SIGN_UP]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Tickets de Tienda Negocio.",
+      subHeader: "Creá tu cuenta.",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Tickets de Tienda Negocio.",
+      subHeader: "Creá tu cuenta.",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Tickets de Tienda Negocio.",
+      subHeader: "Creá tu cuenta.",
     },
   },
 };
@@ -90,8 +90,8 @@ export const AuthHeader = observer(function AuthHeader(props: TAuthHeader) {
         ),
         subHeader:
           mode == EAuthModes.SIGN_UP
-            ? "Create an account to start managing work with your team."
-            : "Log in to start managing work with your team.",
+            ? "Creá tu cuenta para trabajar con tu equipo."
+            : "Entrá para trabajar con tu equipo.",
       };
     }
 

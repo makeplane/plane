@@ -11,7 +11,7 @@ import { MemberSelect } from "./member-select";
 import type { MemberOption } from "./member-select";
 
 // CE parity: the legacy member dropdown listed suspended workspace members as disabled rows with a
-// "Suspended" badge, and still showed one who was already assigned.
+// "Suspendido" badge, and still showed one who was already assigned.
 
 const ADA: MemberOption = { id: "ada", display_name: "Ada" };
 const BOB: MemberOption = { id: "bob", display_name: "Bob", suspended: true };
@@ -50,8 +50,8 @@ describe("MemberSelect suspended members", () => {
     await openMembers(user, "Lead");
     const row = popup().getByRole("option", { name: /Bob/ });
     expect(row.getAttribute("aria-disabled")).toBe("true");
-    expect(within(row).getByText("Suspended")).toBeDefined();
-    expect(within(popup().getByRole("option", { name: /Ada/ })).queryByText("Suspended")).toBeNull();
+    expect(within(row).getByText("Suspendido")).toBeDefined();
+    expect(within(popup().getByRole("option", { name: /Ada/ })).queryByText("Suspendido")).toBeNull();
 
     await user.click(row);
     expect(onChange).not.toHaveBeenCalled();

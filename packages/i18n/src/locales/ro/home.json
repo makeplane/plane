@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Perioada de probă se încheie în {days, plural, one {# zi} other {# zile}}",
       "start_subscription": "Începe abonamentul",
       "explore_business_features": "Explorează funcțiile Business"
+    },
+    "tn": {
+      "hide": "Ascunde",
+      "show_hidden": "Arată widgeturile ascunse ({count})",
+      "see_all": "Vezi tot",
+      "unavailable": "Nu s-a putut contacta serviciul de tickete.",
+      "quick": {
+        "title": "Acces rapid",
+        "request": "Fă o solicitare",
+        "request_description": "Cere ceva echipei",
+        "my_requests": "Solicitările mele",
+        "my_requests_description": "Vezi cum merg solicitările tale",
+        "help": "Ajutor",
+        "help_description": "Ghiduri și cum au rezolvat alții"
+      },
+      "my_requests": {
+        "title": "Solicitările mele",
+        "empty": "Nu ai solicitări deschise sau închise în ultimele 30 de zile.",
+        "assigned_to": "Atribuit lui {names}",
+        "nobody": "Nimeni nu l-a preluat încă",
+        "joined": "te-ai alăturat"
+      },
+      "unassigned": {
+        "title": "Neatribuite",
+        "empty": "Fiecare tichet deschis are pe cineva.",
+        "waiting": "Așteaptă de {time}"
+      },
+      "alerts": {
+        "title": "Cu alertă",
+        "empty": "Niciun tichet deschis nu a avut memento.",
+        "reminders": "{count, plural, one {# memento} few {# mementouri} other {# de mementouri}}"
+      },
+      "numbers": {
+        "title": "Săptămâna aceasta",
+        "entered": "Intrate",
+        "resolved": "Rezolvate",
+        "still_open": "Deschise acum",
+        "usual_time": "Timp obișnuit",
+        "first_response": "Primul răspuns",
+        "satisfied": "Mulțumiți"
+      },
+      "solved": {
+        "title": "Cum au fost rezolvate",
+        "empty": "Nimeni nu a povestit încă cum a rezolvat un tichet."
+      }
     }
   }
 }

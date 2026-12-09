@@ -14,7 +14,7 @@ type SkeletonProps = {
   ariaLabel?: string;
 };
 
-function SkeletonRoot({ children, className = "", ariaLabel = "Loading content" }: SkeletonProps) {
+function SkeletonRoot({ children, className = "", ariaLabel = "Cargando contenido" }: SkeletonProps) {
   return (
     <div data-slot="skeleton" className={cn("animate-pulse", className)} role="status" aria-label={ariaLabel}>
       {children}

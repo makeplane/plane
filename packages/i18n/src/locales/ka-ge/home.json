@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Trial ends in {days, plural, one {# day} other {# days}}",
       "start_subscription": "Start subscription",
       "explore_business_features": "Explore Business features"
+    },
+    "tn": {
+      "hide": "დამალვა",
+      "show_hidden": "დამალული ვიჯეტების ჩვენება ({count})",
+      "see_all": "ყველას ნახვა",
+      "unavailable": "ბილეთების სერვისთან დაკავშირება ვერ მოხერხდა.",
+      "quick": {
+        "title": "სწრაფი წვდომა",
+        "request": "მოთხოვნის გაგზავნა",
+        "request_description": "სთხოვე რამე გუნდს",
+        "my_requests": "ჩემი მოთხოვნები",
+        "my_requests_description": "ნახე, როგორ მიდის შენი მოთხოვნები",
+        "help": "დახმარება",
+        "help_description": "გზამკვლევები და როგორ გადაჭრეს სხვებმა"
+      },
+      "my_requests": {
+        "title": "ჩემი მოთხოვნები",
+        "empty": "არ გაქვს ღია მოთხოვნები და არც ბოლო 30 დღეში დახურული.",
+        "assigned_to": "მინიჭებულია: {names}",
+        "nobody": "ჯერ არავის აუღია",
+        "joined": "შეუერთდი"
+      },
+      "unassigned": {
+        "title": "მიუნიჭებელი",
+        "empty": "ყველა ღია ბილეთს ჰყავს პასუხისმგებელი.",
+        "waiting": "ელოდება {time}"
+      },
+      "alerts": {
+        "title": "გაფრთხილებით",
+        "empty": "არცერთ ღია ბილეთს არ ჰქონია შეხსენება.",
+        "reminders": "{count, plural, one {# შეხსენება} other {# შეხსენება}}"
+      },
+      "numbers": {
+        "title": "ამ კვირას",
+        "entered": "შემოვიდა",
+        "resolved": "გადაჭრილი",
+        "still_open": "ახლა ღიაა",
+        "usual_time": "ჩვეული დრო",
+        "first_response": "პირველი პასუხი",
+        "satisfied": "კმაყოფილი"
+      },
+      "solved": {
+        "title": "როგორ გადაიჭრა",
+        "empty": "ჯერ არავის უთქვამს, როგორ გადაჭრა ბილეთი."
+      }
     }
   }
 }

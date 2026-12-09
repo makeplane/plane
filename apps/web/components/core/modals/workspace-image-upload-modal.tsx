@@ -90,7 +90,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
       setToast({
         type: "error",
         title: "Error",
-        message: error.error || "Something went wrong",
+        message: error.error || "Algo salió mal",
       });
     } finally {
       setIsImageUploading(false);
@@ -127,7 +127,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Upload image</DialogTitle>
+              <DialogTitle>Subir imagen</DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody tabIndex={0}>
@@ -145,11 +145,11 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
                     {image !== null || (value && value !== "") ? (
                       <>
                         <div className="absolute top-2 right-2 z-40">
-                          <Button type="button" variant="secondary" size="xs" stretch="auto" label="Edit" />
+                          <Button type="button" variant="secondary" size="xs" stretch="auto" label="Editar" />
                         </div>
                         <img
                           src={image ? URL.createObjectURL(image) : value ? getFileURL(value) : ""}
-                          alt="image"
+                          alt="imagen"
                           className="absolute top-0 left-0 h-full w-full rounded-md object-cover"
                         />
                       </>
@@ -157,7 +157,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
                       <div>
                         <UserOutline className="mx-auto h-16 w-16 text-secondary" />
                         <span className="mt-2 block text-body-xs-medium text-secondary">
-                          {isDragActive ? "Drop image here to upload" : "Drag & drop image here"}
+                          {isDragActive ? "Soltá la imagen acá para subirla" : "Arrastrá y soltá la imagen acá"}
                         </span>
                       </div>
                     )}
@@ -168,12 +168,12 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
                 {fileRejections.length > 0 && (
                   <p className="text-body-xs-regular text-danger-primary">
                     {fileRejections[0].errors[0].code === "file-too-large"
-                      ? "The image size cannot exceed 5 MB."
-                      : "Please upload a file in a valid format."}
+                      ? "La imagen no puede pesar más de 5 MB."
+                      : "Subí un archivo en un formato válido."}
                   </p>
                 )}
               </div>
-              <p className="text-body-xs-regular text-secondary">File formats supported- .jpeg, .jpg, .png, .webp</p>
+              <p className="text-body-xs-regular text-secondary">Formatos admitidos: .jpeg, .jpg, .png, .webp</p>
             </div>
           </DialogBody>
         </DialogMain>
@@ -183,18 +183,18 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
               variant="danger"
               size="md"
               stretch="auto"
-              label={isRemoving ? "Removing" : "Remove"}
+              label={isRemoving ? "Quitando" : "Quitar"}
               onClick={handleImageRemove}
               disabled={!value}
               loading={isRemoving}
             />
           </DialogInfo>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+          <Button variant="secondary" size="md" stretch="auto" label="Cancelar" onClick={handleClose} />
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label={isImageUploading ? "Uploading" : "Upload & Save"}
+            label={isImageUploading ? "Subiendo" : "Subir y guardar"}
             onClick={handleSubmit}
             disabled={!image}
             loading={isImageUploading}

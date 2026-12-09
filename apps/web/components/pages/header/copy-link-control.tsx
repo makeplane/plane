@@ -57,13 +57,13 @@ export const PageCopyLinkControl = observer(function PageCopyLinkControl({ page 
   }, [pageOperations]);
 
   return (
-    <Tooltip label={isCopied ? "Copied!" : "Copy link"} side="bottom">
+    <Tooltip label={isCopied ? "Copiado" : "Copiar enlace"} side="bottom">
       <IconButton
         variant="ghost"
         size="md"
         icon={isCopied ? <Icon icon={<TickOutline className="text-success-primary" />} /> : <Icon icon={LinkOutline} />}
         onClick={handleCopy}
-        aria-label={isCopied ? "Copied link" : "Copy link"}
+        aria-label={isCopied ? "Enlace copiado" : "Copiar enlace"}
       />
     </Tooltip>
   );

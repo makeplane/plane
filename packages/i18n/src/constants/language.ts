@@ -8,6 +8,9 @@ import type { TLanguage, ILanguageOption } from "../types";
 
 export const FALLBACK_LANGUAGE: TLanguage = "en";
 
+// idioma de la oficina: con el que arranca la app (también en el login) y el de quien no eligió otro
+export const OFFICE_LANGUAGE: TLanguage = "es";
+
 export const SUPPORTED_LANGUAGES: ILanguageOption[] = [
   { label: "English", value: "en" },
   { label: "Français", value: "fr" },

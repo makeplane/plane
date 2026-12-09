@@ -5,11 +5,15 @@
  */
 
 import { useState } from "react";
-import { format } from "date-fns";
+import { format as formatWithoutLocale } from "date-fns";
+import { es } from "date-fns/locale";
 import { Calendar } from "@makeplane/propel/components/calendar";
 import type { DateSelectCommonProps } from "./date-select-shell";
 import { DateSelectShell } from "./date-select-shell";
 import { buildDisabledMatchers, DEFAULT_DATE_FORMAT_TOKEN } from "./date-select.utils";
+
+// las fechas se escriben en español (meses y días)
+const format = (date: Date, token: string): string => formatWithoutLocale(date, token, { locale: es });
 
 /** Both ends of the picked range. Either end may be unset. */
 export type DateRangeValue = {

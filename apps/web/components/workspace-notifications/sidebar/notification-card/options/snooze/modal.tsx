@@ -169,7 +169,7 @@ export function NotificationSnoozeModal(props: TNotificationSnoozeModal) {
                   <Controller
                     name="date"
                     control={control}
-                    rules={{ required: "Please select a date" }}
+                    rules={{ required: "Elegí una fecha" }}
                     render={({ field: { value, onChange } }) => (
                       <DateSelect
                         value={value ?? null}
@@ -193,7 +193,7 @@ export function NotificationSnoozeModal(props: TNotificationSnoozeModal) {
                   <Controller
                     control={control}
                     name="time"
-                    rules={{ required: "Please select a time" }}
+                    rules={{ required: "Elegí una hora" }}
                     render={({ field: { value, onChange } }) => (
                       <Select<TTimeOption>
                         value={timeStamps.find((option) => option.value === value) ?? null}

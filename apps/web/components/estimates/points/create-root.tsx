@@ -18,6 +18,12 @@ import { Sortable } from "@plane/blocks/common";
 import { EstimatePointCreate } from "./create";
 import { EstimatePointItemPreview } from "./preview";
 
+const ESTIMATE_TYPE_LABELS: Record<TEstimateSystemKeys, string> = {
+  points: "puntos",
+  categories: "categorías",
+  time: "tiempo",
+};
+
 type TEstimatePointCreateRoot = {
   workspaceSlug: string;
   projectId: string;
@@ -111,7 +117,7 @@ export const EstimatePointCreateRoot = observer(function EstimatePointCreateRoot
   if (!workspaceSlug || !projectId) return <></>;
   return (
     <div className="flex flex-col gap-2 px-1">
-      <div className="text-body-xs-medium text-secondary capitalize">{estimateType}</div>
+      <div className="text-body-xs-medium text-secondary capitalize">{ESTIMATE_TYPE_LABELS[estimateType]}</div>
 
       <div>
         <Sortable
@@ -171,7 +177,7 @@ export const EstimatePointCreateRoot = observer(function EstimatePointCreateRoot
             variant="ghost"
             size="sm"
             stretch="auto"
-            label={`Add ${estimateType}`}
+            label={`Agregar ${ESTIMATE_TYPE_LABELS[estimateType]}`}
             icon={<Icon icon={AddOutline} />}
             iconPosition="start"
             onClick={handleCreate}

@@ -62,15 +62,15 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
 
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Cycle created successfully.",
+          title: "Listo",
+          message: "Se creó el ciclo.",
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? "Error in creating cycle. Please try again.",
+          title: "Error",
+          message: err?.detail ?? "No se pudo crear el ciclo. Probá de nuevo.",
         });
       });
   };
@@ -83,15 +83,15 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
       .then((_res) => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Cycle updated successfully.",
+          title: "Listo",
+          message: "Se actualizó el ciclo.",
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? "Error in updating cycle. Please try again.",
+          title: "Error",
+          message: err?.detail ?? "No se pudo actualizar el ciclo. Probá de nuevo.",
         });
       });
   };
@@ -151,8 +151,8 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
     } else
       setToast({
         type: "error",
-        title: "Error!",
-        message: "You already have a cycle on the given dates, if you want to create a draft cycle, remove the dates.",
+        title: "Error",
+        message: "Ya tenés un ciclo en esas fechas. Si querés crear un ciclo en borrador, sacá las fechas.",
       });
   };
 

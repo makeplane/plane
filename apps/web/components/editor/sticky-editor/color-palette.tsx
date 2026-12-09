@@ -13,42 +13,42 @@ export const STICKY_COLORS_LIST: {
 }[] = [
   {
     key: "gray",
-    label: "Gray",
+    label: "Gris",
     backgroundColor: "var(--editor-colors-gray-background)",
   },
   {
     key: "peach",
-    label: "Peach",
+    label: "Durazno",
     backgroundColor: "var(--editor-colors-peach-background)",
   },
   {
     key: "pink",
-    label: "Pink",
+    label: "Rosa",
     backgroundColor: "var(--editor-colors-pink-background)",
   },
   {
     key: "orange",
-    label: "Orange",
+    label: "Naranja",
     backgroundColor: "var(--editor-colors-orange-background)",
   },
   {
     key: "green",
-    label: "Green",
+    label: "Verde",
     backgroundColor: "var(--editor-colors-green-background)",
   },
   {
     key: "light-blue",
-    label: "Light blue",
+    label: "Celeste",
     backgroundColor: "var(--editor-colors-light-blue-background)",
   },
   {
     key: "dark-blue",
-    label: "Dark blue",
+    label: "Azul oscuro",
     backgroundColor: "var(--editor-colors-dark-blue-background)",
   },
   {
     key: "purple",
-    label: "Purple",
+    label: "Violeta",
     backgroundColor: "var(--editor-colors-purple-background)",
   },
 ];
@@ -61,8 +61,8 @@ export function ColorPalette(props: TProps) {
   const { handleUpdate } = props;
   return (
     <div className="space-y-1.5">
-      <p className="text-caption-sm-semibold text-tertiary">Background colors</p>
-      <div role="group" aria-label="Background colors" className="flex items-center gap-2">
+      <p className="text-caption-sm-semibold text-tertiary">Colores de fondo</p>
+      <div role="group" aria-label="Colores de fondo" className="flex items-center gap-2">
         {STICKY_COLORS_LIST.map((color) => (
           <button
             key={color.key}

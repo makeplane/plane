@@ -73,6 +73,51 @@
       "trial_ends_in_days": "トライアル終了まであと{days}日",
       "start_subscription": "サブスクリプションを開始",
       "explore_business_features": "Business機能を探索"
+    },
+    "tn": {
+      "hide": "非表示",
+      "show_hidden": "非表示のウィジェットを表示 ({count})",
+      "see_all": "すべて表示",
+      "unavailable": "チケットサービスに接続できませんでした。",
+      "quick": {
+        "title": "クイックアクセス",
+        "request": "リクエストする",
+        "request_description": "チームに何か依頼する",
+        "my_requests": "自分のリクエスト",
+        "my_requests_description": "リクエストの状況を確認",
+        "help": "ヘルプ",
+        "help_description": "ガイドと他の人の解決方法"
+      },
+      "my_requests": {
+        "title": "自分のリクエスト",
+        "empty": "未完了のリクエストも、過去30日以内に完了したリクエストもありません。",
+        "assigned_to": "担当: {names}",
+        "nobody": "まだ誰も担当していません",
+        "joined": "参加済み"
+      },
+      "unassigned": {
+        "title": "未割り当て",
+        "empty": "未完了のチケットにはすべて担当者がいます。",
+        "waiting": "{time}待機中"
+      },
+      "alerts": {
+        "title": "アラートあり",
+        "empty": "リマインドがあった未完了チケットはありません。",
+        "reminders": "{count, plural, one {#件のリマインド} other {#件のリマインド}}"
+      },
+      "numbers": {
+        "title": "今週",
+        "entered": "受付",
+        "resolved": "解決済み",
+        "still_open": "現在未完了",
+        "usual_time": "通常の所要時間",
+        "first_response": "初回応答",
+        "satisfied": "満足"
+      },
+      "solved": {
+        "title": "解決方法",
+        "empty": "まだ誰もチケットの解決方法を共有していません。"
+      }
     }
   }
 }

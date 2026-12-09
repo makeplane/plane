@@ -18,6 +18,11 @@ export const FilterLead = observer(function FilterLead(props: Props) {
   const { appliedFilters, handleUpdate, memberIds } = props;
 
   return (
-    <MemberFilterSubmenu label="Lead" memberIds={memberIds} appliedFilters={appliedFilters} onToggle={handleUpdate} />
+    <MemberFilterSubmenu
+      label="Responsable"
+      memberIds={memberIds}
+      appliedFilters={appliedFilters}
+      onToggle={handleUpdate}
+    />
   );
 });

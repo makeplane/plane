@@ -4,37 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{title}}</title>
+    {{head}}
     <style>
+      /* lo propio de la pantalla de números; lo general está en /marca/plane.css */
       :root {
-        color-scheme: light dark;
-        --fondo: light-dark(#f4f5f7, #15171c);
-        --tarjeta: light-dark(#ffffff, #1e2128);
-        --texto: light-dark(#1b1e25, #eceef2);
-        --suave: light-dark(#5b6270, #a2a9b8);
-        --linea: light-dark(#e3e6eb, #343945);
-        --acento: light-dark(#1f5fd6, #7aa7ff);
-        --entraron: light-dark(#257de0, #338ced);
-        --resueltos: light-dark(#f47230, #e76624);
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        padding: clamp(1rem, 4vw, 3rem) 1rem;
-        background: var(--fondo);
-        color: var(--texto);
-        font:
-          1rem/1.5 system-ui,
-          sans-serif;
+        --entraron: var(--accent);
+        --resueltos: light-dark(oklch(0.62 0.17 45), oklch(0.7 0.16 50));
       }
       main {
         max-width: 64rem;
-        margin: auto;
         display: grid;
         gap: 1rem;
+        padding: 0 1rem;
+        background: none;
+        border: 0;
       }
-      header {
+      .cabecera {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -43,45 +28,52 @@
       }
       h1 {
         margin: 0;
-        font-size: 1.6rem;
-        line-height: 1.2;
       }
       h2 {
         margin: 0 0 1rem;
-        font-size: 1.05rem;
+        font-size: 0.9375rem;
       }
       h2 small,
       .nota {
         display: block;
-        font-size: 0.875rem;
+        font-size: 0.8125rem;
         font-weight: 400;
-        color: var(--suave);
+        color: var(--text-tertiary);
       }
-      nav {
+      .periodos {
         display: flex;
         gap: 0.25rem;
-      }
-      nav a {
-        padding: 0.4rem 0.8rem;
+        padding: 0.2rem;
+        border: 1px solid var(--border-subtle);
         border-radius: 8px;
-        color: var(--suave);
+        background: var(--surface);
+      }
+      .periodos a {
+        padding: 0.3rem 0.75rem;
+        border-radius: 6px;
+        color: var(--text-tertiary);
+        font-weight: 500;
         text-decoration: none;
       }
-      nav a[aria-current] {
-        background: var(--tarjeta);
-        color: var(--texto);
-        font-weight: 600;
+      .periodos a:hover {
+        color: var(--text-primary);
       }
-      :focus-visible {
-        outline: 3px solid var(--acento);
-        outline-offset: 2px;
+      .periodos a[aria-current] {
+        background: var(--layer);
+        color: var(--text-primary);
       }
       section,
       dl > div {
         padding: 1.25rem;
-        background: var(--tarjeta);
-        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
         min-width: 0;
+        transition: box-shadow var(--suave-ms);
+      }
+      section:hover,
+      dl > div:hover {
+        box-shadow: 0 6px 24px -12px rgb(var(--tn-violeta) / 0.35);
       }
       dl {
         display: grid;
@@ -90,14 +82,15 @@
         margin: 0;
       }
       dt {
-        color: var(--suave);
-        font-size: 0.9rem;
+        color: var(--text-tertiary);
+        font-size: 0.8125rem;
       }
       dd {
         margin: 0;
-        font-size: 1.75rem;
+        font-size: 1.5rem;
         font-weight: 600;
         line-height: 1.3;
+        letter-spacing: -0.01em;
       }
       .dos {
         display: grid;
@@ -106,7 +99,7 @@
       }
       .vacio {
         margin: 0;
-        color: var(--suave);
+        color: var(--text-tertiary);
       }
 
       .leyenda {
@@ -273,11 +266,12 @@
     </style>
   </head>
   <body>
+    {{barra}}
     <main>
-      <header>
+      <div class="cabecera">
         <h1>{{title}}</h1>
-        <nav aria-label="Período">{{periods}}</nav>
-      </header>
+        <nav class="periodos" aria-label="Período">{{periods}}</nav>
+      </div>
       <dl>{{tiles}}</dl>
       <section>
         <h2>Tickets por semana</h2>

@@ -53,7 +53,7 @@ export const ProjectArchivedIssueDetailsHeader = observer(function ProjectArchiv
             component={
               <BreadcrumbLink
                 href={`/${workspaceSlug}/projects/${projectId}/archives/issues`}
-                label="Archives"
+                label="Archivados"
                 icon={<ArchiveOutline className="h-4 w-4 text-tertiary" />}
               />
             }
@@ -62,7 +62,7 @@ export const ProjectArchivedIssueDetailsHeader = observer(function ProjectArchiv
             component={
               <BreadcrumbLink
                 href={`/${workspaceSlug}/projects/${projectId}/archives/issues`}
-                label="Work items"
+                label="Tickets"
                 icon={<WorkItemsOutline className="h-4 w-4 text-tertiary" />}
               />
             }

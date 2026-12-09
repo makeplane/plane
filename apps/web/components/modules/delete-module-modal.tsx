@@ -51,12 +51,12 @@ export const DeleteModuleModal = observer(function DeleteModuleModal(props: Prop
       if (moduleId || peekModule) router.push(`/${workspaceSlug}/projects/${data.project_id}/modules`);
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Module deleted successfully.",
+        title: "Listo",
+        message: "Se eliminó el módulo.",
       });
     } catch (errors) {
       const isPermissionError =
-        (errors as { error?: string } | undefined)?.error === "You don't have the required permissions.";
+        (errors as { error?: string } | undefined)?.error === "No tenés los permisos necesarios.";
       const currentError = isPermissionError
         ? PROJECT_ERROR_MESSAGES.permissionError
         : PROJECT_ERROR_MESSAGES.moduleDeleteError;
@@ -77,12 +77,11 @@ export const DeleteModuleModal = observer(function DeleteModuleModal(props: Prop
       handleSubmit={handleDeletion}
       isSubmitting={isDeleteLoading}
       isOpen={isOpen}
-      title="Delete module"
+      title="Eliminar módulo"
       content={
         <>
-          Are you sure you want to delete module-{" "}
-          <span className="font-medium break-all text-primary">{data?.name}</span>? All of the data related to the
-          module will be permanently removed. This action cannot be undone.
+          ¿Seguro que querés eliminar el módulo <span className="font-medium break-all text-primary">{data?.name}</span>
+          ? Se van a eliminar de forma permanente todos los datos del módulo y no se puede deshacer.
         </>
       }
     />

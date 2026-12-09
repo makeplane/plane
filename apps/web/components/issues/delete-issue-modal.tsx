@@ -117,12 +117,11 @@ export const DeleteIssueModal = observer(function DeleteIssueModal(props: Props)
       title={t("entity.delete.label", { entity: isEpic ? t("common.epic") : t("common.work_item") })}
       content={
         <>
-          {/* TODO: Translate here */}
-          {`Are you sure you want to delete ${isEpic ? "epic" : "ticket"} `}
+          {`¿Seguro que querés eliminar ${isEpic ? "la épica" : "el ticket"} `}
           <span className="font-medium break-words text-primary">
             {projectDetails?.identifier}-{issue?.sequence_id}
           </span>
-          {` ? All of the data related to the ${isEpic ? "epic" : "ticket"} will be permanently removed. This action cannot be undone.`}
+          {`? Se van a eliminar de forma permanente todos los datos ${isEpic ? "de la épica" : "del ticket"}. Esta acción no se puede deshacer.`}
         </>
       }
     />

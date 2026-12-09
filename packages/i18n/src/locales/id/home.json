@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Uji coba berakhir dalam {days} hari",
       "start_subscription": "Mulai berlangganan",
       "explore_business_features": "Jelajahi fitur Business"
+    },
+    "tn": {
+      "hide": "Sembunyikan",
+      "show_hidden": "Tampilkan widget tersembunyi ({count})",
+      "see_all": "Lihat semua",
+      "unavailable": "Tidak dapat terhubung ke layanan tiket.",
+      "quick": {
+        "title": "Akses cepat",
+        "request": "Buat permintaan",
+        "request_description": "Minta sesuatu dari tim",
+        "my_requests": "Permintaan saya",
+        "my_requests_description": "Lihat perkembangan permintaanmu",
+        "help": "Bantuan",
+        "help_description": "Panduan dan cara orang lain menyelesaikannya"
+      },
+      "my_requests": {
+        "title": "Permintaan saya",
+        "empty": "Kamu tidak punya permintaan terbuka atau yang ditutup dalam 30 hari terakhir.",
+        "assigned_to": "Ditugaskan ke {names}",
+        "nobody": "Belum ada yang menangani",
+        "joined": "kamu bergabung"
+      },
+      "unassigned": {
+        "title": "Belum ditugaskan",
+        "empty": "Setiap tiket terbuka sudah ada yang menangani.",
+        "waiting": "Menunggu {time}"
+      },
+      "alerts": {
+        "title": "Dengan peringatan",
+        "empty": "Tidak ada tiket terbuka yang pernah mendapat pengingat.",
+        "reminders": "{count, plural, one {# pengingat} other {# pengingat}}"
+      },
+      "numbers": {
+        "title": "Minggu ini",
+        "entered": "Masuk",
+        "resolved": "Selesai",
+        "still_open": "Terbuka saat ini",
+        "usual_time": "Waktu biasanya",
+        "first_response": "Respons pertama",
+        "satisfied": "Puas"
+      },
+      "solved": {
+        "title": "Cara penyelesaiannya",
+        "empty": "Belum ada yang bercerita bagaimana menyelesaikan tiket."
+      }
     }
   }
 }

@@ -73,6 +73,51 @@
       "trial_ends_in_days": "試用將在{days}天後結束",
       "start_subscription": "開始訂閱",
       "explore_business_features": "探索Business功能"
+    },
+    "tn": {
+      "hide": "隱藏",
+      "show_hidden": "顯示已隱藏的小工具（{count}）",
+      "see_all": "查看全部",
+      "unavailable": "無法連線至工單服務。",
+      "quick": {
+        "title": "快速存取",
+        "request": "提出請求",
+        "request_description": "向團隊提出需求",
+        "my_requests": "我的請求",
+        "my_requests_description": "查看你的請求進度",
+        "help": "說明",
+        "help_description": "指南及其他人的解決方式"
+      },
+      "my_requests": {
+        "title": "我的請求",
+        "empty": "你沒有未完成的請求，也沒有最近 30 天內已關閉的請求。",
+        "assigned_to": "負責人：{names}",
+        "nobody": "尚無人接手",
+        "joined": "你已加入"
+      },
+      "unassigned": {
+        "title": "未指派",
+        "empty": "所有未完成的工單都有人負責。",
+        "waiting": "已等待 {time}"
+      },
+      "alerts": {
+        "title": "有提醒",
+        "empty": "沒有未完成的工單收到過提醒。",
+        "reminders": "{count, plural, one {# 則提醒} other {# 則提醒}}"
+      },
+      "numbers": {
+        "title": "本週",
+        "entered": "新增",
+        "resolved": "已解決",
+        "still_open": "目前未完成",
+        "usual_time": "通常耗時",
+        "first_response": "首次回應",
+        "satisfied": "滿意"
+      },
+      "solved": {
+        "title": "解決方式",
+        "empty": "還沒有人分享過如何解決工單。"
+      }
     }
   }
 }

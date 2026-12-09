@@ -45,7 +45,7 @@ export const IssueAttachmentsUploadDetails = observer(function IssueAttachmentsU
         </div>
       </div>
       <span className="shrink-0">
-        <CircularProgress value={uploadStatus.progress} size="md" variant="brand" aria-label="Upload progress" />
+        <CircularProgress value={uploadStatus.progress} size="md" variant="brand" aria-label="Progreso de la subida" />
       </span>
     </div>
   );

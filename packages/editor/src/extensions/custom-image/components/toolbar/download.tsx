@@ -18,13 +18,13 @@ export function ImageDownloadAction(props: Props) {
   const { src } = props;
 
   return (
-    <Tooltip label="Download">
+    <Tooltip label="Descargar">
       <ToolbarButton
         type="button"
         size="sm"
         labeled={false}
         onClick={() => window.open(src, "_blank")}
-        aria-label="Download image"
+        aria-label="Descargar imagen"
       >
         <Icon icon={DownloadOutline} />
       </ToolbarButton>

@@ -93,8 +93,8 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
       if (diffInDays < 0) {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Due date cannot be before the start date of the work item.",
+          title: "Error",
+          message: "La fecha límite no puede ser anterior a la fecha de inicio del ticket.",
         });
         return false;
       }

@@ -27,6 +27,7 @@ import {
   useWorkspaceNavigationPreferences,
 } from "@/hooks/use-navigation-preferences";
 import { SidebarItemBase } from "./sidebar-item";
+import { isShownInWorkspace } from "@/components/tienda-negocio/simple";
 
 export const SidebarMenuItems = observer(function SidebarMenuItems() {
   // routers
@@ -77,19 +78,21 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
     personalItems.sort((a, b) => a.sort_order - b.sort_order);
 
     // Merge static items with sorted personal items
-    return [...items, ...personalItems];
+    return [...items, ...personalItems].filter((item) => isShownInWorkspace(item.key));
   }, [personalPreferences]);
 
   const sortedNavigationItems = useMemo(
     () =>
       // oxlint-disable-next-line oxc/no-map-spread
-      WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS.map((item) => {
-        const preference = workspacePreferences.items[item.key];
-        return {
-          ...item,
-          sort_order: preference ? preference.sort_order : 0,
-        };
-      }).sort((a, b) => a.sort_order - b.sort_order),
+      WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS.filter((item) => isShownInWorkspace(item.key))
+        .map((item) => {
+          const preference = workspacePreferences.items[item.key];
+          return {
+            ...item,
+            sort_order: preference ? preference.sort_order : 0,
+          };
+        })
+        .sort((a, b) => a.sort_order - b.sort_order),
     [workspacePreferences]
   );
 

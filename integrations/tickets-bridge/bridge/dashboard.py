@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Literal
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 
+from . import layout
 from .keywords import find_keywords, normalize
 from .similarity import COMMON_WORDS
 from .store import Feedback, Ticket
@@ -228,6 +229,7 @@ def router(get_service: Callable[[], TicketService]) -> APIRouter:
         service = get_service()
         if service.config.dashboard is None:
             raise HTTPException(status_code=404)
-        return render(service.config.dashboard.title, build(service, int(semanas)), int(semanas))
+        page = render(service.config.dashboard.title, build(service, int(semanas)), int(semanas))
+        return layout.fill(page, service, "/numeros")
 
     return routes

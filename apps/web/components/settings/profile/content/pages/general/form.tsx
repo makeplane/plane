@@ -99,8 +99,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Profile picture deleted successfully.",
+          title: "Listo",
+          message: "Foto de perfil eliminada correctamente.",
         });
         setValue("avatar_url", "");
         return;
@@ -108,8 +108,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "There was some error in deleting your profile picture. Please try again.",
+          title: "Error",
+          message: "Hubo un error al eliminar tu foto de perfil. Probá de nuevo.",
         });
       })
       .finally(() => {
@@ -141,7 +141,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       setToast({
         type: "error",
         title: t("toast.error"),
-        message: error instanceof Error ? error.message : "Failed to process cover image",
+        message: error instanceof Error ? error.message : "No se pudo procesar la imagen de portada",
       });
       setIsLoading(false);
       return;
@@ -177,14 +177,14 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       .finally(() => setIsLoading(false));
 
     setPromiseToast(updatePromise, {
-      loading: "Updating...",
+      loading: "Actualizando...",
       success: {
-        title: "Success!",
-        message: () => `Profile updated successfully.`,
+        title: "Listo",
+        message: () => `Perfil actualizado correctamente.`,
       },
       error: {
-        title: "Error!",
-        message: () => `There was some error in updating your profile. Please try again.`,
+        title: "Error",
+        message: () => `Hubo un error al actualizar tu perfil. Probá de nuevo.`,
       },
     });
   };
@@ -216,7 +216,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
             <CoverImage
               src={userCover}
               className="absolute inset-0 size-full"
-              alt={currentUser?.first_name ?? "Cover image"}
+              alt={currentUser?.first_name ?? "Imagen de portada"}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/70" />
             <div className="absolute inset-x-4 bottom-4 z-5 flex h-10 items-end justify-between gap-2">
@@ -225,7 +225,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   type="button"
                   className="flex shrink-0 rounded-full"
                   onClick={() => setIsImageUploadModalOpen(true)}
-                  aria-label="Upload profile image"
+                  aria-label="Subir imagen de perfil"
                 >
                   <Avatar
                     size="xl"
@@ -258,7 +258,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               control={control}
               name="first_name"
               rules={{
-                required: "Please enter first name",
+                required: "Ingresá tu nombre",
                 validate: validatePersonName,
               }}
               render={({ field: { value, onChange, ref } }) => (
@@ -274,7 +274,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   onChange={onChange}
                   ref={ref}
                   error={errors.first_name?.message}
-                  placeholder="Enter your first name"
+                  placeholder="Ingresá tu nombre"
                   maxLength={50}
                   autoComplete="on"
                 />
@@ -298,7 +298,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   onChange={onChange}
                   ref={ref}
                   error={errors.last_name?.message}
-                  placeholder="Enter your last name"
+                  placeholder="Ingresá tu apellido"
                   maxLength={50}
                   autoComplete="on"
                 />
@@ -308,7 +308,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               control={control}
               name="display_name"
               rules={{
-                required: "Display name is required.",
+                required: "El nombre para mostrar es obligatorio.",
                 validate: validateDisplayName,
               }}
               render={({ field: { value, onChange, ref } }) => (
@@ -324,7 +324,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   onChange={onChange}
                   ref={ref}
                   error={errors?.display_name?.message}
-                  placeholder="Enter your display name"
+                  placeholder="Ingresá tu nombre para mostrar"
                   maxLength={50}
                 />
               )}
@@ -334,7 +334,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                 control={control}
                 name="email"
                 rules={{
-                  required: "Email is required.",
+                  required: "El correo electrónico es obligatorio.",
                 }}
                 render={({ field: { value, ref } }) => (
                   <InputField
@@ -348,7 +348,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                     value={value}
                     ref={ref}
                     error={errors.email?.message}
-                    placeholder="Enter your email"
+                    placeholder="Ingresá tu correo electrónico"
                     autoComplete="on"
                     disabled
                   />

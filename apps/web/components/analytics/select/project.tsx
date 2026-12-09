@@ -85,7 +85,7 @@ export const ProjectSelect = observer(function ProjectSelect(props: Props) {
               ? `3+ projects`
               : selectedOptions.length > 0
                 ? selectedOptions.map((option) => option.name).join(", ")
-                : "All projects"}
+                : "Todos los proyectos"}
           </span>
         )}
       </Select.Trigger>

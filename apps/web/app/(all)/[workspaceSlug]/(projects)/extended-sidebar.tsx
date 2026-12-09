@@ -17,6 +17,7 @@ import { useWorkspaceNavigationPreferences } from "@/hooks/use-navigation-prefer
 // components
 import { ExtendedSidebarItem } from "@/components/workspace/sidebar/extended-sidebar-item";
 import { ExtendedSidebarWrapper } from "./extended-sidebar-wrapper";
+import { isShownInWorkspace } from "@/components/tienda-negocio/simple";
 
 export const ExtendedAppSidebar = observer(function ExtendedAppSidebar() {
   // refs
@@ -39,7 +40,7 @@ export const ExtendedAppSidebar = observer(function ExtendedAppSidebar() {
         // Permission check
         const hasPermission = allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, slug);
 
-        return hasPermission;
+        return hasPermission && isShownInWorkspace(item.key);
       })
         // oxlint-disable-next-line oxc/no-map-spread
         .map((item) => {

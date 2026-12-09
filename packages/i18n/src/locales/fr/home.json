@@ -73,6 +73,51 @@
       "trial_ends_in_days": "L'essai se termine dans {days, plural, one {# jour} other {# jours}}",
       "start_subscription": "Démarrer l'abonnement",
       "explore_business_features": "Explorer les fonctionnalités Business"
+    },
+    "tn": {
+      "hide": "Masquer",
+      "show_hidden": "Afficher les widgets masqués ({count})",
+      "see_all": "Tout voir",
+      "unavailable": "Impossible de joindre le service de tickets.",
+      "quick": {
+        "title": "Accès rapide",
+        "request": "Faire une demande",
+        "request_description": "Demandez quelque chose à l'équipe",
+        "my_requests": "Mes demandes",
+        "my_requests_description": "Voyez où en sont vos demandes",
+        "help": "Aide",
+        "help_description": "Guides et solutions des autres"
+      },
+      "my_requests": {
+        "title": "Mes demandes",
+        "empty": "Vous n'avez aucune demande ouverte ni fermée au cours des 30 derniers jours.",
+        "assigned_to": "Assigné à {names}",
+        "nobody": "Personne ne l'a encore pris",
+        "joined": "vous avez rejoint"
+      },
+      "unassigned": {
+        "title": "Non assignés",
+        "empty": "Tous les tickets ouverts ont quelqu'un.",
+        "waiting": "En attente depuis {time}"
+      },
+      "alerts": {
+        "title": "Avec alerte",
+        "empty": "Aucun ticket ouvert n'a eu de rappel.",
+        "reminders": "{count, plural, one {# rappel} other {# rappels}}"
+      },
+      "numbers": {
+        "title": "Cette semaine",
+        "entered": "Reçus",
+        "resolved": "Résolus",
+        "still_open": "Ouverts actuellement",
+        "usual_time": "Délai habituel",
+        "first_response": "Première réponse",
+        "satisfied": "Satisfaits"
+      },
+      "solved": {
+        "title": "Comment ils ont été résolus",
+        "empty": "Personne n'a encore raconté comment un ticket a été résolu."
+      }
     }
   }
 }

@@ -64,15 +64,15 @@ export const CreateUpdateModuleModal = observer(function CreateUpdateModuleModal
         handleClose();
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module created successfully.",
+          title: "Listo",
+          message: "Se creó el módulo.",
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? err?.error ?? "Module could not be created. Please try again.",
+          title: "Error",
+          message: err?.detail ?? err?.error ?? "No se pudo crear el módulo. Probá de nuevo.",
         });
       });
   };
@@ -87,15 +87,15 @@ export const CreateUpdateModuleModal = observer(function CreateUpdateModuleModal
 
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module updated successfully.",
+          title: "Listo",
+          message: "Se actualizó el módulo.",
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? err?.error ?? "Module could not be updated. Please try again.",
+          title: "Error",
+          message: err?.detail ?? err?.error ?? "No se pudo actualizar el módulo. Probá de nuevo.",
         });
       });
   };

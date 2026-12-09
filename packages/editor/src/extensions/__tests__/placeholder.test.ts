@@ -45,6 +45,6 @@ describe("CustomPlaceholderExtension", () => {
   it("labels an empty heading with its level", () => {
     createEditor("<h2></h2>");
     editor.commands.setTextSelection(1);
-    expect(placeholders()).toEqual(["Heading 2"]);
+    expect(placeholders()).toEqual(["Título 2"]);
   });
 });

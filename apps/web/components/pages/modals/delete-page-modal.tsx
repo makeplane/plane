@@ -52,8 +52,8 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
       handleClose();
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Page deleted successfully.",
+        title: "Listo",
+        message: "Se eliminó la página.",
       });
 
       if (routePageId) {
@@ -62,8 +62,8 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Page could not be deleted. Please try again.",
+        title: "Error",
+        message: "No se pudo eliminar la página. Probá de nuevo.",
       });
     } finally {
       setIsDeleting(false);
@@ -78,12 +78,12 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
       handleSubmit={handleDelete}
       isSubmitting={isDeleting}
       isOpen={isOpen}
-      title="Delete page"
+      title="Eliminar página"
       content={
         <>
-          Are you sure you want to delete page-{" "}
-          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span> ? The Page will be
-          deleted permanently. This action cannot be undone.
+          ¿Seguro que querés eliminar la página{" "}
+          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span>? Se va a eliminar
+          de forma permanente y no se puede deshacer.
         </>
       }
     />

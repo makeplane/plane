@@ -40,22 +40,22 @@ type Props = {
 const EXPIRY_DATE_OPTIONS = [
   {
     key: "1_week",
-    label: "1 week",
+    label: "1 semana",
     value: { weeks: 1 },
   },
   {
     key: "1_month",
-    label: "1 month",
+    label: "1 mes",
     value: { months: 1 },
   },
   {
     key: "3_months",
-    label: "3 months",
+    label: "3 meses",
     value: { months: 3 },
   },
   {
     key: "1_year",
-    label: "1 year",
+    label: "1 año",
     value: { years: 1 },
   },
 ];
@@ -63,7 +63,7 @@ const EXPIRY_DATE_OPTIONS = [
 /** The expiry picker's rows: the presets plus the "Custom" row that reveals the date picker. */
 const EXPIRY_SELECT_OPTIONS = [
   ...EXPIRY_DATE_OPTIONS.map(({ key, label }) => ({ value: key, label })),
-  { value: "custom", label: "Custom" },
+  { value: "custom", label: "Personalizado" },
 ];
 
 const defaultValues: Partial<IApiToken> = {
@@ -109,8 +109,8 @@ export function CreateApiTokenForm(props: Props) {
     if (!neverExpires && (!data.expired_at || (data.expired_at === "custom" && !customDate)))
       return setToast({
         type: "error",
-        title: "Error!",
-        message: "Please select an expiration date.",
+        title: "Error",
+        message: "Elegí una fecha de vencimiento.",
       });
 
     const payload: Partial<IApiToken> = {
@@ -202,7 +202,7 @@ export function CreateApiTokenForm(props: Props) {
                   render={({ field: { onChange, value } }) => (
                     <SelectField<string>
                       name="expired_at"
-                      aria-label="Set expiration date"
+                      aria-label="Elegir fecha de vencimiento"
                       size="md"
                       variant="pill"
                       value={value ?? null}
@@ -212,11 +212,11 @@ export function CreateApiTokenForm(props: Props) {
                       options={EXPIRY_SELECT_OPTIONS}
                       itemToStringLabel={(expiry) =>
                         expiry === "custom"
-                          ? "Custom date"
+                          ? "Fecha personalizada"
                           : (EXPIRY_SELECT_OPTIONS.find((option) => option.value === expiry)?.label ?? expiry)
                       }
                       icon={<CalendarOutline className="size-3.5 shrink-0" />}
-                      placeholder="Set expiration date"
+                      placeholder="Elegir fecha de vencimiento"
                       disabled={neverExpires}
                     />
                   )}
@@ -227,7 +227,7 @@ export function CreateApiTokenForm(props: Props) {
                     onChange={(date) => setCustomDate(date)}
                     minDate={tomorrow}
                     icon={<CalendarOutline />}
-                    placeholder="Set date"
+                    placeholder="Elegir fecha"
                     disabled={neverExpires}
                     clearable
                     weekStartsOn={userProfile?.start_of_the_week}
@@ -239,10 +239,10 @@ export function CreateApiTokenForm(props: Props) {
                 <span className="text-caption-sm-regular text-placeholder">
                   {expiredAt === "custom"
                     ? customDate
-                      ? `Expires ${renderFormattedDate(customDateFormatted ?? "")} at ${renderFormattedTime(customDateFormatted ?? "")}`
+                      ? `Vence el ${renderFormattedDate(customDateFormatted ?? "")} a las ${renderFormattedTime(customDateFormatted ?? "")}`
                       : null
                     : expiredAt
-                      ? `Expires ${renderFormattedDate(expiryDate ?? "")} at ${renderFormattedTime(expiryDate ?? "")}`
+                      ? `Vence el ${renderFormattedDate(expiryDate ?? "")} a las ${renderFormattedTime(expiryDate ?? "")}`
                       : null}
                 </span>
               )}

@@ -307,10 +307,10 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           else {
             setToast({
               type: "warning",
-              title: "Cannot move work item",
+              title: "No se puede mover el ticket",
               message: !canEditIssueProperties
-                ? "You are not allowed to move this work item"
-                : "Drag and drop is disabled for the current grouping",
+                ? "No tenés permiso para mover este ticket"
+                : "Con esta agrupación no se puede arrastrar y soltar",
             });
           }
         }}

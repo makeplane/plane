@@ -4,98 +4,38 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{title}}</title>
+    {{head}}
     <style>
-      :root {
-        color-scheme: light dark;
-        --fondo: light-dark(#f4f5f7, #15171c);
-        --tarjeta: light-dark(#ffffff, #1e2128);
-        --texto: light-dark(#1b1e25, #eceef2);
-        --suave: light-dark(#5b6270, #a2a9b8);
-        --borde: light-dark(#c9ced8, #434956);
-        --acento: light-dark(#1f5fd6, #7aa7ff);
-        --sobre-acento: light-dark(#ffffff, #10131a);
-        --error: light-dark(#b3261e, #ff9b93);
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        padding: clamp(1rem, 5vw, 4rem) 1rem;
-        background: var(--fondo);
-        color: var(--texto);
-        font: 1rem/1.5 system-ui, sans-serif;
-      }
-      main {
-        max-width: 34rem;
-        margin: auto;
-        padding: clamp(1.25rem, 5vw, 2.25rem);
-        background: var(--tarjeta);
-        border-radius: 14px;
-      }
-      h1 { margin: 0 0 1.5rem; font-size: 1.6rem; line-height: 1.2; }
-      label { display: block; margin-bottom: 1.25rem; font-weight: 600; }
-      small { display: block; font-size: 0.9rem; font-weight: 400; color: var(--suave); }
-      input, select, textarea {
-        display: block;
-        width: 100%;
-        margin-top: 0.4rem;
-        padding: 0.7rem 0.8rem;
-        border: 1px solid var(--borde);
-        border-radius: 8px;
-        background: var(--fondo);
-        color: inherit;
-        font: inherit;
-        font-weight: 400;
-      }
-      textarea { min-height: 8rem; resize: vertical; }
-      button {
-        width: 100%;
-        padding: 0.8rem;
-        border: 0;
-        border-radius: 8px;
-        background: var(--acento);
-        color: var(--sobre-acento);
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      button:disabled { opacity: 0.6; cursor: progress; }
-      :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
-      a { color: var(--acento); }
-      #error, #avisos { color: var(--error); font-weight: 600; }
-      #avisos:empty { display: none; }
-      input[type="file"] { padding: 0.5rem; }
-      #archivos { list-style: none; margin: 0.5rem 0 0; padding: 0; font-weight: 400; }
-      #archivos li { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0; }
+      /* lo propio del formulario; lo general está en /marca/plane.css */
+      #error, #avisos { color: var(--danger); font-weight: 500; }
+      #avisos:empty, #error:empty { display: none; }
+      #archivos { list-style: none; margin: -0.6rem 0 1.1rem; padding: 0; }
+      #archivos li { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0; color: var(--text-secondary); }
       #archivos span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .chico {
-        width: auto;
-        padding: 0.3rem 0.7rem;
-        background: transparent;
-        color: var(--acento);
-        border: 1px solid var(--borde);
-        font-weight: 600;
-      }
-      #lista-parecidos { margin: 0 0 1.5rem; padding: 0; list-style: none; }
-      #lista-parecidos li { padding: 0.9rem 0; border-bottom: 1px solid var(--borde); }
-      #lista-parecidos li:first-child { border-top: 1px solid var(--borde); }
+      .chico { width: auto; min-height: 0; padding: 0.2rem 0.6rem; font-size: 0.8125rem; }
+      #lista-parecidos { margin: 0 0 1.25rem; padding: 0; list-style: none; }
+      #lista-parecidos li { padding: 0.8rem 0; border-bottom: 1px solid var(--border-subtle); }
+      #lista-parecidos li:first-child { border-top: 1px solid var(--border-subtle); }
       #lista-parecidos p { margin: 0 0 0.6rem; }
-      h2 { margin: 1.25rem 0 0.5rem; font-size: 1.1rem; }
-      h2 small { display: inline; font-size: 0.95rem; }
-      #pasos { margin: 0 0 0.75rem; padding-left: 1.4rem; }
-      #enlaces { margin: -1rem 0 1.5rem; font-size: 0.95rem; }
-      #enlaces a, #listo a { color: var(--acento); }
+      h2 small { display: inline; }
+      #pasos { margin: 0 0 0.75rem; padding-left: 1.4rem; color: var(--text-secondary); }
       #pasos li { margin-bottom: 0.35rem; }
+      #ayuda {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        background: var(--layer);
+      }
+      #ayuda h2 { margin-top: 0; }
       #ayuda, #bloque-parecidos { margin-bottom: 1.25rem; }
-      .secundario { margin-top: 0.75rem; background: transparent; color: var(--acento); border: 1px solid var(--borde); }
-      #error:empty { display: none; }
-      [hidden] { display: none; }
+      .secundario { margin-top: 0.75rem; }
     </style>
   </head>
   <body>
+    {{barra}}
     <main>
       <form id="formulario">
         <h1>{{title}}</h1>
-        <p id="enlaces"><a href="/mispedidos">Mis pedidos</a> · <a href="/ayuda">Guías y casos resueltos</a></p>
         <label>
           ¿Quién sos?
           <select name="person" required>
@@ -385,8 +325,10 @@
       // mientras se manda algo no se puede tocar nada, así no sale dos veces
       async function conBotones(accion) {
         const botones = document.querySelectorAll("button");
+        const cargando = document.getElementById("cargando");
         error.textContent = "";
         for (const cada of botones) cada.disabled = true;
+        cargando.hidden = false;
         try {
           await accion();
         } catch {
@@ -394,6 +336,7 @@
           mostrar(formulario);
         } finally {
           for (const cada of botones) cada.disabled = false;
+          cargando.hidden = true;
         }
       }
 
@@ -445,5 +388,6 @@
         formulario.elements.title.focus();
       });
     </script>
+    {{cargando}}
   </body>
 </html>

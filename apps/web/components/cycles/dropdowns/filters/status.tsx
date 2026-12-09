@@ -25,11 +25,6 @@ export const FilterStatus = observer(function FilterStatus(props: Props) {
   const options = CYCLE_STATUS.map((status) => ({ value: status.value, label: t(status.i18n_title) }));
 
   return (
-    <FilterSubmenu
-      label="Status of the cycle"
-      options={options}
-      appliedFilters={appliedFilters}
-      onToggle={handleUpdate}
-    />
+    <FilterSubmenu label="Estado del ciclo" options={options} appliedFilters={appliedFilters} onToggle={handleUpdate} />
   );
 });

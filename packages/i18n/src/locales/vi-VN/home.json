@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Bản dùng thử kết thúc sau {days} ngày",
       "start_subscription": "Bắt đầu đăng ký",
       "explore_business_features": "Khám phá tính năng Business"
+    },
+    "tn": {
+      "hide": "Ẩn",
+      "show_hidden": "Hiện các widget đã ẩn ({count})",
+      "see_all": "Xem tất cả",
+      "unavailable": "Không thể kết nối tới dịch vụ ticket.",
+      "quick": {
+        "title": "Truy cập nhanh",
+        "request": "Tạo yêu cầu",
+        "request_description": "Nhờ nhóm làm việc gì đó",
+        "my_requests": "Yêu cầu của tôi",
+        "my_requests_description": "Xem các yêu cầu của bạn đang tiến triển ra sao",
+        "help": "Trợ giúp",
+        "help_description": "Hướng dẫn và cách người khác đã giải quyết"
+      },
+      "my_requests": {
+        "title": "Yêu cầu của tôi",
+        "empty": "Bạn không có yêu cầu đang mở hoặc đã đóng trong 30 ngày qua.",
+        "assigned_to": "Giao cho {names}",
+        "nobody": "Chưa có ai nhận",
+        "joined": "bạn đã tham gia"
+      },
+      "unassigned": {
+        "title": "Chưa được giao",
+        "empty": "Mọi ticket đang mở đều đã có người phụ trách.",
+        "waiting": "Đã chờ {time}"
+      },
+      "alerts": {
+        "title": "Có cảnh báo",
+        "empty": "Không có ticket đang mở nào từng có nhắc nhở.",
+        "reminders": "{count, plural, one {# nhắc nhở} other {# nhắc nhở}}"
+      },
+      "numbers": {
+        "title": "Tuần này",
+        "entered": "Mới đến",
+        "resolved": "Đã giải quyết",
+        "still_open": "Đang mở",
+        "usual_time": "Thời gian thường lệ",
+        "first_response": "Phản hồi đầu tiên",
+        "satisfied": "Hài lòng"
+      },
+      "solved": {
+        "title": "Cách đã giải quyết",
+        "empty": "Chưa có ai kể cách giải quyết một ticket."
+      }
     }
   }
 }

@@ -128,7 +128,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
     <>
       {isSuspended ? (
         <div className="flex w-32">
-          <Badge variant="neutral" size="sm" label="Suspended" />
+          <Badge variant="neutral" size="sm" label="Suspendido" />
         </div>
       ) : isRoleNonEditable ? (
         <div className="flex w-32">
@@ -138,7 +138,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
         <Controller
           name="role"
           control={control}
-          rules={{ required: "Role is required." }}
+          rules={{ required: "El rol es obligatorio." }}
           render={() => (
             <div className="w-32">
               <Select<TRoleOption>
@@ -153,8 +153,8 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
 
                     setToast({
                       type: "error",
-                      title: "Error!",
-                      message: errorString ?? "An error occurred while updating member role. Please try again.",
+                      title: "Error",
+                      message: errorString ?? "Ocurrió un error al actualizar el rol del miembro. Probá de nuevo.",
                     });
                   });
                 }}

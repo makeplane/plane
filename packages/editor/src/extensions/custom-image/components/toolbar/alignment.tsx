@@ -40,11 +40,11 @@ export function ImageAlignmentAction(props: Props) {
 
   return (
     <div ref={dropdownRef} className="relative h-full">
-      <Tooltip disabled={isTouchDevice} label="Align">
+      <Tooltip disabled={isTouchDevice} label="Alinear">
         <ToolbarMenuTriggerButton
           type="button"
           size="sm"
-          aria-label="Align image"
+          aria-label="Alinear imagen"
           aria-expanded={isDropdownOpen}
           aria-controls={isDropdownOpen ? dropdownId : undefined}
           data-popup-open={isDropdownOpen ? "" : undefined}
@@ -56,14 +56,14 @@ export function ImageAlignmentAction(props: Props) {
       </Tooltip>
       {isDropdownOpen && (
         <div className="absolute top-full left-1/2 mt-2.5 -translate-x-1/2">
-          <Toolbar id={dropdownId} size="sm" elevation="raised" role="group" aria-label="Image alignment">
+          <Toolbar id={dropdownId} size="sm" elevation="raised" role="group" aria-label="Alineación de la imagen">
             {IMAGE_ALIGNMENT_OPTIONS.map((option) => (
               <Tooltip disabled={isTouchDevice} key={option.value} label={option.label}>
                 <ToolbarButton
                   type="button"
                   size="sm"
                   labeled={false}
-                  aria-label={`Align image ${option.value}`}
+                  aria-label={`Alinear imagen: ${option.label.toLowerCase()}`}
                   aria-pressed={option.value === activeAlignment}
                   data-pressed={option.value === activeAlignment ? "" : undefined}
                   onClick={() => {

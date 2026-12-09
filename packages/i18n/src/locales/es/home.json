@@ -73,6 +73,51 @@
       "trial_ends_in_days": "La prueba termina en {days, plural, one {# día} other {# días}}",
       "start_subscription": "Iniciar suscripción",
       "explore_business_features": "Explorar funciones Business"
+    },
+    "tn": {
+      "hide": "Ocultar",
+      "show_hidden": "Mostrar widgets ocultos ({count})",
+      "see_all": "Ver todo",
+      "unavailable": "No se pudo conectar con el servicio de tickets.",
+      "quick": {
+        "title": "Accesos rápidos",
+        "request": "Hacer un pedido",
+        "request_description": "Pedile algo al equipo",
+        "my_requests": "Mis pedidos",
+        "my_requests_description": "Mirá cómo van tus pedidos",
+        "help": "Ayuda",
+        "help_description": "Guías y cómo lo resolvieron otros"
+      },
+      "my_requests": {
+        "title": "Mis pedidos",
+        "empty": "No tenés pedidos abiertos ni cerrados en los últimos 30 días.",
+        "assigned_to": "Lo tiene {names}",
+        "nobody": "Nadie lo tomó todavía",
+        "joined": "te sumaste"
+      },
+      "unassigned": {
+        "title": "Sin asignar",
+        "empty": "Todos los tickets abiertos tienen a alguien.",
+        "waiting": "Espera hace {time}"
+      },
+      "alerts": {
+        "title": "Con alerta",
+        "empty": "Ningún ticket abierto tuvo recordatorio.",
+        "reminders": "{count, plural, one {# recordatorio} other {# recordatorios}}"
+      },
+      "numbers": {
+        "title": "Esta semana",
+        "entered": "Entraron",
+        "resolved": "Resueltos",
+        "still_open": "Abiertos ahora",
+        "usual_time": "Tiempo habitual",
+        "first_response": "Primera respuesta",
+        "satisfied": "Quedaron conformes"
+      },
+      "solved": {
+        "title": "Cómo se resolvieron",
+        "empty": "Todavía nadie contó cómo resolvió un ticket."
+      }
     }
   }
 }

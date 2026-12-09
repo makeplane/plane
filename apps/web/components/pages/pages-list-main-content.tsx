@@ -66,8 +66,8 @@ export const PagesListMainContent = observer(function PagesListMainContent(props
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.data?.error || "Page could not be created. Please try again.",
+          title: "Error",
+          message: err?.data?.error || "No se pudo crear la página. Probá de nuevo.",
         });
       })
       .finally(() => setIsCreatingPage(false));

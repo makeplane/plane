@@ -4,19 +4,16 @@
  * See the LICENSE file for details.
  */
 
-import { useTheme } from "next-themes";
 // assets
-import LogoSpinnerDark from "@/app/assets/images/logo-spinner-dark.gif?url";
-import LogoSpinnerLight from "@/app/assets/images/logo-spinner-light.gif?url";
+import CoheteTiendaNegocio from "@/app/assets/images/cohete-tienda-negocio.gif?url";
 
+// animación de carga: el cohete de tienda negocio. es la misma en tema claro y oscuro porque trae su fondo violeta
 export function LogoSpinner() {
-  const { resolvedTheme } = useTheme();
-
-  const logoSrc = resolvedTheme === "dark" ? LogoSpinnerDark : LogoSpinnerLight;
-
   return (
     <div className="flex items-center justify-center">
-      <img src={logoSrc} alt="logo" className="h-6 w-auto object-contain sm:h-11" />
+      <div className="tn-cargando">
+        <img src={CoheteTiendaNegocio} alt="Cargando" className="size-20 rounded-[22%] object-contain sm:size-28" />
+      </div>
     </div>
   );
 }

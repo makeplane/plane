@@ -7,7 +7,7 @@
 import { cloneDeep, set } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
 // plane imports
-import { setLanguage } from "@plane/i18n";
+import { OFFICE_LANGUAGE, setLanguage } from "@plane/i18n";
 import type { TLanguage } from "@plane/i18n";
 // types
 import type { IUserTheme, TUserProfile } from "@plane/types";
@@ -111,9 +111,9 @@ export class ProfileStore implements IUserProfileStore {
         this.isLoading = false;
         this.data = userProfile;
       });
-      if (userProfile.language) {
-        void setLanguage(userProfile.language as TLanguage);
-      }
+      // plane les pone inglés a todos al crear la cuenta: en la oficina se usa español salvo que elijan otro idioma
+      const language = !userProfile.language || userProfile.language === "en" ? OFFICE_LANGUAGE : userProfile.language;
+      void setLanguage(language as TLanguage);
       return userProfile;
     } catch (error) {
       runInAction(() => {

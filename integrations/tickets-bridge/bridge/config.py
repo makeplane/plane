@@ -412,6 +412,9 @@ class AIConfig(BaseModel):
     model: str = "claude-opus-5-5"
     effort: Literal["low", "medium", "high", "xhigh", "max"] = "low"
     extra_instructions: str = ""
+    # al entrar un ticket, la ia escribe una respuesta sugerida a partir de casos parecidos ya resueltos.
+    # solo si hay alguno con la solución anotada: sin casos no inventa
+    suggest_reply: bool = True
 
 
 class Health(BaseModel):
@@ -547,6 +550,8 @@ class Settings(BaseModel):
     # la clave de cada sistema que puede crear tickets, por nombre
     inbound_keys: dict[str, str] = Field(default_factory=dict)
     config_path: str = "config.yaml"
+    # contraseña de la pantalla /admin. vacía: la pantalla no existe
+    admin_password: str = ""
     # la memoria del servicio: qué decidió en cada ticket y qué palabras aprendió
     db_path: str = "bridge.db"
 
@@ -567,6 +572,7 @@ class Settings(BaseModel):
                 if value and (match := re.fullmatch(r"INBOUND_(\w+)_KEY", variable))
             },
             config_path=os.environ.get("BRIDGE_CONFIG", "config.yaml"),
+            admin_password=os.environ.get("ADMIN_PASSWORD", ""),
             db_path=os.environ.get("BRIDGE_DB", "bridge.db"),
         )
 

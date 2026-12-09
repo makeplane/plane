@@ -23,7 +23,7 @@ export function TransferIssues(props: Props) {
       <Banner
         placement="page"
         variant="neutral"
-        title="Completed cycles are not editable."
+        title="Los ciclos completados no se pueden editar."
         actions={
           canTransferIssues && (
             <Button
@@ -34,7 +34,7 @@ export function TransferIssues(props: Props) {
               iconPosition="start"
               onClick={handleClick}
               disabled={disabled}
-              label="Transfer work items"
+              label="Transferir tickets"
             />
           )
         }

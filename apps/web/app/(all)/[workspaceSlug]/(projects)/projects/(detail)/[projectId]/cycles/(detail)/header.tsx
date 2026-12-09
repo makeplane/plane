@@ -140,7 +140,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
               <Breadcrumbs.Item
                 component={
                   <BreadcrumbLink
-                    label="Cycles"
+                    label="Ciclos"
                     href={`/${workspaceSlug}/projects/${projectId}/cycles/`}
                     icon={<CyclesOutline className="h-4 w-4 text-tertiary" />}
                   />
@@ -165,7 +165,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
             </Breadcrumbs>
             {workItemsCount && workItemsCount > 0 ? (
               <Tooltip
-                label={`There are ${workItemsCount} ${workItemsCount > 1 ? "work items" : "work item"} in this cycle`}
+                label={`Hay ${workItemsCount} ${workItemsCount > 1 ? "tickets" : "ticket"} en este ciclo`}
                 layout="stacked"
                 side="bottom"
                 disabled={isMobile}
@@ -230,7 +230,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
                     variant="secondary"
                     size="md"
                     stretch="auto"
-                    label="Analytics"
+                    label="Análisis"
                     onClick={() => setAnalyticsModal(true)}
                   />
                 </span>
@@ -239,7 +239,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
                     variant="secondary"
                     size="md"
                     icon={<Icon icon={BarOutline} />}
-                    aria-label="Analytics"
+                    aria-label="Análisis"
                     onClick={() => setAnalyticsModal(true)}
                   />
                 </span>
@@ -261,7 +261,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
               variant={isSidebarCollapsed ? "ghost" : "tertiary"}
               size="md"
               icon={<Icon icon={RightSidePaneOutline} />}
-              aria-label="Toggle sidebar"
+              aria-label="Mostrar u ocultar la barra lateral"
               aria-pressed={!isSidebarCollapsed}
               onClick={toggleSidebar}
             />

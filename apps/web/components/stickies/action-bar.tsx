@@ -71,7 +71,7 @@ export const StickyActionBar = observer(function StickyActionBar() {
       <div
         className={`flex origin-bottom flex-col gap-2 transition-all duration-300 ease-in-out ${isExpanded ? "mb-2 scale-y-100 opacity-100 " : "h-0 scale-y-0 opacity-0"}`}
       >
-        <Tooltip label="All stickies" side="left">
+        <Tooltip label="Todas las notas" side="left">
           <button
             className="btn btn--icon shadow-sm flex h-10 w-10 items-center justify-center rounded-full bg-surface-1"
             onClick={() => toggleAllStickiesModal(true)}
@@ -102,7 +102,7 @@ export const StickyActionBar = observer(function StickyActionBar() {
               </PreviewCardContent>
             </PreviewCard>
           ))}
-        <Tooltip label="Add sticky" side="left">
+        <Tooltip label="Agregar nota" side="left">
           <button
             className="btn btn--icon shadow-sm flex h-10 w-10 items-center justify-center rounded-full bg-surface-1"
             onClick={() => {

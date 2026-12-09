@@ -100,7 +100,7 @@ export const RecentIssue = observer(function RecentIssue(props: BlockProps) {
       }
       quickActionElement={
         <div className="flex items-center gap-2">
-          <Tooltip label={state?.name ?? "State"}>
+          <Tooltip label={state?.name ?? "Estado"}>
             <Icon
               size="md"
               icon={
@@ -108,7 +108,7 @@ export const RecentIssue = observer(function RecentIssue(props: BlockProps) {
               }
             />
           </Tooltip>
-          <Tooltip label={issueDetails?.priority ?? "Priority"}>
+          <Tooltip label={issueDetails?.priority ?? "Prioridad"}>
             <Icon size="md" icon={<PriorityIcon priority={issueDetails?.priority} />} />
           </Tooltip>
           {issueDetails?.assignees?.length > 0 && (

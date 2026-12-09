@@ -55,16 +55,16 @@ export const CreateUpdateWorkspaceViewModal = observer(function CreateUpdateWork
       const res = await createGlobalView(workspaceSlug, payloadData);
       setToast({
         type: "success",
-        title: "Success!",
-        message: "View created successfully.",
+        title: "Listo",
+        message: "Vista creada correctamente.",
       });
       router.push(`/${workspaceSlug}/workspace-views/${res.id}`);
       handleClose();
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "View could not be created. Please try again.",
+        title: "Error",
+        message: "No se pudo crear la vista. Probá de nuevo.",
       });
     }
   };
@@ -84,16 +84,16 @@ export const CreateUpdateWorkspaceViewModal = observer(function CreateUpdateWork
         resetExpression(EIssuesStoreType.GLOBAL, data.id, res.rich_filters);
         setToast({
           type: "success",
-          title: "Success!",
-          message: "View updated successfully.",
+          title: "Listo",
+          message: "Vista actualizada correctamente.",
         });
         handleClose();
       }
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "View could not be updated. Please try again.",
+        title: "Error",
+        message: "No se pudo actualizar la vista. Probá de nuevo.",
       });
     }
   };

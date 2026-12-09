@@ -64,8 +64,8 @@ export const useGroupIssuesDragNDrop = (
   ) => {
     const errorToastProps: SetToastProps = {
       type: "error",
-      title: "Error!",
-      message: "Error while updating work item",
+      title: "Error",
+      message: "No se pudo actualizar el ticket",
     };
     const moduleKey = ISSUE_FILTER_DEFAULT_DATA["module"];
     const cycleKey = ISSUE_FILTER_DEFAULT_DATA["cycle"];
@@ -118,9 +118,9 @@ export const useGroupIssuesDragNDrop = (
       orderBy !== "sort_order"
     ).catch((err) => {
       setToast({
-        title: "Error!",
+        title: "Error",
         type: "error",
-        message: err?.detail ?? "Failed to perform this action",
+        message: err?.detail ?? "No se pudo realizar esta acción",
       });
     });
   };

@@ -47,10 +47,10 @@ export const ProjectSettingsSidebarHeader = observer(function ProjectSettingsSid
           variant="tertiary"
           size="sm"
           icon={<Icon icon={ArrowNarrowLeftOutline} size="sm" />}
-          aria-label="Back to project"
+          aria-label="Volver al proyecto"
           onClick={() => router.push(`/${currentWorkspace?.slug}/projects/${projectId}/issues/`)}
         />
-        <p className="truncate">Project settings</p>
+        <p className="truncate">Configuración del proyecto</p>
       </div>
       <div className="mt-1.5 flex items-center gap-2 truncate px-5 py-0.5">
         <div className="grid size-8 shrink-0 place-items-center rounded-md bg-layer-2">

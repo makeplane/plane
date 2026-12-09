@@ -85,14 +85,14 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
     );
 
     setPromiseToast(addToFavoritePromise, {
-      loading: "Adding module to favorites...",
+      loading: "Agregando el módulo a favoritos...",
       success: {
-        title: "Success!",
-        message: () => "Module added to favorites.",
+        title: "Listo",
+        message: () => "Módulo agregado a favoritos.",
       },
       error: {
-        title: "Error!",
-        message: () => "Couldn't add the module to favorites. Please try again.",
+        title: "Error",
+        message: () => "No se pudo agregar el módulo a favoritos. Probá de nuevo.",
       },
     });
   };
@@ -109,14 +109,14 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
     );
 
     setPromiseToast(removeFromFavoritePromise, {
-      loading: "Removing module from favorites...",
+      loading: "Quitando el módulo de favoritos...",
       success: {
-        title: "Success!",
-        message: () => "Module removed from favorites.",
+        title: "Listo",
+        message: () => "Módulo quitado de favoritos.",
       },
       error: {
-        title: "Error!",
-        message: () => "Couldn't remove the module from favorites. Please try again.",
+        title: "Error",
+        message: () => "No se pudo quitar el módulo de favoritos. Probá de nuevo.",
       },
     });
   };
@@ -133,15 +133,15 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module updated successfully.",
+          title: "Listo",
+          message: "Se actualizó el módulo.",
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? "Module could not be updated. Please try again.",
+          title: "Error",
+          message: err?.detail ?? "No se pudo actualizar el módulo. Probá de nuevo.",
         });
       });
   };
@@ -175,11 +175,11 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
 
   const issueCount = moduleDetails
     ? !moduleTotalIssues || moduleTotalIssues === 0
-      ? `0 work items`
+      ? `0 tickets`
       : moduleTotalIssues === moduleCompletedIssues
-        ? `${moduleTotalIssues} Work item${moduleTotalIssues > 1 ? `s` : ``}`
-        : `${moduleCompletedIssues}/${moduleTotalIssues} Work items`
-    : `0 work items`;
+        ? `${moduleTotalIssues} ${moduleTotalIssues > 1 ? `tickets` : `ticket`}`
+        : `${moduleCompletedIssues}/${moduleTotalIssues} tickets`
+    : `0 tickets`;
 
   const moduleLeadDetails = moduleDetails.lead_id ? getUserDetails(moduleDetails.lead_id) : undefined;
   // One segment per state group; the bar normalises the counts, so an empty module shows only the track.
@@ -243,7 +243,7 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
               {moduleLeadDetails ? (
                 <ButtonAvatars showTooltip={false} userIds={moduleLeadDetails?.id} />
               ) : (
-                <Tooltip label="No lead">
+                <Tooltip label="Sin responsable">
                   <span className="grid size-5 place-items-center text-tertiary">
                     <LeadOutline className="size-4" />
                   </span>

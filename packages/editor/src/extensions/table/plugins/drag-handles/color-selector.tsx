@@ -49,7 +49,7 @@ export function TableDragHandleDropdownColorSelector(props: Props) {
     <Collapsible defaultOpen hug icon={<Icon icon={PaletteOutline} />} trigger="Color">
       <div className="pb-2">
         {/* <div className="space-y-1.5">
-          <p className="text-11 text-tertiary font-semibold">Text colors</p>
+          <p className="text-11 text-tertiary font-semibold">Colores de texto</p>
           <div className="flex items-center flex-wrap gap-2">
             {COLORS_LIST.map((color) => (
               <button
@@ -71,16 +71,16 @@ export function TableDragHandleDropdownColorSelector(props: Props) {
             </button>
           </div>
         </div> */}
-        <div role="group" aria-label="Background colors">
+        <div role="group" aria-label="Colores de fondo">
           <MenuLabel>
-            <MenuLabelTitle>Background colors</MenuLabelTitle>
+            <MenuLabelTitle>Colores de fondo</MenuLabelTitle>
           </MenuLabel>
           <div className="flex flex-wrap items-center gap-2 px-2 pt-1">
             {COLORS_LIST.map((color) => (
               <button
                 key={color.key}
                 type="button"
-                aria-label={`${color.label} background color`}
+                aria-label={`Fondo ${color.label.toLowerCase()}`}
                 className="size-6 shrink-0 cursor-pointer rounded-sm border-xs border-subtle transition-opacity outline-none hover:opacity-60 focus-visible:ring-2 focus-visible:ring-accent-strong focus-visible:ring-offset-1"
                 style={{
                   backgroundColor: color.backgroundColor,
@@ -95,7 +95,7 @@ export function TableDragHandleDropdownColorSelector(props: Props) {
               type="button"
               variant="secondary"
               size="sm"
-              aria-label="Clear background color"
+              aria-label="Quitar color de fondo"
               onClick={() => {
                 handleBackgroundColorChange(editor, null);
                 onSelect(null);

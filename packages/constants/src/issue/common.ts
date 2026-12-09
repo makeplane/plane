@@ -70,23 +70,23 @@ export const ISSUE_PRIORITIES: {
 }[] = [
   {
     key: "urgent",
-    title: "Urgent",
+    title: "Urgente",
   },
   {
     key: "high",
-    title: "High",
+    title: "Alta",
   },
   {
     key: "medium",
-    title: "Medium",
+    title: "Media",
   },
   {
     key: "low",
-    title: "Low",
+    title: "Baja",
   },
   {
     key: "none",
-    title: "None",
+    title: "Ninguna",
   },
 ];
 

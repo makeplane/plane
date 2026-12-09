@@ -59,7 +59,7 @@ export function GeneratedTokenDetails(props: Props) {
             className="flex w-full items-center justify-between truncate rounded-md border-[0.5px] border-subtle px-3 py-2 text-body-xs-medium outline-none"
           >
             <span className="truncate pr-2">{tokenDetails.token}</span>
-            <Tooltip label="Copy secret key" disabled={isMobile}>
+            <Tooltip label="Copiar clave secreta" disabled={isMobile}>
               <CopyOutline className="h-4 w-4 flex-shrink-0 text-placeholder" />
             </Tooltip>
           </button>
@@ -68,8 +68,8 @@ export function GeneratedTokenDetails(props: Props) {
       <DialogActions>
         <DialogInfo>
           {tokenDetails.expired_at
-            ? `Expires ${renderFormattedDate(tokenDetails.expired_at)} at ${renderFormattedTime(tokenDetails.expired_at)}`
-            : "Never expires"}
+            ? `Vence el ${renderFormattedDate(tokenDetails.expired_at)} a las ${renderFormattedTime(tokenDetails.expired_at)}`
+            : "No vence"}
         </DialogInfo>
         <Button variant="secondary" size="sm" stretch="auto" label={t("close")} onClick={handleClose} />
       </DialogActions>

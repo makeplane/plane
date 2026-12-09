@@ -58,7 +58,8 @@ export const AddFilterDropdown = observer(function AddFilterDropdown<
     ? availableConfigs.filter((config) => config.label.toLowerCase().includes(normalizedQuery))
     : availableConfigs;
   // Every filter already applied reads differently from a search that matched nothing.
-  const emptyLabel = availableConfigs.length === 0 ? "All filters applied" : t("common.search.no_matching_results");
+  const emptyLabel =
+    availableConfigs.length === 0 ? "Todos los filtros aplicados" : t("common.search.no_matching_results");
 
   const handleFilterSelect = (property: P) => {
     const config = filter.configManager.getConfigByProperty(property);
@@ -67,8 +68,8 @@ export const AddFilterDropdown = observer(function AddFilterDropdown<
       props.handleFilterSelect(property, operator, isNegation);
     } else {
       setToast({
-        title: "Filter configuration error",
-        message: "This filter is not properly configured and cannot be applied",
+        title: "Error en la configuración del filtro",
+        message: "Este filtro no está bien configurado y no se puede aplicar",
         type: "error",
       });
     }

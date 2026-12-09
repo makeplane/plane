@@ -77,7 +77,9 @@ export const ConfirmProjectMemberRemove = observer(function ConfirmProjectMember
               </div>
               <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
                 <DialogHeading>
-                  <DialogTitle>{isCurrentUser ? "Leave project?" : `Remove ${data?.display_name}?`}</DialogTitle>
+                  <DialogTitle>
+                    {isCurrentUser ? "¿Salir del proyecto?" : `¿Quitar a ${data?.display_name}?`}
+                  </DialogTitle>
                 </DialogHeading>
               </div>
             </div>
@@ -86,26 +88,26 @@ export const ConfirmProjectMemberRemove = observer(function ConfirmProjectMember
             <p className="text-body-xs-regular text-secondary">
               {isCurrentUser ? (
                 <>
-                  Are you sure you want to leave the <span className="font-bold">{currentProjectDetails?.name}</span>{" "}
-                  project? You will be able to join the project if invited again or if it{"'"}s public.
+                  ¿Seguro que querés salir del proyecto <span className="font-bold">{currentProjectDetails?.name}</span>
+                  ? Vas a poder volver a unirte si te invitan de nuevo o si el proyecto es público.
                 </>
               ) : (
                 <>
-                  Are you sure you want to remove member- <span className="font-bold">{data?.display_name}</span>? They
-                  will no longer have access to this project. This action cannot be undone.
+                  ¿Seguro que querés quitar a <span className="font-bold">{data?.display_name}</span>? Ya no va a tener
+                  acceso a este proyecto. Esta acción no se puede deshacer.
                 </>
               )}
             </p>
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+          <Button variant="secondary" size="md" stretch="auto" label="Cancelar" onClick={handleClose} />
           <Button
             variant="danger"
             size="md"
             stretch="auto"
             label={
-              isCurrentUser ? (isDeleteLoading ? "Leaving..." : "Leave") : isDeleteLoading ? "Removing..." : "Remove"
+              isCurrentUser ? (isDeleteLoading ? "Saliendo..." : "Salir") : isDeleteLoading ? "Quitando..." : "Quitar"
             }
             onClick={handleDeletion}
             loading={isDeleteLoading}
