@@ -367,6 +367,11 @@ function download() {
 }
 function startServices() {
     bash -c "$COMPOSE_CMD -f $DOCKER_FILE_PATH --env-file=$DOCKER_ENV_PATH up -d --pull if_not_present --quiet-pull"
+    if [ $? -ne 0 ]; then
+        echo ""
+        echo "Failed to start services. Exiting..."
+        exit 1
+    fi
 
     local migrator_container_id=$(docker container ls -aq -f "name=$SERVICE_FOLDER-migrator")
     if [ -n "$migrator_container_id" ]; then
@@ -701,13 +706,32 @@ function askForAction() {
     fi
 }
 
-# if docker-compose is installed
-if command -v docker-compose &> /dev/null
-then
-    COMPOSE_CMD="docker-compose"
-else
-    COMPOSE_CMD="docker compose"
-fi
+function resolve_compose_cmd() {
+    # Prefer the Docker Compose v2 plugin (`docker compose`) over standalone
+    # `docker-compose`, since Linux distros often have legacy docker-compose v1
+    # alongside modern Docker Engine.
+    if command -v docker &> /dev/null && docker compose version &> /dev/null; then
+        COMPOSE_CMD="docker compose"
+        return 0
+    fi
+
+    # Accept standalone `docker-compose` only when it is Compose v2+.
+    if command -v docker-compose &> /dev/null; then
+        local compose_version
+        compose_version=$(docker-compose version --short 2>/dev/null || docker-compose version 2>/dev/null || true)
+        if [[ "$compose_version" =~ (^|[^0-9.])v?([2-9]|[1-9][0-9]+)\. ]]; then
+            COMPOSE_CMD="docker-compose"
+            return 0
+        fi
+        echo "Error: Legacy docker-compose v1 (${compose_version:-unknown}) is not supported. Please install Docker Compose v2 (docker-compose-plugin) so 'docker compose' is available." >&2
+        exit 1
+    fi
+
+    echo "Error: Docker Compose v2 is required ('docker compose' not found). Please install Docker Compose v2 (docker-compose-plugin)." >&2
+    exit 1
+}
+
+resolve_compose_cmd
 
 if [ "$CPU_ARCH" == "x86_64" ] || [ "$CPU_ARCH" == "amd64" ]; then
     CPU_ARCH="amd64"
