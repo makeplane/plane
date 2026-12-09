@@ -8,23 +8,74 @@
     <meta charset="utf-8" />
     <title>Guía de uso · Tickets de Tienda Negocio</title>
     <style>
+      /* la marca de tienda negocio: el logo de la web, inter y ibm plex mono (las mismas fuentes del sistema) y el violeta del cohete */
+      @font-face {
+        font-family: "Inter";
+        src: url("fuentes/inter-400.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("fuentes/inter-600.woff2") format("woff2");
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("fuentes/inter-700.woff2") format("woff2");
+        font-weight: 700;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("fuentes/inter-800.woff2") format("woff2");
+        font-weight: 800;
+      }
+
+      @font-face {
+        font-family: "Plex Mono";
+        src: url("fuentes/plex-mono-400.woff2") format("woff2");
+        font-weight: 400;
+      }
+
+      @font-face {
+        font-family: "Plex Mono";
+        src: url("fuentes/plex-mono-600.woff2") format("woff2");
+        font-weight: 600;
+      }
+
       @page {
         size: A4;
-        margin: 18mm 17mm 20mm;
+        margin: 16mm 16mm 18mm;
+        @bottom-left {
+          content: "Tienda Negocio  ·  Guía de uso de tickets";
+          font: 600 7.5pt "Inter", sans-serif;
+          color: #8a87a3;
+        }
         @bottom-right {
           content: counter(page);
+          font: 800 8pt "Inter", sans-serif;
+          color: #301ca3;
+        }
+      }
+
+      @page :first {
+        margin: 0;
+        @bottom-left {
+          content: none;
+        }
+        @bottom-right {
+          content: none;
         }
       }
 
       :root {
-        --tinta: #1d1b26;
-        --suave: #5b5870;
-        --linea: #e4e1ee;
-        --papel: #faf9fd;
+        --tinta: #14121f;
+        --suave: #5f5c75;
+        --linea: #e6e4f0;
         --violeta: #301ca3;
-        --violeta-claro: #ece9fb;
-        --naranja: #e8590c;
-        --verde: #2b8a3e;
+        --violeta-claro: #eeecfb;
+        --telegram: #229ed9;
+        --naranja: #f26b1d;
+        --verde: #1f9d55;
       }
 
       * {
@@ -32,10 +83,11 @@
       }
 
       html {
-        font: 10.2pt/1.55 "Noto Sans", "Ubuntu Sans", sans-serif;
+        font: 9.8pt/1.55 "Inter", sans-serif;
         color: var(--tinta);
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+        font-feature-settings: "cv11", "ss01";
       }
 
       body {
@@ -45,31 +97,38 @@
       h1,
       h2,
       h3 {
-        font-family: "Noto Serif", serif;
-        line-height: 1.2;
         margin: 0;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
       }
 
       h2 {
-        font-size: 19pt;
-        margin: 0 0 4mm;
+        font-size: 20pt;
+        margin: 0 0 5mm;
         display: flex;
-        align-items: baseline;
-        gap: 4mm;
+        align-items: center;
+        gap: 3.5mm;
       }
 
+      /* el número de cada capítulo va en el cuadrado redondeado del isotipo */
       h2 .n {
-        font: 600 10pt "Ubuntu Mono", monospace;
-        color: var(--violeta);
-        border: 1.2px dashed var(--violeta);
-        border-radius: 999px;
-        padding: 0.5mm 2.6mm;
-        transform: translateY(-1mm);
+        display: grid;
+        place-items: center;
+        width: 10mm;
+        height: 10mm;
+        border-radius: 2.6mm;
+        background: var(--violeta);
+        color: #fff;
+        font-size: 11pt;
+        letter-spacing: 0;
+        flex: none;
       }
 
       h3 {
-        font-size: 12.5pt;
+        font-size: 11.5pt;
         margin: 6mm 0 2mm;
+        color: var(--violeta);
       }
 
       p {
@@ -86,30 +145,34 @@
         margin-bottom: 1.2mm;
       }
 
+      li::marker {
+        color: var(--violeta);
+      }
+
       b,
       strong {
-        font-weight: 650;
+        font-weight: 700;
       }
 
       code,
       kbd {
-        font: 9.4pt "Ubuntu Mono", monospace;
+        font: 600 8.8pt "Plex Mono", monospace;
         background: var(--violeta-claro);
         color: var(--violeta);
         border-radius: 1.2mm;
-        padding: 0.2mm 1.2mm;
+        padding: 0.2mm 1.3mm;
         white-space: nowrap;
       }
 
       kbd {
         background: #fff;
         color: var(--tinta);
-        border: 1px solid var(--linea);
+        border: 1px solid #cfcbe3;
         border-bottom-width: 2px;
       }
 
       .ruta {
-        font-weight: 600;
+        font-weight: 700;
         color: var(--violeta);
       }
 
@@ -119,33 +182,38 @@
 
       .seccion-corta {
         break-before: auto;
-        margin-top: 9mm;
+        margin-top: 10mm;
       }
 
-      /* tapa */
+      /* tapa: blanca con el logo arriba y una franja violeta abajo, como la pantalla de entrada */
       .tapa {
-        height: 257mm;
+        height: 297mm;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .tapa .arriba {
+        flex: 1;
+        padding: 22mm 20mm 0;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        padding: 6mm 2mm;
       }
 
-      .tapa .marca {
-        font: 600 10pt "Ubuntu Mono", monospace;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--violeta);
+      .tapa .logo {
+        height: 15mm;
+        width: auto;
+        align-self: flex-start;
       }
 
       .tapa h1 {
-        font-size: 40pt;
-        letter-spacing: -0.01em;
-        max-width: 150mm;
+        font-size: 46pt;
+        letter-spacing: -0.035em;
+        line-height: 1.02;
+        max-width: 160mm;
       }
 
-      .tapa h1 em {
-        font-style: italic;
+      .tapa h1 span {
         color: var(--violeta);
       }
 
@@ -153,34 +221,29 @@
         font-size: 13pt;
         color: var(--suave);
         max-width: 140mm;
-        margin-top: 6mm;
+        margin: 7mm 0 16mm;
       }
 
-      /* el talón de un ticket, con la línea punteada para cortar */
-      .talon {
-        border: 1.5px solid var(--tinta);
-        border-radius: 4mm;
+      .tapa .abajo {
+        background: var(--violeta);
+        color: #fff;
+        padding: 12mm 20mm 14mm;
         display: grid;
-        grid-template-columns: 1fr 42mm;
-        overflow: hidden;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8mm;
       }
 
-      .talon > div {
-        padding: 5mm 6mm;
+      .tapa .abajo b {
+        display: block;
+        font-size: 11pt;
+        font-weight: 800;
+        margin-bottom: 1.5mm;
       }
 
-      .talon > div + div {
-        border-left: 1.5px dashed var(--tinta);
-        background: var(--violeta-claro);
-        font: 600 9pt "Ubuntu Mono", monospace;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-
-      .talon .num {
-        font: 700 24pt "Noto Serif", serif;
-        color: var(--violeta);
+      .tapa .abajo p {
+        font-size: 9pt;
+        color: #d9d4ff;
+        margin: 0;
       }
 
       /* índice */
@@ -197,11 +260,12 @@
         break-inside: avoid;
         padding: 2mm 0;
         border-bottom: 1px solid var(--linea);
+        font-weight: 600;
       }
 
       .indice li::before {
         content: counter(i, decimal-leading-zero);
-        font: 600 9pt "Ubuntu Mono", monospace;
+        font: 800 9pt "Inter", sans-serif;
         color: var(--violeta);
         margin-right: 3mm;
       }
@@ -224,13 +288,13 @@
         content: counter(p);
         position: absolute;
         left: 0;
-        top: 0.2mm;
+        top: 0.1mm;
         width: 5.6mm;
         height: 5.6mm;
-        border-radius: 50%;
+        border-radius: 1.6mm;
         background: var(--violeta);
         color: #fff;
-        font: 700 8.5pt/5.6mm "Noto Sans", sans-serif;
+        font: 800 8.5pt/5.6mm "Inter", sans-serif;
         text-align: center;
       }
 
@@ -243,23 +307,22 @@
       }
 
       .puerta {
-        border: 1px solid var(--linea);
-        border-top: 3px solid var(--c, var(--violeta));
-        border-radius: 2.5mm;
-        padding: 3mm 3.4mm;
-        background: #fff;
+        border-radius: 3mm;
+        padding: 3.4mm 3.6mm;
+        background: color-mix(in srgb, var(--c, var(--violeta)) 7%, #fff);
         break-inside: avoid;
       }
 
       .puerta h4 {
-        margin: 0 0 1.6mm;
+        margin: 0 0 1.8mm;
         font-size: 10.5pt;
+        font-weight: 800;
         color: var(--c, var(--violeta));
       }
 
       .puerta p,
       .puerta li {
-        font-size: 9.3pt;
+        font-size: 9pt;
       }
 
       .puerta ol,
@@ -273,11 +336,11 @@
       }
 
       .telegram {
-        --c: #1c7ed6;
+        --c: #1b86bb;
       }
 
       .enlace {
-        --c: #e8590c;
+        --c: #d9570f;
       }
 
       /* tablas */
@@ -285,20 +348,28 @@
         width: 100%;
         border-collapse: collapse;
         margin: 2mm 0 4mm;
-        font-size: 9.3pt;
+        font-size: 9pt;
         break-inside: avoid;
       }
 
       th {
         text-align: left;
-        font-weight: 650;
-        background: var(--papel);
-        border-bottom: 1.5px solid var(--tinta);
+        font-weight: 800;
+        color: #fff;
+        background: var(--violeta);
+      }
+
+      th:first-child {
+        border-radius: 2mm 0 0 0;
+      }
+
+      th:last-child {
+        border-radius: 0 2mm 0 0;
       }
 
       th,
       td {
-        padding: 1.8mm 2.4mm;
+        padding: 1.9mm 2.6mm;
         vertical-align: top;
       }
 
@@ -306,67 +377,73 @@
         border-bottom: 1px solid var(--linea);
       }
 
-      /* notas al costado */
+      tr:nth-child(odd) td {
+        background: #faf9fe;
+      }
+
+      /* notas */
       .nota {
-        border-left: 3px solid var(--naranja);
-        background: #fff4ec;
-        padding: 2.6mm 3.6mm;
-        border-radius: 0 2mm 2mm 0;
+        background: #fff3ea;
+        padding: 3mm 4mm;
+        border-radius: 3mm;
         margin: 3mm 0;
         break-inside: avoid;
       }
 
       .nota.ok {
-        border-color: var(--verde);
-        background: #ebfbee;
+        background: #e9f8ef;
       }
 
       .nota b:first-child {
         display: block;
         margin-bottom: 0.6mm;
+        font-weight: 800;
       }
 
       /* el camino de un ticket */
       .camino {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: 2mm;
-        margin: 4mm 0;
+        gap: 2.4mm;
+        margin: 4mm 0 5mm;
+        counter-reset: c;
       }
 
       .camino div {
-        border: 1.5px solid var(--tinta);
-        border-radius: 2.5mm;
-        padding: 2.6mm;
-        font-size: 9pt;
-        position: relative;
-        background: #fff;
+        counter-increment: c;
+        border-radius: 3mm;
+        padding: 3mm;
+        font-size: 8.8pt;
+        background: var(--violeta-claro);
+      }
+
+      .camino div::before {
+        content: counter(c);
+        display: grid;
+        place-items: center;
+        width: 6mm;
+        height: 6mm;
+        border-radius: 1.6mm;
+        background: var(--violeta);
+        color: #fff;
+        font-weight: 800;
+        margin-bottom: 2mm;
       }
 
       .camino div b {
         display: block;
-        font-family: "Noto Serif", serif;
-        font-size: 10.5pt;
-        margin-bottom: 1mm;
-      }
-
-      .camino div + div::before {
-        content: "→";
-        position: absolute;
-        left: -2.4mm;
-        top: 40%;
-        transform: translateX(-50%);
-        font-weight: 700;
-        color: var(--violeta);
+        font-weight: 800;
+        font-size: 10pt;
+        margin-bottom: 0.8mm;
       }
 
       .chips span {
         display: inline-block;
         border-radius: 999px;
-        padding: 0.4mm 2.4mm;
+        padding: 0.5mm 2.6mm;
         margin: 0 1mm 1mm 0;
-        font-size: 8.8pt;
-        font-weight: 600;
+        font-size: 8.6pt;
+        font-weight: 700;
         background: var(--violeta-claro);
         color: var(--violeta);
       }
@@ -379,31 +456,34 @@
 
       .pie {
         color: var(--suave);
-        font-size: 9pt;
+        font-size: 8.6pt;
       }
     </style>
   </head>
   <body>
     <div class="tapa">
-      <div class="marca">Tienda Negocio · Tickets</div>
-      <div>
-        <h1>Cómo se usa el sistema de <em>tickets</em></h1>
-        <p class="bajada">
-          Pedir algo, ordenarlo, asignarlo, comentarlo y resolverlo: desde Plane, desde Telegram o desde el enlace
-          rápido. Con la IA como ayuda.
-        </p>
-      </div>
-      <div class="talon">
+      <div class="arriba">
+        <img class="logo" src="logo.svg" alt="Tienda Negocio" />
         <div>
-          <p><b>¿Apurado?</b> Mirá la página 2: en un minuto tenés el camino completo de un ticket.</p>
-          <p style="margin: 0">
-            En la web también está <span class="ruta">Ayuda → Tutorial</span>, que te muestra la pantalla paso a paso.
+          <h1>Cómo se usa el sistema de <span>tickets</span></h1>
+          <p class="bajada">
+            Pedir algo, ordenarlo, asignarlo, comentarlo y resolverlo: desde Plane, desde Telegram o desde el enlace
+            rápido. Con la IA como ayuda.
           </p>
         </div>
+      </div>
+      <div class="abajo">
         <div>
-          <span>TICKET</span>
-          <span class="num">TCK</span>
-          <span>GUÍA DE USO</span>
+          <b>¿Apurado?</b>
+          <p>La página 2 tiene el camino completo de un ticket en un minuto.</p>
+        </div>
+        <div>
+          <b>Paso a paso en pantalla</b>
+          <p>En la web, Ayuda → Tutorial te muestra cada parte de lo que estás viendo.</p>
+        </div>
+        <div>
+          <b>¿Algo no anda?</b>
+          <p>Hacé un ticket de tipo Error, con qué pasó y una captura.</p>
         </div>
       </div>
     </div>
