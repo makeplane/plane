@@ -94,3 +94,18 @@ test("findNewHits cancels strings that moved to another file", () => {
   ];
   assert.deepEqual(findNewHits(base, current), [{ file: "new/b.tsx", line: 3, text: "Delete page" }]);
 });
+
+test("findNewHits reports the added copy of an existing string, not the old one", () => {
+  const old = { file: "b.tsx", line: 40, text: "Cancel" };
+  const added = { file: "a.tsx", line: 3, text: "Cancel" };
+  assert.deepEqual(
+    findNewHits([old], [added, old], (h) => h === added),
+    [added]
+  );
+  // Same file: a copy added above the old one shifts it down but is still the one reported.
+  const above = hit(5, "Cancel");
+  assert.deepEqual(
+    findNewHits([hit(10, "Cancel")], [above, hit(11, "Cancel")], (h) => h === above),
+    [above]
+  );
+});

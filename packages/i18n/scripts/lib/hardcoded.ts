@@ -153,14 +153,18 @@ export function scanSource(file: string, source: string): Hit[] {
 /**
  * Hits in `current` that have no matching text in `base`. Matching by text (as a multiset)
  * rather than by file and line keeps strings that only moved, within or across files, out of the result.
+ * Hits on unchanged lines claim base matches first, so a new copy of an existing string is reported
+ * on the line the change added, not on the old copy.
  */
-export function findNewHits(base: Hit[], current: Hit[]): Hit[] {
+export function findNewHits(base: Hit[], current: Hit[], isChanged: (hit: Hit) => boolean = () => false): Hit[] {
   const remaining = new Map<string, number>();
   for (const hit of base) remaining.set(hit.text, (remaining.get(hit.text) ?? 0) + 1);
-  return current.filter((hit) => {
+  const isNew = (hit: Hit) => {
     const left = remaining.get(hit.text) ?? 0;
     if (left === 0) return true;
     remaining.set(hit.text, left - 1);
     return false;
-  });
+  };
+  const added = new Set([...current.filter((hit) => !isChanged(hit)), ...current.filter(isChanged)].filter(isNew));
+  return current.filter((hit) => added.has(hit));
 }

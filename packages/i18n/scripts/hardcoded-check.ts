@@ -32,6 +32,16 @@ function readWorkingFile(file: string): string | null {
   return fs.existsSync(full) ? fs.readFileSync(full, "utf-8") : null;
 }
 
+/** 1-based line numbers of `file` in the working tree that differ from `mergeBase`. */
+function changedLines(mergeBase: string, file: string): Set<number> {
+  const lines = new Set<number>();
+  const diff = git(["diff", "-U0", "--no-color", "--no-ext-diff", mergeBase, "--", file]);
+  for (const [, start, count] of diff.matchAll(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/gm)) {
+    for (let n = 0; n < Number(count ?? 1); n++) lines.add(Number(start) + n);
+  }
+  return lines;
+}
+
 function report(): void {
   // -z keeps non-ASCII paths unquoted.
   const files = git(["ls-files", "-z", "apps", "packages"]).split("\0").filter(isScannedFile);
@@ -59,6 +69,7 @@ function report(): void {
 function ci(baseRef: string, allowNew: boolean): void {
   let baseHits: Hit[] = [];
   let headHits: Hit[] = [];
+  const changed = new Map<string, Set<number>>();
   try {
     const mergeBase = git(["merge-base", baseRef, "HEAD"]).trim();
     // --no-renames lists a rename as delete + add, so both sides are scanned.
@@ -68,7 +79,9 @@ function ci(baseRef: string, allowNew: boolean): void {
       if (!isScannedFile(file)) continue;
       if (status !== "A") baseHits = baseHits.concat(scanSource(file, git(["show", `${mergeBase}:${file}`])));
       const head = readWorkingFile(file);
-      if (head !== null) headHits = headHits.concat(scanSource(file, head));
+      if (head === null) continue;
+      headHits = headHits.concat(scanSource(file, head));
+      changed.set(file, changedLines(mergeBase, file));
     }
   } catch (error) {
     console.warn(`Skipping hardcoded string check: could not compare against ${baseRef}.`);
@@ -76,7 +89,7 @@ function ci(baseRef: string, allowNew: boolean): void {
     return;
   }
 
-  const added = findNewHits(baseHits, headHits);
+  const added = findNewHits(baseHits, headHits, (hit) => changed.get(hit.file)?.has(hit.line) ?? false);
   if (added.length === 0) {
     console.log(`Hardcoded string check passed: no new hardcoded strings since ${baseRef}.`);
     return;
