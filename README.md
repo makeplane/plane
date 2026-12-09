@@ -240,6 +240,22 @@ Si el servidor es nuevo, hacé antes los pasos 1 y 2 y recuperá la configuraci�
 `plane.env` va como `servidor/.env`, `bridge.env` como `../.env` y `config.yaml` como `../config.yaml`. Después corré
 `docker compose build`, `docker compose up -d` y `./restaurar.sh`.
 
+## 12. OpenCode para quien programa (opcional)
+
+Esto no va en el servidor: lo corre **cada persona de desarrollo en su propia compu**. Conecta
+[OpenCode](https://opencode.ai) con los tickets, para pedirle cosas como "leé el TCK-32 y decime dónde está el error"
+o "¿hubo algo parecido antes?". Queda en **solo lectura**: puede leer y buscar tickets, pero no crear, cambiar ni
+borrar nada. El detalle está en [`integrations/opencode/README.md`](integrations/opencode/README.md).
+
+Antes hace falta tener OpenCode instalado y `pipx` (`sudo apt install pipx`). Desde la carpeta del proyecto:
+
+```bash
+./integrations/opencode/instalar.sh http://192.168.1.50
+```
+
+Pide el token personal de Plane de esa persona (no el del sistema): en Plane, en la configuración del perfil,
+_Desarrollador → Tokens de acceso personal → Agregar token de acceso_. Se puede correr de nuevo para actualizar.
+
 ## Tareas de todos los días
 
 **Cambié `config.yaml` o se sumó una persona.** Hay que corrrer los dos, en este orden:
