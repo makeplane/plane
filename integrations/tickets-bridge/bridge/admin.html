@@ -31,6 +31,9 @@
       .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 1rem; }
       .acciones button, summary button, .agregar { width: auto; }
       summary button { min-height: 0; padding: 0.15rem 0.5rem; font-size: 0.75rem; }
+      .campos label.sino { display: flex; align-items: center; gap: 0.5rem; }
+      .campos label.sino input { width: auto; margin: 0; }
+      .campos input[type="color"] { padding: 0.15rem; height: 2.25rem; cursor: pointer; }
       .personas { margin: 0.5rem 0 0; padding-left: 0.8rem; border-left: 2px solid var(--border-subtle); }
       .personas h3 { margin: 0 0 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
       .aviso { margin: 0; font-size: 0.8125rem; }
@@ -85,12 +88,16 @@
         teams: {
           titulo: "Equipos",
           explicacion:
-            "Quién está en cada equipo y qué sabe hacer. Para crear o renombrar un equipo hace falta tocar config.yaml, porque tiene etiquetas en Plane.",
-          fijos: true,
-          nombre: (t) => t.name,
+            "Quién está en cada equipo y qué sabe hacer. Cada equipo tiene su etiqueta en Plane, con su color: al renombrarlo se renombra la etiqueta y los tickets que ya la tienen siguen en el equipo. Un equipo que usan las reglas no se puede borrar.",
+          nombre: (t) => t.name || "Equipo nuevo",
+          nueva: () => ({ name: "", color: "#64748b", description: "", members: [] }),
           campos: [
+            ["fila", [
+              ["name", "texto", "Nombre"],
+              ["color", "color", "Color de las tarjetas"],
+            ]],
             ["description", "texto", "Descripción"],
-            ["members", "personas", "Personas"],
+            ["members", "sublista:personas", "Personas"],
           ],
         },
         guides: {
@@ -117,16 +124,45 @@
             ["text", "largo", "Texto"],
           ],
         },
+        request_types: {
+          titulo: "Tipos de pedido",
+          explicacion:
+            "El formulario de pedidos pregunta qué tipo de pedido es y muestra sus preguntas, para que no falten datos. Las respuestas van primero en el ticket. \"Otra cosa\" siempre está.",
+          nombre: (k) => k.name || "Tipo nuevo",
+          nueva: () => ({ name: "", questions: [] }),
+          campos: [
+            ["name", "texto", "Nombre del tipo de pedido"],
+            ["questions", "sublista:preguntas", "Preguntas"],
+          ],
+        },
       };
-      const PERSONA = [
-        ["email", "texto", "Correo (el de su cuenta de Plane)"],
-        ["fila", [
-          ["max_open", "numero", "Tickets abiertos como máximo"],
-          ["max_difficulty", "numero", "Dificultad máxima (1 a 5)"],
-          ["telegram_chat_id", "texto", "Chat de Telegram"],
-        ]],
-        ["skills", "palabras", "Qué sabe hacer (separado por coma)"],
-      ];
+      // las listas que van adentro de otra: las personas de un equipo y las preguntas de un tipo de pedido
+      const SUBLISTAS = {
+        personas: {
+          boton: "Agregar persona",
+          nombre: (p) => p.email || "Persona nueva",
+          nueva: () => ({ email: "", skills: [] }),
+          campos: [
+            ["email", "texto", "Correo (el de su cuenta de Plane)"],
+            ["fila", [
+              ["max_open", "numero", "Tickets abiertos como máximo"],
+              ["max_difficulty", "numero", "Dificultad máxima (1 a 5)"],
+              ["telegram_chat_id", "texto", "Chat de Telegram"],
+            ]],
+            ["skills", "palabras", "Qué sabe hacer (separado por coma)"],
+          ],
+        },
+        preguntas: {
+          boton: "Agregar pregunta",
+          nombre: (q) => q.label || "Pregunta nueva",
+          nueva: () => ({ label: "", placeholder: "", required: false }),
+          campos: [
+            ["label", "texto", "Pregunta"],
+            ["placeholder", "texto", "Ejemplo que se ve en gris (opcional)"],
+            ["required", "sino", "Hay que contestarla sí o sí"],
+          ],
+        },
+      };
 
       let datos = null;
       let parte = "rules";
@@ -151,7 +187,17 @@
           tipo.forEach((campo) => fila.append(control(objeto, campo)));
           return fila;
         }
-        if (tipo === "personas") return personas(objeto);
+        if (tipo.startsWith("sublista:")) return sublista(objeto, clave, texto, SUBLISTAS[tipo.slice(9)]);
+        if (tipo === "sino") {
+          const caja = document.createElement("input");
+          caja.type = "checkbox";
+          caja.checked = !!objeto[clave];
+          caja.onchange = () => (objeto[clave] = caja.checked);
+          const label = document.createElement("label");
+          label.className = "sino";
+          label.append(caja, texto);
+          return label;
+        }
         let el;
         if (tipo.startsWith("opcion:")) {
           const opciones = datos.options[tipo.slice(7)];
@@ -167,7 +213,11 @@
               tipo === "largo" ? el.value : el.value.split("\n").map((s) => s.trim()).filter(Boolean));
         } else {
           el = document.createElement("input");
-          if (tipo === "numero") {
+          if (tipo === "color") {
+            el.type = "color";
+            el.value = objeto[clave] || "#64748b";
+            el.oninput = () => (objeto[clave] = el.value);
+          } else if (tipo === "numero") {
             el.type = "number";
             el.min = "1";
             el.value = objeto[clave] ?? "";
@@ -183,20 +233,20 @@
         return etiqueta(texto, el);
       }
 
-      function personas(equipo) {
+      function sublista(objeto, clave, texto, def) {
         const caja = document.createElement("div");
         caja.className = "personas";
         const titulo = document.createElement("h3");
-        titulo.textContent = "Personas";
+        titulo.textContent = texto;
         caja.append(titulo);
-        equipo.members = equipo.members || [];
-        caja.append(lista(equipo.members, { nombre: (p) => p.email || "Persona nueva", campos: PERSONA, nueva: () => ({ email: "", skills: [] }) }));
+        objeto[clave] = objeto[clave] || [];
+        caja.append(lista(objeto[clave], def));
         const agregar = document.createElement("button");
         agregar.type = "button";
         agregar.className = "secundario agregar";
-        agregar.textContent = "Agregar persona";
+        agregar.textContent = def.boton;
         agregar.onclick = () => {
-          equipo.members.push({ email: "", skills: [] });
+          objeto[clave].push({ ...def.nueva(), __abierto: true });
           mostrar();
         };
         caja.append(agregar);
@@ -271,7 +321,7 @@
 
       function limpio(valor) {
         // los campos vacíos no se mandan, así toman el valor de siempre
-        return JSON.parse(JSON.stringify(valor, (k, v) => (k === "__abierto" || v === "" && k !== "text" && k !== "title" && k !== "email" ? undefined : v)));
+        return JSON.parse(JSON.stringify(valor, (k, v) => (k.startsWith("__") || v === "" && k !== "text" && k !== "title" && k !== "email" ? undefined : v)));
       }
 
       async function pedir(metodo, cuerpo) {
