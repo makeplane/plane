@@ -16,6 +16,16 @@ export type TNovedad = {
 export const NOVEDADES: TNovedad[] = [
   {
     date: "2026-12-09",
+    title: "Tiempo límite, tickets quietos y equipos desde /admin",
+    items: [
+      "Cada tarjeta dice cuánto le queda para resolverse según su prioridad: se pone naranja cuando queda poco y roja cuando se pasó.",
+      "Las tarjetas que llevan días sin ningún cambio se ven apagadas y dicen hace cuánto que nadie las toca.",
+      "Los equipos se crean y se renombran desde /admin, y su etiqueta en Plane cambia sola.",
+      "Los tipos de pedido del formulario y sus preguntas también se cambian desde /admin.",
+    ],
+  },
+  {
+    date: "2026-12-09",
     title: "Más simple, todo en español y respuestas sugeridas",
     items: [
       "Toda la app está en español: estados, prioridades, fechas, menús, avisos y el editor.",
