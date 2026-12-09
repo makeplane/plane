@@ -73,6 +73,51 @@
       "trial_ends_in_days": "체험판 종료까지 {days}일 남음",
       "start_subscription": "구독 시작",
       "explore_business_features": "Business 기능 살펴보기"
+    },
+    "tn": {
+      "hide": "숨기기",
+      "show_hidden": "숨긴 위젯 표시 ({count})",
+      "see_all": "모두 보기",
+      "unavailable": "티켓 서비스에 연결할 수 없습니다.",
+      "quick": {
+        "title": "빠른 실행",
+        "request": "요청하기",
+        "request_description": "팀에 무언가를 요청하세요",
+        "my_requests": "내 요청",
+        "my_requests_description": "요청 진행 상황 보기",
+        "help": "도움말",
+        "help_description": "가이드와 다른 사람들의 해결 방법"
+      },
+      "my_requests": {
+        "title": "내 요청",
+        "empty": "진행 중인 요청도, 최근 30일 내 종료된 요청도 없습니다.",
+        "assigned_to": "담당: {names}",
+        "nobody": "아직 아무도 맡지 않았습니다",
+        "joined": "참여함"
+      },
+      "unassigned": {
+        "title": "미배정",
+        "empty": "열려 있는 모든 티켓에 담당자가 있습니다.",
+        "waiting": "{time} 동안 대기 중"
+      },
+      "alerts": {
+        "title": "알림 있음",
+        "empty": "리마인더가 있었던 열린 티켓이 없습니다.",
+        "reminders": "{count, plural, one {리마인더 #개} other {리마인더 #개}}"
+      },
+      "numbers": {
+        "title": "이번 주",
+        "entered": "접수",
+        "resolved": "해결됨",
+        "still_open": "현재 진행 중",
+        "usual_time": "평소 소요 시간",
+        "first_response": "첫 응답",
+        "satisfied": "만족"
+      },
+      "solved": {
+        "title": "해결 방법",
+        "empty": "아직 티켓을 어떻게 해결했는지 공유한 사람이 없습니다."
+      }
     }
   }
 }

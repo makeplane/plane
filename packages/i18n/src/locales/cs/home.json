@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Zkušební verze končí za {days, plural, one {# den} few {# dny} other {# dní}}",
       "start_subscription": "Zahájit předplatné",
       "explore_business_features": "Prozkoumat funkce Business"
+    },
+    "tn": {
+      "hide": "Skrýt",
+      "show_hidden": "Zobrazit skryté widgety ({count})",
+      "see_all": "Zobrazit vše",
+      "unavailable": "Službu ticketů se nepodařilo kontaktovat.",
+      "quick": {
+        "title": "Rychlý přístup",
+        "request": "Vytvořit požadavek",
+        "request_description": "Požádejte tým o něco",
+        "my_requests": "Moje požadavky",
+        "my_requests_description": "Podívejte se, jak jdou vaše požadavky",
+        "help": "Nápověda",
+        "help_description": "Návody a jak to vyřešili ostatní"
+      },
+      "my_requests": {
+        "title": "Moje požadavky",
+        "empty": "Nemáte žádné otevřené požadavky ani požadavky uzavřené za posledních 30 dní.",
+        "assigned_to": "Přiřazeno: {names}",
+        "nobody": "Zatím se ho nikdo neujal",
+        "joined": "připojili jste se"
+      },
+      "unassigned": {
+        "title": "Nepřiřazené",
+        "empty": "Každý otevřený ticket má někoho.",
+        "waiting": "Čeká {time}"
+      },
+      "alerts": {
+        "title": "S upozorněním",
+        "empty": "Žádný otevřený ticket neměl připomenutí.",
+        "reminders": "{count, plural, one {# připomenutí} few {# připomenutí} many {# připomenutí} other {# připomenutí}}"
+      },
+      "numbers": {
+        "title": "Tento týden",
+        "entered": "Přišlo",
+        "resolved": "Vyřešeno",
+        "still_open": "Nyní otevřené",
+        "usual_time": "Obvyklá doba",
+        "first_response": "První odpověď",
+        "satisfied": "Spokojeni"
+      },
+      "solved": {
+        "title": "Jak byly vyřešeny",
+        "empty": "Zatím nikdo nevyprávěl, jak vyřešil ticket."
+      }
     }
   }
 }

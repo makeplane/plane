@@ -73,6 +73,51 @@
       "trial_ends_in_days": "La prova scade tra {days, plural, one {# giorno} other {# giorni}}",
       "start_subscription": "Avvia abbonamento",
       "explore_business_features": "Esplora funzionalità Business"
+    },
+    "tn": {
+      "hide": "Nascondi",
+      "show_hidden": "Mostra widget nascosti ({count})",
+      "see_all": "Vedi tutto",
+      "unavailable": "Impossibile raggiungere il servizio ticket.",
+      "quick": {
+        "title": "Accesso rapido",
+        "request": "Fai una richiesta",
+        "request_description": "Chiedi qualcosa al team",
+        "my_requests": "Le mie richieste",
+        "my_requests_description": "Guarda come stanno andando le tue richieste",
+        "help": "Aiuto",
+        "help_description": "Guide e come l'hanno risolto gli altri"
+      },
+      "my_requests": {
+        "title": "Le mie richieste",
+        "empty": "Non hai richieste aperte né chiuse negli ultimi 30 giorni.",
+        "assigned_to": "Assegnata a {names}",
+        "nobody": "Nessuno l'ha ancora presa in carico",
+        "joined": "ti sei unito"
+      },
+      "unassigned": {
+        "title": "Non assegnati",
+        "empty": "Tutti i ticket aperti hanno qualcuno.",
+        "waiting": "In attesa da {time}"
+      },
+      "alerts": {
+        "title": "Con avviso",
+        "empty": "Nessun ticket aperto ha ricevuto un promemoria.",
+        "reminders": "{count, plural, one {# promemoria} other {# promemoria}}"
+      },
+      "numbers": {
+        "title": "Questa settimana",
+        "entered": "Arrivati",
+        "resolved": "Risolti",
+        "still_open": "Aperti ora",
+        "usual_time": "Tempo abituale",
+        "first_response": "Prima risposta",
+        "satisfied": "Soddisfatti"
+      },
+      "solved": {
+        "title": "Come sono stati risolti",
+        "empty": "Nessuno ha ancora raccontato come ha risolto un ticket."
+      }
     }
   }
 }

@@ -15,6 +15,7 @@ import { useUser } from "@/hooks/store/user";
 // local imports
 import { DashboardWidgets } from "./home-dashboard-widgets";
 import { MyTickets } from "./my-tickets/root";
+import { TiendaNegocioWidgets } from "./tienda-negocio/root";
 import { HomePeekOverviewsRoot } from "../issues/peek-overview/peek-overviews";
 
 export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
@@ -41,6 +42,9 @@ export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
         <div className="mx-auto flex w-full max-w-[960px] flex-col gap-10">
           {workspaceSlug && currentUser && (
             <MyTickets workspaceSlug={workspaceSlug.toString()} userId={currentUser.id} />
+          )}
+          {workspaceSlug && currentUser && (
+            <TiendaNegocioWidgets workspaceSlug={workspaceSlug.toString()} userId={currentUser.id} />
           )}
           <DashboardWidgets />
         </div>

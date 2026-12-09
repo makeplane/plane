@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Trial ends in {days, plural, one {# day} other {# days}}",
       "start_subscription": "Start subscription",
       "explore_business_features": "Explore Business features"
+    },
+    "tn": {
+      "hide": "Hide",
+      "show_hidden": "Show hidden widgets ({count})",
+      "see_all": "See all",
+      "unavailable": "Couldn't reach the tickets service.",
+      "quick": {
+        "title": "Quick access",
+        "request": "Make a request",
+        "request_description": "Ask the team for something",
+        "my_requests": "My requests",
+        "my_requests_description": "See how your requests are going",
+        "help": "Help",
+        "help_description": "Guides and how others solved it"
+      },
+      "my_requests": {
+        "title": "My requests",
+        "empty": "You have no open requests or ones closed in the last 30 days.",
+        "assigned_to": "Assigned to {names}",
+        "nobody": "Nobody has it yet",
+        "joined": "you joined"
+      },
+      "unassigned": {
+        "title": "Unassigned",
+        "empty": "Every open ticket has someone on it.",
+        "waiting": "Waiting {time}"
+      },
+      "alerts": {
+        "title": "With alerts",
+        "empty": "No open ticket has had a reminder.",
+        "reminders": "{count, plural, one {# reminder} other {# reminders}}"
+      },
+      "numbers": {
+        "title": "This week",
+        "entered": "Came in",
+        "resolved": "Resolved",
+        "still_open": "Open now",
+        "usual_time": "Usual time",
+        "first_response": "First response",
+        "satisfied": "Satisfied"
+      },
+      "solved": {
+        "title": "How they were solved",
+        "empty": "Nobody has told how they solved a ticket yet."
+      }
     }
   }
 }

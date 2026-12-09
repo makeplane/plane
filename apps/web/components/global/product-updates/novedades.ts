@@ -1,0 +1,71 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+// lo que se muestra en el botón de ayuda → novedades. la primera es la última actualización:
+// cuando sumemos algo nuevo, se agrega arriba de todo con la fecha del día
+
+export type TNovedad = {
+  date: string; // año-mes-día
+  title: string;
+  items: string[];
+};
+
+export const NOVEDADES: TNovedad[] = [
+  {
+    date: "2026-12-09",
+    title: "Más simple, todo en español y respuestas sugeridas",
+    items: [
+      "Toda la app está en español: estados, prioridades, fechas, menús, avisos y el editor.",
+      "Menos menús: sacamos notas, borradores, analíticas, ciclos, módulos y páginas, que no usamos para los tickets.",
+      "Cuando entra un ticket parecido a otros ya resueltos, la IA deja una respuesta sugerida con qué probar.",
+      "Las reglas, los equipos, las guías y las respuestas rápidas se cambian desde /admin en la página de pedidos, sin tocar archivos.",
+    ],
+  },
+  {
+    date: "2026-12-07",
+    title: "Inicio nuevo y la marca de Tienda Negocio",
+    items: [
+      "El inicio ahora tiene accesos rápidos para hacer un pedido, ver tus pedidos y entrar a la ayuda.",
+      "Nuevos cuadros en el inicio: tus pedidos, los tickets que nadie tomó, los que ya tuvieron alerta, los números de la semana y cómo se resolvieron los últimos casos.",
+      "Cada cuadro se puede ocultar con el ojito y volver a mostrar desde abajo.",
+      "Los cuadros se acomodan como quieras: arrastralos desde la manija de la izquierda del título.",
+      "El formulario, mis pedidos, la ayuda y los números ahora se ven igual que Plane, con el logo arriba y el cohete mientras se manda un pedido.",
+      "Logo, íconos y animación de carga de Tienda Negocio, con transiciones más suaves en todo el sitio.",
+      "Sacamos los botones de Plane que llevaban a GitHub, a planes pagos o a ventas.",
+    ],
+  },
+  {
+    date: "2026-12-07",
+    title: "Cómo se resolvió, mis pedidos y ayuda",
+    items: [
+      "Al cerrar un ticket, el bot te pregunta cómo lo resolviste y eso se le muestra al próximo que pida algo parecido.",
+      'También vale comentar en el ticket empezando con "Solución:".',
+      "Mis pedidos: en la página del formulario y con /mispedidos en Telegram ves cómo van tus pedidos.",
+      "Ayuda: guías y casos resueltos, con un buscador, para probar antes de pedir.",
+      "En los números se suma la primera respuesta: cuánto se tarda en contestarle a quien pidió.",
+      "Si algo del sistema deja de andar, le llega un aviso a quien lo administra.",
+    ],
+  },
+  {
+    date: "2026-12-07",
+    title: "Varios a la vez y pedidos guiados",
+    items: [
+      "En el tablero podés elegir varios tickets y cambiarlos todos juntos.",
+      "Antes de crear un pedido se muestran los pasos para probar primero y los pedidos parecidos que ya están abiertos.",
+      "El formulario acepta archivos y capturas pegadas con Ctrl+V, y pregunta el tipo de pedido.",
+      "El resumen semanal queda en su propia columna del tablero.",
+    ],
+  },
+  {
+    date: "2026-12-04",
+    title: "Telegram y números",
+    items: [
+      "Avisos, comentarios, botones y pedidos por Telegram, a cada responsable.",
+      "Fotos, tickets trabados, vacaciones, tickets que se repiten solos y la pantalla de números.",
+      "El tablero, el chat y los números se actualizan solos.",
+    ],
+  },
+];

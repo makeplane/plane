@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Skúšobná verzia končí za {days, plural, one {# deň} few {# dni} other {# dní}}",
       "start_subscription": "Začať predplatné",
       "explore_business_features": "Preskúmať funkcie Business"
+    },
+    "tn": {
+      "hide": "Skryť",
+      "show_hidden": "Zobraziť skryté widgety ({count})",
+      "see_all": "Zobraziť všetko",
+      "unavailable": "Službu ticketov sa nepodarilo kontaktovať.",
+      "quick": {
+        "title": "Rýchly prístup",
+        "request": "Vytvoriť požiadavku",
+        "request_description": "Požiadajte tím o niečo",
+        "my_requests": "Moje požiadavky",
+        "my_requests_description": "Pozrite sa, ako idú vaše požiadavky",
+        "help": "Pomoc",
+        "help_description": "Návody a ako to vyriešili ostatní"
+      },
+      "my_requests": {
+        "title": "Moje požiadavky",
+        "empty": "Nemáte žiadne otvorené požiadavky ani požiadavky uzavreté za posledných 30 dní.",
+        "assigned_to": "Pridelené: {names}",
+        "nobody": "Zatiaľ sa ho nikto neujal",
+        "joined": "pripojili ste sa"
+      },
+      "unassigned": {
+        "title": "Nepridelené",
+        "empty": "Každý otvorený ticket má niekoho.",
+        "waiting": "Čaká {time}"
+      },
+      "alerts": {
+        "title": "S upozornením",
+        "empty": "Žiadny otvorený ticket nemal pripomienku.",
+        "reminders": "{count, plural, one {# pripomienka} few {# pripomienky} many {# pripomienky} other {# pripomienok}}"
+      },
+      "numbers": {
+        "title": "Tento týždeň",
+        "entered": "Prišlo",
+        "resolved": "Vyriešené",
+        "still_open": "Teraz otvorené",
+        "usual_time": "Obvyklý čas",
+        "first_response": "Prvá odpoveď",
+        "satisfied": "Spokojní"
+      },
+      "solved": {
+        "title": "Ako boli vyriešené",
+        "empty": "Zatiaľ nikto nepovedal, ako vyriešil ticket."
+      }
     }
   }
 }

@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Okres próbny kończy się za {days, plural, one {# dzień} few {# dni} other {# dni}}",
       "start_subscription": "Rozpocznij subskrypcję",
       "explore_business_features": "Poznaj funkcje Business"
+    },
+    "tn": {
+      "hide": "Ukryj",
+      "show_hidden": "Pokaż ukryte widżety ({count})",
+      "see_all": "Zobacz wszystko",
+      "unavailable": "Nie udało się połączyć z usługą zgłoszeń.",
+      "quick": {
+        "title": "Szybki dostęp",
+        "request": "Zgłoś prośbę",
+        "request_description": "Poproś zespół o coś",
+        "my_requests": "Moje prośby",
+        "my_requests_description": "Zobacz, jak idą Twoje prośby",
+        "help": "Pomoc",
+        "help_description": "Poradniki i jak rozwiązali to inni"
+      },
+      "my_requests": {
+        "title": "Moje prośby",
+        "empty": "Nie masz otwartych próśb ani zamkniętych w ciągu ostatnich 30 dni.",
+        "assigned_to": "Przypisano do: {names}",
+        "nobody": "Nikt jeszcze się tym nie zajął",
+        "joined": "dołączyłeś(-aś)"
+      },
+      "unassigned": {
+        "title": "Nieprzypisane",
+        "empty": "Każdy otwarty ticket ma kogoś.",
+        "waiting": "Czeka od {time}"
+      },
+      "alerts": {
+        "title": "Z alertem",
+        "empty": "Żaden otwarty ticket nie miał przypomnienia.",
+        "reminders": "{count, plural, one {# przypomnienie} few {# przypomnienia} many {# przypomnień} other {# przypomnienia}}"
+      },
+      "numbers": {
+        "title": "W tym tygodniu",
+        "entered": "Wpłynęło",
+        "resolved": "Rozwiązane",
+        "still_open": "Teraz otwarte",
+        "usual_time": "Zwykły czas",
+        "first_response": "Pierwsza odpowiedź",
+        "satisfied": "Zadowoleni"
+      },
+      "solved": {
+        "title": "Jak zostały rozwiązane",
+        "empty": "Nikt jeszcze nie opowiedział, jak rozwiązał ticket."
+      }
     }
   }
 }

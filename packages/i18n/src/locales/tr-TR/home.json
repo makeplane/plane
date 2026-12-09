@@ -73,6 +73,51 @@
       "trial_ends_in_days": "Deneme {days} gün içinde sona eriyor",
       "start_subscription": "Aboneliği başlat",
       "explore_business_features": "Business özelliklerini keşfet"
+    },
+    "tn": {
+      "hide": "Gizle",
+      "show_hidden": "Gizli widget'ları göster ({count})",
+      "see_all": "Tümünü gör",
+      "unavailable": "Ticket servisine ulaşılamadı.",
+      "quick": {
+        "title": "Hızlı erişim",
+        "request": "Talep oluştur",
+        "request_description": "Ekipten bir şey iste",
+        "my_requests": "Taleplerim",
+        "my_requests_description": "Taleplerinin nasıl gittiğini gör",
+        "help": "Yardım",
+        "help_description": "Kılavuzlar ve başkalarının nasıl çözdüğü"
+      },
+      "my_requests": {
+        "title": "Taleplerim",
+        "empty": "Açık talebin ya da son 30 günde kapanmış talebin yok.",
+        "assigned_to": "Atanan: {names}",
+        "nobody": "Henüz kimse üstlenmedi",
+        "joined": "katıldın"
+      },
+      "unassigned": {
+        "title": "Atanmamış",
+        "empty": "Her açık ticket'ın bir sahibi var.",
+        "waiting": "{time} önce beklemeye başladı"
+      },
+      "alerts": {
+        "title": "Uyarılı",
+        "empty": "Hiçbir açık ticket hatırlatma almadı.",
+        "reminders": "{count, plural, one {# hatırlatma} other {# hatırlatma}}"
+      },
+      "numbers": {
+        "title": "Bu hafta",
+        "entered": "Gelen",
+        "resolved": "Çözülen",
+        "still_open": "Şu an açık",
+        "usual_time": "Olağan süre",
+        "first_response": "İlk yanıt",
+        "satisfied": "Memnun kalan"
+      },
+      "solved": {
+        "title": "Nasıl çözüldü",
+        "empty": "Henüz kimse bir ticket'ı nasıl çözdüğünü anlatmadı."
+      }
     }
   }
 }

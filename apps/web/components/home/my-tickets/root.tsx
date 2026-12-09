@@ -28,6 +28,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 // services
 import { UserService } from "@/services/user.service";
 // local imports
+import { bridgeUrl } from "../tienda-negocio/bridge";
 import { MyTicketRow } from "./row";
 
 const userService = new UserService();
@@ -35,8 +36,6 @@ const userService = new UserService();
 const OPEN_STATE_GROUPS = ["backlog", "unstarted", "started"];
 const PAGE_SIZE = 100;
 const REFRESH_MS = 30_000;
-// puerto del formulario de tickets-bridge, que corre en la misma máquina que plane
-const FORM_PORT = 8090;
 
 type TView = "assigned" | "created";
 
@@ -45,7 +44,7 @@ type Props = {
   userId: string;
 };
 
-// acá también está el botón pedir algo, que abre el formulario de tickets-bridge (ver FORM_PORT)
+// acá también está el botón pedir algo, que abre el formulario de tickets-bridge (ver bridgeUrl)
 /** tickets sin terminar de la persona, con lo más urgente arriba. es lo primero que se ve al entrar. */
 export const MyTickets = observer(function MyTickets(props: Props) {
   const { workspaceSlug, userId } = props;
@@ -114,13 +113,7 @@ export const MyTickets = observer(function MyTickets(props: Props) {
               variant="primary"
               size="sm"
               stretch="auto"
-              render={
-                <Link
-                  href={`${window.location.protocol}//${window.location.hostname}:${FORM_PORT}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
+              render={<Link href={bridgeUrl()} target="_blank" rel="noopener noreferrer" />}
             >
               {t("home.make_request")}
             </ButtonElement>
