@@ -97,7 +97,7 @@ class TestIssueParentCycleApp:
         assert grandparent.parent_id is None
 
     @pytest.mark.django_db
-    def test_add_unrelated_sub_issue_still_works(self, session_client, workspace, project, parent, orphan):
+    def test_add_unrelated_sub_issue_still_works(self, session_client, workspace, project, parent, orphan, mock_celery):
         url = SUB_ISSUES_URL.format(slug=workspace.slug, project_id=project.id, issue_id=parent.id)
 
         response = session_client.post(url, {"sub_issue_ids": [str(orphan.id)]}, format="json")
