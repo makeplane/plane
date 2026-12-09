@@ -19,7 +19,7 @@ from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo
 
 import yaml
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 
 Priority = Literal["urgent", "high", "medium", "low", "none"]
 
@@ -324,6 +324,25 @@ class RecurringTicket(BaseModel):
         return self
 
 
+class Board(BaseModel):
+    """lo que muestran las tarjetas del tablero de plane: cuánto le queda a cada ticket y si está quieto."""
+
+    # horas laborales para resolver un ticket desde que entra, según la prioridad. las que no están no tienen límite
+    limits: dict[Priority, float] = Field(default_factory=dict)
+    # cuando queda esta parte del tiempo o menos, el límite se pinta naranja
+    soon: float = Field(default=0.25, gt=0, lt=1)
+    # días laborales sin ningún cambio para marcar la tarjeta como quieta. vacío lo apaga
+    still_after: float | None = Field(default=3, gt=0)
+
+    @field_validator("limits")
+    @classmethod
+    def _positive(cls, limits: dict[str, float]) -> dict[str, float]:
+        for priority, hours in limits.items():
+            if hours <= 0:
+                raise ValueError(f"board.limits.{priority}: tiene que ser más de 0 horas")
+        return limits
+
+
 class Dashboard(BaseModel):
     title: str = "Tickets en números"
 
@@ -461,6 +480,7 @@ class BridgeConfig(BaseModel):
     learning: Learning | None = None
     form: FormConfig | None = None
     dashboard: Dashboard | None = None
+    board: Board | None = None
     recurring: list[RecurringTicket] = Field(default_factory=list)
     quick_replies: list[QuickReply] = Field(default_factory=list)
     inbound: list[InboundSource] = Field(default_factory=list)

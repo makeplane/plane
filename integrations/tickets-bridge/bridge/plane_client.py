@@ -147,6 +147,9 @@ class PlaneClient:
             json={"name": name, "color": color, "description": description},
         )
 
+    def update_label(self, project_id: str, label_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._request("PATCH", f"/projects/{project_id}/labels/{label_id}/", json=payload)
+
     # -- tickets (work items) ------------------------------------------------------
 
     def list_work_items(self, project_id: str) -> list[dict[str, Any]]:

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""la pantalla para administrar reglas, equipos, guías y respuestas rápidas sin tocar archivos.
+"""la pantalla para administrar reglas, equipos, guías, respuestas rápidas y tipos de pedido sin tocar archivos.
 
 config.yaml sigue siendo la base. lo que se cambia acá se guarda en la base del servicio y va por encima
 de esa parte del archivo; "volver a lo del archivo" borra el cambio. se aplica en el momento, sin reiniciar.
@@ -14,6 +14,8 @@ import base64
 import hmac
 import json
 import logging
+import re
+import unicodedata
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal
@@ -23,7 +25,9 @@ from fastapi.responses import HTMLResponse
 from pydantic import ValidationError
 
 from . import layout
+from .bootstrap import bootstrap
 from .config import BridgeConfig
+from .plane_client import PlaneError
 
 if TYPE_CHECKING:
     from .config import Settings
@@ -32,10 +36,14 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 PAGE = Path(__file__).with_name("admin.html")
-Section = Literal["rules", "teams", "guides", "quick_replies"]
-SECTIONS: tuple[Section, ...] = ("rules", "teams", "guides", "quick_replies")
-# lo que define a cada equipo en plane (sus etiquetas): se cambia en config.yaml y con el bootstrap
-TEAM_IDENTITY = ("key", "name", "label", "color")
+Section = Literal["rules", "teams", "guides", "quick_replies", "request_types"]
+SECTIONS: tuple[Section, ...] = ("rules", "teams", "guides", "quick_replies", "request_types")
+# dónde está cada parte dentro de config.yaml
+PATHS: dict[str, tuple[str, ...]] = {section: (section,) for section in SECTIONS} | {
+    "request_types": ("form", "request_types")
+}
+# la etiqueta de plane que marca a qué equipo va un ticket; el tablero pinta la tarjeta con su color
+TEAM_LABEL = "Equipo: {name}"
 
 
 class AdminError(ValueError):
@@ -56,9 +64,25 @@ def saved(service: TicketService) -> dict[str, Any]:
     return found
 
 
+def _read(data: dict[str, Any], section: str) -> Any:
+    for key in PATHS[section]:
+        data = data.get(key) or {}
+    return data or []
+
+
+def _write(data: dict[str, Any], section: str, value: Any) -> None:
+    *parents, last = PATHS[section]
+    for key in parents:
+        # sin formulario en config.yaml, cargar tipos de pedido acá lo prende
+        data[key] = data.get(key) or {}
+        data = data[key]
+    data[last] = value
+
+
 def combine(base: BridgeConfig, changes: dict[str, Any]) -> BridgeConfig:
     data = base.model_dump(mode="json", by_alias=True)
-    data.update(changes)
+    for section, value in changes.items():
+        _write(data, section, value)
     return BridgeConfig.model_validate(data)
 
 
@@ -73,18 +97,71 @@ def load_saved(service: TicketService) -> None:
         logger.warning("Admin changes no longer match config.yaml; using config.yaml alone")
 
 
-def _check_teams(base: BridgeConfig, teams: list[Any], emails: set[str]) -> None:
-    if not isinstance(teams, list):
+def _slug(name: str) -> str:
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-") or "equipo"
+
+
+def _prepare_teams(current: BridgeConfig, teams: Any, emails: set[str]) -> list[dict[str, Any]]:
+    """completa la clave y la etiqueta de cada equipo: los nuevos vienen sin clave y la etiqueta sigue al nombre."""
+    if not isinstance(teams, list) or not all(isinstance(team, dict) for team in teams):
         raise AdminError("Los equipos tienen que ser una lista.")
-    original = [{field: getattr(team, field) for field in TEAM_IDENTITY} for team in base.teams]
-    sent = [{field: team.get(field) for field in TEAM_IDENTITY} for team in teams if isinstance(team, dict)]
-    if sent != original:
-        raise AdminError("Los equipos se crean, renombran o borran en config.yaml (tienen etiquetas en Plane).")
+    before = {team.key: team for team in current.teams}
+    used = {str(team.get("key") or "") for team in teams}
+    prepared = []
     for team in teams:
+        name = str(team.get("name") or "").strip()
+        if not name:
+            raise AdminError("Cada equipo necesita un nombre.")
+        key = str(team.get("key") or "")
+        if not key:
+            key, number = _slug(name), 2
+            while key in used:
+                key, number = f"{_slug(name)}-{number}", number + 1
+            used.add(key)
+        previous = before.get(key)
+        # si el nombre no cambió se deja la etiqueta como está, aunque en config.yaml tenga otro formato
+        label = previous.label if previous and previous.name == name else TEAM_LABEL.format(name=name)
+        prepared.append({**team, "key": key, "name": name, "label": label})
+    labels = [team["label"].lower() for team in prepared]
+    if len(labels) != len(set(labels)):
+        raise AdminError("Hay dos equipos con el mismo nombre.")
+    for team in prepared:
         for member in team.get("members") or []:
             email = str(member.get("email", "")).strip().lower() if isinstance(member, dict) else ""
             if emails and email not in emails:
                 raise AdminError(f"{email or 'Una persona'} no tiene cuenta en Plane.")
+    return prepared
+
+
+def _sync_teams(service: TicketService, before: BridgeConfig, after: BridgeConfig) -> None:
+    """lleva los equipos a plane: renombra o recolorea la etiqueta de los que cambiaron (los tickets que ya la
+    tienen la siguen teniendo), crea la de los nuevos y suma al proyecto a las personas. la de un equipo borrado
+    queda en plane, para no perder a qué equipo fueron los tickets viejos."""
+    project_id = service.context().project_id
+    in_plane = {str(label["name"]).lower(): label for label in service.plane.list_labels(project_id)}
+    old = {team.key: team for team in before.teams}
+    renames = []
+    for team in after.teams:
+        previous = old.get(team.key)
+        if previous is None or (previous.label, previous.color) == (team.label, team.color):
+            continue
+        label = in_plane.get(previous.label.lower())
+        if label is None:
+            continue  # nunca se creó en plane: el bootstrap de abajo la crea con el nombre nuevo
+        taken = in_plane.get(team.label.lower())
+        if taken is not None and taken["id"] != label["id"]:
+            raise AdminError(f'Ya hay una etiqueta "{team.label}" en Plane: elegí otro nombre.')
+        renames.append((str(label["id"]), team))
+    try:
+        for label_id, team in renames:
+            payload = {"name": team.label, "color": team.color, "description": f"Equipo {team.name}"}
+            service.plane.update_label(project_id, label_id, payload)
+        bootstrap(after, service.plane, log=logger.info)
+    except PlaneError as error:
+        raise AdminError("Plane no aceptó el cambio de los equipos. Probá de nuevo en un rato.") from error
+    finally:
+        service.context(refresh=True)
 
 
 def _readable(error: ValidationError) -> str:
@@ -96,26 +173,32 @@ def _readable(error: ValidationError) -> str:
 def save(service: TicketService, section: Section, value: Any, emails: set[str] | None = None) -> BridgeConfig:
     """revisa el cambio con las mismas reglas que config.yaml, lo guarda y lo aplica."""
     if section == "teams":
-        _check_teams(service.file_config, value, emails or set())
+        value = _prepare_teams(service.config, value, emails or set())
     changes = {**saved(service), section: value}
     try:
         config = combine(service.file_config, changes)
     except ValidationError as error:
         raise AdminError(_readable(error)) from error
-    service.store.set(_key(section), json.dumps(config.model_dump(mode="json", by_alias=True)[section]))
+    if section == "teams":
+        _sync_teams(service, service.config, config)
+    service.store.set(_key(section), json.dumps(_read(config.model_dump(mode="json", by_alias=True), section)))
     service.config = config
     return config
 
 
 def reset(service: TicketService, section: Section) -> BridgeConfig:
     """vuelve esa parte a lo que dice config.yaml."""
-    service.store.delete(_key(section))
-    rest = saved(service)
+    rest = {key: value for key, value in saved(service).items() if key != section}
     try:
-        service.config = combine(service.file_config, rest)
+        config = combine(service.file_config, rest)
     except ValidationError:
-        service.config = service.file_config
-    return service.config
+        config = service.file_config
+    if section == "teams":
+        # si se renombró un equipo acá, su etiqueta de plane vuelve al nombre del archivo
+        _sync_teams(service, service.config, config)
+    service.store.delete(_key(section))
+    service.config = config
+    return config
 
 
 def snapshot(service: TicketService) -> dict[str, Any]:
@@ -123,7 +206,7 @@ def snapshot(service: TicketService) -> dict[str, Any]:
     data = config.model_dump(mode="json", by_alias=True)
     changed = saved(service)
     return {
-        "sections": {section: data[section] for section in SECTIONS},
+        "sections": {section: _read(data, section) for section in SECTIONS},
         "changed": [section for section in SECTIONS if section in changed],
         "options": {
             "teams": [{"value": t.key, "label": t.name} for t in config.teams],
@@ -191,7 +274,10 @@ def router(get_service: Callable[[], TicketService], settings: Settings) -> APIR
     @routes.delete("/admin/datos/{section}")
     def undo(request: Request, section: Section) -> dict[str, Any]:
         service = guard(request)
-        reset(service, section)
+        try:
+            reset(service, section)
+        except AdminError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
         return snapshot(service)
 
     return routes

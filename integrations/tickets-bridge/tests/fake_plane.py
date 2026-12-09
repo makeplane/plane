@@ -135,6 +135,10 @@ class FakePlane:
         if kind == "labels":
             if method == "GET":
                 return self._paginate(request, self.labels[pid])
+            if method == "PATCH":
+                label = next(label for label in self.labels[pid] if label["id"] == obj_id)
+                label.update(body)
+                return httpx.Response(200, json=label)
             label = {"id": str(uuid.uuid4()), **body}
             self.labels[pid].append(label)
             return httpx.Response(201, json=label)
