@@ -343,8 +343,9 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
             return {"comment_id": entity_id}
         return {}
 
-    def asset_delete(self, asset_id):
-        asset = FileAsset.objects.filter(id=asset_id).first()
+    def asset_delete(self, asset_id, workspace_id, entity_type):
+        # Scope to the entity's workspace and type, so a stale or tampered id can't delete another asset
+        asset = FileAsset.objects.filter(id=asset_id, workspace_id=workspace_id, entity_type=entity_type).first()
         # Check if the asset exists
         if asset is None:
             return
@@ -362,7 +363,7 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
                 return
             # Delete the previous logo
             if workspace.logo_asset_id:
-                self.asset_delete(workspace.logo_asset_id)
+                self.asset_delete(workspace.logo_asset_id, workspace.id, entity_type)
             # Save the new logo
             workspace.logo = ""
             workspace.logo_asset_id = asset_id
@@ -384,7 +385,7 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
                 return
             # Delete the previous cover image
             if project.cover_image_asset_id:
-                self.asset_delete(project.cover_image_asset_id)
+                self.asset_delete(project.cover_image_asset_id, project.workspace_id, entity_type)
             # Save the new cover image
             project.cover_image = ""
             project.cover_image_asset_id = asset_id
