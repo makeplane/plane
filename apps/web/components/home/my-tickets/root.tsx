@@ -91,7 +91,7 @@ export const MyTickets = observer(function MyTickets(props: Props) {
     });
 
   return (
-    <section className="pt-6">
+    <section data-tour="mis-tickets" className="pt-6">
       <ActivityTabs<TView>
         tabs={[
           { key: "assigned", label: t("notification.filter.assigned") },

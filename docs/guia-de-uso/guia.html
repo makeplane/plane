@@ -1,0 +1,1092 @@
+<!doctype html>
+<!--
+  guía de uso del sistema de tickets. se pasa a pdf con generar.sh y queda en apps/web/public/guia-de-uso.pdf,
+  que es lo que abre ayuda > documentación. si cambia cómo se hace algo, se cambia acá y se vuelve a generar
+-->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Guía de uso · Tickets de Tienda Negocio</title>
+    <style>
+      /* la marca de tienda negocio: el logo de la web, inter y ibm plex mono (las mismas fuentes del sistema) y el violeta del cohete */
+      @font-face {
+        font-family: "Inter";
+        src: url("fuentes/inter-400.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("fuentes/inter-600.woff2") format("woff2");
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("fuentes/inter-700.woff2") format("woff2");
+        font-weight: 700;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("fuentes/inter-800.woff2") format("woff2");
+        font-weight: 800;
+      }
+
+      @font-face {
+        font-family: "Plex Mono";
+        src: url("fuentes/plex-mono-400.woff2") format("woff2");
+        font-weight: 400;
+      }
+
+      @font-face {
+        font-family: "Plex Mono";
+        src: url("fuentes/plex-mono-600.woff2") format("woff2");
+        font-weight: 600;
+      }
+
+      @page {
+        size: A4;
+        margin: 16mm 16mm 18mm;
+        @bottom-left {
+          content: "Tienda Negocio  ·  Guía de uso de tickets";
+          font: 600 7.5pt "Inter", sans-serif;
+          color: #8a87a3;
+        }
+        @bottom-right {
+          content: counter(page);
+          font: 800 8pt "Inter", sans-serif;
+          color: #301ca3;
+        }
+      }
+
+      @page :first {
+        margin: 0;
+        @bottom-left {
+          content: none;
+        }
+        @bottom-right {
+          content: none;
+        }
+      }
+
+      :root {
+        --tinta: #14121f;
+        --suave: #5f5c75;
+        --linea: #e6e4f0;
+        --violeta: #301ca3;
+        --violeta-claro: #eeecfb;
+        --telegram: #229ed9;
+        --naranja: #f26b1d;
+        --verde: #1f9d55;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        font: 9.8pt/1.55 "Inter", sans-serif;
+        color: var(--tinta);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-feature-settings: "cv11", "ss01";
+      }
+
+      body {
+        margin: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+
+      h2 {
+        font-size: 20pt;
+        margin: 0 0 5mm;
+        display: flex;
+        align-items: center;
+        gap: 3.5mm;
+      }
+
+      /* el número de cada capítulo va en el cuadrado redondeado del isotipo */
+      h2 .n {
+        display: grid;
+        place-items: center;
+        width: 10mm;
+        height: 10mm;
+        border-radius: 2.6mm;
+        background: var(--violeta);
+        color: #fff;
+        font-size: 11pt;
+        letter-spacing: 0;
+        flex: none;
+      }
+
+      h3 {
+        font-size: 11.5pt;
+        margin: 6mm 0 2mm;
+        color: var(--violeta);
+      }
+
+      p {
+        margin: 0 0 2.6mm;
+      }
+
+      ul,
+      ol {
+        margin: 0 0 3mm;
+        padding-left: 5mm;
+      }
+
+      li {
+        margin-bottom: 1.2mm;
+      }
+
+      li::marker {
+        color: var(--violeta);
+      }
+
+      b,
+      strong {
+        font-weight: 700;
+      }
+
+      code,
+      kbd {
+        font: 600 8.8pt "Plex Mono", monospace;
+        background: var(--violeta-claro);
+        color: var(--violeta);
+        border-radius: 1.2mm;
+        padding: 0.2mm 1.3mm;
+        white-space: nowrap;
+      }
+
+      kbd {
+        background: #fff;
+        color: var(--tinta);
+        border: 1px solid #cfcbe3;
+        border-bottom-width: 2px;
+      }
+
+      .ruta {
+        font-weight: 700;
+        color: var(--violeta);
+      }
+
+      section {
+        break-before: page;
+      }
+
+      .seccion-corta {
+        break-before: auto;
+        margin-top: 10mm;
+      }
+
+      /* tapa: blanca con el logo arriba y una franja violeta abajo, como la pantalla de entrada */
+      .tapa {
+        height: 297mm;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .tapa .arriba {
+        flex: 1;
+        padding: 22mm 20mm 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .tapa .logo {
+        height: 15mm;
+        width: auto;
+        align-self: flex-start;
+      }
+
+      .tapa h1 {
+        font-size: 46pt;
+        letter-spacing: -0.035em;
+        line-height: 1.02;
+        max-width: 160mm;
+      }
+
+      .tapa h1 span {
+        color: var(--violeta);
+      }
+
+      .tapa .bajada {
+        font-size: 13pt;
+        color: var(--suave);
+        max-width: 140mm;
+        margin: 7mm 0 16mm;
+      }
+
+      .tapa .abajo {
+        background: var(--violeta);
+        color: #fff;
+        padding: 12mm 20mm 14mm;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8mm;
+      }
+
+      .tapa .abajo b {
+        display: block;
+        font-size: 11pt;
+        font-weight: 800;
+        margin-bottom: 1.5mm;
+      }
+
+      .tapa .abajo p {
+        font-size: 9pt;
+        color: #d9d4ff;
+        margin: 0;
+      }
+
+      /* índice */
+      .indice {
+        columns: 2;
+        column-gap: 10mm;
+        list-style: none;
+        padding: 0;
+        counter-reset: i;
+      }
+
+      .indice li {
+        counter-increment: i;
+        break-inside: avoid;
+        padding: 2mm 0;
+        border-bottom: 1px solid var(--linea);
+        font-weight: 600;
+      }
+
+      .indice li::before {
+        content: counter(i, decimal-leading-zero);
+        font: 800 9pt "Inter", sans-serif;
+        color: var(--violeta);
+        margin-right: 3mm;
+      }
+
+      /* pasos numerados */
+      .pasos {
+        list-style: none;
+        padding: 0;
+        counter-reset: p;
+      }
+
+      .pasos > li {
+        counter-increment: p;
+        position: relative;
+        padding-left: 9mm;
+        margin-bottom: 2.4mm;
+      }
+
+      .pasos > li::before {
+        content: counter(p);
+        position: absolute;
+        left: 0;
+        top: 0.1mm;
+        width: 5.6mm;
+        height: 5.6mm;
+        border-radius: 1.6mm;
+        background: var(--violeta);
+        color: #fff;
+        font: 800 8.5pt/5.6mm "Inter", sans-serif;
+        text-align: center;
+      }
+
+      /* las tres puertas: plane, telegram y enlace rápido */
+      .puertas {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3mm;
+        margin: 3mm 0 4mm;
+      }
+
+      .puerta {
+        border-radius: 3mm;
+        padding: 3.4mm 3.6mm;
+        background: color-mix(in srgb, var(--c, var(--violeta)) 7%, #fff);
+        break-inside: avoid;
+      }
+
+      .puerta h4 {
+        margin: 0 0 1.8mm;
+        font-size: 10.5pt;
+        font-weight: 800;
+        color: var(--c, var(--violeta));
+      }
+
+      .puerta p,
+      .puerta li {
+        font-size: 9pt;
+      }
+
+      .puerta ol,
+      .puerta ul {
+        padding-left: 4mm;
+        margin: 0;
+      }
+
+      .plane {
+        --c: #301ca3;
+      }
+
+      .telegram {
+        --c: #1b86bb;
+      }
+
+      .enlace {
+        --c: #d9570f;
+      }
+
+      /* tablas */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 2mm 0 4mm;
+        font-size: 9pt;
+        break-inside: avoid;
+      }
+
+      th {
+        text-align: left;
+        font-weight: 800;
+        color: #fff;
+        background: var(--violeta);
+      }
+
+      th:first-child {
+        border-radius: 2mm 0 0 0;
+      }
+
+      th:last-child {
+        border-radius: 0 2mm 0 0;
+      }
+
+      th,
+      td {
+        padding: 1.9mm 2.6mm;
+        vertical-align: top;
+      }
+
+      td {
+        border-bottom: 1px solid var(--linea);
+      }
+
+      tr:nth-child(odd) td {
+        background: #faf9fe;
+      }
+
+      /* notas */
+      .nota {
+        background: #fff3ea;
+        padding: 3mm 4mm;
+        border-radius: 3mm;
+        margin: 3mm 0;
+        break-inside: avoid;
+      }
+
+      .nota.ok {
+        background: #e9f8ef;
+      }
+
+      .nota b:first-child {
+        display: block;
+        margin-bottom: 0.6mm;
+        font-weight: 800;
+      }
+
+      /* el camino de un ticket */
+      .camino {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 2.4mm;
+        margin: 4mm 0 5mm;
+        counter-reset: c;
+      }
+
+      .camino div {
+        counter-increment: c;
+        border-radius: 3mm;
+        padding: 3mm;
+        font-size: 8.8pt;
+        background: var(--violeta-claro);
+      }
+
+      .camino div::before {
+        content: counter(c);
+        display: grid;
+        place-items: center;
+        width: 6mm;
+        height: 6mm;
+        border-radius: 1.6mm;
+        background: var(--violeta);
+        color: #fff;
+        font-weight: 800;
+        margin-bottom: 2mm;
+      }
+
+      .camino div b {
+        display: block;
+        font-weight: 800;
+        font-size: 10pt;
+        margin-bottom: 0.8mm;
+      }
+
+      .chips span {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 0.5mm 2.6mm;
+        margin: 0 1mm 1mm 0;
+        font-size: 8.6pt;
+        font-weight: 700;
+        background: var(--violeta-claro);
+        color: var(--violeta);
+      }
+
+      .dos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6mm;
+      }
+
+      .pie {
+        color: var(--suave);
+        font-size: 8.6pt;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="tapa">
+      <div class="arriba">
+        <img class="logo" src="logo.svg" alt="Tienda Negocio" />
+        <div>
+          <h1>Cómo se usa el sistema de <span>tickets</span></h1>
+          <p class="bajada">
+            Pedir algo, ordenarlo, asignarlo, comentarlo y resolverlo: desde Plane, desde Telegram o desde el enlace
+            rápido. Con la IA como ayuda.
+          </p>
+        </div>
+      </div>
+      <div class="abajo">
+        <div>
+          <b>¿Apurado?</b>
+          <p>La página 2 tiene el camino completo de un ticket en un minuto.</p>
+        </div>
+        <div>
+          <b>Paso a paso en pantalla</b>
+          <p>En la web, Ayuda → Tutorial te muestra cada parte de lo que estás viendo.</p>
+        </div>
+        <div>
+          <b>¿Algo no anda?</b>
+          <p>Hacé un ticket de tipo Error, con qué pasó y una captura.</p>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h2><span class="n">00</span>En un minuto</h2>
+      <p>Cada pedido es un <b>ticket</b>. Todos viven en Plane, en el proyecto <b>Tickets</b>, y recorren este camino:</p>
+      <div class="camino">
+        <div><b>Alguien pide</b>Desde Plane, Telegram o el enlace rápido.</div>
+        <div><b>Se ordena solo</b>Le pone equipo, tipo, prioridad, tiempo y dificultad.</div>
+        <div><b>Se asigna</b>Al que mejor sabe y menos tickets tiene.</div>
+        <div><b>Se trabaja</b>Comentarios, fotos, la IA si hace falta.</div>
+        <div><b>Se cierra</b>Quien lo pidió confirma si quedó bien.</div>
+      </div>
+      <p>Hay tres lugares para hacer casi todo. Usá el que te quede más cómodo; todos terminan en el mismo ticket.</p>
+      <div class="puertas">
+        <div class="puerta plane">
+          <h4>Plane (la web)</h4>
+          <p>Donde se ve y se trabaja todo: el tablero, los filtros, los comentarios, los archivos y la IA.</p>
+        </div>
+        <div class="puerta telegram">
+          <h4>Telegram</h4>
+          <p>
+            El bot te avisa lo tuyo y te deja tomar, terminar, comentar y crear tickets sin abrir la compu.
+          </p>
+        </div>
+        <div class="puerta enlace">
+          <h4>Enlace rápido</h4>
+          <p>Una página simple para pedir algo sin entrar a Plane. Ideal para quien solo pide y no resuelve.</p>
+        </div>
+      </div>
+
+      <h3>Qué hay en esta guía</h3>
+      <ol class="indice">
+        <li>Crear un ticket</li>
+        <li>Lo que se completa solo</li>
+        <li>Cómo se asigna</li>
+        <li>Cómo funcionan las reglas</li>
+        <li>Ver y ordenar los tickets</li>
+        <li>Asignar y reasignar a mano</li>
+        <li>Comentar</li>
+        <li>Fotos, videos y archivos</li>
+        <li>Telegram en detalle</li>
+        <li>El enlace rápido</li>
+        <li>Pedirle a la IA (OpenCode)</li>
+        <li>Personalizar tu pantalla</li>
+        <li>Dónde buscar ayuda</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2><span class="n">01</span>Crear un ticket</h2>
+      <p>Escribí qué pasa como se lo contarías a alguien: “el cliente 123 no puede pagar con tarjeta”. Con eso alcanza.</p>
+      <div class="puertas">
+        <div class="puerta plane">
+          <h4>Desde Plane</h4>
+          <ol>
+            <li>Entrá al proyecto <b>Tickets</b>.</li>
+            <li>Tocá <span class="ruta">Nuevo ticket</span>, arriba a la derecha, o apretá <kbd>C</kbd>.</li>
+            <li>Escribí el título y, si querés, el detalle, fotos o archivos.</li>
+            <li><b>Crear</b>.</li>
+          </ol>
+          <p style="margin-top: 2mm">
+            En el tablero también podés usar el <b>+</b> al pie de una columna: el ticket nace en ese estado.
+          </p>
+        </div>
+        <div class="puerta telegram">
+          <h4>Desde Telegram</h4>
+          <ol>
+            <li>Escribile al bot por privado.</li>
+            <li>El <b>primer renglón</b> es el título; el resto, el detalle.</li>
+            <li>Podés mandar fotos o archivos con el texto o antes.</li>
+            <li>El bot te pregunta antes de crearlo: confirmá.</li>
+          </ol>
+        </div>
+        <div class="puerta enlace">
+          <h4>Desde el enlace rápido</h4>
+          <ol>
+            <li>Abrilo (ver capítulo 10).</li>
+            <li>Elegí qué tipo de pedido es y respondé las preguntas.</li>
+            <li>Sumá capturas: hasta 5 archivos o <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+            <li><b>Enviar</b>.</li>
+          </ol>
+        </div>
+      </div>
+      <h3>Antes de crearlo, el sistema te ayuda</h3>
+      <ul>
+        <li>
+          <b>¿No es este?</b> Si ya hay un ticket abierto que se parece, te lo muestra con un botón para
+          <b>sumarte</b>. Así no hay dos tickets del mismo problema y te enterás cuando se resuelve.
+        </li>
+        <li>
+          <b>¿Probaste esto?</b> Si el equipo escribió una guía para ese problema, o hay un caso parecido ya resuelto,
+          te muestra los pasos. Si con eso se arregló, tocá <b>Se resolvió, no crear nada</b>.
+        </li>
+      </ul>
+      <div class="nota ok">
+        <b>Un buen ticket</b>
+        Qué pasa, a quién (cliente, sucursal, pedido) y desde cuándo. Una captura vale más que tres párrafos.
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">02</span>Lo que se completa solo</h2>
+      <p>
+        Apenas se crea un ticket, el sistema lo lee y le pone estas <b>etiquetas</b>. Después deja un comentario
+        explicando por qué decidió eso.
+      </p>
+      <table>
+        <tr>
+          <th style="width: 24%">Dato</th>
+          <th>Qué es</th>
+          <th style="width: 30%">Ejemplo</th>
+        </tr>
+        <tr>
+          <td><b>Equipo</b></td>
+          <td>Quién se encarga. También le da el color a la tarjeta.</td>
+          <td><code>Equipo: Desarrollo</code></td>
+        </tr>
+        <tr>
+          <td><b>Tipo</b></td>
+          <td>Qué clase de pedido es.</td>
+          <td><code>Tipo: Error</code></td>
+        </tr>
+        <tr>
+          <td><b>Prioridad</b></td>
+          <td>Qué tan urgente es. Los urgentes van arriba.</td>
+          <td>Alta</td>
+        </tr>
+        <tr>
+          <td><b>Tiempo</b></td>
+          <td>Cuánto debería llevar, más o menos.</td>
+          <td><code>Tiempo: 1 día</code></td>
+        </tr>
+        <tr>
+          <td><b>Dificultad</b></td>
+          <td>Del 1 (fácil) al 5 (difícil). Sirve para no darle algo muy difícil a quien recién empieza.</td>
+          <td><code>Dificultad: 3</code></td>
+        </tr>
+        <tr>
+          <td><b>Habilidades</b></td>
+          <td>Lo que hay que saber para resolverlo. Decide a quién se le da.</td>
+          <td>frontend</td>
+        </tr>
+      </table>
+      <p>Además, mientras el ticket está abierto, pueden aparecer estas <b>etiquetas de aviso</b>:</p>
+      <p class="chips">
+        <span>Sin atender</span><span>Faltan datos</span><span>Trabado</span><span>Esperando al cliente</span>
+      </p>
+      <ul>
+        <li><b>Sin atender:</b> nadie lo empezó a tiempo. Le avisa al responsable y, si sigue igual, a todo el equipo.</li>
+        <li><b>Faltan datos:</b> llegó un error con poca información; el sistema pregunta lo que falta.</li>
+        <li><b>Trabado:</b> el responsable avisó que se trabó. Se va sola cuando alguien contesta o lo toma.</li>
+        <li><b>Esperando al cliente:</b> se frenan las alertas mientras se espera una respuesta de afuera.</li>
+      </ul>
+      <div class="nota">
+        <b>Lo que elegís a mano se respeta</b>
+        Si al crear el ticket ya pusiste equipo, tiempo, dificultad o responsable, el sistema no lo cambia. Y si
+        después corregís lo que puso, toma nota: cuando ve dos correcciones parecidas, propone una regla nueva.
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">03</span>Cómo se asigna</h2>
+      <p>Dentro del equipo que eligió, el sistema busca a la persona así:</p>
+      <ol class="pasos">
+        <li><b>Saca</b> a quien ya tiene demasiados tickets abiertos (cada uno tiene su máximo).</li>
+        <li><b>Saca</b> a quien no recibe tickets tan difíciles (cada uno tiene su dificultad máxima).</li>
+        <li><b>Saca</b> a quien avisó que no está: vacaciones o ausencias (ver Telegram, <code>/ausente</code>).</li>
+        <li>De los que quedan, <b>gana</b> quien tenga más de las habilidades que pide el ticket.</li>
+        <li>Si empatan, <b>gana</b> quien tenga menos tickets abiertos.</li>
+      </ol>
+      <p>
+        Si no queda nadie, el ticket queda <b>sin asignar</b> y el comentario lo avisa. En el Inicio aparece en el
+        cuadro <b>Sin asignar</b>, para que alguien lo tome.
+      </p>
+      <h3>A quién le avisa</h3>
+      <table>
+        <tr>
+          <th>Pasa esto…</th>
+          <th>Le llega a…</th>
+        </tr>
+        <tr>
+          <td>Entra un ticket nuevo</td>
+          <td>El responsable (si es urgente, también al chat general)</td>
+        </tr>
+        <tr>
+          <td>Le pasan el ticket a otra persona</td>
+          <td>La persona nueva</td>
+        </tr>
+        <tr>
+          <td>Alguien comenta</td>
+          <td>El responsable, quien lo pidió y los mencionados con @</td>
+        </tr>
+        <tr>
+          <td>Nadie lo empezó</td>
+          <td>El responsable</td>
+        </tr>
+        <tr>
+          <td>Se resuelve</td>
+          <td>Quien lo pidió, con la pregunta “¿quedó resuelto?”</td>
+        </tr>
+        <tr>
+          <td>Todas las mañanas</td>
+          <td>Cada persona recibe sus tickets de hoy y por cuál empezar</td>
+        </tr>
+      </table>
+    </section>
+
+    <section>
+      <h2><span class="n">04</span>Cómo funcionan las reglas</h2>
+      <p>
+        Las reglas son listas de <b>palabras</b>. Si el ticket dice esa palabra, la regla “vota”. Por ejemplo:
+        “página” vota por Desarrollo, “cliente” por Atención y “no funciona” dice que es un Error de prioridad Alta.
+      </p>
+      <p>Ejemplo con el ticket <b>“el cliente 123 no le funciona la página”</b>:</p>
+      <table>
+        <tr>
+          <th style="width: 18%">Dato</th>
+          <th style="width: 38%">Cómo se decide</th>
+          <th>En el ejemplo</th>
+        </tr>
+        <tr>
+          <td>Equipo</td>
+          <td>Cada palabra es un voto. Si empatan, gana la regla de más arriba.</td>
+          <td>“página” → Desarrollo; “cliente” → Atención. Empate: gana Desarrollo.</td>
+        </tr>
+        <tr>
+          <td>Tipo</td>
+          <td>Igual que el equipo.</td>
+          <td>“no funciona” → Error</td>
+        </tr>
+        <tr>
+          <td>Prioridad</td>
+          <td>La más alta entre las reglas que coinciden.</td>
+          <td>“no funciona” → Alta</td>
+        </tr>
+        <tr>
+          <td>Tiempo</td>
+          <td>El más largo. Si ninguna dice, el habitual del tipo.</td>
+          <td>El de Error: 1 día</td>
+        </tr>
+        <tr>
+          <td>Dificultad</td>
+          <td>La más alta. Si ninguna dice, la habitual del tipo.</td>
+          <td>La de Error: 3</td>
+        </tr>
+        <tr>
+          <td>Habilidades</td>
+          <td>Se suman las de todas las reglas.</td>
+          <td>“página” → frontend</td>
+        </tr>
+      </table>
+      <ul>
+        <li>No importan mayúsculas, tildes ni plurales: “Página” y “paginas” cuentan igual.</li>
+        <li>“no funciona” también encuentra “no le funciona”.</li>
+        <li>Una frase tapa a las palabras que tiene adentro: “no es urgente” <b>no</b> cuenta como “urgente”.</li>
+        <li>Si nada define la prioridad y el ticket es fácil y corto, pasa a Alta para sacarlo rápido.</li>
+        <li>Si está prendida la IA, lee el ticket después de las reglas y puede corregirlas.</li>
+      </ul>
+      <h3>Dónde se cambian</h3>
+      <p>
+        Quien administra entra a <code>http://&lt;servidor&gt;:8090/admin</code> con la contraseña de administración.
+        Ahí se cambian las reglas, los equipos (con sus personas, habilidades y máximos), las guías, las respuestas
+        rápidas y los tipos de pedido del enlace rápido. Se aplica en el momento, sin reiniciar nada.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="n">05</span>Ver y ordenar los tickets</h2>
+      <h3>Las vistas</h3>
+      <p>
+        Arriba a la derecha del proyecto están los íconos de vista. Es la misma información, mostrada de otra forma:
+      </p>
+      <table>
+        <tr>
+          <th style="width: 22%">Vista</th>
+          <th>Para qué sirve</th>
+        </tr>
+        <tr>
+          <td><b>Lista</b></td>
+          <td>Muchos tickets de un vistazo, uno por renglón.</td>
+        </tr>
+        <tr>
+          <td><b>Tablero</b></td>
+          <td>Una columna por estado. <b>Arrastrar una tarjeta a otra columna le cambia el estado.</b></td>
+        </tr>
+        <tr>
+          <td><b>Calendario</b></td>
+          <td>Los tickets en su fecha límite.</td>
+        </tr>
+        <tr>
+          <td><b>Tabla</b></td>
+          <td>Como una planilla: editás cada dato en su celda.</td>
+        </tr>
+        <tr>
+          <td><b>Línea de tiempo</b></td>
+          <td>Cuándo empieza y termina cada uno.</td>
+        </tr>
+      </table>
+      <h3>Ordenar y filtrar</h3>
+      <ul>
+        <li>
+          <b>Orden:</b> los urgentes van arriba solos. Para otro orden: <span class="ruta">Mostrar → Ordenar por</span>.
+          Lo que elijas queda guardado para vos.
+        </li>
+        <li>
+          <b>Filtros:</b> el ícono de embudo. Por ejemplo, la etiqueta <code>Equipo: Desarrollo</code> para ver solo lo de
+          tu equipo. Guardalo como <b>vista</b> y lo tenés a un clic.
+        </li>
+        <li><b>Agrupar:</b> en <span class="ruta">Mostrar</span> podés agrupar por responsable, prioridad o etiqueta.</li>
+      </ul>
+      <h3>Qué te dice cada tarjeta</h3>
+      <ul>
+        <li><b>El color</b> es el del equipo. Se cambia editando el color de la etiqueta del equipo.</li>
+        <li>
+          <b>Tiempo límite:</b> cuánto le queda según la prioridad. <b>Naranja</b> si queda poco,
+          <b>rojo</b> si se pasó.
+        </li>
+        <li><b>Apagada:</b> lleva días sin ningún cambio; dice hace cuánto.</li>
+      </ul>
+      <h3>Tus tickets</h3>
+      <p>
+        En el <b>Inicio</b>, el cuadro <b>Mis tickets</b> tiene lo que tenés asignado. También está
+        <span class="ruta">Tu trabajo</span> en la barra de la izquierda, con lo asignado, lo que creaste y lo que seguís.
+      </p>
+      <h3>Varios a la vez</h3>
+      <p>
+        Marcá un ticket (el cuadrito al pasar el mouse, o clic derecho → <b>Seleccionar</b>) y tocá otras tarjetas para
+        sumar. Abajo aparece una barra para cambiarles el estado, la prioridad o el responsable a todos juntos.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="n">06</span>Asignar y reasignar a mano</h2>
+      <div class="puertas">
+        <div class="puerta plane">
+          <h4>En Plane</h4>
+          <ul>
+            <li>En la tarjeta o el renglón: tocá el avatar del responsable y elegí a otra persona.</li>
+            <li>Dentro del ticket: <b>Responsables</b>, en la columna de la derecha.</li>
+            <li>Para tomarlo vos, elegite a vos.</li>
+          </ul>
+        </div>
+        <div class="puerta telegram">
+          <h4>En Telegram</h4>
+          <ul>
+            <li><b>Lo tomo</b>: te lo asigna y lo pasa a en curso.</li>
+            <li><b>Terminado</b>: lo cierra.</li>
+            <li><b>Me trabé</b>: pide ayuda o datos.</li>
+          </ul>
+        </div>
+        <div class="puerta enlace">
+          <h4>Ausencias</h4>
+          <ul>
+            <li><code>/ausente 10/12 al 20/12</code></li>
+            <li><code>/ausente mañana</code></li>
+            <li><code>/volvi</code> lo borra.</li>
+          </ul>
+          <p style="margin-top: 1.4mm">Esos días no te llegan tickets nuevos.</p>
+        </div>
+      </div>
+      <p>
+        Cuando le pasás un ticket a otra persona, le llega el aviso. El sistema no lo vuelve a asignar solo: lo que
+        decidís a mano manda.
+      </p>
+
+      <div class="seccion-corta">
+        <h2><span class="n">07</span>Comentar</h2>
+        <ul>
+          <li>
+            <b>En Plane:</b> abrí el ticket y escribí en el cuadro de abajo. Con <code>@</code> nombrás a alguien y le
+            llega el aviso.
+          </li>
+          <li>
+            <b>Respuestas rápidas:</b> arriba del cuadro hay un botón con textos ya armados (“Lo estoy viendo”, “Pedir una
+            captura”, “Ya está resuelto”). El nombre de quien lo pidió se completa solo.
+          </li>
+          <li>
+            <b>En Telegram:</b> deslizá el aviso de un ticket para responderlo. Tu texto queda como comentario, con tu
+            nombre.
+          </li>
+          <li>
+            <b>Cuando lo resolvés:</b> contá cómo en un comentario que empiece con <code>Solución:</code>. Así le aparece a
+            quien tenga un problema parecido, y la IA lo usa de ejemplo.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">08</span>Fotos, videos y archivos</h2>
+      <p>Se pueden sumar desde los tres lugares. Todo queda adjunto en el mismo ticket.</p>
+      <div class="puertas">
+        <div class="puerta plane">
+          <h4>Plane</h4>
+          <ul>
+            <li>Arrastrá el archivo al ticket o usá <b>Adjuntos</b>.</li>
+            <li>En la descripción o en un comentario: pegá una captura con <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+            <li>Hasta <b>5 MB</b> por archivo.</li>
+          </ul>
+        </div>
+        <div class="puerta telegram">
+          <h4>Telegram</h4>
+          <ul>
+            <li>Mandá la foto o el archivo junto con el texto, antes, o respondiendo el aviso.</li>
+            <li>Hasta <b>5 MB</b> cada uno.</li>
+          </ul>
+        </div>
+        <div class="puerta enlace">
+          <h4>Enlace rápido</h4>
+          <ul>
+            <li>Hasta <b>5 archivos</b> de 5 MB.</li>
+            <li>Pegá capturas con <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="nota">
+        <b>Videos largos</b>
+        Un video de pocos segundos entra. Si pesa más de 5 MB, subilo a Drive o similar y pegá el link en el ticket
+        (en Plane: <b>Links</b>, o en un comentario).
+      </div>
+      <h3>Portada de la tarjeta</h3>
+      <p>
+        Una imagen adjunta puede ser la portada de la tarjeta en el tablero:
+        <span class="ruta">⋯ de la tarjeta → Cambiar portada</span>, y elegí la imagen, o subí una nueva desde ahí.
+      </p>
+
+      </section>
+
+    <section>
+      <div>
+        <h2><span class="n">09</span>Telegram en detalle</h2>
+        <h3>Conectarte</h3>
+        <ol class="pasos">
+          <li>Buscá el bot de la empresa en Telegram y tocá <b>Iniciar</b>.</li>
+          <li>Te contesta con un número. Pasáselo a quien administra el sistema.</li>
+          <li>Listo: desde ahí te llegan solo tus tickets, por privado.</li>
+        </ol>
+        <h3>Lo que podés hacer</h3>
+        <table>
+          <tr>
+            <th style="width: 30%">Botón o comando</th>
+            <th>Qué hace</th>
+          </tr>
+          <tr>
+            <td><b>Lo tomo</b></td>
+            <td>Te lo asigna y lo pasa a en curso.</td>
+          </tr>
+          <tr>
+            <td><b>Terminado</b></td>
+            <td>Lo pasa a terminado. Quien lo pidió recibe “¿quedó resuelto?”.</td>
+          </tr>
+          <tr>
+            <td><b>Me trabé</b></td>
+            <td>Pregunta si falta un dato (le avisa a quien lo pidió) o si necesitás ayuda (le avisa al equipo).</td>
+          </tr>
+          <tr>
+            <td><b>Sigue igual</b></td>
+            <td>Si te preguntan “¿quedó resuelto?” y no, lo reabre y le avisa al responsable.</td>
+          </tr>
+          <tr>
+            <td><code>/mispedidos</code></td>
+            <td>Cómo van los pedidos que hiciste.</td>
+          </tr>
+          <tr>
+            <td><code>/ausente</code> · <code>/volvi</code></td>
+            <td>Avisar que no vas a estar, y borrarlo.</td>
+          </tr>
+          <tr>
+            <td><code>/ayuda</code></td>
+            <td>La lista de todo esto.</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">10</span>El enlace rápido</h2>
+      <p>
+        Es una página aparte, simple, para pedir algo sin saber usar Plane. Sirve para cualquiera de la empresa: no
+        hace falta cuenta.
+      </p>
+      <h3>Cómo llegar</h3>
+      <ul>
+        <li>En el <b>Inicio</b> de Plane: <span class="ruta">Accesos rápidos → Hacer un pedido</span>.</li>
+        <li>En el cuadro <b>Mis tickets</b> del Inicio: el botón <b>Hacer un pedido</b>.</li>
+        <li>Directo: <code>http://&lt;servidor&gt;:8090/</code>. Guardalo en favoritos o mandalo por WhatsApp a quien lo necesite.</li>
+      </ul>
+      <h3>Las otras páginas</h3>
+      <table>
+        <tr>
+          <th style="width: 30%">Página</th>
+          <th>Qué tiene</th>
+        </tr>
+        <tr>
+          <td><code>/mispedidos</code></td>
+          <td>Cómo van tus pedidos y quién los tiene. También en el Inicio, cuadro <b>Mis pedidos</b>.</td>
+        </tr>
+        <tr>
+          <td><code>/ayuda</code></td>
+          <td>Las guías del equipo y cómo se resolvieron otros casos, con buscador.</td>
+        </tr>
+        <tr>
+          <td><code>/numeros</code></td>
+          <td>Cuántos entraron y se resolvieron por semana, área y tipo, y cuántos quedaron conformes.</td>
+        </tr>
+      </table>
+
+      </section>
+
+    <section>
+      <div>
+        <h2><span class="n">11</span>Pedirle a la IA (OpenCode)</h2>
+        <h3>En la web: «Pedir solución»</h3>
+        <ol class="pasos">
+          <li>Abrí el ticket.</li>
+          <li>Abajo, arriba del cuadro de comentarios, tocá <b>Pedir solución</b>.</li>
+          <li>
+            La IA lee el ticket, sus comentarios, los casos parecidos ya resueltos y el código del sistema. Tarda uno o dos
+            minutos; podés seguir con otra cosa.
+          </li>
+          <li>
+            Deja un comentario <b>💡 Solución sugerida</b> con por dónde viene el problema y qué probar. Es una propuesta:
+            revisala antes de hacer cambios.
+          </li>
+        </ol>
+        <p class="pie">Hay un máximo de pedidos por día para toda la empresa.</p>
+        <h3>En la terminal, para quien programa</h3>
+        <p>
+          OpenCode lee los tickets y el código a la vez. Se instala una vez por compu, con tu propio token de Plane:
+        </p>
+        <p><code>./integrations/opencode/instalar.sh http://&lt;servidor&gt;</code></p>
+        <ul>
+          <li><b>Solo lectura</b> (el modo normal): busca y lee tickets, sin cambiar nada.</li>
+          <li>
+            <b>Escritura</b> (agregá <code>--escritura</code>): además crea tickets, comenta, cambia el estado, la
+            prioridad o el responsable. Antes de cada cambio te dice qué va a hacer y espera tu sí. Borrar y archivar
+            quedan bloqueados.
+          </li>
+        </ul>
+        <p>Ejemplos: “¿qué tickets urgentes hay abiertos?”, “leé el TCK-32 y decime dónde puede estar el error”.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2><span class="n">12</span>Personalizar tu pantalla</h2>
+      <div class="dos">
+        <div>
+          <h3>Fondo de pantalla</h3>
+          <p>
+            <span class="ruta">Tu foto (abajo a la izquierda) → Fondo de pantalla</span>. Un color, un degradé o una
+            foto tuya, por ejemplo de tu familia. Solo lo ves vos.
+          </p>
+          <h3>Portadas de las tarjetas</h3>
+          <p>
+            <span class="ruta">⋯ de la tarjeta → Cambiar portada</span>. Un color, un degradé o una imagen del ticket.
+            La ve todo el equipo.
+          </p>
+        </div>
+        <div>
+          <h3>El Inicio</h3>
+          <p>
+            Los cuadros del Inicio se pueden <b>arrastrar</b> para cambiarlos de lugar y <b>ocultar</b> los que no uses.
+            Abajo, “Mostrar widgets ocultos” los trae de vuelta.
+          </p>
+          <h3>Claro u oscuro</h3>
+          <p>En la configuración de tu perfil, <b>Preferencias → Tema</b>.</p>
+        </div>
+      </div>
+
+      <div class="seccion-corta">
+        <h2><span class="n">13</span>Dónde buscar ayuda</h2>
+        <table>
+          <tr>
+            <th style="width: 34%">En el botón de Ayuda (?)</th>
+            <th>Qué hace</th>
+          </tr>
+          <tr>
+            <td><b>Tutorial</b></td>
+            <td>
+              Oscurece la pantalla y te muestra, paso a paso, para qué sirve cada cosa de lo que estás viendo. Se abre
+              solo la primera vez que entrás; desde acá lo repetís cuando quieras.
+            </td>
+          </tr>
+          <tr>
+            <td><b>Documentación</b></td>
+            <td>Esta guía.</td>
+          </tr>
+          <tr>
+            <td><b>Atajos de teclado</b></td>
+            <td>Por ejemplo <kbd>C</kbd> crea un ticket y <kbd>Ctrl</kbd>+<kbd>K</kbd> busca cualquier cosa.</td>
+          </tr>
+          <tr>
+            <td><b>Novedades</b></td>
+            <td>Lo último que se sumó al sistema.</td>
+          </tr>
+        </table>
+        <div class="nota ok">
+          <b>¿Algo no anda?</b>
+          Hacé un ticket, claro: tipo Error, qué pasó y una captura.
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

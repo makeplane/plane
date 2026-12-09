@@ -28,6 +28,7 @@ import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { HIGHLIGHT_CLASS, getIssueBlockId } from "@/components/issues/issue-layouts/utils";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 import { STILL_CARD_CLASSNAME, TicketTimes, useTicketTimes } from "@/components/tienda-negocio/board-times";
+import { CardCover, CardCoverMenuProvider } from "@/components/tienda-negocio/card-cover";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
@@ -69,6 +70,7 @@ interface IssueDetailsBlockProps {
   quickActions: TRenderQuickActions;
   isReadOnly: boolean;
   isEpic?: boolean;
+  hasTeam?: boolean;
 }
 
 const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props: IssueDetailsBlockProps) {
@@ -82,6 +84,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
     isReadOnly,
     displayProperties,
     isEpic = false,
+    hasTeam = false,
   } = props;
   // refs
   const menuActionRef = useRef<HTMLButtonElement | null>(null);
@@ -92,6 +95,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
   const selectionHelpers = useKanbanSelection();
   const { isSelectionActive } = useMultipleSelectStore();
   const times = useTicketTimes(issue.id);
+  const { workspaceSlug } = useParams();
 
   const customActionButton = (
     // The quick-action menu grafts its trigger behaviour (and accessible name) onto this element via
@@ -118,6 +122,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 
   return (
     <>
+      <CardCover issueId={issue.id} />
       <div className="relative flex items-center gap-1.5">
         {/* casilla para elegir varios: aparece al pasar el mouse y queda a la vista mientras haya alguno elegido */}
         {selectionHelpers && canSelect && (
@@ -133,6 +138,8 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
             <MultipleSelectEntityAction groupId={selectionGroupId} id={issue.id} selectionHelpers={selectionHelpers} />
           </span>
         )}
+        {/* la cinta del equipo, como las etiquetas de trello: el color sale del --color-equipo de la tarjeta */}
+        {hasTeam && <span aria-hidden className="h-1.5 w-7 shrink-0 rounded-full bg-(--color-equipo)" />}
         {issue.project_id && (
           <IssueIdentifier
             issueId={issue.id}
@@ -158,11 +165,19 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
             issueId={issue.id}
             selectionHelpers={selectionHelpers}
           >
-            {quickActions({
-              issue,
-              parentRef: cardRef,
-              customActionButton,
-            })}
+            {/* suma "cambiar portada" al mismo menú */}
+            <CardCoverMenuProvider
+              workspaceSlug={workspaceSlug?.toString() ?? ""}
+              projectId={issue.project_id}
+              issueId={issue.id}
+              canEdit={!isReadOnly}
+            >
+              {quickActions({
+                issue,
+                parentRef: cardRef,
+                customActionButton,
+              })}
+            </CardCoverMenuProvider>
           </IssueSelectionMenuProvider>
         </div>
       </div>
@@ -173,17 +188,20 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
         </div>
       </Tooltip>
 
-      <IssueProperties
-        className="flex flex-wrap items-center gap-2 whitespace-nowrap text-tertiary"
-        issue={issue}
-        displayProperties={displayProperties}
-        activeLayout="Kanban"
-        updateIssue={updateIssue}
-        isReadOnly={isReadOnly}
-        isEpic={isEpic}
-      />
+      {/* la línea punteada del talón de un ticket separa lo que se lee de lo que se toca */}
+      <div className="-mx-3 flex flex-col gap-2 border-t border-dashed border-subtle-1 px-3 pt-2.5">
+        <IssueProperties
+          className="flex flex-wrap items-center gap-2 whitespace-nowrap text-tertiary"
+          issue={issue}
+          displayProperties={displayProperties}
+          activeLayout="Kanban"
+          updateIssue={updateIssue}
+          isReadOnly={isReadOnly}
+          isEpic={isEpic}
+        />
 
-      <TicketTimes times={times} />
+        <TicketTimes times={times} />
+      </div>
     </>
   );
 });
@@ -305,6 +323,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
       <DropIndicator isVisible={!isCurrentBlockDragging && isDraggingOverBlock} />
       <div
         id={`issue-${issueId}`}
+        data-tour="tarjeta"
         // make Z-index higher at the beginning of drag, to have a issue drag image of issue block without any overlaps
         className={cn("group/kanban-block relative mb-2", { "z-[1]": isCurrentBlockDragging })}
         onDragStart={() => {
@@ -325,8 +344,9 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           href={workItemLink}
           ref={cardRef}
           className={cn(
-            "block w-full rounded-lg border border-subtle-1 bg-layer-2 p-3 text-body-xs-regular outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
-            teamColor.cardClassName,
+            // como una tarjeta de papel: sin borde, con el canto de abajo marcado. al pasar el mouse se levanta un poco.
+            // solo se animan la posición y la sombra, que no recalculan nada del resto del tablero
+            "block w-full rounded-[10px] border border-transparent bg-layer-2 p-3 text-body-xs-regular shadow-[0_1px_0_rgb(9_30_66/0.2),0_0_0_1px_rgb(9_30_66/0.07)] transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-px hover:shadow-[0_3px_0_-1px_rgb(9_30_66/0.22),0_0_0_1px_rgb(9_30_66/0.12)] dark:shadow-[0_1px_0_rgb(0_0_0/0.55),0_0_0_1px_rgb(255_255_255/0.07)] dark:hover:shadow-[0_3px_0_-1px_rgb(0_0_0/0.6),0_0_0_1px_rgb(255_255_255/0.14)]",
             { [STILL_CARD_CLASSNAME]: isStill },
             { "hover:cursor-pointer": isDragAllowed },
             { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
@@ -355,6 +375,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
               quickActions={quickActions}
               isReadOnly={!canEditIssueProperties}
               isEpic={isEpic}
+              hasTeam={!!teamColor.style}
             />
           </RenderIfVisible>
         </ControlLink>

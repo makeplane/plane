@@ -13,5 +13,17 @@ services:
     ports:
       - "8090:8090"
 
+  # opcional: la ia del botón "pedir solución" (docker compose --profile ia up -d).
+  # OPENCODE_PASSWORD va en .env y lo usan los dos
+  opencode:
+    profiles: ["ia"]
+    build: ../opencode/servidor
+    restart: unless-stopped
+    environment:
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:-}
+      ANTHROPIC_API_KEY: ${OPENCODE_ANTHROPIC_API_KEY:-}
+    volumes:
+      - ../../.git:/repo.git:ro
+
 volumes:
   datos:

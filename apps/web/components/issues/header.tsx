@@ -118,18 +118,20 @@ export const IssuesHeader = observer(function IssuesHeader() {
           />
         </div>
         {canUserCreateIssue && (
-          <Button
-            variant="primary"
-            size="md"
-            stretch="auto"
-            type="button"
-            onClick={() => {
-              toggleCreateIssueModal(true, EIssuesStoreType.PROJECT);
-            }}
-          >
-            <div className="block sm:hidden">{t("issue.label", { count: 1 })}</div>
-            <div className="hidden sm:block">{t("issue.add.label")}</div>
-          </Button>
+          <div data-tour="nuevo-ticket" className="flex">
+            <Button
+              variant="primary"
+              size="md"
+              stretch="auto"
+              type="button"
+              onClick={() => {
+                toggleCreateIssueModal(true, EIssuesStoreType.PROJECT);
+              }}
+            >
+              <div className="block sm:hidden">{t("issue.label", { count: 1 })}</div>
+              <div className="hidden sm:block">{t("issue.add.label")}</div>
+            </Button>
+          </div>
         )}
       </Header.RightItem>
     </Header>

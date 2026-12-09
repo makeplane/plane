@@ -22,7 +22,7 @@ export const IssueDetailsSidebar = observer(function IssueDetailsSidebar(props: 
   const { workspaceSlug, projectId, issueId, issueOperations, isEditable } = props;
 
   return (
-    <div className="h-full w-full overflow-hidden overflow-y-auto px-6 py-6">
+    <div data-tour="ticket-datos" className="h-full w-full overflow-hidden overflow-y-auto px-6 py-6">
       <div className="pb-4">
         <IssueDetailMetaRow
           workspaceSlug={workspaceSlug}

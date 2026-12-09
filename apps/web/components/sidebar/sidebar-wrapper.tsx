@@ -53,7 +53,7 @@ export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWr
   return (
     <>
       <CustomizeNavigationDialog isOpen={isCustomizeNavDialogOpen} onClose={() => setIsCustomizeNavDialogOpen(false)} />
-      <div ref={ref} className="relative flex h-full w-full animate-fade-in flex-col pt-2.5">
+      <div ref={ref} data-tour="barra-lateral" className="relative flex h-full w-full animate-fade-in flex-col pt-2.5">
         <div className="flex flex-col gap-3 px-3">
           {/* Workspace switcher and settings */}
 

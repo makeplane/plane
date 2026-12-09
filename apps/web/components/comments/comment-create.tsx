@@ -17,6 +17,7 @@ import { isCommentEmpty } from "@plane/utils";
 // components
 import { LiteTextEditor } from "@/components/editor/lite-text";
 import { IssueCommentToolbar } from "@/components/editor/lite-text/toolbar";
+import { AskSolution } from "@/components/tienda-negocio/ask-solution";
 import { QuickReplies } from "./quick-replies";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -94,6 +95,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
     // el enter manda el comentario: las teclas llegan desde el editor que está adentro
     // oxlint-disable-next-line jsx_a11y/no-static-element-interactions
     <div
+      data-tour="comentar"
       className="sticky bottom-0 z-[4] bg-surface-1 sm:static"
       onKeyDown={(e) => {
         if (
@@ -143,6 +145,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
                         editorRef={isEditorReady ? editorRef.current : null}
                       />
                     </div>
+                    <AskSolution workspaceSlug={workspaceSlug} projectId={projectId} issueId={entityId} />
                     <QuickReplies editorRef={isEditorReady ? editorRef.current : null} issueId={entityId} />
                   </div>
                 }

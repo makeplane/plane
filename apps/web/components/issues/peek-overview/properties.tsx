@@ -21,7 +21,7 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
   const { workspaceSlug, projectId, issueId, issueOperations, disabled } = props;
 
   return (
-    <div className="flex w-full flex-col gap-4 py-6">
+    <div data-tour="ticket-datos" className="flex w-full flex-col gap-4 py-6">
       <IssueDetailSidebarSections
         workspaceSlug={workspaceSlug}
         projectId={projectId}

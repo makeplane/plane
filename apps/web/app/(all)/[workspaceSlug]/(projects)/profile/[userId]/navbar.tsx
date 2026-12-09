@@ -27,7 +27,7 @@ export function ProfileNavbar(props: Props) {
 
   return (
     <Header variant={EHeaderVariant.SECONDARY} showOnMobile={false} setHeight={false} className="h-12 shrink-0">
-      <div className="flex h-full min-w-0 flex-1 items-end">
+      <div data-tour="tu-trabajo" className="flex h-full min-w-0 flex-1 items-end">
         <Tabs variant="underline" value={activeTab ?? null}>
           <TabsList aria-label={t("profile.page_label")}>
             {tabsList.map((tab) => (

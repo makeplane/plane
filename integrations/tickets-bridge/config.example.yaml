@@ -423,6 +423,17 @@ board:
   soon: 0.25
   still_after: 3
 
+# el botón "Pedir solución" del ticket: la IA (OpenCode) lee el ticket, sus comentarios, los casos parecidos ya
+# resueltos y el código, y deja una propuesta como comentario. OpenCode corre aparte y solo puede leer: no cambia
+# archivos, no corre comandos y no toca Plane. Hace falta prenderlo en el servidor (paso 13 de INSTALACION.md).
+# "model": proveedor/modelo. Los gratis de OpenCode mandan el texto de los tickets a terceros; para tickets con datos
+# de clientes conviene uno pago, por ejemplo anthropic/claude-sonnet-5-5 con OPENCODE_ANTHROPIC_API_KEY.
+# "per_day": pedidos por día en toda la oficina. Sin este bloque, el botón no aparece.
+# solution:
+#   model: opencode/deepseek-v4.1-flash-free
+#   per_day: 20
+#   minutes: 10
+
 # totales por área, tipo y tema: http://servidor:8090/numeros. No pide contraseña ni muestra nombres.
 dashboard:
   title: Tickets en números

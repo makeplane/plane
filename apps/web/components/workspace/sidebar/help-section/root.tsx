@@ -6,7 +6,8 @@
 
 import React, { useState } from "react";
 import { observer } from "mobx-react";
-import { HelpOutline, PagesOutline } from "@makeplane/propel/icons";
+import { HelpOutline, PagesOutline, PlayCircleOutline } from "@makeplane/propel/icons";
+import { WEB_BASE_PATH } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // ui
 import { Icon } from "@makeplane/propel/components/icon";
@@ -16,6 +17,7 @@ import { IconButton } from "@makeplane/propel/elements/icon-button";
 // components
 import { ProductUpdatesModal } from "@/components/global";
 import { PlaneVersionNumber } from "@/components/global/version-number";
+import { Tutorial, startTutorial } from "@/components/tienda-negocio/tutorial/tutorial";
 // hooks
 import { usePowerK } from "@/hooks/store/use-power-k";
 
@@ -29,6 +31,8 @@ export const HelpMenuRoot = observer(function HelpMenuRoot() {
   return (
     <>
       <ProductUpdatesModal isOpen={isProductUpdatesModalOpen} handleClose={() => setProductUpdatesModalOpen(false)} />
+      {/* el tutorial vive acá porque el botón de ayuda está en todas las pantallas del espacio de trabajo */}
+      <Tutorial />
 
       <Menu>
         <Tooltip label={t("power_k.group_titles.help")} side="bottom">
@@ -38,7 +42,9 @@ export const HelpMenuRoot = observer(function HelpMenuRoot() {
                 variant="ghost"
                 size="md"
                 aria-label={t("power_k.group_titles.help")}
-                render={<button type="button" className="data-popup-open:bg-layer-transparent-active" />}
+                render={
+                  <button type="button" data-tour="ayuda" className="data-popup-open:bg-layer-transparent-active" />
+                }
               >
                 <HelpOutline className="size-4.5" />
               </IconButton>
@@ -55,9 +61,15 @@ export const HelpMenuRoot = observer(function HelpMenuRoot() {
           }
         >
           <MenuItem
+            icon={<Icon icon={PlayCircleOutline} tint="secondary" />}
+            label="Tutorial"
+            onClick={() => startTutorial()}
+          />
+          {/* la guía de uso en pdf: se arma desde docs/guia-de-uso */}
+          <MenuItem
             icon={<Icon icon={PagesOutline} tint="secondary" />}
             label={t("documentation")}
-            onClick={() => window.open("https://go.plane.so/p-docs", "_blank")}
+            onClick={() => window.open(`${WEB_BASE_PATH}/guia-de-uso.pdf`, "_blank", "noopener")}
           />
           <MenuSeparator />
           <MenuItem label={t("keyboard_shortcuts")} onClick={() => toggleShortcutsListModal(true)} />

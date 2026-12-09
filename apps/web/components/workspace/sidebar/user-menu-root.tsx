@@ -6,7 +6,7 @@
 
 import { useState, useEffect } from "react";
 import { observer } from "mobx-react";
-import { LogOutOutline, PreferencesOutline, SettingsOutline } from "@makeplane/propel/icons";
+import { ImageOutline, LogOutOutline, PreferencesOutline, SettingsOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -20,6 +20,7 @@ import { getFileURL } from "@plane/utils";
 // components
 import { CoverImage } from "@/components/common/cover-image";
 import { ensureTrailingSlash } from "@/app/compat/next/helper";
+import { BackgroundDialog } from "@/components/tienda-negocio/app-background";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -28,6 +29,7 @@ import { useUser } from "@/hooks/store/user";
 export const UserMenuRoot = observer(function UserMenuRoot() {
   // states
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isBackgroundOpen, setIsBackgroundOpen] = useState(false);
   // store hooks
   const { toggleAnySidebarDropdown } = useAppTheme();
   const { data: currentUser } = useUser();
@@ -55,7 +57,7 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
   }, [isUserMenuOpen, toggleAnySidebarDropdown]);
 
   return (
-    <div className="flex items-center">
+    <div data-tour="perfil" className="flex items-center">
       <Menu onOpenChange={setIsUserMenuOpen}>
         <MenuTrigger
           render={
@@ -120,6 +122,12 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
                   })
                 }
               />
+              {/* tienda negocio: el fondo propio, detrás de todo el sistema */}
+              <MenuItem
+                icon={<Icon icon={ImageOutline} />}
+                label="Fondo de pantalla"
+                onClick={() => setIsBackgroundOpen(true)}
+              />
               {isUserInstanceAdmin && (
                 <MenuItem
                   variant="accent"
@@ -139,6 +147,7 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
           </div>
         </MenuContent>
       </Menu>
+      <BackgroundDialog isOpen={isBackgroundOpen} onClose={() => setIsBackgroundOpen(false)} />
     </div>
   );
 });

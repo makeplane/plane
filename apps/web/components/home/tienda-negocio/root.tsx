@@ -95,7 +95,7 @@ export function TiendaNegocioWidgets(props: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div data-tour="inicio-cuadros" className="flex flex-col gap-3">
       {data ? (
         <div className="grid grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-2">
           {order

@@ -17,9 +17,9 @@ type TBoardTimes = { tickets: Record<string, TTicketTimes> };
 const REFRESH_MS = 60_000;
 
 const LIMIT_CLASSNAME: Record<TLimit["level"], string> = {
-  ok: "border-subtle-1 text-tertiary",
-  soon: "border-transparent bg-warning-subtle text-warning-primary",
-  late: "border-transparent bg-danger-subtle text-danger-primary",
+  ok: "text-tertiary",
+  soon: "bg-warning-subtle text-warning-primary",
+  late: "bg-danger-subtle text-danger-primary",
 };
 
 // una sola consulta para todas las tarjetas: swr la comparte. si el bridge no anda, las tarjetas quedan como siempre
@@ -41,7 +41,8 @@ export const useTicketTimes = (issueId: string | undefined): TTicketTimes => {
 };
 
 /** la tarjeta quieta se ve apagada, hasta que se le pasa el mouse */
-export const STILL_CARD_CLASSNAME = "opacity-70 saturate-50 hover:opacity-100 hover:saturate-100";
+// solo opacidad: un filtro de color en cada tarjeta quieta le cuesta mucho al navegador
+export const STILL_CARD_CLASSNAME = "opacity-60 hover:opacity-100";
 
 type Props = { times: TTicketTimes; className?: string };
 
@@ -50,7 +51,7 @@ export function TicketTimes({ times, className }: Props) {
   const { limit, still } = times;
   if (!limit && !still) return null;
 
-  const pill = "flex h-5 items-center gap-1 rounded-sm border px-1.5 text-caption-sm-medium whitespace-nowrap";
+  const pill = "flex h-5 items-center gap-1 rounded-[4px] px-1 text-caption-sm-medium whitespace-nowrap";
   return (
     <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
       {limit && (
@@ -60,7 +61,7 @@ export function TicketTimes({ times, className }: Props) {
         </span>
       )}
       {still && (
-        <span className={cn(pill, "border-subtle-1 text-tertiary")} title="Nadie lo tocó en este tiempo">
+        <span className={cn(pill, "text-tertiary")} title="Nadie lo tocó en este tiempo">
           <HourglassOutline className="size-3 shrink-0" />
           {still}
         </span>

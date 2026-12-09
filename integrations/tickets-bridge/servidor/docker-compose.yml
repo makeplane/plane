@@ -20,6 +20,8 @@ services:
       PLANE_BASE_URL: http://api:8000
       PLANE_UPLOAD_URL: http://plane-minio:9000
       PLANE_WEB_URL: http://${APP_DOMAIN}
+      # el botón "pedir solución": si está vacía, el botón no aparece
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:-}
     volumes:
       - ../config.yaml:/app/config.yaml:ro
       - memoria:/data
@@ -31,6 +33,20 @@ services:
         aliases:
           # plane no acepta nombres sin punto en la dirección de un webhook
           - tickets-bridge.interno
+
+  # opcional: la ia del botón "pedir solución". se prende con COMPOSE_PROFILES=ia en servidor/.env.
+  # no publica ningún puerto: solo la ve el tickets-bridge. no recibe las claves de plane
+  opencode:
+    profiles: ["ia"]
+    build: ../../opencode/servidor
+    restart: always
+    environment:
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:-}
+      # solo si en config.yaml se elige un modelo de anthropic (solution.model)
+      ANTHROPIC_API_KEY: ${OPENCODE_ANTHROPIC_API_KEY:-}
+    volumes:
+      # de acá sale la copia del código, solo con lo que está en git
+      - ../../../.git:/repo.git:ro
 
 volumes:
   memoria:
