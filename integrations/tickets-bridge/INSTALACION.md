@@ -10,7 +10,9 @@ Al final vas a tener:
 - **El enlace rápido** en `http://<ip-del-servidor>:8090`: para pedir algo sin entrar a Plane.
 - **La clasificación y asignación automática**, los avisos por Telegram y, si querés, la IA.
 
-En los ejemplos la IP del servidor es `192.168.1.50`. Donde aparezca, poné la tuya.
+En los ejemplos la IP del servidor es `127.0.0.1`. Esa dirección solo funciona desde la misma computadora del
+servidor: para que entren las demás computadoras y los celulares, donde aparezca poné la IP de la red (la del paso
+1.5).
 
 ## Antes de empezar
 
@@ -221,13 +223,13 @@ Es normal que el servicio de tickets todavía no haga nada: le faltan las claves
 
 ## 5. Crear la cuenta administradora y el workspace
 
-1. En el navegador, entrá a `http://192.168.1.50/god-mode/` y creá la cuenta administradora. Usá una contraseña
+1. En el navegador, entrá a `http://127.0.0.1/god-mode/` y creá la cuenta administradora. Usá una contraseña
    larga: si es débil, la página vuelve al mismo formulario sin decir por qué. Ahí mismo podés destildar el envío de
    datos de uso a Plane.
-2. Entrá a `http://192.168.1.50` con esa cuenta y creá el workspace con la dirección **`tienda-negocio`**. Si elegís
+2. Entrá a `http://127.0.0.1` con esa cuenta y creá el workspace con la dirección **`tienda-negocio`**. Si elegís
    otra, cambiala también en `workspace_slug`, en `../config.yaml`.
 
-> Entrá siempre con la IP (`http://192.168.1.50`), no con `localhost` ni con el nombre de la computadora: la sesión,
+> Entrá siempre con la IP (`http://127.0.0.1`), no con `localhost` ni con el nombre de la computadora: la sesión,
 > los avisos y los botones de la IA y del fondo de pantalla dependen de esa dirección.
 
 ## 6. El token del sistema
@@ -236,7 +238,7 @@ El servicio de tickets entra a Plane con un token. Conviene que sea de **una cue
 `sistema@tiendanegocio.com` con el nombre "Sistema de tickets": Plane no le avisa a una cuenta de sus propios cambios, y
 si usás la tuya no te llegan los avisos.
 
-1. Abrí una ventana de incógnito, entrá a `http://192.168.1.50` y registrá esa cuenta.
+1. Abrí una ventana de incógnito, entrá a `http://127.0.0.1` y registrá esa cuenta.
 2. Con la cuenta administradora, invitala al workspace como **Admin** (_Configuración del workspace → Miembros_) y
    aceptá la invitación desde la ventana de incógnito.
 3. Con la cuenta del sistema: _foto de perfil → Configuración → Desarrollador → Tokens de acceso personal → Agregar token de acceso_.
@@ -251,7 +253,7 @@ si usás la tuya no te llegan los avisos.
 
 1. Con la cuenta administradora, en _Configuración del workspace → Miembros_, invitá a cada persona con su email.
 2. Plane no manda mails hasta que se configure un servidor de correo en god-mode. Pasales la dirección
-   `http://192.168.1.50`: cada una se registra **con el mismo email** y acepta la invitación.
+   `http://127.0.0.1`: cada una se registra **con el mismo email** y acepta la invitación.
 3. Poné los equipos y las personas en `../config.yaml`:
 
 ```bash
@@ -328,8 +330,8 @@ docker compose logs --tail 50 tickets-bridge
 
 Para revisar también:
 
-- **Enlace rápido:** `http://192.168.1.50:8090` tiene que abrir el formulario para pedir algo.
-- **Administración:** `http://192.168.1.50:8090/admin` pide usuario (cualquiera) y la contraseña del paso 3.
+- **Enlace rápido:** `http://127.0.0.1:8090` tiene que abrir el formulario para pedir algo.
+- **Administración:** `http://127.0.0.1:8090/admin` pide usuario (cualquiera) y la contraseña del paso 3.
 - **Ayuda:** en Plane, el botón **?** de arriba a la derecha tiene **Tutorial** y **Documentación** (la guía en PDF).
 - **Respuestas rápidas:** abrí un ticket; arriba del cuadro de comentarios tiene que estar el botón.
 
@@ -375,7 +377,7 @@ sed -i 's/^  kind: none/  kind: telegram/' ../config.yaml && docker compose up -
 docker compose up -d --force-recreate tickets-bridge && docker compose exec tickets-bridge python -m bridge.notifier
 ```
 
-Los links de los avisos llevan a `http://192.168.1.50`: desde el celular se abren conectado al wifi de la oficina.
+Los links de los avisos llevan a `http://127.0.0.1`: desde el celular se abren conectado al wifi de la oficina.
 
 ## 11. IA que clasifica los tickets (opcional)
 
@@ -483,7 +485,7 @@ curl -fsSL https://opencode.ai/install | bash && sudo apt-get install -y pipx
 2. Desde la carpeta del proyecto, en esa compu:
 
 ```bash
-./integrations/opencode/instalar.sh http://192.168.1.50
+./integrations/opencode/instalar.sh http://127.0.0.1
 ```
 
 Pide el token personal de Plane **de esa persona** (no el del sistema): _foto de perfil → Configuración → Desarrollador →
@@ -497,7 +499,7 @@ No hay que configurar nada:
   **Ayuda (?) → Tutorial**.
 - **Ayuda → Documentación** abre la guía de uso en PDF: crear, ordenar, asignar y comentar tickets desde Plane,
   Telegram o el enlace rápido. Imprimila o mandala por WhatsApp a quien la necesite.
-- Pasales la dirección del enlace rápido, `http://192.168.1.50:8090`, a quienes solo piden cosas.
+- Pasales la dirección del enlace rápido, `http://127.0.0.1:8090`, a quienes solo piden cosas.
 
 ## Claves: qué es cada una
 
@@ -570,6 +572,39 @@ docker compose restart
 
 > **Nunca uses `docker compose down -v`**: borra la base de datos y los archivos adjuntos.
 
+## Ver cuánto consume
+
+`htop` muestra en vivo cuánto procesador y memoria usa la computadora. La primera vez se instala:
+
+```bash
+sudo apt install -y htop
+```
+
+Y se abre con:
+
+```bash
+htop
+```
+
+Arriba, las barras numeradas son los núcleos del procesador y `Mem` es la memoria; abajo, la lista de programas. Con
+F6 elegís por qué ordenar (por ejemplo `PERCENT_MEM`, la memoria) y con `q` salís. Lo normal en reposo es que las
+barras estén bajas y que quede memoria libre.
+
+Para ver lo que usa cada parte del sistema (Plane, la base de datos, el servicio de tickets), una sola vez:
+
+```bash
+docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'
+```
+
+En reposo todo junto usa alrededor de 1,5 GB de memoria y casi nada de procesador; sube un rato al crear tickets o
+cuando la IA busca una solución. Para guardar una foto y mandársela a alguien:
+
+```bash
+(date; free -h; docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}') > ~/consumo.txt
+```
+
+Queda en el archivo `consumo.txt`, en tu carpeta personal.
+
 ## Tareas de todos los días
 
 Desde la misma carpeta (`cd ~/tickets/integrations/tickets-bridge/servidor`).
@@ -584,7 +619,7 @@ docker compose run --rm tickets-bridge python -m bridge.bootstrap
 docker compose restart tickets-bridge
 ```
 
-Las reglas, los equipos, las guías y las respuestas rápidas también se cambian desde `http://192.168.1.50:8090/admin`,
+Las reglas, los equipos, las guías y las respuestas rápidas también se cambian desde `http://127.0.0.1:8090/admin`,
 sin reiniciar nada.
 
 **Hay cambios nuevos en el repo.** Primero la copia, después la actualización:
