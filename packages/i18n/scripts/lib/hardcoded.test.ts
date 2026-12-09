@@ -52,13 +52,31 @@ test("scanSource honours i18n-ignore on the same or previous line", () => {
     "<button>Save changes</button>",
     "{/* i18n-ignore: brand name */}",
     "<span>Plane Cloud</span>",
-    "/* i18n-ignore: a */ <i>Plane</i> {/* b */}",
+    "{/* i18n-ignore: a */} <i>Plane</i> {/* b */}",
     "<button>Delete page</button>",
     "</div>);",
   ].join("\n");
   assert.deepEqual(
     scanSource("x.tsx", src).map((h) => h.line),
     [3, 5, 8, 12]
+  );
+});
+
+test("scanSource does not honour i18n-ignore written as text in JSX children", () => {
+  const src = [
+    "const a = (<div>",
+    "  <b>Wiki</b> // i18n-ignore: product name",
+    "  // i18n-ignore: product name",
+    "  <b>Argus</b>",
+    "  <b>Plane</b> {/* i18n-ignore: product name */}",
+    "</div>);",
+  ].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [2, "Wiki"],
+      [4, "Argus"],
+    ]
   );
 });
 

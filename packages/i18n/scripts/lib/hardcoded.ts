@@ -83,6 +83,33 @@ export interface Hit {
   text: string;
 }
 
+/**
+ * 1-based lines holding an ignore marker inside a real comment. Comments are read from the trivia
+ * before each token; JSX text is skipped, since a `//` written in JSX children is text that renders.
+ */
+function markerLines(sf: ts.SourceFile): Set<number> {
+  const found = new Set<number>();
+  const visit = (node: ts.Node) => {
+    const children = node.getChildren(sf);
+    if (children.length > 0) {
+      children.forEach(visit);
+      return;
+    }
+    if (node.kind === ts.SyntaxKind.JsxText) return;
+    // Trailing ranges hold comments before the first line break of the trivia, leading ranges the rest.
+    const ranges = [
+      ...(ts.getTrailingCommentRanges(sf.text, node.pos) ?? []),
+      ...(ts.getLeadingCommentRanges(sf.text, node.pos) ?? []),
+    ];
+    for (const range of ranges) {
+      const match = IGNORE_MARKER.exec(sf.text.slice(range.pos, range.end));
+      if (match) found.add(sf.getLineAndCharacterOfPosition(range.pos + match.index).line + 1);
+    }
+  };
+  visit(sf);
+  return found;
+}
+
 /** Find hardcoded user-facing strings in one source file. */
 export function scanSource(file: string, source: string): Hit[] {
   const sf = ts.createSourceFile(
@@ -93,14 +120,14 @@ export function scanSource(file: string, source: string): Hit[] {
     file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
   );
   const lines = source.split("\n");
+  const markers = markerLines(sf);
   const hits: Hit[] = [];
 
   const add = (node: ts.Node, text: string) => {
     const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1;
     // Escape hatch: marker on the same line, or on a comment-only line directly above.
-    const prev = lines[line - 2]?.trim() ?? "";
-    const prevIsComment = COMMENT_ONLY_LINE.test(prev);
-    if (IGNORE_MARKER.test(lines[line - 1] ?? "") || (prevIsComment && IGNORE_MARKER.test(prev))) return;
+    const prevIsComment = COMMENT_ONLY_LINE.test(lines[line - 2]?.trim() ?? "");
+    if (markers.has(line) || (prevIsComment && markers.has(line - 1))) return;
     hits.push({ file, line, text: text.trim().replace(/\s+/g, " ") });
   };
 
