@@ -236,6 +236,31 @@ class ClaudeTriageModel:
             return None
         return response.parsed_output
 
+    def suggest(self, system: str, prompt: str) -> str | None:
+        """texto libre: la respuesta sugerida para un ticket nuevo. None si la ia no está disponible."""
+        anthropic = self._anthropic
+        try:
+            response = self._client.beta.messages.create(
+                model=self._model,
+                max_tokens=4000,
+                system=system,
+                messages=[{"role": "user", "content": prompt}],
+                output_config={"effort": self._effort},
+                betas=["server-side-fallback-2026-07-01"],
+                fallbacks="default",
+            )
+        except anthropic.APIStatusError as exc:
+            logger.warning("AI suggestion: API error %s; skipped", exc.status_code)
+            return None
+        except anthropic.APIConnectionError:
+            logger.warning("AI suggestion: could not reach the API; skipped")
+            return None
+        if response.stop_reason in ("refusal", "max_tokens"):
+            logger.warning("AI suggestion: stopped (%s); skipped", response.stop_reason)
+            return None
+        text = "".join(block.text for block in response.content if block.type == "text").strip()
+        return text or None
+
 
 # las instrucciones para la ia salen de config.yaml: equipos, tipos, opciones y ai.extra_instructions
 def build_system_prompt(config: BridgeConfig) -> str:

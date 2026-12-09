@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 
-from . import dashboard, feedback, form, home, inbound, jobs, layout, quick_replies, telegram
+from . import admin, dashboard, feedback, form, home, inbound, jobs, layout, quick_replies, telegram
 from .config import Settings, load_config
 from .notifier import ChatNotifier
 from .plane_client import PlaneClient
@@ -56,7 +56,7 @@ def build_service(settings: Settings) -> TicketService:
     if config.ai.enabled and model is None:
         logger.warning("AI triage enabled in config but no Anthropic credentials found; using rules only")
     plane_web_url = os.environ.get("PLANE_WEB_URL", settings.plane_base_url)
-    return TicketService(
+    service = TicketService(
         config,
         plane,
         notifier,
@@ -67,6 +67,8 @@ def build_service(settings: Settings) -> TicketService:
         # la clave del webhook ya es secreta y existe en todas las instalaciones
         link_secret=settings.webhook_secret,
     )
+    admin.load_saved(service)
+    return service
 
 
 def create_app(service: TicketService | None = None, settings: Settings | None = None) -> FastAPI:
@@ -98,6 +100,7 @@ def create_app(service: TicketService | None = None, settings: Settings | None =
     app.include_router(quick_replies.router(get_service))
     app.include_router(feedback.router(get_service))
     app.include_router(home.router(get_service))
+    app.include_router(admin.router(get_service, settings))
     layout.mount(app)
 
     def process(payload: dict) -> None:

@@ -148,6 +148,8 @@ class TicketService:
         link_secret: str = "",
     ):
         self.config = config
+        # lo que dice config.yaml, sin lo que se cambió desde la pantalla de administrar (ver admin.py)
+        self.file_config = config
         self.plane = plane
         self.notifier = notifier
         self.triage_model = triage_model
@@ -311,6 +313,7 @@ class TicketService:
             self.comment(item_id, guidance.comment_html(guide, solved, link))
         if questions:
             self._ask(item, questions)
+        self._suggest_reply(item_id, text, result.category)
 
         ticket_ref = self.ticket_ref(item)
         notify_on = self.config.notifications.notify_on
@@ -926,6 +929,22 @@ class TicketService:
     def _created_at(self, item: dict[str, Any]) -> datetime:
         created_at = item.get("created_at")
         return datetime.fromisoformat(created_at) if created_at else self.now()
+
+    def _suggest_reply(self, item_id: str, text: str, category: str | None) -> None:
+        """una respuesta sugerida por la ia con los casos parecidos ya resueltos (ai.suggest_reply)."""
+        suggest = getattr(self.triage_model, "suggest", None)
+        if not (self.config.ai.enabled and self.config.ai.suggest_reply and suggest):
+            return
+        examples = guidance.solved_examples(
+            self.config.solved_cases, self.store.tickets(), text, self._category_words(category), self.now()
+        )
+        examples = [case for case in examples if case.id != item_id]
+        if not examples:
+            return
+        answer = suggest(guidance.SUGGESTION_SYSTEM, guidance.suggestion_prompt(text, examples))
+        if answer:
+            refs = [self.short_ref(case) for case in examples]
+            self.comment(item_id, guidance.suggestion_html(answer, examples, refs))
 
     def _category_words(self, category: str | None) -> set[str]:
         """las palabras que definen el tipo ("no anda", "error"): no dicen de qué problema se trata."""
