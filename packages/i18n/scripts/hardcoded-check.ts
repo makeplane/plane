@@ -89,6 +89,10 @@ function ci(baseRef: string, allowNew: boolean): void {
   const changed = new Map<string, Set<number>>();
   // --no-renames lists a rename as delete + add, so both sides are scanned.
   const entries = git(["diff", "--name-status", "--no-renames", "-z", mergeBase]).split("\0").filter(Boolean);
+  // git diff never lists untracked files, so a local run before `git add` would miss new files.
+  // CI checkouts have none. They count as added, with every line changed.
+  const untracked = new Set(git(["ls-files", "--others", "--exclude-standard", "-z"]).split("\0").filter(Boolean));
+  for (const file of untracked) entries.push("A", file);
   for (let i = 0; i + 1 < entries.length; i += 2) {
     const [status, file] = [entries[i], entries[i + 1]];
     if (!isScannedFile(file)) continue;
@@ -99,7 +103,11 @@ function ci(baseRef: string, allowNew: boolean): void {
     changed.set(file, changedLines(mergeBase, file));
   }
 
-  const added = findNewHits(baseHits, headHits, (hit) => changed.get(hit.file)?.has(hit.line) ?? false);
+  const added = findNewHits(
+    baseHits,
+    headHits,
+    (hit) => untracked.has(hit.file) || (changed.get(hit.file)?.has(hit.line) ?? false)
+  );
   if (added.length === 0) {
     console.log(`Hardcoded string check passed: no new hardcoded strings since ${baseRef}.`);
     return;
