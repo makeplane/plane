@@ -46,10 +46,13 @@ describe("getFileMetaDataForUpload", () => {
     expect((await getFileMetaDataForUpload(file)).type).toBe("");
   });
 
-  it("does not map text content with an unlisted extension", async () => {
-    const file = new File(["<html></html>"], "page.html", { type: "text/html" });
-    expect((await getFileMetaDataForUpload(file)).type).toBe("");
-  });
+  it.each(["page.html", "notes.constructor", "notes.__proto__"])(
+    "does not map text content with an unlisted extension (%s)",
+    async (name) => {
+      const file = new File(["plain text"], name, { type: "text/plain" });
+      expect((await getFileMetaDataForUpload(file)).type).toBe("");
+    }
+  );
 });
 
 describe("getAssetIdFromUrl", () => {

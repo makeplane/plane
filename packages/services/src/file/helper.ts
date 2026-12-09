@@ -81,13 +81,13 @@ const detectMimeTypeFromSignature = async (file: File): Promise<string> => {
   }
 };
 
-const TEXT_MIME_TYPES_BY_EXTENSION: Record<string, string> = {
-  txt: "text/plain",
-  csv: "text/csv",
-  json: "application/json",
-  md: "text/markdown",
-  markdown: "text/markdown",
-};
+const TEXT_MIME_TYPES_BY_EXTENSION = new Map<string, string>([
+  ["txt", "text/plain"],
+  ["csv", "text/csv"],
+  ["json", "application/json"],
+  ["md", "text/markdown"],
+  ["markdown", "text/markdown"],
+]);
 
 const TEXT_CONTROL_BYTES = new Set([0x09, 0x0a, 0x0c, 0x0d]);
 
@@ -113,7 +113,7 @@ const isPlainTextContent = async (file: File): Promise<boolean> => {
 const detectTextMimeType = async (file: File): Promise<string> => {
   const parts = file.name.split(".");
   const extension = parts.length > 1 ? (parts.pop()?.toLowerCase() ?? "") : "";
-  const mimeType = extension ? TEXT_MIME_TYPES_BY_EXTENSION[extension] : "text/plain";
+  const mimeType = extension ? (TEXT_MIME_TYPES_BY_EXTENSION.get(extension) ?? "") : "text/plain";
   if (!mimeType) return "";
   return (await isPlainTextContent(file)) ? mimeType : "";
 };
