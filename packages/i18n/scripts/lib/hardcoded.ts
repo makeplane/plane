@@ -110,6 +110,12 @@ function markerLines(sf: ts.SourceFile): Set<number> {
   return found;
 }
 
+/** `content` on a lowercase HTML element (e.g. `<meta content>`) is markup, never shown to users. */
+function isHtmlContentAttr(attr: ts.JsxAttribute, sf: ts.SourceFile): boolean {
+  const tag = attr.parent.parent.tagName;
+  return attr.name.getText(sf) === "content" && ts.isIdentifier(tag) && /^[a-z]/.test(tag.text);
+}
+
 /** Find hardcoded user-facing strings in one source file. */
 export function scanSource(file: string, source: string): Hit[] {
   const sf = ts.createSourceFile(
@@ -166,7 +172,7 @@ export function scanSource(file: string, source: string): Hit[] {
       if (isHumanText(node.text)) add(node, node.text);
     } else if (ts.isJsxExpression(node) && (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent))) {
       literals(node.expression);
-    } else if (ts.isJsxAttribute(node) && JSX_ATTRS.has(node.name.getText(sf))) {
+    } else if (ts.isJsxAttribute(node) && JSX_ATTRS.has(node.name.getText(sf)) && !isHtmlContentAttr(node, sf)) {
       const init = node.initializer;
       if (init) literals(ts.isJsxExpression(init) ? init.expression : init);
     } else if (ts.isPropertyAssignment(node) && OBJECT_KEYS.has(node.name.getText(sf).replace(/['"]/g, ""))) {

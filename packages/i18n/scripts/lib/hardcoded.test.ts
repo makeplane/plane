@@ -40,6 +40,21 @@ test("scanSource finds JSX text, attributes, expression arms and object props", 
   );
 });
 
+test("scanSource skips content on HTML elements but not on components", () => {
+  const src = [
+    'const a = <meta name="viewport" content="width=device-width, initial-scale=1" />;',
+    'const b = <ConfirmModal content="Changes you made will be lost." />;',
+    'const c = <div title="Open menu" />;',
+  ].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [2, "Changes you made will be lost."],
+      [3, "Open menu"],
+    ]
+  );
+});
+
 test("scanSource honours i18n-ignore on the same or previous line", () => {
   const src = [
     "// i18n-ignore: brand name",
