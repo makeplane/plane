@@ -14,6 +14,7 @@ import {
   EditOutline,
   LinkOutline,
   NewTabOutline,
+  PaletteOutline,
   RestoreOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -23,6 +24,7 @@ import type { EIssuesStoreType, TIssue } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { copyUrlToClipboard, generateWorkItemLink } from "@plane/utils";
 import { createCopyMenuWithDuplication } from "./copy-menu-helper";
+import { useCardCoverMenu } from "@/components/tienda-negocio/card-cover";
 import { useIssueSelectionMenu } from "./selection-menu";
 
 /**
@@ -180,6 +182,7 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
   const { t } = useTranslation();
   const actionHandlers = useIssueActionHandlers(props);
   const selectionMenu = useIssueSelectionMenu();
+  const openCoverMenu = useCardCoverMenu();
 
   const {
     issue,
@@ -288,6 +291,15 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
     shouldRender: !!selectionMenu,
   });
 
+  // solo en las tarjetas del tablero: la portada la guarda tickets-bridge
+  const createCoverMenuItem = (): TContextMenuItem => ({
+    key: "cover",
+    title: "Cambiar portada",
+    icon: PaletteOutline,
+    action: () => openCoverMenu?.(),
+    shouldRender: !!openCoverMenu && isEditingAllowed,
+  });
+
   const createDeleteMenuItem = (): TContextMenuItem => ({
     key: "delete",
     title: t("common.actions.delete"),
@@ -310,6 +322,7 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
     createRestoreMenuItem,
     createDeleteMenuItem,
     createSelectMenuItem,
+    createCoverMenuItem,
   };
 };
 
@@ -321,6 +334,7 @@ export const useProjectIssueMenuItems = (props: MenuItemFactoryProps): TContextM
     () => [
       factory.createSelectMenuItem(),
       factory.createEditMenuItem(),
+      factory.createCoverMenuItem(),
       factory.createCopyMenuItem(),
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),

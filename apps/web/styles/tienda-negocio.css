@@ -143,3 +143,22 @@
     }
   }
 }
+
+/* fondo de pantalla propio (components/tienda-negocio/app-background.tsx): con data-tn-fondo en <html>,
+ * el marco de la app queda transparente y los paneles se vuelven un poco translúcidos para que se vea la foto
+ * o el color de atrás. va fuera de las capas para ganarle a los colores del tema, en claro y en oscuro.
+ * sin backdrop-filter: difuminar lo de atrás de cada panel se recalcula en cada movimiento y traba todo */
+html[data-tn-fondo] {
+  --bg-canvas: transparent;
+  --bg-surface-1: color-mix(in srgb, var(--neutral-white) 90%, transparent);
+  --bg-surface-2: color-mix(in srgb, var(--neutral-100) 92%, transparent);
+  --bg-layer-1: color-mix(in srgb, var(--neutral-200) 88%, transparent);
+  --bg-layer-2: color-mix(in srgb, var(--neutral-white) 94%, transparent);
+}
+
+:is(html[data-tn-fondo][data-theme*="dark"], html[data-tn-fondo] [data-theme*="dark"]) {
+  --bg-surface-1: color-mix(in srgb, var(--neutral-100) 90%, transparent);
+  --bg-surface-2: color-mix(in srgb, var(--neutral-200) 92%, transparent);
+  --bg-layer-1: color-mix(in srgb, var(--neutral-200) 88%, transparent);
+  --bg-layer-2: color-mix(in srgb, var(--neutral-300) 94%, transparent);
+}

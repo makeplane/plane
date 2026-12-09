@@ -28,6 +28,7 @@ import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { HIGHLIGHT_CLASS, getIssueBlockId } from "@/components/issues/issue-layouts/utils";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 import { STILL_CARD_CLASSNAME, TicketTimes, useTicketTimes } from "@/components/tienda-negocio/board-times";
+import { CardCover, CardCoverMenuProvider } from "@/components/tienda-negocio/card-cover";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
@@ -92,6 +93,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
   const selectionHelpers = useKanbanSelection();
   const { isSelectionActive } = useMultipleSelectStore();
   const times = useTicketTimes(issue.id);
+  const { workspaceSlug } = useParams();
 
   const customActionButton = (
     // The quick-action menu grafts its trigger behaviour (and accessible name) onto this element via
@@ -118,6 +120,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 
   return (
     <>
+      <CardCover issueId={issue.id} />
       <div className="relative flex items-center gap-1.5">
         {/* casilla para elegir varios: aparece al pasar el mouse y queda a la vista mientras haya alguno elegido */}
         {selectionHelpers && canSelect && (
@@ -158,11 +161,19 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
             issueId={issue.id}
             selectionHelpers={selectionHelpers}
           >
-            {quickActions({
-              issue,
-              parentRef: cardRef,
-              customActionButton,
-            })}
+            {/* suma "cambiar portada" al mismo menú */}
+            <CardCoverMenuProvider
+              workspaceSlug={workspaceSlug?.toString() ?? ""}
+              projectId={issue.project_id}
+              issueId={issue.id}
+              canEdit={!isReadOnly}
+            >
+              {quickActions({
+                issue,
+                parentRef: cardRef,
+                customActionButton,
+              })}
+            </CardCoverMenuProvider>
           </IssueSelectionMenuProvider>
         </div>
       </div>
