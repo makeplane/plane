@@ -1633,20 +1633,32 @@ class TestWorkItemSearchExtraFields:
         assert response.data["issues"] == []
 
     @pytest.mark.django_db
-    def test_fields_description_matches_description(self, api_key_client, workspace, foreign_issue):
-        Issue.objects.filter(pk=foreign_issue.pk).update(description_stripped="quokkaterm in the description")
+    def test_fields_description_matches_description(self, api_key_client, workspace, project, foreign_issue):
+        url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/work-items/{foreign_issue.id}/"
+        with (
+            mock.patch("plane.api.views.issue.issue_activity"),
+            mock.patch("plane.api.views.issue.model_activity"),
+        ):
+            saved = api_key_client.patch(
+                url, {"description_html": "<p>quokkaterm in the description</p>"}, format="json"
+            )
+        assert saved.status_code == status.HTTP_200_OK
         response = api_key_client.get(_search_fields_url(workspace, "quokkaterm", "description"))
         assert response.status_code == status.HTTP_200_OK
         assert [str(row["id"]) for row in response.data["issues"]] == [str(foreign_issue.id)]
 
     @pytest.mark.django_db
     def test_fields_comments_matches_comment(self, api_key_client, workspace, foreign_issue, create_user):
-        _comment(foreign_issue, create_user, "quokkaterm in a comment", "INTERNAL")
+        comment = _comment(foreign_issue, create_user, "quokkaterm in a comment", "INTERNAL")
         default = api_key_client.get(_search_fields_url(workspace, "quokkaterm", ""))
         assert default.data["issues"] == []
         response = api_key_client.get(_search_fields_url(workspace, "quokkaterm", "comments"))
         assert response.status_code == status.HTTP_200_OK
         assert [str(row["id"]) for row in response.data["issues"]] == [str(foreign_issue.id)]
+        comment.delete()
+        after_delete = api_key_client.get(_search_fields_url(workspace, "quokkaterm", "comments"))
+        assert after_delete.status_code == status.HTTP_200_OK
+        assert after_delete.data["issues"] == []
 
     @pytest.mark.django_db
     def test_guest_cannot_match_internal_comment(self, guest_client, workspace, own_issue, create_user):
