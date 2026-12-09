@@ -64,7 +64,7 @@ class TestCycleOwnerScope:
         cycle.refresh_from_db()
         assert cycle.owned_by_id == create_user.id
 
-    def test_update_accepts_project_member_owner(self, api_key_client, project, cycle):
+    def test_update_accepts_project_member_owner(self, api_key_client, project, cycle, mock_celery):
         member = make_user()
         ProjectMember.objects.create(project=project, member=member, workspace=project.workspace, role=15)
 
