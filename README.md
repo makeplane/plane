@@ -1,167 +1,278 @@
-<br /><br />
+# Instalación en el servidor
 
-<p align="center">
-<a href="https://plane.so">
-  <img src="https://media.docs.plane.so/logo/plane_github_readme.png" alt="Plane Logo" width="400">
-</a>
-</p>
-<p align="center"><b>Modern project management for all teams</b></p>
+Esta guía deja el sistema andando en una computadora de la oficina, para que el resto entre
+desde el navegador. Calculá una o dos horas, casi todo de espera.
 
-<p align="center">
-    <a href="https://plane.so/"><b>Website</b></a> •
-    <a href="https://forum.plane.so"><b>Forum</b></a> •
-    <a href="https://x.com/planepowers"><b>X</b></a> •
-    <a href="https://docs.plane.so/"><b>Documentation</b></a>
-</p>
+En los ejemplos la IP del servidor es `192.168.1.50`
 
-<p>
-    <a href="https://app.plane.so/#gh-light-mode-only" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-top.webp"
-        alt="Plane Screens"
-        width="100%"
-      />
-    </a>
-</p>
+## Cómo queda armado
 
-Meet [Plane](https://plane.so/), an open-source project management tool to track issues, run ~sprints~ cycles, and manage product roadmaps without the chaos of managing the tool itself. 🧘‍♀️
+- **Plane** usa las imágenes oficiales (v1.5.1). Solo la **web** se compila desde este repo, porque tiene nuestros agregados: los cambios automáticos se ven sin recargar, y las tarjetas muestran el color del equipo y las etiquetas a la vista, ordenadas por prioridad.
+- **tickets-bridge** habla con Plane por adentro. El puerto 8090 es para el formulario de pedidos.
+- **Está apagado lo que un sistema de tickets no usa**: los tableros públicos (`space`) y la edición de páginas en vivo
+  (`live`). Para prenderlos, poné `SPACE_REPLICAS=1` o `LIVE_REPLICAS=1` en `servidor/.env` y corré `docker compose up -d`.
+  Las páginas, además, se activan en la configuración del proyecto.
 
-> Plane is evolving every day. Your suggestions, ideas, and reported bugs help us immensely. Do not hesitate to join in the conversation on [Forum](https://forum.plane.so) or raise a GitHub issue. We read everything and respond to most.
+Los archivos de la instalación están en `integrations/tickets-bridge/servidor/`:
 
-## 🚀 Installation
+| Archivo              | Para qué sirve                                     |
+| -------------------- | -------------------------------------------------- |
+| `docker-compose.yml` | Junta Plane y el tickets-bridge                    |
+| `plane-cambios.yml`  | Lo único que cambia del Plane oficial: nuestra web |
+| `preparar.sh`        | Crea la configuración con claves al azar           |
+| `backup.sh`          | Hace una copia de seguridad                        |
+| `restaurar.sh`       | Vuelve a una copia                                 |
 
-Getting started with Plane is simple. Choose the setup that works best for you:
+## 1. Preparacion
 
-- **Plane Cloud**
-  Sign up for a free account on [Plane Cloud](https://app.plane.so)—it's the fastest way to get up and running without worrying about infrastructure.
+Se necesita:
 
-- **Self-host Plane**
-  Prefer full control over your data and infrastructure? Install and run Plane on your own servers. Follow our detailed [deployment guides](https://developers.plane.so/self-hosting/overview) to get started.
+- **Linux de 64 bits**
+- **8 GB de RAM** y **40 GB de disco libres** como punto de partida. Compilar la web es lo que más memoria pide.
+- **IP fija**: reservala en el router para esa computadora. Si la IP cambia, nadie puede entrar.
+- **Que no se suspenda** y que se prenda sola si vuelve la luz.
 
-| Installation methods | Docs link                                                                                                                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Docker               | [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)](https://developers.plane.so/self-hosting/methods/docker-compose)         |
-| Kubernetes           | [![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)](https://developers.plane.so/self-hosting/methods/kubernetes) |
-| All-in-one Docker    | [deployments/aio/community](./deployments/aio/community/README.md) · [docs](https://developers.plane.so/self-hosting/methods/docker-aio)                                                |
+Instalá Git y Docker con la [guía oficial de Docker](https://docs.docker.com/engine/install/ubuntu/).
+Después, para usar Docker sin `sudo`:
 
-`Instance admins` can configure instance settings with [God mode](https://developers.plane.so/self-hosting/govern/instance-admin).
+```bash
+sudo usermod -aG docker $USER
+```
 
-## 🌟 Features
+Cerrá la sesión, volvé a entrar y comprobá que responda:
 
-- **Work Items**
-  Efficiently create and manage tasks with a robust rich text editor that supports file uploads. Enhance organization and tracking by adding sub-properties and referencing related issues.
+```bash
+docker compose version
+```
 
-- **Cycles**
-  Maintain your team’s momentum with Cycles. Track progress effortlessly using burn-down charts and other insightful tools.
+Para que todo vuelva solo después de un corte de luz, Docker tiene que arrancar con la computadora. Esto lo deja así y
+tiene que contestar `enabled`:
 
-- **Modules**
-  Simplify complex projects by dividing them into smaller, manageable modules.
+```bash
+sudo systemctl enable docker && systemctl is-enabled docker
+```
 
-- **Views**
-  Customize your workflow by creating filters to display only the most relevant issues. Save and share these views with ease.
+Del resto se encarga Docker: cada parte del sistema está configurada para volver a prenderse sola.
 
-- **Pages**
-  Capture and organize ideas using Plane Pages, complete with AI capabilities and a rich text editor. Format text, insert images, add hyperlinks, or convert your notes into actionable items.
+## 2. Bajar el proyecto
 
-- **Analytics**
-  Access real-time insights across all your Plane data. Visualize trends, remove blockers, and keep your projects moving forward.
+```bash
+git clone https://github.com/GFacundoN/plane-test.git ~/tickets
+```
 
-## 🛠️ Local development
+```bash
+cd ~/tickets/integrations/tickets-bridge/servidor
+```
 
-See [CONTRIBUTING](./CONTRIBUTING.md)
+**Todos los comandos que siguen se corren desde esa carpeta.**
 
-## ⚙️ Built with
+## 3. Crear la configuración
 
-[![React Router](https://img.shields.io/badge/-React%20Router-CA4245?logo=react-router&style=for-the-badge&logoColor=white)](https://reactrouter.com/)
-[![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=green)](https://www.djangoproject.com/)
-[![Node JS](https://img.shields.io/badge/node.js-339933?style=for-the-badge&logo=Node.js&logoColor=white)](https://nodejs.org/en)
+```bash
+./preparar.sh 192.168.1.50
+```
 
-## 📸 Screenshots
+```bash
+cp ../.env.example ../.env && cp ../config.example.yaml ../config.yaml && chmod 600 ../.env
+```
 
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-work-items.webp"
-        alt="Plane Views"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-cycles.webp"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-modules.webp"
-        alt="Plane Cycles and Modules"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-views.webp"
-        alt="Plane Analytics"
-        width="100%"
-      />
-    </a>
-  </p>
-   <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-analytics.webp"
-        alt="Plane Pages"
-        width="100%"
-      />
-    </a>
-  </p>
-</p>
+Quedan tres archivos que no se suben a GitHub:
 
-## 📝 Documentation
+| Archivo          | Qué tiene                                     | ¿Lo editás?            |
+| ---------------- | --------------------------------------------- | ---------------------- |
+| `servidor/.env`  | Dirección y claves internas de Plane          | No hace falta          |
+| `../.env`        | Las dos claves que conectan el bridge a Plane | Sí, en los pasos 6 y 8 |
+| `../config.yaml` | Equipos, personas, habilidades y reglas       | Sí, en el paso 7       |
 
-Explore Plane's [product documentation](https://docs.plane.so/) and [developer documentation](https://developers.plane.so/) to learn about features, setup, and usage.
+No cambies `POSTGRES_PASSWORD` en `servidor/.env` después del primer arranque: la base de datos se crea con esa clave y Plane dejaría de poder entrar.
 
-## ❤️ Community
+## 4. Compilar y arrancar
 
-Join the Plane community on our [Forum](https://forum.plane.so), and use [GitHub issues](https://github.com/makeplane/plane/issues) for bug reports and feature requests. We follow a [Code of conduct](./CODE_OF_CONDUCT.md) in all our community channels.
+```bash
+docker compose build
+```
 
-Feel free to ask questions, report bugs, participate in discussions, share ideas, request features, or showcase your projects. We’d love to hear from you!
+```bash
+docker compose up -d
+```
 
-## 🛡️ Security
+La primera vez, crear la base de datos tarda unos 5 minutos. La página abre antes, pero no te deja entrar hasta que termine.
+Para ver si está listo:
 
-If you discover a security vulnerability in Plane, please report it responsibly instead of opening a public issue. We take all legitimate reports seriously and will investigate them promptly. See [Security policy](./SECURITY.md) for more info.
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://192.168.1.50/api/instances/
+```
 
-To disclose any security issues, please [report them privately on GitHub](https://github.com/makeplane/plane/security/advisories/new) or email us at security@plane.so.
+Cuando responda `200`, seguí (`502` es que todavía está arrancando). Es normal que el tickets-bridge todavía no haga nada: le faltan las claves.
 
-## 🤝 Contributing
+## 5. Crear la cuenta administradora y el workspace
 
-There are many ways you can contribute to Plane:
+1. Entrá a `http://192.168.1.50/god-mode/` y creá la cuenta. Usá una contraseña larga: si es débil,
+   la página puede volver al mismo formulario sin decir por qué. Ahí mismo podés destildar el envío de datos de uso a Plane.
+2. Entrá a `http://192.168.1.50` con esa cuenta y creá el workspace con la dirección `tienda-negocio`.
+   Si elegís otra, ponela también en `workspace_slug` de `config.yaml`.
 
-- Report [bugs](https://github.com/makeplane/plane/issues/new?template=--bug-report.yaml) or submit [feature requests](https://github.com/makeplane/plane/issues/new?template=--feature-request.yaml).
-- Review the [documentation](https://docs.plane.so/) and tell us on the [Forum](https://forum.plane.so) or in a GitHub issue where it is wrong or incomplete.
-- Add or update [translations](./CONTRIBUTING.md#contributing-to-language-support).
-- Talk or write about Plane or any other ecosystem integration and [let us know](https://forum.plane.so)!
-- Show your support by upvoting [popular feature requests](https://github.com/makeplane/plane/issues).
+## 6. Crear el token
 
-Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for details on the process for submitting pull requests to us.
+Conviene que el token sea de **una cuenta aparte**, por ejemplo `sistema@tiendanegocio.com` con el nombre "Sistema de
+tickets". Plane no le avisa a una cuenta de sus propios cambios: si usás la tuya, a vos no te llegan los avisos.
+Registrala, invitala al workspace como **administradora** y entrá con ella.
 
-### Repo activity
+En la configuración del perfil, sección de tokens de API, creá uno. Copialo en `../.env`:
 
-![Plane Repo Activity](https://repobeats.axiom.co/api/embed/2523c6ed2f77c082b7908c33e2ab208981d76c39.svg "Repobeats analytics image")
+```env
+PLANE_API_KEY=plane_api_...
+```
 
-### We couldn't have done this without you.
+`PLANE_BASE_URL` y `PLANE_WEB_URL` dejalos como están: acá los completa `docker-compose.yml`.
 
-<a href="https://github.com/makeplane/plane/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=makeplane/plane" />
-</a>
+## 7. Sumar a las personas y crear el proyecto
 
-## License
+1. En _Configuración del workspace → Miembros_, invitá a cada persona con su email.
+2. Plane no manda mails hasta que se configure un servidor de correo en god-mode. Mientras tanto, pasales la
+   dirección `http://192.168.1.50`: cada una se registra **con el mismo email** y acepta la invitación.
+3. Completá `teams` en `../config.yaml` con esos emails y las habilidades de cada persona.
+4. Creá el proyecto, las etiquetas y los estados:
 
-This project is licensed under the [GNU Affero General Public License v3.0](./LICENSE.txt).
+```bash
+docker compose run --rm tickets-bridge python -m bridge.bootstrap
+```
+
+Si avisa que un email no está en el workspace, es que esa persona todavía no aceptó. Corrélo de nuevo cuando lo haga.
+
+Cuando estén todas adentro, desactivá el registro en god-mode (_Autenticación_) para que no se cree cuentas
+cualquiera que esté en la red.
+
+## 8. Conectar el webhook
+
+En _Configuración del workspace → Webhooks → Agregar webhook_:
+
+- **URL:** `http://tickets-bridge.interno:8090/webhooks/plane`. Copiala tal cual: es un nombre que existe solo adentro
+  del servidor. Con la IP de la oficina no funciona, porque Plane rechaza un webhook hacia su propia dirección.
+- **Eventos:** elegí eventos individuales y marcá **Work items** y **Work item comments** (los comentarios).
+
+Al guardarlo, Plane muestra el _secret key_ una sola vez. Copialo en `../.env`:
+
+```env
+PLANE_WEBHOOK_SECRET=plane_wh_...
+```
+
+Y aplicá los cambios:
+
+```bash
+docker compose up -d --force-recreate tickets-bridge
+```
+
+## 9. Probar
+
+Creá un ticket en el proyecto Tickets: **"El checkout de la web no funciona"**. En unos segundos tiene que aparecer con
+`Equipo: Desarrollo`, prioridad Urgente, una persona asignada y un comentario que explica por qué.
+
+Si no pasa nada, mirá qué dice el servicio:
+
+```bash
+docker compose logs --tail 50 tickets-bridge
+```
+
+Las demás funciones (repetidos, alertas, aprendizaje, resumen) se prueban como dice el
+[README](integrations/tickets-bridge/README.md#cómo-probarlas).
+
+**Formulario:** pasale al equipo la dirección `http://192.168.1.50:8090`. Sirve para pedir algo sin entrar a Plane.
+
+**Respuestas rápidas:** abrí un ticket y fijate que arriba del cuadro de comentarios esté el botón "Respuestas rápidas". Los
+textos se cambian en `quick_replies`, en `../config.yaml`.
+
+## 10. Avisos por Telegram
+
+Es opcional, pero es lo que más se usa: cada persona recibe en el celular sus tickets, con botones para tomarlos,
+terminarlos o avisar que se trabó, y puede contestar desde ahí. El servidor necesita salida a internet, pero no hay que
+abrir ningún puerto: el servicio le pregunta a Telegram si hay mensajes nuevos.
+
+1. En Telegram, escribile a **@BotFather**, mandá `/newbot` y seguí los pasos. Te da un token, que es una contraseña.
+   **Creá un bot nuevo para el servidor:** si la compu de pruebas y el servidor usan el mismo, se roban los mensajes.
+2. Ponelo en `../.env`, en `TELEGRAM_BOT_TOKEN`, y en `../config.yaml` poné `kind: telegram` dentro de `notifications`.
+3. Aplicá los cambios:
+
+   ```bash
+   docker compose up -d --force-recreate tickets-bridge
+   ```
+
+4. Armá un grupo de Telegram con el equipo y agregá el bot: contesta con el número del grupo. Ponelo en
+   `TELEGRAM_CHAT_ID`, en `../.env`. Ahí van los avisos que no son de nadie en particular.
+5. Cada persona busca el bot y toca **Iniciar**: el bot le contesta con su número. Ponelo junto a su email en
+   `../config.yaml`, por ejemplo `- { email: ana@tiendanegocio.com, telegram_chat_id: "123456789" }`.
+6. Repetí el paso 3 y creá un ticket de prueba asignado a alguien: le tiene que llegar por privado.
+
+Los links de los avisos llevan a `http://192.168.1.50`, así que desde el celular se abren solo conectado al wifi de la
+oficina.
+
+## 11. Copias de seguridad
+
+Hacé una a mano para comprobar que anda:
+
+```bash
+./backup.sh
+```
+
+Guarda en `~/backups-tickets` la base de datos, los adjuntos, lo que aprendió el sistema y la configuración, y borra las copias de más de 14 días.
+Tienen claves adentro, así que no las compartas.
+
+Para que se haga sola todos los días a las 3 de la mañana, abrí el programador de tareas con `crontab -e` y agregá:
+
+```
+0 3 * * * $HOME/tickets/integrations/tickets-bridge/servidor/backup.sh >> $HOME/backup-tickets.log 2>&1
+```
+
+**Copiá esa carpeta también a otro lugar** (otra computadora o un disco externo). Si se rompe el disco del servidor, las
+copias que están en ese mismo disco se pierden con él.
+
+Para volver a una copia, que **reemplaza todos los datos actuales**:
+
+```bash
+./restaurar.sh ~/backups-tickets/2026-12-10_030000
+```
+
+Si el servidor es nuevo, hacé antes los pasos 1 y 2 y recuperá la configuración de la copia en vez de crearla:
+`plane.env` va como `servidor/.env`, `bridge.env` como `../.env` y `config.yaml` como `../config.yaml`. Después corré
+`docker compose build`, `docker compose up -d` y `./restaurar.sh`.
+
+## Tareas de todos los días
+
+**Cambié `config.yaml` o se sumó una persona.** Hay que corrrer los dos, en este orden:
+
+```bash
+docker compose run --rm tickets-bridge python -m bridge.bootstrap
+```
+
+```bash
+docker compose restart tickets-bridge
+```
+
+**Hay cambios nuevos en el repo.** Primero la copia, después la actualización:
+
+```bash
+./backup.sh && git pull && docker compose build && docker compose up -d
+```
+
+**Quiero frenar todo.** Esto no borra datos:
+
+```bash
+docker compose stop
+```
+
+Nunca uses `docker compose down -v`:borra la base de datos y los archivos adjuntos.
+
+## Si algo falla
+
+| Qué pasa                                           | Qué revisar                                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Nadie puede entrar                                 | Que el servidor esté prendido y siga con la misma IP. Después, `docker compose ps`                      |
+| Entra por otra dirección y no puede iniciar sesión | Usar siempre la dirección que le pasaste a `preparar.sh`                                                |
+| Los tickets no se clasifican                       | Los logs del paso 9 y que el webhook siga activo: Plane lo apaga si falla muchas veces seguidas         |
+| `401 Unauthorized` en los logs                     | Que `PLANE_WEBHOOK_SECRET` sea el del webhook actual                                                    |
+| El ticket queda sin asignar                        | El comentario del ticket dice el motivo. Suele ser `max_open`, `max_difficulty` o alguien que no aceptó |
+
+## Seguridad
+
+Esto está pensado para usarse **solo dentro de la oficina**: la conexión es `http`, sin cifrar. No abras los puertos 80 ni 8090 del
+router hacia internet. Si alguien necesita entrar desde su casa, conviene una VPN.
