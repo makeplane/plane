@@ -57,7 +57,7 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
   }, [isUserMenuOpen, toggleAnySidebarDropdown]);
 
   return (
-    <div className="flex items-center">
+    <div data-tour="perfil" className="flex items-center">
       <Menu onOpenChange={setIsUserMenuOpen}>
         <MenuTrigger
           render={

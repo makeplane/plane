@@ -16,6 +16,16 @@ export type TNovedad = {
 export const NOVEDADES: TNovedad[] = [
   {
     date: "2026-12-09",
+    title: "Tutorial, guía en PDF y tarjetas nuevas",
+    items: [
+      "Ayuda → Tutorial oscurece la pantalla y te muestra, paso a paso, para qué sirve cada cosa de lo que estás viendo. Se abre solo la primera vez que entrás.",
+      "Ayuda → Documentación abre la guía completa en PDF: crear, ordenar, asignar y comentar tickets desde Plane, Telegram o el enlace rápido, las reglas y la IA.",
+      "Las tarjetas del tablero son más limpias: blancas, con una cinta del color del equipo y una línea punteada como el talón de un ticket. Las portadas siguen igual.",
+      "La web pide menos al navegador: va más rápida y usa menos memoria.",
+    ],
+  },
+  {
+    date: "2026-12-09",
     title: "Portadas en las tarjetas y fondo de pantalla",
     items: [
       "Cada tarjeta del tablero puede llevar una portada: un color, un degradé o una imagen. Se cambia desde el menú «⋯» de la tarjeta → Cambiar portada.",

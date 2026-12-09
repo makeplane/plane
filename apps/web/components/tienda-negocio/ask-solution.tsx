@@ -88,16 +88,18 @@ export const AskSolution = observer(function AskSolution(props: Props) {
   };
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      stretch="auto"
-      icon={<AiStar1Outline className="size-3.5" />}
-      label={working ? "La IA está pensando…" : "Pedir solución"}
-      loading={working}
-      disabled={working}
-      onClick={() => void ask()}
-    />
+    <span data-tour="pedir-solucion" className="inline-flex">
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        stretch="auto"
+        icon={<AiStar1Outline className="size-3.5" />}
+        label={working ? "La IA está pensando…" : "Pedir solución"}
+        loading={working}
+        disabled={working}
+        onClick={() => void ask()}
+      />
+    </span>
   );
 });

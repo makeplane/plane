@@ -95,6 +95,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
     // el enter manda el comentario: las teclas llegan desde el editor que está adentro
     // oxlint-disable-next-line jsx_a11y/no-static-element-interactions
     <div
+      data-tour="comentar"
       className="sticky bottom-0 z-[4] bg-surface-1 sm:static"
       onKeyDown={(e) => {
         if (
