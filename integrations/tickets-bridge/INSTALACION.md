@@ -1,30 +1,13 @@
-# Instalación en el servidor de la oficina
+# Instalación en el servidor
 
 Esta guía deja el sistema andando en una computadora de la oficina, para que el resto entre
 desde el navegador. Calculá una o dos horas, casi todo de espera.
 
-En los ejemplos la IP del servidor es `192.168.1.50`: reemplazala por la tuya en todos lados.
+En los ejemplos la IP del servidor es `192.168.1.50`
 
 ## Cómo queda armado
 
-Pensalo como un edificio con una sola puerta a la calle:
-
-```
-Computadoras de la oficina
-        │  http://192.168.1.50
-        ▼
-┌────────────── servidor ───────────────────────────┐
-│ proxy (la puerta) ──▶ web, admin, api             │
-│                        │                          │
-│                        ├─▶ base de datos          │
-│                        ├─▶ archivos adjuntos      │
-│                        └─▶ tickets-bridge         │
-└───────────────────────────────────────────────────┘
-```
-
-- **Plane** usa las imágenes oficiales (v1.5.1). Solo la **web** se compila desde este repo,
-  porque tiene nuestros agregados: los cambios automáticos se ven sin recargar, y las tarjetas muestran el color del
-  equipo y las etiquetas a la vista, ordenadas por prioridad.
+- **Plane** usa las imágenes oficiales (v1.5.1). Solo la **web** se compila desde este repo, porque tiene nuestros agregados: los cambios automáticos se ven sin recargar, y las tarjetas muestran el color del equipo y las etiquetas a la vista, ordenadas por prioridad.
 - **tickets-bridge** habla con Plane por adentro. El puerto 8090 es para el formulario de pedidos.
 - **Está apagado lo que un sistema de tickets no usa**: los tableros públicos (`space`) y la edición de páginas en vivo
   (`live`). Para prenderlos, poné `SPACE_REPLICAS=1` o `LIVE_REPLICAS=1` en `servidor/.env` y corré `docker compose up -d`.
@@ -40,14 +23,14 @@ Los archivos de la instalación están en `integrations/tickets-bridge/servidor/
 | `backup.sh`          | Hace una copia de seguridad                        |
 | `restaurar.sh`       | Vuelve a una copia                                 |
 
-## 1. Preparar la computadora
+## 1. Preparacion
 
-Necesitás:
+Se necesita:
 
-- **Linux de 64 bits**, por ejemplo Ubuntu Server 24.04.
+- **Linux de 64 bits**
 - **8 GB de RAM** y **40 GB de disco libres** como punto de partida. Compilar la web es lo que más memoria pide.
 - **IP fija**: reservala en el router para esa computadora. Si la IP cambia, nadie puede entrar.
-- **Que no se suspenda** y que se prenda sola si vuelve la luz (opción del BIOS).
+- **Que no se suspenda** y que se prenda sola si vuelve la luz.
 
 Instalá Git y Docker con la [guía oficial de Docker](https://docs.docker.com/engine/install/ubuntu/).
 Después, para usar Docker sin `sudo`:
@@ -101,8 +84,7 @@ Quedan tres archivos que no se suben a GitHub:
 | `../.env`        | Las dos claves que conectan el bridge a Plane | Sí, en los pasos 6 y 8 |
 | `../config.yaml` | Equipos, personas, habilidades y reglas       | Sí, en el paso 7       |
 
-No cambies `POSTGRES_PASSWORD` en `servidor/.env` después del primer arranque: la base de datos se
-crea con esa clave y Plane dejaría de poder entrar.
+No cambies `POSTGRES_PASSWORD` en `servidor/.env` después del primer arranque: la base de datos se crea con esa clave y Plane dejaría de poder entrar.
 
 ## 4. Compilar y arrancar
 
@@ -256,7 +238,7 @@ Si el servidor es nuevo, hacé antes los pasos 1 y 2 y recuperá la configuraci�
 
 ## Tareas de todos los días
 
-**Cambié `config.yaml` o se sumó una persona.** Corré los dos, en este orden:
+**Cambié `config.yaml` o se sumó una persona.** Hay que corrrer los dos, en este orden:
 
 ```bash
 docker compose run --rm tickets-bridge python -m bridge.bootstrap
@@ -272,16 +254,13 @@ docker compose restart tickets-bridge
 ./backup.sh && git pull && docker compose build && docker compose up -d
 ```
 
-**Salió una versión nueva de Plane.** Primero hay que traerla a este repo. Recién ahí se cambia `APP_RELEASE` en
-`servidor/.env` por la misma versión, para que nuestra web y el resto de Plane coincidan.
-
 **Quiero frenar todo.** Esto no borra datos:
 
 ```bash
 docker compose stop
 ```
 
-Nunca uses `docker compose down -v`: la `-v` borra la base de datos y los adjuntos.
+Nunca uses `docker compose down -v`:borra la base de datos y los archivos adjuntos.
 
 ## Si algo falla
 
