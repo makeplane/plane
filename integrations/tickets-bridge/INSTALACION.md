@@ -16,7 +16,7 @@ En los ejemplos la IP del servidor es `192.168.1.50`. Donde aparezca, poné la t
 
 Se necesita:
 
-- Una computadora con **Ubuntu 22.04 o 24.04** (o Linux Mint) de 64 bits.
+- Una computadora con **Ubuntu 22.04 o 24.04**, **Linux Mint 21 o 22** o **Debian 12**, de 64 bits.
 - **8 GB de RAM** y **40 GB de disco libres**. Compilar la web es lo que más memoria pide.
 - **Internet**, para bajar el sistema y para Telegram.
 - Saber **la contraseña de tu usuario de Linux**: los comandos con `sudo` la piden. Mientras la escribís no se ve
@@ -28,27 +28,78 @@ Todas las claves que vas a cargar están resumidas en [Claves: qué es cada una]
 
 ## 1. Preparar la computadora
 
-### 1.1 Programas básicos
+### 1.1 Qué Linux tenés
+
+```bash
+grep -E '^(PRETTY_NAME|ID)=' /etc/os-release
+```
+
+- Si dice **ubuntu** o **linuxmint**, seguí los comandos marcados _Ubuntu o Linux Mint_.
+- Si dice **debian**, seguí los marcados _Debian_.
+
+En **Debian**, si al usar `sudo` dice que tu usuario _no está en el archivo sudoers_, dale permiso con la contraseña de
+root (la que se puso al instalar Debian), y después **cerrá la sesión y volvé a entrar**:
+
+```bash
+su -c "/usr/sbin/usermod -aG sudo $USER"
+```
+
+Si ya instalaste Docker antes con otra guía, o tenés **Docker Desktop**, desinstalalo primero: en un servidor se usa
+el Docker de abajo.
+
+### 1.2 Git y programas básicos
+
+Git baja el sistema desde GitHub; el resto lo usan los pasos de la guía. Es igual en Ubuntu, Linux Mint y Debian:
 
 ```bash
 sudo apt-get update && sudo apt-get install -y ca-certificates curl git openssl nano
 ```
 
-### 1.2 Docker
+Tiene que mostrar la versión de git:
 
-Es lo que corre todo el sistema. Estos tres comandos son los de la
-[guía oficial de Docker](https://docs.docker.com/engine/install/ubuntu/):
+```bash
+git --version
+```
+
+### 1.3 Docker
+
+Es lo que corre todo el sistema. Los comandos son los de la guía oficial de Docker para
+[Ubuntu](https://docs.docker.com/engine/install/ubuntu/) y [Debian](https://docs.docker.com/engine/install/debian/).
+
+**Primero, la llave de Docker.** _Ubuntu o Linux Mint:_
 
 ```bash
 sudo install -m 0755 -d /etc/apt/keyrings && sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc && sudo chmod a+r /etc/apt/keyrings/docker.asc
 ```
 
+_Debian:_
+
+```bash
+sudo install -m 0755 -d /etc/apt/keyrings && sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc && sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+
+**Después, de dónde se baja.** _Ubuntu o Linux Mint:_
+
 ```bash
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 ```
 
+_Debian:_
+
+```bash
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+```
+
+**Por último, instalarlo.** Igual en los tres:
+
 ```bash
 sudo apt-get update && sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+Tiene que mostrar la versión, aunque todavía pida `sudo`:
+
+```bash
+sudo docker --version && sudo docker compose version
 ```
 
 Para usar Docker sin `sudo`:
@@ -65,7 +116,7 @@ docker compose version
 
 Si dice _permission denied_, es que no cerraste la sesión.
 
-### 1.3 Que todo vuelva solo después de un corte de luz
+### 1.4 Que todo vuelva solo después de un corte de luz
 
 Docker arranca con la computadora (tiene que contestar `enabled`):
 
@@ -82,7 +133,7 @@ sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.ta
 Además, en la BIOS de la computadora activá que se prenda sola al volver la luz (suele llamarse _AC Power Recovery_ o
 _Restore on AC Power Loss_). Cada parte del sistema está configurada para volver a prenderse sola.
 
-### 1.4 IP fija
+### 1.5 IP fija
 
 Para ver la IP de la computadora:
 
@@ -93,7 +144,7 @@ hostname -I | awk '{print $1}'
 Entrá al router y **reservá esa IP** para esta computadora (suele estar en _DHCP → Reserva de direcciones_). Si la IP
 cambia, nadie puede entrar al sistema.
 
-### 1.5 Firewall
+### 1.6 Firewall
 
 Si Ubuntu tiene el firewall prendido, hay que abrir la web (80) y el enlace rápido (8090) a la red de la oficina. Si
 el firewall está apagado, el comando no hace nada:
@@ -117,7 +168,7 @@ arriba antes de seguir.
 
 ## 3. Crear la configuración
 
-Esto crea las claves internas de Plane al azar. Usa la IP de la computadora; si te sale otra que la del paso 1.4,
+Esto crea las claves internas de Plane al azar. Usa la IP de la computadora; si te sale otra que la del paso 1.5,
 escribila a mano en lugar de `$(hostname -I | awk '{print $1}')`:
 
 ```bash
@@ -511,7 +562,7 @@ docker compose stop
 
 | Qué pasa                                              | Qué revisar                                                                                             |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `permission denied` al usar `docker`                  | Cerrar la sesión de Linux y volver a entrar (paso 1.2)                                                  |
+| `permission denied` al usar `docker`                  | Cerrar la sesión de Linux y volver a entrar (paso 1.3)                                                  |
 | `docker compose build` se corta                       | Falta memoria: cerrá otros programas y corrélo de nuevo; sigue desde donde quedó                        |
 | Nadie puede entrar                                    | Que el servidor esté prendido y con la misma IP. Después, `./revisar.sh`                                |
 | Entra por otra dirección y no puede iniciar sesión    | Usar siempre la dirección que se le pasó a `preparar.sh` (`grep APP_DOMAIN .env`)                       |
