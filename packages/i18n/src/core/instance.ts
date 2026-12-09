@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import i18n from "i18next";
+import { createInstance } from "i18next";
 import { initReactI18next } from "react-i18next";
 import ICU from "i18next-icu";
 import resourcesToBackend from "i18next-resources-to-backend";
@@ -13,7 +13,7 @@ import { NAMESPACES, DEFAULT_NAMESPACE } from "../constants/namespaces";
 
 import type { i18n as I18nInstance } from "i18next";
 
-export const i18nInstance: I18nInstance = i18n.createInstance();
+export const i18nInstance: I18nInstance = createInstance();
 
 i18nInstance
   .use(ICU)
@@ -37,6 +37,8 @@ export const initPromise = i18nInstance
     keySeparator: ".",
     nsSeparator: false,
     interpolation: { escapeValue: false },
+    // sin el aviso de locize que i18next escribe en la consola
+    showSupportNotice: false,
     returnNull: false,
     returnEmptyString: false,
     // Pinned explicitly even though it's the default — i18next-icu intercepts the

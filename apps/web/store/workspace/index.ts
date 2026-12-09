@@ -190,7 +190,10 @@ export class BaseWorkspaceRootStore implements IWorkspaceRootStore {
       });
       return workspaceResponse;
     } finally {
-      this.loader = false;
+      // después del await ya no se está dentro de la acción: mobx avisa si se cambia directo
+      runInAction(() => {
+        this.loader = false;
+      });
     }
   };
 

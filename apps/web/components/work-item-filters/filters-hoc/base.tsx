@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { v4 as uuidv4 } from "uuid";
 // plane imports
@@ -73,20 +73,25 @@ const WorkItemFilterRoot = observer(function WorkItemFilterRoot(props: TWorkItem
     allowedFilters: filtersToShowByLayout ? filtersToShowByLayout : [],
     ...entityConfigProps,
   });
-  // get or create filter instance
-  const workItemLayoutFilter = useMemo(
-    () =>
-      getOrCreateFilter({
-        entityType,
-        entityId: workItemEntityID,
-        initialExpression: initialUserFilters,
-        onExpressionChange: updateFilters,
-        expressionOptions: {
-          saveViewOptions,
-          updateViewOptions,
-        },
-        showOnMount,
-      }),
+  // get or create filter instance. se crea antes de pintar y no mientras se dibuja: crearlo suma el filtro al store y
+  // eso redibuja otros componentes (el botón de filtros del encabezado), cosa que react no deja hacer en medio de otro
+  const [workItemLayoutFilter, setWorkItemLayoutFilter] = useState<IWorkItemFilterInstance>();
+  useLayoutEffect(
+    () => {
+      setWorkItemLayoutFilter(
+        getOrCreateFilter({
+          entityType,
+          entityId: workItemEntityID,
+          initialExpression: initialUserFilters,
+          onExpressionChange: updateFilters,
+          expressionOptions: {
+            saveViewOptions,
+            updateViewOptions,
+          },
+          showOnMount,
+        })
+      );
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [entityType, workItemEntityID, saveViewOptions, updateViewOptions, updateFilters]
   );
@@ -100,13 +105,13 @@ const WorkItemFilterRoot = observer(function WorkItemFilterRoot(props: TWorkItem
   );
 
   useEffect(() => {
+    if (!workItemLayoutFilter) return;
     workItemLayoutFilter.configManager.setAreConfigsReady(workItemFiltersConfig.areAllConfigsInitialized);
     workItemLayoutFilter.configManager.registerAll(workItemFiltersConfig.configs);
-  }, [
-    workItemFiltersConfig.areAllConfigsInitialized,
-    workItemFiltersConfig.configs,
-    workItemLayoutFilter.configManager,
-  ]);
+  }, [workItemFiltersConfig.areAllConfigsInitialized, workItemFiltersConfig.configs, workItemLayoutFilter]);
+
+  // la primera vez, hasta que existe el filtro (antes de que se vea nada en pantalla)
+  if (!workItemLayoutFilter) return null;
 
   return <>{typeof children === "function" ? children({ filter: workItemLayoutFilter }) : children}</>;
 });

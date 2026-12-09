@@ -14,6 +14,22 @@ const viteEnv = Object.keys(process.env)
     return a;
   }, {});
 
+// postcss, que viene con sanitize-html, pide módulos de node que en el navegador no usa. en desarrollo vite los cambia
+// por uno que escribe un aviso en la consola cada vez que se toca; acá van vacíos, como ya quedan en producción.
+// solo para lo que pide postcss y solo al juntar las dependencias del navegador
+const NODE_ONLY_FOR_POSTCSS = new Set(["fs", "path", "url", "source-map-js"]);
+const EMPTY_PREFIX = "\0tn-vacio:";
+const emptyNodeModulesForPostcss = {
+  name: "tn-modulos-de-node-vacios",
+  resolveId(id: string, importer?: string) {
+    if (!NODE_ONLY_FOR_POSTCSS.has(id) || !importer?.includes(`${path.sep}postcss${path.sep}`)) return null;
+    return EMPTY_PREFIX + id;
+  },
+  load(id: string) {
+    return id.startsWith(EMPTY_PREFIX) ? "export default {};" : null;
+  },
+};
+
 export default defineConfig(() => ({
   define: {
     "process.env": JSON.stringify(viteEnv),
@@ -33,6 +49,11 @@ export default defineConfig(() => ({
   },
   server: {
     host: "127.0.0.1",
+  },
+  optimizeDeps: {
+    rolldownOptions: {
+      plugins: [emptyNodeModulesForPostcss],
+    },
   },
   // No SSR-specific overrides needed; alias resolves to ESM build
 }));
