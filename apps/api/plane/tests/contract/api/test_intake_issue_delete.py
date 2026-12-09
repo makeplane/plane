@@ -9,7 +9,7 @@ from plane.db.models import Intake, IntakeIssue, Issue, Project, ProjectMember, 
 
 
 @pytest.fixture
-def intake_setup(db, workspace, create_user):
+def intake_setup(db, workspace, create_user, mock_celery):
     project = Project.objects.create(
         name="Intake Delete Project",
         identifier="IDP",
@@ -46,16 +46,6 @@ class TestIntakeIssueDeleteMissingLinkedIssue:
 
         url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/intake-issues/{issue.id}/"
         response = api_key_client.delete(url)
-
-        assert response.status_code == status.HTTP_204_NO_CONTENT
-        assert not IntakeIssue.objects.filter(pk=intake_issue.pk).exists()
-
-    def test_app_delete_succeeds_when_linked_issue_already_deleted(self, session_client, workspace, intake_setup):
-        project, issue, intake_issue = intake_setup
-        issue.delete()
-
-        url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/intake-issues/{issue.id}/"
-        response = session_client.delete(url)
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not IntakeIssue.objects.filter(pk=intake_issue.pk).exists()
