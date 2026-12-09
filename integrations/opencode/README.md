@@ -60,7 +60,7 @@ Si algo hay que cambiar en Plane, OpenCode dice qué haría y la persona lo hace
 
 La misma idea, pero sin instalar nada en la compu: en cada ticket de Plane hay un botón arriba de los comentarios. El
 tickets-bridge le pasa a OpenCode el ticket, sus comentarios y los casos parecidos, y OpenCode busca en el código y
-deja una propuesta como comentario. Se prende en el servidor con el paso 13 de la guía de instalación.
+deja una propuesta como comentario. Se prende en el servidor con el paso 12 de la guía de instalación.
 
 - [`servidor/Dockerfile`](servidor/Dockerfile): OpenCode v2 bajado de su página oficial y comprobado con su suma.
 - [`servidor/entrada.sh`](servidor/entrada.sh): arma la copia del código con `git archive` (sin `.env` ni
