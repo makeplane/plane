@@ -447,6 +447,34 @@ class Health(BaseModel):
     after_failures: int = Field(default=3, ge=1)
 
 
+class Solution(BaseModel):
+    """el botón "pedir solución" del ticket: opencode lee el ticket y el código y deja una propuesta como comentario.
+
+    opencode corre aparte (integrations/opencode/servidor), con una copia del código y sin poder cambiar nada.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    # dónde escucha opencode, visto desde este servicio
+    url: str = "http://opencode:4096"
+    # proveedor/modelo, como los nombra opencode. los gratis mandan los tickets a terceros: mejor uno pago
+    model: str = "opencode/deepseek-v4.1-flash-free"
+    # la carpeta con el código, adentro del contenedor de opencode
+    directory: str = "/codigo"
+    # cuántos pedidos por día en toda la oficina, para que no se dispare el gasto
+    per_day: int = Field(default=20, ge=1)
+    # cuánto se espera la respuesta antes de cortar
+    minutes: int = Field(default=10, ge=1, le=60)
+    extra_instructions: str = ""
+
+    @field_validator("model")
+    @classmethod
+    def _provider_and_model(cls, value: str) -> str:
+        if "/" not in value.strip("/"):
+            raise ValueError("model va como proveedor/modelo, por ejemplo anthropic/claude-sonnet-5-5")
+        return value
+
+
 class BridgeConfig(BaseModel):
     workspace_slug: str
     project: ProjectConfig = Field(default_factory=ProjectConfig)
@@ -481,6 +509,7 @@ class BridgeConfig(BaseModel):
     form: FormConfig | None = None
     dashboard: Dashboard | None = None
     board: Board | None = None
+    solution: Solution | None = None
     recurring: list[RecurringTicket] = Field(default_factory=list)
     quick_replies: list[QuickReply] = Field(default_factory=list)
     inbound: list[InboundSource] = Field(default_factory=list)
@@ -574,6 +603,8 @@ class Settings(BaseModel):
     admin_password: str = ""
     # la memoria del servicio: qué decidió en cada ticket y qué palabras aprendió
     db_path: str = "bridge.db"
+    # la contraseña del servidor de opencode, para el botón "pedir solución"
+    opencode_password: str = ""
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -594,6 +625,7 @@ class Settings(BaseModel):
             config_path=os.environ.get("BRIDGE_CONFIG", "config.yaml"),
             admin_password=os.environ.get("ADMIN_PASSWORD", ""),
             db_path=os.environ.get("BRIDGE_DB", "bridge.db"),
+            opencode_password=os.environ.get("OPENCODE_PASSWORD", ""),
         )
 
 

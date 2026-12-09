@@ -29,4 +29,6 @@ sed \
   -e "s|^API_KEY_RATE_LIMIT=.*|API_KEY_RATE_LIMIT=300/minute|" \
   -e "s|^WEBHOOK_ALLOWED_HOSTS=.*|WEBHOOK_ALLOWED_HOSTS=tickets-bridge.interno|" \
   ../../../deployments/cli/community/variables.env > .env
+# la clave entre el tickets-bridge y opencode (botón "pedir solución")
+echo "OPENCODE_PASSWORD=$(clave)" >> .env
 echo "listo: se creó $(pwd)/.env"

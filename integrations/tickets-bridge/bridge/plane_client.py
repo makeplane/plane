@@ -168,6 +168,9 @@ class PlaneClient:
         """busca un ticket por su número, como TCK-5."""
         return self._request("GET", f"/work-items/{ref}/")
 
+    def list_comments(self, project_id: str, item_id: str) -> list[dict[str, Any]]:
+        return self._list(f"/projects/{project_id}/work-items/{item_id}/comments/")
+
     def add_comment(self, project_id: str, item_id: str, comment_html: str, source: str) -> dict[str, Any]:
         return self._request(
             "POST",

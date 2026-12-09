@@ -150,6 +150,8 @@ class FakePlane:
 
         # tickets
         if comments:
+            if method == "GET":
+                return self._paginate(request, [c for c in self.comments if c["item"] == obj_id])
             self.comments.append({"item": obj_id, **body})
             return httpx.Response(201, json={"id": str(uuid.uuid4()), **body})
         if obj_id is None:
