@@ -86,17 +86,17 @@ function WorkspaceInvitationPage() {
               align="center"
               assetKey="invalid-link"
               assetClassName="size-40"
-              title="INVITATION NOT FOUND"
+              title="INVITACIÓN NO ENCONTRADA"
             />
           ) : (
             <EmptyStateDetailed
               align="center"
               assetKey="inbox"
-              title={`You have been invited to ${invitationDetail.workspace.name}`}
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              title={`Te invitaron a ${invitationDetail.workspace.name}`}
+              description="Tu espacio de trabajo es donde vas a crear proyectos, colaborar en tus tickets y organizar los distintos flujos de trabajo en tu cuenta."
               actions={[
-                { label: "Accept", variant: "primary", onClick: handleAccept },
-                { label: "Ignore", variant: "secondary", onClick: handleReject },
+                { label: "Aceptar", variant: "primary", onClick: handleAccept },
+                { label: "Ignorar", variant: "secondary", onClick: handleReject },
               ]}
             />
           )
@@ -105,14 +105,14 @@ function WorkspaceInvitationPage() {
             <EmptyStateDetailed
               align="center"
               assetKey="project"
-              title={`You are already a member of ${invitationDetail.workspace.name}`}
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              title={`Ya sos miembro de ${invitationDetail.workspace.name}`}
+              description="Tu espacio de trabajo es donde vas a crear proyectos, colaborar en tus tickets y organizar los distintos flujos de trabajo en tu cuenta."
               customButton={
                 <Button
                   variant="primary"
                   size="lg"
                   stretch="auto"
-                  label="Continue to home"
+                  label="Ir al inicio"
                   nativeButton={false}
                   render={<Link href="/" />}
                 />
@@ -122,15 +122,15 @@ function WorkspaceInvitationPage() {
             <EmptyStateDetailed
               align="center"
               assetKey="invalid-link"
-              title="This invitation link is not active anymore."
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              title="Este enlace de invitación ya no está activo."
+              description="Tu espacio de trabajo es donde vas a crear proyectos, colaborar en tus tickets y organizar los distintos flujos de trabajo en tu cuenta."
               customButton={
                 <div className="flex flex-col items-center gap-4">
                   <Button
                     variant="primary"
                     size="lg"
                     stretch="auto"
-                    label={!currentUser ? "Sign in to continue" : "Continue to home"}
+                    label={!currentUser ? "Iniciá sesión para continuar" : "Ir al inicio"}
                     nativeButton={false}
                     render={<Link href="/" />}
                   />
@@ -138,22 +138,8 @@ function WorkspaceInvitationPage() {
                     <AnchorButton
                       variant="secondary"
                       size="md"
-                      href="https://github.com/makeplane"
-                      external
-                      label="Star us on GitHub"
-                    />
-                    <AnchorButton
-                      variant="secondary"
-                      size="md"
-                      href="https://forum.plane.so"
-                      external
-                      label="Join our community of active creators"
-                    />
-                    <AnchorButton
-                      variant="secondary"
-                      size="md"
                       render={<Link href="/" />}
-                      label="Or start from an empty project"
+                      label="O empezá con un proyecto vacío"
                     />
                   </div>
                 </div>

@@ -1,0 +1,145 @@
+/* toques de tienda negocio: transiciones suaves, brillos y fundidos.
+ * solo se animan color, opacidad y sombras de cosas chicas, que no recalculan el layout.
+ * va en la capa base, así cualquier clase de plane le gana */
+
+@layer base {
+  :root {
+    --tn-violeta: 48 28 163;
+    --tn-suave: 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* lo que se toca o se clickea cambia de color de a poco, no de golpe */
+  :where(
+    button,
+    a,
+    summary,
+    input,
+    textarea,
+    select,
+    [role="button"],
+    [role="menuitem"],
+    [role="option"],
+    [role="tab"]
+  ) {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* brillo violeta al moverse con el teclado */
+  :where(button, a, summary, [role="button"], [role="menuitem"], [role="option"], [role="tab"]):focus-visible {
+    box-shadow: 0 0 0 3px rgb(var(--tn-violeta) / 0.18);
+  }
+
+  /* menús, listas y ventanas aparecen fundiéndose. solo opacidad: la posición la maneja plane */
+  :where([role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"]) {
+    animation: tn-aparecer var(--tn-suave) backwards;
+  }
+
+  /* la primera carga entra con un fundido corto */
+  body {
+    animation: tn-aparecer 320ms ease-out backwards;
+  }
+
+  ::selection {
+    background-color: rgb(var(--tn-violeta) / 0.2);
+  }
+
+  /* el cohete de carga con un halo que respira detrás */
+  .tn-cargando {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .tn-cargando::before {
+    content: "";
+    position: absolute;
+    inset: -35%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(var(--tn-violeta) / 0.28), transparent 65%);
+    animation: tn-respirar 2.4s ease-in-out infinite;
+    will-change: opacity, transform;
+  }
+
+  /* widgets del inicio: entran con un fundido y al pasar el mouse se les prende un brillo violeta suave */
+  .tn-widget {
+    animation: tn-aparecer 280ms ease-out backwards;
+    transition:
+      border-color var(--tn-suave),
+      box-shadow var(--tn-suave);
+  }
+
+  .tn-widget:hover {
+    box-shadow: 0 6px 24px -12px rgb(var(--tn-violeta) / 0.35);
+  }
+
+  /* mientras se arrastra un widget, su lugar queda marcado y un poco transparente */
+  .tn-arrastrable {
+    transition: opacity var(--tn-suave);
+  }
+
+  .tn-arrastrando {
+    opacity: 0.45;
+  }
+
+  .tn-arrastrando .tn-widget {
+    border-style: dashed;
+    border-color: rgb(var(--tn-violeta) / 0.5);
+  }
+
+  .tn-acceso,
+  .tn-numero {
+    transition:
+      border-color var(--tn-suave),
+      background-color var(--tn-suave),
+      box-shadow var(--tn-suave);
+  }
+
+  .tn-acceso:hover {
+    box-shadow: 0 0 0 3px rgb(var(--tn-violeta) / 0.1);
+  }
+
+  @keyframes tn-aparecer {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes tn-respirar {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.92);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+  }
+
+  /* quien pidió menos movimiento en el sistema no ve nada de esto */
+  @media (prefers-reduced-motion: reduce) {
+    :where(
+      button,
+      a,
+      summary,
+      input,
+      textarea,
+      select,
+      [role="button"],
+      [role="menuitem"],
+      [role="option"],
+      [role="tab"]
+    ) {
+      transition: none;
+    }
+
+    :where([role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"]),
+    body,
+    .tn-widget,
+    .tn-cargando::before {
+      animation: none;
+    }
+  }
+}
