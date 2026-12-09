@@ -153,3 +153,16 @@ html[data-tn-fondo] {
   --bg-surface-1: color-mix(in srgb, var(--neutral-100) 88%, transparent);
   --bg-surface-2: color-mix(in srgb, var(--neutral-200) 90%, transparent);
 }
+
+/* lo que se abre encima de otra cosa (el detalle de un ticket, ventanas y menús) queda sólido aunque haya fondo:
+ * si no, se mezcla con el texto de lo que está atrás */
+html[data-tn-fondo] :is([data-tn-solido], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]) {
+  --bg-surface-1: var(--neutral-white);
+  --bg-surface-2: var(--neutral-100);
+}
+
+html[data-tn-fondo][data-theme*="dark"]
+  :is([data-tn-solido], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]) {
+  --bg-surface-1: var(--neutral-100);
+  --bg-surface-2: var(--neutral-200);
+}

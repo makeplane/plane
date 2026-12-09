@@ -151,6 +151,8 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
         <div
           ref={issuePeekOverviewRef}
           className={peekOverviewIssueClassName}
+          // con fondo de pantalla, este panel queda sólido: está encima del tablero (styles/tienda-negocio.css)
+          data-tn-solido
           style={{
             boxShadow:
               "0px 4px 8px 0px rgba(0, 0, 0, 0.12), 0px 6px 12px 0px rgba(16, 24, 40, 0.12), 0px 1px 16px 0px rgba(16, 24, 40, 0.12)",
