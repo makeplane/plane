@@ -539,7 +539,7 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
             )
 
         # Check the issue status
-        if intake_issue.status in [-2, -1, 0, 2]:
+        if intake_issue.status in [-2, -1, 0, 2] and issue is not None:
             # Delete the issue also
             issue.delete()
 
