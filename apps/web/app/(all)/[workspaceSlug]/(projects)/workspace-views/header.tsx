@@ -28,6 +28,7 @@ import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-to
 import { DefaultWorkspaceViewQuickActions } from "@/components/workspace/views/default-view-quick-action";
 import { CreateUpdateWorkspaceViewModal } from "@/components/workspace/views/modal";
 import { WorkspaceViewQuickActions } from "@/components/workspace/views/quick-action";
+import { RefreshWorkItemsButton } from "@/components/issues/refresh-button";
 // hooks
 import { useGlobalView } from "@/hooks/store/use-global-view";
 import { useIssues } from "@/hooks/store/use-issues";
@@ -150,17 +151,21 @@ export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
 
         <Header.RightItem className="items-center">
           {globalViewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.GLOBAL} entityId={globalViewId} />}
-          {!isLocked && (
-            <FiltersDropdown title={t("common.display")} placement="bottom-end">
-              <DisplayFiltersSelection
-                layoutDisplayFiltersOptions={currentLayoutFilters}
-                displayFilters={issueFilters?.displayFilters ?? {}}
-                handleDisplayFiltersUpdate={handleDisplayFilters}
-                displayProperties={issueFilters?.displayProperties ?? {}}
-                handleDisplayPropertiesUpdate={handleDisplayProperties}
-              />
-            </FiltersDropdown>
-          )}
+          {/* on phones display and refresh are in the mobile header */}
+          <div className="hidden md:contents">
+            <RefreshWorkItemsButton storeType={EIssuesStoreType.GLOBAL} />
+            {!isLocked && (
+              <FiltersDropdown title={t("common.display")} placement="bottom-end">
+                <DisplayFiltersSelection
+                  layoutDisplayFiltersOptions={currentLayoutFilters}
+                  displayFilters={issueFilters?.displayFilters ?? {}}
+                  handleDisplayFiltersUpdate={handleDisplayFilters}
+                  displayProperties={issueFilters?.displayProperties ?? {}}
+                  handleDisplayPropertiesUpdate={handleDisplayProperties}
+                />
+              </FiltersDropdown>
+            )}
+          </div>
           <Button
             variant="primary"
             size="md"
