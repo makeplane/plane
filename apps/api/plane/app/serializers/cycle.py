@@ -48,6 +48,9 @@ class CycleWriteSerializer(BaseSerializer):
             "archived_at",
             "created_by",
             "updated_by",
+            # Deleting a cycle is admin / creator only, and the snapshot is computed server-side
+            "deleted_at",
+            "progress_snapshot",
         ]
 
 
