@@ -33,3 +33,11 @@ class TestStorageEndpointHost:
         storage = S3Storage(request=request)
         url = storage.generate_presigned_url("some/key")
         assert url.startswith("http://plane.example.com/uploads/some/key")
+
+    def test_no_configured_endpoint_and_blank_region_falls_back_to_request_host(self, minio_env, monkeypatch):
+        monkeypatch.delenv("AWS_S3_ENDPOINT_URL")
+        monkeypatch.delenv("MINIO_ENDPOINT_URL", raising=False)
+        monkeypatch.setenv("AWS_REGION", "")
+        request = RequestFactory().get("/", HTTP_HOST="plane.example.com")
+        storage = S3Storage(request=request)
+        assert storage.s3_client.meta.endpoint_url == "http://plane.example.com"

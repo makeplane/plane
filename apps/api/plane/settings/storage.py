@@ -56,19 +56,17 @@ class S3Storage(S3Boto3Storage):
                 config=boto3.session.Config(signature_version="s3v4"),
             )
 
-        # Client for calls the server makes itself (head, copy, upload, delete). It uses the configured
-        # endpoint only, never a host taken from the request, so a forged Host header cannot redirect
-        # these calls (or the signed credentials) to another server.
-        self.s3_client = make_client(self.aws_s3_endpoint_url)
-        # Client for presigned URLs. Presigning makes no network call, and with MinIO the signed URL
-        # must carry the host the browser used to reach Plane.
-        self.presign_client = self.s3_client
+        # Presigned URLs make no network call, and with MinIO the signed URL must carry the host the
+        # browser used to reach Plane.
+        request_endpoint = None
         if os.environ.get("USE_MINIO") == "1" and request:
             endpoint_protocol = "https" if os.environ.get("MINIO_ENDPOINT_SSL") == "1" else request.scheme
-            self.presign_client = make_client(f"{endpoint_protocol}://{request.get_host()}")
-            # ponytail: with no configured endpoint, server calls still fall back to the request host.
-            if not self.aws_s3_endpoint_url:
-                self.s3_client = self.presign_client
+            request_endpoint = f"{endpoint_protocol}://{request.get_host()}"
+        # Calls the server makes itself (head, copy, upload, delete) use the configured endpoint, never a
+        # host taken from the request, so a forged Host header cannot redirect them or the signed credentials.
+        # ponytail: with no configured endpoint, server calls still fall back to the request host.
+        self.s3_client = make_client(self.aws_s3_endpoint_url or request_endpoint)
+        self.presign_client = make_client(request_endpoint) if request_endpoint else self.s3_client
 
     def generate_presigned_post(self, object_name, file_type, file_size, expiration=None):
         """Generate a presigned URL to upload an S3 object"""
