@@ -3,7 +3,7 @@
 		trusted_proxies static private_ranges
 	}
 
-	order rate_limit before file_server
+	order rate_limit before handle
 }
 
 :3000 {
@@ -13,7 +13,7 @@
 	rate_limit {
 		zone static {
 			key {client_ip}
-			events 300
+			events 3000
 			window 1m
 		}
 	}
@@ -25,9 +25,22 @@
 		X-XSS-Protection "1; mode=block"
 	}
 
-	# SPA fallback
-	try_files {path} /index.html
-	file_server
+	# Content-hashed Vite assets are immutable
+	@assets {
+		path /assets/*
+		file
+	}
+	handle @assets {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# SPA fallback and unhashed files always revalidate
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
 
 	# Access logs to stdout (default in Caddy)
 	log {
