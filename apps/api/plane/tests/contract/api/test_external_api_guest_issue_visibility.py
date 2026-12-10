@@ -1655,7 +1655,8 @@ class TestWorkItemSearchExtraFields:
         response = api_key_client.get(_search_fields_url(workspace, "quokkaterm", "comments"))
         assert response.status_code == status.HTTP_200_OK
         assert [str(row["id"]) for row in response.data["issues"]] == [str(foreign_issue.id)]
-        comment.delete()
+        with mock.patch("plane.db.mixins.soft_delete_related_objects.delay"):
+            comment.delete()
         after_delete = api_key_client.get(_search_fields_url(workspace, "quokkaterm", "comments"))
         assert after_delete.status_code == status.HTTP_200_OK
         assert after_delete.data["issues"] == []
