@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+from django.db.models import Q
+
 # Third Party imports
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
@@ -160,3 +162,20 @@ class ProjectLitePermission(BasePermission):
             project_id=view.project_id,
             is_active=True,
         ).exists()
+
+
+def visible_issues_q(user, prefix=""):
+    """
+    Limit to issues (reached through ``prefix``) in projects where ``user`` is an
+    active project member. Guests see only issues they created unless the
+    project enables ``guest_view_all_features``.
+
+    Use within a single ``filter()`` call so every condition shares one
+    project-member join.
+    """
+    member = f"{prefix}project__project_projectmember__"
+    return Q(**{f"{member}member": user, f"{member}is_active": True, f"{member}deleted_at__isnull": True}) & (
+        Q(**{f"{member}role__gt": ROLE.GUEST.value})
+        | Q(**{f"{prefix}project__guest_view_all_features": True})
+        | Q(**{f"{prefix}created_by": user})
+    )

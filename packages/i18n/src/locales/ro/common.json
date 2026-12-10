@@ -904,6 +904,7 @@
       "between": "între"
     },
     "properties": {
+      "has_unresolved_blockers": "Are blocaje nerezolvate",
       "subscriber": "Abonat"
     }
   }

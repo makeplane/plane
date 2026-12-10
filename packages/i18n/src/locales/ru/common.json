@@ -904,6 +904,7 @@
       "between": "между"
     },
     "properties": {
+      "has_unresolved_blockers": "Есть нерешённые блокирующие задачи",
       "subscriber": "Подписчик"
     }
   }

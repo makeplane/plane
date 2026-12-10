@@ -904,6 +904,7 @@
       "between": "zwischen"
     },
     "properties": {
+      "has_unresolved_blockers": "Hat offene blockierende Aufgaben",
       "subscriber": "Abonnent"
     }
   }

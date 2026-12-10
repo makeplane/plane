@@ -904,6 +904,7 @@
       "between": "tussen"
     },
     "properties": {
+      "has_unresolved_blockers": "Heeft openstaande blokkades",
       "subscriber": "Abonnee"
     }
   }

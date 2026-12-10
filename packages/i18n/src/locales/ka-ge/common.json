@@ -904,6 +904,7 @@
       "between": "შორის"
     },
     "properties": {
+      "has_unresolved_blockers": "აქვს მოუგვარებელი დამაბრკოლებელი ამოცანები",
       "subscriber": "გამომწერი"
     }
   }

@@ -904,6 +904,7 @@
       "between": "사이"
     },
     "properties": {
+      "has_unresolved_blockers": "미해결 차단 항목이 있음",
       "subscriber": "구독자"
     }
   }

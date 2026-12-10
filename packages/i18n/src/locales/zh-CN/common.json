@@ -904,6 +904,7 @@
       "between": "介于"
     },
     "properties": {
+      "has_unresolved_blockers": "存在未解决的阻塞项",
       "subscriber": "订阅者"
     }
   }

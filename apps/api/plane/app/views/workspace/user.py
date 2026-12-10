@@ -62,24 +62,8 @@ from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import ACTIVITY_ORDER_BY_ALLOWLIST, order_issue_queryset, sanitize_order_by
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
 from plane.utils.filters import ComplexFilterBackend
+from plane.utils.permissions.project import visible_issues_q
 from plane.utils.filters import IssueFilterSet
-
-
-def _visible_issues_q(user, prefix=""):
-    """
-    Limit to issues (reached through ``prefix``) in projects where ``user`` is an
-    active project member. Guests see only issues they created unless the
-    project enables ``guest_view_all_features``.
-
-    Use within a single ``filter()`` call so every condition shares one
-    project-member join.
-    """
-    member = f"{prefix}project__project_projectmember__"
-    return Q(**{f"{member}member": user, f"{member}is_active": True, f"{member}deleted_at__isnull": True}) & (
-        Q(**{f"{member}role__gt": ROLE.GUEST.value})
-        | Q(**{f"{prefix}project__guest_view_all_features": True})
-        | Q(**{f"{prefix}created_by": user})
-    )
 
 
 class UserLastProjectWithWorkspaceEndpoint(BaseAPIView):
@@ -154,7 +138,7 @@ class WorkspaceUserProfileIssuesEndpoint(BaseAPIView):
 
         order_by_param = request.GET.get("order_by", "-created_at")
         issue_queryset = Issue.issue_objects.filter(
-            _visible_issues_q(request.user),
+            visible_issues_q(request.user),
             id__in=Issue.issue_objects.filter(
                 Q(assignees__in=[user_id]) | Q(created_by_id=user_id) | Q(issue_subscribers__subscriber_id=user_id),
                 workspace__slug=slug,
@@ -312,7 +296,7 @@ class WorkspaceUserProfileEndpoint(BaseAPIView):
         hide_email = requesting_workspace_member.role <= ROLE.GUEST.value and user_data.id != request.user.id
         projects = []
         if requesting_workspace_member.role >= 15:
-            # Per project, the caller sees the counts of the issues they can view (the _visible_issues_q rule):
+            # Per project, the caller sees the counts of the issues they can view (the visible_issues_q rule):
             # guests only their own issues unless the project enables guest_view_all_features.
             caller_role = ProjectMember.objects.filter(
                 project_id=OuterRef("pk"), member=request.user, is_active=True
@@ -416,7 +400,7 @@ class WorkspaceUserActivityEndpoint(BaseAPIView):
 
         queryset = IssueActivity.objects.filter(
             ~Q(field__in=["comment", "vote", "reaction", "draft"]),
-            _visible_issues_q(request.user, prefix="issue__"),
+            visible_issues_q(request.user, prefix="issue__"),
             workspace__slug=slug,
             project__archived_at__isnull=True,
             actor=user_id,
@@ -446,7 +430,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
         state_distribution = (
             Issue.issue_objects.filter(
                 (Q(assignees__in=[user_id]) & Q(issue_assignee__deleted_at__isnull=True)),
-                _visible_issues_q(request.user),
+                visible_issues_q(request.user),
                 workspace__slug=slug,
             )
             .filter(**filters)
@@ -461,7 +445,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
         priority_distribution = (
             Issue.issue_objects.filter(
                 (Q(assignees__in=[user_id]) & Q(issue_assignee__deleted_at__isnull=True)),
-                _visible_issues_q(request.user),
+                visible_issues_q(request.user),
                 workspace__slug=slug,
             )
             .filter(**filters)
@@ -480,7 +464,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
 
         created_issues = (
             Issue.issue_objects.filter(
-                _visible_issues_q(request.user),
+                visible_issues_q(request.user),
                 workspace__slug=slug,
                 created_by_id=user_id,
             )
@@ -491,7 +475,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
         assigned_issues_count = (
             Issue.issue_objects.filter(
                 (Q(assignees__in=[user_id]) & Q(issue_assignee__deleted_at__isnull=True)),
-                _visible_issues_q(request.user),
+                visible_issues_q(request.user),
                 workspace__slug=slug,
             )
             .filter(**filters)
@@ -502,7 +486,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
             Issue.issue_objects.filter(
                 ~Q(state__group__in=["completed", "cancelled"]),
                 (Q(assignees__in=[user_id]) & Q(issue_assignee__deleted_at__isnull=True)),
-                _visible_issues_q(request.user),
+                visible_issues_q(request.user),
                 workspace__slug=slug,
             )
             .filter(**filters)
@@ -512,7 +496,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
         completed_issues_count = (
             Issue.issue_objects.filter(
                 (Q(assignees__in=[user_id]) & Q(issue_assignee__deleted_at__isnull=True)),
-                _visible_issues_q(request.user),
+                visible_issues_q(request.user),
                 workspace__slug=slug,
                 state__group="completed",
             )
@@ -522,7 +506,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
 
         subscribed_issues_count = (
             IssueSubscriber.objects.filter(
-                _visible_issues_q(request.user, prefix="issue__"),
+                visible_issues_q(request.user, prefix="issue__"),
                 workspace__slug=slug,
                 subscriber_id=user_id,
                 project__archived_at__isnull=True,
@@ -533,7 +517,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
 
         # The cycle must be in the issue's project, so the membership check covers the cycle's project too.
         upcoming_cycles = CycleIssue.objects.filter(
-            _visible_issues_q(request.user, prefix="issue__"),
+            visible_issues_q(request.user, prefix="issue__"),
             cycle__project_id=F("issue__project_id"),
             workspace__slug=slug,
             cycle__start_date__gt=timezone.now(),
@@ -541,7 +525,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
         ).values("cycle__name", "cycle__id", "cycle__project_id")
 
         present_cycle = CycleIssue.objects.filter(
-            _visible_issues_q(request.user, prefix="issue__"),
+            visible_issues_q(request.user, prefix="issue__"),
             cycle__project_id=F("issue__project_id"),
             workspace__slug=slug,
             cycle__start_date__lt=timezone.now(),

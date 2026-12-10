@@ -904,6 +904,7 @@
       "between": "が次の範囲内"
     },
     "properties": {
+      "has_unresolved_blockers": "未解決のブロッカーの有無",
       "subscriber": "購読者"
     }
   }

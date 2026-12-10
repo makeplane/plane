@@ -904,6 +904,7 @@
       "between": "antara"
     },
     "properties": {
+      "has_unresolved_blockers": "Memiliki penghambat yang belum diselesaikan",
       "subscriber": "Pelanggan"
     }
   }
