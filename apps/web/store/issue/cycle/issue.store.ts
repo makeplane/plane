@@ -195,7 +195,7 @@ export class CycleIssues extends BaseIssuesStore implements ICycleIssues {
       // set loader and clear store
       runInAction(() => {
         this.setLoader(loadType);
-        this.clear(!isExistingPaginationOptions); // clear while fetching from server.
+        this.clearForFetch(loadType, !isExistingPaginationOptions);
       });
 
       // get params from pagination options

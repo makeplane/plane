@@ -100,7 +100,7 @@ export class ProjectViewIssues extends BaseIssuesStore implements IProjectViewIs
       // set loader and clear store
       runInAction(() => {
         this.setLoader(loadType);
-        this.clear(!isExistingPaginationOptions); // clear while fetching from server.
+        this.clearForFetch(loadType, !isExistingPaginationOptions);
       });
 
       // get params from pagination options

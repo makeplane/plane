@@ -60,6 +60,8 @@ export interface IBaseIssuesStore {
   groupedIssueIds: TGroupedIssues | TSubGroupedIssues | undefined; // object to store Issue Ids based on group or subgroup
   groupedIssueCount: TGroupedIssueCount; // map of groupId/subgroup and issue count of that particular group/subgroup
   issuePaginationData: TIssuePaginationData; // map of groupId/subgroup and pagination Data of that particular group/subgroup
+  paginationOptions: IssuePaginationOptions | undefined; // options of the last successful load
+  controller: AbortController; // aborts the fetch in flight
 
   //actions
   removeIssue: (workspaceSlug: string, projectId: string, issueId: string) => Promise<void>;
@@ -1152,6 +1154,16 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     // if true, add issue id to the list
     if (shouldUpdateList) this.updateIssueList(issue, undefined, EIssueGroupedAction.ADD);
+  }
+
+  /**
+   * Prepares the store for a new fetch. A refresh keeps the list on screen until the response replaces it,
+   * so a failed request loses nothing; every other load clears the list first.
+   */
+  clearForFetch(loadType: TLoader, shouldClearPaginationOptions: boolean) {
+    if (loadType !== "refresh") return this.clear(shouldClearPaginationOptions);
+    this.controller.abort();
+    this.controller = new AbortController();
   }
 
   /**

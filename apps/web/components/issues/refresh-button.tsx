@@ -39,34 +39,43 @@ export const RefreshWorkItemsButton = observer(function RefreshWorkItemsButton({
   const { issues: moduleIssues } = useIssues(EIssuesStoreType.MODULE);
   const { issues: workspaceIssues } = useIssues(EIssuesStoreType.GLOBAL);
 
+  const workspaceSlug = params.workspaceSlug?.toString();
+  const projectId = params.projectId?.toString();
+  const viewId = params.viewId?.toString();
+  const cycleId = params.cycleId?.toString();
+  const moduleId = params.moduleId?.toString();
+  const globalViewId = params.globalViewId?.toString();
+
+  const store = {
+    [EIssuesStoreType.PROJECT]: projectIssues,
+    [EIssuesStoreType.PROJECT_VIEW]: viewIssues,
+    [EIssuesStoreType.CYCLE]: cycleIssues,
+    [EIssuesStoreType.MODULE]: moduleIssues,
+    [EIssuesStoreType.GLOBAL]: workspaceIssues,
+  }[storeType];
+
   const refetch = async () => {
-    const workspaceSlug = params.workspaceSlug?.toString();
-    const projectId = params.projectId?.toString();
-    const viewId = params.viewId?.toString();
-    const cycleId = params.cycleId?.toString();
-    const moduleId = params.moduleId?.toString();
-    const globalViewId = params.globalViewId?.toString();
     if (!workspaceSlug) return;
 
     switch (storeType) {
       case EIssuesStoreType.PROJECT:
-        if (projectId) await projectIssues.fetchIssuesWithExistingPagination(workspaceSlug, projectId, "mutation");
+        if (projectId) await projectIssues.fetchIssuesWithExistingPagination(workspaceSlug, projectId, "refresh");
         break;
       case EIssuesStoreType.PROJECT_VIEW:
         if (projectId && viewId)
-          await viewIssues.fetchIssuesWithExistingPagination(workspaceSlug, projectId, viewId, "mutation");
+          await viewIssues.fetchIssuesWithExistingPagination(workspaceSlug, projectId, viewId, "refresh");
         break;
       case EIssuesStoreType.CYCLE:
         if (projectId && cycleId)
-          await cycleIssues.fetchIssuesWithExistingPagination(workspaceSlug, projectId, "mutation", cycleId);
+          await cycleIssues.fetchIssuesWithExistingPagination(workspaceSlug, projectId, "refresh", cycleId);
         break;
       case EIssuesStoreType.MODULE:
         if (projectId && moduleId)
-          await moduleIssues.fetchIssuesWithExistingPagination(workspaceSlug, projectId, "mutation", moduleId);
+          await moduleIssues.fetchIssuesWithExistingPagination(workspaceSlug, projectId, "refresh", moduleId);
         break;
       case EIssuesStoreType.GLOBAL:
         if (globalViewId)
-          await workspaceIssues.fetchIssuesWithExistingPagination(workspaceSlug, globalViewId, "mutation");
+          await workspaceIssues.fetchIssuesWithExistingPagination(workspaceSlug, globalViewId, "refresh");
         break;
     }
   };
@@ -74,10 +83,14 @@ export const RefreshWorkItemsButton = observer(function RefreshWorkItemsButton({
   const handleRefresh = async () => {
     if (isRefreshing) return;
     setIsRefreshing(true);
+    const request = refetch();
+    // the signal of the request just started: a newer fetch aborting it is not a failure
+    const { signal } = store.controller;
     try {
-      await refetch();
+      await request;
     } catch (_error) {
-      setToast({ type: "error", title: t("common.error.label"), message: t("common.something_went_wrong") });
+      if (!signal.aborted)
+        setToast({ type: "error", title: t("common.error.label"), message: t("common.something_went_wrong") });
     } finally {
       setIsRefreshing(false);
     }
@@ -87,10 +100,11 @@ export const RefreshWorkItemsButton = observer(function RefreshWorkItemsButton({
     <IconButton
       variant="secondary"
       size="md"
-      icon={<Icon icon={<RefreshOutline className={isRefreshing ? "animate-spin" : undefined} />} />}
+      icon={<Icon icon={RefreshOutline} />}
       aria-label={t("refresh")}
-      title={t("refresh")}
-      aria-busy={isRefreshing}
+      loading={isRefreshing}
+      // there is nothing to re-fetch until a first load has succeeded
+      disabled={!store.paginationOptions}
       onClick={handleRefresh}
     />
   );

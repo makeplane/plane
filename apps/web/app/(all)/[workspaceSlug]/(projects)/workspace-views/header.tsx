@@ -153,7 +153,7 @@ export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
           {globalViewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.GLOBAL} entityId={globalViewId} />}
           {/* on phones display and refresh are in the mobile header */}
           <div className="hidden md:contents">
-            <RefreshWorkItemsButton storeType={EIssuesStoreType.GLOBAL} />
+            {globalViewId && <RefreshWorkItemsButton storeType={EIssuesStoreType.GLOBAL} />}
             {!isLocked && (
               <FiltersDropdown title={t("common.display")} placement="bottom-end">
                 <DisplayFiltersSelection
