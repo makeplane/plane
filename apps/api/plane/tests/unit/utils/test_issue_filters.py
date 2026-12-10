@@ -2,9 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-import pytest
+from datetime import timedelta
 
-from plane.utils.issue_filters import filter_updated_at
+import pytest
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
+
+from plane.utils.issue_filters import date_filter, filter_updated_at
 
 
 @pytest.mark.unit
@@ -51,3 +55,25 @@ class TestFilterUpdatedAt:
         params = {"updated_at": ""}
         filter_updated_at(params, issue_filter, method="GET")
         assert issue_filter == {}
+
+
+@pytest.mark.unit
+class TestRelativeDateFilterRange:
+    """A relative date past the date range raised OverflowError (HTTP 500)."""
+
+    def test_in_range_relative_date_still_applies(self):
+        issue_filter = {}
+        date_filter(issue_filter, "target_date", ["2_weeks;after;fromnow"])
+        assert issue_filter == {"target_date__gte": timezone.now().date() + timedelta(weeks=2)}
+
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "1000000_weeks;after;fromnow",
+            "1000000_months;before;ago",
+            "9" * 5000 + "_weeks;after;fromnow",
+        ],
+    )
+    def test_out_of_range_relative_date_is_rejected(self, query):
+        with pytest.raises(ValidationError):
+            date_filter({}, "target_date", [query])

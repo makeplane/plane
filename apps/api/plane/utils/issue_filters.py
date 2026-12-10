@@ -7,6 +7,7 @@ import uuid
 from datetime import timedelta
 
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 # The date from pattern
 pattern = re.compile(r"\d+_(weeks|months)$")
@@ -64,14 +65,18 @@ def date_filter(issue_filter, date_term, queries):
                 if match:
                     if len(date_query) == 3:
                         digit, term = date_query[0].split("_")
-                        string_date_filter(
-                            issue_filter=issue_filter,
-                            duration=int(digit),
-                            subsequent=date_query[1],
-                            term=term,
-                            date_filter=date_term,
-                            offset=date_query[2],
-                        )
+                        # A huge duration overflows the date range (or int parsing); that is bad input, not a 500
+                        try:
+                            string_date_filter(
+                                issue_filter=issue_filter,
+                                duration=int(digit),
+                                subsequent=date_query[1],
+                                term=term,
+                                date_filter=date_term,
+                                offset=date_query[2],
+                            )
+                        except (OverflowError, ValueError):
+                            raise ValidationError({"error": "The relative date filter is out of range"})
                 else:
                     if "after" in date_query:
                         issue_filter[f"{date_term}__gte"] = date_query[0]
