@@ -1162,16 +1162,18 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    */
   clearForFetch(loadType: TLoader, shouldClearPaginationOptions: boolean) {
     if (loadType !== "refresh") return this.clear(shouldClearPaginationOptions);
-    this.controller.abort();
-    this.controller = new AbortController();
+    this.abortPendingRequests();
   }
 
   /**
-   * Discards a next page that arrived after the list was reloaded, as it no longer lines up with the list
+   * Voids every fetch in flight. Their next page loaders are reset here, so a late response has nothing to touch.
    */
-  dropStalePage(groupId?: string, subGroupId?: string) {
-    // the same key may now belong to the reload, so only reset our own loader
-    if (this.getIssueLoader(groupId, subGroupId) === "pagination") this.setLoader(undefined, groupId, subGroupId);
+  abortPendingRequests() {
+    this.controller.abort();
+    this.controller = new AbortController();
+    runInAction(() => {
+      for (const key in this.loader) if (this.loader[key] === "pagination") this.loader[key] = undefined;
+    });
   }
 
   /**
@@ -1186,8 +1188,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         this.paginationOptions = undefined;
       }
     });
-    this.controller.abort();
-    this.controller = new AbortController();
+    this.abortPendingRequests();
   }
 
   /**

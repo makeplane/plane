@@ -203,15 +203,12 @@ export class ModuleIssues extends BaseIssuesStore implements IModuleIssues {
       const response = await this.issueService.getIssues(workspaceSlug, projectId, params);
 
       // after the next page of issues are fetched, call the base method to process the response
-      if (signal.aborted) {
-        this.dropStalePage(groupId, subGroupId);
-        return;
-      }
+      if (signal.aborted) return;
       this.onfetchNexIssues(response, groupId, subGroupId);
       return response;
     } catch (error) {
       // set Loader as undefined if errored out
-      this.setLoader(undefined, groupId, subGroupId);
+      if (!signal.aborted) this.setLoader(undefined, groupId, subGroupId);
       throw error;
     }
   };
