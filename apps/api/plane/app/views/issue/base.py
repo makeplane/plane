@@ -633,7 +633,12 @@ class IssueViewSet(BaseViewSet):
         queryset = self.apply_annotations(queryset)
 
         skip_activity = request.data.pop("skip_activity", False)
-        is_description_update = request.data.get("description_html") is not None
+        # skip_activity only covers the editor's description migration, so it is ignored when any other field is sent
+        is_description_update = request.data.get("description_html") is not None and set(request.data) <= {
+            "description_html",
+            "description_json",
+            "description_binary",
+        }
 
         issue = (
             queryset.annotate(

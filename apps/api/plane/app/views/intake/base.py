@@ -335,7 +335,12 @@ class IntakeIssueViewSet(BaseViewSet):
     @allow_permission(allowed_roles=[ROLE.ADMIN], creator=True, model=Issue)
     def partial_update(self, request, slug, project_id, pk):
         skip_activity = request.data.pop("skip_activity", False)
-        is_description_update = request.data.get("description_html") is not None
+        # skip_activity only covers the editor's description migration, so it is ignored when any other field is sent
+        is_description_update = request.data.get("description_html") is not None and set(request.data) <= {
+            "description_html",
+            "description_json",
+            "description_binary",
+        }
 
         intake_id = Intake.objects.filter(workspace__slug=slug, project_id=project_id).first()
         intake_issue = IntakeIssue.objects.get(
