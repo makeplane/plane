@@ -90,6 +90,7 @@ export const onAuthenticate = async ({
   const access = await authorizePage(context, documentName);
   connectionConfig.readOnly = access.read_only;
   context.projectId = access.project_id;
+  context.markAuthenticated?.();
 
   return authenticated;
 };
