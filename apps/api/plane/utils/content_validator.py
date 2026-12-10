@@ -9,6 +9,7 @@ from plane.utils.exception_logger import log_exception
 from bs4 import BeautifulSoup
 from collections import defaultdict
 import logging
+import re
 
 logger = logging.getLogger("plane.api")
 
@@ -265,3 +266,16 @@ def has_alphanumeric(value):
         bool: True if the value contains at least one letter or digit.
     """
     return any(char.isalnum() for char in (value or ""))
+
+
+# Reactions are dash-separated decimal emoji code points, e.g. "128077" or "128104-8205-128187"
+REACTION_PATTERN = re.compile(r"^\d{1,7}(-\d{1,7})*$")
+
+
+def validate_reaction_value(value):
+    """Reject reaction values that are not dash-separated decimal code points."""
+    from rest_framework import serializers
+
+    if not REACTION_PATTERN.fullmatch(value):
+        raise serializers.ValidationError("Invalid reaction")
+    return value
