@@ -535,7 +535,6 @@ ATTACHMENT_MIME_TYPES = [
     "image/jpeg",
     "image/png",
     "image/gif",
-    "image/svg+xml",
     "image/webp",
     "image/tiff",
     "image/bmp",
@@ -606,12 +605,8 @@ ATTACHMENT_MIME_TYPES = [
     "font/woff",
     "font/woff2",
     # Other
-    "text/css",
-    "text/javascript",
     "application/json",
-    "text/xml",
     "text/csv",
-    "application/xml",
     # SQL
     "application/x-sql",
     # Gzip
