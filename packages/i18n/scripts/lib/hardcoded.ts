@@ -6,7 +6,7 @@
 
 import ts from "typescript";
 
-/** JSX attributes whose string values are shown to users. */
+/** JSX attributes whose string values are shown to users. Compound names are matched by `JSX_ATTR_SUFFIX`. */
 const JSX_ATTRS = new Set([
   "placeholder",
   "title",
@@ -14,28 +14,22 @@ const JSX_ATTRS = new Set([
   "aria-label",
   "alt",
   "description",
+  "tooltip",
   "tooltipContent",
-  "tooltipHeading",
   "message",
   "subtitle",
-  "subTitle",
   "heading",
-  "helperText",
-  "buttonText",
-  "primaryButtonText",
-  "secondaryButtonText",
-  "emptyText",
-  "noOptionsMessage",
   "text",
   "header",
   "content",
   "hint",
-  "errorMessage",
   "caption",
-  "loadingText",
-  "confirmText",
-  "cancelText",
 ]);
+
+/** camelCase attribute names ending in a user-facing word, e.g. `searchPlaceholder`, `crumbLabel`, `confirmText`. */
+const JSX_ATTR_SUFFIX = /[a-z](Label|Title|Placeholder|Text|Message|Heading|Tooltip)$/;
+
+const isUserFacingAttr = (name: string) => JSX_ATTRS.has(name) || JSX_ATTR_SUFFIX.test(name);
 
 /** Object property names whose string values are shown to users. */
 const OBJECT_KEYS = new Set([
@@ -172,7 +166,7 @@ export function scanSource(file: string, source: string): Hit[] {
       if (isHumanText(node.text)) add(node, node.text);
     } else if (ts.isJsxExpression(node) && (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent))) {
       literals(node.expression);
-    } else if (ts.isJsxAttribute(node) && JSX_ATTRS.has(node.name.getText(sf)) && !isHtmlContentAttr(node, sf)) {
+    } else if (ts.isJsxAttribute(node) && isUserFacingAttr(node.name.getText(sf)) && !isHtmlContentAttr(node, sf)) {
       const init = node.initializer;
       if (init) literals(ts.isJsxExpression(init) ? init.expression : init);
     } else if (ts.isPropertyAssignment(node) && OBJECT_KEYS.has(node.name.getText(sf).replace(/['"]/g, ""))) {

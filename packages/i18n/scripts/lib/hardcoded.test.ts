@@ -55,6 +55,25 @@ test("scanSource skips content on HTML elements but not on components", () => {
   );
 });
 
+test("scanSource matches camelCase attributes by user-facing suffix", () => {
+  const src = [
+    'const a = <Search searchPlaceholder="Search projects" ariaLabel="Close dialog" />;',
+    'const b = <Crumb crumbLabel="Settings" subHeading="All members" tooltip="Copy link" />;',
+    'const c = <Select variantText="Primary option" Label="Not a prop" />;',
+  ].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [1, "Search projects"],
+      [1, "Close dialog"],
+      [2, "Settings"],
+      [2, "All members"],
+      [2, "Copy link"],
+      [3, "Primary option"],
+    ]
+  );
+});
+
 test("scanSource honours i18n-ignore on the same or previous line", () => {
   const src = [
     "// i18n-ignore: brand name",
