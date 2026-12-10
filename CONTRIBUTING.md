@@ -234,10 +234,10 @@ If a string must not be translated (a standalone product name such as `Wiki`, a 
 ```tsx
 const app = { title: "Plane" }; // i18n-ignore: product name
 
-{
-  /* i18n-ignore: product name */
-}
-<span>Wiki</span>;
+<nav>
+  {/* i18n-ignore: product name */}
+  <span>Wiki</span>
+</nav>;
 ```
 
 - The reason is required.
