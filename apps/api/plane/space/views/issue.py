@@ -104,11 +104,16 @@ def _public_comment_content(data):
     return {key: data[key] for key in ("comment_html", "comment_json") if key in data}
 
 
+# Subscriber, mention and intake relations are not public data, so they are not filterable on a board
+NON_PUBLIC_FILTERS = {"subscriber", "mentions", "intake_status", "inbox_status"}
+
+
 class ProjectIssuesPublicEndpoint(BaseAPIView):
     permission_classes = [AllowAny]
 
     def get(self, request, anchor):
-        filters = issue_filters(request.query_params, "GET")
+        public_params = {k: v for k, v in request.query_params.items() if k not in NON_PUBLIC_FILTERS}
+        filters = issue_filters(public_params, "GET")
         order_by_param = request.GET.get("order_by", "-created_at")
 
         deploy_board = DeployBoard.objects.filter(anchor=anchor, entity_name="project").first()
