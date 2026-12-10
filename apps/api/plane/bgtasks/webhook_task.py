@@ -239,8 +239,14 @@ def send_webhook_deactivation_email(webhook_id: str, receiver_id: str, current_s
         logger.error(f"Failed to send email: {e}")
 
 
+# Hard limit: the requests timeout only bounds each socket read, so an endpoint dripping bytes could hold a worker
+# for hours. The limit kills the child process, so the whole delivery is bounded.
+WEBHOOK_TIME_LIMIT_SECONDS = 120
+
+
 @shared_task(
     bind=True,
+    time_limit=WEBHOOK_TIME_LIMIT_SECONDS,
     autoretry_for=(requests.RequestException,),
     retry_backoff=600,
     max_retries=5,

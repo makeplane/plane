@@ -285,8 +285,8 @@ def read_capped_body(response, max_bytes, max_seconds):
     deadline = time.monotonic() + max_seconds
     content = bytearray()
     try:
-        # The time limit is checked between chunks, so it is approximate; a hard
-        # limit on the whole fetch needs a Celery task time limit.
+        # The time limit is checked between chunks, so it is approximate; the
+        # hard limit on the whole fetch is the Celery task time_limit of the callers.
         for chunk in response.iter_content(chunk_size=8192):
             content += chunk
             if len(content) > max_bytes or time.monotonic() > deadline:
