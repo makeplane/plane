@@ -1234,7 +1234,10 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     if (!issueId) return;
 
     // a refresh requested before this change would put the old values back, so cancel it
-    if (this.getIssueLoader() === "refresh") this.clearForFetch("refresh", false);
+    if (this.getIssueLoader() === "refresh") {
+      this.abortPendingRequests();
+      this.setLoader(undefined); // nothing replaces the cancelled refresh
+    }
 
     // Get display filters to check if 'Show sub Work items' is enabled - Do not add Work item to main list if disabled.
     const isShowWorkItemsEnabled = this.issueFilterStore.issueFilters?.displayFilters?.sub_issue ?? false;

@@ -139,26 +139,28 @@ export class ModuleIssues extends BaseIssuesStore implements IModuleIssues {
     moduleId: string,
     isExistingPaginationOptions: boolean = false
   ) => {
+    let signal: AbortSignal | undefined;
     try {
       // set loader and clear store
       runInAction(() => {
         this.setLoader(loadType);
         this.clearForFetch(loadType, !isExistingPaginationOptions);
       });
+      ({ signal } = this.controller);
 
       // get params from pagination options
       const params = this.issueFilterStore?.getFilterParams(options, moduleId, undefined, undefined, undefined);
       // call the fetch issues API with the params
       const response = await this.issueService.getIssues(workspaceSlug, projectId, params, {
-        signal: this.controller.signal,
+        signal,
       });
 
       // after fetching issues, call the base method to process the response further
       this.onfetchIssues(response, options, workspaceSlug, projectId, moduleId, !isExistingPaginationOptions);
       return response;
     } catch (error) {
-      // set loader to undefined once errored out
-      this.setLoader(undefined);
+      // an aborted fetch was superseded, and whatever superseded it owns the loader
+      if (!signal?.aborted) this.setLoader(undefined);
       throw error;
     }
   };
