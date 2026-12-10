@@ -6,7 +6,10 @@ from datetime import datetime, timedelta, date
 from django.utils import timezone
 from typing import Dict, Optional, List, Union, Tuple, Any
 
-from plane.db.models import User
+from django.db.models import Q
+
+from plane.db.models import ProjectMember, User
+from plane.db.models.project import ROLE
 
 
 def get_analytics_date_range(
@@ -157,6 +160,11 @@ def get_analytics_filters(
         "project__project_projectmember__is_active": True,
         "project__deleted_at__isnull": True,
         "project__archived_at__isnull": True,
+        # These filters also count cycles, modules, pages and views, so a project where the user is a guest
+        # without guest_view_all_features is left out entirely rather than narrowed to their own work items
+        "project__in": ProjectMember.objects.filter(member=user, is_active=True)
+        .filter(Q(role__gt=ROLE.GUEST.value) | Q(project__guest_view_all_features=True))
+        .values("project_id"),
     }
 
     # Project filters
