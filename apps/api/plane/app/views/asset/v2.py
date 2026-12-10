@@ -34,6 +34,7 @@ from plane.db.models import (
 )
 from plane.settings.storage import S3Storage
 from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions.base import issue_hidden_from_guest_user
 from plane.utils.cache import invalidate_cache_directly
 from plane.utils.path_validator import sanitize_filename
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
@@ -108,7 +109,14 @@ def can_bind_asset(user, workspace_id, entity_id_field, project_id=None):
     )
     if field == "page_id":
         scope["project_pages__deleted_at__isnull"] = True
-    return model.objects.filter(pk=entity_id, workspace_id=workspace_id, **scope).exists()
+    if not model.objects.filter(pk=entity_id, workspace_id=workspace_id, **scope).exists():
+        return False
+    # A restricted guest may only bind to issues they created, as on the attachment endpoints
+    if field in ("issue_id", "comment_id"):
+        issue_ref = "id" if field == "issue_id" else "issue_id"
+        issue_id, owner_project_id = model.objects.filter(pk=entity_id).values_list(issue_ref, "project_id").first()
+        return not issue_hidden_from_guest_user(user.id, owner_project_id, issue_id)
+    return True
 
 
 def get_entity_project_id(user, entity_id_field):
