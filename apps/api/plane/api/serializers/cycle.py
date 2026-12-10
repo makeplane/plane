@@ -6,6 +6,8 @@
 import pytz
 from rest_framework import serializers
 
+from plane.utils.date_range import validate_range
+
 # Module imports
 from .base import BaseSerializer
 from plane.db.models import Cycle, CycleIssue, Project, ProjectMember, User
@@ -79,6 +81,7 @@ class CycleCreateSerializer(BaseSerializer):
             and data.get("start_date", None) > data.get("end_date", None)
         ):
             raise serializers.ValidationError("Start date cannot exceed end date")
+        validate_range(data, self.instance, "start_date", "end_date")
 
         if data.get("start_date", None) is not None and data.get("end_date", None) is not None:
             data["start_date"] = convert_to_utc(

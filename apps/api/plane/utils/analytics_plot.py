@@ -21,6 +21,7 @@ from django.utils import timezone
 # Module imports
 from plane.db.models import Issue, Project
 from plane.utils.estimate import estimate_to_float as _estimate_to_float, estimate_value_as_float
+from plane.utils.date_range import clamp_end
 
 VALID_ANALYTICS_FIELDS = [
     "state_id",
@@ -159,7 +160,9 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
             # Get all dates between the two dates
             date_range = [
                 (queryset.start_date + timedelta(days=x)).date()
-                for x in range((queryset.end_date.date() - queryset.start_date.date()).days + 1)
+                for x in range(
+                    (clamp_end(queryset.start_date, queryset.end_date) - queryset.start_date.date()).days + 1
+                )
             ]
         else:
             date_range = []
@@ -199,7 +202,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
         # Get all dates between the two dates
         date_range = [
             (queryset.start_date + timedelta(days=x))
-            for x in range((queryset.target_date - queryset.start_date).days + 1)
+            for x in range((clamp_end(queryset.start_date, queryset.target_date) - queryset.start_date).days + 1)
         ]
 
         chart_data = {str(date): 0 for date in date_range}

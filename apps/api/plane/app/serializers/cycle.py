@@ -5,6 +5,8 @@
 # Third party imports
 from rest_framework import serializers
 
+from plane.utils.date_range import validate_range
+
 # Module imports
 from .base import BaseSerializer
 from .issue import IssueStateSerializer
@@ -20,6 +22,7 @@ class CycleWriteSerializer(BaseSerializer):
             and data.get("start_date", None) > data.get("end_date", None)
         ):
             raise serializers.ValidationError("Start date cannot exceed end date")
+        validate_range(data, self.instance, "start_date", "end_date")
         if data.get("start_date", None) is not None and data.get("end_date", None) is not None:
             project_id = (
                 self.initial_data.get("project_id", None)
