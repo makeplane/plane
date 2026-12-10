@@ -236,6 +236,9 @@ export class CycleIssues extends BaseIssuesStore implements ICycleIssues {
     const cursorObject = this.getPaginationData(groupId, subGroupId);
     // if there are no pagination options and the next page results do not exist the return
     if (!this.paginationOptions || (cursorObject && !cursorObject?.nextPageResults)) return;
+    // a refresh is about to reset the cursors
+    if (this.getIssueLoader() === "refresh") return;
+    const { signal } = this.controller;
     try {
       // set Loader
       this.setLoader("pagination", groupId, subGroupId);
@@ -252,6 +255,10 @@ export class CycleIssues extends BaseIssuesStore implements ICycleIssues {
       const response = await this.issueService.getIssues(workspaceSlug, projectId, params);
 
       // after the next page of issues are fetched, call the base method to process the response
+      if (signal.aborted) {
+        this.dropStalePage(groupId, subGroupId);
+        return;
+      }
       this.onfetchNexIssues(response, groupId, subGroupId);
       return response;
     } catch (error) {

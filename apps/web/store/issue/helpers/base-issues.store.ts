@@ -1167,6 +1167,14 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   }
 
   /**
+   * Discards a next page that arrived after the list was reloaded, as it no longer lines up with the list
+   */
+  dropStalePage(groupId?: string, subGroupId?: string) {
+    // the same key may now belong to the reload, so only reset our own loader
+    if (this.getIssueLoader(groupId, subGroupId) === "pagination") this.setLoader(undefined, groupId, subGroupId);
+  }
+
+  /**
    * Method called to clear out the current store
    */
   clear(shouldClearPaginationOptions = true) {
@@ -1223,6 +1231,9 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     // get Issue ID from one of the issue objects
     const issueId = issue?.id ?? issueBeforeUpdate?.id;
     if (!issueId) return;
+
+    // a refresh requested before this change would put the old values back, so cancel it
+    if (this.getIssueLoader() === "refresh") this.clearForFetch("refresh", false);
 
     // Get display filters to check if 'Show sub Work items' is enabled - Do not add Work item to main list if disabled.
     const isShowWorkItemsEnabled = this.issueFilterStore.issueFilters?.displayFilters?.sub_issue ?? false;
