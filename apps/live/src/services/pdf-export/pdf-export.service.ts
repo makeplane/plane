@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
 import sharp from "sharp";
 import { getAllDocumentFormatsFromDocumentEditorBinaryData } from "@plane/editor/server";
 import type { PDFExportMetadata, TipTapDocument } from "@/lib/pdf";
@@ -26,6 +26,11 @@ const IMAGE_TIMEOUT_MS = 8000;
 const CONTENT_FETCH_TIMEOUT_MS = 7000;
 const PDF_RENDER_TIMEOUT_MS = 15000;
 const IMAGE_MAX_DIMENSION = 1200;
+// Bounds on what one export may download and hold in memory; images past a bound render as placeholders.
+const MAX_IMAGES = 50;
+const MAX_IMAGE_DOWNLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_TOTAL_IMAGE_BYTES = 30 * 1024 * 1024;
+const IMAGES_DEADLINE_MS = 30_000;
 
 type TipTapNode = {
   type: string;
@@ -39,7 +44,14 @@ const isExternalUrl = (src: string) => /^https?:\/\//i.test(src);
 const downloadAsset = async (url: string): Promise<Buffer> => {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Image fetch returned ${response.status}`);
-  return Buffer.from(await response.arrayBuffer());
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of response.body ?? []) {
+    size += chunk.length;
+    if (size > MAX_IMAGE_DOWNLOAD_BYTES) throw new Error("Image is larger than 10 MB");
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
 };
 
 /**
@@ -173,8 +185,9 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
           count: sources.length,
         });
 
-        const externalUrls = sources.filter(isExternalUrl);
-        const assetIds = sources.filter((src) => !isExternalUrl(src));
+        const limited = sources.slice(0, MAX_IMAGES);
+        const externalUrls = limited.filter(isExternalUrl);
+        const assetIds = limited.filter((src) => !isExternalUrl(src));
 
         // Resolve URLs first
         const resolvedUrlMap = yield* tryAsync(
@@ -201,6 +214,10 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
         if (downloads.length === 0) {
           return {};
         }
+
+        // Filled as images finish, so a deadline keeps what is done.
+        const resolved: Record<string, string> = {};
+        let totalBytes = 0;
 
         // Process each image
         const processSingleImage = ([assetId, download]: [string, () => Promise<Buffer>]) =>
@@ -231,8 +248,10 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
                 })
             );
 
-            const base64 = processedBuffer.toString("base64");
-            return [assetId, `data:image/jpeg;base64,${base64}`] as const;
+            totalBytes += processedBuffer.length;
+            if (totalBytes > MAX_TOTAL_IMAGE_BYTES) return null;
+            resolved[assetId] = `data:image/jpeg;base64,${processedBuffer.toString("base64")}`;
+            return null;
           }).pipe(
             withTimeoutAndRetry(`process image ${assetId}`, {
               timeoutMs: IMAGE_TIMEOUT_MS,
@@ -245,15 +264,14 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
                 error,
               })
             ),
-            Effect.catchAll(() => Effect.succeed(null as readonly [string, string] | null))
+            Effect.catchAll(() => Effect.succeed(null))
           );
 
-        const pairs = yield* Effect.forEach(downloads, processSingleImage, {
-          concurrency: IMAGE_CONCURRENCY,
-        });
-
-        const filtered = pairs.filter((p): p is readonly [string, string] => p !== null);
-        return Object.fromEntries(filtered);
+        yield* Effect.forEach(downloads, processSingleImage, { concurrency: IMAGE_CONCURRENCY }).pipe(
+          Effect.timeout(Duration.millis(IMAGES_DEADLINE_MS)),
+          Effect.catchAll(() => Effect.logWarning("PDF_EXPORT: Image processing deadline reached", { requestId }))
+        );
+        return { ...resolved };
       }),
 
     /**

@@ -77,4 +77,30 @@ describe("PdfExportService images", () => {
 
     expect(resolved).toEqual({});
   });
+
+  it("processes at most 50 images per export", async () => {
+    mocks.fetchPublicImage.mockResolvedValue(await png());
+    const urls = Array.from({ length: 80 }, (_, i) => `https://images.example.com/${i}.png`);
+
+    const resolved = await withService((service) => service.processImages({} as never, "ws", undefined, urls, "req-1"));
+
+    expect(mocks.fetchPublicImage).toHaveBeenCalledTimes(50);
+    expect(Object.keys(resolved)).toHaveLength(50);
+  });
+
+  it("refuses an uploaded asset larger than 10 MB", async () => {
+    // a valid image followed by padding, so only the size limit can refuse it
+    const oversized = Buffer.concat([await png(), Buffer.alloc(11 * 1024 * 1024)]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(oversized))
+    );
+    const pageService = { resolveImageAssetUrl: vi.fn(async () => "http://storage.internal:9000/presigned") };
+
+    const resolved = await withService((service) =>
+      service.processImages(pageService as never, "ws", "project-1", [ASSET_ID], "req-1")
+    );
+
+    expect(resolved).toEqual({});
+  });
 });
