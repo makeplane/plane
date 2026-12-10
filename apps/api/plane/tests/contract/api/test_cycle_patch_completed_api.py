@@ -55,6 +55,7 @@ class TestCompletedCyclePatch:
         cycle.refresh_from_db()
         assert cycle.name == "Old"
         assert cycle.end_date < timezone.now()
+        assert cycle.sort_order == 5
 
     def test_edit_without_sort_order_rejected(self, api_key_client, project, create_user):
         cycle = self._cycle(project, create_user)
