@@ -36,6 +36,8 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { IssueRelationsSelect } from "./relations-select";
+import type { TPendingIssueRelation } from "../relations";
 
 type TIssueDefaultPropertiesProps = {
   control: Control<TIssue>;
@@ -49,6 +51,9 @@ type TIssueDefaultPropertiesProps = {
   isDraft: boolean;
   handleFormChange: () => void;
   setSelectedParentIssue: (issue: ISearchIssueResponse) => void;
+  pendingRelations?: TPendingIssueRelation[];
+  onRelationsChange?: (relations: TPendingIssueRelation[]) => void;
+  disabled?: boolean;
 };
 
 export const IssueDefaultProperties = observer(function IssueDefaultProperties(props: TIssueDefaultPropertiesProps) {
@@ -64,6 +69,9 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
     isDraft,
     handleFormChange,
     setSelectedParentIssue,
+    pendingRelations = [],
+    onRelationsChange,
+    disabled,
   } = props;
   // states
   const [parentIssueListModalOpen, setParentIssueListModalOpen] = useState(false);
@@ -302,6 +310,16 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
           startIcon={<PropelIcon icon={<ParentOutline className="size-3.5" />} />}
           onClick={() => setParentIssueListModalOpen(true)}
           label={t("add_parent")}
+        />
+      )}
+      {!id && !isDraft && projectId && onRelationsChange && (
+        <IssueRelationsSelect
+          key={projectId}
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          value={pendingRelations}
+          onChange={onRelationsChange}
+          disabled={disabled}
         />
       )}
       <Controller
