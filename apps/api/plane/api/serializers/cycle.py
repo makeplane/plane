@@ -12,6 +12,10 @@ from plane.db.models import Cycle, CycleIssue, User, Project
 from plane.utils.timezone_converter import convert_to_utc
 
 
+# Well inside the range where ranks stay distinct after adding or subtracting 10000
+MAX_SORT_ORDER = 1e9
+
+
 class CycleCreateSerializer(BaseSerializer):
     """
     Serializer for creating cycles with timezone handling and date validation.
@@ -112,6 +116,12 @@ class CycleUpdateSerializer(CycleCreateSerializer):
             "owned_by",
             "sort_order",
         ]
+
+    def validate_sort_order(self, value):
+        # New cycles are ranked 10000 below the lowest rank, which float rounding loses for huge values
+        if abs(value) > MAX_SORT_ORDER:
+            raise serializers.ValidationError("sort_order is out of range.")
+        return value
 
 
 class CycleSerializer(BaseSerializer):

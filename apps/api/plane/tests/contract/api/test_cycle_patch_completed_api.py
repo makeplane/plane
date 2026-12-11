@@ -63,3 +63,8 @@ class TestCompletedCyclePatch:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         cycle.refresh_from_db()
         assert cycle.name == "Old"
+
+    def test_out_of_range_sort_order_rejected(self, api_key_client, project, create_user):
+        cycle = self._cycle(project, create_user)
+        response = api_key_client.patch(self._url(project, cycle), {"sort_order": -1e30}, format="json")
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
