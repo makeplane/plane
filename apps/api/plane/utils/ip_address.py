@@ -7,6 +7,9 @@ import ipaddress
 import socket
 from urllib.parse import urlparse
 
+# Django imports
+from django.conf import settings
+
 
 # Networks that must never be reachable as an outbound request target but which
 # the stdlib ``ipaddress`` flags (is_private/is_loopback/...) do NOT reliably
@@ -75,14 +78,7 @@ def is_blocked_ip(ip):
     transition formats. Fails closed: anything it cannot positively clear is
     treated as blocked.
     """
-    if (
-        ip.is_private
-        or ip.is_loopback
-        or ip.is_reserved
-        or ip.is_link_local
-        or ip.is_multicast
-        or ip.is_unspecified
-    ):
+    if ip.is_private or ip.is_loopback or ip.is_reserved or ip.is_link_local or ip.is_multicast or ip.is_unspecified:
         return True
 
     if any(ip.version == net.version and ip in net for net in _BLOCKED_NETWORKS):
@@ -97,9 +93,7 @@ def is_blocked_ip(ip):
 
 def _is_allowed_ip(ip, allowed_ips):
     """Return True if ``ip`` falls inside an operator-trusted allowlist network."""
-    return bool(allowed_ips) and any(
-        net.version == ip.version and ip in net for net in allowed_ips
-    )
+    return bool(allowed_ips) and any(net.version == ip.version and ip in net for net in allowed_ips)
 
 
 def resolve_and_validate(hostname, allowed_ips=None, require_safe=True):
@@ -188,18 +182,24 @@ def validate_url(url, allowed_ips=None, allowed_hosts=None):
         raise ValueError("Invalid URL scheme. Only HTTP and HTTPS are allowed")
 
     normalized_host = hostname.rstrip(".").lower()
-    if allowed_hosts and normalized_host in {
-        (h or "").rstrip(".").lower() for h in allowed_hosts if h
-    }:
+    if allowed_hosts and normalized_host in {(h or "").rstrip(".").lower() for h in allowed_hosts if h}:
         return
 
     resolve_and_validate(hostname, allowed_ips=allowed_ips)
 
 
 def get_client_ip(request):
-    x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-    if x_forwarded_for:
-        ip = x_forwarded_for.split(",")[0]
-    else:
-        ip = request.META.get("REMOTE_ADDR")
+    """Client IP, resolved like DRF's throttles: the X-Forwarded-For entry
+    NUM_PROXIES from the right (the left side is client-controlled)."""
+    remote_addr = request.META.get("REMOTE_ADDR")
+    xff = request.META.get("HTTP_X_FORWARDED_FOR")
+    num_proxies = settings.REST_FRAMEWORK.get("NUM_PROXIES")
+    if not xff or not num_proxies:
+        return remote_addr
+    addrs = [a.strip() for a in xff.split(",")]
+    ip = addrs[-min(num_proxies, len(addrs))]
+    try:
+        ipaddress.ip_address(ip)
+    except ValueError:
+        return remote_addr
     return ip
