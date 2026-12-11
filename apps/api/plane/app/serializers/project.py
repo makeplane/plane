@@ -39,6 +39,12 @@ class ProjectSerializer(BaseSerializer):
         # Audit fields are set server-side by BaseModel.save().
         read_only_fields = ["workspace", "deleted_at", "created_by", "updated_by"]
 
+    def validate_estimate(self, value):
+        # Only this project's own estimate (or null) can be linked
+        if value is not None and (self.instance is None or value.project_id != self.instance.id):
+            raise serializers.ValidationError("Invalid estimate.")
+        return value
+
     def validate_name(self, name):
         project_id = self.instance.id if self.instance else None
         workspace_id = self.context["workspace_id"]

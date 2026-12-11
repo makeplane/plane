@@ -39,7 +39,7 @@ class WorkspaceEstimatesEndpoint(BaseAPIView):
             projects = projects.filter(visible)
         estimate_ids = projects.values_list("estimate_id", flat=True)
         estimates = (
-            Estimate.objects.filter(pk__in=estimate_ids, workspace__slug=slug)
+            Estimate.objects.filter(pk__in=estimate_ids, project_id__in=projects.values("id"), workspace__slug=slug)
             .prefetch_related("points")
             .select_related("workspace", "project")
         )
