@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 import pytest
+from django.utils import timezone
 from plane.app.serializers import LabelSerializer
 from plane.db.models import Project, Label
 
@@ -75,6 +76,24 @@ class TestLabelSerializer:
 
         grandparent.refresh_from_db()
         assert grandparent.parent is None
+
+    @pytest.mark.django_db
+    def test_label_serializer_rejects_cycle_through_soft_deleted_label(self, db, workspace):
+        """A soft-deleted label in the middle of the chain still counts as an ancestor"""
+        project = Project.objects.create(name="Test Project", identifier="TEST", workspace=workspace)
+        top = Label.objects.create(name="Area", project=project)
+        middle = Label.objects.create(name="Frontend", project=project, parent=top)
+        bottom = Label.objects.create(name="Forms", project=project, parent=middle)
+        Label.all_objects.filter(pk=middle.pk).update(deleted_at=timezone.now())
+
+        serializer = LabelSerializer(
+            instance=top,
+            data={"parent": bottom.id},
+            context={"project_id": project.id},
+            partial=True,
+        )
+        assert not serializer.is_valid()
+        assert serializer.errors == {"parent": ["LABEL_PARENT_CREATES_CYCLE"]}
 
     @pytest.mark.django_db
     def test_label_serializer_allows_valid_parent_change(self, db, workspace):

@@ -12,7 +12,8 @@ def creates_label_cycle(label_id, parent):
 
     Walks up the ancestry of ``parent``, one parent id at a time, and stops at
     the top of the tree. A visited set guards against loops that already exist
-    in the data, so the walk always ends.
+    in the data, so the walk always ends. Soft-deleted labels are included,
+    because their stored ``parent`` links still form part of the tree.
     """
     if label_id is None or parent is None:
         return False
@@ -23,5 +24,5 @@ def creates_label_cycle(label_id, parent):
         if current_id == label_id:
             return True
         visited.add(current_id)
-        current_id = Label.objects.filter(pk=current_id).values_list("parent_id", flat=True).first()
+        current_id = Label.all_objects.filter(pk=current_id).values_list("parent_id", flat=True).first()
     return False
