@@ -48,7 +48,13 @@ def _own_asset(workspace, project, guest, issue):
 
 
 def _post(client, url, entity_type, entity_id):
-    payload = {"name": "a.png", "type": "image/png", "size": 1, "entity_type": entity_type, "entity_identifier": str(entity_id)}
+    payload = {
+        "name": "a.png",
+        "type": "image/png",
+        "size": 1,
+        "entity_type": entity_type,
+        "entity_identifier": str(entity_id),
+    }
     with mock.patch(S3_STORAGE_PATH) as storage:
         storage.return_value.generate_presigned_post.return_value = {}
         return client.post(url, payload, format="json")
