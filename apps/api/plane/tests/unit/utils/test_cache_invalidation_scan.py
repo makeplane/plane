@@ -29,7 +29,7 @@ def clean_cache():
     cache.clear()
 
 
-@pytest.mark.contract
+@pytest.mark.unit
 class TestInvalidateCachePatternScan:
     def test_pattern_invalidation_never_runs_keys(self):
         cache.set("/api/users/me/workspaces/?a=1", "x")
