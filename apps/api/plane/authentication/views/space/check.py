@@ -22,14 +22,14 @@ from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
 )
-from plane.authentication.rate_limit import AuthenticationThrottle
+from plane.authentication.rate_limit import AuthenticationThrottle, AuthenticationEmailThrottle
 from plane.license.utils.instance_value import get_configuration_value
 
 
 class EmailCheckSpaceEndpoint(APIView):
     permission_classes = [AllowAny]
 
-    throttle_classes = [AuthenticationThrottle]
+    throttle_classes = [AuthenticationThrottle, AuthenticationEmailThrottle]
 
     def post(self, request):
         # Check instance configuration
