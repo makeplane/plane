@@ -912,7 +912,9 @@ class ProjectBulkAssetEndpoint(BaseAPIView):
             # For some cases, the bulk api is called after the comment is deleted
             # creating an integrity error
             try:
-                assets.update(comment_id=entity_id, project_id=project_id)
+                assets.filter(Q(comment__isnull=True) | Q(comment_id=entity_id)).update(
+                    comment_id=entity_id, project_id=project_id
+                )
             except IntegrityError:
                 pass
 

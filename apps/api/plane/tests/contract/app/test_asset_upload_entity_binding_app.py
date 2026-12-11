@@ -17,7 +17,7 @@ from uuid import uuid4
 import pytest
 from rest_framework import status
 
-from plane.db.models import FileAsset, Issue, ProjectMember, Workspace
+from plane.db.models import FileAsset, Issue, IssueComment, ProjectMember, Workspace
 from plane.tests.factories import ProjectFactory, UserFactory
 
 ENTITY = FileAsset.EntityTypeContext
@@ -147,6 +147,20 @@ class TestAssetUploadEntityBinding:
         assert response.status_code == status.HTTP_204_NO_CONTENT
         asset.refresh_from_db()
         assert asset.issue_id == issue.id
+
+    def test_comment_upload_cannot_be_reassigned_by_another_post(
+        self, session_client, workspace, project, create_user, issue
+    ):
+        first = IssueComment.objects.create(issue=issue, project=project, workspace=workspace, actor=create_user)
+        second = IssueComment.objects.create(issue=issue, project=project, workspace=workspace, actor=create_user)
+        asset = _own_asset(workspace, create_user, ENTITY.COMMENT_DESCRIPTION)
+        url = f"/api/assets/v2/workspaces/{workspace.slug}/projects/{project.id}/{{}}/bulk/"
+
+        for comment_id in (first.id, first.id, second.id):
+            response = session_client.post(url.format(comment_id), {"asset_ids": [str(asset.id)]}, format="json")
+            assert response.status_code == status.HTTP_204_NO_CONTENT
+            asset.refresh_from_db()
+            assert asset.comment_id == first.id
 
     def test_duplicate_only_binds_to_issue_of_destination_project(
         self, session_client, workspace, project, create_user, issue, other_project_issue
