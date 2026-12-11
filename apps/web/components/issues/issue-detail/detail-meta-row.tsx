@@ -30,7 +30,7 @@ type Props = {
 };
 
 function PropertyDivider() {
-  return <div data-divider aria-hidden className="h-7 shrink-0 border-l border-subtle" />;
+  return <div data-divider aria-hidden className="h-7 shrink-0 border-l border-subtle max-sm:hidden" />;
 }
 
 /**
@@ -56,7 +56,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
 
   return (
     <div className="-ml-3">
-      <div className="flex w-full flex-wrap items-center gap-y-2 rounded-lg py-0.5 [&>*:not([data-divider])]:min-w-24 [&>*:not([data-divider])]:flex-1">
+      <div className="flex w-full flex-wrap items-center gap-y-2 rounded-lg py-0.5 [&>*:not([data-divider])]:min-w-36 [&>*:not([data-divider])]:flex-1 sm:[&>*:not([data-divider])]:min-w-24">
         <div className="flex w-full items-center px-1">
           <StateSelect
             testId="work-item-state-select"
