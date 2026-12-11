@@ -53,6 +53,11 @@ export const AuthFormRoot = observer(function AuthFormRoot(props: TAuthFormRoot)
   const handleEmailVerification = async (data: IEmailCheckData) => {
     setEmail(data.email);
     setErrorInfo(undefined);
+    // Needed before any POST: Django's CSRF middleware requires a fresh
+    // csrftoken cookie to exist before it will accept the token submitted
+    // back on this request (see the other auth-forms, which all do this
+    // before their own first POST).
+    await authService.requestCSRFToken();
     await authService
       .emailCheck(data)
       .then(async (response) => {

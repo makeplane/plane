@@ -5,24 +5,17 @@
  */
 
 import { observer } from "mobx-react";
-import { HomeOutline, WidgetOutline } from "@makeplane/propel/icons";
+import { HomeOutline } from "@makeplane/propel/icons";
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import { Button } from "@makeplane/propel/components/button";
-import { Icon } from "@makeplane/propel/components/icon";
-import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
-// hooks
-import { useHome } from "@/hooks/store/use-home";
 
 export const WorkspaceDashboardHeader = observer(function WorkspaceDashboardHeader() {
   // plane hooks
   const { t } = useTranslation();
-  // hooks
-  const { toggleWidgetSettings } = useHome();
 
   return (
     <>
@@ -38,7 +31,9 @@ export const WorkspaceDashboardHeader = observer(function WorkspaceDashboardHead
             </Breadcrumbs>
           </div>
         </Header.LeftItem>
-        <Header.RightItem>
+        {/* "Manage widgets" is a generic Plane home-dashboard feature not used by
+            the Transcript Tasks integration — hidden to keep the header focused. */}
+        {/* <Header.RightItem>
           <div className="my-auto mb-0 md:hidden">
             <IconButton
               variant="secondary"
@@ -58,7 +53,7 @@ export const WorkspaceDashboardHeader = observer(function WorkspaceDashboardHead
               label={t("home.manage_widgets")}
             />
           </div>
-        </Header.RightItem>
+        </Header.RightItem> */}
       </Header>
     </>
   );

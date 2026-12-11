@@ -37,6 +37,7 @@ import { IssueActivity } from "./issue-activity";
 import { IssueParentDetail } from "./parent";
 import { IssueReaction } from "./reactions";
 import type { TIssueOperations } from "./root";
+import { TranscriptSnippetPanel } from "./transcript-snippet-panel";
 // services init
 const workItemVersionService = new WorkItemVersionService();
 
@@ -188,6 +189,8 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             />
           </DescriptionOverflow>
         )}
+
+        <TranscriptSnippetPanel descriptionHtml={issue.description_html} />
 
         <div className="flex items-center justify-between gap-2">
           {currentUser && (

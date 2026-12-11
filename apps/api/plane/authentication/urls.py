@@ -45,8 +45,16 @@ from .views import (
     GiteaCallbackSpaceEndpoint,
     GiteaOauthInitiateSpaceEndpoint,
 )
+from .views.app.kipps_sso import KippsSSOEndpoint, KippsWorkspaceProvisionEndpoint
 
 urlpatterns = [
+    # Kipps SSO handoff
+    path("kipps-sso/", KippsSSOEndpoint.as_view(), name="kipps-sso"),
+    path(
+        "kipps-provision/",
+        KippsWorkspaceProvisionEndpoint.as_view(),
+        name="kipps-provision",
+    ),
     # credentials
     path("sign-in/", SignInAuthEndpoint.as_view(), name="sign-in"),
     path("sign-up/", SignUpAuthEndpoint.as_view(), name="sign-up"),

@@ -25,7 +25,7 @@ export class AuthService extends APIService {
   }
 
   emailCheck = async (data: IEmailCheckData): Promise<IEmailCheckResponse> =>
-    this.post("/auth/email-check/", data, { headers: {} })
+    this.post("/auth/email-check/", data)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

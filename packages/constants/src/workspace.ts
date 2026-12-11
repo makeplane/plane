@@ -223,9 +223,11 @@ export const WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS: Record<string, IWorkspa
 };
 
 export const WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
-  WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["views"],
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["analytics"],
-  WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["archives"],
+  // "Views" and "Archives" are generic Plane features not used by the Transcript
+  // Tasks integration — hidden to keep the sidebar focused.
+  // WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["views"],
+  // WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS["archives"],
 ];
 
 export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspaceSidebarNavigationItem> = {
@@ -275,6 +277,11 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
 
 export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["home"],
+  // "Your work", "Stickies", "Drafts" are generic Plane features not used by the
+  // Transcript Tasks integration — hidden to keep the sidebar focused.
+  // WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["your-work"],
+  // WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["stickies"],
+  // WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["drafts"],
 ];
 
 export const WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [

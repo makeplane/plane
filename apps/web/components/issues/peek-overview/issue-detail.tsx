@@ -30,6 +30,7 @@ import { DescriptionOverflow } from "../issue-detail/description-overflow";
 import { IssueDetailMetaRow } from "../issue-detail/detail-meta-row";
 import { IssueParentDetail } from "../issue-detail/parent";
 import { IssueReaction } from "../issue-detail/reactions";
+import { TranscriptSnippetPanel } from "../issue-detail/transcript-snippet-panel";
 import { IssueTitleInput } from "../title-input";
 // services init
 const workItemVersionService = new WorkItemVersionService();
@@ -146,6 +147,8 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
           workspaceSlug={workspaceSlug}
         />
       </DescriptionOverflow>
+
+      <TranscriptSnippetPanel descriptionHtml={issue.description_html} />
 
       <div className="flex items-center justify-between gap-2">
         {currentUser && (

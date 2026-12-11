@@ -95,11 +95,18 @@ WEBHOOK_DISALLOWED_DOMAINS = [
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*").split(",")
 
 # Application definition
+# Plane uses its own SessionMiddleware (plane.authentication.middleware.session)
+# instead of Django's, so Django's admin app system check (admin.E410) doesn't
+# recognize it as providing session support even though it does.
+SILENCED_SYSTEM_CHECKS = ["admin.E410"]
+
 INSTALLED_APPS = [
+    "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.staticfiles",
+    "django.contrib.messages",
     # Inhouse apps
     "plane.analytics",
     "plane.app",
@@ -127,6 +134,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "crum.CurrentRequestUserMiddleware",
     "django.middleware.gzip.GZipMiddleware",
@@ -456,7 +464,13 @@ ADMIN_SESSION_COOKIE_AGE = int(os.environ.get("ADMIN_SESSION_COOKIE_AGE", 3600))
 
 # CSRF cookies
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
-CSRF_COOKIE_HTTPONLY = True
+# Must be readable by JS: the web app reads this cookie and mirrors it into the
+# X-CSRFToken header on each request (the standard double-submit-cookie pattern).
+# HttpOnly would make that impossible, since it only blocks JS access to the
+# cookie, not CSRF — the point of CSRF protection is that an attacker's page
+# can trigger the cookie to be sent automatically, but can't read its value to
+# also attach it as a header/body field.
+CSRF_COOKIE_HTTPONLY = False
 CSRF_TRUSTED_ORIGINS = cors_allowed_origins
 CSRF_COOKIE_DOMAIN = os.environ.get("COOKIE_DOMAIN", None)
 CSRF_FAILURE_VIEW = "plane.authentication.views.common.csrf_failure"

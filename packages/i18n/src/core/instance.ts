@@ -34,6 +34,14 @@ export const initPromise = i18nInstance
     // don't need to pass NAMESPACES to useTranslation (which triggers re-render cascades).
     fallbackNS: NAMESPACES.filter((ns) => ns !== DEFAULT_NAMESPACE),
     partialBundledLanguages: true,
+    // Keys are plain nested paths (e.g. "issue.add.label", "home.empty.widgets.title")
+    // with no namespace prefix in the key itself — fallbackNS searches every
+    // namespace's JSON file for a match on that nested path. nsSeparator must stay
+    // off: namespace names are hyphenated specifically so they never collide with
+    // this dot-based nesting, and turning nsSeparator on makes any leading segment
+    // that happens to equal a namespace name (e.g. the "issue" in "issue.add.label",
+    // vs. the real "work-item" namespace) get stripped off and looked up in the
+    // wrong place instead.
     keySeparator: ".",
     nsSeparator: false,
     interpolation: { escapeValue: false },

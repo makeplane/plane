@@ -6,46 +6,18 @@
 
 // components
 import { observer } from "mobx-react";
-import { useParams, usePathname } from "next/navigation";
-import Link from "next/link";
-import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 import { TopNavPowerK } from "@/components/navigation";
-import { HelpMenuRoot } from "@/components/workspace/sidebar/help-section/root";
 import { UserMenuRoot } from "@/components/workspace/sidebar/user-menu-root";
 import { WorkspaceMenuRoot } from "@/components/workspace/sidebar/workspace-menu-root";
 import { useAppRailPreferences } from "@/hooks/use-navigation-preferences";
-import { Tooltip } from "@makeplane/propel/components/tooltip";
-import { IconButton } from "@makeplane/propel/elements/icon-button";
-import { InboxOutline } from "@makeplane/propel/icons";
-import useSWR from "swr";
-import { useWorkspaceNotifications } from "@/hooks/store/notifications";
 // local imports
-import { StarUsOnGitHubLink } from "@/app/(all)/[workspaceSlug]/(projects)/star-us-link";
 
 export const TopNavigationRoot = observer(function TopNavigationRoot() {
-  const { t } = useTranslation();
-  // router
-  const { workspaceSlug } = useParams();
-  const pathname = usePathname();
-
   // store hooks
-  const { unreadNotificationsCount, getUnreadNotificationsCount } = useWorkspaceNotifications();
   const { preferences } = useAppRailPreferences();
 
   const showLabel = preferences.displayMode === "icon_with_label";
-
-  // Fetch notification count
-  useSWR(
-    workspaceSlug ? "WORKSPACE_UNREAD_NOTIFICATION_COUNT" : null,
-    workspaceSlug ? () => getUnreadNotificationsCount(workspaceSlug.toString()) : null
-  );
-
-  // Calculate notification count
-  const isMentionsEnabled = unreadNotificationsCount.mention_unread_notifications_count > 0;
-  const totalNotifications = isMentionsEnabled
-    ? unreadNotificationsCount.mention_unread_notifications_count
-    : unreadNotificationsCount.total_unread_notifications_count;
 
   return (
     <div
@@ -68,7 +40,9 @@ export const TopNavigationRoot = observer(function TopNavigationRoot() {
       </div>
       {/* Additional Actions */}
       <div className="desktop-header-actions flex shrink-0 items-center justify-end gap-1 md:flex-1">
-        <Tooltip label={t("sidebar.inbox")} side="bottom">
+        {/* Notifications inbox and help menu are generic Plane features not used
+            by the Transcript Tasks integration — hidden to keep the top nav focused. */}
+        {/* <Tooltip label={t("sidebar.inbox")} side="bottom">
           <IconButton
             variant="ghost"
             size="md"
@@ -91,8 +65,7 @@ export const TopNavigationRoot = observer(function TopNavigationRoot() {
             </span>
           </IconButton>
         </Tooltip>
-        <HelpMenuRoot />
-        <StarUsOnGitHubLink />
+        <HelpMenuRoot /> */}
         <UserMenuRoot />
       </div>
     </div>

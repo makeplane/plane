@@ -18,6 +18,17 @@ export abstract class APIService {
     this.axiosInstance = create({
       baseURL,
       withCredentials: true,
+      // Django's CsrfViewMiddleware requires the token in both the cookie AND a
+      // header/body field on unsafe methods — the cookie alone isn't read as proof
+      // since any cross-site form could never see the header. Axios can mirror the
+      // cookie into this header automatically; matches Django's CSRF_HEADER_NAME
+      // default (X-CSRFToken) so no server-side config change is needed.
+      xsrfCookieName: "csrftoken",
+      xsrfHeaderName: "X-CSRFToken",
+      // Axios only auto-attaches the XSRF header for same-origin requests unless
+      // told otherwise; the web app (port 3000) calls the API (port 8000)
+      // cross-origin in local dev, so this needs to be explicit.
+      withXSRFToken: true,
     });
 
     this.setupInterceptors();
