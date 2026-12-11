@@ -86,7 +86,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
     window.addEventListener("resize", handleToggleProfileSidebar);
     handleToggleProfileSidebar();
     return () => window.removeEventListener("resize", handleToggleProfileSidebar);
-  }, []);
+  }, [profileSidebarCollapsed, toggleProfileSidebar]);
 
   return (
     <div
@@ -140,8 +140,8 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
               <div className="mt-6 space-y-5">
                 {userDetails.map((detail) => (
                   <div key={detail.i18n_label} className="flex items-center gap-4 text-body-xs-regular">
-                    <div className="w-2/5 flex-shrink-0 text-secondary">{t(detail.i18n_label)}</div>
-                    <div className="w-3/5 font-medium break-words">{detail.value}</div>
+                    <div className="w-2/5 flex-shrink-0 break-words text-secondary">{t(detail.i18n_label)}</div>
+                    <div className="w-3/5 min-w-0 font-medium break-words">{detail.value}</div>
                   </div>
                 ))}
               </div>
