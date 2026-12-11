@@ -55,7 +55,11 @@ class AuthenticationEmailThrottle(AuthenticationThrottle):
         email = str(request.data.get("email") or "").strip().lower()
         if not email:
             return None
-        ident = hashlib.sha256(email.encode()).hexdigest()
+        try:
+            ident = hashlib.sha256(email.encode()).hexdigest()
+        except UnicodeEncodeError:
+            # Lone surrogates cannot be encoded; the view's email validation rejects the value
+            return None
         return self.cache_format % {"scope": self.scope, "ident": ident}
 
 
