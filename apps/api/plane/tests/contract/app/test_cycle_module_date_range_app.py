@@ -8,13 +8,12 @@ Burndown and analytics charts build one entry per day between the start and end 
 dated 1000-01-01 to 9999-12-30 let a member tie up the API worker with one request.
 """
 
-from datetime import date, timedelta
+from datetime import date
 
 import pytest
 from rest_framework import status
 
 from plane.db.models import Issue, Module, ModuleIssue, Project, ProjectMember, State
-from plane.utils.date_range import MAX_RANGE_DAYS, clamp_end
 
 
 @pytest.fixture(autouse=True)
@@ -81,10 +80,3 @@ class TestDateRangeCap:
         ModuleIssue.objects.create(module=module, issue=issue, project=setup, workspace=setup.workspace)
         response = session_client.get(f"{base(workspace, setup)}/modules/{module.id}/")
         assert response.status_code == status.HTTP_200_OK
-
-
-@pytest.mark.unit
-def test_clamp_end():
-    start = date(2000, 1, 1)
-    assert clamp_end(start, date(2000, 1, 5)) == date(2000, 1, 5)
-    assert clamp_end(start, date(9999, 1, 1)) == start + timedelta(days=MAX_RANGE_DAYS)

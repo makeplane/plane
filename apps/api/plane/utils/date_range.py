@@ -13,6 +13,9 @@ from datetime import datetime, timedelta
 from rest_framework import serializers
 
 MAX_RANGE_DAYS = 3660  # about ten years
+# Submitted datetimes are compared against stored ones that were converted to the project timezone,
+# so the two can sit up to a day apart for the same calendar date.
+TIMEZONE_SLACK_DAYS = 1
 
 
 def _as_date(value):
@@ -21,13 +24,21 @@ def _as_date(value):
 
 def validate_range(data, instance, start_key, end_key):
     """Reject a range longer than MAX_RANGE_DAYS, counting a date the request leaves out from the stored one."""
+    if instance is not None and start_key not in data and end_key not in data:
+        # An unrelated update must not be blocked by a range stored before the limit existed
+        return
     start = data.get(start_key, getattr(instance, start_key, None))
     end = data.get(end_key, getattr(instance, end_key, None))
-    if start is not None and end is not None and (_as_date(end) - _as_date(start)).days > MAX_RANGE_DAYS:
+    if start is None or end is None:
+        return
+    if (_as_date(end) - _as_date(start)).days > MAX_RANGE_DAYS + TIMEZONE_SLACK_DAYS:
         raise serializers.ValidationError(f"The date range cannot be longer than {MAX_RANGE_DAYS} days")
 
 
 def clamp_end(start, end):
     """The end date, cut back to MAX_RANGE_DAYS after start (for ranges stored before the limit existed)."""
-    limit = _as_date(start) + timedelta(days=MAX_RANGE_DAYS)
-    return min(_as_date(end), limit)
+    start, end = _as_date(start), _as_date(end)
+    if (end - start).days <= MAX_RANGE_DAYS:
+        # Return early: start + MAX_RANGE_DAYS can overflow near date.max
+        return end
+    return start + timedelta(days=MAX_RANGE_DAYS)
