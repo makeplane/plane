@@ -103,3 +103,17 @@ class TestUpdatedAtFilter:
 
     def test_range_includes_the_final_day(self, project, issues):
         assert _filter(project, {"updated_at__range": "2026-07-28,2026-07-30"}) == {"midday", "old"}
+
+
+@pytest.mark.unit
+class TestBlankDateFilter:
+    @pytest.mark.parametrize("name", ["created_at__exact", "updated_at__exact", "updated_at__range"])
+    def test_blank_date_does_not_filter(self, project, issues, name):
+        assert _filter(project, {name: ""}) == {"midday", "old"}
+
+    def test_blank_range_keeps_other_filters(self, project, issues):
+        assert _filter(project, {"updated_at__range": "", "created_at__exact": "2026-07-30"}) == {"midday"}
+
+    def test_false_still_filters(self, project, issues):
+        Issue.objects.filter(pk=issues["old"].pk).update(is_draft=True)
+        assert _filter(project, {"created_at__exact": "", "is_draft": "false"}) == {"midday"}
