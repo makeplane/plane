@@ -27,6 +27,7 @@ from plane.db.models import (
     User,
     EstimatePoint,
 )
+from plane.utils.label import creates_label_cycle
 from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
@@ -397,6 +398,12 @@ class LabelCreateUpdateSerializer(BaseSerializer):
             "updated_at",
             "deleted_at",
         ]
+
+    def validate_parent(self, value):
+        if self.instance and creates_label_cycle(self.instance.pk, value):
+            raise serializers.ValidationError("A label cannot be its own parent or the parent of its own ancestor.")
+
+        return value
 
 
 class LabelSerializer(BaseSerializer):
