@@ -240,6 +240,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
   }, [cardRef?.current, issue?.id, isDragAllowed, canDropOverIssue, setIsCurrentBlockDragging, setIsDraggingOverBlock]);
 
   if (!issue) return null;
+  const isPeeked = getIsIssuePeeked(issue.id);
 
   return (
     <>
@@ -265,10 +266,11 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           id={getIssueBlockId(issueId, groupId, subGroupId)}
           href={workItemLink}
           ref={cardRef}
+          aria-current={isPeeked || undefined}
           className={cn(
             "block w-full rounded-lg border border-subtle-1 bg-layer-2 p-3 text-body-xs-regular outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
             { "hover:cursor-pointer": isDragAllowed },
-            { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
+            { "border-accent-strong bg-accent-primary/10 hover:border-accent-strong": isPeeked },
             { "z-[100] bg-layer-1": isCurrentBlockDragging }
           )}
           onClick={() => handleIssuePeekOverview(issue)}
