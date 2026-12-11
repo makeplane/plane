@@ -656,6 +656,7 @@ class IssueAttachmentLiteSerializer(DynamicBaseSerializer):
             "asset",
             "attributes",
             # "issue_id",
+            "created_at",
             "created_by",
             "updated_at",
             "updated_by",
