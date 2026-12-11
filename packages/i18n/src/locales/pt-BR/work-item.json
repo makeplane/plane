@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Desfazer",
+      "changed": "Status alterado",
+      "command": "Desfazer alteração de status",
+      "reverted": "Alteração de status desfeita",
+      "failed": "Não foi possível desfazer a alteração de status"
+    },
     "label": "{count, plural, one {Item de trabalho} other {Itens de trabalho}}",
     "all": "Todos os Itens de trabalho",
     "edit": "Editar item de trabalho",

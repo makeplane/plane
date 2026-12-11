@@ -39,6 +39,7 @@ import type { IWorkspaceIssues } from "./workspace/issue.store";
 import { WorkspaceIssues } from "./workspace/issue.store";
 import type { IWorkspaceDraftIssues, IWorkspaceDraftIssuesFilter } from "./workspace-draft";
 import { WorkspaceDraftIssues, WorkspaceDraftIssuesFilter } from "./workspace-draft";
+import { WorkItemStateUndo } from "./work-item-state-undo";
 
 export interface IIssueRootStore {
   currentUserId: string | undefined;
@@ -64,6 +65,7 @@ export interface IIssueRootStore {
   serviceType: TIssueServiceType;
 
   issues: IIssueStore;
+  stateUndo: WorkItemStateUndo;
 
   issueDetail: IIssueDetail;
   epicDetail: IIssueDetail;
@@ -174,6 +176,11 @@ export class IssueRootStore implements IIssueRootStore {
 
   projectEpicsFilter: IProjectIssuesFilter;
   projectEpics: IProjectIssues;
+
+  stateUndo: WorkItemStateUndo = new WorkItemStateUndo(() => ({
+    userId: this.rootStore.issue === this ? this.rootStore.user.data?.id : undefined,
+    workspaceSlug: this.rootStore.router.workspaceSlug,
+  }));
 
   constructor(rootStore: RootStore, serviceType: TIssueServiceType = EIssueServiceType.ISSUES) {
     makeObservable(this, {

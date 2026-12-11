@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "元に戻す",
+      "changed": "ステータスを変更しました",
+      "command": "ステータスの変更を元に戻す",
+      "reverted": "ステータスの変更を元に戻しました",
+      "failed": "ステータスの変更を元に戻せませんでした"
+    },
     "label": "{count, plural, one {作業項目} other {作業項目}}",
     "all": "すべての作業項目",
     "edit": "作業項目を編集",
