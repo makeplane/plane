@@ -8,7 +8,7 @@ import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { guardUnauthenticatedSocket } from "@/lib/unauthenticated-socket-guard";
 
-const socket = () => Object.assign(new EventEmitter(), { close: vi.fn() });
+const socket = () => Object.assign(new EventEmitter(), { close: vi.fn(), terminate: vi.fn() });
 const guard = (ws: ReturnType<typeof socket>) =>
   guardUnauthenticatedSocket(ws as never, { maxBytes: 100, timeoutMs: 1000 });
 
@@ -23,6 +23,23 @@ describe("guardUnauthenticatedSocket", () => {
     expect(ws.close).not.toHaveBeenCalled();
     ws.emit("message", Buffer.alloc(60));
     expect(ws.close).toHaveBeenCalledOnce();
+    expect(ws.terminate).toHaveBeenCalledOnce();
+  });
+
+  it("counts text frames toward the budget", () => {
+    const ws = socket();
+    guard(ws);
+    ws.emit("message", "3");
+    ws.emit("message", Buffer.alloc(60));
+    ws.emit("message", Buffer.alloc(60));
+    expect(ws.close).toHaveBeenCalledOnce();
+  });
+
+  it("stops listening once rejected", () => {
+    const ws = socket();
+    guard(ws);
+    ws.emit("message", Buffer.alloc(200));
+    expect(ws.listenerCount("message")).toBe(0);
   });
 
   it("closes a socket that never authenticates", () => {
