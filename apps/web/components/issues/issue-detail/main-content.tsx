@@ -165,7 +165,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             />
           </div>
         ) : (
-          <DescriptionOverflow>
+          <DescriptionOverflow key={issue.id}>
             <DescriptionInput
               issueSequenceId={issue.sequence_id}
               containerClassName="-ml-6 border-none p-0! pl-6!"
