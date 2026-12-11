@@ -341,9 +341,8 @@ class InstanceAdminSignInEndpoint(View):
         # Reuse ADMIN_AUTHENTICATION_FAILED so no bot-specific admin error code
         # is disclosed to the caller.
         if user is None or user.is_bot:
-            if user is None:
-                # Burn a hash so a missing account takes as long as a wrong password
-                make_password(password)
+            # Burn a hash so a missing account or a bot takes as long as a wrong password
+            make_password(password)
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                 error_message="ADMIN_AUTHENTICATION_FAILED",
