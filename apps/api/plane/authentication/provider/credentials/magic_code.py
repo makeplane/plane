@@ -108,14 +108,8 @@ class MagicCodeProvider(CredentialAdapter):
 
         key = "magic_" + str(self.key)
 
-        issued = int(
-            ri.eval(
-                self._INCREMENT_COUNTER_SCRIPT,
-                1,
-                self._issued_key(key),
-                self.ISSUE_WINDOW_SECONDS,
-            )
-        )
+        # Admit against the per-client budget first, so a refused client never uses up the
+        # email-wide budget that the address owner depends on.
         issued_by_ip = int(
             ri.eval(
                 self._INCREMENT_COUNTER_SCRIPT,
@@ -124,6 +118,16 @@ class MagicCodeProvider(CredentialAdapter):
                 self.ISSUE_WINDOW_SECONDS,
             )
         )
+        issued = 0
+        if issued_by_ip <= self.MAX_CODES_PER_WINDOW:
+            issued = int(
+                ri.eval(
+                    self._INCREMENT_COUNTER_SCRIPT,
+                    1,
+                    self._issued_key(key),
+                    self.ISSUE_WINDOW_SECONDS,
+                )
+            )
         if issued > self.MAX_CODES_PER_WINDOW_TOTAL or issued_by_ip > self.MAX_CODES_PER_WINDOW:
             email = str(self.key)
             if User.objects.filter(email=email).exists():
@@ -173,18 +177,18 @@ class MagicCodeProvider(CredentialAdapter):
             remaining_ttl = ri.ttl(self.key)
             if remaining_ttl is None or remaining_ttl <= 0:
                 remaining_ttl = 1
-            verify_attempts = int(ri.eval(self._INCREMENT_COUNTER_SCRIPT, 1, attempts_key, remaining_ttl))
-            # Per-client count: a client that spends its own budget is refused
-            # without invalidating the code for everyone else.
+            # Per-client count first: a client that spends its own budget is refused without
+            # touching the token-wide count, so it cannot invalidate the code for everyone else.
             ip_attempts = ri.hincrby(ips_key, self._client_ip(), 1)
             ri.expire(ips_key, remaining_ttl)
+            if ip_attempts > self.MAX_VERIFY_ATTEMPTS:
+                self._raise_for_email("EMAIL_CODE_ATTEMPT_EXHAUSTED", email)
+            verify_attempts = int(ri.eval(self._INCREMENT_COUNTER_SCRIPT, 1, attempts_key, remaining_ttl))
 
             # Read the token after counting the attempt: a token removed in the
             # meantime is reported as expired rather than compared.
             raw = ri.get(self.key)
             exhausted = verify_attempts > self.MAX_VERIFY_ATTEMPTS_TOTAL
-            if ip_attempts > self.MAX_VERIFY_ATTEMPTS:
-                self._raise_for_email("EMAIL_CODE_ATTEMPT_EXHAUSTED", email)
             if raw is not None and not exhausted:
                 data = json.loads(raw)
                 if str(data["token"]) == str(self.code):

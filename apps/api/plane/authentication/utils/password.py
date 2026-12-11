@@ -21,8 +21,14 @@ FORGOT_PASSWORD_WINDOW = 3600
 def forgot_password_email_allowed(email):
     """Count a reset email for this recipient; False once the hourly cap is spent."""
     key = f"forgot_password_issued:{str(email).strip().lower()}"
-    cache.add(key, 0, timeout=FORGOT_PASSWORD_WINDOW)
-    return cache.incr(key) <= FORGOT_PASSWORD_EMAILS_PER_RECIPIENT
+    if cache.add(key, 1, timeout=FORGOT_PASSWORD_WINDOW):
+        return True
+    try:
+        return cache.incr(key) <= FORGOT_PASSWORD_EMAILS_PER_RECIPIENT
+    except ValueError:
+        # The window ended between add and incr: start a new one
+        cache.set(key, 1, timeout=FORGOT_PASSWORD_WINDOW)
+        return True
 
 
 def is_password_strong(password):
