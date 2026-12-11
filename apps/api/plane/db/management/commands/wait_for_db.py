@@ -18,7 +18,7 @@ class Command(BaseCommand):
             try:
                 db_conn = connections["default"]
             except OperationalError:
-                self.stdout.write("Database unavailable, waititng 1 second...")
+                self.stdout.write("Database unavailable, waiting 1 second...")
                 time.sleep(1)
 
         self.stdout.write(self.style.SUCCESS("Database available!"))

@@ -353,7 +353,7 @@ class IssueViewViewSet(BaseViewSet):
         project = Project.objects.get(id=project_id)
         """
         if the role is guest and guest_view_all_features is false and owned by is not 
-        the requesting user then dont show the view
+        the requesting user then don't show the view
         """
 
         if (

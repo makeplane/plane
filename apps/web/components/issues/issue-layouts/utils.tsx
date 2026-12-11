@@ -402,7 +402,7 @@ export const getSourceFromDropPayload = (payload: IPragmaticDropPayload): GroupD
   const { location, source: sourceIssue } = payload;
 
   const sourceIssueData = sourceIssue.data;
-  let sourceColumData;
+  let sourceColumnData;
 
   const sourceDropTargets = location?.initial?.dropTargets ?? [];
   for (const dropTarget of sourceDropTargets) {
@@ -411,16 +411,16 @@ export const getSourceFromDropPayload = (payload: IPragmaticDropPayload): GroupD
     if (!dropTargetData) continue;
 
     if (dropTargetData.type === "COLUMN") {
-      sourceColumData = dropTargetData;
+      sourceColumnData = dropTargetData;
     }
   }
 
-  if (sourceIssueData?.id === undefined || !sourceColumData?.groupId) return;
+  if (sourceIssueData?.id === undefined || !sourceColumnData?.groupId) return;
 
   return {
-    groupId: sourceColumData.groupId as string,
-    subGroupId: sourceColumData.subGroupId as string,
-    columnId: sourceColumData.columnId as string,
+    groupId: sourceColumnData.groupId as string,
+    subGroupId: sourceColumnData.subGroupId as string,
+    columnId: sourceColumnData.columnId as string,
     id: sourceIssueData.id as string,
   };
 };
@@ -636,7 +636,7 @@ export const handleGroupDragDrop = async (
  * @param obj
  * @returns
  */
-export const removeNillKeys = <T,>(obj: T) =>
+export const removeNilKeys = <T,>(obj: T) =>
   Object.fromEntries(Object.entries(obj ?? {}).filter(([key, value]) => key && !isNil(value)));
 
 /**
