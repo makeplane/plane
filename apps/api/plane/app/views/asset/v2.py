@@ -114,8 +114,11 @@ def can_bind_asset(user, workspace_id, entity_id_field, project_id=None):
     # A restricted guest may only bind to issues they created, as on the attachment endpoints
     if field in ("issue_id", "comment_id"):
         issue_ref = "id" if field == "issue_id" else "issue_id"
-        issue_id, owner_project_id = model.objects.filter(pk=entity_id).values_list(issue_ref, "project_id").first()
-        return not issue_hidden_from_guest_user(user.id, owner_project_id, issue_id)
+        row = model.objects.filter(pk=entity_id).values_list(issue_ref, "project_id").first()
+        if row is None:
+            # removed between the two lookups
+            return False
+        return not issue_hidden_from_guest_user(user.id, row[1], row[0])
     return True
 
 
