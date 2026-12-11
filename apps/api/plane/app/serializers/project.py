@@ -14,6 +14,7 @@ from django.db.models import Max
 from plane.app.serializers.workspace import WorkspaceLiteSerializer
 from plane.app.serializers.user import UserLiteSerializer, UserAdminLiteSerializer
 from plane.db.models import (
+    FileAsset,
     Project,
     ProjectMember,
     ProjectMemberInvite,
@@ -56,6 +57,16 @@ class ProjectSerializer(BaseSerializer):
             )
 
         return name
+
+    def validate_cover_image_asset(self, value):
+        # Only this project's own cover asset (or null) can be linked
+        if value is not None and (
+            self.instance is None
+            or value.project_id != self.instance.id
+            or value.entity_type != FileAsset.EntityTypeContext.PROJECT_COVER
+        ):
+            raise serializers.ValidationError("Invalid asset.")
+        return value
 
     def validate_identifier(self, identifier):
         project_id = self.instance.id if self.instance else None
