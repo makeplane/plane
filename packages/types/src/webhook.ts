@@ -4,18 +4,29 @@
  * See the LICENSE file for details.
  */
 
-export interface IWebhook {
-  created_at: string;
+export interface IWebhookEventSubscriptions {
   cycle: boolean;
-  id: string;
-  is_active: boolean;
   issue: boolean;
   issue_comment: boolean;
   module: boolean;
   project: boolean;
+}
+
+export interface IWebhook extends IWebhookEventSubscriptions {
+  created_at: string;
+  id: string;
+  is_active: boolean;
+  is_internal?: boolean;
   secret_key?: string;
   updated_at: string;
   url: string;
+  version?: string;
+  workspace?: string;
 }
+
+export type TWebhookPayload = IWebhookEventSubscriptions & {
+  is_active?: boolean;
+  url: string;
+};
 
 export type TWebhookEventTypes = "all" | "individual";
