@@ -901,7 +901,8 @@
     "operators": {
       "is": "같음",
       "is_any_of": "다음 중 하나",
-      "between": "사이"
+      "between": "사이",
+      "contains": "포함"
     },
     "properties": {
       "subscriber": "구독자"

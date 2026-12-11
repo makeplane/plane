@@ -901,7 +901,8 @@
     "operators": {
       "is": "is",
       "is_any_of": "is een van",
-      "between": "tussen"
+      "between": "tussen",
+      "contains": "bevat"
     },
     "properties": {
       "subscriber": "Abonnee"

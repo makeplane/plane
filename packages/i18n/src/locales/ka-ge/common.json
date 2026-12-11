@@ -901,7 +901,8 @@
     "operators": {
       "is": "არის",
       "is_any_of": "არის რომელიმე",
-      "between": "შორის"
+      "between": "შორის",
+      "contains": "შეიცავს"
     },
     "properties": {
       "subscriber": "გამომწერი"

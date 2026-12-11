@@ -901,7 +901,8 @@
     "operators": {
       "is": "este",
       "is_any_of": "este oricare dintre",
-      "between": "între"
+      "between": "între",
+      "contains": "conține"
     },
     "properties": {
       "subscriber": "Abonat"

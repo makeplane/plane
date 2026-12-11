@@ -901,7 +901,8 @@
     "operators": {
       "is": "là",
       "is_any_of": "là một trong",
-      "between": "trong khoảng"
+      "between": "trong khoảng",
+      "contains": "chứa"
     },
     "properties": {
       "subscriber": "Người đăng ký"

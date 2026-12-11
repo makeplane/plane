@@ -901,7 +901,8 @@
     "operators": {
       "is": "adalah",
       "is_any_of": "adalah salah satu dari",
-      "between": "antara"
+      "between": "antara",
+      "contains": "berisi"
     },
     "properties": {
       "subscriber": "Pelanggan"
