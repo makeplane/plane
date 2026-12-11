@@ -189,32 +189,6 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
         const externalUrls = limited.filter(isExternalUrl);
         const assetIds = limited.filter((src) => !isExternalUrl(src));
 
-        // Resolve URLs first
-        const resolvedUrlMap = yield* tryAsync(
-          async () => {
-            const urlMap = new Map<string, string>();
-            for (const assetId of assetIds) {
-              // oxlint-disable-next-line no-await-in-loop
-              const url = await pageService.resolveImageAssetUrl?.(workspaceSlug, assetId, projectId);
-              if (url) urlMap.set(assetId, url);
-            }
-            return urlMap;
-          },
-          () => new Map<string, string>()
-        ).pipe(recoverWithDefault(new Map<string, string>()));
-
-        const downloads: Array<[string, () => Promise<Buffer>]> = [
-          ...Array.from(resolvedUrlMap, ([assetId, url]): [string, () => Promise<Buffer>] => [
-            assetId,
-            () => downloadAsset(url),
-          ]),
-          ...externalUrls.map((url): [string, () => Promise<Buffer>] => [url, () => fetchPublicImage(url)]),
-        ];
-
-        if (downloads.length === 0) {
-          return {};
-        }
-
         // Filled as images finish, so a deadline keeps what is done.
         const resolved: Record<string, string> = {};
         let totalBytes = 0;
@@ -267,7 +241,33 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
             Effect.catchAll(() => Effect.succeed(null))
           );
 
-        yield* Effect.forEach(downloads, processSingleImage, { concurrency: IMAGE_CONCURRENCY }).pipe(
+        yield* Effect.gen(function* () {
+          // Resolve URLs first (inside the deadline: each lookup is a network call)
+          const resolvedUrlMap = yield* tryAsync(
+            async () => {
+              const urlMap = new Map<string, string>();
+              for (const assetId of assetIds) {
+                // oxlint-disable-next-line no-await-in-loop
+                const url = await pageService.resolveImageAssetUrl?.(workspaceSlug, assetId, projectId);
+                if (url) urlMap.set(assetId, url);
+              }
+              return urlMap;
+            },
+            () => new Map<string, string>()
+          ).pipe(recoverWithDefault(new Map<string, string>()));
+
+          const downloads: Array<[string, () => Promise<Buffer>]> = [
+            ...Array.from(resolvedUrlMap, ([assetId, url]): [string, () => Promise<Buffer>] => [
+              assetId,
+              () => downloadAsset(url),
+            ]),
+            ...externalUrls.map((url): [string, () => Promise<Buffer>] => [url, () => fetchPublicImage(url)]),
+          ];
+
+          if (downloads.length === 0) return;
+
+          yield* Effect.forEach(downloads, processSingleImage, { concurrency: IMAGE_CONCURRENCY });
+        }).pipe(
           Effect.timeout(Duration.millis(IMAGES_DEADLINE_MS)),
           Effect.catchAll(() => Effect.logWarning("PDF_EXPORT: Image processing deadline reached", { requestId }))
         );
