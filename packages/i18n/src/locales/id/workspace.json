@@ -385,5 +385,68 @@
       "title": "Belum ada ruang kerja",
       "description": "Ruang kerja yang dibuat di instans ini akan muncul di sini."
     }
+  },
+  "work_recap": {
+    "trigger_label": "Recap Excel",
+    "modal": {
+      "title": "Rekap Tugas ke Excel",
+      "subtitle": "Filter tugas yang sudah dikerjakan berdasarkan tanggal mulai dan selesai, lihat ringkasan, lalu unduh laporan .xlsx."
+    },
+    "presets": {
+      "today": "Hari Ini",
+      "last_7_days": "7 Hari Terakhir",
+      "this_month": "Bulan Ini",
+      "last_month": "Bulan Lalu"
+    },
+    "filters": {
+      "start_date": "Tanggal Mulai",
+      "end_date": "Tanggal Selesai",
+      "projects": "Project",
+      "all_projects": "Semua project",
+      "member_scope": "Cakupan Member",
+      "my_tasks": "Tugas Saya",
+      "all_members": "Semua Member Workspace",
+      "status": "Status",
+      "include_archived": "Sertakan tugas diarsipkan"
+    },
+    "status": {
+      "completed": "Selesai",
+      "started": "Dikerjakan",
+      "unstarted": "Belum Mulai",
+      "backlog": "Backlog",
+      "cancelled": "Dibatalkan"
+    },
+    "summary": {
+      "total_tasks": "Total Tugas",
+      "completed_tasks": "Tugas Selesai",
+      "projects_involved": "Project Terlibat"
+    },
+    "preview": {
+      "heading": "Preview Tugas",
+      "showing_partial": "Menampilkan {shown} dari {total} tugas",
+      "loading": "Memuat preview rekap...",
+      "empty": "Tidak ada tugas ditemukan pada rentang tanggal dan filter ini."
+    },
+    "columns": {
+      "code": "Kode",
+      "title": "Judul Tugas",
+      "project": "Project",
+      "status": "Status",
+      "start_date": "Tgl Mulai",
+      "completed_at": "Tgl Selesai"
+    },
+    "actions": {
+      "download_excel": "Download Excel (.xlsx)",
+      "downloading": "Membuat file Excel..."
+    },
+    "errors": {
+      "invalid_date_range": "Tanggal mulai tidak boleh lebih besar dari tanggal selesai.",
+      "preview_failed": "Gagal memuat preview rekap."
+    },
+    "toasts": {
+      "success_title": "Rekap berhasil diunduh",
+      "success_message": "File {filename} berhasil diunduh.",
+      "error_message": "Gagal mengunduh rekap Excel. Silakan coba lagi."
+    }
   }
 }
