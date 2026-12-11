@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { ChangeEvent, FocusEvent } from "react";
+import type { ChangeEvent } from "react";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
@@ -34,8 +34,8 @@ export type ColorSwatchPickerProps = {
 /**
  * A preset-swatch colour picker with a hex field — the shape of the old Twitter-style swatch picker,
  * on propel tokens. Picking a swatch fires `onChange` at once; the hex field fires as soon as the draft
- * is a colour (three or six hex characters, expanded to `#rrggbb`) and snaps back to the current value
- * on blur when what was typed is not one. It draws no popup or pointer of its own: put it inside a
+ * is a colour (three or six hex characters, expanded to `#rrggbb`). On blur the field syncs to the
+ * current value. It draws no popup or pointer of its own: put it inside a
  * Propel `Popover` (or inline in a form) and let that own the surface.
  */
 export function ColorSwatchPicker(props: ColorSwatchPickerProps) {
@@ -69,17 +69,9 @@ export function ColorSwatchPicker(props: ColorSwatchPickerProps) {
   const handleDraftFocus = () => {
     isFieldFocused.current = true;
   };
-  const handleDraftBlur = (event: FocusEvent<HTMLInputElement>) => {
+  const handleDraftBlur = () => {
     isFieldFocused.current = false;
-    const hex = parseHexColor(event.target.value);
-    // Not a colour: snap back to the current value. A colour: keep it, expanded — a three-digit draft
-    // is committed here rather than thrown away.
-    if (!hex) {
-      setDraft(selected.replace(/^#/, ""));
-      return;
-    }
-    setDraft(hex.replace(/^#/, ""));
-    if (hex !== selected) onChange(hex);
+    setDraft(selected.replace(/^#/, ""));
   };
 
   return (
