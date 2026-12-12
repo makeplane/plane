@@ -68,7 +68,7 @@
   "workspace_analytics": {
     "label": "アナリティクス",
     "page_label": "{workspace} - アナリティクス",
-    "open_tasks": "オープンタスクの合計",
+    "open_tasks": "未完了の作業項目の合計",
     "error": "データの取得中にエラーが発生しました。",
     "work_items_closed_in": "クローズされた作業項目",
     "selected_projects": "選択されたプロジェクト",
@@ -76,8 +76,8 @@
     "total_cycles": "サイクル総数",
     "total_modules": "モジュール総数",
     "pending_work_items": {
-      "title": "保留中の作業項目",
-      "empty_state": "同僚による保留中の作業項目の分析がここに表示されます。"
+      "title": "未完了の作業項目",
+      "empty_state": "同僚の未完了の作業項目の分析がここに表示されます。"
     },
     "work_items_closed_in_a_year": {
       "title": "1年間でクローズされた作業項目",
@@ -145,7 +145,7 @@
       }
     },
     "upgrade_to_plan": "{tab} をアンロックするには {plan} にアップグレードしてください",
-    "workitem_resolved_vs_pending": "解決済み／保留中の作業項目",
+    "workitem_resolved_vs_pending": "解決済み／未解決の作業項目",
     "projects_by_status": "ステータス別のプロジェクト",
     "active_users": "アクティブユーザー",
     "intake_trends": "Intakeの推移"
@@ -227,7 +227,7 @@
     "card": {
       "joined": "参加済み",
       "archived": "アーカイブ済み",
-      "no_lead": "リードなし"
+      "no_lead": "リーダーなし"
     }
   },
   "workspace_views": {
@@ -294,7 +294,7 @@
   "workspace_pages": {
     "empty_state": {
       "general": {
-        "title": "メモ、ドキュメント、または完全なナレッジベースを作成します。Planeのアシスタント、ガリレオが開始をサポートします",
+        "title": "メモ、ドキュメント、または完全なナレッジベースを作成しましょう。PlaneのAIアシスタントGalileoが開始をサポートします",
         "description": "ページは、Plane上で考えを整理するためのスペースです。会議メモを取り、書式を整え、作業項目を埋め込み、コンポーネントを使ってレイアウトし、プロジェクトの文脈とともに保存できます。ショートカットやボタンからPlane AIのGalileoを呼び出せば、ドキュメントをすばやく作成できます。",
         "primary_button": {
           "text": "最初のページを作成"
