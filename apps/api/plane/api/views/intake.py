@@ -8,7 +8,7 @@ import json
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
 from django.utils import timezone
-from django.db.models import Q, Value, UUIDField
+from django.db.models import Prefetch, Q, Value, UUIDField
 from django.db.models.functions import Coalesce
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
@@ -27,7 +27,18 @@ from plane.api.serializers import (
 )
 from plane.app.permissions import ProjectLitePermission
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.db.models import Intake, IntakeIssue, Issue, Project, ProjectMember, State, StateGroup, WorkspaceMember
+from plane.db.models import (
+    Intake,
+    IntakeIssue,
+    Issue,
+    IssueAssignee,
+    IssueLabel,
+    Project,
+    ProjectMember,
+    State,
+    StateGroup,
+    WorkspaceMember,
+)
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
 from plane.utils.content_validator import validate_html_content
@@ -84,6 +95,16 @@ class IntakeIssueListCreateAPIEndpoint(BaseAPIView):
             .select_related("issue", "workspace", "project")
             .order_by(self.kwargs.get("order_by", "-created_at"))
         )
+        # The nested issue reads the state and active link IDs, even without expand.
+        fields = self.fields
+        if not fields or "issue_detail" in fields:
+            queryset = queryset.select_related("issue__state").prefetch_related(
+                Prefetch("issue__label_issue", queryset=IssueLabel.objects.only("issue_id", "label_id")),
+                Prefetch("issue__issue_assignee", queryset=IssueAssignee.objects.only("issue_id", "assignee_id")),
+            )
+        elif not self.expand:
+            # A sparse response without issue_detail only needs foreign key IDs.
+            queryset = queryset.select_related(None)
         # Restricted guests only see the intake work items they submitted
         if is_restricted_guest(self.request.user.id, self.kwargs.get("project_id"), self.kwargs.get("slug")):
             queryset = queryset.filter(created_by=self.request.user)
