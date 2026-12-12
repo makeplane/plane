@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow -- already in this file before the manager role; left as it was */
+
 import React from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
@@ -28,6 +30,7 @@ import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifi
 // local imports
 import { useRelationOperations } from "../issue-detail-widgets/relations/helper";
 import { RelationIssueProperty } from "./properties";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type Props = {
   workspaceSlug: string;
@@ -74,6 +77,7 @@ export const RelationIssueListItem = observer(function RelationIssueListItem(pro
   const projectDetail = (issue && issue.project_id && project.getProjectById(issue.project_id)) || undefined;
   const projectId = issue?.project_id;
 
+  const { canManage } = useProjectManagerAccess(workspaceSlug, issue?.project_id);
   if (!issue || !projectId) return <></>;
 
   const workItemLink = generateWorkItemLink({
@@ -217,7 +221,7 @@ export const RelationIssueListItem = observer(function RelationIssueListItem(pro
                       onClick={handleRemoveRelation}
                     />
                   )}
-                  {!disabled && (
+                  {!disabled && canManage && (
                     <MenuItem
                       icon={<Icon icon={DeleteOutline} />}
                       label={t("common.actions.delete")}

@@ -810,6 +810,10 @@
       "title": "Membro",
       "description": "Capacidade de ler, escrever, editar e excluir entidades dentro de projetos, ciclos e módulos"
     },
+    "manager": {
+      "title": "Gerente",
+      "description": "Conduz um projeto: tudo o que um membro pode, além de excluir, cancelar e estimar."
+    },
     "admin": {
       "title": "Administrador",
       "description": "Todas as permissões definidas como verdadeiras dentro do espaço de trabalho."

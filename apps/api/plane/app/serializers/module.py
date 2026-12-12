@@ -22,6 +22,7 @@ from plane.db.models import (
     ModuleLink,
     ModuleUserProperties,
 )
+from plane.utils.project_roles import guard_module_changes
 
 
 class ModuleWriteSerializer(BaseSerializer):
@@ -66,6 +67,7 @@ class ModuleWriteSerializer(BaseSerializer):
             raise serializers.ValidationError("Start date cannot exceed target date")
         project = self.instance.project if self.instance else self.context["project"]
         clean_module_hierarchy(project, data, module=self.instance)
+        guard_module_changes(project.pk, self.instance, data)
         return data
 
     def create(self, validated_data):

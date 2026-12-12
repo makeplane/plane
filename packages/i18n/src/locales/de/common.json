@@ -810,6 +810,10 @@
       "title": "Mitglied",
       "description": "Kann Entitäten lesen, schreiben, bearbeiten und löschen."
     },
+    "manager": {
+      "title": "Manager",
+      "description": "Leitet ein Projekt: alles, was ein Mitglied darf, dazu Löschen, Abbrechen und Schätzen."
+    },
     "admin": {
       "title": "Administrator",
       "description": "Besitzt alle Berechtigungen im Arbeitsbereich."

@@ -810,6 +810,10 @@
       "title": "Anggota",
       "description": "Kemampuan untuk membaca, menulis, mengedit, dan menghapus entitas di dalam proyek, siklus, dan modul"
     },
+    "manager": {
+      "title": "Manajer",
+      "description": "Menjalankan proyek: semua yang bisa dilakukan anggota, ditambah menghapus, membatalkan, dan memperkirakan."
+    },
     "admin": {
       "title": "Admin",
       "description": "Semua izin diatur ke true dalam ruang kerja."

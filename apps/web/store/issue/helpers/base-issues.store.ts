@@ -80,6 +80,19 @@ const notifyBlockedByUnresolved = (error: unknown) => {
   });
 };
 
+// Mirrors ERROR_CODES["PROJECT_MANAGER_REQUIRED"] in the API.
+const PROJECT_MANAGER_REQUIRED_ERROR_CODE = 4108;
+
+// Cancelling, restoring and estimating are the manager's. Dragging a card can still try it.
+const notifyIfManagerRequired = (error: unknown) => {
+  if ((error as { error_code?: number } | undefined)?.error_code !== PROJECT_MANAGER_REQUIRED_ERROR_CODE) return;
+  setToast({
+    title: i18nInstance.t("issue.states.manager_required.error.title"),
+    message: i18nInstance.t("issue.states.manager_required.error.message"),
+    type: "error",
+  });
+};
+
 export type TIssueDisplayFilterOptions = Exclude<TIssueGroupByOptions, null> | "target_date";
 
 export enum EIssueGroupedAction {
@@ -621,6 +634,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       this.rootIssueStore.issues.updateIssue(issueId, issueBeforeUpdate ?? {});
       this.updateIssueList(issueBeforeUpdate, { ...issueBeforeUpdate, ...data } as TIssue);
       if (isBlockedByUnresolvedStateError(error)) notifyBlockedByUnresolved(error);
+      notifyIfManagerRequired(error);
       throw error;
     }
   }

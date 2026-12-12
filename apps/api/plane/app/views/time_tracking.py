@@ -39,6 +39,7 @@ from plane.billing.services.entitlements import running_timer_indicator_rejectio
 from plane.utils.running_timers import running_timers_visible_to
 from plane.utils.single_timer import lock_timers_of, running_timer_elsewhere
 from plane.utils.work_item_history import record_change, record_log
+from plane.utils.project_roles import is_project_manager
 
 
 def _record_logged_time(worklog, actor, verb, old=None, new=None, field="worklog"):
@@ -249,12 +250,16 @@ class IssueWorklogEndpoint(BaseAPIView):
                 "is_time_tracking_enabled": setting.is_enabled,
                 "active_timer": {
                     "id": str(active_timer_for_user.id),
-                    "started_at": active_timer_for_user.started_at.isoformat() if active_timer_for_user.started_at else None,
+                    "started_at": active_timer_for_user.started_at.isoformat()
+                    if active_timer_for_user.started_at
+                    else None,
                     "duration_seconds": active_timer_for_user.duration_seconds,
                     "elapsed_seconds": active_elapsed,
                     "is_running": active_timer_for_user.is_running,
                     "is_paused": getattr(active_timer_for_user, "is_paused", False),
-                } if active_timer_for_user else None,
+                }
+                if active_timer_for_user
+                else None,
                 "logs": serialized_logs,
                 "grouped_by_date": list(grouped_by_date.values()),
                 "grouped_by_user": list(grouped_by_user.values()),
@@ -345,12 +350,7 @@ class IssueWorklogDetailEndpoint(BaseAPIView):
             return Response({"error": "Worklog not found"}, status=status.HTTP_404_NOT_FOUND)
 
         is_owner = worklog.user_id == request.user.id
-        is_admin = ProjectMember.objects.filter(
-            project_id=project_id,
-            member=request.user,
-            role=ROLE.ADMIN.value,
-            is_active=True,
-        ).exists()
+        is_admin = is_project_manager(request.user, worklog.project)
 
         if not (is_owner or is_admin):
             return Response({"error": "اجازه ویرایش این لاگ را ندارید."}, status=status.HTTP_403_FORBIDDEN)
@@ -388,12 +388,7 @@ class IssueWorklogDetailEndpoint(BaseAPIView):
             return Response({"error": "Worklog not found"}, status=status.HTTP_404_NOT_FOUND)
 
         is_owner = worklog.user_id == request.user.id
-        is_admin = ProjectMember.objects.filter(
-            project_id=project_id,
-            member=request.user,
-            role=ROLE.ADMIN.value,
-            is_active=True,
-        ).exists()
+        is_admin = is_project_manager(request.user, worklog.project)
 
         if not (is_owner or is_admin):
             return Response({"error": "اجازه حذف این لاگ را ندارید."}, status=status.HTTP_403_FORBIDDEN)
@@ -713,24 +708,26 @@ class WorkspaceActiveTimerEndpoint(BaseAPIView):
             break_mins = setting.break_duration_minutes if setting else 5
             breaks_enabled = setting.breaks_enabled if setting else True
 
-            active_timers.append({
-                "id": str(worklog.id),
-                "issue_id": str(worklog.issue.id),
-                "issue_name": worklog.issue.name,
-                "issue_sequence_id": worklog.issue.sequence_id,
-                "project_id": str(worklog.project.id),
-                "project_name": worklog.project.name,
-                "project_identifier": worklog.project.identifier,
-                "started_at": worklog.started_at.isoformat() if worklog.started_at else None,
-                "base_duration_seconds": worklog.duration_seconds,
-                "elapsed_seconds": elapsed,
-                "server_time": now.isoformat(),
-                "is_running": worklog.is_running,
-                "is_paused": is_paused,
-                "breaks_enabled": breaks_enabled,
-                "focus_duration_minutes": focus_mins,
-                "break_duration_minutes": break_mins,
-            })
+            active_timers.append(
+                {
+                    "id": str(worklog.id),
+                    "issue_id": str(worklog.issue.id),
+                    "issue_name": worklog.issue.name,
+                    "issue_sequence_id": worklog.issue.sequence_id,
+                    "project_id": str(worklog.project.id),
+                    "project_name": worklog.project.name,
+                    "project_identifier": worklog.project.identifier,
+                    "started_at": worklog.started_at.isoformat() if worklog.started_at else None,
+                    "base_duration_seconds": worklog.duration_seconds,
+                    "elapsed_seconds": elapsed,
+                    "server_time": now.isoformat(),
+                    "is_running": worklog.is_running,
+                    "is_paused": is_paused,
+                    "breaks_enabled": breaks_enabled,
+                    "focus_duration_minutes": focus_mins,
+                    "break_duration_minutes": break_mins,
+                }
+            )
 
         first_timer = active_timers[0] if active_timers else None
 

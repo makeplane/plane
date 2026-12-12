@@ -810,6 +810,10 @@
       "title": "Membro",
       "description": "Permette di leggere, scrivere, modificare ed eliminare entità all'interno di progetti, cicli e moduli."
     },
+    "manager": {
+      "title": "Manager",
+      "description": "Gestisce un progetto: tutto ciò che può fare un membro, più eliminare, annullare e stimare."
+    },
     "admin": {
       "title": "Amministratore",
       "description": "Tutti i permessi impostati su true all'interno dello spazio di lavoro."

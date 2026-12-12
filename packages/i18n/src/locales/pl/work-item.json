@@ -125,6 +125,12 @@
           "title": "Zmiana stanu zablokowana",
           "message": "Ten element pracy jest zablokowany przez: {blockers}. Ukończ lub anuluj blokujące elementy pracy, zanim go rozpoczniesz lub zakończysz."
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Niedozwolone",
+          "message": "Tylko menedżer projektu lub administrator może usuwać, anulować i szacować."
+        }
       }
     },
     "comments": {

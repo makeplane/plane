@@ -36,6 +36,7 @@ from plane.db.models import (
 )
 from plane.db.models.project import ProjectNetwork
 from plane.utils.host import base_host
+from plane.utils.project_roles import guard_role_assignment
 
 
 class ProjectInvitationsViewset(BaseViewSet):
@@ -81,6 +82,9 @@ class ProjectInvitationsViewset(BaseViewSet):
                 workspace__slug=slug, member__email=email.get("email"), is_active=True
             ).role
 
+            guard_role_assignment(
+                email.get("role", 5), Project.objects.select_related("workspace").get(pk=project_id).workspace
+            )
             if workspace_role in [5, 20] and workspace_role != email.get("role", 5):
                 return Response({"error": "You cannot invite a user with different role than workspace role"})
 

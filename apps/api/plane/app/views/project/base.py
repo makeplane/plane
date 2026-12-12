@@ -47,6 +47,8 @@ from plane.utils.cache import invalidate_cache
 from plane.utils.host import base_host
 from plane.utils.project_estimates import set_primary_estimate
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.project_roles import require_project_admin
+from rest_framework.permissions import SAFE_METHODS
 
 
 class ProjectViewSet(BaseViewSet):
@@ -460,6 +462,7 @@ class ProjectViewSet(BaseViewSet):
 class ProjectArchiveUnarchiveEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def post(self, request, slug, project_id):
+        require_project_admin(request.user, project_id)
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
         project.archived_at = timezone.now()
         project.save()
@@ -468,6 +471,7 @@ class ProjectArchiveUnarchiveEndpoint(BaseAPIView):
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def delete(self, request, slug, project_id):
+        require_project_admin(request.user, project_id)
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
         project.archived_at = None
         project.save()
@@ -572,6 +576,11 @@ class DeployBoardViewSet(BaseViewSet):
     permission_classes = [ProjectMemberPermission]
     serializer_class = DeployBoardSerializer
     model = DeployBoard
+
+    def check_permissions(self, request):
+        super().check_permissions(request)
+        if request.method not in SAFE_METHODS:
+            require_project_admin(request.user, self.kwargs.get("project_id"))
 
     def get_queryset(self):
         # retrieve/partial_update/destroy come from ModelViewSet and resolve the

@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow, jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- already in this file before the manager role; left as it was */
+
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
 import {
@@ -36,6 +38,7 @@ import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifi
 // local components
 import { SubIssuesListItemProperties } from "./properties";
 import { SubIssuesListRoot } from "./root";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type Props = {
   workspaceSlug: string;
@@ -99,6 +102,7 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
   //
   const handleIssuePeekOverview = (issue: TIssue) => handleRedirection(workspaceSlug, issue, isMobile);
 
+  const { canManage } = useProjectManagerAccess(workspaceSlug, issue?.project_id);
   if (!issue) return <></>;
 
   // check if current issue is the root issue
@@ -252,7 +256,7 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
                       }}
                     />
                   )}
-                  {canEdit && (
+                  {canEdit && canManage && (
                     <MenuItem
                       icon={<Icon icon={DeleteOutline} />}
                       label={t("issue.delete.label")}

@@ -125,6 +125,12 @@
           "title": "Cambio di stato bloccato",
           "message": "Questo work item è bloccato da {blockers}. Completa o annulla i work item che lo bloccano prima di avviarlo o concluderlo."
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Non consentito",
+          "message": "Solo un manager del progetto o un amministratore può eliminare, annullare o stimare."
+        }
       }
     },
     "comments": {

@@ -810,6 +810,10 @@
       "title": "Membru",
       "description": "Poate citi, scrie, edita și șterge entități în proiecte, cicluri și module"
     },
+    "manager": {
+      "title": "Manager",
+      "description": "Conduce un proiect: tot ce poate un membru, plus ștergere, anulare și estimare."
+    },
     "admin": {
       "title": "Administrator",
       "description": "Toate permisiunile setate pe adevărat în cadrul workspace-ului."

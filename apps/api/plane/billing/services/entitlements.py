@@ -71,6 +71,7 @@ WORK_ITEM_SECTIONS_FLAG_CODE = "work_item_extra_sections"
 WORK_ITEM_SECTIONS_NOT_IN_PLAN_MESSAGE = "بخش‌های توضیحات فنی و دستورالعمل Agent در پلن این ورک‌اسپیس فعال نیست."
 TEAMS_FLAG_CODE = "teams"
 PROJECT_CURRENCY_FLAG_CODE = "project_currency"
+PROJECT_MANAGER_ROLE_FLAG_CODE = "project_manager_role"
 PROJECT_CURRENCY_NOT_IN_PLAN_MESSAGE = "تعیین واحد پول پروژه در پلن این ورک‌اسپیس فعال نیست."
 TEAM_DASHBOARD_FLAG_CODE = "team_dashboard"
 TEAM_DASHBOARD_NOT_IN_PLAN_MESSAGE = "داشبورد تیم‌ها در پلن این ورک‌اسپیس فعال نیست."
@@ -473,6 +474,10 @@ def feature_gate_rejection(workspace, code: str, message: Optional[str] = None) 
         }
 
     return None
+
+
+def project_manager_role_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, PROJECT_MANAGER_ROLE_FLAG_CODE)
 
 
 def task_blocking_rejection(workspace) -> Optional[Dict[str, Any]]:

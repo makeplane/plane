@@ -125,6 +125,12 @@
           "title": "状态更改已被阻止",
           "message": "此工作项已被 {blockers} 阻止。开始或完成前，请先完成或取消阻止它的工作项。"
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "无权操作",
+          "message": "只有项目经理或管理员可以删除、取消或估算。"
+        }
       }
     },
     "comments": {

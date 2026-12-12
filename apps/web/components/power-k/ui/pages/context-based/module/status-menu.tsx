@@ -13,6 +13,9 @@ import { ModuleStatusIcon } from "@plane/blocks/icons";
 import type { TModuleStatus } from "@plane/types";
 // local imports
 import { PowerKModalCommandItem } from "../../../modal/command-item";
+import { useParams } from "next/navigation";
+import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type Props = {
   handleSelect: (data: TModuleStatus) => void;
@@ -23,10 +26,18 @@ export const PowerKModuleStatusMenu = observer(function PowerKModuleStatusMenu(p
   const { handleSelect, value } = props;
   // translation
   const { t } = useTranslation();
+  const { workspaceSlug, projectId } = useParams();
+  const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), projectId?.toString());
+  const statuses = restrictCancelled(
+    MODULE_STATUS,
+    (status) => status.value === "cancelled",
+    MODULE_STATUS.find((status) => status.value === value),
+    canManage
+  );
 
   return (
     <Command.Group>
-      {MODULE_STATUS.map((status) => (
+      {statuses.map((status) => (
         <PowerKModalCommandItem
           key={status.value}
           iconNode={<ModuleStatusIcon status={status.value} className="size-3.5 shrink-0" />}

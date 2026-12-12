@@ -121,8 +121,9 @@ class TestCreatorRequiresActiveProjectMembership:
         comment.refresh_from_db()
         assert comment.comment_html == "<p>changed</p>"
 
-    def test_active_guest_creator_can_delete_own_issue(self, client, workspace, project, issue):
+    def test_active_guest_creator_cannot_delete_own_issue(self, client, workspace, project, issue):
         response = client.delete(_issue_url(workspace, project, issue))
 
-        assert response.status_code == status.HTTP_204_NO_CONTENT
-        assert not Issue.objects.filter(pk=issue.pk).exists()
+        # deleting is reserved for a project manager or admin
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert Issue.objects.filter(pk=issue.pk).exists()

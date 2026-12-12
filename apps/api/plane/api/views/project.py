@@ -77,6 +77,7 @@ from plane.utils.openapi import (
     ARCHIVED_RESPONSE,
     UNARCHIVED_RESPONSE,
 )
+from plane.utils.project_roles import require_project_admin
 
 
 class ProjectListCreateAPIEndpoint(BaseAPIView):
@@ -682,6 +683,7 @@ class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
         Move a project to archived status, hiding it from active project lists.
         Archived projects remain accessible but are excluded from regular workflows.
         """
+        require_project_admin(request.user, project_id)
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
         project.archived_at = timezone.now()
         project.save()
@@ -706,6 +708,7 @@ class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
         Restore an archived project to active status, making it available in regular workflows.
         The project will reappear in active project lists and become fully functional.
         """
+        require_project_admin(request.user, project_id)
         project = Project.objects.get(pk=project_id, workspace__slug=slug)
         project.archived_at = None
         project.save()

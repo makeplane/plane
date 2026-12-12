@@ -810,6 +810,10 @@
       "title": "Člen",
       "description": "Může číst, psát, upravovat a mazat entity."
     },
+    "manager": {
+      "title": "Manažer",
+      "description": "Vede projekt: vše, co může člen, a navíc mazání, rušení a odhadování práce."
+    },
     "admin": {
       "title": "Správce",
       "description": "Má všechna oprávnění v prostoru."

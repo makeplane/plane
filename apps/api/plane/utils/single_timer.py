@@ -21,7 +21,7 @@ def _can_be_stopped_by(worklog, user):
         project_id=worklog.project_id,
         member=user,
         is_active=True,
-        role__in=[ROLE.ADMIN.value, ROLE.MEMBER.value],
+        role__in=[ROLE.ADMIN.value, ROLE.MANAGER.value, ROLE.MEMBER.value],
     ).exists()
 
 

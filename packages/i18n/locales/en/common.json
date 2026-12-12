@@ -817,6 +817,10 @@
       "title": "Member",
       "description": "Ability to read, write, edit, and delete entities inside projects, cycles, and modules"
     },
+    "manager": {
+      "title": "Manager",
+      "description": "Runs a project: everything a member can do, plus deleting, cancelling and estimating work."
+    },
     "admin": {
       "title": "Admin",
       "description": "All permissions set to true within the workspace."

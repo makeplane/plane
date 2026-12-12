@@ -106,7 +106,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   // auth
   const isMemberOfProject = !!project.member_role;
   const hasAdminRole = project.member_role === EUserPermissions.ADMIN;
-  const hasMemberRole = project.member_role === EUserPermissions.MEMBER;
+  const hasMemberRole =
+    project.member_role === EUserPermissions.MEMBER || project.member_role === EUserPermissions.MANAGER;
   // archive
   const isArchived = !!project.archived_at;
   const isCurrencyEnabled = useWorkspaceFeatureFlag(workspaceSlug?.toString())("project_currency");

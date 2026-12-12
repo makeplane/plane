@@ -125,6 +125,12 @@
           "title": "Changement d'état bloqué",
           "message": "Ce work item est bloqué par {blockers}. Terminez ou annulez les work items bloquants avant de le commencer ou de le terminer."
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Non autorisé",
+          "message": "Seul un gestionnaire du projet ou un administrateur peut supprimer, annuler ou estimer."
+        }
       }
     },
     "comments": {

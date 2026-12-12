@@ -26,6 +26,7 @@ from plane.utils.logged_time import (
 )
 from plane.utils.member_rates import auto_cost_spend, can_see_auto_cost
 from plane.utils.work_item_history import record_estimate_change
+from plane.utils.project_roles import require_manager
 
 
 def _find_issue(slug, project_id, issue_id):
@@ -98,6 +99,7 @@ class IssueEstimateValueEndpoint(BaseAPIView):
         if issue is None or estimate is None:
             return Response({"error": "Work item or estimate not found"}, status=status.HTTP_404_NOT_FOUND)
         project = Project.objects.select_related("workspace").get(pk=project_id)
+        require_manager(request.user, project)
         if project.estimate_id == estimate.pk:
             return Response(
                 {"error": "The primary estimate is set on the work item itself"}, status=status.HTTP_400_BAD_REQUEST
@@ -253,7 +255,11 @@ class ProjectSpendValuesEndpoint(BaseAPIView):
         issue_ids = list(issues.values_list("id", flat=True))
         rollup = estimate_rollup_enabled(project.workspace)
         parent_ids = (
-            set(Issue.issue_objects.filter(project_id=project_id, parent_id__isnull=False).values_list("parent_id", flat=True))
+            set(
+                Issue.issue_objects.filter(project_id=project_id, parent_id__isnull=False).values_list(
+                    "parent_id", flat=True
+                )
+            )
             if rollup
             else set()
         )

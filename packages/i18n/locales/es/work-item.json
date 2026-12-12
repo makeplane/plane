@@ -125,6 +125,12 @@
           "title": "Cambio de estado bloqueado",
           "message": "Este elemento de trabajo está bloqueado por {blockers}. Completa o cancela los elementos que lo bloquean antes de iniciarlo o terminarlo."
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "No permitido",
+          "message": "Solo un gestor del proyecto o un administrador puede eliminar, cancelar o estimar."
+        }
       }
     },
     "comments": {

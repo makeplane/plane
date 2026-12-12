@@ -810,6 +810,10 @@
       "title": "Üye",
       "description": "Projeler, döngüler ve modüller içindeki varlıkları okuma, yazma, düzenleme ve silme yetkisi"
     },
+    "manager": {
+      "title": "Proje yöneticisi",
+      "description": "Projeyi yürütür: üyenin yapabildiği her şey ile silme, iptal etme ve tahmin verme."
+    },
     "admin": {
       "title": "Yönetici",
       "description": "Çalışma alanı içinde tüm izinler aktif."

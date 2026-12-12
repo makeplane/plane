@@ -125,6 +125,12 @@
           "title": "Thay đổi trạng thái bị chặn",
           "message": "Mục công việc này đang bị chặn bởi {blockers}. Hoàn thành hoặc hủy các mục đang chặn trước khi bắt đầu hoặc kết thúc."
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Không được phép",
+          "message": "Chỉ quản lý dự án hoặc quản trị viên mới có thể xóa, hủy hoặc ước lượng."
+        }
       }
     },
     "comments": {

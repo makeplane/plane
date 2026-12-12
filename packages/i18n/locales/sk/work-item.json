@@ -125,6 +125,12 @@
           "title": "Zmena stavu je zablokovaná",
           "message": "Táto pracovná položka je zablokovaná: {blockers}. Pred začatím alebo dokončením dokončite alebo zrušte blokujúce pracovné položky."
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Nie je povolené",
+          "message": "Mazať, rušiť a odhadovať môže len manažér projektu alebo správca."
+        }
       }
     },
     "comments": {

@@ -88,15 +88,26 @@ class TestProjectArchiveScope:
 
         assert response.status_code == status.HTTP_403_FORBIDDEN, f"got {response.status_code}: {response.data!r}"
 
-    def test_project_member_can_archive_and_unarchive_their_own_project(self, workspace, private_project):
-        """An active project MEMBER (not only ADMIN) can archive and unarchive,
-        matching the app endpoint."""
+    def test_a_project_member_cannot_archive(self, workspace, private_project):
         member_user = _make_user("member")
         WorkspaceMember.objects.create(workspace=workspace, member=member_user, role=15, is_active=True)
         ProjectMember.objects.create(
             project=private_project, workspace=workspace, member=member_user, role=15, is_active=True
         )
-        client = _client_for(member_user)
+
+        response = _client_for(member_user).post(_archive_url(workspace.slug, private_project.id))
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN, f"got {response.status_code}: {response.data!r}"
+        private_project.refresh_from_db()
+        assert private_project.archived_at is None
+
+    def test_project_admin_can_archive_and_unarchive(self, workspace, private_project):
+        admin_user = _make_user("admin")
+        WorkspaceMember.objects.create(workspace=workspace, member=admin_user, role=15, is_active=True)
+        ProjectMember.objects.create(
+            project=private_project, workspace=workspace, member=admin_user, role=20, is_active=True
+        )
+        client = _client_for(admin_user)
         url = _archive_url(workspace.slug, private_project.id)
 
         response = client.post(url)

@@ -125,6 +125,12 @@
           "title": "Durum değişikliği engellendi",
           "message": "Bu iş öğesi şu nedenle engellendi: {blockers}. Başlamadan veya bitirmeden önce engelleyen iş öğelerini tamamlayın ya da iptal edin."
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "İzin verilmiyor",
+          "message": "Yalnızca proje yöneticisi veya yönetici silebilir, iptal edebilir veya tahmin verebilir."
+        }
       }
     },
     "comments": {

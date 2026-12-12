@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow -- already in this file before the manager role; left as it was */
+
 import { useMemo } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -26,6 +28,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { IssuePeekOverview } from "../peek-overview";
 import { IssueMainContent } from "./main-content";
 import { IssueDetailsSidebar } from "./sidebar";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 export type TIssueOperations = {
   fetch: (workspaceSlug: string, projectId: string, issueId: string, loader?: boolean) => Promise<void>;
@@ -225,12 +228,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
     projectId
   );
   // renaming a work item is restricted to project admins
-  const isTitleEditable = allowPermissions(
-    [EUserPermissions.ADMIN],
-    EUserPermissionsLevel.PROJECT,
-    workspaceSlug,
-    projectId
-  );
+  const { isManager: isTitleEditable } = useProjectManagerAccess(workspaceSlug, projectId);
 
   return (
     <>

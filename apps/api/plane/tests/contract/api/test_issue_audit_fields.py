@@ -173,13 +173,14 @@ class TestIssueDeleteAfterPatch:
         assert response.status_code == status.HTTP_403_FORBIDDEN, f"got {response.status_code}"
         assert Issue.objects.filter(pk=issue.id).exists()
 
-    def test_creator_can_delete_own_issue(self, member_api_client, workspace, project, state, member_user):
+    def test_a_member_cannot_delete_their_own_issue(self, member_api_client, workspace, project, state, member_user):
         own_issue = _create_issue_as(
             member_user, name="Member's own issue", workspace=workspace, project=project, state=state
         )
         url = _issue_detail_url(workspace.slug, project.id, own_issue.id)
         response = member_api_client.delete(url)
-        assert response.status_code == status.HTTP_204_NO_CONTENT, f"got {response.status_code}: {response.data!r}"
+        # deleting is reserved for a project manager or admin, even after a PATCH tried to claim the item
+        assert response.status_code == status.HTTP_403_FORBIDDEN, f"got {response.status_code}: {response.data!r}"
 
 
 @pytest.mark.django_db

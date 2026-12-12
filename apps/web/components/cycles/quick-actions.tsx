@@ -27,6 +27,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { ArchiveCycleModal } from "./archived-cycles/modal";
 import { CycleDeleteModal } from "./delete-modal";
 import { CycleCreateUpdateModal } from "./modal";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type Props = {
   parentRef: React.RefObject<HTMLElement | null>;
@@ -52,6 +53,7 @@ export const CycleQuickActions = observer(function CycleQuickActions(props: Prop
   // derived values
   const cycleDetails = getCycleById(cycleId);
   // auth
+  const { canManage } = useProjectManagerAccess(workspaceSlug, projectId);
   const isEditingAllowed = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     EUserPermissionsLevel.PROJECT,
@@ -67,6 +69,7 @@ export const CycleQuickActions = observer(function CycleQuickActions(props: Prop
         title: t("common.link_copied"),
         message: t("common.link_copied_to_clipboard"),
       });
+      return undefined;
     });
   const handleOpenInNewTab = () => window.open(`/${cycleLink}`, "_blank");
 
@@ -79,6 +82,7 @@ export const CycleQuickActions = observer(function CycleQuickActions(props: Prop
           message: t("project_cycles.action.restore.success.description"),
         });
         router.push(`/${workspaceSlug}/projects/${projectId}/archives/cycles`);
+        return undefined;
       })
       .catch(() => {
         setToast({
@@ -94,6 +98,7 @@ export const CycleQuickActions = observer(function CycleQuickActions(props: Prop
     projectId,
     cycleId,
     isEditingAllowed,
+    isDeletingAllowed: isEditingAllowed && canManage,
     handleEdit: () => setUpdateModal(true),
     handleArchive: () => setArchiveCycleModal(true),
     handleRestore: handleRestoreCycle,

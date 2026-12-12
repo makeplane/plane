@@ -125,6 +125,12 @@
           "title": "Schimbarea stării este blocată",
           "message": "Acest element de lucru este blocat de {blockers}. Finalizați sau anulați elementele care îl blochează înainte de a-l începe sau încheia."
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Nepermis",
+          "message": "Doar un manager de proiect sau un administrator poate șterge, anula sau estima."
+        }
       }
     },
     "comments": {

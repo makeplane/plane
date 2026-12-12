@@ -125,6 +125,12 @@
           "title": "State change blocked",
           "message": "This work item is blocked by {blockers}. Complete or cancel the blocking work items before starting or finishing it."
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Not allowed",
+          "message": "Only a project manager or admin can delete, cancel or estimate work."
+        }
       }
     },
     "comments": {

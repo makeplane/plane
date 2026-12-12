@@ -810,6 +810,10 @@
       "title": "Thành viên",
       "description": "Có thể đọc, viết, chỉnh sửa và xóa thực thể trong dự án, chu kỳ và mô-đun"
     },
+    "manager": {
+      "title": "Quản lý",
+      "description": "Điều hành dự án: mọi việc thành viên làm được, thêm xóa, hủy và ước lượng."
+    },
     "admin": {
       "title": "Quản trị viên",
       "description": "Tất cả quyền trong không gian làm việc đều được đặt là cho phép."

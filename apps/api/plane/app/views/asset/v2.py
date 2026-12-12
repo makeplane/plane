@@ -64,7 +64,7 @@ def can_modify_asset(user, asset):
         return True
     if asset.entity_type == FileAsset.EntityTypeContext.ISSUE_ATTACHMENT:
         return role == ROLE.ADMIN.value
-    return role in (ROLE.ADMIN.value, ROLE.MEMBER.value)
+    return role in (ROLE.ADMIN.value, ROLE.MANAGER.value, ROLE.MEMBER.value)
 
 
 class UserAssetsV2Endpoint(BaseAPIView):

@@ -13,6 +13,7 @@ import type { IWorkspace } from "../workspace";
 
 export enum EUserProjectRoles {
   ADMIN = 20,
+  MANAGER = 18,
   MEMBER = 15,
   GUEST = 5,
 }

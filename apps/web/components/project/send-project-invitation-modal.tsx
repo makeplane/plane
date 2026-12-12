@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { observer } from "mobx-react";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 // plane imports
-import { ROLE, EUserPermissions } from "@plane/constants";
+import { PROJECT_ROLE, ROLE, EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { AddOutline, ChevronDownOutline, CloseOutline } from "@makeplane/propel/icons";
@@ -30,6 +30,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type Props = {
   isOpen: boolean;
@@ -86,6 +87,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
     name: "members",
   });
   // derived values
+  const { isRoleEnabled } = useProjectManagerAccess(workspaceSlug, projectId);
   const currentProjectRole = getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug, projectId);
   const uninvitedPeople =
     workspaceMemberIds?.filter((userId) => {
@@ -109,6 +111,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
           type: "success",
           message: "Members added successfully.",
         });
+        return undefined;
       })
       .catch((error) => {
         console.error(error);
@@ -147,20 +150,23 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
 
   const checkCurrentOptionWorkspaceRole = (value: string) => {
     const currentMemberWorkspaceRole = getWorkspaceMemberDetails(value)?.role;
-    if (!value || !currentMemberWorkspaceRole) return ROLE;
+    if (!value || !currentMemberWorkspaceRole) return PROJECT_ROLE;
 
     const isGuestOROwner = [EUserPermissions.ADMIN, EUserPermissions.GUEST].includes(
       currentMemberWorkspaceRole as EUserPermissions
     );
 
     return Object.fromEntries(
-      Object.entries(ROLE).filter(([key]) => !isGuestOROwner || [currentMemberWorkspaceRole].includes(parseInt(key)))
+      Object.entries(PROJECT_ROLE).filter(
+        ([key]) => !isGuestOROwner || [currentMemberWorkspaceRole].includes(parseInt(key))
+      )
     );
   };
 
   const getRoleOptions = (memberId: string): TRoleOption[] =>
     Object.entries(checkCurrentOptionWorkspaceRole(memberId))
       .filter(([key]) => parseInt(key) <= (currentProjectRole ?? EUserPermissions.GUEST))
+      .filter(([key]) => isRoleEnabled || parseInt(key) !== EUserPermissions.MANAGER)
       .map(([key, label]) => ({ key: parseInt(key) as EUserPermissions, label }));
 
   const handleMemberChange = (index: number, memberId: string, onChange: (val: string) => void) => {
@@ -243,7 +249,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                                     tooltip={{ emptyContent: "Select role" }}
                                   >
                                     <span className="min-w-0 grow truncate text-left capitalize">
-                                      {value ? ROLE[value] : "Select role"}
+                                      {value ? PROJECT_ROLE[value] : "Select role"}
                                     </span>
                                   </Select.Trigger>
                                 </Select>

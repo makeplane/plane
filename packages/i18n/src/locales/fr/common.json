@@ -810,6 +810,10 @@
       "title": "Membre",
       "description": "Capacité à lire, écrire, modifier et supprimer des entités dans les projets, cycles et modules"
     },
+    "manager": {
+      "title": "Gestionnaire",
+      "description": "Dirige un projet : tout ce que peut un membre, plus la suppression, l’annulation et l’estimation."
+    },
     "admin": {
       "title": "Administrateur",
       "description": "Toutes les permissions sont activées dans l’espace de travail."

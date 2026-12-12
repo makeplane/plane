@@ -5,6 +5,8 @@
  */
 
 import React from "react";
+import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 
 // react hook form
 import type { FieldError, Control } from "react-hook-form";
@@ -17,6 +19,9 @@ import { MODULE_STATUS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { IModule } from "@plane/types";
 import { cn } from "@plane/utils";
+// components
+import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type ModuleStatusOption = (typeof MODULE_STATUS)[number];
 
@@ -26,8 +31,10 @@ type Props = {
   tabIndex?: number;
 };
 
-export function ModuleStatusSelect({ control, error, tabIndex }: Props) {
+export const ModuleStatusSelect = observer(function ModuleStatusSelect({ control, error, tabIndex }: Props) {
   const { t } = useTranslation();
+  const { workspaceSlug, projectId } = useParams();
+  const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), projectId?.toString());
   return (
     <Controller
       control={control}
@@ -37,7 +44,14 @@ export function ModuleStatusSelect({ control, error, tabIndex }: Props) {
         const selectedValue = MODULE_STATUS.find((s) => s.value === value) ?? null;
         return (
           <Select<ModuleStatusOption>
-            getValues={() => MODULE_STATUS}
+            getValues={() =>
+              restrictCancelled(
+                MODULE_STATUS,
+                (status) => status.value === "cancelled",
+                selectedValue ?? undefined,
+                canManage
+              )
+            }
             value={selectedValue}
             onChange={(val) => onChange(val as TModuleStatus)}
             getOptionValue={(status) => status.value}
@@ -70,4 +84,4 @@ export function ModuleStatusSelect({ control, error, tabIndex }: Props) {
       }}
     />
   );
-}
+});

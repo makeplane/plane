@@ -13,9 +13,10 @@ The helpers live outside the views so every endpoint that can write
 ``Issue.name`` shares one role check and one error contract.
 """
 
-from plane.db.models import ProjectMember, WorkspaceMember
+from plane.db.models import Project, ProjectMember, WorkspaceMember
 from plane.utils.error_codes import ERROR_CODES
 from plane.utils.permissions.base import ROLE
+from plane.utils.project_roles import is_project_manager
 
 
 def is_project_admin(user, slug, project_id) -> bool:
@@ -52,7 +53,10 @@ def is_project_admin(user, slug, project_id) -> bool:
 
 def can_edit_issue_name(user, slug, project_id) -> bool:
     """Return whether ``user`` may change the title of an existing work item."""
-    return is_project_admin(user, slug, project_id)
+    if is_project_admin(user, slug, project_id):
+        return True
+    project = Project.objects.select_related("workspace").filter(pk=project_id, workspace__slug=slug).first()
+    return project is not None and is_project_manager(user, project)
 
 
 def get_issue_name_edit_error(user, slug, project_id, request_data, current_name=None):

@@ -6,11 +6,16 @@
 
 export enum EUserPermissions {
   ADMIN = 20,
+  MANAGER = 18,
   MEMBER = 15,
   GUEST = 5,
 }
 
-export type TUserPermissions = EUserPermissions.ADMIN | EUserPermissions.MEMBER | EUserPermissions.GUEST;
+export type TUserPermissions =
+  | EUserPermissions.ADMIN
+  | EUserPermissions.MANAGER
+  | EUserPermissions.MEMBER
+  | EUserPermissions.GUEST;
 
 // project network
 export enum EProjectNetwork {

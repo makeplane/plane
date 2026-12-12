@@ -42,6 +42,7 @@ import {
   isNativeQuickActionTrigger,
   stopQuickActionPropagation,
 } from "./helper";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 export const AllIssueQuickActions = observer(function AllIssueQuickActions(props: IQuickActionProps) {
   const {
@@ -67,6 +68,7 @@ export const AllIssueQuickActions = observer(function AllIssueQuickActions(props
   const { getProjectIdentifierById } = useProject();
   // derived values
   const stateDetails = getStateById(issue.state_id);
+  const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), issue.project_id);
   const isEditingAllowed = !readOnly;
   const projectIdentifier = getProjectIdentifierById(issue?.project_id);
   // auth
@@ -90,7 +92,7 @@ export const AllIssueQuickActions = observer(function AllIssueQuickActions(props
     activeLayout: "Global issues",
     isEditingAllowed,
     isArchivingAllowed,
-    isDeletingAllowed: isEditingAllowed,
+    isDeletingAllowed: isEditingAllowed && canManage,
     isInArchivableGroup,
     setIssueToEdit,
     setCreateUpdateIssueModal,

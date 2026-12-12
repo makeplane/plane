@@ -44,6 +44,7 @@ from .user import UserLiteSerializer
 # Django imports
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+from plane.utils.project_roles import guard_work_item_changes
 
 
 class IssueSerializer(BaseSerializer):
@@ -147,9 +148,9 @@ class IssueSerializer(BaseSerializer):
         # Validate labels are from project
         if data.get("labels", []):
             valid_label_ids = set(
-                Label.objects.filter(
-                    project_id=self.context.get("project_id"), id__in=data["labels"]
-                ).values_list("id", flat=True)
+                Label.objects.filter(project_id=self.context.get("project_id"), id__in=data["labels"]).values_list(
+                    "id", flat=True
+                )
             )
             invalid_label_ids = set(data["labels"]) - valid_label_ids
             if invalid_label_ids:
@@ -166,6 +167,7 @@ class IssueSerializer(BaseSerializer):
         # A blocked work item may not enter a started state until every blocker is completed
         if data.get("state"):
             validate_state_transition_allowed(self.instance, data["state"])
+        guard_work_item_changes(self.context.get("project_id"), self.instance, data)
 
         # Check parent issue is from workspace as it can be cross workspace
         if (

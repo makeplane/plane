@@ -102,12 +102,13 @@ class TestCycleDeleteAndOwner:
         assert response.status_code == status.HTTP_403_FORBIDDEN
         assert Cycle.objects.filter(id=cycle.id).exists()
 
-    def test_creator_can_delete(self, member_client, workspace, project, create_user, member_user):
+    def test_a_member_cannot_delete_even_their_own(self, member_client, workspace, project, create_user, member_user):
         cycle = _cycle(project, owner=create_user, creator=member_user)
         response = member_client.delete(f"{_project_url(workspace, project)}/cycles/{cycle.id}/")
 
-        assert response.status_code == status.HTTP_204_NO_CONTENT
-        assert not Cycle.objects.filter(id=cycle.id).exists()
+        # deleting is reserved for a project manager or admin
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert Cycle.objects.filter(id=cycle.id).exists()
 
 
 @pytest.mark.contract

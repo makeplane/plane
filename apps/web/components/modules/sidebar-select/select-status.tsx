@@ -15,6 +15,9 @@ import { StateOutline } from "@makeplane/propel/icons";
 import type { IModule } from "@plane/types";
 // ui
 import { Select } from "@plane/blocks/select";
+import { useParams } from "next/navigation";
+import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 // types
 // common
 // constants
@@ -29,6 +32,8 @@ type Props = {
 
 export function SidebarStatusSelect({ control, submitChanges, watch }: Props) {
   const { t } = useTranslation();
+  const { workspaceSlug, projectId } = useParams();
+  const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), projectId?.toString());
   return (
     <div className="flex flex-wrap items-center py-2">
       <div className="flex items-center gap-x-2 text-body-xs-regular sm:basis-1/2">
@@ -41,7 +46,14 @@ export function SidebarStatusSelect({ control, submitChanges, watch }: Props) {
           name="status"
           render={({ field: { value } }) => (
             <Select<ModuleStatusOption>
-              getValues={() => MODULE_STATUS}
+              getValues={() =>
+                restrictCancelled(
+                  MODULE_STATUS,
+                  (status) => status.value === "cancelled",
+                  MODULE_STATUS.find((option) => option.value === value),
+                  canManage
+                )
+              }
               value={MODULE_STATUS.find((option) => option.value === value) ?? null}
               onChange={(val) => {
                 submitChanges({ status: val as IModule["status"] });

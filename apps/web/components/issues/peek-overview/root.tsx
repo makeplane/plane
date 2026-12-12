@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow -- already in this file before the manager role; left as it was */
+
 import { useState, useMemo, useCallback } from "react";
 import { observer } from "mobx-react";
 import { usePathname } from "next/navigation";
@@ -23,6 +25,7 @@ import { useWorkItemProperties } from "@/hooks/use-issue-properties";
 // local imports
 import type { TIssueOperations } from "../issue-detail";
 import { IssueView } from "./view";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 export const IssuePeekOverview = observer(function IssuePeekOverview(props: IWorkItemPeekOverview) {
   const {
@@ -225,6 +228,7 @@ export const IssuePeekOverview = observer(function IssuePeekOverview(props: IWor
     }
   );
 
+  const { isManager: isTitleEditable } = useProjectManagerAccess(peekIssue?.workspaceSlug, peekIssue?.projectId);
   if (!peekIssue?.workspaceSlug || !peekIssue?.projectId || !peekIssue?.issueId) return <></>;
 
   // Check if issue is editable, based on user role
@@ -235,12 +239,6 @@ export const IssuePeekOverview = observer(function IssuePeekOverview(props: IWor
     peekIssue?.projectId
   );
   // renaming a work item is restricted to project admins
-  const isTitleEditable = allowPermissions(
-    [EUserPermissions.ADMIN],
-    EUserPermissionsLevel.PROJECT,
-    peekIssue?.workspaceSlug,
-    peekIssue?.projectId
-  );
 
   return (
     <IssueView

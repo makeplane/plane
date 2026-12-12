@@ -125,6 +125,12 @@
           "title": "Statuswijziging geblokkeerd",
           "message": "Dit werkitem is geblokkeerd door {blockers}. Voltooi of annuleer de blokkerende werkitems voordat u het start of afrondt."
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Niet toegestaan",
+          "message": "Alleen een projectmanager of beheerder kan verwijderen, annuleren of schatten."
+        }
       }
     },
     "comments": {

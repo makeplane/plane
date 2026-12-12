@@ -810,6 +810,10 @@
       "title": "Członek",
       "description": "Może czytać, tworzyć, edytować i usuwać encje."
     },
+    "manager": {
+      "title": "Menedżer",
+      "description": "Prowadzi projekt: wszystko, co może członek, oraz usuwanie, anulowanie i szacowanie."
+    },
     "admin": {
       "title": "Administrator",
       "description": "Posiada wszystkie uprawnienia w przestrzeni."

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
-import { EUserPermissions, ROLE } from "@plane/constants";
+import { EUserPermissions, PROJECT_ROLE } from "@plane/constants";
 import { setToast } from "@plane/blocks/toast";
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -99,7 +99,9 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
       if (isLocked(memberId)) return "In project, cannot be removed here";
       return unticked.has(memberId) ? "Will be removed" : "In project";
     }
-    return unticked.has(memberId) ? "Not added" : `Will be added as ${ROLE[roleOf(memberId) as keyof typeof ROLE]}`;
+    return unticked.has(memberId)
+      ? "Not added"
+      : `Will be added as ${PROJECT_ROLE[roleOf(memberId) as keyof typeof PROJECT_ROLE]}`;
   };
 
   const toggle = (memberId: string) =>

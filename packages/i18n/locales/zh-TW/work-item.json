@@ -125,6 +125,12 @@
           "title": "狀態變更已被封鎖",
           "message": "此工作項目已被 {blockers} 封鎖。開始或完成前，請先完成或取消封鎖它的工作項目。"
         }
+      },
+      "manager_required": {
+        "error": {
+          "title": "無權操作",
+          "message": "只有專案經理或管理員可以刪除、取消或估算。"
+        }
       }
     },
     "comments": {

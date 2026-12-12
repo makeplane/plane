@@ -52,6 +52,7 @@ from plane.utils.openapi import (
     INVALID_REQUEST_RESPONSE,
     DELETED_RESPONSE,
 )
+from plane.utils.project_roles import is_project_manager
 
 
 class IntakeIssueListCreateAPIEndpoint(BaseAPIView):
@@ -405,7 +406,7 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
                 return Response(issue_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         # Only project admins and members can edit intake issue attributes
-        if project_member.role > 15:
+        if is_project_manager(request.user, intake_issue.project):
             intake_serializer = IntakeIssueUpdateSerializer(intake_issue, data=request.data, partial=True)
 
             if not intake_serializer.is_valid():
@@ -498,6 +499,7 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
         issue = Issue.objects.filter(workspace__slug=slug, project_id=project_id, pk=issue_id).first()
         if not (
             (issue is not None and issue.created_by_id == request.user.id)
+            or is_project_manager(request.user, project)
             or ProjectMember.objects.filter(
                 workspace__slug=slug,
                 member=request.user,
