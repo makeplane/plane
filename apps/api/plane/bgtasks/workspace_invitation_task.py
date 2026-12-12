@@ -59,9 +59,6 @@ def workspace_invitation(email, workspace_id, token, current_site, inviter):
 
         text_content = generate_plain_text_from_html(html_content)
 
-        workspace_member_invite.message = text_content
-        workspace_member_invite.save()
-
         connection = get_connection(
             host=EMAIL_HOST,
             port=int(EMAIL_PORT),
