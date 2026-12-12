@@ -143,10 +143,12 @@ export const ProjectAuthWrapper = observer(function ProjectAuthWrapper(props: IP
   };
 
   const isProjectLoading = (isParentLoading || isProjectDetailsLoading) && !projectDetailsError;
+  const isProjectAccessDenied =
+    projectDetailsError?.status === 403 || projectDetailsError?.status === 404 || projectDetailsError?.status === 409;
 
   if (isProjectLoading) return null;
 
-  if (!isProjectLoading && hasPermissionToCurrentProject === false) {
+  if (!isProjectLoading && (hasPermissionToCurrentProject === false || isProjectAccessDenied)) {
     return (
       <ProjectAccessRestriction
         errorStatusCode={projectDetailsError?.status}

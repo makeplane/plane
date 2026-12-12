@@ -52,12 +52,7 @@ export const RecentActivityWidget = observer(function RecentActivityWidget(props
             workspaceSlug.toString(),
             filter === filters[0].name ? undefined : filter
           )
-      : null,
-    {
-      revalidateIfStale: false,
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-    }
+      : null
   );
 
   const resolveRecent = (activity: TActivityEntityData) => {
