@@ -1,0 +1,68 @@
+{
+  "attachmentComponent": {
+    "uploader": {
+      "drag_and_drop": "أفلت الملفات هنا أو انقر للرفع"
+    },
+    "errors": {
+      "file_too_large": {
+        "title": "الملف كبير جدًا.",
+        "description": "الحد الأقصى لحجم الملف الواحد هو {maxFileSize} ميغابايت"
+      },
+      "unsupported_file_type": {
+        "title": "نوع الملف غير مدعوم.",
+        "description": "اطّلع على الصيغ المدعومة"
+      },
+      "default": {
+        "title": "فشل الرفع.",
+        "description": "حدث خطأ ما. يُرجى المحاولة مرة أخرى."
+      }
+    },
+    "upgrade": {
+      "description": "رقِّ خطتك لعرض هذا المرفق."
+    },
+    "aria": {
+      "click_to_upload": "انقر لرفع مرفق"
+    }
+  },
+  "externalEmbedComponent": {
+    "block_menu": {
+      "convert_to_embed": "تحويل إلى تضمين",
+      "convert_to_link": "تحويل إلى رابط",
+      "convert_to_richcard": "تحويل إلى بطاقة غنية"
+    },
+    "placeholder": {
+      "insert_embed": "أدرج رابط التضمين المفضل لديك هنا، مثل فيديو YouTube أو تصميم Figma وغير ذلك.",
+      "link": "أدخل رابطًا أو الصقه"
+    },
+    "input_modal": {
+      "embed": "تضمين",
+      "works_with_links": "يعمل مع YouTube وFigma وGoogle Docs والمزيد"
+    },
+    "error": {
+      "not_valid_link": "يُرجى إدخال URL صالح."
+    }
+  },
+  "ai_block": {
+    "content": {
+      "placeholder": "صف محتوى هذه الكتلة",
+      "generated_here": "سيُنشأ محتوى الذكاء الاصطناعي هنا"
+    },
+    "block_types": {
+      "placeholder": "اختر نوع الكتلة",
+      "summarize_page": "تلخيص الصفحة",
+      "custom_prompt": "موجّه مخصص"
+    },
+    "actions": {
+      "discard": "تجاهل",
+      "generate": "توليد",
+      "generating": "جارٍ التوليد",
+      "rewriting": "جارٍ إعادة الصياغة",
+      "rewrite": "إعادة الصياغة",
+      "use_this": "استخدم هذا",
+      "refine": "تحسين"
+    }
+  },
+  "formatting_toolbar": {
+    "label": "التنسيق"
+  }
+}
