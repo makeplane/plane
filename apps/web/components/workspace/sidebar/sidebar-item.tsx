@@ -41,15 +41,15 @@ export const SidebarItemBase = observer(function SidebarItemBase({
   const { isWorkspaceItemPinned } = useWorkspaceNavigationPreferences();
   const { data } = useUser();
 
-  const { toggleSidebar, isExtendedSidebarOpened, toggleExtendedSidebar } = useAppTheme();
+  const { toggleSidebar } = useAppTheme();
 
   const handleLinkClick = () => {
     if (window.innerWidth < 768) toggleSidebar();
-    if (isExtendedSidebarOpened) toggleExtendedSidebar(false);
   };
 
   const staticItems = [
     "home",
+    "company-dashboard",
     "pi_chat",
     "projects",
     "your_work",

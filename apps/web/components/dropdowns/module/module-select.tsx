@@ -11,8 +11,9 @@ import { useParams } from "next/navigation";
 import { ModuleSelect as ModuleSelectBlock } from "@plane/blocks/property-select";
 import type { ModuleOption } from "@plane/blocks/property-select";
 import type { SelectPaginationParams, SelectTooltip, SelectTooltipOverride, SelectVariant } from "@plane/blocks/select";
+import { MODULE_LEVELS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import type { IModule, TPaginatedResponse } from "@plane/types";
+import type { IModule, TModuleLevel, TPaginatedResponse } from "@plane/types";
 import { getModulePath, sortModulesAsTree } from "@plane/utils";
 // hooks
 import { useModule } from "@/hooks/store/use-module";
@@ -45,7 +46,11 @@ type ModuleSelectWebProps = ModuleSelectWebBaseProps &
       }
   );
 
-const toOption = (module: IModule): ModuleOption => ({ id: module.id, name: module.name });
+const toOption = (module: IModule, levelLabel?: string): ModuleOption => ({
+  id: module.id,
+  name: module.name,
+  levelLabel,
+});
 
 /**
  * Web binding for the `ModuleSelect` block. Pass `multiple` for multi-select (issue sidebar, table
@@ -81,18 +86,27 @@ export const ModuleSelect = observer(function ModuleSelect(props: ModuleSelectWe
   }, [tooltip, t]);
 
   const isMultiple = !!props.multiple;
+  // the translated hierarchy level ("Epic", "Story", "Feature") shown beside each option
+  const levelLabel = useCallback(
+    (level: TModuleLevel | undefined) => {
+      const key = MODULE_LEVELS.find((option) => option.value === level)?.i18n_label;
+      return key ? t(key) : undefined;
+    },
+    [t]
+  );
   // pickers show where a module sits in the tree; breadcrumb navigation keeps the bare name
   const toTreeOption = useCallback(
     (module: IModule): ModuleOption => {
-      if (!isMultiple) return toOption(module);
+      if (!isMultiple) return toOption(module, levelLabel(module.level));
       const byId = Object.fromEntries(getAllProjectModules(module.project_id).map((m) => [m.id, m]));
       const path = getModulePath(module.id, byId, getVisibleModuleLevels(module.project_id)) || module.name;
       return {
         id: module.id,
         name: isModuleHidden(module.id) ? `${path} (${t("module.hierarchy.hidden")})` : path,
+        levelLabel: levelLabel(module.level),
       };
     },
-    [isMultiple, getAllProjectModules, getVisibleModuleLevels, isModuleHidden, t]
+    [isMultiple, getAllProjectModules, getVisibleModuleLevels, isModuleHidden, levelLabel, t]
   );
 
   const getValues = useCallback(
@@ -131,7 +145,7 @@ export const ModuleSelect = observer(function ModuleSelect(props: ModuleSelectWe
     return (
       <ModuleSelectBlock
         getValues={getValues}
-        value={module ? toOption(module) : null}
+        value={module ? toOption(module, levelLabel(module.level)) : null}
         onChange={(moduleId) => props.onChange(moduleId || null)}
         variant={props.variant}
         onClose={onClose}

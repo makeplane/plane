@@ -14,6 +14,8 @@
     "fix:format": "turbo run fix:format",
     "fix:lint": "turbo run fix:lint",
     "check": "turbo run check",
+    "check:brand": "node --test scripts/rebrand.test.mjs && node scripts/rebrand.mjs --check",
+    "rebrand": "node scripts/rebrand.mjs",
     "check:lint": "turbo run check:lint",
     "check:format": "turbo run check:format",
     "check:types": "turbo run check:types",

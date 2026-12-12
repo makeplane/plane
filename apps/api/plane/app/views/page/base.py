@@ -318,7 +318,7 @@ class PageViewSet(BaseViewSet):
         # only the owner or admin can archive the page
         if (
             ProjectMember.objects.filter(
-                project_id=project_id, member=request.user, is_active=True, role__lte=15
+                project_id=project_id, member=request.user, is_active=True, role__lt=ROLE.ADMIN.value
             ).exists()
             and request.user.id != page.owned_by_id
         ):
@@ -349,7 +349,7 @@ class PageViewSet(BaseViewSet):
         # only the owner or admin can un archive the page
         if (
             ProjectMember.objects.filter(
-                project_id=project_id, member=request.user, is_active=True, role__lte=15
+                project_id=project_id, member=request.user, is_active=True, role__lt=ROLE.ADMIN.value
             ).exists()
             and request.user.id != page.owned_by_id
         ):

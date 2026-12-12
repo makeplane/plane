@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Đổi email",
+        "description": "Nhập địa chỉ email mới để nhận liên kết xác minh.",
+        "toasts": {
+          "success_title": "Thành công!",
+          "success_message": "Email đã được cập nhật. Vui lòng đăng nhập lại."
+        },
+        "form": {
+          "email": {
+            "label": "Email mới",
+            "placeholder": "Nhập email của bạn",
+            "errors": {
+              "required": "Email là bắt buộc",
+              "invalid": "Email không hợp lệ",
+              "exists": "Email đã tồn tại. Vui lòng dùng email khác.",
+              "validation_failed": "Xác thực email thất bại. Thử lại."
+            }
+          },
+          "code": {
+            "label": "Mã duy nhất",
+            "placeholder": "123456",
+            "helper_text": "Mã xác minh đã được gửi tới email mới của bạn.",
+            "errors": {
+              "required": "Mã duy nhất là bắt buộc",
+              "invalid": "Mã xác minh không hợp lệ. Thử lại."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Tiếp tục",
+          "confirm": "Xác nhận",
+          "cancel": "Hủy"
+        },
+        "states": {
+          "sending": "Đang gửi…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Tùy chọn",
+      "description": "Tùy chỉnh trải nghiệm ứng dụng theo cách bạn làm việc"
+    },
+    "notifications": {
+      "heading": "Thông báo qua email",
+      "description": "Cập nhật những mục công việc bạn đã đăng ký. Bật tính năng này để nhận thông báo.",
+      "select_default_view": "Chọn chế độ xem mặc định",
+      "compact": "Gọn",
+      "full": "Toàn màn hình",
+      "channels": {
+        "heading": "Thông báo qua SMS và bot",
+        "description": "Kết nối số điện thoại hoặc tài khoản chat để nhận các thông báo bạn đã bật ở trên.",
+        "provider_configured": "Được cấu hình bởi quản trị viên phiên bản",
+        "provider_not_configured": "Kênh này chưa được cấu hình. Quản trị viên phiên bản phải thêm thông tin nhà cung cấp trong GodMode (cài đặt phiên bản) trước khi có thể gửi bất kỳ tin nhắn nào.",
+        "sms_title": "SMS Kavenegar",
+        "sms_description": "Nhận cập nhật về công việc dưới dạng tin nhắn trên số điện thoại qua đường dây riêng Kavenegar.",
+        "bale_title": "Bot Bale",
+        "bale_description": "Nhận cập nhật về công việc trong cuộc trò chuyện Bale qua bot của không gian làm việc.",
+        "address_label_mobile_number": "Số điện thoại",
+        "address_label_bale_chat_id": "ID cuộc trò chuyện Bale hoặc tên người dùng",
+        "address_placeholder_mobile_number": "09123456789 hoặc 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 hoặc @tendanguoi",
+        "address_helper_mobile_number": "Hãy dùng số mà bạn có thể đọc tin nhắn, ở dạng nội địa hoặc quốc tế.",
+        "address_helper_bale_chat_id": "Gửi một tin nhắn cho bot Bale của bạn và sao chép ID cuộc trò chuyện, hoặc dùng @tendanguoi.",
+        "save_address": "Lưu",
+        "enable_channel": "Bật kênh",
+        "enable_channel_description": "Bật hoặc tắt thông báo qua kênh này. Khi bật, một địa chỉ hợp lệ sẽ được lưu trước.",
+        "test_notification": "Gửi thông báo thử",
+        "test_notification_description": "Gửi một tin nhắn thử qua kênh này để kiểm tra việc gửi đi có hoạt động không.",
+        "sending_test": "Đang gửi thử",
+        "saving_address": "Đang lưu",
+        "last_status": "Trạng thái gần nhất: {status}",
+        "last_delivered_at": "Lần gửi gần nhất: {date}",
+        "last_error": "Lỗi gần nhất: {error}",
+        "verified": "Đã xác minh",
+        "not_verified": "Chưa xác minh",
+        "invalid_mobile_number": "Nhập số điện thoại hợp lệ, ví dụ 09123456789 hoặc 989123456789",
+        "invalid_bale_chat_id": "Nhập ID cuộc trò chuyện Bale dạng số hoặc tên người dùng bắt đầu bằng @",
+        "address_required_before_enabling": "Hãy lưu {address_label} hợp lệ trước khi bật kênh này",
+        "address_saved_successfully": "Đã lưu {address_label} thành công",
+        "channel_enabled_successfully": "Đã bật kênh thành công",
+        "channel_disabled_successfully": "Đã tắt kênh thành công",
+        "preference_updated_successfully": "Đã cập nhật tùy chọn thông báo thành công",
+        "test_notification_sent_successfully": "Đã gửi thông báo thử thành công",
+        "failed_to_save_address": "Không thể lưu địa chỉ",
+        "failed_to_update_channel": "Không thể cập nhật kênh",
+        "failed_to_update_preference": "Không thể cập nhật tùy chọn thông báo",
+        "failed_to_send_test_notification": "Không thể gửi thông báo thử",
+        "channels_load_failed": "Không thể tải các kênh thông báo. Vui lòng thử lại."
+      }
+    },
+    "security": {
+      "heading": "Bảo mật"
+    },
+    "api_tokens": {
+      "title": "Mã truy cập cá nhân",
+      "description": "Tạo mã API bảo mật để tích hợp dữ liệu của bạn với các hệ thống và ứng dụng bên ngoài."
+    },
+    "activity": {
+      "heading": "Hoạt động",
+      "description": "Theo dõi các hành động và thay đổi gần đây của bạn trong tất cả dự án và mục công việc."
+    },
+    "connections": {
+      "title": "Kết nối",
+      "heading": "Kết nối",
+      "description": "Quản lý cài đặt kết nối không gian làm việc của bạn."
+    }
+  },
+  "profile": {
+    "label": "Hồ sơ",
+    "page_label": "Công việc của bạn",
+    "work": "Công việc",
+    "details": {
+      "joined_on": "Tham gia vào",
+      "time_zone": "Múi giờ"
+    },
+    "stats": {
+      "workload": "Khối lượng công việc",
+      "overview": "Tổng quan",
+      "created": "Mục công việc đã tạo",
+      "assigned": "Mục công việc đã giao",
+      "subscribed": "Mục công việc đã đăng ký",
+      "state_distribution": {
+        "title": "Mục công việc theo trạng thái",
+        "empty": "Tạo mục công việc để xem phân loại theo trạng thái trong biểu đồ để phân tích tốt hơn."
+      },
+      "priority_distribution": {
+        "title": "Mục công việc theo mức độ ưu tiên",
+        "empty": "Tạo mục công việc để xem phân loại theo mức độ ưu tiên trong biểu đồ để phân tích tốt hơn."
+      },
+      "recent_activity": {
+        "title": "Hoạt động gần đây",
+        "empty": "Chúng tôi không tìm thấy dữ liệu. Vui lòng kiểm tra đầu vào của bạn",
+        "button": "Tải xuống hoạt động hôm nay",
+        "button_loading": "Đang tải xuống"
+      }
+    },
+    "actions": {
+      "profile": "Hồ sơ",
+      "security": "Bảo mật",
+      "activity": "Hoạt động",
+      "preferences": "Tùy chọn",
+      "notifications": "Thông báo",
+      "api-tokens": "Mã truy cập cá nhân",
+      "connections": "Kết nối"
+    },
+    "tabs": {
+      "summary": "Tóm tắt",
+      "assigned": "Đã giao",
+      "created": "Đã tạo",
+      "subscribed": "Đã đăng ký",
+      "activity": "Hoạt động"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Chưa có hoạt động",
+        "description": "Bắt đầu bằng cách tạo mục công việc mới! Thêm chi tiết và thuộc tính cho nó. Khám phá thêm trong Projia để xem hoạt động của bạn."
+      },
+      "assigned": {
+        "title": "Không có mục công việc nào được giao cho bạn",
+        "description": "Có thể theo dõi mục công việc được giao cho bạn từ đây."
+      },
+      "created": {
+        "title": "Chưa có mục công việc",
+        "description": "Tất cả mục công việc bạn tạo sẽ xuất hiện ở đây, theo dõi chúng trực tiếp tại đây."
+      },
+      "subscribed": {
+        "title": "Chưa có mục công việc",
+        "description": "Đăng ký mục công việc bạn quan tâm, theo dõi tất cả chúng tại đây."
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "Tùy chọn hệ thống"
+      },
+      "light": {
+        "label": "Sáng"
+      },
+      "dark": {
+        "label": "Tối"
+      },
+      "light_contrast": {
+        "label": "Sáng tương phản cao"
+      },
+      "dark_contrast": {
+        "label": "Tối tương phản cao"
+      },
+      "custom": {
+        "label": "Chủ đề tùy chỉnh"
+      }
+    }
+  }
+}

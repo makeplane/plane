@@ -32,6 +32,7 @@ from plane.db.models import (
 from plane.billing.services.entitlements import task_blocking_rejection
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.issue_relation_mapper import get_actual_relation
+from plane.utils.issue_blocking import blocking_relation_rejection
 from plane.utils.host import base_host
 
 
@@ -277,6 +278,10 @@ class IssueRelationViewSet(BaseViewSet):
                 pk__in=issues,
             ).values_list("id", flat=True)
         )
+
+        rejection = blocking_relation_rejection(issue_id, issues, relation_type)
+        if rejection is not None:
+            return Response(rejection, status=status.HTTP_400_BAD_REQUEST)
 
         issue_relation = IssueRelation.objects.bulk_create(
             [

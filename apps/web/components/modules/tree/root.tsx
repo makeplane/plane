@@ -10,7 +10,8 @@ import Link from "next/link";
 // plane imports
 import { MODULE_LEVELS, MODULE_STATUS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { EstimateOutline } from "@makeplane/propel/icons";
+import { EstimateOutline, TickOutline } from "@makeplane/propel/icons";
+import { ProgressRing } from "@plane/blocks/progress";
 import { EEstimateSystem } from "@plane/types";
 import type { IModule } from "@plane/types";
 import { buildModuleTree, renderFormattedDate } from "@plane/utils";
@@ -147,6 +148,13 @@ const ModuleRow = observer(function ModuleRow(props: TModuleRowProps) {
       toggleLabel={module.name}
       className={isContext ? "opacity-60" : undefined}
     >
+      <ProgressRing value={percent} size={28} strokeWidth={3} aria-label={t("common.progress")}>
+        {percent === 100 ? (
+          <TickOutline className="h-3 w-3 text-accent-primary" />
+        ) : (
+          <span className="text-caption-2xs-regular text-tertiary">{`${percent}%`}</span>
+        )}
+      </ProgressRing>
       {level && <span className="shrink-0 rounded-sm bg-surface-2 px-1.5 text-tertiary">{t(level.i18n_label)}</span>}
       <Link
         href={`/${workspaceSlug}/projects/${module.project_id}/modules/${module.id}`}
@@ -167,9 +175,6 @@ const ModuleRow = observer(function ModuleRow(props: TModuleRowProps) {
             {donePoints}/{totalPoints}
           </span>
         )}
-        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-2">
-          <div className="h-full bg-success-primary" style={{ width: `${percent}%` }} />
-        </div>
         <span className="w-20 text-right tabular-nums">
           {module.completed_issues}/{module.total_issues} · {percent}%
         </span>

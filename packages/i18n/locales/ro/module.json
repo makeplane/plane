@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {Modul} other {Module}}",
+    "no_module": "Niciun modul",
+    "select": "Adaugă module",
+    "details_drawer": {
+      "progress": {
+        "done": "{completed} din {scope, plural, one {# activitate} few {# activități} other {# de activități}} finalizate",
+        "points_done": "{completed} din {scope, plural, one {# punct} few {# puncte} other {# de puncte}} finalizate",
+        "empty": "Adăugați activități în modul pentru a urmări progresul."
+      }
+    },
+    "hierarchy": {
+      "level": "Nivel",
+      "parent": "Modul părinte",
+      "no_parent": "Fără părinte",
+      "add_child": "Adăugați un submodul",
+      "hidden": "Nivel ascuns",
+      "hidden_banner": "Nivelul acestui modul este dezactivat în proiect. Datele sale sunt păstrate.",
+      "levels": {
+        "epic": "Epic",
+        "story": "Poveste",
+        "feature": "Funcționalitate"
+      },
+      "inherited": "Moștenit de la părinte: {modules}",
+      "sub_modules": "Submodule",
+      "show_descendants": "Afișează subelementele",
+      "tree": {
+        "title": "Arbore",
+        "load_failed": "Elementele de lucru nu au putut fi încărcate.",
+        "more_items": "Mai multe elemente de lucru se află pe pagina modulului.",
+        "hidden_modules": "Module ascunse"
+      }
+    }
+  }
+}

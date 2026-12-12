@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "تغییر ایمیل",
+        "description": "یک نشانی ایمیل جدید وارد کنید تا لینک تأیید دریافت کنید.",
+        "toasts": {
+          "success_title": "موفق!",
+          "success_message": "ایمیل با موفقیت به‌روزرسانی شد. لطفاً دوباره وارد شوید."
+        },
+        "form": {
+          "email": {
+            "label": "ایمیل جدید",
+            "placeholder": "ایمیل خود را وارد کنید",
+            "errors": {
+              "required": "ایمیل الزامی است",
+              "invalid": "ایمیل نامعتبر است",
+              "exists": "این ایمیل قبلاً ثبت شده است. لطفاً از ایمیل دیگری استفاده کنید.",
+              "validation_failed": "اعتبارسنجی ایمیل ناموفق بود. لطفاً دوباره تلاش کنید."
+            }
+          },
+          "code": {
+            "label": "کد یکتا",
+            "placeholder": "123456",
+            "helper_text": "کد تأیید به ایمیل جدید شما ارسال شد.",
+            "errors": {
+              "required": "کد یکتا الزامی است",
+              "invalid": "کد تأیید نامعتبر است. لطفاً دوباره تلاش کنید."
+            }
+          }
+        },
+        "actions": {
+          "continue": "ادامه",
+          "confirm": "تأیید",
+          "cancel": "لغو"
+        },
+        "states": {
+          "sending": "در حال ارسال"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "ترجیحات",
+      "description": "برنامه را مطابق روش کار خود شخصی‌سازی کنید"
+    },
+    "notifications": {
+      "heading": "اعلان‌های ایمیلی",
+      "description": "از آیتم‌های کاری که مشترک آن‌ها هستید باخبر بمانید. برای دریافت اعلان، این گزینه را فعال کنید.",
+      "select_default_view": "انتخاب نمای پیش‌فرض",
+      "compact": "فشرده",
+      "full": "تمام‌صفحه",
+      "channels": {
+        "heading": "اعلان‌های پیامکی و ربات",
+        "description": "یک شماره‌ی تلفن یا حساب گفتگو متصل کنید تا اعلان‌هایی را که در بالا فعال کرده‌اید دریافت کنید.",
+        "provider_configured": "توسط مدیر نمونه‌ی شما پیکربندی شده است",
+        "provider_not_configured": "این کانال هنوز پیکربندی نشده است. مدیر نمونه باید پیش از ارسال هر پیامی، اطلاعات ارائه‌دهنده را در GodMode (تنظیمات نمونه) وارد کند.",
+        "sms_title": "پیامک Kavenegar",
+        "sms_description": "به‌روزرسانی‌های آیتم‌های کار را به‌صورت پیامک، از طریق خط اختصاصی Kavenegar، روی شماره‌ی موبایل خود دریافت کنید.",
+        "bale_title": "ربات Bale",
+        "bale_description": "به‌روزرسانی‌های آیتم‌های کار را در گفتگوی Bale خود، از طریق ربات فضای کاری، دریافت کنید.",
+        "address_label_mobile_number": "شماره‌ی موبایل",
+        "address_label_bale_chat_id": "شناسه‌ی گفتگوی Bale یا نام کاربری",
+        "address_placeholder_mobile_number": "09123456789 یا 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 یا @username",
+        "address_helper_mobile_number": "شماره‌ای را وارد کنید که بتوانید پیام‌ها را روی آن بخوانید، به شکل محلی یا بین‌المللی.",
+        "address_helper_bale_chat_id": "یک پیام به ربات Bale خود بفرستید و شناسه‌ی گفتگو را کپی کنید، یا از نام کاربری @ خود استفاده کنید.",
+        "save_address": "ذخیره",
+        "enable_channel": "فعال‌سازی کانال",
+        "enable_channel_description": "اعلان‌ها از طریق این کانال را روشن یا خاموش کنید. هنگام روشن کردن، ابتدا یک نشانی معتبر ذخیره می‌شود.",
+        "test_notification": "ارسال اعلان آزمایشی",
+        "test_notification_description": "یک پیام آزمایشی از طریق این کانال بفرستید تا از درست کار کردن تحویل مطمئن شوید.",
+        "sending_test": "در حال ارسال آزمایشی",
+        "saving_address": "در حال ذخیره",
+        "last_status": "آخرین وضعیت: {status}",
+        "last_delivered_at": "آخرین تحویل: {date}",
+        "last_error": "آخرین خطا: {error}",
+        "verified": "تأیید شده",
+        "not_verified": "هنوز تأیید نشده",
+        "invalid_mobile_number": "یک شماره‌ی موبایل معتبر وارد کنید، برای مثال 09123456789 یا 989123456789",
+        "invalid_bale_chat_id": "یک شناسه‌ی عددی گفتگوی Bale یا نام کاربری که با @ شروع می‌شود وارد کنید",
+        "address_required_before_enabling": "پیش از فعال‌سازی این کانال، یک {address_label} معتبر ذخیره کنید",
+        "address_saved_successfully": "{address_label} با موفقیت ذخیره شد",
+        "channel_enabled_successfully": "کانال با موفقیت فعال شد",
+        "channel_disabled_successfully": "کانال با موفقیت غیرفعال شد",
+        "preference_updated_successfully": "ترجیح اعلان با موفقیت به‌روزرسانی شد",
+        "test_notification_sent_successfully": "اعلان آزمایشی با موفقیت ارسال شد",
+        "failed_to_save_address": "نشانی ذخیره نشد",
+        "failed_to_update_channel": "کانال به‌روزرسانی نشد",
+        "failed_to_update_preference": "ترجیح اعلان به‌روزرسانی نشد",
+        "failed_to_send_test_notification": "اعلان آزمایشی ارسال نشد",
+        "channels_load_failed": "کانال‌های اعلان بارگذاری نشدند. لطفاً دوباره تلاش کنید."
+      }
+    },
+    "security": {
+      "heading": "امنیت"
+    },
+    "api_tokens": {
+      "title": "توکن‌های دسترسی شخصی",
+      "description": "توکن‌های امن API بسازید تا داده‌های خود را با سامانه‌ها و برنامه‌های خارجی یکپارچه کنید."
+    },
+    "activity": {
+      "heading": "فعالیت",
+      "description": "اقدامات و تغییرات اخیر خود را در همه‌ی پروژه‌ها و آیتم‌های کار پیگیری کنید."
+    },
+    "connections": {
+      "title": "اتصالات",
+      "heading": "اتصالات",
+      "description": "تنظیمات اتصال فضای کاری خود را مدیریت کنید."
+    }
+  },
+  "profile": {
+    "label": "پروفایل",
+    "page_label": "کارهای شما",
+    "work": "کار",
+    "details": {
+      "joined_on": "تاریخ عضویت",
+      "time_zone": "منطقه‌ی زمانی"
+    },
+    "stats": {
+      "workload": "حجم کار",
+      "overview": "نمای کلی",
+      "created": "آیتم‌های کار ایجادشده",
+      "assigned": "آیتم‌های کار واگذارشده",
+      "subscribed": "آیتم‌های کار موردِ اشتراک",
+      "state_distribution": {
+        "title": "آیتم‌های کار بر اساس وضعیت",
+        "empty": "آیتم‌های کار بسازید تا آن‌ها را بر اساس وضعیت در نمودار برای تحلیل بهتر ببینید."
+      },
+      "priority_distribution": {
+        "title": "آیتم‌های کار بر اساس اولویت",
+        "empty": "آیتم‌های کار بسازید تا آن‌ها را بر اساس اولویت در نمودار برای تحلیل بهتر ببینید."
+      },
+      "recent_activity": {
+        "title": "فعالیت‌های اخیر",
+        "empty": "داده‌ای پیدا نکردیم. لطفاً ورودی‌های خود را بررسی کنید.",
+        "button": "دانلود فعالیت امروز",
+        "button_loading": "در حال دانلود"
+      }
+    },
+    "actions": {
+      "profile": "پروفایل",
+      "security": "امنیت",
+      "activity": "فعالیت",
+      "preferences": "ترجیحات",
+      "notifications": "اعلان‌ها",
+      "api-tokens": "توکن‌های دسترسی شخصی",
+      "connections": "اتصالات"
+    },
+    "tabs": {
+      "summary": "خلاصه",
+      "assigned": "واگذارشده",
+      "created": "ایجادشده",
+      "subscribed": "موردِ اشتراک",
+      "activity": "فعالیت"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "هنوز فعالیتی وجود ندارد",
+        "description": "با ساختن یک آیتم کار جدید شروع کنید! جزئیات و ویژگی‌ها را به آن اضافه کنید. برای دیدن فعالیت خود، بیشتر در Projia کاوش کنید."
+      },
+      "assigned": {
+        "title": "هیچ آیتم کاری به شما واگذار نشده است",
+        "description": "آیتم‌های کاری که به شما واگذار شده‌اند را می‌توانید از اینجا پیگیری کنید."
+      },
+      "created": {
+        "title": "هنوز آیتم کاری وجود ندارد",
+        "description": "همه‌ی آیتم‌های کاری که ساخته‌اید اینجا می‌آیند تا مستقیماً همین‌جا پیگیریشان کنید."
+      },
+      "subscribed": {
+        "title": "هنوز آیتم کاری وجود ندارد",
+        "description": "مشترک آیتم‌های کاری شوید که به آن‌ها علاقه دارید تا همه‌ی آن‌ها را اینجا پیگیری کنید."
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "ترجیح سیستم"
+      },
+      "light": {
+        "label": "روشن"
+      },
+      "dark": {
+        "label": "تیره"
+      },
+      "light_contrast": {
+        "label": "روشن با کنتراست بالا"
+      },
+      "dark_contrast": {
+        "label": "تیره با کنتراست بالا"
+      },
+      "custom": {
+        "label": "تم سفارشی"
+      }
+    }
+  }
+}

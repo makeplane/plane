@@ -45,7 +45,7 @@ const ACTION_COPY = {
     runningLabel: "Registering webhook",
     actionLabel: "Register webhook",
     successTitle: "Webhook registered",
-    successBody: "Bale now delivers every update to Plane through the webhook below.",
+    successBody: "Bale now delivers every update to Projia through the webhook below.",
     failureTitle: "Registration failed",
   },
   STATUS: {
@@ -171,8 +171,8 @@ export function BaleWebhookModal(props: Props) {
             {step === EBaleWebhookSteps.CONFIRM && action === "REGISTER" && (
               <div className="flex flex-col gap-y-4 text-13">
                 <p>
-                  Plane builds the webhook URL from the webhook base URL and the secret saved below, then asks the Bale
-                  bot to send every update to it. Leave the secret empty and Plane generates one for you.
+                  Projia builds the webhook URL from the webhook base URL and the secret saved below, then asks the Bale
+                  bot to send every update to it. Leave the secret empty and Projia generates one for you.
                 </p>
                 {isBotTokenConfigured ? (
                   <p>Only one bot is shared by every member of this instance.</p>
@@ -194,7 +194,7 @@ export function BaleWebhookModal(props: Props) {
             {step === EBaleWebhookSteps.CONFIRM && action === "UNREGISTER" && (
               <div className="flex flex-col gap-y-4 text-13">
                 <p className="text-danger-primary">
-                  This removes the webhook from the Bale bot itself. The bot stops delivering updates to Plane and
+                  This removes the webhook from the Bale bot itself. The bot stops delivering updates to Projia and
                   members who already linked their Bale chat stop receiving notifications.
                 </p>
                 <p>Register the webhook again to restore the delivery. This cannot be undone from here.</p>

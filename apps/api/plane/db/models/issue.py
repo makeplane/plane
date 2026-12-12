@@ -24,6 +24,7 @@ from plane.db.mixins import SoftDeletionManager, ChangeTrackerMixin
 from plane.utils.exception_logger import log_exception
 from .project import ProjectBaseModel
 from plane.utils.uuid import convert_uuid_to_integer
+from plane.utils.work_item_progress import PROGRESS_CHOICES, validate_work_item_progress
 from .description import Description
 from .state import StateGroup
 
@@ -165,6 +166,13 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
     is_draft = models.BooleanField(default=False)
     external_source = models.CharField(max_length=255, null=True, blank=True)
     external_id = models.CharField(max_length=255, blank=True, null=True)
+    # Progress rating of a work item (not sub-work items): 0, 20, 40, 60, 80 or 100.
+    progress = models.PositiveSmallIntegerField(
+        default=0,
+        choices=PROGRESS_CHOICES,
+        validators=[validate_work_item_progress],
+        verbose_name="Work Item Progress",
+    )
     type = models.ForeignKey(
         "db.IssueType",
         on_delete=models.SET_NULL,

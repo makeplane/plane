@@ -42,7 +42,9 @@ from plane.db.models import (
     IssueDescriptionVersion,
     ProjectMember,
     EstimatePoint,
+    Project,
 )
+from plane.billing.services.entitlements import work_item_progress_rejection
 from plane.utils.estimate_rollup import summed_value_rejection
 from plane.utils.content_validator import (
     validate_html_content,
@@ -50,6 +52,8 @@ from plane.utils.content_validator import (
 )
 from plane.utils.work_item_sections import validate_work_item_sections
 from plane.utils.issue_blocking import validate_state_transition_allowed
+from plane.utils.work_item_progress import progress_rejection_for_sub_work_item
+from plane.utils.project_roles import guard_work_item_changes
 
 
 class IssueFlatSerializer(BaseSerializer):
@@ -193,6 +197,7 @@ class IssueCreateSerializer(BaseSerializer):
         # A blocked work item may not enter a started state until every blocker is completed
         if attrs.get("state"):
             validate_state_transition_allowed(self.instance, attrs["state"])
+        guard_work_item_changes(self.context.get("project_id"), self.instance, attrs)
 
         # Check parent issue is from workspace as it can be cross workspace
         if (
@@ -203,6 +208,28 @@ class IssueCreateSerializer(BaseSerializer):
             ).exists()
         ):
             raise serializers.ValidationError("Parent is not valid issue_id please pass a valid issue_id")
+
+        # Progress is a rating for tasks only. A sub-work item (one with a parent) may not carry one,
+        # so this checks the effective values: the incoming ones, else the stored ones.
+        if "progress" in attrs or "parent" in attrs:
+            progress = attrs.get("progress", self.instance.progress if self.instance else 0)
+            parent = attrs["parent"] if "parent" in attrs else (self.instance.parent if self.instance else None)
+            rejection = progress_rejection_for_sub_work_item(progress, parent.pk if parent else None)
+            if rejection is not None:
+                raise serializers.ValidationError({"progress": rejection})
+
+        # Setting a rating is part of the plan: refused when the workspace has no access to the flag.
+        # Only a change is checked, so an edit that echoes the stored value still goes through.
+        current_progress = self.instance.progress if self.instance else 0
+        if attrs.get("progress") and attrs["progress"] != current_progress:
+            if self.instance is not None:
+                workspace = self.instance.workspace
+            else:
+                project = Project.objects.select_related("workspace").filter(pk=self.context.get("project_id")).first()
+                workspace = project.workspace if project else None
+            rejection = work_item_progress_rejection(workspace)
+            if rejection is not None:
+                raise serializers.ValidationError({"progress": rejection["error"]})
 
         if (
             attrs.get("estimate_point")
@@ -817,6 +844,7 @@ class IssueSerializer(DynamicBaseSerializer):
             "completed_at",
             "estimate_point",
             "priority",
+            "progress",
             "start_date",
             "target_date",
             "sequence_id",
@@ -874,6 +902,7 @@ class IssueListDetailSerializer(serializers.Serializer):
             "completed_at": instance.completed_at,
             "estimate_point": instance.estimate_point_id,
             "priority": instance.priority,
+            "progress": instance.progress,
             "start_date": instance.start_date,
             "target_date": instance.target_date,
             "sequence_id": instance.sequence_id,

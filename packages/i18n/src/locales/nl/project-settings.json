@@ -40,6 +40,12 @@
         "title": "Leden uitnodigen",
         "sub_heading": "Nodig leden uit om aan je project te werken.",
         "select_co_worker": "Selecteer collega"
+      },
+      "rate_required": {
+        "message": "Deze leden hebben geen uurtarief in {currency}. Stel er een in of geef aan dat het niet nodig is.",
+        "amount": "Bedrag per uur ({currency})",
+        "exempt": "Geen inkomenstarief nodig",
+        "admin_only": "Alleen een beheerder van de werkruimte kan tarieven instellen. Markeer het lid of vraag een beheerder eerst het tarief in te stellen."
       }
     },
     "states": {
@@ -60,6 +66,15 @@
       "toast": {
         "error": "Fout bij het bijwerken van het label"
       }
+    },
+    "currency": {
+      "label": "Valuta",
+      "description": "De kostenkenmerken, bestede kosten en rapporten van dit project worden in deze valuta berekend.",
+      "save": "Valuta opslaan",
+      "saved": "De projectvaluta is gewijzigd.",
+      "save_failed": "De projectvaluta kon niet worden gewijzigd.",
+      "relabel_warning": "Bedragen worden niet omgerekend. De getallen blijven gelijk en gelden in de nieuwe valuta.",
+      "fixed_for_attribute": "Berekend in de projectvaluta: {currency}."
     },
     "estimates": {
       "heading": "Inschattingen",
@@ -187,7 +202,7 @@
       "current": "Huidig inschattingssysteem",
       "select": "Selecteer een inschattingssysteem",
       "currencies": {
-        "IRR": "Miljoen rial",
+        "IRR": "Rial",
         "USD": "Amerikaanse dollar",
         "EUR": "Euro",
         "CNY": "Yuan",
@@ -199,7 +214,8 @@
         "day": "Dagen",
         "week": "Weken",
         "month": "Maanden"
-      }
+      },
+      "sidebar_label": "Attributen"
     },
     "automations": {
       "label": "Automatiseringen",
@@ -207,18 +223,18 @@
       "description": "Configureer geautomatiseerde acties om je projectbeheerworkflow te stroomlijnen en handmatige taken te verminderen.",
       "auto-archive": {
         "title": "Gesloten werkitems automatisch archiveren",
-        "description": "Plane archiveert automatisch werkitems die zijn voltooid of geannuleerd.",
+        "description": "Projia archiveert automatisch werkitems die zijn voltooid of geannuleerd.",
         "duration": "Archiveer automatisch werkitems die gesloten zijn gedurende"
       },
       "auto-close": {
         "title": "Werkitems automatisch sluiten",
-        "description": "Plane sluit automatisch werkitems die niet zijn voltooid of geannuleerd.",
+        "description": "Projia sluit automatisch werkitems die niet zijn voltooid of geannuleerd.",
         "duration": "Sluit automatisch werkitems die inactief zijn gedurende",
         "auto_close_status": "Status bij automatisch sluiten"
       },
       "auto-remind": {
         "title": "Automatische herinneringen",
-        "description": "Plane stuurt automatisch herinneringen via e-mail en in-app meldingen om je team op koers te houden met deadlines.",
+        "description": "Projia stuurt automatisch herinneringen via e-mail en in-app meldingen om je team op koers te houden met deadlines.",
         "duration": "Stuur herinnering voor"
       }
     },
@@ -408,7 +424,7 @@
         },
         "email": {
           "title": "E-mail",
-          "description": "Verzamel nieuwe werkitems van iedereen die een e-mail stuurt naar een Plane-e-mailadres.",
+          "description": "Verzamel nieuwe werkitems van iedereen die een e-mail stuurt naar een Projia-e-mailadres.",
           "fieldName": "E-mail-ID"
         },
         "form": {

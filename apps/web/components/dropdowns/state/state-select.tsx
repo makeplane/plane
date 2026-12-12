@@ -16,6 +16,8 @@ import { useTranslation } from "@plane/i18n";
 import type { IState, TPaginatedResponse } from "@plane/types";
 // hooks
 import { useProjectState } from "@/hooks/store/use-project-state";
+import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type StateSelectWebProps = {
   /** Project whose states are offered. */
@@ -73,6 +75,7 @@ export const StateSelect = observer(function StateSelect(props: StateSelectWebPr
   const { workspaceSlug } = useParams();
   // store hooks
   const { getProjectStateIds, getStateById, fetchProjectStates } = useProjectState();
+  const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), projectId);
   // translation
   const { t } = useTranslation();
   const resolvedTooltip = useMemo<SelectTooltipOverride | undefined>(() => {
@@ -93,14 +96,16 @@ export const StateSelect = observer(function StateSelect(props: StateSelectWebPr
         stateIds = getProjectStateIds(projectId);
       }
       const query = search?.trim().toLowerCase();
-      const results = (stateIds ?? [])
+      const states = (stateIds ?? [])
         .map((stateId) => getStateById(stateId))
-        .filter((state): state is IState => !!state)
+        .filter((state): state is IState => !!state);
+      const current = states.find((state) => state.id === value);
+      const results = restrictCancelled(states, (state) => state.group === "cancelled", current, canManage)
         .filter((state) => !query || state.name.toLowerCase().includes(query))
         .map(toOption);
       return { results, next_page_results: false };
     },
-    [workspaceSlug, projectId, getProjectStateIds, fetchProjectStates, getStateById]
+    [workspaceSlug, projectId, value, canManage, getProjectStateIds, fetchProjectStates, getStateById]
   );
 
   // Resolved in the observer render (not in a memo) so MobX re-renders when the state loads.

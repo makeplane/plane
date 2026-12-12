@@ -7,7 +7,7 @@
 import { ArrowNarrowLeftOutline } from "@makeplane/propel/icons";
 import { observer } from "mobx-react";
 // plane imports
-import { ROLE_DETAILS } from "@plane/constants";
+import { PROJECT_ROLE_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -58,7 +58,7 @@ export const ProjectSettingsSidebarHeader = observer(function ProjectSettingsSid
         </div>
         <div className="min-w-0 truncate">
           <p className="truncate text-body-sm-medium">{projectDetails?.name}</p>
-          <p className="truncate text-caption-md-regular">{t(ROLE_DETAILS[currentProjectRole].i18n_title)}</p>
+          <p className="truncate text-caption-md-regular">{t(PROJECT_ROLE_DETAILS[currentProjectRole].i18n_title)}</p>
         </div>
       </div>
     </div>

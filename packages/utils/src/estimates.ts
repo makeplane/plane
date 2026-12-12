@@ -39,8 +39,9 @@ export const isEstimatePointValuesRepeated = (
   return isRepeated;
 };
 
-// Rial amounts are entered and shown in millions
-const CURRENCY_SUFFIX: Record<string, string> = { IRR: "M IRR" };
+// A rial amount is followed by the Persian word, isolated so that it does not reorder the numbers
+// around it in left-to-right text. Other currencies show their code.
+const CURRENCY_SUFFIX: Record<string, string> = { IRR: "⁨ریال⁩" };
 
 const TIME_UNIT_SUFFIX: Record<string, string> = { hour: "h", day: "d", week: "w", month: "mo" };
 

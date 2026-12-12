@@ -77,6 +77,8 @@ from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPagina
 from plane.utils.timezone_converter import user_timezone_converter
 
 from .. import BaseAPIView, BaseViewSet
+from plane.utils.project_roles import require_delete_rights
+from plane.utils.project_roles import is_project_manager
 
 
 class IssueListEndpoint(BaseAPIView):
@@ -182,6 +184,7 @@ class IssueListEndpoint(BaseAPIView):
                 "completed_at",
                 "estimate_point",
                 "priority",
+                "progress",
                 "start_date",
                 "target_date",
                 "sequence_id",
@@ -447,6 +450,7 @@ class IssueViewSet(BaseViewSet):
                     "completed_at",
                     "estimate_point",
                     "priority",
+                    "progress",
                     "start_date",
                     "target_date",
                     "sequence_id",
@@ -747,9 +751,10 @@ class IssueViewSet(BaseViewSet):
 
         return super().update(request, slug, project_id, pk=pk)
 
-    @allow_permission([ROLE.ADMIN], creator=True, model=Issue)
+    @allow_permission([ROLE.ADMIN, ROLE.MANAGER], creator=True, model=Issue)
     def destroy(self, request, slug, project_id, pk=None):
         issue = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
+        require_delete_rights(request.user, issue.project, issue)
 
         issue.delete()
         # delete the issue from recent visits
@@ -778,21 +783,11 @@ class ProjectUserDisplayPropertyEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def patch(self, request, slug, project_id):
         try:
-            issue_property = ProjectUserProperty.objects.get(
-                user=request.user, 
-                project_id=project_id
-            )
+            issue_property = ProjectUserProperty.objects.get(user=request.user, project_id=project_id)
         except ProjectUserProperty.DoesNotExist:
-            issue_property = ProjectUserProperty.objects.create(
-                user=request.user, 
-                project_id=project_id
-            )
+            issue_property = ProjectUserProperty.objects.create(user=request.user, project_id=project_id)
 
-        serializer = ProjectUserPropertySerializer(
-            issue_property, 
-            data=request.data,
-            partial=True
-        )
+        serializer = ProjectUserPropertySerializer(issue_property, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -805,8 +800,12 @@ class ProjectUserDisplayPropertyEndpoint(BaseAPIView):
 
 
 class BulkDeleteIssuesEndpoint(BaseAPIView):
-    @allow_permission([ROLE.ADMIN])
+    @allow_permission([ROLE.ADMIN, ROLE.MANAGER])
     def delete(self, request, slug, project_id):
+        project = Project.objects.select_related("workspace").get(pk=project_id, workspace__slug=slug)
+        if not is_project_manager(request.user, project):
+            return Response({"error": "You don't have the required permissions."}, status=status.HTTP_403_FORBIDDEN)
+
         issue_ids = request.data.get("issue_ids", [])
 
         if not len(issue_ids):
@@ -911,6 +910,7 @@ class IssuePaginatedViewSet(BaseViewSet):
             "completed_at",
             "estimate_point",
             "priority",
+            "progress",
             "start_date",
             "target_date",
             "sequence_id",

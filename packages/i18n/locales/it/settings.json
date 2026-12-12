@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Cambia email",
+        "description": "Inserisci un nuovo indirizzo email per ricevere un link di verifica.",
+        "toasts": {
+          "success_title": "Successo!",
+          "success_message": "Email aggiornata con successo. Accedi di nuovo."
+        },
+        "form": {
+          "email": {
+            "label": "Nuova email",
+            "placeholder": "Inserisci la tua email",
+            "errors": {
+              "required": "L’email è obbligatoria",
+              "invalid": "L’email non è valida",
+              "exists": "L’email esiste già. Usane un’altra.",
+              "validation_failed": "La verifica dell’email non è riuscita. Riprova."
+            }
+          },
+          "code": {
+            "label": "Codice univoco",
+            "placeholder": "123456",
+            "helper_text": "Codice di verifica inviato alla tua nuova email.",
+            "errors": {
+              "required": "Il codice univoco è obbligatorio",
+              "invalid": "Codice di verifica non valido. Riprova."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Continua",
+          "confirm": "Conferma",
+          "cancel": "Annulla"
+        },
+        "states": {
+          "sending": "Invio…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Preferenze",
+      "description": "Personalizza la tua esperienza dell'app al modo in cui lavori"
+    },
+    "notifications": {
+      "heading": "Notifiche via email",
+      "description": "Rimani aggiornato sugli elementi di lavoro a cui sei iscritto. Abilita questa opzione per ricevere notifiche.",
+      "select_default_view": "Seleziona vista predefinita",
+      "compact": "Compatto",
+      "full": "Schermo intero",
+      "channels": {
+        "heading": "Notifiche SMS e bot",
+        "description": "Collega un numero di telefono o un account di chat per ricevere le notifiche attivate sopra.",
+        "provider_configured": "Configurato dall'amministratore dell'istanza",
+        "provider_not_configured": "Questo canale non è ancora configurato. Un amministratore dell'istanza deve aggiungere le credenziali del provider in GodMode (impostazioni dell'istanza) prima che qualsiasi messaggio possa essere consegnato.",
+        "sms_title": "SMS Kavenegar",
+        "sms_description": "Ricevi gli aggiornamenti degli elementi di lavoro come messaggi di testo sul tuo numero mobile tramite la tua linea dedicata Kavenegar.",
+        "bale_title": "Bot Bale",
+        "bale_description": "Ricevi gli aggiornamenti degli elementi di lavoro nella tua chat Bale tramite il bot dello spazio di lavoro.",
+        "address_label_mobile_number": "Numero mobile",
+        "address_label_bale_chat_id": "ID chat Bale o nome utente",
+        "address_placeholder_mobile_number": "09123456789 o 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 o @nomeutente",
+        "address_helper_mobile_number": "Usa il numero su cui puoi leggere i messaggi, in formato locale o internazionale.",
+        "address_helper_bale_chat_id": "Invia un messaggio al tuo bot Bale e copia l'ID della chat, oppure usa il tuo @nomeutente.",
+        "save_address": "Salva",
+        "enable_channel": "Attiva canale",
+        "enable_channel_description": "Attiva o disattiva le notifiche su questo canale. All'attivazione viene prima salvato un indirizzo valido.",
+        "test_notification": "Invia notifica di prova",
+        "test_notification_description": "Invia un messaggio di prova su questo canale per verificare che la consegna funzioni.",
+        "sending_test": "Invio del test",
+        "saving_address": "Salvataggio",
+        "last_status": "Ultimo stato: {status}",
+        "last_delivered_at": "Ultima consegna: {date}",
+        "last_error": "Ultimo errore: {error}",
+        "verified": "Verificato",
+        "not_verified": "Non ancora verificato",
+        "invalid_mobile_number": "Inserisci un numero mobile valido, ad esempio 09123456789 o 989123456789",
+        "invalid_bale_chat_id": "Inserisci un ID chat Bale numerico o un nome utente che inizia con @",
+        "address_required_before_enabling": "Salva un {address_label} valido prima di attivare questo canale",
+        "address_saved_successfully": "{address_label} salvato correttamente",
+        "channel_enabled_successfully": "Canale attivato correttamente",
+        "channel_disabled_successfully": "Canale disattivato correttamente",
+        "preference_updated_successfully": "Preferenza di notifica aggiornata correttamente",
+        "test_notification_sent_successfully": "Notifica di prova inviata correttamente",
+        "failed_to_save_address": "Impossibile salvare l'indirizzo",
+        "failed_to_update_channel": "Impossibile aggiornare il canale",
+        "failed_to_update_preference": "Impossibile aggiornare la preferenza di notifica",
+        "failed_to_send_test_notification": "Impossibile inviare la notifica di prova",
+        "channels_load_failed": "Impossibile caricare i canali di notifica. Riprova."
+      }
+    },
+    "security": {
+      "heading": "Sicurezza"
+    },
+    "api_tokens": {
+      "title": "Token di accesso personali",
+      "description": "Genera token API sicuri per integrare i tuoi dati con sistemi e applicazioni esterni."
+    },
+    "activity": {
+      "heading": "Attività",
+      "description": "Traccia le tue azioni e modifiche recenti su tutti i progetti ed elementi di lavoro."
+    },
+    "connections": {
+      "title": "Connessioni",
+      "heading": "Connessioni",
+      "description": "Gestisci le impostazioni delle connessioni del tuo spazio di lavoro."
+    }
+  },
+  "profile": {
+    "label": "Profilo",
+    "page_label": "Il tuo lavoro",
+    "work": "Lavoro",
+    "details": {
+      "joined_on": "Iscritto il",
+      "time_zone": "Fuso orario"
+    },
+    "stats": {
+      "workload": "Carico di lavoro",
+      "overview": "Panoramica",
+      "created": "Elementi di lavoro creati",
+      "assigned": "Elementi di lavoro assegnati",
+      "subscribed": "Elementi di lavoro iscritti",
+      "state_distribution": {
+        "title": "Elementi di lavoro per stato",
+        "empty": "Crea elementi di lavoro per visualizzarli per stato nel grafico per un'analisi migliore."
+      },
+      "priority_distribution": {
+        "title": "Elementi di lavoro per priorità",
+        "empty": "Crea elementi di lavoro per visualizzarli per priorità nel grafico per un'analisi migliore."
+      },
+      "recent_activity": {
+        "title": "Attività recente",
+        "empty": "Non abbiamo trovato dati. Per favore, controlla i tuoi input",
+        "button": "Scarica l'attività di oggi",
+        "button_loading": "Download in corso"
+      }
+    },
+    "actions": {
+      "profile": "Profilo",
+      "security": "Sicurezza",
+      "activity": "Attività",
+      "preferences": "Preferenze",
+      "notifications": "Notifiche",
+      "api-tokens": "Token di accesso personali",
+      "connections": "Connessioni"
+    },
+    "tabs": {
+      "summary": "Riepilogo",
+      "assigned": "Assegnati",
+      "created": "Creati",
+      "subscribed": "Iscritti",
+      "activity": "Attività"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Nessuna attività ancora",
+        "description": "Inizia creando un nuovo elemento di lavoro! Aggiungi dettagli e proprietà ad esso. Esplora Projia per vedere la tua attività."
+      },
+      "assigned": {
+        "title": "Nessun elemento di lavoro assegnato a te",
+        "description": "Gli elementi di lavoro assegnati a te possono essere tracciati da qui."
+      },
+      "created": {
+        "title": "Nessun elemento di lavoro ancora",
+        "description": "Tutti gli elementi di lavoro creati da te appariranno qui. Tracciali direttamente da qui."
+      },
+      "subscribed": {
+        "title": "Nessun elemento di lavoro ancora",
+        "description": "Iscriviti agli elementi di lavoro che ti interessano, tracciali tutti qui."
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "Preferenza di sistema"
+      },
+      "light": {
+        "label": "Chiaro"
+      },
+      "dark": {
+        "label": "Scuro"
+      },
+      "light_contrast": {
+        "label": "Contrasto elevato chiaro"
+      },
+      "dark_contrast": {
+        "label": "Contrasto elevato scuro"
+      },
+      "custom": {
+        "label": "Tema personalizzato"
+      }
+    }
+  }
+}

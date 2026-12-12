@@ -79,6 +79,14 @@ from .workspace.user import (
 )
 from .workspace.estimate import WorkspaceEstimatesEndpoint
 from .workspace.member_rate import WorkspaceMemberRateEndpoint, WorkspaceMemberRateListEndpoint
+from .workspace.teams import (
+    WorkspaceRoleEndpoint,
+    WorkspaceRoleDetailEndpoint,
+    WorkspaceTeamEndpoint,
+    WorkspaceTeamDetailEndpoint,
+    WorkspaceTeamMembersEndpoint,
+    WorkspaceTeamMemberDetailEndpoint,
+)
 from .workspace.module import WorkspaceModulesEndpoint
 from .workspace.cycle import WorkspaceCyclesEndpoint
 from .workspace.quick_link import QuickLinkViewSet
@@ -147,6 +155,7 @@ from .issue.label import LabelViewSet, BulkCreateIssueLabelsEndpoint
 from .issue.link import IssueLinkViewSet
 
 from .issue.relation import IssueRelationViewSet
+from .issue.blocked import BlockedWorkItemsEndpoint
 
 from .issue.reaction import IssueReactionViewSet
 
@@ -190,12 +199,23 @@ from .external.base import (
     UnsplashEndpoint,
     WorkspaceGPTIntegrationEndpoint,
 )
-from .estimate.values import IssueEstimateRollupEndpoint, IssueEstimateValueEndpoint, IssueSpendValueEndpoint
+from .estimate.values import (
+    IssueEstimateRollupEndpoint,
+    IssueEstimateValueEndpoint,
+    IssueSpendValueEndpoint,
+    ProjectEstimateValuesEndpoint,
+    ProjectSpendValuesEndpoint,
+)
 from .estimate.base import (
     ProjectEstimatePointEndpoint,
     BulkEstimatePointEndpoint,
     EstimatePointEndpoint,
 )
+from .estimate.module_report import ProjectModuleReportEndpoint
+from .workspace.company_dashboard import CompanyDashboardEndpoint
+from .workspace.team_dashboard import WorkspaceTeamDashboardEndpoint
+from .estimate.accuracy import ProjectEstimateAccuracyEndpoint
+from .project.dashboard import ProjectDashboardEndpoint
 
 from .intake.base import (
     IntakeViewSet,
@@ -261,5 +281,5 @@ from .time_tracking import (
     IssueTimerCancelEndpoint,
     WorkspaceActiveTimerEndpoint,
     WorkspaceRunningTimersEndpoint,
+    ProjectLoggedSecondsEndpoint,
 )
-

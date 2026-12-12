@@ -14,11 +14,12 @@ import {
   SearchOutline,
 } from "@makeplane/propel/icons";
 // plane imports
-import { MARKETING_PRICING_PAGE_LINK } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { ContentWrapper } from "@plane/blocks/layout";
 import { cn } from "@plane/utils";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 // assets
 import ctaL1Dark from "@/app/assets/workspace-active-cycles/cta-l-1-dark.webp?url";
 import ctaL1Light from "@/app/assets/workspace-active-cycles/cta-l-1-light.webp?url";
@@ -75,6 +76,7 @@ export const WORKSPACE_ACTIVE_CYCLES_DETAILS = [
 ];
 
 export const WorkspaceActiveCyclesUpgrade = observer(function WorkspaceActiveCyclesUpgrade() {
+  const { workspaceSlug } = useParams();
   const { t } = useTranslation();
   // store hooks
   const {
@@ -102,9 +104,7 @@ export const WorkspaceActiveCyclesUpgrade = observer(function WorkspaceActiveCyc
               size="sm"
               stretch="auto"
               nativeButton={false}
-              render={
-                <a href={MARKETING_PRICING_PAGE_LINK} target="_blank" rel="noreferrer" aria-label={t("upgrade")} />
-              }
+              render={<Link href={`/${workspaceSlug}/settings/billing`} aria-label={t("upgrade")} />}
               icon={<ProIcon className="h-3.5 w-3.5 text-on-color" />}
               label={t("upgrade")}
             />

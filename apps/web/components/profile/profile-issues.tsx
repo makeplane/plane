@@ -23,11 +23,14 @@ import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
 
 type Props = {
   type: "assigned" | "subscribed" | "created";
+  /** Work items of this user. Read from the route when not given, for the profile pages. */
+  userId?: string;
 };
 
 export const ProfileIssuesPage = observer(function ProfileIssuesPage(props: Props) {
-  const { type } = props;
-  const { workspaceSlug, userId } = useParams();
+  const { type, userId: userIdProp } = props;
+  const { workspaceSlug, userId: userIdParam } = useParams();
+  const userId = (userIdProp ?? userIdParam)?.toString();
   // store hooks
   const {
     issues: { setViewId },
@@ -66,9 +69,9 @@ export const ProfileIssuesPage = observer(function ProfileIssuesPage(props: Prop
               {profileWorkItemsFilter && <WorkItemFiltersRow filter={profileWorkItemsFilter} />}
               <div className="relative h-full w-full overflow-auto">
                 {activeLayout === "list" ? (
-                  <ProfileIssuesListLayout />
+                  <ProfileIssuesListLayout viewId={type} />
                 ) : activeLayout === "kanban" ? (
-                  <ProfileIssuesKanBanLayout />
+                  <ProfileIssuesKanBanLayout viewId={type} />
                 ) : null}
               </div>
             </div>

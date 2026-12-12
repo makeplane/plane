@@ -522,12 +522,12 @@ def workspace_seed(workspace_id: uuid.UUID) -> None:
         # Create a bot user for creating all the workspace data
         bot_user = User.objects.create(
             username=f"bot_user_{workspace.id}",
-            display_name="Plane",
-            first_name="Plane",
+            display_name="Projia",
+            first_name="Projia",
             last_name="",
             is_bot=True,
             bot_type=BotTypeEnum.WORKSPACE_SEED,
-            email=f"bot_user_{workspace.id}@{urlparse(settings.WEB_URL or 'https://plane.so').hostname or 'plane.so'}",
+            email=f"bot_user_{workspace.id}@{urlparse(settings.WEB_URL or 'http://localhost').hostname or 'localhost'}",
             password=make_password(uuid.uuid4().hex),
             is_password_autoset=True,
         )

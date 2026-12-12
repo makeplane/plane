@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 import {
   CompletedAtOutline,
   CreatedAtOutline,
+  DonutOutline,
   DueDateOutline,
   LabelsOutline,
   ModuleOutline,
@@ -38,9 +39,12 @@ import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
 // local imports
 import { IssueLabel } from "./label";
 import { IssueModuleSelect } from "./module-select";
+import { WORK_ITEM_PROGRESS_FLAG_CODE } from "@/helpers/work-item-progress";
+import { IssueProgressRating } from "./progress-rating";
 import type { TIssueOperations } from "./root";
 import { IssueDetailSidebarGroup } from "./sidebar-group";
 
@@ -75,13 +79,14 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
   const { getUserDetails } = useMember();
   const { getStateById } = useProjectState();
   const { data: userProfile } = useUserProfile();
+  const { allowed: progressAllowed } = useWorkspaceFeatureAccess(workspaceSlug, WORK_ITEM_PROGRESS_FLAG_CODE);
   // derived values
   const issue = getIssueById(issueId);
   if (!issue) return null;
 
   const projectDetails = getProjectById(issue.project_id);
   const createdByDetails = getUserDetails(issue.created_by);
-  const createdByName = createdByDetails?.display_name?.includes("-intake") ? "Plane" : createdByDetails?.display_name;
+  const createdByName = createdByDetails?.display_name?.includes("-intake") ? "Projia" : createdByDetails?.display_name;
   const hasProjectStructureProperties = !!projectDetails?.module_view;
 
   const auditRows = [
@@ -136,6 +141,17 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
           <SidebarPropertyListItem icon={LabelsOutline} label={t("common.labels")}>
             <IssueLabel workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={disabled} />
           </SidebarPropertyListItem>
+
+          {/* Progress is a rating for tasks only, so sub-work items do not show it. */}
+          {!issue.parent_id && progressAllowed === true && (
+            <SidebarPropertyListItem icon={DonutOutline} label={t("issue.progress.label")}>
+              <IssueProgressRating
+                value={issue.progress}
+                disabled={disabled}
+                onChange={(val) => issueOperations.update(workspaceSlug, projectId, issueId, { progress: val })}
+              />
+            </SidebarPropertyListItem>
+          )}
 
           <SidebarPropertyListItem icon={StartDateOutline} label={t("common.order_by.start_date")}>
             <DateSelect

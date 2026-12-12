@@ -123,7 +123,13 @@
       "blocked_by": {
         "error": {
           "title": "狀態變更已被封鎖",
-          "message": "此工作項目已被 {blockers} 封鎖。請先完成封鎖它的工作項目，再將其移至進行中。"
+          "message": "此工作項目已被 {blockers} 封鎖。開始或完成前，請先完成或取消封鎖它的工作項目。"
+        }
+      },
+      "manager_required": {
+        "error": {
+          "title": "無權操作",
+          "message": "只有專案經理或管理員可以刪除、取消或估算。"
         }
       }
     },
@@ -368,7 +374,18 @@
       "no_downvotes": "尚無反對票"
     },
     "spend_auto": "依已記錄時間計算：{amount}",
-    "spend_uncovered": "未計入：{hours} 小時的已記錄時間沒有此貨幣的時薪"
+    "spend_uncovered": "未計入：{hours} 小時的已記錄時間沒有此貨幣的時薪",
+    "blocked": {
+      "by": "封鎖來源",
+      "blocking": "封鎖中",
+      "hidden": "你無法開啟的工作項目",
+      "errors": {
+        "title": "未新增關聯",
+        "self": "工作項目不能封鎖自己。",
+        "loop": "這會形成工作項目互相等待的循環。",
+        "conflict": "這兩個工作項目已有其他關聯，請先移除。"
+      }
+    }
   },
   "sub_work_item": {
     "update": {

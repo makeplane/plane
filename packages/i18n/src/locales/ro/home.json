@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "Secțiuni ale paginii de start",
+      "at_a_glance": "Privire de ansamblu",
+      "my_issues": "Sarcinile mele"
+    },
+    "project_report": {
+      "title": "Rapoarte de proiect",
+      "attribute": "Atribut",
+      "status": "Starea proiectului",
+      "work_items_done": "{done} din {total} elemente de lucru finalizate",
+      "value_done": "{done} din {total} din valoare finalizată",
+      "value_unavailable": "Valoarea nu este disponibilă pentru acest atribut, așa că progresul numără elementele de lucru.",
+      "modules_by_level": "Module pe nivel",
+      "level": {
+        "epic": "Epic",
+        "story": "Story",
+        "feature": "Funcționalitate"
+      },
+      "no_modules": "Nu există module la acest nivel.",
+      "no_attributes": "Acest proiect nu are încă atribute.",
+      "widgets": {
+        "progress": "Progres",
+        "progress_hint": "Partea finalizată a modulelor proiectului",
+        "work_items": "Elemente de lucru",
+        "work_items_hint": "Finalizate din toate cele legate",
+        "value": "Valoare",
+        "no_value": "Fără valoare",
+        "modules": "Module",
+        "modules_hint": "{count} finalizate"
+      },
+      "chart": {
+        "status_title": "Starea modulelor",
+        "level_title": "Progres pe nivel",
+        "modules_count": "Module: {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "Ghid de pornire rapidă",
       "not_right_now": "Nu acum",
       "create_project": {
         "title": "Creează un proiect",
-        "description": "Majoritatea lucrurilor încep cu un proiect în Plane.",
+        "description": "Majoritatea lucrurilor încep cu un proiect în Projia.",
         "cta": "Începe acum"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "Configurează acest spațiu de lucru"
       },
       "personalize_account": {
-        "title": "Personalizează Plane.",
+        "title": "Personalizează Projia.",
         "description": "Alege-ți poza de profil, culorile și multe altele.",
         "cta": "Personalizează acum"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Noutăți în Plane"
+      "title": "Noutăți în Projia"
     },
     "quick_tutorial": {
       "title": "Tutorial rapid"

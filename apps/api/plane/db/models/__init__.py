@@ -106,9 +106,12 @@ from .workspace import (
     WorkspaceUserLink,
     WorkspaceHomePreference,
     WorkspaceUserPreference,
+    Team,
 )
 
 from .favorite import UserFavorite
+
+from .team import WorkspaceRole, TeamMember
 
 from .issue_type import IssueType
 

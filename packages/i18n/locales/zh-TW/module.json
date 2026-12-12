@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {模組} other {模組}}",
+    "no_module": "無模組",
+    "select": "新增模組",
+    "details_drawer": {
+      "progress": {
+        "done": "已完成 {completed}/{scope, plural, one {# 個工作事項} other {# 個工作事項}}",
+        "points_done": "已完成 {completed}/{scope, plural, one {# 點} other {# 點}}",
+        "empty": "將工作事項加入模組以追蹤進度。"
+      }
+    },
+    "hierarchy": {
+      "level": "層級",
+      "parent": "父模組",
+      "no_parent": "無父模組",
+      "add_child": "新增子模組",
+      "hidden": "已隱藏的層級",
+      "hidden_banner": "此模組的層級已在專案中關閉。其資料會保留。",
+      "levels": {
+        "epic": "史詩",
+        "story": "故事",
+        "feature": "功能"
+      },
+      "inherited": "繼承自上層項目：{modules}",
+      "sub_modules": "子模組",
+      "show_descendants": "顯示子項目",
+      "tree": {
+        "title": "樹狀",
+        "load_failed": "無法載入工作項目。",
+        "more_items": "更多工作項目請在模組頁面查看。",
+        "hidden_modules": "隱藏的模組"
+      }
+    }
+  }
+}

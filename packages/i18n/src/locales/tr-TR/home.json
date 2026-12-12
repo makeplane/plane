@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "Ana sayfa bölümleri",
+      "at_a_glance": "Genel Bakış",
+      "my_issues": "İşlerim"
+    },
+    "project_report": {
+      "title": "Proje raporları",
+      "attribute": "Öznitelik",
+      "status": "Proje durumu",
+      "work_items_done": "{total} iş öğesinden {done} tanesi tamamlandı",
+      "value_done": "{total} değerden {done} tanesi tamamlandı",
+      "value_unavailable": "Bu öznitelik için değer yok, bu yüzden ilerleme iş öğelerine göre hesaplanır.",
+      "modules_by_level": "Seviyeye göre modüller",
+      "level": {
+        "epic": "Epik",
+        "story": "Hikâye",
+        "feature": "Özellik"
+      },
+      "no_modules": "Bu seviyede modül yok.",
+      "no_attributes": "Bu projenin henüz öznitelikleri yok.",
+      "widgets": {
+        "progress": "İlerleme",
+        "progress_hint": "Projenin modüllerinin tamamlanan payı",
+        "work_items": "İş öğeleri",
+        "work_items_hint": "Bağlı olanların tamamı içinden tamamlanan",
+        "value": "Değer",
+        "no_value": "Değer yok",
+        "modules": "Modüller",
+        "modules_hint": "{count} tamamlandı"
+      },
+      "chart": {
+        "status_title": "Modül durumu",
+        "level_title": "Seviyeye göre ilerleme",
+        "modules_count": "Modüller: {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "Hızlı başlangıç rehberiniz",
       "not_right_now": "Şimdi değil",
       "create_project": {
         "title": "Proje oluştur",
-        "description": "Çoğu şey Plane'de bir projeyle başlar.",
+        "description": "Çoğu şey Projia'da bir projeyle başlar.",
         "cta": "Başla"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "Yapılandır"
       },
       "personalize_account": {
-        "title": "Plane'yi kendinize özelleştirin.",
+        "title": "Projia'yı kendinize özelleştirin.",
         "description": "Resminizi, renklerinizi ve daha fazlasını seçin.",
         "cta": "Kişiselleştir"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Plane'de Yenilikler"
+      "title": "Projia'da Yenilikler"
     },
     "quick_tutorial": {
       "title": "Hızlı eğitim"

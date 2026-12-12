@@ -3,7 +3,7 @@
     "label": "Paramètres de l’espace de travail",
     "page_label": "{workspace} - Paramètres généraux",
     "key_created": "Clé créée",
-    "copy_key": "Copiez et sauvegardez cette clé secrète dans Plane Pages. Vous ne pourrez plus voir cette clé après avoir cliqué sur Fermer. Un fichier CSV contenant la clé a été téléchargé.",
+    "copy_key": "Copiez et sauvegardez cette clé secrète dans Projia Pages. Vous ne pourrez plus voir cette clé après avoir cliqué sur Fermer. Un fichier CSV contenant la clé a été téléchargé.",
     "token_copied": "Jeton copié dans le presse-papiers.",
     "settings": {
       "general": {
@@ -74,6 +74,7 @@
           "not_set": "Non défini",
           "modal_title": "Taux horaire de {name}",
           "modal_description": "Le temps saisi est valorisé au taux en vigueur le jour de la saisie.",
+          "modal_description_multi": "Un membre peut avoir un tarif dans chaque devise. Le temps saisi est valorisé au tarif dans la devise du projet en vigueur le jour de la saisie.",
           "amount": "Montant par heure",
           "currency": "Devise",
           "effective_from": "Applicable à partir du",
@@ -183,7 +184,7 @@
         "generating": "Génération",
         "delete": {
           "title": "Supprimer le jeton API",
-          "description": "Toute application utilisant ce jeton n’aura plus accès aux données de Plane. Cette action ne peut pas être annulée.",
+          "description": "Toute application utilisant ce jeton n’aura plus accès aux données de Projia. Cette action ne peut pas être annulée.",
           "success": {
             "title": "Succès !",
             "message": "Le jeton API a été supprimé avec succès"
@@ -204,7 +205,7 @@
         "title": "Intégrations",
         "heading": "Intégrations",
         "description": "Connectez-vous avec des outils et services populaires pour synchroniser votre travail dans tout votre écosystème.",
-        "page_title": "Travaillez avec vos données Plane dans les applications disponibles ou dans les vôtres.",
+        "page_title": "Travaillez avec vos données Projia dans les applications disponibles ou dans les vôtres.",
         "page_description": "Affichez toutes les intégrations utilisées par cet espace de travail ou par vous."
       },
       "imports": {
@@ -286,7 +287,7 @@
       "project_states": {
         "title": "États du projet",
         "heading": "Consultez la vue d’ensemble de la progression pour tous les projets.",
-        "description": "Les États de projet sont une fonctionnalité exclusive à Plane pour suivre la progression de tous vos projets par n’importe quelle propriété de projet.",
+        "description": "Les États de projet sont une fonctionnalité exclusive à Projia pour suivre la progression de tous vos projets par n’importe quelle propriété de projet.",
         "go_to_settings": "Aller aux paramètres"
       },
       "projects": {
@@ -331,14 +332,14 @@
         "install": "Installer",
         "installed": "Installé",
         "configure": "Configurer",
-        "app_available": "Vous avez rendu cette application disponible pour une utilisation avec un espace de travail Plane",
+        "app_available": "Vous avez rendu cette application disponible pour une utilisation avec un espace de travail Projia",
         "app_credentials_regenrated": {
           "title": "Les identifiants de l'application ont été régénérés avec succès",
           "description": "Remplacez le secret client partout où il est utilisé. L'ancien secret n'est plus valide."
         },
         "app_created": {
           "title": "Application créée avec succès",
-          "description": "Utilisez les identifiants pour installer l'application dans un espace de travail Plane"
+          "description": "Utilisez les identifiants pour installer l'application dans un espace de travail Projia"
         },
         "installed_apps": "Applications installées",
         "all_apps": "Toutes les applications",
@@ -379,10 +380,10 @@
         },
         "redirect_uris": {
           "label": "URI de redirection (séparés par des espaces)",
-          "description": "Les utilisateurs seront redirigés vers ce chemin après s'être authentifiés avec Plane.",
+          "description": "Les utilisateurs seront redirigés vers ce chemin après s'être authentifiés avec Projia.",
           "placeholder": "https://example.com https://example.com/"
         },
-        "app_available_description": "Connectez un espace de travail Plane pour commencer à l'utiliser",
+        "app_available_description": "Connectez un espace de travail Projia pour commencer à l'utiliser",
         "client_id_and_secret": "ID Client et Secret",
         "client_id_and_secret_description": "Copiez et sauvegardez cette clé secrète. Vous ne pourrez plus voir cette clé après avoir cliqué sur Fermer.",
         "client_id_and_secret_download": "Vous pouvez télécharger un CSV avec la clé ici.",
@@ -431,12 +432,12 @@
         "workspace_permissions": "Permissions de l'espace de travail",
         "workspace_permissions_description": "Les permissions de l'espace de travail sont utilisées pour accorder l'accès à l'espace de travail.",
         "with_the_permissions": "avec les permissions",
-        "app_consent_title": "{app} demande l'accès à votre espace de travail et profil Plane.",
+        "app_consent_title": "{app} demande l'accès à votre espace de travail et profil Projia.",
         "choose_workspace_to_connect_app_with": "Choisissez un espace de travail auquel connecter l'application",
         "app_consent_workspace_permissions_title": "{app} souhaite",
         "app_consent_user_permissions_title": "{app} peut également demander la permission d'un utilisateur pour les ressources suivantes. Ces permissions seront demandées et autorisées uniquement par un utilisateur.",
         "app_consent_accept_title": "En acceptant, vous",
-        "app_consent_accept_1": "Accordez à l'application l'accès à vos données Plane partout où vous pouvez utiliser l'application dans ou en dehors de Plane",
+        "app_consent_accept_1": "Accordez à l'application l'accès à vos données Projia partout où vous pouvez utiliser l'application dans ou en dehors de Projia",
         "app_consent_accept_2": "Acceptez la politique de confidentialité et les conditions d'utilisation de {app}",
         "accepting": "Acceptation en cours...",
         "accept": "Accepter",
@@ -478,7 +479,7 @@
         "upload_and_save": "Télécharger et enregistrer",
         "app_consent_no_access_title": "Demande d’installation",
         "app_consent_no_access_description": "Cette application ne peut être installée qu'après qu'un administrateur de l'espace de travail l'ait installée. Contactez l'administrateur de votre espace de travail pour continuer.",
-        "app_consent_unapproved_title": "Cette application n’a pas encore été examinée ni approuvée par Plane.",
+        "app_consent_unapproved_title": "Cette application n’a pas encore été examinée ni approuvée par Projia.",
         "app_consent_unapproved_description": "Assurez-vous de faire confiance à cette application avant de la connecter à votre espace de travail.",
         "go_to_app": "Aller à l’application",
         "enable_app_mentions": "Activer les mentions de l'application",
@@ -503,12 +504,12 @@
         }
       },
       "plane-intelligence": {
-        "title": "Plane AI",
-        "heading": "Plane AI",
+        "title": "Projia AI",
+        "heading": "Projia AI",
         "description": "Voir votre travail devenir plus intelligent et plus rapide avec l'IA qui est connectée de manière native à votre travail et à votre base de connaissances."
       },
       "runners": {
-        "title": "Plane Runner",
+        "title": "Projia Runner",
         "heading": "Scripts",
         "new_script": "Nouveau script",
         "description": "Automatisez vos flux de travail avec des scripts personnalisés et des règles d’automatisation."
@@ -517,7 +518,7 @@
     "empty_state": {
       "api_tokens": {
         "title": "Aucun jeton API créé",
-        "description": "Les API Plane peuvent être utilisées pour intégrer vos données dans Plane avec n’importe quel système externe. Créez un jeton pour commencer."
+        "description": "Les API Projia peuvent être utilisées pour intégrer vos données dans Projia avec n’importe quel système externe. Créez un jeton pour commencer."
       },
       "webhooks": {
         "title": "Aucun webhook ajouté",

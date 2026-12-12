@@ -1,0 +1,199 @@
+{
+  "power_k": {
+    "actions_commands": {
+      "bulk_delete_work_items": "حذف گروهی آیتم‌های کار"
+    },
+    "contextual_actions": {
+      "work_item": {
+        "title": "اقدامات آیتم کار",
+        "indicator": "آیتم کار",
+        "change_state": "تغییر وضعیت",
+        "change_priority": "تغییر اولویت",
+        "change_assignees": "واگذاری به",
+        "assign_to_me": "واگذاری به من",
+        "unassign_from_me": "لغو واگذاری از من",
+        "change_estimate": "تغییر تخمین",
+        "add_to_cycle": "افزودن به چرخه",
+        "add_to_modules": "افزودن به ماژول‌ها",
+        "add_labels": "افزودن برچسب‌ها",
+        "subscribe": "اشتراک در اعلان‌ها",
+        "unsubscribe": "لغو اشتراک از اعلان‌ها",
+        "delete": "حذف",
+        "copy_id": "کپی شناسه",
+        "copy_id_toast_success": "شناسه‌ی آیتم کار در کلیپ‌بورد کپی شد.",
+        "copy_id_toast_error": "هنگام کپی شناسه‌ی آیتم کار در کلیپ‌بورد خطایی رخ داد.",
+        "copy_title": "کپی عنوان",
+        "copy_title_toast_success": "عنوان آیتم کار در کلیپ‌بورد کپی شد.",
+        "copy_title_toast_error": "هنگام کپی عنوان آیتم کار در کلیپ‌بورد خطایی رخ داد.",
+        "copy_url": "کپی نشانی",
+        "copy_url_toast_success": "نشانی آیتم کار در کلیپ‌بورد کپی شد.",
+        "copy_url_toast_error": "هنگام کپی نشانی آیتم کار در کلیپ‌بورد خطایی رخ داد."
+      },
+      "cycle": {
+        "title": "اقدامات چرخه",
+        "indicator": "چرخه",
+        "add_to_favorites": "افزودن به علاقه‌مندی‌ها",
+        "remove_from_favorites": "حذف از علاقه‌مندی‌ها",
+        "copy_url": "کپی نشانی",
+        "copy_url_toast_success": "نشانی چرخه در کلیپ‌بورد کپی شد.",
+        "copy_url_toast_error": "هنگام کپی نشانی چرخه در کلیپ‌بورد خطایی رخ داد."
+      },
+      "module": {
+        "title": "اقدامات ماژول",
+        "indicator": "ماژول",
+        "add_remove_members": "افزودن/حذف اعضا",
+        "change_status": "تغییر وضعیت",
+        "add_to_favorites": "افزودن به علاقه‌مندی‌ها",
+        "remove_from_favorites": "حذف از علاقه‌مندی‌ها",
+        "copy_url": "کپی نشانی",
+        "copy_url_toast_success": "نشانی ماژول در کلیپ‌بورد کپی شد.",
+        "copy_url_toast_error": "هنگام کپی نشانی ماژول در کلیپ‌بورد خطایی رخ داد."
+      },
+      "page": {
+        "title": "اقدامات صفحه",
+        "indicator": "صفحه",
+        "lock": "قفل کردن",
+        "unlock": "باز کردن قفل",
+        "make_private": "خصوصی کردن",
+        "make_public": "عمومی کردن",
+        "archive": "بایگانی",
+        "restore": "بازیابی",
+        "add_to_favorites": "افزودن به علاقه‌مندی‌ها",
+        "remove_from_favorites": "حذف از علاقه‌مندی‌ها",
+        "copy_url": "کپی نشانی",
+        "copy_url_toast_success": "نشانی صفحه در کلیپ‌بورد کپی شد.",
+        "copy_url_toast_error": "هنگام کپی نشانی صفحه در کلیپ‌بورد خطایی رخ داد."
+      }
+    },
+    "creation_actions": {
+      "create_work_item": "آیتم کار جدید",
+      "create_page": "صفحه‌ی جدید",
+      "create_view": "نمای جدید",
+      "create_cycle": "چرخه‌ی جدید",
+      "create_module": "ماژول جدید",
+      "create_project": "پروژه‌ی جدید",
+      "create_workspace": "فضای کاری جدید",
+      "create_project_automation": "اتوماسیون جدید"
+    },
+    "navigation_actions": {
+      "open_workspace": "باز کردن یک فضای کاری",
+      "nav_home": "رفتن به خانه",
+      "nav_inbox": "رفتن به صندوق ورودی",
+      "nav_your_work": "رفتن به کارهای شما",
+      "nav_account_settings": "رفتن به تنظیمات حساب",
+      "open_project": "باز کردن یک پروژه",
+      "nav_projects_list": "رفتن به فهرست پروژه‌ها",
+      "nav_all_workspace_work_items": "رفتن به همه‌ی آیتم‌های کار",
+      "nav_assigned_workspace_work_items": "رفتن به آیتم‌های کار واگذارشده",
+      "nav_created_workspace_work_items": "رفتن به آیتم‌های کار ایجادشده",
+      "nav_subscribed_workspace_work_items": "رفتن به آیتم‌های کار موردِ اشتراک",
+      "nav_workspace_analytics": "رفتن به تحلیل‌های فضای کاری",
+      "nav_workspace_drafts": "رفتن به پیش‌نویس‌های فضای کاری",
+      "nav_workspace_archives": "رفتن به بایگانی فضای کاری",
+      "open_workspace_setting": "باز کردن یک تنظیم فضای کاری",
+      "nav_workspace_settings": "رفتن به تنظیمات فضای کاری",
+      "nav_project_work_items": "رفتن به آیتم‌های کار",
+      "open_project_cycle": "باز کردن یک چرخه",
+      "nav_project_cycles": "رفتن به چرخه‌ها",
+      "open_project_module": "باز کردن یک ماژول",
+      "nav_project_modules": "رفتن به ماژول‌ها",
+      "open_project_view": "باز کردن یک نمای پروژه",
+      "nav_project_views": "رفتن به نماهای پروژه",
+      "nav_project_pages": "رفتن به صفحه‌ها",
+      "nav_project_intake": "رفتن به Intake",
+      "nav_project_archives": "رفتن به بایگانی پروژه",
+      "open_project_setting": "باز کردن یک تنظیم پروژه",
+      "nav_project_settings": "رفتن به تنظیمات پروژه",
+      "nav_workspace_active_cycle": "رفتن به همه‌ی چرخه‌های فعال",
+      "nav_project_overview": "رفتن به نمای کلی پروژه"
+    },
+    "account_actions": {
+      "sign_out": "خروج از حساب",
+      "workspace_invites": "دعوت‌های فضای کاری"
+    },
+    "miscellaneous_actions": {
+      "toggle_app_sidebar": "نمایش/پنهان کردن نوار کناری برنامه",
+      "copy_current_page_url": "کپی نشانی صفحه‌ی فعلی",
+      "copy_current_page_url_toast_success": "نشانی صفحه‌ی فعلی در کلیپ‌بورد کپی شد.",
+      "copy_current_page_url_toast_error": "هنگام کپی نشانی صفحه‌ی فعلی در کلیپ‌بورد خطایی رخ داد.",
+      "focus_top_nav_search": "تمرکز روی ورودی جستجو"
+    },
+    "preferences_actions": {
+      "update_theme": "تغییر تم رابط",
+      "update_timezone": "تغییر منطقه‌ی زمانی",
+      "update_start_of_week": "تغییر اولین روز هفته",
+      "update_calendar_system": "تغییر سیستم تقویم",
+      "update_language": "تغییر زبان رابط",
+      "toast": {
+        "theme": {
+          "success": "تم با موفقیت به‌روزرسانی شد.",
+          "error": "به‌روزرسانی تم ناموفق بود. لطفاً دوباره تلاش کنید."
+        },
+        "timezone": {
+          "success": "منطقه‌ی زمانی با موفقیت به‌روزرسانی شد.",
+          "error": "به‌روزرسانی منطقه‌ی زمانی ناموفق بود. لطفاً دوباره تلاش کنید."
+        },
+        "generic": {
+          "success": "ترجیحات با موفقیت به‌روزرسانی شد.",
+          "error": "به‌روزرسانی ترجیحات ناموفق بود. لطفاً دوباره تلاش کنید."
+        }
+      }
+    },
+    "help_actions": {
+      "open_keyboard_shortcuts": "باز کردن میانبرهای صفحه‌کلید",
+      "open_plane_documentation": "باز کردن مستندات Projia",
+      "join_forum": "به انجمن ما بپیوندید",
+      "report_bug": "گزارش یک باگ",
+      "chat_with_us": "با ما گفتگو کنید"
+    },
+    "page_placeholders": {
+      "default": "یک فرمان تایپ کنید یا جستجو کنید",
+      "open_workspace": "باز کردن یک فضای کاری",
+      "open_project": "باز کردن یک پروژه",
+      "open_workspace_setting": "باز کردن یک تنظیم فضای کاری",
+      "open_project_cycle": "باز کردن یک چرخه",
+      "open_project_module": "باز کردن یک ماژول",
+      "open_project_view": "باز کردن یک نمای پروژه",
+      "open_project_setting": "باز کردن یک تنظیم پروژه",
+      "update_work_item_state": "تغییر وضعیت",
+      "update_work_item_priority": "تغییر اولویت",
+      "update_work_item_assignee": "واگذاری به",
+      "update_work_item_estimate": "تغییر تخمین",
+      "update_work_item_cycle": "افزودن به چرخه",
+      "update_work_item_module": "افزودن به ماژول‌ها",
+      "update_work_item_labels": "افزودن برچسب‌ها",
+      "update_module_member": "تغییر اعضا",
+      "update_module_status": "تغییر وضعیت",
+      "update_theme": "تغییر تم",
+      "update_timezone": "تغییر منطقه‌ی زمانی",
+      "update_start_of_week": "تغییر اولین روز هفته",
+      "update_calendar_system": "تغییر سیستم تقویم",
+      "update_language": "تغییر زبان"
+    },
+    "search_menu": {
+      "no_results": "نتیجه‌ای پیدا نشد",
+      "clear_search": "پاک کردن جستجو",
+      "go_to_advanced_search": "رفتن به جستجوی پیشرفته"
+    },
+    "footer": {
+      "workspace_level": "سطح فضای کاری"
+    },
+    "shortcuts_modal": {
+      "search_placeholder": "جستجوی میانبرها",
+      "no_results": "میانبری برای \"{query}\" پیدا نشد",
+      "sequence_separator": "سپس"
+    },
+    "group_titles": {
+      "actions": "اقدامات",
+      "contextual": "زمینه‌ای",
+      "navigation": "پیمایش",
+      "create": "ایجاد",
+      "general": "عمومی",
+      "settings": "تنظیمات",
+      "account": "حساب",
+      "miscellaneous": "متفرقه",
+      "preferences": "ترجیحات",
+      "help": "راهنما"
+    }
+  }
+}

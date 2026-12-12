@@ -6,6 +6,7 @@
 
 import useSWR from "swr";
 // plane imports
+import { ESTIMATE_CURRENCIES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { TEstimateCurrency } from "@plane/types";
 import { renderFormattedPayloadDate } from "@plane/utils";
@@ -33,7 +34,15 @@ export const currentRate = (rates: TMemberHourlyRate[]) => {
   return rates.find((rate) => rate.effective_from <= today);
 };
 
-/** The names cost estimates use: a rial rate is counted in millions, like a rial cost. */
+/** The rates in force today: one per currency, or only the newest without several currencies. */
+export const currentRates = (rates: TMemberHourlyRate[], isMultiCurrency: boolean) => {
+  const groups = isMultiCurrency
+    ? ESTIMATE_CURRENCIES.map((code) => rates.filter((rate) => rate.currency === code))
+    : [rates];
+  return groups.flatMap((group) => currentRate(group) ?? []);
+};
+
+/** The names cost estimates use for the currencies. */
 export const useRateCurrencyLabel = () => {
   const { t } = useTranslation();
   return (currency: TEstimateCurrency) => t(`project_settings.estimates.currencies.${currency}`);

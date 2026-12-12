@@ -1,0 +1,34 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "pnpm@11.10.0", "--config.verify-deps-before-run=false", "--filter", "web", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "admin",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "pnpm@11.10.0",
+        "--config.verify-deps-before-run=false",
+        "--filter",
+        "admin",
+        "exec",
+        "react-router",
+        "dev",
+        "--port",
+        "3001"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "space",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "pnpm@11.10.0", "--config.verify-deps-before-run=false", "--filter", "space", "dev"],
+      "port": 3002
+    }
+  ]
+}

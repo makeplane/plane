@@ -110,6 +110,8 @@ build/
 .react-router/
 temp/
 scripts/
+# the product-name scripts at the root are part of the repo
+!/scripts/
 !packages/i18n/scripts/
 
 # i18n auto-generated types (regenerated on every build)

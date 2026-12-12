@@ -8,12 +8,11 @@ import React, { useRef } from "react";
 import { observer } from "mobx-react";
 import { useParams, usePathname, useSearchParams } from "next/navigation";
 // icons
-import { InfoOutline, TickOutline } from "@makeplane/propel/icons";
+import { InfoOutline } from "@makeplane/propel/icons";
 // ui
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { useTranslation } from "@plane/i18n";
-import { ProgressRing } from "@plane/blocks/progress";
 // components
 import { generateQueryParams } from "@plane/utils";
 import { ListItem } from "@/components/core/list";
@@ -52,8 +51,6 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
   const progress =
     progressScope > 0 ? Math.floor((Math.min(moduleDetails.completed_issues, progressScope) * 100) / progressScope) : 0;
 
-  const completedModuleCheck = moduleDetails.status === "completed";
-
   // handlers
   const openModuleOverview = (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
     e.stopPropagation();
@@ -78,20 +75,20 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
       title={moduleDetails?.name ?? ""}
       itemLink={`/${workspaceSlug?.toString()}/projects/${moduleDetails.project_id}/modules/${moduleDetails.id}`}
       onItemClick={handleItemClick}
-      prependTitleElement={
-        <ProgressRing value={progress} size={30} strokeWidth={3} aria-label={t("common.progress")}>
-          {completedModuleCheck ? (
-            progress === 100 ? (
-              <TickOutline className="h-3 w-3 text-accent-primary" />
-            ) : (
-              <span className="text-body-xs-regular text-accent-primary">{`!`}</span>
-            )
-          ) : progress === 100 ? (
-            <TickOutline className="h-3 w-3 text-accent-primary" />
-          ) : (
-            <span className="text-caption-2xs-regular text-tertiary">{`${progress}%`}</span>
-          )}
-        </ProgressRing>
+      appendTitleElement={
+        <div
+          className="flex items-center gap-2 text-tertiary"
+          role="progressbar"
+          aria-label={t("common.progress")}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+        >
+          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-2">
+            <div className="h-full bg-success-primary" style={{ width: `${progress}%` }} />
+          </div>
+          <span className="w-10 text-right text-caption-2xs-regular tabular-nums">{`${progress}%`}</span>
+        </div>
       }
       actionableItems={<ModuleListItemAction moduleId={moduleId} moduleDetails={moduleDetails} parentRef={parentRef} />}
       quickActionElement={

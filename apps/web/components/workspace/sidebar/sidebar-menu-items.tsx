@@ -6,10 +6,16 @@
 
 import React, { useMemo } from "react";
 import { observer } from "mobx-react";
+import Link from "next/link";
+import { useParams, usePathname } from "next/navigation";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
-import { MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { ListItem, ListItemLabel } from "@makeplane/propel/components/list";
+import { ListItemLink } from "@makeplane/propel/elements/list";
+import { SettingsOutline, UserPlusOutline } from "@makeplane/propel/icons";
 // plane imports
 import {
+  EUserPermissions,
+  EUserPermissionsLevel,
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS,
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS,
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS,
@@ -17,10 +23,10 @@ import {
 } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // components
-import { ListItem, ListItemLabel } from "@makeplane/propel/components/list";
-import { ListItemButton } from "@makeplane/propel/elements/list";
-// store hooks
-import { useAppTheme } from "@/hooks/store/use-app-theme";
+import { COMPANY_DASHBOARD_FLAG_CODE } from "@/components/company-dashboard/access";
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+// hooks
+import { useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
 import {
   usePersonalNavigationPreferences,
@@ -28,20 +34,92 @@ import {
 } from "@/hooks/use-navigation-preferences";
 import { SidebarItemBase } from "./sidebar-item";
 
-export const SidebarMenuItems = observer(function SidebarMenuItems() {
+type TSidebarMenuItemsProps = {
+  // Static links (Home, Inbox, Your work, ...). The Modern Home hub shows these without the Workspace group.
+  showStatic?: boolean;
+  // The collapsible Workspace group (Projects, Views, Analytics, Archives). The Modern Work Spaces hub shows only this.
+  showWorkspace?: boolean;
+  // Settings and Invite members, shown at the end of the Workspace group in the Modern Work Spaces hub.
+  showActions?: boolean;
+};
+
+/**
+ * Settings and Invite members. They used to sit on the active workspace row of the workspace switcher.
+ */
+const WorkspaceActionItems = observer(function WorkspaceActionItems() {
+  // translation
+  const { t } = useTranslation();
+  // router
+  const { workspaceSlug } = useParams();
+  const pathname = usePathname();
+  // store hooks
+  const { allowPermissions } = useUserPermissions();
+  // derived values
+  const slug = workspaceSlug?.toString() || "";
+  const isMembersPath = pathname.startsWith(`/${slug}/settings/members`);
+  const isSettingsPath = pathname.startsWith(`/${slug}/settings`) && !isMembersPath;
+  const actions = [
+    {
+      key: "settings",
+      label: t("settings"),
+      href: `/${slug}/settings/`,
+      icon: <SettingsOutline className="size-4 flex-shrink-0" />,
+      canShow: allowPermissions(
+        [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+        EUserPermissionsLevel.WORKSPACE,
+        slug
+      ),
+      isActive: isSettingsPath,
+    },
+    {
+      key: "invite_members",
+      label: t("project_settings.members.invite_members.title"),
+      href: `/${slug}/settings/members/`,
+      icon: <UserPlusOutline className="size-4 flex-shrink-0" />,
+      canShow: allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, slug),
+      isActive: isMembersPath,
+    },
+  ];
+
+  return (
+    <>
+      {actions
+        .filter((action) => action.canShow)
+        .map((action) => (
+          <ListItem key={action.key} density="comfortable">
+            <ListItemLink
+              href={action.href}
+              render={<Link href={action.href} />}
+              aria-current={action.isActive ? "page" : undefined}
+            >
+              {action.icon}
+              <ListItemLabel>{action.label}</ListItemLabel>
+            </ListItemLink>
+          </ListItem>
+        ))}
+    </>
+  );
+});
+
+export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSidebarMenuItemsProps) {
+  const { showStatic = true, showWorkspace = true, showActions = false } = props;
   // routers
   const { setValue: toggleWorkspaceMenu, storedValue: isWorkspaceMenuOpen } = useLocalStorage<boolean>(
     "is_workspace_menu_open",
     true
   );
 
-  // store hooks
-  const { isExtendedSidebarOpened, toggleExtendedSidebar } = useAppTheme();
   // hooks
   const { preferences: personalPreferences } = usePersonalNavigationPreferences();
   const { preferences: workspacePreferences } = useWorkspaceNavigationPreferences();
   // translation
   const { t } = useTranslation();
+  // router
+  const { workspaceSlug } = useParams();
+  const { allowed: isCompanyDashboardAllowed } = useWorkspaceFeatureAccess(
+    workspaceSlug?.toString(),
+    COMPANY_DASHBOARD_FLAG_CODE
+  );
 
   const toggleListDisclosure = (isOpen: boolean) => {
     toggleWorkspaceMenu(isOpen);
@@ -88,6 +166,11 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
     return merged;
   }, [personalPreferences]);
 
+  // the dashboard link waits for the workspace's flags
+  const pinnedWorkspaceItems = WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS.filter(
+    (item) => item.key !== "company-dashboard" || isCompanyDashboardAllowed === true
+  );
+
   const sortedNavigationItems = useMemo(
     () =>
       // oxlint-disable-next-line oxc/no-map-spread
@@ -103,44 +186,36 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
 
   return (
     <>
-      <div className="flex w-full flex-col gap-px">
-        {filteredStaticNavigationItems.map((item, _index) => (
-          // oxlint-disable-next-line react/no-array-index-key
-          <SidebarItemBase key={`static_${_index}`} item={item} />
-        ))}
-      </div>
-      <Collapsible
-        placement="sidebar"
-        open={!!isWorkspaceMenuOpen}
-        onOpenChange={toggleListDisclosure}
-        trigger={<span className="text-body-xs-semibold whitespace-nowrap text-tertiary">{t("common.workspace")}</span>}
-      >
+      {showStatic && (
         <div className="flex w-full flex-col gap-px">
-          {WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS.map((item, _index) => (
+          {filteredStaticNavigationItems.map((item, _index) => (
             // oxlint-disable-next-line react/no-array-index-key
             <SidebarItemBase key={`static_${_index}`} item={item} />
           ))}
-          {sortedNavigationItems.map((item, _index) => (
-            // oxlint-disable-next-line react/no-array-index-key
-            <SidebarItemBase key={`dynamic_${_index}`} item={item} />
-          ))}
-          <ListItem density="comfortable">
-            <ListItemButton
-              type="button"
-              onClick={() => toggleExtendedSidebar()}
-              id="extended-sidebar-toggle"
-              aria-label={t(
-                isExtendedSidebarOpened
-                  ? "aria_labels.projects_sidebar.close_extended_sidebar"
-                  : "aria_labels.projects_sidebar.open_extended_sidebar"
-              )}
-            >
-              <MoreHorizontalOutline className="size-4 flex-shrink-0" />
-              <ListItemLabel>{isExtendedSidebarOpened ? t("sidebar.hide") : t("sidebar.more")}</ListItemLabel>
-            </ListItemButton>
-          </ListItem>
         </div>
-      </Collapsible>
+      )}
+      {showWorkspace && (
+        <Collapsible
+          placement="sidebar"
+          open={!!isWorkspaceMenuOpen}
+          onOpenChange={toggleListDisclosure}
+          trigger={
+            <span className="text-body-xs-semibold whitespace-nowrap text-tertiary">{t("common.workspace")}</span>
+          }
+        >
+          <div className="flex w-full flex-col gap-px">
+            {pinnedWorkspaceItems.map((item, _index) => (
+              // oxlint-disable-next-line react/no-array-index-key
+              <SidebarItemBase key={`static_${_index}`} item={item} />
+            ))}
+            {sortedNavigationItems.map((item, _index) => (
+              // oxlint-disable-next-line react/no-array-index-key
+              <SidebarItemBase key={`dynamic_${_index}`} item={item} />
+            ))}
+            {showActions && <WorkspaceActionItems />}
+          </div>
+        </Collapsible>
+      )}
     </>
   );
 });

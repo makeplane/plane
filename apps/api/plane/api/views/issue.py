@@ -94,6 +94,7 @@ from .base import BaseAPIView
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
+from plane.utils.issue_blocking import blocking_relation_rejection
 from plane.billing.services.entitlements import task_blocking_rejection
 from plane.bgtasks.webhook_task import model_activity
 from plane.app.permissions import ROLE
@@ -165,6 +166,7 @@ from plane.utils.openapi import (
     WORKSPACE_NOT_FOUND_RESPONSE,
 )
 from plane.bgtasks.work_item_link_task import crawl_work_item_link_title
+from plane.utils.project_roles import require_delete_rights
 
 
 def user_has_issue_permission(user_id, project_id, issue=None, allowed_roles=None, allow_creator=True):
@@ -396,9 +398,9 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
             return Response(
                 {
                     "pql": (
-                        "PQL and structured filters are not supported on this Plane edition. "
+                        "PQL and structured filters are not supported on this Projia edition. "
                         "Remove the pql/filters parameter and filter results client-side, or use "
-                        "a Plane edition that supports work item query filtering."
+                        "a Projia edition that supports work item query filtering."
                     ),
                     "unsupported_parameters": unsupported_filters,
                 },
@@ -932,19 +934,7 @@ class IssueDetailAPIEndpoint(BaseAPIView):
         Only admins or the item creator can perform this action.
         """
         issue = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
-        if issue.created_by_id != request.user.id and (
-            not ProjectMember.objects.filter(
-                workspace__slug=slug,
-                member=request.user,
-                role=20,
-                project_id=project_id,
-                is_active=True,
-            ).exists()
-        ):
-            return Response(
-                {"error": "Only admin or creator can delete the work item"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        require_delete_rights(request.user, issue.project, issue)
         current_instance = json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder)
         issue.delete()
         issue_activity.delay(
@@ -2761,6 +2751,10 @@ class IssueRelationListCreateAPIEndpoint(BaseAPIView):
                 pk__in=issues,
             ).values_list("id", flat=True)
         )
+
+        rejection = blocking_relation_rejection(issue_id, issues, relation_type)
+        if rejection is not None:
+            return Response(rejection, status=status.HTTP_400_BAD_REQUEST)
 
         IssueRelation.objects.bulk_create(
             [

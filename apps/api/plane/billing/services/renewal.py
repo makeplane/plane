@@ -337,7 +337,7 @@ def _dispatch_channel_notifications(
         return
 
     workspace = subscription.workspace
-    workspace_name = workspace.name if workspace else "Plane"
+    workspace_name = workspace.name if workspace else "Projia"
     plan_name = subscription.plan.name
 
     users = list(User.objects.filter(id__in=recipients))

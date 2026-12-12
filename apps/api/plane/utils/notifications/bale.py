@@ -235,7 +235,7 @@ def build_payload(chat_id: str, message: ChannelMessage) -> Dict[str, Any]:
 
 def build_inline_keyboard(url: str) -> Dict[str, Any]:
     """Build a reply markup with a single link button to the entity"""
-    return {"inline_keyboard": [[{"text": "Open in Plane", "url": url}]]}
+    return {"inline_keyboard": [[{"text": "Open in Projia", "url": url}]]}
 
 
 def request(url: str, data: Optional[Dict[str, Any]] = None, method: str = "POST") -> Dict[str, Any]:

@@ -9,6 +9,7 @@ from rest_framework import serializers
 from plane.db.models import Estimate, EstimatePoint
 from plane.db.models.estimate import EstimateType
 from plane.utils.estimate_types import validate_estimate_type, validate_time_unit
+from plane.utils.project_currency import record_attribute_currency
 from .base import BaseSerializer
 
 
@@ -34,7 +35,14 @@ class EstimateSerializer(BaseSerializer):
     def create(self, validated_data):
         validated_data["workspace"] = self.context["workspace"]
         validated_data["project"] = self.context["project"]
-        return super().create(validated_data)
+        estimate = super().create(validated_data)
+        record_attribute_currency(estimate)
+        return estimate
+
+    def update(self, instance, validated_data):
+        estimate = super().update(instance, validated_data)
+        record_attribute_currency(estimate)
+        return estimate
 
 
 class EstimatePointSerializer(BaseSerializer):

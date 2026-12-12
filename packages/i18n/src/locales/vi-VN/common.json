@@ -233,6 +233,7 @@
   "time_tracking_description": "Ghi lại thời gian dành cho các mục công việc và dự án.",
   "work_management_description": "Quản lý công việc và dự án của bạn một cách dễ dàng.",
   "documentation": "Tài liệu",
+  "source_code": "Mã nguồn",
   "message_support": "Liên hệ hỗ trợ",
   "contact_sales": "Liên hệ bộ phận bán hàng",
   "hyper_mode": "Chế độ siêu tốc",
@@ -247,7 +248,7 @@
   "full_changelog": "Nhật ký thay đổi đầy đủ",
   "support": "Hỗ trợ",
   "forum": "Forum",
-  "powered_by_plane_pages": "Được hỗ trợ bởi Plane Pages",
+  "powered_by_plane_pages": "Được hỗ trợ bởi Projia Pages",
   "please_select_at_least_one_invitation": "Vui lòng chọn ít nhất một lời mời.",
   "please_select_at_least_one_invitation_description": "Vui lòng chọn ít nhất một lời mời để tham gia không gian làm việc.",
   "we_see_that_someone_has_invited_you_to_join_a_workspace": "Chúng tôi thấy có người đã mời bạn tham gia không gian làm việc",
@@ -809,6 +810,10 @@
       "title": "Thành viên",
       "description": "Có thể đọc, viết, chỉnh sửa và xóa thực thể trong dự án, chu kỳ và mô-đun"
     },
+    "manager": {
+      "title": "Quản lý",
+      "description": "Điều hành dự án: mọi việc thành viên làm được, thêm xóa, hủy và ước lượng."
+    },
     "admin": {
       "title": "Quản trị viên",
       "description": "Tất cả quyền trong không gian làm việc đều được đặt là cho phép."
@@ -838,7 +843,7 @@
     "edited_by": "Được chỉnh sửa bởi"
   },
   "self_hosted_maintenance_message": {
-    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Plane không khởi động được. Điều này có thể do một hoặc nhiều dịch vụ Plane không khởi động được.",
+    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Projia không khởi động được. Điều này có thể do một hoặc nhiều dịch vụ Projia không khởi động được.",
     "choose_view_logs_from_setup_sh_and_docker_logs_to_be_sure": "Chọn View Logs từ setup.sh và log Docker để chắc chắn."
   },
   "customize_navigation": "Tùy chỉnh điều hướng",
@@ -850,7 +855,7 @@
   "pin": "Ghim",
   "unpin": "Bỏ ghim",
   "workspace_dashboards": "Bảng điều khiển",
-  "pi_chat": "Plane AI",
+  "pi_chat": "Projia AI",
   "in_app": "Trong ứng dụng",
   "forms": "Biểu mẫu",
   "milestones": "Cột mốc",

@@ -40,6 +40,12 @@
         "title": "Pozvať členov",
         "sub_heading": "Pozvite členov do projektu.",
         "select_co_worker": "Vybrať spolupracovníka"
+      },
+      "rate_required": {
+        "message": "Títo členovia nemajú hodinovú sadzbu v mene {currency}. Zadajte ju alebo označte, že nie je potrebná.",
+        "amount": "Suma za hodinu ({currency})",
+        "exempt": "Sadzba príjmu nie je potrebná",
+        "admin_only": "Sadzby môže zadávať iba správca pracovného priestoru. Označte člena alebo požiadajte správcu, aby najprv zadal sadzbu."
       }
     },
     "states": {
@@ -60,6 +66,15 @@
       "toast": {
         "error": "Chyba pri aktualizácii štítka"
       }
+    },
+    "currency": {
+      "label": "Mena",
+      "description": "Atribúty nákladov, vynaložené náklady a reporty tohto projektu sa počítajú v tejto mene.",
+      "save": "Uložiť menu",
+      "saved": "Mena projektu bola zmenená.",
+      "save_failed": "Menu projektu sa nepodarilo zmeniť.",
+      "relabel_warning": "Sumy sa neprepočítavajú. Čísla zostávajú rovnaké a čítajú sa v novej mene.",
+      "fixed_for_attribute": "Počíta sa v mene projektu: {currency}."
     },
     "estimates": {
       "heading": "Odhady",
@@ -187,7 +202,7 @@
       "current": "Aktuálny systém odhadov",
       "select": "Vyberte systém odhadov",
       "currencies": {
-        "IRR": "Milión rialov",
+        "IRR": "Rial",
         "USD": "Americký dolár",
         "EUR": "Euro",
         "CNY": "Jüan",
@@ -199,7 +214,8 @@
         "day": "Dni",
         "week": "Týždne",
         "month": "Mesiace"
-      }
+      },
+      "sidebar_label": "Atribúty"
     },
     "automations": {
       "label": "Automatizácie",
@@ -207,18 +223,18 @@
       "description": "Nakonfigurujte automatizované akcie na zefektívnenie riadenia projektu a zníženie manuálnej práce.",
       "auto-archive": {
         "title": "Automaticky archivovať uzavreté položky",
-        "description": "Plane bude archivovať dokončené alebo zrušené položky.",
+        "description": "Projia bude archivovať dokončené alebo zrušené položky.",
         "duration": "Archivovať položky uzavreté dlhšie ako"
       },
       "auto-close": {
         "title": "Automaticky uzatvárať položky",
-        "description": "Plane uzavrie neaktívne položky.",
+        "description": "Projia uzavrie neaktívne položky.",
         "duration": "Uzatvoriť položky neaktívne dlhšie ako",
         "auto_close_status": "Stav pre automatické uzatvorenie"
       },
       "auto-remind": {
         "title": "Automatické upozornenia",
-        "description": "Plane automaticky bude poslať upozornenia cez email a notifikácie v aplikácii, aby vaša ekipa zostala na ceste s termínmi.",
+        "description": "Projia automaticky bude poslať upozornenia cez email a notifikácie v aplikácii, aby vaša ekipa zostala na ceste s termínmi.",
         "duration": "Poslať upozornenie pred"
       }
     },
@@ -408,7 +424,7 @@
         },
         "email": {
           "title": "E-mail",
-          "description": "Zhromažďujte nové pracovné položky od každého, kto pošle e-mail na Plane e-mailovú adresu.",
+          "description": "Zhromažďujte nové pracovné položky od každého, kto pošle e-mail na Projia e-mailovú adresu.",
           "fieldName": "ID e-mailu"
         },
         "form": {

@@ -46,10 +46,10 @@ export function useTranslation(): TTranslationStore {
     (lng: TLanguage) => {
       void (async () => {
         try {
+          // <html lang/dir> is set by the languageChanged listener in instance.ts.
           await i18n.changeLanguage(lng);
           if (typeof window === "undefined") return;
           localStorage.setItem(LANGUAGE_STORAGE_KEY, lng);
-          document.documentElement.lang = lng;
         } catch (err) {
           console.error("Failed to change language:", err);
         }

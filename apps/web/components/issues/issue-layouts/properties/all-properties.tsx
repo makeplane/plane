@@ -34,6 +34,8 @@ import {
   WorkItemPropertiesList,
   WorkItemPropertyCountChip,
 } from "@plane/blocks/work-item-properties";
+import { IconPill } from "@makeplane/propel/elements/pill";
+import { ProgressRing } from "@plane/blocks/progress";
 import { ISSUE_PRIORITIES } from "@plane/constants";
 import type { TIssue, IIssueDisplayProperties, TIssuePriorities } from "@plane/types";
 // ui
@@ -45,6 +47,7 @@ import {
   getIssueDueDateClassName,
 } from "@plane/utils";
 // components
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
 import { CycleSelect } from "@/components/dropdowns/cycle/cycle-select";
 import { EstimateSelect, getEstimatePointDisplayValue } from "@/components/dropdowns/estimate/estimate-select";
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
@@ -61,6 +64,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { WORK_ITEM_PROGRESS_FLAG_CODE } from "@/helpers/work-item-progress";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
@@ -98,6 +102,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
     displayProperties,
     isReadOnly,
     className,
+    activeLayout,
     isEpic = false,
     overflowBudgetPx,
     isRowDragging = false,
@@ -127,6 +132,10 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   // router
   const router = useAppRouter();
   const { workspaceSlug, projectId } = useParams();
+  const { allowed: progressAllowed } = useWorkspaceFeatureAccess(
+    workspaceSlug?.toString(),
+    WORK_ITEM_PROGRESS_FLAG_CODE
+  );
 
   // derived values
   const stateDetails = getStateById(issue.state_id);
@@ -677,6 +686,30 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
             showTooltip={false}
           />
         ),
+      },
+    });
+  }
+
+  // progress ring: a rating for tasks only, shown while the progress flag is open to the workspace.
+  // Read-only here; the rating itself is set in the work item detail sidebar. A board card shows
+  // the ring beside its identifier instead (kanban/card-signals).
+  if (activeLayout !== "Kanban" && progressAllowed === true && !issue.parent_id) {
+    const progress = issue.progress ?? 0;
+    const progressLabel = t("issue.progress.label");
+    entries.push({
+      key: "progress",
+      hidePriority: getWorkItemPropertyHidePriority("progress"),
+      measureKey: String(progress),
+      chip: chipShell(
+        <IconPill size="sm" render={<span />}>
+          <ProgressRing value={progress} size={16} strokeWidth={3} aria-label={progressLabel} />
+        </IconPill>
+      ),
+      menuRow: {
+        icon: <ProgressRing value={progress} size={16} strokeWidth={3} aria-label={progressLabel} />,
+        label: progressLabel,
+        preview: `${progress}%`,
+        disabled: true,
       },
     });
   }

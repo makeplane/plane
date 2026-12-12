@@ -9,6 +9,7 @@ import { useMemo, useCallback } from "react";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import {
   CyclesOutline,
+  DashboardsOutline,
   IntakeOutline,
   ModuleOutline,
   PagesOutline,
@@ -17,6 +18,8 @@ import {
 } from "@makeplane/propel/icons";
 import type { EUserProjectRoles, IPartialProject } from "@plane/types";
 import type { TNavigationItem } from "@/components/navigation/tab-navigation-root";
+import { useProjectDashboardAccess } from "@/components/project/dashboard/access";
+import { projectDashboardUrl } from "@/components/project/dashboard/helpers";
 
 type UseNavigationItemsProps = {
   workspaceSlug: string;
@@ -36,10 +39,22 @@ export const useNavigationItems = ({
   project,
   allowPermissions,
 }: UseNavigationItemsProps): TNavigationItem[] => {
+  const isDashboardAllowed = useProjectDashboardAccess(workspaceSlug) === true;
+
   // Base navigation items
   const baseNavigation = useCallback(
     // oxlint-disable-next-line no-shadow
     (workspaceSlug: string, projectId: string): TNavigationItem[] => [
+      {
+        i18n_key: "project_dashboard.title",
+        key: "dashboard",
+        name: "Dashboard",
+        href: projectDashboardUrl(workspaceSlug, projectId),
+        icon: DashboardsOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+        shouldRender: isDashboardAllowed,
+        sortOrder: 0,
+      },
       {
         i18n_key: "sidebar.work_items",
         key: "work_items",
@@ -101,7 +116,7 @@ export const useNavigationItems = ({
         sortOrder: 6,
       },
     ],
-    [project]
+    [project, isDashboardAllowed]
   );
 
   // Combine, filter, and sort navigation items

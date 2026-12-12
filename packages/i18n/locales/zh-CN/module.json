@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {模块} other {模块}}",
+    "no_module": "无模块",
+    "select": "添加模块",
+    "details_drawer": {
+      "progress": {
+        "done": "已完成 {completed}/{scope, plural, one {# 个工作项} other {# 个工作项}}",
+        "points_done": "已完成 {completed}/{scope, plural, one {# 点} other {# 点}}",
+        "empty": "向模块添加工作项以跟踪进度。"
+      }
+    },
+    "hierarchy": {
+      "level": "层级",
+      "parent": "父模块",
+      "no_parent": "无父模块",
+      "add_child": "添加子模块",
+      "hidden": "已隐藏的层级",
+      "hidden_banner": "此模块的层级已在项目中关闭。其数据会保留。",
+      "levels": {
+        "epic": "史诗",
+        "story": "故事",
+        "feature": "功能"
+      },
+      "inherited": "继承自父项：{modules}",
+      "sub_modules": "子模块",
+      "show_descendants": "显示子项",
+      "tree": {
+        "title": "树形",
+        "load_failed": "无法加载工作项。",
+        "more_items": "更多工作项请在模块页面查看。",
+        "hidden_modules": "隐藏的模块"
+      }
+    }
+  }
+}

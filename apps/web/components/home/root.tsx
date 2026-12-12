@@ -4,11 +4,14 @@
  * See the LICENSE file for details.
  */
 
+import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 // plane imports
 import { ContentWrapper } from "@plane/blocks/layout";
+import { Tab, Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
+import { useTranslation } from "@plane/i18n";
 // hooks
 import { useHome } from "@/hooks/store/use-home";
 import { useUserProfile, useUser } from "@/hooks/store/user";
@@ -18,6 +21,11 @@ import { TourRoot } from "@/components/onboarding/tour/root";
 import { DashboardWidgets } from "./home-dashboard-widgets";
 import { UserGreetingsView } from "../user/user-greetings";
 import { HomePeekOverviewsRoot } from "../issues/peek-overview/peek-overviews";
+import { HomeMyIssues } from "./home-my-issues";
+import { useHomeTabsAccess } from "./home-tabs-access";
+import { HomeProjectReports } from "./home-project-reports";
+
+type THomeTab = "at_a_glance" | "my_issues";
 
 export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
   // store hooks
@@ -25,6 +33,9 @@ export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
   const { data: currentUser } = useUser();
   const { data: currentUserProfile, updateTourCompleted } = useUserProfile();
   const { fetchWidgets } = useHome();
+  const { t } = useTranslation();
+  const [activeTab, setActiveTab] = useState<THomeTab>("at_a_glance");
+  const { allowed: homeTabsAllowed } = useHomeTabsAccess(workspaceSlug?.toString());
 
   useSWR(
     workspaceSlug ? `HOME_DASHBOARD_WIDGETS_${workspaceSlug}` : null,
@@ -44,6 +55,14 @@ export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
     }
   };
 
+  const atAGlanceContent = (
+    <div className="mx-auto w-full max-w-[750px]">
+      {currentUser && <UserGreetingsView user={currentUser} />}
+      <DashboardWidgets />
+      <HomeProjectReports />
+    </div>
+  );
+
   // TODO: refactor loader implementation
   return (
     <>
@@ -55,9 +74,21 @@ export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
       <>
         <HomePeekOverviewsRoot />
         <ContentWrapper className="mx-auto scrollbar-hide gap-6 bg-surface-1 px-page-x">
-          <div className="mx-auto w-full max-w-[750px]">
-            {currentUser && <UserGreetingsView user={currentUser} />}
-            <DashboardWidgets />
+          <div className="flex w-full flex-col gap-6">
+            {homeTabsAllowed ? (
+              <Tabs variant="underline" value={activeTab} onValueChange={(value) => setActiveTab(value as THomeTab)}>
+                <TabsList aria-label={t("home.tabs.label")}>
+                  <Tab value="at_a_glance" label={t("home.tabs.at_a_glance")} />
+                  <Tab value="my_issues" label={t("home.tabs.my_issues")} />
+                </TabsList>
+                <TabsPanel value="at_a_glance">{atAGlanceContent}</TabsPanel>
+                <TabsPanel value="my_issues">
+                  <HomeMyIssues />
+                </TabsPanel>
+              </Tabs>
+            ) : (
+              atAGlanceContent
+            )}
           </div>
         </ContentWrapper>
       </>

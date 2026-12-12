@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Změnit e-mail",
+        "description": "Zadejte novou e-mailovou adresu a obdržíte ověřovací odkaz.",
+        "toasts": {
+          "success_title": "Úspěch!",
+          "success_message": "E-mail byl úspěšně aktualizován. Přihlaste se znovu."
+        },
+        "form": {
+          "email": {
+            "label": "Nový e-mail",
+            "placeholder": "Zadejte svůj e-mail",
+            "errors": {
+              "required": "E-mail je povinný",
+              "invalid": "E-mail je neplatný",
+              "exists": "E-mail již existuje. Použijte jiný.",
+              "validation_failed": "Ověření e-mailu se nezdařilo. Zkuste to znovu."
+            }
+          },
+          "code": {
+            "label": "Jedinečný kód",
+            "placeholder": "123456",
+            "helper_text": "Ověřovací kód byl odeslán na váš nový e-mail.",
+            "errors": {
+              "required": "Jedinečný kód je povinný",
+              "invalid": "Neplatný ověřovací kód. Zkuste to znovu."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Pokračovat",
+          "confirm": "Potvrdit",
+          "cancel": "Zrušit"
+        },
+        "states": {
+          "sending": "Odesílání…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Předvolby",
+      "description": "Přizpůsobte si prostředí aplikace podle toho, jak pracujete"
+    },
+    "notifications": {
+      "heading": "E-mailová oznámení",
+      "description": "Zůstaňte v obraze u pracovních položek, které odebíráte. Aktivujte toto pro zasílání oznámení.",
+      "select_default_view": "Vybrat výchozí zobrazení",
+      "compact": "Kompaktní",
+      "full": "Celá obrazovka",
+      "channels": {
+        "heading": "SMS a bota",
+        "description": "Připojte telefonní číslo nebo chatový účet a dostávejte oznámení, která jste výše zapnuli.",
+        "provider_configured": "Nastaveno administrátorem instance",
+        "provider_not_configured": "Tento kanál zatím není nastaven. Před odesláním jakékoli zprávy musí administrátor instance doplnit přihlašovací údaje poskytovatele v GodMode (nastavení instance).",
+        "sms_title": "SMS Kavenegar",
+        "sms_description": "Dostávejte aktualizace pracovních položek jako textové zprávy na své mobilní číslo prostřednictvím vyhrazené linky Kavenegar.",
+        "bale_title": "Bot Bale",
+        "bale_description": "Dostávejte aktualizace pracovních položek ve svém chatu Bale prostřednictvím firemního bota.",
+        "address_label_mobile_number": "Mobilní číslo",
+        "address_label_bale_chat_id": "ID chatu Bale nebo uživatelské jméno",
+        "address_placeholder_mobile_number": "09123456789 nebo 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 nebo @prihlasenimeno",
+        "address_helper_mobile_number": "Použijte číslo, na kterém můžete zprávy číst, v místním nebo mezinárodním formátu.",
+        "address_helper_bale_chat_id": "Pošlete zprávu svému botu Bale a zkopírujte ID chatu, nebo použijte své @prihlasenimeno",
+        "save_address": "Uložit",
+        "enable_channel": "Povolit kanál",
+        "enable_channel_description": "Zapněte nebo vypněte oznámení přes tento kanál. Při zapnutí se nejprve uloží platná adresa.",
+        "test_notification": "Odeslat testovací oznámení",
+        "test_notification_description": "Odešlete testovací zprávu přes tento kanál a ověřte, že doručování funguje.",
+        "sending_test": "Odesílání testu",
+        "saving_address": "Ukládání",
+        "last_status": "Poslední stav: {status}",
+        "last_delivered_at": "Naposledy doručeno: {date}",
+        "last_error": "Poslední chyba: {error}",
+        "verified": "Ověřeno",
+        "not_verified": "Zatím neověřeno",
+        "invalid_mobile_number": "Zadejte platné mobilní číslo, například 09123456789 nebo 989123456789",
+        "invalid_bale_chat_id": "Zadejte číselné ID chatu Bale nebo uživatelské jméno začínající na @",
+        "address_required_before_enabling": "Před povolením tohoto kanálu uložte platnou hodnotu {address_label}",
+        "address_saved_successfully": "Hodnota {address_label} byla úspěšně uložena",
+        "channel_enabled_successfully": "Kanál byl úspěšně povolen",
+        "channel_disabled_successfully": "Kanál byl úspěšně vypnut",
+        "preference_updated_successfully": "Předvolba oznámení byla úspěšně aktualizována",
+        "test_notification_sent_successfully": "Testovací oznámení bylo úspěšně odesláno",
+        "failed_to_save_address": "Adresu se nepodařilo uložit",
+        "failed_to_update_channel": "Kanál se nepodařilo aktualizovat",
+        "failed_to_update_preference": "Předvolbu oznámení se nepodařilo aktualizovat",
+        "failed_to_send_test_notification": "Testovací oznámení se nepodařilo odeslat",
+        "channels_load_failed": "Kanály oznámení se nepodařilo načíst. Zkuste to prosím znovu."
+      }
+    },
+    "security": {
+      "heading": "Zabezpečení"
+    },
+    "api_tokens": {
+      "title": "Osobní přístupové tokeny",
+      "description": "Generujte bezpečné API tokeny pro integraci vašich dat s externími systémy a aplikacemi."
+    },
+    "activity": {
+      "heading": "Aktivita",
+      "description": "Sledujte vaše nedávné akce a změny napříč všemi projekty a pracovními položkami."
+    },
+    "connections": {
+      "title": "Spojení",
+      "heading": "Spojení",
+      "description": "Spravujte nastavení spojení vašeho pracovního prostoru."
+    }
+  },
+  "profile": {
+    "label": "Profil",
+    "page_label": "Vaše práce",
+    "work": "Práce",
+    "details": {
+      "joined_on": "Připojeno dne",
+      "time_zone": "Časové pásmo"
+    },
+    "stats": {
+      "workload": "Vytížení",
+      "overview": "Přehled",
+      "created": "Vytvořené položky",
+      "assigned": "Přiřazené položky",
+      "subscribed": "Odebírané položky",
+      "state_distribution": {
+        "title": "Položky podle stavu",
+        "empty": "Vytvářejte položky pro analýzu stavů."
+      },
+      "priority_distribution": {
+        "title": "Položky podle priority",
+        "empty": "Vytvářejte položky pro analýzu priorit."
+      },
+      "recent_activity": {
+        "title": "Nedávná aktivita",
+        "empty": "Nenalezena žádná aktivita.",
+        "button": "Stáhnout dnešní aktivitu",
+        "button_loading": "Stahování"
+      }
+    },
+    "actions": {
+      "profile": "Profil",
+      "security": "Zabezpečení",
+      "activity": "Aktivita",
+      "preferences": "Předvolby",
+      "notifications": "Oznámení",
+      "api-tokens": "Osobní přístupové tokeny",
+      "connections": "Spojení"
+    },
+    "tabs": {
+      "summary": "Shrnutí",
+      "assigned": "Přiřazeno",
+      "created": "Vytvořeno",
+      "subscribed": "Odebíráno",
+      "activity": "Aktivita"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Žádná aktivita",
+        "description": "Vytvořte pracovní položku pro začátek."
+      },
+      "assigned": {
+        "title": "Žádné přiřazené pracovní položky",
+        "description": "Zde uvidíte přiřazené pracovní položky."
+      },
+      "created": {
+        "title": "Žádné vytvořené pracovní položky",
+        "description": "Zde jsou pracovní položky, které jste vytvořili."
+      },
+      "subscribed": {
+        "title": "Žádné odebírané pracovní položky",
+        "description": "Odebírejte pracovní položky, které vás zajímají, a sledujte je zde."
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "Systémové předvolby"
+      },
+      "light": {
+        "label": "Světlé"
+      },
+      "dark": {
+        "label": "Tmavé"
+      },
+      "light_contrast": {
+        "label": "Světlý vysoký kontrast"
+      },
+      "dark_contrast": {
+        "label": "Tmavý vysoký kontrast"
+      },
+      "custom": {
+        "label": "Vlastní téma"
+      }
+    }
+  }
+}

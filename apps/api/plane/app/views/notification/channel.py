@@ -235,7 +235,7 @@ class NotificationChannelTestEndpoint(NotificationChannelBaseEndpoint):
             request.user,
             ChannelMessage(
                 text=TEST_MESSAGE_TEMPLATE.format(
-                    app_name="Plane", channel_label=CHANNEL_LABELS[provider.channel]
+                    app_name="Projia", channel_label=CHANNEL_LABELS[provider.channel]
                 )
             ),
         )

@@ -123,7 +123,13 @@
       "blocked_by": {
         "error": {
           "title": "Cambio di stato bloccato",
-          "message": "Questo work item è bloccato da {blockers}. Completa i work item che lo bloccano prima di spostarlo in corso."
+          "message": "Questo work item è bloccato da {blockers}. Completa o annulla i work item che lo bloccano prima di avviarlo o concluderlo."
+        }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Non consentito",
+          "message": "Solo un manager del progetto o un amministratore può eliminare, annullare o stimare."
         }
       }
     },
@@ -368,7 +374,18 @@
       "no_downvotes": "Ancora nessun voto contro"
     },
     "spend_auto": "Calcolato dal tempo registrato: {amount}",
-    "spend_uncovered": "Non incluso: {hours} h di tempo registrato senza tariffa oraria in questa valuta"
+    "spend_uncovered": "Non incluso: {hours} h di tempo registrato senza tariffa oraria in questa valuta",
+    "blocked": {
+      "by": "Bloccato da",
+      "blocking": "Blocca",
+      "hidden": "un work item che non puoi aprire",
+      "errors": {
+        "title": "Relazione non aggiunta",
+        "self": "Un work item non può bloccare se stesso.",
+        "loop": "Si creerebbe un ciclo di work item che si aspettano a vicenda.",
+        "conflict": "Questi work item hanno già un'altra relazione. Rimuovila prima."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

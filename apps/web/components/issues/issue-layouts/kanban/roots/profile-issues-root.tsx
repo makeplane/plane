@@ -14,7 +14,12 @@ import { useUserPermissions } from "@/hooks/store/user";
 import { ProjectIssueQuickActions } from "../../quick-action-dropdowns";
 import { BaseKanBanRoot } from "../base-kanban-root";
 
-export const ProfileIssuesKanBanLayout = observer(function ProfileIssuesKanBanLayout() {
+type Props = {
+  /** The profile view (assigned, created, subscribed). Read from the route when not given. */
+  viewId?: string;
+};
+
+export const ProfileIssuesKanBanLayout = observer(function ProfileIssuesKanBanLayout({ viewId }: Props) {
   // router
   const { workspaceSlug, profileViewId } = useParams();
   const { allowPermissions } = useUserPermissions();
@@ -31,7 +36,7 @@ export const ProfileIssuesKanBanLayout = observer(function ProfileIssuesKanBanLa
     <BaseKanBanRoot
       QuickActions={ProjectIssueQuickActions}
       canEditPropertiesBasedOnProject={canEditPropertiesBasedOnProject}
-      viewId={profileViewId?.toString()}
+      viewId={viewId ?? profileViewId?.toString()}
     />
   );
 });

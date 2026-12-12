@@ -40,6 +40,12 @@
         "title": "Zaproś członków",
         "sub_heading": "Zaproś członków do projektu.",
         "select_co_worker": "Wybierz współpracownika"
+      },
+      "rate_required": {
+        "message": "Ci członkowie nie mają stawki godzinowej w walucie {currency}. Ustaw ją lub zaznacz, że nie jest potrzebna.",
+        "amount": "Kwota za godzinę ({currency})",
+        "exempt": "Stawka dochodu nie jest potrzebna",
+        "admin_only": "Stawki może ustawiać tylko administrator przestrzeni roboczej. Zaznacz członka lub poproś administratora o wcześniejsze ustawienie stawki."
       }
     },
     "states": {
@@ -60,6 +66,15 @@
       "toast": {
         "error": "Błąd podczas aktualizacji etykiety"
       }
+    },
+    "currency": {
+      "label": "Waluta",
+      "description": "Atrybuty kosztów, poniesione koszty i raporty tego projektu są liczone w tej walucie.",
+      "save": "Zapisz walutę",
+      "saved": "Zmieniono walutę projektu.",
+      "save_failed": "Nie udało się zmienić waluty projektu.",
+      "relabel_warning": "Kwoty nie są przeliczane. Liczby pozostają bez zmian i są odczytywane w nowej walucie.",
+      "fixed_for_attribute": "Liczone w walucie projektu: {currency}."
     },
     "estimates": {
       "heading": "Szacunki",
@@ -187,7 +202,7 @@
       "current": "Obecny system szacowania",
       "select": "Wybierz system szacowania",
       "currencies": {
-        "IRR": "Milion riali",
+        "IRR": "Rial",
         "USD": "Dolar amerykański",
         "EUR": "Euro",
         "CNY": "Juan",
@@ -199,7 +214,8 @@
         "day": "Dni",
         "week": "Tygodnie",
         "month": "Miesiące"
-      }
+      },
+      "sidebar_label": "Atrybuty"
     },
     "automations": {
       "label": "Automatyzacja",
@@ -207,18 +223,18 @@
       "description": "Skonfiguruj automatyczne akcje, aby usprawnić przepływ zarządzania projektem i zmniejszyć liczbę zadań ręcznych.",
       "auto-archive": {
         "title": "Automatyczna archiwizacja zamkniętych elementów",
-        "description": "Plane będzie automatycznie archiwizował elementy, które zostały ukończone lub anulowane.",
+        "description": "Projia będzie automatycznie archiwizował elementy, które zostały ukończone lub anulowane.",
         "duration": "Archiwizuj elementy zamknięte dłużej niż"
       },
       "auto-close": {
         "title": "Automatyczne zamykanie elementów",
-        "description": "Plane będzie automatycznie zamykał elementy, które nie zostały ukończone lub anulowane.",
+        "description": "Projia będzie automatycznie zamykał elementy, które nie zostały ukończone lub anulowane.",
         "duration": "Zamknij elementy nieaktywne dłużej niż",
         "auto_close_status": "Status automatycznego zamknięcia"
       },
       "auto-remind": {
         "title": "Automatyczne przypomnienia",
-        "description": "Plane automatycznie wysyła przypomnienia przez e-mail i powiadomienia w aplikacji, aby Twoja ekipa utrzymała się na ścieżce do terminów.",
+        "description": "Projia automatycznie wysyła przypomnienia przez e-mail i powiadomienia w aplikacji, aby Twoja ekipa utrzymała się na ścieżce do terminów.",
         "duration": "Wyślij przypomnienie przed"
       }
     },
@@ -408,7 +424,7 @@
         },
         "email": {
           "title": "E-mail",
-          "description": "Zbieraj nowe elementy pracy od każdego, kto wyśle e-mail na adres Plane.",
+          "description": "Zbieraj nowe elementy pracy od każdego, kto wyśle e-mail na adres Projia.",
           "fieldName": "ID e-mail"
         },
         "form": {

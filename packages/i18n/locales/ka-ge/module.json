@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {მოდული} other {მოდულები}}",
+    "no_module": "მოდული არ არის",
+    "select": "Add modules",
+    "details_drawer": {
+      "progress": {
+        "done": "{scope, plural, one {# სამუშაო ელემენტიდან} other {# სამუშაო ელემენტიდან}} დასრულებულია {completed}",
+        "points_done": "{scope, plural, one {# ქულიდან} other {# ქულიდან}} დასრულებულია {completed}",
+        "empty": "პროგრესის თვალყურის სადევნებლად დაამატეთ სამუშაო ელემენტები მოდულს."
+      }
+    },
+    "hierarchy": {
+      "level": "დონე",
+      "parent": "მშობელი მოდული",
+      "no_parent": "მშობლის გარეშე",
+      "add_child": "შვილობილი მოდულის დამატება",
+      "hidden": "დამალული დონე",
+      "hidden_banner": "ამ მოდულის დონე პროექტში გამორთულია. მისი მონაცემები შენახულია.",
+      "levels": {
+        "epic": "ეპიკი",
+        "story": "ისტორია",
+        "feature": "ფუნქცია"
+      },
+      "inherited": "მემკვიდრეობით მშობლისგან: {modules}",
+      "sub_modules": "ქვემოდულები",
+      "show_descendants": "ქვეელემენტების ჩვენება",
+      "tree": {
+        "title": "ხე",
+        "load_failed": "სამუშაო ელემენტები ვერ ჩაიტვირთა.",
+        "more_items": "მეტი სამუშაო ელემენტი მოდულის გვერდზეა.",
+        "hidden_modules": "დამალული მოდულები"
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "home": {
+    "tabs": {
+      "label": "Seções da página inicial",
+      "at_a_glance": "Visão geral",
+      "my_issues": "Minhas tarefas"
+    },
+    "project_report": {
+      "title": "Relatórios de projeto",
+      "attribute": "Atributo",
+      "status": "Status do projeto",
+      "work_items_done": "{done} de {total} itens de trabalho concluídos",
+      "value_done": "{done} de {total} de valor concluído",
+      "value_unavailable": "O valor não está disponível para este atributo, então o progresso conta itens de trabalho.",
+      "modules_by_level": "Módulos por nível",
+      "level": {
+        "epic": "Epic",
+        "story": "Story",
+        "feature": "Feature"
+      },
+      "no_modules": "Não há módulos neste nível.",
+      "no_attributes": "Este projeto ainda não tem atributos.",
+      "widgets": {
+        "progress": "Progresso",
+        "progress_hint": "Parcela concluída dos módulos do projeto",
+        "work_items": "Itens de trabalho",
+        "work_items_hint": "Concluídos de todos os vinculados",
+        "value": "Valor",
+        "no_value": "Sem valor",
+        "modules": "Módulos",
+        "modules_hint": "{count} concluídos"
+      },
+      "chart": {
+        "status_title": "Status dos módulos",
+        "level_title": "Progresso por nível",
+        "modules_count": "Módulos: {count}"
+      }
+    },
+    "empty": {
+      "quickstart_guide": "Seu guia de início rápido",
+      "not_right_now": "Agora não",
+      "create_project": {
+        "title": "Criar um projeto",
+        "description": "A maioria das coisas começa com um projeto no Projia.",
+        "cta": "Começar"
+      },
+      "invite_team": {
+        "title": "Convide sua equipe",
+        "description": "Construa, entregue e gerencie com colegas de trabalho.",
+        "cta": "Convidar"
+      },
+      "configure_workspace": {
+        "title": "Configure seu espaço de trabalho.",
+        "description": "Ative ou desative recursos ou vá além disso.",
+        "cta": "Configurar este espaço de trabalho"
+      },
+      "personalize_account": {
+        "title": "Personalize o Projia.",
+        "description": "Escolha sua foto, cores e muito mais.",
+        "cta": "Personalizar agora"
+      },
+      "widgets": {
+        "title": "Está quieto sem widgets, ative-os",
+        "description": "Parece que todos os seus widgets estão desativados. Ative-os\nagora para melhorar sua experiência!",
+        "primary_button": {
+          "text": "Gerenciar widgets"
+        }
+      }
+    },
+    "quick_links": {
+      "empty": "Salve links para os itens de trabalho que você gostaria de ter à mão.",
+      "add": "Adicionar link rápido",
+      "title": "Link rápido",
+      "title_plural": "Links rápidos"
+    },
+    "recents": {
+      "title": "Recentes",
+      "empty": {
+        "project": "Seus projetos recentes aparecerão aqui quando você visitar um.",
+        "page": "Suas páginas recentes aparecerão aqui quando você visitar uma.",
+        "issue": "Seus itens de trabalho recentes aparecerão aqui quando você visitar um.",
+        "default": "Você não tem nenhum item recente ainda."
+      },
+      "filters": {
+        "all": "Todos",
+        "projects": "Projetos",
+        "pages": "Páginas",
+        "issues": "Itens de trabalho"
+      }
+    },
+    "new_at_plane": {
+      "title": "Novidades no Projia"
+    },
+    "quick_tutorial": {
+      "title": "Tutorial rápido"
+    },
+    "widget": {
+      "reordered_successfully": "Widget reordenado com sucesso.",
+      "reordering_failed": "Ocorreu um erro ao reordenar o widget."
+    },
+    "manage_widgets": "Gerenciar widgets",
+    "title": "Página inicial",
+    "star_us_on_github": "Nos dê uma estrela no GitHub",
+    "business_trial_banner": {
+      "title": "Seu teste de 14 dias do plano Business está ativo!",
+      "description": "Explore todos os recursos Business. Quando estiver pronto, escolha assinar. Você não será cobrado automaticamente.",
+      "trial_ends_today": "O teste termina hoje",
+      "trial_ends_in_days": "O teste termina em {days, plural, one {# dia} other {# dias}}",
+      "start_subscription": "Iniciar assinatura",
+      "explore_business_features": "Explorar recursos Business"
+    }
+  }
+}

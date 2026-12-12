@@ -4,11 +4,11 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 // plane imports
-import { ROLE, EUserPermissions } from "@plane/constants";
+import { PROJECT_ROLE, ROLE, EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { AddOutline, ChevronDownOutline, CloseOutline } from "@makeplane/propel/icons";
@@ -30,6 +30,10 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+// local imports
+import { isRateRefusal, withRateAnswers, type TRateAnswers, type TRateRefusal } from "./rate-required/helper";
+import { RateRequiredList } from "./rate-required/list";
 
 type Props = {
   isOpen: boolean;
@@ -85,7 +89,15 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
     control,
     name: "members",
   });
+  // the server's refusal while some of the picked people have no rate in the project's currency
+  const [refusal, setRefusal] = useState<TRateRefusal | null>(null);
+  const [answers, setAnswers] = useState<TRateAnswers>({});
+  const forgetRates = () => {
+    setRefusal(null);
+    setAnswers({});
+  };
   // derived values
+  const { isRoleEnabled } = useProjectManagerAccess(workspaceSlug, projectId);
   const currentProjectRole = getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug, projectId);
   const uninvitedPeople =
     workspaceMemberIds?.filter((userId) => {
@@ -98,7 +110,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
   const onSubmit = async (formData: FormValues) => {
     if (!workspaceSlug || !projectId || isSubmitting) return;
 
-    const payload = { ...formData };
+    const payload = { members: withRateAnswers(formData.members, answers) };
 
     await bulkAddMembersToProject(workspaceSlug.toString(), projectId.toString(), payload)
       .then(() => {
@@ -109,17 +121,24 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
           type: "success",
           message: "Members added successfully.",
         });
+        forgetRates();
+        reset(defaultValues);
+        return;
       })
       .catch((error) => {
+        // the picked people stay, so their rates can be given right here
+        if (isRateRefusal(error)) return setRefusal(error);
         console.error(error);
-      })
-      .finally(() => {
+        if (typeof error?.error === "string") setToast({ title: t("error"), type: "error", message: error.error });
+        forgetRates();
         reset(defaultValues);
+        return;
       });
   };
 
   const handleClose = () => {
     onClose();
+    forgetRates();
 
     const timeout = setTimeout(() => {
       reset(defaultValues);
@@ -147,20 +166,23 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
 
   const checkCurrentOptionWorkspaceRole = (value: string) => {
     const currentMemberWorkspaceRole = getWorkspaceMemberDetails(value)?.role;
-    if (!value || !currentMemberWorkspaceRole) return ROLE;
+    if (!value || !currentMemberWorkspaceRole) return PROJECT_ROLE;
 
     const isGuestOROwner = [EUserPermissions.ADMIN, EUserPermissions.GUEST].includes(
       currentMemberWorkspaceRole as EUserPermissions
     );
 
     return Object.fromEntries(
-      Object.entries(ROLE).filter(([key]) => !isGuestOROwner || [currentMemberWorkspaceRole].includes(parseInt(key)))
+      Object.entries(PROJECT_ROLE).filter(
+        ([key]) => !isGuestOROwner || [currentMemberWorkspaceRole].includes(parseInt(key))
+      )
     );
   };
 
   const getRoleOptions = (memberId: string): TRoleOption[] =>
     Object.entries(checkCurrentOptionWorkspaceRole(memberId))
       .filter(([key]) => parseInt(key) <= (currentProjectRole ?? EUserPermissions.GUEST))
+      .filter(([key]) => isRoleEnabled || parseInt(key) !== EUserPermissions.MANAGER)
       .map(([key, label]) => ({ key: parseInt(key) as EUserPermissions, label }));
 
   const handleMemberChange = (index: number, memberId: string, onChange: (val: string) => void) => {
@@ -243,7 +265,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                                     tooltip={{ emptyContent: "Select role" }}
                                   >
                                     <span className="min-w-0 grow truncate text-left capitalize">
-                                      {value ? ROLE[value] : "Select role"}
+                                      {value ? PROJECT_ROLE[value] : "Select role"}
                                     </span>
                                   </Select.Trigger>
                                 </Select>
@@ -273,6 +295,17 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                     </div>
                   </div>
                 ))}
+                {refusal && (
+                  <RateRequiredList
+                    refusal={refusal}
+                    memberIds={refusal.member_ids.filter((memberId) =>
+                      watch("members").some((member) => member.member_id === memberId)
+                    )}
+                    answers={answers}
+                    onChange={setAnswers}
+                    nameOf={(memberId) => getWorkspaceMemberDetails(memberId)?.member.display_name ?? memberId}
+                  />
+                )}
               </div>
             </DialogBody>
           </DialogMain>

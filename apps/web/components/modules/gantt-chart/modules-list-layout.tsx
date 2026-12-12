@@ -17,6 +17,7 @@ import { ModuleGanttBlock } from "@/components/modules";
 import { useModule } from "@/hooks/store/use-module";
 import { useModuleFilter } from "@/hooks/store/use-module-filter";
 import { useProject } from "@/hooks/store/use-project";
+import { EUserPermissions } from "@plane/constants";
 
 export const ModulesListGanttChartView = observer(function ModulesListGanttChartView() {
   // router
@@ -51,7 +52,8 @@ export const ModulesListGanttChartView = observer(function ModulesListGanttChart
     await updateModuleDetails(workspaceSlug.toString(), projectId.toString(), blockUpdate.id, payload);
   };
 
-  const isAllowed = currentProjectDetails?.member_role === 20 || currentProjectDetails?.member_role === 15;
+  const isAllowed =
+    !!currentProjectDetails?.member_role && currentProjectDetails.member_role >= EUserPermissions.MEMBER;
 
   if (!filteredModuleIds) return null;
 

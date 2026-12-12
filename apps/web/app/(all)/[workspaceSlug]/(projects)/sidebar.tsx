@@ -14,14 +14,19 @@ import { SidebarFavoritesMenu } from "@/components/workspace/sidebar/favorites/f
 import { SidebarProjectsList } from "@/components/workspace/sidebar/projects-list";
 import { SidebarQuickActions } from "@/components/workspace/sidebar/quick-actions";
 import { SidebarMenuItems } from "@/components/workspace/sidebar/sidebar-menu-items";
+import { TeamsSidebarMenu } from "@/components/teams/teams-sidebar-menu";
 // hooks
 import { useFavorite } from "@/hooks/store/use-favorite";
 import { useUserPermissions } from "@/hooks/store/user";
+import { usePlatformTemplate } from "@/hooks/use-platform-template";
+import { useWorkspacePaths } from "@/hooks/use-workspace-paths";
 
 export const AppSidebar = observer(function AppSidebar() {
   // store hooks
   const { allowPermissions } = useUserPermissions();
   const { groupedFavorites } = useFavorite();
+  const template = usePlatformTemplate();
+  const { isProjectsHubPath, isWorkSpacesHubPath, isTeamsHubPath } = useWorkspacePaths();
 
   // derived values
   const canPerformWorkspaceMemberActions = allowPermissions(
@@ -30,14 +35,28 @@ export const AppSidebar = observer(function AppSidebar() {
   );
 
   const isFavoriteEmpty = isEmpty(groupedFavorites);
+  // With the Modern rail, Home, Work Spaces and Projects are separate hubs and the sidebar shows the active one.
+  // Every other template shows all lists together, as before.
+  const isHubbed = template === "modern";
+  const isWorkSpacesHub = isHubbed && isWorkSpacesHubPath;
+  const isTeamsHub = isHubbed && isTeamsHubPath;
+  const isHomeHub = isHubbed && !isProjectsHubPath && !isWorkSpacesHubPath && !isTeamsHubPath;
+  const showHome = !isHubbed || isHomeHub;
+  const showProjects = !isHubbed || isProjectsHubPath;
+  const title = isWorkSpacesHub ? "Work Spaces" : isTeamsHub ? "Teams" : isHomeHub ? "Home" : "Projects";
 
   return (
-    <SidebarWrapper title="Projects" quickActions={<SidebarQuickActions />}>
-      <SidebarMenuItems />
+    <SidebarWrapper title={title} quickActions={<SidebarQuickActions />}>
+      {/* Home hub: static links. Every other template also shows the Workspace group here. */}
+      {showHome && <SidebarMenuItems showWorkspace={!isHubbed} />}
+      {/* Work Spaces hub: the Workspace group (Projects, Views, Analytics, Archives) */}
+      {isWorkSpacesHub && <SidebarMenuItems showStatic={false} showActions />}
+      {/* Teams hub: the Roles and Teams sub-menus */}
+      {isTeamsHub && <TeamsSidebarMenu />}
       {/* Favorites Menu */}
-      {canPerformWorkspaceMemberActions && !isFavoriteEmpty && <SidebarFavoritesMenu />}
+      {showProjects && canPerformWorkspaceMemberActions && !isFavoriteEmpty && <SidebarFavoritesMenu />}
       {/* Projects List */}
-      <SidebarProjectsList />
+      {showProjects && <SidebarProjectsList />}
     </SidebarWrapper>
   );
 });

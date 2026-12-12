@@ -14,6 +14,8 @@ import { Spinner } from "@plane/blocks/spinner";
 import { useProjectState } from "@/hooks/store/use-project-state";
 // local imports
 import { PowerKProjectStatesMenuItems } from "./state-menu-item";
+import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type Props = {
   handleSelect: (stateId: string) => void;
@@ -27,9 +29,18 @@ export const PowerKProjectStatesMenu = observer(function PowerKProjectStatesMenu
   // store hooks
   const { getProjectStateIds, getStateById } = useProjectState();
   // derived values
+  const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), workItemDetails.project_id);
   const projectStateIds = workItemDetails.project_id ? getProjectStateIds(workItemDetails.project_id) : undefined;
   const projectStates = projectStateIds ? projectStateIds.map((stateId) => getStateById(stateId)) : undefined;
-  const filteredProjectStates = projectStates ? projectStates.filter((state) => !!state) : undefined;
+  const knownStates = projectStates ? projectStates.filter((state) => !!state) : undefined;
+  const filteredProjectStates = knownStates
+    ? restrictCancelled(
+        knownStates,
+        (state) => state.group === "cancelled",
+        knownStates.find((state) => state.id === workItemDetails.state_id),
+        canManage
+      )
+    : undefined;
 
   if (!filteredProjectStates) return <Spinner />;
 

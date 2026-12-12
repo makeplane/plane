@@ -13,6 +13,9 @@ import { ModuleStatusIcon } from "@plane/blocks/icons";
 import { Select } from "@plane/blocks/select";
 import type { SelectVariant } from "@plane/blocks/select";
 import type { IModule } from "@plane/types";
+import { useParams } from "next/navigation";
+import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type ModuleStatusOption = (typeof MODULE_STATUS)[number];
 
@@ -26,6 +29,8 @@ type Props = {
 export const ModuleStatusDropdown = observer(function ModuleStatusDropdown(props: Props) {
   const { isDisabled, variant = "pill-sm", moduleDetails, handleModuleDetailsChange } = props;
   const { t } = useTranslation();
+  const { workspaceSlug } = useParams();
+  const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), moduleDetails.project_id);
   // fall back to backlog so a module without a status can still have one set
   const moduleStatus =
     MODULE_STATUS.find((status) => status.value === moduleDetails.status) ??
@@ -35,7 +40,9 @@ export const ModuleStatusDropdown = observer(function ModuleStatusDropdown(props
 
   return (
     <Select<ModuleStatusOption>
-      getValues={() => MODULE_STATUS}
+      getValues={() =>
+        restrictCancelled(MODULE_STATUS, (status) => status.value === "cancelled", moduleStatus, canManage)
+      }
       value={moduleStatus}
       onChange={(val) => {
         void handleModuleDetailsChange({ status: val as TModuleStatus });

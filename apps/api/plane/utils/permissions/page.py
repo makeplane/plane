@@ -11,6 +11,7 @@ from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 # Permission Mappings for workspace members
 ADMIN = ROLE.ADMIN.value
+MANAGER = ROLE.MANAGER.value
 MEMBER = ROLE.MEMBER.value
 GUEST = ROLE.GUEST.value
 
@@ -107,19 +108,19 @@ class ProjectPagePermission(BasePermission):
 
         # Only admins can create (POST) pages
         if method == "POST":
-            if role in [ADMIN, MEMBER]:
+            if role in [ADMIN, MANAGER, MEMBER]:
                 return True
             return False
 
         # Safe methods (GET, HEAD, OPTIONS) allowed for all active roles
         if method in SAFE_METHODS:
-            if role in [ADMIN, MEMBER, GUEST]:
+            if role in [ADMIN, MANAGER, MEMBER, GUEST]:
                 return True
             return False
 
         # PUT/PATCH: Admins and members can update
         if method in ["PUT", "PATCH"]:
-            if role in [ADMIN, MEMBER]:
+            if role in [ADMIN, MANAGER, MEMBER]:
                 return True
             return False
 

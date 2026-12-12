@@ -4,9 +4,6 @@
 
 """How actual spend is parsed per estimate system, and its plan gate."""
 
-# Python imports
-from decimal import Decimal
-
 # Third party imports
 import pytest
 from rest_framework import serializers
@@ -30,14 +27,13 @@ def _estimate(project, kind):
 
 
 @pytest.mark.django_db
-def test_time_and_cost_take_a_typed_number(project):
-    estimate, _point = _estimate(project, "time")
+@pytest.mark.parametrize("kind", ["time", "cost"])
+def test_time_and_cost_are_never_typed(project, kind):
+    estimate, _point = _estimate(project, kind)
 
-    assert parse_spend(estimate, {"amount": "27.5"})["amount"] == Decimal("27.50")
-    assert parse_spend(estimate, {"amount": ""}) is None
-    for bad in ("abc", "-1", "NaN", "1e30"):
+    for body in ({"amount": "27.5"}, {"amount": ""}, {}):
         with pytest.raises(serializers.ValidationError):
-            parse_spend(estimate, {"amount": bad})
+            parse_spend(estimate, body)
 
 
 @pytest.mark.django_db

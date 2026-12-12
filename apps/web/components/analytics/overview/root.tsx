@@ -9,6 +9,7 @@ import AnalyticsWrapper from "../analytics-wrapper";
 import TotalInsights from "../total-insights";
 import ActiveProjects from "./active-projects";
 import ProjectInsights from "./project-insights";
+import { TaskReport } from "./task-report/task-report";
 
 function Overview() {
   return (
@@ -19,6 +20,7 @@ function Overview() {
           <ProjectInsights />
           <ActiveProjects />
         </div>
+        <TaskReport />
       </div>
     </AnalyticsWrapper>
   );

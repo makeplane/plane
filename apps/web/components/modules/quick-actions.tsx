@@ -25,6 +25,7 @@ import { ArchiveModuleModal, CreateUpdateModuleModal, DeleteModuleModal } from "
 import { useModule } from "@/hooks/store/use-module";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type Props = {
   parentRef: React.RefObject<HTMLDivElement | null>;
@@ -54,6 +55,7 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
   // derived values
   const moduleDetails = getModuleById(moduleId);
   // auth
+  const { canManage } = useProjectManagerAccess(workspaceSlug, projectId);
   const isEditingAllowed = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     EUserPermissionsLevel.PROJECT,
@@ -98,6 +100,7 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
     projectId,
     moduleId,
     isEditingAllowed,
+    isDeletingAllowed: isEditingAllowed && canManage,
     handleEdit: () => setEditModal(true),
     handleArchive: () => setArchiveModuleModal(true),
     handleRestore: handleRestoreModule,

@@ -233,6 +233,7 @@
   "time_tracking_description": "Înregistrează timpul petrecut pe activități și proiecte.",
   "work_management_description": "Gestionează-ți munca și proiectele cu ușurință.",
   "documentation": "Documentație",
+  "source_code": "Cod sursă",
   "message_support": "Trimite mesaj la suport",
   "contact_sales": "Contactează vânzările",
   "hyper_mode": "Mod Hyper",
@@ -247,7 +248,7 @@
   "full_changelog": "Jurnal complet al modificărilor",
   "support": "Suport",
   "forum": "Forum",
-  "powered_by_plane_pages": "Oferit de Plane Documentație",
+  "powered_by_plane_pages": "Oferit de Projia Documentație",
   "please_select_at_least_one_invitation": "Te rugăm să selectezi cel puțin o invitație.",
   "please_select_at_least_one_invitation_description": "Te rugăm să selectezi cel puțin o invitație pentru a te alătura spațiului de lucru.",
   "we_see_that_someone_has_invited_you_to_join_a_workspace": "Se pare că cineva te-a invitat să te alături unui spațiu de lucru",
@@ -809,6 +810,10 @@
       "title": "Membru",
       "description": "Poate citi, scrie, edita și șterge entități în proiecte, cicluri și module"
     },
+    "manager": {
+      "title": "Manager",
+      "description": "Conduce un proiect: tot ce poate un membru, plus ștergere, anulare și estimare."
+    },
     "admin": {
       "title": "Administrator",
       "description": "Toate permisiunile setate pe adevărat în cadrul workspace-ului."
@@ -838,7 +843,7 @@
     "edited_by": "Editat de"
   },
   "self_hosted_maintenance_message": {
-    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Plane nu a pornit. Aceasta ar putea fi din cauza că unul sau mai multe servicii Plane au eșuat să pornească.",
+    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Projia nu a pornit. Aceasta ar putea fi din cauza că unul sau mai multe servicii Projia au eșuat să pornească.",
     "choose_view_logs_from_setup_sh_and_docker_logs_to_be_sure": "Alegeți View Logs din setup.sh și logurile Docker pentru a fi siguri."
   },
   "customize_navigation": "Personalizează navigarea",
@@ -850,7 +855,7 @@
   "pin": "Fixează",
   "unpin": "Anulează fixarea",
   "workspace_dashboards": "Dashboarduri",
-  "pi_chat": "Plane AI",
+  "pi_chat": "Projia AI",
   "in_app": "În-app",
   "forms": "Formulare",
   "milestones": "Jaloane",

@@ -233,6 +233,7 @@
   "time_tracking_description": "Registra el tiempo dedicado a elementos de trabajo y proyectos.",
   "work_management_description": "Gestiona tu trabajo y proyectos con facilidad.",
   "documentation": "Documentación",
+  "source_code": "Código fuente",
   "message_support": "Mensaje al soporte",
   "contact_sales": "Contactar ventas",
   "hyper_mode": "Modo Hyper",
@@ -247,7 +248,7 @@
   "full_changelog": "Registro de cambios completo",
   "support": "Soporte",
   "forum": "Forum",
-  "powered_by_plane_pages": "Desarrollado por Plane Pages",
+  "powered_by_plane_pages": "Desarrollado por Projia Pages",
   "please_select_at_least_one_invitation": "Por favor selecciona al menos una invitación.",
   "please_select_at_least_one_invitation_description": "Por favor selecciona al menos una invitación para unirte al espacio de trabajo.",
   "we_see_that_someone_has_invited_you_to_join_a_workspace": "Vemos que alguien te ha invitado a unirte a un espacio de trabajo",
@@ -809,6 +810,10 @@
       "title": "Miembro",
       "description": "Capacidad para leer, escribir, editar y eliminar entidades dentro de proyectos, ciclos y módulos"
     },
+    "manager": {
+      "title": "Gestor",
+      "description": "Dirige un proyecto: todo lo que puede un miembro, además de eliminar, cancelar y estimar."
+    },
     "admin": {
       "title": "Administrador",
       "description": "Todos los permisos establecidos como verdaderos dentro del espacio de trabajo."
@@ -838,7 +843,7 @@
     "edited_by": "Editado por"
   },
   "self_hosted_maintenance_message": {
-    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Plane no se inició. Esto podría deberse a que uno o más servicios de Plane fallaron al iniciar.",
+    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Projia no se inició. Esto podría deberse a que uno o más servicios de Projia fallaron al iniciar.",
     "choose_view_logs_from_setup_sh_and_docker_logs_to_be_sure": "Selecciona View Logs desde setup.sh y los logs de Docker para estar seguro."
   },
   "customize_navigation": "Personalizar navegación",
@@ -850,7 +855,7 @@
   "pin": "Fijar",
   "unpin": "Desfijar",
   "workspace_dashboards": "Tableros",
-  "pi_chat": "Plane AI",
+  "pi_chat": "Projia AI",
   "in_app": "En la aplicación",
   "forms": "Formularios",
   "milestones": "Hitos",

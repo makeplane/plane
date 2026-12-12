@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Ubah email",
+        "description": "Masukkan alamat email baru untuk menerima tautan verifikasi.",
+        "toasts": {
+          "success_title": "Berhasil!",
+          "success_message": "Email berhasil diperbarui. Silakan masuk kembali."
+        },
+        "form": {
+          "email": {
+            "label": "Email baru",
+            "placeholder": "Masukkan email Anda",
+            "errors": {
+              "required": "Email wajib diisi",
+              "invalid": "Email tidak valid",
+              "exists": "Email sudah ada. Gunakan yang lain.",
+              "validation_failed": "Validasi email gagal. Coba lagi."
+            }
+          },
+          "code": {
+            "label": "Kode unik",
+            "placeholder": "123456",
+            "helper_text": "Kode verifikasi dikirim ke email baru Anda.",
+            "errors": {
+              "required": "Kode unik wajib diisi",
+              "invalid": "Kode verifikasi tidak valid. Coba lagi."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Lanjutkan",
+          "confirm": "Konfirmasi",
+          "cancel": "Batal"
+        },
+        "states": {
+          "sending": "Mengirim…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Preferensi",
+      "description": "Sesuaikan pengalaman aplikasi Anda dengan cara kerja Anda"
+    },
+    "notifications": {
+      "heading": "Notifikasi email",
+      "description": "Tetap terupdate tentang item kerja yang Anda langgani. Aktifkan ini untuk mendapatkan notifikasi.",
+      "select_default_view": "Pilih tampilan default",
+      "compact": "Ringkas",
+      "full": "Layar penuh",
+      "channels": {
+        "heading": "Notifikasi SMS dan bot",
+        "description": "Hubungkan nomor telepon atau akun chat untuk menerima notifikasi yang Anda aktifkan di atas.",
+        "provider_configured": "Dikonfigurasi oleh admin instans",
+        "provider_not_configured": "Kanal ini belum dikonfigurasi. Admin instans harus menambahkan kredensial penyedia di GodMode (pengaturan instans) sebelum ada pesan yang dapat dikirim.",
+        "sms_title": "SMS Kavenegar",
+        "sms_description": "Terima pembaruan item pekerjaan sebagai pesan teks di nomor seluler Anda melalui nomor khusus Kavenegar.",
+        "bale_title": "Bot Bale",
+        "bale_description": "Terima pembaruan item pekerjaan di chat Bale Anda melalui bot ruang kerja.",
+        "address_label_mobile_number": "Nomor seluler",
+        "address_label_bale_chat_id": "ID chat Bale atau nama pengguna",
+        "address_placeholder_mobile_number": "09123456789 atau 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 atau @namapengguna",
+        "address_helper_mobile_number": "Gunakan nomor tempat Anda dapat membaca pesan, dalam format lokal atau internasional.",
+        "address_helper_bale_chat_id": "Kirim pesan ke bot Bale Anda lalu salin ID chat, atau gunakan @namapengguna Anda.",
+        "save_address": "Simpan",
+        "enable_channel": "Aktifkan kanal",
+        "enable_channel_description": "Nyalakan atau matikan notifikasi melalui kanal ini. Alamat yang valid disimpan terlebih dahulu saat Anda menyalakannya.",
+        "test_notification": "Kirim notifikasi uji",
+        "test_notification_description": "Kirim pesan uji melalui kanal ini untuk memastikan pengiriman berfungsi.",
+        "sending_test": "Mengirim uji",
+        "saving_address": "Menyimpan",
+        "last_status": "Status terakhir: {status}",
+        "last_delivered_at": "Terakhir dikirim: {date}",
+        "last_error": "Kesalahan terakhir: {error}",
+        "verified": "Terverifikasi",
+        "not_verified": "Belum terverifikasi",
+        "invalid_mobile_number": "Masukkan nomor seluler yang valid, misalnya 09123456789 atau 989123456789",
+        "invalid_bale_chat_id": "Masukkan ID chat Bale berupa angka atau nama pengguna yang diawali @",
+        "address_required_before_enabling": "Simpan {address_label} yang valid sebelum mengaktifkan kanal ini",
+        "address_saved_successfully": "{address_label} berhasil disimpan",
+        "channel_enabled_successfully": "Kanal berhasil diaktifkan",
+        "channel_disabled_successfully": "Kanal berhasil dinonaktifkan",
+        "preference_updated_successfully": "Preferensi notifikasi berhasil diperbarui",
+        "test_notification_sent_successfully": "Notifikasi uji berhasil dikirim",
+        "failed_to_save_address": "Tidak dapat menyimpan alamat",
+        "failed_to_update_channel": "Tidak dapat memperbarui kanal",
+        "failed_to_update_preference": "Tidak dapat memperbarui preferensi notifikasi",
+        "failed_to_send_test_notification": "Tidak dapat mengirim notifikasi uji",
+        "channels_load_failed": "Tidak dapat memuat kanal notifikasi. Silakan coba lagi."
+      }
+    },
+    "security": {
+      "heading": "Keamanan"
+    },
+    "api_tokens": {
+      "title": "Token Akses Personal",
+      "description": "Hasilkan token API yang aman untuk mengintegrasikan data Anda dengan sistem dan aplikasi eksternal."
+    },
+    "activity": {
+      "heading": "Aktivitas",
+      "description": "Lacak tindakan dan perubahan terkini Anda di semua proyek dan item kerja."
+    },
+    "connections": {
+      "title": "Koneksi",
+      "heading": "Koneksi",
+      "description": "Kelola pengaturan koneksi ruang kerja Anda."
+    }
+  },
+  "profile": {
+    "label": "Profil",
+    "page_label": "Pekerjaan Anda",
+    "work": "Pekerjaan",
+    "details": {
+      "joined_on": "Bergabung pada",
+      "time_zone": "Zona waktu"
+    },
+    "stats": {
+      "workload": "Beban kerja",
+      "overview": "Ikhtisar",
+      "created": "Item kerja yang dibuat",
+      "assigned": "Item kerja yang ditugaskan",
+      "subscribed": "Item kerja yang disubscribe",
+      "state_distribution": {
+        "title": "Item kerja berdasarkan status",
+        "empty": "Buat item kerja untuk melihatnya berdasarkan status dalam grafik untuk analisis yang lebih baik."
+      },
+      "priority_distribution": {
+        "title": "Item kerja berdasarkan Prioritas",
+        "empty": "Buat item kerja untuk melihatnya berdasarkan prioritas dalam grafik untuk analisis yang lebih baik."
+      },
+      "recent_activity": {
+        "title": "Aktivitas terkini",
+        "empty": "Kami tidak dapat menemukan data. Silakan lihat input Anda",
+        "button": "Unduh aktivitas hari ini",
+        "button_loading": "Mengunduh"
+      }
+    },
+    "actions": {
+      "profile": "Profil",
+      "security": "Keamanan",
+      "activity": "Aktivitas",
+      "preferences": "Preferensi",
+      "notifications": "Notifikasi",
+      "api-tokens": "Token Akses Personal",
+      "connections": "Koneksi"
+    },
+    "tabs": {
+      "summary": "Ringkasan",
+      "assigned": "Ditugaskan",
+      "created": "Dibuat",
+      "subscribed": "Disubscribe",
+      "activity": "Aktivitas"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Belum ada aktivitas",
+        "description": "Mulai dengan membuat item kerja baru! Tambahkan detail dan properti. Jelajahi lebih lanjut di Projia untuk melihat aktivitas Anda."
+      },
+      "assigned": {
+        "title": "Tidak ada item kerja yang ditugaskan kepada Anda",
+        "description": "Item kerja yang ditugaskan kepada Anda dapat dilacak dari sini."
+      },
+      "created": {
+        "title": "Belum ada item kerja",
+        "description": "Semua item kerja yang dibuat oleh Anda hadir di sini, dan lacak langsung di sini."
+      },
+      "subscribed": {
+        "title": "Belum ada item kerja",
+        "description": "Langganan item kerja yang Anda minati, lacak semuanya di sini."
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "Preferensi sistem"
+      },
+      "light": {
+        "label": "Cerah"
+      },
+      "dark": {
+        "label": "Gelap"
+      },
+      "light_contrast": {
+        "label": "Cerah kontras tinggi"
+      },
+      "dark_contrast": {
+        "label": "Gelap kontras tinggi"
+      },
+      "custom": {
+        "label": "Tema kustom"
+      }
+    }
+  }
+}

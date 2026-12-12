@@ -32,9 +32,11 @@ import { handleCoverImageChange } from "@/helpers/cover-image.helper";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserProfile } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 // services
 import { ProjectService } from "@/services/project";
 // local imports
+import { ProjectCurrencyField } from "./currency/field";
 import { ProjectNetworkIcon } from "./project-network-icon";
 
 export interface IProjectDetailsForm {
@@ -55,6 +57,7 @@ export const ProjectDetailsForm = observer(function ProjectDetailsForm(props: IP
   const { updateProject } = useProject();
   const { calendarSystem } = useUserProfile();
   const { isMobile } = usePlatformOS();
+  const isCurrencyEnabled = useWorkspaceFeatureFlag(workspaceSlug)("project_currency");
 
   // form info
   const {
@@ -103,6 +106,7 @@ export const ProjectDetailsForm = observer(function ProjectDetailsForm(props: IP
           title: t("toast.success"),
           message: t("project_settings.general.toast.success"),
         });
+        return;
       })
       .catch((err) => {
         try {
@@ -198,6 +202,7 @@ export const ProjectDetailsForm = observer(function ProjectDetailsForm(props: IP
         .then(async (res) => {
           if (res.exists) setError("identifier", { message: t("common.identifier_already_exists") });
           else await handleUpdateChange(payload);
+          return;
         });
     else await handleUpdateChange(payload);
     setTimeout(() => {
@@ -422,28 +427,36 @@ export const ProjectDetailsForm = observer(function ProjectDetailsForm(props: IP
               }}
             />
           </div>
-          <div className="col-span-1 flex flex-col gap-1.5 sm:col-span-2 xl:col-span-1">
-            <Controller
-              name="timezone"
-              control={control}
-              rules={{ required: t("project_settings.general.please_select_a_timezone") }}
-              render={({ field: { value, onChange } }) => (
-                <>
-                  <TimezoneSelect
-                    fieldLabel={t("common.project_timezone")}
-                    errorMessage={errors.timezone?.message}
-                    value={value}
-                    onChange={(value: string) => {
-                      onChange(value);
-                    }}
-                    label={t("common.project_timezone")}
-                    error={Boolean(errors.timezone)}
-                    buttonClassName="!border-subtle !shadow-none font-medium rounded-md"
-                    disabled={!isAdmin}
-                  />
-                </>
-              )}
-            />
+          {/* side by side while both fit at their own width, one under the other otherwise */}
+          <div className="col-span-full flex flex-wrap gap-6">
+            <div className="min-w-0 flex-1 basis-72 [&_[role=combobox]]:min-w-0">
+              <Controller
+                name="timezone"
+                control={control}
+                rules={{ required: t("project_settings.general.please_select_a_timezone") }}
+                render={({ field: { value, onChange } }) => (
+                  <>
+                    <TimezoneSelect
+                      fieldLabel={t("common.project_timezone")}
+                      errorMessage={errors.timezone?.message}
+                      value={value}
+                      onChange={(timezone: string) => {
+                        onChange(timezone);
+                      }}
+                      label={t("common.project_timezone")}
+                      error={Boolean(errors.timezone)}
+                      buttonClassName="!border-subtle !shadow-none font-medium rounded-md"
+                      disabled={!isAdmin}
+                    />
+                  </>
+                )}
+              />
+            </div>
+            {isCurrencyEnabled && (
+              <div className="min-w-0 flex-1 basis-72 *:w-full [&_[role=combobox]]:w-full [&_[role=combobox]]:min-w-0">
+                <ProjectCurrencyField workspaceSlug={workspaceSlug} project={project} disabled={!isAdmin} />
+              </div>
+            )}
           </div>
         </div>
         <div className="flex items-center justify-between py-2">

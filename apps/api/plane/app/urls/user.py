@@ -16,6 +16,7 @@ from plane.app.views import (
     UserIssueCompletedGraphEndpoint,
     UserWorkspaceDashboardEndpoint,
     UserSessionEndpoint,
+    CompanyDashboardEndpoint,
     ## End User
     ## Workspaces
     UserWorkSpacesEndpoint,
@@ -63,6 +64,7 @@ urlpatterns = [
         name="user-tour",
     ),
     path("users/me/activities/", UserActivityEndpoint.as_view(), name="user-activities"),
+    path("users/me/company-dashboard/", CompanyDashboardEndpoint.as_view(), name="company-dashboard"),
     # user workspaces
     path("users/me/workspaces/", UserWorkSpacesEndpoint.as_view(), name="user-workspace"),
     # User Graphs

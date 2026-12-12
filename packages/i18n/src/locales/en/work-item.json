@@ -123,7 +123,13 @@
       "blocked_by": {
         "error": {
           "title": "State change blocked",
-          "message": "This work item is blocked by {blockers}. Complete the blocking work items before moving it into progress."
+          "message": "This work item is blocked by {blockers}. Complete or cancel the blocking work items before starting or finishing it."
+        }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Not allowed",
+          "message": "Only a project manager or admin can delete, cancel or estimate work."
         }
       }
     },
@@ -273,6 +279,11 @@
       "action_error": "Couldn't update time tracking. Please try again.",
       "load_error": "Couldn't load time entries."
     },
+    "progress": {
+      "label": "Progress",
+      "group_label": "Progress rating",
+      "set_to": "Set progress to {value}%"
+    },
     "estimate_rollup_hint": "Summed from sub-work items",
     "estimate_and_spend": "Estimate & Spend",
     "spend": "Spend",
@@ -368,7 +379,18 @@
       "no_downvotes": "No downvotes yet"
     },
     "spend_auto": "Calculated from logged time: {amount}",
-    "spend_uncovered": "Not included: {hours} h of logged time with no hourly rate in this currency"
+    "spend_uncovered": "Not included: {hours} h of logged time with no hourly rate in this currency",
+    "blocked": {
+      "by": "Blocked by",
+      "blocking": "Blocking",
+      "hidden": "a work item you can't open",
+      "errors": {
+        "title": "Relation not added",
+        "self": "A work item cannot block itself.",
+        "loop": "This would create a loop of work items waiting for each other.",
+        "conflict": "These work items already have another relation. Remove it first."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

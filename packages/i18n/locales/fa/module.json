@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {ماژول} other {ماژول‌ها}}",
+    "no_module": "ماژولی وجود ندارد",
+    "select": "افزودن ماژول‌ها",
+    "details_drawer": {
+      "progress": {
+        "done": "{completed} از {scope, plural, one {# آیتم کار} other {# آیتم کار}} انجام شد",
+        "points_done": "{completed} از {scope, plural, one {# امتیاز} other {# امتیاز}} انجام شد",
+        "empty": "برای ردیابی پیشرفت، آیتم‌های کار را به ماژول اضافه کنید."
+      }
+    },
+    "hierarchy": {
+      "level": "سطح",
+      "parent": "ماژول والد",
+      "no_parent": "بدون والد",
+      "add_child": "افزودن ماژول فرزند",
+      "hidden": "سطح پنهان",
+      "hidden_banner": "سطح این ماژول در پروژه خاموش است. داده‌های آن حفظ می‌شود.",
+      "levels": {
+        "epic": "ایپیک",
+        "story": "استوری",
+        "feature": "فیچر"
+      },
+      "inherited": "به ارث رسیده از والد: {modules}",
+      "sub_modules": "زیرماژول‌ها",
+      "show_descendants": "نمایش زیرآیتم‌ها",
+      "tree": {
+        "title": "درخت",
+        "load_failed": "آیتم‌های کار بارگذاری نشد.",
+        "more_items": "آیتم‌های کار بیشتر در صفحه ماژول هستند.",
+        "hidden_modules": "ماژول‌های پنهان"
+      }
+    }
+  }
+}

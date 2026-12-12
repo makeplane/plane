@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "მთავარი გვერდის სექციები",
+      "at_a_glance": "მიმოხილვა",
+      "my_issues": "ჩემი ამოცანები"
+    },
+    "project_report": {
+      "title": "პროექტების ანგარიშები",
+      "attribute": "ატრიბუტი",
+      "status": "პროექტის სტატუსი",
+      "work_items_done": "დასრულებულია {done} {total}-დან სამუშაო ელემენტი",
+      "value_done": "დასრულებულია {done} {total}-დან მნიშვნელობა",
+      "value_unavailable": "ამ ატრიბუტისთვის მნიშვნელობა არ არის, ამიტომ პროგრესი სამუშაო ელემენტებით ითვლება.",
+      "modules_by_level": "მოდულები დონის მიხედვით",
+      "level": {
+        "epic": "ეპიკი",
+        "story": "სთორი",
+        "feature": "ფუნქცია"
+      },
+      "no_modules": "ამ დონეზე მოდულები არ არის.",
+      "no_attributes": "ამ პროექტს ჯერ არ აქვს ატრიბუტები.",
+      "widgets": {
+        "progress": "პროგრესი",
+        "progress_hint": "პროექტის მოდულების დასრულებული წილი",
+        "work_items": "სამუშაო ელემენტები",
+        "work_items_hint": "დასრულებული ყველა დაკავშირებულიდან",
+        "value": "მნიშვნელობა",
+        "no_value": "მნიშვნელობა არ არის",
+        "modules": "მოდულები",
+        "modules_hint": "{count} დასრულებული"
+      },
+      "chart": {
+        "status_title": "მოდულების სტატუსი",
+        "level_title": "პროგრესი დონის მიხედვით",
+        "modules_count": "მოდულები: {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "თქვენი სწრაფი დაწყების სახელმძღვანელო",
       "not_right_now": "ახლა არა",
       "create_project": {
         "title": "პროექტის შექმნა",
-        "description": "ყველაფერი იწყება პროექტით Plane-ში.",
+        "description": "ყველაფერი იწყება პროექტით Projia-ში.",
         "cta": "დაწყება"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "ამ სამუშაო სივრცის კონფიგურაცია"
       },
       "personalize_account": {
-        "title": "გახადეთ Plane თქვენი.",
+        "title": "გახადეთ Projia თქვენი.",
         "description": "აირჩიეთ თქვენი სურათი, ფერები და სხვა.",
         "cta": "ახლავე მოარგეთ"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "ახალი Plane-ში"
+      "title": "ახალი Projia-ში"
     },
     "quick_tutorial": {
       "title": "სწრაფი გაკვეთილი"

@@ -27,13 +27,15 @@ type TEstimateCreateStageOne = {
   handleEstimatePoints: (value: string) => void;
   currency: TEstimateCurrency;
   handleCurrency: (value: TEstimateCurrency) => void;
+  /** The currency is the project's, so it is stated rather than asked for. */
+  isCurrencyFixed: boolean;
   timeUnit: TEstimateTimeUnit;
   handleTimeUnit: (value: TEstimateTimeUnit) => void;
 };
 
 export function EstimateCreateStageOne(props: TEstimateCreateStageOne) {
   const { estimateSystem, handleEstimateSystem, handleEstimatePoints, currency, handleCurrency } = props;
-  const { timeUnit, handleTimeUnit, availableSystems } = props;
+  const { timeUnit, handleTimeUnit, availableSystems, isCurrencyFixed } = props;
   const { workspaceSlug } = useParams();
   const isEstimateSystemEnabled = useEnabledEstimateSystems(workspaceSlug?.toString());
 
@@ -100,7 +102,14 @@ export function EstimateCreateStageOne(props: TEstimateCreateStageOne) {
           />
         </div>
       )}
-      {estimateSystem === EEstimateSystem.COST && (
+      {estimateSystem === EEstimateSystem.COST && isCurrencyFixed && (
+        <p className="text-body-xs-regular text-secondary">
+          {t("project_settings.currency.fixed_for_attribute", {
+            currency: t(`project_settings.estimates.currencies.${currency}`),
+          })}
+        </p>
+      )}
+      {estimateSystem === EEstimateSystem.COST && !isCurrencyFixed && (
         <div className="w-60">
           <SelectField<TEstimateCurrency>
             label={t("project_settings.estimates.create.currency")}

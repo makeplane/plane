@@ -1,0 +1,537 @@
+{
+  "workspace_settings": {
+    "label": "إعدادات مساحة العمل",
+    "page_label": "{workspace} - الإعدادات العامة",
+    "key_created": "تم إنشاء المفتاح",
+    "copy_key": "انسخ هذا المفتاح السري واحفظه في صفحات Projia. لن تتمكن من رؤية هذا المفتاح بعد النقر على «إغلاق». تم تنزيل ملف CSV يحتوي على المفتاح.",
+    "token_copied": "تم نسخ الرمز إلى الحافظة.",
+    "settings": {
+      "general": {
+        "title": "عام",
+        "upload_logo": "رفع الشعار",
+        "edit_logo": "تعديل الشعار",
+        "name": "اسم مساحة العمل",
+        "company_size": "حجم الشركة",
+        "url": "رابط مساحة العمل",
+        "workspace_timezone": "المنطقة الزمنية لمساحة العمل",
+        "update_workspace": "تحديث مساحة العمل",
+        "delete_workspace": "حذف مساحة العمل هذه",
+        "delete_workspace_description": "عند حذف مساحة العمل، ستُزال جميع البيانات والموارد الموجودة فيها نهائيًا ولا يمكن استعادتها.",
+        "delete_btn": "حذف مساحة العمل هذه",
+        "delete_modal": {
+          "title": "هل أنت متأكد أنك تريد حذف مساحة العمل هذه؟",
+          "description": "لديك تجربة نشطة لإحدى خططنا المدفوعة. يرجى إلغاؤها أولًا للمتابعة.",
+          "dismiss": "إغلاق",
+          "cancel": "إلغاء التجربة",
+          "success_title": "تم حذف مساحة العمل.",
+          "success_message": "ستنتقل قريبًا إلى صفحة ملفك الشخصي.",
+          "error_title": "لم تنجح العملية.",
+          "error_message": "يرجى المحاولة مرة أخرى.",
+          "confirm_description": "أنت على وشك حذف مساحة العمل {workspaceName}. ستفقد الوصول إلى جميع بيانات العمل في مساحة العمل هذه، ولا يمكن استعادتها."
+        },
+        "errors": {
+          "name": {
+            "required": "الاسم مطلوب",
+            "max_length": "يجب ألا يتجاوز اسم مساحة العمل 80 حرفًا"
+          },
+          "company_size": {
+            "required": "حجم الشركة مطلوب",
+            "select_a_range": "اختر حجم المؤسسة"
+          }
+        }
+      },
+      "members": {
+        "title": "الأعضاء",
+        "add_member": "إضافة عضو",
+        "pending_invites": "الدعوات المعلّقة",
+        "invitations_sent_successfully": "تم إرسال الدعوات بنجاح",
+        "leave_confirmation": "هل أنت متأكد أنك تريد مغادرة مساحة العمل؟ لن يكون لديك وصول إلى مساحة العمل هذه بعد الآن. لا يمكن التراجع عن هذا الإجراء.",
+        "details": {
+          "full_name": "الاسم الكامل",
+          "display_name": "اسم العرض",
+          "email_address": "البريد الإلكتروني",
+          "account_type": "نوع الحساب",
+          "authentication": "المصادقة",
+          "joining_date": "تاريخ الانضمام"
+        },
+        "modal": {
+          "title": "ادعُ الأشخاص للتعاون",
+          "description": "ادعُ الأشخاص للتعاون في مساحة عملك.",
+          "button": "إرسال الدعوات",
+          "button_loading": "جارٍ إرسال الدعوات",
+          "placeholder": "name@company.com",
+          "errors": {
+            "required": "نحتاج إلى بريد إلكتروني لدعوتهم.",
+            "invalid": "البريد الإلكتروني غير صالح"
+          }
+        },
+        "leave_input_label": "اكتب اسم مساحة العمل هذه للمتابعة.",
+        "description": "إدارة الوصول إلى مساحة العمل هذه.",
+        "leave_title": "مغادرة مساحة العمل؟",
+        "hourly_rate": {
+          "title": "المعدل بالساعة",
+          "set": "تعيين المعدل",
+          "not_set": "غير مُعيَّن",
+          "modal_title": "المعدل بالساعة لـ {name}",
+          "modal_description": "يُحسب الوقت المسجَّل بالمعدل الساري في اليوم الذي سُجِّل فيه.",
+          "modal_description_multi": "يمكن أن يكون للعضو سعر بكل عملة. يُحتسب الوقت المسجل بسعر عملة المشروع الساري في يوم تسجيله.",
+          "amount": "المبلغ في الساعة",
+          "currency": "العملة",
+          "effective_from": "ساري من",
+          "save": "حفظ المعدل",
+          "history": "سجل المعدلات",
+          "empty": "لم يتم تعيين أي معدل.",
+          "current": "الحالي",
+          "remove": "إزالة المعدل",
+          "clear_all": "مسح جميع المعدلات",
+          "confirm_clear": "أكّد مسح الكل",
+          "error": "تعذّر حفظ المعدل."
+        }
+      },
+      "billing_and_plans": {
+        "heading": "الفوترة والخطط",
+        "description": "اختر خطتك، وأدِر اشتراكاتك، وقم بالترقية بسهولة مع نمو احتياجاتك.",
+        "title": "الفوترة والخطط",
+        "current_plan": "الخطة الحالية",
+        "free_plan": "أنت تستخدم الخطة المجانية حاليًا",
+        "view_plans": "عرض الخطط"
+      },
+      "exports": {
+        "heading": "عمليات التصدير",
+        "description": "صدّر بيانات مشروعك بصيغ متعددة واطّلع على سجل عمليات التصدير مع روابط التنزيل.",
+        "title": "عمليات التصدير",
+        "exporting": "جارٍ التصدير",
+        "previous_exports": "عمليات التصدير السابقة",
+        "export_separate_files": "صدّر البيانات إلى ملفات منفصلة",
+        "exporting_projects": "جارٍ تصدير المشروع",
+        "format": "الصيغة",
+        "filters_info": "طبّق الفلاتر لتصدير عناصر عمل محددة وفقًا لمعاييرك.",
+        "modal": {
+          "title": "تصدير إلى",
+          "toasts": {
+            "success": {
+              "title": "تم التصدير بنجاح",
+              "message": "ستتمكن من تنزيل {entity} المُصدَّرة من عملية التصدير السابقة."
+            },
+            "error": {
+              "title": "فشل التصدير",
+              "message": "لم تنجح عملية التصدير. يرجى المحاولة مرة أخرى."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "heading": "ويب هوك",
+        "description": "أتمتة إرسال الإشعارات إلى الخدمات الخارجية عند وقوع أحداث المشروع.",
+        "title": "ويب هوك",
+        "add_webhook": "إضافة ويب هوك",
+        "modal": {
+          "title": "إنشاء ويب هوك",
+          "details": "تفاصيل ويب هوك",
+          "payload": "رابط الحمولة (Payload URL)",
+          "question": "أي الأحداث تريد أن تُفعّل هذا الويب هوك؟",
+          "error": "الرابط مطلوب"
+        },
+        "secret_key": {
+          "title": "المفتاح السري",
+          "message": "أنشئ رمزًا لتوقيع الوصول إلى حمولة ويب هوك"
+        },
+        "options": {
+          "all": "أرسل لي كل شيء",
+          "individual": "اختر أحداثًا محددة"
+        },
+        "toasts": {
+          "created": {
+            "title": "تم إنشاء ويب هوك",
+            "message": "تم إنشاء ويب هوك بنجاح"
+          },
+          "not_created": {
+            "title": "لم يتم إنشاء ويب هوك",
+            "message": "تعذّر إنشاء ويب هوك"
+          },
+          "updated": {
+            "title": "تم تحديث ويب هوك",
+            "message": "تم تحديث ويب هوك بنجاح"
+          },
+          "not_updated": {
+            "title": "لم يتم تحديث ويب هوك",
+            "message": "تعذّر تحديث ويب هوك"
+          },
+          "removed": {
+            "title": "تمت إزالة ويب هوك",
+            "message": "تمت إزالة ويب هوك بنجاح"
+          },
+          "not_removed": {
+            "title": "لم تتم إزالة ويب هوك",
+            "message": "تعذّرت إزالة ويب هوك"
+          },
+          "secret_key_copied": {
+            "message": "تم نسخ المفتاح السري إلى الحافظة."
+          },
+          "secret_key_not_copied": {
+            "message": "حدث خطأ أثناء نسخ المفتاح السري."
+          }
+        }
+      },
+      "api_tokens": {
+        "heading": "رموز الوصول",
+        "description": "أنشئ رموز واجهة برمجة تطبيقات آمنة لربط بياناتك بالأنظمة والتطبيقات الخارجية.",
+        "title": "رموز الوصول",
+        "add_token": "إضافة رمز وصول",
+        "create_token": "إنشاء رمز",
+        "never_expires": "لا تنتهي صلاحيته أبدًا",
+        "generate_token": "توليد الرمز",
+        "generating": "جارٍ التوليد",
+        "delete": {
+          "title": "حذف رمز الوصول",
+          "description": "لن يملك أي تطبيق يستخدم هذا الرمز وصولًا إلى بيانات Projia بعد الآن. لا يمكن التراجع عن هذا الإجراء.",
+          "success": {
+            "title": "نجاح!",
+            "message": "تم حذف الرمز بنجاح"
+          },
+          "error": {
+            "title": "خطأ!",
+            "message": "تعذّر حذف الرمز"
+          }
+        },
+        "columns": {
+          "expires": "تنتهي في",
+          "last_used": "آخر استخدام"
+        },
+        "expired": "منتهي",
+        "not_used_yet": "لم يُستخدم بعد"
+      },
+      "integrations": {
+        "title": "التكاملات",
+        "heading": "التكاملات",
+        "description": "اربط مع الأدوات والخدمات الشائعة لمزامنة عملك عبر منظومة سير العمل بالكامل.",
+        "page_title": "اعمل مع بيانات Projia الخاصة بك في التطبيقات المتاحة أو في تطبيقاتك الخاصة.",
+        "page_description": "اعرض جميع التكاملات التي تستخدمها مساحة العمل هذه أو أنت."
+      },
+      "imports": {
+        "title": "عمليات الاستيراد",
+        "heading": "عمليات الاستيراد",
+        "description": "اربط أدوات إدارة المشاريع الحالية لديك واستورد البيانات منها لتبسيط تكامل سير عملك."
+      },
+      "worklogs": {
+        "title": "سجلات العمل",
+        "heading": "سجلات العمل",
+        "description": "نزّل سجلات العمل (الجداول الزمنية) لأي شخص في أي مشروع."
+      },
+      "group_syncing": {
+        "title": "مزامنة المجموعات",
+        "heading": "مزامنة المجموعات",
+        "description": "اربط مجموعات مزوّد الهوية بالمشاريع والأدوار. يتم تحديث وصول المستخدمين تلقائيًا عند تغيير عضوية المجموعة في مزوّد الهوية، مما يبسط عمليات الانضمام والمغادرة.",
+        "enable": {
+          "title": "تفعيل مزامنة المجموعات",
+          "description": "أضف المستخدمين تلقائيًا إلى المشاريع بناءً على مجموعات مزوّد الهوية."
+        },
+        "config": {
+          "title": "إعداد مزامنة المجموعات",
+          "description": "حدّد كيفية ربط مجموعات مزوّد الهوية بالمشاريع والأدوار.",
+          "sync_on_login": {
+            "title": "المزامنة عند تسجيل الدخول",
+            "description": "حدّث عضوية المجموعة والوصول إلى المشروع عندما يسجّل المستخدم الدخول."
+          },
+          "sync_offline": {
+            "title": "المزامنة دون اتصال",
+            "description": "تُنفَّذ المزامنة تلقائيًا كل ست ساعات دون انتظار تسجيل المستخدمين الدخول."
+          },
+          "auto_remove": {
+            "title": "الإزالة التلقائية",
+            "description": "أزِل المستخدمين تلقائيًا من المشاريع عندما لا يعودون مطابقين للمجموعة."
+          },
+          "group_attribute_key": {
+            "title": "مفتاح سمة المجموعة",
+            "description": "سمة مزوّد الهوية المستخدمة لتحديد مجموعات المستخدمين ومزامنتها.",
+            "placeholder": "Groups"
+          }
+        },
+        "group_mapping": {
+          "title": "ربط المجموعات",
+          "description": "اربط مجموعات مزوّد الهوية بالمشاريع والأدوار.",
+          "button_text": "إضافة مزامنة مجموعة جديدة"
+        },
+        "toast": {
+          "updating": "جارٍ تحديث ميزة مزامنة المجموعات",
+          "success": "تم تحديث ميزة مزامنة المجموعات بنجاح.",
+          "error": "فشل تحديث ميزة مزامنة المجموعات!"
+        },
+        "delete_modal": {
+          "title": "حذف مزامنة المجموعة",
+          "content": "لن يُضاف المستخدمون الجدد من مجموعة الهوية هذه إلى المشروع بعد الآن. سيحتفظ المستخدمون المضافون بالفعل بأدوارهم الحالية."
+        },
+        "modal": {
+          "idp_group_name": {
+            "text": "مجموعة المستخدمين",
+            "required": "مجموعة المستخدمين مطلوبة",
+            "placeholder": "أدخل أسماء مجموعات مزوّد الهوية"
+          },
+          "project": {
+            "text": "المشروع",
+            "required": "المشروع مطلوب",
+            "placeholder": "اختر مشروعًا"
+          },
+          "default_role": {
+            "text": "دور المشروع",
+            "required": "دور المشروع مطلوب",
+            "placeholder": "اختر دور مشروع"
+          }
+        }
+      },
+      "identity": {
+        "title": "الهوية",
+        "heading": "الهوية",
+        "description": "اضبط نطاقك وفعّل تسجيل الدخول الموحد (Single sign-on)"
+      },
+      "project_states": {
+        "title": "حالات المشروع",
+        "heading": "اطّلع على نظرة عامة على تقدم جميع المشاريع.",
+        "description": "حالات المشروع ميزة خاصة بـ Projia لتتبع تقدم جميع مشاريعك حسب أي خاصية للمشروع.",
+        "go_to_settings": "الانتقال إلى الإعدادات"
+      },
+      "projects": {
+        "title": "المشاريع",
+        "description": "أدِر حالات المشروع، وفعّل وسوم المشروع، وإعدادات أخرى.",
+        "tabs": {
+          "states": "حالات المشروع",
+          "labels": "وسوم المشروع"
+        }
+      },
+      "templates": {
+        "title": "القوالب",
+        "heading": "القوالب",
+        "description": "وفّر ما يصل إلى 80% من الوقت المستغرق في إنشاء المشاريع وعناصر العمل والصفحات عند استخدام القوالب."
+      },
+      "relations": {
+        "title": "العلاقات",
+        "heading": "العلاقات",
+        "description": "أنشئ أنواع العلاقات التي تربط عناصر العمل عبر مساحة عملك وأدِرها."
+      },
+      "cancel_trial": {
+        "title": "ألغِ تجربتك أولًا.",
+        "description": "لديك تجربة نشطة لإحدى خططنا المدفوعة. يرجى إلغاؤها أولًا للمتابعة.",
+        "dismiss": "إغلاق",
+        "cancel": "إلغاء التجربة",
+        "cancel_success_title": "تم إلغاء التجربة.",
+        "cancel_success_message": "يمكنك الآن حذف مساحة العمل.",
+        "cancel_error_title": "لم تنجح العملية.",
+        "cancel_error_message": "يرجى المحاولة مرة أخرى."
+      },
+      "applications": {
+        "internal": "داخلي",
+        "title": "التطبيقات",
+        "applicationId_copied": "تم نسخ معرّف التطبيق إلى الحافظة",
+        "clientId_copied": "تم نسخ معرّف العميل إلى الحافظة",
+        "clientSecret_copied": "تم نسخ السر السري للعميل إلى الحافظة",
+        "third_party_apps": "تطبيقات الطرف الثالث",
+        "your_apps": "تطبيقاتك",
+        "connect": "ربط",
+        "connected": "مرتبط",
+        "disconnect": "فصل",
+        "install": "تثبيت",
+        "installed": "مثبّت",
+        "configure": "إعداد",
+        "app_available": "لقد جعلت هذا التطبيق متاحًا للاستخدام مع مساحة عمل Projia",
+        "app_credentials_regenrated": {
+          "title": "تمت إعادة توليد بيانات اعتماد التطبيق بنجاح",
+          "description": "استبدل السر السري للعميل في كل مكان يُستخدم فيه. لم يعد السر السابق صالحًا."
+        },
+        "app_created": {
+          "title": "تم إنشاء التطبيق بنجاح",
+          "description": "استخدم بيانات الاعتماد لتثبيت التطبيق في مساحة عمل Projia"
+        },
+        "installed_apps": "التطبيقات المثبّتة",
+        "all_apps": "جميع التطبيقات",
+        "internal_apps": "التطبيقات الداخلية",
+        "app_name_title": "اسم التطبيق",
+        "app_description_title": {
+          "label": "الوصف المطوّل",
+          "placeholder": "اكتب وصفًا مطولًا للسوق. اضغط «/» للأوامر."
+        },
+        "authorization_grant_type": {
+          "title": "نوع الاتصال",
+          "description": "اختر ما إذا كان يجب تثبيت التطبيق مرة واحدة لمساحة العمل أو السماح لكل مستخدم بربط حسابه الخاص"
+        },
+        "website": {
+          "title": "الموقع الإلكتروني",
+          "description": "رابط الموقع الإلكتروني لتطبيقك.",
+          "placeholder": "https://example.com"
+        },
+        "app_maker": {
+          "title": "صانع التطبيق",
+          "description": "الشخص أو المؤسسة التي تنشئ التطبيق."
+        },
+        "app_maker_error": "اسم الصانع مطلوب",
+        "setup_url": {
+          "label": "رابط الإعداد",
+          "description": "سيُعاد توجيه المستخدمين إلى هذا الرابط عند تثبيت التطبيق.",
+          "placeholder": "https://example.com/setup"
+        },
+        "webhook_url": {
+          "label": "رابط الويب هوك",
+          "description": "هنا سنرسل أحداث الويب هوك والتحديثات من مساحات العمل التي تم تثبيت تطبيقك فيها.",
+          "placeholder": "https://example.com/webhook"
+        },
+        "webhook_secret": {
+          "label": "السر السري للويب هوك",
+          "description": "سر يُستخدم للتحقق من طلبات الويب هوك الواردة.",
+          "placeholder": "أدخل مفتاحًا سريًا عشوائيًا"
+        },
+        "redirect_uris": {
+          "label": "روابط إعادة التوجيه (مفصولة بمسافات)",
+          "description": "سيُعاد توجيه المستخدمين إلى هذا المسار بعد مصادقتهم مع Projia.",
+          "placeholder": "https://example.com https://example.com/"
+        },
+        "app_available_description": "اربط مساحة عمل Projia لتبدأ في استخدامه",
+        "client_id_and_secret": "معرّف العميل والسر السري",
+        "client_id_and_secret_description": "انسخ هذا المفتاح السري واحفظه في الصفحات. لن تتمكن من رؤية هذا المفتاح مرة أخرى بعد النقر على «إغلاق».",
+        "client_id_and_secret_download": "يمكنك تنزيل ملف CSV يحتوي على المفتاح من هنا.",
+        "application_id": "معرّف التطبيق",
+        "client_id": "معرّف العميل",
+        "client_secret": "السر السري للعميل",
+        "export_as_csv": "تصدير كملف CSV",
+        "slug_already_exists": "المعرّف النصي موجود بالفعل",
+        "failed_to_create_application": "فشل إنشاء التطبيق",
+        "upload_logo": "رفع الشعار",
+        "app_name_error": "اسم التطبيق مطلوب",
+        "app_short_description_title": "وصف مختصر",
+        "app_short_description_error": "الوصف المختصر للتطبيق مطلوب",
+        "app_description_error": "وصف التطبيق مطلوب",
+        "app_slug_title": "المعرّف النصي للتطبيق",
+        "app_slug_error": "المعرّف النصي للتطبيق مطلوب",
+        "invalid_website_error": "الموقع الإلكتروني غير صالح",
+        "webhook_url_title": "رابط الويب هوك",
+        "webhook_url_error": "رابط الويب هوك مطلوب",
+        "invalid_webhook_url_error": "رابط الويب هوك غير صالح",
+        "redirect_uris_title": "روابط إعادة التوجيه",
+        "redirect_uris_error": "روابط إعادة التوجيه مطلوبة",
+        "invalid_redirect_uris_error": "روابط إعادة التوجيه غير صالحة",
+        "redirect_uris_description": "أدخل روابط إعادة التوجيه مفصولة بمسافات حيث سيُعاد توجيه التطبيق بعد مصادقة المستخدم، مثل https://example.com https://example.com/",
+        "authorized_javascript_origins_title": "أصول JavaScript المصرّح بها",
+        "authorized_javascript_origins_error": "أصول JavaScript المصرّح بها مطلوبة",
+        "invalid_authorized_javascript_origins_error": "أصول JavaScript المصرّح بها غير صالحة",
+        "authorized_javascript_origins_description": "أدخل الأصول مفصولة بمسافات حيث يُسمح للتطبيق بإرسال الطلبات، مثل app.com example.com",
+        "create_app": "إنشاء تطبيق",
+        "update_app": "تحديث التطبيق",
+        "build_your_own_app": "أنشئ تطبيقك الخاص",
+        "edit_app_details": "تعديل تفاصيل التطبيق",
+        "regenerate_client_secret_description": "أعِد توليد السر السري للعميل. إذا أعدت التوليد، فانسخ المفتاح أو نزّله كملف CSV مباشرةً.",
+        "regenerate_client_secret": "إعادة توليد السر السري للعميل",
+        "regenerate_client_secret_confirm_title": "هل أنت متأكد أنك تريد إعادة توليد السر السري للعميل؟",
+        "regenerate_client_secret_confirm_description": "التطبيق الذي يستخدم هذا السر سيتوقف عن العمل. ستحتاج إلى تحديث السر في التطبيق.",
+        "regenerate_client_secret_confirm_cancel": "إلغاء",
+        "regenerate_client_secret_confirm_regenerate": "إعادة التوليد",
+        "read_only_access_to_workspace": "وصول للقراءة فقط إلى مساحة عملك",
+        "write_access_to_workspace": "وصول للكتابة إلى مساحة عملك",
+        "read_only_access_to_user_profile": "وصول للقراءة فقط إلى ملفك الشخصي",
+        "write_access_to_user_profile": "وصول للكتابة إلى ملفك الشخصي",
+        "connect_app_to_workspace": "ربط {app} بمساحة عملك {workspace}",
+        "user_permissions": "صلاحيات المستخدم",
+        "user_permissions_description": "تُستخدم صلاحيات المستخدم لمنح الوصول إلى الملف الشخصي للمستخدم.",
+        "workspace_permissions": "صلاحيات مساحة العمل",
+        "workspace_permissions_description": "تُستخدم صلاحيات مساحة العمل لمنح الوصول إلى مساحة العمل.",
+        "with_the_permissions": "مع الصلاحيات",
+        "app_consent_title": "يطلب {app} الوصول إلى مساحة عمل Projia وملفك الشخصي.",
+        "choose_workspace_to_connect_app_with": "اختر مساحة عمل لربط التطبيق بها",
+        "app_consent_workspace_permissions_title": "يودّ {app}",
+        "app_consent_user_permissions_title": "يمكن لـ {app} أيضًا طلب إذن المستخدم للموارد التالية. سيُطلب هذا الإذن ويُفوَّض من المستخدم وحده.",
+        "app_consent_accept_title": "بالموافقة، أنت",
+        "app_consent_accept_1": "تمنح التطبيق صلاحية الوصول إلى بيانات Projia الخاصة بك حيثما يمكنك استخدام التطبيق داخل Projia أو خارجه",
+        "app_consent_accept_2": "توافق على سياسة الخصوصية وشروط الاستخدام الخاصة بـ {app}",
+        "accepting": "جارٍ القبول...",
+        "accept": "قبول",
+        "categories": "الفئات",
+        "select_app_categories": "اختر فئات التطبيق",
+        "categories_title": "الفئات",
+        "categories_error": "الفئات مطلوبة",
+        "invalid_categories_error": "الفئات غير صالحة",
+        "categories_description": "اختر الفئات التي تصف التطبيق بشكل أفضل",
+        "supported_plans": "الخطط المدعومة",
+        "supported_plans_description": "اختر خطط مساحات العمل التي يمكنها تثبيت هذا التطبيق. اتركه فارغًا للسماح بجميع الخطط.",
+        "select_plans": "اختر الخطط",
+        "privacy_policy_url_title": "رابط سياسة الخصوصية",
+        "privacy_policy_url_error": "رابط سياسة الخصوصية مطلوب",
+        "invalid_privacy_policy_url_error": "رابط سياسة الخصوصية غير صالح",
+        "terms_of_service_url_title": "رابط شروط الخدمة",
+        "terms_of_service_url_error": "رابط شروط الخدمة مطلوب",
+        "invalid_terms_of_service_url_error": "رابط شروط الخدمة غير صالح",
+        "support_url_title": "رابط الدعم",
+        "support_url_error": "رابط الدعم مطلوب",
+        "invalid_support_url_error": "رابط الدعم غير صالح",
+        "video_url_title": "رابط الفيديو",
+        "video_url_error": "رابط الفيديو مطلوب",
+        "invalid_video_url_error": "رابط الفيديو غير صالح",
+        "setup_url_error": "رابط الإعداد مطلوب",
+        "invalid_setup_url_error": "رابط الإعداد غير صالح",
+        "configuration_url_title": "رابط الإعدادات",
+        "configuration_url_error": "رابط الإعدادات مطلوب",
+        "invalid_configuration_url_error": "رابط الإعدادات غير صالح",
+        "contact_email_title": "البريد الإلكتروني للتواصل",
+        "contact_email_error": "البريد الإلكتروني للتواصل مطلوب",
+        "invalid_contact_email_error": "البريد الإلكتروني للتواصل غير صالح",
+        "upload_attachments": "رفع المرفقات",
+        "uploading_images": "جارٍ رفع {count, plural, zero {صور} one {صورة واحدة} two {صورتين} few {# صور} many {# صورة} other {# صورة}}",
+        "drop_images_here": "أفلِت الصور هنا",
+        "click_to_upload_images": "انقر لرفع الصور",
+        "invalid_file_or_exceeds_size_limit": "الملف غير صالح أو يتجاوز حد الحجم ({size} ميغابايت)",
+        "uploading": "جارٍ الرفع...",
+        "upload_and_save": "رفع وحفظ",
+        "app_consent_no_access_title": "طلب تثبيت",
+        "app_consent_no_access_description": "لا يمكن تثبيت هذا التطبيق إلا بعد أن يثبّته مسؤول مساحة العمل. تواصل مع مسؤول مساحة العمل للمتابعة.",
+        "app_consent_unapproved_title": "لم تتم مراجعة هذا التطبيق أو الموافقة عليه من Projia بعد.",
+        "app_consent_unapproved_description": "تأكد من أنك تثق بهذا التطبيق قبل ربطه بمساحة عملك.",
+        "go_to_app": "الانتقال إلى التطبيق",
+        "enable_app_mentions": "تفعيل الإشارة إلى التطبيقات",
+        "enable_app_mentions_tooltip": "عند التفعيل، يمكن للمستخدمين الإشارة إلى عناصر العمل أو إسنادها إلى هذا التطبيق.",
+        "scopes": "النطاقات",
+        "select_scopes": "اختر النطاقات",
+        "read_access_to": "وصول للقراءة فقط إلى",
+        "write_access_to": "وصول للكتابة إلى",
+        "global_permission_expiration": "النطاقات العامة ستنتهي قريبًا. استخدم النطاقات الدقيقة بدلًا منها. على سبيل المثال، استخدم project:read بدلًا من القراءة العامة.",
+        "selected_scopes": "{count} محدد",
+        "scopes_and_permissions": "النطاقات والصلاحيات",
+        "read": "قراءة",
+        "write": "كتابة",
+        "scope_description": {
+          "projects": "الوصول إلى المشاريع وجميع الكيانات المرتبطة بالمشاريع",
+          "wiki": "الوصول إلى الويكي وجميع الكيانات المرتبطة به",
+          "workspaces": "الوصول إلى مساحات العمل وجميع الكيانات المرتبطة بها",
+          "stickies": "الوصول إلى الملاحظات اللاصقة وجميع الكيانات المرتبطة بها",
+          "profile": "الوصول إلى معلومات الملف الشخصي للمستخدم",
+          "agents": "الوصول إلى الوكلاء وجميع الكيانات المرتبطة بهم",
+          "assets": "الوصول إلى الأصول وجميع الكيانات المرتبطة بها"
+        }
+      },
+      "plane-intelligence": {
+        "title": "Projia AI",
+        "heading": "Projia AI",
+        "description": "شاهد عملك يصبح أذكى وأسرع مع ذكاء اصطناعي متصل بطبيعته بعملك وقاعدة معارفك. "
+      },
+      "runners": {
+        "title": "Projia Runner",
+        "heading": "السكربتات",
+        "new_script": "سكربت جديد",
+        "description": "أتمتة سير عملك باستخدام سكربتات مخصصة وقواعد أتمتة."
+      }
+    },
+    "empty_state": {
+      "api_tokens": {
+        "title": "لم يتم إنشاء أي رموز وصول",
+        "description": "يمكن استخدام واجهات Projia البرمجية لربط بياناتك في Projia بأي نظام خارجي. أنشئ رمزًا للبدء."
+      },
+      "webhooks": {
+        "title": "لم تتم إضافة أي ويب هوك",
+        "description": "أنشئ ويب هوك لتلقي التحديثات الفورية وأتمتة الإجراءات."
+      },
+      "exports": {
+        "title": "لا توجد عمليات تصدير بعد",
+        "description": "في كل مرة تصدّر فيها بيانات، ستجد نسخة منها هنا للرجوع إليها."
+      },
+      "imports": {
+        "title": "لا توجد عمليات استيراد بعد",
+        "description": "اعثر هنا على جميع عمليات الاستيراد السابقة وقم بتنزيلها."
+      }
+    }
+  }
+}

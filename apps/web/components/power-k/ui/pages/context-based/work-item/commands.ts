@@ -38,6 +38,7 @@ import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] => {
   // params
@@ -81,6 +82,7 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
   const createEntitySubscription = isEpic ? createEpicSubscription : createSubscription;
   const removeEntitySubscription = isEpic ? removeEpicSubscription : removeSubscription;
   // permission
+  const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), entityDetails?.project_id);
   const isEditingAllowed =
     allowPermissions(
       [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -154,6 +156,7 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
           type: "success",
           title: t("power_k.contextual_actions.work_item.copy_id_toast_success"),
         });
+        return undefined;
       })
       .catch(() => {
         setToast({
@@ -171,6 +174,7 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
           type: "success",
           title: t("power_k.contextual_actions.work_item.copy_title_toast_success"),
         });
+        return undefined;
       })
       .catch(() => {
         setToast({
@@ -189,6 +193,7 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
           type: "success",
           title: t("power_k.contextual_actions.work_item.copy_url_toast_success"),
         });
+        return undefined;
       })
       .catch(() => {
         setToast({
@@ -291,8 +296,8 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
         });
       },
       modifierShortcut: "shift+e",
-      isEnabled: () => isEstimateEnabled && isEditingAllowed,
-      isVisible: () => isEstimateEnabled && isEditingAllowed,
+      isEnabled: () => isEstimateEnabled && isEditingAllowed && canManage,
+      isVisible: () => isEstimateEnabled && isEditingAllowed && canManage,
       closeOnSelect: true,
     },
     {
@@ -414,8 +419,8 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
       type: "action",
       action: handleDeleteWorkItem,
       modifierShortcut: "cmd+backspace",
-      isEnabled: () => isEditingAllowed,
-      isVisible: () => isEditingAllowed,
+      isEnabled: () => isEditingAllowed && canManage,
+      isVisible: () => isEditingAllowed && canManage,
       closeOnSelect: true,
     },
     {

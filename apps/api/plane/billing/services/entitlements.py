@@ -49,9 +49,13 @@ ESTIMATE_COST_FLAG_CODE = "estimate_cost"
 MULTIPLE_ESTIMATES_FLAG_CODE = "multiple_estimates"
 ESTIMATE_SPEND_FLAG_CODE = "estimate_spend"
 MODULE_HIERARCHY_FLAG_CODE = "module_hierarchy"
+PROJECT_REPORT_FLAG_CODE = "project_report"
+WORK_ITEM_PROGRESS_FLAG_CODE = "work_item_progress"
 ESTIMATE_ROLLUP_FLAG_CODE = "estimate_rollup"
 RUNNING_TIMER_INDICATOR_FLAG_CODE = "running_timer_indicator"
 MEMBER_HOURLY_RATE_FLAG_CODE = "member_hourly_rate"
+MULTI_CURRENCY_RATE_FLAG_CODE = "multi_currency_hourly_rate"
+MEMBER_RATE_REQUIRED_FLAG_CODE = "member_rate_required"
 WORK_ITEM_LOG_FLAG_CODE = "work_item_log"
 EDITOR_REFERENCES_FLAG_CODE = "editor_references"
 EDITOR_REFERENCES_NOT_IN_PLAN_MESSAGE = "ارجاع سریع در کامنت‌ها (! و #) در پلن این ورک‌اسپیس فعال نیست."
@@ -59,11 +63,26 @@ WORK_ITEM_LOG_NOT_IN_PLAN_MESSAGE = "گزارش سوابق تسک (Log) در پ�
 MEMBER_HOURLY_RATE_NOT_IN_PLAN_MESSAGE = "تعیین نرخ ساعتی اعضا در پلن این ورک‌اسپیس فعال نیست."
 RUNNING_TIMER_INDICATOR_NOT_IN_PLAN_MESSAGE = "نمایش تایمرهای فعال روی تسک‌ها در پلن این ورک‌اسپیس فعال نیست."
 MODULE_HIERARCHY_NOT_IN_PLAN_MESSAGE = "ساختار درختی ماژول‌ها (اپیک/استوری/فیچر) در پلن این ورک‌اسپیس فعال نیست."
+PROJECT_REPORT_NOT_IN_PLAN_MESSAGE = "گزارش پیشرفت ماژول‌های پروژه در پلن این ورک‌اسپیس فعال نیست."
+WORK_ITEM_PROGRESS_NOT_IN_PLAN_MESSAGE = "پیشرفت تسک در پلن این ورک‌اسپیس فعال نیست."
 ESTIMATE_SPEND_NOT_IN_PLAN_MESSAGE = "ثبت مقدار مصرف‌شده (Spend) در پلن این ورک‌اسپیس فعال نیست."
 MULTIPLE_ESTIMATES_NOT_IN_PLAN_MESSAGE = "داشتن چند سیستم تخمین در یک پروژه در پلن این ورک‌اسپیس فعال نیست."
 ESTIMATE_TYPE_NOT_IN_PLAN_MESSAGE = "این نوع تخمین در پلن این ورک‌اسپیس فعال نیست."
 WORK_ITEM_SECTIONS_FLAG_CODE = "work_item_extra_sections"
 WORK_ITEM_SECTIONS_NOT_IN_PLAN_MESSAGE = "بخش‌های توضیحات فنی و دستورالعمل Agent در پلن این ورک‌اسپیس فعال نیست."
+TEAMS_FLAG_CODE = "teams"
+PROJECT_CURRENCY_FLAG_CODE = "project_currency"
+PROJECT_MANAGER_ROLE_FLAG_CODE = "project_manager_role"
+PROJECT_CURRENCY_NOT_IN_PLAN_MESSAGE = "تعیین واحد پول پروژه در پلن این ورک‌اسپیس فعال نیست."
+TEAM_DASHBOARD_FLAG_CODE = "team_dashboard"
+TEAM_DASHBOARD_NOT_IN_PLAN_MESSAGE = "داشبورد تیم‌ها در پلن این ورک‌اسپیس فعال نیست."
+PROJECT_DASHBOARD_FLAG_CODE = "project_dashboard"
+ESTIMATE_ACCURACY_FLAG_CODE = "estimate_accuracy"
+COMPANY_DASHBOARD_FLAG_CODE = "company_dashboard"
+COMPANY_DASHBOARD_NOT_IN_PLAN_MESSAGE = "داشبورد شرکت در پلن این ورک‌اسپیس فعال نیست."
+ESTIMATE_ACCURACY_NOT_IN_PLAN_MESSAGE = "دقت برآورد در پلن این ورک‌اسپیس فعال نیست."
+PROJECT_DASHBOARD_NOT_IN_PLAN_MESSAGE = "داشبورد پروژه در پلن این ورک‌اسپیس فعال نیست."
+TEAMS_NOT_IN_PLAN_MESSAGE = "تیم‌ها و نقش‌ها در پلن این ورک‌اسپیس فعال نیست."
 AI_FEATURES_FLAG_CODE = "ai_features"
 CYCLES_FLAG_CODE = "cycles"
 MODULES_FLAG_CODE = "modules"
@@ -458,6 +477,10 @@ def feature_gate_rejection(workspace, code: str, message: Optional[str] = None) 
     return None
 
 
+def project_manager_role_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, PROJECT_MANAGER_ROLE_FLAG_CODE)
+
+
 def task_blocking_rejection(workspace) -> Optional[Dict[str, Any]]:
     return feature_gate_rejection(
         workspace,
@@ -497,6 +520,40 @@ def module_hierarchy_rejection(workspace) -> Optional[Dict[str, Any]]:
     return feature_gate_rejection(workspace, MODULE_HIERARCHY_FLAG_CODE, message=MODULE_HIERARCHY_NOT_IN_PLAN_MESSAGE)
 
 
+def project_report_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, PROJECT_REPORT_FLAG_CODE, message=PROJECT_REPORT_NOT_IN_PLAN_MESSAGE)
+
+
+def work_item_progress_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(
+        workspace, WORK_ITEM_PROGRESS_FLAG_CODE, message=WORK_ITEM_PROGRESS_NOT_IN_PLAN_MESSAGE
+    )
+
+
+def project_dashboard_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, PROJECT_DASHBOARD_FLAG_CODE, message=PROJECT_DASHBOARD_NOT_IN_PLAN_MESSAGE)
+
+
+def estimate_accuracy_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, ESTIMATE_ACCURACY_FLAG_CODE, message=ESTIMATE_ACCURACY_NOT_IN_PLAN_MESSAGE)
+
+
+def company_dashboard_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, COMPANY_DASHBOARD_FLAG_CODE, message=COMPANY_DASHBOARD_NOT_IN_PLAN_MESSAGE)
+
+
+def team_dashboard_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, TEAM_DASHBOARD_FLAG_CODE, message=TEAM_DASHBOARD_NOT_IN_PLAN_MESSAGE)
+
+
+def project_currency_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, PROJECT_CURRENCY_FLAG_CODE, message=PROJECT_CURRENCY_NOT_IN_PLAN_MESSAGE)
+
+
+def teams_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, TEAMS_FLAG_CODE, message=TEAMS_NOT_IN_PLAN_MESSAGE)
+
+
 def estimate_rollup_enabled(workspace) -> bool:
     """Whether parents take points, time and cost from their sub-work items."""
     return feature_gate_rejection(workspace, ESTIMATE_ROLLUP_FLAG_CODE) is None
@@ -506,6 +563,16 @@ def member_hourly_rate_rejection(workspace) -> Optional[Dict[str, Any]]:
     return feature_gate_rejection(
         workspace, MEMBER_HOURLY_RATE_FLAG_CODE, message=MEMBER_HOURLY_RATE_NOT_IN_PLAN_MESSAGE
     )
+
+
+def multi_currency_rate_rejection(workspace) -> Optional[Dict[str, Any]]:
+    """Refused means a member holds one hourly rate at a time, whatever its currency."""
+    return feature_gate_rejection(workspace, MULTI_CURRENCY_RATE_FLAG_CODE)
+
+
+def member_rate_required_rejection(workspace) -> Optional[Dict[str, Any]]:
+    """Refused means people join a project whether or not they have an hourly rate."""
+    return feature_gate_rejection(workspace, MEMBER_RATE_REQUIRED_FLAG_CODE)
 
 
 def work_item_log_rejection(workspace) -> Optional[Dict[str, Any]]:

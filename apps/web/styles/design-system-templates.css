@@ -1,0 +1,111 @@
+/*
+ * UI kit templates for the design system. The design-system pages set data-ds-template on the
+ * document root (see apps/web/app/routes/design-system/use-template.ts); each block here overrides
+ * propel's semantic tokens for that template. Overrides on :root beat propel's [data-theme] rules,
+ * because they carry higher specificity.
+ *
+ * Values for "modern" are inspired by ClickUp's public design (purple accent, Plus Jakarta Sans
+ * headings, Inter body, rounder controls). They are an approximation, not ClickUp's own tokens.
+ */
+
+/* ---------- Modern: shared (light and dark) ---------- */
+:root[data-ds-template="modern"] {
+  --bg-accent-primary: #7612fa;
+  --bg-accent-primary-hover: #640ed6;
+  --bg-accent-primary-active: #520ab0;
+  --bg-accent-subtle: #f1e9ff;
+  --bg-accent-subtle-hover: #e6d8ff;
+  --txt-accent-primary: #7612fa;
+  --border-accent-strong: #7612fa;
+
+  --font-heading: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+
+  /* Control scale (propel's --control-height-* / --control-radius-*): a little taller, rounder. */
+  --control-height-xs: 1.5rem;
+  --control-height-sm: 1.75rem;
+  --control-height-md: 2rem;
+  --control-height-lg: 2.25rem;
+  --control-height-xl: 2.5rem;
+  --control-height-2xl: 2.75rem;
+  --control-radius-xs: 0.375rem;
+  --control-radius-sm: 0.5rem;
+  --control-radius-md: 0.5rem;
+  --control-radius-lg: 0.625rem;
+  --control-radius-xl: 0.75rem;
+  --control-radius-2xl: 0.75rem;
+}
+
+/* ---------- Modern: light surfaces and text ---------- */
+:root[data-ds-template="modern"]:not([data-theme*="dark"]) {
+  --bg-canvas: #ffffff;
+  --bg-layer-1: #f8f9fa;
+  --bg-layer-1-hover: #e9ebf0;
+  --bg-layer-1-active: #d9dce3;
+  /* Fields (input, select, combobox, number, textarea) rest on layer-2. Keep it white so enabled fields do not
+   * read as disabled; the hover tint below keeps the feedback. */
+  --bg-layer-2: #ffffff;
+  --bg-layer-2-hover: #f3f4f7;
+  --bg-surface-1: #ffffff;
+  --bg-surface-2: #f8f9fa;
+
+  --border-subtle: #e8e8e8;
+  --border-strong: #d9d9d9;
+
+  --txt-primary: #292d34;
+  --txt-secondary: #646464;
+  --txt-tertiary: #838383;
+}
+
+/* ---------- Modern: dark ---------- */
+:root[data-ds-template="modern"][data-theme*="dark"] {
+  --bg-accent-primary: #8b5cff;
+  --bg-accent-primary-hover: #9d7bff;
+  --bg-accent-primary-active: #7612fa;
+  --txt-accent-primary: #b38cff;
+}
+
+/* ---------- Modern: icon duotone (icon set tiles only) ----------
+ * Two tones per icon: the glyph in the Modern accent (primary) on a tinted square in the accent's
+ * subtle tone (secondary). Applies to the tiles marked .ds-icon-tile on the design-system page.
+ */
+:root[data-ds-template="modern"] {
+  --ds-icon-primary: var(--bg-accent-primary);
+  --ds-icon-secondary: var(--bg-accent-subtle);
+}
+
+:root[data-ds-template="modern"] .ds-icon-tile > svg[fill="none"][aria-hidden="true"] {
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--ds-icon-primary);
+  background-color: var(--ds-icon-secondary);
+}
+
+/* ---------- Modern: navigation shell ----------
+ * A dark app rail and an accent-tinted selected row in the sidebar. The rail and sidebar carry the
+ * .ds-app-rail / .ds-app-sidebar hooks; the overrides below only re-map tokens inside them.
+ */
+:root[data-ds-template="modern"] .ds-app-rail {
+  --bg-canvas: #17171c;
+  --txt-secondary: #ffffff;
+  --txt-tertiary: #a3a3b0;
+  --txt-icon-primary: #ffffff;
+  --txt-icon-secondary: #e4e4ea;
+  --txt-icon-tertiary: #a3a3b0;
+  --bg-layer-transparent-hover: rgb(255 255 255 / 0.1);
+  --bg-layer-transparent-selected: rgb(255 255 255 / 0.18);
+  --border-strong: rgb(255 255 255 / 0.18);
+  background-color: #17171c;
+}
+
+:root[data-ds-template="modern"] .ds-app-sidebar {
+  --bg-layer-transparent-selected: var(--bg-accent-subtle);
+  --txt-icon-primary: var(--txt-accent-primary);
+}
+
+:root[data-ds-template="modern"][data-theme*="dark"] .ds-app-sidebar {
+  --bg-layer-transparent-selected: rgb(139 92 255 / 0.22);
+}

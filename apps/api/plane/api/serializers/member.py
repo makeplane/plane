@@ -6,10 +6,11 @@
 from rest_framework import serializers
 
 # Module imports
-from plane.db.models import ProjectMember, WorkspaceMember
+from plane.db.models import Workspace, ProjectMember, WorkspaceMember
 from .base import BaseSerializer
 from plane.db.models import User
 from plane.utils.permissions import ROLE
+from plane.utils.project_roles import guard_role_assignment
 
 
 class ProjectMemberSerializer(BaseSerializer):
@@ -33,7 +34,7 @@ class ProjectMemberSerializer(BaseSerializer):
         return value
 
     def validate_role(self, value):
-        if value not in [ROLE.ADMIN.value, ROLE.MEMBER.value, ROLE.GUEST.value]:
+        if value not in [ROLE.ADMIN.value, ROLE.MANAGER.value, ROLE.MEMBER.value, ROLE.GUEST.value]:
             raise serializers.ValidationError("Invalid role", code="INVALID_ROLE")
         return value
 
@@ -45,6 +46,8 @@ class ProjectMemberSerializer(BaseSerializer):
             role = self.instance.role
         member = attrs.get("member") or (self.instance.member if self.instance else None)
         slug = self.context.get("slug")
+        if attrs.get("role") is not None and slug:
+            guard_role_assignment(attrs["role"], Workspace.objects.get(slug=slug))
         if role is not None and member is not None and slug:
             workspace_role = (
                 WorkspaceMember.objects.filter(workspace__slug=slug, member=member, is_active=True)
@@ -53,7 +56,7 @@ class ProjectMemberSerializer(BaseSerializer):
             )
             if workspace_role is None:
                 raise serializers.ValidationError({"member": "Member not found in workspace"}, code="INVALID_MEMBER")
-            if workspace_role == ROLE.GUEST.value and role in [ROLE.ADMIN.value, ROLE.MEMBER.value]:
+            if workspace_role == ROLE.GUEST.value and role in [ROLE.ADMIN.value, ROLE.MANAGER.value, ROLE.MEMBER.value]:
                 raise serializers.ValidationError(
                     "You cannot assign a role higher than the member's workspace role",
                     code="INVALID_ROLE",

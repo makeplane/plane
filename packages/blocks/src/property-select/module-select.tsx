@@ -17,7 +17,29 @@ export type ModuleOption = {
   name: string;
   /** Owning project's short code, shown as a pill when `showIdentifier` is set. */
   identifier?: string;
+  /** Translated hierarchy level (e.g. "Epic"), shown beside the name in the options list. */
+  levelLabel?: string;
 };
+
+/**
+ * Trailing content of an option row: the hierarchy level, then the project identifier pill when
+ * `showIdentifier` is set. Returns `undefined` when there is nothing to show.
+ */
+export function moduleOptionTrailing(module: ModuleOption, showIdentifier: boolean) {
+  const identifier =
+    showIdentifier && module.identifier ? <ProjectIdentifierElement show identifier={module.identifier} /> : null;
+  if (!module.levelLabel && !identifier) return undefined;
+  return (
+    <span className="flex shrink-0 items-center gap-2">
+      {module.levelLabel && (
+        <span data-slot="module-level" className="text-caption-sm-regular text-tertiary">
+          {module.levelLabel}
+        </span>
+      )}
+      {identifier}
+    </span>
+  );
+}
 
 type ModuleSelectBaseProps = {
   getValues: (params: SelectPaginationParams) => Promise<TPaginatedResponse<ModuleOption[]>>;
@@ -91,12 +113,7 @@ export function ModuleSelect(props: ModuleSelectProps) {
         getOptionValue={(module) => module.id}
         getOptionLabel={(module) => module.name}
         getOptionIcon={() => <ModuleOutline className="size-4 shrink-0 text-primary" />}
-        getOptionTrailing={
-          showIdentifier
-            ? (module) =>
-                module.identifier ? <ProjectIdentifierElement show identifier={module.identifier} /> : undefined
-            : undefined
-        }
+        getOptionTrailing={(module) => moduleOptionTrailing(module, showIdentifier)}
       >
         <Select.Trigger<ModuleOption>
           disabled={disabled}
@@ -149,12 +166,7 @@ export function ModuleSelect(props: ModuleSelectProps) {
       getOptionValue={(module) => module.id}
       getOptionLabel={(module) => module.name}
       getOptionIcon={() => <ModuleOutline className="size-4 shrink-0 text-primary" />}
-      getOptionTrailing={
-        showIdentifier
-          ? (module) =>
-              module.identifier ? <ProjectIdentifierElement show identifier={module.identifier} /> : undefined
-          : undefined
-      }
+      getOptionTrailing={(module) => moduleOptionTrailing(module, showIdentifier)}
     >
       <Select.Trigger<ModuleOption>
         disabled={disabled}

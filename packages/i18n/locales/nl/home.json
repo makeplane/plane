@@ -1,0 +1,113 @@
+{
+  "home": {
+    "tabs": {
+      "label": "Startpagina-secties",
+      "at_a_glance": "In één oogopslag",
+      "my_issues": "Mijn issues"
+    },
+    "project_report": {
+      "title": "Projectrapporten",
+      "attribute": "Attribuut",
+      "status": "Projectstatus",
+      "work_items_done": "{done} van {total} werkitems afgerond",
+      "value_done": "{done} van {total} waarde afgerond",
+      "value_unavailable": "Er is geen waarde beschikbaar voor dit attribuut, dus de voortgang telt werkitems.",
+      "modules_by_level": "Modules per niveau",
+      "level": {
+        "epic": "Epic",
+        "story": "Story",
+        "feature": "Feature"
+      },
+      "no_modules": "Er zijn geen modules op dit niveau.",
+      "no_attributes": "Dit project heeft nog geen attributen.",
+      "widgets": {
+        "progress": "Voortgang",
+        "progress_hint": "Afgerond aandeel van de modules van het project",
+        "work_items": "Werkitems",
+        "work_items_hint": "Afgerond van alle gekoppelde",
+        "value": "Waarde",
+        "no_value": "Geen waarde",
+        "modules": "Modules",
+        "modules_hint": "{count} afgerond"
+      },
+      "chart": {
+        "status_title": "Modulestatus",
+        "level_title": "Voortgang per niveau",
+        "modules_count": "Modules: {count}"
+      }
+    },
+    "empty": {
+      "quickstart_guide": "Jouw snelstartgids",
+      "not_right_now": "Nu even niet",
+      "create_project": {
+        "title": "Maak een project aan",
+        "description": "De meeste dingen beginnen met een project in Projia.",
+        "cta": "Aan de slag"
+      },
+      "invite_team": {
+        "title": "Nodig je team uit",
+        "description": "Bouw, lever en beheer samen met collega's.",
+        "cta": "Nodig ze uit"
+      },
+      "configure_workspace": {
+        "title": "Richt je werkruimte in.",
+        "description": "Zet functies aan of uit of ga nog verder.",
+        "cta": "Deze werkruimte configureren"
+      },
+      "personalize_account": {
+        "title": "Maak Projia van jou.",
+        "description": "Kies je afbeelding, kleuren en meer.",
+        "cta": "Nu personaliseren"
+      },
+      "widgets": {
+        "title": "Het is stil zonder widgets, zet ze aan",
+        "description": "Het lijkt erop dat al je widgets uitstaan. Zet ze nu\naan om je ervaring te verbeteren!",
+        "primary_button": {
+          "text": "Widgets beheren"
+        }
+      }
+    },
+    "quick_links": {
+      "empty": "Bewaar koppelingen naar werkzaken die je graag bij de hand hebt.",
+      "add": "Snelle link toevoegen",
+      "title": "Snelle link",
+      "title_plural": "Snelle links"
+    },
+    "recents": {
+      "title": "Recent",
+      "empty": {
+        "project": "Je recente projecten verschijnen hier zodra je er een bezoekt.",
+        "page": "Je recente pagina's verschijnen hier zodra je er een bezoekt.",
+        "issue": "Je recente werkitems verschijnen hier zodra je er een bezoekt.",
+        "default": "Je hebt nog niets recents."
+      },
+      "filters": {
+        "all": "Alles",
+        "projects": "Projecten",
+        "pages": "Pagina's",
+        "issues": "Werkitems"
+      }
+    },
+    "new_at_plane": {
+      "title": "Nieuw bij Projia"
+    },
+    "quick_tutorial": {
+      "title": "Snelle tutorial"
+    },
+    "widget": {
+      "reordered_successfully": "Widget succesvol opnieuw geordend.",
+      "reordering_failed": "Er is een fout opgetreden bij het opnieuw ordenen van de widget."
+    },
+    "manage_widgets": "Widgets beheren",
+    "title": "Home",
+    "star_us_on_github": "Geef ons een ster op GitHub",
+    "business_trial_banner": {
+      "title": "Je proefperiode van 14 dagen voor het Business-plan is actief!",
+      "description": "Ontdek alle Business-functies. Wanneer je er klaar voor bent, kun je ervoor kiezen om een abonnement te nemen. Er wordt niet automatisch afgerekend.",
+      "trial_ends_today": "Proefperiode eindigt vandaag",
+      "trial_ends_in_days": "Proefperiode eindigt over {days, plural, one {# dag} other {# dagen}}",
+      "start_subscription": "Abonnement starten",
+      "explore_business_features": "Business-functies ontdekken"
+    }
+  }
+}

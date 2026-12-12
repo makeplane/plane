@@ -339,7 +339,7 @@ if USE_MINIO and AWS_SECRET_ACCESS_KEY == "secret-key":
     _logger.critical(
         "SECURITY: AWS_SECRET_ACCESS_KEY is set to the placeholder value from the env templates "
         "while USE_MINIO is on. Set unique object-storage credentials (the latest CLI setup.sh "
-        "generates them on install and upgrade) and restart MinIO and Plane."
+        "generates them on install and upgrade) and restart MinIO and Projia."
     )
 AWS_STORAGE_BUCKET_NAME = os.environ.get("AWS_S3_BUCKET_NAME", "uploads")
 AWS_REGION = os.environ.get("AWS_REGION", "")

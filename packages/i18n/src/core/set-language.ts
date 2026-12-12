@@ -11,8 +11,8 @@ import type { TLanguage } from "../types";
 export async function setLanguage(lng: TLanguage): Promise<void> {
   await initPromise;
   await i18nInstance.changeLanguage(lng);
+  // <html lang/dir> is set by the languageChanged listener in instance.ts.
   if (typeof window !== "undefined") {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, lng);
-    document.documentElement.lang = lng;
   }
 }

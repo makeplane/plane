@@ -1,0 +1,59 @@
+{
+  "aria_labels": {
+    "projects_sidebar": {
+      "main_sidebar": "نوار کناری اصلی",
+      "resize_sidebar": "تغییر اندازه نوار کناری",
+      "sidebar_peek_view": "نمای پیش‌نمایش نوار کناری",
+      "workspace_logo": "لوگوی فضای کاری",
+      "open_workspace_switcher": "باز کردن تغییردهنده فضای کاری",
+      "open_user_menu": "باز کردن منوی کاربر",
+      "open_command_palette": "باز کردن پالت فرمان",
+      "open_extended_sidebar": "باز کردن نوار کناری گسترده",
+      "close_extended_sidebar": "بستن نوار کناری گسترده",
+      "create_favorites_folder": "ایجاد پوشه علاقه‌مندی‌ها",
+      "open_folder": "باز کردن پوشه",
+      "close_folder": "بستن پوشه",
+      "open_favorites_menu": "باز کردن منوی علاقه‌مندی‌ها",
+      "close_favorites_menu": "بستن منوی علاقه‌مندی‌ها",
+      "enter_folder_name": "نام پوشه را وارد کنید",
+      "create_new_project": "ایجاد پروژه جدید",
+      "open_projects_menu": "باز کردن منوی پروژه‌ها",
+      "close_projects_menu": "بستن منوی پروژه‌ها",
+      "toggle_quick_actions_menu": "نمایش یا پنهان کردن منوی اقدامات سریع",
+      "open_project_menu": "باز کردن منوی پروژه",
+      "close_project_menu": "بستن منوی پروژه",
+      "collapse_sidebar": "جمع کردن نوار کناری",
+      "expand_sidebar": "باز کردن نوار کناری",
+      "edition_badge": "باز کردن پنجره‌ی پلن‌های پولی"
+    },
+    "auth_forms": {
+      "clear_email": "پاک کردن ایمیل",
+      "show_password": "نمایش رمز عبور",
+      "hide_password": "پنهان کردن رمز عبور",
+      "close_alert": "بستن هشدار",
+      "close_popover": "بستن پاپ‌آور"
+    },
+    "breadcrumb": {
+      "trail": "مسیر راهنما",
+      "show_more": "نمایش مسیرهای بیشتر"
+    },
+    "common": {
+      "more_actions": "اقدامات بیشتر",
+      "remove": "حذف"
+    },
+    "color_picker": {
+      "open": "باز کردن انتخابگر رنگ",
+      "swatches": "رنگ‌های از پیش تعیین‌شده",
+      "hex_input": "رنگ هگزادسیمال"
+    },
+    "project_board": {
+      "collapse_group": "جمع کردن گروه"
+    },
+    "pagination": {
+      "root": "صفحه‌بندی",
+      "previous_page": "رفتن به صفحه قبلی",
+      "next_page": "رفتن به صفحه بعد",
+      "go_to_page": "رفتن به صفحه {page}"
+    }
+  }
+}

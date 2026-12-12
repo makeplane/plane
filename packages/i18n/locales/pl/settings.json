@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Zmień e-mail",
+        "description": "Wpisz nowy adres e-mail, aby otrzymać link weryfikacyjny.",
+        "toasts": {
+          "success_title": "Sukces!",
+          "success_message": "E-mail zaktualizowano. Zaloguj się ponownie."
+        },
+        "form": {
+          "email": {
+            "label": "Nowy e-mail",
+            "placeholder": "Wpisz swój e-mail",
+            "errors": {
+              "required": "E-mail jest wymagany",
+              "invalid": "E-mail jest nieprawidłowy",
+              "exists": "E-mail już istnieje. Użyj innego.",
+              "validation_failed": "Weryfikacja e-maila nie powiodła się. Spróbuj ponownie."
+            }
+          },
+          "code": {
+            "label": "Unikalny kod",
+            "placeholder": "123456",
+            "helper_text": "Kod weryfikacyjny wysłano na nowy e-mail.",
+            "errors": {
+              "required": "Unikalny kod jest wymagany",
+              "invalid": "Nieprawidłowy kod weryfikacyjny. Spróbuj ponownie."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Kontynuuj",
+          "confirm": "Potwierdź",
+          "cancel": "Anuluj"
+        },
+        "states": {
+          "sending": "Wysyłanie…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Preferencje",
+      "description": "Dostosuj sposób korzystania z aplikacji do swojego stylu pracy"
+    },
+    "notifications": {
+      "heading": "Powiadomienia e-mail",
+      "description": "Bądź na bieżąco z subskrybowanymi elementami pracy. Włącz, aby otrzymywać powiadomienia.",
+      "select_default_view": "Wybierz widok domyślny",
+      "compact": "Kompaktowy",
+      "full": "Pełny ekran",
+      "channels": {
+        "heading": "Powiadomienia SMS i bot",
+        "description": "Połącz numer telefonu lub konto czatu, aby odbierać powiadomienia włączone powyżej.",
+        "provider_configured": "Skonfigurowane przez administratora instancji",
+        "provider_not_configured": "Ten kanał nie jest jeszcze skonfigurowany. Administrator instancji musi dodać dane dostawcy w GodMode (ustawienia instancji), zanim jakakolwiek wiadomość zostanie dostarczona.",
+        "sms_title": "SMS Kavenegar",
+        "sms_description": "Otrzymuj aktualizacje elementów pracy jako wiadomości tekstowe na swoim numerze komórkowym przez dedykowaną linię Kavenegar.",
+        "bale_title": "Bot Bale",
+        "bale_description": "Otrzymuj aktualizacje elementów pracy na czacie Bale przez bota przestrzeni roboczej.",
+        "address_label_mobile_number": "Numer komórkowy",
+        "address_label_bale_chat_id": "Identyfikator czatu Bale lub nazwa użytkownika",
+        "address_placeholder_mobile_number": "09123456789 lub 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 lub @nazwauzytkownika",
+        "address_helper_mobile_number": "Użyj numeru, na którym możesz odczytywać wiadomości, w formacie krajowym lub międzynarodowym.",
+        "address_helper_bale_chat_id": "Wyślij wiadomość do swojego bota Bale i skopiuj identyfikator czatu lub użyj swojej @nazwauzytkownika.",
+        "save_address": "Zapisz",
+        "enable_channel": "Włącz kanał",
+        "enable_channel_description": "Włącz lub wyłącz powiadomienia przez ten kanał. Przy włączaniu najpierw zapisywany jest prawidłowy adres.",
+        "test_notification": "Wyślij powiadomienie testowe",
+        "test_notification_description": "Wyślij wiadomość testową przez ten kanał, aby sprawdzić, czy dostarczanie działa.",
+        "sending_test": "Wysyłanie testu",
+        "saving_address": "Zapisywanie",
+        "last_status": "Ostatni status: {status}",
+        "last_delivered_at": "Ostatnie dostarczenie: {date}",
+        "last_error": "Ostatni błąd: {error}",
+        "verified": "Zweryfikowano",
+        "not_verified": "Jeszcze nie zweryfikowano",
+        "invalid_mobile_number": "Wprowadź prawidłowy numer komórkowy, na przykład 09123456789 lub 989123456789",
+        "invalid_bale_chat_id": "Wprowadź numeryczny identyfikator czatu Bale lub nazwę użytkownika zaczynającą się od @",
+        "address_required_before_enabling": "Zapisz prawidłowy {address_label} przed włączeniem tego kanału",
+        "address_saved_successfully": "Zapisano {address_label}",
+        "channel_enabled_successfully": "Kanał włączony",
+        "channel_disabled_successfully": "Kanał wyłączony",
+        "preference_updated_successfully": "Preferencja powiadomień zaktualizowana",
+        "test_notification_sent_successfully": "Powiadomienie testowe wysłane",
+        "failed_to_save_address": "Nie udało się zapisać adresu",
+        "failed_to_update_channel": "Nie udało się zaktualizować kanału",
+        "failed_to_update_preference": "Nie udało się zaktualizować preferencji powiadomień",
+        "failed_to_send_test_notification": "Nie udało się wysłać powiadomienia testowego",
+        "channels_load_failed": "Nie udało się wczytać kanałów powiadomień. Spróbuj ponownie."
+      }
+    },
+    "security": {
+      "heading": "Bezpieczeństwo"
+    },
+    "api_tokens": {
+      "title": "Osobiste tokeny dostępu",
+      "description": "Generuj bezpieczne tokeny API, aby integrować swoje dane z zewnętrznymi systemami i aplikacjami."
+    },
+    "activity": {
+      "heading": "Aktywność",
+      "description": "Śledź swoje ostatnie działania i zmiany we wszystkich projektach i elementach pracy."
+    },
+    "connections": {
+      "title": "Połączenia",
+      "heading": "Połączenia",
+      "description": "Zarządzaj ustawieniami połączeń przestrzeni roboczej."
+    }
+  },
+  "profile": {
+    "label": "Profil",
+    "page_label": "Twoja praca",
+    "work": "Praca",
+    "details": {
+      "joined_on": "Dołączył(a) dnia",
+      "time_zone": "Strefa czasowa"
+    },
+    "stats": {
+      "workload": "Obciążenie",
+      "overview": "Przegląd",
+      "created": "Utworzone elementy",
+      "assigned": "Przypisane elementy",
+      "subscribed": "Subskrybowane elementy",
+      "state_distribution": {
+        "title": "Elementy według stanu",
+        "empty": "Twórz elementy, aby móc analizować stany."
+      },
+      "priority_distribution": {
+        "title": "Elementy według priorytetu",
+        "empty": "Twórz elementy, aby móc analizować priorytety."
+      },
+      "recent_activity": {
+        "title": "Ostatnia aktywność",
+        "empty": "Brak aktywności.",
+        "button": "Pobierz dzisiejszą aktywność",
+        "button_loading": "Pobieranie"
+      }
+    },
+    "actions": {
+      "profile": "Profil",
+      "security": "Bezpieczeństwo",
+      "activity": "Aktywność",
+      "preferences": "Preferencje",
+      "notifications": "Powiadomienia",
+      "api-tokens": "Osobiste tokeny dostępu",
+      "connections": "Połączenia"
+    },
+    "tabs": {
+      "summary": "Podsumowanie",
+      "assigned": "Przypisane",
+      "created": "Utworzone",
+      "subscribed": "Subskrybowane",
+      "activity": "Aktywność"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Brak aktywności",
+        "description": "Utwórz element pracy, aby zacząć."
+      },
+      "assigned": {
+        "title": "Brak przypisanych elementów pracy",
+        "description": "Tutaj zobaczysz elementy pracy przypisane do Ciebie."
+      },
+      "created": {
+        "title": "Brak utworzonych elementów pracy",
+        "description": "Tutaj są elementy pracy, które utworzyłeś(aś)."
+      },
+      "subscribed": {
+        "title": "Brak subskrybowanych elementów pracy",
+        "description": "Subskrybuj interesujące Cię elementy pracy, a pojawią się tutaj."
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "Preferencje systemowe"
+      },
+      "light": {
+        "label": "Jasny"
+      },
+      "dark": {
+        "label": "Ciemny"
+      },
+      "light_contrast": {
+        "label": "Jasny wysoki kontrast"
+      },
+      "dark_contrast": {
+        "label": "Ciemny wysoki kontrast"
+      },
+      "custom": {
+        "label": "Motyw niestandardowy"
+      }
+    }
+  }
+}

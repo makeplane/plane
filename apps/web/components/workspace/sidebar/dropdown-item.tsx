@@ -18,6 +18,8 @@ import { EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { IWorkspace } from "@plane/types";
 import { cn, getFileURL, getUserRole } from "@plane/utils";
+// hooks
+import { usePlatformTemplate } from "@/hooks/use-platform-template";
 
 type TProps = {
   workspace: IWorkspace;
@@ -32,6 +34,8 @@ const SidebarDropdownItem = observer(function SidebarDropdownItem(props: TProps)
   const { t } = useTranslation();
   // derived values
   const isActiveWorkspace = workspace.id === activeWorkspace?.id;
+  // The Modern template lists Settings and Invite members in the Work Spaces menu instead.
+  const isModernTemplate = usePlatformTemplate() === "modern";
 
   return (
     <div
@@ -72,7 +76,7 @@ const SidebarDropdownItem = observer(function SidebarDropdownItem(props: TProps)
           ) : null}
         </div>
       </Menu.Item>
-      {isActiveWorkspace && (
+      {isActiveWorkspace && !isModernTemplate && (
         <div className="flex flex-wrap gap-2">
           {[EUserPermissions.ADMIN, EUserPermissions.MEMBER].includes(workspace?.role) && (
             <Menu.Item

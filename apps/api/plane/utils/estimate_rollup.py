@@ -14,10 +14,11 @@ from decimal import Decimal, InvalidOperation
 from crum import get_current_user
 
 # Module imports
-from plane.billing.services.entitlements import estimate_rollup_enabled
+from plane.billing.services.entitlements import estimate_rollup_enabled, estimate_spend_rejection
 from plane.utils.work_item_history import record_estimate_change
 from plane.db.models import Estimate, Issue, IssueEstimateValue, IssueSpendValue
 from plane.db.models.estimate import EstimateType
+from plane.utils.logged_time import LOGGED_SPEND_TYPES, logged_time_amount
 from plane.utils.member_rates import auto_cost_spend, can_see_auto_cost
 
 SUMMED_TYPES = (EstimateType.POINTS, EstimateType.TIME, EstimateType.COST)
@@ -94,15 +95,22 @@ def _total(values):
     return None if total is None else format(total.normalize(), "f")
 
 
+def _logged_time_below(issue, leaves):
+    """The time estimate, and the logged time of the leaves in its unit (None when nothing is logged)."""
+    if estimate_spend_rejection(issue.workspace) is not None:
+        return None, None
+    estimate = Estimate.objects.filter(project_id=issue.project_id, last_used=True, type=EstimateType.TIME).first()
+    if estimate is None:
+        return None, None
+    return estimate, logged_time_amount(estimate, leaves)
+
+
 def _auto_below(issue, leaves, viewer):
-    """The cost estimate, and what logged time costs on the leaves nobody typed a spend for."""
+    """The cost estimate, and what the logged time of the leaves costs, leaf by leaf."""
     estimate = Estimate.objects.filter(project_id=issue.project_id, last_used=True, type=EstimateType.COST).first()
     if estimate is None or viewer is None or not can_see_auto_cost(viewer, issue.project):
         return None, {}
-    typed = set(
-        IssueSpendValue.objects.filter(issue_id__in=leaves, estimate=estimate).values_list("issue_id", flat=True)
-    )
-    return estimate, auto_cost_spend(estimate, issue.workspace, [pk for pk in leaves if pk not in typed])
+    return estimate, auto_cost_spend(estimate, issue.workspace, leaves)
 
 
 def issue_rollup(issue, viewer=None) -> dict:
@@ -130,11 +138,18 @@ def issue_rollup(issue, viewer=None) -> dict:
     ).values_list("issue_id", "estimate_id", "estimate_point__value"):
         estimated.setdefault((estimate_id, issue_id), value)
 
+    # time and cost spend are worked out from logged time, so only the other systems are typed in
     spent = {}
-    for estimate_id, amount, value in IssueSpendValue.objects.filter(
-        issue_id__in=leaves, estimate_id__in=estimates
-    ).values_list("estimate_id", "amount", "estimate_point__value"):
+    for estimate_id, amount, value in (
+        IssueSpendValue.objects.filter(issue_id__in=leaves, estimate_id__in=estimates)
+        .exclude(estimate__type__in=LOGGED_SPEND_TYPES)
+        .values_list("estimate_id", "amount", "estimate_point__value")
+    ):
         spent.setdefault(estimate_id, []).append(amount if amount is not None else value)
+
+    time_estimate, logged = _logged_time_below(issue, leaves)
+    if logged is not None:
+        spent.setdefault(time_estimate.pk, []).append(logged)
 
     cost, auto = _auto_below(issue, leaves, viewer)
     priced = [total["amount"] for total in auto.values() if total["amount"] is not None]
@@ -148,6 +163,8 @@ def issue_rollup(issue, viewer=None) -> dict:
             "estimate": _total(value for (owner, _), value in estimated.items() if owner == estimate_id),
             "spend": _total(spent.get(estimate_id, [])),
         }
+        if time_estimate is not None and estimate_id == time_estimate.pk and logged is not None:
+            row["is_auto"] = True
         if auto and estimate_id == cost.pk:
             row["is_auto"] = True
             row["uncovered_seconds"] = sum(total["uncovered_seconds"] for total in auto.values())

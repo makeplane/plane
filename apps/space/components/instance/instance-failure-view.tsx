@@ -10,20 +10,20 @@ import { Button } from "@makeplane/propel/components/button";
 import InstanceFailureDarkImage from "@/app/assets/instance/instance-failure-dark.svg?url";
 import InstanceFailureImage from "@/app/assets/instance/instance-failure.svg?url";
 
+const handleRetry = () => {
+  window.location.reload();
+};
+
 export function InstanceFailureView() {
   const { resolvedTheme } = useTheme();
 
   const instanceImage = resolvedTheme === "dark" ? InstanceFailureDarkImage : InstanceFailureImage;
 
-  const handleRetry = () => {
-    window.location.reload();
-  };
-
   return (
     <div className="relative container mx-auto flex h-screen items-center justify-center overflow-x-hidden overflow-y-auto px-5">
       <div className="relative w-auto max-w-2xl space-y-8 py-10">
         <div className="relative flex flex-col items-center justify-center space-y-4">
-          <img src={instanceImage} alt="Plane instance failure image" />
+          <img src={instanceImage} alt="Projia instance failure" />
           <h3 className="text-h4-medium text-on-color">Unable to fetch instance details.</h3>
           <p className="text-center text-body-sm-medium">
             We were unable to fetch the details of the instance. <br />

@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "Seções da página inicial",
+      "at_a_glance": "Visão geral",
+      "my_issues": "Minhas tarefas"
+    },
+    "project_report": {
+      "title": "Relatórios de projeto",
+      "attribute": "Atributo",
+      "status": "Status do projeto",
+      "work_items_done": "{done} de {total} itens de trabalho concluídos",
+      "value_done": "{done} de {total} de valor concluído",
+      "value_unavailable": "O valor não está disponível para este atributo, então o progresso conta itens de trabalho.",
+      "modules_by_level": "Módulos por nível",
+      "level": {
+        "epic": "Epic",
+        "story": "Story",
+        "feature": "Feature"
+      },
+      "no_modules": "Não há módulos neste nível.",
+      "no_attributes": "Este projeto ainda não tem atributos.",
+      "widgets": {
+        "progress": "Progresso",
+        "progress_hint": "Parcela concluída dos módulos do projeto",
+        "work_items": "Itens de trabalho",
+        "work_items_hint": "Concluídos de todos os vinculados",
+        "value": "Valor",
+        "no_value": "Sem valor",
+        "modules": "Módulos",
+        "modules_hint": "{count} concluídos"
+      },
+      "chart": {
+        "status_title": "Status dos módulos",
+        "level_title": "Progresso por nível",
+        "modules_count": "Módulos: {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "Seu guia de início rápido",
       "not_right_now": "Agora não",
       "create_project": {
         "title": "Criar um projeto",
-        "description": "A maioria das coisas começa com um projeto no Plane.",
+        "description": "A maioria das coisas começa com um projeto no Projia.",
         "cta": "Começar"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "Configurar este espaço de trabalho"
       },
       "personalize_account": {
-        "title": "Personalize o Plane.",
+        "title": "Personalize o Projia.",
         "description": "Escolha sua foto, cores e muito mais.",
         "cta": "Personalizar agora"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Novidades no Plane"
+      "title": "Novidades no Projia"
     },
     "quick_tutorial": {
       "title": "Tutorial rápido"

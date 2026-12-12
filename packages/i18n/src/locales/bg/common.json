@@ -233,6 +233,7 @@
   "time_tracking_description": "Записвайте времето, отделено за работни елементи и проекти.",
   "work_management_description": "Управлявайте работата и проектите си с лекота.",
   "documentation": "Документация",
+  "source_code": "Изходен код",
   "message_support": "Пишете на поддръжката",
   "contact_sales": "Свържете се с търговския отдел",
   "hyper_mode": "Хипер режим",
@@ -247,7 +248,7 @@
   "full_changelog": "Пълен дневник на промените",
   "support": "Поддръжка",
   "forum": "Форум",
-  "powered_by_plane_pages": "Създадено с Plane Pages",
+  "powered_by_plane_pages": "Създадено с Projia Pages",
   "please_select_at_least_one_invitation": "Изберете поне една покана.",
   "please_select_at_least_one_invitation_description": "Изберете поне една покана, за да се присъедините към работното пространство.",
   "we_see_that_someone_has_invited_you_to_join_a_workspace": "Виждаме, че някой ви е поканил да се присъедините към работно пространство",
@@ -809,6 +810,10 @@
       "title": "Член",
       "description": "Възможност за четене, писане, редактиране и изтриване на обекти в проекти, цикли и модули"
     },
+    "manager": {
+      "title": "Мениджър",
+      "description": "Ръководи проекта: всичко, което може член, плюс изтриване, отмяна и оценяване на работата."
+    },
     "admin": {
       "title": "Администратор",
       "description": "Всички разрешения в работното пространство са включени."
@@ -838,7 +843,7 @@
     "edited_by": "Редактирано от"
   },
   "self_hosted_maintenance_message": {
-    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Plane не се стартира. Възможно е една или повече услуги на Plane да не са успели да стартират.",
+    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Projia не се стартира. Възможно е една или повече услуги на Projia да не са успели да стартират.",
     "choose_view_logs_from_setup_sh_and_docker_logs_to_be_sure": "Изберете View Logs от setup.sh и прегледайте логовете на Docker, за да се уверите."
   },
   "customize_navigation": "Персонализирай навигацията",
@@ -850,7 +855,7 @@
   "pin": "Закачи",
   "unpin": "Откачи",
   "workspace_dashboards": "Табла",
-  "pi_chat": "Plane AI",
+  "pi_chat": "Projia AI",
   "in_app": "В приложението",
   "forms": "Формуляри",
   "milestones": "Етапи",

@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "Sekcje strony głównej",
+      "at_a_glance": "Przegląd",
+      "my_issues": "Moje zadania"
+    },
+    "project_report": {
+      "title": "Raporty projektów",
+      "attribute": "Atrybut",
+      "status": "Status projektu",
+      "work_items_done": "Ukończone: {done} z {total} elementów pracy",
+      "value_done": "Ukończona wartość: {done} z {total}",
+      "value_unavailable": "Wartość nie jest dostępna dla tego atrybutu, więc postęp liczy elementy pracy.",
+      "modules_by_level": "Moduły wg poziomu",
+      "level": {
+        "epic": "Epik",
+        "story": "Historyjka",
+        "feature": "Funkcja"
+      },
+      "no_modules": "Brak modułów na tym poziomie.",
+      "no_attributes": "Ten projekt nie ma jeszcze atrybutów.",
+      "widgets": {
+        "progress": "Postęp",
+        "progress_hint": "Udział ukończonych modułów projektu",
+        "work_items": "Elementy pracy",
+        "work_items_hint": "Ukończone spośród wszystkich powiązanych",
+        "value": "Wartość",
+        "no_value": "Brak wartości",
+        "modules": "Moduły",
+        "modules_hint": "Ukończone: {count}"
+      },
+      "chart": {
+        "status_title": "Status modułów",
+        "level_title": "Postęp wg poziomu",
+        "modules_count": "Moduły: {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "Twój przewodnik szybkiego startu",
       "not_right_now": "Nie teraz",
       "create_project": {
         "title": "Utwórz projekt",
-        "description": "Większość rzeczy zaczyna się od projektu w Plane.",
+        "description": "Większość rzeczy zaczyna się od projektu w Projia.",
         "cta": "Zacznij"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "Skonfiguruj tę przestrzeń"
       },
       "personalize_account": {
-        "title": "Spersonalizuj Plane.",
+        "title": "Spersonalizuj Projia.",
         "description": "Wybierz zdjęcie, kolory i inne.",
         "cta": "Dostosuj teraz"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Co nowego w Plane"
+      "title": "Co nowego w Projia"
     },
     "quick_tutorial": {
       "title": "Szybki samouczek"

@@ -1,0 +1,59 @@
+{
+  "stickies": {
+    "title": "Stickies شما",
+    "placeholder": "برای نوشتن اینجا کلیک کنید",
+    "all": "همه‌ی Stickies",
+    "no-data": "یک ایده بنویسید، یک جرقه را ثبت کنید یا یک فکر ناگهانی را یادداشت کنید. برای شروع یک Sticky اضافه کنید.",
+    "add": "افزودن Sticky",
+    "search_placeholder": "جستجو بر اساس عنوان",
+    "delete": "حذف Sticky",
+    "delete_confirmation": "آیا مطمئن هستید که می‌خواهید این Sticky را حذف کنید؟",
+    "empty_state": {
+      "simple": "یک ایده بنویسید، یک جرقه را ثبت کنید یا یک فکر ناگهانی را یادداشت کنید. برای شروع یک Sticky اضافه کنید.",
+      "general": {
+        "title": "Stickies یادداشت‌ها و کارهای کوتاهی هستند که در لحظه می‌نویسید.",
+        "description": "افکار و ایده‌های خود را بی‌زحمت ثبت کنید؛ Stickies را می‌توانید هر زمان و از هر جا ببینید.",
+        "primary_button": {
+          "text": "افزودن Sticky"
+        }
+      },
+      "search": {
+        "title": "با هیچ‌کدام از Stickies شما مطابقت ندارد.",
+        "description": "عبارت دیگری را امتحان کنید، یا اگر مطمئن هستید جستجویتان درست است\nبه ما اطلاع دهید. ",
+        "primary_button": {
+          "text": "افزودن Sticky"
+        }
+      }
+    },
+    "toasts": {
+      "errors": {
+        "wrong_name": "نام Sticky نمی‌تواند بیشتر از ۱۰۰ نویسه باشد.",
+        "already_exists": "از قبل یک Sticky بدون توضیح وجود دارد"
+      },
+      "created": {
+        "title": "Sticky ایجاد شد",
+        "message": "Sticky با موفقیت ایجاد شد"
+      },
+      "not_created": {
+        "title": "Sticky ایجاد نشد",
+        "message": "Sticky ایجاد نشد"
+      },
+      "updated": {
+        "title": "Sticky به‌روزرسانی شد",
+        "message": "Sticky با موفقیت به‌روزرسانی شد"
+      },
+      "not_updated": {
+        "title": "Sticky به‌روزرسانی نشد",
+        "message": "Sticky به‌روزرسانی نشد"
+      },
+      "removed": {
+        "title": "Sticky حذف شد",
+        "message": "Sticky با موفقیت حذف شد"
+      },
+      "not_removed": {
+        "title": "Sticky حذف نشد",
+        "message": "Sticky حذف نشد"
+      }
+    }
+  }
+}

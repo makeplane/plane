@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "홈 섹션",
+      "at_a_glance": "한눈에 보기",
+      "my_issues": "내 작업"
+    },
+    "project_report": {
+      "title": "프로젝트 리포트",
+      "attribute": "속성",
+      "status": "프로젝트 상태",
+      "work_items_done": "{done}/{total} 작업 항목 완료",
+      "value_done": "{done}/{total} 값 완료",
+      "value_unavailable": "이 속성에는 값이 없어 진행률은 작업 항목 기준으로 계산됩니다.",
+      "modules_by_level": "레벨별 모듈",
+      "level": {
+        "epic": "에픽",
+        "story": "스토리",
+        "feature": "기능"
+      },
+      "no_modules": "이 레벨에는 모듈이 없습니다.",
+      "no_attributes": "이 프로젝트에는 아직 속성이 없습니다.",
+      "widgets": {
+        "progress": "진행률",
+        "progress_hint": "프로젝트 모듈 중 완료된 비율",
+        "work_items": "작업 항목",
+        "work_items_hint": "연결된 전체 중 완료",
+        "value": "값",
+        "no_value": "값 없음",
+        "modules": "모듈",
+        "modules_hint": "{count}개 완료"
+      },
+      "chart": {
+        "status_title": "모듈 상태",
+        "level_title": "레벨별 진행률",
+        "modules_count": "모듈: {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "빠른 시작 가이드",
       "not_right_now": "지금은 안 함",
       "create_project": {
         "title": "프로젝트 생성",
-        "description": "Plane에서 대부분의 작업은 프로젝트로 시작됩니다.",
+        "description": "Projia에서 대부분의 작업은 프로젝트로 시작됩니다.",
         "cta": "시작하기"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "이 작업 공간 설정"
       },
       "personalize_account": {
-        "title": "Plane을 개인화하세요.",
+        "title": "Projia를 개인화하세요.",
         "description": "사진, 색상 등을 선택하세요.",
         "cta": "지금 개인화"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Plane의 새로운 기능"
+      "title": "Projia의 새로운 기능"
     },
     "quick_tutorial": {
       "title": "빠른 튜토리얼"

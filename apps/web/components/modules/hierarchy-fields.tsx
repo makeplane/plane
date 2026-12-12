@@ -10,6 +10,7 @@ import { useController } from "react-hook-form";
 import type { Control, UseFormSetValue } from "react-hook-form";
 // plane imports
 import { ModuleOutline } from "@makeplane/propel/icons";
+import { moduleOptionTrailing } from "@plane/blocks/property-select";
 import { Select } from "@plane/blocks/select";
 import { MODULE_LEVELS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -37,7 +38,7 @@ type Props = {
   defaultParentId?: string;
 };
 
-type TParentOption = { id: string; name: string };
+type TParentOption = { id: string; name: string; levelLabel?: string };
 
 /** Level and parent pickers of the module form. Renders nothing while the project is flat. */
 export const ModuleHierarchyFields = observer(function ModuleHierarchyFields(props: Props) {
@@ -60,21 +61,25 @@ export const ModuleHierarchyFields = observer(function ModuleHierarchyFields(pro
   const presetId = preset?.id ?? null;
   const initialLevel = getDefaultModuleLevel(levels, preset?.level);
   const levelOptions = getAllowedModuleLevels(levels, modules, data);
+  const levelLabel = (value: TModuleLevel) =>
+    t(MODULE_LEVELS.find((option) => option.value === value)?.i18n_label ?? "");
   const parents = level
     ? sortModulesAsTree(getAllowedParentModules(modules, level, levels, data?.id), byId, visibleLevels)
     : [];
   const noParent: TParentOption = { id: "", name: t("module.hierarchy.no_parent") };
   const parentOptions = [
     noParent,
-    ...parents.map((m) => ({ id: m.id, name: getModulePath(m.id, byId, visibleLevels) })),
+    ...parents.map((m) => ({
+      id: m.id,
+      name: getModulePath(m.id, byId, visibleLevels),
+      levelLabel: levelLabel(m.level),
+    })),
   ];
   // a parent on a hidden level stays stored; the nearest visible ancestor stands in for it
   const stored = parentId ? byId[parentId] : undefined;
   const isStoredHidden = !!stored && !visibleLevels.includes(stored.level);
   const shownId = isStoredHidden && data ? getEffectiveParentId(data.id, byId, visibleLevels) : parentId;
   const selectedParent = shownId ? { id: shownId, name: getModulePath(shownId, byId, visibleLevels) } : noParent;
-  const levelLabel = (value: TModuleLevel) =>
-    t(MODULE_LEVELS.find((option) => option.value === value)?.i18n_label ?? "");
 
   useEffect(() => {
     if (workspaceSlug && projectId && !fetchedMap[projectId]) void fetchModules(workspaceSlug, projectId);
@@ -116,6 +121,7 @@ export const ModuleHierarchyFields = observer(function ModuleHierarchyFields(pro
           onChange={(value) => onParentChange((value as string) || null)}
           getOptionValue={(option) => option.id}
           getOptionLabel={(option) => option.name}
+          getOptionTrailing={(option) => moduleOptionTrailing(option, false)}
           pinSelected={false}
         >
           <Select.Trigger variant="pill-sm" appendIcon={null} prependIcon={<ModuleOutline />}>

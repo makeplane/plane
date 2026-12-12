@@ -106,7 +106,7 @@ export function CheckChannelCredentialsModal(props: Props) {
             )}
             {checkStep === ECredentialsCheckSteps.SUCCESS && (
               <div className="flex flex-col gap-y-4 text-13">
-                <p>Plane could reach {channelName} with the saved credentials.</p>
+                <p>Projia could reach {channelName} with the saved credentials.</p>
                 <p>Users can now subscribe to {channelName} notifications from their profile settings.</p>
               </div>
             )}

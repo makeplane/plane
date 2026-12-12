@@ -12,6 +12,9 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // UI
 import { Button } from "@makeplane/propel/components/button";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { SubscribeOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import { EIssueServiceType } from "@plane/types";
 import { Loader } from "@plane/blocks/skeleton";
@@ -78,17 +81,36 @@ export const IssueSubscription = observer(function IssueSubscription(props: TIss
       </Loader>
     );
 
+  const label = loading
+    ? t("common.loading")
+    : isSubscribed
+      ? t("common.actions.unsubscribe")
+      : t("common.actions.subscribe");
+
   return (
-    <Button
-      type="button"
-      variant="secondary"
-      size="md"
-      stretch="auto"
-      label={
-        loading ? t("common.loading") : isSubscribed ? t("common.actions.unsubscribe") : t("common.actions.subscribe")
-      }
-      onClick={handleSubscription}
-      disabled={!isEditable || loading}
-    />
+    <>
+      {/* a narrow header has no room for the words: without this the current breadcrumb is pushed out */}
+      <span className="flex sm:hidden">
+        <IconButton
+          variant={isSubscribed ? "secondary" : "ghost"}
+          size="md"
+          aria-label={label}
+          icon={<Icon icon={SubscribeOutline} />}
+          onClick={handleSubscription}
+          disabled={!isEditable || loading}
+        />
+      </span>
+      <span className="hidden sm:flex">
+        <Button
+          type="button"
+          variant="secondary"
+          size="md"
+          stretch="auto"
+          label={label}
+          onClick={handleSubscription}
+          disabled={!isEditable || loading}
+        />
+      </span>
+    </>
   );
 });

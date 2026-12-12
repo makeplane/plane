@@ -33,6 +33,7 @@ import { convertToISODateString } from "@plane/utils";
 import { setToast } from "@plane/blocks/toast";
 import { i18nInstance } from "@plane/i18n";
 // plane web imports
+import { refreshBlockedWorkItems } from "@/components/issues/work-item-blockers/use-work-item-blockers";
 // services
 import { CycleService } from "@/services/cycle.service";
 import { IssueArchiveService, IssueService } from "@/services/issue";
@@ -75,6 +76,19 @@ const notifyBlockedByUnresolved = (error: unknown) => {
     message: i18nInstance.t("issue.states.blocked_by.error.message", {
       blockers: blockers.join(", "),
     }),
+    type: "error",
+  });
+};
+
+// Mirrors ERROR_CODES["PROJECT_MANAGER_REQUIRED"] in the API.
+const PROJECT_MANAGER_REQUIRED_ERROR_CODE = 4108;
+
+// Cancelling, restoring and estimating are the manager's. Dragging a card can still try it.
+const notifyIfManagerRequired = (error: unknown) => {
+  if ((error as { error_code?: number } | undefined)?.error_code !== PROJECT_MANAGER_REQUIRED_ERROR_CODE) return;
+  setToast({
+    title: i18nInstance.t("issue.states.manager_required.error.title"),
+    message: i18nInstance.t("issue.states.manager_required.error.message"),
     type: "error",
   });
 };
@@ -610,6 +624,8 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
       // call API to update the issue
       await this.issueService.patchIssue(workspaceSlug, projectId, issueId, data);
+      // a state change can release or block other work items
+      if (data.state_id) refreshBlockedWorkItems(workspaceSlug);
 
       // call fetch Parent Stats
       this.fetchParentStats(workspaceSlug, projectId);
@@ -618,6 +634,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       this.rootIssueStore.issues.updateIssue(issueId, issueBeforeUpdate ?? {});
       this.updateIssueList(issueBeforeUpdate, { ...issueBeforeUpdate, ...data } as TIssue);
       if (isBlockedByUnresolvedStateError(error)) notifyBlockedByUnresolved(error);
+      notifyIfManagerRequired(error);
       throw error;
     }
   }
@@ -636,6 +653,8 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     // Male API call
     await this.issueService.deleteIssue(workspaceSlug, projectId, issueId);
+    // a deleted blocker releases whatever waited for it
+    refreshBlockedWorkItems(workspaceSlug);
     // Remove from Respective issue Id list
     runInAction(() => {
       this.removeIssueFromList(issueId);

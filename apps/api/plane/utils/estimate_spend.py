@@ -2,36 +2,24 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Rules for the actual spend recorded against a work item."""
+"""Rules for the actual spend recorded against a work item.
 
-# Python imports
-from decimal import Decimal, InvalidOperation
+Time and cost spend come from logged time (see ``logged_time``) and cannot be typed in.
+Categories and points pick a value from their own scale.
+"""
 
 # Third party imports
 from rest_framework import serializers
 
 # Module imports
 from plane.db.models import EstimatePoint
-from plane.db.models.estimate import EstimateType
-
-# systems whose spend is typed in; the others pick from the estimate's scale
-TYPED_SPEND_TYPES = (EstimateType.TIME, EstimateType.COST)
-MAX_AMOUNT = Decimal("9999999999999999.99")
+from plane.utils.logged_time import LOGGED_SPEND_MESSAGE, LOGGED_SPEND_TYPES
 
 
 def parse_spend(estimate, data):
     """Return the fields to store for this estimate, or None when the spend is being cleared."""
-    if estimate.type in TYPED_SPEND_TYPES:
-        raw = data.get("amount")
-        if raw in (None, ""):
-            return None
-        try:
-            amount = Decimal(str(raw))
-        except InvalidOperation:
-            raise serializers.ValidationError({"error": "Spend must be a number"})
-        if not amount.is_finite() or amount < 0 or amount > MAX_AMOUNT:
-            raise serializers.ValidationError({"error": "Spend is out of range"})
-        return {"amount": amount.quantize(Decimal("0.01")), "estimate_point": None}
+    if estimate.type in LOGGED_SPEND_TYPES:
+        raise serializers.ValidationError({"error": LOGGED_SPEND_MESSAGE})
 
     point_id = data.get("estimate_point_id")
     if not point_id:

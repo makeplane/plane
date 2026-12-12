@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {Módulo} other {Módulos}}",
+    "no_module": "Sin módulo",
+    "select": "Agregar módulos",
+    "details_drawer": {
+      "progress": {
+        "done": "{completed} de {scope, plural, one {# elemento de trabajo} other {# elementos de trabajo}} completados",
+        "points_done": "{completed} de {scope, plural, one {# punto} other {# puntos}} completados",
+        "empty": "Agregue elementos de trabajo al módulo para hacer seguimiento del progreso."
+      }
+    },
+    "hierarchy": {
+      "level": "Nivel",
+      "parent": "Módulo principal",
+      "no_parent": "Sin módulo principal",
+      "add_child": "Añadir módulo secundario",
+      "hidden": "Nivel oculto",
+      "hidden_banner": "El nivel de este módulo está desactivado en el proyecto. Sus datos se conservan.",
+      "levels": {
+        "epic": "Epic",
+        "story": "Historia",
+        "feature": "Funcionalidad"
+      },
+      "inherited": "Heredado del elemento principal: {modules}",
+      "sub_modules": "Submódulos",
+      "show_descendants": "Mostrar subelementos",
+      "tree": {
+        "title": "Árbol",
+        "load_failed": "No se pudieron cargar los elementos de trabajo.",
+        "more_items": "Hay más elementos de trabajo en la página del módulo.",
+        "hidden_modules": "Módulos ocultos"
+      }
+    }
+  }
+}

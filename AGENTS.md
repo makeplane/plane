@@ -22,6 +22,20 @@
 - **Testing**: All features require unit tests, use existing test framework per package
 - **Components**: Primitives come from the published `@makeplane/propel` npm package (`@makeplane/propel/components/*`, `elements/*`, `icons`); composite/Plane-specific components live in `@plane/blocks` (`packages/blocks`, subpath imports only, e.g. `@plane/blocks/toast`)
 
+## Product name
+
+The product is shown to users as **Projia**; the code base stays Plane's (AGPL-3.0, keep the license notices).
+
+- Write "Projia" in every new user-facing text. Internal names (`@plane/*`, `X-Plane-*`, env vars) stay.
+- After merging upstream run `pnpm rebrand`, then `pnpm check:brand`.
+
+## Local ports
+
+- Use only ports from the **3xxx** family for anything this repo starts (web, admin, space, API on the host, and any new dev server or container mapping).
+- Never use the **8xxx** family (for example 8000 or 8010). Other products on this machine use those ports and will conflict with them.
+- If a port you started or mapped is outside 3xxx, free it before you finish: stop the container or process you started. Do not stop processes that belong to another product, even when they hold a port the repo needs.
+- Current mappings: web `3000`, admin `3001`, space `3002`, API `3010` (`docker-compose-local.yml` maps `3010:8000`; `VITE_API_BASE_URL` in `apps/web/.env`, `apps/admin/.env`, `apps/space/.env` points at `http://localhost:3010`).
+
 ## Feature flags
 
 - **Registration**: Every new user-facing capability MUST have a `FeatureFlag` row in
@@ -80,7 +94,6 @@ See `apps/api/tests/RUNNING_TESTS.md` for the full walkthrough and troubleshooti
 - **PO Rationale (Persian)**: Explain the reason for the changes (reflecting the Product Owner's requirement) in simple, concise Persian:
   - هر فیچری که تولید یا تغییر داده می‌شود، تغییرات باید در یک چنج‌لیست مشخص شود تا معلوم باشد چه بخش‌هایی تغییر کرده‌اند.
   - دلیل تغییرات (خواستهٔ PO) باید به زبان ساده، بسیار کوتاه و به زبان فارسی توضیح داده شود.
-
 
 ## Demo server deployment
 

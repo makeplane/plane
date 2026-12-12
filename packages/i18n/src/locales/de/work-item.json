@@ -123,7 +123,13 @@
       "blocked_by": {
         "error": {
           "title": "Statusänderung blockiert",
-          "message": "Dieses Arbeitselement ist durch {blockers} blockiert. Schließen Sie die blockierenden Arbeitselemente ab, bevor Sie es in Bearbeitung verschieben."
+          "message": "Dieses Arbeitselement ist durch {blockers} blockiert. Schließen Sie die blockierenden Arbeitselemente ab oder brechen Sie sie ab, bevor Sie es beginnen oder abschließen."
+        }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Nicht erlaubt",
+          "message": "Nur ein Projektmanager oder Administrator kann löschen, abbrechen oder schätzen."
         }
       }
     },
@@ -368,7 +374,18 @@
       "no_downvotes": "Noch keine Runterstimmen"
     },
     "spend_auto": "Aus erfasster Zeit berechnet: {amount}",
-    "spend_uncovered": "Nicht enthalten: {hours} h erfasste Zeit ohne Stundensatz in dieser Währung"
+    "spend_uncovered": "Nicht enthalten: {hours} h erfasste Zeit ohne Stundensatz in dieser Währung",
+    "blocked": {
+      "by": "Blockiert durch",
+      "blocking": "Blockiert Folgendes",
+      "hidden": "ein Arbeitselement, das Sie nicht öffnen können",
+      "errors": {
+        "title": "Beziehung nicht hinzugefügt",
+        "self": "Ein Arbeitselement kann sich nicht selbst blockieren.",
+        "loop": "Dadurch entstünde ein Kreis von Arbeitselementen, die aufeinander warten.",
+        "conflict": "Diese Arbeitselemente haben bereits eine andere Beziehung. Entfernen Sie diese zuerst."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

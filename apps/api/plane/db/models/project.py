@@ -17,12 +17,14 @@ from django.db.models import Q
 from plane.db.mixins import AuditModel, ChangeTrackerMixin
 
 from .base import BaseModel
+from .currency import EstimateCurrency
 
-ROLE_CHOICES = ((20, "Admin"), (15, "Member"), (5, "Guest"))
+ROLE_CHOICES = ((20, "Admin"), (18, "Manager"), (15, "Member"), (5, "Guest"))
 
 
 class ROLE(Enum):
     ADMIN = 20
+    MANAGER = 18
     MEMBER = 15
     GUEST = 5
 
@@ -113,6 +115,8 @@ class Project(ChangeTrackerMixin, BaseModel):
         related_name="project_cover_image",
     )
     estimate = models.ForeignKey("db.Estimate", on_delete=models.SET_NULL, related_name="projects", null=True)
+    # what the project's money amounts are counted in; its cost attributes carry the same one
+    currency = models.CharField(max_length=3, choices=EstimateCurrency.choices, default=EstimateCurrency.IRR)
     archive_in = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(12)])
     close_in = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(12)])
     logo_props = models.JSONField(default=dict)
@@ -280,6 +284,8 @@ class ProjectMember(ProjectBaseModel):
     preferences = models.JSONField(default=get_default_preferences)
     sort_order = models.FloatField(default=65535)
     is_active = models.BooleanField(default=True)
+    # declared on joining: no hourly rate is needed for this person in this project
+    rate_exempt = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
         if self._state.adding and self.member:

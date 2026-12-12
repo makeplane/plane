@@ -2,6 +2,37 @@
 @import "@plane/editor/styles";
 @import "./power-k.css";
 @import "./emoji.css";
+@import "./design-system-templates.css";
+
+/*
+ * Persian UI font: Vazirmatn (SIL Open Font License, self-hosted in public/fonts/vazirmatn).
+ * It is a variable font, so one file covers every weight. Only the Persian locale asks for it
+ * (see the :lang(fa) rule below), so the file is not downloaded in other languages.
+ */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/vazirmatn/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Arabic-script locales (fa, ar). Inter has no Arabic glyphs, so the body and heading
+ * font stacks fall back to faces that cover them. `:lang()` follows the
+ * <html lang> that @plane/i18n keeps in sync with the active language.
+ */
+:root:lang(ar) {
+  --font-body: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  --font-heading: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+}
+
+/* Persian leads with Vazirmatn. It sits after the design-system templates import, so it also wins over
+ * the Modern template's font tokens. */
+:root:lang(fa) {
+  --font-body: "Vazirmatn", "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  --font-heading: "Vazirmatn", "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+}
 @plugin "@tailwindcss/typography";
 
 /* stickies and editor colors

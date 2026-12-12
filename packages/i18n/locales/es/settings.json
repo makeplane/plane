@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Cambiar correo electrónico",
+        "description": "Introduce una nueva dirección de correo electrónico para recibir un enlace de verificación.",
+        "toasts": {
+          "success_title": "¡Éxito!",
+          "success_message": "Correo electrónico actualizado correctamente. Inicia sesión de nuevo."
+        },
+        "form": {
+          "email": {
+            "label": "Nuevo correo electrónico",
+            "placeholder": "Introduce tu correo electrónico",
+            "errors": {
+              "required": "El correo electrónico es obligatorio",
+              "invalid": "El correo electrónico no es válido",
+              "exists": "El correo electrónico ya existe. Usa uno diferente.",
+              "validation_failed": "La validación del correo electrónico falló. Inténtalo de nuevo."
+            }
+          },
+          "code": {
+            "label": "Código único",
+            "placeholder": "123456",
+            "helper_text": "Código de verificación enviado a tu nuevo correo electrónico.",
+            "errors": {
+              "required": "El código único es obligatorio",
+              "invalid": "Código de verificación inválido. Inténtalo de nuevo."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Continuar",
+          "confirm": "Confirmar",
+          "cancel": "Cancelar"
+        },
+        "states": {
+          "sending": "Enviando…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Preferencias",
+      "description": "Personaliza tu experiencia de la aplicación según tu forma de trabajar"
+    },
+    "notifications": {
+      "heading": "Notificaciones por correo electrónico",
+      "description": "Mantente al tanto de los elementos de trabajo a los que estás suscrito. Activa esto para recibir notificaciones.",
+      "select_default_view": "Seleccionar vista predeterminada",
+      "compact": "Compacto",
+      "full": "Pantalla completa",
+      "channels": {
+        "heading": "Notificaciones por SMS y bot",
+        "description": "Conecta un número de teléfono o una cuenta de chat para recibir las notificaciones que has activado arriba.",
+        "provider_configured": "Configurado por el administrador de la instancia",
+        "provider_not_configured": "Este canal aún no está configurado. Un administrador de la instancia debe añadir las credenciales del proveedor en GodMode (ajustes de la instancia) antes de que se pueda entregar ningún mensaje.",
+        "sms_title": "SMS de Kavenegar",
+        "sms_description": "Recibe las actualizaciones de los elementos de trabajo como mensajes de texto en tu número móvil mediante tu línea dedicada de Kavenegar.",
+        "bale_title": "Bot de Bale",
+        "bale_description": "Recibe las actualizaciones de los elementos de trabajo en tu chat de Bale mediante el bot del espacio de trabajo.",
+        "address_label_mobile_number": "Número de móvil",
+        "address_label_bale_chat_id": "ID de chat de Bale o nombre de usuario",
+        "address_placeholder_mobile_number": "09123456789 o 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 o @usuario",
+        "address_helper_mobile_number": "Usa el número en el que puedas leer los mensajes, en formato local o internacional.",
+        "address_helper_bale_chat_id": "Envía un mensaje a tu bot de Bale y copia el ID del chat, o usa tu @nombredeusuario.",
+        "save_address": "Guardar",
+        "enable_channel": "Activar canal",
+        "enable_channel_description": "Activa o desactiva las notificaciones por este canal. Al activarlo se guarda primero una dirección válida.",
+        "test_notification": "Enviar notificación de prueba",
+        "test_notification_description": "Envía un mensaje de prueba por este canal para comprobar que la entrega funciona.",
+        "sending_test": "Enviando prueba",
+        "saving_address": "Guardando",
+        "last_status": "Último estado: {status}",
+        "last_delivered_at": "Última entrega: {date}",
+        "last_error": "Último error: {error}",
+        "verified": "Verificado",
+        "not_verified": "Aún sin verificar",
+        "invalid_mobile_number": "Introduce un número de móvil válido, por ejemplo 09123456789 o 989123456789",
+        "invalid_bale_chat_id": "Introduce un ID de chat de Bale numérico o un nombre de usuario que empiece por @",
+        "address_required_before_enabling": "Guarda un {address_label} válido antes de activar este canal",
+        "address_saved_successfully": "{address_label} guardado correctamente",
+        "channel_enabled_successfully": "Canal activado correctamente",
+        "channel_disabled_successfully": "Canal desactivado correctamente",
+        "preference_updated_successfully": "Preferencia de notificación actualizada correctamente",
+        "test_notification_sent_successfully": "Notificación de prueba enviada correctamente",
+        "failed_to_save_address": "No se pudo guardar la dirección",
+        "failed_to_update_channel": "No se pudo actualizar el canal",
+        "failed_to_update_preference": "No se pudo actualizar la preferencia de notificación",
+        "failed_to_send_test_notification": "No se pudo enviar la notificación de prueba",
+        "channels_load_failed": "No se pudieron cargar los canales de notificación. Vuelve a intentarlo."
+      }
+    },
+    "security": {
+      "heading": "Seguridad"
+    },
+    "api_tokens": {
+      "title": "Tokens de acceso personal",
+      "description": "Genera tokens de API seguros para integrar tus datos con sistemas y aplicaciones externas."
+    },
+    "activity": {
+      "heading": "Actividad",
+      "description": "Realiza un seguimiento de tus acciones y cambios recientes en todos los proyectos y elementos de trabajo."
+    },
+    "connections": {
+      "title": "Conexiones",
+      "heading": "Conexiones",
+      "description": "Administra la configuración de conexiones de tu espacio de trabajo."
+    }
+  },
+  "profile": {
+    "label": "Perfil",
+    "page_label": "Tu trabajo",
+    "work": "Trabajo",
+    "details": {
+      "joined_on": "Se unió el",
+      "time_zone": "Zona horaria"
+    },
+    "stats": {
+      "workload": "Carga de trabajo",
+      "overview": "Resumen",
+      "created": "Elementos de trabajo creados",
+      "assigned": "Elementos de trabajo asignados",
+      "subscribed": "Elementos de trabajo suscritos",
+      "state_distribution": {
+        "title": "Elementos de trabajo por estado",
+        "empty": "Crea elementos de trabajo para verlos por estados en el gráfico para un mejor análisis."
+      },
+      "priority_distribution": {
+        "title": "Elementos de trabajo por Prioridad",
+        "empty": "Crea elementos de trabajo para verlos por prioridad en el gráfico para un mejor análisis."
+      },
+      "recent_activity": {
+        "title": "Actividad reciente",
+        "empty": "No pudimos encontrar datos. Por favor revisa tus entradas",
+        "button": "Descargar actividad de hoy",
+        "button_loading": "Descargando"
+      }
+    },
+    "actions": {
+      "profile": "Perfil",
+      "security": "Seguridad",
+      "activity": "Actividad",
+      "preferences": "Preferencias",
+      "notifications": "Notificaciones",
+      "api-tokens": "Tokens de acceso personal",
+      "connections": "Conexiones"
+    },
+    "tabs": {
+      "summary": "Resumen",
+      "assigned": "Asignado",
+      "created": "Creado",
+      "subscribed": "Suscrito",
+      "activity": "Actividad"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Aún no hay actividades",
+        "description": "¡Comienza creando un nuevo elemento de trabajo! Agrégale detalles y propiedades. Explora más en Projia para ver tu actividad."
+      },
+      "assigned": {
+        "title": "No hay elementos de trabajo asignados a ti",
+        "description": "Los elementos de trabajo asignados a ti se pueden rastrear desde aquí."
+      },
+      "created": {
+        "title": "Aún no hay elementos de trabajo",
+        "description": "Todos los elementos de trabajo creados por ti aparecen aquí, rastréalos directamente aquí."
+      },
+      "subscribed": {
+        "title": "Aún no hay elementos de trabajo",
+        "description": "Suscríbete a los elementos de trabajo que te interesen, rastréalos todos aquí."
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "Preferencia del sistema"
+      },
+      "light": {
+        "label": "Claro"
+      },
+      "dark": {
+        "label": "Oscuro"
+      },
+      "light_contrast": {
+        "label": "Claro de alto contraste"
+      },
+      "dark_contrast": {
+        "label": "Oscuro de alto contraste"
+      },
+      "custom": {
+        "label": "Tema personalizado"
+      }
+    }
+  }
+}

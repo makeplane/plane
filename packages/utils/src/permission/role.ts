@@ -16,6 +16,8 @@ export const getUserRole = (role: EUserPermissions | EUserWorkspaceRoles | EUser
       return "MEMBER";
     case EUserPermissions.ADMIN:
       return "ADMIN";
+    case EUserPermissions.MANAGER:
+      return "MANAGER";
   }
 };
 

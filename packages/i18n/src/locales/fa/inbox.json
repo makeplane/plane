@@ -1,0 +1,87 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "در انتظار",
+        "description": "در انتظار"
+      },
+      "declined": {
+        "title": "رد شده",
+        "description": "رد شده"
+      },
+      "snoozed": {
+        "title": "به تعویق افتاده",
+        "description": "{days, plural, one {# روز} other {# روز}} مانده"
+      },
+      "accepted": {
+        "title": "پذیرفته شده",
+        "description": "پذیرفته شده"
+      },
+      "duplicate": {
+        "title": "تکراری",
+        "description": "تکراری"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "رد آیتم کار",
+        "content": "آیا مطمئن هستید که می‌خواهید آیتم کار {value} را رد کنید؟"
+      },
+      "delete": {
+        "title": "حذف آیتم کار",
+        "content": "آیا مطمئن هستید که می‌خواهید آیتم کار {value} را حذف کنید؟",
+        "success": "آیتم کار با موفقیت حذف شد"
+      }
+    },
+    "errors": {
+      "snooze_permission": "فقط مدیران پروژه می‌توانند آیتم‌های کار را به تعویق بیندازند یا لغو تعویق کنند",
+      "accept_permission": "فقط مدیران پروژه می‌توانند آیتم‌های کار را بپذیرند",
+      "decline_permission": "فقط مدیران پروژه می‌توانند آیتم‌های کار را رد کنند"
+    },
+    "actions": {
+      "accept": "پذیرفتن",
+      "decline": "رد کردن",
+      "snooze": "به تعویق انداختن",
+      "unsnooze": "لغو تعویق",
+      "copy": "کپی پیوند آیتم کار",
+      "delete": "حذف",
+      "open": "باز کردن آیتم کار",
+      "mark_as_duplicate": "علامت‌گذاری به‌عنوان تکراری",
+      "move": "انتقال {value} به آیتم‌های کار پروژه"
+    },
+    "source": {
+      "in-app": "درون‌برنامه‌ای"
+    },
+    "order_by": {
+      "created_at": "زمان ایجاد",
+      "updated_at": "زمان به‌روزرسانی",
+      "id": "شناسه"
+    },
+    "label": "Intake",
+    "page_label": "{workspace} - Intake",
+    "modal": {
+      "title": "ایجاد آیتم کار Intake"
+    },
+    "tabs": {
+      "open": "باز",
+      "closed": "بسته"
+    },
+    "empty_state": {
+      "sidebar_open_tab": {
+        "title": "آیتم کار باز وجود ندارد",
+        "description": "آیتم‌های کار باز را اینجا پیدا کنید. یک آیتم کار جدید بسازید."
+      },
+      "sidebar_closed_tab": {
+        "title": "آیتم کار بسته‌ای وجود ندارد",
+        "description": "همه‌ی آیتم‌های کاری که پذیرفته یا رد شده‌اند اینجا پیدا می‌شوند."
+      },
+      "sidebar_filter": {
+        "title": "آیتم کار مطابقی وجود ندارد",
+        "description": "هیچ آیتم کاری با فیلتر اعمال‌شده در Intake مطابقت ندارد. یک آیتم کار جدید بسازید."
+      },
+      "detail": {
+        "title": "یک آیتم کار را برای دیدن جزئیاتش انتخاب کنید."
+      }
+    }
+  }
+}

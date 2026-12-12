@@ -40,6 +40,12 @@
         "title": "Üyeleri davet et",
         "sub_heading": "Projenizde çalışmaları için üyeleri davet edin.",
         "select_co_worker": "İş arkadaşı seç"
+      },
+      "rate_required": {
+        "message": "Bu üyelerin {currency} cinsinden saatlik ücreti yok. Bir ücret belirleyin veya gerekmediğini işaretleyin.",
+        "amount": "Saatlik tutar ({currency})",
+        "exempt": "Gelir ücreti gerekmiyor",
+        "admin_only": "Ücretleri yalnızca çalışma alanı yöneticisi belirleyebilir. Üyeyi işaretleyin veya önce bir yöneticiden ücreti belirlemesini isteyin."
       }
     },
     "states": {
@@ -60,6 +66,15 @@
       "toast": {
         "error": "Etiket güncellenirken hata oluştu"
       }
+    },
+    "currency": {
+      "label": "Para birimi",
+      "description": "Bu projenin maliyet öznitelikleri, harcanan maliyeti ve raporları bu para biriminde hesaplanır.",
+      "save": "Para birimini kaydet",
+      "saved": "Proje para birimi değiştirildi.",
+      "save_failed": "Proje para birimi değiştirilemedi.",
+      "relabel_warning": "Tutarlar dönüştürülmez. Sayılar aynı kalır ve yeni para biriminde okunur.",
+      "fixed_for_attribute": "Proje para biriminde hesaplanır: {currency}."
     },
     "estimates": {
       "heading": "Tahminler",
@@ -187,7 +202,7 @@
       "current": "Mevcut estimasyon sistemi",
       "select": "Estimasyon sistemi seç",
       "currencies": {
-        "IRR": "Milyon Riyal",
+        "IRR": "Riyal",
         "USD": "ABD doları",
         "EUR": "Euro",
         "CNY": "Yuan",
@@ -199,7 +214,8 @@
         "day": "Gün",
         "week": "Hafta",
         "month": "Ay"
-      }
+      },
+      "sidebar_label": "Öznitelikler"
     },
     "automations": {
       "label": "Otomasyonlar",
@@ -207,18 +223,18 @@
       "description": "Proje yönetimi iş akışınızı kolaylaştırmak ve manuel görevleri azaltmak için otomatik eylemleri yapılandırın.",
       "auto-archive": {
         "title": "Tamamlanan iş öğelerini otomatik arşivle",
-        "description": "Plane, tamamlanan veya iptal edilen iş öğelerini otomatik arşivleyecek.",
+        "description": "Projia, tamamlanan veya iptal edilen iş öğelerini otomatik arşivleyecek.",
         "duration": "Şu süre kapalı kalan iş öğelerini otomatik arşivle"
       },
       "auto-close": {
         "title": "İş öğelerini otomatik kapat",
-        "description": "Plane, tamamlanmamış veya iptal edilmemiş iş öğelerini otomatik kapatacak.",
+        "description": "Projia, tamamlanmamış veya iptal edilmemiş iş öğelerini otomatik kapatacak.",
         "duration": "Şu süre etkin olmayan iş öğelerini otomatik kapat",
         "auto_close_status": "Otomatik kapatma durumu"
       },
       "auto-remind": {
         "title": "Otomatik hatırlatmalar",
-        "description": "Plane, e-posta ve uygulama bildirimleri aracılığıyla otomatik olarak takımınızı zamanlama yolunda tutacaktır.",
+        "description": "Projia, e-posta ve uygulama bildirimleri aracılığıyla otomatik olarak takımınızı zamanlama yolunda tutacaktır.",
         "duration": "Hatırlatma gönderimi öncesi"
       }
     },
@@ -408,7 +424,7 @@
         },
         "email": {
           "title": "E-posta",
-          "description": "Plane e-posta adresine e-posta gönderen herkesten yeni iş öğeleri toplayın.",
+          "description": "Projia e-posta adresine e-posta gönderen herkesten yeni iş öğeleri toplayın.",
           "fieldName": "E-posta ID"
         },
         "form": {

@@ -20,7 +20,6 @@ import { useInstance } from "@/hooks/store/use-instance";
 // types
 import { EAuthModes, EAuthSteps } from "@/types/auth";
 // local imports
-import { TermsAndConditions } from "../terms-and-conditions";
 import { AuthBanner } from "./auth-banner";
 import { AuthHeader } from "./auth-header";
 import { AuthEmailForm } from "./email";
@@ -134,8 +133,8 @@ export const AuthRoot = observer(function AuthRoot() {
   };
 
   // generating the unique code
-  const generateEmailUniqueCode = async (email: string): Promise<{ code: string } | undefined> => {
-    const payload = { email: email };
+  const generateEmailUniqueCode = async (address: string): Promise<{ code: string } | undefined> => {
+    const payload = { email: address };
     return await authService
       .generateUniqueCode(payload)
       .then(() => ({ code: "" }))
@@ -150,7 +149,7 @@ export const AuthRoot = observer(function AuthRoot() {
     <div className="mt-10 flex w-full flex-grow flex-col items-center justify-center py-6">
       <div className="relative flex w-full max-w-[22.5rem] flex-col gap-6">
         {errorInfo && errorInfo?.type === EErrorAlertType.BANNER_ALERT && (
-          <AuthBanner bannerData={errorInfo} handleBannerData={(value) => setErrorInfo(value)} />
+          <AuthBanner bannerData={errorInfo} handleBannerData={setErrorInfo} />
         )}
         <AuthHeader authMode={authMode} />
         {isOAuthEnabled && <OAuthOptions options={oAuthOptions} compact={authStep === EAuthSteps.PASSWORD} />}
@@ -185,7 +184,6 @@ export const AuthRoot = observer(function AuthRoot() {
             }}
           />
         )}
-        <TermsAndConditions isSignUp={authMode === EAuthModes.SIGN_UP ? true : false} />
       </div>
     </div>
   );

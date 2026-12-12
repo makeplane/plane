@@ -16,6 +16,7 @@ import { useQuickActionsFactory } from "@/components/common/quick-actions-factor
 interface UseCycleMenuItemsProps {
   cycleDetails: ICycle | undefined;
   isEditingAllowed: boolean;
+  isDeletingAllowed: boolean;
   workspaceSlug: string;
   projectId: string;
   cycleId: string;
@@ -30,6 +31,7 @@ interface UseCycleMenuItemsProps {
 interface UseModuleMenuItemsProps {
   moduleDetails: IModule | undefined;
   isEditingAllowed: boolean;
+  isDeletingAllowed: boolean;
   workspaceSlug: string;
   projectId: string;
   moduleId: string;
@@ -68,7 +70,7 @@ type MenuResult = {
 
 export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => {
   const factory = useQuickActionsFactory();
-  const { cycleDetails, isEditingAllowed, ...handlers } = props;
+  const { cycleDetails, isEditingAllowed, isDeletingAllowed, ...handlers } = props;
 
   const isArchived = !!cycleDetails?.archived_at;
   const isCompleted = cycleDetails?.status?.toLowerCase() === "completed";
@@ -84,7 +86,7 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
       description: isCompleted ? undefined : "Only completed cycles can be archived",
     }),
     factory.createRestoreMenuItem(handlers.handleRestore, isEditingAllowed && isArchived),
-    factory.createDeleteMenuItem(handlers.handleDelete, isEditingAllowed && !isCompleted && !isArchived),
+    factory.createDeleteMenuItem(handlers.handleDelete, isDeletingAllowed && !isCompleted && !isArchived),
   ].filter((item) => item.shouldRender !== false);
 
   return { items, modals: null };
@@ -92,7 +94,7 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
 
 export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult => {
   const factory = useQuickActionsFactory();
-  const { moduleDetails, isEditingAllowed, ...handlers } = props;
+  const { moduleDetails, isEditingAllowed, isDeletingAllowed, ...handlers } = props;
 
   const isArchived = !!moduleDetails?.archived_at;
   const moduleState = moduleDetails?.status?.toLocaleLowerCase();
@@ -109,7 +111,7 @@ export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult =
       description: isInArchivableGroup ? undefined : "Only completed or cancelled modules can be archived",
     }),
     factory.createRestoreMenuItem(handlers.handleRestore, isEditingAllowed && isArchived),
-    factory.createDeleteMenuItem(handlers.handleDelete, isEditingAllowed && !isArchived),
+    factory.createDeleteMenuItem(handlers.handleDelete, isDeletingAllowed && !isArchived),
   ].filter((item) => item.shouldRender !== false);
 
   return { items, modals: null };

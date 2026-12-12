@@ -50,6 +50,10 @@ class WorkspaceUserPreferenceViewSet(BaseAPIView):
                                     WorkspaceUserPreference.UserPreferenceKeys.DRAFTS,
                                     WorkspaceUserPreference.UserPreferenceKeys.YOUR_WORK,
                                     WorkspaceUserPreference.UserPreferenceKeys.STICKIES,
+                                    # Shown under the Workspace menu by default (previously only behind "More").
+                                    WorkspaceUserPreference.UserPreferenceKeys.VIEWS,
+                                    WorkspaceUserPreference.UserPreferenceKeys.ANALYTICS,
+                                    WorkspaceUserPreference.UserPreferenceKeys.ARCHIVES,
                                 ]
                                 else False
                             ),

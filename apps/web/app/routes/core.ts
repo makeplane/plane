@@ -18,6 +18,10 @@ export const coreRoutes: RouteConfigEntry[] = [
   // Scratch route for eyeballing the calendar pickers without signing in.
   route("persian-preview", "./routes/persian-preview/page.tsx"),
 
+  // Design System: live examples of every component Plane renders (dev reference, no sign-in).
+  route("design-system", "./routes/design-system/page.tsx"),
+  route("design-system/playground", "./routes/design-system/playground/page.tsx"),
+
   // Sign Up
   layout("./(all)/sign-up/layout.tsx", [route("sign-up", "./(all)/sign-up/page.tsx")]),
 
@@ -70,6 +74,11 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/active-cycles", "./(all)/[workspaceSlug]/(projects)/active-cycles/page.tsx"),
         ]),
 
+        // Company Dashboard: figures over the workspaces the user administers
+        layout("./(all)/[workspaceSlug]/(projects)/dashboard/layout.tsx", [
+          route(":workspaceSlug/dashboard", "./(all)/[workspaceSlug]/(projects)/dashboard/page.tsx"),
+        ]),
+
         // Analytics
         layout("./(all)/[workspaceSlug]/(projects)/analytics/[tabId]/layout.tsx", [
           route(":workspaceSlug/analytics/:tabId", "./(all)/[workspaceSlug]/(projects)/analytics/[tabId]/page.tsx"),
@@ -83,6 +92,15 @@ export const coreRoutes: RouteConfigEntry[] = [
         // Drafts
         layout("./(all)/[workspaceSlug]/(projects)/drafts/layout.tsx", [
           route(":workspaceSlug/drafts", "./(all)/[workspaceSlug]/(projects)/drafts/page.tsx"),
+        ]),
+
+        // Teams: roles and teams of the workspace (roles and teams are gated by the "teams" feature flag on the API;
+        // members is the workspace members list and is not gated by it)
+        layout("./(all)/[workspaceSlug]/(projects)/teams/layout.tsx", [
+          route(":workspaceSlug/teams/dashboard", "./(all)/[workspaceSlug]/(projects)/teams/dashboard/page.tsx"),
+          route(":workspaceSlug/teams/roles", "./(all)/[workspaceSlug]/(projects)/teams/roles/page.tsx"),
+          route(":workspaceSlug/teams/teams", "./(all)/[workspaceSlug]/(projects)/teams/teams/page.tsx"),
+          route(":workspaceSlug/teams/members", "./(all)/[workspaceSlug]/(projects)/teams/members/page.tsx"),
         ]),
 
         // Notifications
@@ -136,6 +154,14 @@ export const coreRoutes: RouteConfigEntry[] = [
 
         // Project Detail
         layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/layout.tsx", [
+          // Project Dashboard
+          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/dashboard/layout.tsx", [
+            route(
+              ":workspaceSlug/projects/:projectId/dashboard",
+              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/dashboard/page.tsx"
+            ),
+          ]),
+
           // Project Issues List
           layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/issues/(list)/layout.tsx", [
             route(

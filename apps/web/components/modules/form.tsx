@@ -148,35 +148,47 @@ export function ModuleForm(props: Props) {
         </DialogHeader>
         <DialogBody tabIndex={0}>
           <div className="space-y-3">
-            <div className="space-y-1">
-              <Controller
-                control={control}
-                name="name"
-                rules={{
-                  required: t("title_is_required"),
-                  maxLength: {
-                    value: 255,
-                    message: t("title_should_be_less_than_255_characters"),
-                  },
-                }}
-                render={({ field: { value, onChange } }) => (
-                  <InputField
-                    size="xl"
-                    orientation="vertical"
-                    error={errors?.name?.message}
-                    id="name"
-                    name="name"
-                    type="text"
-                    value={value}
-                    onChange={onChange}
-                    placeholder={t("title")}
-                    aria-label={t("title")}
-                    tabIndex={getIndex("name")}
-                    // oxlint-disable-next-line jsx-a11y/no-autofocus -- the dialog opens on the name field
-                    autoFocus
-                  />
-                )}
-              />
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1 space-y-1">
+                <Controller
+                  control={control}
+                  name="name"
+                  rules={{
+                    required: t("title_is_required"),
+                    maxLength: {
+                      value: 255,
+                      message: t("title_should_be_less_than_255_characters"),
+                    },
+                  }}
+                  render={({ field: { value, onChange } }) => (
+                    <InputField
+                      size="xl"
+                      orientation="vertical"
+                      error={errors?.name?.message}
+                      id="name"
+                      name="name"
+                      type="text"
+                      value={value}
+                      onChange={onChange}
+                      placeholder={t("title")}
+                      aria-label={t("title")}
+                      tabIndex={getIndex("name")}
+                      // oxlint-disable-next-line jsx-a11y/no-autofocus -- the dialog opens on the name field
+                      autoFocus
+                    />
+                  )}
+                />
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 pt-1">
+                <ModuleHierarchyFields
+                  control={control}
+                  setValue={setValue}
+                  workspaceSlug={workspaceSlug?.toString()}
+                  projectId={projectId}
+                  data={data}
+                  defaultParentId={defaultParentId}
+                />
+              </div>
             </div>
             <div>
               <Controller
@@ -230,14 +242,6 @@ export function ModuleForm(props: Props) {
                 )}
               />
               <ModuleStatusSelect control={control} error={errors.status} tabIndex={getIndex("status")} />
-              <ModuleHierarchyFields
-                control={control}
-                setValue={setValue}
-                workspaceSlug={workspaceSlug?.toString()}
-                projectId={projectId}
-                data={data}
-                defaultParentId={defaultParentId}
-              />
               <Controller
                 control={control}
                 name="lead_id"

@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "Bagian beranda",
+      "at_a_glance": "Sekilas",
+      "my_issues": "Item saya"
+    },
+    "project_report": {
+      "title": "Laporan proyek",
+      "attribute": "Atribut",
+      "status": "Status proyek",
+      "work_items_done": "{done} dari {total} item kerja selesai",
+      "value_done": "{done} dari {total} nilai selesai",
+      "value_unavailable": "Nilai tidak tersedia untuk atribut ini, sehingga progres dihitung dari item kerja.",
+      "modules_by_level": "Modul menurut level",
+      "level": {
+        "epic": "Epik",
+        "story": "Story",
+        "feature": "Fitur"
+      },
+      "no_modules": "Tidak ada modul di level ini.",
+      "no_attributes": "Proyek ini belum memiliki atribut.",
+      "widgets": {
+        "progress": "Progres",
+        "progress_hint": "Bagian modul proyek yang sudah selesai",
+        "work_items": "Item kerja",
+        "work_items_hint": "Selesai dari semua yang terkait",
+        "value": "Nilai",
+        "no_value": "Tanpa nilai",
+        "modules": "Modul",
+        "modules_hint": "{count} selesai"
+      },
+      "chart": {
+        "status_title": "Status modul",
+        "level_title": "Progres menurut level",
+        "modules_count": "Modul: {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "Panduan pemula Anda",
       "not_right_now": "Tidak sekarang",
       "create_project": {
         "title": "Buat proyek",
-        "description": "Sebagian besar hal dimulai dengan proyek di Plane.",
+        "description": "Sebagian besar hal dimulai dengan proyek di Projia.",
         "cta": "Mulai sekarang"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "Konfigurasi ruang kerja ini"
       },
       "personalize_account": {
-        "title": "Jadikan Plane milik Anda.",
+        "title": "Jadikan Projia milik Anda.",
         "description": "Pilih gambar Anda, warna, dan lainnya.",
         "cta": "Personalisasi sekarang"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Baru di Plane"
+      "title": "Baru di Projia"
     },
     "quick_tutorial": {
       "title": "Tutorial cepat"

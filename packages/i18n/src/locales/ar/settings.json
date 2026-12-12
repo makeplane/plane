@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "تغيير البريد الإلكتروني",
+        "description": "أدخل عنوان بريد إلكتروني جديدًا لتلقّي رابط التحقق.",
+        "toasts": {
+          "success_title": "تم بنجاح!",
+          "success_message": "تم تحديث البريد الإلكتروني بنجاح. يرجى تسجيل الدخول مرة أخرى."
+        },
+        "form": {
+          "email": {
+            "label": "البريد الإلكتروني الجديد",
+            "placeholder": "أدخل بريدك الإلكتروني",
+            "errors": {
+              "required": "البريد الإلكتروني مطلوب",
+              "invalid": "البريد الإلكتروني غير صالح",
+              "exists": "البريد الإلكتروني مستخدم بالفعل. يرجى استخدام بريد آخر.",
+              "validation_failed": "فشل التحقق من البريد الإلكتروني. يرجى المحاولة مرة أخرى."
+            }
+          },
+          "code": {
+            "label": "الرمز الفريد",
+            "placeholder": "123456",
+            "helper_text": "تم إرسال رمز التحقق إلى بريدك الإلكتروني الجديد.",
+            "errors": {
+              "required": "الرمز الفريد مطلوب",
+              "invalid": "رمز التحقق غير صالح. يرجى المحاولة مرة أخرى."
+            }
+          }
+        },
+        "actions": {
+          "continue": "متابعة",
+          "confirm": "تأكيد",
+          "cancel": "إلغاء"
+        },
+        "states": {
+          "sending": "جارٍ الإرسال"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "التفضيلات",
+      "description": "خصّص تجربة التطبيق بما يناسب طريقة عملك"
+    },
+    "notifications": {
+      "heading": "إشعارات البريد الإلكتروني",
+      "description": "ابقَ على اطلاع بعناصر العمل التي تشترك فيها. فعّل هذا الخيار لتلقّي الإشعارات.",
+      "select_default_view": "اختر العرض الافتراضي",
+      "compact": "مضغوط",
+      "full": "ملء الشاشة",
+      "channels": {
+        "heading": "إشعارات الرسائل النصية والبوت",
+        "description": "اربط رقم هاتف أو حساب دردشة لتلقّي الإشعارات التي فعّلتها أعلاه.",
+        "provider_configured": "تم إعداده بواسطة مدير المثيل",
+        "provider_not_configured": "هذه القناة غير مُعدّة بعد. يجب على مدير المثيل إضافة بيانات اعتماد المزوّد في GodMode (إعدادات المثيل) قبل إمكانية تسليم أي رسالة.",
+        "sms_title": "رسائل Kavenegar النصية",
+        "sms_description": "استلم تحديثات عناصر العمل كرسائل نصية على رقم جوالك عبر الخط المخصص لـ Kavenegar.",
+        "bale_title": "بوت Bale",
+        "bale_description": "استلم تحديثات عناصر العمل في محادثة Bale الخاصة بك عبر بوت مساحة العمل.",
+        "address_label_mobile_number": "رقم الجوال",
+        "address_label_bale_chat_id": "معرّف محادثة Bale أو اسم المستخدم",
+        "address_placeholder_mobile_number": "09123456789 أو 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 أو @username",
+        "address_helper_mobile_number": "استخدم الرقم الذي يمكنك قراءة الرسائل عليه، بالصيغة المحلية أو الدولية.",
+        "address_helper_bale_chat_id": "أرسل رسالة إلى بوت Bale الخاص بك وانسخ معرّف المحادثة، أو استخدم اسم المستخدم @ الخاص بك.",
+        "save_address": "حفظ",
+        "enable_channel": "تفعيل القناة",
+        "enable_channel_description": "شغّل الإشعارات عبر هذه القناة أو أوقفها. يتم حفظ عنوان صالح أولًا عند التفعيل.",
+        "test_notification": "إرسال إشعار تجريبي",
+        "test_notification_description": "أرسل رسالة تجريبية عبر هذه القناة للتأكد من أن التسليم يعمل.",
+        "sending_test": "جارٍ إرسال التجربة",
+        "saving_address": "جارٍ الحفظ",
+        "last_status": "آخر حالة: {status}",
+        "last_delivered_at": "آخر تسليم: {date}",
+        "last_error": "آخر خطأ: {error}",
+        "verified": "موثّق",
+        "not_verified": "غير موثّق بعد",
+        "invalid_mobile_number": "أدخل رقم جوال صالحًا، مثل 09123456789 أو 989123456789",
+        "invalid_bale_chat_id": "أدخل معرّف محادثة Bale رقميًا، أو اسم مستخدم يبدأ بـ @",
+        "address_required_before_enabling": "احفظ {address_label} صالحًا قبل تفعيل هذه القناة",
+        "address_saved_successfully": "تم حفظ {address_label} بنجاح",
+        "channel_enabled_successfully": "تم تفعيل القناة بنجاح",
+        "channel_disabled_successfully": "تم إيقاف القناة بنجاح",
+        "preference_updated_successfully": "تم تحديث تفضيل الإشعارات بنجاح",
+        "test_notification_sent_successfully": "تم إرسال الإشعار التجريبي بنجاح",
+        "failed_to_save_address": "تعذّر حفظ العنوان",
+        "failed_to_update_channel": "تعذّر تحديث القناة",
+        "failed_to_update_preference": "تعذّر تحديث تفضيل الإشعارات",
+        "failed_to_send_test_notification": "تعذّر إرسال الإشعار التجريبي",
+        "channels_load_failed": "تعذّر تحميل قنوات الإشعارات. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "security": {
+      "heading": "الأمان"
+    },
+    "api_tokens": {
+      "title": "رموز الوصول الشخصية",
+      "description": "أنشئ رموز API آمنة لدمج بياناتك مع الأنظمة والتطبيقات الخارجية."
+    },
+    "activity": {
+      "heading": "النشاط",
+      "description": "تابع إجراءاتك وتغييراتك الأخيرة عبر جميع المشاريع وعناصر العمل."
+    },
+    "connections": {
+      "title": "الاتصالات",
+      "heading": "الاتصالات",
+      "description": "إدارة إعدادات اتصالات مساحة العمل الخاصة بك."
+    }
+  },
+  "profile": {
+    "label": "الملف الشخصي",
+    "page_label": "أعمالك",
+    "work": "العمل",
+    "details": {
+      "joined_on": "تاريخ الانضمام",
+      "time_zone": "المنطقة الزمنية"
+    },
+    "stats": {
+      "workload": "حجم العمل",
+      "overview": "نظرة عامة",
+      "created": "عناصر العمل التي أنشأتها",
+      "assigned": "عناصر العمل المسندة",
+      "subscribed": "عناصر العمل المشترَك فيها",
+      "state_distribution": {
+        "title": "عناصر العمل حسب الحالة",
+        "empty": "أنشئ عناصر عمل لعرضها حسب الحالة في الرسم البياني لتحليل أفضل."
+      },
+      "priority_distribution": {
+        "title": "عناصر العمل حسب الأولوية",
+        "empty": "أنشئ عناصر عمل لعرضها حسب الأولوية في الرسم البياني لتحليل أفضل."
+      },
+      "recent_activity": {
+        "title": "النشاط الأخير",
+        "empty": "لم نتمكن من العثور على بيانات. يرجى مراجعة مدخلاتك.",
+        "button": "تنزيل نشاط اليوم",
+        "button_loading": "جارٍ التنزيل"
+      }
+    },
+    "actions": {
+      "profile": "الملف الشخصي",
+      "security": "الأمان",
+      "activity": "النشاط",
+      "preferences": "التفضيلات",
+      "notifications": "الإشعارات",
+      "api-tokens": "رموز الوصول الشخصية",
+      "connections": "الاتصالات"
+    },
+    "tabs": {
+      "summary": "ملخص",
+      "assigned": "المسندة",
+      "created": "التي أنشأتها",
+      "subscribed": "المشترَك فيها",
+      "activity": "النشاط"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "لا توجد أنشطة بعد",
+        "description": "ابدأ بإنشاء عنصر عمل جديد! أضف إليه التفاصيل والخصائص. استكشف المزيد في Projia لترى نشاطك."
+      },
+      "assigned": {
+        "title": "لم يتم إسناد أي عناصر عمل إليك",
+        "description": "يمكنك متابعة عناصر العمل المسندة إليك من هنا."
+      },
+      "created": {
+        "title": "لا توجد عناصر عمل بعد",
+        "description": "تظهر هنا جميع عناصر العمل التي أنشأتها، وتابعها مباشرة من هنا."
+      },
+      "subscribed": {
+        "title": "لا توجد عناصر عمل بعد",
+        "description": "اشترك في عناصر العمل التي تهمّك لمتابعتها جميعًا من هنا."
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "تفضيل النظام"
+      },
+      "light": {
+        "label": "فاتح"
+      },
+      "dark": {
+        "label": "داكن"
+      },
+      "light_contrast": {
+        "label": "فاتح بتباين عالٍ"
+      },
+      "dark_contrast": {
+        "label": "داكن بتباين عالٍ"
+      },
+      "custom": {
+        "label": "سمة مخصصة"
+      }
+    }
+  }
+}

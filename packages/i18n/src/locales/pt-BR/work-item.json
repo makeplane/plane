@@ -123,7 +123,13 @@
       "blocked_by": {
         "error": {
           "title": "Mudança de status bloqueada",
-          "message": "Este item de trabalho está bloqueado por {blockers}. Conclua os itens de trabalho que o bloqueiam antes de movê-lo para Em andamento."
+          "message": "Este item de trabalho está bloqueado por {blockers}. Conclua ou cancele os itens que o bloqueiam antes de iniciá-lo ou finalizá-lo."
+        }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Não permitido",
+          "message": "Somente um gerente do projeto ou um administrador pode excluir, cancelar ou estimar."
         }
       }
     },
@@ -368,7 +374,18 @@
       "no_downvotes": "Ainda não há votos contra"
     },
     "spend_auto": "Calculado a partir do tempo registrado: {amount}",
-    "spend_uncovered": "Não incluído: {hours} h de tempo registrado sem valor por hora nesta moeda"
+    "spend_uncovered": "Não incluído: {hours} h de tempo registrado sem valor por hora nesta moeda",
+    "blocked": {
+      "by": "Bloqueado por",
+      "blocking": "Bloqueando",
+      "hidden": "um item de trabalho que você não pode abrir",
+      "errors": {
+        "title": "Relação não adicionada",
+        "self": "Um item de trabalho não pode bloquear a si mesmo.",
+        "loop": "Isso criaria um ciclo de itens de trabalho esperando uns pelos outros.",
+        "conflict": "Esses itens de trabalho já têm outra relação. Remova-a primeiro."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

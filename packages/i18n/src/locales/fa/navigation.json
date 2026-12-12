@@ -1,0 +1,36 @@
+{
+  "command_k": {
+    "empty_state": {
+      "search": {
+        "title": "نتیجه‌ای پیدا نشد"
+      }
+    }
+  },
+  "sidebar": {
+    "more": "بیشتر",
+    "hide": "پنهان کردن",
+    "stickies": "Stickies",
+    "your_work": "کارهای شما",
+    "projects": "پروژه‌ها",
+    "pages": "صفحه‌ها",
+    "new_work_item": "آیتم کار جدید",
+    "home": "خانه",
+    "inbox": "صندوق ورودی",
+    "workspace": "فضای کاری",
+    "views": "نماها",
+    "analytics": "تحلیل‌ها",
+    "work_items": "آیتم‌های کار",
+    "cycles": "چرخه‌ها",
+    "modules": "ماژول‌ها",
+    "intake": "Intake",
+    "drafts": "پیش‌نویس‌ها",
+    "favorites": "علاقه‌مندی‌ها",
+    "pro": "Pro",
+    "upgrade": "ارتقا",
+    "pi_chat": "Projia AI",
+    "epics": "ایپیک‌ها",
+    "upgrade_plan": "ارتقای پلن",
+    "plane_pro": "Projia Pro",
+    "business": "Business"
+  }
+}

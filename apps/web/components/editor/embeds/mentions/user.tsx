@@ -9,7 +9,7 @@ import { useParams } from "next/navigation";
 import { Link } from "react-router";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
-import { ROLE } from "@plane/constants";
+import { PROJECT_ROLE } from "@plane/constants";
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import { cn, getFileURL } from "@plane/utils";
 // hooks
@@ -78,7 +78,9 @@ export const EditorUserMention = observer(function EditorUserMention(props: Prop
               >
                 {userDetails?.first_name} {userDetails?.last_name}
               </Link>
-              {roleDetails && <p className="truncate text-caption-sm-regular text-secondary">{ROLE[roleDetails]}</p>}
+              {roleDetails && (
+                <p className="truncate text-caption-sm-regular text-secondary">{PROJECT_ROLE[roleDetails]}</p>
+              )}
             </div>
           </div>
         </PopoverContent>

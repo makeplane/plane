@@ -8,6 +8,7 @@ import React, { useCallback, useMemo } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useLocalStorage from "@/hooks/use-local-storage";
+import { usePlatformTemplate } from "@/hooks/use-platform-template";
 import { AppRailVisibilityContext } from "./context";
 import type { IAppRailVisibilityContext } from "./types";
 
@@ -22,9 +23,12 @@ interface AppRailVisibilityProviderProps {
  */
 export const AppRailVisibilityProvider = observer(function AppRailVisibilityProvider({
   children,
-  isEnabled = false,
+  isEnabled: isEnabledProp = false,
 }: AppRailVisibilityProviderProps) {
   const { workspaceSlug } = useParams();
+  // The Modern template uses the app rail (Home / Projects hubs); other templates follow the prop.
+  const template = usePlatformTemplate();
+  const isEnabled = isEnabledProp || template === "modern";
 
   // User preference from localStorage
   const { storedValue: isCollapsed, setValue: setIsCollapsed } = useLocalStorage<boolean>(

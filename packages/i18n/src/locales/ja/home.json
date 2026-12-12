@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "ホームのセクション",
+      "at_a_glance": "概要",
+      "my_issues": "マイ作業アイテム"
+    },
+    "project_report": {
+      "title": "プロジェクトレポート",
+      "attribute": "属性",
+      "status": "プロジェクトの状態",
+      "work_items_done": "作業アイテム {done} / {total} 件が完了",
+      "value_done": "値 {done} / {total} が完了",
+      "value_unavailable": "この属性には値がないため、進捗は作業アイテムで計算されます。",
+      "modules_by_level": "レベル別のモジュール",
+      "level": {
+        "epic": "エピック",
+        "story": "ストーリー",
+        "feature": "フィーチャー"
+      },
+      "no_modules": "このレベルにモジュールはありません。",
+      "no_attributes": "このプロジェクトにはまだ属性がありません。",
+      "widgets": {
+        "progress": "進捗",
+        "progress_hint": "プロジェクトのモジュールのうち完了した割合",
+        "work_items": "作業アイテム",
+        "work_items_hint": "リンクされたすべてのうち完了",
+        "value": "値",
+        "no_value": "値なし",
+        "modules": "モジュール",
+        "modules_hint": "{count} 件完了"
+      },
+      "chart": {
+        "status_title": "モジュールの状態",
+        "level_title": "レベル別の進捗",
+        "modules_count": "モジュール: {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "クイックスタートガイド",
       "not_right_now": "今はしない",
       "create_project": {
         "title": "プロジェクトを作成",
-        "description": "Planeのほとんどはプロジェクトから始まります。",
+        "description": "Projiaのほとんどはプロジェクトから始まります。",
         "cta": "始める"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "このワークスペースを設定"
       },
       "personalize_account": {
-        "title": "Planeを自分好みにカスタマイズ",
+        "title": "Projiaを自分好みにカスタマイズ",
         "description": "プロフィール画像、カラー、その他の設定を選択してください。",
         "cta": "今すぐパーソナライズ"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Planeの新機能"
+      "title": "Projiaの新機能"
     },
     "quick_tutorial": {
       "title": "クイックチュートリアル"

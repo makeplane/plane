@@ -40,6 +40,12 @@
         "title": "Invită membri",
         "sub_heading": "Invită membri să lucreze la proiectul tău.",
         "select_co_worker": "Selectează colegul de echipă"
+      },
+      "rate_required": {
+        "message": "Acești membri nu au un tarif orar în {currency}. Setați unul sau indicați că nu este necesar.",
+        "amount": "Sumă pe oră ({currency})",
+        "exempt": "Nu este necesar un tarif de venit",
+        "admin_only": "Doar un administrator al spațiului de lucru poate seta tarife. Marcați membrul sau cereți unui administrator să seteze mai întâi tariful."
       }
     },
     "states": {
@@ -60,6 +66,15 @@
       "toast": {
         "error": "Eroare la actualizarea etichetei"
       }
+    },
+    "currency": {
+      "label": "Monedă",
+      "description": "Atributele de cost, costul consumat și rapoartele acestui proiect sunt calculate în această monedă.",
+      "save": "Salvează moneda",
+      "saved": "Moneda proiectului a fost schimbată.",
+      "save_failed": "Moneda proiectului nu a putut fi schimbată.",
+      "relabel_warning": "Sumele nu sunt convertite. Cifrele rămân aceleași și se citesc în noua monedă.",
+      "fixed_for_attribute": "Calculat în moneda proiectului: {currency}."
     },
     "estimates": {
       "heading": "Estimări",
@@ -187,7 +202,7 @@
       "current": "Sistemul de estimări curent",
       "select": "Selectează un sistem de estimări",
       "currencies": {
-        "IRR": "Milion de riali",
+        "IRR": "Rial",
         "USD": "Dolar american",
         "EUR": "Euro",
         "CNY": "Yuan",
@@ -199,7 +214,8 @@
         "day": "Zile",
         "week": "Săptămâni",
         "month": "Luni"
-      }
+      },
+      "sidebar_label": "Atribute"
     },
     "automations": {
       "label": "Automatizări",
@@ -207,18 +223,18 @@
       "description": "Configurează acțiuni automate pentru a-ți eficientiza fluxul de lucru al proiectului și a reduce sarcinile manuale.",
       "auto-archive": {
         "title": "Auto-arhivează activitățile finalizate",
-        "description": "Plane va arhiva automat activitățile care au fost finalizate sau anulate.",
+        "description": "Projia va arhiva automat activitățile care au fost finalizate sau anulate.",
         "duration": "Auto-arhivează activitățile finalizate de"
       },
       "auto-close": {
         "title": "Închide automat activitățile",
-        "description": "Plane va închide automat activitățile care nu au fost finalizate sau anulate.",
+        "description": "Projia va închide automat activitățile care nu au fost finalizate sau anulate.",
         "duration": "Închide automat activitățile inactive de",
         "auto_close_status": "Stare închidere automată"
       },
       "auto-remind": {
         "title": "Avertismente automate",
-        "description": "Plane va trimite avertizări automate prin e-mail și notificări în aplicație pentru a menține echipa pe calea termenelor.",
+        "description": "Projia va trimite avertizări automate prin e-mail și notificări în aplicație pentru a menține echipa pe calea termenelor.",
         "duration": "Trimite avertizare înainte"
       }
     },
@@ -408,7 +424,7 @@
         },
         "email": {
           "title": "E-mail",
-          "description": "Colectați elemente de lucru noi de la oricine trimite un e-mail la o adresă Plane.",
+          "description": "Colectați elemente de lucru noi de la oricine trimite un e-mail la o adresă Projia.",
           "fieldName": "ID e-mail"
         },
         "form": {

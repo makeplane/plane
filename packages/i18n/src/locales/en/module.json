@@ -12,7 +12,7 @@
     },
     "hierarchy": {
       "level": "Level",
-      "parent": "Parent module",
+      "parent": "Parent",
       "no_parent": "No parent",
       "add_child": "Add child module",
       "hidden": "Hidden level",

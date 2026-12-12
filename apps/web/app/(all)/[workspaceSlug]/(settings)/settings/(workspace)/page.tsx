@@ -11,6 +11,7 @@ import { useTranslation } from "@plane/i18n";
 import { PageHead } from "@/components/core/page-title";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 import { WorkspaceDetails } from "@/components/workspace/settings/workspace-details";
+import { WorkspacePlatformPreferences } from "@/components/workspace/settings/platform-preferences";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 // local imports
@@ -28,6 +29,7 @@ function GeneralWorkspaceSettingsPage() {
   return (
     <SettingsContentWrapper header={<GeneralWorkspaceSettingsHeader />}>
       <PageHead title={pageTitle} />
+      <WorkspacePlatformPreferences />
       <WorkspaceDetails />
     </SettingsContentWrapper>
   );

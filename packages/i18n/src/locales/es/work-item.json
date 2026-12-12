@@ -123,7 +123,13 @@
       "blocked_by": {
         "error": {
           "title": "Cambio de estado bloqueado",
-          "message": "Este elemento de trabajo está bloqueado por {blockers}. Completa los elementos de trabajo que lo bloquean antes de moverlo a En curso."
+          "message": "Este elemento de trabajo está bloqueado por {blockers}. Completa o cancela los elementos que lo bloquean antes de iniciarlo o terminarlo."
+        }
+      },
+      "manager_required": {
+        "error": {
+          "title": "No permitido",
+          "message": "Solo un gestor del proyecto o un administrador puede eliminar, cancelar o estimar."
         }
       }
     },
@@ -368,7 +374,18 @@
       "no_downvotes": "Aún no hay votos en contra"
     },
     "spend_auto": "Calculado a partir del tiempo registrado: {amount}",
-    "spend_uncovered": "No incluido: {hours} h de tiempo registrado sin tarifa por hora en esta moneda"
+    "spend_uncovered": "No incluido: {hours} h de tiempo registrado sin tarifa por hora en esta moneda",
+    "blocked": {
+      "by": "Bloqueado por",
+      "blocking": "Bloquea a",
+      "hidden": "un elemento de trabajo que no puedes abrir",
+      "errors": {
+        "title": "Relación no añadida",
+        "self": "Un elemento de trabajo no puede bloquearse a sí mismo.",
+        "loop": "Esto crearía un bucle de elementos de trabajo que se esperan entre sí.",
+        "conflict": "Estos elementos de trabajo ya tienen otra relación. Elimínala primero."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

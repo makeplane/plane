@@ -62,7 +62,7 @@ export function NameColumn(props: NameProps) {
 
   return (
     <div className="group relative">
-      <div className="flex w-72 items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex w-full max-w-72 min-w-0 items-center justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-1 items-center gap-x-2 gap-y-2 overflow-hidden">
           {isSuspended ? (
             <span className="flex shrink-0 rounded-full bg-layer-1">
@@ -127,11 +127,11 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
   return (
     <>
       {isSuspended ? (
-        <div className="flex w-32">
+        <div className="flex max-w-32">
           <Badge variant="neutral" size="sm" label="Suspended" />
         </div>
       ) : isRoleNonEditable ? (
-        <div className="flex w-32">
+        <div className="flex max-w-32">
           <span>{ROLE[rowData.role]}</span>
         </div>
       ) : (
@@ -140,7 +140,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
           control={control}
           rules={{ required: "Role is required." }}
           render={() => (
-            <div className="w-32">
+            <div className="max-w-32">
               <Select<TRoleOption>
                 value={ROLE_OPTIONS.find((role) => role.key === rowData.role) ?? null}
                 onChange={(val) => {

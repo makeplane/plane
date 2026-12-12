@@ -19,6 +19,7 @@ import { EUserWorkspaceRoles } from "@plane/types";
 // plane web imports
 import { WorkspaceService } from "@/services/workspace.service";
 import type { RootStore } from "@/store/root.store";
+import { hasProjectRole } from "@/store/user/has-project-role";
 // services
 import projectMemberService from "@/services/project/project-member.service";
 import userService from "@/services/user.service";
@@ -219,7 +220,7 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
       currentUserRole = parseInt(currentUserRole);
     }
 
-    if (currentUserRole && typeof currentUserRole === "number" && allowPermissions.includes(currentUserRole)) {
+    if (currentUserRole && typeof currentUserRole === "number" && hasProjectRole(allowPermissions, currentUserRole)) {
       if (onPermissionAllowed) {
         return onPermissionAllowed();
       } else {

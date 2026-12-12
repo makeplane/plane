@@ -41,6 +41,8 @@ import { cn } from "@plane/utils";
 // components
 import { DEFAULT_TAB_KEY, getTabUrl } from "@/components/navigation/tab-navigation-utils";
 import { useTabPreferences } from "@/components/navigation/use-tab-preferences";
+import { useProjectDashboardAccess } from "@/components/project/dashboard/access";
+import { projectDashboardUrl, projectNameClick } from "@/components/project/dashboard/helpers";
 import { LeaveProjectModal } from "@/components/project/leave-project-modal";
 import { PublishProjectModal } from "@/components/project/publish-project/modal";
 // hooks
@@ -88,7 +90,8 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
   const { allowPermissions } = useUserPermissions();
   const { getIsProjectListOpen, toggleProjectListOpen } = useCommandPalette();
   const { preferences: projectPreferences } = useProjectNavigationPreferences();
-  const { isExtendedProjectSidebarOpened, toggleExtendedProjectSidebar, toggleAnySidebarDropdown } = useAppTheme();
+  const { isExtendedProjectSidebarOpened, toggleExtendedProjectSidebar, toggleAnySidebarDropdown, toggleSidebar } =
+    useAppTheme();
 
   // states
   const [leaveProjectModalOpen, setLeaveProjectModal] = useState(false);
@@ -103,6 +106,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
   // router
   const { workspaceSlug, projectId: URLProjectId } = useParams();
   const router = useRouter();
+  const dashboardAllowed = useProjectDashboardAccess(workspaceSlug?.toString());
   // derived values
   const project = getPartialProjectById(projectId);
   const previewProjectRef = useRef(project);
@@ -281,16 +285,22 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
 
   const isAccordionMode = projectPreferences.navigationMode === "ACCORDION";
 
+  const nameClick = projectNameClick({
+    dashboardAllowed,
+    isAccordionMode,
+    isListOpen: isProjectListOpen,
+    dashboardUrl: projectDashboardUrl(workspaceSlug.toString(), project.id),
+    defaultTabUrl,
+  });
+
   const handleItemClick = () => {
-    if (projectPreferences.navigationMode === "ACCORDION") {
-      setIsProjectListOpen(!isProjectListOpen);
-    } else {
-      router.push(defaultTabUrl);
-    }
+    if (nameClick.listOpen !== isProjectListOpen) setIsProjectListOpen(nameClick.listOpen);
+    if (!nameClick.navigateTo) return;
+    router.push(nameClick.navigateTo);
+    // the narrow-screen sidebar covers the page, so close it as the submenu links do
+    if (isAccordionMode && window.innerWidth < 768) toggleSidebar();
     // close the extended sidebar if it is open
-    if (isExtendedProjectSidebarOpened && !isAccordionMode) {
-      toggleExtendedProjectSidebar(false);
-    }
+    if (isExtendedProjectSidebarOpened) toggleExtendedProjectSidebar(false);
   };
 
   const shouldHighlightProject = URLProjectId === project?.id && projectPreferences.navigationMode !== "ACCORDION";
@@ -357,7 +367,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
             <>
               <ListItemLink
                 render={(linkProps) => (
-                  <ControlLink {...linkProps} href={defaultTabUrl} draggable={false} onClick={handleItemClick}>
+                  <ControlLink {...linkProps} href={nameClick.href} draggable={false} onClick={handleItemClick}>
                     {linkProps.children}
                   </ControlLink>
                 )}

@@ -6,27 +6,22 @@
 
 import { observer } from "mobx-react";
 // plane imports
-import { SelectField } from "@makeplane/propel/components/select-field";
-import { SUPPORTED_LANGUAGES, useTranslation } from "@plane/i18n";
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 // components
+import { LanguageSwitcher } from "@/components/appearance";
 import { TimezoneSelect } from "@/components/global/timezone-select";
 import { CalendarSystemPreference } from "@/components/profile/calendar-system-preference";
 import { StartOfWeekPreference } from "@/components/profile/start-of-week-preference";
 import { TextDirectionPreference } from "@/components/profile/text-direction-preference";
 import { SettingsControlItem } from "@/components/settings/control-item";
 // hooks
-import { useUser, useUserProfile } from "@/hooks/store/user";
+import { useUser } from "@/hooks/store/user";
 
 export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
   function ProfileSettingsLanguageAndTimezonePreferencesList() {
     // store hooks
-    const {
-      data: user,
-      updateCurrentUser,
-      userProfile: { data: profile },
-    } = useUser();
-    const { updateUserProfile } = useUserProfile();
+    const { data: user, updateCurrentUser } = useUser();
     // translation
     const { t } = useTranslation();
 
@@ -42,23 +37,6 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
         setToast({
           title: "Error!",
           message: "Failed to update timezone",
-          type: "error",
-        });
-      }
-    };
-
-    const handleLanguageChange = async (value: string) => {
-      try {
-        await updateUserProfile({ language: value });
-        setToast({
-          title: "Success!",
-          message: "Language updated successfully",
-          type: "success",
-        });
-      } catch (_error) {
-        setToast({
-          title: "Error!",
-          message: "Failed to update language",
           type: "error",
         });
       }
@@ -80,22 +58,11 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
             />
           }
         />
-        <SettingsControlItem
-          title={t("language")}
-          description={t("language_setting")}
-          control={
-            <SelectField<string>
-              aria-label={t("language")}
-              size="md"
-              width="fit"
-              options={SUPPORTED_LANGUAGES}
-              value={profile?.language ?? null}
-              onValueChange={(value) => {
-                if (value !== null) void handleLanguageChange(value);
-              }}
-              placeholder="Select a language"
-            />
-          }
+        <LanguageSwitcher
+          option={{
+            title: t("language"),
+            description: t("language_setting"),
+          }}
         />
         <CalendarSystemPreference
           option={{

@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "Home sections",
+      "at_a_glance": "At a Glance",
+      "my_issues": "My Issues"
+    },
+    "project_report": {
+      "title": "Project reports",
+      "attribute": "Attribute",
+      "status": "Project status",
+      "work_items_done": "{done} of {total} work items done",
+      "value_done": "{done} of {total} value done",
+      "value_unavailable": "Value is not available for this attribute, so progress counts work items.",
+      "modules_by_level": "Modules by level",
+      "level": {
+        "epic": "Epic",
+        "story": "Story",
+        "feature": "Feature"
+      },
+      "no_modules": "No modules at this level.",
+      "no_attributes": "This project has no attributes yet.",
+      "widgets": {
+        "progress": "Progress",
+        "progress_hint": "Done share of the project's modules",
+        "work_items": "Work items",
+        "work_items_hint": "Done of all linked",
+        "value": "Value",
+        "no_value": "No value",
+        "modules": "Modules",
+        "modules_hint": "{count} completed"
+      },
+      "chart": {
+        "status_title": "Module status",
+        "level_title": "Progress by level",
+        "modules_count": "Modules: {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "Your quickstart guide",
       "not_right_now": "Not right now",
       "create_project": {
         "title": "Create a project",
-        "description": "Most things start with a project in Plane.",
+        "description": "Most things start with a project in Projia.",
         "cta": "Get started"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "Configure this workspace"
       },
       "personalize_account": {
-        "title": "Make Plane yours.",
+        "title": "Make Projia yours.",
         "description": "Choose your picture, colors, and more.",
         "cta": "Personalize now"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "New at Plane"
+      "title": "New at Projia"
     },
     "quick_tutorial": {
       "title": "Quick tutorial"

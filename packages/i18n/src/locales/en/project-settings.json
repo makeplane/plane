@@ -40,6 +40,12 @@
         "title": "Invite members",
         "sub_heading": "Invite members to work on your project.",
         "select_co_worker": "Select co-worker"
+      },
+      "rate_required": {
+        "message": "These members have no hourly rate in {currency}. Set one, or mark that none is needed.",
+        "amount": "Amount per hour ({currency})",
+        "exempt": "No income rate needed",
+        "admin_only": "Only a workspace admin can set rates. Mark the member, or ask a workspace admin to set the rate first."
       }
     },
     "states": {
@@ -61,75 +67,84 @@
         "error": "Error while updating the label"
       }
     },
+    "currency": {
+      "label": "Currency",
+      "description": "The cost attributes, spent cost and reports of this project are counted in this currency.",
+      "save": "Save currency",
+      "saved": "The project currency was changed.",
+      "save_failed": "The project currency could not be changed.",
+      "relabel_warning": "Amounts are not converted. The numbers stay as they are and are read in the new currency.",
+      "fixed_for_attribute": "Counted in the project currency: {currency}."
+    },
     "estimates": {
-      "heading": "Estimates",
-      "description": "Set up estimation systems to track and communicate the effort required for each work item.",
+      "heading": "Attributes",
+      "description": "Set up attribute systems to track and communicate the effort required for each work item.",
       "label": "Estimates",
-      "title": "Enable estimates for my project",
+      "title": "Enable attributes for my project",
       "enable_description": "They help you in communicating complexity and workload of the team.",
       "no_estimate": "No estimate",
-      "new": "New estimate system",
+      "new": "New attribute system",
       "create": {
         "custom": "Custom",
         "start_from_scratch": "Start from scratch",
         "choose_template": "Choose a template",
-        "choose_estimate_system": "Choose an estimate system",
-        "enter_estimate_point": "Enter estimate",
+        "choose_estimate_system": "Choose an attribute system",
+        "enter_estimate_point": "Enter attribute",
         "step": "Step {step} of {total}",
-        "label": "Create estimate",
+        "label": "Create attribute",
         "currency": "Currency",
         "time_unit": "Time unit"
       },
       "toasts": {
         "created": {
           "success": {
-            "title": "Estimate created",
-            "message": "The estimate has been created successfully"
+            "title": "Attribute created",
+            "message": "The attribute has been created successfully"
           },
           "error": {
-            "title": "Estimate creation failed",
-            "message": "We were unable to create the new estimate, please try again."
+            "title": "Attribute creation failed",
+            "message": "We were unable to create the new attribute, please try again."
           }
         },
         "updated": {
           "success": {
-            "title": "Estimate modified",
-            "message": "The estimate has been updated in your project."
+            "title": "Attribute modified",
+            "message": "The attribute has been updated in your project."
           },
           "error": {
-            "title": "Estimate modification failed",
-            "message": "We were unable to modify the estimate, please try again"
+            "title": "Attribute modification failed",
+            "message": "We were unable to modify the attribute, please try again"
           }
         },
         "enabled": {
           "success": {
             "title": "Success!",
-            "message": "Estimates have been enabled."
+            "message": "Attributes have been enabled."
           }
         },
         "disabled": {
           "success": {
             "title": "Success!",
-            "message": "Estimates have been disabled."
+            "message": "Attributes have been disabled."
           },
           "error": {
             "title": "Error!",
-            "message": "Estimate could not be disabled. Please try again"
+            "message": "Attribute could not be disabled. Please try again"
           }
         },
         "reorder": {
           "success": {
-            "title": "Estimates re-ordered",
-            "message": "Estimates have been re-ordered in your project."
+            "title": "Attributes re-ordered",
+            "message": "Attributes have been re-ordered in your project."
           },
           "error": {
-            "title": "Estimate re-order failed",
-            "message": "We were unable to re-order the estimates, please try again"
+            "title": "Attribute re-order failed",
+            "message": "We were unable to re-order the attributes, please try again"
           }
         },
         "switch": {
           "success": {
-            "title": "Estimate system created",
+            "title": "Attribute system created",
             "message": "Created and Enabled successfully"
           },
           "error": {
@@ -139,16 +154,16 @@
         }
       },
       "validation": {
-        "min_length": "Estimate needs to be greater than 0.",
+        "min_length": "Attribute needs to be greater than 0.",
         "unable_to_process": "We are unable to process your request, please try again.",
-        "numeric": "Estimate needs to be a numeric value.",
-        "character": "Estimate needs to be a character value.",
-        "empty": "Estimate value cannot be empty.",
-        "already_exists": "Estimate value already exists.",
+        "numeric": "Attribute needs to be a numeric value.",
+        "character": "Attribute needs to be a character value.",
+        "empty": "Attribute value cannot be empty.",
+        "already_exists": "Attribute value already exists.",
         "unsaved_changes": "You have some unsaved changes, Please save them before clicking on done",
-        "remove_empty": "Estimate can't be empty. Enter a value in each field or remove those you don't have values for.",
-        "fill": "Please fill this estimate field",
-        "repeat": "Estimate value cannot be repeated"
+        "remove_empty": "Attribute can't be empty. Enter a value in each field or remove those you don't have values for.",
+        "fill": "Please fill this attribute field",
+        "repeat": "Attribute value cannot be repeated"
       },
       "systems": {
         "points": {
@@ -173,21 +188,21 @@
         }
       },
       "edit": {
-        "title": "Edit estimate system",
+        "title": "Edit attribute system",
         "add_or_update": {
-          "title": "Add, update or remove estimates",
+          "title": "Add, update or remove attributes",
           "description": "Manage current system either adding, updating or removing the points or categories."
         },
         "switch": {
-          "title": "Change estimate type",
+          "title": "Change attribute type",
           "description": "Convert your points system to categories system and vice versa."
         }
       },
-      "switch": "Switch estimate system",
-      "current": "Current estimate system",
-      "select": "Select an estimate system",
+      "switch": "Switch attribute system",
+      "current": "Current attribute system",
+      "select": "Select an attribute system",
       "currencies": {
-        "IRR": "Million Rial",
+        "IRR": "Rial",
         "USD": "US Dollar",
         "EUR": "Euro",
         "CNY": "Yuan",
@@ -199,7 +214,8 @@
         "day": "Days",
         "week": "Weeks",
         "month": "Months"
-      }
+      },
+      "sidebar_label": "Attributes"
     },
     "automations": {
       "label": "Automations",
@@ -207,18 +223,18 @@
       "description": "Configure automated actions to streamline your project management workflow and reduce manual tasks.",
       "auto-archive": {
         "title": "Auto-archive closed work items",
-        "description": "Plane will auto archive work items that have been completed or canceled.",
+        "description": "Projia will auto archive work items that have been completed or canceled.",
         "duration": "Auto-archive work items that are closed for"
       },
       "auto-close": {
         "title": "Auto-close work items",
-        "description": "Plane will automatically close work items that haven't been completed or canceled.",
+        "description": "Projia will automatically close work items that haven't been completed or canceled.",
         "duration": "Auto-close work items that are inactive for",
         "auto_close_status": "Auto-close status"
       },
       "auto-remind": {
         "title": "Auto-reminders",
-        "description": "Plane will automatically send reminders via email and in-app notifications to keep your team on track with deadlines.",
+        "description": "Projia will automatically send reminders via email and in-app notifications to keep your team on track with deadlines.",
         "duration": "Send reminder before"
       }
     },
@@ -228,9 +244,9 @@
         "description": "Create labels to help organize and filter work items in you project."
       },
       "estimates": {
-        "title": "No estimate systems yet",
-        "description": "Create a set of estimates to communicate the amount of work per work item.",
-        "primary_button": "Add estimate system"
+        "title": "No attribute systems yet",
+        "description": "Create a set of attributes to communicate the amount of work per work item.",
+        "primary_button": "Add attribute system"
       },
       "integrations": {
         "title": "No integrations configured",
@@ -408,7 +424,7 @@
         },
         "email": {
           "title": "Email",
-          "description": "Collect new work items from anyone who sends an email to a Plane email address.",
+          "description": "Collect new work items from anyone who sends an email to a Projia email address.",
           "fieldName": "Email ID"
         },
         "form": {

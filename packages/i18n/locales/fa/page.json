@@ -1,0 +1,128 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "فهرست",
+        "empty_state": {
+          "title": "عنوان‌ها موجود نیست",
+          "description": "چند عنوان در این صفحه قرار دهیم تا اینجا دیده شوند."
+        }
+      },
+      "info": {
+        "label": "اطلاعات",
+        "document_info": {
+          "words": "کلمات",
+          "characters": "نویسه‌ها",
+          "paragraphs": "پاراگراف‌ها",
+          "read_time": "زمان مطالعه"
+        },
+        "actors_info": {
+          "edited_by": "ویرایش‌شده توسط",
+          "created_by": "ایجادشده توسط"
+        },
+        "version_history": {
+          "label": "تاریخچه‌ی نسخه‌ها",
+          "current_version": "نسخه‌ی فعلی",
+          "highlight_changes": "برجسته کردن تغییرات"
+        }
+      },
+      "version_history": {
+        "view_only": "فقط مشاهده",
+        "loading_details": "در حال بارگذاری جزئیات نسخه",
+        "load_error_description": "نسخه بارگذاری نشد. لطفاً دوباره تلاش کنید.",
+        "list_error_description": "تاریخچه‌ی نسخه‌ها بارگذاری نشد.",
+        "try_again": "تلاش دوباره",
+        "restoring": "در حال بازیابی",
+        "restore_success": "نسخه‌ی صفحه بازیابی شد.",
+        "restore_failed": "بازیابی نسخه‌ی صفحه ناموفق بود."
+      },
+      "assets": {
+        "label": "فایل‌ها",
+        "download_button": "دانلود",
+        "empty_state": {
+          "title": "تصویری وجود ندارد",
+          "description": "برای دیدن تصاویر، آن‌ها را اضافه کنید."
+        }
+      },
+      "comments": {
+        "label": "نظرها",
+        "empty_state": {
+          "title": "نظری وجود ندارد",
+          "description": "برای دیدن نظرها، آن‌ها را اضافه کنید."
+        }
+      }
+    },
+    "toasts": {
+      "errors": {
+        "wrong_name": "نام Sticky نمی‌تواند بیشتر از ۱۰۰ نویسه باشد.",
+        "already_exists": "از قبل یک Sticky بدون توضیح وجود دارد"
+      },
+      "created": {
+        "title": "Sticky ایجاد شد",
+        "message": "Sticky با موفقیت ایجاد شد"
+      },
+      "not_created": {
+        "title": "Sticky ایجاد نشد",
+        "message": "Sticky ایجاد نشد"
+      },
+      "updated": {
+        "title": "Sticky به‌روزرسانی شد",
+        "message": "Sticky با موفقیت به‌روزرسانی شد"
+      },
+      "not_updated": {
+        "title": "Sticky به‌روزرسانی نشد",
+        "message": "Sticky به‌روزرسانی نشد"
+      },
+      "removed": {
+        "title": "Sticky حذف شد",
+        "message": "Sticky با موفقیت حذف شد"
+      },
+      "not_removed": {
+        "title": "Sticky حذف نشد",
+        "message": "Sticky حذف نشد"
+      }
+    },
+    "open_button": "باز کردن پنل ناوبری",
+    "close_button": "بستن پنل ناوبری",
+    "outline_floating_button": "باز کردن فهرست"
+  },
+  "page_actions": {
+    "move_page": {
+      "submit_button": {
+        "default": "انتقال",
+        "loading": "در حال انتقال"
+      },
+      "cannot_move_to_teamspace": "صفحه‌های خصوصی و اشتراکی را نمی‌توان به فضای تیم منتقل کرد.",
+      "placeholders": {
+        "workspace_to_all": "جستجوی پروژه‌ها و فضاهای تیم",
+        "workspace_to_project": "جستجوی پروژه‌ها",
+        "project_to_all": "جستجوی پروژه‌ها و فضاهای تیم",
+        "project_to_project": "جستجوی پروژه‌ها",
+        "project_to_all_with_wiki": "جستجوی مجموعه‌های ویکی، پروژه‌ها و فضاهای تیم",
+        "project_to_project_with_wiki": "جستجوی مجموعه‌های ویکی و پروژه‌ها"
+      },
+      "toasts": {
+        "success": {
+          "title": "موفق!",
+          "message": "صفحه با موفقیت منتقل شد."
+        },
+        "error": {
+          "title": "خطا!",
+          "message": "صفحه منتقل نشد. لطفاً بعداً دوباره تلاش کنید."
+        },
+        "collection_error": {
+          "title": "به ویکی منتقل شد",
+          "message": "صفحه به ویکی منتقل شد، اما به مجموعه‌ی انتخابی اضافه نشد. در General باقی ماند."
+        }
+      }
+    },
+    "remove_from_collection": {
+      "label": "حذف از مجموعه",
+      "success_message": "صفحه از مجموعه حذف شد.",
+      "error_message": "صفحه از مجموعه حذف نشد. لطفاً دوباره تلاش کنید."
+    }
+  },
+  "page_content_limit_banner": {
+    "message": "به محدودیت محتوا رسیده‌اید و همگام‌سازی زنده خاموش است. برای ادامه‌ی همگام‌سازی، یک صفحه‌ی جدید بسازید یا از صفحه‌های تودرتو استفاده کنید."
+  }
+}

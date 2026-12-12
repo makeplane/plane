@@ -1,0 +1,113 @@
+{
+  "home": {
+    "tabs": {
+      "label": "أقسام الصفحة الرئيسية",
+      "at_a_glance": "نظرة عامة",
+      "my_issues": "مُسندة إليّ"
+    },
+    "project_report": {
+      "title": "تقارير المشاريع",
+      "attribute": "السمة",
+      "status": "حالة المشروع",
+      "work_items_done": "{done} من {total} من عناصر العمل منجزة",
+      "value_done": "{done} من {total} من القيمة منجزة",
+      "value_unavailable": "القيمة غير متاحة لهذه السمة، لذلك يُحسب التقدم بعدد عناصر العمل.",
+      "modules_by_level": "الوحدات حسب المستوى",
+      "level": {
+        "epic": "الملحمة",
+        "story": "القصة",
+        "feature": "الميزة"
+      },
+      "no_modules": "لا توجد وحدات في هذا المستوى.",
+      "no_attributes": "لا تحتوي هذا المشروع على سمات بعد.",
+      "widgets": {
+        "progress": "التقدم",
+        "progress_hint": "نسبة المنجز من وحدات المشروع",
+        "work_items": "عناصر العمل",
+        "work_items_hint": "المنجز من كل العناصر المرتبطة",
+        "value": "القيمة",
+        "no_value": "لا توجد قيمة",
+        "modules": "الوحدات",
+        "modules_hint": "{count} مكتملة"
+      },
+      "chart": {
+        "status_title": "حالة الوحدات",
+        "level_title": "التقدم حسب المستوى",
+        "modules_count": "الوحدات: {count}"
+      }
+    },
+    "empty": {
+      "quickstart_guide": "دليلك للبدء السريع",
+      "not_right_now": "ليس الآن",
+      "create_project": {
+        "title": "أنشئ مشروعًا",
+        "description": "تبدأ معظم الأشياء في Projia بمشروع.",
+        "cta": "ابدأ"
+      },
+      "invite_team": {
+        "title": "ادعُ فريقك",
+        "description": "ابنِ وأطلِق وأدِر العمل مع زملائك.",
+        "cta": "أدخِلهم"
+      },
+      "configure_workspace": {
+        "title": "اضبط مساحة عملك.",
+        "description": "فعّل الميزات أو أوقفها، أو تجاوز ذلك.",
+        "cta": "اضبط مساحة العمل هذه"
+      },
+      "personalize_account": {
+        "title": "اجعل Projia خاصًا بك.",
+        "description": "اختر صورتك وألوانك والمزيد.",
+        "cta": "خصّص الآن"
+      },
+      "widgets": {
+        "title": "المكان هادئ من دون الأدوات المصغّرة، فعّلها",
+        "description": "يبدو أن جميع الأدوات المصغّرة لديك متوقفة. فعّلها الآن لتحسين تجربتك!",
+        "primary_button": {
+          "text": "إدارة الأدوات المصغّرة"
+        }
+      }
+    },
+    "quick_links": {
+      "empty": "احفظ الروابط للأشياء التي تريد الوصول إليها بسهولة.",
+      "add": "إضافة رابط سريع",
+      "title": "رابط سريع",
+      "title_plural": "روابط سريعة"
+    },
+    "recents": {
+      "title": "الأخيرة",
+      "empty": {
+        "project": "ستظهر مشاريعك الأخيرة هنا بعد أن تزور أحدها.",
+        "page": "ستظهر صفحاتك الأخيرة هنا بعد أن تزور إحداها.",
+        "issue": "ستظهر عناصر العمل الأخيرة هنا بعد أن تزور أحدها.",
+        "default": "ليس لديك أي عناصر أخيرة بعد."
+      },
+      "filters": {
+        "all": "الكل",
+        "projects": "المشاريع",
+        "pages": "الصفحات",
+        "issues": "عناصر العمل"
+      }
+    },
+    "new_at_plane": {
+      "title": "جديد في Projia"
+    },
+    "quick_tutorial": {
+      "title": "درس سريع"
+    },
+    "widget": {
+      "reordered_successfully": "تمت إعادة ترتيب الأداة المصغّرة بنجاح.",
+      "reordering_failed": "حدث خطأ أثناء إعادة ترتيب الأداة المصغّرة."
+    },
+    "manage_widgets": "إدارة الأدوات المصغّرة",
+    "title": "الرئيسية",
+    "star_us_on_github": "امنحنا نجمة على GitHub",
+    "business_trial_banner": {
+      "title": "تجربة خطة Business لمدة 14 يومًا أصبحت متاحة!",
+      "description": "استكشف جميع ميزات Business. عندما تكون مستعدًا، يمكنك الاشتراك. لن يتم خصم أي مبلغ تلقائيًا.",
+      "trial_ends_today": "تنتهي التجربة اليوم",
+      "trial_ends_in_days": "تنتهي التجربة خلال {days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+      "start_subscription": "ابدأ الاشتراك",
+      "explore_business_features": "استكشف ميزات Business"
+    }
+  }
+}

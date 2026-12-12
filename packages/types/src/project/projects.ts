@@ -6,12 +6,14 @@
 
 import type { TLogoProps } from "../common";
 import type { TUserPermissions } from "../enums";
+import type { TEstimateCurrency } from "../estimate";
 import type { TStateGroups } from "../state";
 import type { IUser, IUserLite } from "../users";
 import type { IWorkspace } from "../workspace";
 
 export enum EUserProjectRoles {
   ADMIN = 20,
+  MANAGER = 18,
   MEMBER = 15,
   GUEST = 5,
 }
@@ -43,6 +45,8 @@ export interface IPartialProject {
   created_by?: string;
   updated_by?: string;
   intake_count?: number;
+  // what the project's money amounts are counted in
+  currency?: TEstimateCurrency;
 }
 
 export interface IProject extends IPartialProject {
@@ -113,7 +117,14 @@ export type TProjectMembership = {
 );
 
 export interface IProjectBulkAddFormData {
-  members: { role: TUserPermissions | EUserProjectRoles; member_id: string }[];
+  members: {
+    role: TUserPermissions | EUserProjectRoles;
+    member_id: string;
+    // no hourly rate is needed for this person in this project
+    rate_exempt?: boolean;
+    // an hourly rate in the project's currency to give them on joining, workspace admins only
+    rate_amount?: string;
+  }[];
 }
 
 export type IProjectMemberNavigationPreferences = {

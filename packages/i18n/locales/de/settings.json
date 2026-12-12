@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "E-Mail ändern",
+        "description": "Gib eine neue E-Mail-Adresse ein, um einen Verifizierungslink zu erhalten.",
+        "toasts": {
+          "success_title": "Erfolg!",
+          "success_message": "E-Mail erfolgreich aktualisiert. Bitte melde dich erneut an."
+        },
+        "form": {
+          "email": {
+            "label": "Neue E-Mail",
+            "placeholder": "Gib deine E-Mail ein",
+            "errors": {
+              "required": "E-Mail ist erforderlich",
+              "invalid": "E-Mail ist ungültig",
+              "exists": "E-Mail existiert bereits. Bitte nutze eine andere.",
+              "validation_failed": "E-Mail-Verifizierung fehlgeschlagen. Bitte versuche es erneut."
+            }
+          },
+          "code": {
+            "label": "Einmaliger Code",
+            "placeholder": "123456",
+            "helper_text": "Verifizierungscode wurde an deine neue E-Mail gesendet.",
+            "errors": {
+              "required": "Einmaliger Code ist erforderlich",
+              "invalid": "Ungültiger Verifizierungscode. Bitte versuche es erneut."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Weiter",
+          "confirm": "Bestätigen",
+          "cancel": "Abbrechen"
+        },
+        "states": {
+          "sending": "Wird gesendet…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Einstellungen",
+      "description": "Passen Sie Ihre App-Erfahrung an Ihre Arbeitsweise an"
+    },
+    "notifications": {
+      "heading": "E-Mail-Benachrichtigungen",
+      "description": "Bleiben Sie bei Arbeitselementen auf dem Laufenden, die Sie abonniert haben. Aktivieren Sie dies, um benachrichtigt zu werden.",
+      "select_default_view": "Standardansicht auswählen",
+      "compact": "Kompakt",
+      "full": "Vollbild",
+      "channels": {
+        "heading": "SMS- und Bot-Benachrichtigungen",
+        "description": "Verknüpfen Sie eine Telefonnummer oder ein Chat-Konto, um die oben aktivierten Benachrichtigungen zu erhalten.",
+        "provider_configured": "Von der Instanzverwaltung konfiguriert",
+        "provider_not_configured": "Dieser Kanal ist noch nicht konfiguriert. Eine Instanzverwaltung muss die Anbieter-Zugangsdaten in GodMode (Instanzeinstellungen) hinterlegen, bevor Nachrichten zugestellt werden können.",
+        "sms_title": "Kavenegar-SMS",
+        "sms_description": "Empfangen Sie Aktualisierungen zu Arbeitselementen als Textnachrichten auf Ihrer Mobilnummer über Ihre dedizierte Kavenegar-Leitung.",
+        "bale_title": "Bale-Bot",
+        "bale_description": "Empfangen Sie Aktualisierungen zu Arbeitselementen in Ihrem Bale-Chat über den Workspace-Bot.",
+        "address_label_mobile_number": "Mobilnummer",
+        "address_label_bale_chat_id": "Bale-Chat-ID oder Benutzername",
+        "address_placeholder_mobile_number": "09123456789 oder 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 oder @benutzername",
+        "address_helper_mobile_number": "Verwenden Sie die Nummer, unter der Sie Nachrichten lesen können, lokal oder international.",
+        "address_helper_bale_chat_id": "Senden Sie eine Nachricht an Ihren Bale-Bot und kopieren Sie die Chat-ID, oder verwenden Sie Ihren @benutzernamen.",
+        "save_address": "Speichern",
+        "enable_channel": "Kanal aktivieren",
+        "enable_channel_description": "Schalten Sie Benachrichtigungen über diesen Kanal ein oder aus. Beim Aktivieren wird zuerst eine gültige Adresse gespeichert.",
+        "test_notification": "Testbenachrichtigung senden",
+        "test_notification_description": "Senden Sie eine Testnachricht über diesen Kanal, um die Zustellung zu prüfen.",
+        "sending_test": "Test wird gesendet",
+        "saving_address": "Wird gespeichert",
+        "last_status": "Letzter Status: {status}",
+        "last_delivered_at": "Zuletzt zugestellt: {date}",
+        "last_error": "Letzter Fehler: {error}",
+        "verified": "Bestätigt",
+        "not_verified": "Noch nicht bestätigt",
+        "invalid_mobile_number": "Geben Sie eine gültige Mobilnummer ein, zum Beispiel 09123456789 oder 989123456789",
+        "invalid_bale_chat_id": "Geben Sie eine numerische Bale-Chat-ID oder einen Benutzernamen mit @ ein",
+        "address_required_before_enabling": "Speichern Sie eine gültige Angabe für {address_label}, bevor Sie diesen Kanal aktivieren",
+        "address_saved_successfully": "{address_label} wurde erfolgreich gespeichert",
+        "channel_enabled_successfully": "Kanal wurde erfolgreich aktiviert",
+        "channel_disabled_successfully": "Kanal wurde erfolgreich deaktiviert",
+        "preference_updated_successfully": "Benachrichtigungseinstellung wurde erfolgreich aktualisiert",
+        "test_notification_sent_successfully": "Testbenachrichtigung wurde erfolgreich gesendet",
+        "failed_to_save_address": "Adresse konnte nicht gespeichert werden",
+        "failed_to_update_channel": "Kanal konnte nicht aktualisiert werden",
+        "failed_to_update_preference": "Benachrichtigungseinstellung konnte nicht aktualisiert werden",
+        "failed_to_send_test_notification": "Testbenachrichtigung konnte nicht gesendet werden",
+        "channels_load_failed": "Benachrichtigungskanäle konnten nicht geladen werden. Bitte erneut versuchen."
+      }
+    },
+    "security": {
+      "heading": "Sicherheit"
+    },
+    "api_tokens": {
+      "title": "Persönliche Zugriffstoken",
+      "description": "Generieren Sie sichere API-Token, um Ihre Daten mit externen Systemen und Anwendungen zu integrieren."
+    },
+    "activity": {
+      "heading": "Aktivität",
+      "description": "Verfolgen Sie Ihre letzten Aktionen und Änderungen über alle Projekte und Arbeitselemente hinweg."
+    },
+    "connections": {
+      "title": "Verbindungen",
+      "heading": "Verbindungen",
+      "description": "Verwalten Sie Ihre Arbeitsbereich-Verbindungseinstellungen."
+    }
+  },
+  "profile": {
+    "label": "Profil",
+    "page_label": "Ihre Arbeit",
+    "work": "Arbeit",
+    "details": {
+      "joined_on": "Beigetreten am",
+      "time_zone": "Zeitzone"
+    },
+    "stats": {
+      "workload": "Auslastung",
+      "overview": "Übersicht",
+      "created": "Erstellte Elemente",
+      "assigned": "Zugewiesene Elemente",
+      "subscribed": "Abonnierte Elemente",
+      "state_distribution": {
+        "title": "Elemente nach Status",
+        "empty": "Erstellen Sie Arbeitselemente, um eine Statusanalyse zu sehen."
+      },
+      "priority_distribution": {
+        "title": "Elemente nach Priorität",
+        "empty": "Erstellen Sie Arbeitselemente, um eine Prioritätsanalyse zu sehen."
+      },
+      "recent_activity": {
+        "title": "Letzte Aktivität",
+        "empty": "Keine Aktivität gefunden.",
+        "button": "Heutige Aktivität herunterladen",
+        "button_loading": "Wird heruntergeladen"
+      }
+    },
+    "actions": {
+      "profile": "Profil",
+      "security": "Sicherheit",
+      "activity": "Aktivität",
+      "preferences": "Einstellungen",
+      "notifications": "Benachrichtigungen",
+      "api-tokens": "Persönliche Zugriffstoken",
+      "connections": "Verbindungen"
+    },
+    "tabs": {
+      "summary": "Zusammenfassung",
+      "assigned": "Zugewiesen",
+      "created": "Erstellt",
+      "subscribed": "Abonniert",
+      "activity": "Aktivität"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Keine Aktivität",
+        "description": "Erstellen Sie ein Arbeitselement, um zu beginnen."
+      },
+      "assigned": {
+        "title": "Keine zugewiesenen Arbeitselemente",
+        "description": "Hier werden Ihnen zugewiesene Arbeitselemente angezeigt."
+      },
+      "created": {
+        "title": "Keine erstellten Arbeitselemente",
+        "description": "Hier werden von Ihnen erstellte Arbeitselemente angezeigt."
+      },
+      "subscribed": {
+        "title": "Keine abonnierten Arbeitselemente",
+        "description": "Abonnieren Sie die Arbeitselemente, die Sie interessieren, und verfolgen Sie sie hier."
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "Systemeinstellungen"
+      },
+      "light": {
+        "label": "Hell"
+      },
+      "dark": {
+        "label": "Dunkel"
+      },
+      "light_contrast": {
+        "label": "Heller hoher Kontrast"
+      },
+      "dark_contrast": {
+        "label": "Dunkler hoher Kontrast"
+      },
+      "custom": {
+        "label": "Benutzerdefiniertes Theme"
+      }
+    }
+  }
+}

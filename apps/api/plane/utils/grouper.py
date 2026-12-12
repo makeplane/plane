@@ -111,6 +111,7 @@ def issue_on_results(
         "completed_at",
         "estimate_point",
         "priority",
+        "progress",
         "start_date",
         "target_date",
         "sequence_id",

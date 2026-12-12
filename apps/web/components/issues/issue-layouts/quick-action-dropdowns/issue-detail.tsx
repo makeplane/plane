@@ -39,6 +39,7 @@ import { CreateUpdateIssueModal } from "../../issue-modal/modal";
 import type { IQuickActionProps } from "../list/list-view-types";
 import type { MenuItemFactoryProps } from "./helper";
 import { useWorkItemDetailMenuItems, quickActionTriggerGuard, stopQuickActionPropagation } from "./helper";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 
 type TWorkItemDetailQuickActionProps = IQuickActionProps & {
   toggleEditIssueModal?: (value: boolean) => void;
@@ -85,6 +86,7 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
   const stateDetails = getStateById(issue.state_id);
   const projectIdentifier = getProjectIdentifierById(issue?.project_id);
   // auth
+  const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), issue.project_id);
   const isEditingAllowed =
     allowPermissions(
       [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -97,7 +99,7 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
   const isInArchivableGroup = !!stateDetails && ARCHIVABLE_STATE_GROUPS.includes(stateDetails?.group);
   const isRestoringAllowed = !!issue.archived_at && isEditingAllowed;
 
-  const isDeletingAllowed = isEditingAllowed;
+  const isDeletingAllowed = isEditingAllowed && canManage;
 
   const duplicateIssuePayload = omit(
     {

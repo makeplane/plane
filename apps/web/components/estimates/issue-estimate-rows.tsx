@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useEffect } from "react";
 import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
@@ -15,7 +16,6 @@ import { cn, formatEstimateValue } from "@plane/utils";
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
 import { isSummedEstimateType, useCanSumEstimates, useCanTrackSpend } from "@/components/estimates/create/helper";
 import { getEstimateIcon } from "@/components/estimates/estimate-icon";
-import { SpendAmountInput } from "@/components/estimates/spend-amount-input";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -23,6 +23,17 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import estimateService from "@/services/estimate.service";
 
 const ROW_GRID = "grid items-center gap-1";
+
+/** Spent time and cost: worked out from logged time, so shown as text and never typed in. */
+function SpendValue({ value }: { value: string | undefined }) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex h-8 min-w-0 items-center px-2 text-body-xs-regular text-tertiary">
+      <span className="truncate">{value ?? t("common.none")}</span>
+    </div>
+  );
+}
 
 /** A value taken from the sub-work items: shown, never picked. */
 function SummedValue({ value, hint }: { value: string | undefined; hint: string }) {
@@ -97,6 +108,13 @@ export const IssueEstimateRows = observer(function IssueEstimateRows(props: Prop
     void fetchActivities(workspaceSlug, projectId, issueId, "mutate");
     await mutateSpend();
   };
+
+  // logging or stopping time changes the spent time and cost of the work item
+  useEffect(() => {
+    const refresh = () => void mutateSpend();
+    window.addEventListener("plane_timer_change", refresh);
+    return () => window.removeEventListener("plane_timer_change", refresh);
+  }, [mutateSpend]);
 
   // the primary id is part of the key: values move between the two places when it changes
   const { data: values, mutate } = useSWR(hasSeveral ? `ISSUE_ESTIMATE_VALUES_${issueId}_${primaryId}` : null, () =>
@@ -178,15 +196,8 @@ export const IssueEstimateRows = observer(function IssueEstimateRows(props: Prop
                 {isSummed ? (
                   <SummedValue value={sumText(sums?.spend)} hint={t("issue.estimate_rollup_hint")} />
                 ) : type === EEstimateSystem.TIME || type === EEstimateSystem.COST ? (
-                  <SpendAmountInput
-                    // the field keeps its own draft, so a new stored value remounts it
-                    key={`${estimateId}-${spend?.is_auto ? "" : (spend?.amount ?? "")}`}
-                    value={spend?.is_auto ? "" : String(spend?.amount ?? "")}
-                    placeholder={spend?.is_auto && spend.amount != null ? String(Number(spend.amount)) : undefined}
-                    suffix={formatEstimateValue("1", estimate).replace(/^1\s?/, "")}
-                    label={`${t("issue.spend")} ${label}`}
-                    disabled={disabled || !spendValues}
-                    onSave={(amount) => void handleSpendChange(estimateId, { amount })}
+                  <SpendValue
+                    value={spend?.amount != null ? formatEstimateValue(String(spend.amount), estimate) : undefined}
                   />
                 ) : (
                   <EstimateSelect

@@ -5,6 +5,7 @@
 from django.urls import path
 
 from plane.app.views import (
+    ProjectDashboardEndpoint,
     ProjectViewSet,
     DeployBoardViewSet,
     ProjectInvitationsViewset,
@@ -22,6 +23,11 @@ from plane.app.views import (
 
 
 urlpatterns = [
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/dashboard/",
+        ProjectDashboardEndpoint.as_view(),
+        name="project-dashboard",
+    ),
     path(
         "workspaces/<str:slug>/projects/",
         ProjectViewSet.as_view({"get": "list", "post": "create"}),

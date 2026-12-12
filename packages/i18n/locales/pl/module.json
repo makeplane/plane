@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {Moduł} few {Moduły} other {Modułów}}",
+    "no_module": "Brak modułu",
+    "select": "Dodaj moduły",
+    "details_drawer": {
+      "progress": {
+        "done": "Ukończono {completed} z {scope, plural, one {# elementu pracy} few {# elementów pracy} many {# elementów pracy} other {# elementu pracy}}",
+        "points_done": "Ukończono {completed} z {scope, plural, one {# punktu} few {# punktów} many {# punktów} other {# punktu}}",
+        "empty": "Dodanie elementów pracy do modułu pozwoli śledzić postęp."
+      }
+    },
+    "hierarchy": {
+      "level": "Poziom",
+      "parent": "Moduł nadrzędny",
+      "no_parent": "Brak nadrzędnego",
+      "add_child": "Dodaj moduł podrzędny",
+      "hidden": "Ukryty poziom",
+      "hidden_banner": "Poziom tego modułu jest wyłączony w projekcie. Jego dane są zachowane.",
+      "levels": {
+        "epic": "Epik",
+        "story": "Historyjka",
+        "feature": "Funkcja"
+      },
+      "inherited": "Odziedziczone po elemencie nadrzędnym: {modules}",
+      "sub_modules": "Podmoduły",
+      "show_descendants": "Pokaż elementy podrzędne",
+      "tree": {
+        "title": "Drzewo",
+        "load_failed": "Nie udało się wczytać elementów pracy.",
+        "more_items": "Więcej elementów pracy znajdziesz na stronie modułu.",
+        "hidden_modules": "Ukryte moduły"
+      }
+    }
+  }
+}

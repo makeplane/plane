@@ -40,6 +40,12 @@
         "title": "Inviter des membres",
         "sub_heading": "Invitez des membres à travailler sur votre projet.",
         "select_co_worker": "Sélectionner un acteur"
+      },
+      "rate_required": {
+        "message": "Ces membres n'ont pas de taux horaire en {currency}. Définissez-en un ou indiquez qu'aucun n'est nécessaire.",
+        "amount": "Montant par heure ({currency})",
+        "exempt": "Aucun taux de revenu nécessaire",
+        "admin_only": "Seul un administrateur de l'espace de travail peut définir les taux. Cochez le membre ou demandez à un administrateur de définir d'abord le taux."
       }
     },
     "states": {
@@ -60,6 +66,15 @@
       "toast": {
         "error": "Erreur lors de la mise à jour de l’étiquette"
       }
+    },
+    "currency": {
+      "label": "Devise",
+      "description": "Les attributs de coût, le coût dépensé et les rapports de ce projet sont comptés dans cette devise.",
+      "save": "Enregistrer la devise",
+      "saved": "La devise du projet a été modifiée.",
+      "save_failed": "Impossible de modifier la devise du projet.",
+      "relabel_warning": "Les montants ne sont pas convertis. Les chiffres restent les mêmes et se lisent dans la nouvelle devise.",
+      "fixed_for_attribute": "Compté dans la devise du projet : {currency}."
     },
     "estimates": {
       "heading": "Estimations",
@@ -187,7 +202,7 @@
       "current": "Système d'estimation actuel",
       "select": "Sélectionner un système d'estimation",
       "currencies": {
-        "IRR": "Million de rials",
+        "IRR": "Rial",
         "USD": "Dollar américain",
         "EUR": "Euro",
         "CNY": "Yuan",
@@ -199,7 +214,8 @@
         "day": "Jours",
         "week": "Semaines",
         "month": "Mois"
-      }
+      },
+      "sidebar_label": "Attributs"
     },
     "automations": {
       "label": "Automatisations",
@@ -207,18 +223,18 @@
       "description": "Configurez des actions automatisées pour fluidifier votre flux de gestion de projet et réduire les tâches manuelles.",
       "auto-archive": {
         "title": "Archiver automatiquement les éléments de travail fermés",
-        "description": "Plane archivera automatiquement les éléments de travail qui ont été complétés ou annulés.",
+        "description": "Projia archivera automatiquement les éléments de travail qui ont été complétés ou annulés.",
         "duration": "Archiver automatiquement les éléments de travail fermés depuis"
       },
       "auto-close": {
         "title": "Fermer automatiquement les éléments de travail",
-        "description": "Plane fermera automatiquement les éléments de travail qui n’ont pas été complétés ou annulés.",
+        "description": "Projia fermera automatiquement les éléments de travail qui n’ont pas été complétés ou annulés.",
         "duration": "Fermer automatiquement les éléments de travail inactifs depuis",
         "auto_close_status": "Statut de fermeture automatique"
       },
       "auto-remind": {
         "title": "Rappels automatiques",
-        "description": "Plane enverra automatiquement des rappels via e-mail et notifications dans l'application pour garder votre équipe sur le bon chemin des délais.",
+        "description": "Projia enverra automatiquement des rappels via e-mail et notifications dans l'application pour garder votre équipe sur le bon chemin des délais.",
         "duration": "Envoyer un rappel avant"
       }
     },
@@ -408,7 +424,7 @@
         },
         "email": {
           "title": "E-mail",
-          "description": "Collectez de nouveaux éléments de travail de toute personne envoyant un e-mail à une adresse Plane.",
+          "description": "Collectez de nouveaux éléments de travail de toute personne envoyant un e-mail à une adresse Projia.",
           "fieldName": "ID e-mail"
         },
         "form": {

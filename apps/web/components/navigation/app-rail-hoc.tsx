@@ -8,8 +8,14 @@
 import React from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
-import { Projects } from "@makeplane/propel/icons";
+import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { HomeOutline, Projects, TeamspacesOutline, WorkspaceOutline } from "@makeplane/propel/icons";
+import { COMPANY_DASHBOARD_FLAG_CODE } from "@/components/company-dashboard/access";
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
 import type { AppSidebarItemData } from "@/components/sidebar/sidebar-item";
+import { useTeamDashboardAccess } from "@/components/team-dashboard/access";
+import { useUserPermissions } from "@/hooks/store/user";
+import { usePlatformTemplate } from "@/hooks/use-platform-template";
 import { useWorkspacePaths } from "@/hooks/use-workspace-paths";
 
 type WithDockItemsProps = {
@@ -19,17 +25,67 @@ type WithDockItemsProps = {
 export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: React.ComponentType<P>) {
   const ComponentWithDockItems = observer(function ComponentWithDockItems(props: Omit<P, keyof WithDockItemsProps>) {
     const { workspaceSlug } = useParams();
-    const { isProjectsPath, isNotificationsPath } = useWorkspacePaths();
+    const { isProjectsPath, isNotificationsPath, isProjectsHubPath, isWorkSpacesHubPath, isTeamsHubPath } =
+      useWorkspacePaths();
+    const template = usePlatformTemplate();
+    const { allowPermissions } = useUserPermissions();
+    const slug = workspaceSlug?.toString();
+    const { allowed: isCompanyDashboardAllowed } = useWorkspaceFeatureAccess(slug, COMPANY_DASHBOARD_FLAG_CODE);
 
-    const dockItems: (AppSidebarItemData & { shouldRender: boolean })[] = [
-      {
-        label: "Projects",
-        icon: <Projects className="size-5" />,
-        href: `/${workspaceSlug}/`,
-        isActive: isProjectsPath && !isNotificationsPath,
-        shouldRender: true,
-      },
-    ];
+    const teamsHref = useTeamDashboardAccess(slug) ? "/" + slug + "/teams/dashboard/" : "/" + slug + "/teams/roles/";
+
+    // Work Spaces opens the company dashboard for admins whose plan includes it; everyone else gets the Views list.
+    const isDashboardAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, slug);
+    const workSpacesHref =
+      isDashboardAdmin && isCompanyDashboardAllowed === true
+        ? "/" + slug + "/dashboard/"
+        : "/" + slug + "/workspace-views/";
+
+    const isInHubs = isProjectsPath && !isNotificationsPath;
+
+    // The Modern template splits the rail into hubs (Home, Work Spaces, Projects); each hub shows its own sidebar.
+    // Every other template keeps the single Projects item.
+    const dockItems: (AppSidebarItemData & { shouldRender: boolean })[] =
+      template === "modern"
+        ? [
+            {
+              label: "Home",
+              icon: <HomeOutline className="size-5" />,
+              href: `/${workspaceSlug}/`,
+              isActive: isInHubs && !isProjectsHubPath && !isWorkSpacesHubPath && !isTeamsHubPath,
+              shouldRender: true,
+            },
+            {
+              label: "Work Spaces",
+              icon: <WorkspaceOutline className="size-5" />,
+              href: workSpacesHref,
+              isActive: isInHubs && isWorkSpacesHubPath,
+              shouldRender: true,
+            },
+            {
+              label: "Teams",
+              icon: <TeamspacesOutline className="size-5" />,
+              href: teamsHref,
+              isActive: isInHubs && isTeamsHubPath,
+              shouldRender: true,
+            },
+            {
+              label: "Projects",
+              icon: <Projects className="size-5" />,
+              href: `/${workspaceSlug}/projects/`,
+              isActive: isInHubs && isProjectsHubPath,
+              shouldRender: true,
+            },
+          ]
+        : [
+            {
+              label: "Projects",
+              icon: <Projects className="size-5" />,
+              href: `/${workspaceSlug}/`,
+              isActive: isInHubs,
+              shouldRender: true,
+            },
+          ];
 
     return <WrappedComponent {...(props as P)} dockItems={dockItems} />;
   });

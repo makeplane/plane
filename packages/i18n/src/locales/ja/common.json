@@ -233,6 +233,7 @@
   "time_tracking_description": "作業項目やプロジェクトに費やした時間を記録します。",
   "work_management_description": "作業とプロジェクトを簡単に管理します。",
   "documentation": "ドキュメント",
+  "source_code": "ソースコード",
   "message_support": "サポートにメッセージ",
   "contact_sales": "営業に問い合わせ",
   "hyper_mode": "ハイパーモード",
@@ -247,7 +248,7 @@
   "full_changelog": "完全な変更履歴",
   "support": "サポート",
   "forum": "フォーラム",
-  "powered_by_plane_pages": "Planeページを利用",
+  "powered_by_plane_pages": "Projiaページを利用",
   "please_select_at_least_one_invitation": "少なくとも1つの招待を選択してください。",
   "please_select_at_least_one_invitation_description": "ワークスペースに参加するには少なくとも1つの招待を選択してください。",
   "we_see_that_someone_has_invited_you_to_join_a_workspace": "誰かがあなたをワークスペースに招待しています",
@@ -809,6 +810,10 @@
       "title": "メンバー",
       "description": "プロジェクト、サイクル、モジュール内のエンティティの読み取り、書き込み、編集、削除が可能"
     },
+    "manager": {
+      "title": "マネージャー",
+      "description": "プロジェクトを管理します。メンバーの操作に加えて、削除・キャンセル・見積もりができます。"
+    },
     "admin": {
       "title": "管理者",
       "description": "ワークスペース内のすべての権限が有効。"
@@ -838,7 +843,7 @@
     "edited_by": "編集者"
   },
   "self_hosted_maintenance_message": {
-    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Planeが起動しませんでした。これは1つまたは複数のPlaneサービスの起動に失敗したことが原因である可能性があります。",
+    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Projiaが起動しませんでした。これは1つまたは複数のProjiaサービスの起動に失敗したことが原因である可能性があります。",
     "choose_view_logs_from_setup_sh_and_docker_logs_to_be_sure": "setup.shとDockerのログで「View Logs」を選択し、状況を確認してください。"
   },
   "customize_navigation": "ナビゲーションをカスタマイズ",

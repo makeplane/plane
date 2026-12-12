@@ -54,14 +54,14 @@ export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWr
   return (
     <>
       <CustomizeNavigationDialog isOpen={isCustomizeNavDialogOpen} onClose={() => setIsCustomizeNavDialogOpen(false)} />
-      <div ref={ref} className="relative flex h-full w-full animate-fade-in flex-col pt-2.5">
+      <div ref={ref} className="ds-app-sidebar relative flex h-full w-full animate-fade-in flex-col pt-2.5">
         <div className="flex flex-col gap-3 px-3">
           {/* Workspace switcher and settings */}
 
           <div className="flex items-center justify-between gap-2 px-1">
             <span className="text-body-md-medium text-primary">{title}</span>
             <div className="flex items-center gap-2">
-              {title === "Projects" && (
+              {(title === "Projects" || title === "Home" || title === "Work Spaces") && (
                 <IconButton
                   size="md"
                   variant="ghost"

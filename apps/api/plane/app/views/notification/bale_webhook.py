@@ -47,23 +47,23 @@ PAIRING_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 PAIRING_CODE_LENGTH = 8
 
 WELCOME_TEXT = (
-    "Hi! I am the Plane bot.\n\n"
-    "Open your Plane profile, go to Notifications, enable the Bale channel and press "
+    "Hi! I am the Projia bot.\n\n"
+    "Open your Projia profile, go to Notifications, enable the Bale channel and press "
     "\"Connect to Bale\" to get a one time code. Send me that code here and your Bale "
-    "account is linked to your Plane account."
+    "account is linked to your Projia account."
 )
 
 SUCCESS_TEXT = (
-    "Your Bale account is now linked to your Plane account.\n"
-    "You can pick which notifications you want to receive in Plane, under "
+    "Your Bale account is now linked to your Projia account.\n"
+    "You can pick which notifications you want to receive in Projia, under "
     "Profile > Notifications."
 )
 
-INVALID_CODE_TEXT = "That code is not valid. Get a new one from Profile > Notifications in Plane."
+INVALID_CODE_TEXT = "That code is not valid. Get a new one from Profile > Notifications in Projia."
 
 EXPIRED_CODE_TEXT = "That code has already been used or has expired. Get a new one from Profile > Notifications."
 
-RATE_LIMITED_TEXT = "Too many attempts. Please request a new pairing code from Plane and try again."
+RATE_LIMITED_TEXT = "Too many attempts. Please request a new pairing code from Projia and try again."
 
 
 def normalize_pairing_code(value) -> str:

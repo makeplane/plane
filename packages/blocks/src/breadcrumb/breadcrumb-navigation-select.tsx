@@ -73,6 +73,11 @@ export type BreadcrumbNavigationSelectProps = {
    * makes the label a plain link instead.
    */
   handleOnClick?: () => void;
+  /**
+   * Where `handleOnClick` goes. The label then is a real link: a plain click runs `handleOnClick`,
+   * a modified one is left to the browser, so it opens in a new tab.
+   */
+  href?: string;
   /** Render the crumb as a single button with no dropdown. */
   navigationDisabled?: boolean;
   /** The current page uses one dropdown trigger for its label and chevron. */
@@ -142,6 +147,7 @@ export function BreadcrumbNavigationSelect(props: BreadcrumbNavigationSelectProp
     suffix,
     onChange,
     handleOnClick,
+    href,
     navigationDisabled = false,
     isLast: isLastProp,
     showSearch = true,
@@ -163,7 +169,7 @@ export function BreadcrumbNavigationSelect(props: BreadcrumbNavigationSelectProp
 
   const canNavigate = !isLast;
   // With no callback to run, a selected item that carries a URL still gives the label somewhere to go.
-  const navigationHref = canNavigate && !handleOnClick ? selectedItem?.href : undefined;
+  const navigationHref = canNavigate ? (href ?? (handleOnClick ? undefined : selectedItem?.href)) : undefined;
 
   const handleSelect = (key: string) => {
     const item = items.find((candidate) => candidate.key === key);
@@ -188,7 +194,15 @@ export function BreadcrumbNavigationSelect(props: BreadcrumbNavigationSelectProp
   // The label's own control: a link when the crumb only has a URL, a button otherwise. `isLast`
   // leaves it inert — you are already on this page.
   const navigation = navigationHref ? (
-    <a href={navigationHref} className={cn(NAVIGATION_CLASSNAME, "text-tertiary hover:bg-layer-transparent-hover")}>
+    <a
+      href={navigationHref}
+      onClick={(event) => {
+        if (!handleOnClick || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        handleOnClick();
+      }}
+      className={cn(NAVIGATION_CLASSNAME, "text-tertiary hover:bg-layer-transparent-hover")}
+    >
       {navigationContent}
     </a>
   ) : (

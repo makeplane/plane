@@ -40,6 +40,12 @@
         "title": "Undang anggota",
         "sub_heading": "Undang anggota untuk bekerja di proyek Anda.",
         "select_co_worker": "Pilih rekan kerja"
+      },
+      "rate_required": {
+        "message": "Anggota ini belum memiliki tarif per jam dalam {currency}. Tetapkan tarif atau tandai bahwa tidak diperlukan.",
+        "amount": "Jumlah per jam ({currency})",
+        "exempt": "Tidak memerlukan tarif pendapatan",
+        "admin_only": "Hanya admin ruang kerja yang dapat menetapkan tarif. Tandai anggota tersebut, atau minta admin ruang kerja menetapkan tarifnya lebih dulu."
       }
     },
     "states": {
@@ -60,6 +66,15 @@
       "toast": {
         "error": "Kesalahan saat memperbarui label"
       }
+    },
+    "currency": {
+      "label": "Mata uang",
+      "description": "Atribut biaya, biaya terpakai, dan laporan proyek ini dihitung dalam mata uang ini.",
+      "save": "Simpan mata uang",
+      "saved": "Mata uang proyek telah diubah.",
+      "save_failed": "Mata uang proyek tidak dapat diubah.",
+      "relabel_warning": "Jumlah tidak dikonversi. Angkanya tetap dan dibaca dalam mata uang baru.",
+      "fixed_for_attribute": "Dihitung dalam mata uang proyek: {currency}."
     },
     "estimates": {
       "heading": "Perkiraan",
@@ -187,7 +202,7 @@
       "current": "Sistem estimasi saat ini",
       "select": "Pilih sistem estimasi",
       "currencies": {
-        "IRR": "Juta Rial",
+        "IRR": "Rial",
         "USD": "Dolar AS",
         "EUR": "Euro",
         "CNY": "Yuan",
@@ -199,7 +214,8 @@
         "day": "Hari",
         "week": "Minggu",
         "month": "Bulan"
-      }
+      },
+      "sidebar_label": "Atribut"
     },
     "automations": {
       "label": "Otomatisasi",
@@ -207,18 +223,18 @@
       "description": "Konfigurasikan aksi otomatis untuk menyederhanakan alur kerja manajemen proyek Anda dan mengurangi tugas manual.",
       "auto-archive": {
         "title": "Arsip otomatis item kerja yang ditutup",
-        "description": "Plane akan mengarsipkan secara otomatis item kerja yang telah selesai atau dibatalkan.",
+        "description": "Projia akan mengarsipkan secara otomatis item kerja yang telah selesai atau dibatalkan.",
         "duration": "Arsip otomatis item kerja yang ditutup selama"
       },
       "auto-close": {
         "title": "Tutup otomatis item kerja",
-        "description": "Plane akan menutup secara otomatis item kerja yang belum selesai atau dibatalkan.",
+        "description": "Projia akan menutup secara otomatis item kerja yang belum selesai atau dibatalkan.",
         "duration": "Tutup otomatis item kerja yang tidak aktif selama",
         "auto_close_status": "Status penutupan otomatis"
       },
       "auto-remind": {
         "title": "Pengingat otomatis",
-        "description": "Plane akan mengirim pengingat otomatis via email dan notifikasi dalam aplikasi untuk memantau kemajuan proyek Anda.",
+        "description": "Projia akan mengirim pengingat otomatis via email dan notifikasi dalam aplikasi untuk memantau kemajuan proyek Anda.",
         "duration": "Kirim pengingat sebelum"
       }
     },
@@ -408,7 +424,7 @@
         },
         "email": {
           "title": "Email",
-          "description": "Kumpulkan item kerja baru dari siapa saja yang mengirim email ke alamat email Plane.",
+          "description": "Kumpulkan item kerja baru dari siapa saja yang mengirim email ke alamat email Projia.",
           "fieldName": "ID Email"
         },
         "form": {

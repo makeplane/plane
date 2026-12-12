@@ -8,22 +8,15 @@ from django.db import models
 from django.db.models import Q
 
 # Module imports
+from .currency import EstimateCurrency
 from .project import ProjectBaseModel
+
 
 class EstimateType(models.TextChoices):
     CATEGORIES = "categories", "Categories"
     POINTS = "points", "Points"
     TIME = "time", "Time"
     COST = "cost", "Cost"
-
-
-class EstimateCurrency(models.TextChoices):
-    IRR = "IRR", "Rial"
-    USD = "USD", "US Dollar"
-    EUR = "EUR", "Euro"
-    CNY = "CNY", "Yuan"
-    RUB = "RUB", "Ruble"
-    AED = "AED", "Dirham"
 
 
 class EstimateTimeUnit(models.TextChoices):

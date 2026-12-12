@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "メールアドレスを変更",
+        "description": "確認リンクを受け取るには、新しいメールアドレスを入力してください。",
+        "toasts": {
+          "success_title": "成功",
+          "success_message": "メールアドレスを更新しました。再度サインインしてください。"
+        },
+        "form": {
+          "email": {
+            "label": "新しいメールアドレス",
+            "placeholder": "メールアドレスを入力",
+            "errors": {
+              "required": "メールアドレスは必須です",
+              "invalid": "メールアドレスが無効です",
+              "exists": "メールアドレスは既に存在します。別のものを使用してください。",
+              "validation_failed": "メールアドレスの確認に失敗しました。もう一度お試しください。"
+            }
+          },
+          "code": {
+            "label": "認証コード",
+            "placeholder": "123456",
+            "helper_text": "認証コードを新しいメールに送信しました。",
+            "errors": {
+              "required": "認証コードは必須です",
+              "invalid": "認証コードが無効です。もう一度お試しください。"
+            }
+          }
+        },
+        "actions": {
+          "continue": "続行",
+          "confirm": "確認",
+          "cancel": "キャンセル"
+        },
+        "states": {
+          "sending": "送信中…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "環境設定",
+      "description": "あなたの働き方に合わせてアプリの体験をカスタマイズします"
+    },
+    "notifications": {
+      "heading": "メール通知",
+      "description": "購読している作業項目の最新情報を受け取ります。通知を受け取るには有効にしてください。",
+      "select_default_view": "デフォルト表示を選択",
+      "compact": "コンパクト",
+      "full": "全画面",
+      "channels": {
+        "heading": "SMS とボットの通知",
+        "description": "電話番号またはチャットアカウントを接続すると、上で有効にした通知を受け取れます。",
+        "provider_configured": "インスタンス管理者により設定済み",
+        "provider_not_configured": "このチャネルはまだ設定されていません。メッセージを送信するには、インスタンス管理者が GodMode（インスタンス設定）でプロバイダーの認証情報を追加する必要があります。",
+        "sms_title": "Kavenegar SMS",
+        "sms_description": "Kavenegar の専用回線を通じて、モバイル番号にテキストメッセージで作業アイテムの更新を受け取ります。",
+        "bale_title": "Bale ボット",
+        "bale_description": "ワークスペースのボットを通じて、Bale のチャットで作業アイテムの更新を受け取ります。",
+        "address_label_mobile_number": "モバイル番号",
+        "address_label_bale_chat_id": "Bale チャット ID またはユーザー名",
+        "address_placeholder_mobile_number": "09123456789 または 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 または @ユーザー名",
+        "address_helper_mobile_number": "メッセージを読み取れる番号を、国内形式または国際形式でご使用ください。",
+        "address_helper_bale_chat_id": "Bale ボットにメッセージを送信してチャット ID をコピーするか、@ユーザー名を使用してください。",
+        "save_address": "保存",
+        "enable_channel": "チャネルを有効にする",
+        "enable_channel_description": "このチャネルでの通知をオンまたはオフにします。オンにする場合は、有効な宛先を先に保存します。",
+        "test_notification": "テスト通知を送信",
+        "test_notification_description": "配信が正常に動作するか確認するため、このチャネル経由でテストメッセージを送信します。",
+        "sending_test": "テストを送信中",
+        "saving_address": "保存中",
+        "last_status": "最終ステータス: {status}",
+        "last_delivered_at": "最終配信: {date}",
+        "last_error": "最終エラー: {error}",
+        "verified": "確認済み",
+        "not_verified": "未確認",
+        "invalid_mobile_number": "有効なモバイル番号を入力してください（例: 09123456789 または 989123456789）",
+        "invalid_bale_chat_id": "数値の Bale チャット ID または @ で始まるユーザー名を入力してください",
+        "address_required_before_enabling": "このチャネルを有効にする前に、有効な{address_label}を保存してください",
+        "address_saved_successfully": "{address_label}を保存しました",
+        "channel_enabled_successfully": "チャネルを有効にしました",
+        "channel_disabled_successfully": "チャネルを無効にしました",
+        "preference_updated_successfully": "通知の設定を更新しました",
+        "test_notification_sent_successfully": "テスト通知を送信しました",
+        "failed_to_save_address": "宛先を保存できませんでした",
+        "failed_to_update_channel": "チャネルを更新できませんでした",
+        "failed_to_update_preference": "通知の設定を更新できませんでした",
+        "failed_to_send_test_notification": "テスト通知を送信できませんでした",
+        "channels_load_failed": "通知チャネルを読み込めませんでした。もう一度お試しください。"
+      }
+    },
+    "security": {
+      "heading": "セキュリティ"
+    },
+    "api_tokens": {
+      "title": "個人アクセストークン",
+      "description": "外部システムやアプリケーションとデータを統合するための安全なAPIトークンを生成します。"
+    },
+    "activity": {
+      "heading": "アクティビティ",
+      "description": "すべてのプロジェクトと作業項目にわたる最近のアクションと変更を追跡します。"
+    },
+    "connections": {
+      "title": "接続",
+      "heading": "接続",
+      "description": "ワークスペースの接続設定を管理します。"
+    }
+  },
+  "profile": {
+    "label": "プロフィール",
+    "page_label": "あなたの作業",
+    "work": "作業",
+    "details": {
+      "joined_on": "参加日",
+      "time_zone": "タイムゾーン"
+    },
+    "stats": {
+      "workload": "作業負荷",
+      "overview": "概要",
+      "created": "作成した作業項目",
+      "assigned": "割り当てられた作業項目",
+      "subscribed": "購読中の作業項目",
+      "state_distribution": {
+        "title": "状態別作業項目",
+        "empty": "より良い分析のために、作業項目を作成してグラフで状態別に表示します。"
+      },
+      "priority_distribution": {
+        "title": "優先度別作業項目",
+        "empty": "より良い分析のために、作業項目を作成してグラフで優先度別に表示します。"
+      },
+      "recent_activity": {
+        "title": "最近のアクティビティ",
+        "empty": "データが見つかりませんでした。入力内容を確認してください",
+        "button": "今日のアクティビティをダウンロード",
+        "button_loading": "ダウンロード中"
+      }
+    },
+    "actions": {
+      "profile": "プロフィール",
+      "security": "セキュリティ",
+      "activity": "アクティビティ",
+      "preferences": "環境設定",
+      "notifications": "通知",
+      "api-tokens": "個人アクセストークン",
+      "connections": "接続"
+    },
+    "tabs": {
+      "summary": "サマリー",
+      "assigned": "割り当て済み",
+      "created": "作成済み",
+      "subscribed": "購読中",
+      "activity": "アクティビティ"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "アクティビティがまだありません",
+        "description": "新しい作業項目を作成して始めましょう！詳細とプロパティを追加してください。Projiaをさらに探索してアクティビティを確認しましょう。"
+      },
+      "assigned": {
+        "title": "割り当てられた作業項目がありません",
+        "description": "あなたに割り当てられた作業項目をここで追跡できます。"
+      },
+      "created": {
+        "title": "作業項目がまだありません",
+        "description": "あなたが作成したすべての作業項目がここに表示され、直接追跡できます。"
+      },
+      "subscribed": {
+        "title": "作業項目がまだありません",
+        "description": "興味のある作業項目を購読して、ここですべてを追跡できます。"
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "システム設定"
+      },
+      "light": {
+        "label": "ライト"
+      },
+      "dark": {
+        "label": "ダーク"
+      },
+      "light_contrast": {
+        "label": "ライトハイコントラスト"
+      },
+      "dark_contrast": {
+        "label": "ダークハイコントラスト"
+      },
+      "custom": {
+        "label": "カスタムテーマ"
+      }
+    }
+  }
+}

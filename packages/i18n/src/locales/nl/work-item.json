@@ -123,7 +123,13 @@
       "blocked_by": {
         "error": {
           "title": "Statuswijziging geblokkeerd",
-          "message": "Dit werkitem is geblokkeerd door {blockers}. Voltooi de blokkerende werkitems voordat u het naar Bezig verplaatst."
+          "message": "Dit werkitem is geblokkeerd door {blockers}. Voltooi of annuleer de blokkerende werkitems voordat u het start of afrondt."
+        }
+      },
+      "manager_required": {
+        "error": {
+          "title": "Niet toegestaan",
+          "message": "Alleen een projectmanager of beheerder kan verwijderen, annuleren of schatten."
         }
       }
     },
@@ -368,7 +374,18 @@
       "no_downvotes": "Nog geen negatieve stemmen"
     },
     "spend_auto": "Berekend uit geregistreerde tijd: {amount}",
-    "spend_uncovered": "Niet meegerekend: {hours} u geregistreerde tijd zonder uurtarief in deze valuta"
+    "spend_uncovered": "Niet meegerekend: {hours} u geregistreerde tijd zonder uurtarief in deze valuta",
+    "blocked": {
+      "by": "Geblokkeerd door",
+      "blocking": "Blokkeert",
+      "hidden": "een werkitem dat u niet kunt openen",
+      "errors": {
+        "title": "Relatie niet toegevoegd",
+        "self": "Een werkitem kan zichzelf niet blokkeren.",
+        "loop": "Hierdoor ontstaat een lus van werkitems die op elkaar wachten.",
+        "conflict": "Deze werkitems hebben al een andere relatie. Verwijder die eerst."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

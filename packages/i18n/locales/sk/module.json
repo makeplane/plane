@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {Modul} few {Moduly} other {Modulov}}",
+    "no_module": "Žiadny modul",
+    "select": "Pridať moduly",
+    "details_drawer": {
+      "progress": {
+        "done": "Hotovo {completed} z {scope, plural, one {# pracovnej položky} few {# pracovných položiek} many {# pracovnej položky} other {# pracovných položiek}}",
+        "points_done": "Hotovo {completed} z {scope, plural, one {# bodu} few {# bodov} many {# bodu} other {# bodov}}",
+        "empty": "Pridajte do modulu pracovné položky a sledujte priebeh."
+      }
+    },
+    "hierarchy": {
+      "level": "Úroveň",
+      "parent": "Nadradený modul",
+      "no_parent": "Bez nadradeného",
+      "add_child": "Pridať podriadený modul",
+      "hidden": "Skrytá úroveň",
+      "hidden_banner": "Úroveň tohto modulu je v projekte vypnutá. Jeho údaje zostávajú zachované.",
+      "levels": {
+        "epic": "Epik",
+        "story": "Príbeh",
+        "feature": "Funkcia"
+      },
+      "inherited": "Zdedené z nadradenej položky: {modules}",
+      "sub_modules": "Podmoduly",
+      "show_descendants": "Zobraziť podriadené položky",
+      "tree": {
+        "title": "Strom",
+        "load_failed": "Pracovné položky sa nepodarilo načítať.",
+        "more_items": "Ďalšie pracovné položky nájdete na stránke modulu.",
+        "hidden_modules": "Skryté moduly"
+      }
+    }
+  }
+}

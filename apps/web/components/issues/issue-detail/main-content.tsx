@@ -37,6 +37,8 @@ import { DescriptionOverflow } from "./description-overflow";
 import { IssueDetailMetaRow } from "./detail-meta-row";
 import { IssueActivity } from "./issue-activity";
 import { IssueParentDetail } from "./parent";
+import { WorkItemHigherAncestors } from "@/components/issues/work-item-path/higher-ancestors";
+import { WorkItemBlockedBy } from "@/components/issues/work-item-blockers/blocked-by";
 import { IssueReaction } from "./reactions";
 import type { TIssueOperations } from "./root";
 // services init
@@ -120,9 +122,10 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             issueId={issueId}
             disabled={!isEditable || isArchived}
             leading={
-              <div className="flex min-h-6 min-w-0 items-center gap-1.5 text-body-xs-medium">
+              <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-1.5 text-body-xs-medium">
                 {issue.parent_id && (
                   <>
+                    <WorkItemHigherAncestors workspaceSlug={workspaceSlug} issueId={issueId} />
                     <IssueParentDetail
                       workspaceSlug={workspaceSlug}
                       projectId={projectId}
@@ -141,6 +144,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             }
           />
 
+          <WorkItemBlockedBy issueId={issueId} />
           <IssueTitleInput
             workspaceSlug={workspaceSlug}
             projectId={issue.project_id}

@@ -20,6 +20,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 // local imports
 import { MemberListFiltersDropdown } from "./dropdowns/filters/member-list";
 import { ProjectMemberListItem } from "./member-list-item";
+import { AddTeamToProjectModal } from "./add-team-to-project-modal";
 import { SendProjectInvitationModal } from "./send-project-invitation-modal";
 
 type TProjectMemberListProps = {
@@ -31,6 +32,7 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
   const { projectId, workspaceSlug } = props;
   // states
   const [inviteModal, setInviteModal] = useState(false);
+  const [teamModal, setTeamModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const {
     project: { projectMemberIds, getFilteredProjectMemberDetails, filters },
@@ -82,6 +84,12 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
         projectId={projectId}
         workspaceSlug={workspaceSlug}
       />
+      <AddTeamToProjectModal
+        isOpen={teamModal}
+        onClose={() => setTeamModal(false)}
+        projectId={projectId}
+        workspaceSlug={workspaceSlug}
+      />
       <div className="flex items-center justify-between gap-4 overflow-x-hidden pt-1 pb-3">
         <div className="text-body-md-semibold">{t("common.members")}</div>
         <div className="flex items-center gap-3">
@@ -98,6 +106,17 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
             handleUpdate={handleRoleFilterUpdate}
             memberType="project"
           />
+          {isAdmin && (
+            <Button
+              variant="secondary"
+              size="md"
+              stretch="auto"
+              label="Add team"
+              onClick={() => {
+                setTeamModal(true);
+              }}
+            />
+          )}
           {isAdmin && (
             <Button
               variant="primary"

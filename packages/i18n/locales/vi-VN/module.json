@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {mô-đun} other {mô-đun}}",
+    "no_module": "Không có mô-đun",
+    "select": "Thêm mô-đun",
+    "details_drawer": {
+      "progress": {
+        "done": "Đã hoàn thành {completed}/{scope, plural, one {# mục công việc} other {# mục công việc}}",
+        "points_done": "Đã hoàn thành {completed}/{scope, plural, one {# điểm} other {# điểm}}",
+        "empty": "Thêm mục công việc vào mô-đun để theo dõi tiến độ."
+      }
+    },
+    "hierarchy": {
+      "level": "Cấp",
+      "parent": "Mô-đun cha",
+      "no_parent": "Không có cha",
+      "add_child": "Thêm mô-đun con",
+      "hidden": "Cấp bị ẩn",
+      "hidden_banner": "Cấp của mô-đun này đã bị tắt trong dự án. Dữ liệu vẫn được giữ lại.",
+      "levels": {
+        "epic": "Epic",
+        "story": "Câu chuyện",
+        "feature": "Tính năng"
+      },
+      "inherited": "Kế thừa từ mục cha: {modules}",
+      "sub_modules": "Mô-đun con",
+      "show_descendants": "Hiển thị mục con",
+      "tree": {
+        "title": "Cây",
+        "load_failed": "Không thể tải các hạng mục công việc.",
+        "more_items": "Xem thêm hạng mục công việc trên trang mô-đun.",
+        "hidden_modules": "Mô-đun ẩn"
+      }
+    }
+  }
+}

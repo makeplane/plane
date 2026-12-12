@@ -13,13 +13,20 @@ import {
   CloseOutline,
   LeadOutline,
   MembersOutline,
+  ModuleOutline,
   StartDateOutline,
   StateOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
-import { MODULE_STATUS, EUserPermissions, EUserPermissionsLevel, EEstimateSystem } from "@plane/constants";
+import {
+  MODULE_STATUS,
+  MODULE_LEVELS,
+  EUserPermissions,
+  EUserPermissionsLevel,
+  EEstimateSystem,
+} from "@plane/constants";
 // plane types
 import { useTranslation } from "@plane/i18n";
 import { ModuleStatusIcon } from "@plane/blocks/icons";
@@ -30,7 +37,7 @@ import { DateRangeSelect } from "@plane/blocks/property-select";
 import { Loader } from "@plane/blocks/skeleton";
 // components
 // helpers
-import { getDate, renderFormattedPayloadDate } from "@plane/utils";
+import { getDate, getModulePath, renderFormattedPayloadDate } from "@plane/utils";
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { CreateUpdateModuleLinkModal, ModuleAnalyticsProgress, ModuleLinksList } from "@/components/modules";
@@ -146,6 +153,8 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
   const {
     getModuleById,
     getModuleWithProgress,
+    getAllProjectModules,
+    getVisibleModuleLevels,
     updateModuleDetails,
     createModuleLink,
     updateModuleLink,
@@ -156,6 +165,18 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
   // derived values
   const moduleDetails = getModuleById(moduleId);
   const progress = getModuleWithProgress(moduleId);
+  // hierarchy: the module's translated level and its parent's path, shown read-only
+  const moduleLevelLabel = moduleDetails?.level
+    ? t(MODULE_LEVELS.find((option) => option.value === moduleDetails.level)?.i18n_label ?? "")
+    : "";
+  const parentPath =
+    moduleDetails?.parent_id && projectId
+      ? getModulePath(
+          moduleDetails.parent_id,
+          Object.fromEntries(getAllProjectModules(projectId.toString()).map((m) => [m.id, m])),
+          getVisibleModuleLevels(projectId.toString())
+        )
+      : "";
   const areEstimateEnabled = projectId && areEstimateEnabledByProjectId(projectId.toString());
   const estimateType = areEstimateEnabled && currentActiveEstimateId && estimateById(currentActiveEstimateId);
   const isEstimatePointValid = !!estimateType && estimateType.type == EEstimateSystem.POINTS;
@@ -324,6 +345,14 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
                   />
                 )}
               />
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={ModuleOutline} label={t("module.hierarchy.level")}>
+              <span className="px-1.5 text-body-xs-regular text-tertiary">{moduleLevelLabel}</span>
+            </SidebarPropertyListItem>
+            <SidebarPropertyListItem icon={ModuleOutline} label={t("module.hierarchy.parent")}>
+              <span className="truncate px-1.5 text-body-xs-regular text-tertiary">
+                {parentPath || t("module.hierarchy.no_parent")}
+              </span>
             </SidebarPropertyListItem>
             <SidebarPropertyListItem icon={StartDateOutline} label={t("date_range")}>
               <Controller

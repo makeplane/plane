@@ -75,7 +75,7 @@ export const useMemberColumns = () => {
     {
       key: "Display name",
       content: t("workspace_settings.settings.members.details.display_name"),
-      tdRender: (rowData: RowData) => <div className="w-32 truncate">{rowData.member.display_name}</div>,
+      tdRender: (rowData: RowData) => <div className="max-w-32 truncate">{rowData.member.display_name}</div>,
       thRender: () => (
         <MemberHeaderColumn
           property="display_name"
@@ -88,7 +88,11 @@ export const useMemberColumns = () => {
     {
       key: "Email address",
       content: t("workspace_settings.settings.members.details.email_address"),
-      tdRender: (rowData: RowData) => <div className="w-48 truncate">{rowData.member.email}</div>,
+      tdRender: (rowData: RowData) => (
+        <div className="max-w-32 truncate" title={rowData.member.email}>
+          {rowData.member.email}
+        </div>
+      ),
       thRender: () => (
         <MemberHeaderColumn
           property="email"

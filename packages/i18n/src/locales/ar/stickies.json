@@ -1,0 +1,59 @@
+{
+  "stickies": {
+    "title": "Stickies الخاصة بك",
+    "placeholder": "انقر للكتابة هنا",
+    "all": "كل Stickies",
+    "no-data": "دوّن فكرة، أو سجّل لحظة إلهام، أو اكتب خاطرة. أضف Sticky للبدء.",
+    "add": "إضافة Sticky",
+    "search_placeholder": "البحث بالعنوان",
+    "delete": "حذف Sticky",
+    "delete_confirmation": "هل أنت متأكد أنك تريد حذف هذا الـ Sticky؟",
+    "empty_state": {
+      "simple": "دوّن فكرة، أو سجّل لحظة إلهام، أو اكتب خاطرة. أضف Sticky للبدء.",
+      "general": {
+        "title": "Stickies ملاحظات وقوائم مهام سريعة تدوّنها أثناء انشغالك.",
+        "description": "سجّل أفكارك ومقترحاتك بسهولة عبر إنشاء Stickies يمكنك الوصول إليها في أي وقت ومن أي مكان.",
+        "primary_button": {
+          "text": "إضافة Sticky"
+        }
+      },
+      "search": {
+        "title": "لا يتطابق ذلك مع أي من Stickies الخاصة بك.",
+        "description": "جرّب عبارة مختلفة، أو أخبرنا\nإذا كنت متأكدًا من صحة بحثك. ",
+        "primary_button": {
+          "text": "إضافة Sticky"
+        }
+      }
+    },
+    "toasts": {
+      "errors": {
+        "wrong_name": "لا يمكن أن يتجاوز اسم Sticky 100 حرف.",
+        "already_exists": "يوجد بالفعل Sticky بدون وصف"
+      },
+      "created": {
+        "title": "تم إنشاء Sticky",
+        "message": "تم إنشاء Sticky بنجاح"
+      },
+      "not_created": {
+        "title": "تعذّر إنشاء Sticky",
+        "message": "تعذّر إنشاء Sticky"
+      },
+      "updated": {
+        "title": "تم تحديث Sticky",
+        "message": "تم تحديث Sticky بنجاح"
+      },
+      "not_updated": {
+        "title": "تعذّر تحديث Sticky",
+        "message": "تعذّر تحديث Sticky"
+      },
+      "removed": {
+        "title": "تم حذف Sticky",
+        "message": "تم حذف Sticky بنجاح"
+      },
+      "not_removed": {
+        "title": "تعذّر حذف Sticky",
+        "message": "تعذّر حذف Sticky"
+      }
+    }
+  }
+}

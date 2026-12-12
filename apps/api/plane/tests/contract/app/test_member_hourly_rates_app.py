@@ -240,16 +240,17 @@ def test_rial_rates_and_cost_are_both_in_millions(session_client, workspace, mat
 
 @pytest.mark.contract
 @pytest.mark.django_db
-def test_a_typed_spend_wins_over_the_worked_out_one(session_client, workspace, mate, project, cost):
+def test_a_cost_typed_by_hand_earlier_gives_way_to_the_logged_time(session_client, workspace, mate, project, cost):
     issue = Issue.objects.create(name="work", project=project)
     _rate(workspace, mate, "10")
     _log(issue, mate, 2)
     IssueSpendValue.objects.create(issue=issue, project=project, estimate=cost, amount=Decimal("7"))
 
+    # spend is no longer typed by hand: a value stored before that is ignored
     [row] = _spend(session_client, issue)
 
-    assert "is_auto" not in row
-    assert Decimal(str(row["amount"])) == Decimal("7")
+    assert row["is_auto"] is True
+    assert Decimal(str(row["amount"])) == Decimal("20")
 
 
 @pytest.mark.contract
@@ -293,13 +294,13 @@ def test_a_workspace_without_rates_reports_nothing(session_client, workspace, ma
 
 @pytest.mark.contract
 @pytest.mark.django_db
-def test_a_parent_sums_typed_and_worked_out_cost_below_it(session_client, workspace, mate, project, cost):
+def test_a_parent_sums_the_logged_cost_of_its_sub_items(session_client, workspace, mate, project, cost):
     parent = Issue.objects.create(name="parent", project=project)
     typed = Issue.objects.create(name="typed", project=project, parent=parent)
     worked = Issue.objects.create(name="worked", project=project, parent=parent)
     _rate(workspace, mate, "10")
     _log(parent, mate, 50)  # a parent's own time does not count
-    _log(typed, mate, 50)  # replaced by the typed value
+    _log(typed, mate, 50)  # counts in full, whatever was typed by hand earlier
     _log(worked, mate, 2)
     _log(worked, mate, 1, day="2025-01-01")
     IssueSpendValue.objects.create(issue=typed, project=project, estimate=cost, amount=Decimal("7"))
@@ -307,4 +308,4 @@ def test_a_parent_sums_typed_and_worked_out_cost_below_it(session_client, worksp
     assert _spend(session_client, parent) == []
     [row] = session_client.get(_spend_url(parent, "estimate-rollup/")).json()["values"]
 
-    assert (row["spend"], row["is_auto"], row["uncovered_seconds"]) == ("27", True, 3600)
+    assert (row["spend"], row["is_auto"], row["uncovered_seconds"]) == ("520", True, 3600)

@@ -102,7 +102,7 @@ export const PROJECT_SETTINGS: Record<TProjectSettingsTabs, TProjectSettingsItem
   },
   estimates: {
     key: "estimates",
-    i18n_label: "common.estimates",
+    i18n_label: "project_settings.estimates.sidebar_label",
     href: `/estimates`,
     access: [EUserProjectRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/estimates/`,

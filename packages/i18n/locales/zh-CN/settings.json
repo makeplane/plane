@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "更改邮箱",
+        "description": "请输入新的邮箱地址以接收验证链接。",
+        "toasts": {
+          "success_title": "成功！",
+          "success_message": "邮箱已更新，请重新登录。"
+        },
+        "form": {
+          "email": {
+            "label": "新邮箱",
+            "placeholder": "请输入邮箱",
+            "errors": {
+              "required": "邮箱为必填项",
+              "invalid": "邮箱格式无效",
+              "exists": "邮箱已存在，请使用其他邮箱。",
+              "validation_failed": "邮箱验证失败，请重试。"
+            }
+          },
+          "code": {
+            "label": "验证码",
+            "placeholder": "123456",
+            "helper_text": "验证码已发送至你的新邮箱。",
+            "errors": {
+              "required": "验证码为必填项",
+              "invalid": "验证码无效，请重试。"
+            }
+          }
+        },
+        "actions": {
+          "continue": "继续",
+          "confirm": "确认",
+          "cancel": "取消"
+        },
+        "states": {
+          "sending": "发送中…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "偏好设置",
+      "description": "按照您的工作方式自定义您的应用体验"
+    },
+    "notifications": {
+      "heading": "邮件通知",
+      "description": "及时了解您订阅的工作项。启用此功能以接收通知。",
+      "select_default_view": "选择默认视图",
+      "compact": "紧凑",
+      "full": "全屏",
+      "channels": {
+        "heading": "短信和机器人通知",
+        "description": "连接手机号或聊天账号，即可接收上面已开启的通知。",
+        "provider_configured": "已由实例管理员配置",
+        "provider_not_configured": "该渠道尚未配置。实例管理员需要先在 GodMode（实例设置）中添加服务商凭据，才能投递任何消息。",
+        "sms_title": "Kavenegar 短信",
+        "sms_description": "通过 Kavenegar 专属线路，以短信形式在手机上接收工作项更新。",
+        "bale_title": "Bale 机器人",
+        "bale_description": "通过空间机器人在 Bale 聊天中接收工作项更新。",
+        "address_label_mobile_number": "手机号",
+        "address_label_bale_chat_id": "Bale 聊天 ID 或用户名",
+        "address_placeholder_mobile_number": "09123456789 或 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 或 @用户名",
+        "address_helper_mobile_number": "请填写你能接收消息的号码，可使用本地或国际格式。",
+        "address_helper_bale_chat_id": "给你的 Bale 机器人发一条消息并复制聊天 ID，或使用你的 @用户名。",
+        "save_address": "保存",
+        "enable_channel": "启用渠道",
+        "enable_channel_description": "开启或关闭此渠道的通知。开启时会先保存有效的接收地址。",
+        "test_notification": "发送测试通知",
+        "test_notification_description": "通过此渠道发送一条测试消息，确认投递是否正常。",
+        "sending_test": "正在发送测试",
+        "saving_address": "正在保存",
+        "last_status": "最近状态：{status}",
+        "last_delivered_at": "最近投递：{date}",
+        "last_error": "最近错误：{error}",
+        "verified": "已验证",
+        "not_verified": "尚未验证",
+        "invalid_mobile_number": "请输入有效的手机号，例如 09123456789 或 989123456789",
+        "invalid_bale_chat_id": "请输入数字形式的 Bale 聊天 ID，或以 @ 开头的用户名",
+        "address_required_before_enabling": "启用此渠道前请先保存有效的{address_label}",
+        "address_saved_successfully": "{address_label}已保存成功",
+        "channel_enabled_successfully": "渠道已启用",
+        "channel_disabled_successfully": "渠道已停用",
+        "preference_updated_successfully": "通知偏好已更新",
+        "test_notification_sent_successfully": "测试通知已发送",
+        "failed_to_save_address": "无法保存接收地址",
+        "failed_to_update_channel": "无法更新渠道",
+        "failed_to_update_preference": "无法更新通知偏好",
+        "failed_to_send_test_notification": "无法发送测试通知",
+        "channels_load_failed": "无法加载通知渠道，请重试。"
+      }
+    },
+    "security": {
+      "heading": "安全"
+    },
+    "api_tokens": {
+      "title": "个人访问令牌",
+      "description": "生成安全的 API 令牌，将您的数据与外部系统和应用程序集成。"
+    },
+    "activity": {
+      "heading": "活动",
+      "description": "跟踪您在所有项目和工作项中的最近操作和更改。"
+    },
+    "connections": {
+      "title": "连接",
+      "heading": "连接",
+      "description": "管理您的工作区连接设置。"
+    }
+  },
+  "profile": {
+    "label": "个人资料",
+    "page_label": "您的工作",
+    "work": "工作",
+    "details": {
+      "joined_on": "加入时间",
+      "time_zone": "时区"
+    },
+    "stats": {
+      "workload": "工作量",
+      "overview": "概览",
+      "created": "已创建的工作项",
+      "assigned": "已分配的工作项",
+      "subscribed": "已订阅的工作项",
+      "state_distribution": {
+        "title": "按状态分类的工作项",
+        "empty": "创建工作项以在图表中查看按状态分类的工作项，以便更好地分析。"
+      },
+      "priority_distribution": {
+        "title": "按优先级分类的工作项",
+        "empty": "创建工作项以在图表中查看按优先级分类的工作项，以便更好地分析。"
+      },
+      "recent_activity": {
+        "title": "最近活动",
+        "empty": "我们找不到数据。请查看您的输入",
+        "button": "下载今天的活动",
+        "button_loading": "下载中"
+      }
+    },
+    "actions": {
+      "profile": "个人资料",
+      "security": "安全",
+      "activity": "活动",
+      "preferences": "偏好设置",
+      "notifications": "通知",
+      "api-tokens": "个人访问令牌",
+      "connections": "连接"
+    },
+    "tabs": {
+      "summary": "摘要",
+      "assigned": "已分配",
+      "created": "已创建",
+      "subscribed": "已订阅",
+      "activity": "活动"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "尚无活动",
+        "description": "通过创建新工作项开始！为其添加详细信息和属性。在 Projia 中探索更多内容以查看您的活动。"
+      },
+      "assigned": {
+        "title": "没有分配给您的工作项",
+        "description": "可以从这里跟踪分配给您的工作项。"
+      },
+      "created": {
+        "title": "尚无工作项",
+        "description": "您创建的所有工作项都会出现在这里，直接在这里跟踪它们。"
+      },
+      "subscribed": {
+        "title": "尚无工作项",
+        "description": "订阅您感兴趣的工作项，在这里跟踪所有这些工作项。"
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "系统偏好"
+      },
+      "light": {
+        "label": "浅色"
+      },
+      "dark": {
+        "label": "深色"
+      },
+      "light_contrast": {
+        "label": "浅色高对比度"
+      },
+      "dark_contrast": {
+        "label": "深色高对比度"
+      },
+      "custom": {
+        "label": "自定义主题"
+      }
+    }
+  }
+}

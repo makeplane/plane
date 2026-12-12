@@ -25,7 +25,7 @@ def normalize_origin(url):
 
 @lru_cache(maxsize=None)
 def allowed_origins():
-    """Origins of Plane's own apps: the configured base URLs, CORS origins and CSRF trusted origins."""
+    """Origins of Projia's own apps: the configured base URLs, CORS origins and CSRF trusted origins."""
     urls = [
         getattr(settings, name, None)
         for name in ("WEB_URL", "APP_BASE_URL", "ADMIN_BASE_URL", "SPACE_BASE_URL", "LIVE_BASE_URL")

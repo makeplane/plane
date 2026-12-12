@@ -26,7 +26,6 @@ import { cn, generateWorkItemLink } from "@plane/utils";
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { HIGHLIGHT_CLASS, getIssueBlockId } from "@/components/issues/issue-layouts/utils";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
-import { WorkItemTimerBadge } from "@/components/time-tracking/work-item-timer-badge";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
@@ -35,6 +34,7 @@ import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-red
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
 import type { TRenderQuickActions } from "../list/list-view-types";
+import { WorkItemCardSignals } from "./card-signals";
 import { IssueProperties } from "../properties/all-properties";
 
 interface IssueBlockProps {
@@ -98,7 +98,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 
   return (
     <>
-      <div className="relative">
+      <div className="relative flex items-center gap-2">
         {issue.project_id && (
           <IssueIdentifier
             issueId={issue.id}
@@ -108,20 +108,24 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
             displayProperties={displayProperties}
           />
         )}
-        {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
-        <div
-          className={cn("absolute -top-1 right-0", {
-            "invisible group-focus-within/kanban-block:visible group-hover/kanban-block:visible has-[[data-popup-open]]:visible":
-              !isMobile,
-            "!visible": isMenuActive,
-          })}
-          onClick={handleEventPropagation}
-        >
-          {quickActions({
-            issue,
-            parentRef: cardRef,
-            customActionButton,
-          })}
+        {/* the quick actions sit before the signals, so showing them on hover moves nothing */}
+        <div className="ms-auto flex items-center gap-1.5">
+          {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
+          <div
+            className={cn("-my-1", {
+              "invisible group-focus-within/kanban-block:visible group-hover/kanban-block:visible has-[[data-popup-open]]:visible":
+                !isMobile,
+              "!visible": isMenuActive,
+            })}
+            onClick={handleEventPropagation}
+          >
+            {quickActions({
+              issue,
+              parentRef: cardRef,
+              customActionButton,
+            })}
+          </div>
+          <WorkItemCardSignals issue={issue} />
         </div>
       </div>
 
@@ -130,8 +134,6 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
           <span>{issue.name}</span>
         </div>
       </Tooltip>
-
-      <WorkItemTimerBadge issueId={issue.id} className="self-start" />
 
       <IssueProperties
         className="flex flex-wrap items-center gap-2 whitespace-nowrap text-tertiary"

@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {Modul} other {Modul}}",
+    "no_module": "Tidak ada modul",
+    "select": "Tambah modul",
+    "details_drawer": {
+      "progress": {
+        "done": "{completed} dari {scope, plural, one {# item kerja} other {# item kerja}} selesai",
+        "points_done": "{completed} dari {scope, plural, one {# poin} other {# poin}} selesai",
+        "empty": "Tambahkan item kerja ke modul untuk melacak progres."
+      }
+    },
+    "hierarchy": {
+      "level": "Tingkat",
+      "parent": "Modul induk",
+      "no_parent": "Tanpa induk",
+      "add_child": "Tambah modul turunan",
+      "hidden": "Tingkat tersembunyi",
+      "hidden_banner": "Tingkat modul ini dinonaktifkan di proyek. Datanya tetap tersimpan.",
+      "levels": {
+        "epic": "Epik",
+        "story": "Cerita",
+        "feature": "Fitur"
+      },
+      "inherited": "Diwarisi dari induk: {modules}",
+      "sub_modules": "Submodul",
+      "show_descendants": "Tampilkan sub-item",
+      "tree": {
+        "title": "Pohon",
+        "load_failed": "Item kerja tidak dapat dimuat.",
+        "more_items": "Item kerja lainnya ada di halaman modul.",
+        "hidden_modules": "Modul tersembunyi"
+      }
+    }
+  }
+}

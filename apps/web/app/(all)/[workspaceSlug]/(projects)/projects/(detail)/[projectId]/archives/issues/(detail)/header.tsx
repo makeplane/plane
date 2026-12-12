@@ -18,6 +18,7 @@ import { IssueDetailQuickActions } from "@/components/issues/issue-detail/issue-
 import { ISSUE_DETAILS } from "@plane/constants";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useWorkItemAncestors } from "@/components/issues/work-item-path/use-work-item-ancestors";
 // plane web
 import { ProjectBreadcrumb } from "@/components/breadcrumbs/project";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
@@ -39,6 +40,7 @@ export const ProjectArchivedIssueDetailsHeader = observer(function ProjectArchiv
       ? () => issueService.retrieve(workspaceSlug.toString(), projectId.toString(), archivedIssueId.toString())
       : null
   );
+  const ancestors = useWorkItemAncestors(workspaceSlug?.toString(), archivedIssueId?.toString());
 
   return (
     <Header>
@@ -67,6 +69,14 @@ export const ProjectArchivedIssueDetailsHeader = observer(function ProjectArchiv
               />
             }
           />
+          {ancestors.map((ancestor) => (
+            <Breadcrumbs.Item
+              key={ancestor.id}
+              label={`${ancestor.label} ${ancestor.name}`}
+              href={ancestor.href}
+              component={<BreadcrumbLink label={ancestor.label} href={ancestor.href} />}
+            />
+          ))}
           <Breadcrumbs.Item
             component={
               <BreadcrumbLink

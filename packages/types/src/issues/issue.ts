@@ -42,6 +42,9 @@ export enum EIssuesStoreType {
   TEAM_PROJECT_WORK_ITEMS = "TEAM_PROJECT_WORK_ITEMS",
 }
 
+/** Progress rating of a work item: 0 (not rated) or 20, 40, 60, 80, 100. Sub-work items stay at 0. */
+export type TWorkItemProgress = 0 | 20 | 40 | 60 | 80 | 100;
+
 export type TBaseIssue = {
   id: string;
   sequence_id: number;
@@ -50,6 +53,7 @@ export type TBaseIssue = {
 
   state_id: string | null;
   priority: TIssuePriorities | null;
+  progress: TWorkItemProgress;
   label_ids: string[];
   assignee_ids: string[];
   estimate_point: string | null;

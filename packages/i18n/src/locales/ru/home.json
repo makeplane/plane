@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "Разделы главной страницы",
+      "at_a_glance": "Обзор",
+      "my_issues": "Мои задачи"
+    },
+    "project_report": {
+      "title": "Отчёты по проектам",
+      "attribute": "Атрибут",
+      "status": "Статус проекта",
+      "work_items_done": "Выполнено {done} из {total} элементов работы",
+      "value_done": "Выполнено {done} из {total} по значению",
+      "value_unavailable": "Значение для этого атрибута недоступно, поэтому прогресс считается по элементам работы.",
+      "modules_by_level": "Модули по уровням",
+      "level": {
+        "epic": "Эпик",
+        "story": "История",
+        "feature": "Функция"
+      },
+      "no_modules": "На этом уровне нет модулей.",
+      "no_attributes": "В этом проекте пока нет атрибутов.",
+      "widgets": {
+        "progress": "Прогресс",
+        "progress_hint": "Доля выполненных модулей проекта",
+        "work_items": "Элементы работы",
+        "work_items_hint": "Выполнено из всех связанных",
+        "value": "Значение",
+        "no_value": "Нет значения",
+        "modules": "Модули",
+        "modules_hint": "Выполнено: {count}"
+      },
+      "chart": {
+        "status_title": "Статус модулей",
+        "level_title": "Прогресс по уровням",
+        "modules_count": "Модули: {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "Руководство по началу работы",
       "not_right_now": "Не сейчас",
       "create_project": {
         "title": "Создать проект",
-        "description": "Большинство вещей начинаются с проекта в Plane.",
+        "description": "Большинство вещей начинаются с проекта в Projia.",
         "cta": "Начать"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "Настроить"
       },
       "personalize_account": {
-        "title": "Персонализируйте Plane",
+        "title": "Персонализируйте Projia",
         "description": "Выберите изображение, цвета и другие параметры.",
         "cta": "Настроить сейчас"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Новое в Plane"
+      "title": "Новое в Projia"
     },
     "quick_tutorial": {
       "title": "Быстрое обучение"

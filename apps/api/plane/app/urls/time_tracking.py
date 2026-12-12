@@ -8,6 +8,7 @@ from django.urls import path
 # Module imports
 from plane.app.views import (
     ProjectTimeTrackingSettingEndpoint,
+    ProjectLoggedSecondsEndpoint,
     IssueWorklogEndpoint,
     IssueWorklogDetailEndpoint,
     IssueTimerStartEndpoint,
@@ -30,6 +31,12 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/time-tracking-settings/",
         ProjectTimeTrackingSettingEndpoint.as_view(),
         name="project-time-tracking-settings",
+    ),
+    # Finished logged seconds per work item of a project (Analytic spend chart)
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/time-logs/logged-seconds/",
+        ProjectLoggedSecondsEndpoint.as_view(),
+        name="project-logged-seconds",
     ),
     # Issue Time Logs (List, Aggregate Stats, Manual Log)
     path(

@@ -40,6 +40,12 @@
         "title": "邀請成員",
         "sub_heading": "邀請成員參與您的專案。",
         "select_co_worker": "選擇同事"
+      },
+      "rate_required": {
+        "message": "這些成員沒有以{currency}計的時薪。請設定時薪，或標記為無需設定。",
+        "amount": "每小時金額（{currency}）",
+        "exempt": "無需設定收入費率",
+        "admin_only": "只有工作區管理員可以設定費率。請標記該成員，或請工作區管理員先設定費率。"
       }
     },
     "states": {
@@ -60,6 +66,15 @@
       "toast": {
         "error": "更新標籤時發生錯誤"
       }
+    },
+    "currency": {
+      "label": "貨幣",
+      "description": "此專案的成本屬性、已用成本和報告均以此貨幣計算。",
+      "save": "儲存貨幣",
+      "saved": "專案貨幣已變更。",
+      "save_failed": "無法變更專案貨幣。",
+      "relabel_warning": "金額不會換算。數字保持不變，並按新貨幣理解。",
+      "fixed_for_attribute": "以專案貨幣計算：{currency}。"
     },
     "estimates": {
       "heading": "評估",
@@ -187,7 +202,7 @@
       "current": "目前估算系統",
       "select": "選擇估算系統",
       "currencies": {
-        "IRR": "百萬里亞爾",
+        "IRR": "里亞爾",
         "USD": "美元",
         "EUR": "歐元",
         "CNY": "人民幣",
@@ -199,7 +214,8 @@
         "day": "天",
         "week": "週",
         "month": "月"
-      }
+      },
+      "sidebar_label": "屬性"
     },
     "automations": {
       "label": "自動化",
@@ -207,18 +223,18 @@
       "description": "設定自動化動作以簡化您的專案管理流程並減少手動任務。",
       "auto-archive": {
         "title": "自動封存已關閉的工作項目",
-        "description": "Plane將自動封存已完成或已取消的工作項目。",
+        "description": "Projia將自動封存已完成或已取消的工作項目。",
         "duration": "自動封存已關閉的工作項目"
       },
       "auto-close": {
         "title": "自動關閉工作項目",
-        "description": "Plane將自動關閉未完成或未取消的工作項目。",
+        "description": "Projia將自動關閉未完成或未取消的工作項目。",
         "duration": "自動關閉非活動工作項目",
         "auto_close_status": "自動關閉狀態"
       },
       "auto-remind": {
         "title": "自動提醒",
-        "description": "Plane 將自動通過電子郵件和應用程式通知來提醒您的團隊保持進度。",
+        "description": "Projia 將自動通過電子郵件和應用程式通知來提醒您的團隊保持進度。",
         "duration": "提前提醒"
       }
     },
@@ -408,7 +424,7 @@
         },
         "email": {
           "title": "電子郵件",
-          "description": "從任何寄信到 Plane 電子郵件地址的人收集新的工作項目。",
+          "description": "從任何寄信到 Projia 電子郵件地址的人收集新的工作項目。",
           "fieldName": "電子郵件 ID"
         },
         "form": {

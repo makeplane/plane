@@ -81,3 +81,67 @@ class TestWorkspaceUserPreferencePatch:
         preference.refresh_from_db()
         assert preference.is_pinned is True
         assert preference.sort_order == 42
+
+
+@pytest.mark.contract
+class TestWorkspaceUserPreferenceDefaults:
+    """Contract tests for the defaults created on the first GET of the sidebar preferences."""
+
+    @pytest.mark.django_db
+    def test_first_get_pins_workspace_sub_menus_by_default(self, session_client, create_user, workspace):
+        """Views, Analytics and Archives are shown under the Workspace menu without opening "More"."""
+        url = reverse("workspace-user-preference", kwargs={"slug": workspace.slug})
+        response = session_client.get(url)
+
+        assert response.status_code == status.HTTP_200_OK
+        pinned_by_default = {
+            WorkspaceUserPreference.UserPreferenceKeys.VIEWS.value,
+            WorkspaceUserPreference.UserPreferenceKeys.ANALYTICS.value,
+            WorkspaceUserPreference.UserPreferenceKeys.ARCHIVES.value,
+            WorkspaceUserPreference.UserPreferenceKeys.DRAFTS.value,
+            WorkspaceUserPreference.UserPreferenceKeys.YOUR_WORK.value,
+            WorkspaceUserPreference.UserPreferenceKeys.STICKIES.value,
+        }
+        for key in pinned_by_default:
+            assert response.data[key]["is_pinned"] is True, key
+
+        # Keys that are not in the Workspace menu stay unpinned.
+        assert response.data[WorkspaceUserPreference.UserPreferenceKeys.ACTIVE_CYCLES.value]["is_pinned"] is False
+
+
+@pytest.mark.contract
+class TestPinWorkspaceSubmenusMigration:
+    """The data migration pins Views, Analytics and Archives on rows that already exist."""
+
+    @pytest.mark.django_db
+    def test_migration_pins_existing_unpinned_submenus_only(self, create_user, workspace):
+        import importlib
+
+        from django.apps import apps as django_apps
+
+        migration = importlib.import_module("plane.db.migrations.0143_pin_workspace_submenus")
+
+        keys = WorkspaceUserPreference.UserPreferenceKeys
+        WorkspaceUserPreference.objects.create(
+            workspace=workspace, user=create_user, key=keys.VIEWS.value, is_pinned=False, sort_order=1
+        )
+        WorkspaceUserPreference.objects.create(
+            workspace=workspace, user=create_user, key=keys.ARCHIVES.value, is_pinned=False, sort_order=2
+        )
+        WorkspaceUserPreference.objects.create(
+            workspace=workspace, user=create_user, key=keys.ANALYTICS.value, is_pinned=True, sort_order=3
+        )
+        WorkspaceUserPreference.objects.create(
+            workspace=workspace, user=create_user, key=keys.ACTIVE_CYCLES.value, is_pinned=False, sort_order=4
+        )
+
+        migration.pin_workspace_submenus(django_apps, None)
+
+        pinned = dict(
+            WorkspaceUserPreference.objects.filter(user=create_user).values_list("key", "is_pinned")
+        )
+        assert pinned[keys.VIEWS.value] is True
+        assert pinned[keys.ARCHIVES.value] is True
+        assert pinned[keys.ANALYTICS.value] is True
+        # Keys outside the Workspace menu are left alone.
+        assert pinned[keys.ACTIVE_CYCLES.value] is False

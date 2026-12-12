@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, zero {وحدة} one {وحدة} two {وحدتان} few {وحدات} many {وحدة} other {وحدة}}",
+    "no_module": "لا توجد وحدة",
+    "select": "إضافة وحدات",
+    "details_drawer": {
+      "progress": {
+        "done": "تم إنجاز {completed} من {scope, plural, zero {# عنصر عمل} one {# عنصر عمل} two {# عنصران} few {# عناصر عمل} many {# عنصر عمل} other {# عنصر عمل}}",
+        "points_done": "تم إنجاز {completed} من {scope, plural, zero {# نقطة} one {# نقطة} two {# نقطتان} few {# نقاط} many {# نقطة} other {# نقطة}}",
+        "empty": "أضف عناصر عمل إلى الوحدة لتتبع التقدم."
+      }
+    },
+    "hierarchy": {
+      "level": "المستوى",
+      "parent": "الوحدة الأم",
+      "no_parent": "بدون وحدة أم",
+      "add_child": "إضافة وحدة فرعية",
+      "hidden": "مستوى مخفي",
+      "hidden_banner": "مستوى هذه الوحدة معطّل في المشروع. بياناتها محفوظة.",
+      "levels": {
+        "epic": "إيبيك",
+        "story": "قصة",
+        "feature": "ميزة"
+      },
+      "inherited": "موروثة من الوحدة الأم: {modules}",
+      "sub_modules": "الوحدات الفرعية",
+      "show_descendants": "إظهار العناصر الفرعية",
+      "tree": {
+        "title": "الشجرة",
+        "load_failed": "تعذّر تحميل عناصر العمل.",
+        "more_items": "توجد عناصر عمل إضافية في صفحة الوحدة.",
+        "hidden_modules": "الوحدات المخفية"
+      }
+    }
+  }
+}

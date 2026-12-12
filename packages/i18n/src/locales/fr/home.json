@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "Sections de l'accueil",
+      "at_a_glance": "En un coup d'œil",
+      "my_issues": "Mes tâches"
+    },
+    "project_report": {
+      "title": "Rapports de projet",
+      "attribute": "Attribut",
+      "status": "Statut du projet",
+      "work_items_done": "{done} sur {total} éléments de travail terminés",
+      "value_done": "{done} sur {total} de valeur terminée",
+      "value_unavailable": "La valeur n'est pas disponible pour cet attribut, donc la progression compte les éléments de travail.",
+      "modules_by_level": "Modules par niveau",
+      "level": {
+        "epic": "Epic",
+        "story": "Story",
+        "feature": "Fonctionnalité"
+      },
+      "no_modules": "Aucun module à ce niveau.",
+      "no_attributes": "Ce projet n'a pas encore d'attributs.",
+      "widgets": {
+        "progress": "Progression",
+        "progress_hint": "Part terminée des modules du projet",
+        "work_items": "Éléments de travail",
+        "work_items_hint": "Terminés sur l'ensemble des éléments liés",
+        "value": "Valeur",
+        "no_value": "Aucune valeur",
+        "modules": "Modules",
+        "modules_hint": "{count} terminés"
+      },
+      "chart": {
+        "status_title": "Statut des modules",
+        "level_title": "Progression par niveau",
+        "modules_count": "Modules : {count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "Guide de démarrage rapide",
       "not_right_now": "Pas maintenant",
       "create_project": {
         "title": "Créer un projet",
-        "description": "La plupart des choses commencent par un projet dans Plane.",
+        "description": "La plupart des choses commencent par un projet dans Projia.",
         "cta": "Commencer"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "Configurer cet espace de travail"
       },
       "personalize_account": {
-        "title": "Faites de Plane le vôtre.",
+        "title": "Faites de Projia le vôtre.",
         "description": "Choisissez votre photo, vos couleurs et plus encore.",
         "cta": "Personnaliser maintenant"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Nouveau sur Plane"
+      "title": "Nouveau sur Projia"
     },
     "quick_tutorial": {
       "title": "Tutoriel rapide"

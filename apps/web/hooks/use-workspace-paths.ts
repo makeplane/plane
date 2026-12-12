@@ -19,6 +19,16 @@ export const useWorkspacePaths = () => {
   const isAiPath = pathname.includes(`/${workspaceSlug}/pi-chat`);
   const isProjectsPath = pathname.includes(`/${workspaceSlug}/`) && !isWikiPath && !isAiPath && !isSettingsPath;
   const isNotificationsPath = pathname.includes(`/${workspaceSlug}/notifications`);
+  // The Work Spaces hub of the Modern app rail: the workspace sub-menus (Dashboard, Views, Analytics, Archives).
+  const isWorkSpacesHubPath =
+    pathname.includes(`/${workspaceSlug}/dashboard`) ||
+    pathname.includes(`/${workspaceSlug}/workspace-views`) ||
+    pathname.includes(`/${workspaceSlug}/analytics`) ||
+    pathname.includes(`/${workspaceSlug}/projects/archives`);
+  // The Projects hub of the Modern app rail: project pages and the project list. Archives belongs to Work Spaces.
+  const isProjectsHubPath = pathname.includes(`/${workspaceSlug}/projects`) && !isWorkSpacesHubPath;
+  // The Teams hub of the Modern app rail: roles and teams of the workspace.
+  const isTeamsHubPath = pathname.includes(`/${workspaceSlug}/teams`);
 
   return {
     isSettingsPath,
@@ -26,5 +36,8 @@ export const useWorkspacePaths = () => {
     isAiPath,
     isProjectsPath,
     isNotificationsPath,
+    isProjectsHubPath,
+    isWorkSpacesHubPath,
+    isTeamsHubPath,
   };
 };

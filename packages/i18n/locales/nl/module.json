@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {Module} other {Modules}}",
+    "no_module": "Geen module",
+    "select": "Modules toevoegen",
+    "details_drawer": {
+      "progress": {
+        "done": "{completed} van {scope, plural, one {# werkitem} other {# werkitems}} voltooid",
+        "points_done": "{completed} van {scope, plural, one {# punt} other {# punten}} voltooid",
+        "empty": "Voeg werkitems toe aan de module om de voortgang te volgen."
+      }
+    },
+    "hierarchy": {
+      "level": "Niveau",
+      "parent": "Bovenliggende module",
+      "no_parent": "Geen bovenliggende",
+      "add_child": "Onderliggende module toevoegen",
+      "hidden": "Verborgen niveau",
+      "hidden_banner": "Het niveau van deze module is uitgeschakeld in het project. De gegevens blijven bewaard.",
+      "levels": {
+        "epic": "Epic",
+        "story": "Verhaal",
+        "feature": "Feature"
+      },
+      "inherited": "Overgenomen van bovenliggend item: {modules}",
+      "sub_modules": "Submodules",
+      "show_descendants": "Subitems tonen",
+      "tree": {
+        "title": "Boom",
+        "load_failed": "Werkitems konden niet worden geladen.",
+        "more_items": "Meer werkitems staan op de modulepagina.",
+        "hidden_modules": "Verborgen modules"
+      }
+    }
+  }
+}

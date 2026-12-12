@@ -17,6 +17,23 @@ import type { CoreRootStore } from "./root.store";
 // localStorage keys
 const MODULE_DISPLAY_FILTERS_KEY = "module_display_filters";
 const MODULE_FILTERS_KEY = "module_filters";
+// Bump the version when the default module layout changes: layouts saved under an older version reset once.
+const MODULE_LAYOUT_VERSION_KEY = "module_layout_version";
+const MODULE_LAYOUT_VERSION = "tree";
+
+/**
+ * Saved layouts from before the tree default are reset to tree once. The version marker is written
+ * even when nothing is saved yet, so a layout the user picks later is never reset.
+ */
+export const resetModuleLayoutsOnce = (
+  displayFilters: Record<string, TModuleDisplayFilters>
+): Record<string, TModuleDisplayFilters> => {
+  if (storage.get(MODULE_LAYOUT_VERSION_KEY) === MODULE_LAYOUT_VERSION) return displayFilters;
+  storage.set(MODULE_LAYOUT_VERSION_KEY, MODULE_LAYOUT_VERSION);
+  return Object.fromEntries(
+    Object.entries(displayFilters).map(([projectId, filters]) => [projectId, { ...filters, layout: "tree" }])
+  );
+};
 
 export interface IModuleFilterStore {
   // observables
@@ -96,8 +113,11 @@ export class ModuleFilterStore implements IModuleFilterStore {
         if (displayFiltersData) {
           const parsed = JSON.parse(displayFiltersData);
           if (typeof parsed === "object" && parsed !== null) {
-            this.displayFilters = parsed;
+            this.displayFilters = resetModuleLayoutsOnce(parsed);
           }
+        } else {
+          // nothing saved yet: only the version marker is needed
+          resetModuleLayoutsOnce({});
         }
         if (filtersData) {
           const parsed = JSON.parse(filtersData);
@@ -184,7 +204,7 @@ export class ModuleFilterStore implements IModuleFilterStore {
     runInAction(() => {
       this.displayFilters[projectId] = {
         favorites: displayFilters?.favorites || false,
-        layout: displayFilters?.layout || "list",
+        layout: displayFilters?.layout || "tree",
         order_by: displayFilters?.order_by || "name",
       };
       this.filters[projectId] = this.filters[projectId] ?? {

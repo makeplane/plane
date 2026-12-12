@@ -1,11 +1,47 @@
 {
   "home": {
+    "tabs": {
+      "label": "首頁區塊",
+      "at_a_glance": "總覽",
+      "my_issues": "我的工作項目"
+    },
+    "project_report": {
+      "title": "專案報告",
+      "attribute": "屬性",
+      "status": "專案狀態",
+      "work_items_done": "已完成 {done} / {total} 個工作項目",
+      "value_done": "已完成 {done} / {total} 的值",
+      "value_unavailable": "此屬性沒有值，因此進度以工作項目計算。",
+      "modules_by_level": "依層級的模組",
+      "level": {
+        "epic": "史詩",
+        "story": "使用者故事",
+        "feature": "功能"
+      },
+      "no_modules": "此層級沒有模組。",
+      "no_attributes": "此專案尚無屬性。",
+      "widgets": {
+        "progress": "進度",
+        "progress_hint": "專案模組的完成比例",
+        "work_items": "工作項目",
+        "work_items_hint": "所有關聯項目中已完成",
+        "value": "值",
+        "no_value": "無值",
+        "modules": "模組",
+        "modules_hint": "已完成 {count} 個"
+      },
+      "chart": {
+        "status_title": "模組狀態",
+        "level_title": "依層級的進度",
+        "modules_count": "模組：{count}"
+      }
+    },
     "empty": {
       "quickstart_guide": "您的快速入門指南",
       "not_right_now": "現在不要",
       "create_project": {
         "title": "建立專案",
-        "description": "Plane 中的大多數事情都始於一個專案。",
+        "description": "Projia 中的大多數事情都始於一個專案。",
         "cta": "開始使用"
       },
       "invite_team": {
@@ -19,7 +55,7 @@
         "cta": "設定此工作區"
       },
       "personalize_account": {
-        "title": "讓 Plane 成為您的。",
+        "title": "讓 Projia 成為您的。",
         "description": "選擇您的圖片、配色及其他個人化設定。",
         "cta": "立即個人化"
       },
@@ -53,7 +89,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Plane 新功能"
+      "title": "Projia 新功能"
     },
     "quick_tutorial": {
       "title": "快速教學"

@@ -34,10 +34,12 @@ export const WEB_BASE_URL = getEnvVar("VITE_WEB_BASE_URL");
 export const WEB_BASE_PATH = getEnvVar("VITE_WEB_BASE_PATH");
 export const WEB_URL = encodeURI(`${WEB_BASE_URL}${WEB_BASE_PATH}`);
 // plane website url
-export const WEBSITE_URL = getEnvVar("VITE_WEBSITE_URL", "https://plane.so");
+export const WEBSITE_URL = getEnvVar("VITE_WEBSITE_URL", "");
+// the AGPL license owes everyone who uses the app over a network the source of the version they use
+export const SOURCE_CODE_URL = getEnvVar("VITE_SOURCE_CODE_URL", "https://github.com/binesh-corp/plane");
 // support email
 export const SUPPORT_EMAIL = getEnvVar("VITE_SUPPORT_EMAIL", "support@plane.so");
 // marketing links
-export const MARKETING_PRICING_PAGE_LINK = "https://plane.so/pricing";
-export const MARKETING_CONTACT_US_PAGE_LINK = "https://plane.so/contact";
-export const MARKETING_PLANE_ONE_PAGE_LINK = "https://plane.so/one";
+export const MARKETING_PRICING_PAGE_LINK = "";
+export const MARKETING_CONTACT_US_PAGE_LINK = "";
+export const MARKETING_PLANE_ONE_PAGE_LINK = "";

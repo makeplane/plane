@@ -29,7 +29,7 @@ FROM python:3.12-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1
-ENV INSTANCE_CHANGELOG_URL=https://sites.plane.so/pages/691ef037bcfe416a902e48cb55f59891/
+ENV INSTANCE_CHANGELOG_URL=""
 
 RUN printf 'deb https://mirrors.tuna.tsinghua.edu.cn/debian bookworm main\ndeb https://mirrors.tuna.tsinghua.edu.cn/debian bookworm-updates main\ndeb https://mirrors.tuna.tsinghua.edu.cn/debian-security bookworm-security main\n' > /etc/apt/sources.list \
     && rm -f /etc/apt/sources.list.d/debian.sources

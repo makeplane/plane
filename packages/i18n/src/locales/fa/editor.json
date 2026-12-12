@@ -1,0 +1,80 @@
+{
+  "references": {
+    "work_items": "آیتم‌های کار",
+    "modules": "ماژول‌ها",
+    "labels": "برچسب‌ها",
+    "create_label": "ایجاد برچسب «{name}»",
+    "loading": "در حال بارگذاری…",
+    "no_results": "نتیجه‌ای وجود ندارد",
+    "create_failed": {
+      "title": "برچسب ایجاد نشد",
+      "description": "مشکلی پیش آمد. لطفاً دوباره تلاش کنید."
+    }
+  },
+  "attachmentComponent": {
+    "uploader": {
+      "drag_and_drop": "فایل‌ها را اینجا رها کنید یا برای بارگذاری کلیک کنید"
+    },
+    "errors": {
+      "file_too_large": {
+        "title": "فایل خیلی بزرگ است.",
+        "description": "حداکثر حجم هر فایل {maxFileSize} مگابایت است"
+      },
+      "unsupported_file_type": {
+        "title": "نوع فایل پشتیبانی نمی‌شود.",
+        "description": "قالب‌های پشتیبانی‌شده را ببینید"
+      },
+      "default": {
+        "title": "بارگذاری ناموفق بود.",
+        "description": "مشکلی پیش آمد. لطفاً دوباره تلاش کنید."
+      }
+    },
+    "upgrade": {
+      "description": "برای دیدن این پیوست، پلن خود را ارتقا دهید."
+    },
+    "aria": {
+      "click_to_upload": "برای بارگذاری پیوست کلیک کنید"
+    }
+  },
+  "externalEmbedComponent": {
+    "block_menu": {
+      "convert_to_embed": "تبدیل به Embed",
+      "convert_to_link": "تبدیل به پیوند",
+      "convert_to_richcard": "تبدیل به کارت غنی"
+    },
+    "placeholder": {
+      "insert_embed": "لینک Embed دلخواه خود را اینجا وارد کنید، مثل ویدیوی YouTube یا طرح Figma و غیره.",
+      "link": "لینک را وارد یا جای‌گذاری کنید"
+    },
+    "input_modal": {
+      "embed": "جاسازی",
+      "works_with_links": "با YouTube، Figma، Google Docs و موارد بیشتر کار می‌کند"
+    },
+    "error": {
+      "not_valid_link": "لطفاً یک URL معتبر وارد کنید."
+    }
+  },
+  "ai_block": {
+    "content": {
+      "placeholder": "محتوای این بلوک را توصیف کنید",
+      "generated_here": "محتوای AI شما اینجا تولید می‌شود"
+    },
+    "block_types": {
+      "placeholder": "نوع بلوک را انتخاب کنید",
+      "summarize_page": "خلاصه‌سازی صفحه",
+      "custom_prompt": "دستور سفارشی"
+    },
+    "actions": {
+      "discard": "لغو",
+      "generate": "تولید",
+      "generating": "در حال تولید",
+      "rewriting": "در حال بازنویسی",
+      "rewrite": "بازنویسی",
+      "use_this": "استفاده از این",
+      "refine": "اصلاح"
+    }
+  },
+  "formatting_toolbar": {
+    "label": "قالب‌بندی"
+  }
+}

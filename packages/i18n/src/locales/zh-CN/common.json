@@ -233,6 +233,7 @@
   "time_tracking_description": "记录在工作项和项目上花费的时间。",
   "work_management_description": "轻松管理您的工作和项目。",
   "documentation": "文档",
+  "source_code": "源代码",
   "message_support": "联系支持",
   "contact_sales": "联系销售",
   "hyper_mode": "超级模式",
@@ -247,7 +248,7 @@
   "full_changelog": "完整更新日志",
   "support": "支持",
   "forum": "Forum",
-  "powered_by_plane_pages": "由Plane Pages提供支持",
+  "powered_by_plane_pages": "由Projia Pages提供支持",
   "please_select_at_least_one_invitation": "请至少选择一个邀请。",
   "please_select_at_least_one_invitation_description": "请至少选择一个加入工作区的邀请。",
   "we_see_that_someone_has_invited_you_to_join_a_workspace": "我们看到有人邀请您加入工作区",
@@ -809,6 +810,10 @@
       "title": "成员",
       "description": "可以在项目、周期和模块内读取、写入、编辑和删除实体"
     },
+    "manager": {
+      "title": "经理",
+      "description": "负责项目：拥有成员的全部权限，并可删除、取消和估算。"
+    },
     "admin": {
       "title": "管理员",
       "description": "在工作区内所有权限均设置为允许。"
@@ -838,7 +843,7 @@
     "edited_by": "编辑者"
   },
   "self_hosted_maintenance_message": {
-    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Plane 未能启动。这可能是因为一个或多个 Plane 服务启动失败。",
+    "plane_didnt_start_up_this_could_be_because_one_or_more_plane_services_failed_to_start": "Projia 未能启动。这可能是因为一个或多个 Projia 服务启动失败。",
     "choose_view_logs_from_setup_sh_and_docker_logs_to_be_sure": "请选择“查看日志”来查看 setup.sh 和 Docker 日志，以确认问题。"
   },
   "customize_navigation": "自定义导航",

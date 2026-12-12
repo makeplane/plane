@@ -1,0 +1,113 @@
+{
+  "wiki_collections": {
+    "predefined": {
+      "general": "عمومی",
+      "private": "خصوصی",
+      "shared": "اشتراکی",
+      "archived": "بایگانی‌شده"
+    },
+    "fallback_name": "مجموعه",
+    "form": {
+      "name_required": "عنوان مجموعه الزامی است",
+      "name_max_length": "نام مجموعه باید کمتر از ۲۵۵ نویسه باشد",
+      "name_placeholder_create": "به مجموعه عنوان بدهید",
+      "name_placeholder_edit": "نام مجموعه"
+    },
+    "create_modal": {
+      "title": "ایجاد مجموعه",
+      "submit": "ایجاد مجموعه"
+    },
+    "edit_modal": {
+      "title": "ویرایش مجموعه"
+    },
+    "delete_modal": {
+      "title": "حذف مجموعه",
+      "page_count": "این مجموعه {pageCount} {pageCount, plural, one {صفحه} other {صفحه}} دارد. مشخص کنید با آن‌ها چه شود.",
+      "transfer_title": "انتقال صفحه‌ها و حذف مجموعه",
+      "transfer_description": "پیش از حذف، همه‌ی صفحه‌ها را به مجموعه‌ی دیگری منتقل کنید. صفحه‌ها و دسترسی‌های آن‌ها حفظ می‌شوند.",
+      "transfer_warning": "صفحه‌های منتقل‌شده دسترسی‌های مجموعه‌ی انتخابی را به ارث می‌برند.",
+      "transfer_target_label": "انتقال صفحه‌ها به",
+      "transfer_target_placeholder": "یک مجموعه انتخاب کنید",
+      "delete_with_pages_title": "حذف مجموعه همراه با صفحه‌ها",
+      "delete_with_pages_description": "مجموعه و همه‌ی صفحه‌هایش به‌طور دائم حذف می‌شوند. این عمل برگشت‌پذیر نیست.",
+      "submit": "حذف مجموعه"
+    },
+    "header": {
+      "add_page": "افزودن صفحه"
+    },
+    "menu": {
+      "create_new_page": "ایجاد صفحه‌ی جدید",
+      "add_existing_page": "افزودن صفحه‌ی موجود",
+      "edit_collection": "ویرایش مجموعه",
+      "collection_options": "گزینه‌های مجموعه"
+    },
+    "add_existing_page_modal": {
+      "search_placeholder": "جستجوی صفحه‌ها",
+      "success_message": "{count} {count, plural, one {صفحه} other {صفحه}} به مجموعه اضافه شد.",
+      "error_message": "صفحه‌ها منتقل نشدند. لطفاً دوباره تلاش کنید.",
+      "no_pages_found": "صفحه‌ای مطابق جستجوی شما پیدا نشد",
+      "no_pages_available": "صفحه‌ای برای انتقال وجود ندارد",
+      "submit": "انتقال"
+    },
+    "list": {
+      "invite_only": "فقط با دعوت",
+      "remove_error": "حذف صفحه از مجموعه ناموفق بود.",
+      "no_matching_pages": "صفحه‌ی مطابقی وجود ندارد",
+      "remove_search_criteria": "برای دیدن همه‌ی صفحه‌ها، معیارهای جستجو را حذف کنید",
+      "remove_filters": "برای دیدن همه‌ی صفحه‌ها، فیلترها را حذف کنید",
+      "no_pages_title": "هنوز صفحه‌ای وجود ندارد",
+      "no_pages_description": "این مجموعه فعلاً هیچ صفحه‌ای ندارد.",
+      "untitled": "بدون عنوان",
+      "restricted_access": "دسترسی محدود",
+      "collapse_page": "جمع کردن صفحه",
+      "expand_page": "باز کردن صفحه",
+      "page_actions": "اقدامات صفحه",
+      "page_link_copied": "پیوند صفحه در کلیپ‌بورد کپی شد.",
+      "columns": {
+        "page_name": "نام صفحه",
+        "owner": "مالک",
+        "nested_pages": "صفحه‌های تودرتو",
+        "last_activity": "آخرین فعالیت",
+        "actions": "اقدامات"
+      }
+    },
+    "toasts": {
+      "created": "مجموعه با موفقیت ایجاد شد.",
+      "create_error": "مجموعه ایجاد نشد. لطفاً دوباره تلاش کنید.",
+      "renamed": "نام مجموعه با موفقیت تغییر کرد.",
+      "rename_error": "مجموعه به‌روزرسانی نشد. لطفاً دوباره تلاش کنید.",
+      "transferred_deleted": "صفحه‌ها منتقل شدند و مجموعه حذف شد.",
+      "deleted_with_pages": "مجموعه و صفحه‌هایش حذف شدند.",
+      "delete_error": "مجموعه حذف نشد. لطفاً دوباره تلاش کنید.",
+      "target_required": "لطفاً مجموعه‌ای برای انتقال صفحه‌ها انتخاب کنید.",
+      "create_page_error": "صفحه ایجاد نشد. لطفاً دوباره تلاش کنید.",
+      "create_page_in_collection_error": "صفحه ایجاد یا به مجموعه اضافه نشد. لطفاً دوباره تلاش کنید.",
+      "collection_link_copied": "پیوند مجموعه در کلیپ‌بورد کپی شد."
+    }
+  },
+  "wiki": {
+    "upgrade_flow": {
+      "title": "برای باز کردن Wiki ارتقا دهید",
+      "description": "با Projia Pro صفحه‌های عمومی، تاریخچه‌ی نسخه، صفحه‌های اشتراکی، همکاری بلادرنگ و صفحه‌های فضای کاری را برای ویکی‌ها، مستندات سازمانی و پایگاه‌های دانش باز کنید.",
+      "upgrade_button": {
+        "text": "ارتقا"
+      },
+      "learn_more_button": {
+        "text": "بیشتر بدانید"
+      },
+      "download_button": {
+        "text": "دانلود داده‌ها",
+        "loading": "در حال دانلود"
+      },
+      "tabs": {
+        "nested_pages": "صفحه‌های تودرتو",
+        "add_embeds": "افزودن Embed",
+        "publish_pages": "انتشار صفحه‌ها",
+        "comments": "نظرها"
+      }
+    },
+    "nested_pages_download_banner": {
+      "title": "صفحه‌های تودرتو به پلن پولی نیاز دارند. برای باز کردن قفل، ارتقا دهید."
+    }
+  }
+}

@@ -17,6 +17,7 @@ from plane.db.models import (
     ProjectMember,
     Project,
 )
+from plane.utils.project_roles import guard_module_changes
 
 
 class ModuleCreateSerializer(BaseSerializer):
@@ -77,6 +78,7 @@ class ModuleCreateSerializer(BaseSerializer):
             raise serializers.ValidationError("Start date cannot exceed target date")
 
         clean_module_hierarchy(project, data, module=self.instance)
+        guard_module_changes(project.pk, self.instance, data)
 
         if data.get("members", []):
             data["members"] = ProjectMember.objects.filter(

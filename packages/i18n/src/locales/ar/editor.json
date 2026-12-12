@@ -1,0 +1,80 @@
+{
+  "references": {
+    "work_items": "عناصر العمل",
+    "modules": "الوحدات",
+    "labels": "التسميات",
+    "create_label": "إنشاء تسمية «{name}»",
+    "loading": "جارٍ التحميل…",
+    "no_results": "لا توجد نتائج",
+    "create_failed": {
+      "title": "تعذّر إنشاء التسمية",
+      "description": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "attachmentComponent": {
+    "uploader": {
+      "drag_and_drop": "أفلت الملفات هنا أو انقر للرفع"
+    },
+    "errors": {
+      "file_too_large": {
+        "title": "حجم الملف كبير جدًا.",
+        "description": "الحد الأقصى لحجم كل ملف هو {maxFileSize} ميغابايت"
+      },
+      "unsupported_file_type": {
+        "title": "نوع الملف غير مدعوم.",
+        "description": "اطّلع على الصيغ المدعومة"
+      },
+      "default": {
+        "title": "فشل الرفع.",
+        "description": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "upgrade": {
+      "description": "قم بترقية خطتك لعرض هذا المرفق."
+    },
+    "aria": {
+      "click_to_upload": "انقر لرفع المرفق"
+    }
+  },
+  "externalEmbedComponent": {
+    "block_menu": {
+      "convert_to_embed": "التحويل إلى Embed",
+      "convert_to_link": "التحويل إلى رابط",
+      "convert_to_richcard": "التحويل إلى بطاقة غنية"
+    },
+    "placeholder": {
+      "insert_embed": "أدخل رابط التضمين المفضّل لديك هنا، مثل فيديو YouTube أو تصميم Figma وغيرها.",
+      "link": "أدخل رابطًا أو الصقه"
+    },
+    "input_modal": {
+      "embed": "تضمين",
+      "works_with_links": "يعمل مع YouTube وFigma وGoogle Docs وغيرها"
+    },
+    "error": {
+      "not_valid_link": "يرجى إدخال رابط URL صالح."
+    }
+  },
+  "ai_block": {
+    "content": {
+      "placeholder": "صِف محتوى هذه الكتلة",
+      "generated_here": "سيظهر محتوى الذكاء الاصطناعي هنا"
+    },
+    "block_types": {
+      "placeholder": "اختر نوع الكتلة",
+      "summarize_page": "تلخيص الصفحة",
+      "custom_prompt": "أمر مخصص"
+    },
+    "actions": {
+      "discard": "تجاهل",
+      "generate": "إنشاء",
+      "generating": "جارٍ الإنشاء",
+      "rewriting": "جارٍ إعادة الصياغة",
+      "rewrite": "إعادة الصياغة",
+      "use_this": "استخدم هذا",
+      "refine": "تحسين"
+    }
+  },
+  "formatting_toolbar": {
+    "label": "التنسيق"
+  }
+}

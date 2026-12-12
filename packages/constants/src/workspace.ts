@@ -5,7 +5,7 @@
  */
 
 import type { TStaticViewTypes, IWorkspaceSearchResults } from "@plane/types";
-import { EUserWorkspaceRoles } from "@plane/types";
+import { EUserProjectRoles, EUserWorkspaceRoles } from "@plane/types";
 
 export const ORGANIZATION_SIZE: string[] = ["Just myself", "2-10", "11-50", "51-200", "201-500", "500+"];
 
@@ -77,13 +77,14 @@ export const RESTRICTED_URLS: string[] = [
   "instance",
 ];
 
-export const ROLE = {
+// Indexed by any role value, including the project-only ones that a workspace never has.
+export const ROLE: Record<number, string> = {
   [EUserWorkspaceRoles.GUEST]: "Guest",
   [EUserWorkspaceRoles.MEMBER]: "Member",
   [EUserWorkspaceRoles.ADMIN]: "Admin",
 };
 
-export const ROLE_DETAILS = {
+export const ROLE_DETAILS: Record<number, { i18n_title: string; i18n_description: string }> = {
   [EUserWorkspaceRoles.GUEST]: {
     i18n_title: "role_details.guest.title",
     i18n_description: "role_details.guest.description",
@@ -95,6 +96,22 @@ export const ROLE_DETAILS = {
   [EUserWorkspaceRoles.ADMIN]: {
     i18n_title: "role_details.admin.title",
     i18n_description: "role_details.admin.description",
+  },
+};
+
+// Project roles add the manager, which a workspace does not have.
+export const PROJECT_ROLE: Record<number, string> = {
+  [EUserProjectRoles.GUEST]: "Guest",
+  [EUserProjectRoles.MEMBER]: "Member",
+  [EUserProjectRoles.MANAGER]: "Manager",
+  [EUserProjectRoles.ADMIN]: "Admin",
+};
+
+export const PROJECT_ROLE_DETAILS: Record<number, { i18n_title: string; i18n_description: string }> = {
+  ...ROLE_DETAILS,
+  [EUserProjectRoles.MANAGER]: {
+    i18n_title: "role_details.manager.title",
+    i18n_description: "role_details.manager.description",
   },
 };
 
@@ -236,6 +253,13 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
     highlight: (pathname: string, url: string) => pathname === url,
   },
+  "company-dashboard": {
+    key: "company-dashboard",
+    labelTranslationKey: "company_dashboard.menu",
+    href: `/dashboard/`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    highlight: (pathname: string, url: string) => pathname === url,
+  },
   inbox: {
     key: "inbox",
     labelTranslationKey: "notification.label",
@@ -285,6 +309,7 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarN
 ];
 
 export const WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
+  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["company-dashboard"],
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["projects"],
 ];
 

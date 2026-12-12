@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {Modul} few {Module} other {Module}}",
+    "no_module": "Kein Modul",
+    "select": "Module hinzufügen",
+    "details_drawer": {
+      "progress": {
+        "done": "{completed} von {scope, plural, one {# Arbeitselement} other {# Arbeitselementen}} erledigt",
+        "points_done": "{completed} von {scope, plural, one {# Punkt} other {# Punkten}} erledigt",
+        "empty": "Fügen Sie dem Modul Arbeitselemente hinzu, um den Fortschritt zu verfolgen."
+      }
+    },
+    "hierarchy": {
+      "level": "Ebene",
+      "parent": "Übergeordnetes Modul",
+      "no_parent": "Kein übergeordnetes Modul",
+      "add_child": "Untergeordnetes Modul hinzufügen",
+      "hidden": "Ausgeblendete Ebene",
+      "hidden_banner": "Die Ebene dieses Moduls ist im Projekt deaktiviert. Seine Daten bleiben erhalten.",
+      "levels": {
+        "epic": "Epic",
+        "story": "Story",
+        "feature": "Feature"
+      },
+      "inherited": "Vom übergeordneten Element geerbt: {modules}",
+      "sub_modules": "Untermodule",
+      "show_descendants": "Unterelemente anzeigen",
+      "tree": {
+        "title": "Baum",
+        "load_failed": "Arbeitselemente konnten nicht geladen werden.",
+        "more_items": "Weitere Arbeitselemente finden Sie auf der Modulseite.",
+        "hidden_modules": "Ausgeblendete Module"
+      }
+    }
+  }
+}

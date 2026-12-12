@@ -6,7 +6,7 @@
 
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ModuleSelect } from "./module-select";
+import { ModuleSelect, moduleOptionTrailing } from "./module-select";
 
 const modules = [
   { id: "core", name: "Core workflow" },
@@ -23,6 +23,28 @@ const renderMulti = (variant: "select-ghost-md" | "table-cell") =>
       variant={variant}
     />
   );
+
+describe("moduleOptionTrailing", () => {
+  it("shows the translated hierarchy level beside the option name", () => {
+    const { container } = render(
+      <>{moduleOptionTrailing({ id: "m1", name: "Checkout", levelLabel: "Epic" }, false)}</>
+    );
+    const level = container.querySelector('[data-slot="module-level"]');
+    expect(level?.textContent).toBe("Epic");
+  });
+
+  it("adds the project identifier pill only when showIdentifier is set", () => {
+    const module = { id: "m1", name: "Checkout", identifier: "WEB" };
+    const { container: off } = render(<>{moduleOptionTrailing(module, false)}</>);
+    expect(off.textContent).toBe("");
+    const { container: on } = render(<>{moduleOptionTrailing(module, true)}</>);
+    expect(on.textContent).toContain("WEB");
+  });
+
+  it("renders nothing when there is no level and no identifier to show", () => {
+    expect(moduleOptionTrailing({ id: "m1", name: "Checkout" }, true)).toBeUndefined();
+  });
+});
 
 describe("ModuleSelect multi-select pills", () => {
   it("lists each selected module as a 24px badge, matching the label pills", () => {

@@ -40,6 +40,12 @@
         "title": "წევრების მოწვევა",
         "sub_heading": "მოწვიეთ წევრები თქვენს პროექტზე სამუშაოდ.",
         "select_co_worker": "აირჩიეთ თანამშრომელი"
+      },
+      "rate_required": {
+        "message": "ამ წევრებს არ აქვთ საათობრივი ანაზღაურება ვალუტაში {currency}. მიუთითეთ ან მონიშნეთ, რომ საჭირო არ არის.",
+        "amount": "თანხა საათში ({currency})",
+        "exempt": "შემოსავლის განაკვეთი საჭირო არ არის",
+        "admin_only": "განაკვეთის მითითება მხოლოდ სამუშაო სივრცის ადმინისტრატორს შეუძლია. მონიშნეთ წევრი ან სთხოვეთ ადმინისტრატორს ჯერ განაკვეთის მითითება."
       }
     },
     "states": {
@@ -60,6 +66,15 @@
       "toast": {
         "error": "შეცდომა იარლიყის განახლებისას"
       }
+    },
+    "currency": {
+      "label": "ვალუტა",
+      "description": "ამ პროექტის ხარჯის ატრიბუტები, გაწეული ხარჯი და ანგარიშები ამ ვალუტაში ითვლება.",
+      "save": "ვალუტის შენახვა",
+      "saved": "პროექტის ვალუტა შეიცვალა.",
+      "save_failed": "პროექტის ვალუტის შეცვლა ვერ მოხერხდა.",
+      "relabel_warning": "თანხები არ კონვერტირდება. რიცხვები უცვლელი რჩება და ახალ ვალუტაში იკითხება.",
+      "fixed_for_attribute": "ითვლება პროექტის ვალუტაში: {currency}."
     },
     "estimates": {
       "heading": "შეფასებები",
@@ -187,7 +202,7 @@
       "current": "Current estimate system",
       "select": "Select an estimate system",
       "currencies": {
-        "IRR": "მილიონი რიალი",
+        "IRR": "რიალი",
         "USD": "აშშ დოლარი",
         "EUR": "ევრო",
         "CNY": "იუანი",
@@ -199,7 +214,8 @@
         "day": "დღეები",
         "week": "კვირები",
         "month": "თვეები"
-      }
+      },
+      "sidebar_label": "ატრიბუტები"
     },
     "automations": {
       "label": "ავტომატიზაციები",
@@ -207,18 +223,18 @@
       "description": "დააკონფიგურირეთ ავტომატიზებული მოქმედებები თქვენი პროექტის მართვის ნაკადის გასამარტივებლად და ხელით დავალებების შესამცირებლად.",
       "auto-archive": {
         "title": "დახურული სამუშაო ელემენტების ავტო-არქივირება",
-        "description": "Plane ავტომატურად დაარქივებს სამუშაო ელემენტებს, რომლებიც დასრულებული ან გაუქმებულია.",
+        "description": "Projia ავტომატურად დაარქივებს სამუშაო ელემენტებს, რომლებიც დასრულებული ან გაუქმებულია.",
         "duration": "დახურული სამუშაო ელემენტების ავტო-არქივირება"
       },
       "auto-close": {
         "title": "სამუშაო ელემენტების ავტო-დახურვა",
-        "description": "Plane ავტომატურად დახურავს სამუშაო ელემენტებს, რომლებიც არ არის დასრულებული ან გაუქმებული.",
+        "description": "Projia ავტომატურად დახურავს სამუშაო ელემენტებს, რომლებიც არ არის დასრულებული ან გაუქმებული.",
         "duration": "არააქტიური სამუშაო ელემენტების ავტო-დახურვა",
         "auto_close_status": "ავტო-დახურვის სტატუსი"
       },
       "auto-remind": {
         "title": "Auto-reminders",
-        "description": "Plane will automatically send reminders via email and in-app notifications to keep your team on track with deadlines.",
+        "description": "Projia will automatically send reminders via email and in-app notifications to keep your team on track with deadlines.",
         "duration": "Send reminder before"
       }
     },
@@ -408,7 +424,7 @@
         },
         "email": {
           "title": "Email",
-          "description": "Collect new work items from anyone who sends an email to a Plane email address.",
+          "description": "Collect new work items from anyone who sends an email to a Projia email address.",
           "fieldName": "Email ID"
         },
         "form": {

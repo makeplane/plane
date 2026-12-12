@@ -1,0 +1,36 @@
+{
+  "module": {
+    "label": "{count, plural, one {Module} other {Modules}}",
+    "no_module": "No module",
+    "select": "Add modules",
+    "details_drawer": {
+      "progress": {
+        "done": "{completed} of {scope, plural, one {# work item} other {# work items}} done",
+        "points_done": "{completed} of {scope, plural, one {# point} other {# points}} done",
+        "empty": "Add work items to the module to track progress."
+      }
+    },
+    "hierarchy": {
+      "level": "Level",
+      "parent": "Parent",
+      "no_parent": "No parent",
+      "add_child": "Add child module",
+      "hidden": "Hidden level",
+      "hidden_banner": "This module's level is switched off in the project. Its data is kept.",
+      "levels": {
+        "epic": "Epic",
+        "story": "Story",
+        "feature": "Feature"
+      },
+      "inherited": "Inherited from parent: {modules}",
+      "sub_modules": "Sub-modules",
+      "show_descendants": "Show sub-items",
+      "tree": {
+        "title": "Tree",
+        "load_failed": "Couldn't load work items.",
+        "more_items": "More work items are on the module page.",
+        "hidden_modules": "Hidden modules"
+      }
+    }
+  }
+}

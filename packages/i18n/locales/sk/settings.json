@@ -1,0 +1,197 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Zmeniť e-mail",
+        "description": "Zadajte novú e-mailovú adresu, aby ste dostali overovací odkaz.",
+        "toasts": {
+          "success_title": "Úspech!",
+          "success_message": "E-mail bol úspešne aktualizovaný. Prihláste sa znova."
+        },
+        "form": {
+          "email": {
+            "label": "Nový e-mail",
+            "placeholder": "Zadajte svoj e-mail",
+            "errors": {
+              "required": "E-mail je povinný",
+              "invalid": "E-mail je neplatný",
+              "exists": "E-mail už existuje. Použite iný.",
+              "validation_failed": "Overenie e-mailu zlyhalo. Skúste znova."
+            }
+          },
+          "code": {
+            "label": "Jedinečný kód",
+            "placeholder": "123456",
+            "helper_text": "Overovací kód bol odoslaný na váš nový e-mail.",
+            "errors": {
+              "required": "Jedinečný kód je povinný",
+              "invalid": "Neplatný overovací kód. Skúste znova."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Pokračovať",
+          "confirm": "Potvrdiť",
+          "cancel": "Zrušiť"
+        },
+        "states": {
+          "sending": "Odosielanie…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Predvoľby",
+      "description": "Prispôsobte si aplikáciu spôsobu, akým pracujete"
+    },
+    "notifications": {
+      "heading": "E-mailové oznámenia",
+      "description": "Majte prehľad o pracovných položkách, ktoré odoberáte. Aktivujte toto pre zasielanie oznámení.",
+      "select_default_view": "Vybrať predvolené zobrazenie",
+      "compact": "Kompaktné",
+      "full": "Celá obrazovka",
+      "channels": {
+        "heading": "Notifikácie SMS a bot",
+        "description": "Pripojte telefónne číslo alebo chatový účet, aby ste dostávali notifikácie, ktoré ste vyššie zapli.",
+        "provider_configured": "Nastavené správcom inštancie",
+        "provider_not_configured": "Tento kanál zatiaľ nie je nastavený. Správca inštancie musí doplniť prihlasovacie údaje poskytovateľa v GodMode (nastavenia inštancie), kým sa akákoľvek správa môže doručiť.",
+        "sms_title": "SMS Kavenegar",
+        "sms_description": "Prijímajte aktualizácie pracovných položiek ako textové správy na svojom mobilnom čísle cez vyhradenú linku Kavenegar.",
+        "bale_title": "Bot Bale",
+        "bale_description": "Prijímajte aktualizácie pracovných položiek vo svojom chate Bale cez bota pracovného priestoru.",
+        "address_label_mobile_number": "Mobilné číslo",
+        "address_label_bale_chat_id": "ID chatu Bale alebo používateľské meno",
+        "address_placeholder_mobile_number": "09123456789 alebo 989123456789",
+        "address_placeholder_bale_chat_id": "123456789 alebo @prihlasenimeno",
+        "address_helper_mobile_number": "Použite číslo, na ktorom môžete čítať správy, v miestnom alebo medzinárodnom formáte.",
+        "address_helper_bale_chat_id": "Pošlite správu svojmu botu Bale a skopírujte ID chatu alebo použite svoje @prihlasenimeno.",
+        "save_address": "Uložiť",
+        "enable_channel": "Povoliť kanál",
+        "enable_channel_description": "Zapnite alebo vypnite notifikácie cez tento kanál. Pri zapnutí sa najskôr uloží platná adresa.",
+        "test_notification": "Odoslať testovaciu notifikáciu",
+        "test_notification_description": "Odošlite testovaciu správu cez tento kanál a overte, či doručovanie funguje.",
+        "sending_test": "Odosiela sa test",
+        "saving_address": "Ukladá sa",
+        "last_status": "Posledný stav: {status}",
+        "last_delivered_at": "Naposledy doručené: {date}",
+        "last_error": "Posledná chyba: {error}",
+        "verified": "Overené",
+        "not_verified": "Zatiaľ neoverené",
+        "invalid_mobile_number": "Zadajte platné mobilné číslo, napríklad 09123456789 alebo 989123456789",
+        "invalid_bale_chat_id": "Zadajte číselné ID chatu Bale alebo používateľské meno začínajúce sa znakom @",
+        "address_required_before_enabling": "Uložte platnú hodnotu {address_label} pred povolením tohto kanála",
+        "address_saved_successfully": "{address_label} sa úspešne uložilo",
+        "channel_enabled_successfully": "Kanál sa úspešne povolil",
+        "channel_disabled_successfully": "Kanál sa úspešne vypol",
+        "preference_updated_successfully": "Predvoľba notifikácií sa úspešne aktualizovala",
+        "test_notification_sent_successfully": "Testovacia notifikácia sa úspešne odoslala",
+        "failed_to_save_address": "Adresu sa nepodarilo uložiť",
+        "failed_to_update_channel": "Kanál sa nepodarilo aktualizovať",
+        "failed_to_update_preference": "Predvoľbu notifikácií sa nepodarilo aktualizovať",
+        "failed_to_send_test_notification": "Testovaciu notifikáciu sa nepodarilo odoslať",
+        "channels_load_failed": "Kanály notifikácií sa nepodarilo načítať. Skúste to znova."
+      }
+    },
+    "security": {
+      "heading": "Zabezpečenie"
+    },
+    "api_tokens": {
+      "title": "Osobné prístupové tokeny",
+      "description": "Generujte bezpečné API tokeny na integráciu vašich údajov s externými systémami a aplikáciami."
+    },
+    "activity": {
+      "heading": "Aktivita",
+      "description": "Sledujte svoje nedávne akcie a zmeny naprieč všetkými projektmi a pracovnými položkami."
+    },
+    "connections": {
+      "title": "Prepojenia",
+      "heading": "Prepojenia",
+      "description": "Spravujte nastavenia prepojení svojho pracovného priestoru."
+    }
+  },
+  "profile": {
+    "label": "Profil",
+    "page_label": "Vaša práca",
+    "work": "Práca",
+    "details": {
+      "joined_on": "Pripojený dňa",
+      "time_zone": "Časové pásmo"
+    },
+    "stats": {
+      "workload": "Vyťaženie",
+      "overview": "Prehľad",
+      "created": "Vytvorené položky",
+      "assigned": "Priradené položky",
+      "subscribed": "Odobierané položky",
+      "state_distribution": {
+        "title": "Položky podľa stavu",
+        "empty": "Vytvárajte položky pre analýzu stavov."
+      },
+      "priority_distribution": {
+        "title": "Položky podľa priority",
+        "empty": "Vytvárajte položky pre analýzu priorít."
+      },
+      "recent_activity": {
+        "title": "Nedávna aktivita",
+        "empty": "Nebola nájdená žiadna aktivita.",
+        "button": "Stiahnuť dnešnú aktivitu",
+        "button_loading": "Sťahovanie"
+      }
+    },
+    "actions": {
+      "profile": "Profil",
+      "security": "Zabezpečenie",
+      "activity": "Aktivita",
+      "preferences": "Predvoľby",
+      "notifications": "Oznámenia",
+      "api-tokens": "Osobné prístupové tokeny",
+      "connections": "Pripojenia"
+    },
+    "tabs": {
+      "summary": "Zhrnutie",
+      "assigned": "Priradené",
+      "created": "Vytvorené",
+      "subscribed": "Odobierané",
+      "activity": "Aktivita"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Žiadna aktivita",
+        "description": "Vytvorte pracovnú položku pre začiatok."
+      },
+      "assigned": {
+        "title": "Žiadne priradené pracovné položky",
+        "description": "Tu uvidíte priradené pracovné položky."
+      },
+      "created": {
+        "title": "Žiadne vytvorené pracovné položky",
+        "description": "Tu sú pracovné položky, ktoré ste vytvorili."
+      },
+      "subscribed": {
+        "title": "Žiadne odoberané pracovné položky",
+        "description": "Odobierajte pracovné položky, ktoré vás zaujímajú, a sledujte ich tu."
+      }
+    }
+  },
+  "themes": {
+    "theme_options": {
+      "system_preference": {
+        "label": "Systémové predvoľby"
+      },
+      "light": {
+        "label": "Svetlé"
+      },
+      "dark": {
+        "label": "Tmavé"
+      },
+      "light_contrast": {
+        "label": "Svetlý vysoký kontrast"
+      },
+      "dark_contrast": {
+        "label": "Tmavý vysoký kontrast"
+      },
+      "custom": {
+        "label": "Vlastná téma"
+      }
+    }
+  }
+}

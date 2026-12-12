@@ -13,7 +13,12 @@ import { useUserPermissions } from "@/hooks/store/user";
 import { ProjectIssueQuickActions } from "../../quick-action-dropdowns";
 import { BaseListRoot } from "../base-list-root";
 
-export const ProfileIssuesListLayout = observer(function ProfileIssuesListLayout() {
+type Props = {
+  /** The profile view (assigned, created, subscribed). Read from the route when not given. */
+  viewId?: string;
+};
+
+export const ProfileIssuesListLayout = observer(function ProfileIssuesListLayout({ viewId }: Props) {
   // router
   const { workspaceSlug, profileViewId } = useParams();
   // store
@@ -31,7 +36,7 @@ export const ProfileIssuesListLayout = observer(function ProfileIssuesListLayout
     <BaseListRoot
       QuickActions={ProjectIssueQuickActions}
       canEditPropertiesBasedOnProject={canEditPropertiesBasedOnProject}
-      viewId={profileViewId?.toString()}
+      viewId={viewId ?? profileViewId?.toString()}
     />
   );
 });

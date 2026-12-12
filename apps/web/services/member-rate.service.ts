@@ -22,6 +22,8 @@ export type TMemberHourlyRate = {
 
 export type TMemberHourlyRates = {
   can_edit: boolean;
+  /** A member may hold a rate in each currency at the same time. */
+  multi_currency: boolean;
   /** Members whose rates the current user may read. */
   member_ids: string[];
   /** Newest first for each member. */
