@@ -13,8 +13,11 @@ from plane.db.models import Intake, IntakeIssue, Issue, IssueAssignee, IssueLabe
 
 @pytest.mark.unit
 @pytest.mark.django_db
-@pytest.mark.parametrize("fields, query_count", [("", 3), ("id,inbox,issue_detail", 3), ("id,inbox", 1)])
-def test_intake_list_queries(workspace, create_user, django_assert_num_queries, fields, query_count):
+@pytest.mark.parametrize(
+    "fields, expand, query_count",
+    [("", "", 3), ("id,inbox,issue_detail", "", 3), ("id,inbox", "", 1), ("id,inbox,project", "project", 1)],
+)
+def test_intake_list_queries(workspace, create_user, django_assert_num_queries, fields, expand, query_count):
     project = Project.objects.create(name="Intake Project", identifier="IP", workspace=workspace, intake_view=True)
     ProjectMember.objects.create(project=project, member=create_user, role=20, is_active=True)
     intake = Intake.objects.create(name="Intake", project=project)
@@ -29,17 +32,21 @@ def test_intake_list_queries(workspace, create_user, django_assert_num_queries, 
 
     view = IntakeIssueListCreateAPIEndpoint()
     view.kwargs = {"slug": workspace.slug, "project_id": project.id}
-    view.request = APIRequestFactory().get("/", {"fields": fields})
+    view.request = APIRequestFactory().get("/", {"fields": fields, "expand": expand})
     view.request.user = create_user
     # Exclude the fixed project, intake and guest checks. Count loading and serializing the page.
     items = view.get_queryset()
     with django_assert_num_queries(query_count):
-        rows = IntakeIssueSerializer(items, many=True, fields=view.fields, context={"request": view.request}).data
+        rows = IntakeIssueSerializer(
+            items, many=True, fields=view.fields, expand=view.expand, context={"request": view.request}
+        ).data
 
     assert len(rows) == 2
     assert all(row["inbox"] == str(intake.id) for row in rows)
     if fields:
         assert all(set(row) == set(fields.split(",")) for row in rows)
+    if expand == "project":
+        assert all(row["project"]["identifier"] == project.identifier for row in rows)
     if not fields or "issue_detail" in fields:
         details = {row["issue_detail"]["name"]: row["issue_detail"] for row in rows}
         assert details["Linked"]["state"]["name"] == state.name
