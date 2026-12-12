@@ -162,6 +162,7 @@
   "something_went_wrong": "Ceva nu a funcționat",
   "failed_to_reorder_favorite": "Nu s-a putut reordona favorita",
   "favorite_removed_successfully": "Favorita a fost eliminată cu succes",
+  "favorite_unavailable": "Indisponibil",
   "failed_to_create_favorite": "Nu s-a putut crea favorita",
   "failed_to_rename_favorite": "Nu s-a putut redenumi favorita",
   "project_link_copied_to_clipboard": "Link-ul proiectului a fost copiat în memoria temporară",

@@ -162,6 +162,7 @@
   "something_went_wrong": "Něco se pokazilo",
   "failed_to_reorder_favorite": "Změna pořadí oblíbeného se nezdařila",
   "favorite_removed_successfully": "Oblíbené úspěšně odstraněno",
+  "favorite_unavailable": "Nedostupné",
   "failed_to_create_favorite": "Vytvoření oblíbeného se nezdařilo",
   "failed_to_rename_favorite": "Přejmenování oblíbeného se nezdařilo",
   "project_link_copied_to_clipboard": "Odkaz na projekt zkopírován do schránky",

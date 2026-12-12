@@ -5,6 +5,7 @@
  */
 
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import type { IFavorite } from "@plane/types";
 // components
 import { getPageName } from "@plane/utils";
@@ -24,9 +25,14 @@ import { useAdditionalFavoriteItemDetails } from "@/hooks/use-additional-favorit
 
 export const useFavoriteItemDetails = (workspaceSlug: string, favorite: IFavorite) => {
   const { entity_identifier: favoriteItemId, entity_type: favoriteItemEntityType } = favorite;
-  // entity_data is null when the favorited entity is gone or the user can no longer see it
+  // plane hooks
+  const { t } = useTranslation();
+  // entity_data is null when the favorited entity is gone or the user can no longer see it;
+  // such a favorite may have no stored name either, so give it a label
   const favoriteItemLogoProps = favorite.entity_data?.logo_props;
-  const favoriteItemName = favorite.entity_data?.name || favorite.name;
+  const favoriteItemName = favorite.entity_data
+    ? favorite.entity_data.name || favorite.name
+    : favorite.name || t("favorite_unavailable");
   // store hooks
   const { getViewById } = useProjectView();
   const { getProjectById } = useProject();

@@ -162,6 +162,7 @@
   "something_went_wrong": "Щось пішло не так",
   "failed_to_reorder_favorite": "Не вдалося змінити порядок елементів у вибраному",
   "favorite_removed_successfully": "Вибране успішно видалено",
+  "favorite_unavailable": "Недоступно",
   "failed_to_create_favorite": "Не вдалося створити вибране",
   "failed_to_rename_favorite": "Не вдалося перейменувати вибране",
   "project_link_copied_to_clipboard": "Посилання на проєкт скопійовано до буфера обміну",
