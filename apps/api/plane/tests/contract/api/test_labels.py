@@ -215,3 +215,46 @@ class TestLabelDetailAPIEndpoint:
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not Label.objects.filter(id=create_label.id).exists()
+
+
+@pytest.mark.contract
+class TestLabelParentCycleAPI:
+    """A label's parent must not make the label its own ancestor"""
+
+    def get_label_detail_url(self, workspace_slug, project_id, label_id):
+        return f"/api/v1/workspaces/{workspace_slug}/projects/{project_id}/labels/{label_id}/"
+
+    @pytest.mark.django_db
+    def test_update_label_parent_to_itself_rejected(self, api_key_client, workspace, project, create_label):
+        url = self.get_label_detail_url(workspace.slug, project.id, create_label.id)
+
+        response = api_key_client.patch(url, {"parent": str(create_label.id)}, format="json")
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "parent" in response.data
+        create_label.refresh_from_db()
+        assert create_label.parent is None
+
+    @pytest.mark.django_db
+    def test_update_label_parent_to_descendant_rejected(self, api_key_client, workspace, project, create_label):
+        child = Label.objects.create(name="Child", project=project, workspace=workspace, parent=create_label)
+        grandchild = Label.objects.create(name="Grandchild", project=project, workspace=workspace, parent=child)
+        url = self.get_label_detail_url(workspace.slug, project.id, create_label.id)
+
+        response = api_key_client.patch(url, {"parent": str(grandchild.id)}, format="json")
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "parent" in response.data
+        create_label.refresh_from_db()
+        assert create_label.parent is None
+
+    @pytest.mark.django_db
+    def test_update_label_parent_to_unrelated_label_allowed(self, api_key_client, workspace, project, create_label):
+        other = Label.objects.create(name="Other", project=project, workspace=workspace)
+        url = self.get_label_detail_url(workspace.slug, project.id, create_label.id)
+
+        response = api_key_client.patch(url, {"parent": str(other.id)}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        create_label.refresh_from_db()
+        assert create_label.parent == other

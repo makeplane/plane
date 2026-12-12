@@ -45,6 +45,7 @@ from plane.db.models import (
     ProjectMember,
     EstimatePoint,
 )
+from plane.utils.label import creates_label_cycle
 from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
@@ -398,6 +399,12 @@ class LabelSerializer(BaseSerializer):
 
         if label.exists():
             raise serializers.ValidationError(detail="LABEL_NAME_ALREADY_EXISTS")
+
+        return value
+
+    def validate_parent(self, value):
+        if self.instance and creates_label_cycle(self.instance.pk, value):
+            raise serializers.ValidationError(detail="LABEL_PARENT_CREATES_CYCLE")
 
         return value
 
