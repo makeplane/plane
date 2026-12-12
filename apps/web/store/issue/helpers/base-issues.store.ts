@@ -60,6 +60,8 @@ export interface IBaseIssuesStore {
   groupedIssueIds: TGroupedIssues | TSubGroupedIssues | undefined; // object to store Issue Ids based on group or subgroup
   groupedIssueCount: TGroupedIssueCount; // map of groupId/subgroup and issue count of that particular group/subgroup
   issuePaginationData: TIssuePaginationData; // map of groupId/subgroup and pagination Data of that particular group/subgroup
+  paginationOptions: IssuePaginationOptions | undefined; // options of the last successful load
+  controller: AbortController; // aborts the fetch in flight
 
   //actions
   removeIssue: (workspaceSlug: string, projectId: string, issueId: string) => Promise<void>;
@@ -1155,6 +1157,26 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   }
 
   /**
+   * Prepares the store for a new fetch. A refresh keeps the list on screen until the response replaces it,
+   * so a failed request loses nothing; every other load clears the list first.
+   */
+  clearForFetch(loadType: TLoader, shouldClearPaginationOptions: boolean) {
+    if (loadType !== "refresh") return this.clear(shouldClearPaginationOptions);
+    this.abortPendingRequests();
+  }
+
+  /**
+   * Voids every fetch in flight. Their next page loaders are reset here, so a late response has nothing to touch.
+   */
+  abortPendingRequests() {
+    this.controller.abort();
+    this.controller = new AbortController();
+    runInAction(() => {
+      for (const key in this.loader) if (this.loader[key] === "pagination") this.loader[key] = undefined;
+    });
+  }
+
+  /**
    * Method called to clear out the current store
    */
   clear(shouldClearPaginationOptions = true) {
@@ -1166,8 +1188,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         this.paginationOptions = undefined;
       }
     });
-    this.controller.abort();
-    this.controller = new AbortController();
+    this.abortPendingRequests();
   }
 
   /**
@@ -1211,6 +1232,12 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     // get Issue ID from one of the issue objects
     const issueId = issue?.id ?? issueBeforeUpdate?.id;
     if (!issueId) return;
+
+    // a refresh requested before this change would put the old values back, so cancel it
+    if (this.getIssueLoader() === "refresh") {
+      this.abortPendingRequests();
+      this.setLoader(undefined); // nothing replaces the cancelled refresh
+    }
 
     // Get display filters to check if 'Show sub Work items' is enabled - Do not add Work item to main list if disabled.
     const isShowWorkItemsEnabled = this.issueFilterStore.issueFilters?.displayFilters?.sub_issue ?? false;

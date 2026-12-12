@@ -101,26 +101,28 @@ export class WorkspaceIssues extends BaseIssuesStore implements IWorkspaceIssues
     options: IssuePaginationOptions,
     isExistingPaginationOptions: boolean = false
   ) => {
+    let signal: AbortSignal | undefined;
     try {
       // set loader and clear store
       runInAction(() => {
         this.setLoader(loadType);
       });
-      this.clear(!isExistingPaginationOptions);
+      this.clearForFetch(loadType, !isExistingPaginationOptions);
+      ({ signal } = this.controller);
 
       // get params from pagination options
       const params = this.issueFilterStore?.getFilterParams(options, viewId, undefined, undefined, undefined);
       // call the fetch issues API with the params
       const response = await this.workspaceService.getViewIssues(workspaceSlug, params, {
-        signal: this.controller.signal,
+        signal,
       });
 
       // after fetching issues, call the base method to process the response further
       this.onfetchIssues(response, options, workspaceSlug, undefined, undefined, !isExistingPaginationOptions);
       return response;
     } catch (error) {
-      // set loader to undefined if errored out
-      this.setLoader(undefined);
+      // an aborted fetch was superseded, and whatever superseded it owns the loader
+      if (!signal?.aborted) this.setLoader(undefined);
       throw error;
     }
   };
@@ -139,6 +141,9 @@ export class WorkspaceIssues extends BaseIssuesStore implements IWorkspaceIssues
     const cursorObject = this.getPaginationData(groupId, subGroupId);
     // if there are no pagination options and the next page results do not exist the return
     if (!this.paginationOptions || (cursorObject && !cursorObject?.nextPageResults)) return;
+    // a refresh is about to reset the cursors
+    if (this.getIssueLoader() === "refresh") return;
+    const { signal } = this.controller;
     try {
       // set Loader
       this.setLoader("pagination", groupId, subGroupId);
@@ -155,11 +160,12 @@ export class WorkspaceIssues extends BaseIssuesStore implements IWorkspaceIssues
       const response = await this.workspaceService.getViewIssues(workspaceSlug, params);
 
       // after the next page of issues are fetched, call the base method to process the response
+      if (signal.aborted) return;
       this.onfetchNexIssues(response, groupId, subGroupId);
       return response;
     } catch (error) {
       // set Loader as undefined if errored out
-      this.setLoader(undefined, groupId, subGroupId);
+      if (!signal.aborted) this.setLoader(undefined, groupId, subGroupId);
       throw error;
     }
   };

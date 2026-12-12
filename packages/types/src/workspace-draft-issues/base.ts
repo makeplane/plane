@@ -61,6 +61,7 @@ export type TWorkspaceDraftIssueLoader =
   | "empty-state"
   | "mutation"
   | "pagination"
+  | "refresh"
   | "loaded"
   | "create"
   | "update"
