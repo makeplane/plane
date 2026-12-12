@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 # Python imports
+import hashlib
 import os
 from functools import wraps
 
@@ -41,6 +42,25 @@ class AuthenticationThrottle(SimpleRateThrottle):
             )
         except AuthenticationException as e:
             return Response(e.get_error_dict(), status=status.HTTP_429_TOO_MANY_REQUESTS)
+
+
+class AuthenticationEmailThrottle(AuthenticationThrottle):
+    """Per-email budget for the email-check endpoints, so rotating source IPs
+    does not allow unlimited probing of one address."""
+
+    rate = os.environ.get("AUTHENTICATION_EMAIL_RATE_LIMIT", "5/minute")
+    scope = "authentication_email"
+
+    def get_cache_key(self, request, view):
+        email = str(request.data.get("email") or "").strip().lower()
+        if not email:
+            return None
+        try:
+            ident = hashlib.sha256(email.encode()).hexdigest()
+        except UnicodeEncodeError:
+            # Lone surrogates cannot be encoded; the view's email validation rejects the value
+            return None
+        return self.cache_format % {"scope": self.scope, "ident": ident}
 
 
 def authentication_throttle_allows(request):
