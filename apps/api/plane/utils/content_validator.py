@@ -92,6 +92,8 @@ ATTRIBUTES = {
         "start",
         "type",
         "xmlns",
+        # text direction of a block (ltr / rtl / auto)
+        "dir",
         # common editor data-* attributes seen in stored HTML
         # (wildcards like data-* are NOT supported by nh3; we add known keys
         # here and dynamically include all data-* seen in the input below)
