@@ -27,14 +27,16 @@ def project(db, workspace, create_user):
 @pytest.fixture
 def notifications(db, workspace, project, create_user):
     """
-    One unread notification each for an assigned, a subscribed and an unrelated work item.
-    The user also subscribes to the assigned one, which "subscribed" alone leaves out.
+    One unread notification each for an assigned, a subscribed, a created and an unrelated
+    work item. The user also subscribes to the assigned one, which "subscribed" alone leaves out.
     """
     author = UserFactory()
     issues = {
         kind: Issue.objects.create(name=f"{kind} item", workspace=workspace, project=project)
-        for kind in ("assigned", "subscribed", "other")
+        for kind in ("assigned", "subscribed", "created", "other")
     }
+    # BaseModel.save() takes created_by from the request user, so set it afterwards
+    Issue.objects.filter(pk=issues["created"].pk).update(created_by=create_user)
     IssueAssignee.objects.create(issue=issues["assigned"], assignee=create_user, project=project, workspace=workspace)
     for kind in ("assigned", "subscribed"):
         IssueSubscriber.objects.create(issue=issues[kind], subscriber=create_user, project=project, workspace=workspace)
@@ -65,11 +67,13 @@ def _read(notifications):
         ("assigned", {"assigned"}),
         ("subscribed", {"subscribed"}),
         ("assigned,subscribed", {"assigned", "subscribed"}),
-        ("assigned,created,subscribed", {"assigned", "subscribed"}),
+        ("created", {"created"}),
+        ("assigned,created", {"assigned", "created"}),
+        ("assigned,created,subscribed", {"assigned", "created", "subscribed"}),
         (["assigned", "subscribed"], {"assigned", "subscribed"}),
         # older name of "subscribed"
         ("watching", {"subscribed"}),
-        (None, {"assigned", "subscribed", "other"}),
+        (None, {"assigned", "subscribed", "created", "other"}),
     ],
 )
 def test_mark_all_read_follows_the_type_filter(session_client, workspace, notifications, type_filter, expected):
@@ -93,6 +97,7 @@ def test_mark_all_read_follows_the_type_filter(session_client, workspace, notifi
         # the list used to keep the assigned item here: it compared IssueAssignee.pk with the work item id
         ("subscribed", {"subscribed"}),
         ("assigned,subscribed", {"assigned", "subscribed"}),
+        ("created", {"created"}),
     ],
 )
 def test_list_and_mark_all_read_apply_the_same_type_filter(
@@ -142,14 +147,20 @@ def test_subscribed_leaves_out_work_items_the_user_created(session_client, works
 def test_guest_selecting_created_marks_nothing(api_client, workspace, project, notifications):
     guest = UserFactory()
     WorkspaceMember.objects.create(workspace=workspace, member=guest, role=5)
-    Notification.objects.filter(pk__in=[n.pk for n in notifications.values()]).update(receiver=guest)
-    api_client.force_authenticate(user=guest)
-
-    response = api_client.post(
-        f"/api/workspaces/{workspace.slug}/users/notifications/mark-all-read/",
-        {"type": "assigned,created"},
-        format="json",
+    IssueAssignee.objects.create(
+        issue_id=notifications["assigned"].entity_identifier, assignee=guest, project=project, workspace=workspace
     )
+    ids = [n.pk for n in notifications.values()]
+    Notification.objects.filter(pk__in=ids).update(receiver=guest)
+    api_client.force_authenticate(user=guest)
+    url = f"/api/workspaces/{workspace.slug}/users/notifications/mark-all-read/"
+
+    # control: "assigned" alone marks the guest's assigned notification
+    api_client.post(url, {"type": "assigned"}, format="json")
+    assert _read(notifications) == {"assigned"}
+    Notification.objects.filter(pk__in=ids).update(read_at=None)
+
+    response = api_client.post(url, {"type": "assigned,created"}, format="json")
 
     assert response.status_code == status.HTTP_200_OK
     assert _read(notifications) == set()
