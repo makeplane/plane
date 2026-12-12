@@ -134,19 +134,19 @@ export class ProjectPageStore implements IProjectPageStore {
   }
 
   /**
-   * @description get the current project page ids based on the pageType
+   * @description Share the active tab's rows between the two selectors while they are observed.
    * @param {TPageNavigationTabs} pageType
    */
-  getCurrentProjectPageIdsByTab = computedFn((pageType: TPageNavigationTabs) => {
+  private getCurrentProjectPagesByTab = computedFn((pageType: TPageNavigationTabs) => {
     const { projectId } = this.store.router;
     if (!projectId) return undefined;
-    // helps to filter pages based on the pageType
-    let pagesByType = filterPagesByPageType(pageType, Object.values(this?.data || {}));
-    pagesByType = pagesByType.filter((p) => p.project_ids?.includes(projectId));
+    return filterPagesByPageType(pageType, Object.values(this.data)).filter((page) =>
+      page.project_ids?.includes(projectId)
+    );
+  });
 
-    const pages = (pagesByType.map((page) => page.id) as string[]) || undefined;
-
-    return pages ?? undefined;
+  getCurrentProjectPageIdsByTab = computedFn((pageType: TPageNavigationTabs) => {
+    return this.getCurrentProjectPagesByTab(pageType)?.map((page) => page.id) as string[] | undefined;
   });
 
   /**
@@ -164,22 +164,16 @@ export class ProjectPageStore implements IProjectPageStore {
    * @param {TPageNavigationTabs} pageType
    */
   getCurrentProjectFilteredPageIdsByTab = computedFn((pageType: TPageNavigationTabs) => {
-    const { projectId } = this.store.router;
-    if (!projectId) return undefined;
+    const pagesByType = this.getCurrentProjectPagesByTab(pageType);
+    if (!pagesByType) return undefined;
 
-    // helps to filter pages based on the pageType
-    const pagesByType = filterPagesByPageType(pageType, Object.values(this?.data || {}));
+    const search = this.filters.searchQuery.toLowerCase();
     let filteredPages = pagesByType.filter(
-      (p) =>
-        p.project_ids?.includes(projectId) &&
-        getPageName(p.name).toLowerCase().includes(this.filters.searchQuery.toLowerCase()) &&
-        shouldFilterPage(p, this.filters.filters)
+      (p) => getPageName(p.name).toLowerCase().includes(search) && shouldFilterPage(p, this.filters.filters)
     );
     filteredPages = orderPages(filteredPages, this.filters.sortKey, this.filters.sortBy);
 
-    const pages = (filteredPages.map((page) => page.id) as string[]) || undefined;
-
-    return pages ?? undefined;
+    return filteredPages.map((page) => page.id) as string[];
   });
 
   /**
