@@ -36,6 +36,8 @@ export class TitleSyncExtension implements Extension {
   // Maps document names to their observers and update managers
   private titleObservers: Map<string, (events: Y.YEvent<any>[]) => void> = new Map();
   private titleUpdateManagers: Map<string, TitleUpdateManager> = new Map();
+  // Documents whose last unload was rejected because the title was not saved yet
+  private unloadBlockedByTitle: Set<string> = new Set();
   // Store minimal data needed for each document's title observer (prevents closure memory leaks)
   private titleObserverData: Map<
     string,
@@ -85,7 +87,7 @@ export class TitleSyncExtension implements Extension {
     instance: Hocuspocus;
   }) {
     // Create a title update manager for this document
-    const updateManager = new TitleUpdateManager(documentName);
+    const updateManager = new TitleUpdateManager(documentName, undefined, this.retryUnload.bind(this, documentName));
 
     // Store the manager
     this.titleUpdateManagers.set(documentName, updateManager);
@@ -153,11 +155,31 @@ export class TitleSyncExtension implements Extension {
   async beforeUnloadDocument({ documentName }: { documentName: string }) {
     const updateManager = this.titleUpdateManagers.get(documentName);
     if (updateManager) {
-      // Force immediate save and wait for it to complete
-      await updateManager.forceSave();
+      this.unloadBlockedByTitle.delete(documentName);
+      try {
+        // Force immediate save and wait for it to complete
+        await updateManager.forceSave();
+      } catch (error) {
+        // The background retry unloads the document once the title is stored
+        this.unloadBlockedByTitle.add(documentName);
+        throw error;
+      }
       // Clean up the manager
       this.titleUpdateManagers.delete(documentName);
     }
+  }
+
+  /**
+   * Unload a document with no connections once a title save that blocked its unload succeeds
+   */
+  private retryUnload(documentName: string) {
+    if (!this.unloadBlockedByTitle.delete(documentName)) return;
+    const instance = this.titleObserverData.get(documentName)?.instance;
+    const document = instance?.documents.get(documentName);
+    if (!instance || !document || document.getConnectionsCount() > 0) return;
+    instance.unloadDocument(document).catch((error: unknown) => {
+      logger.error("Failed to unload document after title save", new AppError(error, { context: { documentName } }));
+    });
   }
 
   /**
@@ -180,6 +202,7 @@ export class TitleSyncExtension implements Extension {
 
     // Clean up the observer data map to prevent memory leak
     this.titleObserverData.delete(documentName);
+    this.unloadBlockedByTitle.delete(documentName);
 
     // Ensure manager is cleaned up if beforeUnloadDocument somehow didn't run
     if (this.titleUpdateManagers.has(documentName)) {

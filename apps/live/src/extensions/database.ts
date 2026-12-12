@@ -95,6 +95,9 @@ const storeDocument = async ({
 
     // Check error types
     const isContentTooLarge = appError.statusCode === 413;
+    // Django ERROR_CODES: PAGE_LOCKED = 4701, PAGE_ARCHIVED = 4702
+    const isPageLocked = appError.statusCode === 400 && appError.errorCode === 4701;
+    const isPageArchived = appError.statusCode === 400 && appError.errorCode === 4702;
 
     // Determine if we should disconnect and unload
     const shouldDisconnect = isContentTooLarge;
@@ -106,6 +109,12 @@ const storeDocument = async ({
     if (isContentTooLarge) {
       errorMessage = "Document is too large to save. Please reduce the content size.";
       errorCode = "content_too_large";
+    } else if (isPageLocked) {
+      errorMessage = "This page is locked and cannot be edited.";
+      errorCode = "page_locked";
+    } else if (isPageArchived) {
+      errorMessage = "This page is archived and cannot be edited.";
+      errorCode = "page_archived";
     } else {
       errorMessage = "Unable to save the page. Please try again.";
     }
