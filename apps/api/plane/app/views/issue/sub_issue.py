@@ -36,6 +36,7 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.timezone_converter import user_timezone_converter
 from collections import defaultdict
 from plane.utils.host import base_host
+from plane.utils.issue_hierarchy import ancestor_ids
 from plane.utils.order_queryset import order_issue_queryset
 
 
@@ -259,6 +260,15 @@ class SubIssuesEndpoint(BaseAPIView):
         sub_issues = Issue.issue_objects.filter(
             id__in=sub_issue_ids, workspace__slug=slug, project_id=project_id
         )
+
+        # A work item cannot become a sub-work item of itself or of its own descendant.
+        # Walk the new parent's ancestors once, then check every selected work item against them.
+        parent_chain = ancestor_ids(parent_issue.id)
+        if any(str(sub_issue.id) in parent_chain for sub_issue in sub_issues):
+            return Response(
+                {"error": "Parent cannot be the work item itself or one of its sub-work items"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         for sub_issue in sub_issues:
             sub_issue.parent = parent_issue
