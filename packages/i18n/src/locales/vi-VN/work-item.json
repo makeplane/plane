@@ -123,7 +123,7 @@
       "blocked_by": {
         "error": {
           "title": "Thay đổi trạng thái bị chặn",
-          "message": "Mục công việc này đang bị chặn bởi {blockers}. Hoàn thành các mục công việc đang chặn trước khi chuyển sang Đang thực hiện."
+          "message": "Mục công việc này đang bị chặn bởi {blockers}. Hoàn thành hoặc hủy các mục đang chặn trước khi bắt đầu hoặc kết thúc."
         }
       }
     },
@@ -368,7 +368,18 @@
       "no_downvotes": "Chưa có phiếu chống nào"
     },
     "spend_auto": "Tính từ thời gian đã ghi: {amount}",
-    "spend_uncovered": "Chưa tính: {hours} giờ đã ghi không có đơn giá theo giờ bằng loại tiền này"
+    "spend_uncovered": "Chưa tính: {hours} giờ đã ghi không có đơn giá theo giờ bằng loại tiền này",
+    "blocked": {
+      "by": "Bị chặn bởi",
+      "blocking": "Đang chặn",
+      "hidden": "một mục công việc bạn không thể mở",
+      "errors": {
+        "title": "Chưa thêm quan hệ",
+        "self": "Một mục công việc không thể tự chặn chính nó.",
+        "loop": "Việc này sẽ tạo vòng lặp các mục công việc chờ lẫn nhau.",
+        "conflict": "Hai mục công việc này đã có quan hệ khác. Hãy xóa quan hệ đó trước."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

@@ -123,7 +123,7 @@
       "blocked_by": {
         "error": {
           "title": "Changement d'état bloqué",
-          "message": "Ce work item est bloqué par {blockers}. Terminez les work items bloquants avant de le passer en cours."
+          "message": "Ce work item est bloqué par {blockers}. Terminez ou annulez les work items bloquants avant de le commencer ou de le terminer."
         }
       }
     },
@@ -368,7 +368,18 @@
       "no_downvotes": "Pas encore de vote contre"
     },
     "spend_auto": "Calculé à partir du temps saisi : {amount}",
-    "spend_uncovered": "Non inclus : {hours} h de temps saisi sans taux horaire dans cette devise"
+    "spend_uncovered": "Non inclus : {hours} h de temps saisi sans taux horaire dans cette devise",
+    "blocked": {
+      "by": "Bloqué par",
+      "blocking": "Bloque",
+      "hidden": "un work item que vous ne pouvez pas ouvrir",
+      "errors": {
+        "title": "Relation non ajoutée",
+        "self": "Un work item ne peut pas se bloquer lui-même.",
+        "loop": "Cela créerait une boucle de work items qui s'attendent les uns les autres.",
+        "conflict": "Ces work items ont déjà une autre relation. Supprimez-la d'abord."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

@@ -123,7 +123,7 @@
       "blocked_by": {
         "error": {
           "title": "Durum değişikliği engellendi",
-          "message": "Bu iş öğesi şu nedenle engellendi: {blockers}. Devam ediyor durumuna taşımadan önce engelleyen iş öğelerini tamamlayın."
+          "message": "Bu iş öğesi şu nedenle engellendi: {blockers}. Başlamadan veya bitirmeden önce engelleyen iş öğelerini tamamlayın ya da iptal edin."
         }
       }
     },
@@ -368,7 +368,18 @@
       "no_downvotes": "Henüz olumsuz oy yok"
     },
     "spend_auto": "Kaydedilen süreden hesaplandı: {amount}",
-    "spend_uncovered": "Dahil edilmedi: bu para biriminde saatlik ücreti olmayan {hours} saatlik kayıtlı süre"
+    "spend_uncovered": "Dahil edilmedi: bu para biriminde saatlik ücreti olmayan {hours} saatlik kayıtlı süre",
+    "blocked": {
+      "by": "Engelleyen",
+      "blocking": "Engellediği",
+      "hidden": "açamadığınız bir iş öğesi",
+      "errors": {
+        "title": "İlişki eklenmedi",
+        "self": "Bir iş öğesi kendisini engelleyemez.",
+        "loop": "Bu, birbirini bekleyen iş öğelerinden oluşan bir döngü yaratır.",
+        "conflict": "Bu iş öğeleri arasında zaten başka bir ilişki var. Önce onu kaldırın."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

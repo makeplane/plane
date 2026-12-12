@@ -5,18 +5,22 @@
 """Contract tests for the "a blocked work item cannot be started" rule.
 
 Plane models "blocked by" as an ``IssueRelation`` row where ``issue`` is the
-blocker and ``related_issue`` is the blocked work item. The API refuses to move a
+waiting work item and ``related_issue`` is its blocker. The API refuses to move a
 work item into a ``started`` state while any of its blockers has not reached the
 ``completed`` group, and the rejection is enforced on every path that changes a
 state (the web app's single issue PATCH - used by the state picker, the board and
 list drag & drop, the spreadsheet and the bulk operations - and the external API).
 
-Every other destination group stays unrestricted.
+A cancelled blocker releases the item too, and entering a ``completed`` state is
+refused like entering a ``started`` one. Relations are created through the
+relations endpoint here, so the direction under test is the one the app stores.
 """
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 
+from plane.billing.models import FeatureFlag
 from plane.db.models import (
     Issue,
     IssueRelation,
@@ -27,9 +31,7 @@ from plane.db.models import (
 )
 from plane.utils.error_codes import ERROR_CODES
 
-ISSUE_URL = (
-    "/api/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/"
-)
+ISSUE_URL = "/api/workspaces/{slug}/projects/{project_id}/issues/{issue_id}/"
 
 
 def _make_issue(name, project, workspace, author):
@@ -65,9 +67,7 @@ def project(db, workspace, create_user):
         workspace=workspace,
         created_by=create_user,
     )
-    ProjectMember.objects.create(
-        project=project, member=create_user, workspace=workspace, role=20
-    )
+    ProjectMember.objects.create(project=project, member=create_user, workspace=workspace, role=20)
     # Every real Plane project ships with states, and ``Issue.save`` copies the
     # default one onto the issue. The blocking guard reads ``issue__state``, so a
     # stateless project would make every blocker look resolved.
@@ -103,17 +103,24 @@ def blocked_issue(db, project, workspace, create_user):
     return _make_issue("Blocked work item", project, workspace, create_user)
 
 
-@pytest.fixture
-def blocker_issue(db, blocked_issue, project, workspace, create_user):
-    """The unresolved blocker: ``issue`` is the blocker, ``related_issue`` is blocked."""
-    blocker = _make_issue("Blocker work item", project, workspace, create_user)
-    IssueRelation.objects.create(
-        issue=blocker,
-        related_issue=blocked_issue,
-        project_id=blocker.project_id,
-        workspace_id=blocker.workspace_id,
-        relation_type="blocked_by",
+def _relations_url(workspace, project, issue):
+    return _issue_url(workspace, project, issue) + "issue-relation/"
+
+
+def _add_relation(client, workspace, project, issue, relation_type, others):
+    return client.post(
+        _relations_url(workspace, project, issue),
+        {"relation_type": relation_type, "issues": [str(other.id) for other in others]},
+        format="json",
     )
+
+
+@pytest.fixture
+def blocker_issue(db, session_client, blocked_issue, project, workspace, create_user):
+    """The unresolved blocker, attached the way the app attaches it: "blocked by"."""
+    blocker = _make_issue("Blocker work item", project, workspace, create_user)
+    response = _add_relation(session_client, workspace, project, blocked_issue, "blocked_by", [blocker])
+    assert response.status_code == status.HTTP_201_CREATED, response.data
     return blocker
 
 
@@ -148,9 +155,9 @@ class TestBlockedIssueCannotBeStarted:
         assert response.status_code == status.HTTP_400_BAD_REQUEST, (
             f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
         )
-        assert ERROR_CODES["ISSUE_BLOCKED_BY_UNRESOLVED"] in [
-            int(code) for code in response.data["error_code"]
-        ], f"Missing blocking error code: {response.data!r}"
+        assert ERROR_CODES["ISSUE_BLOCKED_BY_UNRESOLVED"] in [int(code) for code in response.data["error_code"]], (
+            f"Missing blocking error code: {response.data!r}"
+        )
         assert blocker_issue.name in response.data["state_id"][0], (
             f"Error message does not name the blocker: {response.data!r}"
         )
@@ -186,33 +193,83 @@ class TestBlockedIssueCannotBeStarted:
         assert str(blocked_issue.state_id) == str(started_state.id)
 
     @pytest.mark.django_db
-    def test_every_other_group_stays_allowed_for_a_blocked_issue(
-        self,
-        session_client,
-        workspace,
-        project,
-        blocked_issue,
-        blocker_issue,
-        started_state,
-        backlog_state,
-        done_state,
+    def test_move_to_completed_rejected_with_unresolved_blocker(
+        self, session_client, workspace, project, blocked_issue, blocker_issue, done_state
     ):
-        """Only ``started`` is gated: backlog and completed moves still persist."""
+        url = _issue_url(workspace, project, blocked_issue)
+        response = session_client.patch(url, {"state_id": str(done_state.id)}, format="json")
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST, getattr(response, "data", None)
+
+    @pytest.mark.django_db
+    def test_cancelling_and_backlog_stay_free(
+        self, session_client, workspace, project, blocked_issue, blocker_issue, backlog_state
+    ):
+        cancelled = _make_state("Cancelled", StateGroup.CANCELLED, project, workspace)
         url = _issue_url(workspace, project, blocked_issue)
 
-        response = session_client.patch(url, {"state_id": str(backlog_state.id)}, format="json")
-        assert response.status_code == status.HTTP_204_NO_CONTENT, (
-            f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
-        )
-        blocked_issue.refresh_from_db()
-        assert str(blocked_issue.state_id) == str(backlog_state.id)
+        for state in (cancelled, backlog_state):
+            response = session_client.patch(url, {"state_id": str(state.id)}, format="json")
+            assert response.status_code == status.HTTP_204_NO_CONTENT, getattr(response, "data", None)
 
-        response = session_client.patch(url, {"state_id": str(done_state.id)}, format="json")
-        assert response.status_code == status.HTTP_204_NO_CONTENT, (
-            f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
-        )
-        blocked_issue.refresh_from_db()
-        assert str(blocked_issue.state_id) == str(done_state.id)
+    @pytest.mark.django_db
+    def test_the_blocker_itself_can_be_started(
+        self, session_client, workspace, project, blocked_issue, blocker_issue, started_state
+    ):
+        url = _issue_url(workspace, project, blocker_issue)
+        response = session_client.patch(url, {"state_id": str(started_state.id)}, format="json")
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT, getattr(response, "data", None)
+
+    @pytest.mark.django_db
+    def test_cancelled_blocker_releases_the_item(
+        self, session_client, workspace, project, blocked_issue, blocker_issue, started_state
+    ):
+        blocker_issue.state = _make_state("Cancelled", StateGroup.CANCELLED, project, workspace)
+        blocker_issue.save()
+
+        url = _issue_url(workspace, project, blocked_issue)
+        response = session_client.patch(url, {"state_id": str(started_state.id)}, format="json")
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT, getattr(response, "data", None)
+
+    @pytest.mark.django_db
+    def test_deleted_blocker_releases_the_item(
+        self, session_client, workspace, project, blocked_issue, blocker_issue, started_state
+    ):
+        Issue.objects.filter(pk=blocker_issue.pk).update(deleted_at=timezone.now())
+
+        url = _issue_url(workspace, project, blocked_issue)
+        response = session_client.patch(url, {"state_id": str(started_state.id)}, format="json")
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT, getattr(response, "data", None)
+
+    @pytest.mark.django_db
+    def test_an_item_already_started_can_move_between_started_states(
+        self, session_client, workspace, project, unblocked_issue, started_state, create_user
+    ):
+        review = _make_state("In Review", StateGroup.STARTED, project, workspace)
+        unblocked_issue.state = started_state
+        unblocked_issue.save()
+        late_blocker = _make_issue("Late blocker", project, workspace, create_user)
+        _add_relation(session_client, workspace, project, unblocked_issue, "blocked_by", [late_blocker])
+
+        url = _issue_url(workspace, project, unblocked_issue)
+        response = session_client.patch(url, {"state_id": str(review.id)}, format="json")
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT, getattr(response, "data", None)
+
+    @pytest.mark.django_db
+    def test_no_lock_when_the_plan_does_not_include_blocking(
+        self, session_client, workspace, project, blocked_issue, blocker_issue, started_state
+    ):
+        # An active catalogue row with no plan grant is "not in this plan".
+        FeatureFlag.objects.create(code="task_blocking", name="Task blocking", is_active=True)
+
+        url = _issue_url(workspace, project, blocked_issue)
+        response = session_client.patch(url, {"state_id": str(started_state.id)}, format="json")
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT, getattr(response, "data", None)
 
     @pytest.mark.django_db
     def test_issue_without_blockers_can_be_started(
@@ -239,7 +296,7 @@ class TestBlockedIssueCannotBeStarted:
         started_state,
     ):
         """Deleting the relation removes the gate, exactly as the UI does."""
-        IssueRelation.objects.filter(issue=blocker_issue, related_issue=blocked_issue).delete()
+        IssueRelation.objects.filter(issue=blocked_issue, related_issue=blocker_issue).delete()
 
         url = _issue_url(workspace, project, blocked_issue)
         response = session_client.patch(url, {"state_id": str(started_state.id)}, format="json")
@@ -269,8 +326,8 @@ class TestUnresolvedBlockerLookup:
 
         other_blocker = _make_issue("Second blocker", project, workspace, create_user)
         IssueRelation.objects.create(
-            issue=other_blocker,
-            related_issue=blocked_issue,
+            issue=blocked_issue,
+            related_issue=other_blocker,
             project_id=other_blocker.project_id,
             workspace_id=other_blocker.workspace_id,
             relation_type="blocked_by",

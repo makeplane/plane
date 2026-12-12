@@ -102,6 +102,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
     displayProperties,
     isReadOnly,
     className,
+    activeLayout,
     isEpic = false,
     overflowBudgetPx,
     isRowDragging = false,
@@ -690,8 +691,9 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   }
 
   // progress ring: a rating for tasks only, shown while the progress flag is open to the workspace.
-  // Read-only here; the rating itself is set in the work item detail sidebar.
-  if (progressAllowed === true && !issue.parent_id) {
+  // Read-only here; the rating itself is set in the work item detail sidebar. A board card shows
+  // the ring beside its identifier instead (kanban/card-signals).
+  if (activeLayout !== "Kanban" && progressAllowed === true && !issue.parent_id) {
     const progress = issue.progress ?? 0;
     const progressLabel = t("issue.progress.label");
     entries.push({

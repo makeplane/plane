@@ -12,10 +12,30 @@ import type { TIssueRelationIdMap, TIssueRelationMap, TIssueRelation, TIssue, TI
 // components
 import type { TRelationObject } from "@/components/issues/issue-detail-widgets/relations";
 import { REVERSE_RELATIONS } from "@plane/constants";
+import { i18nInstance } from "@plane/i18n";
+import { setToast } from "@plane/blocks/toast";
+import { refreshBlockedWorkItems } from "@/components/issues/work-item-blockers/use-work-item-blockers";
 // services
 import { IssueRelationService } from "@/services/issue";
 // types
 import type { IIssueDetail } from "./root.store";
+// Mirrors ERROR_CODES["ISSUE_BLOCKING_*"] in the API.
+const RELATION_REFUSALS: Record<number, string> = {
+  4105: "issue.blocked.errors.self",
+  4106: "issue.blocked.errors.loop",
+  4107: "issue.blocked.errors.conflict",
+};
+
+const notifyRelationRefused = (error: unknown) => {
+  const { error: serverMessage, error_code: code } = (error ?? {}) as { error?: string; error_code?: number };
+  const key = code ? RELATION_REFUSALS[code] : undefined;
+  setToast({
+    type: "error",
+    title: i18nInstance.t("issue.blocked.errors.title"),
+    message: key ? i18nInstance.t(key) : (serverMessage ?? i18nInstance.t("issue.blocked.errors.title")),
+  });
+};
+
 export interface IIssueRelationStoreActions {
   // actions
   fetchRelations: (workspaceSlug: string, projectId: string, issueId: string) => Promise<TIssueRelation>;
@@ -137,10 +157,17 @@ export class IssueRelationStore implements IIssueRelationStore {
     relationType: TIssueRelationTypes,
     issues: string[]
   ) => {
-    const response = await this.issueRelationService.createIssueRelations(workspaceSlug, projectId, issueId, {
-      relation_type: relationType,
-      issues,
-    });
+    let response: TIssue[];
+    try {
+      response = await this.issueRelationService.createIssueRelations(workspaceSlug, projectId, issueId, {
+        relation_type: relationType,
+        issues,
+      });
+    } catch (error) {
+      notifyRelationRefused(error);
+      return [];
+    }
+    refreshBlockedWorkItems(workspaceSlug);
 
     const reverseRelatedType = REVERSE_RELATIONS[relationType];
 
@@ -206,6 +233,7 @@ export class IssueRelationStore implements IIssueRelationStore {
         relation_type: relationType,
         issues: [relatedIssueId],
       });
+      refreshBlockedWorkItems(workspaceSlug);
     } catch (e) {
       // Revert back store changes if API fails
       runInAction(() => {
@@ -249,13 +277,14 @@ export class IssueRelationStore implements IIssueRelationStore {
       // While removing one relation, reverse of the relation should also be removed
       const reverseRelatedType = REVERSE_RELATIONS[relationType];
       const relatedIndex = this.relationMap[related_issue]?.[reverseRelatedType]?.findIndex(
-        (_issueId) => _issueId === related_issue
+        (_issueId) => _issueId === issueId
       );
-      if (relationIndex >= 0)
+      if (relatedIndex >= 0)
         runInAction(() => {
           this.relationMap[related_issue]?.[reverseRelatedType]?.splice(relatedIndex, 1);
         });
 
+      refreshBlockedWorkItems(workspaceSlug);
       // fetching activity
       this.rootIssueDetailStore.activity.fetchActivities(workspaceSlug, projectId, issueId);
     } catch (error) {

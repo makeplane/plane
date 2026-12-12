@@ -38,6 +38,7 @@ import { IssueDetailMetaRow } from "./detail-meta-row";
 import { IssueActivity } from "./issue-activity";
 import { IssueParentDetail } from "./parent";
 import { WorkItemHigherAncestors } from "@/components/issues/work-item-path/higher-ancestors";
+import { WorkItemBlockedBy } from "@/components/issues/work-item-blockers/blocked-by";
 import { IssueReaction } from "./reactions";
 import type { TIssueOperations } from "./root";
 // services init
@@ -143,6 +144,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             }
           />
 
+          <WorkItemBlockedBy issueId={issueId} />
           <IssueTitleInput
             workspaceSlug={workspaceSlug}
             projectId={issue.project_id}

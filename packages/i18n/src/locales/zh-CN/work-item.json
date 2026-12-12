@@ -123,7 +123,7 @@
       "blocked_by": {
         "error": {
           "title": "状态更改已被阻止",
-          "message": "此工作项已被 {blockers} 阻止。请先完成阻止它的工作项，再将其移至进行中。"
+          "message": "此工作项已被 {blockers} 阻止。开始或完成前，请先完成或取消阻止它的工作项。"
         }
       }
     },
@@ -368,7 +368,18 @@
       "no_downvotes": "暂无反对票"
     },
     "spend_auto": "根据已记录时间计算：{amount}",
-    "spend_uncovered": "未计入：{hours} 小时的已记录时间没有此货币的时薪"
+    "spend_uncovered": "未计入：{hours} 小时的已记录时间没有此货币的时薪",
+    "blocked": {
+      "by": "被阻止于",
+      "blocking": "阻止",
+      "hidden": "你无法打开的工作项",
+      "errors": {
+        "title": "未添加关联",
+        "self": "工作项不能阻止自身。",
+        "loop": "这会形成工作项相互等待的循环。",
+        "conflict": "这两个工作项已有其他关联，请先移除。"
+      }
+    }
   },
   "sub_work_item": {
     "update": {

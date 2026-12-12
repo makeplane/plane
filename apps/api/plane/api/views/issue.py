@@ -94,6 +94,7 @@ from .base import BaseAPIView
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
+from plane.utils.issue_blocking import blocking_relation_rejection
 from plane.billing.services.entitlements import task_blocking_rejection
 from plane.bgtasks.webhook_task import model_activity
 from plane.app.permissions import ROLE
@@ -2761,6 +2762,10 @@ class IssueRelationListCreateAPIEndpoint(BaseAPIView):
                 pk__in=issues,
             ).values_list("id", flat=True)
         )
+
+        rejection = blocking_relation_rejection(issue_id, issues, relation_type)
+        if rejection is not None:
+            return Response(rejection, status=status.HTTP_400_BAD_REQUEST)
 
         IssueRelation.objects.bulk_create(
             [

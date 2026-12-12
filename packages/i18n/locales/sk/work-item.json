@@ -123,7 +123,7 @@
       "blocked_by": {
         "error": {
           "title": "Zmena stavu je zablokovaná",
-          "message": "Táto pracovná položka je zablokovaná: {blockers}. Pred presunutím do stavu Prebieha dokončite blokujúce pracovné položky."
+          "message": "Táto pracovná položka je zablokovaná: {blockers}. Pred začatím alebo dokončením dokončite alebo zrušte blokujúce pracovné položky."
         }
       }
     },
@@ -368,7 +368,18 @@
       "no_downvotes": "Zatiaľ žiadne hlasy dole"
     },
     "spend_auto": "Vypočítané z vykázaného času: {amount}",
-    "spend_uncovered": "Nezahrnuté: {hours} h vykázaného času bez hodinovej sadzby v tejto mene"
+    "spend_uncovered": "Nezahrnuté: {hours} h vykázaného času bez hodinovej sadzby v tejto mene",
+    "blocked": {
+      "by": "Zablokované položkou",
+      "blocking": "Blokuje",
+      "hidden": "pracovná položka, ktorú nemôžete otvoriť",
+      "errors": {
+        "title": "Väzba nebola pridaná",
+        "self": "Pracovná položka nemôže blokovať samu seba.",
+        "loop": "Vznikla by slučka pracovných položiek, ktoré na seba čakajú.",
+        "conflict": "Tieto pracovné položky už majú inú väzbu. Najprv ju odstráňte."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

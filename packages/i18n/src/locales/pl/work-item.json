@@ -123,7 +123,7 @@
       "blocked_by": {
         "error": {
           "title": "Zmiana stanu zablokowana",
-          "message": "Ten element pracy jest zablokowany przez: {blockers}. Ukończ blokujące elementy pracy, zanim przeniesiesz go do stanu W trakcie."
+          "message": "Ten element pracy jest zablokowany przez: {blockers}. Ukończ lub anuluj blokujące elementy pracy, zanim go rozpoczniesz lub zakończysz."
         }
       }
     },
@@ -368,7 +368,18 @@
       "no_downvotes": "Brak głosów przeciw"
     },
     "spend_auto": "Obliczono z zarejestrowanego czasu: {amount}",
-    "spend_uncovered": "Nieuwzględnione: {hours} godz. zarejestrowanego czasu bez stawki godzinowej w tej walucie"
+    "spend_uncovered": "Nieuwzględnione: {hours} godz. zarejestrowanego czasu bez stawki godzinowej w tej walucie",
+    "blocked": {
+      "by": "Zablokowany przez",
+      "blocking": "Blokuje",
+      "hidden": "element pracy, którego nie możesz otworzyć",
+      "errors": {
+        "title": "Nie dodano relacji",
+        "self": "Element pracy nie może blokować samego siebie.",
+        "loop": "Powstałaby pętla elementów pracy czekających na siebie nawzajem.",
+        "conflict": "Te elementy pracy mają już inną relację. Najpierw ją usuń."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

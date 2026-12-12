@@ -123,7 +123,7 @@
       "blocked_by": {
         "error": {
           "title": "Perubahan status diblokir",
-          "message": "Item kerja ini diblokir oleh {blockers}. Selesaikan item kerja yang memblokir sebelum memindahkannya ke Sedang dikerjakan."
+          "message": "Item kerja ini diblokir oleh {blockers}. Selesaikan atau batalkan item kerja yang memblokir sebelum memulai atau menyelesaikannya."
         }
       }
     },
@@ -368,7 +368,18 @@
       "no_downvotes": "Belum ada suara turun"
     },
     "spend_auto": "Dihitung dari waktu yang dicatat: {amount}",
-    "spend_uncovered": "Tidak termasuk: {hours} jam waktu tercatat tanpa tarif per jam dalam mata uang ini"
+    "spend_uncovered": "Tidak termasuk: {hours} jam waktu tercatat tanpa tarif per jam dalam mata uang ini",
+    "blocked": {
+      "by": "Diblokir oleh",
+      "blocking": "Memblokir",
+      "hidden": "item kerja yang tidak dapat Anda buka",
+      "errors": {
+        "title": "Relasi tidak ditambahkan",
+        "self": "Item kerja tidak dapat memblokir dirinya sendiri.",
+        "loop": "Ini akan membuat putaran item kerja yang saling menunggu.",
+        "conflict": "Item kerja ini sudah memiliki relasi lain. Hapus dulu relasi tersebut."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

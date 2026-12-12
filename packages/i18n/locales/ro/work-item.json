@@ -123,7 +123,7 @@
       "blocked_by": {
         "error": {
           "title": "Schimbarea stării este blocată",
-          "message": "Acest element de lucru este blocat de {blockers}. Finalizați elementele de lucru care îl blochează înainte de a-l muta în În lucru."
+          "message": "Acest element de lucru este blocat de {blockers}. Finalizați sau anulați elementele care îl blochează înainte de a-l începe sau încheia."
         }
       }
     },
@@ -368,7 +368,18 @@
       "no_downvotes": "Încă nu există voturi negative"
     },
     "spend_auto": "Calculat din timpul înregistrat: {amount}",
-    "spend_uncovered": "Neinclus: {hours} h de timp înregistrat fără tarif orar în această monedă"
+    "spend_uncovered": "Neinclus: {hours} h de timp înregistrat fără tarif orar în această monedă",
+    "blocked": {
+      "by": "Blocat de",
+      "blocking": "Blochează",
+      "hidden": "un element de lucru pe care nu îl puteți deschide",
+      "errors": {
+        "title": "Relația nu a fost adăugată",
+        "self": "Un element de lucru nu se poate bloca singur.",
+        "loop": "Aceasta ar crea o buclă de elemente de lucru care se așteaptă reciproc.",
+        "conflict": "Aceste elemente de lucru au deja altă relație. Eliminați-o mai întâi."
+      }
+    }
   },
   "sub_work_item": {
     "update": {

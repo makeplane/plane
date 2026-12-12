@@ -33,6 +33,7 @@ import { DescriptionOverflow } from "../issue-detail/description-overflow";
 import { IssueDetailMetaRow } from "../issue-detail/detail-meta-row";
 import { IssueParentDetail } from "../issue-detail/parent";
 import { WorkItemHigherAncestors } from "@/components/issues/work-item-path/higher-ancestors";
+import { WorkItemBlockedBy } from "@/components/issues/work-item-blockers/blocked-by";
 import { IssueReaction } from "../issue-detail/reactions";
 import { IssueTitleInput } from "../title-input";
 // services init
@@ -127,6 +128,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         }
       />
 
+      <WorkItemBlockedBy issueId={issueId} />
       <IssueTitleInput
         workspaceSlug={workspaceSlug}
         projectId={issue.project_id}

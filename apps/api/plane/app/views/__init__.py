@@ -155,6 +155,7 @@ from .issue.label import LabelViewSet, BulkCreateIssueLabelsEndpoint
 from .issue.link import IssueLinkViewSet
 
 from .issue.relation import IssueRelationViewSet
+from .issue.blocked import BlockedWorkItemsEndpoint
 
 from .issue.reaction import IssueReactionViewSet
 

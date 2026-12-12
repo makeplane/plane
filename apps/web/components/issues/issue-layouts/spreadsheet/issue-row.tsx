@@ -24,6 +24,7 @@ import { MultipleSelectEntityAction } from "@/components/core/multiple-select";
 import RenderIfVisible from "@/components/core/render-if-visible-HOC";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 import { WorkItemTimerBadge } from "@/components/time-tracking/work-item-timer-badge";
+import { WorkItemBlockedMark } from "@/components/issues/work-item-blockers/blocked-mark";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
@@ -367,6 +368,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
                   </div>
                 </div>
                 <WorkItemTimerBadge issueId={issueDetail.id} className="mr-2" />
+                <WorkItemBlockedMark issueId={issueDetail.id} className="mr-2" />
               </div>
             </div>
           </Row>
