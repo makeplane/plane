@@ -10,6 +10,21 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PdfExportService as TPdfExportService } from "@/services/pdf-export/pdf-export.service";
 
 const mocks = vi.hoisted(() => ({ fetchPublicImage: vi.fn() }));
+// Buffers starting with this marker "re-encode" to a 12 MiB result, so the 30 MiB budget can be tested cheaply.
+const FAKE_IMAGE = Buffer.from("FAKE-IMAGE");
+vi.mock("sharp", async (importOriginal) => {
+  const actual = (await importOriginal()) as { default: (...args: unknown[]) => unknown };
+  const wrapped = (input: unknown, ...rest: unknown[]) => {
+    if (Buffer.isBuffer(input) && input.subarray(0, FAKE_IMAGE.length).equals(FAKE_IMAGE)) {
+      const chain: Record<string, unknown> = {};
+      for (const name of ["rotate", "flatten", "resize", "jpeg"]) chain[name] = () => chain;
+      chain.toBuffer = async () => Buffer.alloc(12 * 1024 * 1024);
+      return chain;
+    }
+    return actual.default(input, ...rest);
+  };
+  return { default: wrapped };
+});
 vi.mock("@/env", () => ({ env: { API_BASE_URL: "http://api.test" } }));
 vi.mock("@/lib/public-image-fetch", () => ({ fetchPublicImage: mocks.fetchPublicImage }));
 
@@ -76,5 +91,55 @@ describe("PdfExportService images", () => {
     );
 
     expect(resolved).toEqual({});
+  });
+
+  it("processes at most 50 images per export", async () => {
+    mocks.fetchPublicImage.mockResolvedValue(await png());
+    const urls = Array.from({ length: 80 }, (_, i) => `https://images.example.com/${i}.png`);
+
+    const resolved = await withService((service) => service.processImages({} as never, "ws", undefined, urls, "req-1"));
+
+    expect(mocks.fetchPublicImage).toHaveBeenCalledTimes(50);
+    expect(Object.keys(resolved)).toHaveLength(50);
+  });
+
+  it("refuses an uploaded asset larger than 10 MB", async () => {
+    // a valid image followed by padding, so only the size limit can refuse it
+    const oversized = Buffer.concat([await png(), Buffer.alloc(11 * 1024 * 1024)]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(oversized))
+    );
+    const pageService = { resolveImageAssetUrl: vi.fn(async () => "http://storage.internal:9000/presigned") };
+
+    const resolved = await withService((service) =>
+      service.processImages(pageService as never, "ws", "project-1", [ASSET_ID], "req-1")
+    );
+
+    expect(resolved).toEqual({});
+  });
+
+  it("stops adding images once the total exceeds 30 MiB", async () => {
+    mocks.fetchPublicImage.mockResolvedValue(FAKE_IMAGE);
+    const urls = Array.from({ length: 3 }, (_, i) => `https://images.example.com/${i}.png`);
+
+    const resolved = await withService((service) => service.processImages({} as never, "ws", undefined, urls, "req-1"));
+
+    // 12 + 12 MiB fit, the third would reach 36 MiB
+    expect(Object.keys(resolved)).toHaveLength(2);
+  });
+
+  it("bounds the asset URL lookups by the image deadline", async () => {
+    vi.useFakeTimers();
+    try {
+      const pageService = { resolveImageAssetUrl: vi.fn(() => new Promise<string>(() => {})) };
+      const pending = withService((service) =>
+        service.processImages(pageService as never, "ws", "project-1", [ASSET_ID], "req-1")
+      );
+      await vi.advanceTimersByTimeAsync(31_000);
+      await expect(pending).resolves.toEqual({});
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
