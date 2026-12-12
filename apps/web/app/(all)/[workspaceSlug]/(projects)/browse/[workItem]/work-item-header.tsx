@@ -14,6 +14,7 @@ import { Header } from "@plane/blocks/layout";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { IssueDetailQuickActions } from "@/components/issues/issue-detail/issue-detail-quick-actions";
+import { useWorkItemAncestors } from "@/components/issues/work-item-path/use-work-item-ancestors";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
@@ -35,12 +36,14 @@ export const WorkItemDetailsHeader = observer(function WorkItemDetailsHeader() {
   const projectId = issueDetails ? issueDetails?.project_id : undefined;
   const projectCrumb = useProjectCrumbProps(workspaceSlug?.toString(), projectId?.toString());
   const projectDetails = projectId ? getProjectById(projectId?.toString()) : undefined;
+  const ancestors = useWorkItemAncestors(workspaceSlug?.toString(), issueId?.toString());
 
   if (!workspaceSlug || !projectId || !issueId) return null;
   return (
     <Header>
       <Header.LeftItem>
-        <Breadcrumbs isLoading={loader === "init-loader"}>
+        {/* a path with parents is long, so it folds into a menu earlier */}
+        <Breadcrumbs isLoading={loader === "init-loader"} collapseBreakpoint={ancestors.length ? 1024 : 640}>
           <CommonProjectBreadcrumbs
             workspaceSlug={workspaceSlug?.toString()}
             projectId={projectId?.toString()}
@@ -55,6 +58,14 @@ export const WorkItemDetailsHeader = observer(function WorkItemDetailsHeader() {
               />
             }
           />
+          {ancestors.map((ancestor) => (
+            <Breadcrumbs.Item
+              key={ancestor.id}
+              label={`${ancestor.label} ${ancestor.name}`}
+              href={ancestor.href}
+              component={<BreadcrumbLink label={ancestor.label} href={ancestor.href} />}
+            />
+          ))}
           <Breadcrumbs.Item
             component={
               <BreadcrumbLink

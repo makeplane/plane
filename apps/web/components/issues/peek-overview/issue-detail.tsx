@@ -32,6 +32,7 @@ import type { TIssueOperations } from "../issue-detail";
 import { DescriptionOverflow } from "../issue-detail/description-overflow";
 import { IssueDetailMetaRow } from "../issue-detail/detail-meta-row";
 import { IssueParentDetail } from "../issue-detail/parent";
+import { WorkItemHigherAncestors } from "@/components/issues/work-item-path/higher-ancestors";
 import { IssueReaction } from "../issue-detail/reactions";
 import { IssueTitleInput } from "../title-input";
 // services init
@@ -105,9 +106,10 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         issueId={issueId}
         disabled={disabled || isArchived}
         leading={
-          <div className="flex min-h-6 min-w-0 items-center gap-1.5 text-body-xs-medium">
+          <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-1.5 text-body-xs-medium">
             {issue.parent_id && (
               <>
+                <WorkItemHigherAncestors workspaceSlug={workspaceSlug} issueId={issueId} />
                 <IssueParentDetail
                   workspaceSlug={workspaceSlug}
                   projectId={issue.project_id}

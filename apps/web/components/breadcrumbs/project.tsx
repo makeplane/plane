@@ -70,6 +70,7 @@ export const ProjectBreadcrumb = observer(function ProjectBreadcrumb(props: TPro
           }}
           label={currentProjectDetails.name}
           icon={<Logo logo={currentProjectDetails.logo_props} size={14} />}
+          href={`/${workspaceSlug}/projects/${currentProjectDetails.id}/issues/`}
           handleOnClick={() => {
             if (handleOnClick) handleOnClick();
             else router.push(`/${workspaceSlug}/projects/${currentProjectDetails.id}/issues/`);

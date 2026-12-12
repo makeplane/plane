@@ -17,6 +17,7 @@ import type { IIssueDetail } from "./root.store";
 export interface IIssueStoreActions {
   // actions
   fetchIssue: (workspaceSlug: string, projectId: string, issueId: string) => Promise<TIssue>;
+  fetchAncestor: (workspaceSlug: string, projectId: string, issueId: string) => Promise<void>;
   updateIssue: (workspaceSlug: string, projectId: string, issueId: string, data: Partial<TIssue>) => Promise<void>;
   removeIssue: (workspaceSlug: string, projectId: string, issueId: string) => Promise<void>;
   archiveIssue: (workspaceSlug: string, projectId: string, issueId: string) => Promise<void>;
@@ -139,6 +140,12 @@ export class IssueStore implements IIssueStore {
     this.rootIssueDetailStore.rootIssueStore.rootStore.state.fetchProjectStates(workspaceSlug, projectId);
 
     return issue;
+  };
+
+  /** Loads a parent higher up the path, keeping only the work item itself. */
+  fetchAncestor = async (workspaceSlug: string, projectId: string, issueId: string) => {
+    const issue = await this.issueService.retrieve(workspaceSlug, projectId, issueId);
+    if (issue) this.rootIssueDetailStore.rootIssueStore.issues.addIssue([issue]);
   };
 
   addIssueToStore = (issue: TIssue) => {

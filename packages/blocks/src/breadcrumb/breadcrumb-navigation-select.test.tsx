@@ -309,3 +309,27 @@ describe("BreadcrumbNavigationSelect", () => {
     expect(popup().queryByRole("option")).toBeNull();
   });
 });
+
+describe("BreadcrumbNavigationSelect with a link and a click handler", () => {
+  afterEach(cleanup);
+
+  it("is a real link that still navigates in the app on a plain click", async () => {
+    const user = userEvent.setup();
+    const { handleOnClick } = renderCrumb({ href: "/acme/projects/1/issues/" });
+
+    const link = screen.getByRole("link", { name: "Plane" });
+    expect(link.getAttribute("href")).toBe("/acme/projects/1/issues/");
+    await user.click(link);
+    expect(handleOnClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a modified click to the browser", async () => {
+    const user = userEvent.setup();
+    const { handleOnClick } = renderCrumb({ href: "/acme/projects/1/issues/" });
+
+    await user.keyboard("{Control>}");
+    await user.click(screen.getByRole("link", { name: "Plane" }));
+    await user.keyboard("{/Control}");
+    expect(handleOnClick).not.toHaveBeenCalled();
+  });
+});
