@@ -5,6 +5,8 @@
 # Third party imports
 from rest_framework import serializers
 
+from plane.utils.date_range import validate_range
+
 # Module imports
 from .base import BaseSerializer
 from plane.db.models import (
@@ -72,6 +74,7 @@ class ModuleCreateSerializer(BaseSerializer):
             and data.get("start_date", None) > data.get("target_date", None)
         ):
             raise serializers.ValidationError("Start date cannot exceed target date")
+        validate_range(data, self.instance, "start_date", "target_date")
 
         if data.get("members", []):
             data["members"] = ProjectMember.objects.filter(
