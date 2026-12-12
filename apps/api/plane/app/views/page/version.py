@@ -47,7 +47,7 @@ class PageVersionEndpoint(BaseAPIView):
             page__project_pages__project_id=project_id,
             page__project_pages__deleted_at__isnull=True,
             page_id=page_id,
-        )
+        ).defer("description_html", "description_json", "description_binary", "description_stripped", "sub_pages_data")
         # Serialize the page versions
         serializer = PageVersionSerializer(page_versions, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
