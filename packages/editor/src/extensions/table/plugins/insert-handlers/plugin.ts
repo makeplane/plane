@@ -13,6 +13,9 @@ import { createColumnInsertButton, createRowInsertButton, findAllTables } from "
 
 const TABLE_INSERT_PLUGIN_KEY = new PluginKey("table-insert");
 
+const isTableGuardedByView = (tableElement: HTMLElement): boolean =>
+  tableElement.parentElement?.classList.contains("table-wrapper") ?? false;
+
 export const TableInsertPlugin = (editor: Editor): Plugin => {
   const tableMap = new Map<HTMLElement, TableInfo>();
 
@@ -43,15 +46,33 @@ export const TableInsertPlugin = (editor: Editor): Plugin => {
     tableMap.set(tableElement, tableInfo);
   };
 
+  let isViewDestroyed = false;
+  let initTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+  const canSyncTableDOM = (): boolean =>
+    !isViewDestroyed &&
+    !editor.isDestroyed &&
+    !editor.view?.isDestroyed &&
+    (editor as Editor & { isEditorContentInitialized?: boolean }).isEditorContentInitialized !== false;
+
   const cleanupTable = (tableElement: HTMLElement) => {
     const tableInfo = tableMap.get(tableElement);
-    tableInfo?.columnButtonElement?.remove();
-    tableInfo?.rowButtonElement?.remove();
-    tableInfo?.dragMarkerContainerElement?.remove();
+    // Avoid mutating a live table element inside view.dom if TableView is no longer wrapping it;
+    // unguarded childList mutations on <table> trigger ProseMirror DOMObserver / Android Enter loops.
+    const isLiveInView = editor.view?.dom?.contains(tableElement) ?? false;
+    if (!isLiveInView || isTableGuardedByView(tableElement)) {
+      tableInfo?.columnButtonElement?.remove();
+      tableInfo?.rowButtonElement?.remove();
+      tableInfo?.dragMarkerContainerElement?.remove();
+    }
     tableMap.delete(tableElement);
   };
 
   const updateAllTables = () => {
+    if (!canSyncTableDOM()) {
+      return;
+    }
+
     if (!editor.isEditable) {
       // Clean up all tables if editor is not editable
       tableMap.forEach((_, tableElement) => {
@@ -70,9 +91,9 @@ export const TableInsertPlugin = (editor: Editor): Plugin => {
       }
     });
 
-    // Add buttons to new tables
+    // Add buttons to new tables only when TableView is actively guarding mutations on <table>
     currentTables.forEach((tableInfo) => {
-      if (!tableMap.has(tableInfo.tableElement)) {
+      if (!tableMap.has(tableInfo.tableElement) && isTableGuardedByView(tableInfo.tableElement)) {
         setupTable(tableInfo);
       }
     });
@@ -82,7 +103,13 @@ export const TableInsertPlugin = (editor: Editor): Plugin => {
     key: TABLE_INSERT_PLUGIN_KEY,
 
     view() {
-      setTimeout(updateAllTables, 0);
+      isViewDestroyed = false;
+      if (canSyncTableDOM()) {
+        initTimeoutId = setTimeout(() => {
+          initTimeoutId = null;
+          updateAllTables();
+        }, 0);
+      }
 
       return {
         update(view, prevState) {
@@ -92,6 +119,11 @@ export const TableInsertPlugin = (editor: Editor): Plugin => {
           }
         },
         destroy() {
+          isViewDestroyed = true;
+          if (initTimeoutId !== null) {
+            clearTimeout(initTimeoutId);
+            initTimeoutId = null;
+          }
           // Clean up all tables
           tableMap.forEach((_, tableElement) => {
             cleanupTable(tableElement);
