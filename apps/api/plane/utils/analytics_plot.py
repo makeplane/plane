@@ -3,7 +3,7 @@
 # See the LICENSE file for details.
 
 # Python imports
-from datetime import timedelta
+from datetime import datetime, timedelta
 from itertools import groupby
 
 # Django import
@@ -37,6 +37,8 @@ VALID_ANALYTICS_FIELDS = [
     "completed_at",
 ]
 
+DATE_ANALYTICS_FIELDS = ("created_at", "start_date", "target_date", "completed_at")
+
 VALID_YAXIS = ["issue_count", "estimate"]
 
 
@@ -54,11 +56,19 @@ def extract_axis(queryset, x_axis):
     if x_axis not in VALID_ANALYTICS_FIELDS:
         raise ValueError(f"Invalid x_axis value: {x_axis}")
     # Format the dimension when the axis is in date
-    if x_axis in ["created_at", "start_date", "target_date", "completed_at"]:
+    if x_axis in DATE_ANALYTICS_FIELDS:
         queryset = annotate_with_monthly_dimension(queryset, x_axis, "dimension")
         return queryset, "dimension"
     else:
         return queryset.annotate(dimension=F(x_axis)), "dimension"
+
+
+def _monthly_bucket_sort_key(item):
+    try:
+        return datetime.strptime(item[0], "%Y-%m")
+    except ValueError:
+        # Undated values such as "-" belong after the dated buckets.
+        return datetime.max
 
 
 def sort_data(data, temp_axis):
@@ -66,8 +76,9 @@ def sort_data(data, temp_axis):
     if temp_axis == "priority":
         order = ["low", "medium", "high", "urgent", "none"]
         return {key: data[key] for key in order if key in data}
-    else:
-        return dict(sorted(data.items(), key=lambda x: (x[0] == "none", x[0])))
+    if temp_axis in DATE_ANALYTICS_FIELDS:
+        return dict(sorted(data.items(), key=_monthly_bucket_sort_key))
+    return dict(sorted(data.items(), key=lambda x: (x[0] == "none", x[0])))
 
 
 def build_graph_plot(queryset, x_axis, y_axis, segment=None):
@@ -86,7 +97,7 @@ def build_graph_plot(queryset, x_axis, y_axis, segment=None):
         queryset = queryset.exclude(dimension__isnull=True)
 
     #
-    if segment in ["created_at", "start_date", "target_date", "completed_at"]:
+    if segment in DATE_ANALYTICS_FIELDS:
         queryset = annotate_with_monthly_dimension(queryset, segment, "segmented")
         segment = "segmented"
 
