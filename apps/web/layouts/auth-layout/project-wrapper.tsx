@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { GANTT_TIMELINE_TYPE } from "@plane/types";
@@ -51,6 +51,7 @@ export const ProjectAuthWrapper = observer(function ProjectAuthWrapper(props: IP
   const [isJoiningProject, setIsJoiningProject] = useState(false);
   // store hooks
   const { fetchUserProjectInfo, allowPermissions, getProjectRoleByWorkspaceSlugAndProjectId } = useUserPermissions();
+  const { mutate } = useSWRConfig();
   const { fetchProjectDetails } = useProject();
   const { joinProject } = useUserPermissions();
   const { fetchAllCycles } = useCycle();
@@ -137,9 +138,14 @@ export const ProjectAuthWrapper = observer(function ProjectAuthWrapper(props: IP
   });
 
   // handle join project
-  const handleJoinProject = () => {
+  const handleJoinProject = async () => {
     setIsJoiningProject(true);
-    joinProject(workspaceSlug, projectId).finally(() => setIsJoiningProject(false));
+    try {
+      await joinProject(workspaceSlug, projectId);
+      await mutate(PROJECT_DETAILS(workspaceSlug, projectId));
+    } finally {
+      setIsJoiningProject(false);
+    }
   };
 
   const isProjectLoading = (isParentLoading || isProjectDetailsLoading) && !projectDetailsError;
