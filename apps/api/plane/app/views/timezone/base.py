@@ -186,12 +186,8 @@ class TimezoneEndpoint(APIView):
                 tz = pytz.timezone(tz_identifier)
                 current_offset = now.astimezone(tz).strftime("%z")
 
-                # converting and formatting UTC offset to GMT offset
-                current_utc_offset = now.astimezone(tz).utcoffset()
-                total_seconds = int(current_utc_offset.total_seconds())
-                hours_offset = total_seconds // 3600
-                minutes_offset = abs(total_seconds % 3600) // 60
-                offset = f"{'+' if hours_offset >= 0 else '-'}{abs(hours_offset):02}:{minutes_offset:02}"
+                # "+HHMM" -> "+HH:MM"; reusing %z keeps the sign right for zones like -09:30
+                offset = f"{current_offset[:3]}:{current_offset[3:5]}"
 
                 timezone_value = {
                     "offset": int(current_offset),
