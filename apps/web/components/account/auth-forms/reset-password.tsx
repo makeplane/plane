@@ -90,13 +90,11 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
   );
 
   useEffect(() => {
-    const errorCode = error_code ?? (isValidResetLink ? undefined : EAuthenticationErrorCodes.INVALID_PASSWORD_TOKEN);
-    if (errorCode) {
-      const errorhandler = authErrorHandler(errorCode.toString() as EAuthenticationErrorCodes);
-      if (errorhandler) {
-        setErrorInfo(errorhandler);
-      }
-    }
+    // an unknown or empty error_code must not hide the invalid-link error
+    const errorhandler =
+      (error_code ? authErrorHandler(error_code as EAuthenticationErrorCodes) : undefined) ??
+      (isValidResetLink ? undefined : authErrorHandler(EAuthenticationErrorCodes.INVALID_PASSWORD_TOKEN));
+    if (errorhandler) setErrorInfo(errorhandler);
   }, [error_code, isValidResetLink]);
 
   const password = resetFormData?.password ?? "";
