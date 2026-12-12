@@ -502,9 +502,8 @@ class CycleViewSet(BaseViewSet):
         # TODO: Soft delete the cycle break the onetoone relationship with cycle issue
         cycle.delete()
 
-        # Delete the user favorite cycle
+        # Delete every member's favorite of the cycle
         UserFavorite.objects.filter(
-            user=request.user,
             entity_type="cycle",
             entity_identifier=pk,
             project_id=project_id,
