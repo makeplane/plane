@@ -112,12 +112,31 @@ function restoreData() {
     echo ""
 }
 
-# if docker-compose is installed
-if command -v docker-compose &> /dev/null
-then
-    COMPOSE_CMD="docker-compose"
-else
-    COMPOSE_CMD="docker compose"
-fi
+function resolve_compose_cmd() {
+    # Prefer the Docker Compose v2 plugin (`docker compose`) over standalone
+    # `docker-compose`, since Linux distros often have legacy docker-compose v1
+    # alongside modern Docker Engine.
+    if command -v docker &> /dev/null && docker compose version &> /dev/null; then
+        COMPOSE_CMD="docker compose"
+        return 0
+    fi
+
+    # Accept standalone `docker-compose` only when it is Compose v2+.
+    if command -v docker-compose &> /dev/null; then
+        local compose_version
+        compose_version=$(docker-compose version --short 2>/dev/null || docker-compose version 2>/dev/null || true)
+        if [[ "$compose_version" =~ (^|[^0-9.])v?([2-9]|[1-9][0-9]+)\. ]]; then
+            COMPOSE_CMD="docker-compose"
+            return 0
+        fi
+        echo "Error: Legacy docker-compose v1 (${compose_version:-unknown}) is not supported. Please install Docker Compose v2 (docker-compose-plugin) so 'docker compose' is available." >&2
+        exit 1
+    fi
+
+    echo "Error: Docker Compose v2 is required ('docker compose' not found). Please install Docker Compose v2 (docker-compose-plugin)." >&2
+    exit 1
+}
+
+resolve_compose_cmd
 
 restoreData "$@"
