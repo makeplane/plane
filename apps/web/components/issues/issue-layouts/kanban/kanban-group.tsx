@@ -46,6 +46,7 @@ import { GroupDragOverlay } from "../group-drag-overlay";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { KanbanQuickAddIssueButton, QuickAddIssueRoot } from "../quick-add";
 import { KanbanIssueBlocksList } from "./blocks-list";
+import { getKanbanDropDestination } from "./drop";
 
 interface IKanbanGroup {
   groupId: string;
@@ -126,6 +127,12 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
   const { workflowDisabledSource, isWorkflowDropDisabled, handleWorkFlowState, getIsWorkflowWorkItemCreationDisabled } =
     useWorkFlowFDragNDrop(group_by, sub_group_by);
 
+  const isSubGroup = !!sub_group_id && sub_group_id !== "null";
+
+  const issueIds = isSubGroup
+    ? (groupedIssueIds as TSubGroupedIssues)?.[groupId]?.[sub_group_id]
+    : (groupedIssueIds as TGroupedIssues)?.[groupId];
+
   // Enable Kanban Columns as Drop Targets
   useEffect(() => {
     const element = columnRef.current;
@@ -162,21 +169,22 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
 
           if (!source || !destination) return;
 
-          if ((isWorkflowDropDisabled || isDropDisabled) && dropErrorMessage) {
-            setToast({
-              type: "warning",
-              title: t("common.warning"),
-              message: dropErrorMessage,
-            });
+          if (isWorkflowDropDisabled || isDropDisabled) {
+            if (dropErrorMessage)
+              setToast({
+                type: "warning",
+                title: t("common.warning"),
+                message: dropErrorMessage,
+              });
             return;
           }
 
-          handleOnDrop(source, destination);
+          const target = getKanbanDropDestination(source, destination, issueIds ?? [], orderBy);
+          if (!target) return;
 
-          highlightIssueOnDrop(
-            getIssueBlockId(source.id, destination?.groupId, destination?.subGroupId),
-            orderBy !== "sort_order"
-          );
+          handleOnDrop(source, target);
+
+          highlightIssueOnDrop(getIssueBlockId(source.id, target.groupId, target.subGroupId), orderBy !== "sort_order");
         },
       }),
       autoScrollForElements({
@@ -186,6 +194,7 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
     // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
   }, [
     columnRef,
+    issueIds,
     groupId,
     sub_group_id,
     setIsDraggingOverColumn,
@@ -248,12 +257,6 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
     return preloadedData;
   };
 
-  const isSubGroup = !!sub_group_id && sub_group_id !== "null";
-
-  const issueIds = isSubGroup
-    ? ((groupedIssueIds as TSubGroupedIssues)?.[groupId]?.[sub_group_id] ?? [])
-    : ((groupedIssueIds as TGroupedIssues)?.[groupId] ?? []);
-
   const groupIssueCount = getGroupIssueCount(groupId, sub_group_id, false) ?? 0;
 
   const nextPageResults = getPaginationData(groupId, sub_group_id)?.nextPageResults;
@@ -270,7 +273,7 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
     </div>
   );
 
-  const shouldLoadMore = nextPageResults === undefined ? issueIds?.length < groupIssueCount : !!nextPageResults;
+  const shouldLoadMore = nextPageResults === undefined ? (issueIds?.length ?? 0) < groupIssueCount : !!nextPageResults;
   const canOverlayBeVisible = isWorkflowDropDisabled || orderBy !== "sort_order" || isDropDisabled;
   const shouldOverlayBeVisible = isDraggingOverColumn && canOverlayBeVisible;
   const canDragIssuesInCurrentGrouping =
@@ -283,7 +286,6 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
       id={`${groupId}__${sub_group_id}`}
       className={cn(
         "relative h-full min-h-[120px] transition-all",
-        { "pt-2": !sub_group_by },
         { "rounded-sm bg-layer-1": isDraggingOverColumn },
         { "vertical-scrollbar scrollbar-md": !sub_group_by && !shouldOverlayBeVisible }
       )}
