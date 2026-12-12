@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Type
 from openpyxl import Workbook
 
 # Module imports
-from plane.utils.csv_utils import sanitize_csv_row
+from plane.utils.csv_utils import sanitize_csv_row, sanitize_xlsx_row
 
 
 class BaseFormatter:
@@ -175,7 +175,7 @@ class XLSXFormatter(BaseFormatter):
         wb = Workbook()
         sh = wb.active
         for row in data:
-            sh.append(sanitize_csv_row(row))
+            sh.append(sanitize_xlsx_row(row))
         out = io.BytesIO()
         wb.save(out)
         out.seek(0)
