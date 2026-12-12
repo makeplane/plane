@@ -89,16 +89,14 @@ def extract_mentions_as_subscribers(project_id, issue_id, mentions):
     bulk_mention_subscribers = []
 
     for mention_id in mentions:
+        preference = UserNotificationPreference.objects.filter(user_id=mention_id).first()
         # If the particular mention has not already been subscribed to the issue, he must be sent the mentioned notification # noqa: E501
         if (
             not IssueSubscriber.objects.filter(
                 issue_id=issue_id, subscriber_id=mention_id, project_id=project_id
             ).exists()
-            and not IssueAssignee.objects.filter(
-                project_id=project_id, issue_id=issue_id, assignee_id=mention_id
-            ).exists()
-            and not Issue.objects.filter(project_id=project_id, pk=issue_id, created_by_id=mention_id).exists()
             and ProjectMember.objects.filter(project_id=project_id, member_id=mention_id, is_active=True).exists()
+            and (preference is None or preference.auto_subscribe_mention)
             and not issue_hidden_from_guest_user(mention_id, project_id, issue_id)
         ):
             project = Project.objects.get(pk=project_id)
@@ -190,6 +188,28 @@ def create_mention_notification(project, notification_comment, issue, actor_id, 
     )
 
 
+AUTO_SUBSCRIBE_MAPPER = {
+    "issue.activity.created": "auto_subscribe_create",
+    "intake.activity.created": "auto_subscribe_create",
+    "comment.activity.created": "auto_subscribe_comment",
+    "comment.activity.updated": "auto_subscribe_comment",
+    "comment.activity.deleted": "auto_subscribe_comment",
+}
+
+
+def actor_auto_subscribes(actor_id, type, activities):
+    preference = UserNotificationPreference.objects.filter(user_id=actor_id).first()
+    # no preference row subscribe as before
+    if preference is None:
+        return True
+    # unassigning yourself is also an edit, which must not undo the unsubscribe-on-unassign
+    if preference.auto_unsubscribe_unassign and any(
+        activity.get("field") == "assignees" and activity.get("old_identifier") == actor_id for activity in activities
+    ):
+        return False
+    return getattr(preference, AUTO_SUBSCRIBE_MAPPER.get(type, "auto_subscribe_edit"))
+
+
 @shared_task
 def notifications(
     type,
@@ -241,12 +261,10 @@ def notifications(
             removed_mention = get_removed_mentions(requested_instance=requested_data, current_instance=current_instance)
 
             comment_mentions = []
-            all_comment_mentions = []
 
-            # Get New Subscribers from the mentions of the newer instance
-            requested_mentions = extract_mentions(issue_instance=requested_data)
+            # only newly mentioned users, so an unsubscribe sticks while the mention stays in the text
             mention_subscribers = extract_mentions_as_subscribers(
-                project_id=project_id, issue_id=issue_id, mentions=requested_mentions
+                project_id=project_id, issue_id=issue_id, mentions=new_mentions
             )
 
             for issue_activity in issue_activities_created:
@@ -255,8 +273,6 @@ def notifications(
                 issue_comment_old_value = issue_activity.get("old_value")
                 if issue_comment is not None:
                     # TODO: Maybe save the comment mentions, so that in future, we can filter out the issues based on comment mentions as well.
-
-                    all_comment_mentions = all_comment_mentions + extract_comment_mentions(issue_comment_new_value)
 
                     new_comment_mentions = get_new_comment_mentions(
                         old_value=issue_comment_old_value,
@@ -268,7 +284,7 @@ def notifications(
                     ]
 
             comment_mention_subscribers = extract_mentions_as_subscribers(
-                project_id=project_id, issue_id=issue_id, mentions=all_comment_mentions
+                project_id=project_id, issue_id=issue_id, mentions=comment_mentions
             )
             """
             We will not send subscription activity notification to the below mentioned user sets
@@ -292,7 +308,7 @@ def notifications(
 
             issue = Issue.objects.filter(pk=issue_id).first()
 
-            if subscriber:
+            if subscriber and actor_auto_subscribes(actor_id, type, issue_activities_created):
                 # add the user to issue subscriber
                 try:
                     _ = IssueSubscriber.objects.get_or_create(
