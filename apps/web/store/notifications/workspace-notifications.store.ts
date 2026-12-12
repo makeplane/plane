@@ -379,6 +379,10 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
         archived: queryParams.archived,
         read: queryParams.read,
       };
+      // Mark only the notifications in view, which the server's filters select. Others in the
+      // store, such as ones still snoozed, stay unread, as they do on the server.
+      const workspaceId = this.store.workspaceRoot.getWorkspaceBySlug(workspaceSlug)?.id;
+      const notificationIds = (workspaceId && this.notificationIdsByWorkspaceId(workspaceId)) || [];
       await workspaceNotificationService.markAllNotificationsAsRead(workspaceSlug, params);
       runInAction(() => {
         update(
@@ -388,8 +392,8 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
             : "mention_unread_notifications_count",
           () => 0
         );
-        Object.values(this.notifications).forEach((notification) =>
-          notification.mutateNotification({
+        notificationIds.forEach((notificationId) =>
+          this.notifications[notificationId]?.mutateNotification({
             read_at: new Date().toUTCString(),
           })
         );
