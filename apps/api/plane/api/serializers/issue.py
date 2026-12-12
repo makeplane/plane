@@ -333,6 +333,8 @@ class IssueSerializer(BaseSerializer):
                     many=True,
                     context=self.context,
                 ).data
+            elif hasattr(instance, "active_assignments"):
+                data["assignees"] = [str(link.assignee_id) for link in instance.active_assignments]
             else:
                 data["assignees"] = [
                     str(assignee)
@@ -346,6 +348,8 @@ class IssueSerializer(BaseSerializer):
                     ),
                     many=True,
                 ).data
+            elif hasattr(instance, "active_labels"):
+                data["labels"] = [str(link.label_id) for link in instance.active_labels]
             else:
                 data["labels"] = [
                     str(label) for label in IssueLabel.objects.filter(issue=instance).values_list("label_id", flat=True)
