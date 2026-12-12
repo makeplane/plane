@@ -74,6 +74,7 @@
           "not_set": "Sin definir",
           "modal_title": "Tarifa por hora de {name}",
           "modal_description": "El tiempo registrado se valora con la tarifa vigente el día en que se registró.",
+          "modal_description_multi": "Un miembro puede tener una tarifa en cada moneda. El tiempo registrado se calcula con la tarifa en la moneda del proyecto vigente el día del registro.",
           "amount": "Importe por hora",
           "currency": "Moneda",
           "effective_from": "Vigente desde",

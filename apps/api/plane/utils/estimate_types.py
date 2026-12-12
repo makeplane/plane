@@ -8,7 +8,7 @@
 from rest_framework import serializers
 
 # Module imports
-from plane.billing.services.entitlements import estimate_type_rejection
+from plane.billing.services.entitlements import estimate_type_rejection, project_currency_rejection
 from plane.db.models import Project
 from plane.db.models.estimate import EstimateCurrency, EstimateTimeUnit, EstimateType
 
@@ -27,6 +27,10 @@ def validate_estimate_type(estimate_type, currency, project_id) -> str:
         return ""
     if currency not in EstimateCurrency.values:
         raise serializers.ValidationError({"error": "A cost estimate needs a supported currency"})
+    if project and currency != project.currency and project_currency_rejection(project.workspace) is None:
+        raise serializers.ValidationError(
+            {"error": f"A cost estimate is counted in the project's currency ({project.currency})"}
+        )
     return currency
 
 

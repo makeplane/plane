@@ -240,6 +240,8 @@ class ProjectSerializer(BaseSerializer):
             "module_epic_enabled",
             "module_story_enabled",
             "module_feature_enabled",
+            # set in the app, where its flag is checked and the cost attributes move with it
+            "currency",
         ]
 
     def validate(self, data):

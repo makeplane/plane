@@ -57,4 +57,14 @@ describe("HomeProjectReportCard", () => {
     expect(screen.getByText("home.project_report.attribute")).toBeTruthy();
     expect(screen.getByText("home.project_report.chart.status_title")).toBeTruthy();
   });
+
+  it("names the currency of a cost attribute beside its value", async () => {
+    report.attributes = [{ id: "a1", name: "Cost", type: "cost", is_primary: true, currency: "IRR" }] as never;
+    report.project = { ...report.project, value: 1200, done_value: 800 } as never;
+    report.value_available = true;
+
+    renderCard();
+
+    expect(await screen.findByText("800/1,200 \u2068ریال\u2069")).toBeTruthy();
+  });
 });

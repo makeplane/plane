@@ -61,6 +61,15 @@
         "error": "Chyba pri aktualizácii štítka"
       }
     },
+    "currency": {
+      "label": "Mena",
+      "description": "Atribúty nákladov, vynaložené náklady a reporty tohto projektu sa počítajú v tejto mene.",
+      "save": "Uložiť menu",
+      "saved": "Mena projektu bola zmenená.",
+      "save_failed": "Menu projektu sa nepodarilo zmeniť.",
+      "relabel_warning": "Sumy sa neprepočítavajú. Čísla zostávajú rovnaké a čítajú sa v novej mene.",
+      "fixed_for_attribute": "Počíta sa v mene projektu: {currency}."
+    },
     "estimates": {
       "heading": "Odhady",
       "description": "Pomáhajú vám komunikovať zložitosť a pracovné zaťaženie tímu.",
@@ -187,7 +196,7 @@
       "current": "Aktuálny systém odhadov",
       "select": "Vyberte systém odhadov",
       "currencies": {
-        "IRR": "Milión rialov",
+        "IRR": "Rial",
         "USD": "Americký dolár",
         "EUR": "Euro",
         "CNY": "Jüan",

@@ -54,6 +54,7 @@ WORK_ITEM_PROGRESS_FLAG_CODE = "work_item_progress"
 ESTIMATE_ROLLUP_FLAG_CODE = "estimate_rollup"
 RUNNING_TIMER_INDICATOR_FLAG_CODE = "running_timer_indicator"
 MEMBER_HOURLY_RATE_FLAG_CODE = "member_hourly_rate"
+MULTI_CURRENCY_RATE_FLAG_CODE = "multi_currency_hourly_rate"
 WORK_ITEM_LOG_FLAG_CODE = "work_item_log"
 EDITOR_REFERENCES_FLAG_CODE = "editor_references"
 EDITOR_REFERENCES_NOT_IN_PLAN_MESSAGE = "ارجاع سریع در کامنت‌ها (! و #) در پلن این ورک‌اسپیس فعال نیست."
@@ -69,6 +70,8 @@ ESTIMATE_TYPE_NOT_IN_PLAN_MESSAGE = "این نوع تخمین در پلن این
 WORK_ITEM_SECTIONS_FLAG_CODE = "work_item_extra_sections"
 WORK_ITEM_SECTIONS_NOT_IN_PLAN_MESSAGE = "بخش‌های توضیحات فنی و دستورالعمل Agent در پلن این ورک‌اسپیس فعال نیست."
 TEAMS_FLAG_CODE = "teams"
+PROJECT_CURRENCY_FLAG_CODE = "project_currency"
+PROJECT_CURRENCY_NOT_IN_PLAN_MESSAGE = "تعیین واحد پول پروژه در پلن این ورک‌اسپیس فعال نیست."
 TEAM_DASHBOARD_FLAG_CODE = "team_dashboard"
 TEAM_DASHBOARD_NOT_IN_PLAN_MESSAGE = "داشبورد تیم‌ها در پلن این ورک‌اسپیس فعال نیست."
 PROJECT_DASHBOARD_FLAG_CODE = "project_dashboard"
@@ -537,6 +540,10 @@ def team_dashboard_rejection(workspace) -> Optional[Dict[str, Any]]:
     return feature_gate_rejection(workspace, TEAM_DASHBOARD_FLAG_CODE, message=TEAM_DASHBOARD_NOT_IN_PLAN_MESSAGE)
 
 
+def project_currency_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, PROJECT_CURRENCY_FLAG_CODE, message=PROJECT_CURRENCY_NOT_IN_PLAN_MESSAGE)
+
+
 def teams_rejection(workspace) -> Optional[Dict[str, Any]]:
     return feature_gate_rejection(workspace, TEAMS_FLAG_CODE, message=TEAMS_NOT_IN_PLAN_MESSAGE)
 
@@ -550,6 +557,11 @@ def member_hourly_rate_rejection(workspace) -> Optional[Dict[str, Any]]:
     return feature_gate_rejection(
         workspace, MEMBER_HOURLY_RATE_FLAG_CODE, message=MEMBER_HOURLY_RATE_NOT_IN_PLAN_MESSAGE
     )
+
+
+def multi_currency_rate_rejection(workspace) -> Optional[Dict[str, Any]]:
+    """Refused means a member holds one hourly rate at a time, whatever its currency."""
+    return feature_gate_rejection(workspace, MULTI_CURRENCY_RATE_FLAG_CODE)
 
 
 def work_item_log_rejection(workspace) -> Optional[Dict[str, Any]]:

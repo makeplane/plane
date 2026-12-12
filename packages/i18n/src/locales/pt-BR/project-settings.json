@@ -61,6 +61,15 @@
         "error": "Erro ao atualizar a etiqueta"
       }
     },
+    "currency": {
+      "label": "Moeda",
+      "description": "Os atributos de custo, o custo gasto e os relatórios deste projeto são contados nesta moeda.",
+      "save": "Salvar moeda",
+      "saved": "A moeda do projeto foi alterada.",
+      "save_failed": "Não foi possível alterar a moeda do projeto.",
+      "relabel_warning": "Os valores não são convertidos. Os números permanecem e passam a ser lidos na nova moeda.",
+      "fixed_for_attribute": "Contado na moeda do projeto: {currency}."
+    },
     "estimates": {
       "heading": "Estimativas",
       "description": "Elas ajudam você a comunicar a complexidade e a carga de trabalho da equipe.",
@@ -187,7 +196,7 @@
       "current": "Sistema de estimativas atual",
       "select": "Selecione um sistema de estimativas",
       "currencies": {
-        "IRR": "Milhão de riais",
+        "IRR": "Rial",
         "USD": "Dólar americano",
         "EUR": "Euro",
         "CNY": "Yuan",

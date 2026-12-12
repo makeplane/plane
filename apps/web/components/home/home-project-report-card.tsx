@@ -11,6 +11,7 @@ import useSWR from "swr";
 import { useTranslation } from "@plane/i18n";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { Select } from "@plane/blocks/select";
+import { formatEstimateValue } from "@plane/utils";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 // local imports
@@ -30,6 +31,15 @@ const reportService = new HomeProjectReportService();
 
 const formatAmount = (value: number): string => String(Math.round(value * 100) / 100);
 
+/** Done and total of an attribute. A cost is money, so it says which currency it is in. */
+const formatDone = (done: number, total: number, attribute: TProjectAttribute | null) => {
+  if (attribute?.type !== "cost") return { done: formatAmount(done), total: formatAmount(total) };
+  return {
+    done: Number(formatAmount(done)).toLocaleString("en-US"),
+    total: formatEstimateValue(formatAmount(total), attribute),
+  };
+};
+
 const percentOf = (done: number, total: number): number => (total > 0 ? Math.round((done / total) * 100) : 0);
 
 /** Tone of a module's figure. A module with no work items has nothing to be late on, so it stays neutral. */
@@ -39,10 +49,11 @@ const moduleTone = (module: TModuleReportRow): TProgressTone =>
 type TFiguresLineProps = {
   figures: TProgressFigures;
   valueAvailable: boolean;
+  attribute: TProjectAttribute | null;
 };
 
 /** Work items done, and value done when the attribute has a value here. */
-const FiguresLine = ({ figures, valueAvailable }: TFiguresLineProps) => {
+const FiguresLine = ({ figures, valueAvailable, attribute }: TFiguresLineProps) => {
   const { t } = useTranslation();
   const showValue = valueAvailable && figures.value !== null && figures.done_value !== null;
   return (
@@ -52,10 +63,7 @@ const FiguresLine = ({ figures, valueAvailable }: TFiguresLineProps) => {
       </span>
       {showValue && (
         <span>
-          {t("home.project_report.value_done", {
-            done: formatAmount(figures.done_value ?? 0),
-            total: formatAmount(figures.value ?? 0),
-          })}
+          {t("home.project_report.value_done", formatDone(figures.done_value ?? 0, figures.value ?? 0, attribute))}
         </span>
       )}
     </div>
@@ -158,7 +166,9 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
               {valueAvailable && report.project.value !== null ? (
                 <StatWidget
                   label={t("home.project_report.widgets.value")}
-                  value={`${formatAmount(report.project.done_value ?? 0)}/${formatAmount(report.project.value)}`}
+                  value={Object.values(
+                    formatDone(report.project.done_value ?? 0, report.project.value, selectedAttribute)
+                  ).join("/")}
                   hint={selectedAttribute?.name}
                   tone={
                     report.project.value && report.project.value > 0 ? progressTone(report.project.progress) : "info"
@@ -220,7 +230,7 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
                         </span>
                       </div>
                       <ToneBar percent={module.progress} tone={moduleTone(module)} />
-                      <FiguresLine figures={module} valueAvailable={valueAvailable} />
+                      <FiguresLine figures={module} valueAvailable={valueAvailable} attribute={selectedAttribute} />
                     </div>
                   ))
                 )}

@@ -61,6 +61,15 @@
         "error": "Kesalahan saat memperbarui label"
       }
     },
+    "currency": {
+      "label": "Mata uang",
+      "description": "Atribut biaya, biaya terpakai, dan laporan proyek ini dihitung dalam mata uang ini.",
+      "save": "Simpan mata uang",
+      "saved": "Mata uang proyek telah diubah.",
+      "save_failed": "Mata uang proyek tidak dapat diubah.",
+      "relabel_warning": "Jumlah tidak dikonversi. Angkanya tetap dan dibaca dalam mata uang baru.",
+      "fixed_for_attribute": "Dihitung dalam mata uang proyek: {currency}."
+    },
     "estimates": {
       "heading": "Perkiraan",
       "description": "Ini membantu Anda dalam mengkomunikasikan kompleksitas dan beban kerja tim.",
@@ -187,7 +196,7 @@
       "current": "Sistem estimasi saat ini",
       "select": "Pilih sistem estimasi",
       "currencies": {
-        "IRR": "Juta Rial",
+        "IRR": "Rial",
         "USD": "Dolar AS",
         "EUR": "Euro",
         "CNY": "Yuan",

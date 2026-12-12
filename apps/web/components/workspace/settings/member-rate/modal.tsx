@@ -37,7 +37,7 @@ import { useUserProfile } from "@/hooks/store/user";
 import memberRateService from "@/services/member-rate.service";
 import type { TMemberHourlyRate } from "@/services/member-rate.service";
 // local imports
-import { currentRate, formatRateAmount, useRateCurrencyLabel } from "./helper";
+import { currentRates, formatRateAmount, useRateCurrencyLabel } from "./helper";
 
 type Props = {
   workspaceSlug: string;
@@ -46,12 +46,13 @@ type Props = {
   /** The member's rates, newest first. */
   rates: TMemberHourlyRate[];
   canEdit: boolean;
+  isMultiCurrency: boolean;
   onClose: () => void;
   onChanged: () => Promise<unknown>;
 };
 
 export const MemberRateModal = observer(function MemberRateModal(props: Props) {
-  const { workspaceSlug, memberId, memberName, rates, canEdit, onClose, onChanged } = props;
+  const { workspaceSlug, memberId, memberName, rates, canEdit, isMultiCurrency, onClose, onChanged } = props;
   // hooks
   const { t } = useTranslation();
   const { data: userProfile, calendarSystem } = useUserProfile();
@@ -63,7 +64,7 @@ export const MemberRateModal = observer(function MemberRateModal(props: Props) {
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirmingClear, setIsConfirmingClear] = useState(false);
   // derived values
-  const active = currentRate(rates);
+  const activeIds = new Set(currentRates(rates, isMultiCurrency).map((rate) => rate.id));
   const isValid = amount !== "" && Number(amount) >= 0 && startsOn !== null;
   const key = "workspace_settings.settings.members.hourly_rate";
 
@@ -113,7 +114,9 @@ export const MemberRateModal = observer(function MemberRateModal(props: Props) {
           <DialogHeader>
             <DialogHeading>
               <DialogTitle>{t(`${key}.modal_title`, { name: memberName })}</DialogTitle>
-              <DialogDescription>{t(`${key}.modal_description`)}</DialogDescription>
+              <DialogDescription>
+                {t(`${key}.${isMultiCurrency ? "modal_description_multi" : "modal_description"}`)}
+              </DialogDescription>
             </DialogHeading>
           </DialogHeader>
           <DialogBody tabIndex={0}>
@@ -185,7 +188,7 @@ export const MemberRateModal = observer(function MemberRateModal(props: Props) {
                     <span className="min-w-0 flex-1 truncate">
                       {formatRateAmount(rate.amount)} {currencyLabel(rate.currency)}
                     </span>
-                    {rate.id === active?.id && <Badge variant="neutral" size="sm" label={t(`${key}.current`)} />}
+                    {activeIds.has(rate.id) && <Badge variant="neutral" size="sm" label={t(`${key}.current`)} />}
                     <span className="shrink-0 text-tertiary">
                       {renderFormattedDate(rate.effective_from, undefined, calendarSystem)}
                     </span>

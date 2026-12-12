@@ -74,6 +74,7 @@
           "not_set": "Non défini",
           "modal_title": "Taux horaire de {name}",
           "modal_description": "Le temps saisi est valorisé au taux en vigueur le jour de la saisie.",
+          "modal_description_multi": "Un membre peut avoir un tarif dans chaque devise. Le temps saisi est valorisé au tarif dans la devise du projet en vigueur le jour de la saisie.",
           "amount": "Montant par heure",
           "currency": "Devise",
           "effective_from": "Applicable à partir du",

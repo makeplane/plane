@@ -74,6 +74,7 @@
           "not_set": "Nesetat",
           "modal_title": "Tariful orar pentru {name}",
           "modal_description": "Timpul înregistrat este evaluat cu tariful în vigoare în ziua înregistrării.",
+          "modal_description_multi": "Un membru poate avea un tarif în fiecare monedă. Timpul înregistrat este calculat cu tariful în moneda proiectului valabil în ziua înregistrării.",
           "amount": "Sumă pe oră",
           "currency": "Monedă",
           "effective_from": "Valabil din",

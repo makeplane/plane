@@ -80,7 +80,7 @@ const costColumns = (t: TTranslate): TColumn[] => {
             </span>
           )),
   });
-  // the names cost estimates use: rial amounts are counted in millions and the name says so
+  // the names cost estimates use
   const name = (currency: string) => t(`project_settings.estimates.currencies.${currency}`);
   return [
     of("estimated", (found) => <Figure>{`${NUMBER.format(found.estimated)} ${name(found.currency)}`}</Figure>),

@@ -55,7 +55,7 @@ EFFORT = (0.6, 0.7, 0.9, 1.0, 1.0, 1.1, 1.15, 1.4, 1.8)
 # members by position in PEOPLE; None is the workspace owner. One person works in two teams.
 TEAMS = {"Demo Backend": ("sara", "ali", "neda"), "Demo Frontend": ("reza", "mina", None), "Demo QA": ("neda", "mina")}
 CATEGORIES = ("Feature", "Bug", "Chore")
-# millions of rials, as the app reads rial amounts; rates per hour, in the order the demo people and then
+# rial amounts; rates per hour, in the order the demo people and then
 # the owner are given them
 RATES = tuple(Decimal(amount) for amount in ("1.5", "1.8", "2", "2.2", "2.6", "3"))
 COST_VALUES = ("2", "5", "10", "20", "40")

@@ -20,6 +20,7 @@ from plane.billing.models import FeatureFlag, Plan, PlanFeatureFlag
 # Flag codes that every new plan is granted, enabled. Add a code here together
 # with the migration that registers it.
 DEFAULT_ON_FOR_NEW_PLANS = (
+    "multi_currency_hourly_rate",
     "design_system",
     "design_system_template",
     "analytic",
@@ -31,6 +32,7 @@ DEFAULT_ON_FOR_NEW_PLANS = (
     "estimate_accuracy",
     "company_dashboard",
     "team_dashboard",
+    "project_currency",
 )
 
 

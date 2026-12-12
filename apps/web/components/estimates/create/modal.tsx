@@ -34,6 +34,8 @@ import {
 } from "@makeplane/propel/components/dialog";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
+import { useProject } from "@/hooks/store/use-project";
+import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 // local imports
 import { EstimatePointCreateRoot } from "../points";
 import { EstimateCreateStageOne } from "./stage-one";
@@ -56,9 +58,14 @@ export const CreateEstimateModal = observer(function CreateEstimateModal(props: 
   );
   const defaultSystem = availableSystems[0] ?? EEstimateSystem.POINTS;
   const { t } = useTranslation();
+  const { getProjectById } = useProject();
+  const projectCurrency = getProjectById(projectId)?.currency ?? "IRR";
+  // with the capability on, a cost attribute is counted in the project's currency and nothing else
+  const isCurrencyFixed = useWorkspaceFeatureFlag(workspaceSlug)("project_currency");
   // states
   const [estimateSystem, setEstimateSystem] = useState<TEstimateSystemKeys>(EEstimateSystem.POINTS);
-  const [currency, setCurrency] = useState<TEstimateCurrency>("IRR");
+  const [pickedCurrency, setCurrency] = useState<TEstimateCurrency>(projectCurrency);
+  const currency = isCurrencyFixed ? projectCurrency : pickedCurrency;
   const [timeUnit, setTimeUnit] = useState<TEstimateTimeUnit>("hour");
   const [estimatePoints, setEstimatePoints] = useState<TEstimatePointsObject[] | undefined>(undefined);
   const [estimatePointError, setEstimatePointError] = useState<TEstimateTypeError>(undefined);
@@ -87,7 +94,7 @@ export const CreateEstimateModal = observer(function CreateEstimateModal(props: 
   useEffect(() => {
     if (isOpen) {
       setEstimateSystem(defaultSystem);
-      setCurrency("IRR");
+      setCurrency(projectCurrency);
       setTimeUnit("hour");
       setEstimatePoints(undefined);
       setEstimatePointError([]);
@@ -218,6 +225,7 @@ export const CreateEstimateModal = observer(function CreateEstimateModal(props: 
                 handleEstimateSystem={setEstimateSystem}
                 currency={currency}
                 handleCurrency={setCurrency}
+                isCurrencyFixed={isCurrencyFixed}
                 timeUnit={timeUnit}
                 handleTimeUnit={setTimeUnit}
                 handleEstimatePoints={(templateType: string) =>

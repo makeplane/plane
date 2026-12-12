@@ -24,6 +24,7 @@ from plane.app.serializers import (
 )
 from plane.utils.cache import invalidate_cache
 from plane.utils.estimate_types import validate_estimate_type, validate_time_unit
+from plane.utils.project_currency import record_attribute_currency
 from plane.utils.project_estimates import check_can_activate, estimate_added, remove_estimate
 from plane.bgtasks.issue_activities_task import issue_activity
 
@@ -105,6 +106,8 @@ class BulkEstimatePointEndpoint(BaseViewSet):
             ignore_conflicts=True,
         )
 
+        record_attribute_currency(estimate)
+
         if last_used:
             estimate_added(estimate)
 
@@ -138,6 +141,7 @@ class BulkEstimatePointEndpoint(BaseViewSet):
             estimate.name = changes.get("name", estimate.name)
             estimate.type = estimate_type
             estimate.save()
+            record_attribute_currency(estimate)
 
         estimate_points_data = request.data.get("estimate_points", [])
 

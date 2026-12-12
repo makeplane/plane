@@ -61,6 +61,15 @@
         "error": "Error while updating the label"
       }
     },
+    "currency": {
+      "label": "Currency",
+      "description": "The cost attributes, spent cost and reports of this project are counted in this currency.",
+      "save": "Save currency",
+      "saved": "The project currency was changed.",
+      "save_failed": "The project currency could not be changed.",
+      "relabel_warning": "Amounts are not converted. The numbers stay as they are and are read in the new currency.",
+      "fixed_for_attribute": "Counted in the project currency: {currency}."
+    },
     "estimates": {
       "heading": "Attributes",
       "description": "Set up attribute systems to track and communicate the effort required for each work item.",
@@ -187,7 +196,7 @@
       "current": "Current attribute system",
       "select": "Select an attribute system",
       "currencies": {
-        "IRR": "Million Rial",
+        "IRR": "Rial",
         "USD": "US Dollar",
         "EUR": "Euro",
         "CNY": "Yuan",

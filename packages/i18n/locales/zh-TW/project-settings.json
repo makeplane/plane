@@ -61,6 +61,15 @@
         "error": "更新標籤時發生錯誤"
       }
     },
+    "currency": {
+      "label": "貨幣",
+      "description": "此專案的成本屬性、已用成本和報告均以此貨幣計算。",
+      "save": "儲存貨幣",
+      "saved": "專案貨幣已變更。",
+      "save_failed": "無法變更專案貨幣。",
+      "relabel_warning": "金額不會換算。數字保持不變，並按新貨幣理解。",
+      "fixed_for_attribute": "以專案貨幣計算：{currency}。"
+    },
     "estimates": {
       "heading": "評估",
       "description": "幫助你傳達團隊的複雜性和工作負荷。",
@@ -187,7 +196,7 @@
       "current": "目前估算系統",
       "select": "選擇估算系統",
       "currencies": {
-        "IRR": "百萬里亞爾",
+        "IRR": "里亞爾",
         "USD": "美元",
         "EUR": "歐元",
         "CNY": "人民幣",

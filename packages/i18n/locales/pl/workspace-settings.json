@@ -74,6 +74,7 @@
           "not_set": "Nie ustawiono",
           "modal_title": "Stawka godzinowa: {name}",
           "modal_description": "Zarejestrowany czas jest wyceniany według stawki obowiązującej w dniu rejestracji.",
+          "modal_description_multi": "Członek może mieć stawkę w każdej walucie. Zarejestrowany czas jest wyceniany stawką w walucie projektu obowiązującą w dniu rejestracji.",
           "amount": "Kwota za godzinę",
           "currency": "Waluta",
           "effective_from": "Obowiązuje od",

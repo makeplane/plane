@@ -61,6 +61,15 @@
         "error": "Fout bij het bijwerken van het label"
       }
     },
+    "currency": {
+      "label": "Valuta",
+      "description": "De kostenkenmerken, bestede kosten en rapporten van dit project worden in deze valuta berekend.",
+      "save": "Valuta opslaan",
+      "saved": "De projectvaluta is gewijzigd.",
+      "save_failed": "De projectvaluta kon niet worden gewijzigd.",
+      "relabel_warning": "Bedragen worden niet omgerekend. De getallen blijven gelijk en gelden in de nieuwe valuta.",
+      "fixed_for_attribute": "Berekend in de projectvaluta: {currency}."
+    },
     "estimates": {
       "heading": "Inschattingen",
       "description": "Stel inschattingssystemen in om de benodigde inspanning voor elk werkitem te volgen en te communiceren.",
@@ -187,7 +196,7 @@
       "current": "Huidig inschattingssysteem",
       "select": "Selecteer een inschattingssysteem",
       "currencies": {
-        "IRR": "Miljoen rial",
+        "IRR": "Rial",
         "USD": "Amerikaanse dollar",
         "EUR": "Euro",
         "CNY": "Yuan",

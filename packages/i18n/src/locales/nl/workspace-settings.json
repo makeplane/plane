@@ -74,6 +74,7 @@
           "not_set": "Niet ingesteld",
           "modal_title": "Uurtarief van {name}",
           "modal_description": "Geregistreerde tijd wordt berekend met het tarief dat gold op de dag van registratie.",
+          "modal_description_multi": "Een lid kan in elke valuta een tarief hebben. Geregistreerde tijd wordt berekend met het tarief in de valuta van het project dat op de registratiedag gold.",
           "amount": "Bedrag per uur",
           "currency": "Valuta",
           "effective_from": "Geldig vanaf",

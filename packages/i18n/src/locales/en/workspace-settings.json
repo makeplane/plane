@@ -74,6 +74,7 @@
           "not_set": "Not set",
           "modal_title": "Hourly rate of {name}",
           "modal_description": "Logged time is priced with the rate in force on the day it was logged.",
+          "modal_description_multi": "A member can have a rate in each currency. Logged time is priced with the rate in the project's currency in force on the day it was logged.",
           "amount": "Amount per hour",
           "currency": "Currency",
           "effective_from": "Effective from",

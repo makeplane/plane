@@ -74,6 +74,7 @@
           "not_set": "설정되지 않음",
           "modal_title": "{name}님의 시간당 단가",
           "modal_description": "기록된 시간은 기록한 날에 적용되는 단가로 계산됩니다.",
+          "modal_description_multi": "구성원은 통화마다 단가를 가질 수 있습니다. 기록된 시간은 기록일에 적용되던 프로젝트 통화의 단가로 계산됩니다.",
           "amount": "시간당 금액",
           "currency": "통화",
           "effective_from": "적용 시작일",

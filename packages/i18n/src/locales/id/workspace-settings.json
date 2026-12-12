@@ -74,6 +74,7 @@
           "not_set": "Belum diatur",
           "modal_title": "Tarif per jam {name}",
           "modal_description": "Waktu yang dicatat dihitung dengan tarif yang berlaku pada hari pencatatannya.",
+          "modal_description_multi": "Anggota dapat memiliki tarif dalam setiap mata uang. Waktu yang dicatat dihitung dengan tarif dalam mata uang proyek yang berlaku pada hari pencatatan.",
           "amount": "Jumlah per jam",
           "currency": "Mata uang",
           "effective_from": "Berlaku mulai",

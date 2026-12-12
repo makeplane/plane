@@ -15,6 +15,7 @@ import {
   LockOutline,
   MoreHorizontalOutline,
   NewTabOutline,
+  DollarOutline,
   RestoreOutline,
   SettingsOutline,
   UserPlusOutline,
@@ -45,11 +46,13 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions, useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 // local imports
 import { CoverImage } from "@/components/common/cover-image";
 import { DeleteProjectModal } from "./delete-project-modal";
 import { JoinProjectModal } from "./join-project-modal";
 import { ArchiveRestoreProjectModal } from "./archive-restore-modal";
+import { ProjectCurrencyDialog } from "./currency/dialog";
 
 type Props = {
   project: IProject;
@@ -72,6 +75,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   const [deleteProjectModalOpen, setDeleteProjectModal] = useState(false);
   const [joinProjectModalOpen, setJoinProjectModal] = useState(false);
   const [restoreProject, setRestoreProject] = useState(false);
+  const [isCurrencyDialogOpen, setIsCurrencyDialogOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // refs
   const projectCardRef = useRef(null);
@@ -82,7 +86,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   const { t } = useTranslation();
   // store hooks
   const { getUserDetails } = useMember();
-  const { calendarSystem } = useUserProfile();
+  const { calendarSystem: _calendarSystem } = useUserProfile();
   const { addProjectToFavorites, removeProjectFromFavorites } = useProject();
   const { allowPermissions } = useUserPermissions();
   // hooks
@@ -105,6 +109,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   const hasMemberRole = project.member_role === EUserPermissions.MEMBER;
   // archive
   const isArchived = !!project.archived_at;
+  const isCurrencyEnabled = useWorkspaceFeatureFlag(workspaceSlug?.toString())("project_currency");
+  const isWorkspaceAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   // local storage
   const { setValue: toggleFavoriteMenu, storedValue: isFavoriteMenuOpen } = useLocalStorage<boolean>(
     IS_FAVORITE_MENU_OPEN,
@@ -170,6 +176,13 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       shouldRender: !isArchived && (hasAdminRole || hasMemberRole),
     },
     {
+      key: "currency",
+      action: () => setIsCurrencyDialogOpen(true),
+      title: t("project_settings.currency.label"),
+      icon: DollarOutline,
+      shouldRender: isCurrencyEnabled && !isArchived && (hasAdminRole || isWorkspaceAdmin),
+    },
+    {
       key: "join",
       action: () => setJoinProjectModal(true),
       title: t("common.join"),
@@ -224,6 +237,13 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
           project={project}
           isOpen={joinProjectModalOpen}
           handleClose={() => setJoinProjectModal(false)}
+        />
+      )}
+      {isCurrencyDialogOpen && workspaceSlug && (
+        <ProjectCurrencyDialog
+          workspaceSlug={workspaceSlug.toString()}
+          project={project}
+          onClose={() => setIsCurrencyDialogOpen(false)}
         />
       )}
       {/* Restore project modal */}

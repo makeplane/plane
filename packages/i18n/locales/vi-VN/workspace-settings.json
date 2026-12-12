@@ -74,6 +74,7 @@
           "not_set": "Chưa đặt",
           "modal_title": "Đơn giá theo giờ của {name}",
           "modal_description": "Thời gian đã ghi được tính theo đơn giá có hiệu lực vào ngày ghi.",
+          "modal_description_multi": "Mỗi thành viên có thể có một mức lương cho từng loại tiền. Thời gian đã ghi được tính theo mức lương bằng tiền của dự án có hiệu lực vào ngày ghi.",
           "amount": "Số tiền mỗi giờ",
           "currency": "Tiền tệ",
           "effective_from": "Hiệu lực từ",

@@ -10,6 +10,7 @@ import re
 
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
+from django.db import transaction
 from django.db.models import Max
 from plane.app.serializers.workspace import WorkspaceLiteSerializer
 from plane.app.serializers.user import UserLiteSerializer, UserAdminLiteSerializer
@@ -24,6 +25,7 @@ from plane.db.models import (
     IssueSequence,
 )
 from plane.utils.module_hierarchy import clean_project_levels
+from plane.utils.project_currency import apply_project_currency
 from plane.utils.content_validator import (
     validate_html_content,
 )
@@ -92,6 +94,14 @@ class ProjectSerializer(BaseSerializer):
                 raise serializers.ValidationError({"error": "html content is not valid"})
 
         return data
+
+    def update(self, instance, validated_data):
+        currency_before = instance.currency
+        with transaction.atomic():
+            project = super().update(instance, validated_data)
+            if project.currency != currency_before:
+                apply_project_currency(project)
+        return project
 
     def create(self, validated_data):
         workspace_id = self.context["workspace_id"]

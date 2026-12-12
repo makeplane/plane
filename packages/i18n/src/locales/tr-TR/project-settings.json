@@ -61,6 +61,15 @@
         "error": "Etiket güncellenirken hata oluştu"
       }
     },
+    "currency": {
+      "label": "Para birimi",
+      "description": "Bu projenin maliyet öznitelikleri, harcanan maliyeti ve raporları bu para biriminde hesaplanır.",
+      "save": "Para birimini kaydet",
+      "saved": "Proje para birimi değiştirildi.",
+      "save_failed": "Proje para birimi değiştirilemedi.",
+      "relabel_warning": "Tutarlar dönüştürülmez. Sayılar aynı kalır ve yeni para biriminde okunur.",
+      "fixed_for_attribute": "Proje para biriminde hesaplanır: {currency}."
+    },
     "estimates": {
       "heading": "Tahminler",
       "description": "Takımınızın karmaşıklık ve iş yükünü iletişim kurmanıza yardımcı olurlar.",
@@ -187,7 +196,7 @@
       "current": "Mevcut estimasyon sistemi",
       "select": "Estimasyon sistemi seç",
       "currencies": {
-        "IRR": "Milyon Riyal",
+        "IRR": "Riyal",
         "USD": "ABD doları",
         "EUR": "Euro",
         "CNY": "Yuan",

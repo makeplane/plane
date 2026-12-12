@@ -74,6 +74,7 @@
           "not_set": "Não definido",
           "modal_title": "Valor por hora de {name}",
           "modal_description": "O tempo registrado é calculado com o valor vigente no dia do registro.",
+          "modal_description_multi": "Um membro pode ter uma taxa em cada moeda. O tempo registrado é calculado com a taxa na moeda do projeto em vigor no dia do registro.",
           "amount": "Quantia por hora",
           "currency": "Moeda",
           "effective_from": "Vigente a partir de",

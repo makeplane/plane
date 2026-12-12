@@ -61,6 +61,15 @@
         "error": "Chyba při aktualizaci štítku"
       }
     },
+    "currency": {
+      "label": "Měna",
+      "description": "Atributy nákladů, vynaložené náklady a reporty tohoto projektu se počítají v této měně.",
+      "save": "Uložit měnu",
+      "saved": "Měna projektu byla změněna.",
+      "save_failed": "Měnu projektu se nepodařilo změnit.",
+      "relabel_warning": "Částky se nepřepočítávají. Čísla zůstávají stejná a čtou se v nové měně.",
+      "fixed_for_attribute": "Počítá se v měně projektu: {currency}."
+    },
     "estimates": {
       "heading": "Odhady",
       "description": "Nastavte systémy odhadů pro sledování a komunikaci úsilí potřebného pro každou pracovní položku.",
@@ -187,7 +196,7 @@
       "current": "Aktuální systém odhadů",
       "select": "Vyberte systém odhadů",
       "currencies": {
-        "IRR": "Milion rialů",
+        "IRR": "Rial",
         "USD": "Americký dolar",
         "EUR": "Euro",
         "CNY": "Jüan",

@@ -61,6 +61,15 @@
         "error": "Errore durante l'aggiornamento dell'etichetta"
       }
     },
+    "currency": {
+      "label": "Valuta",
+      "description": "Gli attributi di costo, il costo speso e i report di questo progetto sono calcolati in questa valuta.",
+      "save": "Salva valuta",
+      "saved": "La valuta del progetto è stata modificata.",
+      "save_failed": "Impossibile modificare la valuta del progetto.",
+      "relabel_warning": "Gli importi non vengono convertiti. I numeri restano invariati e si leggono nella nuova valuta.",
+      "fixed_for_attribute": "Calcolato nella valuta del progetto: {currency}."
+    },
     "estimates": {
       "heading": "Stime",
       "description": "Imposta sistemi di stima per tracciare e comunicare lo sforzo richiesto per ogni elemento di lavoro.",
@@ -187,7 +196,7 @@
       "current": "Sistema di stime attuale",
       "select": "Seleziona un sistema di stime",
       "currencies": {
-        "IRR": "Milione di rial",
+        "IRR": "Rial",
         "USD": "Dollaro statunitense",
         "EUR": "Euro",
         "CNY": "Yuan",

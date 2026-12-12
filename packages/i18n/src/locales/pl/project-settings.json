@@ -61,6 +61,15 @@
         "error": "Błąd podczas aktualizacji etykiety"
       }
     },
+    "currency": {
+      "label": "Waluta",
+      "description": "Atrybuty kosztów, poniesione koszty i raporty tego projektu są liczone w tej walucie.",
+      "save": "Zapisz walutę",
+      "saved": "Zmieniono walutę projektu.",
+      "save_failed": "Nie udało się zmienić waluty projektu.",
+      "relabel_warning": "Kwoty nie są przeliczane. Liczby pozostają bez zmian i są odczytywane w nowej walucie.",
+      "fixed_for_attribute": "Liczone w walucie projektu: {currency}."
+    },
     "estimates": {
       "heading": "Szacunki",
       "description": "Skonfiguruj systemy szacowania, aby śledzić i komunikować nakład pracy wymagany dla każdego elementu pracy.",
@@ -187,7 +196,7 @@
       "current": "Obecny system szacowania",
       "select": "Wybierz system szacowania",
       "currencies": {
-        "IRR": "Milion riali",
+        "IRR": "Rial",
         "USD": "Dolar amerykański",
         "EUR": "Euro",
         "CNY": "Juan",

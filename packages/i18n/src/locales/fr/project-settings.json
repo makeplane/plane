@@ -61,6 +61,15 @@
         "error": "Erreur lors de la mise à jour de l’étiquette"
       }
     },
+    "currency": {
+      "label": "Devise",
+      "description": "Les attributs de coût, le coût dépensé et les rapports de ce projet sont comptés dans cette devise.",
+      "save": "Enregistrer la devise",
+      "saved": "La devise du projet a été modifiée.",
+      "save_failed": "Impossible de modifier la devise du projet.",
+      "relabel_warning": "Les montants ne sont pas convertis. Les chiffres restent les mêmes et se lisent dans la nouvelle devise.",
+      "fixed_for_attribute": "Compté dans la devise du projet : {currency}."
+    },
     "estimates": {
       "heading": "Estimations",
       "description": "Elles vous aident à communiquer la complexité et la charge de travail de l’équipe.",
@@ -187,7 +196,7 @@
       "current": "Système d'estimation actuel",
       "select": "Sélectionner un système d'estimation",
       "currencies": {
-        "IRR": "Million de rials",
+        "IRR": "Rial",
         "USD": "Dollar américain",
         "EUR": "Euro",
         "CNY": "Yuan",

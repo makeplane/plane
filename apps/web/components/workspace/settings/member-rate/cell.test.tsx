@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { TMemberHourlyRates } from "@/services/member-rate.service";
 
 vi.mock("./helper", () => ({
-  currentRate: () => undefined,
+  currentRates: () => [],
   formatRateAmount: (amount: number) => String(amount),
   useRateCurrencyLabel: () => () => "USD",
 }));

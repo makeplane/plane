@@ -74,6 +74,7 @@
           "not_set": "Non impostata",
           "modal_title": "Tariffa oraria di {name}",
           "modal_description": "Il tempo registrato viene valorizzato con la tariffa in vigore nel giorno della registrazione.",
+          "modal_description_multi": "Un membro può avere una tariffa in ogni valuta. Il tempo registrato è valorizzato con la tariffa nella valuta del progetto in vigore il giorno della registrazione.",
           "amount": "Importo orario",
           "currency": "Valuta",
           "effective_from": "In vigore dal",

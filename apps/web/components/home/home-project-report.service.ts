@@ -31,6 +31,8 @@ export type TProjectAttribute = {
   name: string;
   type: string;
   is_primary: boolean;
+  /** Cost attributes only. */
+  currency?: string;
 };
 
 export type TModuleReport = {

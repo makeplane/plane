@@ -122,6 +122,7 @@ export const WorkspaceMembersListItem = observer(function WorkspaceMembersListIt
           memberName={rateModalMember.member.display_name || rateModalMember.member.email || ""}
           rates={hourlyRates.rates.filter((rate) => rate.member_id === rateModalMember.member.id)}
           canEdit={hourlyRates.can_edit}
+          isMultiCurrency={hourlyRates.multi_currency}
           onClose={() => setRateModalMember(null)}
           onChanged={() => mutateHourlyRates()}
         />

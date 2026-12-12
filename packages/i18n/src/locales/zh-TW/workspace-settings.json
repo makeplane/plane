@@ -74,6 +74,7 @@
           "not_set": "未設定",
           "modal_title": "{name} 的時薪",
           "modal_description": "已記錄的時間依記錄當天生效的時薪計價。",
+          "modal_description_multi": "成員可以為每種貨幣設定費率。記錄的時間按記錄當天有效的專案貨幣費率計算。",
           "amount": "每小時金額",
           "currency": "貨幣",
           "effective_from": "生效日期",

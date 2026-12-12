@@ -14,7 +14,11 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from rest_framework import serializers
 
 # Module imports
-from plane.billing.services.entitlements import estimate_spend_rejection, member_hourly_rate_rejection
+from plane.billing.services.entitlements import (
+    estimate_spend_rejection,
+    member_hourly_rate_rejection,
+    multi_currency_rate_rejection,
+)
 from plane.db.models import IssueWorklog, MemberHourlyRate, ProjectMember, WorkspaceMember
 from plane.db.models.estimate import EstimateCurrency
 from plane.db.models.project import ROLE
@@ -87,11 +91,23 @@ def _zone(workspace):
         return ZoneInfo("UTC")
 
 
+def _rate_in_force(history, day, currency, multi_currency):
+    """The rate of ``currency`` that prices a day, from a member's rates listed newest first.
+
+    With several currencies each has its own history. Without, the newest rate ends the
+    ones before it, whatever their currency.
+    """
+    started = [rate for rate in history if rate.effective_from <= day]
+    if not multi_currency and started:
+        started = [rate for rate in started if rate.effective_from == started[0].effective_from]
+    return next((rate for rate in started if rate.currency == currency), None)
+
+
 def auto_cost_spend(estimate, workspace, issue_ids) -> dict:
     """Cost of the finished time logs of each work item, in the unit of the cost estimate.
 
-    Each log is priced with the rate its user had on the day it started. Time without a
-    rate, or with a rate in another currency, is reported in ``uncovered_seconds`` rather
+    Each log is priced with the rate its user had, in the estimate's currency, on the day it
+    started. Time without such a rate is reported in ``uncovered_seconds`` rather
     than guessed at. Work items without logged time are left out; ``amount`` is None when
     none of their time could be priced.
 
@@ -118,12 +134,13 @@ def auto_cost_spend(estimate, workspace, issue_ids) -> dict:
         history[rate.member_id].append(rate)
 
     zone = _zone(workspace)
+    multi_currency = multi_currency_rate_rejection(workspace) is None
     totals = {}
     for issue_id, user_id, start_time, created_at, seconds in logs:
         day = (start_time or created_at).astimezone(zone).date()
-        rate = next((row for row in history[user_id] if row.effective_from <= day), None)
+        rate = _rate_in_force(history[user_id], day, estimate.currency, multi_currency)
         total = totals.setdefault(issue_id, {"amount": None, "uncovered_seconds": 0})
-        if rate is None or rate.currency != estimate.currency:
+        if rate is None:
             total["uncovered_seconds"] += seconds
             continue
         total["amount"] = (total["amount"] or Decimal("0")) + rate.amount * seconds / 3600

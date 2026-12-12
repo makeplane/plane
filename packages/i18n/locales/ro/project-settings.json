@@ -61,6 +61,15 @@
         "error": "Eroare la actualizarea etichetei"
       }
     },
+    "currency": {
+      "label": "Monedă",
+      "description": "Atributele de cost, costul consumat și rapoartele acestui proiect sunt calculate în această monedă.",
+      "save": "Salvează moneda",
+      "saved": "Moneda proiectului a fost schimbată.",
+      "save_failed": "Moneda proiectului nu a putut fi schimbată.",
+      "relabel_warning": "Sumele nu sunt convertite. Cifrele rămân aceleași și se citesc în noua monedă.",
+      "fixed_for_attribute": "Calculat în moneda proiectului: {currency}."
+    },
     "estimates": {
       "heading": "Estimări",
       "description": "Te ajută să comunici complexitatea și volumul de muncă al echipei.",
@@ -187,7 +196,7 @@
       "current": "Sistemul de estimări curent",
       "select": "Selectează un sistem de estimări",
       "currencies": {
-        "IRR": "Milion de riali",
+        "IRR": "Rial",
         "USD": "Dolar american",
         "EUR": "Euro",
         "CNY": "Yuan",

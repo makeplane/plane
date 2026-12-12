@@ -10,6 +10,7 @@ import { getRandomCoverImage } from "@/helpers/cover-image.helper";
 
 export const getProjectFormValues = (): Partial<IProject> => ({
   cover_image_url: getRandomCoverImage(),
+  currency: "IRR",
   description: "",
   logo_props: {
     in_use: "emoji",

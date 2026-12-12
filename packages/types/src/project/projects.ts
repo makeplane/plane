@@ -6,6 +6,7 @@
 
 import type { TLogoProps } from "../common";
 import type { TUserPermissions } from "../enums";
+import type { TEstimateCurrency } from "../estimate";
 import type { TStateGroups } from "../state";
 import type { IUser, IUserLite } from "../users";
 import type { IWorkspace } from "../workspace";
@@ -43,6 +44,8 @@ export interface IPartialProject {
   created_by?: string;
   updated_by?: string;
   intake_count?: number;
+  // what the project's money amounts are counted in
+  currency?: TEstimateCurrency;
 }
 
 export interface IProject extends IPartialProject {

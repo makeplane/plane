@@ -17,6 +17,7 @@ from django.db.models import Q
 from plane.db.mixins import AuditModel, ChangeTrackerMixin
 
 from .base import BaseModel
+from .currency import EstimateCurrency
 
 ROLE_CHOICES = ((20, "Admin"), (15, "Member"), (5, "Guest"))
 
@@ -113,6 +114,8 @@ class Project(ChangeTrackerMixin, BaseModel):
         related_name="project_cover_image",
     )
     estimate = models.ForeignKey("db.Estimate", on_delete=models.SET_NULL, related_name="projects", null=True)
+    # what the project's money amounts are counted in; its cost attributes carry the same one
+    currency = models.CharField(max_length=3, choices=EstimateCurrency.choices, default=EstimateCurrency.IRR)
     archive_in = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(12)])
     close_in = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(12)])
     logo_props = models.JSONField(default=dict)

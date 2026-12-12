@@ -74,6 +74,7 @@
           "not_set": "Nenastaveno",
           "modal_title": "Hodinová sazba uživatele {name}",
           "modal_description": "Vykázaný čas se oceňuje sazbou platnou v den, kdy byl vykázán.",
+          "modal_description_multi": "Člen může mít sazbu v každé měně. Zaznamenaný čas se ocení sazbou v měně projektu platnou v den záznamu.",
           "amount": "Částka za hodinu",
           "currency": "Měna",
           "effective_from": "Platí od",

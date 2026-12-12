@@ -152,7 +152,7 @@ describe("TeamDashboardView", () => {
     tab("cost");
 
     expect(cells("Backend")).toEqual([
-      // the names cost estimates use, so that a rial amount reads as millions of rials
+      // the names cost estimates use
       `1,500,000 ${IRR}100 ${USD}`,
       `1,200,000 ${IRR}140 ${USD}`,
       `-300,000 ${IRR}+40 ${USD}`,

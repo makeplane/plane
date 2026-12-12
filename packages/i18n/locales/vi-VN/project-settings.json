@@ -61,6 +61,15 @@
         "error": "Đã xảy ra lỗi khi cập nhật nhãn"
       }
     },
+    "currency": {
+      "label": "Tiền tệ",
+      "description": "Thuộc tính chi phí, chi phí đã dùng và báo cáo của dự án này được tính bằng loại tiền tệ này.",
+      "save": "Lưu tiền tệ",
+      "saved": "Đã thay đổi tiền tệ của dự án.",
+      "save_failed": "Không thể thay đổi tiền tệ của dự án.",
+      "relabel_warning": "Số tiền không được quy đổi. Các con số giữ nguyên và được hiểu theo tiền tệ mới.",
+      "fixed_for_attribute": "Tính theo tiền tệ của dự án: {currency}."
+    },
     "estimates": {
       "heading": "Ước tính",
       "description": "Thiết lập hệ thống ước tính để theo dõi và truyền đạt nỗ lực cần thiết cho mỗi mục công việc.",
@@ -187,7 +196,7 @@
       "current": "Hệ thống ước tính hiện tại",
       "select": "Chọn hệ thống ước tính",
       "currencies": {
-        "IRR": "Triệu Rial",
+        "IRR": "Rial",
         "USD": "Đô la Mỹ",
         "EUR": "Euro",
         "CNY": "Nhân dân tệ",

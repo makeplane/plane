@@ -166,8 +166,8 @@ def test_the_extras_leave_the_primary_estimate_alone(seeded, workspace):
 
 
 @pytest.mark.django_db
-def test_rial_amounts_are_written_in_millions(seeded, workspace):
-    """The app reads rial rates and costs as millions of rials."""
+def test_seeded_rial_amounts_stay_in_range(seeded, workspace):
+    """Rial rates and costs are both in rials."""
     rates = [rate.amount for rate in MemberHourlyRate.objects.filter(workspace=workspace, currency="IRR")]
     costs = EstimatePoint.objects.filter(workspace=workspace, estimate__type="cost").values_list("value", flat=True)
 

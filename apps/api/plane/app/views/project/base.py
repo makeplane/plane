@@ -25,7 +25,7 @@ from plane.app.serializers import (
 from plane.app.serializers.favorite import get_favorite_entities
 from plane.app.views.base import BaseAPIView, BaseViewSet
 from plane.bgtasks.recent_visited_task import recent_visited_task
-from plane.billing.services.entitlements import project_limit_rejection
+from plane.billing.services.entitlements import project_currency_rejection, project_limit_rejection
 from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.db.models import (
     UserFavorite,
@@ -41,7 +41,9 @@ from plane.db.models import (
     Workspace,
     WorkspaceMember,
 )
+from plane.db.models.estimate import EstimateCurrency
 from plane.db.models.intake import IntakeIssueStatus
+from plane.utils.cache import invalidate_cache
 from plane.utils.host import base_host
 from plane.utils.project_estimates import set_primary_estimate
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
@@ -198,6 +200,7 @@ class ProjectViewSet(BaseViewSet):
             "network",
             "created_at",
             "updated_at",
+            "currency",
             "created_by",
             "updated_by",
         )
@@ -271,6 +274,12 @@ class ProjectViewSet(BaseViewSet):
         if rejection is not None:
             return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
+        # a project starts in rial; asking for anything else is choosing a currency
+        if request.data.get("currency") not in (None, EstimateCurrency.IRR):
+            rejection = project_currency_rejection(workspace)
+            if rejection is not None:
+                return Response(rejection, status=status.HTTP_403_FORBIDDEN)
+
         serializer = ProjectSerializer(data={**request.data}, context={"workspace_id": workspace.id})
         if serializer.is_valid():
             serializer.save()
@@ -324,6 +333,8 @@ class ProjectViewSet(BaseViewSet):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # a change of currency moves the cost attributes, which the workspace's estimate list caches
+    @invalidate_cache(path="/api/workspaces/:slug/estimates/", url_params=True, user=False)
     def partial_update(self, request, slug, pk=None):
         # try:
         is_workspace_admin = WorkspaceMember.objects.filter(
@@ -358,6 +369,11 @@ class ProjectViewSet(BaseViewSet):
                 {"error": "Archived projects cannot be updated"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        if request.data.get("currency") not in (None, project.currency):
+            rejection = project_currency_rejection(workspace)
+            if rejection is not None:
+                return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
         serializer = ProjectSerializer(
             project,

@@ -74,6 +74,7 @@
           "not_set": "Belirlenmedi",
           "modal_title": "{name} için saatlik ücret",
           "modal_description": "Kaydedilen süre, kaydedildiği günde geçerli olan ücretle hesaplanır.",
+          "modal_description_multi": "Bir üyenin her para biriminde bir ücreti olabilir. Kaydedilen süre, kayıt gününde geçerli olan proje para birimindeki ücretle hesaplanır.",
           "amount": "Saat başına tutar",
           "currency": "Para birimi",
           "effective_from": "Geçerlilik başlangıcı",

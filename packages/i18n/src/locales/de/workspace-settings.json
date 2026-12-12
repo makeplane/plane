@@ -74,6 +74,7 @@
           "not_set": "Nicht festgelegt",
           "modal_title": "Stundensatz von {name}",
           "modal_description": "Erfasste Zeit wird mit dem am Erfassungstag gültigen Satz bewertet.",
+          "modal_description_multi": "Ein Mitglied kann in jeder Währung einen Satz haben. Erfasste Zeit wird mit dem am Erfassungstag gültigen Satz in der Währung des Projekts berechnet.",
           "amount": "Betrag pro Stunde",
           "currency": "Währung",
           "effective_from": "Gültig ab",

@@ -61,6 +61,15 @@
         "error": "Fehler beim Aktualisieren des Labels"
       }
     },
+    "currency": {
+      "label": "Währung",
+      "description": "Kostenattribute, aufgewendete Kosten und Berichte dieses Projekts werden in dieser Währung gerechnet.",
+      "save": "Währung speichern",
+      "saved": "Die Projektwährung wurde geändert.",
+      "save_failed": "Die Projektwährung konnte nicht geändert werden.",
+      "relabel_warning": "Beträge werden nicht umgerechnet. Die Zahlen bleiben unverändert und gelten in der neuen Währung.",
+      "fixed_for_attribute": "Gerechnet in der Projektwährung: {currency}."
+    },
     "estimates": {
       "heading": "Schätzungen",
       "description": "Sie helfen Ihnen, die Komplexität und Arbeitsbelastung des Teams zu kommunizieren.",
@@ -187,7 +196,7 @@
       "current": "Aktuelles Schätzsystem",
       "select": "Wählen Sie ein Schätzsystem",
       "currencies": {
-        "IRR": "Million Rial",
+        "IRR": "Rial",
         "USD": "US-Dollar",
         "EUR": "Euro",
         "CNY": "Yuan",

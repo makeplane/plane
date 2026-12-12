@@ -74,6 +74,7 @@
           "not_set": "未設定",
           "modal_title": "{name}さんの時間単価",
           "modal_description": "記録された時間は、記録日に有効な単価で金額に換算されます。",
+          "modal_description_multi": "メンバーは通貨ごとに単価を設定できます。記録された時間は、記録日に有効だったプロジェクト通貨の単価で計算されます。",
           "amount": "1 時間あたりの金額",
           "currency": "通貨",
           "effective_from": "適用開始日",

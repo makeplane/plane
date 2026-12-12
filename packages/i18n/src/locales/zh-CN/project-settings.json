@@ -61,6 +61,15 @@
         "error": "更新标签时出错"
       }
     },
+    "currency": {
+      "label": "货币",
+      "description": "此项目的成本属性、已用成本和报告均以该货币计算。",
+      "save": "保存货币",
+      "saved": "项目货币已更改。",
+      "save_failed": "无法更改项目货币。",
+      "relabel_warning": "金额不会换算。数字保持不变，并按新货币理解。",
+      "fixed_for_attribute": "以项目货币计算：{currency}。"
+    },
     "estimates": {
       "heading": "估算",
       "description": "设置估算系统以跟踪和传达每个工作项所需的工作量。",
@@ -187,7 +196,7 @@
       "current": "当前估算系统",
       "select": "选择估算系统",
       "currencies": {
-        "IRR": "百万里亚尔",
+        "IRR": "里亚尔",
         "USD": "美元",
         "EUR": "欧元",
         "CNY": "人民币",

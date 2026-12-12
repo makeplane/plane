@@ -153,6 +153,7 @@ class ProjectModuleReportEndpoint(BaseAPIView):
                         "name": estimate.name,
                         "type": estimate.type,
                         "is_primary": estimate.id == project.estimate_id,
+                        "currency": estimate.currency,
                     }
                     for estimate in estimates
                 ],

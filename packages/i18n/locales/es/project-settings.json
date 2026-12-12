@@ -61,6 +61,15 @@
         "error": "Error al actualizar la etiqueta"
       }
     },
+    "currency": {
+      "label": "Moneda",
+      "description": "Los atributos de costo, el costo invertido y los informes de este proyecto se calculan en esta moneda.",
+      "save": "Guardar moneda",
+      "saved": "Se cambió la moneda del proyecto.",
+      "save_failed": "No se pudo cambiar la moneda del proyecto.",
+      "relabel_warning": "Los importes no se convierten. Las cifras se mantienen y se leen en la nueva moneda.",
+      "fixed_for_attribute": "Se calcula en la moneda del proyecto: {currency}."
+    },
     "estimates": {
       "heading": "Estimaciones",
       "description": "Te ayudan a comunicar la complejidad y la carga de trabajo del equipo.",
@@ -187,7 +196,7 @@
       "current": "Sistema de estimaciones actual",
       "select": "Seleccionar un sistema de estimaciones",
       "currencies": {
-        "IRR": "Millón de riales",
+        "IRR": "Rial",
         "USD": "Dólar estadounidense",
         "EUR": "Euro",
         "CNY": "Yuan",
