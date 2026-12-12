@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+import json
 from unittest.mock import patch
 
 import pytest
@@ -201,6 +202,24 @@ class TestCommentLinkDeleteNotificationContract:
 
         assert response.status_code == status.HTTP_201_CREATED
         self.assert_notifying_activity(mock_issue_activity, "comment.activity.created")
+
+    @pytest.mark.django_db
+    def test_create_comment_activity_carries_comment_id(self, api_key_client, workspace, project, create_issue):
+        """The activity payload carries the created comment's id.
+
+        ``create_comment_activity`` reads the comment id from ``requested_data``;
+        without it the activity is not linked to the comment and members
+        mentioned in the comment get no "mentioned" notification.
+        """
+        url = self.get_comments_url(workspace.slug, project.id, create_issue.id)
+
+        with patch("plane.api.views.issue.issue_activity") as mock_issue_activity:
+            response = api_key_client.post(url, {"comment_html": "<p>New comment</p>"}, format="json")
+
+        assert response.status_code == status.HTTP_201_CREATED
+        mock_issue_activity.delay.assert_called_once()
+        requested_data = json.loads(mock_issue_activity.delay.call_args.kwargs["requested_data"])
+        assert requested_data["id"] == str(response.data["id"])
 
     @pytest.mark.django_db
     def test_update_comment_triggers_notification(
