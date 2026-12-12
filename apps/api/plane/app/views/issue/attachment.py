@@ -4,6 +4,8 @@
 
 # Python imports
 import json
+import mimetypes
+import os
 import uuid
 
 # Django imports
@@ -131,8 +133,18 @@ class IssueAttachmentV2Endpoint(BaseAPIView):
         size = int(request.data.get("size", settings.FILE_SIZE_LIMIT))
 
         if not type or type not in settings.ATTACHMENT_MIME_TYPES:
+            # only name the extension when it can't be an allowed type: with no type, or a type detected
+            # differently (e.g. a .doc sent as application/x-cfb), the extension isn't what was rejected
+            extension = os.path.splitext(name)[1].lower()
+            if not type or mimetypes.guess_type(name)[0] in settings.ATTACHMENT_MIME_TYPES:
+                extension = ""
+            rejected = f"{extension} files aren't supported." if extension else "This file type isn't supported."
             return Response(
-                {"error": "Invalid file type.", "status": False},
+                {
+                    "error": f"{rejected} You can attach images, documents, spreadsheets, presentations, "
+                    "text files, audio, video, archives, 3D models and fonts.",
+                    "status": False,
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
