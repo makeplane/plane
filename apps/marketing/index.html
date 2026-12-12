@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><!--META_TITLE--></title>
+    <meta name="description" content="<!--META_DESCRIPTION-->" />
+    <link rel="canonical" href="https://projia.io/" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#f6f8fd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#050a18" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Projia" />
+    <meta property="og:url" content="https://projia.io/" />
+    <meta property="og:title" content="<!--META_TITLE-->" />
+    <meta property="og:description" content="<!--META_DESCRIPTION-->" />
+    <meta property="og:image" content="https://projia.io/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Projia — the plan, the hours and the cost on one work item." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="<!--META_TITLE-->" />
+    <meta name="twitter:description" content="<!--META_DESCRIPTION-->" />
+    <meta name="twitter:image" content="https://projia.io/og.jpg" />
+    <!--META_JSONLD-->
+
+    <script>
+      // Set the theme before first paint so there is no flash.
+      (function () {
+        document.documentElement.classList.remove("no-js");
+        try {
+          var saved = localStorage.getItem("projia-theme");
+          var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        } catch (error) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <!--APP_HTML-->
+  </body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "marketing",
+  "version": "1.5.0",
+  "private": true,
+  "description": "Projia marketing landing page (static site)",
+  "license": "AGPL-3.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3003 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 3003 --strictPort",
+    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+    "check:lint": "oxlint .",
+    "check:types": "tsc --noEmit",
+    "check:format": "oxfmt --check src index.html vite.config.ts tsconfig.json package.json README.md",
+    "fix:lint": "oxlint --fix .",
+    "fix:format": "oxfmt src index.html vite.config.ts tsconfig.json package.json README.md"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}
