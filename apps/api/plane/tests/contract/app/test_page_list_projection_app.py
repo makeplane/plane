@@ -4,6 +4,8 @@
 
 """Project Page and version lists should not load the bodies needed by detail views."""
 
+from datetime import timedelta
+
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -43,14 +45,18 @@ def _page(project, owner, name):
 @pytest.mark.django_db
 class TestPageListProjection:
     def test_pages(self, project, create_user, session_client):
-        _page(project, create_user, "Beta")
         page = _page(project, create_user, "Alpha")
         label = Label.objects.create(name="Docs", project=project)
         PageLabel.objects.create(workspace=project.workspace, page=page, label=label)
         url = f"/api/workspaces/{project.workspace.slug}/projects/{project.id}/pages/"
 
+        with CaptureQueriesContext(connection) as single:
+            assert session_client.get(url, {"order_by": "name"}).status_code == status.HTTP_200_OK
+        single_count = len(single)
+        _page(project, create_user, "Beta")
         with CaptureQueriesContext(connection) as queries:
             response = session_client.get(url, {"order_by": "name"})
+        assert len(queries) == single_count
 
         assert response.status_code == status.HTTP_200_OK
         assert [row["name"] for row in response.json()] == ["Alpha", "Beta"]
@@ -74,13 +80,14 @@ class TestPageListProjection:
             )
             for text in ("Before", "After")
         ]
+        PageVersion.objects.filter(pk=versions[0].pk).update(created_at=versions[1].created_at - timedelta(days=1))
         url = f"/api/workspaces/{project.workspace.slug}/projects/{project.id}/pages/{page.id}/versions/"
 
         with CaptureQueriesContext(connection) as queries:
             response = session_client.get(url)
 
         assert response.status_code == status.HTTP_200_OK
-        assert {row["id"] for row in response.json()} == {str(version.id) for version in versions}
+        assert [row["id"] for row in response.json()] == [str(version.id) for version in reversed(versions)]
         _assert_metadata_query(queries, PageVersion, (*BODY_FIELDS, "sub_pages_data"))
 
         version = versions[-1]
