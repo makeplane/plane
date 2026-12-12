@@ -14,11 +14,13 @@ import { applyMarks } from "./mark-renderers";
 import { pdfStyles } from "./styles";
 import type { KeyGenerator, NodeRendererRegistry, PDFExportMetadata, PDFRenderContext, TipTapNode } from "./types";
 
-// <Image> fetches URLs and reads file paths by itself, so it is only ever given inline image data:
-// a source the export downloaded and re-encoded, or one that was already inline in the page.
+// <Image> fetches URLs and reads file paths by itself, so it is only ever given inline raster data:
+// a source the export downloaded and re-encoded, or one that was already inline in the page. SVG is excluded:
+// react-pdf follows the <image> elements inside it to any URL or local path.
+const INLINE_RASTER_IMAGE = /^data:image\/(png|jpe?g);base64,/i;
 const getEmbeddableImageSrc = (src: string, ctx: PDFRenderContext): string | null => {
-  const resolved = src.startsWith("data:image/") ? src : ctx.metadata?.resolvedImageUrls?.[src];
-  return resolved?.startsWith("data:image/") ? resolved : null;
+  const resolved = INLINE_RASTER_IMAGE.test(src) ? src : ctx.metadata?.resolvedImageUrls?.[src];
+  return resolved && INLINE_RASTER_IMAGE.test(resolved) ? resolved : null;
 };
 
 const getCalloutIcon = (node: TipTapNode, color: string): ReactElement => {
