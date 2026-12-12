@@ -30,6 +30,8 @@ import { useUser, useUserPermissions } from "@/hooks/store/user";
 // services
 import { teamService, type TWorkspaceTeam } from "@/services/team.service";
 // local imports
+import { isRateRefusal, withRateAnswers, type TRateAnswers, type TRateRefusal } from "./rate-required/helper";
+import { RateRequiredList } from "./rate-required/list";
 import { projectRoleForWorkspaceMember, teamChanges } from "./team-members-to-add";
 
 type Props = {
@@ -56,6 +58,8 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
   const [selectedTeamId, setSelectedTeamId] = useState("");
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [refusal, setRefusal] = useState<TRateRefusal | null>(null);
+  const [answers, setAnswers] = useState<TRateAnswers>({});
   // store hooks
   const {
     project: { getProjectMemberDetails, bulkAddMembersToProject, removeMemberFromProject },
@@ -114,6 +118,8 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
   const selectTeam = (teamId: string) => {
     setSelectedTeamId(teamId);
     setUnticked(new Set());
+    setRefusal(null);
+    setAnswers({});
   };
 
   const handleClose = () => {
@@ -124,25 +130,38 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
   const handleApply = async () => {
     if (!selectedTeam || toAdd.length + toRemove.length === 0 || isSubmitting) return;
     setIsSubmitting(true);
-    const results = await Promise.allSettled([
-      ...(toAdd.length
+    // the additions go first: while they wait for rates, nobody is removed either
+    const added = await Promise.allSettled(
+      toAdd.length
         ? [
             bulkAddMembersToProject(workspaceSlug, projectId, {
-              members: toAdd.map((memberId) => ({ member_id: memberId, role: roleOf(memberId) })),
+              members: withRateAnswers(
+                toAdd.map((memberId) => ({ member_id: memberId, role: roleOf(memberId) })),
+                answers
+              ),
             }),
           ]
-        : []),
-      ...toRemove.map((memberId) => removeMemberFromProject(workspaceSlug, projectId, memberId)),
-    ]);
+        : []
+    );
+    const rateRefusal = added.find((result) => result.status === "rejected" && isRateRefusal(result.reason));
+    if (rateRefusal?.status === "rejected") {
+      setRefusal(rateRefusal.reason as TRateRefusal);
+      setIsSubmitting(false);
+      return;
+    }
+    const removed = await Promise.allSettled(
+      toRemove.map((memberId) => removeMemberFromProject(workspaceSlug, projectId, memberId))
+    );
+    const results = [...added, ...removed];
     setIsSubmitting(false);
     const failed = results.find((result) => result.status === "rejected");
     if (failed) {
       // the project member service rejects with the response body itself, not with the request error
-      const refusal = (failed.reason as { error?: string } | undefined)?.error;
+      const serverError = (failed.reason as { error?: string } | undefined)?.error;
       setToast({
         title: "Not every change could be made",
         type: "error",
-        message: refusal ?? describeTeamsError(failed.reason).message,
+        message: serverError ?? describeTeamsError(failed.reason).message,
       });
       return;
     }
@@ -221,6 +240,15 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
                         </li>
                       ))}
                     </ul>
+                  )}
+                  {refusal && (
+                    <RateRequiredList
+                      refusal={refusal}
+                      memberIds={refusal.member_ids.filter((memberId) => toAdd.includes(memberId))}
+                      answers={answers}
+                      onChange={setAnswers}
+                      nameOf={nameOf}
+                    />
                   )}
                 </>
               )}

@@ -21,6 +21,14 @@ from plane.app.permissions import WorkspaceUserPermission
 from plane.db.models import Project, ProjectMember, ProjectUserProperty, WorkspaceMember
 from plane.bgtasks.project_add_user_email_task import project_add_user_email
 from plane.utils.host import base_host
+from plane.utils.member_rates import (
+    is_workspace_admin,
+    members_without_rate,
+    parse_rate,
+    requires_member_rate,
+    set_member_rate,
+    today_in,
+)
 from plane.app.permissions.base import allow_permission, ROLE
 from plane.utils.project_roles import guard_role_assignment
 
@@ -53,6 +61,49 @@ class ProjectMemberViewSet(BaseViewSet):
             .select_related("member")
             .select_related("workspace", "workspace__owner")
         )
+
+    def _settle_rates(self, user, project, members, excused):
+        """Make sure everyone joining has a rate in the project's currency, or say who has not.
+
+        ``excused`` are the ids that are not asked. A workspace admin may send a
+        ``rate_amount`` with a member, which becomes their rate from today. Returns
+        the response that refuses the request, or None when the members can be added.
+        """
+        workspace = project.workspace
+        if not requires_member_rate(workspace):
+            return None
+        joining = {
+            str(member.get("member_id")): member.get("rate_amount")
+            for member in members
+            if str(member.get("member_id")) not in excused and member.get("role", 5) != ROLE.GUEST.value
+        }
+        offered = {
+            member_id: parse_rate(
+                {"amount": amount, "currency": project.currency, "effective_from": today_in(workspace).isoformat()}
+            )
+            for member_id, amount in joining.items()
+            if amount not in (None, "")
+        }
+        can_set_rate = is_workspace_admin(user, workspace)
+        if offered and not can_set_rate:
+            return Response({"error": "Only workspace admins can set hourly rates"}, status=status.HTTP_403_FORBIDDEN)
+        missing = members_without_rate(
+            workspace, [member_id for member_id in joining if member_id not in offered], project.currency
+        )
+        if missing:
+            return Response(
+                {
+                    "code": "MEMBER_RATE_REQUIRED",
+                    "error": "Set an hourly rate in the project's currency, or say that none is needed",
+                    "currency": project.currency,
+                    "member_ids": missing,
+                    "can_set_rate": can_set_rate,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        for member_id, fields in offered.items():
+            set_member_rate(workspace, member_id, fields)
+        return None
 
     @allow_permission([ROLE.ADMIN])
     def create(self, request, slug, project_id):
@@ -96,17 +147,31 @@ class ProjectMemberViewSet(BaseViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
+        # who is in the project already stays as they are; the others are joining now
+        present = {
+            str(member_id)
+            for member_id in ProjectMember.objects.filter(
+                project_id=project_id, member_id__in=list(member_roles), is_active=True
+            ).values_list("member_id", flat=True)
+        }
+        exempt = {str(member.get("member_id")) for member in members if member.get("rate_exempt") is True}
+        refusal = self._settle_rates(request.user, project, members, present | exempt)
+        if refusal is not None:
+            return refusal
+
         # Update roles in the members array based on the member_roles dictionary and set is_active to True
         for project_member in ProjectMember.objects.filter(
             project_id=project_id,
             member_id__in=[member.get("member_id") for member in members],
         ):
+            if str(project_member.member_id) not in present:
+                project_member.rate_exempt = str(project_member.member_id) in exempt
             project_member.role = member_roles[str(project_member.member_id)]
             project_member.is_active = True
             bulk_project_members.append(project_member)
 
         # Update the roles of the existing members
-        ProjectMember.objects.bulk_update(bulk_project_members, ["is_active", "role"], batch_size=100)
+        ProjectMember.objects.bulk_update(bulk_project_members, ["is_active", "role", "rate_exempt"], batch_size=100)
 
         # Get the minimum sort_order for each member in the workspace
         member_sort_orders = (
@@ -132,6 +197,7 @@ class ProjectMemberViewSet(BaseViewSet):
                     role=member.get("role", 5),
                     project_id=project_id,
                     workspace_id=project.workspace_id,
+                    rate_exempt=member_id in exempt,
                 )
             )
             # Create a new issue property

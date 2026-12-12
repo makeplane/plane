@@ -40,6 +40,12 @@
         "title": "Convidar membros",
         "sub_heading": "Convide membros para trabalhar em seu projeto.",
         "select_co_worker": "Selecionar colega de trabalho"
+      },
+      "rate_required": {
+        "message": "Estes membros não têm uma taxa por hora em {currency}. Defina uma ou indique que não é necessária.",
+        "amount": "Valor por hora ({currency})",
+        "exempt": "Não precisa de taxa de ganho",
+        "admin_only": "Somente um administrador do espaço de trabalho pode definir taxas. Marque o membro ou peça a um administrador que defina a taxa primeiro."
       }
     },
     "states": {

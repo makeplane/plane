@@ -2,16 +2,16 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Register the flag for the project manager role.
+"""Register the flag that asks for an hourly rate when someone joins a project.
 
-Same convention as 0034: granted to every plan, and the catalogue row starts
+Same convention as 0035: granted to every plan, and the catalogue row starts
 inactive so nothing is gated until an operator turns it on.
 """
 
 # Django imports
 from django.db import migrations
 
-CODE = "project_manager_role"
+CODE = "member_rate_required"
 
 
 def register_flag(apps, schema_editor):
@@ -21,8 +21,8 @@ def register_flag(apps, schema_editor):
     flag, _ = FeatureFlag.objects.get_or_create(
         code=CODE,
         defaults={
-            "name": "نقش مدیر پروژه",
-            "description": "نقش Manager در پروژه: حذف، لغو و برآورد کارها فقط برای مدیران.",
+            "name": "الزام نرخ ساعتی هنگام افزودن عضو",
+            "description": "افزودن عضو به پروژه فقط با نرخ ساعتی به ارز پروژه، یا اعلام بی‌نیازی از آن.",
             "category": "general",
             "limit_type": "boolean",
             "unit_label": "",

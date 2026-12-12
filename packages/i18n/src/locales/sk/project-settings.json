@@ -40,6 +40,12 @@
         "title": "Pozvať členov",
         "sub_heading": "Pozvite členov do projektu.",
         "select_co_worker": "Vybrať spolupracovníka"
+      },
+      "rate_required": {
+        "message": "Títo členovia nemajú hodinovú sadzbu v mene {currency}. Zadajte ju alebo označte, že nie je potrebná.",
+        "amount": "Suma za hodinu ({currency})",
+        "exempt": "Sadzba príjmu nie je potrebná",
+        "admin_only": "Sadzby môže zadávať iba správca pracovného priestoru. Označte člena alebo požiadajte správcu, aby najprv zadal sadzbu."
       }
     },
     "states": {

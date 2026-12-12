@@ -3,7 +3,7 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError
 
 # Third party imports
 from rest_framework import status
@@ -14,7 +14,7 @@ from ..base import BaseAPIView
 from plane.app.permissions import ROLE, allow_permission
 from plane.billing.services.entitlements import member_hourly_rate_rejection, multi_currency_rate_rejection
 from plane.db.models import MemberHourlyRate, Workspace, WorkspaceMember
-from plane.utils.member_rates import is_workspace_admin, parse_rate, visible_rate_member_ids
+from plane.utils.member_rates import is_workspace_admin, parse_rate, set_member_rate, visible_rate_member_ids
 
 FORBIDDEN = {"error": "You don't have the required permissions."}
 
@@ -71,21 +71,8 @@ class WorkspaceMemberRateEndpoint(BaseAPIView):
             return Response({"error": "Workspace member not found"}, status=status.HTTP_404_NOT_FOUND)
 
         fields = parse_rate(request.data)
-        day, currency = fields.pop("effective_from"), fields.pop("currency")
         try:
-            with transaction.atomic():
-                if multi_currency_rate_rejection(workspace) is not None:
-                    # a member holds one rate at a time: what else starts that day is replaced
-                    MemberHourlyRate.objects.filter(
-                        workspace=workspace, member_id=member_id, effective_from=day
-                    ).exclude(currency=currency).delete()
-                rate, created = MemberHourlyRate.objects.update_or_create(
-                    workspace=workspace,
-                    member_id=member_id,
-                    currency=currency,
-                    effective_from=day,
-                    defaults=fields,
-                )
+            rate, created = set_member_rate(workspace, member_id, fields)
         except IntegrityError:
             return Response(
                 {"error": "This rate was changed at the same time, try again"}, status=status.HTTP_409_CONFLICT

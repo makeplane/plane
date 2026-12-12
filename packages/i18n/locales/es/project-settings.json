@@ -40,6 +40,12 @@
         "title": "Invitar miembros",
         "sub_heading": "Invita miembros para trabajar en tu proyecto.",
         "select_co_worker": "Seleccionar compañero de trabajo"
+      },
+      "rate_required": {
+        "message": "Estos miembros no tienen una tarifa por hora en {currency}. Defina una o indique que no es necesaria.",
+        "amount": "Importe por hora ({currency})",
+        "exempt": "No necesita tarifa de ingresos",
+        "admin_only": "Solo un administrador del espacio de trabajo puede definir tarifas. Marque al miembro o pida a un administrador que defina primero la tarifa."
       }
     },
     "states": {

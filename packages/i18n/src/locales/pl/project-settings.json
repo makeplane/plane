@@ -40,6 +40,12 @@
         "title": "Zaproś członków",
         "sub_heading": "Zaproś członków do projektu.",
         "select_co_worker": "Wybierz współpracownika"
+      },
+      "rate_required": {
+        "message": "Ci członkowie nie mają stawki godzinowej w walucie {currency}. Ustaw ją lub zaznacz, że nie jest potrzebna.",
+        "amount": "Kwota za godzinę ({currency})",
+        "exempt": "Stawka dochodu nie jest potrzebna",
+        "admin_only": "Stawki może ustawiać tylko administrator przestrzeni roboczej. Zaznacz członka lub poproś administratora o wcześniejsze ustawienie stawki."
       }
     },
     "states": {

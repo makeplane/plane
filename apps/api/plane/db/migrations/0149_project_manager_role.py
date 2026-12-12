@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("db", "0147_member_rate_per_currency"),
+        ("db", "0148_project_member_rate_exempt"),
     ]
 
     operations = [

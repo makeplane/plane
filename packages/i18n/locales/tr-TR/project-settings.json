@@ -40,6 +40,12 @@
         "title": "Üyeleri davet et",
         "sub_heading": "Projenizde çalışmaları için üyeleri davet edin.",
         "select_co_worker": "İş arkadaşı seç"
+      },
+      "rate_required": {
+        "message": "Bu üyelerin {currency} cinsinden saatlik ücreti yok. Bir ücret belirleyin veya gerekmediğini işaretleyin.",
+        "amount": "Saatlik tutar ({currency})",
+        "exempt": "Gelir ücreti gerekmiyor",
+        "admin_only": "Ücretleri yalnızca çalışma alanı yöneticisi belirleyebilir. Üyeyi işaretleyin veya önce bir yöneticiden ücreti belirlemesini isteyin."
       }
     },
     "states": {
