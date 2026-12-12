@@ -40,6 +40,12 @@
         "title": "Undang anggota",
         "sub_heading": "Undang anggota untuk bekerja di proyek Anda.",
         "select_co_worker": "Pilih rekan kerja"
+      },
+      "rate_required": {
+        "message": "Anggota ini belum memiliki tarif per jam dalam {currency}. Tetapkan tarif atau tandai bahwa tidak diperlukan.",
+        "amount": "Jumlah per jam ({currency})",
+        "exempt": "Tidak memerlukan tarif pendapatan",
+        "admin_only": "Hanya admin ruang kerja yang dapat menetapkan tarif. Tandai anggota tersebut, atau minta admin ruang kerja menetapkan tarifnya lebih dulu."
       }
     },
     "states": {

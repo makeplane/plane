@@ -40,6 +40,12 @@
         "title": "Mời thành viên",
         "sub_heading": "Mời thành viên tham gia dự án của bạn.",
         "select_co_worker": "Chọn đồng nghiệp"
+      },
+      "rate_required": {
+        "message": "Các thành viên này chưa có đơn giá theo giờ bằng {currency}. Hãy đặt đơn giá hoặc đánh dấu là không cần.",
+        "amount": "Số tiền mỗi giờ ({currency})",
+        "exempt": "Không cần đơn giá thu nhập",
+        "admin_only": "Chỉ quản trị viên không gian làm việc mới có thể đặt đơn giá. Hãy đánh dấu thành viên hoặc nhờ quản trị viên đặt đơn giá trước."
       }
     },
     "states": {

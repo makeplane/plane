@@ -40,6 +40,12 @@
         "title": "Invite members",
         "sub_heading": "Invite members to work on your project.",
         "select_co_worker": "Select co-worker"
+      },
+      "rate_required": {
+        "message": "These members have no hourly rate in {currency}. Set one, or mark that none is needed.",
+        "amount": "Amount per hour ({currency})",
+        "exempt": "No income rate needed",
+        "admin_only": "Only a workspace admin can set rates. Mark the member, or ask a workspace admin to set the rate first."
       }
     },
     "states": {

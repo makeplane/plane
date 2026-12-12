@@ -40,6 +40,12 @@
         "title": "Mitglieder einladen",
         "sub_heading": "Laden Sie Mitglieder in das Projekt ein.",
         "select_co_worker": "Wählen Sie einen Mitarbeiter"
+      },
+      "rate_required": {
+        "message": "Diese Mitglieder haben keinen Stundensatz in {currency}. Legen Sie einen fest oder markieren Sie, dass keiner benötigt wird.",
+        "amount": "Betrag pro Stunde ({currency})",
+        "exempt": "Kein Verdienstsatz erforderlich",
+        "admin_only": "Nur Admins des Arbeitsbereichs können Sätze festlegen. Markieren Sie das Mitglied oder bitten Sie einen Admin, zuerst den Satz festzulegen."
       }
     },
     "states": {

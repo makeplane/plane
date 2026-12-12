@@ -116,7 +116,14 @@ export type TProjectMembership = {
 );
 
 export interface IProjectBulkAddFormData {
-  members: { role: TUserPermissions | EUserProjectRoles; member_id: string }[];
+  members: {
+    role: TUserPermissions | EUserProjectRoles;
+    member_id: string;
+    // no hourly rate is needed for this person in this project
+    rate_exempt?: boolean;
+    // an hourly rate in the project's currency to give them on joining, workspace admins only
+    rate_amount?: string;
+  }[];
 }
 
 export type IProjectMemberNavigationPreferences = {

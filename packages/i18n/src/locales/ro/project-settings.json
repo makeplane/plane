@@ -40,6 +40,12 @@
         "title": "Invită membri",
         "sub_heading": "Invită membri să lucreze la proiectul tău.",
         "select_co_worker": "Selectează colegul de echipă"
+      },
+      "rate_required": {
+        "message": "Acești membri nu au un tarif orar în {currency}. Setați unul sau indicați că nu este necesar.",
+        "amount": "Sumă pe oră ({currency})",
+        "exempt": "Nu este necesar un tarif de venit",
+        "admin_only": "Doar un administrator al spațiului de lucru poate seta tarife. Marcați membrul sau cereți unui administrator să seteze mai întâi tariful."
       }
     },
     "states": {

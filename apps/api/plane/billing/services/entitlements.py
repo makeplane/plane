@@ -55,6 +55,7 @@ ESTIMATE_ROLLUP_FLAG_CODE = "estimate_rollup"
 RUNNING_TIMER_INDICATOR_FLAG_CODE = "running_timer_indicator"
 MEMBER_HOURLY_RATE_FLAG_CODE = "member_hourly_rate"
 MULTI_CURRENCY_RATE_FLAG_CODE = "multi_currency_hourly_rate"
+MEMBER_RATE_REQUIRED_FLAG_CODE = "member_rate_required"
 WORK_ITEM_LOG_FLAG_CODE = "work_item_log"
 EDITOR_REFERENCES_FLAG_CODE = "editor_references"
 EDITOR_REFERENCES_NOT_IN_PLAN_MESSAGE = "ارجاع سریع در کامنت‌ها (! و #) در پلن این ورک‌اسپیس فعال نیست."
@@ -562,6 +563,11 @@ def member_hourly_rate_rejection(workspace) -> Optional[Dict[str, Any]]:
 def multi_currency_rate_rejection(workspace) -> Optional[Dict[str, Any]]:
     """Refused means a member holds one hourly rate at a time, whatever its currency."""
     return feature_gate_rejection(workspace, MULTI_CURRENCY_RATE_FLAG_CODE)
+
+
+def member_rate_required_rejection(workspace) -> Optional[Dict[str, Any]]:
+    """Refused means people join a project whether or not they have an hourly rate."""
+    return feature_gate_rejection(workspace, MEMBER_RATE_REQUIRED_FLAG_CODE)
 
 
 def work_item_log_rejection(workspace) -> Optional[Dict[str, Any]]:

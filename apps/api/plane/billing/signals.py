@@ -21,6 +21,7 @@ from plane.billing.models import FeatureFlag, Plan, PlanFeatureFlag
 # with the migration that registers it.
 DEFAULT_ON_FOR_NEW_PLANS = (
     "multi_currency_hourly_rate",
+    "member_rate_required",
     "design_system",
     "design_system_template",
     "analytic",

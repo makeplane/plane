@@ -40,6 +40,12 @@
         "title": "Leden uitnodigen",
         "sub_heading": "Nodig leden uit om aan je project te werken.",
         "select_co_worker": "Selecteer collega"
+      },
+      "rate_required": {
+        "message": "Deze leden hebben geen uurtarief in {currency}. Stel er een in of geef aan dat het niet nodig is.",
+        "amount": "Bedrag per uur ({currency})",
+        "exempt": "Geen inkomenstarief nodig",
+        "admin_only": "Alleen een beheerder van de werkruimte kan tarieven instellen. Markeer het lid of vraag een beheerder eerst het tarief in te stellen."
       }
     },
     "states": {

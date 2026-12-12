@@ -40,6 +40,12 @@
         "title": "邀請成員",
         "sub_heading": "邀請成員參與您的專案。",
         "select_co_worker": "選擇同事"
+      },
+      "rate_required": {
+        "message": "這些成員沒有以{currency}計的時薪。請設定時薪，或標記為無需設定。",
+        "amount": "每小時金額（{currency}）",
+        "exempt": "無需設定收入費率",
+        "admin_only": "只有工作區管理員可以設定費率。請標記該成員，或請工作區管理員先設定費率。"
       }
     },
     "states": {

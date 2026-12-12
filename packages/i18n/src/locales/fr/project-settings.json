@@ -40,6 +40,12 @@
         "title": "Inviter des membres",
         "sub_heading": "Invitez des membres à travailler sur votre projet.",
         "select_co_worker": "Sélectionner un acteur"
+      },
+      "rate_required": {
+        "message": "Ces membres n'ont pas de taux horaire en {currency}. Définissez-en un ou indiquez qu'aucun n'est nécessaire.",
+        "amount": "Montant par heure ({currency})",
+        "exempt": "Aucun taux de revenu nécessaire",
+        "admin_only": "Seul un administrateur de l'espace de travail peut définir les taux. Cochez le membre ou demandez à un administrateur de définir d'abord le taux."
       }
     },
     "states": {
