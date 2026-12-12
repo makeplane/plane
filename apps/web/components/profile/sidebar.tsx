@@ -47,6 +47,8 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
   // store hooks
   const { data: currentUser } = useUser();
   const { profileSidebarCollapsed, toggleProfileSidebar } = useAppTheme();
+  const profileSidebarCollapsedRef = useRef(profileSidebarCollapsed);
+  profileSidebarCollapsedRef.current = profileSidebarCollapsed;
   const { getProjectById } = useProject();
   const { toggleProfileSettingsModal } = useCommandPalette();
   const { isMobile } = usePlatformOS();
@@ -78,7 +80,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
       if (window && window.innerWidth < 768) {
         toggleProfileSidebar(true);
       }
-      if (window && profileSidebarCollapsed && window.innerWidth >= 768) {
+      if (window && profileSidebarCollapsedRef.current && window.innerWidth >= 768) {
         toggleProfileSidebar(false);
       }
     };
@@ -86,7 +88,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
     window.addEventListener("resize", handleToggleProfileSidebar);
     handleToggleProfileSidebar();
     return () => window.removeEventListener("resize", handleToggleProfileSidebar);
-  }, [profileSidebarCollapsed, toggleProfileSidebar]);
+  }, [toggleProfileSidebar]);
 
   return (
     <div
