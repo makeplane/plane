@@ -162,6 +162,7 @@
   "something_went_wrong": "Bir şeyler yanlış gitti",
   "failed_to_reorder_favorite": "Favori sıralaması değiştirilemedi",
   "favorite_removed_successfully": "Favori başarıyla kaldırıldı",
+  "favorite_unavailable": "Kullanılamıyor",
   "failed_to_create_favorite": "Favori oluşturulamadı",
   "failed_to_rename_favorite": "Favori yeniden adlandırılamadı",
   "project_link_copied_to_clipboard": "Proje bağlantısı panoya kopyalandı",

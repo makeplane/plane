@@ -162,6 +162,7 @@
   "something_went_wrong": "Qualcosa è andato storto",
   "failed_to_reorder_favorite": "Impossibile riordinare il preferito",
   "favorite_removed_successfully": "Preferito rimosso con successo",
+  "favorite_unavailable": "Non disponibile",
   "failed_to_create_favorite": "Impossibile creare il preferito",
   "failed_to_rename_favorite": "Impossibile rinominare il preferito",
   "project_link_copied_to_clipboard": "Link del progetto copiato negli appunti",

@@ -162,6 +162,7 @@
   "something_went_wrong": "發生錯誤",
   "failed_to_reorder_favorite": "無法重新排序我的最愛",
   "favorite_removed_successfully": "我的最愛移除成功",
+  "favorite_unavailable": "無法使用",
   "failed_to_create_favorite": "無法建立我的最愛",
   "failed_to_rename_favorite": "無法重新命名我的最愛",
   "project_link_copied_to_clipboard": "專案連結已複製到剪貼簿",

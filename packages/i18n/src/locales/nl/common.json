@@ -162,6 +162,7 @@
   "something_went_wrong": "Er is iets misgegaan",
   "failed_to_reorder_favorite": "Opnieuw ordenen van favoriet is mislukt",
   "favorite_removed_successfully": "Favoriet is verwijderd",
+  "favorite_unavailable": "Niet beschikbaar",
   "failed_to_create_favorite": "Aanmaken van favoriet is mislukt",
   "failed_to_rename_favorite": "Hernoemen van favoriet is mislukt",
   "project_link_copied_to_clipboard": "Projectkoppeling gekopieerd naar klembord",
