@@ -6,7 +6,7 @@
 
 import { orderBy, isEmpty, update, set } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
-import { computedFn } from "mobx-utils";
+import { computedFn, now } from "mobx-utils";
 // plane imports
 import type { TNotificationTab } from "@plane/constants";
 import { ENotificationTab, ENotificationLoader, ENotificationQueryParamType } from "@plane/constants";
@@ -19,7 +19,7 @@ import type {
   TUnreadNotificationsCount,
 } from "@plane/types";
 // helpers
-import { convertToEpoch } from "@plane/utils";
+import { convertToEpoch, isNotificationSnoozed } from "@plane/utils";
 // services
 import workspaceNotificationService from "@/services/workspace-notification.service";
 // store
@@ -123,6 +123,8 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
       (n) => convertToEpoch(n.created_at),
       ["desc"]
     );
+    // re-run every minute, so a notification whose snooze ends comes back without a reload
+    const nowMs = now(60_000);
     const workspaceNotificationIds = workspaceNotifications
       .filter((n) => n.workspace === workspaceId)
       .filter((n) =>
@@ -134,14 +136,14 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
         if (!this.filters.archived && !this.filters.snoozed) {
           if (n.archived_at) {
             return false;
-          } else if (n.snoozed_till) {
+          } else if (isNotificationSnoozed(n.snoozed_till, nowMs)) {
             return false;
           } else {
             return true;
           }
         } else {
           if (this.filters.snoozed) {
-            return n.snoozed_till ? true : false;
+            return isNotificationSnoozed(n.snoozed_till, nowMs);
           } else if (this.filters.archived) {
             return n.archived_at ? true : false;
           } else {
@@ -377,6 +379,10 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
         archived: queryParams.archived,
         read: queryParams.read,
       };
+      // Mark only the notifications in view, which the server's filters select. Others in the
+      // store, such as ones still snoozed, stay unread, as they do on the server.
+      const workspaceId = this.store.workspaceRoot.getWorkspaceBySlug(workspaceSlug)?.id;
+      const notificationIds = (workspaceId && this.notificationIdsByWorkspaceId(workspaceId)) || [];
       await workspaceNotificationService.markAllNotificationsAsRead(workspaceSlug, params);
       runInAction(() => {
         update(
@@ -386,8 +392,8 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
             : "mention_unread_notifications_count",
           () => 0
         );
-        Object.values(this.notifications).forEach((notification) =>
-          notification.mutateNotification({
+        notificationIds.forEach((notificationId) =>
+          this.notifications[notificationId]?.mutateNotification({
             read_at: new Date().toUTCString(),
           })
         );
