@@ -69,7 +69,7 @@ class TestIssueSerializerAssigneeAndLabelValidation:
 @pytest.mark.django_db
 class TestIssueListRelations:
     @pytest.fixture
-    def project(self, workspace, create_user):
+    def linked_project(self, workspace, create_user):
         project = Project.objects.create(name="Example", identifier="EX", workspace=workspace)
         state = State.objects.create(name="Todo", group="backlog", project=project, workspace=workspace)
         first = Issue.objects.create(name="Linked", project=project, state=state)
@@ -82,16 +82,18 @@ class TestIssueListRelations:
             IssueAssignee.objects.create(project=project, issue=issue, assignee=create_user, deleted_at=timezone.now())
             IssueLabel.objects.create(project=project, issue=issue, label=label, deleted_at=timezone.now())
         IssueAssignee.objects.create(project=project, issue=first, assignee=create_user)
-        old = IssueLabel.objects.create(project=project, issue=first, label=label)
+        # Link B before A so newest link first differs from newest label first.
+        old = IssueLabel.objects.create(project=project, issue=first, label=newer)
         IssueLabel.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=1))
-        IssueLabel.objects.create(project=project, issue=first, label=newer)
-        return project
+        IssueLabel.objects.create(project=project, issue=first, label=label)
+        return project, [str(label.pk), str(newer.pk)]
 
     @pytest.mark.parametrize(
         "fields, queries",
         [("", 3), ("id,assignees", 2), ("id,labels", 2), ("id", 1)],
     )
-    def test_list_queries_and_ids(self, rf, project, fields, queries, django_assert_num_queries):
+    def test_list_queries_and_ids(self, rf, linked_project, fields, queries, django_assert_num_queries):
+        project, label_ids = linked_project
         view = IssueListCreateAPIEndpoint()
         view.setup(rf.get("/", {"fields": fields}), slug=project.workspace.slug, project_id=project.pk)
         with django_assert_num_queries(queries):
@@ -102,18 +104,19 @@ class TestIssueListRelations:
         # The standalone serializer is also used by the detail endpoint.
         standalone = Issue.objects.filter(project=project).order_by("sequence_id")
         assert rows == IssueSerializer(standalone, many=True, fields=view.fields).data
+        if not fields or "labels" in view.fields:
+            assert rows[0]["labels"] == label_ids
         if not fields:
-            labels = Label.objects.filter(project=project).order_by("-name")
-            assert rows[0]["labels"] == [str(label.pk) for label in labels]
             assert len(rows[0]["assignees"]) == 1
             assert rows[1]["labels"] == rows[1]["assignees"] == []
 
-    def test_mixed_expansion(self, rf, project, django_assert_num_queries):
+    def test_mixed_expansion(self, rf, linked_project, django_assert_num_queries):
+        project, label_ids = linked_project
         view = IssueListCreateAPIEndpoint()
         view.setup(rf.get("/", {"expand": "assignees"}), slug=project.workspace.slug, project_id=project.pk)
         with django_assert_num_queries(2):
             issues = list(view.get_queryset().order_by("sequence_id"))
         rows = IssueSerializer(issues, many=True, expand=view.expand).data
         assert "display_name" in rows[0]["assignees"][0]
-        assert all(isinstance(label, str) for label in rows[0]["labels"])
+        assert rows[0]["labels"] == label_ids
         assert rows[1]["assignees"] == []
