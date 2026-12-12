@@ -31,6 +31,7 @@ from plane.billing.services.entitlements import seat_limit_rejection
 from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
 from plane.utils.host import base_host
+from plane.utils.project_roles import default_manager_refusal, is_role_choice
 from .. import BaseViewSet
 
 
@@ -69,6 +70,12 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         # Get the workspace object
         workspace = Workspace.objects.get(slug=slug)
 
+        for email in emails:
+            if email.get("default_project_manager"):
+                refusal = default_manager_refusal(workspace, email.get("role", 5), requesting_user.role)
+                if refusal is not None:
+                    return Response(refusal[0], status=refusal[1])
+
         # Check if user is already a member of workspace
         workspace_members = WorkspaceMember.objects.filter(
             workspace_id=workspace.id,
@@ -99,6 +106,7 @@ class WorkspaceInvitationsViewset(BaseViewSet):
                             algorithm="HS256",
                         ),
                         role=email.get("role", 5),
+                        default_project_manager=bool(email.get("default_project_manager")),
                         created_by=request.user,
                     )
                 )
@@ -144,8 +152,8 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         return Response({"message": "Emails sent successfully"}, status=status.HTTP_200_OK)
 
     def partial_update(self, request, slug, pk):
-        # SECURITY: only ``role`` is writable, capped at the requester's own role as in create().
-        if not isinstance(request.data, dict) or set(request.data) != {"role"}:
+        # SECURITY: only the role choice is writable, capped at the requester's own role as in create().
+        if not isinstance(request.data, dict) or not is_role_choice(request.data):
             return Response(
                 {"error": "Only the role of an invitation can be updated"},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -163,7 +171,16 @@ class WorkspaceInvitationsViewset(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        serializer.save()
+        # choosing a role replaces the whole choice, so leaving the flag out clears it
+        is_manager = request.data.get("default_project_manager") is True
+        if is_manager:
+            refusal = default_manager_refusal(
+                workspace_member_invite.workspace, serializer.validated_data["role"], requesting_user.role
+            )
+            if refusal is not None:
+                return Response(refusal[0], status=refusal[1])
+
+        serializer.save(default_project_manager=is_manager)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def destroy(self, request, slug, pk):
@@ -238,6 +255,7 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                     if workspace_member is not None:
                         workspace_member.is_active = True
                         workspace_member.role = workspace_invite.role
+                        workspace_member.default_project_manager = workspace_invite.default_project_manager
                         workspace_member.save()
                     else:
                         # Create a Workspace
@@ -245,6 +263,7 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                             workspace=workspace_invite.workspace,
                             member=user,
                             role=workspace_invite.role,
+                            default_project_manager=workspace_invite.default_project_manager,
                         )
 
                     # Set the user last_workspace_id to the accepted workspace
@@ -313,7 +332,9 @@ class UserWorkspaceInvitationsViewSet(BaseViewSet):
             )
             # Update the WorkspaceMember for this specific invitation
             WorkspaceMember.objects.filter(workspace_id=invitation.workspace_id, member=request.user).update(
-                is_active=True, role=invitation.role
+                is_active=True,
+                role=invitation.role,
+                default_project_manager=invitation.default_project_manager,
             )
 
         # Bulk create the user for all the workspaces
@@ -323,6 +344,7 @@ class UserWorkspaceInvitationsViewSet(BaseViewSet):
                     workspace=invitation.workspace,
                     member=request.user,
                     role=invitation.role,
+                    default_project_manager=invitation.default_project_manager,
                     created_by=request.user,
                 )
                 for invitation in workspace_invitations

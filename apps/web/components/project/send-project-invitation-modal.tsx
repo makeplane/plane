@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 // plane imports
-import { PROJECT_ROLE, ROLE, EUserPermissions } from "@plane/constants";
+import { PROJECT_ROLE, EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { AddOutline, ChevronDownOutline, CloseOutline } from "@makeplane/propel/icons";
@@ -31,6 +31,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { useMember } from "@/hooks/store/use-member";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { toRoleChoice } from "@/components/workspace/role-choice";
 // local imports
 import { isRateRefusal, withRateAnswers, type TRateAnswers, type TRateRefusal } from "./rate-required/helper";
 import { RateRequiredList } from "./rate-required/list";
@@ -187,11 +188,10 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
 
   const handleMemberChange = (index: number, memberId: string, onChange: (val: string) => void) => {
     onChange(memberId);
-    // Update the role to the workspace role when member ID changes
+    // Update the role to the workspace role, or Manager for a default manager, when member ID changes
     const workspaceMemberDetails = getWorkspaceMemberDetails(memberId);
-    const workspaceRole = workspaceMemberDetails?.role ?? 5;
-    const newValue = ROLE[workspaceRole].toUpperCase();
-    setValue(`members.${index}.role`, EUserPermissions[newValue as keyof typeof EUserPermissions]);
+    const choice = toRoleChoice(workspaceMemberDetails ?? { role: EUserPermissions.GUEST }, isRoleEnabled);
+    setValue(`members.${index}.role`, choice);
   };
 
   return (
