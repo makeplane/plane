@@ -235,7 +235,13 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN], creator=True, model=DraftIssue, level="WORKSPACE")
     def destroy(self, request, slug, pk=None):
-        draft_issue = DraftIssue.objects.get(workspace__slug=slug, pk=pk)
+        # Drafts are private to their creator, as in retrieve/partial_update.
+        draft_issue = DraftIssue.objects.filter(workspace__slug=slug, pk=pk, created_by=request.user).first()
+        if not draft_issue:
+            return Response(
+                {"error": "The required object does not exist."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
         draft_issue.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
