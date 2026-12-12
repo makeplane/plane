@@ -58,6 +58,7 @@ export const KanbanIssueBlocksList = observer(function KanbanIssueBlocksList(pro
               <KanbanIssueBlock
                 key={draggableId}
                 issueId={issueId}
+                isFirst={index === 0}
                 groupId={groupId}
                 subGroupId={sub_group_id}
                 shouldRenderByDefault={index <= 10}

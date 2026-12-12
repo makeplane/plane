@@ -7,6 +7,7 @@
 import type { MutableRefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
+import type { ElementDropTargetEventBasePayload } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { draggable, dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import type { Edge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge";
 import { attachClosestEdge, extractClosestEdge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge";
@@ -45,6 +46,7 @@ interface IssueBlockProps {
   issuesMap: IIssueMap;
   displayProperties: IIssueDisplayProperties | undefined;
   draggableId: string;
+  isFirst: boolean;
   canDropOverIssue: boolean;
   canDragIssuesInCurrentGrouping: boolean;
   updateIssue: ((projectId: string | null, issueId: string, data: Partial<TIssue>) => Promise<void>) | undefined;
@@ -148,6 +150,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueBlockProps) {
   const {
     issueId,
+    isFirst,
     groupId,
     subGroupId,
     issuesMap,
@@ -185,6 +188,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
 
   const canEditIssueProperties = canEditProperties(issue?.project_id ?? undefined);
 
+  const isFirstInColumn = isFirst && subGroupId === "null";
   const isDragAllowed = canDragIssuesInCurrentGrouping && !issue?.tempId && canEditIssueProperties;
   const projectIdentifier = getProjectIdentifierById(issue?.project_id);
 
@@ -208,6 +212,13 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
     const dropTarget = dropTargetRef.current;
     if (!element || !dropTarget) return;
 
+    const updateIndicator = ({ self, source }: ElementDropTargetEventBasePayload) => {
+      const edge = extractClosestEdge(self.data);
+      const neighbor = edge === "top" ? dropTarget.previousElementSibling : dropTarget.nextElementSibling;
+      // A slot touching the source would leave the card in place.
+      setClosestEdge(neighbor?.contains(source.element) ? null : edge);
+    };
+
     return combine(
       draggable({
         element,
@@ -228,8 +239,8 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
         canDrop: () => canDropOverIssue,
         getData: ({ input }) =>
           attachClosestEdge({ id: issue.id, type: "ISSUE" }, { input, element, allowedEdges: ["top", "bottom"] }),
-        onDragEnter: ({ self }) => setClosestEdge(extractClosestEdge(self.data)),
-        onDrag: ({ self }) => setClosestEdge(extractClosestEdge(self.data)),
+        onDragEnter: updateIndicator,
+        onDrag: updateIndicator,
         onDragLeave: () => setClosestEdge(null),
         onDrop: () => setClosestEdge(null),
       })
@@ -243,7 +254,11 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
       ref={dropTargetRef}
       id={`issue-${issueId}`}
       // make Z-index higher at the beginning of drag, to have a issue drag image of issue block without any overlaps
-      className={cn("relative pt-1 pb-1.5", { "z-[1]": isCurrentBlockDragging })}
+      className={cn("relative pt-1 pb-1.5", {
+        "pt-2.5": isFirstInColumn,
+        "pt-0.5": isFirst && !isFirstInColumn,
+        "z-[1]": isCurrentBlockDragging,
+      })}
       onDragStart={() => {
         if (isDragAllowed) setIsCurrentBlockDragging(true);
         else {
@@ -259,7 +274,9 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
     >
       <DropIndicator
         isVisible={!isCurrentBlockDragging && !!closestEdge}
-        classNames={cn("pointer-events-none absolute", closestEdge === "bottom" ? "-bottom-0.5" : "top-0")}
+        classNames={cn("pointer-events-none absolute", closestEdge === "bottom" ? "-bottom-0.5" : "top-0", {
+          "top-1": closestEdge === "top" && isFirstInColumn,
+        })}
       />
       <ControlLink
         id={getIssueBlockId(issueId, groupId, subGroupId)}
