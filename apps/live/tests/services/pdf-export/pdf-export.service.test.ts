@@ -7,6 +7,7 @@
 import { Effect } from "effect";
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { getPageService } from "@/services/page/handler";
 import type { PdfExportService as TPdfExportService } from "@/services/pdf-export/pdf-export.service";
 
 const mocks = vi.hoisted(() => ({ fetchPublicImage: vi.fn() }));
@@ -33,7 +34,7 @@ const { PdfExportService } = await import("@/services/pdf-export/pdf-export.serv
 const ASSET_ID = "22222222-2222-4222-8222-222222222222";
 const EXTERNAL = "https://images.example.com/a.png";
 
-const withService = <A>(use: (service: TPdfExportService) => Effect.Effect<A>) =>
+const withService = <A, E>(use: (service: TPdfExportService) => Effect.Effect<A, E>) =>
   Effect.runPromise(Effect.provide(Effect.flatMap(PdfExportService, use), PdfExportService.Default));
 
 const png = () =>
@@ -44,6 +45,24 @@ const png = () =>
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+});
+
+describe("PdfExportService page content", () => {
+  it("loads the body and title of an HTML-only page", async () => {
+    const pageService = {
+      fetchDescriptionBinary: vi.fn().mockResolvedValue(Buffer.alloc(0)),
+      fetchDetails: vi.fn().mockResolvedValue({ description_html: "<p>Legacy body</p>", name: "Legacy title" }),
+    } satisfies Partial<ReturnType<typeof getPageService>>;
+
+    const content = await withService((service) => service.fetchPageContent(pageService as never, "page-1", "req-1"));
+
+    expect(pageService.fetchDetails).toHaveBeenCalledWith("page-1");
+    expect(content.contentJSON).toMatchObject({
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Legacy body" }] }],
+    });
+    expect(content.titleHTML).toBe("Legacy title");
+  });
 });
 
 describe("PdfExportService images", () => {

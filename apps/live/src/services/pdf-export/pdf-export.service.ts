@@ -6,7 +6,10 @@
 
 import { Duration, Effect } from "effect";
 import sharp from "sharp";
-import { getAllDocumentFormatsFromDocumentEditorBinaryData } from "@plane/editor/server";
+import {
+  getAllDocumentFormatsFromDocumentEditorBinaryData,
+  getBinaryDataFromDocumentEditorHTMLString,
+} from "@plane/editor/server";
 import type { PDFExportMetadata, TipTapDocument } from "@/lib/pdf";
 import { renderPlaneDocToPdfBuffer } from "@/lib/pdf";
 import { fetchPublicImage } from "@/lib/public-image-fetch";
@@ -103,7 +106,13 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
         yield* Effect.logDebug("PDF_EXPORT: Fetching page content", { requestId, pageId });
 
         const descriptionBinary = yield* tryAsync(
-          () => pageService.fetchDescriptionBinary(pageId),
+          async () => {
+            const binary = await pageService.fetchDescriptionBinary(pageId);
+            if (binary.length > 0) return binary;
+
+            const { description_html, name } = await pageService.fetchDetails(pageId);
+            return Buffer.from(getBinaryDataFromDocumentEditorHTMLString(description_html ?? "<p></p>", name));
+          },
           (cause) =>
             new PdfContentFetchError({
               message: "Failed to fetch page content",
@@ -115,14 +124,6 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
             maxRetries: 3,
           })
         );
-
-        if (!descriptionBinary) {
-          return yield* Effect.fail(
-            new PdfContentFetchError({
-              message: "Page content not found",
-            })
-          );
-        }
 
         const binaryData = new Uint8Array(descriptionBinary);
         const { contentJSON, titleHTML } = getAllDocumentFormatsFromDocumentEditorBinaryData(binaryData, true);
