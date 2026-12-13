@@ -49,6 +49,7 @@ export interface IProjectPageStore {
   getPageById: (pageId: string) => TProjectPage | undefined;
   updateFilters: <T extends keyof TPageFilters>(filterKey: T, filterValue: TPageFilters[T]) => void;
   clearAllFilters: () => void;
+  addPageToStore: (page: TPage) => void;
   // actions
   fetchPagesList: (
     workspaceSlug: string,
@@ -93,6 +94,7 @@ export class ProjectPageStore implements IProjectPageStore {
       // helper actions
       updateFilters: action,
       clearAllFilters: action,
+      addPageToStore: action,
       // actions
       fetchPagesList: action,
       fetchPageDetails: action,
@@ -201,6 +203,14 @@ export class ProjectPageStore implements IProjectPageStore {
     runInAction(() => {
       set(this.filters, ["filters"], {});
     });
+
+  /**
+   * @description add a page to the store
+   * @param {TPage} page
+   */
+  addPageToStore = (page: TPage) => {
+    if (page.id) set(this.data, [page.id], new ProjectPage(this.store, page));
+  };
 
   /**
    * @description fetch all the pages
