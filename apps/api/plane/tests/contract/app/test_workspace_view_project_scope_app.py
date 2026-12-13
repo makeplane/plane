@@ -55,4 +55,5 @@ class TestWorkspaceViewProjectScope:
         IssueView.objects.filter(id=view.id).update(created_by=create_user)
 
         assert session_client.patch(url(workspace, view), {"name": "Renamed"}, format="json").status_code == 200
-        assert session_client.delete(url(workspace, view)).status_code == status.HTTP_204_NO_CONTENT
+        delete_response = session_client.delete(url(workspace, view))
+        assert delete_response.status_code == status.HTTP_204_NO_CONTENT
