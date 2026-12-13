@@ -118,6 +118,7 @@ export function CycleForm(props: Props) {
                 control={control}
                 rules={{
                   required: t("title_is_required"),
+                  validate: (value) => value.trim().length > 0 || t("title_is_required"),
                   maxLength: {
                     value: 255,
                     message: t("title_should_be_less_than_255_characters"),
