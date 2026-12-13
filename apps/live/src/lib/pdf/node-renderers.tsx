@@ -142,8 +142,9 @@ export const nodeRenderers: NodeRendererRegistry = {
 
   codeBlock: (node: TipTapNode, _children: ReactElement[], ctx: PDFRenderContext): ReactElement => {
     const codeContent = node.content?.map((c) => c.text || "").join("") || "";
+    // Let a block taller than the page continue on the next one; with wrap={false} the overflow was cut off.
     return (
-      <View key={ctx.getKey()} style={pdfStyles.codeBlock} wrap={false}>
+      <View key={ctx.getKey()} style={pdfStyles.codeBlock}>
         <Text>{codeContent}</Text>
       </View>
     );

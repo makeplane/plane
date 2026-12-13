@@ -26,6 +26,21 @@ async function extractPdfText(buffer: Buffer): Promise<string> {
 
 describe("PDF Rendering Integration", () => {
   describe("renderPlaneDocToPdfBuffer", () => {
+    it("should keep every line of a code block taller than one page", async () => {
+      const lines = Array.from({ length: 100 }, (_, i) => `line_${i}`);
+      const doc: TipTapDocument = {
+        type: "doc",
+        content: [{ type: "codeBlock", content: [{ type: "text", text: lines.join("\n") }] }],
+      };
+
+      const buffer = await renderPlaneDocToPdfBuffer(doc);
+      const text = await extractPdfText(buffer);
+
+      expect(text).toContain("line_0");
+      expect(text).toContain("line_50");
+      expect(text).toContain("line_99");
+    });
+
     it("should render empty document to valid PDF", async () => {
       const doc: TipTapDocument = {
         type: "doc",
