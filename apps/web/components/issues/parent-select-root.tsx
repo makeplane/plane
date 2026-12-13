@@ -43,10 +43,15 @@ export const IssueParentSelectRoot = observer(function IssueParentSelectRoot(pro
   const parentIssue = issue?.parent_id ? getIssueById(issue.parent_id) : undefined;
 
   const handleParentIssue = async (_issueId: string | null = null) => {
+    // The old parent's cached list still holds this item, so it is refetched too
+    const previousParentId = issue?.parent_id;
+    const previousParentProjectId = (previousParentId && getIssueById(previousParentId)?.project_id) || projectId;
     try {
       await issueOperations.update(workspaceSlug, projectId, issueId, { parent_id: _issueId });
       await issueOperations.fetch(workspaceSlug, projectId, issueId, false);
       if (_issueId) await fetchSubIssues(workspaceSlug, projectId, _issueId);
+      if (previousParentId && previousParentId !== _issueId)
+        await fetchSubIssues(workspaceSlug, previousParentProjectId, previousParentId);
       toggleParentIssueModal(null);
     } catch (_error) {
       console.error("something went wrong while fetching the issue");
