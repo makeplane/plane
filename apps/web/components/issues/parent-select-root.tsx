@@ -33,7 +33,6 @@ export const IssueParentSelectRoot = observer(function IssueParentSelectRoot(pro
     issue: { getIssueById },
   } = useIssueDetail();
   const {
-    toggleParentIssueModal,
     removeSubIssue,
     subIssues: { setSubIssueHelpers, fetchSubIssues },
   } = useIssueDetail();
@@ -48,14 +47,18 @@ export const IssueParentSelectRoot = observer(function IssueParentSelectRoot(pro
     const previousParentProjectId = (previousParentId && getIssueById(previousParentId)?.project_id) || projectId;
     try {
       await issueOperations.update(workspaceSlug, projectId, issueId, { parent_id: _issueId });
-      await issueOperations.fetch(workspaceSlug, projectId, issueId, false);
-      if (_issueId) await fetchSubIssues(workspaceSlug, projectId, _issueId);
-      if (previousParentId && previousParentId !== _issueId)
-        await fetchSubIssues(workspaceSlug, previousParentProjectId, previousParentId);
-      toggleParentIssueModal(null);
     } catch (_error) {
       console.error("something went wrong while fetching the issue");
+      return;
     }
+    // Each refresh runs on its own, so one failed fetch can't leave the other lists stale
+    const refreshes: Promise<unknown>[] = [issueOperations.fetch(workspaceSlug, projectId, issueId, false)];
+    if (_issueId) refreshes.push(fetchSubIssues(workspaceSlug, projectId, _issueId));
+    if (previousParentId && previousParentId !== _issueId)
+      refreshes.push(fetchSubIssues(workspaceSlug, previousParentProjectId, previousParentId));
+    const results = await Promise.allSettled(refreshes);
+    if (results.some((result) => result.status === "rejected"))
+      console.error("something went wrong while fetching the issue");
   };
 
   const handleRemoveSubIssue = async (
