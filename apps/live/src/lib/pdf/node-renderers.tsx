@@ -305,7 +305,11 @@ export const nodeRenderers: NodeRendererRegistry = {
 
     const assetId = (node.attrs?.src as string) || "";
     const rawWidth = node.attrs?.width;
-    const width = typeof rawWidth === "string" ? parseInt(rawWidth, 10) : (rawWidth as number | undefined);
+    let width: number | string | undefined = typeof rawWidth === "number" ? rawWidth : undefined;
+    if (typeof rawWidth === "string") {
+      const value = rawWidth.trim();
+      width = /^(?:\d+|\d*\.\d+)%$/.test(value) ? value.replace(/^\./, "0.") : parseInt(value, 10);
+    }
     const alignment = (node.attrs?.alignment as string) || "left";
 
     if (!assetId) {
@@ -329,7 +333,7 @@ export const nodeRenderers: NodeRendererRegistry = {
       );
     }
 
-    const imageStyle = width && !isNaN(width) ? { width, maxHeight: 500 } : { maxWidth: 400, maxHeight: 500 };
+    const imageStyle = width ? { width, maxHeight: 500 } : { maxWidth: 400, maxHeight: 500 };
 
     return (
       <View key={ctx.getKey()} style={[{ width: "100%" }, alignmentStyle]}>
