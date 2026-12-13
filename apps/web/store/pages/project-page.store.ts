@@ -209,7 +209,8 @@ export class ProjectPageStore implements IProjectPageStore {
    * @param {TPage} page
    */
   addPageToStore = (page: TPage) => {
-    if (page.id) set(this.data, [page.id], new ProjectPage(this.store, page));
+    if (!page.id || this.getPageById(page.id)) return;
+    set(this.data, [page.id], new ProjectPage(this.store, page));
   };
 
   /**
