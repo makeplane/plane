@@ -57,6 +57,26 @@ export const getEditorAssetDownloadSrc = (args: TEditorSrcArgs): string | undefi
   return url;
 };
 
+/**
+ * @description get the asset id from an absolute v2 asset URL. An image copied from a rendered editor
+ * keeps its resolved `/api/assets/v2/.../<assetId>/` URL as src, so it must be restored through the v2
+ * restore endpoint (by asset id), not the legacy one.
+ * @param {string} src
+ * @returns {string | undefined} the asset id, or undefined unless src is a v2 asset URL ending in a valid asset id
+ */
+export const getAssetIdFromEditorV2AssetUrl = (src: string | undefined): string | undefined => {
+  if (!src || !/^https?:\/\//i.test(src)) return undefined;
+  let url: URL;
+  try {
+    url = new URL(src);
+  } catch {
+    return undefined;
+  }
+  if (!/^\/api\/(?:public\/)?assets\/v2\//.test(url.pathname)) return undefined;
+  const assetId = url.pathname.replace(/\/$/, "").split("/").pop() ?? "";
+  return isValidAssetId(assetId) ? assetId : undefined;
+};
+
 export const getTextContent = (jsx: React.ReactNode | null | undefined): string => {
   if (!jsx) return "";
 
