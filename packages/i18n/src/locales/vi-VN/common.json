@@ -932,5 +932,6 @@
       "special_characters": "Slug không được chứa ký tự đặc biệt như {characters}",
       "allowed_characters": "Slug chỉ có thể chứa chữ cái, số, dấu gạch nối và dấu gạch dưới"
     }
-  }
+  },
+  "untitled": "Không tiêu đề"
 }

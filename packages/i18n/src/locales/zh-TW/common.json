@@ -932,5 +932,6 @@
       "special_characters": "別名不能包含 {characters} 等特殊字元",
       "allowed_characters": "別名只能包含字母、數字、連字號和底線"
     }
-  }
+  },
+  "untitled": "未命名"
 }

@@ -932,5 +932,6 @@
       "special_characters": "Der Slug darf keine Sonderzeichen wie {characters} enthalten",
       "allowed_characters": "Der Slug darf nur Buchstaben, Zahlen, Bindestriche und Unterstriche enthalten"
     }
-  }
+  },
+  "untitled": "Ohne Titel"
 }

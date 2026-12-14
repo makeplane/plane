@@ -932,5 +932,6 @@
       "special_characters": "O slug não pode conter caracteres especiais como {characters}",
       "allowed_characters": "O slug só pode conter letras, números, hifens e sublinhados"
     }
-  }
+  },
+  "untitled": "Sem título"
 }

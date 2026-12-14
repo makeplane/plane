@@ -932,5 +932,6 @@
       "special_characters": "Slug nie może zawierać znaków specjalnych, takich jak {characters}",
       "allowed_characters": "Slug może zawierać tylko litery, cyfry, myślniki i podkreślenia"
     }
-  }
+  },
+  "untitled": "Bez tytułu"
 }

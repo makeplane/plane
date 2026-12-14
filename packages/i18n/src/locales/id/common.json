@@ -932,5 +932,6 @@
       "special_characters": "Slug tidak boleh mengandung karakter khusus seperti {characters}",
       "allowed_characters": "Slug hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah"
     }
-  }
+  },
+  "untitled": "Tanpa judul"
 }

@@ -932,5 +932,6 @@
       "special_characters": "El slug no puede contener caracteres especiales como {characters}",
       "allowed_characters": "El slug solo puede contener letras, números, guiones y guiones bajos"
     }
-  }
+  },
+  "untitled": "Sin título"
 }

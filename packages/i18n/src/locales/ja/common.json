@@ -932,5 +932,6 @@
       "special_characters": "スラッグに {characters} などの特殊文字を含めることはできません",
       "allowed_characters": "スラッグには文字、数字、ハイフン、アンダースコアのみ使用できます"
     }
-  }
+  },
+  "untitled": "無題"
 }
