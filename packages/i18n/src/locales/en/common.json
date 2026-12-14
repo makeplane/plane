@@ -906,5 +906,31 @@
     "properties": {
       "subscriber": "Subscriber"
     }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Name is required",
+      "max_length": "Name must be 50 characters or less",
+      "special_characters": "Names cannot contain special characters like {characters}",
+      "allowed_characters": "Names can only contain letters, spaces, hyphens, and apostrophes"
+    },
+    "display_name": {
+      "max_length": "Display name must be 50 characters or less",
+      "special_characters": "Display name cannot contain special characters like {characters}",
+      "allowed_characters": "Display name can only contain letters, numbers, periods, hyphens, and underscores"
+    },
+    "workspace_name": {
+      "required": "Workspace name is required",
+      "max_length": "Workspace name must be 80 characters or less",
+      "special_characters": "Workspace name cannot contain special characters like {characters}",
+      "allowed_characters": "Workspace name can only contain letters, numbers, spaces, hyphens, and underscores",
+      "alphanumeric": "Workspace name must contain at least one letter or number"
+    },
+    "slug": {
+      "required": "Slug is required",
+      "max_length": "Slug must be 48 characters or less",
+      "special_characters": "Slug cannot contain special characters like {characters}",
+      "allowed_characters": "Slug can only contain letters, numbers, hyphens, and underscores"
+    }
   }
 }

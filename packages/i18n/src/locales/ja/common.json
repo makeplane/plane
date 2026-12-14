@@ -906,5 +906,31 @@
     "properties": {
       "subscriber": "購読者"
     }
+  },
+  "validation": {
+    "person_name": {
+      "required": "名前は必須です",
+      "max_length": "名前は50文字以内で入力してください",
+      "special_characters": "名前に {characters} などの特殊文字を含めることはできません",
+      "allowed_characters": "名前には文字、スペース、ハイフン、アポストロフィのみ使用できます"
+    },
+    "display_name": {
+      "max_length": "表示名は50文字以内で入力してください",
+      "special_characters": "表示名に {characters} などの特殊文字を含めることはできません",
+      "allowed_characters": "表示名には文字、数字、ピリオド、ハイフン、アンダースコアのみ使用できます"
+    },
+    "workspace_name": {
+      "required": "ワークスペース名は必須です",
+      "max_length": "ワークスペース名は80文字以内で入力してください",
+      "special_characters": "ワークスペース名に {characters} などの特殊文字を含めることはできません",
+      "allowed_characters": "ワークスペース名には文字、数字、スペース、ハイフン、アンダースコアのみ使用できます",
+      "alphanumeric": "ワークスペース名には文字または数字を1つ以上含める必要があります"
+    },
+    "slug": {
+      "required": "スラッグは必須です",
+      "max_length": "スラッグは48文字以内で入力してください",
+      "special_characters": "スラッグに {characters} などの特殊文字を含めることはできません",
+      "allowed_characters": "スラッグには文字、数字、ハイフン、アンダースコアのみ使用できます"
+    }
   }
 }

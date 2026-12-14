@@ -906,5 +906,31 @@
     "properties": {
       "subscriber": "Odberateľ"
     }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Meno je povinné",
+      "max_length": "Meno môže mať najviac 50 znakov",
+      "special_characters": "Meno nesmie obsahovať špeciálne znaky ako {characters}",
+      "allowed_characters": "Meno môže obsahovať len písmená, medzery, pomlčky a apostrofy"
+    },
+    "display_name": {
+      "max_length": "Zobrazované meno môže mať najviac 50 znakov",
+      "special_characters": "Zobrazované meno nesmie obsahovať špeciálne znaky ako {characters}",
+      "allowed_characters": "Zobrazované meno môže obsahovať len písmená, čísla, bodky, pomlčky a podčiarkovníky"
+    },
+    "workspace_name": {
+      "required": "Názov pracovného priestoru je povinný",
+      "max_length": "Názov pracovného priestoru môže mať najviac 80 znakov",
+      "special_characters": "Názov pracovného priestoru nesmie obsahovať špeciálne znaky ako {characters}",
+      "allowed_characters": "Názov pracovného priestoru môže obsahovať len písmená, čísla, medzery, pomlčky a podčiarkovníky",
+      "alphanumeric": "Názov pracovného priestoru musí obsahovať aspoň jedno písmeno alebo číslo"
+    },
+    "slug": {
+      "required": "Slug je povinný",
+      "max_length": "Slug môže mať najviac 48 znakov",
+      "special_characters": "Slug nesmie obsahovať špeciálne znaky ako {characters}",
+      "allowed_characters": "Slug môže obsahovať len písmená, čísla, pomlčky a podčiarkovníky"
+    }
   }
 }

@@ -906,5 +906,31 @@
     "properties": {
       "subscriber": "Abonnent"
     }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Name ist erforderlich",
+      "max_length": "Der Name darf höchstens 50 Zeichen lang sein",
+      "special_characters": "Namen dürfen keine Sonderzeichen wie {characters} enthalten",
+      "allowed_characters": "Namen dürfen nur Buchstaben, Leerzeichen, Bindestriche und Apostrophe enthalten"
+    },
+    "display_name": {
+      "max_length": "Der Anzeigename darf höchstens 50 Zeichen lang sein",
+      "special_characters": "Der Anzeigename darf keine Sonderzeichen wie {characters} enthalten",
+      "allowed_characters": "Der Anzeigename darf nur Buchstaben, Zahlen, Punkte, Bindestriche und Unterstriche enthalten"
+    },
+    "workspace_name": {
+      "required": "Name des Arbeitsbereichs ist erforderlich",
+      "max_length": "Der Name des Arbeitsbereichs darf höchstens 80 Zeichen lang sein",
+      "special_characters": "Der Name des Arbeitsbereichs darf keine Sonderzeichen wie {characters} enthalten",
+      "allowed_characters": "Der Name des Arbeitsbereichs darf nur Buchstaben, Zahlen, Leerzeichen, Bindestriche und Unterstriche enthalten",
+      "alphanumeric": "Der Name des Arbeitsbereichs muss mindestens einen Buchstaben oder eine Zahl enthalten"
+    },
+    "slug": {
+      "required": "Slug ist erforderlich",
+      "max_length": "Der Slug darf höchstens 48 Zeichen lang sein",
+      "special_characters": "Der Slug darf keine Sonderzeichen wie {characters} enthalten",
+      "allowed_characters": "Der Slug darf nur Buchstaben, Zahlen, Bindestriche und Unterstriche enthalten"
+    }
   }
 }

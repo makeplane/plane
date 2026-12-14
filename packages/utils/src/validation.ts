@@ -59,31 +59,37 @@ export const SLUG_REGEX = /^[\p{L}\p{N}_-]+$/u;
 // VALIDATION FUNCTIONS
 // =============================================================================
 
+type TTranslate = (key: string, params?: Record<string, unknown>) => string;
+
+// Passed as a variable because the message format reads literal braces as syntax.
+const SPECIAL_CHARACTERS = "< > ' \" { } [ ] * ^ ! # %";
+
 /**
  * @description Validates person names (first name, last name)
  * @param {string} name - Name to validate
+ * @param {TTranslate} t - Translate function for the error message
  * @returns {boolean | string} true if valid, error message if invalid
  * @example
- * validatePersonName("John") // returns true
- * validatePersonName("O'Brien") // returns true
- * validatePersonName("Jean-Paul") // returns true
- * validatePersonName("John<script>") // returns error message
+ * validatePersonName("John", t) // returns true
+ * validatePersonName("O'Brien", t) // returns true
+ * validatePersonName("Jean-Paul", t) // returns true
+ * validatePersonName("John<script>", t) // returns error message
  */
-export const validatePersonName = (name: string): boolean | string => {
+export const validatePersonName = (name: string, t: TTranslate): boolean | string => {
   if (!name || name.trim() === "") {
-    return "Name is required";
+    return t("validation.person_name.required");
   }
 
   if (name.length > 50) {
-    return "Name must be 50 characters or less";
+    return t("validation.person_name.max_length");
   }
 
   if (hasInjectionRiskChars(name)) {
-    return "Names cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+    return t("validation.person_name.special_characters", { characters: SPECIAL_CHARACTERS });
   }
 
   if (!PERSON_NAME_REGEX.test(name)) {
-    return "Names can only contain letters, spaces, hyphens, and apostrophes";
+    return t("validation.person_name.allowed_characters");
   }
 
   return true;
@@ -91,47 +97,49 @@ export const validatePersonName = (name: string): boolean | string => {
 
 /**
  * @description Validates optional person names (e.g. optional last name). Returns true if empty or omitted, otherwise validates name constraints.
- * @param {string} [name] - Name to validate
+ * @param {string | undefined} name - Name to validate
+ * @param {TTranslate} t - Translate function for the error message
  * @returns {boolean | string} true if valid or empty, error message if invalid
  * @example
- * validateOptionalPersonName("") // returns true
- * validateOptionalPersonName(undefined) // returns true
- * validateOptionalPersonName("John") // returns true
- * validateOptionalPersonName("John<script>") // returns error message
+ * validateOptionalPersonName("", t) // returns true
+ * validateOptionalPersonName(undefined, t) // returns true
+ * validateOptionalPersonName("John", t) // returns true
+ * validateOptionalPersonName("John<script>", t) // returns error message
  */
-export const validateOptionalPersonName = (name?: string): boolean | string => {
+export const validateOptionalPersonName = (name: string | undefined, t: TTranslate): boolean | string => {
   if (!name || name.trim() === "") {
     return true;
   }
 
-  return validatePersonName(name);
+  return validatePersonName(name, t);
 };
 
 /**
  * @description Validates display names and usernames
  * @param {string} displayName - Display name to validate
+ * @param {TTranslate} t - Translate function for the error message
  * @returns {boolean | string} true if valid, error message if invalid
  * @example
- * validateDisplayName("john_doe") // returns true
- * validateDisplayName("john.doe-123") // returns true
- * validateDisplayName("john doe") // returns error message (spaces not allowed)
- * validateDisplayName("john<>doe") // returns error message
+ * validateDisplayName("john_doe", t) // returns true
+ * validateDisplayName("john.doe-123", t) // returns true
+ * validateDisplayName("john doe", t) // returns error message (spaces not allowed)
+ * validateDisplayName("john<>doe", t) // returns error message
  */
-export const validateDisplayName = (displayName: string): boolean | string => {
+export const validateDisplayName = (displayName: string, t: TTranslate): boolean | string => {
   if (!displayName || displayName.trim() === "") {
     return true; // Display name is optional in most cases
   }
 
   if (displayName.length > 50) {
-    return "Display name must be 50 characters or less";
+    return t("validation.display_name.max_length");
   }
 
   if (hasInjectionRiskChars(displayName)) {
-    return "Display name cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+    return t("validation.display_name.special_characters", { characters: SPECIAL_CHARACTERS });
   }
 
   if (!DISPLAY_NAME_REGEX.test(displayName)) {
-    return "Display name can only contain letters, numbers, periods, hyphens, and underscores";
+    return t("validation.display_name.allowed_characters");
   }
 
   return true;
@@ -174,32 +182,37 @@ export const validateCompanyName = (companyName: string, required: boolean = fal
 /**
  * @description Validates company and organization names
  * @param {string} workspaceName - Workspace name to validate
+ * @param {TTranslate} t - Translate function for the error message
  * @param {boolean} required - Whether the field is required
  * @returns {boolean | string} true if valid, error message if invalid
  * @example
- * validateWorkspaceName("Acme Corp") // returns true
- * validateWorkspaceName("Acme_Corp-123") // returns true
- * validateWorkspaceName("Acme{Corp}") // returns error message
+ * validateWorkspaceName("Acme Corp", t) // returns true
+ * validateWorkspaceName("Acme_Corp-123", t) // returns true
+ * validateWorkspaceName("Acme{Corp}", t) // returns error message
  */
-export const validateWorkspaceName = (workspaceName: string, required: boolean = false): boolean | string => {
+export const validateWorkspaceName = (
+  workspaceName: string,
+  t: TTranslate,
+  required: boolean = false
+): boolean | string => {
   if (!workspaceName || workspaceName.trim() === "") {
-    return required ? "Workspace name is required" : true;
+    return required ? t("validation.workspace_name.required") : true;
   }
 
   if (workspaceName.length > 80) {
-    return "Workspace name must be 80 characters or less";
+    return t("validation.workspace_name.max_length");
   }
 
   if (hasInjectionRiskChars(workspaceName)) {
-    return "Workspace name cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+    return t("validation.workspace_name.special_characters", { characters: SPECIAL_CHARACTERS });
   }
 
   if (!COMPANY_NAME_REGEX.test(workspaceName)) {
-    return "Workspace name can only contain letters, numbers, spaces, hyphens, and underscores";
+    return t("validation.workspace_name.allowed_characters");
   }
 
   if (!HAS_ALPHANUMERIC_REGEX.test(workspaceName)) {
-    return "Workspace name must contain at least one letter or number";
+    return t("validation.workspace_name.alphanumeric");
   }
 
   return true;
@@ -208,27 +221,28 @@ export const validateWorkspaceName = (workspaceName: string, required: boolean =
 /**
  * @description Validates URL slugs and identifiers
  * @param {string} slug - Slug to validate
+ * @param {TTranslate} t - Translate function for the error message
  * @returns {boolean | string} true if valid, error message if invalid
  * @example
- * validateSlug("my-workspace") // returns true
- * validateSlug("my_workspace_123") // returns true
- * validateSlug("my workspace") // returns error message (spaces not allowed)
+ * validateSlug("my-workspace", t) // returns true
+ * validateSlug("my_workspace_123", t) // returns true
+ * validateSlug("my workspace", t) // returns error message (spaces not allowed)
  */
-export const validateSlug = (slug: string): boolean | string => {
+export const validateSlug = (slug: string, t: TTranslate): boolean | string => {
   if (!slug || slug.trim() === "") {
-    return "Slug is required";
+    return t("validation.slug.required");
   }
 
   if (slug.length > 48) {
-    return "Slug must be 48 characters or less";
+    return t("validation.slug.max_length");
   }
 
   if (hasInjectionRiskChars(slug)) {
-    return "Slug cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+    return t("validation.slug.special_characters", { characters: SPECIAL_CHARACTERS });
   }
 
   if (!SLUG_REGEX.test(slug)) {
-    return "Slug can only contain letters, numbers, hyphens, and underscores";
+    return t("validation.slug.allowed_characters");
   }
 
   return true;

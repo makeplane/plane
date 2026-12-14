@@ -906,5 +906,31 @@
     "properties": {
       "subscriber": "Người đăng ký"
     }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Tên là bắt buộc",
+      "max_length": "Tên không được vượt quá 50 ký tự",
+      "special_characters": "Tên không được chứa ký tự đặc biệt như {characters}",
+      "allowed_characters": "Tên chỉ có thể chứa chữ cái, khoảng trắng, dấu gạch nối và dấu nháy đơn"
+    },
+    "display_name": {
+      "max_length": "Tên hiển thị không được vượt quá 50 ký tự",
+      "special_characters": "Tên hiển thị không được chứa ký tự đặc biệt như {characters}",
+      "allowed_characters": "Tên hiển thị chỉ có thể chứa chữ cái, số, dấu chấm, dấu gạch nối và dấu gạch dưới"
+    },
+    "workspace_name": {
+      "required": "Tên không gian làm việc là bắt buộc",
+      "max_length": "Tên không gian làm việc không được vượt quá 80 ký tự",
+      "special_characters": "Tên không gian làm việc không được chứa ký tự đặc biệt như {characters}",
+      "allowed_characters": "Tên không gian làm việc chỉ có thể chứa chữ cái, số, khoảng trắng, dấu gạch nối và dấu gạch dưới",
+      "alphanumeric": "Tên không gian làm việc phải chứa ít nhất một chữ cái hoặc số"
+    },
+    "slug": {
+      "required": "Slug là bắt buộc",
+      "max_length": "Slug không được vượt quá 48 ký tự",
+      "special_characters": "Slug không được chứa ký tự đặc biệt như {characters}",
+      "allowed_characters": "Slug chỉ có thể chứa chữ cái, số, dấu gạch nối và dấu gạch dưới"
+    }
   }
 }
