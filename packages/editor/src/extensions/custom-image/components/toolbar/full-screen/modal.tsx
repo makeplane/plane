@@ -14,6 +14,8 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "@makeplane/propel/elements/toolbar";
 import { cn } from "@plane/utils";
+// local imports
+import { openImageInNewTab } from "../../../utils";
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2;
@@ -96,8 +98,7 @@ function ImageFullScreenModalWithoutPortal(props: Props) {
       if (direction === "increase") {
         targetZoom = ZOOM_STEPS.find((step) => step > prev) ?? MAX_ZOOM;
       } else {
-        // Reverse the array to find the next lower step
-        targetZoom = [...ZOOM_STEPS].reverse().find((step) => step < prev) ?? MIN_ZOOM;
+        targetZoom = ZOOM_STEPS.findLast((step) => step < prev) ?? MIN_ZOOM;
       }
 
       // Reset position when zoom matches initial magnification
@@ -322,7 +323,7 @@ function ImageFullScreenModalWithoutPortal(props: Props) {
                   type="button"
                   size="md"
                   labeled={false}
-                  onClick={() => window.open(downloadSrc, "_blank")}
+                  onClick={() => openImageInNewTab(downloadSrc)}
                   aria-label="Download image"
                 >
                   <Icon icon={DownloadOutline} />
@@ -333,7 +334,7 @@ function ImageFullScreenModalWithoutPortal(props: Props) {
                   type="button"
                   size="md"
                   labeled={false}
-                  onClick={() => window.open(src, "_blank")}
+                  onClick={() => openImageInNewTab(src)}
                   aria-label="Open image in new tab"
                 >
                   <Icon icon={NewTabOutline} />
