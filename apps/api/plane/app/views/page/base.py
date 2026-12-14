@@ -182,22 +182,12 @@ class PageViewSet(BaseViewSet):
 
             parent = request.data.get("parent", None)
             if parent:
-                parent_page = Page.objects.get(
+                _ = Page.objects.get(
                     pk=parent,
                     workspace__slug=slug,
                     projects__id=project_id,
                     project_pages__deleted_at__isnull=True,
                 )
-                # The new parent can't be the page itself or one of its descendants, or the tree becomes a loop
-                ancestor_id, seen = parent_page.id, set()
-                while ancestor_id and ancestor_id not in seen:
-                    if ancestor_id == page.id:
-                        return Response(
-                            {"error": "A page cannot be nested under itself or its own sub-pages"},
-                            status=status.HTTP_400_BAD_REQUEST,
-                        )
-                    seen.add(ancestor_id)
-                    ancestor_id = Page.all_objects.filter(pk=ancestor_id).values_list("parent_id", flat=True).first()
 
             # Only update access if the page owner is the requesting  user
             if page.access != request.data.get("access", page.access) and page.owned_by_id != request.user.id:

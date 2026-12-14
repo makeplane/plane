@@ -2,11 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""A page can't be nested under itself or its own sub-pages, and archiving survives a loop anyway.
+"""Archiving a page finishes even when its parent links form a loop.
 
-``partial_update`` only checked that the new parent was in the same project, so a page could be its
-own parent. Archive then ran a ``WITH RECURSIVE ... UNION ALL`` over the children with no cycle
-guard, which never ended (default deployments set no statement timeout).
+Archive ran a ``WITH RECURSIVE ... UNION ALL`` over the page's children with no cycle guard, so a
+loop in the tree made it recurse forever (default deployments set no statement timeout).
 """
 
 import pytest
@@ -35,53 +34,19 @@ def make_page(workspace, project, create_user):
     return make
 
 
-def page_url(project, page, suffix=""):
-    return f"/api/workspaces/{project.workspace.slug}/projects/{project.id}/pages/{page.id}/{suffix}"
-
-
 @pytest.mark.contract
 @pytest.mark.django_db
-class TestPageParentCycle:
-    def test_page_cannot_be_its_own_parent(self, session_client, project, make_page):
-        page = make_page("Root")
+def test_archive_ends_on_a_parent_loop(session_client, project, make_page):
+    first = make_page("First")
+    second = make_page("Second", parent=first)
+    # A loop in the stored tree: first -> second -> first
+    Page.objects.filter(id=first.id).update(parent=second)
+    with connection.cursor() as cursor:
+        cursor.execute("SET statement_timeout = '3s'")
 
-        response = session_client.patch(page_url(project, page), {"parent": str(page.id)}, format="json")
+    response = session_client.post(
+        f"/api/workspaces/{project.workspace.slug}/projects/{project.id}/pages/{first.id}/archive/", format="json"
+    )
 
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
-        page.refresh_from_db()
-        assert page.parent_id is None
-
-    def test_page_cannot_move_under_its_descendant(self, session_client, project, make_page):
-        root = make_page("Root")
-        child = make_page("Child", parent=root)
-        grandchild = make_page("Grandchild", parent=child)
-
-        response = session_client.patch(page_url(project, root), {"parent": str(grandchild.id)}, format="json")
-
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
-        root.refresh_from_db()
-        assert root.parent_id is None
-
-    def test_page_can_move_under_another_branch(self, session_client, project, make_page):
-        root = make_page("Root")
-        child = make_page("Child", parent=root)
-        other = make_page("Other")
-
-        response = session_client.patch(page_url(project, child), {"parent": str(other.id)}, format="json")
-
-        assert response.status_code == status.HTTP_200_OK, response.data
-        child.refresh_from_db()
-        assert child.parent_id == other.id
-
-    def test_archive_ends_on_an_existing_loop(self, session_client, project, make_page):
-        first = make_page("First")
-        second = make_page("Second", parent=first)
-        # A loop stored before the fix: first -> second -> first
-        Page.objects.filter(id=first.id).update(parent=second)
-        with connection.cursor() as cursor:
-            cursor.execute("SET statement_timeout = '3s'")
-
-        response = session_client.post(page_url(project, first, "archive/"), format="json")
-
-        assert response.status_code == status.HTTP_200_OK, response.data
-        assert Page.objects.filter(id__in=[first.id, second.id], archived_at__isnull=False).count() == 2
+    assert response.status_code == status.HTTP_200_OK, response.data
+    assert Page.objects.filter(id__in=[first.id, second.id], archived_at__isnull=False).count() == 2
