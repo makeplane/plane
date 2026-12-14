@@ -77,11 +77,14 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
             asset_ids: uploadedAssetIds,
           });
         }
-        setUploadedAssetIds([]);
       }
     } catch (error) {
       console.error(error);
     } finally {
+      // The draft is discarded below either way, so its upload ids must go
+      // too: createComment resolves to undefined on API errors, and keeping
+      // the ids would bind this draft's images to the next comment.
+      setUploadedAssetIds([]);
       reset({
         comment_html: "<p></p>",
       });
