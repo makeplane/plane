@@ -23,10 +23,11 @@ from django.views import View
 
 # Module imports
 from plane.bgtasks.forgot_password_task import forgot_password
-from plane.license.models import Instance
+from plane.license.models import Instance, InstanceAdmin
 from plane.db.models import User
 from plane.license.utils.instance_value import get_configuration_value
 from plane.authentication.utils.host import base_host
+from plane.authentication.utils.account_claim import end_unverified_access
 from plane.authentication.utils.password import is_password_strong
 from plane.authentication.adapter.error import (
     AuthenticationException,
@@ -157,9 +158,16 @@ class ResetPasswordEndpoint(View):
             # set_password also hashes the password that the user will get
             user.set_password(password)
             user.is_password_autoset = False
-            # The reset link is only sent to the account's mailbox
-            user.is_email_verified = True
+            # Saved before ending access, so the old password can't open a session that outlives it
             user.save()
+            # The reset link is only sent to the account's mailbox; if this is its first proof, end the
+            # access of whoever signed it up. Instance admins are exempt, as on sign-in. The account is
+            # marked verified only after the cleanup, so a failed cleanup runs again on the next proof
+            if not user.is_email_verified:
+                if not InstanceAdmin.objects.filter(user=user).exists():
+                    end_unverified_access(user)
+                user.is_email_verified = True
+                user.save(update_fields=["is_email_verified"])
 
             url = urljoin(
                 base_host(request=request, is_app=True),

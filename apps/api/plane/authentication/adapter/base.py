@@ -21,11 +21,13 @@ from plane.bgtasks.user_activation_email_task import user_activation_email
 
 # Module imports
 from plane.db.models import FileAsset, Profile, User, WorkspaceMemberInvite
+from plane.license.models import InstanceAdmin
 from plane.license.utils.instance_value import get_configuration_value
 from plane.settings.storage import S3Storage
 from plane.utils.exception_logger import log_exception
 from plane.utils.host import base_host
 from plane.utils.ip_address import get_client_ip
+from plane.authentication.utils.account_claim import end_unverified_access
 from plane.authentication.utils.password import is_password_strong
 
 from .error import AUTHENTICATION_ERROR_CODES, AuthenticationException
@@ -402,6 +404,16 @@ class Adapter:
             Profile.objects.create(user=user)
 
         elif self.user_data.get("user").get("is_password_autoset"):
+            # A password sign-up never proved the mailbox, so its password may be someone else's.
+            # Instance admins are exempt: they set up the instance and sign in to it with that password.
+            if not user.is_email_verified and not InstanceAdmin.objects.filter(user=user).exists():
+                # The new password is saved on its own first, so the old one can't open a session after the
+                # sessions are ended. is_password_autoset flips only at the final save, so set-password keeps
+                # refusing whoever is still signed in until then.
+                user.set_password(uuid.uuid4().hex)
+                user.save(update_fields=["password"])
+                end_unverified_access(user)
+                user.is_password_autoset = True
             # A magic code or OAuth sign-in proves control of the mailbox
             user.is_email_verified = True
 
