@@ -1,6 +1,6 @@
 {
   "issue": {
-    "label": "{count, plural, one {Arbeitselement} few {Arbeitselemente} other {Arbeitselemente}}",
+    "label": "{count, plural, one {Arbeitselement} other {Arbeitselemente}}",
     "all": "Alle Arbeitselemente",
     "edit": "Arbeitselement bearbeiten",
     "properties_overflow": {
@@ -16,7 +16,7 @@
       "label": "Arbeitselement hinzufügen",
       "cycle": {
         "failed": "Hinzufügen des Arbeitselements zum Zyklus fehlgeschlagen. Bitte versuchen Sie es erneut.",
-        "success": "{count, plural, one {Arbeitselement} few {Arbeitselemente} other {Arbeitselemente}} zum Zyklus hinzugefügt.",
+        "success": "{count, plural, one {Arbeitselement} other {Arbeitselemente}} zum Zyklus hinzugefügt.",
         "loading": "{count, plural, one {Arbeitselement} other {Arbeitselemente}} werden zum Zyklus hinzugefügt"
       },
       "assignee": "Zugewiesene hinzufügen",
