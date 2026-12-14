@@ -936,6 +936,30 @@
     "most": "最多",
     "least": "最少"
   },
+  "plan_features": {
+    "oidc_saml_sso": "用於 SSO 的 OIDC + SAML",
+    "time_tracking_and_bulk_ops": "時間追蹤和批次操作",
+    "integrations": "整合",
+    "public_views_and_pages": "公開檢視和頁面",
+    "dashboards_and_reports": "儀表板 + 報告",
+    "full_time_tracking_and_bulk_ops": "完整時間追蹤 + 批次操作",
+    "teamspaces": "團隊空間",
+    "trigger_and_action": "觸發器和動作",
+    "wikis": "Wiki",
+    "popular_integrations": "熱門整合",
+    "project_templates": "專案模板",
+    "workflows_and_approvals": "工作流程 + 審批",
+    "decision_and_loop_automation": "條件判斷 + 迴圈自動化",
+    "custom_reports": "自訂報告",
+    "nested_pages": "巢狀頁面",
+    "intake_forms": "Intake 表單",
+    "private_and_managed_deployments": "私有 + 託管部署",
+    "gac": "GAC",
+    "ldap_support": "LDAP 支援",
+    "databases_and_formulas": "資料庫 + 公式",
+    "unlimited_automation_flows": "無限制的完整自動化流程",
+    "professional_services": "全方位專業服務"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

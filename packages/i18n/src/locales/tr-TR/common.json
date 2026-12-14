@@ -936,6 +936,30 @@
     "most": "En çok",
     "least": "En az"
   },
+  "plan_features": {
+    "oidc_saml_sso": "SSO için OIDC + SAML",
+    "time_tracking_and_bulk_ops": "Zaman takibi ve toplu işlemler",
+    "integrations": "Entegrasyonlar",
+    "public_views_and_pages": "Herkese açık görünümler ve sayfalar",
+    "dashboards_and_reports": "Panolar + raporlar",
+    "full_time_tracking_and_bulk_ops": "Tam zaman takibi + toplu işlemler",
+    "teamspaces": "Takım alanları",
+    "trigger_and_action": "Tetikleyici ve eylem",
+    "wikis": "Wiki'ler",
+    "popular_integrations": "Popüler entegrasyonlar",
+    "project_templates": "Proje şablonları",
+    "workflows_and_approvals": "İş akışları + onaylar",
+    "decision_and_loop_automation": "Karar + döngü otomasyonu",
+    "custom_reports": "Özel raporlar",
+    "nested_pages": "İç içe sayfalar",
+    "intake_forms": "Intake formları",
+    "private_and_managed_deployments": "Özel + yönetilen dağıtımlar",
+    "gac": "GAC",
+    "ldap_support": "LDAP desteği",
+    "databases_and_formulas": "Veritabanları + formüller",
+    "unlimited_automation_flows": "Sınırsız ve tam otomasyon akışları",
+    "professional_services": "Kapsamlı profesyonel hizmetler"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

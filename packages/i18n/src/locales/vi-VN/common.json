@@ -936,6 +936,30 @@
     "most": "Nhiều nhất",
     "least": "Ít nhất"
   },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML cho SSO",
+    "time_tracking_and_bulk_ops": "Theo dõi thời gian và thao tác hàng loạt",
+    "integrations": "Tích hợp",
+    "public_views_and_pages": "Chế độ xem và trang công khai",
+    "dashboards_and_reports": "Bảng điều khiển + báo cáo",
+    "full_time_tracking_and_bulk_ops": "Theo dõi thời gian đầy đủ + thao tác hàng loạt",
+    "teamspaces": "Không gian nhóm",
+    "trigger_and_action": "Trình kích hoạt và hành động",
+    "wikis": "Wiki",
+    "popular_integrations": "Tích hợp phổ biến",
+    "project_templates": "Mẫu dự án",
+    "workflows_and_approvals": "Quy trình làm việc + phê duyệt",
+    "decision_and_loop_automation": "Tự động hóa theo điều kiện + vòng lặp",
+    "custom_reports": "Báo cáo tùy chỉnh",
+    "nested_pages": "Trang lồng nhau",
+    "intake_forms": "Biểu mẫu Intake",
+    "private_and_managed_deployments": "Triển khai riêng + được quản lý",
+    "gac": "GAC",
+    "ldap_support": "Hỗ trợ LDAP",
+    "databases_and_formulas": "Cơ sở dữ liệu + công thức",
+    "unlimited_automation_flows": "Luồng tự động hóa đầy đủ, không giới hạn",
+    "professional_services": "Dịch vụ chuyên nghiệp toàn diện"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

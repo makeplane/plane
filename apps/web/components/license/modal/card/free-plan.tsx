@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import { CloseCircleOutline } from "@makeplane/propel/icons";
 // plane constants
 import { FREE_PLAN_UPGRADE_FEATURES } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 // helpers
 import { cn } from "@plane/utils";
 
@@ -17,6 +18,9 @@ type FreePlanCardProps = {
 
 export const FreePlanCard = observer(function FreePlanCard(props: FreePlanCardProps) {
   const { isOnFreePlan } = props;
+  // plane hooks
+  const { t } = useTranslation();
+
   return (
     <div className="rounded-xl bg-layer-1 px-2 py-4">
       {isOnFreePlan && (
@@ -36,7 +40,7 @@ export const FreePlanCard = observer(function FreePlanCard(props: FreePlanCardPr
             <li key={feature} className={cn("relative col-span-12 flex rounded-md p-2")}>
               <p className="flex w-full items-center text-caption-md-medium leading-5">
                 <CloseCircleOutline className="mr-2 size-4 flex-shrink-0 text-danger-secondary" />
-                <span className="truncate text-secondary">{feature}</span>
+                <span className="text-secondary">{t(feature)}</span>
               </p>
             </li>
           ))}

@@ -936,6 +936,30 @@
     "most": "Най-много",
     "least": "Най-малко"
   },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML за SSO",
+    "time_tracking_and_bulk_ops": "Проследяване на времето и групови операции",
+    "integrations": "Интеграции",
+    "public_views_and_pages": "Публични изгледи и страници",
+    "dashboards_and_reports": "Табла + отчети",
+    "full_time_tracking_and_bulk_ops": "Пълно проследяване на времето + групови операции",
+    "teamspaces": "Екипни пространства",
+    "trigger_and_action": "Тригер и действие",
+    "wikis": "Wiki",
+    "popular_integrations": "Популярни интеграции",
+    "project_templates": "Шаблони за проекти",
+    "workflows_and_approvals": "Работни процеси + одобрения",
+    "decision_and_loop_automation": "Автоматизация с условия + цикли",
+    "custom_reports": "Персонализирани отчети",
+    "nested_pages": "Вложени страници",
+    "intake_forms": "Формуляри за Intake",
+    "private_and_managed_deployments": "Частни + управлявани внедрявания",
+    "gac": "GAC",
+    "ldap_support": "Поддръжка на LDAP",
+    "databases_and_formulas": "Бази данни + формули",
+    "unlimited_automation_flows": "Неограничени и пълни автоматизации",
+    "professional_services": "Пълен набор професионални услуги"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

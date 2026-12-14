@@ -936,6 +936,30 @@
     "most": "많음",
     "least": "적음"
   },
+  "plan_features": {
+    "oidc_saml_sso": "SSO용 OIDC + SAML",
+    "time_tracking_and_bulk_ops": "시간 추적 및 일괄 작업",
+    "integrations": "인테그레이션",
+    "public_views_and_pages": "공개 보기 및 페이지",
+    "dashboards_and_reports": "대시보드 + 보고서",
+    "full_time_tracking_and_bulk_ops": "전체 시간 추적 + 일괄 작업",
+    "teamspaces": "팀스페이스",
+    "trigger_and_action": "트리거 및 액션",
+    "wikis": "Wiki",
+    "popular_integrations": "인기 인테그레이션",
+    "project_templates": "프로젝트 템플릿",
+    "workflows_and_approvals": "워크플로우 + 승인",
+    "decision_and_loop_automation": "조건 분기 + 반복 자동화",
+    "custom_reports": "사용자 지정 보고서",
+    "nested_pages": "중첩 페이지",
+    "intake_forms": "Intake 양식",
+    "private_and_managed_deployments": "프라이빗 + 관리형 배포",
+    "gac": "GAC",
+    "ldap_support": "LDAP 지원",
+    "databases_and_formulas": "데이터베이스 + 수식",
+    "unlimited_automation_flows": "무제한 전체 자동화 흐름",
+    "professional_services": "종합 전문 서비스"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

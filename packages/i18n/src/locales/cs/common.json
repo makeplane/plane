@@ -936,6 +936,30 @@
     "most": "Nejvíce",
     "least": "Nejméně"
   },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML pro SSO",
+    "time_tracking_and_bulk_ops": "Sledování času a hromadné operace",
+    "integrations": "Integrace",
+    "public_views_and_pages": "Veřejná zobrazení a stránky",
+    "dashboards_and_reports": "Dashboardy + reporty",
+    "full_time_tracking_and_bulk_ops": "Plné sledování času + hromadné operace",
+    "teamspaces": "Týmové prostory",
+    "trigger_and_action": "Spouštěč a akce",
+    "wikis": "Wiki",
+    "popular_integrations": "Oblíbené integrace",
+    "project_templates": "Šablony projektů",
+    "workflows_and_approvals": "Workflow + schvalování",
+    "decision_and_loop_automation": "Automatizace s rozhodováním + smyčkami",
+    "custom_reports": "Vlastní reporty",
+    "nested_pages": "Vnořené stránky",
+    "intake_forms": "Formuláře Intake",
+    "private_and_managed_deployments": "Soukromá + spravovaná nasazení",
+    "gac": "GAC",
+    "ldap_support": "Podpora LDAP",
+    "databases_and_formulas": "Databáze + vzorce",
+    "unlimited_automation_flows": "Neomezené a plné automatizace",
+    "professional_services": "Kompletní profesionální služby"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

@@ -936,6 +936,30 @@
     "most": "多い",
     "least": "少ない"
   },
+  "plan_features": {
+    "oidc_saml_sso": "SSO 用の OIDC + SAML",
+    "time_tracking_and_bulk_ops": "時間追跡と一括操作",
+    "integrations": "インテグレーション",
+    "public_views_and_pages": "公開ビューと公開ページ",
+    "dashboards_and_reports": "ダッシュボード + レポート",
+    "full_time_tracking_and_bulk_ops": "完全な時間追跡 + 一括操作",
+    "teamspaces": "チームスペース",
+    "trigger_and_action": "トリガーとアクション",
+    "wikis": "Wiki",
+    "popular_integrations": "人気のインテグレーション",
+    "project_templates": "プロジェクトテンプレート",
+    "workflows_and_approvals": "ワークフロー + 承認",
+    "decision_and_loop_automation": "条件分岐 + ループの自動化",
+    "custom_reports": "カスタムレポート",
+    "nested_pages": "ネストされたページ",
+    "intake_forms": "Intake フォーム",
+    "private_and_managed_deployments": "プライベート + マネージドデプロイ",
+    "gac": "GAC",
+    "ldap_support": "LDAP サポート",
+    "databases_and_formulas": "データベース + 数式",
+    "unlimited_automation_flows": "無制限で完全な自動化フロー",
+    "professional_services": "包括的なプロフェッショナルサービス"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

@@ -936,6 +936,30 @@
     "most": "Meeste",
     "least": "Minste"
   },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML voor SSO",
+    "time_tracking_and_bulk_ops": "Tijdregistratie en bulkacties",
+    "integrations": "Integraties",
+    "public_views_and_pages": "Openbare weergaven en pagina's",
+    "dashboards_and_reports": "Dashboards + rapporten",
+    "full_time_tracking_and_bulk_ops": "Volledige tijdregistratie + bulkacties",
+    "teamspaces": "Teamruimtes",
+    "trigger_and_action": "Trigger en actie",
+    "wikis": "Wiki's",
+    "popular_integrations": "Populaire integraties",
+    "project_templates": "Projectsjablonen",
+    "workflows_and_approvals": "Workflows + goedkeuringen",
+    "decision_and_loop_automation": "Automatisering met beslissingen + lussen",
+    "custom_reports": "Aangepaste rapporten",
+    "nested_pages": "Geneste pagina's",
+    "intake_forms": "Intake-formulieren",
+    "private_and_managed_deployments": "Privé + beheerde implementaties",
+    "gac": "GAC",
+    "ldap_support": "LDAP-ondersteuning",
+    "databases_and_formulas": "Databases + formules",
+    "unlimited_automation_flows": "Onbeperkte, volledige automatiseringen",
+    "professional_services": "Complete professionele diensten"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

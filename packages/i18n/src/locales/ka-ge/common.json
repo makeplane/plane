@@ -936,6 +936,30 @@
     "most": "ყველაზე მეტი",
     "least": "ყველაზე ნაკლები"
   },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML SSO-სთვის",
+    "time_tracking_and_bulk_ops": "დროის აღრიცხვა და მასობრივი ოპერაციები",
+    "integrations": "ინტეგრაციები",
+    "public_views_and_pages": "საჯარო ხედები და გვერდები",
+    "dashboards_and_reports": "დაფები + ანგარიშები",
+    "full_time_tracking_and_bulk_ops": "დროის სრული აღრიცხვა + მასობრივი ოპერაციები",
+    "teamspaces": "გუნდის სივრცეები",
+    "trigger_and_action": "ტრიგერი და მოქმედება",
+    "wikis": "Wiki",
+    "popular_integrations": "პოპულარული ინტეგრაციები",
+    "project_templates": "პროექტის შაბლონები",
+    "workflows_and_approvals": "სამუშაო პროცესები + დამტკიცებები",
+    "decision_and_loop_automation": "ავტომატიზაცია პირობებით + ციკლებით",
+    "custom_reports": "მორგებული ანგარიშები",
+    "nested_pages": "ჩადგმული გვერდები",
+    "intake_forms": "Intake ფორმები",
+    "private_and_managed_deployments": "კერძო + მართვადი განთავსება",
+    "gac": "GAC",
+    "ldap_support": "LDAP მხარდაჭერა",
+    "databases_and_formulas": "მონაცემთა ბაზები + ფორმულები",
+    "unlimited_automation_flows": "შეუზღუდავი და სრული ავტომატიზაცია",
+    "professional_services": "პროფესიონალური სერვისების სრული პაკეტი"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

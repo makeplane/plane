@@ -936,6 +936,30 @@
     "most": "最多",
     "least": "最少"
   },
+  "plan_features": {
+    "oidc_saml_sso": "用于 SSO 的 OIDC + SAML",
+    "time_tracking_and_bulk_ops": "时间跟踪和批量操作",
+    "integrations": "集成",
+    "public_views_and_pages": "公开视图和页面",
+    "dashboards_and_reports": "仪表板 + 报告",
+    "full_time_tracking_and_bulk_ops": "完整时间跟踪 + 批量操作",
+    "teamspaces": "团队空间",
+    "trigger_and_action": "触发器和操作",
+    "wikis": "Wiki",
+    "popular_integrations": "热门集成",
+    "project_templates": "项目模板",
+    "workflows_and_approvals": "工作流 + 审批",
+    "decision_and_loop_automation": "条件判断 + 循环自动化",
+    "custom_reports": "自定义报告",
+    "nested_pages": "嵌套页面",
+    "intake_forms": "Intake 表单",
+    "private_and_managed_deployments": "私有 + 托管部署",
+    "gac": "GAC",
+    "ldap_support": "LDAP 支持",
+    "databases_and_formulas": "数据库 + 公式",
+    "unlimited_automation_flows": "无限制的完整自动化流程",
+    "professional_services": "全方位专业服务"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

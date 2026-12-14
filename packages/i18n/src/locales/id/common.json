@@ -936,6 +936,30 @@
     "most": "Terbanyak",
     "least": "Tersedikit"
   },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML untuk SSO",
+    "time_tracking_and_bulk_ops": "Pelacakan waktu dan operasi massal",
+    "integrations": "Integrasi",
+    "public_views_and_pages": "Tampilan dan halaman publik",
+    "dashboards_and_reports": "Dasbor + laporan",
+    "full_time_tracking_and_bulk_ops": "Pelacakan waktu lengkap + operasi massal",
+    "teamspaces": "Ruang tim",
+    "trigger_and_action": "Pemicu dan tindakan",
+    "wikis": "Wiki",
+    "popular_integrations": "Integrasi populer",
+    "project_templates": "Template proyek",
+    "workflows_and_approvals": "Alur kerja + persetujuan",
+    "decision_and_loop_automation": "Otomatisasi keputusan + perulangan",
+    "custom_reports": "Laporan kustom",
+    "nested_pages": "Halaman bertingkat",
+    "intake_forms": "Formulir Intake",
+    "private_and_managed_deployments": "Deployment privat + terkelola",
+    "gac": "GAC",
+    "ldap_support": "Dukungan LDAP",
+    "databases_and_formulas": "Basis data + rumus",
+    "unlimited_automation_flows": "Alur otomatisasi lengkap tanpa batas",
+    "professional_services": "Layanan profesional lengkap"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

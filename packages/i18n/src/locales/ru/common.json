@@ -936,6 +936,30 @@
     "most": "Больше",
     "least": "Меньше"
   },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML для SSO",
+    "time_tracking_and_bulk_ops": "Отслеживание времени и массовые операции",
+    "integrations": "Интеграции",
+    "public_views_and_pages": "Публичные представления и страницы",
+    "dashboards_and_reports": "Дашборды + отчёты",
+    "full_time_tracking_and_bulk_ops": "Полное отслеживание времени + массовые операции",
+    "teamspaces": "Командные пространства",
+    "trigger_and_action": "Триггер и действие",
+    "wikis": "Wiki",
+    "popular_integrations": "Популярные интеграции",
+    "project_templates": "Шаблоны проектов",
+    "workflows_and_approvals": "Рабочие процессы + согласования",
+    "decision_and_loop_automation": "Автоматизация с условиями + циклами",
+    "custom_reports": "Пользовательские отчёты",
+    "nested_pages": "Вложенные страницы",
+    "intake_forms": "Формы Intake",
+    "private_and_managed_deployments": "Частные + управляемые развёртывания",
+    "gac": "GAC",
+    "ldap_support": "Поддержка LDAP",
+    "databases_and_formulas": "Базы данных + формулы",
+    "unlimited_automation_flows": "Полная автоматизация без ограничений",
+    "professional_services": "Полный спектр профессиональных услуг"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

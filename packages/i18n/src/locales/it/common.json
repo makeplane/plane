@@ -936,6 +936,30 @@
     "most": "Più",
     "least": "Meno"
   },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML per SSO",
+    "time_tracking_and_bulk_ops": "Monitoraggio del tempo e operazioni in blocco",
+    "integrations": "Integrazioni",
+    "public_views_and_pages": "Viste e pagine pubbliche",
+    "dashboards_and_reports": "Dashboard + report",
+    "full_time_tracking_and_bulk_ops": "Monitoraggio del tempo completo + operazioni in blocco",
+    "teamspaces": "Spazi del team",
+    "trigger_and_action": "Trigger e azione",
+    "wikis": "Wiki",
+    "popular_integrations": "Integrazioni popolari",
+    "project_templates": "Modelli di progetto",
+    "workflows_and_approvals": "Flussi di lavoro + approvazioni",
+    "decision_and_loop_automation": "Automazione con decisioni + cicli",
+    "custom_reports": "Report personalizzati",
+    "nested_pages": "Pagine annidate",
+    "intake_forms": "Moduli Intake",
+    "private_and_managed_deployments": "Distribuzioni private + gestite",
+    "gac": "GAC",
+    "ldap_support": "Supporto LDAP",
+    "databases_and_formulas": "Database + formule",
+    "unlimited_automation_flows": "Automazioni complete e illimitate",
+    "professional_services": "Servizi professionali completi"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",
