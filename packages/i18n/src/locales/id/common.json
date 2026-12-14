@@ -926,6 +926,16 @@
     "2_weeks_ago": "2 minggu yang lalu",
     "1_month_ago": "1 bulan yang lalu"
   },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Baru",
+    "old": "Lama",
+    "low": "Rendah",
+    "high": "Tinggi",
+    "most": "Terbanyak",
+    "least": "Tersedikit"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

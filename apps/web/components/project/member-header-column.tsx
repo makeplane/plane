@@ -78,13 +78,13 @@ export const MemberHeaderColumn = observer(function MemberHeaderColumn(props: Pr
           <>
             <MenuItem
               icon={<Icon icon={SortDescendingOutline} />}
-              label={`${propertyDetails.ascendingOrderTitle} \u2192 ${propertyDetails.descendingOrderTitle}`}
+              label={`${t(propertyDetails.i18n_ascending_order_title)} \u2192 ${t(propertyDetails.i18n_descending_order_title)}`}
               selected={activeSortingProperty === propertyDetails.ascendingOrderKey}
               onClick={() => handleOrderBy(propertyDetails.ascendingOrderKey, property)}
             />
             <MenuItem
               icon={<Icon icon={SortAscendingOutline} />}
-              label={`${propertyDetails.descendingOrderTitle} \u2192 ${propertyDetails.ascendingOrderTitle}`}
+              label={`${t(propertyDetails.i18n_descending_order_title)} \u2192 ${t(propertyDetails.i18n_ascending_order_title)}`}
               selected={activeSortingProperty === propertyDetails.descendingOrderKey}
               onClick={() => handleOrderBy(propertyDetails.descendingOrderKey, property)}
             />

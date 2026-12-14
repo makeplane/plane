@@ -926,6 +926,16 @@
     "2_weeks_ago": "Acum 2 săptămâni",
     "1_month_ago": "Acum 1 lună"
   },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Nou",
+    "old": "Vechi",
+    "low": "Scăzută",
+    "high": "Ridicată",
+    "most": "Cele mai multe",
+    "least": "Cele mai puține"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

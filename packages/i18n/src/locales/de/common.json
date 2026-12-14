@@ -926,6 +926,16 @@
     "2_weeks_ago": "Vor 2 Wochen",
     "1_month_ago": "Vor 1 Monat"
   },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Neu",
+    "old": "Alt",
+    "low": "Niedrig",
+    "high": "Hoch",
+    "most": "Meiste",
+    "least": "Wenigste"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

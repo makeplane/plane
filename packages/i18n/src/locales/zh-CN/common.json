@@ -926,6 +926,16 @@
     "2_weeks_ago": "2周前",
     "1_month_ago": "1个月前"
   },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "新",
+    "old": "旧",
+    "low": "低",
+    "high": "高",
+    "most": "最多",
+    "least": "最少"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

@@ -926,6 +926,16 @@
     "2_weeks_ago": "2 hafta önce",
     "1_month_ago": "1 ay önce"
   },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Yeni",
+    "old": "Eski",
+    "low": "Düşük",
+    "high": "Yüksek",
+    "most": "En çok",
+    "least": "En az"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

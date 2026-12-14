@@ -926,6 +926,16 @@
     "2_weeks_ago": "2 週間前",
     "1_month_ago": "1 か月前"
   },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "新しい",
+    "old": "古い",
+    "low": "低",
+    "high": "高",
+    "most": "多い",
+    "least": "少ない"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

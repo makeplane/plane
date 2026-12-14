@@ -926,6 +926,16 @@
     "2_weeks_ago": "2 tuần trước",
     "1_month_ago": "1 tháng trước"
   },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Mới",
+    "old": "Cũ",
+    "low": "Thấp",
+    "high": "Cao",
+    "most": "Nhiều nhất",
+    "least": "Ít nhất"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

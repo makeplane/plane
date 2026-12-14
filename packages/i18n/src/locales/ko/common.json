@@ -926,6 +926,16 @@
     "2_weeks_ago": "2주 전",
     "1_month_ago": "1개월 전"
   },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "최신",
+    "old": "오래됨",
+    "low": "낮음",
+    "high": "높음",
+    "most": "많음",
+    "least": "적음"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

@@ -926,6 +926,16 @@
     "2_weeks_ago": "Pred 2 týždňami",
     "1_month_ago": "Pred 1 mesiacom"
   },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Nové",
+    "old": "Staré",
+    "low": "Nízky",
+    "high": "Vysoký",
+    "most": "Najviac",
+    "least": "Najmenej"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

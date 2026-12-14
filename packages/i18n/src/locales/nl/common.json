@@ -926,6 +926,16 @@
     "2_weeks_ago": "2 weken geleden",
     "1_month_ago": "1 maand geleden"
   },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Nieuw",
+    "old": "Oud",
+    "low": "Laag",
+    "high": "Hoog",
+    "most": "Meeste",
+    "least": "Minste"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",
