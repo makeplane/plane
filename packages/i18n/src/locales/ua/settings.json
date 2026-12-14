@@ -77,6 +77,8 @@
     },
     "stats": {
       "workload": "Навантаження",
+      "workload_not_started": "Не почато",
+      "workload_working_on": "У роботі",
       "overview": "Огляд",
       "created": "Створені одиниці",
       "assigned": "Призначені одиниці",

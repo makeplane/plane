@@ -77,6 +77,8 @@
     },
     "stats": {
       "workload": "Auslastung",
+      "workload_not_started": "Nicht begonnen",
+      "workload_working_on": "In Bearbeitung",
       "overview": "Übersicht",
       "created": "Erstellte Elemente",
       "assigned": "Zugewiesene Elemente",

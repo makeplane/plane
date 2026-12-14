@@ -77,6 +77,8 @@
     },
     "stats": {
       "workload": "Werklast",
+      "workload_not_started": "Niet gestart",
+      "workload_working_on": "In uitvoering",
       "overview": "Overzicht",
       "created": "Aangemaakte werkitems",
       "assigned": "Toegewezen werkitems",

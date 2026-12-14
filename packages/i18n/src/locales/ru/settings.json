@@ -77,6 +77,8 @@
     },
     "stats": {
       "workload": "Нагрузка",
+      "workload_not_started": "Не начато",
+      "workload_working_on": "В работе",
       "overview": "Обзор",
       "created": "Созданные рабочие элементы",
       "assigned": "Назначенные рабочие элементы",

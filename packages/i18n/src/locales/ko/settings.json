@@ -77,6 +77,8 @@
     },
     "stats": {
       "workload": "작업량",
+      "workload_not_started": "시작되지 않음",
+      "workload_working_on": "작업 중",
       "overview": "개요",
       "created": "생성된 작업 항목",
       "assigned": "할당된 작업 항목",

@@ -77,6 +77,8 @@
     },
     "stats": {
       "workload": "Volum de muncă",
+      "workload_not_started": "Neîncepute",
+      "workload_working_on": "În lucru",
       "overview": "Prezentare generală",
       "created": "Activități create",
       "assigned": "Activități atribuite",

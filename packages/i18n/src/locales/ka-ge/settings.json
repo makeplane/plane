@@ -77,6 +77,8 @@
     },
     "stats": {
       "workload": "დატვირთვა",
+      "workload_not_started": "დაუწყებელი",
+      "workload_working_on": "მუშავდება",
       "overview": "მიმოხილვა",
       "created": "შექმნილი სამუშაო ელემენტები",
       "assigned": "მინიჭებული სამუშაო ელემენტები",
