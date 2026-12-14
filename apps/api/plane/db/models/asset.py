@@ -112,7 +112,7 @@ class FileAsset(BaseModel):
         comment/page assets, legacy editor uploads), the project of the bound issue,
         comment or project page. A restricted guest (a GUEST of a project with
         ``guest_view_all_features`` off) only reaches the assets of issues they created,
-        together with those issues' comments, and the project cover: the rule
+        together with those issues' comments, their own uploads, and the project cover: the rule
         ``issue_hidden_from_guest`` applies to the issue sub-resource endpoints.
         Draft assets are only reachable by the user who created them.
 
@@ -172,6 +172,11 @@ class FileAsset(BaseModel):
         if membership["role"] != ROLE.GUEST.value or membership["project__guest_view_all_features"]:
             return True
 
+        # A guest can always read their own uploads: a comment image is
+        # uploaded before the comment exists, so it is not bound to an
+        # issue or comment yet when the editor first renders it.
+        if self.created_by_id == user.id:
+            return True
         if self.issue_id:
             return owner.get("issue__created_by_id") == user.id
         if self.comment_id:

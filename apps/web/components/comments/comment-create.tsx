@@ -63,13 +63,17 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
     try {
       const comment = await activityOperations.createComment(formData);
       if (comment?.id) onSubmitCallback?.(comment.id);
-      if (uploadedAssetIds.length > 0) {
+      if (uploadedAssetIds.length > 0 && comment?.id) {
+        // Bind the uploads to the new comment, not to entityId (the issue):
+        // the bulk endpoint stores this id as the assets' comment_id, so
+        // passing the issue id left comment images unbound and unreadable
+        // for restricted guests and published-board visitors.
         if (projectId) {
-          await fileService.updateBulkProjectAssetsUploadStatus(workspaceSlug, projectId.toString(), entityId, {
+          await fileService.updateBulkProjectAssetsUploadStatus(workspaceSlug, projectId.toString(), comment.id, {
             asset_ids: uploadedAssetIds,
           });
         } else {
-          await fileService.updateBulkWorkspaceAssetsUploadStatus(workspaceSlug, entityId, {
+          await fileService.updateBulkWorkspaceAssetsUploadStatus(workspaceSlug, comment.id, {
             asset_ids: uploadedAssetIds,
           });
         }

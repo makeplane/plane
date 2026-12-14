@@ -113,6 +113,36 @@ class TestGuestHiddenIssueAssets:
     def test_guest_allowed_own_issue_assets(self, guest_client, workspace, project, own_issue):
         assert _get_all(guest_client, workspace, project, _attachment(own_issue)) == [status.HTTP_302_FOUND] * 4
 
+    def test_guest_allowed_own_comment_and_unbound_uploads(
+        self, guest_client, workspace, project, own_issue, guest, create_user
+    ):
+        # A comment image on the guest's own issue, uploaded by someone else.
+        comment = _make_comment(own_issue, project, workspace, create_user)
+        bound = FileAsset.objects.create(
+            attributes={"name": "reply.png", "type": "image/png", "size": 100},
+            asset=f"{workspace.id}/{uuid4().hex}-reply.png",
+            workspace=workspace,
+            project=project,
+            comment_id=comment.id,
+            entity_type=FileAsset.EntityTypeContext.COMMENT_DESCRIPTION,
+            is_uploaded=True,
+        )
+        assert _get_all(guest_client, workspace, project, bound) == [status.HTTP_302_FOUND] * 4
+
+        # The guest's own comment image before the comment exists: uploaded
+        # unbound, it must still render in the editor.
+        unbound = FileAsset.objects.create(
+            attributes={"name": "draft.png", "type": "image/png", "size": 100},
+            asset=f"{workspace.id}/{uuid4().hex}-draft.png",
+            workspace=workspace,
+            project=project,
+            entity_type=FileAsset.EntityTypeContext.COMMENT_DESCRIPTION,
+            is_uploaded=True,
+        )
+        # BaseModel.save nulls created_by under tests; set it directly.
+        FileAsset.objects.filter(pk=unbound.pk).update(created_by=guest)
+        assert _get_all(guest_client, workspace, project, unbound) == [status.HTTP_302_FOUND] * 4
+
     def test_member_unaffected(self, session_client, workspace, project, foreign_issue, foreign_comment_asset):
         for asset in (_attachment(foreign_issue), foreign_comment_asset):
             assert _get_all(session_client, workspace, project, asset) == [status.HTTP_302_FOUND] * 4
