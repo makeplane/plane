@@ -1,0 +1,43 @@
+name: Frontend Caddy check
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - "preview"
+    paths:
+      - "apps/web/caddy/**"
+      - "apps/admin/caddy/**"
+      - "deployments/cli/community/docker-compose.yml"
+      - "deployments/cli/community/variables.env"
+      - ".github/tests/frontend-caddy.sh"
+      - ".github/workflows/frontend-caddy-check.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-caddy:
+    name: check:frontend-caddy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Lint the test script
+        run: shellcheck .github/tests/frontend-caddy.sh
+
+      # The published preview images supply Caddy (with the rate_limit module) and the
+      # built assets; the script mounts this checkout's Caddyfiles over theirs.
+      - name: Pull frontend images
+        run: |
+          docker pull -q makeplane/plane-frontend:preview
+          docker pull -q makeplane/plane-admin:preview
+
+      - name: Test the web and admin Caddyfiles
+        run: .github/tests/frontend-caddy.sh
