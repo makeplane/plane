@@ -906,5 +906,15 @@
     "properties": {
       "subscriber": "订阅者"
     }
+  },
+  "instance_language": {
+    "label": "默认语言",
+    "description": "新用户初次使用时采用此语言，可在偏好设置中更改。现有用户的语言保持不变。",
+    "managed": "由环境变量 DEFAULT_LANGUAGE 管理。",
+    "placeholder": "选择语言",
+    "save": "保存语言",
+    "updated": "已更新默认语言",
+    "update_failed": "未能更新默认语言",
+    "general_description": "管理实例信息、新用户的默认语言和遥测偏好设置。"
   }
 }

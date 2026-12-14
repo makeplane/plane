@@ -9,7 +9,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Button } from "@makeplane/propel/components/button";
 import { Select } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
-import { FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES } from "@plane/i18n";
+import { FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES, useTranslation } from "@plane/i18n";
 import type { ILanguageOption } from "@plane/i18n";
 import type { IFormattedInstanceConfiguration } from "@plane/types";
 import { useInstance } from "@/hooks/store";
@@ -23,6 +23,7 @@ export function DefaultLanguageForm({
   config: IFormattedInstanceConfiguration;
   readOnly?: boolean;
 }) {
+  const { t } = useTranslation();
   const { updateInstanceConfigurations } = useInstance();
   const defaultLanguage = config.DEFAULT_LANGUAGE || FALLBACK_LANGUAGE;
   const {
@@ -44,13 +45,13 @@ export function DefaultLanguageForm({
     try {
       await updateInstanceConfigurations(values);
       reset(values);
-      setToast({ type: "success", title: "Success", message: "Default language updated successfully" });
+      setToast({ type: "success", title: t("success"), message: t("instance_language.updated") });
     } catch (error) {
       const message =
         typeof error === "object" && error !== null && "error" in error && typeof error.error === "string"
           ? error.error
-          : "Failed to update default language";
-      setToast({ type: "error", title: "Error", message });
+          : t("instance_language.update_failed");
+      setToast({ type: "error", title: t("error"), message });
     }
   };
 
@@ -58,12 +59,10 @@ export function DefaultLanguageForm({
     <div className="space-y-4 border-t border-subtle pt-6">
       <div className="space-y-1">
         <label htmlFor="default-language" className="text-16 font-medium text-primary">
-          Default language
+          {t("instance_language.label")}
         </label>
-        <p className="text-13 text-secondary">
-          New users start in this language and can change it in their preferences. Existing users keep their language.
-        </p>
-        {readOnly && <p className="text-13 text-secondary">Managed by the DEFAULT_LANGUAGE environment variable.</p>}
+        <p className="text-13 text-secondary">{t("instance_language.description")}</p>
+        {readOnly && <p className="text-13 text-secondary">{t("instance_language.managed")}</p>}
       </div>
       <Controller
         control={control}
@@ -82,7 +81,8 @@ export function DefaultLanguageForm({
           >
             <Select.Trigger<ILanguageOption> id="default-language" variant="select-md" className="w-52 max-w-full">
               <span className="min-w-0 grow truncate text-left">
-                {SUPPORTED_LANGUAGES.find((language) => language.value === value)?.label ?? "Select a language"}
+                {SUPPORTED_LANGUAGES.find((language) => language.value === value)?.label ??
+                  t("instance_language.placeholder")}
               </span>
             </Select.Trigger>
           </Select>
@@ -95,7 +95,7 @@ export function DefaultLanguageForm({
         onClick={() => void handleSubmit(onSubmit)()}
         loading={isSubmitting}
         disabled={!isDirty || isSubmitting || readOnly}
-        label={isSubmitting ? "Saving" : "Save language"}
+        label={isSubmitting ? t("saving") : t("instance_language.save")}
       />
     </div>
   );

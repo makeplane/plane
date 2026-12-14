@@ -7,6 +7,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { initPromise, TranslationProvider } from "@plane/i18n";
 import type { IFormattedInstanceConfiguration } from "@plane/types";
 import { DefaultLanguageForm } from "./language-form";
 
@@ -22,7 +23,8 @@ const languageField = () => screen.getByLabelText<HTMLButtonElement>("Default la
 const saveButton = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save language" });
 
 describe("default language configuration refresh", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await initPromise;
     updateInstanceConfigurations.mockReset().mockResolvedValue(undefined);
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
   });
@@ -38,7 +40,7 @@ describe("default language configuration refresh", () => {
 
   it("keeps an unsaved selection after a configuration refresh and saves that selection", async () => {
     const user = userEvent.setup();
-    const { rerender } = render(<DefaultLanguageForm config={config} />);
+    const { rerender } = render(<DefaultLanguageForm config={config} />, { wrapper: TranslationProvider });
 
     await user.click(languageField());
     await user.click(await screen.findByRole("option", { name: "Español" }));
@@ -56,7 +58,7 @@ describe("default language configuration refresh", () => {
   });
 
   it("refreshes an untouched form without enabling save or writing configuration", () => {
-    const { rerender } = render(<DefaultLanguageForm config={config} />);
+    const { rerender } = render(<DefaultLanguageForm config={config} />, { wrapper: TranslationProvider });
     expect(languageField().textContent).toBe("English");
 
     rerender(<DefaultLanguageForm config={refreshedConfig} />);
@@ -68,7 +70,7 @@ describe("default language configuration refresh", () => {
 
   it("replaces an unsaved selection with the effective value when the form becomes read-only", async () => {
     const user = userEvent.setup();
-    const { rerender } = render(<DefaultLanguageForm config={config} />);
+    const { rerender } = render(<DefaultLanguageForm config={config} />, { wrapper: TranslationProvider });
 
     await user.click(languageField());
     await user.click(await screen.findByRole("option", { name: "Español" }));

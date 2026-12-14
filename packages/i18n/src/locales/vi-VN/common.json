@@ -906,5 +906,15 @@
     "properties": {
       "subscriber": "Người đăng ký"
     }
+  },
+  "instance_language": {
+    "label": "Ngôn ngữ mặc định",
+    "description": "Người dùng mới bắt đầu với ngôn ngữ này và có thể thay đổi trong phần tùy chọn. Ngôn ngữ của người dùng hiện tại không thay đổi.",
+    "managed": "Do biến môi trường DEFAULT_LANGUAGE quản lý.",
+    "placeholder": "Chọn ngôn ngữ",
+    "save": "Lưu ngôn ngữ",
+    "updated": "Đã cập nhật ngôn ngữ mặc định",
+    "update_failed": "Không thể cập nhật ngôn ngữ mặc định",
+    "general_description": "Quản lý thông tin phiên bản triển khai, ngôn ngữ mặc định cho người dùng mới và tùy chọn đo từ xa."
   }
 }

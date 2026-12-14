@@ -906,5 +906,15 @@
     "properties": {
       "subscriber": "Inscrito"
     }
+  },
+  "instance_language": {
+    "label": "Idioma padrão",
+    "description": "Novos usuários começam com este idioma e podem alterá-lo nas preferências. Os usuários atuais mantêm o idioma escolhido.",
+    "managed": "Gerenciado pela variável de ambiente DEFAULT_LANGUAGE.",
+    "placeholder": "Selecione um idioma",
+    "save": "Salvar idioma",
+    "updated": "Idioma padrão atualizado com sucesso",
+    "update_failed": "Não foi possível atualizar o idioma padrão",
+    "general_description": "Gerencie os detalhes da instância, o idioma padrão para novos usuários e as preferências de telemetria."
   }
 }

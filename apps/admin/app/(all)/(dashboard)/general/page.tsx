@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import useSWR from "swr";
+import { useTranslation } from "@plane/i18n";
 // components
 import { PageWrapper } from "@/components/common/page-wrapper";
 // hooks
@@ -17,6 +18,7 @@ import { DefaultLanguageForm } from "./language-form";
 import type { Route } from "./+types/page";
 
 function GeneralPage() {
+  const { t } = useTranslation();
   const { instance, instanceAdmins, formattedConfig, instanceConfigurations, fetchInstanceConfigurations } =
     useInstance();
   useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
@@ -24,8 +26,8 @@ function GeneralPage() {
   return (
     <PageWrapper
       header={{
-        title: "General settings",
-        description: "Manage your instance details, default language for new users, and telemetry preferences.",
+        title: t("general_settings"),
+        description: t("instance_language.general_description"),
       }}
     >
       <div className="space-y-8">
