@@ -198,7 +198,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                 control={control}
                 name="name"
                 rules={{
-                  validate: (value) => validateWorkspaceName(value, true),
+                  validate: (value) => validateWorkspaceName(value, t, true),
                 }}
                 render={({ field: { value, onChange, ref } }) => (
                   <InputField

@@ -306,7 +306,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     name="first_name"
                     rules={{
                       required: "First name is required",
-                      validate: validatePersonName,
+                      validate: (value) => validatePersonName(value, t),
                       maxLength: {
                         value: 50,
                         message: "First name must be within 50 characters.",
@@ -347,7 +347,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     name="last_name"
                     rules={{
                       required: "Last name is required",
-                      validate: validatePersonName,
+                      validate: (value) => validatePersonName(value, t),
                       maxLength: {
                         value: 50,
                         message: "Last name must be within 50 characters.",

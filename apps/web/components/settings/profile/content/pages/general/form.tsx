@@ -259,7 +259,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               name="first_name"
               rules={{
                 required: "Please enter first name",
-                validate: validatePersonName,
+                validate: (value) => validatePersonName(value, t),
               }}
               render={({ field: { value, onChange, ref } }) => (
                 <InputField
@@ -284,7 +284,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               control={control}
               name="last_name"
               rules={{
-                validate: validateOptionalPersonName,
+                validate: (value) => validateOptionalPersonName(value, t),
               }}
               render={({ field: { value, onChange, ref } }) => (
                 <InputField
@@ -309,7 +309,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               name="display_name"
               rules={{
                 required: "Display name is required.",
-                validate: validateDisplayName,
+                validate: (value) => validateDisplayName(value, t),
               }}
               render={({ field: { value, onChange, ref } }) => (
                 <InputField

@@ -653,5 +653,31 @@
     "properties": {
       "subscriber": "订阅者"
     }
+  },
+  "validation": {
+    "person_name": {
+      "required": "姓名为必填项",
+      "max_length": "姓名不能超过 50 个字符",
+      "special_characters": "姓名不能包含 {characters} 等特殊字符",
+      "allowed_characters": "姓名只能包含字母、空格、连字符和撇号"
+    },
+    "display_name": {
+      "max_length": "显示名称不能超过 50 个字符",
+      "special_characters": "显示名称不能包含 {characters} 等特殊字符",
+      "allowed_characters": "显示名称只能包含字母、数字、句点、连字符和下划线"
+    },
+    "workspace_name": {
+      "required": "工作区名称为必填项",
+      "max_length": "工作区名称不能超过 80 个字符",
+      "special_characters": "工作区名称不能包含 {characters} 等特殊字符",
+      "allowed_characters": "工作区名称只能包含字母、数字、空格、连字符和下划线",
+      "alphanumeric": "工作区名称必须至少包含一个字母或数字"
+    },
+    "slug": {
+      "required": "别名为必填项",
+      "max_length": "别名不能超过 48 个字符",
+      "special_characters": "别名不能包含 {characters} 等特殊字符",
+      "allowed_characters": "别名只能包含字母、数字、连字符和下划线"
+    }
   }
 }

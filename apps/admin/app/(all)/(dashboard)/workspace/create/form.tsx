@@ -106,7 +106,7 @@ export function WorkspaceCreateForm() {
           control={control}
           name="name"
           rules={{
-            validate: (value) => validateWorkspaceName(value, true),
+            validate: (value) => validateWorkspaceName(value, t, true),
           }}
           render={({ field: { value, ref, onChange } }) => (
             <InputField
@@ -134,7 +134,7 @@ export function WorkspaceCreateForm() {
           control={control}
           name="slug"
           rules={{
-            validate: (value) => validateSlug(value),
+            validate: (value) => validateSlug(value, t),
           }}
           render={({ field: { onChange, value, ref } }) => (
             <InputField
