@@ -5,7 +5,7 @@
  */
 
 import { useTranslation } from "@plane/i18n";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { observer } from "mobx-react";
@@ -110,12 +110,11 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
   const allWeeksOfActiveMonth = issueCalendarView.allWeeksOfActiveMonth;
 
   const formattedDatePayload = renderFormattedPayloadDate(selectedDate) ?? undefined;
-  // Intl knows Ukrainian as "uk"; the app stores it as "ua"
-  const selectedDateLabel = new Intl.DateTimeFormat(currentLocale === "ua" ? "uk" : currentLocale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(selectedDate);
+  const selectedDateLabel = useMemo(() => {
+    // Intl knows Ukrainian as "uk"; the app stores it as "ua"
+    const intlLocale = currentLocale === "ua" ? "uk" : currentLocale;
+    return new Intl.DateTimeFormat(intlLocale, { day: "numeric", month: "long", year: "numeric" }).format(selectedDate);
+  }, [currentLocale, selectedDate]);
 
   // Enable Auto Scroll for calendar
   useEffect(() => {
