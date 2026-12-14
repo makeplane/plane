@@ -134,6 +134,7 @@ export function convertHTMLToMarkdown(args: TArgs): string {
     })
     .use(remarkGfm)
     .use(remarkStringify, {
+      emphasis: "_",
       handlers: {
         text: (node: { value: string }): string => node.value,
       },
