@@ -176,7 +176,7 @@
   "project_identifier_already_taken": "Identyfikator projektu jest już zajęty.",
   "project_cover_image_alt": "Obraz w tle projektu",
   "name_is_required": "Nazwa jest wymagana",
-  "title_should_be_less_than_255_characters": "Nazwa musi mieć mniej niż 255 znaków",
+  "title_should_be_less_than_255_characters": "Tytuł może mieć maksymalnie 255 znaków",
   "project_name": "Nazwa projektu",
   "project_id_must_be_at_least_1_character": "ID projektu musi mieć co najmniej 1 znak",
   "project_id_must_be_at_most_5_characters": "ID projektu może mieć maksymalnie 5 znaków",

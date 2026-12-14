@@ -176,7 +176,7 @@
   "project_identifier_already_taken": "Identifikátor projektu je už použitý.",
   "project_cover_image_alt": "Úvodný obrázok projektu",
   "name_is_required": "Názov je povinný",
-  "title_should_be_less_than_255_characters": "Názov by mal byť kratší ako 255 znakov",
+  "title_should_be_less_than_255_characters": "Názov môže mať najviac 255 znakov",
   "project_name": "Názov projektu",
   "project_id_must_be_at_least_1_character": "ID projektu musí mať aspoň 1 znak",
   "project_id_must_be_at_most_5_characters": "ID projektu môže mať maximálne 5 znakov",

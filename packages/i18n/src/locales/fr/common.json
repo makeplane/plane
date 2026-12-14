@@ -176,7 +176,7 @@
   "project_identifier_already_taken": "L’identifiant du projet est déjà pris.",
   "project_cover_image_alt": "Image de couverture du projet",
   "name_is_required": "Le nom est requis",
-  "title_should_be_less_than_255_characters": "Le titre doit faire moins de 255 caractères",
+  "title_should_be_less_than_255_characters": "Le titre peut contenir au maximum 255 caractères",
   "project_name": "Nom du projet",
   "project_id_must_be_at_least_1_character": "L’ID du projet doit comporter au moins 1 caractère",
   "project_id_must_be_at_most_5_characters": "L’ID du projet doit comporter au plus 5 caractères",

@@ -176,7 +176,7 @@
   "project_identifier_already_taken": "Идентификатор проекта уже используется.",
   "project_cover_image_alt": "Обложка проекта",
   "name_is_required": "Требуется имя",
-  "title_should_be_less_than_255_characters": "Заголовок должен быть короче 255 символов",
+  "title_should_be_less_than_255_characters": "Заголовок может содержать не более 255 символов",
   "project_name": "Название проекта",
   "project_id_must_be_at_least_1_character": "ID проекта должен содержать минимум 1 символ",
   "project_id_must_be_at_most_5_characters": "ID проекта должен содержать максимум 5 символов",

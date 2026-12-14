@@ -176,7 +176,7 @@
   "project_identifier_already_taken": "O identificador do projeto já está em uso.",
   "project_cover_image_alt": "Imagem de capa do projeto",
   "name_is_required": "Nome é obrigatório",
-  "title_should_be_less_than_255_characters": "O título deve ter menos de 255 caracteres",
+  "title_should_be_less_than_255_characters": "O título pode ter no máximo 255 caracteres",
   "project_name": "Nome do projeto",
   "project_id_must_be_at_least_1_character": "O ID do projeto deve ter pelo menos 1 caractere",
   "project_id_must_be_at_most_5_characters": "O ID do projeto deve ter no máximo 5 caracteres",
