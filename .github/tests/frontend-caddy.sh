@@ -9,6 +9,7 @@ WEB_IMAGE="${WEB_IMAGE:-makeplane/plane-frontend:preview}"
 ADMIN_IMAGE="${ADMIN_IMAGE:-makeplane/plane-admin:preview}"
 CONTAINERS=()
 FAILURES=0
+PORT=""
 
 cleanup() { [ ${#CONTAINERS[@]} -eq 0 ] || docker rm -f "${CONTAINERS[@]}" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
@@ -17,9 +18,10 @@ pass() { echo "ok   - $1"; }
 fail() { echo "FAIL - $1"; FAILURES=$((FAILURES + 1)); }
 expect_eq() { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1 (expected '$3', got '$2')"; fi; }
 
-# start <image> <caddyfile> [env...] -> prints the host port
+# start <image> <caddyfile> [env...] -> sets PORT. Called directly, not in $(...), so the
+# CONTAINERS update reaches the EXIT trap.
 start() {
-  local image="$1" caddyfile="$2" name port
+  local image="$1" caddyfile="$2" name
   shift 2
   name="caddy-test-$RANDOM$RANDOM"
   local env_args=()
@@ -27,13 +29,12 @@ start() {
   docker run -d --name "$name" -p 127.0.0.1::3000 ${env_args[@]+"${env_args[@]}"} \
     -v "$caddyfile:/etc/caddy/Caddyfile:ro" "$image" >/dev/null
   CONTAINERS+=("$name")
-  port="$(docker port "$name" 3000/tcp | head -n1 | sed 's/.*://')"
+  PORT="$(docker port "$name" 3000/tcp | head -n1 | sed 's/.*://')"
   for _ in $(seq 1 50); do
     # Poll from inside the container so readiness does not spend the host client's budget.
     docker exec "$name" curl -fs -o /dev/null http://127.0.0.1:3000/ && break
     sleep 0.2
   done
-  echo "$port"
 }
 
 status() { curl -s -o /dev/null -w '%{http_code}' "$1"; }
@@ -47,7 +48,7 @@ burst() {
 
 check_frontend() {
   local label="$1" image="$2" caddyfile="$3" asset_dir="$4" route="$5" env_var="$6"
-  local list port base asset
+  local list base asset
 
   if docker run --rm -v "$caddyfile:/etc/caddy/Caddyfile:ro" --entrypoint caddy "$image" \
     validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
@@ -60,8 +61,8 @@ check_frontend() {
   docker run --rm --entrypoint ls "$image" "/usr/share/caddy/html$asset_dir" | sed "s|^|$asset_dir/|" >"$list"
   asset="$(head -n1 "$list")"
 
-  port="$(start "$image" "$caddyfile")"
-  base="http://127.0.0.1:$port"
+  start "$image" "$caddyfile"
+  base="http://127.0.0.1:$PORT"
   expect_eq "$label: existing asset status" "$(status "$base$asset")" 200
   expect_eq "$label: existing asset is cached as immutable" "$(header "$base$asset" Cache-Control)" "public, max-age=31536000, immutable"
   expect_eq "$label: missing asset returns 404" "$(status "$base$asset_dir/missing-0000000.js")" 404
@@ -71,8 +72,8 @@ check_frontend() {
   # A cold load is a few hundred files; 600 is twice the old limit and far below the default.
   expect_eq "$label: default limit lets 600 requests through" "$(burst "$base" 600 "$list")" "600 0"
 
-  port="$(start "$image" "$caddyfile" "$env_var=20")"
-  expect_eq "$label: $env_var=20 allows 20 of 25 requests" "$(burst "http://127.0.0.1:$port" 25 "$list")" "20 5"
+  start "$image" "$caddyfile" "$env_var=20"
+  expect_eq "$label: $env_var=20 allows 20 of 25 requests" "$(burst "http://127.0.0.1:$PORT" 25 "$list")" "20 5"
   rm -f "$list"
 }
 
