@@ -78,7 +78,7 @@ dependencies = [
     # OpenAPI Specification
     "drf-spectacular==0.29.0",
     # html sanitizer
-    "nh3==0.2.18",
+    "nh3==0.3.8",
 ]
 
 [dependency-groups]

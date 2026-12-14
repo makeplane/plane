@@ -6,10 +6,11 @@
 
 import { observer } from "mobx-react";
 import useSWR from "swr";
+import { validate as uuidValidate } from "uuid";
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
 import { useTranslation } from "@plane/i18n";
 import type { IWorkspaceMemberInvitation } from "@plane/types";
-import { getFileURL } from "@plane/utils";
+import { getFileURL, SLUG_REGEX } from "@plane/utils";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // helpers
@@ -63,8 +64,11 @@ export const AuthHeader = observer(function AuthHeader(props: TAuthHeader) {
   // plane imports
   const { t } = useTranslation();
 
-  const { data: invitation, isLoading } = useSWR(
-    workspaceSlug && invitationId ? `WORKSPACE_INVITATION_${workspaceSlug}_${invitationId}` : null,
+  // Both go into an API request path, so accept only a workspace slug and a UUID.
+  const isValidInvitation =
+    !!workspaceSlug && SLUG_REGEX.test(workspaceSlug) && !!invitationId && uuidValidate(invitationId);
+  const { data: invitationDetail, isLoading } = useSWR(
+    isValidInvitation ? `WORKSPACE_INVITATION_${workspaceSlug}_${invitationId}` : null,
     async () => workspaceSlug && invitationId && workSpaceService.getWorkspaceInvitation(workspaceSlug, invitationId),
     {
       revalidateOnFocus: false,
@@ -98,7 +102,12 @@ export const AuthHeader = observer(function AuthHeader(props: TAuthHeader) {
     return Titles[mode][step];
   };
 
-  const { header, subHeader } = getHeaderSubHeader(currentAuthStep, authMode, invitation || undefined, invitationEmail);
+  const { header, subHeader } = getHeaderSubHeader(
+    currentAuthStep,
+    authMode,
+    invitationDetail || undefined,
+    invitationEmail
+  );
 
   if (isLoading)
     return (
