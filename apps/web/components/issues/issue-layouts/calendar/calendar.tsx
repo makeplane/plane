@@ -24,8 +24,6 @@ import { EIssuesStoreType, EIssueLayoutTypes } from "@plane/types";
 // ui
 import { Spinner } from "@plane/blocks/spinner";
 import { renderFormattedPayloadDate, cn } from "@plane/utils";
-// constants
-import { MONTHS_LIST } from "@plane/constants";
 // helpers
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
@@ -74,7 +72,7 @@ type Props = {
 };
 
 export const CalendarChart = observer(function CalendarChart(props: Props) {
-  const { t } = useTranslation();
+  const { currentLocale } = useTranslation();
   const {
     issuesFilterStore,
     issues,
@@ -112,6 +110,12 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
   const allWeeksOfActiveMonth = issueCalendarView.allWeeksOfActiveMonth;
 
   const formattedDatePayload = renderFormattedPayloadDate(selectedDate) ?? undefined;
+  // Intl knows Ukrainian as "uk"; the app stores it as "ua"
+  const selectedDateLabel = new Intl.DateTimeFormat(currentLocale === "ua" ? "uk" : currentLocale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(selectedDate);
 
   // Enable Auto Scroll for calendar
   useEffect(() => {
@@ -207,11 +211,7 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
 
             {/* mobile view */}
             <div className="md:hidden">
-              <p className="p-4 text-h5-semibold">
-                {`${selectedDate.getDate()} ${t(
-                  MONTHS_LIST[selectedDate.getMonth() + 1].i18n_title
-                )}, ${selectedDate.getFullYear()}`}
-              </p>
+              <p className="p-4 text-h5-semibold">{selectedDateLabel}</p>
               <CalendarIssueBlocks
                 date={selectedDate}
                 issueIdList={issueIdList}
