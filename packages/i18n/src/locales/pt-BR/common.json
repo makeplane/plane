@@ -913,6 +913,19 @@
     "success": "{fileName} Enviado!"
   },
   "date": "Data",
+  "date_filters": {
+    "yesterday": "Ontem",
+    "last_7_days": "Últimos 7 dias",
+    "last_30_days": "Últimos 30 dias",
+    "last_3_months": "Últimos 3 meses",
+    "1_week_from_now": "Em 1 semana",
+    "2_weeks_from_now": "Em 2 semanas",
+    "1_month_from_now": "Em 1 mês",
+    "2_months_from_now": "Em 2 meses",
+    "1_week_ago": "Há 1 semana",
+    "2_weeks_ago": "Há 2 semanas",
+    "1_month_ago": "Há 1 mês"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

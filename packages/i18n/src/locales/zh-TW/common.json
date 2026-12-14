@@ -913,6 +913,19 @@
     "success": "{fileName} 已上傳！"
   },
   "date": "日期",
+  "date_filters": {
+    "yesterday": "昨天",
+    "last_7_days": "過去 7 天",
+    "last_30_days": "過去 30 天",
+    "last_3_months": "過去 3 個月",
+    "1_week_from_now": "1 週後",
+    "2_weeks_from_now": "2 週後",
+    "1_month_from_now": "1 個月後",
+    "2_months_from_now": "2 個月後",
+    "1_week_ago": "1 週前",
+    "2_weeks_ago": "2 週前",
+    "1_month_ago": "1 個月前"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

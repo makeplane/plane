@@ -12,6 +12,7 @@ import {
   MenuSubmenuContent,
   MenuSubmenuTrigger,
 } from "@makeplane/propel/components/menu";
+import { useTranslation } from "@plane/i18n";
 import { isInDateFormat } from "@plane/utils";
 // local imports
 import { useDateFilterModal } from "./date-filter-modal-context";
@@ -21,7 +22,7 @@ type Props = {
   /** The date property, shown on the row that opens the submenu and as the custom-range modal title. */
   label: string;
   /** Relative presets, e.g. `DATE_AFTER_FILTER_OPTIONS`. */
-  options: { name: string; value: string }[];
+  options: { i18n_label: string; value: string }[];
   appliedFilters: string[] | null | undefined;
   /** Toggles one preset. */
   onToggleOption: (value: string) => void;
@@ -40,6 +41,8 @@ export const isCustomDateFilterValue = (value: string) => isInDateFormat(value.s
  */
 export const DateFilterSubmenu = observer(function DateFilterSubmenu(props: Props) {
   const { label, options, appliedFilters, onToggleOption, onSelectCustomRange, onClearCustomRange } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // context hooks
   const dateFilterModal = useDateFilterModal();
   // derived values
@@ -53,7 +56,7 @@ export const DateFilterSubmenu = observer(function DateFilterSubmenu(props: Prop
         {options.map((option) => (
           <MenuCheckboxItem
             key={option.value}
-            label={option.name}
+            label={t(option.i18n_label)}
             checked={appliedValues.has(option.value)}
             onCheckedChange={() => onToggleOption(option.value)}
           />

@@ -913,6 +913,19 @@
     "success": "{fileName} Yüklendi!"
   },
   "date": "Tarih",
+  "date_filters": {
+    "yesterday": "Dün",
+    "last_7_days": "Son 7 gün",
+    "last_30_days": "Son 30 gün",
+    "last_3_months": "Son 3 ay",
+    "1_week_from_now": "1 hafta sonra",
+    "2_weeks_from_now": "2 hafta sonra",
+    "1_month_from_now": "1 ay sonra",
+    "2_months_from_now": "2 ay sonra",
+    "1_week_ago": "1 hafta önce",
+    "2_weeks_ago": "2 hafta önce",
+    "1_month_ago": "1 ay önce"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

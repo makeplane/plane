@@ -20,7 +20,7 @@ export interface IBaseAnalyticsStore {
   isPeekView?: boolean;
   isEpic?: boolean;
   //computed
-  selectedDurationLabel: DurationType | null;
+  selectedDurationI18nLabel: string | null;
 
   //actions
   updateSelectedProjects: (projects: string[]) => void;
@@ -51,7 +51,7 @@ export class BaseAnalyticsStore implements IBaseAnalyticsStore {
       isPeekView: observable.ref,
       isEpic: observable.ref,
       // computed
-      selectedDurationLabel: computed,
+      selectedDurationI18nLabel: computed,
       // actions
       updateSelectedProjects: action,
       updateSelectedDuration: action,
@@ -62,8 +62,8 @@ export class BaseAnalyticsStore implements IBaseAnalyticsStore {
     });
   }
 
-  get selectedDurationLabel() {
-    return ANALYTICS_DURATION_FILTER_OPTIONS.find((item) => item.value === this.selectedDuration)?.name ?? null;
+  get selectedDurationI18nLabel() {
+    return ANALYTICS_DURATION_FILTER_OPTIONS.find((item) => item.value === this.selectedDuration)?.i18n_label ?? null;
   }
 
   updateSelectedProjects = (projects: string[]) => {

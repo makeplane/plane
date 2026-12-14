@@ -913,6 +913,19 @@
     "success": "{fileName} загружен!"
   },
   "date": "Дата",
+  "date_filters": {
+    "yesterday": "Вчера",
+    "last_7_days": "Последние 7 дней",
+    "last_30_days": "Последние 30 дней",
+    "last_3_months": "Последние 3 месяца",
+    "1_week_from_now": "Через 1 неделю",
+    "2_weeks_from_now": "Через 2 недели",
+    "1_month_from_now": "Через 1 месяц",
+    "2_months_from_now": "Через 2 месяца",
+    "1_week_ago": "1 неделю назад",
+    "2_weeks_ago": "2 недели назад",
+    "1_month_ago": "1 месяц назад"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

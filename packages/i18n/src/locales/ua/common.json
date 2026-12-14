@@ -913,6 +913,19 @@
     "success": "{fileName} Завантажено!"
   },
   "date": "Дата",
+  "date_filters": {
+    "yesterday": "Учора",
+    "last_7_days": "Останні 7 днів",
+    "last_30_days": "Останні 30 днів",
+    "last_3_months": "Останні 3 місяці",
+    "1_week_from_now": "Через 1 тиждень",
+    "2_weeks_from_now": "Через 2 тижні",
+    "1_month_from_now": "Через 1 місяць",
+    "2_months_from_now": "Через 2 місяці",
+    "1_week_ago": "1 тиждень тому",
+    "2_weeks_ago": "2 тижні тому",
+    "1_month_ago": "1 місяць тому"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

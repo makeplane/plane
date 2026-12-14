@@ -104,19 +104,19 @@ export const ANALYTICS_INSIGHTS_FIELDS: Record<TAnalyticsTabsBase, IInsightField
 
 export const ANALYTICS_DURATION_FILTER_OPTIONS = [
   {
-    name: "Yesterday",
+    i18n_label: "date_filters.yesterday",
     value: "yesterday",
   },
   {
-    name: "Last 7 days",
+    i18n_label: "date_filters.last_7_days",
     value: "last_7_days",
   },
   {
-    name: "Last 30 days",
+    i18n_label: "date_filters.last_30_days",
     value: "last_30_days",
   },
   {
-    name: "Last 3 months",
+    i18n_label: "date_filters.last_3_months",
     value: "last_3_months",
   },
 ];

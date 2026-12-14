@@ -34,7 +34,7 @@ const ProjectInsights = observer(function ProjectInsights() {
   const params = useParams();
   const { t } = useTranslation();
   const workspaceSlug = params.workspaceSlug.toString();
-  const { selectedDuration, selectedDurationLabel, selectedProjects, selectedCycle, selectedModule, isPeekView } =
+  const { selectedDuration, selectedDurationI18nLabel, selectedProjects, selectedCycle, selectedModule, isPeekView } =
     useAnalytics();
 
   const { data: projectInsightsData, isLoading: isLoadingProjectInsight } = useSWR(
@@ -56,7 +56,7 @@ const ProjectInsights = observer(function ProjectInsights() {
   return (
     <AnalyticsSectionWrapper
       title={`${t("workspace_analytics.project_insights")}`}
-      subtitle={selectedDurationLabel}
+      subtitle={selectedDurationI18nLabel && t(selectedDurationI18nLabel)}
       className="lg:col-span-3"
     >
       {isLoadingProjectInsight ? (

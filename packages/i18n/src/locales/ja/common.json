@@ -913,6 +913,19 @@
     "success": "{fileName}がアップロードされました！"
   },
   "date": "日付",
+  "date_filters": {
+    "yesterday": "昨日",
+    "last_7_days": "過去 7 日間",
+    "last_30_days": "過去 30 日間",
+    "last_3_months": "過去 3 か月間",
+    "1_week_from_now": "1 週間後",
+    "2_weeks_from_now": "2 週間後",
+    "1_month_from_now": "1 か月後",
+    "2_months_from_now": "2 か月後",
+    "1_week_ago": "1 週間前",
+    "2_weeks_ago": "2 週間前",
+    "1_month_ago": "1 か月前"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

@@ -913,6 +913,19 @@
     "success": "{fileName} Uploaded!"
   },
   "date": "Date",
+  "date_filters": {
+    "yesterday": "გუშინ",
+    "last_7_days": "ბოლო 7 დღე",
+    "last_30_days": "ბოლო 30 დღე",
+    "last_3_months": "ბოლო 3 თვე",
+    "1_week_from_now": "1 კვირაში",
+    "2_weeks_from_now": "2 კვირაში",
+    "1_month_from_now": "1 თვეში",
+    "2_months_from_now": "2 თვეში",
+    "1_week_ago": "1 კვირის წინ",
+    "2_weeks_ago": "2 კვირის წინ",
+    "1_month_ago": "1 თვის წინ"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

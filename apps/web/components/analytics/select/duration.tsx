@@ -24,7 +24,7 @@ const getDurationOption = (value: string | null) =>
   ANALYTICS_DURATION_FILTER_OPTIONS.find((option) => option.value === value) ?? null;
 
 function DurationDropdown({ placeholder = "Duration", onChange, value }: Props) {
-  useTranslation();
+  const { t } = useTranslation();
 
   // derived values
   const selectedOption = getDurationOption(value);
@@ -38,11 +38,11 @@ function DurationDropdown({ placeholder = "Duration", onChange, value }: Props) 
         if (option) onChange(option.value);
       }}
       getOptionValue={(option) => option.value}
-      getOptionLabel={(option) => option.name}
+      getOptionLabel={(option) => t(option.i18n_label)}
       pinSelected={false}
     >
       <Select.Trigger<TDurationOption> variant="select-md" prependIcon={<CalendarOutline aria-hidden="true" />}>
-        {(selected) => <span className="truncate">{selected[0]?.name ?? placeholder}</span>}
+        {(selected) => <span className="truncate">{selected[0] ? t(selected[0].i18n_label) : placeholder}</span>}
       </Select.Trigger>
     </Select>
   );

@@ -913,6 +913,19 @@
     "success": "{fileName} nahraný!"
   },
   "date": "Dátum",
+  "date_filters": {
+    "yesterday": "Včera",
+    "last_7_days": "Posledných 7 dní",
+    "last_30_days": "Posledných 30 dní",
+    "last_3_months": "Posledné 3 mesiace",
+    "1_week_from_now": "O 1 týždeň",
+    "2_weeks_from_now": "O 2 týždne",
+    "1_month_from_now": "O 1 mesiac",
+    "2_months_from_now": "O 2 mesiace",
+    "1_week_ago": "Pred 1 týždňom",
+    "2_weeks_ago": "Pred 2 týždňami",
+    "1_month_ago": "Pred 1 mesiacom"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

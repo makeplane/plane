@@ -913,6 +913,19 @@
     "success": "{fileName} Încărcat!"
   },
   "date": "Dată",
+  "date_filters": {
+    "yesterday": "Ieri",
+    "last_7_days": "Ultimele 7 zile",
+    "last_30_days": "Ultimele 30 de zile",
+    "last_3_months": "Ultimele 3 luni",
+    "1_week_from_now": "Peste 1 săptămână",
+    "2_weeks_from_now": "Peste 2 săptămâni",
+    "1_month_from_now": "Peste 1 lună",
+    "2_months_from_now": "Peste 2 luni",
+    "1_week_ago": "Acum 1 săptămână",
+    "2_weeks_ago": "Acum 2 săptămâni",
+    "1_month_ago": "Acum 1 lună"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

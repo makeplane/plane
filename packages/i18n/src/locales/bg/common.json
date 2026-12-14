@@ -913,6 +913,19 @@
     "success": "{fileName} е качен!"
   },
   "date": "Дата",
+  "date_filters": {
+    "yesterday": "Вчера",
+    "last_7_days": "Последните 7 дни",
+    "last_30_days": "Последните 30 дни",
+    "last_3_months": "Последните 3 месеца",
+    "1_week_from_now": "След 1 седмица",
+    "2_weeks_from_now": "След 2 седмици",
+    "1_month_from_now": "След 1 месец",
+    "2_months_from_now": "След 2 месеца",
+    "1_week_ago": "Преди 1 седмица",
+    "2_weeks_ago": "Преди 2 седмици",
+    "1_month_ago": "Преди 1 месец"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

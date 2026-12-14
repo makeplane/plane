@@ -913,6 +913,19 @@
     "success": "{fileName} geüpload!"
   },
   "date": "Datum",
+  "date_filters": {
+    "yesterday": "Gisteren",
+    "last_7_days": "Afgelopen 7 dagen",
+    "last_30_days": "Afgelopen 30 dagen",
+    "last_3_months": "Afgelopen 3 maanden",
+    "1_week_from_now": "Over 1 week",
+    "2_weeks_from_now": "Over 2 weken",
+    "1_month_from_now": "Over 1 maand",
+    "2_months_from_now": "Over 2 maanden",
+    "1_week_ago": "1 week geleden",
+    "2_weeks_ago": "2 weken geleden",
+    "1_month_ago": "1 maand geleden"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

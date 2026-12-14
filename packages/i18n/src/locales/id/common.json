@@ -913,6 +913,19 @@
     "success": "{fileName} Diunggah!"
   },
   "date": "Tanggal",
+  "date_filters": {
+    "yesterday": "Kemarin",
+    "last_7_days": "7 hari terakhir",
+    "last_30_days": "30 hari terakhir",
+    "last_3_months": "3 bulan terakhir",
+    "1_week_from_now": "Dalam 1 minggu",
+    "2_weeks_from_now": "Dalam 2 minggu",
+    "1_month_from_now": "Dalam 1 bulan",
+    "2_months_from_now": "Dalam 2 bulan",
+    "1_week_ago": "1 minggu yang lalu",
+    "2_weeks_ago": "2 minggu yang lalu",
+    "1_month_ago": "1 bulan yang lalu"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",
