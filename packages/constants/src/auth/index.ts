@@ -5,6 +5,7 @@
  */
 
 import type { TLoginMediums } from "@plane/types";
+import type { TLoginMediumLabel } from "./core";
 import { CORE_LOGIN_MEDIUM_LABELS } from "./core";
 import { EXTENDED_LOGIN_MEDIUM_LABELS } from "./extended";
 
@@ -146,7 +147,7 @@ export enum EAuthErrorCodes {
   RATE_LIMIT_EXCEEDED = "5900",
 }
 
-export const LOGIN_MEDIUM_LABELS: Record<TLoginMediums, string> = {
+export const LOGIN_MEDIUM_LABELS: Record<TLoginMediums, TLoginMediumLabel> = {
   ...CORE_LOGIN_MEDIUM_LABELS,
   ...EXTENDED_LOGIN_MEDIUM_LABELS,
 } as const;
