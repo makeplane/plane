@@ -875,6 +875,13 @@
     "human_resources": "HR (кадри)",
     "other": "Інше"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Планування та відстеження дорожніх карт продукту",
+    "manage_engineering_sprints": "Керування спринтами розробки",
+    "coordinate_cross_functional_projects": "Координація крос-функціональних проєктів",
+    "replace_current_tool": "Заміна поточного інструменту",
+    "just_exploring": "Просто знайомлюся"
+  },
   "default_global_view": {
     "all_issues": "Усі одиниці",
     "assigned": "Призначено",

@@ -875,6 +875,13 @@
     "human_resources": "Personalwesen",
     "other": "Andere"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Produkt-Roadmaps planen und verfolgen",
+    "manage_engineering_sprints": "Entwicklungssprints verwalten",
+    "coordinate_cross_functional_projects": "Funktionsübergreifende Projekte koordinieren",
+    "replace_current_tool": "Unser aktuelles Tool ersetzen",
+    "just_exploring": "Nur umsehen"
+  },
   "default_global_view": {
     "all_issues": "Alle Elemente",
     "assigned": "Zugewiesen",

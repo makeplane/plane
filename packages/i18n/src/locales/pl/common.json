@@ -875,6 +875,13 @@
     "human_resources": "Zasoby ludzkie",
     "other": "Inne"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Planowanie i śledzenie map drogowych produktu",
+    "manage_engineering_sprints": "Zarządzanie sprintami programistycznymi",
+    "coordinate_cross_functional_projects": "Koordynowanie projektów międzydziałowych",
+    "replace_current_tool": "Zastąpienie obecnego narzędzia",
+    "just_exploring": "Tylko się rozglądam"
+  },
   "default_global_view": {
     "all_issues": "Wszystkie elementy",
     "assigned": "Przypisane",

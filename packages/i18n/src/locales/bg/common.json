@@ -875,6 +875,13 @@
     "human_resources": "Човешки ресурси",
     "other": "Друго"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Планиране и проследяване на продуктови пътни карти",
+    "manage_engineering_sprints": "Управление на инженерни спринтове",
+    "coordinate_cross_functional_projects": "Координиране на междуфункционални проекти",
+    "replace_current_tool": "Замяна на текущия ни инструмент",
+    "just_exploring": "Само разглеждам"
+  },
   "default_global_view": {
     "all_issues": "Всички работни елементи",
     "assigned": "Възложени",

@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "有多少人會使用這個工作區？",
-        "placeholder": "選擇一個範圍"
+        "placeholder": "選擇一個範圍",
+        "just_myself": "僅我自己"
       }
     },
     "errors": {

@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Có bao nhiêu người sẽ sử dụng không gian làm việc này?",
-        "placeholder": "Chọn một phạm vi"
+        "placeholder": "Chọn một phạm vi",
+        "just_myself": "Chỉ mình tôi"
       }
     },
     "errors": {

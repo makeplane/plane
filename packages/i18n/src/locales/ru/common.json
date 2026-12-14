@@ -875,6 +875,13 @@
     "human_resources": "HR / Кадры",
     "other": "Другое"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Планирование и отслеживание дорожных карт продукта",
+    "manage_engineering_sprints": "Управление спринтами разработки",
+    "coordinate_cross_functional_projects": "Координация кросс-функциональных проектов",
+    "replace_current_tool": "Замена текущего инструмента",
+    "just_exploring": "Просто знакомлюсь"
+  },
   "default_global_view": {
     "all_issues": "Все рабочие элементы",
     "assigned": "Назначенные",

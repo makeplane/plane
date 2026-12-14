@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Hoeveel mensen gaan deze werkruimte gebruiken?",
-        "placeholder": "Kies een bereik"
+        "placeholder": "Kies een bereik",
+        "just_myself": "Alleen ikzelf"
       }
     },
     "errors": {

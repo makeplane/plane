@@ -875,6 +875,13 @@
     "human_resources": "人力資源",
     "other": "其他"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "規劃和追蹤產品路線圖",
+    "manage_engineering_sprints": "管理工程衝刺",
+    "coordinate_cross_functional_projects": "協調跨職能專案",
+    "replace_current_tool": "取代我們目前的工具",
+    "just_exploring": "只是隨意看看"
+  },
   "default_global_view": {
     "all_issues": "所有工作事項",
     "assigned": "已指派",

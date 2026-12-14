@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Berapa banyak orang yang akan menggunakan ruang kerja ini?",
-        "placeholder": "Pilih rentang"
+        "placeholder": "Pilih rentang",
+        "just_myself": "Hanya saya"
       }
     },
     "errors": {

@@ -875,6 +875,13 @@
     "human_resources": "인사 / 자원",
     "other": "기타"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "제품 로드맵 계획 및 추적",
+    "manage_engineering_sprints": "엔지니어링 스프린트 관리",
+    "coordinate_cross_functional_projects": "여러 부서가 참여하는 프로젝트 조율",
+    "replace_current_tool": "현재 사용 중인 도구 대체",
+    "just_exploring": "둘러보는 중"
+  },
   "default_global_view": {
     "all_issues": "모든 작업 항목",
     "assigned": "할당됨",

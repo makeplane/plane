@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Câți oameni vor folosi acest spațiu de lucru?",
-        "placeholder": "Selectează un interval"
+        "placeholder": "Selectează un interval",
+        "just_myself": "Doar eu"
       }
     },
     "errors": {

@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "このワークスペースを何人で使用しますか？",
-        "placeholder": "範囲を選択"
+        "placeholder": "範囲を選択",
+        "just_myself": "自分のみ"
       }
     },
     "errors": {

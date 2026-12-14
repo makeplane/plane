@@ -875,6 +875,13 @@
     "human_resources": "Resurse umane",
     "other": "Altceva"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Planificarea și urmărirea foilor de parcurs ale produsului",
+    "manage_engineering_sprints": "Gestionarea sprinturilor de dezvoltare",
+    "coordinate_cross_functional_projects": "Coordonarea proiectelor interfuncționale",
+    "replace_current_tool": "Înlocuirea instrumentului nostru actual",
+    "just_exploring": "Doar explorez"
+  },
   "default_global_view": {
     "all_issues": "Toate activitățile",
     "assigned": "Atribuite",

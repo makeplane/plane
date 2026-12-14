@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Скільки людей користуватиметься цим простором?",
-        "placeholder": "Виберіть діапазон"
+        "placeholder": "Виберіть діапазон",
+        "just_myself": "Лише я"
       }
     },
     "errors": {

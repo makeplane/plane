@@ -875,6 +875,13 @@
     "human_resources": "人力资源",
     "other": "其他"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "规划和跟踪产品路线图",
+    "manage_engineering_sprints": "管理工程冲刺",
+    "coordinate_cross_functional_projects": "协调跨职能项目",
+    "replace_current_tool": "替换我们当前的工具",
+    "just_exploring": "只是随便看看"
+  },
   "default_global_view": {
     "all_issues": "所有工作项",
     "assigned": "已分配",

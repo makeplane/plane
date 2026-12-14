@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Kolik lidí bude tento prostor používat?",
-        "placeholder": "Vyberte rozsah"
+        "placeholder": "Vyberte rozsah",
+        "just_myself": "Jen já"
       }
     },
     "errors": {

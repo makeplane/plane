@@ -875,6 +875,13 @@
     "human_resources": "Human Resources",
     "other": "Anders"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Productroadmaps plannen en volgen",
+    "manage_engineering_sprints": "Engineeringsprints beheren",
+    "coordinate_cross_functional_projects": "Multidisciplinaire projecten coördineren",
+    "replace_current_tool": "Onze huidige tool vervangen",
+    "just_exploring": "Alleen aan het verkennen"
+  },
   "default_global_view": {
     "all_issues": "Alle werkitems",
     "assigned": "Toegewezen",

@@ -875,6 +875,13 @@
     "human_resources": "Ľudské zdroje",
     "other": "Iné"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Plánovať a sledovať produktové roadmapy",
+    "manage_engineering_sprints": "Riadiť vývojové šprinty",
+    "coordinate_cross_functional_projects": "Koordinovať medziodborové projekty",
+    "replace_current_tool": "Nahradiť náš súčasný nástroj",
+    "just_exploring": "Len sa rozhliadam"
+  },
   "default_global_view": {
     "all_issues": "Všetky položky",
     "assigned": "Priradené",

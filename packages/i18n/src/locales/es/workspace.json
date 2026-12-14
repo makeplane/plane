@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "¿Cuántas personas usarán este espacio de trabajo?",
-        "placeholder": "Selecciona un rango"
+        "placeholder": "Selecciona un rango",
+        "just_myself": "Solo yo"
       }
     },
     "errors": {

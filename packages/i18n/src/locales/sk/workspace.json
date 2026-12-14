@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Koľko ľudí bude tento priestor používať?",
-        "placeholder": "Vyberte rozsah"
+        "placeholder": "Vyberte rozsah",
+        "just_myself": "Len ja"
       }
     },
     "errors": {

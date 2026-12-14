@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Bu çalışma alanını kaç kişi kullanacak?",
-        "placeholder": "Bir aralık seçin"
+        "placeholder": "Bir aralık seçin",
+        "just_myself": "Yalnızca ben"
       }
     },
     "errors": {

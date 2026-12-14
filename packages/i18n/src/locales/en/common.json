@@ -875,6 +875,13 @@
     "human_resources": "Human / Resources",
     "other": "Other"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Plan and track product roadmaps",
+    "manage_engineering_sprints": "Manage engineering sprints",
+    "coordinate_cross_functional_projects": "Coordinate cross-functional projects",
+    "replace_current_tool": "Replace our current tool",
+    "just_exploring": "Just exploring"
+  },
   "default_global_view": {
     "all_issues": "All work items",
     "assigned": "Assigned",

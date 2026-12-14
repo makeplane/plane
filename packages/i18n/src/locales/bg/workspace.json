@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Колко души ще използват това работно пространство?",
-        "placeholder": "Изберете диапазон"
+        "placeholder": "Изберете диапазон",
+        "just_myself": "Само аз"
       }
     },
     "errors": {

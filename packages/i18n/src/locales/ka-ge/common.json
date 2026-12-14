@@ -875,6 +875,13 @@
     "human_resources": "ადამიანური რესურსები",
     "other": "სხვა"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "პროდუქტის საგზაო რუკების დაგეგმვა და თვალყურის დევნება",
+    "manage_engineering_sprints": "საინჟინრო სპრინტების მართვა",
+    "coordinate_cross_functional_projects": "კროსფუნქციური პროექტების კოორდინაცია",
+    "replace_current_tool": "ჩვენი ამჟამინდელი ინსტრუმენტის ჩანაცვლება",
+    "just_exploring": "უბრალოდ ვეცნობი"
+  },
   "default_global_view": {
     "all_issues": "ყველა სამუშაო ელემენტი",
     "assigned": "მინიჭებული",

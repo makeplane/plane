@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Ile osób będzie używać tej przestrzeni?",
-        "placeholder": "Wybierz zakres"
+        "placeholder": "Wybierz zakres",
+        "just_myself": "Tylko ja"
       }
     },
     "errors": {

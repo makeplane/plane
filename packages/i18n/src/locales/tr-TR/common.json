@@ -875,6 +875,13 @@
     "human_resources": "İnsan Kaynakları",
     "other": "Diğer"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Ürün yol haritalarını planlama ve takip etme",
+    "manage_engineering_sprints": "Mühendislik sprintlerini yönetme",
+    "coordinate_cross_functional_projects": "İşlevler arası projeleri koordine etme",
+    "replace_current_tool": "Mevcut aracımızı değiştirme",
+    "just_exploring": "Sadece keşfediyorum"
+  },
   "default_global_view": {
     "all_issues": "Tüm iş öğeleri",
     "assigned": "Atanan",

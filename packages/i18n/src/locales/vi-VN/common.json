@@ -875,6 +875,13 @@
     "human_resources": "Nhân sự",
     "other": "Khác"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Lập kế hoạch và theo dõi lộ trình sản phẩm",
+    "manage_engineering_sprints": "Quản lý các sprint kỹ thuật",
+    "coordinate_cross_functional_projects": "Điều phối các dự án liên chức năng",
+    "replace_current_tool": "Thay thế công cụ hiện tại của chúng tôi",
+    "just_exploring": "Chỉ đang khám phá"
+  },
   "default_global_view": {
     "all_issues": "Tất cả mục công việc",
     "assigned": "Đã giao",

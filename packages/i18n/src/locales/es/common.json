@@ -875,6 +875,13 @@
     "human_resources": "Recursos Humanos",
     "other": "Otro"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Planificar y seguir hojas de ruta de producto",
+    "manage_engineering_sprints": "Gestionar sprints de ingeniería",
+    "coordinate_cross_functional_projects": "Coordinar proyectos interfuncionales",
+    "replace_current_tool": "Reemplazar nuestra herramienta actual",
+    "just_exploring": "Solo estoy explorando"
+  },
   "default_global_view": {
     "all_issues": "Todos los elementos de trabajo",
     "assigned": "Asignados",

@@ -875,6 +875,13 @@
     "human_resources": "Sumber Daya Manusia",
     "other": "Lainnya"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Merencanakan dan melacak peta jalan produk",
+    "manage_engineering_sprints": "Mengelola sprint engineering",
+    "coordinate_cross_functional_projects": "Mengoordinasikan proyek lintas fungsi",
+    "replace_current_tool": "Mengganti alat kami saat ini",
+    "just_exploring": "Hanya melihat-lihat"
+  },
   "default_global_view": {
     "all_issues": "Semua item kerja",
     "assigned": "Ditugaskan",

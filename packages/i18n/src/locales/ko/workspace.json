@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "이 작업 공간을 사용할 사람 수",
-        "placeholder": "범위 선택"
+        "placeholder": "범위 선택",
+        "just_myself": "나만 사용"
       }
     },
     "errors": {

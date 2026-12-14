@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Wie viele Personen werden diesen Bereich nutzen?",
-        "placeholder": "Wählen Sie einen Bereich"
+        "placeholder": "Wählen Sie einen Bereich",
+        "just_myself": "Nur ich"
       }
     },
     "errors": {

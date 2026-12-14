@@ -875,6 +875,13 @@
     "human_resources": "Lidské zdroje",
     "other": "Jiné"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Plánovat a sledovat produktové roadmapy",
+    "manage_engineering_sprints": "Řídit vývojové sprinty",
+    "coordinate_cross_functional_projects": "Koordinovat mezioborové projekty",
+    "replace_current_tool": "Nahradit náš současný nástroj",
+    "just_exploring": "Jen se rozhlížím"
+  },
   "default_global_view": {
     "all_issues": "Všechny položky",
     "assigned": "Přiřazeno",
