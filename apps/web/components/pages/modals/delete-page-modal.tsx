@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { setToast } from "@plane/blocks/toast";
 import { ConfirmDialog } from "@plane/blocks/dialog";
+import { useTranslation } from "@plane/i18n";
 import { getPageName } from "@plane/utils";
 // constants
 // plane web hooks
@@ -28,6 +29,8 @@ type TConfirmPageDeletionProps = {
 
 export const DeletePageModal = observer(function DeletePageModal(props: TConfirmPageDeletionProps) {
   const { isOpen, onClose, page, storeType } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // states
   const [isDeleting, setIsDeleting] = useState(false);
   // store hooks
@@ -82,8 +85,8 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
       content={
         <>
           Are you sure you want to delete page-{" "}
-          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span> ? The Page will be
-          deleted permanently. This action cannot be undone.
+          <span className="font-medium break-words break-all text-primary">{getPageName(name, t("untitled"))}</span> ?
+          The Page will be deleted permanently. This action cannot be undone.
         </>
       }
     />

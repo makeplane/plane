@@ -679,5 +679,6 @@
       "special_characters": "Slug nesmí obsahovat speciální znaky jako {characters}",
       "allowed_characters": "Slug může obsahovat pouze písmena, číslice, pomlčky a podtržítka"
     }
-  }
+  },
+  "untitled": "Bez názvu"
 }

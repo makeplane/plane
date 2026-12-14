@@ -679,5 +679,6 @@
       "special_characters": "Slug-ul nu poate conține caractere speciale precum {characters}",
       "allowed_characters": "Slug-ul poate conține doar litere, cifre, cratime și caractere de subliniere"
     }
-  }
+  },
+  "untitled": "Fără titlu"
 }

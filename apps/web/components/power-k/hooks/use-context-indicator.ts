@@ -6,6 +6,7 @@
 
 import { useParams } from "next/navigation";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import { getPageName } from "@plane/utils";
 // hooks
 import { EPageStoreType, usePageStore } from "@/hooks/store";
@@ -20,6 +21,8 @@ type TArgs = {
 
 export const useContextIndicator = (args: TArgs): string | null => {
   const { activeContext } = args;
+  // plane hooks
+  const { t } = useTranslation();
   // navigation
   const { workItem: workItemIdentifier, cycleId, moduleId, pageId } = useParams();
   // store hooks
@@ -45,7 +48,7 @@ export const useContextIndicator = (args: TArgs): string | null => {
     }
     case "page": {
       const pageInstance = pageId ? getPageById(pageId.toString()) : null;
-      indicator = getPageName(pageInstance?.name);
+      indicator = getPageName(pageInstance?.name, t("untitled"));
       break;
     }
     default: {

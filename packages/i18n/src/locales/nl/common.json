@@ -679,5 +679,6 @@
       "special_characters": "Slug mag geen speciale tekens bevatten zoals {characters}",
       "allowed_characters": "Slug mag alleen letters, cijfers, koppeltekens en onderstrepingstekens bevatten"
     }
-  }
+  },
+  "untitled": "Naamloos"
 }

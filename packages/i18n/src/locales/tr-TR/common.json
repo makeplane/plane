@@ -679,5 +679,6 @@
       "special_characters": "Slug {characters} gibi özel karakterler içeremez",
       "allowed_characters": "Slug yalnızca harfler, rakamlar, tireler ve alt çizgiler içerebilir"
     }
-  }
+  },
+  "untitled": "Başlıksız"
 }

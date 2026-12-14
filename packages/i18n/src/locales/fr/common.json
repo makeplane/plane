@@ -679,5 +679,6 @@
       "special_characters": "Le slug ne peut pas contenir de caractères spéciaux comme {characters}",
       "allowed_characters": "Le slug ne peut contenir que des lettres, des chiffres, des tirets et des tirets bas"
     }
-  }
+  },
+  "untitled": "Sans titre"
 }

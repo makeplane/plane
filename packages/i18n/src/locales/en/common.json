@@ -679,5 +679,6 @@
       "special_characters": "Slug cannot contain special characters like {characters}",
       "allowed_characters": "Slug can only contain letters, numbers, hyphens, and underscores"
     }
-  }
+  },
+  "untitled": "Untitled"
 }

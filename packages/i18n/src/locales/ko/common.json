@@ -679,5 +679,6 @@
       "special_characters": "슬러그에는 {characters} 같은 특수 문자를 사용할 수 없습니다",
       "allowed_characters": "슬러그에는 문자, 숫자, 하이픈 및 밑줄만 사용할 수 있습니다"
     }
-  }
+  },
+  "untitled": "제목 없음"
 }
