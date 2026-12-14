@@ -105,13 +105,16 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
       Effect.gen(function* () {
         yield* Effect.logDebug("PDF_EXPORT: Fetching page content", { requestId, pageId });
 
-        const descriptionBinary = yield* tryAsync(
+        const { descriptionBinary, storedTitle } = yield* tryAsync(
           async () => {
             const binary = await pageService.fetchDescriptionBinary(pageId);
-            if (binary.length > 0) return binary;
+            if (binary.length > 0) return { descriptionBinary: binary, storedTitle: undefined };
 
             const { description_html, name } = await pageService.fetchDetails(pageId);
-            return Buffer.from(getBinaryDataFromDocumentEditorHTMLString(description_html ?? "<p></p>", name));
+            return {
+              descriptionBinary: Buffer.from(getBinaryDataFromDocumentEditorHTMLString(description_html ?? "<p></p>")),
+              storedTitle: name ?? null,
+            };
           },
           (cause) =>
             new PdfContentFetchError({
@@ -126,11 +129,14 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
         );
 
         const binaryData = new Uint8Array(descriptionBinary);
-        const { contentJSON, titleHTML } = getAllDocumentFormatsFromDocumentEditorBinaryData(binaryData, true);
+        const { contentJSON, titleHTML } = getAllDocumentFormatsFromDocumentEditorBinaryData(
+          binaryData,
+          storedTitle === undefined
+        );
 
         return {
           contentJSON: contentJSON as TipTapDocument,
-          titleHTML: titleHTML || null,
+          titleHTML: (storedTitle ?? titleHTML) || null,
           descriptionBinary,
         };
       }),
