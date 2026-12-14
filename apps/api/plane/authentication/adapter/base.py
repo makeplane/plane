@@ -22,7 +22,7 @@ from plane.bgtasks.user_activation_email_task import user_activation_email
 # Module imports
 from plane.db.models import FileAsset, Profile, User, WorkspaceMemberInvite
 from plane.license.models import InstanceAdmin
-from plane.license.utils.instance_value import get_configuration_value
+from plane.license.utils.instance_value import get_configuration_value, get_default_language
 from plane.settings.storage import S3Storage
 from plane.utils.exception_logger import log_exception
 from plane.utils.host import base_host
@@ -401,7 +401,7 @@ class Adapter:
                     user.avatar = avatar
 
             # Create profile
-            Profile.objects.create(user=user)
+            Profile.objects.create(user=user, language=get_default_language())
 
         elif self.user_data.get("user").get("is_password_autoset"):
             # A password sign-up never proved the mailbox, so its password may be someone else's.
