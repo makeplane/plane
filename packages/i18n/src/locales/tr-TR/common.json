@@ -915,6 +915,6 @@
     "save": "Dili kaydet",
     "updated": "Varsayılan dil güncellendi",
     "update_failed": "Varsayılan dil güncellenemedi",
-    "general_description": "Örnek ayrıntılarını, yeni kullanıcılar için varsayılan dili ve telemetri tercihlerini yönetin."
+    "general_description": "Kurulum ayrıntılarını, yeni kullanıcılar için varsayılan dili ve telemetri tercihlerini yönetin."
   }
 }

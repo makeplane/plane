@@ -915,6 +915,6 @@
     "save": "Sprache speichern",
     "updated": "Standardsprache erfolgreich aktualisiert",
     "update_failed": "Standardsprache konnte nicht aktualisiert werden",
-    "general_description": "Verwalten Sie die Instanzdetails, die Standardsprache für neue Benutzer und die Telemetrieeinstellungen."
+    "general_description": "Instanzdetails, Standardsprache für neue Benutzer und Telemetrieeinstellungen verwalten."
   }
 }
