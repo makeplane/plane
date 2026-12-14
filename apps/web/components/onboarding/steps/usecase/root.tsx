@@ -142,7 +142,7 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
                       />
                     </span>
                     <span
-                      className={cn("min-w-0 flex-1 text-body-sm-medium", {
+                      className={cn("min-w-0 flex-1 truncate text-body-sm-medium", {
                         "text-accent-primary": isSelected,
                         "text-primary": !isSelected,
                       })}

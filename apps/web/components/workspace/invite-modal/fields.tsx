@@ -57,7 +57,7 @@ export const InvitationFields = observer(function InvitationFields(props: TInvit
           key={field.id}
           className="group relative mb-1 flex w-full items-start justify-between gap-x-4 text-body-xs-regular"
         >
-          <div className="w-full min-w-0">
+          <div className="w-full">
             <Controller
               control={control}
               name={`emails.${index}.email`}
@@ -100,7 +100,7 @@ export const InvitationFields = observer(function InvitationFields(props: TInvit
                 name={`emails.${index}.role`}
                 rules={{ required: true }}
                 render={({ field: { value, onChange } }) => (
-                  <div className="w-32 grow sm:w-40">
+                  <div className="w-24 grow">
                     <Select<TRoleOption>
                       value={roleOptions.find((role) => role.key === value) ?? null}
                       onChange={(val) => onChange(Number(val))}

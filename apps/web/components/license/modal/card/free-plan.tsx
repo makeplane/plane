@@ -40,7 +40,7 @@ export const FreePlanCard = observer(function FreePlanCard(props: FreePlanCardPr
             <li key={feature} className={cn("relative col-span-12 flex rounded-md p-2")}>
               <p className="flex w-full items-center text-caption-md-medium leading-5">
                 <CloseCircleOutline className="mr-2 size-4 flex-shrink-0 text-danger-secondary" />
-                <span className="text-secondary">{t(feature)}</span>
+                <span className="truncate text-secondary">{t(feature)}</span>
               </p>
             </li>
           ))}

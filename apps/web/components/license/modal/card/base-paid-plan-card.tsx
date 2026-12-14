@@ -86,9 +86,9 @@ export const BasePaidPlanCard = observer(function BasePaidPlanCard(props: TBaseP
                       "sm:col-span-6": !verticalFeatureList,
                     })}
                   >
-                    <p className="flex w-full items-center text-caption-md-medium leading-5">
+                    <p className="line-clamp-1 flex w-full items-center text-caption-md-medium leading-5">
                       <TickCircleOutline className="mr-2 size-4 flex-shrink-0 text-tertiary" />
-                      <span className="text-secondary">{t(feature)}</span>
+                      <span className="truncate text-secondary">{t(feature)}</span>
                     </p>
                   </li>
                 ))}
