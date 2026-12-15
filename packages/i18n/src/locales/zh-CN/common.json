@@ -927,10 +927,10 @@
       "alphanumeric": "工作区名称必须至少包含一个字母或数字"
     },
     "slug": {
-      "required": "别名为必填项",
-      "max_length": "别名不能超过 48 个字符",
-      "special_characters": "别名不能包含 {characters} 等特殊字符",
-      "allowed_characters": "别名只能包含字母、数字、连字符和下划线"
+      "required": "URL 为必填项",
+      "max_length": "URL 不能超过 48 个字符",
+      "special_characters": "URL 不能包含 {characters} 等特殊字符",
+      "allowed_characters": "URL 只能包含字母、数字、连字符和下划线"
     }
   },
   "untitled": "未命名"
