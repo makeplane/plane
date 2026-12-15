@@ -34,11 +34,15 @@ class FakeQuerySet:
 
     def __init__(self, rows):
         self._rows = rows
+        # Every filter() call is recorded so a test can check the date bounds the
+        # endpoint actually applied, not just the buckets it ended up with.
+        self.filter_calls = []
 
     def __iter__(self):
         return iter(self._rows)
 
     def filter(self, *args, **kwargs):
+        self.filter_calls.append(kwargs)
         return self
 
     def select_related(self, *args, **kwargs):
@@ -65,20 +69,29 @@ def _keys(chart):
     return [bucket["key"] for bucket in chart["data"]]
 
 
+def _applied_filters(queryset):
+    """Merge every recorded filter() call into one dict of lookups."""
+    merged = {}
+    for call in queryset.filter_calls:
+        merged.update(call)
+    return merged
+
+
 def _advance_chart(rows, chart_period_range):
     view = AdvanceAnalyticsChartEndpoint()
     view.filters = {"base_filters": {}, "chart_period_range": chart_period_range}
     view._workspace_slug = "test-workspace"
 
     issue_manager = MagicMock()
-    issue_manager.filter.return_value = FakeQuerySet(rows)
+    queryset = FakeQuerySet(rows)
+    issue_manager.filter.return_value = queryset
     workspace = MagicMock()
     workspace.created_at.date.return_value = date(2026, 1, 1)
 
     with patch(f"{ADVANCE_MODULE}.Issue") as issue_model, patch(f"{ADVANCE_MODULE}.Workspace") as workspace_model:
         issue_model.issue_objects = issue_manager
         workspace_model.objects.get.return_value = workspace
-        return view.work_item_completion_chart()
+        return view.work_item_completion_chart(), queryset
 
 
 def _project_chart(rows, chart_period_range):
@@ -87,14 +100,15 @@ def _project_chart(rows, chart_period_range):
     view._workspace_slug = "test-workspace"
 
     issue_manager = MagicMock()
-    issue_manager.filter.return_value = FakeQuerySet(rows)
+    queryset = FakeQuerySet(rows)
+    issue_manager.filter.return_value = queryset
     project = MagicMock()
     project.created_at.date.return_value = date(2026, 1, 1)
 
     with patch(f"{PROJECT_MODULE}.Issue") as issue_model, patch(f"{PROJECT_MODULE}.Project") as project_model:
         issue_model.issue_objects = issue_manager
         project_model.objects.filter.return_value.first.return_value = project
-        return view.work_item_completion_chart(project_id="project-id")
+        return view.work_item_completion_chart(project_id="project-id"), queryset
 
 
 @pytest.mark.unit
@@ -103,7 +117,11 @@ def test_mid_month_start_counts_into_the_right_month_bucket(build_chart):
     """A start date inside a month must not drop that month's rows on the floor."""
     rows = _month_rows((date(2026, 3, 1), 3, 1), (date(2026, 4, 1), 2, 0))
 
-    chart = build_chart(rows, (date(2026, 3, 15), date(2026, 4, 30)))
+    chart, queryset = build_chart(rows, (date(2026, 3, 15), date(2026, 4, 30)))
+
+    applied = _applied_filters(queryset)
+    assert applied["created_at__date__gte"] == date(2026, 3, 15), "the raw start date must reach the query unchanged"
+    assert applied["created_at__date__lte"] == date(2026, 4, 30)
 
     keys = _keys(chart)
     assert keys[0] == "2026-03-01", "the first bucket must be the month that holds the start date"
@@ -124,7 +142,7 @@ def test_start_day_after_the_28th_returns_the_full_month_sequence(build_chart):
     """A start day of 29 to 31 used to raise ValueError when the loop advanced a month."""
     rows = _month_rows((date(2026, 1, 1), 1, 0), (date(2026, 2, 1), 4, 2))
 
-    chart = build_chart(rows, (date(2026, 1, 31), date(2026, 2, 28)))
+    chart, _ = build_chart(rows, (date(2026, 1, 31), date(2026, 2, 28)))
 
     keys = _keys(chart)
     assert keys[0] == "2026-01-01"
@@ -143,7 +161,7 @@ def test_month_without_rows_still_gets_a_zero_bucket(build_chart):
     """Months with no rows stay in the sequence with zero counts."""
     rows = _month_rows((date(2026, 1, 1), 2, 1))
 
-    chart = build_chart(rows, (date(2026, 1, 20), date(2026, 3, 31)))
+    chart, _ = build_chart(rows, (date(2026, 1, 20), date(2026, 3, 31)))
 
     keys = _keys(chart)
     assert keys[:3] == ["2026-01-01", "2026-02-01", "2026-03-01"]
