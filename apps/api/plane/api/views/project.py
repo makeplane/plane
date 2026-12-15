@@ -31,6 +31,7 @@ from plane.db.models import (
     State,
     DEFAULT_STATES,
     Workspace,
+    WorkspaceMember,
     UserFavorite,
     Label,
     Issue,
@@ -49,7 +50,12 @@ from plane.api.serializers import (
     ProjectCreateSerializer,
     ProjectUpdateSerializer,
 )
-from plane.app.permissions import ProjectBasePermission, WorkSpaceAdminPermission
+from plane.app.permissions import (
+    ROLE,
+    ProjectArchiveUnarchivePermission,
+    ProjectBasePermission,
+    WorkSpaceAdminPermission,
+)
 from plane.utils.openapi import (
     project_docs,
     PROJECT_ID_PARAMETER,
@@ -74,6 +80,13 @@ from plane.utils.openapi import (
 )
 
 
+def has_workspace_role(user, **role):
+    """Exists(): the user is an active member of the project's workspace with a role matching the lookup."""
+    return Exists(
+        WorkspaceMember.objects.filter(workspace_id=OuterRef("workspace_id"), member=user, is_active=True, **role)
+    )
+
+
 class ProjectListCreateAPIEndpoint(BaseAPIView):
     """Project List and Create Endpoint"""
 
@@ -91,7 +104,8 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
                     project_projectmember__member=self.request.user,
                     project_projectmember__is_active=True,
                 )
-                | Q(network=2)
+                # Workspace guests only see the projects they belong to, as in the web app
+                | (Q(network=2) & has_workspace_role(self.request.user, role__gt=ROLE.GUEST.value))
             )
             .select_related("project_lead")
             .annotate(
@@ -199,7 +213,9 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
             request=request,
             queryset=(projects),
             on_results=lambda projects: (
-                ProjectSerializer(projects, many=True, fields=self.fields, expand=self.expand).data
+                ProjectSerializer(
+                    projects, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+                ).data
             ),
         )
 
@@ -251,7 +267,17 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
                         ProjectMember.objects.create(
                             project_id=serializer.instance.id,
                             member_id=serializer.instance.project_lead_id,
-                            role=20,
+                            # A workspace guest can only be a project guest, as when added as a member.
+                            role=(
+                                ROLE.GUEST.value
+                                if WorkspaceMember.objects.filter(
+                                    workspace=workspace,
+                                    member_id=serializer.instance.project_lead_id,
+                                    role=ROLE.GUEST.value,
+                                    is_active=True,
+                                ).exists()
+                                else ROLE.ADMIN.value
+                            ),
                         )
 
                     State.objects.bulk_create(
@@ -269,6 +295,14 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
                             for state in DEFAULT_STATES
                         ]
                     )
+
+                    # Same as PATCH: intake work items need the project's default intake to exist.
+                    if serializer.instance.intake_view:
+                        Intake.objects.create(
+                            name=f"{serializer.instance.name} Intake",
+                            project=serializer.instance,
+                            is_default=True,
+                        )
 
                     project = self.get_queryset().filter(pk=serializer.instance.id).first()
 
@@ -349,7 +383,7 @@ class ProjectListLiteAPIEndpoint(BaseAPIView):
 
     def get_queryset(self):
         # Projects the user can access: those they are an active member of, plus
-        # public (network=2) ones.
+        # public (network=2) ones unless they are a workspace guest.
         return (
             Project.objects.filter(workspace__slug=self.kwargs.get("slug"))
             .filter(
@@ -357,7 +391,7 @@ class ProjectListLiteAPIEndpoint(BaseAPIView):
                     project_projectmember__member=self.request.user,
                     project_projectmember__is_active=True,
                 )
-                | Q(network=2)
+                | (Q(network=2) & has_workspace_role(self.request.user, role__gt=ROLE.GUEST.value))
             )
             .distinct()
         )
@@ -413,10 +447,11 @@ class ProjectListLiteAPIEndpoint(BaseAPIView):
         if not include_archived:
             projects = projects.filter(archived_at__isnull=True)
 
+        # sort_order is a per-member annotation on the full list; Project has no such column.
         projects = projects.order_by(
             sanitize_order_by(
                 request.GET.get("order_by", "-created_at"),
-                PROJECT_ORDER_BY_ALLOWLIST,
+                PROJECT_ORDER_BY_ALLOWLIST - {"sort_order"},
                 default="-created_at",
             )
         )
@@ -445,7 +480,8 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
                     project_projectmember__member=self.request.user,
                     project_projectmember__is_active=True,
                 )
-                | Q(network=2)
+                # Workspace guests only see the projects they belong to, as in the web app
+                | (Q(network=2) & has_workspace_role(self.request.user, role__gt=ROLE.GUEST.value))
             )
             .select_related("workspace", "workspace__owner", "default_assignee", "project_lead")
             .annotate(
@@ -519,7 +555,9 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
         Retrieve details of a specific project.
         """
         project = self.get_queryset().get(workspace__slug=slug, pk=pk)
-        serializer = ProjectSerializer(project, fields=self.fields, expand=self.expand)
+        serializer = ProjectSerializer(
+            project, fields=self.fields, expand=self.expand, context={"request": self.request}
+        )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @project_docs(
@@ -649,7 +687,9 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
 class ProjectArchiveUnarchiveAPIEndpoint(BaseAPIView):
     """Project Archive and Unarchive Endpoint"""
 
-    permission_classes = [ProjectBasePermission]
+    # Archive/unarchive act on the URL project; ProjectBasePermission's POST
+    # branch is for project creation.
+    permission_classes = [ProjectArchiveUnarchivePermission]
 
     @project_docs(
         operation_id="archive_project",
@@ -720,7 +760,15 @@ class ProjectSummaryAPIEndpoint(BaseAPIView):
 
         Get the summary of a project
         """
-        project = Project.objects.filter(pk=project_id, workspace__slug=slug).first()
+        # Only the project's active members and workspace admins get its summary
+        project = (
+            Project.objects.filter(pk=project_id, workspace__slug=slug)
+            .filter(
+                Q(project_projectmember__member=request.user, project_projectmember__is_active=True)
+                | has_workspace_role(request.user, role=ROLE.ADMIN.value)
+            )
+            .first()
+        )
         if not project:
             return Response({"error": "Project not found"}, status=status.HTTP_404_NOT_FOUND)
         fields = request.GET.get("fields", "").split(",")

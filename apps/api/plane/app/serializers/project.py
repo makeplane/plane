@@ -14,6 +14,7 @@ from django.db.models import Max
 from plane.app.serializers.workspace import WorkspaceLiteSerializer
 from plane.app.serializers.user import UserLiteSerializer, UserAdminLiteSerializer
 from plane.db.models import (
+    FileAsset,
     Project,
     ProjectMember,
     ProjectMemberInvite,
@@ -21,6 +22,7 @@ from plane.db.models import (
     DeployBoard,
     ProjectPublicMember,
     IssueSequence,
+    WorkspaceMember,
 )
 from plane.utils.content_validator import (
     validate_html_content,
@@ -34,7 +36,14 @@ class ProjectSerializer(BaseSerializer):
     class Meta:
         model = Project
         fields = "__all__"
-        read_only_fields = ["workspace", "deleted_at"]
+        # Audit fields are set server-side by BaseModel.save().
+        read_only_fields = ["workspace", "deleted_at", "created_by", "updated_by"]
+
+    def validate_estimate(self, value):
+        # Only this project's own estimate (or null) can be linked
+        if value is not None and (self.instance is None or value.project_id != self.instance.id):
+            raise serializers.ValidationError("Invalid estimate.")
+        return value
 
     def validate_name(self, name):
         project_id = self.instance.id if self.instance else None
@@ -54,6 +63,16 @@ class ProjectSerializer(BaseSerializer):
             )
 
         return name
+
+    def validate_cover_image_asset(self, value):
+        # Only this project's own cover asset (or null) can be linked
+        if value is not None and (
+            self.instance is None
+            or value.project_id != self.instance.id
+            or value.entity_type != FileAsset.EntityTypeContext.PROJECT_COVER
+        ):
+            raise serializers.ValidationError("Invalid asset.")
+        return value
 
     def validate_identifier(self, identifier):
         project_id = self.instance.id if self.instance else None
@@ -75,6 +94,17 @@ class ProjectSerializer(BaseSerializer):
         return identifier
 
     def validate(self, data):
+        # project_lead / default_assignee must be active members of the workspace
+        for field in ("project_lead", "default_assignee"):
+            user = data.get(field)
+            # an unchanged assignment may be resent after the user left the workspace
+            if user is not None and self.instance and getattr(self.instance, f"{field}_id") == user.pk:
+                continue
+            if user is not None and not WorkspaceMember.objects.filter(
+                workspace_id=self.context["workspace_id"], member=user, is_active=True
+            ).exists():
+                raise serializers.ValidationError({field: "The provided user is not a member of this workspace."})
+
         # Validate description content for security
         if "description_html" in data and data["description_html"]:
             is_valid, error_msg, sanitized_html = validate_html_content(str(data["description_html"]))
@@ -161,6 +191,7 @@ class ProjectMemberSerializer(BaseSerializer):
     class Meta:
         model = ProjectMember
         fields = "__all__"
+        read_only_fields = ["deleted_at", "created_by", "updated_by"]
 
 
 class ProjectMemberPreferenceSerializer(BaseSerializer):
@@ -251,7 +282,14 @@ class DeployBoardSerializer(BaseSerializer):
     class Meta:
         model = DeployBoard
         fields = "__all__"
-        read_only_fields = ["workspace", "project", "anchor"]
+        # The published entity is fixed when the board is created from the URL project.
+        read_only_fields = ["workspace", "project", "anchor", "entity_identifier", "entity_name"]
+
+    def validate_intake(self, intake):
+        # A board can only publish an intake from its own project.
+        if intake and intake.project_id != getattr(self.instance, "project_id", None):
+            raise serializers.ValidationError("Intake is not valid please pass a valid intake")
+        return intake
 
 
 class ProjectPublicMemberSerializer(BaseSerializer):
