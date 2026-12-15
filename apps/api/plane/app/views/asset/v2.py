@@ -40,6 +40,18 @@ from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from plane.throttles.asset import AssetRateThrottle
 
 
+def get_owning_project_ids(asset):
+    """The projects that own an asset without project_id, through its bound issue, comment or page."""
+    ids = set()
+    if asset.issue_id:
+        ids.update(Issue.all_objects.filter(pk=asset.issue_id).values_list("project_id", flat=True))
+    if asset.comment_id:
+        ids.update(IssueComment.all_objects.filter(pk=asset.comment_id).values_list("project_id", flat=True))
+    if asset.page_id:
+        ids.update(ProjectPage.all_objects.filter(page_id=asset.page_id).values_list("project_id", flat=True))
+    return ids
+
+
 def can_modify_asset(user, asset):
     """Whether the user may confirm, update or delete the asset.
 
@@ -57,14 +69,22 @@ def can_modify_asset(user, asset):
     if asset.entity_type == FileAsset.EntityTypeContext.WORKSPACE_LOGO:
         return workspace_role == ROLE.ADMIN.value
 
+    # A draft is its creator's alone
+    if asset.draft_issue_id or asset.entity_type in (
+        FileAsset.EntityTypeContext.DRAFT_ISSUE_ATTACHMENT,
+        FileAsset.EntityTypeContext.DRAFT_ISSUE_DESCRIPTION,
+    ):
+        return asset.created_by_id == user.id
+
+    # Legacy rows have no project_id; the project of the issue, comment or page they are bound to owns them
+    project_ids = [asset.project_id] if asset.project_id else get_owning_project_ids(asset)
     role = workspace_role
-    if asset.project_id:
-        role = (
+    if project_ids:
+        role = max(
             ProjectMember.objects.filter(
-                member=user, workspace_id=asset.workspace_id, project_id=asset.project_id, is_active=True
-            )
-            .values_list("role", flat=True)
-            .first()
+                member=user, workspace_id=asset.workspace_id, project_id__in=project_ids, is_active=True
+            ).values_list("role", flat=True),
+            default=None,
         )
         # Workspace admins act as admins in the projects they belong to, as in allow_permission
         if role is not None and workspace_role == ROLE.ADMIN.value:
@@ -343,8 +363,9 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
             return {"comment_id": entity_id}
         return {}
 
-    def asset_delete(self, asset_id):
-        asset = FileAsset.objects.filter(id=asset_id).first()
+    def asset_delete(self, asset_id, workspace_id, entity_type):
+        # Scope to the entity's workspace and type, so a stale or tampered id can't delete another asset
+        asset = FileAsset.objects.filter(id=asset_id, workspace_id=workspace_id, entity_type=entity_type).first()
         # Check if the asset exists
         if asset is None:
             return
@@ -362,7 +383,7 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
                 return
             # Delete the previous logo
             if workspace.logo_asset_id:
-                self.asset_delete(workspace.logo_asset_id)
+                self.asset_delete(workspace.logo_asset_id, workspace.id, entity_type)
             # Save the new logo
             workspace.logo = ""
             workspace.logo_asset_id = asset_id
@@ -384,7 +405,7 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
                 return
             # Delete the previous cover image
             if project.cover_image_asset_id:
-                self.asset_delete(project.cover_image_asset_id)
+                self.asset_delete(project.cover_image_asset_id, project.workspace_id, entity_type)
             # Save the new cover image
             project.cover_image = ""
             project.cover_image_asset_id = asset_id

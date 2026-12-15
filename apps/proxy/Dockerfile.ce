@@ -18,10 +18,12 @@ RUN XCADDY_SKIP_CLEANUP=1 xcaddy build \
 # Caddy's own go.mod pins x/crypto, x/net and x/text at versions with open CVEs;
 # xcaddy preserved its build dir above, so upgrade them there and rebuild.
 # x/net v0.62.0 requires x/crypto v0.58.0 and x/text v0.43.0, hence those floors.
+# klauspost/compress v1.20.2 fixes CVE-2026-116591 (zstd DoS).
 RUN cd "$(find /tmp -maxdepth 1 -name 'buildenv_*' -type d | head -1)" && \
     go get golang.org/x/crypto@v0.58.0 && \
     go get golang.org/x/net@v0.62.0 && \
     go get golang.org/x/text@v0.43.0 && \
+    go get github.com/klauspost/compress@v1.20.2 && \
     go mod tidy && \
     go build -o /usr/bin/caddy -ldflags "-w -s" -trimpath -tags nobadger,nomysql,nopgx .
 
@@ -31,6 +33,10 @@ RUN cd "$(find /tmp -maxdepth 1 -name 'buildenv_*' -type d | head -1)" && \
 # the build instead of shipping a proxy that only looks patched.
 RUN go version -m /usr/bin/caddy | grep -qE 'google\.golang\.org/grpc[[:space:]]v1\.83\.2[[:space:]]' \
     || { echo "caddy was not built against the pinned grpc -- check the --with pins" >&2; exit 1; }
+
+# `go get` sets an exact version, so a newer builder could be downgraded silently.
+RUN go version -m /usr/bin/caddy | grep -qE 'github\.com/klauspost/compress[[:space:]]v1\.20\.2[[:space:]]' \
+    || { echo "caddy was not built against compress v1.20.2 -- check the go get pins" >&2; exit 1; }
 
 FROM caddy:2.11.4-alpine
 

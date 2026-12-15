@@ -11,12 +11,21 @@ from rest_framework.response import Response
 
 # Module imports
 from .base import BaseAPIView
-from plane.app.permissions import ROLE
+from plane.app.permissions import ROLE, visible_issue_q
 from plane.db.models import Issue, IssueRelation
 from plane.utils.issue_search import search_issues
 
 
 class IssueSearchEndpoint(BaseAPIView):
+    def get_visible_issue(self, issue_id: str):
+        """
+        The anchor issue, only if the caller may view it in this workspace
+        """
+
+        return Issue.issue_objects.filter(
+            visible_issue_q(self.request.user), pk=issue_id, workspace__slug=self.kwargs["slug"]
+        ).first()
+
     def filter_issues_by_project(self, project_id: int, issues: QuerySet) -> QuerySet:
         """
         Filter issues by project
@@ -40,7 +49,7 @@ class IssueSearchEndpoint(BaseAPIView):
         Search issues and epics by query excluding the parent
         """
 
-        issue = Issue.issue_objects.filter(pk=issue_id).first()
+        issue = self.get_visible_issue(issue_id)
         if issue:
             issues = issues.filter(~Q(pk=issue_id), ~Q(pk=issue.parent_id), ~Q(parent_id=issue_id))
         return issues
@@ -50,7 +59,7 @@ class IssueSearchEndpoint(BaseAPIView):
         Filter issues excluding related issues
         """
 
-        issue = Issue.issue_objects.filter(pk=issue_id).first()
+        issue = self.get_visible_issue(issue_id)
         related_issue_ids = (
             IssueRelation.objects.filter(Q(related_issue=issue) | Q(issue=issue))
             .values_list("issue_id", "related_issue_id")
@@ -69,11 +78,11 @@ class IssueSearchEndpoint(BaseAPIView):
         """
         Filter root issues only
         """
-        issue = Issue.issue_objects.filter(pk=issue_id).first()
+        issue = self.get_visible_issue(issue_id)
         if issue:
             issues = issues.filter(~Q(pk=issue_id), parent__isnull=True)
-        if issue.parent:
-            issues = issues.filter(~Q(pk=issue.parent_id))
+            if issue.parent_id:
+                issues = issues.filter(~Q(pk=issue.parent_id))
         return issues
 
     def exclude_issues_in_cycles(self, issues: QuerySet) -> QuerySet:

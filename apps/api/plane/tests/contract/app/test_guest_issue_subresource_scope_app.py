@@ -221,7 +221,7 @@ class TestGuestIssueSubresourceScope:
     ):
         response = guest_client.post(
             REACTION_URL.format(slug=workspace.slug, project_id=project.id, comment_id=foreign_issue_comment.id),
-            {"reaction": "like"},
+            {"reaction": "128077"},
             format="json",
         )
         assert response.status_code == status.HTTP_403_FORBIDDEN, (
@@ -325,7 +325,7 @@ class TestGuestIssueSubresourceScope:
     ):
         response = guest_client.post(
             REACTION_URL.format(slug=workspace.slug, project_id=project.id, comment_id=own_issue_comment.id),
-            {"reaction": "like"},
+            {"reaction": "128077"},
             format="json",
         )
         assert response.status_code == status.HTTP_201_CREATED, (

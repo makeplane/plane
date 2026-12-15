@@ -68,7 +68,6 @@ RUN rm -rf /usr/local/lib/python3.12/site-packages/pip \
 COPY manage.py manage.py
 COPY plane plane/
 COPY templates templates/
-COPY package.json package.json
 
 RUN apk --no-cache add "bash~=5.3"
 COPY ./bin ./bin/
