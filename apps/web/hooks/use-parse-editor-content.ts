@@ -114,7 +114,10 @@ export const useParseEditorContent = (args: TArgs) => {
           const width = component.getAttribute("width") ?? "";
           // create an img element to replace the image-component
           const img = doc.createElement("img");
-          img.src = src;
+          // an uploaded image's src is its asset id, so resolve it to the URL the image is fetched from
+          img.src = src.startsWith("http")
+            ? src
+            : (getEditorAssetSrc({ assetId: src, projectId, workspaceSlug }) ?? src);
           img.style.height = height;
           img.style.width = width;
           // replace the image-component with the img element
@@ -160,7 +163,7 @@ export const useParseEditorContent = (args: TArgs) => {
       serializedDoc = serializedDoc.replace(/background-color: null/g, "").replace(/color: null/g, "");
       return serializedDoc;
     },
-    [getUserDetails, parseAdditionalEditorContent]
+    [getUserDetails, parseAdditionalEditorContent, projectId, workspaceSlug]
   );
 
   /**
