@@ -20,7 +20,7 @@ from django.db.models import Prefetch, Q
 
 # Module imports
 from plane.app.permissions import ROLE, visible_relation_prefetches
-from plane.db.models import ExporterHistory, Issue, IssueComment, IssueSubscriber
+from plane.db.models import ExporterHistory, Issue, IssueAssignee, IssueComment, IssueSubscriber
 from plane.utils.exception_logger import log_exception
 from plane.utils.porters.exporter import DataExporter
 from plane.utils.porters.serializers.issue import IssueExportSerializer
@@ -84,6 +84,8 @@ def upload_to_s3(zip_file: io.BytesIO, workspace_id: UUID, token_id: str, slug: 
             s3 = boto3.client(
                 "s3",
                 endpoint_url=settings.AWS_S3_ENDPOINT_URL,
+                # boto3 won't infer the region from the endpoint, and presigned URLs are signed for it
+                region_name=settings.AWS_REGION or None,
                 aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
                 aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
                 config=Config(signature_version="s3v4"),
@@ -170,7 +172,10 @@ def issue_export_task(
                 "labels",
                 "issue_cycle__cycle",
                 "issue_module__module",
-                "assignees",
+                Prefetch(
+                    "issue_assignee",
+                    queryset=IssueAssignee.objects.select_related("assignee"),
+                ),
                 "issue_link",
                 Prefetch(
                     "issue_subscribers",

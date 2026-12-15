@@ -8,8 +8,12 @@ from rest_framework import serializers
 
 # Module imports
 from .base import BaseSerializer
-from plane.db.models import Cycle, CycleIssue, User, Project
+from plane.db.models import Cycle, CycleIssue, Project, ProjectMember, User
 from plane.utils.timezone_converter import convert_to_utc
+
+
+# Well inside the range where ranks stay distinct after adding or subtracting 10000
+MAX_SORT_ORDER = 1e9
 
 
 class CycleCreateSerializer(BaseSerializer):
@@ -91,6 +95,14 @@ class CycleCreateSerializer(BaseSerializer):
                 project_id=project_id,
             )
 
+        # The owner is expanded into user details on read, so only an active member of this project can be named
+        owned_by = data.get("owned_by")
+        if (
+            owned_by
+            and not ProjectMember.objects.filter(project_id=project_id, member_id=owned_by.id, is_active=True).exists()
+        ):
+            raise serializers.ValidationError({"owned_by": "The owner must be an active member of this project."})
+
         # Create, or an explicit null on update, assigns the requester; an update that omits it keeps the owner.
         if not data.get("owned_by") and (self.instance is None or "owned_by" in data):
             data["owned_by"] = self.context["request"].user
@@ -110,7 +122,14 @@ class CycleUpdateSerializer(CycleCreateSerializer):
         model = Cycle
         fields = CycleCreateSerializer.Meta.fields + [
             "owned_by",
+            "sort_order",
         ]
+
+    def validate_sort_order(self, value):
+        # New cycles are ranked 10000 below the lowest rank, which float rounding loses for huge values
+        if abs(value) > MAX_SORT_ORDER:
+            raise serializers.ValidationError("sort_order is out of range.")
+        return value
 
 
 class CycleSerializer(BaseSerializer):

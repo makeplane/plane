@@ -316,7 +316,7 @@ class IssueSerializer(BaseSerializer):
             except IntegrityError:
                 pass
 
-        # Time updation occues even when other related models are updated
+        # Time updation occurs even when other related models are updated
         instance.updated_at = timezone.now()
         return super().update(instance, validated_data)
 
@@ -753,6 +753,16 @@ class IssueCommentCreateSerializer(BaseSerializer):
             "edited_at",
         ]
 
+    # Comment create and update both write through this serializer, so the HTML is sanitized here
+    def validate(self, data):
+        if "comment_html" in data and data["comment_html"]:
+            is_valid, error_msg, sanitized_html = validate_html_content(data["comment_html"])
+            if not is_valid:
+                raise serializers.ValidationError({"comment_html": "HTML content is not valid"})
+            if sanitized_html is not None:
+                data["comment_html"] = sanitized_html
+        return data
+
 
 class IssueCommentSerializer(BaseSerializer):
     """
@@ -777,15 +787,6 @@ class IssueCommentSerializer(BaseSerializer):
             "updated_at",
         ]
         exclude = ["comment_stripped", "comment_json"]
-
-    def validate(self, data):
-        if "comment_html" in data and data["comment_html"]:
-            is_valid, error_msg, sanitized_html = validate_html_content(data["comment_html"])
-            if not is_valid:
-                raise serializers.ValidationError({"comment_html": "HTML content is not valid"})
-            if sanitized_html is not None:
-                data["comment_html"] = sanitized_html
-        return data
 
 
 class IssueActivitySerializer(BaseSerializer):

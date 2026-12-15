@@ -92,6 +92,7 @@ from plane.utils.order_queryset import (
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from .base import BaseAPIView
 from plane.utils.host import base_host
+from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
 from plane.utils.api_token import (
     get_api_token_actor,
@@ -225,6 +226,14 @@ def guest_cannot_view_issue(user_id, issue, slug):
         issue.created_by_id == user_id or is_api_token_actor_owned_by(user_id, issue.created_by_id)
     )
     return issue is not None and not owns_issue and is_restricted_guest(user_id, issue.project_id, slug)
+
+
+def with_saved_comment_html(data, comment):
+    """The request data with comment_html replaced by the sanitized value that was saved."""
+    data = data.copy()
+    if "comment_html" in data:
+        data["comment_html"] = comment.comment_html
+    return data
 
 
 class WorkspaceIssueAPIEndpoint(BaseAPIView):
@@ -917,6 +926,11 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         current_instance = json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder)
+        # A creator who is not a project admin only deletes their own sub-work items with it
+        if not ProjectMember.objects.filter(
+            workspace__slug=slug, member=request.user, role=20, project_id=project_id, is_active=True
+        ).exists():
+            detach_sub_issues_not_created_by(issue.id, request.user.id)
         issue.delete()
         issue_activity.delay(
             type="issue.activity.deleted",
@@ -1588,6 +1602,7 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
         if serializer.is_valid():
             serializer.save(project_id=project_id, issue_id=issue_id, actor=get_api_token_actor(request))
             issue_comment = IssueComment.objects.get(pk=serializer.instance.id)
+            saved_data = with_saved_comment_html(request.data, issue_comment)
 
             issue_activity.delay(
                 type="comment.activity.created",
@@ -1603,7 +1618,7 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
             model_activity.delay(
                 model_name="issue_comment",
                 model_id=str(serializer.instance.id),
-                requested_data=request.data,
+                requested_data=saved_data,
                 current_instance=None,
                 actor_id=get_api_token_actor(request).id,
                 slug=slug,
@@ -1731,7 +1746,6 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
                 {"error": "You are not allowed to edit this comment"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        requested_data = json.dumps(self.request.data, cls=DjangoJSONEncoder)
         current_instance = json.dumps(IssueCommentSerializer(issue_comment).data, cls=DjangoJSONEncoder)
 
         # Validation check if the issue already exists
@@ -1756,10 +1770,11 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
         serializer = IssueCommentCreateSerializer(issue_comment, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
+            saved_data = with_saved_comment_html(request.data, serializer.instance)
             issue_activity.delay(
                 type="comment.activity.updated",
-                requested_data=requested_data,
-                actor_id=str(get_api_token_actor(request).id),
+                requested_data=json.dumps(saved_data, cls=DjangoJSONEncoder),
+                actor_id=str(request.user.id),
                 issue_id=str(issue_id),
                 project_id=str(project_id),
                 current_instance=current_instance,
@@ -1769,7 +1784,7 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
             model_activity.delay(
                 model_name="issue_comment",
                 model_id=str(pk),
-                requested_data=request.data,
+                requested_data=saved_data,
                 current_instance=current_instance,
                 actor_id=get_api_token_actor(request).id,
                 slug=slug,
