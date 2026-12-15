@@ -25,11 +25,11 @@
     "cycle": {
       "step_zero": {
         "title": "使用週期取得進展",
-        "description": "按Q鍵建立週期。為其命名並設定日期—每個專案只有一個週期。"
+        "description": "按 Q 鍵建立週期。為其命名並設定日期—每個專案只有一個週期。"
       },
       "step_one": {
         "title": "建立新週期",
-        "description": "按Q鍵建立週期。為其命名並設定日期—每個專案只有一個週期。"
+        "description": "按 Q 鍵建立週期。為其命名並設定日期—每個專案只有一個週期。"
       },
       "step_two": {
         "title": "點擊「+」",
@@ -68,8 +68,8 @@
     },
     "page": {
       "step_zero": {
-        "title": "使用AI驅動的頁面撰寫文件",
-        "description": "Plane中的頁面讓您可以捕獲、組織和協作處理專案資訊—無需外部工具。"
+        "title": "使用 AI 驅動的頁面撰寫文件",
+        "description": "Plane 中的頁面讓您可以捕獲、組織和協作處理專案資訊—無需外部工具。"
       },
       "step_one": {
         "title": "將頁面設為公開或私密",
@@ -95,7 +95,7 @@
     "intake": {
       "step_zero": {
         "title": "使用接收簡化請求",
-        "description": "Plane專有功能，允許訪客為錯誤、請求或工單建立工作項。"
+        "description": "Plane 專有功能，允許訪客為錯誤、請求或工單建立工作項。"
       },
       "step_one": {
         "title": "打開/關閉接收請求",

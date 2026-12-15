@@ -21,7 +21,7 @@
         "label": "建立模板",
         "no_permission": {
           "project": "聯繫您的專案管理員建立模板",
-          "workspace": "聯繫您的workspace管理員建立模板"
+          "workspace": "聯繫您的 workspace 管理員建立模板"
         }
       },
       "use_template": {
@@ -216,7 +216,7 @@
             }
           },
           "attach_screenshots": {
-            "label": "包含您認為會讓此模板的查看者感興趣的文件和圖片。",
+            "label": "包含您認為會讓此模板的查看者感興趣的圖片。",
             "validation": {
               "required": "至少需要一張截圖"
             }
@@ -227,7 +227,7 @@
     "empty_state": {
       "upgrade": {
         "title": "模板",
-        "description": "使用Plane中的專案、工作項目和頁面模板，您無需從頭建立專案或手動設定工作項目屬性。",
+        "description": "使用 Plane 中的專案、工作項目和頁面模板，您無需從頭建立專案或手動設定工作項目屬性。",
         "sub_description": "使用模板可節省80%的管理時間。"
       },
       "no_templates": {
