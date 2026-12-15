@@ -909,10 +909,10 @@
   },
   "validation": {
     "person_name": {
-      "required": "Imię jest wymagane",
-      "max_length": "Imię może mieć maksymalnie 50 znaków",
-      "special_characters": "Imię nie może zawierać znaków specjalnych, takich jak {characters}",
-      "allowed_characters": "Imię może zawierać tylko litery, spacje, myślniki i apostrofy"
+      "required": "To pole jest wymagane",
+      "max_length": "Pole może mieć maksymalnie 50 znaków",
+      "special_characters": "Pole nie może zawierać znaków specjalnych, takich jak {characters}",
+      "allowed_characters": "Pole może zawierać tylko litery, spacje, myślniki i apostrofy"
     },
     "display_name": {
       "max_length": "Nazwa wyświetlana może mieć maksymalnie 50 znaków",
