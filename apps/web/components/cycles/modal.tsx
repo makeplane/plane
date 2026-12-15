@@ -44,11 +44,11 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
 
   const { setValue: setCycleTab } = useLocalStorage<TCycleTabOptions>("cycle_tab", "active");
 
-  const handleCreateCycle = async (payload: Partial<ICycle>) => {
-    if (!workspaceSlug || !projectId) return;
+  const handleCreateCycle = async (payload: Partial<ICycle>): Promise<boolean> => {
+    if (!workspaceSlug || !projectId) return false;
 
     const selectedProjectId = payload.project_id ?? projectId.toString();
-    await createCycle(workspaceSlug, selectedProjectId, payload)
+    return createCycle(workspaceSlug, selectedProjectId, payload)
       .then((_res) => {
         // mutate when the current cycle creation is active
         if (payload.start_date && payload.end_date) {
@@ -65,34 +65,38 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
           title: "Success!",
           message: "Cycle created successfully.",
         });
+        return true;
       })
       .catch((err) => {
         setToast({
           type: "error",
           title: "Error!",
-          message: err?.detail ?? "Error in creating cycle. Please try again.",
+          message: err?.detail ?? err?.name?.[0] ?? "Error in creating cycle. Please try again.",
         });
+        return false;
       });
   };
 
-  const handleUpdateCycle = async (cycleId: string, payload: Partial<ICycle>) => {
-    if (!workspaceSlug || !projectId) return;
+  const handleUpdateCycle = async (cycleId: string, payload: Partial<ICycle>): Promise<boolean> => {
+    if (!workspaceSlug || !projectId) return false;
 
     const selectedProjectId = payload.project_id ?? projectId.toString();
-    await updateCycleDetails(workspaceSlug, selectedProjectId, cycleId, payload)
+    return updateCycleDetails(workspaceSlug, selectedProjectId, cycleId, payload)
       .then((_res) => {
         setToast({
           type: "success",
           title: "Success!",
           message: "Cycle updated successfully.",
         });
+        return true;
       })
       .catch((err) => {
         setToast({
           type: "error",
           title: "Error!",
-          message: err?.detail ?? "Error in updating cycle. Please try again.",
+          message: err?.detail ?? err?.name?.[0] ?? "Error in updating cycle. Please try again.",
         });
+        return false;
       });
   };
 
@@ -141,13 +145,14 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
     }
 
     if (isDateValid) {
-      if (data?.id) await handleUpdateCycle(data.id, payload);
+      let isSaved = false;
+      if (data?.id) isSaved = await handleUpdateCycle(data.id, payload);
       else {
-        await handleCreateCycle(payload).then(() => {
-          setCycleTab("all");
-        });
+        isSaved = await handleCreateCycle(payload);
+        if (isSaved) setCycleTab("all");
       }
-      handleClose();
+      // keep the dialog open on failure so the entered values are not lost
+      if (isSaved) handleClose();
     } else
       setToast({
         type: "error",
