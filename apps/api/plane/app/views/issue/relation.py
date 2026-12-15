@@ -20,7 +20,7 @@ from rest_framework import status
 # Module imports
 from .. import BaseViewSet
 from plane.app.serializers import IssueRelationSerializer, RelatedIssueSerializer
-from plane.app.permissions import ProjectEntityPermission
+from plane.app.permissions import ProjectEntityPermission, issue_hidden_from_guest, visible_issue_q
 from plane.db.models import (
     Project,
     IssueRelation,
@@ -34,12 +34,50 @@ from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.utils.host import base_host
 
 
+def issue_in_project(issue_id, slug, project_id, *, include_archived=False):
+    """Whether ``issue_id`` belongs to the URL workspace + project.
+
+    ``ProjectEntityPermission`` only checks that the caller is a member of the URL's
+    ``project_id`` — it never binds the sibling ``issue_id`` path parameter to that
+    project. Every handler taking both must therefore check this itself, or it is
+    reachable cross-project/cross-tenant.
+
+    ``Issue.issue_objects`` (the default) additionally excludes archived/draft/triage
+    issues, which is correct for the write paths below — but a read path like
+    ``list()`` must still find archived issues in the URL's own project, the same way
+    ``IssueViewSet.retrieve()`` does with ``Issue.objects``. Pass
+    ``include_archived=True`` for that case; the project/workspace binding itself is
+    unchanged either way.
+    """
+    manager = Issue.objects if include_archived else Issue.issue_objects
+    return manager.filter(pk=issue_id, workspace__slug=slug, project_id=project_id).exists()
+
+
 class IssueRelationViewSet(BaseViewSet):
     serializer_class = IssueRelationSerializer
     model = IssueRelation
     permission_classes = [ProjectEntityPermission]
 
     def list(self, request, slug, project_id, issue_id):
+        # SECURITY: the read path needs the same binding as the writes below. Without
+        # it a member of project A could list the relations of an issue in project B of
+        # the same workspace and receive that issue's name, priority, assignees and
+        # labels in the response.
+        #
+        # include_archived=True: this is a read, not a write, and the issue detail page
+        # fetches relations unconditionally for archived issues too. Scoping this lookup
+        # with the write-path's issue_objects (which excludes archived issues) would 404
+        # a legitimate same-project read instead of only closing the cross-project hole.
+        if not issue_in_project(issue_id, slug, project_id, include_archived=True):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
+        # A restricted guest may only see the relations of issues they created,
+        # mirroring the issue-detail visibility rule.
+        if issue_hidden_from_guest(request, slug, project_id, issue_id):
+            return Response(
+                {"error": "You are not allowed to view this issue"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         issue_relations = (
             IssueRelation.objects.filter(Q(issue_id=issue_id) | Q(related_issue=issue_id))
             .filter(workspace__slug=self.kwargs.get("slug"))
@@ -99,8 +137,12 @@ class IssueRelationViewSet(BaseViewSet):
             "related_issue_id", flat=True
         )
 
+        # Relations can cross projects: only serialize related work items the caller may view.
         queryset = (
-            Issue.issue_objects.filter(workspace__slug=slug)
+            Issue.issue_objects.filter(
+                workspace__slug=slug,
+                pk__in=Issue.objects.filter(visible_issue_q(request.user)).values("id"),
+            )
             .select_related("workspace", "project", "state", "parent")
             .prefetch_related("assignees", "labels", "issue_module__module")
             .annotate(
@@ -217,13 +259,21 @@ class IssueRelationViewSet(BaseViewSet):
         issues = request.data.get("issues", [])
         project = Project.objects.get(pk=project_id)
 
-        # Scope to workspace to prevent cross-tenant IDOR
-        # Relations can cross projects so only workspace scope is enforced
+        # SECURITY: bind the URL issue to the workspace + project before using it as one
+        # side of the relation. The body `issues` are scoped below, but `issue_id` came
+        # straight from the URL — so the earlier scoping fix covered one side of the
+        # relationship and missed the other.
+        if not issue_in_project(issue_id, slug, project_id):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # Relations can cross projects: keep the workspace's work items the caller may view and drop the rest.
         issues = list(
             Issue.issue_objects.filter(
                 workspace__slug=slug,
                 pk__in=issues,
-            ).values_list("id", flat=True)
+            )
+            .filter(pk__in=Issue.objects.filter(visible_issue_q(request.user)).values("id"))
+            .values_list("id", flat=True)
         )
 
         issue_relation = IssueRelation.objects.bulk_create(
@@ -247,7 +297,7 @@ class IssueRelationViewSet(BaseViewSet):
 
         issue_activity.delay(
             type="issue_relation.activity.created",
-            requested_data=json.dumps(request.data, cls=DjangoJSONEncoder),
+            requested_data=json.dumps({"relation_type": relation_type, "issues": issues}, cls=DjangoJSONEncoder),
             actor_id=str(request.user.id),
             issue_id=str(issue_id),
             project_id=str(project_id),
@@ -271,12 +321,28 @@ class IssueRelationViewSet(BaseViewSet):
     def remove_relation(self, request, slug, project_id, issue_id):
         related_issue = request.data.get("related_issue", None)
 
+        # SECURITY: same binding as create() — the URL issue must belong to the URL
+        # project before it can be used to select a relation for deletion. Otherwise a
+        # member of one project could delete relations between issues of a sibling
+        # project in the same workspace. The IssueRelation row itself stays
+        # workspace-scoped only: relations legitimately span projects, and either
+        # participant's project may remove them.
+        if not issue_in_project(issue_id, slug, project_id):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # The other side must be a work item the caller may view; a hidden one answers like a missing relation.
+        if not Issue.objects.filter(visible_issue_q(request.user), pk=related_issue).exists():
+            return Response({"error": "Issue relation not found"}, status=status.HTTP_404_NOT_FOUND)
+
         issue_relations = IssueRelation.objects.filter(
             workspace__slug=slug,
         ).filter(
             Q(issue_id=related_issue, related_issue_id=issue_id) | Q(issue_id=issue_id, related_issue_id=related_issue)
         )
         issue_relations = issue_relations.first()
+        if issue_relations is None:
+            # Previously fell through to `None.delete()` -> AttributeError -> 500.
+            return Response({"error": "Issue relation not found"}, status=status.HTTP_404_NOT_FOUND)
         current_instance = json.dumps(IssueRelationSerializer(issue_relations).data, cls=DjangoJSONEncoder)
         issue_relations.delete()
         issue_activity.delay(

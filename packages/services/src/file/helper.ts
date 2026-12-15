@@ -81,8 +81,45 @@ const detectMimeTypeFromSignature = async (file: File): Promise<string> => {
   }
 };
 
+const TEXT_MIME_TYPES_BY_EXTENSION = new Map<string, string>([
+  ["txt", "text/plain"],
+  ["csv", "text/csv"],
+  ["json", "application/json"],
+  ["md", "text/markdown"],
+  ["markdown", "text/markdown"],
+]);
+
+const TEXT_CONTROL_BYTES = new Set([0x09, 0x0a, 0x0c, 0x0d]);
+
 /**
- * @description Validate and detect the MIME type of a file using signature detection
+ * @description Check whether the start of a file is text: no control bytes other than tab, line breaks and form feed
+ * @param {File} file
+ * @returns {Promise<boolean>}
+ */
+const isPlainTextContent = async (file: File): Promise<boolean> => {
+  try {
+    const bytes = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
+    return bytes.every((byte) => (byte >= 0x20 && byte !== 0x7f) || TEXT_CONTROL_BYTES.has(byte));
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * @description Text formats have no file signature, so map them by extension once the content is confirmed to be text
+ * @param {File} file
+ * @returns {Promise<string>} MIME type, or empty string when the file is not a recognised text file
+ */
+const detectTextMimeType = async (file: File): Promise<string> => {
+  const parts = file.name.split(".");
+  const extension = parts.length > 1 ? (parts.pop()?.toLowerCase() ?? "") : "";
+  const mimeType = extension ? (TEXT_MIME_TYPES_BY_EXTENSION.get(extension) ?? "") : "text/plain";
+  if (!mimeType) return "";
+  return (await isPlainTextContent(file)) ? mimeType : "";
+};
+
+/**
+ * @description Validate and detect the MIME type of a file using signature detection, then text detection
  * Also performs basic security checks on filename
  * @param {File} file
  * @returns {Promise<string>} validated and detected MIME type
@@ -103,8 +140,7 @@ const validateAndDetectFileType = async (file: File): Promise<string> => {
     console.warn("Error detecting file type from signature:", _error);
   }
 
-  // fallback for unknown files
-  return "";
+  return detectTextMimeType(file);
 };
 
 /**
@@ -127,7 +163,19 @@ export const getFileMetaDataForUpload = async (file: File): Promise<TFileMetaDat
  * @returns {string} assetId
  */
 export const getAssetIdFromUrl = (src: string): string => {
-  const sourcePaths = src.split("/");
-  const assetUrl = sourcePaths[sourcePaths.length - 1];
-  return assetUrl ?? "";
+  let url: URL;
+  try {
+    // read the key from a path normalised the way the browser normalises a request URL: query string
+    // and hash dropped, dot segments and backslashes resolved (the base lets a relative source parse)
+    url = new URL(src, "http://localhost");
+  } catch {
+    return "";
+  }
+  // paths of other schemes are not normalised that way
+  if (!/^https?:$/.test(url.protocol)) return "";
+  // drop a trailing slash (legacy URLs end in /<key>/) and keep the last path segment
+  const assetUrl = url.pathname.replace(/\/$/, "").split("/").pop() ?? "";
+  // the key is placed in an API path, so it must not carry an encoded path separator
+  if (/%2f|%5c/i.test(assetUrl)) return "";
+  return assetUrl;
 };
