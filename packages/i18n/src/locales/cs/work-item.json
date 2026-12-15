@@ -296,6 +296,10 @@
       "success": "Podřízená pracovní položka úspěšně odebrána",
       "error": "Chyba při odebírání podřízené položky"
     },
+    "delete_warning": {
+      "all": "Jeho podřízené pracovní položky a všechny položky pod nimi budou také smazány.",
+      "own": "Podřízené pracovní položky, které jste vytvořili, budou také smazány, pokud nejsou pod položkou vytvořenou někým jiným. Položky vytvořené ostatními zůstanou zachovány i se vším pod nimi."
+    },
     "empty_state": {
       "sub_list_filters": {
         "title": "Nemáte podřízené pracovní položky, které odpovídají použitým filtrům.",

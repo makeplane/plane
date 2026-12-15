@@ -211,6 +211,7 @@ class IssueRelationViewSet(BaseViewSet):
             "created_by",
             "updated_by",
             "relation_type",
+            "sub_issues_count",
         ]
 
         response_data = {

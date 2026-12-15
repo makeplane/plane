@@ -296,6 +296,10 @@
       "success": "Sub-elemento eliminado correctamente",
       "error": "Error al eliminar el sub-elemento"
     },
+    "delete_warning": {
+      "all": "Sus sub-elementos de trabajo, y todos los que haya debajo de ellos, también se eliminarán.",
+      "own": "Los sub-elementos de trabajo que creaste también se eliminarán, salvo que estén debajo de uno creado por otra persona. Los creados por otros se conservan, con todo lo que tengan debajo."
+    },
     "empty_state": {
       "sub_list_filters": {
         "title": "No tienes sub-elementos de trabajo que coincidan con los filtros que has aplicado.",

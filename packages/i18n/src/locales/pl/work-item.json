@@ -296,6 +296,10 @@
       "success": "Podrzędny element pracy usunięto pomyślnie",
       "error": "Błąd podczas usuwania elementu podrzędnego"
     },
+    "delete_warning": {
+      "all": "Jego elementy podrzędne, i wszystkie elementy pod nimi, również zostaną usunięte.",
+      "own": "Elementy podrzędne, które utworzyłeś, również zostaną usunięte, chyba że znajdują się pod elementem utworzonym przez kogoś innego. Te utworzone przez innych zostaną zachowane razem ze wszystkim pod nimi."
+    },
     "empty_state": {
       "sub_list_filters": {
         "title": "Nie masz elementów podrzędnych, które pasują do filtrów, które zastosowałeś.",

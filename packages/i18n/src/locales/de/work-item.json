@@ -296,6 +296,10 @@
       "success": "Untergeordnetes Arbeitselement erfolgreich entfernt",
       "error": "Fehler beim Entfernen des untergeordneten Elements"
     },
+    "delete_warning": {
+      "all": "Die untergeordneten Arbeitselemente und alle Elemente darunter werden ebenfalls gelöscht.",
+      "own": "Untergeordnete Arbeitselemente, die Sie erstellt haben, werden ebenfalls gelöscht, außer sie liegen unter einem Element, das jemand anderes erstellt hat. Elemente, die andere erstellt haben, bleiben mit allem darunter erhalten."
+    },
     "empty_state": {
       "sub_list_filters": {
         "title": "Sie haben keine untergeordneten Arbeitselemente, die den von Ihnen angewendeten Filtern entsprechen.",
