@@ -62,7 +62,8 @@ def setup(db, workspace, create_user):
 def _get(board, asset, user=None):
     client = APIClient()
     if user:
-        client.force_authenticate(user=user)
+        # A real session, so the request goes through BaseSessionAuthentication like the browser's <img>
+        client.force_login(user)
     return client.get(URL.format(anchor=board.anchor, pk=asset.id))
 
 
@@ -128,6 +129,17 @@ class TestSpaceAssetBinding:
         other = User.objects.create(email=f"other-{uuid4().hex}@plane.so", username=uuid4().hex)
         asset = _asset(setup["project"], COMMENT, created_by=setup["user"])
         assert _get(setup["board"], asset, user=other).status_code == status.HTTP_404_NOT_FOUND
+
+    def test_uploaders_unbound_description_asset_is_404(self, setup):
+        asset = _asset(setup["project"], DESC, created_by=setup["user"])
+        assert _get(setup["board"], asset, user=setup["user"]).status_code == status.HTTP_404_NOT_FOUND
+
+    def test_uploaders_unbound_comment_asset_from_another_project_is_404(self, setup):
+        other_project = Project.objects.create(
+            name="OTHER", identifier="OTH", workspace=setup["workspace"], created_by=setup["user"]
+        )
+        asset = _asset(other_project, COMMENT, created_by=setup["user"])
+        assert _get(setup["board"], asset, user=setup["user"]).status_code == status.HTTP_404_NOT_FOUND
 
     def test_non_project_board_is_404(self, setup):
         board = setup["board"]
