@@ -120,6 +120,14 @@
       "label": "Quitar de la colección",
       "success_message": "Página quitada de la colección.",
       "error_message": "No se pudo quitar la página de la colección. Inténtalo de nuevo."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Página exportada sin algunas imágenes",
+          "message": "No se pudieron incluir algunas imágenes. En su lugar, enlazan a Plane."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

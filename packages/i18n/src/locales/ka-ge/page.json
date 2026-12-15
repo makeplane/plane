@@ -120,6 +120,14 @@
       "label": "Remove from collection",
       "success_message": "Page removed from collection.",
       "error_message": "Page could not be removed from the collection. Please try again."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "გვერდი ექსპორტირდა ზოგიერთი სურათის გარეშე",
+          "message": "ზოგიერთი სურათის ჩართვა ვერ მოხერხდა. მათ ნაცვლად Plane-ის ბმულებია."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

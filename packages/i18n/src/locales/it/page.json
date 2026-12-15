@@ -120,6 +120,14 @@
       "label": "Rimuovi dalla raccolta",
       "success_message": "Pagina rimossa dalla raccolta.",
       "error_message": "Non è stato possibile rimuovere la pagina dalla raccolta. Riprova."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Pagina esportata senza alcune immagini",
+          "message": "Non è stato possibile includere alcune immagini. Rimandano invece a Plane."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

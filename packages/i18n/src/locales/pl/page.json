@@ -120,6 +120,14 @@
       "label": "Usuń z kolekcji",
       "success_message": "Strona została usunięta z kolekcji.",
       "error_message": "Nie udało się usunąć strony z kolekcji. Spróbuj ponownie."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Strona wyeksportowana bez niektórych obrazów",
+          "message": "Nie udało się dołączyć niektórych obrazów. Zamiast tego prowadzą do Plane."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

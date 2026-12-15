@@ -120,6 +120,14 @@
       "label": "Odebrat z kolekce",
       "success_message": "Stránka byla odebrána z kolekce.",
       "error_message": "Stránku se nepodařilo odebrat z kolekce. Zkuste to prosím znovu."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Stránka exportována bez některých obrázků",
+          "message": "Některé obrázky nebylo možné zahrnout. Místo toho odkazují na Plane."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

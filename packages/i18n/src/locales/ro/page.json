@@ -120,6 +120,14 @@
       "label": "Elimină din colecție",
       "success_message": "Pagina a fost eliminată din colecție.",
       "error_message": "Pagina nu a putut fi eliminată din colecție. Te rugăm să încerci din nou."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Pagină exportată fără unele imagini",
+          "message": "Unele imagini nu au putut fi incluse. În schimb, acestea trimit către Plane."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

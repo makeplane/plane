@@ -120,6 +120,14 @@
       "label": "컬렉션에서 제거",
       "success_message": "페이지가 컬렉션에서 제거되었습니다.",
       "error_message": "페이지를 컬렉션에서 제거할 수 없습니다. 다시 시도해 주세요."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "일부 이미지 없이 페이지를 내보냈습니다",
+          "message": "일부 이미지를 포함할 수 없습니다. 대신 Plane 링크로 연결됩니다."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

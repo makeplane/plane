@@ -120,6 +120,14 @@
       "label": "從集合中移除",
       "success_message": "頁面已從集合中移除。",
       "error_message": "無法將頁面從集合中移除。請再試一次。"
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "頁面已匯出，但缺少部分圖片",
+          "message": "部分圖片無法包含在內，已改為指向 Plane 的連結。"
+        }
+      }
     }
   },
   "page_content_limit_banner": {

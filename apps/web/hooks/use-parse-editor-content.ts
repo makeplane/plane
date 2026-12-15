@@ -8,7 +8,7 @@ import { useCallback } from "react";
 // plane types
 import type { TSearchEntities } from "@plane/types";
 // helpers
-import { getBase64Image, getEditorAssetSrc } from "@plane/utils";
+import { convertHTMLToMarkdown, getBase64Image, getEditorAssetSrc } from "@plane/utils";
 import type { TCustomComponentsMetaData } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
@@ -166,10 +166,10 @@ export const useParseEditorContent = (args: TArgs) => {
   /**
    * @description function to replace all the custom components from the markdown content
    * @param props
-   * @returns {Promise<string>}
+   * @returns {string}
    */
   const replaceCustomComponentsFromMarkdownContent = useCallback(
-    async (props: { markdownContent: string; noAssets?: boolean }): Promise<string> => {
+    (props: { markdownContent: string; noAssets?: boolean }): string => {
       const { markdownContent, noAssets = false } = props;
       let parsedMarkdownContent = markdownContent;
       // replace the matched mention components with [display_name](redirect_url)
@@ -199,36 +199,15 @@ export const useParseEditorContent = (args: TArgs) => {
       // replace the matched image components with <img src={src} >
       const imageComponentRegex = /<image-component[^>]*src="([^"]+)"[^>]*>[^]*<\/image-component>/g;
       const imgTagRegex = /<img[^>]*src="([^"]+)"[^>]*\/?>/g;
-      const markdownImageRegex = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
       if (noAssets) {
         // remove all image components
-        parsedMarkdownContent = parsedMarkdownContent
-          .replace(imageComponentRegex, "")
-          .replace(imgTagRegex, "")
-          .replace(markdownImageRegex, "");
+        parsedMarkdownContent = parsedMarkdownContent.replace(imageComponentRegex, "").replace(imgTagRegex, "");
       } else {
         // replace the matched image components with <img src={src} >
         parsedMarkdownContent = parsedMarkdownContent.replace(
           imageComponentRegex,
           (_match, src) => `<img src="${src}" >`
         );
-        // embed images as base64: asset URLs need a Plane session, so they don't load outside Plane
-        const imageSrcs = new Set(Array.from(parsedMarkdownContent.matchAll(markdownImageRegex), (match) => match[2]));
-        const base64Images = new Map<string, string>();
-        await Promise.all(
-          Array.from(imageSrcs).map(async (src) => {
-            try {
-              base64Images.set(src, await getBase64Image(new URL(src, window.location.origin).href));
-            } catch (error) {
-              // keep the original link if the image conversion fails
-              console.error("Failed to convert image to base64:", error);
-            }
-          })
-        );
-        parsedMarkdownContent = parsedMarkdownContent.replace(markdownImageRegex, (match, alt, src) => {
-          const base64Image = base64Images.get(src);
-          return base64Image ? `![${alt}](${base64Image})` : match;
-        });
       }
       // remove all issue-embed components
       const issueEmbedRegex = /<issue-embed-component[^>]*>[^]*<\/issue-embed-component>/g;
@@ -292,9 +271,57 @@ export const useParseEditorContent = (args: TArgs) => {
     [getUserDetails, projectId, workspaceSlug]
   );
 
+  /**
+   * @description function to convert the html content to markdown, with uploaded images embedded as base64
+   * @param props
+   * @returns {Promise<{ markdown: string; failedImagesCount: number }>}
+   */
+  const convertHTMLContentToMarkdown = useCallback(
+    async (props: {
+      htmlContent: string;
+      noAssets?: boolean;
+    }): Promise<{ markdown: string; failedImagesCount: number }> => {
+      const { htmlContent, noAssets = false } = props;
+      let html = htmlContent;
+      if (noAssets) {
+        // remove the image elements before converting, so they leave no empty lines behind
+        const doc = new DOMParser().parseFromString(htmlContent, "text/html");
+        doc.querySelectorAll("image-component, img").forEach((element) => element.remove());
+        html = doc.body.innerHTML;
+      }
+      const metaData = getEditorMetaData(html);
+      // the markdown parser looks assets up by id, so convert each one once
+      metaData.file_assets = metaData.file_assets.filter(
+        (asset, index, assets) => assets.findIndex((a) => a.id === asset.id) === index
+      );
+      // embed uploaded images as base64: asset URLs need a Plane session, so they don't load outside Plane
+      let failedImagesCount = 0;
+      await Promise.all(
+        metaData.file_assets
+          // an external image (http src) already loads outside Plane
+          .filter((asset) => !asset.id.startsWith("http"))
+          .map(async (asset) => {
+            try {
+              asset.url = await getBase64Image(new URL(asset.url, window.location.origin).href);
+            } catch (error) {
+              failedImagesCount++;
+              console.error("Failed to convert image to base64:", error);
+            }
+          })
+      );
+      const markdown = replaceCustomComponentsFromMarkdownContent({
+        markdownContent: convertHTMLToMarkdown({ description_html: html, metaData }),
+        noAssets,
+      });
+      return { markdown, failedImagesCount };
+    },
+    [getEditorMetaData, replaceCustomComponentsFromMarkdownContent]
+  );
+
   return {
     replaceCustomComponentsFromHTMLContent,
     replaceCustomComponentsFromMarkdownContent,
     getEditorMetaData,
+    convertHTMLContentToMarkdown,
   };
 };
