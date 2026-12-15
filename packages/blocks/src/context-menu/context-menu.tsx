@@ -45,17 +45,16 @@ export function ContextMenu(props: ContextMenuProps) {
     []
   );
   const renderedItems = getRenderableItems(items);
+  const hasRenderableItems = renderedItems.length > 0;
   const { isMobile } = usePlatformOS();
 
   // The consumers own the right-click target (passed as `parentRef`), so capture its `contextmenu`
   // events to record the cursor position and open the menu.
   useEffect(() => {
     const parentElement = parentRef.current;
-    if (!parentElement) return;
+    if (!parentElement || !hasRenderableItems || isMobile) return;
 
     const handleContextMenu = (e: MouseEvent) => {
-      if (isMobile) return;
-
       e.preventDefault();
       e.stopPropagation();
 
@@ -68,7 +67,7 @@ export function ContextMenu(props: ContextMenuProps) {
     return () => {
       parentElement.removeEventListener("contextmenu", handleContextMenu);
     };
-  }, [isMobile, parentRef]);
+  }, [hasRenderableItems, isMobile, parentRef]);
 
   return (
     <PropelContextMenu open={isOpen} onOpenChange={setIsOpen}>
