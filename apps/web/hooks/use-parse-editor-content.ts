@@ -166,10 +166,10 @@ export const useParseEditorContent = (args: TArgs) => {
   /**
    * @description function to replace all the custom components from the markdown content
    * @param props
-   * @returns {string}
+   * @returns {Promise<string>}
    */
   const replaceCustomComponentsFromMarkdownContent = useCallback(
-    (props: { markdownContent: string; noAssets?: boolean }): string => {
+    async (props: { markdownContent: string; noAssets?: boolean }): Promise<string> => {
       const { markdownContent, noAssets = false } = props;
       let parsedMarkdownContent = markdownContent;
       // replace the matched mention components with [display_name](redirect_url)
@@ -199,15 +199,36 @@ export const useParseEditorContent = (args: TArgs) => {
       // replace the matched image components with <img src={src} >
       const imageComponentRegex = /<image-component[^>]*src="([^"]+)"[^>]*>[^]*<\/image-component>/g;
       const imgTagRegex = /<img[^>]*src="([^"]+)"[^>]*\/?>/g;
+      const markdownImageRegex = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
       if (noAssets) {
         // remove all image components
-        parsedMarkdownContent = parsedMarkdownContent.replace(imageComponentRegex, "").replace(imgTagRegex, "");
+        parsedMarkdownContent = parsedMarkdownContent
+          .replace(imageComponentRegex, "")
+          .replace(imgTagRegex, "")
+          .replace(markdownImageRegex, "");
       } else {
         // replace the matched image components with <img src={src} >
         parsedMarkdownContent = parsedMarkdownContent.replace(
           imageComponentRegex,
           (_match, src) => `<img src="${src}" >`
         );
+        // embed images as base64: asset URLs need a Plane session, so they don't load outside Plane
+        const imageSrcs = new Set(Array.from(parsedMarkdownContent.matchAll(markdownImageRegex), (match) => match[2]));
+        const base64Images = new Map<string, string>();
+        await Promise.all(
+          Array.from(imageSrcs).map(async (src) => {
+            try {
+              base64Images.set(src, await getBase64Image(new URL(src, window.location.origin).href));
+            } catch (error) {
+              // keep the original link if the image conversion fails
+              console.error("Failed to convert image to base64:", error);
+            }
+          })
+        );
+        parsedMarkdownContent = parsedMarkdownContent.replace(markdownImageRegex, (match, alt, src) => {
+          const base64Image = base64Images.get(src);
+          return base64Image ? `![${alt}](${base64Image})` : match;
+        });
       }
       // remove all issue-embed components
       const issueEmbedRegex = /<issue-embed-component[^>]*>[^]*<\/issue-embed-component>/g;

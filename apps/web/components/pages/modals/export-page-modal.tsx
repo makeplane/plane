@@ -176,7 +176,7 @@ export function ExportPageModal(props: Props) {
   const handleExportAsMarkdown = async () => {
     try {
       const markdownContent = editorRef?.getMarkDown() ?? "";
-      const parsedMarkdownContent = replaceCustomComponentsFromMarkdownContent({
+      const parsedMarkdownContent = await replaceCustomComponentsFromMarkdownContent({
         markdownContent,
         noAssets: selectedContentVariety === "no-assets",
       });
