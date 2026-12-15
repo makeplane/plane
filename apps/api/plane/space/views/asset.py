@@ -57,16 +57,23 @@ class EntityAssetEndpoint(BaseAPIView):
         visible_issues = Issue.issue_objects.filter(
             project_id=deploy_board.project_id, workspace_id=deploy_board.workspace_id
         ).values("id")
-        asset = FileAsset.objects.filter(
-            Q(
-                entity_type=FileAsset.EntityTypeContext.ISSUE_DESCRIPTION,
-                issue_id__in=visible_issues,
-            )
-            | Q(
+        visible = Q(
+            entity_type=FileAsset.EntityTypeContext.ISSUE_DESCRIPTION,
+            issue_id__in=visible_issues,
+        ) | Q(
+            entity_type=FileAsset.EntityTypeContext.COMMENT_DESCRIPTION,
+            comment__access="EXTERNAL",
+            comment__issue_id__in=visible_issues,
+        )
+        # An image in a comment not yet posted is unbound; only its uploader may load it meanwhile
+        if request.user.is_authenticated:
+            visible |= Q(
                 entity_type=FileAsset.EntityTypeContext.COMMENT_DESCRIPTION,
-                comment__access="EXTERNAL",
-                comment__issue_id__in=visible_issues,
-            ),
+                comment__isnull=True,
+                created_by=request.user,
+            )
+        asset = FileAsset.objects.filter(
+            visible,
             workspace_id=deploy_board.workspace_id,
             project_id=deploy_board.project_id,
             pk=pk,
