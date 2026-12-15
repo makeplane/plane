@@ -32,7 +32,7 @@ from plane.authentication.adapter.error import (
     AuthenticationException,
     AUTHENTICATION_ERROR_CODES,
 )
-from plane.authentication.rate_limit import AuthenticationThrottle
+from plane.authentication.rate_limit import AuthenticationThrottle, throttle_auth_redirect
 
 
 def generate_password_token(user):
@@ -109,6 +109,7 @@ class ForgotPasswordSpaceEndpoint(APIView):
 
 
 class ResetPasswordSpaceEndpoint(View):
+    @throttle_auth_redirect(is_space=True)
     def post(self, request, uidb64, token):
         try:
             # Decode the id from the uidb64
@@ -152,7 +153,7 @@ class ResetPasswordSpaceEndpoint(View):
             user.save()
 
             return HttpResponseRedirect(base_host(request=request, is_space=True))
-        except DjangoUnicodeDecodeError:
+        except (DjangoUnicodeDecodeError, ValueError, ValidationError, User.DoesNotExist):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["EXPIRED_PASSWORD_TOKEN"],
                 error_message="EXPIRED_PASSWORD_TOKEN",

@@ -23,6 +23,7 @@ from unittest import mock
 from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -33,6 +34,7 @@ from plane.db.models import (
     Issue,
     IssueComment,
     IssueReaction,
+    IssueVote,
     Project,
     ProjectMember,
     State,
@@ -410,6 +412,44 @@ class TestSpacesBoardObjectScope:
         assert response.status_code == status.HTTP_201_CREATED, (
             f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
         )
+
+    @pytest.mark.django_db
+    def test_vote_list_resolves_board_by_anchor(self, session_client, board, workspace, create_user):
+        IssueVote.objects.create(
+            issue=board["issue"], actor=create_user, vote=1, project=board["project"], workspace=workspace
+        )
+
+        response = session_client.get(votes_url(board["anchor"], board["issue"].id))
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.data) == 1
+        # Same shape as the issue detail's vote_items, which the Spaces store replaces with this list.
+        assert str(response.data[0]["actor_details"]["id"]) == str(create_user.id)
+
+        # The workspace slug is not an anchor.
+        response = session_client.get(votes_url(workspace.slug, board["issue"].id))
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == []
+
+    @pytest.mark.django_db
+    def test_vote_list_hides_issues_the_board_does_not_show(self, session_client, board, workspace, create_user):
+        IssueVote.objects.create(
+            issue=board["issue"], actor=create_user, vote=1, project=board["project"], workspace=workspace
+        )
+        Issue.objects.filter(pk=board["issue"].pk).update(archived_at=timezone.now())
+
+        response = session_client.get(votes_url(board["anchor"], board["issue"].id))
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data == []
+
+    @pytest.mark.django_db
+    def test_members_need_a_project_board(self, session_client, board, workspace):
+        page_board = DeployBoard.objects.create(
+            entity_name="page", entity_identifier=uuid4(), project=board["project"], workspace=workspace
+        )
+
+        assert session_client.get(f"/api/public/anchor/{board['anchor']}/members/").status_code == status.HTTP_200_OK
+        response = session_client.get(f"/api/public/anchor/{page_board.anchor}/members/")
+        assert response.status_code == status.HTTP_404_NOT_FOUND
 
     @pytest.mark.django_db
     def test_can_vote_on_issue_in_board_project(self, session_client, board):

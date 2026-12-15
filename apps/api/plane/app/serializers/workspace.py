@@ -147,7 +147,7 @@ class WorkSpaceMemberInviteSerializer(BaseSerializer):
 
 
 class WorkSpaceMemberInvitePublicSerializer(BaseSerializer):
-    """Safe read-only serializer for the public workspace invite GET endpoint.
+    """Safe read-only serializer for the public workspace invite GET endpoint and for non-admin members.
 
     Intentionally excludes ``token`` and ``invite_link`` so that an
     unauthenticated caller cannot retrieve the acceptance token and use it to
