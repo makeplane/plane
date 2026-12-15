@@ -40,7 +40,18 @@ class CycleWriteSerializer(BaseSerializer):
     class Meta:
         model = Cycle
         fields = "__all__"
-        read_only_fields = ["workspace", "project", "owned_by", "archived_at"]
+        # Audit fields are set server-side by BaseModel.save().
+        read_only_fields = [
+            "workspace",
+            "project",
+            "owned_by",
+            "archived_at",
+            "created_by",
+            "updated_by",
+            # Deleting a cycle is admin / creator only, and the snapshot is computed server-side
+            "deleted_at",
+            "progress_snapshot",
+        ]
 
 
 class CycleSerializer(BaseSerializer):

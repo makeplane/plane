@@ -14,6 +14,13 @@ import { applyMarks } from "./mark-renderers";
 import { pdfStyles } from "./styles";
 import type { KeyGenerator, NodeRendererRegistry, PDFExportMetadata, PDFRenderContext, TipTapNode } from "./types";
 
+// <Image> fetches URLs and reads file paths by itself, so it is only ever given inline image data:
+// a source the export downloaded and re-encoded, or one that was already inline in the page.
+const getEmbeddableImageSrc = (src: string, ctx: PDFRenderContext): string | null => {
+  const resolved = src.startsWith("data:image/") ? src : ctx.metadata?.resolvedImageUrls?.[src];
+  return resolved?.startsWith("data:image/") ? resolved : null;
+};
+
 const getCalloutIcon = (node: TipTapNode, color: string): ReactElement => {
   const logoInUse = node.attrs?.["data-logo-in-use"] as string | undefined;
   const iconName = node.attrs?.["data-icon-name"] as string | undefined;
@@ -257,11 +264,11 @@ export const nodeRenderers: NodeRendererRegistry = {
       return <View key={ctx.getKey()} />;
     }
 
-    const src = (node.attrs?.src as string) || "";
+    const rawSrc = (node.attrs?.src as string) || "";
     const width = node.attrs?.width as number | undefined;
     const alignment = (node.attrs?.alignment as string) || "left";
 
-    if (!src) {
+    if (!rawSrc) {
       return <View key={ctx.getKey()} />;
     }
 
@@ -271,6 +278,15 @@ export const nodeRenderers: NodeRendererRegistry = {
         : alignment === "right"
           ? { alignItems: "flex-end" as const }
           : { alignItems: "flex-start" as const };
+
+    const src = getEmbeddableImageSrc(rawSrc, ctx);
+    if (!src) {
+      return (
+        <View key={ctx.getKey()} style={[pdfStyles.imagePlaceholder, alignmentStyle]}>
+          <Text style={pdfStyles.imagePlaceholderText}>[Image]</Text>
+        </View>
+      );
+    }
 
     return (
       <View key={ctx.getKey()} style={[{ width: "100%" }, alignmentStyle]}>
@@ -296,10 +312,7 @@ export const nodeRenderers: NodeRendererRegistry = {
       return <View key={ctx.getKey()} />;
     }
 
-    let resolvedSrc = assetId;
-    if (ctx.metadata?.resolvedImageUrls && ctx.metadata.resolvedImageUrls[assetId]) {
-      resolvedSrc = ctx.metadata.resolvedImageUrls[assetId];
-    }
+    const resolvedSrc = getEmbeddableImageSrc(assetId, ctx);
 
     const alignmentStyle =
       alignment === "center"
@@ -308,7 +321,7 @@ export const nodeRenderers: NodeRendererRegistry = {
           ? { alignItems: "flex-end" as const }
           : { alignItems: "flex-start" as const };
 
-    if (!resolvedSrc.startsWith("http") && !resolvedSrc.startsWith("data:")) {
+    if (!resolvedSrc) {
       return (
         <View key={ctx.getKey()} style={[pdfStyles.imagePlaceholder, alignmentStyle]}>
           <Text style={pdfStyles.imagePlaceholderText}>[Image: {assetId.slice(0, 8)}...]</Text>

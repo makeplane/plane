@@ -12,7 +12,6 @@ from django.db.models import (
     F,
     Q,
     Sum,
-    FloatField,
     Value,
     When,
 )
@@ -28,6 +27,7 @@ from plane.db.models import (
     Project,
 )
 from plane.utils.analytics_plot import burndown_plot
+from plane.utils.estimate import estimate_value_as_float
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.host import base_host
 
@@ -56,6 +56,12 @@ def transfer_cycle_issues(
     """
     # Get the new cycle
     new_cycle = Cycle.objects.filter(workspace__slug=slug, project_id=project_id, pk=new_cycle_id).first()
+
+    if new_cycle is None:
+        return {
+            "success": False,
+            "error": "Target cycle not found",
+        }
 
     # Check if new cycle is already completed
     if new_cycle.end_date is not None and new_cycle.end_date < timezone.now():
@@ -191,10 +197,10 @@ def transfer_cycle_issues(
                 )
             )
             .values("display_name", "assignee_id", "avatar_url")
-            .annotate(total_estimates=Sum(Cast("estimate_point__value", FloatField())))
+            .annotate(total_estimates=Sum(estimate_value_as_float()))
             .annotate(
                 completed_estimates=Sum(
-                    Cast("estimate_point__value", FloatField()),
+                    estimate_value_as_float(),
                     filter=Q(
                         completed_at__isnull=False,
                         archived_at__isnull=True,
@@ -204,7 +210,7 @@ def transfer_cycle_issues(
             )
             .annotate(
                 pending_estimates=Sum(
-                    Cast("estimate_point__value", FloatField()),
+                    estimate_value_as_float(),
                     filter=Q(
                         completed_at__isnull=True,
                         archived_at__isnull=True,
@@ -238,10 +244,10 @@ def transfer_cycle_issues(
             .annotate(color=F("labels__color"))
             .annotate(label_id=F("labels__id"))
             .values("label_name", "color", "label_id")
-            .annotate(total_estimates=Sum(Cast("estimate_point__value", FloatField())))
+            .annotate(total_estimates=Sum(estimate_value_as_float()))
             .annotate(
                 completed_estimates=Sum(
-                    Cast("estimate_point__value", FloatField()),
+                    estimate_value_as_float(),
                     filter=Q(
                         completed_at__isnull=False,
                         archived_at__isnull=True,
@@ -251,7 +257,7 @@ def transfer_cycle_issues(
             )
             .annotate(
                 pending_estimates=Sum(
-                    Cast("estimate_point__value", FloatField()),
+                    estimate_value_as_float(),
                     filter=Q(
                         completed_at__isnull=True,
                         archived_at__isnull=True,
