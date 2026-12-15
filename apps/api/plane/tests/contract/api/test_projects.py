@@ -105,6 +105,35 @@ class TestProjectListCreateAPIEndpoint:
         assert State.objects.filter(project=project).count() == 5
 
     @pytest.mark.django_db
+    def test_create_project_with_guest_lead_keeps_guest_role(self, api_key_client, workspace, other_workspace_member):
+        """A workspace guest named as project lead joins as a project guest, not an admin."""
+        WorkspaceMember.objects.filter(workspace=workspace, member=other_workspace_member).update(role=5)
+
+        response = api_key_client.post(
+            self.get_url(workspace.slug),
+            {"name": "Guest Lead Project", "identifier": "GL", "project_lead": str(other_workspace_member.id)},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED, f"Got {response.status_code}: {response.data!r}"
+        assert ProjectMember.objects.get(project_id=response.data["id"], member=other_workspace_member).role == 5
+
+    @pytest.mark.django_db
+    def test_create_project_rejects_deactivated_lead(self, api_key_client, workspace, other_workspace_member):
+        """A removed (inactive) workspace member cannot be named project lead."""
+        WorkspaceMember.objects.filter(workspace=workspace, member=other_workspace_member).update(is_active=False)
+
+        response = api_key_client.post(
+            self.get_url(workspace.slug),
+            {"name": "Inactive Lead Project", "identifier": "IL", "project_lead": str(other_workspace_member.id)},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "project_lead" in response.data
+        assert not Project.objects.filter(name="Inactive Lead Project").exists()
+
+    @pytest.mark.django_db
     def test_create_project_without_lead(self, api_key_client, workspace, create_user):
         """Baseline regression: omitting project_lead must succeed and the
         creator becomes the sole admin."""
@@ -259,3 +288,129 @@ class TestProjectListCreateAPIEndpoint:
         # The dispatch was attempted but its failure was swallowed by
         # transaction.on_commit(robust=True).
         mocked_activity.delay.assert_called_once()
+
+
+@pytest.mark.contract
+class TestProjectListExpand:
+    """Contract tests for ``?expand=`` on GET /api/v1/workspaces/{slug}/projects/.
+
+    Regression for https://github.com/makeplane/plane/issues/4639. ``updated_by``
+    originally came back as a bare UUID because it was missing from the expansion
+    mapper. Adding it was not enough: ``BaseModel.save`` leaves ``updated_by`` NULL
+    until a record is first updated, and expanding a null relation emitted ``{}``
+    rather than ``null``.
+    """
+
+    def get_url(self, workspace_slug):
+        return f"/api/v1/workspaces/{workspace_slug}/projects/"
+
+    def make_project(self, workspace, user, identifier, updated_by=None):
+        """Create a project with the audit columns set explicitly.
+
+        ``BaseModel.save()`` overwrites ``created_by``/``updated_by`` from the
+        current request user (there is none here), so the values have to be
+        written with a queryset update that bypasses ``save()``.
+        """
+        project = Project.objects.create(
+            name=f"Project {identifier}",
+            identifier=identifier,
+            workspace=workspace,
+            project_lead=user,
+        )
+        ProjectMember.objects.create(project=project, member=user, role=20)
+        Project.objects.filter(pk=project.pk).update(created_by=user, updated_by=updated_by)
+        project.refresh_from_db()
+        return project
+
+    def get_project(self, response, identifier):
+        results = response.json()["results"]
+        match = next((p for p in results if p["identifier"] == identifier), None)
+        assert match is not None, f"{identifier} missing from results: {[p['identifier'] for p in results]}"
+        return match
+
+    @pytest.mark.django_db
+    def test_expand_updated_by_returns_a_user_object(self, api_key_client, workspace, create_user):
+        """The exact request from the issue: expand=created_by,updated_by,project_lead."""
+        self.make_project(workspace, create_user, "EXP", updated_by=create_user)
+
+        response = api_key_client.get(
+            self.get_url(workspace.slug),
+            {"expand": "created_by,updated_by,project_lead"},
+        )
+
+        assert response.status_code == status.HTTP_200_OK, f"Got {response.status_code}: {response.data!r}"
+        payload = self.get_project(response, "EXP")
+        for field in ("created_by", "updated_by", "project_lead"):
+            assert isinstance(payload[field], dict), f"{field} was not expanded: {payload[field]!r}"
+            assert payload[field]["id"] == str(create_user.id)
+            assert "display_name" in payload[field]
+
+    @pytest.mark.django_db
+    def test_expand_null_relation_returns_null(self, api_key_client, workspace, create_user):
+        """A project that has never been edited has updated_by = NULL.
+
+        Expanding it must stay ``null`` rather than becoming an empty object.
+        """
+        project = self.make_project(workspace, create_user, "NEW")
+        assert project.updated_by_id is None, "fixture precondition: updated_by is null"
+
+        response = api_key_client.get(
+            self.get_url(workspace.slug),
+            {"expand": "created_by,updated_by"},
+        )
+
+        assert response.status_code == status.HTTP_200_OK, f"Got {response.status_code}: {response.data!r}"
+        payload = self.get_project(response, "NEW")
+        assert payload["updated_by"] is None
+        assert isinstance(payload["created_by"], dict)
+
+    @pytest.mark.django_db
+    def test_without_expand_updated_by_stays_a_plain_id(self, api_key_client, workspace, create_user):
+        self.make_project(workspace, create_user, "RAW", updated_by=create_user)
+
+        response = api_key_client.get(self.get_url(workspace.slug))
+
+        assert response.status_code == status.HTTP_200_OK, f"Got {response.status_code}: {response.data!r}"
+        payload = self.get_project(response, "RAW")
+        assert payload["updated_by"] == str(create_user.id)
+
+
+@pytest.mark.contract
+class TestProjectV1LeadAssigneeMembership:
+    @pytest.mark.django_db
+    def test_create_rejects_inactive_default_assignee(self, api_key_client, workspace, outsider_user):
+        WorkspaceMember.objects.create(workspace=workspace, member=outsider_user, role=15, is_active=False)
+        response = api_key_client.post(
+            f"/api/v1/workspaces/{workspace.slug}/projects/",
+            {"name": "Inactive DA", "identifier": "IDA", "default_assignee": str(outsider_user.id)},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert Project.objects.count() == 0
+
+    @pytest.mark.django_db
+    def test_update_rejects_outsider_lead(self, api_key_client, workspace, create_user, outsider_user):
+        project = Project.objects.create(name="P", identifier="PP", workspace=workspace)
+        ProjectMember.objects.create(project=project, member=create_user, role=20)
+        response = api_key_client.patch(
+            f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/",
+            {"project_lead": str(outsider_user.id)},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        project.refresh_from_db()
+        assert project.project_lead_id is None
+
+    @pytest.mark.django_db
+    def test_update_rejects_inactive_lead(self, api_key_client, workspace, create_user, outsider_user):
+        WorkspaceMember.objects.create(workspace=workspace, member=outsider_user, role=15, is_active=False)
+        project = Project.objects.create(name="P", identifier="PP", workspace=workspace)
+        ProjectMember.objects.create(project=project, member=create_user, role=20)
+        response = api_key_client.patch(
+            f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/",
+            {"project_lead": str(outsider_user.id)},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        project.refresh_from_db()
+        assert project.project_lead_id is None

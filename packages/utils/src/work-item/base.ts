@@ -186,6 +186,20 @@ export const shouldHighlightIssueDueDate = (
   return targetDateDistance <= 0;
 };
 
+/**
+ * @description text colour class for a due date: crimson once it has passed, yellow when it is today,
+ * and none for completed or cancelled work items
+ * @param date
+ * @param stateGroup
+ * @returns tailwind class name, or an empty string
+ */
+export const getIssueDueDateClassName = (date: string | Date | null, stateGroup: TStateGroups | undefined): string => {
+  if (!shouldHighlightIssueDueDate(date, stateGroup)) return "";
+  const parsedDate = getDate(date);
+  if (!parsedDate) return "";
+  return differenceInCalendarDays(parsedDate, new Date()) < 0 ? "text-label-crimson-text" : "text-label-yellow-text";
+};
+
 export const getIssueBlocksStructure = (block: TIssue): IGanttBlock => ({
   data: block,
   id: block?.id,
@@ -314,12 +328,12 @@ export const getComputedDisplayProperties = (
 
 /**
  * @description Hide work item IDs when Display → IDs is off. Callers that omit
- * `displayProperties` (detail views, pickers, search) always show the identifier.
+ * `displayProperties` (detail views, pickers, search) always show the identifier,
+ * and so does an empty object: layouts pass `{}` while the filter state is still
+ * loading, which must not read as "IDs are off".
  */
-export const shouldDisplayWorkItemId = (displayProperties?: IIssueDisplayProperties): boolean => {
-  if (!displayProperties) return true;
-  return !!displayProperties.key;
-};
+export const shouldDisplayWorkItemId = (displayProperties?: IIssueDisplayProperties): boolean =>
+  displayProperties?.key ?? true;
 
 export const generateWorkItemLink = ({
   workspaceSlug,

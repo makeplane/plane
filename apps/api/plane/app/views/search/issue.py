@@ -11,11 +11,21 @@ from rest_framework.response import Response
 
 # Module imports
 from .base import BaseAPIView
-from plane.db.models import Issue, ProjectMember, IssueRelation
+from plane.app.permissions import ROLE, visible_issue_q
+from plane.db.models import Issue, IssueRelation
 from plane.utils.issue_search import search_issues
 
 
 class IssueSearchEndpoint(BaseAPIView):
+    def get_visible_issue(self, issue_id: str):
+        """
+        The anchor issue, only if the caller may view it in this workspace
+        """
+
+        return Issue.issue_objects.filter(
+            visible_issue_q(self.request.user), pk=issue_id, workspace__slug=self.kwargs["slug"]
+        ).first()
+
     def filter_issues_by_project(self, project_id: int, issues: QuerySet) -> QuerySet:
         """
         Filter issues by project
@@ -39,7 +49,7 @@ class IssueSearchEndpoint(BaseAPIView):
         Search issues and epics by query excluding the parent
         """
 
-        issue = Issue.issue_objects.filter(pk=issue_id).first()
+        issue = self.get_visible_issue(issue_id)
         if issue:
             issues = issues.filter(~Q(pk=issue_id), ~Q(pk=issue.parent_id), ~Q(parent_id=issue_id))
         return issues
@@ -49,7 +59,7 @@ class IssueSearchEndpoint(BaseAPIView):
         Filter issues excluding related issues
         """
 
-        issue = Issue.issue_objects.filter(pk=issue_id).first()
+        issue = self.get_visible_issue(issue_id)
         related_issue_ids = (
             IssueRelation.objects.filter(Q(related_issue=issue) | Q(issue=issue))
             .values_list("issue_id", "related_issue_id")
@@ -68,11 +78,11 @@ class IssueSearchEndpoint(BaseAPIView):
         """
         Filter root issues only
         """
-        issue = Issue.issue_objects.filter(pk=issue_id).first()
+        issue = self.get_visible_issue(issue_id)
         if issue:
             issues = issues.filter(~Q(pk=issue_id), parent__isnull=True)
-        if issue.parent:
-            issues = issues.filter(~Q(pk=issue.parent_id))
+            if issue.parent_id:
+                issues = issues.filter(~Q(pk=issue.parent_id))
         return issues
 
     def exclude_issues_in_cycles(self, issues: QuerySet) -> QuerySet:
@@ -107,10 +117,15 @@ class IssueSearchEndpoint(BaseAPIView):
         target_date = request.query_params.get("target_date", True)
         issue_id = request.query_params.get("issue_id", False)
 
+        # Guests only see issues they created unless guest_view_all_features
         issues = Issue.issue_objects.filter(
+            Q(project__project_projectmember__role__gt=ROLE.GUEST.value)
+            | Q(project__guest_view_all_features=True)
+            | Q(created_by=self.request.user),
             workspace__slug=slug,
             project__project_projectmember__member=self.request.user,
             project__project_projectmember__is_active=True,
+            project__project_projectmember__deleted_at__isnull=True,
             project__archived_at__isnull=True,
         )
 
@@ -137,11 +152,6 @@ class IssueSearchEndpoint(BaseAPIView):
 
         if target_date == "none":
             issues = self.filter_issues_without_target_date(issues)
-
-        if ProjectMember.objects.filter(
-            project_id=project_id, member=self.request.user, is_active=True, role=5
-        ).exists():
-            issues = issues.filter(created_by=self.request.user)
 
         return Response(
             issues.values(
