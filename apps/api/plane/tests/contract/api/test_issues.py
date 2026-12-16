@@ -2,10 +2,16 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-import pytest
-from rest_framework import status
+from concurrent.futures import ThreadPoolExecutor
+import threading
+from unittest import mock
 
-from plane.db.models import Issue, Project, ProjectMember, State
+import pytest
+from django.db import connections
+from rest_framework import status
+from rest_framework.test import APIClient
+
+from plane.db.models import Issue, IssueComment, Project, ProjectMember, State
 
 
 @pytest.fixture
@@ -125,3 +131,82 @@ class TestIssueByIdentifier:
 
         assert response.status_code == status.HTTP_200_OK
         assert str(response.data["id"]) == str(issue.id)
+
+
+@pytest.mark.contract
+class TestExternalIdConcurrency:
+    """Regression tests for #10673: concurrent creates/upserts with the same
+    (external_id, external_source) must not create duplicate rows.
+    """
+
+    @pytest.mark.django_db(transaction=True)
+    def test_concurrent_post_same_external_id_returns_409(self, workspace, project, state, api_token):
+        url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/issues/"
+        payload = {
+            "name": "Concurrent Issue",
+            "external_id": "ext-10673-post",
+            "external_source": "github",
+        }
+        barrier = threading.Barrier(2)
+
+        def send_post():
+            client = APIClient()
+            client.credentials(HTTP_X_API_KEY=api_token.token)
+            try:
+                barrier.wait(timeout=5)
+                return client.post(url, payload, format="json").status_code
+            finally:
+                connections.close_all()
+
+        with (
+            mock.patch("plane.api.views.issue.issue_activity.delay"),
+            mock.patch("plane.api.views.issue.model_activity.delay"),
+            ThreadPoolExecutor(max_workers=2) as pool,
+        ):
+            statuses = [f.result() for f in [pool.submit(send_post), pool.submit(send_post)]]
+
+        assert sorted(statuses) == [status.HTTP_201_CREATED, status.HTTP_409_CONFLICT]
+        assert (
+            Issue.objects.filter(
+                project=project,
+                external_id="ext-10673-post",
+                external_source="github",
+            ).count()
+            == 1
+        )
+
+    @pytest.mark.django_db(transaction=True)
+    def test_concurrent_comment_post_same_external_id_returns_409(self, workspace, project, issue, api_token):
+        url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/issues/{issue.id}/comments/"
+        payload = {
+            "comment_html": "<p>Concurrent comment</p>",
+            "external_id": "ext-10673-comment",
+            "external_source": "github",
+        }
+        barrier = threading.Barrier(2)
+
+        def send_post():
+            client = APIClient()
+            client.credentials(HTTP_X_API_KEY=api_token.token)
+            try:
+                barrier.wait(timeout=5)
+                return client.post(url, payload, format="json").status_code
+            finally:
+                connections.close_all()
+
+        with (
+            mock.patch("plane.api.views.issue.issue_activity.delay"),
+            mock.patch("plane.api.views.issue.model_activity.delay"),
+            ThreadPoolExecutor(max_workers=2) as pool,
+        ):
+            statuses = [f.result() for f in [pool.submit(send_post), pool.submit(send_post)]]
+
+        assert sorted(statuses) == [status.HTTP_201_CREATED, status.HTTP_409_CONFLICT]
+        assert (
+            IssueComment.objects.filter(
+                project=project,
+                external_id="ext-10673-comment",
+                external_source="github",
+            ).count()
+            == 1
+        )
