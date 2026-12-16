@@ -65,6 +65,7 @@ from plane.app.permissions import (
     ProjectEntityPermission,
     ProjectLitePermission,
     ProjectMemberPermission,
+    visible_issue_q,
 )
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
@@ -91,6 +92,7 @@ from plane.utils.order_queryset import (
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from .base import BaseAPIView
 from plane.utils.host import base_host
+from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.bgtasks.webhook_task import model_activity
@@ -217,30 +219,12 @@ def guest_cannot_view_issue(user_id, issue, slug):
     return issue is not None and issue.created_by_id != user_id and is_restricted_guest(user_id, issue.project_id, slug)
 
 
-def visible_issue_q(user):
-    """Issue filter for work items `user` may view, across projects: every
-    issue in a project where they are an active member above GUEST or a GUEST
-    with `guest_view_all_features`, otherwise only the issues they created."""
-    return (
-        Q(
-            project__project_projectmember__member=user,
-            project__project_projectmember__is_active=True,
-            project__project_projectmember__role__gt=ROLE.GUEST.value,
-        )
-        | Q(
-            project__project_projectmember__member=user,
-            project__project_projectmember__is_active=True,
-            project__project_projectmember__role=ROLE.GUEST.value,
-            project__guest_view_all_features=True,
-        )
-        | Q(
-            project__project_projectmember__member=user,
-            project__project_projectmember__is_active=True,
-            project__project_projectmember__role=ROLE.GUEST.value,
-            project__guest_view_all_features=False,
-            created_by=user,
-        )
-    )
+def with_saved_comment_html(data, comment):
+    """The request data with comment_html replaced by the sanitized value that was saved."""
+    data = data.copy()
+    if "comment_html" in data:
+        data["comment_html"] = comment.comment_html
+    return data
 
 
 class WorkspaceIssueAPIEndpoint(BaseAPIView):
@@ -932,6 +916,11 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         current_instance = json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder)
+        # A creator who is not a project admin only deletes their own sub-work items with it
+        if not ProjectMember.objects.filter(
+            workspace__slug=slug, member=request.user, role=20, project_id=project_id, is_active=True
+        ).exists():
+            detach_sub_issues_not_created_by(issue.id, request.user.id)
         issue.delete()
         issue_activity.delay(
             type="issue.activity.deleted",
@@ -1603,6 +1592,7 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
         if serializer.is_valid():
             serializer.save(project_id=project_id, issue_id=issue_id, actor=request.user)
             issue_comment = IssueComment.objects.get(pk=serializer.instance.id)
+            saved_data = with_saved_comment_html(request.data, issue_comment)
 
             issue_activity.delay(
                 type="comment.activity.created",
@@ -1618,7 +1608,7 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
             model_activity.delay(
                 model_name="issue_comment",
                 model_id=str(serializer.instance.id),
-                requested_data=request.data,
+                requested_data=saved_data,
                 current_instance=None,
                 actor_id=request.user.id,
                 slug=slug,
@@ -1743,7 +1733,6 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
                 {"error": "You are not allowed to edit this comment"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        requested_data = json.dumps(self.request.data, cls=DjangoJSONEncoder)
         current_instance = json.dumps(IssueCommentSerializer(issue_comment).data, cls=DjangoJSONEncoder)
 
         # Validation check if the issue already exists
@@ -1768,9 +1757,10 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
         serializer = IssueCommentCreateSerializer(issue_comment, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
+            saved_data = with_saved_comment_html(request.data, serializer.instance)
             issue_activity.delay(
                 type="comment.activity.updated",
-                requested_data=requested_data,
+                requested_data=json.dumps(saved_data, cls=DjangoJSONEncoder),
                 actor_id=str(request.user.id),
                 issue_id=str(issue_id),
                 project_id=str(project_id),
@@ -1781,7 +1771,7 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
             model_activity.delay(
                 model_name="issue_comment",
                 model_id=str(pk),
-                requested_data=request.data,
+                requested_data=saved_data,
                 current_instance=current_instance,
                 actor_id=request.user.id,
                 slug=slug,
@@ -2744,13 +2734,14 @@ class IssueRelationListCreateAPIEndpoint(BaseAPIView):
         actual_relation = get_actual_relation(relation_type)
         is_reverse = relation_type in ["blocking", "start_after", "finish_after"]
 
-        # Scope to workspace to prevent cross-tenant IDOR
-        # Relations can cross projects so only workspace scope is enforced
+        # Relations can cross projects: keep the workspace's work items the caller may view and drop the rest.
         issues = list(
             Issue.issue_objects.filter(
                 workspace__slug=slug,
                 pk__in=issues,
-            ).values_list("id", flat=True)
+            )
+            .filter(pk__in=Issue.objects.filter(visible_issue_q(request.user)).values("id"))
+            .values_list("id", flat=True)
         )
 
         IssueRelation.objects.bulk_create(
