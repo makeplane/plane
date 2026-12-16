@@ -208,7 +208,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                 many=True,
                 fields=self.fields,
                 expand=self.expand,
-                context={"project": project},
+                context={"project": project, "request": self.request},
             ).data
             return Response(data, status=status.HTTP_200_OK)
 
@@ -223,7 +223,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                     many=True,
                     fields=self.fields,
                     expand=self.expand,
-                    context={"project": project},
+                    context={"project": project, "request": self.request},
                 ).data,
             )
 
@@ -238,7 +238,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                     many=True,
                     fields=self.fields,
                     expand=self.expand,
-                    context={"project": project},
+                    context={"project": project, "request": self.request},
                 ).data,
             )
 
@@ -253,7 +253,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                     many=True,
                     fields=self.fields,
                     expand=self.expand,
-                    context={"project": project},
+                    context={"project": project, "request": self.request},
                 ).data,
             )
 
@@ -268,7 +268,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                     many=True,
                     fields=self.fields,
                     expand=self.expand,
-                    context={"project": project},
+                    context={"project": project, "request": self.request},
                 ).data,
             )
         return self.paginate(
@@ -279,7 +279,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                 many=True,
                 fields=self.fields,
                 expand=self.expand,
-                context={"project": project},
+                context={"project": project, "request": self.request},
             ).data,
         )
 
@@ -521,7 +521,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
             queryset,
             fields=self.fields,
             expand=self.expand,
-            context={"project": project},
+            context={"project": project, "request": self.request},
         ).data
         return Response(data, status=status.HTTP_200_OK)
 
@@ -570,7 +570,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                 )
 
         serializer = CycleUpdateSerializer(
-            cycle, data=request.data, partial=True, context={"request": request, "project_id": project_id}
+            cycle, data=request_data, partial=True, context={"request": request, "project_id": project_id}
         )
         if serializer.is_valid():
             if external_pair_taken(
@@ -589,7 +589,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
             model_activity.delay(
                 model_name="cycle",
                 model_id=str(serializer.instance.id),
-                requested_data=request.data,
+                requested_data=request_data,
                 current_instance=current_instance,
                 actor_id=request.user.id,
                 slug=slug,
@@ -779,7 +779,9 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
         return self.paginate(
             request=request,
             queryset=(self.get_queryset()),
-            on_results=lambda cycles: CycleSerializer(cycles, many=True, fields=self.fields, expand=self.expand).data,
+            on_results=lambda cycles: CycleSerializer(
+                cycles, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
         )
 
     @cycle_docs(
@@ -934,7 +936,9 @@ class CycleIssueListCreateAPIEndpoint(BaseAPIView):
         return self.paginate(
             request=request,
             queryset=(issues),
-            on_results=lambda issues: IssueSerializer(issues, many=True, fields=self.fields, expand=self.expand).data,
+            on_results=lambda issues: IssueSerializer(
+                issues, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
         )
 
     @cycle_docs(
@@ -1130,7 +1134,9 @@ class CycleIssueDetailAPIEndpoint(BaseAPIView):
             cycle_id=cycle_id,
             issue_id=issue_id,
         )
-        serializer = CycleIssueSerializer(cycle_issue, fields=self.fields, expand=self.expand)
+        serializer = CycleIssueSerializer(
+            cycle_issue, fields=self.fields, expand=self.expand, context={"request": self.request}
+        )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @cycle_docs(

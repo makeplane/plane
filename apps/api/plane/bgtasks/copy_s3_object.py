@@ -70,7 +70,7 @@ def sync_with_external_service(entity_name, description_html):
     try:
         data = {
             "description_html": description_html,
-            "variant": "rich" if entity_name == "PAGE" else "document",
+            "variant": "document" if entity_name == "PAGE" else "rich",
         }
 
         live_url = settings.LIVE_URL
@@ -79,7 +79,12 @@ def sync_with_external_service(entity_name, description_html):
 
         url = normalize_url_path(f"{live_url}/convert-document/")
 
-        response = requests.post(url, json=data, headers=None)
+        response = requests.post(
+            url,
+            json=data,
+            headers={"live-server-secret-key": settings.LIVE_SERVER_SECRET_KEY},
+            timeout=30,
+        )
         if response.status_code == 200:
             return response.json()
     except requests.RequestException as e:

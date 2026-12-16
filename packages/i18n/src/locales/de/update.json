@@ -3,7 +3,7 @@
     "progress": {
       "title": "Fortschritt",
       "since_last_update": "Seit der letzten Aktualisierung",
-      "comments": "{count, plural, one{# Kommentar} few{# Kommentare} other{# Kommentare}}"
+      "comments": "{count, plural, one{# Kommentar} other{# Kommentare}}"
     },
     "add_update": "Aktualisieren",
     "add_update_placeholder": "Schreiben Sie Ihre Aktualisierung hier",
