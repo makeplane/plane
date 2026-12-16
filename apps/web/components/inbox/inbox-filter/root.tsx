@@ -20,7 +20,7 @@ const smallButton = <FilterOutline className="size-3" />;
 const largeButton = (
   <Button variant="secondary" size="sm" stretch="auto" render={<span />}>
     <FilterOutline className="size-3" />
-    <span className="hidden @min-[21rem]:inline">Filters</span>
+    <span className="sr-only @min-[21rem]:not-sr-only">Filters</span>
     <ChevronDownOutline className="size-3" />
   </Button>
 );

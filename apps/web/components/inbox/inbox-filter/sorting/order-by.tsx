@@ -10,6 +10,7 @@ import { INBOX_ISSUE_ORDER_BY_OPTIONS, INBOX_ISSUE_SORT_BY_OPTIONS } from "@plan
 import { useTranslation } from "@plane/i18n";
 import { Button as ButtonElement } from "@makeplane/propel/elements/button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
+import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { TInboxIssueSortingOrderByKeys, TInboxIssueSortingSortByKeys } from "@plane/types";
 // hooks
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
@@ -36,7 +37,7 @@ export const InboxIssueOrderByDropdown = observer(function InboxIssueOrderByDrop
         variant="secondary"
         size="sm"
         stretch="auto"
-        render={<button type="button" className="max-w-full min-w-0 px-2" title={orderByLabel} />}
+        render={<button type="button" className="max-w-full min-w-0 px-2" />}
       >
         {sortIcon}
         <span className="truncate">{orderByLabel}</span>
@@ -49,7 +50,9 @@ export const InboxIssueOrderByDropdown = observer(function InboxIssueOrderByDrop
     );
   return (
     <Menu>
-      <MenuTrigger render={triggerButton} />
+      <Tooltip label={orderByLabel} side="bottom">
+        <MenuTrigger render={triggerButton} />
+      </Tooltip>
       <MenuContent side="bottom" align="end">
         {INBOX_ISSUE_ORDER_BY_OPTIONS.map((option) => (
           <MenuItem
