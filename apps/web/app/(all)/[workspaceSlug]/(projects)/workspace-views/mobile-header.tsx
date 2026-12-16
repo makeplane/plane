@@ -7,7 +7,7 @@
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
-import { EIssueFilterType, ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
+import { DEFAULT_GLOBAL_VIEWS_LIST, EIssueFilterType, ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { ChevronDownOutline } from "@makeplane/propel/icons";
 import type { IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
@@ -15,6 +15,8 @@ import { EIssueLayoutTypes, EIssuesStoreType } from "@plane/types";
 // components
 import { DisplayFiltersSelection, FiltersDropdown } from "@/components/issues/issue-layouts/filters";
 import { RefreshWorkItemsButton } from "@/components/issues/refresh-button";
+import { DefaultWorkspaceViewQuickActions } from "@/components/workspace/views/default-view-quick-action";
+import { WorkspaceViewQuickActions } from "@/components/workspace/views/quick-action";
 // hooks
 import { useGlobalView } from "@/hooks/store/use-global-view";
 import { useIssues } from "@/hooks/store/use-issues";
@@ -33,7 +35,9 @@ export const GlobalIssuesMobileHeader = observer(function GlobalIssuesMobileHead
   // derived values
   const issueFilters = filters[globalViewId.toString()];
   const activeLayout = issueFilters?.displayFilters?.layout ?? EIssueLayoutTypes.SPREADSHEET;
-  const isLocked = getViewDetailsById(globalViewId.toString())?.is_locked;
+  const viewDetails = getViewDetailsById(globalViewId.toString());
+  const isLocked = viewDetails?.is_locked;
+  const defaultViewDetails = DEFAULT_GLOBAL_VIEWS_LIST.find((view) => view.key === globalViewId.toString());
 
   const update = (
     type: EIssueFilterType.DISPLAY_FILTERS | EIssueFilterType.DISPLAY_PROPERTIES,
@@ -64,7 +68,12 @@ export const GlobalIssuesMobileHeader = observer(function GlobalIssuesMobileHead
           </FiltersDropdown>
         </div>
       )}
-      <div className="flex shrink-0 items-center justify-center border-l border-subtle px-2">
+      <div className="flex shrink-0 items-center justify-center gap-1 border-l border-subtle px-2">
+        {/* the top header has no room for this menu on a phone */}
+        {viewDetails && <WorkspaceViewQuickActions workspaceSlug={workspaceSlug.toString()} view={viewDetails} />}
+        {defaultViewDetails && (
+          <DefaultWorkspaceViewQuickActions workspaceSlug={workspaceSlug.toString()} view={defaultViewDetails} />
+        )}
         <RefreshWorkItemsButton storeType={EIssuesStoreType.GLOBAL} />
       </div>
     </div>
