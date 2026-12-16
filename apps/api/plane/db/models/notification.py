@@ -107,6 +107,14 @@ class UserNotificationPreference(BaseModel):
     mention = models.BooleanField(default=True)
     issue_completed = models.BooleanField(default=True)
 
+    # auto-subscribe triggers
+    auto_subscribe_create = models.BooleanField(default=True)
+    auto_subscribe_edit = models.BooleanField(default=True)
+    auto_subscribe_comment = models.BooleanField(default=True)
+    auto_subscribe_assign = models.BooleanField(default=True)
+    auto_subscribe_mention = models.BooleanField(default=True)
+    auto_unsubscribe_unassign = models.BooleanField(default=False)
+
     class Meta:
         verbose_name = "UserNotificationPreference"
         verbose_name_plural = "UserNotificationPreferences"
