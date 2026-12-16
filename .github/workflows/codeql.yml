@@ -7,6 +7,9 @@ on:
   pull_request:
     branches: ["preview", "canary", "master"]
 
+permissions:
+  contents: read
+
 jobs:
   analyze:
     name: Analyze

@@ -12,6 +12,9 @@ on:
             - "review_requested"
             - "reopened"
 
+permissions:
+  contents: read
+
 jobs:
     license-check:
         name: Copy Right Check

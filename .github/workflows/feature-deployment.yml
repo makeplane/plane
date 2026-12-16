@@ -11,6 +11,9 @@ on:
 env:
   TARGET_BRANCH: ${{ github.ref_name }}
 
+permissions:
+  contents: read
+
 jobs:
   branch_build_setup:
     name: Build Setup

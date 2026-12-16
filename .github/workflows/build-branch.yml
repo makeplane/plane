@@ -47,6 +47,9 @@ env:
   IS_PRERELEASE: ${{ github.event.inputs.isPrerelease }}
   AIO_BUILD: ${{ github.event.inputs.aio_build }}
 
+permissions:
+  contents: read
+
 jobs:
   branch_build_setup:
     name: Build Setup
