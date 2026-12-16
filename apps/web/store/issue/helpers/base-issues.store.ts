@@ -109,6 +109,18 @@ export interface IBaseIssuesStore {
     removeModuleIds: string[]
   ): Promise<void>;
   updateIssueDates(workspaceSlug: string, updates: IBlockUpdateDependencyData[], projectId?: string): Promise<void>;
+  bulkMoveIssues: (
+    workspaceSlug: string,
+    projectId: string,
+    issueIds: string[],
+    targetProjectId: string,
+    targetStateId?: string
+  ) => Promise<{
+    moved_count: number;
+    target_project_id: string;
+    target_state_id: string;
+    moved_issue_ids: string[];
+  }>;
 }
 
 // This constant maps the group by keys to the respective issue property that the key relies on
@@ -237,6 +249,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       removeBulkIssues: action.bound,
       bulkArchiveIssues: action.bound,
       bulkUpdateProperties: action.bound,
+      bulkMoveIssues: action.bound,
 
       addIssueToCycle: action.bound,
       removeIssueFromCycle: action.bound,
@@ -727,18 +740,29 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     runInAction(() => {
       issueIds.forEach((issueId) => {
         const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(issueId));
-        if (!issueBeforeUpdate) throw new Error("Work item not found");
+        if (!issueBeforeUpdate) return;
         Object.keys(data.properties).forEach((key) => {
           const property = key as keyof TBulkOperationsPayload["properties"];
           const propertyValue = data.properties[property];
           // update root issue map properties
           if (Array.isArray(propertyValue)) {
-            // if property value is array, append it to the existing values
             const existingValue = issueBeforeUpdate[property];
-            // convert existing value to an array
             const newExistingValue = Array.isArray(existingValue) ? existingValue : [];
+            const mode =
+              property === "assignee_ids" || property === "label_ids" || property === "module_ids"
+                ? (data.modes?.[property] ?? "add")
+                : "add";
+            let nextArray: string[];
+            if (mode === "replace") {
+              nextArray = [...propertyValue];
+            } else if (mode === "remove") {
+              const removeSet = new Set(propertyValue);
+              nextArray = newExistingValue.filter((id) => !removeSet.has(id));
+            } else {
+              nextArray = uniq([...newExistingValue, ...propertyValue]);
+            }
             this.rootIssueStore.issues.updateIssue(issueId, {
-              [property]: uniq([...newExistingValue, ...propertyValue]),
+              [property]: nextArray,
             });
           } else {
             // if property value is not an array, simply update the value
@@ -751,6 +775,28 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         this.updateIssueList(issueDetails, issueBeforeUpdate);
       });
     });
+  };
+
+  bulkMoveIssues = async (
+    workspaceSlug: string,
+    projectId: string,
+    issueIds: string[],
+    targetProjectId: string,
+    targetStateId?: string
+  ) => {
+    const response = await this.issueService.bulkMoveIssues(workspaceSlug, projectId, {
+      issue_ids: issueIds,
+      target_project_id: targetProjectId,
+      target_state_id: targetStateId,
+    });
+    this.fetchParentStats(workspaceSlug, projectId);
+    runInAction(() => {
+      issueIds.forEach((issueId) => {
+        this.removeIssueFromList(issueId);
+        this.rootIssueStore.issues.removeIssue(issueId);
+      });
+    });
+    return response;
   };
 
   async updateIssueDates(

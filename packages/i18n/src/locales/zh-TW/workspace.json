@@ -385,5 +385,68 @@
       "title": "尚無工作區",
       "description": "在此執行個體上建立的工作區會顯示在這裡。"
     }
+  },
+  "work_recap": {
+    "trigger_label": "Recap Excel",
+    "modal": {
+      "title": "Recap Tasks to Excel",
+      "subtitle": "Filter your completed work items by start and end date, preview the summary, and download a formatted .xlsx report."
+    },
+    "presets": {
+      "today": "Today",
+      "last_7_days": "Last 7 Days",
+      "this_month": "This Month",
+      "last_month": "Last Month"
+    },
+    "filters": {
+      "start_date": "Start date",
+      "end_date": "End date",
+      "projects": "Projects",
+      "all_projects": "All projects",
+      "member_scope": "Member scope",
+      "my_tasks": "My tasks",
+      "all_members": "All workspace members",
+      "status": "Status",
+      "include_archived": "Include archived tasks"
+    },
+    "status": {
+      "completed": "Completed",
+      "started": "Started",
+      "unstarted": "Unstarted",
+      "backlog": "Backlog",
+      "cancelled": "Cancelled"
+    },
+    "summary": {
+      "total_tasks": "Total tasks",
+      "completed_tasks": "Completed tasks",
+      "projects_involved": "Projects involved"
+    },
+    "preview": {
+      "heading": "Task preview",
+      "showing_partial": "Showing first {shown} of {total} tasks",
+      "loading": "Loading recap preview...",
+      "empty": "No tasks found for the selected date range and filters."
+    },
+    "columns": {
+      "code": "Code",
+      "title": "Task title",
+      "project": "Project",
+      "status": "Status",
+      "start_date": "Start date",
+      "completed_at": "Completed / End"
+    },
+    "actions": {
+      "download_excel": "Download Excel (.xlsx)",
+      "downloading": "Generating Excel..."
+    },
+    "errors": {
+      "invalid_date_range": "Start date cannot be after end date.",
+      "preview_failed": "Failed to load recap preview."
+    },
+    "toasts": {
+      "success_title": "Recap exported",
+      "success_message": "Downloaded {filename}",
+      "error_message": "Failed to export Excel recap. Please try again."
+    }
   }
 }

@@ -445,5 +445,74 @@
       "label": "Título del Epic",
       "required": "El título del epic es obligatorio."
     }
+  },
+  "bulk_ops": {
+    "bar": {
+      "selected": "selected",
+      "clear": "Clear selection",
+      "wizard": "Bulk Edit",
+      "move": "Move",
+      "archive": "Archive",
+      "delete": "Delete"
+    },
+    "wizard": {
+      "title": "Bulk Operations",
+      "step_1": "Choose Action",
+      "step_2": "Configure",
+      "step_3": "Confirm",
+      "confirm": "Confirm & Execute",
+      "executing": "Executing..."
+    },
+    "actions": {
+      "edit": "Edit Work Items",
+      "edit_desc": "Change state, priority, assignees, labels, cycle, modules, or dates in bulk.",
+      "move": "Move Work Items",
+      "move_desc": "Move selected work items to another project and choose their destination state.",
+      "watch": "Watch / Unwatch",
+      "watch_desc": "Subscribe or unsubscribe yourself from notifications for all selected work items.",
+      "archive": "Archive Work Items",
+      "archive_desc": "Archive completed or cancelled work items to keep the active board clean.",
+      "delete": "Delete Work Items",
+      "delete_desc": "Permanently delete selected work items. This action cannot be undone.",
+      "delete_admin_only": "Only project admins can bulk delete work items."
+    },
+    "modes": {
+      "add": "Add to existing",
+      "replace": "Replace existing",
+      "remove": "Remove selected"
+    },
+    "move": {
+      "target_project": "Destination Project",
+      "select_project": "Select destination project...",
+      "target_state": "Destination State",
+      "notice": "Project-specific cycles, modules, and labels from the current project will be cleared after moving."
+    },
+    "watch": {
+      "subscribe": "Watch (Subscribe to notifications)",
+      "unsubscribe": "Stop Watching (Unsubscribe)"
+    },
+    "archive": {
+      "notice": "Only work items in Completed or Cancelled states can be archived.",
+      "invalid_state_warning": "{count} selected item(s) are not Completed or Cancelled. Change their state first before archiving."
+    },
+    "delete": {
+      "warning": "You are about to delete {count} work item(s). Proceed to the next step to review and confirm."
+    },
+    "review": {
+      "changes_heading": "Summary of Changes",
+      "affected_items": "Affected Work Items ({count})"
+    },
+    "clear_value": "Clear / None",
+    "no_options": "No options available in this project.",
+    "toasts": {
+      "success_title": "Bulk operation complete",
+      "edit_success": "Updated {count} work item(s).",
+      "move_success": "Moved {count} work item(s) to the target project.",
+      "subscribe_success": "Subscribed to {count} work item(s).",
+      "unsubscribe_success": "Unsubscribed from {count} work item(s).",
+      "archive_success": "Archived {count} work item(s).",
+      "delete_success": "Deleted {count} work item(s).",
+      "error_message": "Failed to complete bulk operation. Please try again."
+    }
   }
 }
