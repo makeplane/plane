@@ -150,7 +150,9 @@ export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
         </Header.LeftItem>
 
         <Header.RightItem className="items-center">
-          {globalViewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.GLOBAL} entityId={globalViewId} />}
+          <div className="hidden md:contents">
+            {globalViewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.GLOBAL} entityId={globalViewId} />}
+          </div>
           {/* on phones display and refresh are in the mobile header */}
           <div className="hidden md:contents">
             {globalViewId && <RefreshWorkItemsButton storeType={EIssuesStoreType.GLOBAL} />}
@@ -166,13 +168,16 @@ export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
               </FiltersDropdown>
             )}
           </div>
-          <Button
-            variant="primary"
-            size="md"
-            stretch="auto"
-            label={t("workspace_views.add_view")}
-            onClick={() => setCreateViewModal(true)}
-          />
+          {/* on phones Add view is an icon button in the mobile header */}
+          <div className="hidden md:block">
+            <Button
+              variant="primary"
+              size="md"
+              stretch="auto"
+              label={t("workspace_views.add_view")}
+              onClick={() => setCreateViewModal(true)}
+            />
+          </div>
           <div className="hidden md:block">
             {viewDetails && <WorkspaceViewQuickActions workspaceSlug={workspaceSlug?.toString()} view={viewDetails} />}
             {isDefaultView && defaultViewDetails && (

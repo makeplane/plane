@@ -4,17 +4,22 @@
  * See the LICENSE file for details.
  */
 
+import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
 import { DEFAULT_GLOBAL_VIEWS_LIST, EIssueFilterType, ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { ChevronDownOutline } from "@makeplane/propel/icons";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { AddOutline, ChevronDownOutline } from "@makeplane/propel/icons";
 import type { IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
 import { EIssueLayoutTypes, EIssuesStoreType } from "@plane/types";
 // components
 import { DisplayFiltersSelection, FiltersDropdown } from "@/components/issues/issue-layouts/filters";
 import { RefreshWorkItemsButton } from "@/components/issues/refresh-button";
+import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-toggle";
+import { CreateUpdateWorkspaceViewModal } from "@/components/workspace/views/modal";
 import { DefaultWorkspaceViewQuickActions } from "@/components/workspace/views/default-view-quick-action";
 import { WorkspaceViewQuickActions } from "@/components/workspace/views/quick-action";
 // hooks
@@ -24,6 +29,7 @@ import { useIssues } from "@/hooks/store/use-issues";
 export const GlobalIssuesMobileHeader = observer(function GlobalIssuesMobileHeader() {
   const { workspaceSlug, globalViewId } = useParams();
   const { t } = useTranslation();
+  const [createViewModal, setCreateViewModal] = useState(false);
   // store hooks
   const {
     issuesFilter: { filters, updateFilters },
@@ -46,6 +52,7 @@ export const GlobalIssuesMobileHeader = observer(function GlobalIssuesMobileHead
 
   return (
     <div className="z-[13] flex justify-end border-b border-subtle bg-surface-1 py-2 md:hidden">
+      <CreateUpdateWorkspaceViewModal isOpen={createViewModal} onClose={() => setCreateViewModal(false)} />
       {!isLocked && (
         <div className="flex flex-1 items-center justify-center">
           <FiltersDropdown
@@ -69,7 +76,15 @@ export const GlobalIssuesMobileHeader = observer(function GlobalIssuesMobileHead
         </div>
       )}
       <div className="flex shrink-0 items-center justify-center gap-1 border-l border-subtle px-2">
-        {/* the top header has no room for this menu on a phone */}
+        {/* the top header has no room for these on a phone, so the view name and switcher get the space instead */}
+        <WorkItemFiltersToggle entityType={EIssuesStoreType.GLOBAL} entityId={globalViewId.toString()} />
+        <IconButton
+          variant="primary"
+          size="md"
+          icon={<Icon icon={AddOutline} />}
+          aria-label={t("workspace_views.add_view")}
+          onClick={() => setCreateViewModal(true)}
+        />
         {viewDetails && <WorkspaceViewQuickActions workspaceSlug={workspaceSlug.toString()} view={viewDetails} />}
         {defaultViewDetails && (
           <DefaultWorkspaceViewQuickActions workspaceSlug={workspaceSlug.toString()} view={defaultViewDetails} />
