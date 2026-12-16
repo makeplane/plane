@@ -30,10 +30,12 @@ class FakeQuerySet:
 
     Every chained call returns the same object and iteration yields the rows the
     test handed in, so the test exercises the month loop rather than the ORM.
+    A ``created_at__date__gte``/``lte`` filter really drops rows, so a test can
+    prove that a work item outside the window never reaches the buckets.
     """
 
     def __init__(self, rows):
-        self._rows = rows
+        self._rows = list(rows)
         # Every filter() call is recorded so a test can check the date bounds the
         # endpoint actually applied, not just the buckets it ended up with.
         self.filter_calls = []
@@ -43,6 +45,10 @@ class FakeQuerySet:
 
     def filter(self, *args, **kwargs):
         self.filter_calls.append(kwargs)
+        gte = kwargs.get("created_at__date__gte")
+        lte = kwargs.get("created_at__date__lte")
+        if gte is not None or lte is not None:
+            self._rows = [row for row in self._rows if _in_window(row.get("created_at"), gte, lte)]
         return self
 
     def select_related(self, *args, **kwargs):
@@ -61,8 +67,27 @@ class FakeQuerySet:
         return self
 
 
+def _in_window(created_at, gte, lte):
+    """Mirror of the database filter: a row with no created_at is always kept."""
+    if created_at is None:
+        return True
+    if gte is not None and created_at < gte:
+        return False
+    if lte is not None and created_at > lte:
+        return False
+    return True
+
+
 def _month_rows(*rows):
     return [{"month": month, "created_count": created, "completed_count": completed} for month, created, completed in rows]
+
+
+def _dated_rows(*rows):
+    """Rows that carry the created_at the date filter acts on."""
+    return [
+        {"created_at": created_at, "month": month, "created_count": created, "completed_count": completed}
+        for created_at, month, created, completed in rows
+    ]
 
 
 def _keys(chart):
@@ -169,3 +194,31 @@ def test_month_without_rows_still_gets_a_zero_bucket(build_chart):
     february = chart["data"][1]
     assert february["created_issues"] == 0
     assert february["completed_issues"] == 0
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("build_chart", [_advance_chart, _project_chart], ids=["advance", "project"])
+def test_rows_outside_the_date_range_are_not_counted(build_chart):
+    """A work item created outside the window must not reach the buckets."""
+    rows = _dated_rows(
+        (date(2026, 2, 10), date(2026, 2, 1), 5, 4),
+        (date(2026, 3, 20), date(2026, 3, 1), 3, 1),
+        (date(2026, 5, 2), date(2026, 5, 1), 7, 6),
+    )
+
+    chart, queryset = build_chart(rows, (date(2026, 3, 15), date(2026, 4, 30)))
+
+    kept = [row["month"] for row in queryset._rows]
+    assert kept == [date(2026, 3, 1)], "only the row inside the window survives the date filter"
+
+    keys = _keys(chart)
+    assert keys[:2] == ["2026-03-01", "2026-04-01"], "the window still opens on the month of the start date"
+    assert "2026-02-01" not in keys, "a month before the window must not appear at all"
+
+    march = chart["data"][0]
+    assert march["created_issues"] == 3, "the in-range row is counted once"
+    assert march["completed_issues"] == 1
+
+    may = next(bucket for bucket in chart["data"] if bucket["key"] == "2026-05-01")
+    assert may["created_issues"] == 0, "a work item created after the window must not be counted"
+    assert may["completed_issues"] == 0
