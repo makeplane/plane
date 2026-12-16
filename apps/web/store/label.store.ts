@@ -300,9 +300,12 @@ export class LabelStore implements ILabelStore {
    */
   deleteLabel = async (workspaceSlug: string, projectId: string, labelId: string) => {
     if (!this.labelMap[labelId]) return;
-    await this.issueLabelService.deleteIssueLabel(workspaceSlug, projectId, labelId).then(() => {
-      runInAction(() => {
-        delete this.labelMap[labelId];
+    await this.issueLabelService.deleteIssueLabel(workspaceSlug, projectId, labelId);
+    runInAction(() => {
+      delete this.labelMap[labelId];
+      // The API keeps a deleted group's children and moves them to the top level
+      Object.values(this.labelMap).forEach((label) => {
+        if (label.parent === labelId) set(this.labelMap, [label.id, "parent"], null);
       });
     });
   };
