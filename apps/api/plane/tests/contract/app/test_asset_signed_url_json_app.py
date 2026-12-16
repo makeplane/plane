@@ -87,6 +87,16 @@ class TestAssetSignedUrlJson:
         assert response["Location"] == SIGNED_URL
 
     @pytest.mark.django_db
+    @pytest.mark.parametrize("url_for", [project_asset_url, workspace_asset_url])
+    def test_redirect_false_errors_when_signing_fails(self, session_client, workspace, page_image, url_for):
+        with mock.patch(S3_STORAGE_PATH) as mock_storage:
+            mock_storage.return_value.generate_presigned_url.return_value = None
+            response = session_client.get(url_for(workspace, page_image), {"redirect": "false"})
+
+        assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+        assert "url" not in response.json()
+
+    @pytest.mark.django_db
     def test_redirect_false_denied_for_non_project_member(self, outsider_client, workspace, page_image):
         with mock.patch(S3_STORAGE_PATH) as mock_storage:
             mock_storage.return_value.generate_presigned_url.return_value = SIGNED_URL

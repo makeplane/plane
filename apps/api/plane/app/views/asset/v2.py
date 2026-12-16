@@ -619,6 +619,11 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
         )
         # A cross-origin caller can't read a redirect to storage with credentials, so it asks for the URL
         if request.query_params.get("redirect", "true").lower() == "false":
+            if not signed_url:
+                return Response(
+                    {"error": "Could not generate a URL for this asset."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
             return Response({"url": signed_url}, status=status.HTTP_200_OK)
         # Redirect to the signed URL
         return HttpResponseRedirect(signed_url)
@@ -853,6 +858,11 @@ class ProjectAssetEndpoint(BaseAPIView):
         )
         # A cross-origin caller can't read a redirect to storage with credentials, so it asks for the URL
         if request.query_params.get("redirect", "true").lower() == "false":
+            if not signed_url:
+                return Response(
+                    {"error": "Could not generate a URL for this asset."},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
             return Response({"url": signed_url}, status=status.HTTP_200_OK)
         # Redirect to the signed URL
         return HttpResponseRedirect(signed_url)
