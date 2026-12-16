@@ -565,7 +565,8 @@ class IntakeIssueViewSet(BaseViewSet):
         if intake_issue.status in [-2, -1, 0, 2]:
             # Delete the issue also
             issue = Issue.objects.filter(workspace__slug=slug, project_id=project_id, pk=pk).first()
-            issue.delete()
+            if issue is not None:
+                issue.delete()
 
         intake_issue.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
