@@ -302,7 +302,17 @@ export const useParseEditorContent = (args: TArgs) => {
           .filter((asset) => !asset.id.startsWith("http"))
           .map(async (asset) => {
             try {
-              asset.url = await getBase64Image(new URL(asset.url, window.location.origin).href);
+              const assetUrl = new URL(asset.url, window.location.origin);
+              // ask for the signed storage URL instead of a redirect: with an API on another origin,
+              // the browser blocks a credentialed redirect to storage (CORS)
+              assetUrl.searchParams.set("redirect", "false");
+              const response = await fetch(assetUrl.href, {
+                credentials: "include",
+                signal: AbortSignal.timeout(30_000),
+              });
+              if (!response.ok) throw new Error(`Failed to get the image URL: ${response.status}`);
+              const { url } = (await response.json()) as { url: string };
+              asset.url = await getBase64Image(url);
             } catch (error) {
               failedImagesCount++;
               console.error("Failed to convert image to base64:", error);
