@@ -5,6 +5,7 @@
   "license": "AGPL-3.0",
   "type": "module",
   "scripts": {
+    "test": "vitest run",
     "dev": "react-router dev --port 3000",
     "build": "react-router build",
     "preview": "react-router build && serve -s build/client -l 3000",
@@ -74,13 +75,16 @@
     "@react-router/dev": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@tailwindcss/typography": "catalog:",
+    "@testing-library/react": "catalog:",
     "@types/lodash-es": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "dotenv": "catalog:",
+    "jsdom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-tsconfig-paths": "catalog:"
+    "vite-tsconfig-paths": "catalog:",
+    "vitest": "catalog:"
   }
 }
