@@ -28,7 +28,7 @@ from plane.app.serializers import (
 from plane.app.views.base import BaseAPIView
 from plane.authentication.utils.workspace_project_join import can_claim_invites_by_email
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
-from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite
+from plane.db.models import Profile, User, Workspace, WorkspaceMember, WorkspaceMemberInvite
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
 from plane.utils.host import base_host
 from .. import BaseViewSet
@@ -248,9 +248,10 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                             role=workspace_invite.role,
                         )
 
-                    # Set the user last_workspace_id to the accepted workspace
-                    user.last_workspace_id = workspace_invite.workspace.id
-                    user.save()
+                    # Make the accepted workspace the one the user lands in next time
+                    Profile.objects.update_or_create(
+                        user=user, defaults={"last_workspace_id": workspace_invite.workspace.id}
+                    )
 
                     # Delete the invitation
                     workspace_invite.delete()
