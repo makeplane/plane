@@ -124,7 +124,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         disabled={disabled || isArchived}
       />
 
-      <DescriptionOverflow>
+      <DescriptionOverflow key={issue.id}>
         <DescriptionInput
           issueSequenceId={issue.sequence_id}
           containerClassName="-ml-3 border-none"
