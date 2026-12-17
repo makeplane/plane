@@ -7,7 +7,6 @@
       "reverted": "Statusänderung rückgängig gemacht",
       "failed": "Die Statusänderung konnte nicht rückgängig gemacht werden"
     },
-    "label": "{count, plural, one {Arbeitselement} few {Arbeitselemente} other {Arbeitselemente}}",
     "label": "{count, plural, one {Arbeitselement} other {Arbeitselemente}}",
     "all": "Alle Arbeitselemente",
     "edit": "Arbeitselement bearbeiten",
