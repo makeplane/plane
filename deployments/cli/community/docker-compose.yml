@@ -196,7 +196,7 @@ services:
       - pgdata:/var/lib/postgresql/data
 
   plane-redis:
-    image: valkey/valkey:7.2.11-alpine
+    image: valkey/valkey:8.1.13-alpine
     deploy:
       replicas: 1
       restart_policy:
