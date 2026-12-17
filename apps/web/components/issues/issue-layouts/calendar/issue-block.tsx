@@ -14,6 +14,7 @@ import { useOutsideClickDetector } from "@plane/hooks";
 import { useTranslation } from "@plane/i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import type { TIssue } from "@plane/types";
+import { EIssueServiceType } from "@plane/types";
 import { ControlLink } from "@plane/blocks/layout";
 import { cn, generateWorkItemLink } from "@plane/utils";
 // hooks
@@ -48,7 +49,8 @@ export const CalendarIssueBlock = observer(
     const { workspaceSlug } = useParams();
     const { t } = useTranslation();
     const { getProjectStates } = useProjectState();
-    const { getIsIssuePeeked } = useIssueDetail();
+    const { getIsIssuePeeked } = useIssueDetail(isEpic ? EIssueServiceType.EPICS : EIssueServiceType.ISSUES);
+    const isPeeked = getIsIssuePeeked(issue.id);
     const { handleRedirection } = useIssuePeekOverviewRedirection(isEpic);
     const { isMobile } = usePlatformOS();
     const storeType = useIssueStoreType() as CalendarStoreType;
@@ -110,6 +112,7 @@ export const CalendarIssueBlock = observer(
               className="block w-full rounded-lg border-b border-subtle text-body-xs-regular text-primary hover:border-subtle-1 md:border-[1px]"
               disabled={!!issue?.tempId || isMobile}
               ref={ref}
+              aria-current={isPeeked || undefined}
             >
               <>
                 {issue?.tempId !== undefined && (
@@ -122,8 +125,8 @@ export const CalendarIssueBlock = observer(
                     "group/calendar-block flex h-10 w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-lg bg-layer-2 px-4 py-1.5 md:h-8 md:px-1",
                     {
                       "border border-accent-strong bg-layer-2-hover shadow-raised-200": isDragging,
-                      "hover:bg-layer-2-hover": !isDragging,
-                      "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id),
+                      "hover:bg-layer-2-hover": !isDragging && !isPeeked,
+                      "border border-accent-strong bg-accent-primary/10": isPeeked && !isDragging,
                     }
                   )}
                 >

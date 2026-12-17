@@ -157,6 +157,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
 
   const projectIdentifier = getProjectIdentifierById(issue.project_id);
   const isIssueSelected = selectionHelpers.getIsEntitySelected(issue.id);
+  const isPeeked = getIsIssuePeeked(issue.id) && peekIssue?.nestingLevel === nestingLevel;
   const isIssueActive = selectionHelpers.getIsEntityActive(issue.id);
   const isSubIssue = nestingLevel !== 0;
   const canSelectIssues = canEditIssueProperties && !selectionHelpers.isSelectionDisabled;
@@ -201,6 +202,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
       href={workItemLink}
       onClick={() => handleIssuePeekOverview(issue)}
       className="w-full cursor-pointer"
+      aria-current={isPeeked || undefined}
       disabled={!!issue?.tempId || issue?.is_draft}
     >
       <Row
@@ -211,10 +213,10 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
         className={cn(
           "group/list-block relative flex min-h-11 flex-col gap-3 bg-layer-transparent py-3 text-body-xs-regular transition-colors hover:bg-layer-transparent-hover",
           {
-            "border-accent-strong": getIsIssuePeeked(issue.id) && peekIssue?.nestingLevel === nestingLevel,
-            "border-strong-1": isIssueActive,
-            "last:border-b-transparent": !getIsIssuePeeked(issue.id) && !isIssueActive,
-            "bg-accent-primary/5 hover:bg-accent-primary/10": isIssueSelected,
+            "border-strong-1": isIssueActive && !isPeeked,
+            "last:border-b-transparent": !isPeeked && !isIssueActive,
+            "bg-accent-primary/5 hover:bg-accent-primary/10": isIssueSelected && !isPeeked,
+            "border-accent-strong bg-accent-primary/10 hover:bg-accent-primary/10": isPeeked,
             "bg-layer-1": isCurrentBlockDragging,
             "md:flex-row md:items-center": isSidebarCollapsed,
             "lg:flex-row lg:items-center": !isSidebarCollapsed,
