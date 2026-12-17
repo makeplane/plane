@@ -9,6 +9,7 @@ import logging
 import secrets
 
 # Django imports
+from django.db import transaction
 from django.db.models import Case, Count, IntegerField, Q, When
 from django.contrib.auth import logout
 from django.utils import timezone
@@ -259,12 +260,14 @@ class UserEndpoint(BaseViewSet):
         user.email = new_email
         # The new address was confirmed with the code mailed to it
         user.is_email_verified = True
-        user.save()
+        # The new email and ending every session commit together, so the email never changes while
+        # a session opened elsewhere keeps using the account
+        with transaction.atomic():
+            user.save()
+            Session.objects.filter(user_id=str(user.id)).delete()
 
-        # delete the cache
+        # delete the cache once the change has committed
         cache.delete(cache_key)
-
-        # Logout the user
         logout(request)
 
         # Send confirmation email to the new email address

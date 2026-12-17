@@ -866,6 +866,29 @@ class TestAuthenticationThrottle:
             assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
 
     @pytest.mark.django_db
+    def test_spoofed_forwarded_for_shares_the_client_budget(self, django_client, setup_instance, settings):
+        """A client-supplied X-Forwarded-For entry does not get its own budget: the
+        throttle keys on the address the proxy appended (NUM_PROXIES defaults to 1)."""
+        # Pin the default so a local NUM_PROXIES override in apps/api/.env cannot change the result.
+        settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK, "NUM_PROXIES": 1}
+        url = reverse("sign-in")
+        with patch.object(AuthenticationThrottle, "rate", "1/minute"):
+            response = django_client.post(
+                url,
+                {"email": "throttle@plane.so", "password": "secret123"},
+                HTTP_X_FORWARDED_FOR="198.51.100.1, 203.0.113.9",
+                follow=False,
+            )
+            assert "RATE_LIMIT_EXCEEDED" not in response.url
+
+            response = django_client.post(
+                url,
+                {"email": "throttle@plane.so", "password": "secret123"},
+                HTTP_X_FORWARDED_FOR="198.51.100.2, 203.0.113.9",
+                follow=False,
+            )
+            assert "RATE_LIMIT_EXCEEDED" in response.url
+
     @pytest.mark.parametrize("path", ["/auth/reset-password/", "/auth/spaces/reset-password/"])
     def test_reset_password_throttled(self, django_client, setup_instance, path):
         """Reset-password POSTs share the per-IP budget, so reset tokens cannot be guessed at line rate."""
