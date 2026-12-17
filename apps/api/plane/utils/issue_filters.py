@@ -6,6 +6,8 @@ import re
 import uuid
 from datetime import timedelta
 
+from django.apps import apps
+from django.db.models import Exists, OuterRef
 from django.utils import timezone
 
 # The date from pattern
@@ -144,11 +146,22 @@ def filter_parent(params, issue_filter, method, prefix=""):
     return issue_filter
 
 
+def filter_no_live_link(issue_filter, prefix, link_model):
+    # Removing a label, assignee, cycle or module soft deletes its link row, so "None" has to
+    # mean no live link. Checking for no link row at all leaves out work items whose links were
+    # all removed. Models are looked up lazily: plane.db.models imports this module.
+    # The key is id__in because default analytics passes its own pk__in next to these filters.
+    live_links = apps.get_model("db", link_model).objects.filter(issue_id=OuterRef("pk"))
+    issues = issue_filter.get(f"{prefix}id__in", apps.get_model("db", "Issue").objects.values("id"))
+    issue_filter[f"{prefix}id__in"] = issues.filter(~Exists(live_links))
+    return issue_filter
+
+
 def filter_labels(params, issue_filter, method, prefix=""):
     if method == "GET":
         labels = [item for item in params.get("labels").split(",") if item != "null"]
         if "None" in labels:
-            issue_filter[f"{prefix}labels__isnull"] = True
+            return filter_no_live_link(issue_filter, prefix, "IssueLabel")
         labels = filter_valid_uuids(labels)
         if len(labels) and "" not in labels:
             issue_filter[f"{prefix}labels__in"] = labels
@@ -163,7 +176,7 @@ def filter_assignees(params, issue_filter, method, prefix=""):
     if method == "GET":
         assignees = [item for item in params.get("assignees").split(",") if item != "null"]
         if "None" in assignees:
-            issue_filter[f"{prefix}assignees__isnull"] = True
+            return filter_no_live_link(issue_filter, prefix, "IssueAssignee")
         assignees = filter_valid_uuids(assignees)
         if len(assignees) and "" not in assignees:
             issue_filter[f"{prefix}assignees__in"] = assignees
@@ -321,7 +334,7 @@ def filter_cycle(params, issue_filter, method, prefix=""):
     if method == "GET":
         cycles = [item for item in params.get("cycle").split(",") if item != "null"]
         if "None" in cycles:
-            issue_filter[f"{prefix}issue_cycle__cycle_id__isnull"] = True
+            return filter_no_live_link(issue_filter, prefix, "CycleIssue")
         cycles = filter_valid_uuids(cycles)
         if len(cycles) and "" not in cycles:
             issue_filter[f"{prefix}issue_cycle__cycle_id__in"] = cycles
@@ -336,7 +349,7 @@ def filter_module(params, issue_filter, method, prefix=""):
     if method == "GET":
         modules = [item for item in params.get("module").split(",") if item != "null"]
         if "None" in modules:
-            issue_filter[f"{prefix}issue_module__module_id__isnull"] = True
+            return filter_no_live_link(issue_filter, prefix, "ModuleIssue")
         modules = filter_valid_uuids(modules)
         if len(modules) and "" not in modules:
             issue_filter[f"{prefix}issue_module__module_id__in"] = modules

@@ -107,3 +107,8 @@ class TestAnalyticsRestrictedGuest:
         }
         assert counts(guest, workspace.slug, project) == expected
         assert counts(create_user, workspace.slug, project) == expected
+
+    def test_none_filter_is_combined_with_the_rule(self, workspace, project, guest, create_user):
+        url = f"/api/workspaces/{workspace.slug}/default-analytics/?assignees=None"
+        assert client_for(guest).get(url).data["total_issues"] == 1
+        assert client_for(create_user).get(url).data["total_issues"] == 2
