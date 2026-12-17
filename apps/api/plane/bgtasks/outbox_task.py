@@ -56,6 +56,22 @@ def _resolve_task(task_name: str):
     raise KeyError(f"Unknown Celery task: {task_name}")
 
 
+def _get_target_time_limits(task_name: str) -> dict:
+    """Propagate target Celery task hard/soft time limits to the worker request."""
+    options = {}
+    try:
+        target_task = _resolve_task(task_name)
+        time_limit = getattr(target_task, "time_limit", None)
+        soft_time_limit = getattr(target_task, "soft_time_limit", None)
+        if isinstance(time_limit, (int, float)):
+            options["time_limit"] = time_limit
+        if isinstance(soft_time_limit, (int, float)):
+            options["soft_time_limit"] = soft_time_limit
+    except Exception:
+        pass
+    return options
+
+
 def enqueue_outbox_task(task, *args, **kwargs):
     """Persist a Celery task in TaskOutbox inside the current DB transaction and
     attempt immediate broker publish on transaction commit.
@@ -93,6 +109,10 @@ def dispatch_outbox_entry(entry_id: str | uuid.UUID) -> bool:
     Returns True when published, or False if the broker is unreachable (leaving
     ``dispatched_at=None`` in PostgreSQL so the periodic sweeper replays it).
     """
+    task_name = TaskOutbox.objects.filter(pk=entry_id).values_list("task_name", flat=True).first()
+    if task_name is None:
+        return False
+
     now = timezone.now()
     updated = (
         TaskOutbox.objects.filter(pk=entry_id)
@@ -106,7 +126,8 @@ def dispatch_outbox_entry(entry_id: str | uuid.UUID) -> bool:
         if isinstance(run_outbox_task.delay, Mock):
             run_outbox_task.delay(str(entry_id))
         else:
-            run_outbox_task.apply_async(args=[str(entry_id)], retry=False)
+            publish_options = _get_target_time_limits(task_name)
+            run_outbox_task.apply_async(args=[str(entry_id)], retry=False, **publish_options)
         return True
     except Exception as exc:
         TaskOutbox.objects.filter(pk=entry_id, dispatched_at=now).update(
@@ -117,9 +138,15 @@ def dispatch_outbox_entry(entry_id: str | uuid.UUID) -> bool:
         return False
 
 
-@shared_task(acks_late=True)
+@shared_task(acks_late=True, time_limit=OUTBOX_LEASE_SECONDS)
 def run_outbox_task(entry_id: str) -> bool:
-    """Execute a persisted TaskOutbox entry idempotently and delete it on success."""
+    """Execute a persisted TaskOutbox entry idempotently and delete it on success.
+
+    All terminal updates/deletes are fenced by ``locked_until=lease_until`` so a
+    slow worker whose lease expired cannot clobber a newer worker's claim.
+    Targets defining ``_outbox_runner`` atomically consume their claim inside
+    their database write and child-outbox transaction.
+    """
     now = timezone.now()
     lease_until = now + timedelta(seconds=OUTBOX_LEASE_SECONDS)
     claimed = (
@@ -130,20 +157,33 @@ def run_outbox_task(entry_id: str) -> bool:
     if not claimed:
         return False
 
-    entry = TaskOutbox.objects.filter(pk=entry_id).first()
+    entry = TaskOutbox.objects.filter(pk=entry_id, locked_until=lease_until).first()
     if entry is None:
+        return False
+
+    consumed_in_target = False
+
+    def consume_claim() -> bool:
+        nonlocal consumed_in_target
+        deleted, _ = TaskOutbox.objects.filter(pk=entry_id, locked_until=lease_until).delete()
+        if deleted:
+            consumed_in_target = True
+            return True
         return False
 
     try:
         target_task = _resolve_task(entry.task_name)
         task_args = list(entry.task_args or [])
         task_kwargs = dict(entry.task_kwargs or {})
-        if hasattr(target_task, "run"):
+        outbox_runner = getattr(target_task, "_outbox_runner", None)
+        if callable(outbox_runner):
+            outbox_runner(*task_args, _outbox_consume=consume_claim, **task_kwargs)
+        elif hasattr(target_task, "run"):
             target_task.run(*task_args, **task_kwargs)
         else:
             target_task(*task_args, **task_kwargs)
     except Exception as exc:
-        TaskOutbox.objects.filter(pk=entry_id).update(
+        TaskOutbox.objects.filter(pk=entry_id, locked_until=lease_until).update(
             locked_until=None,
             dispatched_at=None,
             last_error=str(exc)[:1000],
@@ -151,8 +191,11 @@ def run_outbox_task(entry_id: str) -> bool:
         log_exception(exc)
         raise
 
-    TaskOutbox.objects.filter(pk=entry_id).delete()
-    return True
+    if consumed_in_target:
+        return True
+
+    deleted, _ = TaskOutbox.objects.filter(pk=entry_id, locked_until=lease_until).delete()
+    return bool(deleted)
 
 
 @shared_task

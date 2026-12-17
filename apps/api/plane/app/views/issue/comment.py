@@ -145,6 +145,7 @@ class IssueCommentViewSet(BaseViewSet):
                     actor_id=request.user.id,
                     slug=slug,
                     origin=base_host(request=request, is_app=True),
+                    workspace_id=str(project.workspace_id),
                 )
             return Response(response_data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -187,6 +188,7 @@ class IssueCommentViewSet(BaseViewSet):
                     actor_id=request.user.id,
                     slug=slug,
                     origin=base_host(request=request, is_app=True),
+                    workspace_id=str(issue_comment.workspace_id),
                 )
             return Response(response_data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

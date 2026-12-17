@@ -586,6 +586,7 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
                     actor_id=request.user.id,
                     slug=slug,
                     origin=base_host(request=request, is_app=True),
+                    workspace_id=str(project.workspace_id),
                 )
             return Response(response_data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -752,6 +753,7 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                             actor_id=request.user.id,
                             slug=slug,
                             origin=base_host(request=request, is_app=True),
+                            workspace_id=str(project.workspace_id),
                         )
                     return Response(response_data, status=status.HTTP_200_OK)
                 return Response(
@@ -803,6 +805,7 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                             actor_id=request.user.id,
                             slug=slug,
                             origin=base_host(request=request, is_app=True),
+                            workspace_id=str(project.workspace_id),
                         )
                     return Response(response_data, status=status.HTTP_201_CREATED)
                 return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -895,6 +898,7 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                     actor_id=request.user.id,
                     slug=slug,
                     origin=base_host(request=request, is_app=True),
+                    workspace_id=str(project.workspace_id),
                 )
             return Response(response_data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -1642,6 +1646,7 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
                     actor_id=request.user.id,
                     slug=slug,
                     origin=base_host(request=request, is_app=True),
+                    workspace_id=str(issue_comment.workspace_id),
                 )
 
             serializer = IssueCommentSerializer(issue_comment)
@@ -1808,6 +1813,7 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
                     actor_id=request.user.id,
                     slug=slug,
                     origin=base_host(request=request, is_app=True),
+                    workspace_id=str(issue_comment.workspace_id),
                 )
 
                 issue_comment = IssueComment.objects.get(pk=serializer.instance.id)

@@ -416,6 +416,7 @@ CELERY_IMPORTS = (
     "plane.bgtasks.deletion_task",
     "plane.bgtasks.issue_activities_task",
     "plane.bgtasks.logger_task",
+    "plane.bgtasks.notification_task",
     "plane.bgtasks.outbox_task",
     "plane.bgtasks.storage_metadata_task",
     "plane.bgtasks.webhook_task",

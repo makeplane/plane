@@ -445,6 +445,7 @@ class IssueViewSet(BaseViewSet):
                     actor_id=request.user.id,
                     slug=slug,
                     origin=base_host(request=request, is_app=True),
+                    workspace_id=str(project.workspace_id),
                 )
                 # updated issue description version
                 enqueue_outbox_task(
@@ -717,6 +718,7 @@ class IssueViewSet(BaseViewSet):
                         actor_id=request.user.id,
                         slug=slug,
                         origin=base_host(request=request, is_app=True),
+                        workspace_id=str(issue.workspace_id),
                     )
                     # updated issue description version
                     enqueue_outbox_task(

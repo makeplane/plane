@@ -8,6 +8,7 @@ import socket
 
 # Third party imports
 from celery import shared_task
+from django.utils import timezone
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse, urljoin
@@ -268,11 +269,11 @@ CRAWL_TIME_LIMIT_SECONDS = 30
 def crawl_work_item_link_title(id: str, url: str) -> None:
     meta_data = crawl_work_item_link_title_and_favicon(url)
 
-    try:
-        issue_link = IssueLink.objects.get(id=id)
-    except IssueLink.DoesNotExist:
+    # Condition the metadata write on the link still pointing to the crawled URL,
+    # so an older outbox replay cannot overwrite metadata for a newer URL update.
+    updated = IssueLink.objects.filter(id=id, url=url).update(
+        metadata=meta_data,
+        updated_at=timezone.now(),
+    )
+    if not updated and not IssueLink.objects.filter(id=id).exists():
         logger.warning(f"IssueLink not found for the id {id} and the url {url}")
-        return
-
-    issue_link.metadata = meta_data
-    issue_link.save()
