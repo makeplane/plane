@@ -162,6 +162,18 @@ validate_domain_name() {
     return 1
 }
 
+# Honor operator-supplied CORS_ALLOWED_ORIGINS. Overwriting it with DOMAIN_NAME on
+# every boot made extra frontend origins, and an explicitly empty override, a
+# no-op. An unset variable takes the hostname defaults; an empty one is kept as
+# the operator's override, so it has to be written even when empty.
+set_cors_allowed_origins(){
+    if [ -z "${CORS_ALLOWED_ORIGINS+x}" ]; then
+        update_env_value "CORS_ALLOWED_ORIGINS" "http://$DOMAIN_NAME,https://$DOMAIN_NAME"
+    else
+        update_env_value "CORS_ALLOWED_ORIGINS" "$CORS_ALLOWED_ORIGINS" allow-empty
+    fi
+}
+
 update_env_file(){
     echo "Updating environment file..."
     # check if DOMAIN_NAME is valid IP address
@@ -182,15 +194,7 @@ update_env_file(){
         update_env_value "SITE_ADDRESS" ":80"
     fi
     update_env_value "WEB_URL" "$app_protocol://$DOMAIN_NAME"
-    # Honor operator-supplied CORS_ALLOWED_ORIGINS. Overwriting with DOMAIN_NAME
-    # on every boot made extra frontend origins (and an empty override) a no-op.
-    # An unset variable takes the hostname defaults; an explicitly empty one is
-    # kept as the operator's override, so it has to be written even when empty.
-    if [ -z "${CORS_ALLOWED_ORIGINS+x}" ]; then
-        update_env_value "CORS_ALLOWED_ORIGINS" "http://$DOMAIN_NAME,https://$DOMAIN_NAME"
-    else
-        update_env_value "CORS_ALLOWED_ORIGINS" "$CORS_ALLOWED_ORIGINS" allow-empty
-    fi
+    set_cors_allowed_origins
 
     # update database url
     update_env_value "DATABASE_URL" "$DATABASE_URL"
@@ -241,4 +245,6 @@ main(){
     /usr/local/bin/supervisord -c /etc/supervisor/conf.d/supervisor.conf
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi
