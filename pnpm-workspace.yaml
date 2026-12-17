@@ -178,7 +178,8 @@ catalog:
   "uuid": "14.0.0"
   # No patched 8.0.x for CVE-2026-112942 / GHSA-587h-7wmj-h5pm (bundled launch-editor
   # command injection); fixed lines are 8.1.6, 8.2.4 and 8.3.3.
-  "vite": "8.2.4"
+  # CVE-2026-140097 (critical) fixed in 8.2.6 (8.2.5 is not on npm) and 8.3.7.
+  "vite": "8.2.6"
   "vite-tsconfig-paths": "^5.1.4"
   "vitest": "^4.1.12"
   "winston": "^3.17.0"
