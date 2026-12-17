@@ -660,3 +660,41 @@ jobs:
             ${{ github.workspace }}/deployments/cli/community/docker-compose.yml
             ${{ github.workspace }}/deployments/cli/community/variables.env
             ${{ github.workspace }}/deployments/swarm/community/swarm.sh
+
+  # Asks makeplane/helm-charts to promote preview to master for a final release: it moves plane-ce to the
+  # release and bumps every chart that changed (RELEASING.md in that repo). The release is already out,
+  # so a failure here only means the charts wait; run Promote charts there by hand.
+  promote_charts:
+    if: >-
+      ${{ github.repository == 'makeplane/plane'
+          && needs.branch_build_setup.outputs.build_type == 'Release'
+          && needs.branch_build_setup.outputs.build_prerelease != 'true' }}
+    name: Promote the helm-charts for this release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    needs: [branch_build_setup, publish_release]
+    permissions:
+      contents: read
+    steps:
+      - name: Ask helm-charts to promote
+        env:
+          GH_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+          REPO: makeplane/helm-charts
+          RELEASE: ${{ needs.branch_build_setup.outputs.release_version }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::notice::$RELEASE is not a final release; no chart promotion."
+            exit 0
+          fi
+          # Until helm-charts has moved to the release train it has no preview branch.
+          if ! gh api "repos/$REPO/branches/preview" --silent 2> /dev/null; then
+            echo "::notice::$REPO has no preview branch yet; no chart promotion."
+            exit 0
+          fi
+          if ! jq -n --arg r "$RELEASE" '{event_type: "promote-charts", client_payload: {source: "plane-ce", release: $r}}' \
+            | gh api "repos/$REPO/dispatches" --input -; then
+            echo "::error::Could not ask $REPO to promote plane-ce $RELEASE (ACCESS_TOKEN needs write access there). Run Promote charts in $REPO by hand."
+            exit 1
+          fi
+          echo "Asked $REPO to promote plane-ce $RELEASE: https://github.com/$REPO/actions/workflows/promote.yml" >> "$GITHUB_STEP_SUMMARY"
