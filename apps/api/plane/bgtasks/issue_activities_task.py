@@ -596,19 +596,25 @@ def create_issue_activity(
     issue_activities,
     epoch,
 ):
-    issue = Issue.objects.get(pk=issue_id)
-    issue_activity = IssueActivity.objects.create(
+    issue = Issue.all_objects.get(pk=issue_id)
+    if not IssueActivity.objects.filter(
         issue_id=issue_id,
         project_id=project_id,
-        workspace_id=workspace_id,
-        comment="created the issue",
         verb="created",
-        actor_id=actor_id,
-        epoch=epoch,
-    )
-    issue_activity.created_at = issue.created_at
-    issue_activity.actor_id = issue.created_by_id
-    issue_activity.save(update_fields=["created_at", "actor_id"])
+        field__isnull=True,
+    ).exists():
+        created_activity = IssueActivity.objects.create(
+            issue_id=issue_id,
+            project_id=project_id,
+            workspace_id=workspace_id,
+            comment="created the issue",
+            verb="created",
+            actor_id=actor_id,
+            epoch=epoch,
+        )
+        created_activity.created_at = issue.created_at
+        created_activity.actor_id = issue.created_by_id
+        created_activity.save(update_fields=["created_at", "actor_id"])
     requested_data = json.loads(requested_data) if requested_data is not None else None
     if requested_data.get("assignee_ids") is not None:
         track_assignees(
@@ -1578,7 +1584,7 @@ def issue_activity(
                 ri = redis_instance()
                 # set the request origin in redis
                 ri.set(str(issue_id), origin, ex=600)
-            issue = Issue.objects.filter(pk=issue_id, project_id=project_id).first()
+            issue = Issue.all_objects.filter(pk=issue_id, project_id=project_id).first()
             if issue:
                 try:
                     issue.updated_at = timezone.now()
