@@ -114,6 +114,15 @@ export const coreRoutes: RouteConfigEntry[] = [
           ),
         ]),
 
+        // Portfolios (BIH)
+        layout("./(all)/[workspaceSlug]/(projects)/portfolios/layout.tsx", [
+          route(":workspaceSlug/portfolios", "./(all)/[workspaceSlug]/(projects)/portfolios/page.tsx"),
+          route(
+            ":workspaceSlug/portfolios/:portfolioId",
+            "./(all)/[workspaceSlug]/(projects)/portfolios/[portfolioId]/page.tsx"
+          ),
+        ]),
+
         // Archived Projects
         layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/archives/layout.tsx", [
           route(
