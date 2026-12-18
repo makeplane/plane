@@ -901,7 +901,8 @@
     "operators": {
       "is": "eşittir",
       "is_any_of": "şunlardan biri",
-      "between": "arasında"
+      "between": "arasında",
+      "contains": "içerir"
     },
     "properties": {
       "subscriber": "Abone"

@@ -901,7 +901,8 @@
     "operators": {
       "is": "дорівнює",
       "is_any_of": "будь-яке з",
-      "between": "між"
+      "between": "між",
+      "contains": "містить"
     },
     "properties": {
       "subscriber": "Підписник"

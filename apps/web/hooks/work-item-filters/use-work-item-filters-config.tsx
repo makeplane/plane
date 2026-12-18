@@ -17,6 +17,7 @@ import {
   ProjectsOutline,
   StartDateOutline,
   StateOutline,
+  TextOutline,
   UserOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -51,6 +52,7 @@ import {
   getStateGroupFilterConfig,
   getSubscriberFilterConfig,
   getTargetDateFilterConfig,
+  getTitleFilterConfig,
   getUpdatedAtFilterConfig,
   isLoaderReady,
 } from "@plane/utils";
@@ -89,6 +91,10 @@ export type TWorkItemFiltersConfig = {
   members: IUserLite[];
 };
 
+/**
+ * Build work-item filter configs with enablement based on allowed properties and entity data.
+ * Return both ordered configs and a property lookup alongside their initialization state.
+ */
 export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps): TWorkItemFiltersConfig => {
   const { allowedFilters, cycleIds, labelIds, memberIds, moduleIds, projectId, projectIds, stateIds, workspaceSlug } =
     props;
@@ -142,6 +148,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
 
   // translated filter labels; plain strings, so the configs below only rebuild when the language changes
   const filterLabels = {
+    name: t("common.title"),
     state_group: t("common.state_group"),
     state_id: t("common.state"),
     label_id: t("common.label"),
@@ -166,6 +173,17 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
    * @returns True if the filter is enabled, false otherwise.
    */
   const isFilterEnabled = useCallback((key: TWorkItemFilterProperty) => filtersToShow.has(key), [filtersToShow]);
+
+  const titleFilterConfig = useMemo(
+    () =>
+      getTitleFilterConfig<TWorkItemFilterProperty>("name")({
+        label: filterLabels.name,
+        isEnabled: isFilterEnabled("name"),
+        filterIcon: TextOutline,
+        ...operatorConfigs,
+      }),
+    [isFilterEnabled, operatorConfigs, filterLabels.name]
+  );
 
   // state group filter config
   const stateGroupFilterConfig = useMemo(
@@ -400,6 +418,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
   return {
     areAllConfigsInitialized,
     configs: [
+      titleFilterConfig,
       stateFilterConfig,
       stateGroupFilterConfig,
       assigneeFilterConfig,
@@ -417,6 +436,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       subscriberFilterConfig,
     ],
     configMap: {
+      name: titleFilterConfig,
       project_id: projectFilterConfig,
       state_group: stateGroupFilterConfig,
       state_id: stateFilterConfig,
