@@ -424,6 +424,9 @@ class CycleViewSet(BaseViewSet):
                 origin=base_host(request=request, is_app=True),
             )
 
+            # As in retrieve: the progress snapshot covers every work item
+            if is_restricted_guest(request.user.id, project_id, slug):
+                cycle["progress_snapshot"] = {}
             return Response(cycle, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 

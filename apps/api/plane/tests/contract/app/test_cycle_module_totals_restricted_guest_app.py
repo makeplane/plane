@@ -241,6 +241,8 @@ class TestCycleModuleTotalsRestrictedGuest:
         module = client.get(f"{project_url}/modules/{setup.module.id}/").data
 
         assert (cycle["total_issues"], cycle["sub_issues"], cycle["progress_snapshot"]) == (1, 0, {})
+        updated = client.patch(f"{project_url}/cycles/{setup.cycle.id}/", {"name": "Sprint 2"}, format="json")
+        assert (updated.status_code, updated.data["total_issues"], updated.data["progress_snapshot"]) == (200, 1, {})
         assert (module["total_issues"], module["sub_issues"]) == (1, 0)
         assert distribution(module["distribution"]) == ([], ["Notes"], 1)
         assert distribution(module["estimate_distribution"]) == ([], ["Notes"], 1.0)
