@@ -219,11 +219,11 @@ class XLSXFormatter(BaseFormatter):
             headers = [self._prettify_header(key) for key in fieldnames]
         else:
             headers = fieldnames
-        append_sanitized_xlsx_row(ws, headers)
+        append_sanitized_xlsx_row(ws, headers, 1)
 
         # Write data rows
-        for row in data:
-            append_sanitized_xlsx_row(ws, [self._format_value(row.get(key, "")) for key in fieldnames])
+        for row_index, row in enumerate(data, start=2):
+            append_sanitized_xlsx_row(ws, [self._format_value(row.get(key, "")) for key in fieldnames], row_index)
 
         output = BytesIO()
         wb.save(output)

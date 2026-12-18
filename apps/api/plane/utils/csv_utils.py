@@ -42,8 +42,14 @@ def sanitize_csv_row(row):
 _XLSX_CELL_CHAR_LIMIT = 32767
 
 
-def append_sanitized_xlsx_row(worksheet, row):
+def append_sanitized_xlsx_row(worksheet, row, row_index):
     """Append a sanitized row to an XLSX worksheet.
+
+    row_index is the 1-based index the appended row will occupy. The
+    caller tracks it because reading it back from the worksheet means
+    worksheet.max_row, which scans every stored cell; doing that for
+    each row needing repair would make a large export quadratic when
+    many rows need it.
 
     Prefixing a value that is already at the cell character limit would
     push it over and lose its final character to truncation. Those cells
@@ -60,9 +66,7 @@ def append_sanitized_xlsx_row(worksheet, row):
     # over-limit strings when they are assigned to a cell. Comparing each
     # original with its sanitized form tells whether a prefix was actually
     # added, so a long value that already starts with an apostrophe keeps
-    # it. Rows with nothing to repair return here, without touching
-    # worksheet.max_row, which scans every stored cell and would make
-    # writing a large export quadratic.
+    # it. Rows with nothing to repair return here.
     repairs = [
         (index, original)
         for index, (original, sanitized) in enumerate(zip(row, sanitized_row))
@@ -72,7 +76,6 @@ def append_sanitized_xlsx_row(worksheet, row):
     ]
     if not repairs:
         return
-    row_index = worksheet.max_row
     for index, original in repairs:
         cell = worksheet.cell(row=row_index, column=index + 1)
         cell.value = original[:_XLSX_CELL_CHAR_LIMIT]

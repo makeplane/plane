@@ -174,8 +174,8 @@ class XLSXFormatter(BaseFormatter):
         """Create XLSX file content from row data."""
         wb = Workbook()
         sh = wb.active
-        for row in data:
-            append_sanitized_xlsx_row(sh, row)
+        for row_index, row in enumerate(data, start=1):
+            append_sanitized_xlsx_row(sh, row, row_index)
         out = io.BytesIO()
         wb.save(out)
         out.seek(0)

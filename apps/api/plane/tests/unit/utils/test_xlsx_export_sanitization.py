@@ -5,8 +5,9 @@
 from io import BytesIO
 
 import pytest
-from openpyxl import load_workbook
+from openpyxl import Workbook, load_workbook
 
+from plane.utils.csv_utils import append_sanitized_xlsx_row
 from plane.utils.exporters.formatters import XLSXFormatter as SchemaXLSXFormatter
 from plane.utils.porters.formatters import XLSXFormatter as PorterXLSXFormatter
 
@@ -162,6 +163,45 @@ class TestXLSXCellLengthLimit:
         content = PorterXLSXFormatter().encode([{"name": value}])
         cell = _load_cells(content).cell(row=2, column=1)
         assert cell.value == value[:32767]
+
+    def test_many_at_limit_rows_are_each_kept_intact(self):
+        # Every row needs the repair, so each one has to land on its own
+        # row rather than piling onto whichever row a scan would find.
+        values = [" =" + "a" * 32764 + str(i) for i in range(5)]
+        assert all(len(value) == 32767 for value in values)
+        content = PorterXLSXFormatter().encode([{"name": value} for value in values])
+        ws = _load_cells(content)
+        for offset, value in enumerate(values):
+            cell = ws.cell(row=offset + 2, column=1)
+            assert cell.value == value
+            assert cell.data_type != "f"
+            assert cell.quotePrefix
+
+    def test_repairing_many_rows_does_not_read_max_row(self):
+        # max_row scans every stored cell, so reading it once per
+        # repaired row makes an export full of at-limit values
+        # quadratic. The caller passes the row index instead.
+        worksheet = Workbook().active
+
+        class WorksheetWithoutMaxRow:
+            def append(self, row):
+                worksheet.append(row)
+
+            def cell(self, row, column):
+                return worksheet.cell(row=row, column=column)
+
+            @property
+            def max_row(self):
+                raise AssertionError("max_row must not be read while appending rows")
+
+        guarded = WorksheetWithoutMaxRow()
+        values = [" =" + "a" * 32764 + str(i) for i in range(5)]
+        for row_index, value in enumerate(values, start=1):
+            append_sanitized_xlsx_row(guarded, [value], row_index)
+        for row_index, value in enumerate(values, start=1):
+            cell = worksheet.cell(row=row_index, column=1)
+            assert cell.value == value
+            assert cell.quotePrefix
 
     def test_original_apostrophe_before_trigger_is_kept(self):
         # Sanitization adds nothing here, so the apostrophe is the user's
