@@ -1,0 +1,68 @@
+{
+  "attachmentComponent": {
+    "uploader": {
+      "drag_and_drop": "Släpp filer här eller klicka för att ladda upp"
+    },
+    "errors": {
+      "file_too_large": {
+        "title": "Filen är för stor.",
+        "description": "Maximal storlek per fil är {maxFileSize} MB"
+      },
+      "unsupported_file_type": {
+        "title": "Filtypen stöds inte.",
+        "description": "Se format som stöds"
+      },
+      "default": {
+        "title": "Uppladdningen misslyckades.",
+        "description": "Något gick fel. Försök igen."
+      }
+    },
+    "upgrade": {
+      "description": "Uppgradera din plan för att visa den här bilagan."
+    },
+    "aria": {
+      "click_to_upload": "Klicka för att ladda upp bilaga"
+    }
+  },
+  "externalEmbedComponent": {
+    "block_menu": {
+      "convert_to_embed": "Omvandla till inbäddning",
+      "convert_to_link": "Omvandla till länk",
+      "convert_to_richcard": "Omvandla till förhandsvisningskort"
+    },
+    "placeholder": {
+      "insert_embed": "Infoga valfri inbäddningslänk här, t.ex. YouTube-video, Figma-design osv.",
+      "link": "Ange eller klistra in en länk"
+    },
+    "input_modal": {
+      "embed": "Bädda in",
+      "works_with_links": "Fungerar med YouTube, Figma, Google Docs med flera"
+    },
+    "error": {
+      "not_valid_link": "Ange en giltig URL."
+    }
+  },
+  "ai_block": {
+    "content": {
+      "placeholder": "Beskriv innehållet i det här blocket",
+      "generated_here": "Ditt AI-innehåll genereras här"
+    },
+    "block_types": {
+      "placeholder": "Välj blocktyp",
+      "summarize_page": "Sammanfatta sida",
+      "custom_prompt": "Anpassad prompt"
+    },
+    "actions": {
+      "discard": "Förkasta",
+      "generate": "Generera",
+      "generating": "Genererar",
+      "rewriting": "Skriver om",
+      "rewrite": "Skriv om",
+      "use_this": "Använd detta",
+      "refine": "Förfina"
+    }
+  },
+  "formatting_toolbar": {
+    "label": "Formatering"
+  }
+}

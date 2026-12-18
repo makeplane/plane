@@ -47,7 +47,7 @@ For each term: the source, the required rendering per script group, and **forbid
 
 ### Plane brand & features
 
-| Source term                        | Latin locales (fr, es, it, de, pt-BR, pl, cs, sk, ro, tr-TR, vi-VN, id) | ja (katakana-default) | ko (Hangul-default) | zh-CN / zh-TW                                 | ru                | ua                | bg                | **Forbidden** (never produce)                                                     |
+| Source term                        | Latin locales (fr, es, it, de, sv, pt-BR, pl, cs, sk, ro, tr-TR, vi-VN, id) | ja (katakana-default) | ko (Hangul-default) | zh-CN / zh-TW                                 | ru                | ua                | bg                | **Forbidden** (never produce)                                                     |
 | ---------------------------------- | ----------------------------------------------------------------------- | --------------------- | ------------------- | --------------------------------------------- | ----------------- | ----------------- | ----------------- | --------------------------------------------------------------------------------- |
 | **Plane**                          | Plane                                                                   | Plane                 | Plane               | Plane                                         | Plane             | Plane             | Plane             | 飛行機, 飞机, 비행기, Самолёт, Літак, Avion, Avião, Aereo, Flugzeug               |
 | **Plane AI** (formerly PI Chat)    | Plane AI                                                                | Plane AI              | Plane AI            | Plane AI                                      | Plane AI          | Plane AI          | Plane AI          | Чат ИИ, AI 聊天, AIチャット, AI 채팅, Chat IA, AI Çet, PI Chat (legacy)           |
@@ -66,16 +66,16 @@ These are common nouns. **Translate them into the target language** using the ca
 
 Use the table verbatim — never coin new variants; never leave the Latin form in the locale value.
 
-| Source      | zh-CN | zh-TW | ja         | ko     | ru       | ua       | bg       | de     | fr      | es      | it     | pt-BR   | pl     | cs      | sk      | ro      | tr-TR    | vi-VN  | id      |
-| ----------- | ----- | ----- | ---------- | ------ | -------- | -------- | -------- | ------ | ------- | ------- | ------ | ------- | ------ | ------- | ------- | ------- | -------- | ------ | ------- |
-| **Cycle**   | 周期  | 週期  | サイクル   | 사이클 | Цикл     | Цикл     | Цикъл    | Zyklus | Cycle   | Ciclo   | Ciclo  | Ciclo   | Cykl   | Cyklus  | Cyklus  | Ciclu   | Döngü    | Chu kỳ | Siklus  |
-| **Cycles**  | 周期  | 週期  | サイクル   | 사이클 | Циклы    | Цикли    | Цикли    | Zyklen | Cycles  | Ciclos  | Cicli  | Ciclos  | Cykle  | Cykly   | Cykly   | Cicluri | Döngüler | Chu kỳ | Siklus  |
-| **Module**  | 模块  | 模組  | モジュール | 모듈   | Модуль   | Модуль   | Модул    | Modul  | Module  | Módulo  | Modulo | Módulo  | Moduł  | Modul   | Modul   | Modul   | Modül    | Mô-đun | Modul   |
-| **Modules** | 模块  | 模組  | モジュール | 모듈   | Модули   | Модулі   | Модули   | Module | Modules | Módulos | Moduli | Módulos | Moduły | Moduly  | Moduly  | Module  | Modüller | Mô-đun | Modul   |
-| **Epic**    | 史诗  | 史詩  | エピック   | 에픽   | Эпик     | Епік     | Епик     | Epic   | Epic    | Epic    | Epic   | Epic    | Epik   | Epik    | Epik    | Epic    | Epik     | Epic   | Epik    |
-| **Epics**   | 史诗  | 史詩  | エピック   | 에픽   | Эпики    | Епіки    | Епици    | Epics  | Epics   | Epics   | Epics  | Epics   | Epiki  | Epiky   | Epiky   | Epice   | Epikler  | Epic   | Epik    |
-| **Page**    | 页面  | 頁面  | ページ     | 페이지 | Страница | Сторінка | Страница | Seite  | Page    | Página  | Pagina | Página  | Strona | Stránka | Stránka | Pagină  | Sayfa    | Trang  | Halaman |
-| **Pages**   | 页面  | 頁面  | ページ     | 페이지 | Страницы | Сторінки | Страници | Seiten | Pages   | Páginas | Pagine | Páginas | Strony | Stránky | Stránky | Pagini  | Sayfalar | Trang  | Halaman |
+| Source      | zh-CN | zh-TW | ja         | ko     | ru       | ua       | bg       | de     | sv      | fr      | es      | it     | pt-BR   | pl     | cs      | sk      | ro      | tr-TR    | vi-VN  | id      |
+| ----------- | ----- | ----- | ---------- | ------ | -------- | -------- | -------- | ------ | ------- | ------- | ------- | ------ | ------- | ------ | ------- | ------- | ------- | -------- | ------ | ------- |
+| **Cycle**   | 周期  | 週期  | サイクル   | 사이클 | Цикл     | Цикл     | Цикъл    | Zyklus | Cykel   | Cycle   | Ciclo   | Ciclo  | Ciclo   | Cykl   | Cyklus  | Cyklus  | Ciclu   | Döngü    | Chu kỳ | Siklus  |
+| **Cycles**  | 周期  | 週期  | サイクル   | 사이클 | Циклы    | Цикли    | Цикли    | Zyklen | Cykler  | Cycles  | Ciclos  | Cicli  | Ciclos  | Cykle  | Cykly   | Cykly   | Cicluri | Döngüler | Chu kỳ | Siklus  |
+| **Module**  | 模块  | 模組  | モジュール | 모듈   | Модуль   | Модуль   | Модул    | Modul  | Modul   | Module  | Módulo  | Modulo | Módulo  | Moduł  | Modul   | Modul   | Modul   | Modül    | Mô-đun | Modul   |
+| **Modules** | 模块  | 模組  | モジュール | 모듈   | Модули   | Модулі   | Модули   | Module | Moduler | Modules | Módulos | Moduli | Módulos | Moduły | Moduly  | Moduly  | Module  | Modüller | Mô-đun | Modul   |
+| **Epic**    | 史诗  | 史詩  | エピック   | 에픽   | Эпик     | Епік     | Епик     | Epic   | Epic    | Epic    | Epic    | Epic   | Epic    | Epik   | Epik    | Epik    | Epic    | Epik     | Epic   | Epik    |
+| **Epics**   | 史诗  | 史詩  | エピック   | 에픽   | Эпики    | Епіки    | Епици    | Epics  | Epics   | Epics   | Epics   | Epics  | Epics   | Epiki  | Epiky   | Epiky   | Epice   | Epikler  | Epic   | Epik    |
+| **Page**    | 页面  | 頁面  | ページ     | 페이지 | Страница | Сторінка | Страница | Seite  | Sida    | Page    | Página  | Pagina | Página  | Strona | Stránka | Stránka | Pagină  | Sayfa    | Trang  | Halaman |
+| **Pages**   | 页面  | 頁面  | ページ     | 페이지 | Страницы | Сторінки | Страници | Seiten | Sidor   | Pages   | Páginas | Pagine | Páginas | Strony | Stránky | Stránky | Pagini  | Sayfalar | Trang  | Halaman |
 
 Notes:
 
@@ -140,7 +140,9 @@ Apply by target-language script, not by locale list. Adding a new Latin-script l
 
 ### Latin-script locales
 
-Currently includes fr, es, it, de, nl, pt-BR, pl, cs, sk, ro, tr-TR, vi-VN, id — and any future locale that uses the Latin alphabet (hu, sv, da, nb, fi, hr, bg-using-Latin variants, etc.). `nl` is not yet in the glossary tables above; follow the Latin-script rules and add its column when you next touch it.
+Currently includes fr, es, it, de, nl, sv, pt-BR, pl, cs, sk, ro, tr-TR, vi-VN, id — and any future locale that uses the Latin alphabet (hu, da, nb, fi, hr, bg-using-Latin variants, etc.). `nl` is not yet in the glossary tables above; follow the Latin-script rules and add its column when you next touch it.
+
+Swedish (`sv`) note: keep Plane brand marks (`Plane`, `Plane AI`, `Power K`, `PQL`, `Intake`, `Sticky` / `Stickies`, `Pro`, `Business`, `Enterprise`) and third-party names verbatim in Latin and **never attach Swedish genitive `-s`** (use prepositions or hyphenated compounds like `Plane-projekt`, `GitHub-arkiv`). Forbidden substitutions include `Flygplan` for Plane, `Anteckningslapp`/`Klisterlapp` for Sticky, and `Intag`/`Inkorg` for Intake (whereas `Inbox` translates to `Inkorg`). Use informal `du`, imperative verbs on buttons, sentence case, and closed Swedish compounds (`arbetsyta`, `arbetsuppgift`).
 
 **Translate Plane feature nouns** (Cycle, Cycles, Module, Modules, Epic, Epics, Page, Pages) using the per-locale form from the glossary above. **Keep Latin** for Plane brand marks (Plane, Plane AI, Power K, PQL, Active Cycles, Sticky, Stickies, Intake), plan tier names (Pro, Business, Enterprise), and third-party brands (GitHub, Slack, etc.).
 
@@ -257,7 +259,7 @@ Below are the required keywords for locales currently in the repo. When adding a
 
 | Locale                                                            | Required keywords                                                                     | Example mapping                                                               |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| en, es, de, nl, bg, ka-ge, tr-TR, vi-VN, id, ja, ko, zh-CN, zh-TW | `one, other` (single-form locales may use `other` alone, but **always emit `other`**) | 1 → one; 2+ → other                                                           |
+| en, es, de, nl, sv, bg, ka-ge, tr-TR, vi-VN, id, ja, ko, zh-CN, zh-TW | `one, other` (single-form locales may use `other` alone, but **always emit `other`**) | 1 → one; 2+ → other                                                           |
 | fr                                                                | `one, many, other`                                                                    | 0, 1 → one; 1 000 000 → many; else other                                      |
 | it                                                                | `one, many, other`                                                                    | 1 → one; 1 000 000 → many; else other                                         |
 | pt-BR                                                             | `one, many, other`                                                                    | 0, 1 → one; 1 000 000 → many; else other                                      |
@@ -334,6 +336,7 @@ Table below covers locales currently in the repo; add a row when you add a local
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **fr**                 | Narrow NBSP (U+202F, fallback U+00A0) **before** `:`, `;`, `?`, `!`, `%`, `»` and **after** `«`. Primary quotes `«  »` (with NBSPs), nested `"…"`.                                               |
 | **de**                 | Primary quotes `„…"` (low-high); **no** NBSP before punctuation. Avoid imperatives in system strings; prefer infinitive constructions ("Werkelement erstellen", not "Erstelle ein Werkelement"). |
+| **sv**                 | Straight quotes `"…"` or `”…”`. No space before punctuation. Close Swedish compounds (`arbetsyta`, `API-nyckel`). Never attach genitive `-s` to brand names (`Plane`, `GitHub`, `Sticky`).      |
 | **es**                 | Inverted `¿…?` and `¡…!` at the start of questions/exclamations. Primary quotes `«…»` or `"…"`.                                                                                                  |
 | **it**                 | Primary quotes `«…»` or `"…"`.                                                                                                                                                                   |
 | **pt-BR**              | Straight quotes `"…"`.                                                                                                                                                                           |
@@ -358,6 +361,7 @@ Formality defaults for locales currently in the repo. Add a row for each new loc
 | es      | **usted** + **ustedes**                                                      | Neutral Spanish — no "vosotros", no "tú"                             |
 | it      | **Lei** (formal third-person)                                                | B2B/enterprise convention                                            |
 | de      | **Sie**                                                                      | Use infinitive constructions for system messages                     |
+| sv      | **du** (informal)                                                            | Standard in Swedish SaaS/product UI per Microsoft Swedish Style Guide (never formal Ni); imperative buttons, sentence case. |
 | pt-BR   | **você**                                                                     | Semi-formal default; never "tu"                                      |
 | pl      | **Pan/Pani** + 3rd-person, or impersonal                                     | Never "ty"                                                           |
 | cs / sk | **Vy** (formal, 3rd-person plural)                                           | Never "ty"                                                           |
@@ -390,6 +394,7 @@ Design strings knowing translations will grow. Typical expansion vs. English for
 | Locale       | Expansion                                                                           | Implication                                     |
 | ------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------- |
 | de           | +10–35%, single words up to +180%                                                   | Reserve generous space on buttons, tabs, labels |
+| sv           | +10–25% (compound nouns can run long)                                               | Watch narrow buttons, tabs, and table headers   |
 | fr           | +15–25%                                                                             |                                                 |
 | es           | +15–30%                                                                             |                                                 |
 | it           | +10–25%                                                                             |                                                 |
@@ -599,6 +604,7 @@ When you add a language whose script, plural rules, punctuation, or register def
 7. **Commit this file in the same PR** that introduces the locale. The skill must stay ahead of the codebase — empty per-locale rows guarantee inconsistent translations in future PRs.
 
 Bulgarian references: [Unicode CLDR plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html#bg) and [Microsoft Bulgarian style guide](https://aka.ms/bulgarian-styleguide).
+Swedish references: [Unicode CLDR plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html#sv) and [Microsoft Swedish style guide](https://learn.microsoft.com/en-us/globalization/localization/styleguides).
 
 Canonical references to consult:
 

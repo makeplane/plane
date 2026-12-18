@@ -1,0 +1,77 @@
+{
+  "home": {
+    "empty": {
+      "quickstart_guide": "Din snabbstartsguide",
+      "not_right_now": "Inte just nu",
+      "create_project": {
+        "title": "Skapa ett projekt",
+        "description": "Det mesta börjar med ett projekt i Plane.",
+        "cta": "Kom igång"
+      },
+      "invite_team": {
+        "title": "Bjud in ditt team",
+        "description": "Bygg, leverera och hantera tillsammans med kollegor.",
+        "cta": "Bjud in dem"
+      },
+      "configure_workspace": {
+        "title": "Konfigurera din arbetsyta.",
+        "description": "Slå på eller av funktioner och anpassa mer därtill.",
+        "cta": "Konfigurera arbetsytan"
+      },
+      "personalize_account": {
+        "title": "Gör Plane till ditt eget.",
+        "description": "Välj bild, färger och mer.",
+        "cta": "Anpassa nu"
+      },
+      "widgets": {
+        "title": "Det är tomt utan widgetar – slå på dem",
+        "description": "Det ser ut som att alla dina widgetar är avstängda. Aktivera dem\nnu för en bättre upplevelse!",
+        "primary_button": {
+          "text": "Hantera widgetar"
+        }
+      }
+    },
+    "quick_links": {
+      "empty": "Spara länkar till sådant i arbetet som du vill ha nära till hands.",
+      "add": "Lägg till snabblänk",
+      "title": "Snabblänk",
+      "title_plural": "Snabblänkar"
+    },
+    "recents": {
+      "title": "Senaste",
+      "empty": {
+        "project": "Dina senaste projekt visas här så snart du har besökt ett.",
+        "page": "Dina senaste sidor visas här så snart du har besökt en.",
+        "issue": "Dina senaste arbetsuppgifter visas här så snart du har besökt en.",
+        "default": "Du har inget under Senaste än."
+      },
+      "filters": {
+        "all": "Alla",
+        "projects": "Projekt",
+        "pages": "Sidor",
+        "issues": "Arbetsuppgifter"
+      }
+    },
+    "new_at_plane": {
+      "title": "Nytt i Plane"
+    },
+    "quick_tutorial": {
+      "title": "Snabbguide"
+    },
+    "widget": {
+      "reordered_successfully": "Widgeten har ändrat ordning.",
+      "reordering_failed": "Ett fel uppstod när ordningen på widgeten skulle ändras."
+    },
+    "manage_widgets": "Hantera widgetar",
+    "title": "Start",
+    "star_us_on_github": "Ge oss en stjärna på GitHub",
+    "business_trial_banner": {
+      "title": "Din 14-dagars provperiod för planen Business är igång!",
+      "description": "Utforska alla Business-funktioner. När du är redo väljer du att prenumerera. Du debiteras inte automatiskt.",
+      "trial_ends_today": "Provperioden slutar idag",
+      "trial_ends_in_days": "Provperioden slutar om {days, plural, one {# dag} other {# dagar}}",
+      "start_subscription": "Starta prenumeration",
+      "explore_business_features": "Utforska Business-funktioner"
+    }
+  }
+}

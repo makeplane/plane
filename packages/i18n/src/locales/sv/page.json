@@ -1,0 +1,128 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "Disposition",
+        "empty_state": {
+          "title": "Rubriker saknas",
+          "description": "Lägg till några rubriker på den här sidan för att se dem här."
+        }
+      },
+      "info": {
+        "label": "Info",
+        "document_info": {
+          "words": "Ord",
+          "characters": "Tecken",
+          "paragraphs": "Stycken",
+          "read_time": "Lästid"
+        },
+        "actors_info": {
+          "edited_by": "Redigerad av",
+          "created_by": "Skapad av"
+        },
+        "version_history": {
+          "label": "Versionshistorik",
+          "current_version": "Aktuell version",
+          "highlight_changes": "Markera ändringar"
+        }
+      },
+      "version_history": {
+        "view_only": "Endast visning",
+        "loading_details": "Läser in versionsdetaljer",
+        "load_error_description": "Det gick inte att läsa in versionen. Försök igen.",
+        "list_error_description": "Det gick inte att läsa in versionshistoriken.",
+        "try_again": "Försök igen",
+        "restoring": "Återställer",
+        "restore_success": "Sidversionen har återställts.",
+        "restore_failed": "Det gick inte att återställa sidversionen."
+      },
+      "assets": {
+        "label": "Filer",
+        "download_button": "Ladda ner",
+        "empty_state": {
+          "title": "Bilder saknas",
+          "description": "Lägg till bilder för att se dem här."
+        }
+      },
+      "comments": {
+        "label": "Kommentarer",
+        "empty_state": {
+          "title": "Inga kommentarer",
+          "description": "Lägg till kommentarer för att se dem här."
+        }
+      }
+    },
+    "toasts": {
+      "errors": {
+        "wrong_name": "Namnet på Sticky kan inte vara längre än 100 tecken.",
+        "already_exists": "Det finns redan en Sticky utan beskrivning"
+      },
+      "created": {
+        "title": "Sticky skapad",
+        "message": "Sticky har skapats"
+      },
+      "not_created": {
+        "title": "Sticky kunde inte skapas",
+        "message": "Det gick inte att skapa Sticky"
+      },
+      "updated": {
+        "title": "Sticky uppdaterad",
+        "message": "Sticky har uppdaterats"
+      },
+      "not_updated": {
+        "title": "Sticky kunde inte uppdateras",
+        "message": "Det gick inte att uppdatera Sticky"
+      },
+      "removed": {
+        "title": "Sticky borttagen",
+        "message": "Sticky har tagits bort"
+      },
+      "not_removed": {
+        "title": "Sticky kunde inte tas bort",
+        "message": "Det gick inte att ta bort Sticky"
+      }
+    },
+    "open_button": "Öppna navigeringspanel",
+    "close_button": "Stäng navigeringspanel",
+    "outline_floating_button": "Öppna disposition"
+  },
+  "page_actions": {
+    "move_page": {
+      "submit_button": {
+        "default": "Flytta",
+        "loading": "Flyttar"
+      },
+      "cannot_move_to_teamspace": "Privata och delade sidor kan inte flyttas till en teamyta.",
+      "placeholders": {
+        "workspace_to_all": "Sök efter projekt och teamytor",
+        "workspace_to_project": "Sök efter projekt",
+        "project_to_all": "Sök efter projekt och teamytor",
+        "project_to_project": "Sök efter projekt",
+        "project_to_all_with_wiki": "Sök efter wikisamlingar, projekt och teamytor",
+        "project_to_project_with_wiki": "Sök efter wikisamlingar och projekt"
+      },
+      "toasts": {
+        "success": {
+          "title": "Klart",
+          "message": "Sidan har flyttats."
+        },
+        "error": {
+          "title": "Fel",
+          "message": "Det gick inte att flytta sidan. Försök igen senare."
+        },
+        "collection_error": {
+          "title": "Flyttad till wiki",
+          "message": "Sidan flyttades till wikin, men kunde inte läggas till i den valda samlingen. Den ligger kvar under Allmänt."
+        }
+      }
+    },
+    "remove_from_collection": {
+      "label": "Ta bort från samling",
+      "success_message": "Sidan har tagits bort från samlingen.",
+      "error_message": "Det gick inte att ta bort sidan från samlingen. Försök igen."
+    }
+  },
+  "page_content_limit_banner": {
+    "message": "Innehållsgränsen har nåtts och realtidssynkronisering är avstängd. Skapa en ny sida eller använd undersidor för att fortsätta synkronisera."
+  }
+}

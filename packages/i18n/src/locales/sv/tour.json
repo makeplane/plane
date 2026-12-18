@@ -1,0 +1,195 @@
+{
+  "product_tour": {
+    "workitems": {
+      "step_zero": {
+        "title": "Välkommen till din arbetsyta",
+        "description": "För att hjälpa dig komma igång har vi skapat ett demoprojekt åt dig. Låt oss lägga till din första arbetsuppgift."
+      },
+      "step_one": {
+        "title": "Klicka på ”+ Lägg till arbetsuppgift”",
+        "description": "Börja genom att klicka på knappen ”+ Ny arbetsuppgift”. Du kan skapa uppgifter, buggar eller en anpassad typ som passar dina behov."
+      },
+      "step_two": {
+        "title": "Filtrera dina arbetsuppgifter",
+        "description": "Använd filter för att snabbt begränsa listan. Du kan filtrera efter status, prioritet eller teammedlemmar."
+      },
+      "step_three": {
+        "title": "Visa, gruppera och sortera arbetsuppgifter efter behov.",
+        "description": "Se nödvändiga egenskaper och gruppera eller sortera arbetsuppgifter efter dina behov."
+      },
+      "step_four": {
+        "title": "Visualisera precis som du vill",
+        "description": "Välj vilka egenskaper du vill se i listan. Du kan även gruppera och sortera arbetsuppgifter på ditt eget sätt."
+      }
+    },
+    "cycle": {
+      "step_zero": {
+        "title": "Gör framsteg med cykler",
+        "description": "Tryck på Q för att skapa en cykel. Namnge den och ange datum – endast en cykel per projekt."
+      },
+      "step_one": {
+        "title": "Skapa en ny cykel",
+        "description": "Tryck på Q för att skapa en cykel. Namnge den och ange datum – endast en cykel per projekt."
+      },
+      "step_two": {
+        "title": "Klicka på ”+”",
+        "description": "Börja genom att klicka på knappen ”+”. Lägg till nya eller befintliga arbetsuppgifter direkt från cykelsidan."
+      },
+      "step_three": {
+        "title": "Cykelsammanfattning",
+        "description": "Följ cykelns förlopp, teamets produktivitet och prioriteringar – och undersök om något halkar efter."
+      },
+      "step_four": {
+        "title": "Överför arbetsuppgifter",
+        "description": "Efter slutdatumet slutförs en cykel automatiskt. Flytta oavslutat arbete till en annan cykel."
+      }
+    },
+    "module": {
+      "step_zero": {
+        "title": "Dela upp ditt projekt i moduler",
+        "description": "Moduler är mindre, fokuserade projekt som hjälper användare att gruppera och organisera arbetsuppgifter inom bestämda tidsramar."
+      },
+      "step_one": {
+        "title": "Skapa modul",
+        "description": "Moduler är mindre, fokuserade projekt som hjälper användare att gruppera och organisera arbetsuppgifter inom bestämda tidsramar."
+      },
+      "step_two": {
+        "title": "Klicka på ”+”",
+        "description": "Börja genom att klicka på knappen ”+”. Lägg till nya eller befintliga arbetsuppgifter direkt från modulsidan."
+      },
+      "step_three": {
+        "title": "Modulstatusar",
+        "description": "Moduler använder dessa statusar för att hjälpa användare att planera och tydligt följa förlopp och fas."
+      },
+      "step_four": {
+        "title": "Modulförlopp",
+        "description": "Modulförloppet spåras via slutförda arbetsuppgifter, med analys för att följa resultaten."
+      }
+    },
+    "page": {
+      "step_zero": {
+        "title": "Dokumentera med AI-drivna sidor",
+        "description": "Sidor i Plane låter dig samla, organisera och samarbeta kring projektinformation – helt utan externa verktyg."
+      },
+      "step_one": {
+        "title": "Gör sidan offentlig eller privat",
+        "description": "Sidor kan ställas in som offentliga, synliga för alla i din arbetsyta, eller privata, endast åtkomliga för dig."
+      },
+      "step_two": {
+        "title": "Använd /-kommandot",
+        "description": "Använd / på en sida för att lägga till innehåll från 16 blocktyper, inklusive listor, bilder, tabeller och inbäddningar."
+      },
+      "step_three": {
+        "title": "Sidåtgärder",
+        "description": "När din sida har skapats kan du klicka på menyn ••• uppe till höger för att utföra följande åtgärder."
+      },
+      "step_four": {
+        "title": "Innehållsförteckning",
+        "description": "Få en överblick över din sida genom att klicka på panelikonen för att se alla rubriker."
+      },
+      "step_five": {
+        "title": "Versionshistorik",
+        "description": "Sidor spårar alla ändringar med versionshistorik, så att du kan återställa tidigare versioner vid behov."
+      }
+    },
+    "intake": {
+      "step_zero": {
+        "title": "Effektivisera förfrågningar med Intake",
+        "description": "En funktion exklusiv för Plane som låter gäster skapa arbetsuppgifter för buggar, förfrågningar eller ärenden."
+      },
+      "step_one": {
+        "title": "Öppna och stängda Intake-förfrågningar",
+        "description": "Väntande förfrågningar ligger kvar under fliken Öppna och flyttas till Stängda när de har hanterats av en administratör eller medlem."
+      },
+      "step_two": {
+        "title": "Godkänn eller avvisa en väntande förfrågan",
+        "description": "Godkänn för att redigera och flytta arbetsuppgiften till ditt projekt, eller avvisa den för att markera den som Avbruten."
+      },
+      "step_three": {
+        "title": "Skjut upp till senare",
+        "description": "En arbetsuppgift kan skjutas upp för att granskas vid ett senare tillfälle. Den flyttas då längst ner i din lista över öppna förfrågningar."
+      }
+    },
+    "mcp_connectors": {
+      "step_zero": {
+        "title": "Sluta hoppa mellan flikar. Koppla ihop dina verktyg.",
+        "description": "Koppla ihop GitHub och Slack för att följa pull requests och sammanfatta chattar direkt i Plane AI."
+      }
+    },
+    "navigation": {
+      "modal": {
+        "title": "Navigation i ny tappning",
+        "sub_title": "Din arbetsyta är nu enklare att utforska med en smartare, förenklad navigation.",
+        "highlight_1": "Effektivare vänsterpanel för snabbare överblick",
+        "highlight_2": "Förbättrad global sökning för att hoppa direkt till vad som helst",
+        "highlight_3": "Smartare kategorigruppering för tydlighet och fokus",
+        "footer": "Vill du ha en snabb rundtur?"
+      },
+      "step_zero": {
+        "title": "Hitta allt direkt",
+        "description": "Använd den universella sökningen för att hoppa till uppgifter, projekt, sidor och personer – utan att tappa arbetsflödet."
+      },
+      "step_one": {
+        "title": "Ha koll på alla uppdateringar",
+        "description": "Din inkorg samlar alla omnämnanden, godkännanden och aktiviteter på ett ställe så att du aldrig missar viktigt arbete."
+      },
+      "step_two": {
+        "title": "Anpassa din navigation",
+        "description": "Anpassa vad du ser och hur du navigerar under Inställningar."
+      }
+    },
+    "actions": {
+      "close": "Stäng",
+      "next": "Nästa",
+      "back": "Tillbaka",
+      "done": "Klar",
+      "take_a_tour": "Gå en rundtur",
+      "get_started": "Kom igång",
+      "got_it": "Uppfattat"
+    },
+    "seed_data": {
+      "title": "Här är ditt demoprojekt",
+      "description": "Med projekt kan du hantera team, uppgifter och allt du behöver för att få saker gjorda i din arbetsyta."
+    }
+  },
+  "get_started": {
+    "title": "Hej {name}, välkommen ombord!",
+    "description": "Här finns allt du behöver för att komma igång med Plane.",
+    "checklist_section": {
+      "title": "Kom igång",
+      "description": "Påbörja din konfiguration och se dina idéer ta form snabbare.",
+      "checklist_items": {
+        "item_1": {
+          "title": "Skapa ett projekt"
+        },
+        "item_2": {
+          "title": "Skapa en arbetsuppgift"
+        },
+        "item_3": {
+          "title": "Bjud in teammedlemmar"
+        },
+        "item_4": {
+          "title": "Skapa en sida"
+        },
+        "item_5": {
+          "title": "Testa chatten i Plane AI"
+        },
+        "item_6": {
+          "title": "Koppla integrationer"
+        }
+      }
+    },
+    "team_section": {
+      "title": "Bjud in ditt team",
+      "description": "Bjud in kollegor och börja bygga tillsammans."
+    },
+    "integrations_section": {
+      "title": "Förstärk din arbetsyta",
+      "more_integrations": "Bläddra bland fler integrationer"
+    },
+    "switch_to_plane_section": {
+      "title": "Upptäck varför team byter till Plane",
+      "description": "Jämför Plane med verktygen du använder i dag och se skillnaden."
+    }
+  }
+}

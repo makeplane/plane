@@ -1,0 +1,418 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "Skapad",
+      "updated_at": "Uppdaterad",
+      "name": "Namn"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "Lägg till cykel",
+    "more_details": "Mer information",
+    "cycle": "Cykel",
+    "update_cycle": "Uppdatera cykel",
+    "create_cycle": "Skapa cykel",
+    "no_matching_cycles": "Inga matchande cykler",
+    "remove_filters_to_see_all_cycles": "Ta bort filtren för att visa alla cykler",
+    "remove_search_criteria_to_see_all_cycles": "Ta bort sökkriterierna för att visa alla cykler",
+    "only_completed_cycles_can_be_archived": "Endast slutförda cykler kan arkiveras",
+    "start_date": "Startdatum",
+    "end_date": "Slutdatum",
+    "in_your_timezone": "I din tidszon",
+    "transfer_work_items": "Överför {count, plural, one {# arbetsuppgift} other {# arbetsuppgifter}}",
+    "transfer": {
+      "no_cycles_available": "Det finns inga andra cykler att överföra arbetsuppgifter till."
+    },
+    "date_range": "Datumintervall",
+    "add_date": "Lägg till datum",
+    "active_cycle": {
+      "label": "Aktiv cykel",
+      "progress": "Förlopp",
+      "chart": "Burndown-diagram",
+      "priority_issue": "Prioriterade arbetsuppgifter",
+      "assignees": "Tilldelade",
+      "issue_burndown": "Burndown för arbetsuppgifter",
+      "ideal": "Idealt",
+      "current": "Aktuellt",
+      "labels": "Etiketter",
+      "trailing": "Efter tidsplan",
+      "leading": "Före tidsplan"
+    },
+    "upcoming_cycle": {
+      "label": "Kommande cykel"
+    },
+    "completed_cycle": {
+      "label": "Slutförd cykel"
+    },
+    "status": {
+      "days_left": "Dagar kvar",
+      "completed": "Slutförd",
+      "yet_to_start": "Inte påbörjad",
+      "in_progress": "Pågår",
+      "draft": "Utkast"
+    },
+    "action": {
+      "restore": {
+        "title": "Återställ cykel",
+        "success": {
+          "title": "Cykel återställd",
+          "description": "Cykeln har återställts."
+        },
+        "failed": {
+          "title": "Återställning av cykel misslyckades",
+          "description": "Det gick inte att återställa cykeln. Försök igen."
+        }
+      },
+      "favorite": {
+        "loading": "Lägger till cykel i favoriter",
+        "success": {
+          "description": "Cykeln har lagts till i favoriter.",
+          "title": "Klart"
+        },
+        "failed": {
+          "description": "Det gick inte att lägga till cykeln i favoriter. Försök igen.",
+          "title": "Fel"
+        }
+      },
+      "unfavorite": {
+        "loading": "Tar bort cykel från favoriter",
+        "success": {
+          "description": "Cykeln har tagits bort från favoriter.",
+          "title": "Klart"
+        },
+        "failed": {
+          "description": "Det gick inte att ta bort cykeln från favoriter. Försök igen.",
+          "title": "Fel"
+        }
+      },
+      "update": {
+        "loading": "Uppdaterar cykel",
+        "success": {
+          "description": "Cykeln har uppdaterats.",
+          "title": "Klart"
+        },
+        "failed": {
+          "description": "Det gick inte att uppdatera cykeln. Försök igen.",
+          "title": "Fel"
+        },
+        "error": {
+          "already_exists": "Du har redan en cykel på de angivna datumen. Om du vill skapa ett cykelutkast kan du ta bort båda datumen."
+        }
+      }
+    },
+    "empty_state": {
+      "general": {
+        "title": "Gruppera och tidsbegränsa ditt arbete i cykler.",
+        "description": "Dela upp arbetet i tidsbegränsade perioder, arbeta baklänges från projektets deadline för att sätta datum och gör konkreta framsteg som team.",
+        "primary_button": {
+          "text": "Skapa din första cykel",
+          "comic": {
+            "title": "Cykler är återkommande tidsramar.",
+            "description": "En sprint, en iteration eller något annat begrepp du använder för vecko- eller tvåveckorsuppföljning av arbete är en cykel."
+          }
+        }
+      },
+      "no_issues": {
+        "title": "Inga arbetsuppgifter tillagda i cykeln",
+        "description": "Lägg till eller skapa arbetsuppgifter som du vill tidsbegränsa och leverera inom den här cykeln",
+        "primary_button": {
+          "text": "Skapa ny arbetsuppgift"
+        },
+        "secondary_button": {
+          "text": "Lägg till befintlig arbetsuppgift"
+        }
+      },
+      "completed_no_issues": {
+        "title": "Inga arbetsuppgifter i cykeln",
+        "description": "Inga arbetsuppgifter i cykeln. Arbetsuppgifterna är antingen överförda eller dolda. Uppdatera dina visningsegenskaper för att visa eventuella dolda arbetsuppgifter."
+      },
+      "active": {
+        "title": "Ingen aktiv cykel",
+        "description": "En aktiv cykel omfattar en period där dagens datum ingår. Här ser du förlopp och detaljer för den aktiva cykeln."
+      },
+      "archived": {
+        "title": "Inga arkiverade cykler ännu",
+        "description": "Arkivera slutförda cykler för att hålla ordning i projektet. Du hittar dem här när de har arkiverats."
+      }
+    }
+  },
+  "project_views": {
+    "empty_state": {
+      "general": {
+        "title": "Spara filtrerade vyer för ditt projekt. Skapa så många du behöver",
+        "description": "Vyer är sparade filter som du använder ofta eller vill komma åt enkelt. Alla dina kollegor i projektet kan se allas vyer och välja den som passar dem bäst.",
+        "primary_button": {
+          "text": "Skapa din första vy",
+          "comic": {
+            "title": "Vyer bygger på arbetsuppgifternas egenskaper.",
+            "description": "Du kan skapa en vy härifrån med så många egenskaper som filter som du vill."
+          }
+        },
+        "filter": {
+          "title": "Inga matchande vyer",
+          "description": "Inga vyer matchar sökkriterierna.\n Skapa en ny vy i stället."
+        }
+      },
+      "no_archived_issues": {
+        "title": "Inga arkiverade arbetsuppgifter ännu",
+        "description": "Du kan arkivera slutförda eller avbrutna arbetsuppgifter manuellt eller via automatisering. Du hittar dem här när de har arkiverats.",
+        "primary_button": {
+          "text": "Ställ in automatisering"
+        }
+      },
+      "issues_empty_filter": {
+        "title": "Inga arbetsuppgifter hittades som matchar de tillämpade filtren",
+        "secondary_button": {
+          "text": "Rensa alla filter"
+        }
+      },
+      "public": {
+        "title": "Inga offentliga sidor ännu",
+        "description": "Här ser du sidor som delas med alla i ditt projekt.",
+        "primary_button": {
+          "text": "Skapa din första sida"
+        }
+      },
+      "archived": {
+        "title": "Inga arkiverade sidor ännu",
+        "description": "Arkivera sidor som inte är aktuella just nu. Kom åt dem här när du behöver."
+      },
+      "shared": {
+        "title": "Inga delade sidor ännu",
+        "description": "Sidor som andra har delat med dig visas här."
+      }
+    },
+    "delete_view": {
+      "title": "Vill du verkligen ta bort den här vyn?",
+      "content": "Om du bekräftar tas alla sorterings-, filter- och visningsalternativ samt layouten du har valt för den här vyn bort permanent och kan inte återställas."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "no_issues": {
+        "title": "Skapa en arbetsuppgift och tilldela den till någon, eller till dig själv",
+        "description": "Tänk på arbetsuppgifter som uppdrag, uppgifter, arbete eller JTBD (Jobs to Be Done), som vi gillar att kalla det. En arbetsuppgift och dess underuppgifter är vanligtvis tidsbundna åtgärder som tilldelas medlemmar i ditt team. Ditt team skapar, tilldelar och slutför arbetsuppgifter för att föra projektet mot sitt mål.",
+        "primary_button": {
+          "text": "Skapa din första arbetsuppgift",
+          "comic": {
+            "title": "Arbetsuppgifter är byggstenarna i Plane.",
+            "description": "Gör om gränssnittet i Plane, profilera om företaget eller lansera det nya bränsleinsprutningssystemet är exempel på arbetsuppgifter som sannolikt har underuppgifter."
+          }
+        }
+      },
+      "no_archived_issues": {
+        "title": "Inga arkiverade arbetsuppgifter ännu",
+        "description": "Du kan arkivera slutförda eller avbrutna arbetsuppgifter manuellt eller via automatisering. Du hittar dem här när de har arkiverats.",
+        "primary_button": {
+          "text": "Ställ in automatisering"
+        }
+      },
+      "issues_empty_filter": {
+        "title": "Inga arbetsuppgifter hittades som matchar de tillämpade filtren",
+        "secondary_button": {
+          "text": "Rensa alla filter"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "Lägg till modul",
+    "update_module": "Uppdatera modul",
+    "create_module": "Skapa modul",
+    "archive_module": "Arkivera modul",
+    "restore_module": "Återställ modul",
+    "delete_module": "Ta bort modul",
+    "empty_state": {
+      "general": {
+        "title": "Koppla projektets milstolpar till moduler och följ samlat arbete enkelt.",
+        "description": "En grupp arbetsuppgifter som hör till en logisk, hierarkisk överordnad del bildar en modul. Tänk på moduler som ett sätt att följa arbete utifrån projektets milstolpar. De har egna tidsperioder, slutdatum och analys som visar hur nära eller långt ifrån en milstolpe du är.",
+        "primary_button": {
+          "text": "Bygg din första modul",
+          "comic": {
+            "title": "Moduler hjälper till att gruppera arbete hierarkiskt.",
+            "description": "En kundvagnsmodul, en chassimodul och en lagermodul är bra exempel på den här grupperingen."
+          }
+        }
+      },
+      "no_issues": {
+        "title": "Inga arbetsuppgifter i modulen",
+        "description": "Skapa eller lägg till arbetsuppgifter som du vill genomföra som en del av den här modulen",
+        "primary_button": {
+          "text": "Skapa nya arbetsuppgifter"
+        },
+        "secondary_button": {
+          "text": "Lägg till en befintlig arbetsuppgift"
+        }
+      },
+      "archived": {
+        "title": "Inga arkiverade moduler ännu",
+        "description": "Arkivera slutförda eller avbrutna moduler för att hålla ordning i projektet. Du hittar dem här när de har arkiverats."
+      },
+      "sidebar": {
+        "in_active": "Den här modulen är inte aktiv ännu.",
+        "invalid_date": "Ogiltigt datum. Ange ett giltigt datum."
+      }
+    },
+    "quick_actions": {
+      "archive_module": "Arkivera modul",
+      "archive_module_description": "Endast slutförda eller avbrutna\nmoduler kan arkiveras.",
+      "delete_module": "Ta bort modul"
+    },
+    "toast": {
+      "copy": {
+        "success": "Modullänken har kopierats till urklipp"
+      },
+      "delete": {
+        "success": "Modulen har tagits bort",
+        "error": "Det gick inte att ta bort modulen"
+      }
+    }
+  },
+  "project_page": {
+    "empty_state": {
+      "general": {
+        "title": "Skriv en anteckning, ett dokument eller en hel kunskapsbas. Ta hjälp av Galileo, AI-assistenten i Plane, för att komma igång",
+        "description": "Sidor är platsen där tankar tar form i Plane. För mötesanteckningar, formatera dem enkelt, bädda in arbetsuppgifter, bygg upp dem med ett bibliotek av komponenter och håll allt samlat i ditt projekts sammanhang. För att snabbt komma framåt med vilket dokument som helst kan du anropa Galileo, AI i Plane, med ett kortkommando eller ett knapptryck.",
+        "primary_button": {
+          "text": "Skapa din första sida"
+        }
+      },
+      "private": {
+        "title": "Inga privata sidor ännu",
+        "description": "Samla dina privata anteckningar här. När du är redo att dela är teamet bara ett klick bort.",
+        "primary_button": {
+          "text": "Skapa din första sida"
+        }
+      },
+      "public": {
+        "title": "Inga offentliga sidor ännu",
+        "description": "Här ser du sidor som delas med alla i ditt projekt.",
+        "primary_button": {
+          "text": "Skapa din första sida"
+        }
+      },
+      "archived": {
+        "title": "Inga arkiverade sidor ännu",
+        "description": "Arkivera sidor som inte är aktuella just nu. Kom åt dem här när du behöver."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "Intake är inte aktiverat för projektet.",
+        "description": "Intake hjälper dig att hantera inkommande förfrågningar till ditt projekt och lägga till dem som arbetsuppgifter i ditt arbetsflöde. Aktivera Intake i projektinställningarna för att hantera förfrågningar.",
+        "primary_button": {
+          "text": "Hantera funktioner"
+        }
+      },
+      "cycle": {
+        "title": "Cykler är inte aktiverat för det här projektet.",
+        "description": "Dela upp arbetet i tidsbegränsade perioder, arbeta baklänges från projektets deadline för att sätta datum och gör konkreta framsteg som team. Aktivera cykelfunktionen för projektet för att börja använda den.",
+        "primary_button": {
+          "text": "Hantera funktioner"
+        }
+      },
+      "module": {
+        "title": "Moduler är inte aktiverat för projektet.",
+        "description": "Moduler är byggstenarna i ditt projekt. Aktivera moduler i projektinställningarna för att börja använda dem.",
+        "primary_button": {
+          "text": "Hantera funktioner"
+        }
+      },
+      "page": {
+        "title": "Sidor är inte aktiverat för projektet.",
+        "description": "Sidor är byggstenarna i ditt projekt. Aktivera sidor i projektinställningarna för att börja använda dem.",
+        "primary_button": {
+          "text": "Hantera funktioner"
+        }
+      },
+      "view": {
+        "title": "Vyer är inte aktiverat för projektet.",
+        "description": "Vyer är byggstenarna i ditt projekt. Aktivera vyer i projektinställningarna för att börja använda dem.",
+        "primary_button": {
+          "text": "Hantera funktioner"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "Backlog",
+      "planned": "Planerad",
+      "in_progress": "Pågår",
+      "paused": "Pausad",
+      "completed": "Slutförd",
+      "cancelled": "Avbruten"
+    },
+    "layout": {
+      "list": "Listlayout",
+      "board": "Gallerilayout",
+      "timeline": "Tidslinjelayout"
+    },
+    "order_by": {
+      "name": "Namn",
+      "progress": "Förlopp",
+      "issues": "Antal arbetsuppgifter",
+      "due_date": "Förfallodatum",
+      "created_at": "Skapandedatum",
+      "manual": "Manuell"
+    }
+  },
+  "project_members": {
+    "full_name": "Fullständigt namn",
+    "display_name": "Visningsnamn",
+    "email": "E-post",
+    "joining_date": "Anslutningsdatum",
+    "role": "Roll"
+  },
+  "project": {
+    "members_import": {
+      "title": "Importera medlemmar från CSV",
+      "description": "Ladda upp en CSV-fil med kolumnerna: Email och Role (5=Gäst, 15=Medlem, 20=Admin). Användare måste redan vara medlemmar i arbetsytan.",
+      "download_sample": "Ladda ner exempel-CSV",
+      "dropzone": {
+        "active": "Släpp CSV-filen här",
+        "inactive": "Dra och släpp eller klicka för att ladda upp",
+        "file_type": "Endast .csv-filer stöds"
+      },
+      "buttons": {
+        "cancel": "Avbryt",
+        "import": "Importera",
+        "try_again": "Försök igen",
+        "close": "Stäng",
+        "done": "Klar"
+      },
+      "progress": {
+        "uploading": "Laddar upp...",
+        "importing": "Importerar..."
+      },
+      "summary": {
+        "title": {
+          "complete": "Importen är klar"
+        },
+        "message": {
+          "success": "{count} {plural, select, s {medlemmar} other {medlem}} importerades till projektet.",
+          "no_imports": "Inga nya medlemmar importerades från CSV-filen."
+        },
+        "stats": {
+          "added": "Tillagda",
+          "reactivated": "Återaktiverade",
+          "already_members": "Redan medlemmar",
+          "skipped": "Överhoppade"
+        },
+        "download_errors": "Ladda ner detaljer om överhoppade"
+      },
+      "toast": {
+        "invalid_file": {
+          "title": "Ogiltig fil",
+          "message": "Endast CSV-filer stöds."
+        },
+        "import_failed": {
+          "title": "Importen misslyckades",
+          "message": "Något gick fel."
+        }
+      }
+    }
+  }
+}
