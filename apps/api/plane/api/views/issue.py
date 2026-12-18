@@ -65,6 +65,7 @@ from plane.app.permissions import (
     ProjectEntityPermission,
     ProjectLitePermission,
     ProjectMemberPermission,
+    is_restricted_guest,
     visible_issue_q,
 )
 from plane.bgtasks.issue_activities_task import issue_activity
@@ -196,20 +197,6 @@ def is_project_or_workspace_admin(user_id, project_id, slug):
             workspace__slug=slug, member_id=user_id, role=ROLE.ADMIN.value, is_active=True
         ).exists()
     )
-
-
-def is_restricted_guest(user_id, project_id, slug):
-    """A "restricted guest" holds the GUEST role on a project that has not
-    enabled `guest_view_all_features`, and may only see work items they
-    created (mirrors `IssueViewSet.list`/`.retrieve` in app/views/issue)."""
-    return ProjectMember.objects.filter(
-        workspace__slug=slug,
-        project_id=project_id,
-        member_id=user_id,
-        is_active=True,
-        role=ROLE.GUEST.value,
-        project__guest_view_all_features=False,
-    ).exists()
 
 
 def guest_cannot_view_issue(user_id, issue, slug):
