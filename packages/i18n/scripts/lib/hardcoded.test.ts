@@ -146,6 +146,64 @@ test("scanSource does not honour i18n-ignore without a reason", () => {
   );
 });
 
+test("scanSource follows variables to the strings they hold", () => {
+  const src = [
+    "function save() {",
+    '  const message = cond ? error.error : "Failed to update default language";',
+    '  setToast({ type: TOAST_TYPE.ERROR, title: t("error"), message });',
+    "}",
+    "function Badge() {",
+    '  let label = "";',
+    '  if (archived) label = "Archived";',
+    "  return <span>{label}</span>;",
+    "}",
+    "function Menu() {",
+    '  const name = "Open menu";',
+    "  return <button title={name}>{name}</button>;",
+    "}",
+    "function Loop() {",
+    '  let a = "First value";',
+    "  let b = a;",
+    "  a = b;",
+    "  return <p>{a}</p>;",
+    "}",
+  ].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [2, "Failed to update default language"],
+      [7, "Archived"],
+      [11, "Open menu"],
+      [15, "First value"],
+    ]
+  );
+});
+
+test("scanSource reports followed strings in source order", () => {
+  const src = ["const a = <b>{late}</b>;", "const c = <i>Second one</i>;", 'const late = "Third one";'].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [2, "Second one"],
+      [3, "Third one"],
+    ]
+  );
+});
+
+test("scanSource does not follow parameters, unshown or shadowed variables, or ignored declarations", () => {
+  const src = [
+    "const Heading = ({ title }) => <h1>{title}</h1>;",
+    'const reason = "Not found";',
+    "console.error(reason);",
+    "const Reason = ({ reason }) => <p>{reason}</p>;",
+    "// i18n-ignore: product name",
+    'const product = "Plane Cloud";',
+    'const other = "Argus"; // i18n-ignore: product name',
+    "const a = <b title={other}>{product}</b>;",
+  ].join("\n");
+  assert.deepEqual(scanSource("x.tsx", src), []);
+});
+
 test("findNewHits reports only strings missing from the base, ignoring moves", () => {
   const base = [hit(1, "Save"), hit(2, "Cancel"), hit(3, "Cancel")];
   const current = [hit(1, "Cancel"), hit(5, "Save"), hit(6, "Cancel"), hit(7, "Cancel"), hit(9, "Delete page")];

@@ -110,6 +110,33 @@ function isHtmlContentAttr(attr: ts.JsxAttribute, sf: ts.SourceFile): boolean {
   return attr.name.getText(sf) === "content" && ts.isIdentifier(tag) && /^[a-z]/.test(tag.text);
 }
 
+/** Checker over this one file, used only to look up which declaration a name refers to. */
+function createFileChecker(sf: ts.SourceFile): ts.TypeChecker {
+  const options: ts.CompilerOptions = { noLib: true, noResolve: true, types: [] };
+  const host: ts.CompilerHost = {
+    ...ts.createCompilerHost(options),
+    getSourceFile: (name) => (name === sf.fileName ? sf : undefined),
+  };
+  return ts.createProgram([sf.fileName], options, host).getTypeChecker();
+}
+
+/** Every plain `name = value` assignment in the file. */
+function collectAssignments(sf: ts.SourceFile): { name: ts.Identifier; value: ts.Expression }[] {
+  const found: { name: ts.Identifier; value: ts.Expression }[] = [];
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+      ts.isIdentifier(node.left)
+    ) {
+      found.push({ name: node.left, value: node.right });
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return found;
+}
+
 /** Find hardcoded user-facing strings in one source file. */
 export function scanSource(file: string, source: string): Hit[] {
   const sf = ts.createSourceFile(
@@ -121,18 +148,40 @@ export function scanSource(file: string, source: string): Hit[] {
   );
   const lines = source.split("\n");
   const markers = markerLines(sf);
-  const hits: Hit[] = [];
+  const checker = createFileChecker(sf);
+  const assignments = collectAssignments(sf);
+  const followed = new Set<ts.Declaration>();
+  // Keyed by start position, so a string reached through several uses of a variable is reported once.
+  const hitsByStart = new Map<number, Hit>();
 
   // Escape hatch: marker on the same line, or on a comment-only line directly above.
   const isMarked = (line: number) =>
     markers.has(line) || (markers.has(line - 1) && COMMENT_ONLY_LINE.test(lines[line - 2]?.trim() ?? ""));
 
   const add = (node: ts.Node, text: string) => {
-    const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1;
-    hits.push({ file, line, text: text.trim().replace(/\s+/g, " ") });
+    const start = node.getStart();
+    const line = sf.getLineAndCharacterOfPosition(start).line + 1;
+    hitsByStart.set(start, { file, line, text: text.trim().replace(/\s+/g, " ") });
   };
 
-  // Collect string literals from an expression, following ternary and ||/??/&& arms.
+  // Scan what a same-file variable can hold: its initializer and every value assigned to it.
+  // Parameters, imports and destructured bindings are not `VariableDeclaration`s with a plain name.
+  const follow = (symbol: ts.Symbol | undefined) => {
+    for (const declaration of symbol?.declarations ?? []) {
+      if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name)) continue;
+      if (followed.has(declaration)) continue;
+      followed.add(declaration);
+      const { text } = declaration.name;
+      literals(declaration.initializer);
+      for (const { name, value } of assignments) {
+        if (name.text === text && checker.getSymbolAtLocation(name)?.declarations?.includes(declaration)) {
+          literals(value);
+        }
+      }
+    }
+  };
+
+  // Collect string literals from an expression, following variables and ternary and ||/??/&& arms.
   const literals = (e: ts.Expression | undefined) => {
     if (!e) return;
     if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) {
@@ -140,6 +189,8 @@ export function scanSource(file: string, source: string): Hit[] {
     } else if (ts.isTemplateExpression(e)) {
       const parts = [e.head.text, ...e.templateSpans.map((span) => span.literal.text)];
       if (isHumanText(parts.join(""))) add(e, parts.join("{}"));
+    } else if (ts.isIdentifier(e)) {
+      follow(checker.getSymbolAtLocation(e));
     } else if (ts.isConditionalExpression(e)) {
       literals(e.whenTrue);
       literals(e.whenFalse);
@@ -171,10 +222,13 @@ export function scanSource(file: string, source: string): Hit[] {
       if (init) literals(ts.isJsxExpression(init) ? init.expression : init);
     } else if (ts.isPropertyAssignment(node) && OBJECT_KEYS.has(node.name.getText(sf).replace(/['"]/g, ""))) {
       literals(node.initializer);
+    } else if (ts.isShorthandPropertyAssignment(node) && OBJECT_KEYS.has(node.name.text)) {
+      follow(checker.getShorthandAssignmentValueSymbol(node));
     }
     ts.forEachChild(node, visit);
   };
   visit(sf);
+  const hits = [...hitsByStart].toSorted(([a], [b]) => a - b).map(([, hit]) => hit);
   // A marker covers one string: on a line with several, it covers none, so a string that needs
   // translating cannot hide next to one that does not.
   const perLine = new Map<number, number>();
