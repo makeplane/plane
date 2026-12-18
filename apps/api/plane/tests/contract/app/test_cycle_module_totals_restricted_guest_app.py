@@ -106,11 +106,12 @@ def row(response, obj):
 
 
 def distribution(data):
-    """Assignee names, label names and the highest point of the burndown chart."""
+    """Assignee names, label names and the lowest and highest points of the burndown chart."""
     chart = [value for value in data["completion_chart"].values() if value is not None]
     return (
         sorted(item["display_name"] for item in data["assignees"] if item["display_name"]),
         sorted(item["label_name"] for item in data["labels"] if item["label_name"]),
+        min(chart),
         max(chart),
     )
 
@@ -152,13 +153,13 @@ def totals(user, s):
 ONLY_GUEST_WORK_ITEM = {
     "cycle list": (1, 0, 0),
     "cycle progress": (1, 0, 1.0),
-    "cycle analytics": ([], ["Notes"], 1),
-    "cycle analytics points": ([], ["Notes"], 1.0),
+    "cycle analytics": ([], ["Notes"], 1, 1),
+    "cycle analytics points": ([], ["Notes"], 1.0, 1.0),
     "module list": (1, 0, 1.0),
     "archived module list": (1, 0),
     "archived module": (1, 0, 1.0, 0),
-    "archived module analytics": ([], ["Notes"], 1),
-    "archived module analytics points": ([], ["Notes"], 1.0),
+    "archived module analytics": ([], ["Notes"], 1, 1),
+    "archived module analytics points": ([], ["Notes"], 1.0, 1.0),
     "workspace cycles": (1, 0),
     "workspace modules": (1, 0),
 }
@@ -166,13 +167,13 @@ ONLY_GUEST_WORK_ITEM = {
 EVERY_WORK_ITEM = {
     "cycle list": (2, 1, 1),
     "cycle progress": (2, 1, 6.0),
-    "cycle analytics": (["member"], ["Notes", "Roadmap"], 2),
-    "cycle analytics points": (["member"], ["Notes", "Roadmap"], 6.0),
+    "cycle analytics": (["member"], ["Notes", "Roadmap"], 1, 2),
+    "cycle analytics points": (["member"], ["Notes", "Roadmap"], 1.0, 6.0),
     "module list": (2, 1, 6.0),
     "archived module list": (2, 1),
     "archived module": (2, 1, 6.0, 1),
-    "archived module analytics": (["member"], ["Notes", "Roadmap"], 2),
-    "archived module analytics points": (["member"], ["Notes", "Roadmap"], 6.0),
+    "archived module analytics": (["member"], ["Notes", "Roadmap"], 1, 2),
+    "archived module analytics points": (["member"], ["Notes", "Roadmap"], 1.0, 6.0),
     "workspace cycles": (2, 1),
     "workspace modules": (2, 1),
 }
@@ -244,5 +245,5 @@ class TestCycleModuleTotalsRestrictedGuest:
         updated = client.patch(f"{project_url}/cycles/{setup.cycle.id}/", {"name": "Sprint 2"}, format="json")
         assert (updated.status_code, updated.data["total_issues"], updated.data["progress_snapshot"]) == (200, 1, {})
         assert (module["total_issues"], module["sub_issues"]) == (1, 0)
-        assert distribution(module["distribution"]) == ([], ["Notes"], 1)
-        assert distribution(module["estimate_distribution"]) == ([], ["Notes"], 1.0)
+        assert distribution(module["distribution"]) == ([], ["Notes"], 1, 1)
+        assert distribution(module["estimate_distribution"]) == ([], ["Notes"], 1.0, 1.0)
