@@ -225,6 +225,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
   );
 
   // module filter config
+  const noModuleLabel = t("module.no_module");
   const moduleFilterConfig = useMemo(
     () =>
       getModuleFilterConfig<TWorkItemFilterProperty>("module_id")({
@@ -233,9 +234,10 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         filterIcon: ModuleOutline,
         getOptionIcon: () => <ModuleOutline className="h-3 w-3 flex-shrink-0" />,
         modules: modules ?? [],
+        noModuleLabel,
         ...operatorConfigs,
       }),
-    [isFilterEnabled, project?.module_view, modules, operatorConfigs, filterLabels.module_id]
+    [isFilterEnabled, project?.module_view, modules, noModuleLabel, operatorConfigs, filterLabels.module_id]
   );
 
   // assignee filter config
