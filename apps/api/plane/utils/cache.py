@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 # Python imports
+import re
 from functools import wraps
 
 # Django imports
@@ -64,7 +65,10 @@ def invalidate_cache_directly(path=None, url_params=False, user=True, request=No
     key = generate_cache_key(custom_path, auth_header)
 
     if multiple:
-        cache.delete_many(keys=cache.keys(f"*{key}*"))
+        # SCAN-based delete: KEYS would block Redis for every other client. The key holds
+        # caller-controlled text (URL slug), so escape the glob characters in it.
+        escaped_key = re.sub(r"([*?\[\]\\])", r"\\\1", key)
+        cache.delete_pattern(f"*{escaped_key}*")
     else:
         cache.delete(key)
 

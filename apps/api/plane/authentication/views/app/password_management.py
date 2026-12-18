@@ -23,16 +23,17 @@ from django.views import View
 
 # Module imports
 from plane.bgtasks.forgot_password_task import forgot_password
-from plane.license.models import Instance
+from plane.license.models import Instance, InstanceAdmin
 from plane.db.models import User
 from plane.license.utils.instance_value import get_configuration_value
 from plane.authentication.utils.host import base_host
-from plane.authentication.utils.password import is_password_strong
+from plane.authentication.utils.account_claim import end_unverified_access
+from plane.authentication.utils.password import forgot_password_email_allowed, is_password_strong
 from plane.authentication.adapter.error import (
     AuthenticationException,
     AUTHENTICATION_ERROR_CODES,
 )
-from plane.authentication.rate_limit import AuthenticationThrottle
+from plane.authentication.rate_limit import AuthenticationThrottle, throttle_auth_redirect
 
 
 def generate_password_token(user):
@@ -80,6 +81,12 @@ class ForgotPasswordEndpoint(APIView):
         # Get the user
         user = User.objects.filter(email=email).first()
         if user:
+            if not forgot_password_email_allowed(user.email):
+                exc = AuthenticationException(
+                    error_code=AUTHENTICATION_ERROR_CODES["RATE_LIMIT_EXCEEDED"],
+                    error_message="RATE_LIMIT_EXCEEDED",
+                )
+                return Response(exc.get_error_dict(), status=status.HTTP_429_TOO_MANY_REQUESTS)
             # Get the reset token for user
             uidb64, token = generate_password_token(user=user)
             current_site = base_host(request=request, is_app=True)
@@ -97,13 +104,14 @@ class ForgotPasswordEndpoint(APIView):
 
 
 class ResetPasswordEndpoint(View):
+    @throttle_auth_redirect(is_app=True)
     def post(self, request, uidb64, token):
         try:
             # Decode the id from the uidb64
             try:
                 id = smart_str(urlsafe_base64_decode(uidb64))
                 user = User.objects.get(id=id)
-            except (ValueError, User.DoesNotExist):
+            except (ValueError, ValidationError, User.DoesNotExist):
                 exc = AuthenticationException(
                     error_code=AUTHENTICATION_ERROR_CODES["INVALID_PASSWORD_TOKEN"],
                     error_message="INVALID_PASSWORD_TOKEN",
@@ -156,9 +164,16 @@ class ResetPasswordEndpoint(View):
             # set_password also hashes the password that the user will get
             user.set_password(password)
             user.is_password_autoset = False
-            # The reset link is only sent to the account's mailbox
-            user.is_email_verified = True
+            # Saved before ending access, so the old password can't open a session that outlives it
             user.save()
+            # The reset link is only sent to the account's mailbox; if this is its first proof, end the
+            # access of whoever signed it up. Instance admins are exempt, as on sign-in. The account is
+            # marked verified only after the cleanup, so a failed cleanup runs again on the next proof
+            if not user.is_email_verified:
+                if not InstanceAdmin.objects.filter(user=user).exists():
+                    end_unverified_access(user)
+                user.is_email_verified = True
+                user.save(update_fields=["is_email_verified"])
 
             url = urljoin(
                 base_host(request=request, is_app=True),
