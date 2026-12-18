@@ -13,14 +13,15 @@ type TSidebarPropertyListItemProps = {
   label: string;
   children: ReactNode;
   appendElement?: ReactNode;
+  className?: string;
   childrenClassName?: string;
 };
 
 export function SidebarPropertyListItem(props: TSidebarPropertyListItemProps) {
-  const { icon: Icon, label, children, appendElement, childrenClassName } = props;
+  const { icon: Icon, label, children, appendElement, className, childrenClassName } = props;
 
   return (
-    <div className="flex items-start gap-2">
+    <div className={cn("flex items-start gap-2", className)}>
       <div className="flex min-h-8 w-30 shrink-0 items-center text-body-xs-regular text-tertiary">
         {/* Top-aligned so the icon stays beside the first line when a long label wraps. */}
         <div className="flex h-full w-full items-start gap-1.5">
