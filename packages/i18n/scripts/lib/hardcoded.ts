@@ -174,9 +174,7 @@ export function scanSource(file: string, source: string): Hit[] {
       const { text } = declaration.name;
       literals(declaration.initializer);
       for (const { name, value } of assignments) {
-        if (name.text === text && checker.getSymbolAtLocation(name)?.declarations?.includes(declaration)) {
-          literals(value);
-        }
+        if (name.text === text && checker.getSymbolAtLocation(name) === symbol) literals(value);
       }
     }
   };
