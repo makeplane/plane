@@ -122,7 +122,7 @@
   "general_settings": "Allmänna inställningar",
   "sign_out": "Logga ut",
   "signing_out": "Loggar ut",
-  "active_cycles": "Aktiva cykler",
+  "active_cycles": "Active Cycles",
   "active_cycles_description": "Övervaka cykler över projekt, följ prioriterade arbetsuppgifter och fördjupa dig i cykler som behöver uppmärksamhet.",
   "on_demand_snapshots_of_all_your_cycles": "Ögonblicksbilder på begäran av alla dina cykler",
   "upgrade": "Uppgradera",
@@ -539,8 +539,8 @@
     "updates": "Uppdateringar",
     "additional_updates": "Ytterligare uppdateringar",
     "clear_all": "Rensa alla",
-    "copied": "Kopierat!",
-    "link_copied": "Länk kopierad!",
+    "copied": "Kopierat",
+    "link_copied": "Länk kopierad",
     "link_copied_to_clipboard": "Länken har kopierats till urklipp",
     "copied_to_clipboard": "Länk till arbetsuppgift kopierad till urklipp",
     "clipboard_copy_failed": "Det gick inte att kopiera till urklipp",
@@ -860,7 +860,7 @@
     "processing": "Bearbetar",
     "invalid_file_type": "Ogiltig filtyp",
     "missing_fields": "Saknade fält",
-    "success": "{fileName} har laddats upp!"
+    "success": "{fileName} har laddats upp"
   },
   "date": "Datum",
   "exporter": {

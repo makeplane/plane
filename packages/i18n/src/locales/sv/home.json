@@ -25,7 +25,7 @@
       },
       "widgets": {
         "title": "Det är tomt utan widgetar – slå på dem",
-        "description": "Det ser ut som att alla dina widgetar är avstängda. Aktivera dem\nnu för en bättre upplevelse!",
+        "description": "Det ser ut som att alla dina widgetar är avstängda. Aktivera dem\nnu för en bättre upplevelse.",
         "primary_button": {
           "text": "Hantera widgetar"
         }

@@ -272,7 +272,7 @@
     "draft_an_issue": "Skapa utkast till arbetsuppgift",
     "empty_state": {
       "title": "Halvskrivna arbetsuppgifter – och snart även kommentarer – visas här.",
-      "description": "Om du vill testa kan du börja lägga till en arbetsuppgift och lämna den halvvägs, eller skapa ditt första utkast nedan. 😉",
+      "description": "Om du vill testa kan du börja lägga till en arbetsuppgift och lämna den halvvägs, eller skapa ditt första utkast nedan.",
       "primary_button": {
         "text": "Skapa ditt första utkast"
       }

@@ -13,7 +13,7 @@
       "description": "Inga resultat hittades. Prova att ändra dina sökord."
     },
     "not_found": {
-      "title": "Hoppsan! Något verkar ha gått fel",
+      "title": "Hoppsan, något verkar ha gått fel",
       "description": "Vi kan inte hämta ditt Plane-konto just nu. Det kan bero på ett nätverksfel.",
       "cta_primary": "Försök ladda om"
     },
@@ -146,12 +146,12 @@
     },
     "drafts": {
       "title": "Halvskrivna arbetsuppgifter",
-      "description": "För att testa kan du börja lägga till en arbetsuppgift och lämna den halvvägs, eller skapa ditt första utkast nedan. 😉",
+      "description": "För att testa kan du börja lägga till en arbetsuppgift och lämna den halvvägs, eller skapa ditt första utkast nedan.",
       "cta_primary": "Skapa utkast till arbetsuppgift"
     },
     "projects_archived": {
       "title": "Inga arkiverade projekt",
-      "description": "Det ser ut som att alla dina projekt fortfarande är aktiva – bra jobbat!"
+      "description": "Det ser ut som att alla dina projekt fortfarande är aktiva – bra jobbat."
     },
     "analytics_projects": {
       "title": "Skapa projekt för att visualisera projektmått här."
