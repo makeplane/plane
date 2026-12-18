@@ -114,7 +114,9 @@ catalog:
   "helmet": "^7.1.0"
   "highlight.js": "^11.8.0"
   "husky": "9.1.7"
-  "i18next": "25.10.9"
+  # CVE-2026-63402 (deepExtend built-in corruption) has no 25.x fix; fixed in 26.3.4.
+  # None of the options 26.0 removed (initImmediate, interpolation.format, ...) are used.
+  "i18next": "26.3.6"
   "i18next-icu": "2.4.3"
   "i18next-resources-to-backend": "1.2.1"
   "ioredis": "5.7.0"
@@ -177,8 +179,10 @@ catalog:
   "use-font-face-observer": "^1.3.0"
   "uuid": "14.0.0"
   # No patched 8.0.x for CVE-2026-112942 / GHSA-587h-7wmj-h5pm (bundled launch-editor
-  # command injection); fixed lines are 8.1.6, 8.2.4 and 8.3.3.
-  "vite": "8.2.4"
+  # command injection); fixed lines are 8.1.6, 8.2.4 and 8.3.3. CVE-2026-140097 /
+  # GHSA-p4f5-76q4-ffq7 (dev-server RCE) is fixed by the Rolldown 1.2.18 bump in 8.2.5,
+  # which was never published to npm; 8.2.6 is the same release.
+  "vite": "8.2.6"
   "vite-tsconfig-paths": "^5.1.4"
   "vitest": "^4.1.12"
   "winston": "^3.17.0"
@@ -318,6 +322,19 @@ overrides:
   source-map-js: ">=1.2.2 <2"
   # oxfmt 0.35.0 pins tinypool 2.1.0 exactly; CVE-2026-104848/104849 (critical) fixed in 2.1.2.
   "tinypool@2": ">=2.1.2 <3"
+  # The lockfile predates the 2026-12 advisories below.
+  # CVE-2026-137201 (range-parsing ReDoS) fixed in 5.7.3, 6.3.2 and 7.8.6.
+  "semver@5": 5.7.3
+  "semver@6": 6.3.2
+  "semver@7": ">=7.8.6 <8"
+  # CVE-2026-141399/141400/141401 have no 6.x fix. The only consumer is css-select 5
+  # (react-pdf-html > node-html-parser 6, no release moves off it); 7.0.0 re-released
+  # 6.2.0 and 8.0.0 only went ESM-only, so the API css-select calls is unchanged. Its CJS
+  # build loads css-what through require(esm), which needs Node >= 20.19 / 22.12.
+  css-what: 8.1.0
+  # vite's optional peer, no longer installed (nothing sets minify: "terser"). Floor in case
+  # it returns: CVE-2026-140012 (sourcesContent leak) fixed in 5.51.3.
+  terser: ">=5.51.3 <6"
 
 allowBuilds:
   "@parcel/watcher": true
