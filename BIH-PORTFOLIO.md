@@ -87,3 +87,31 @@ mục menu trong `packages/constants/src/workspace.ts`.
   chưa đo với hàng trăm.
 - Chuỗi giao diện tiếng Việt viết cứng (quy ước fork); chỉ nhãn menu có i18n (en "Portfolios", vi "Danh mục dự án").
 - "Quay lại danh mục" dựa vào nút Back của trình duyệt và panel bên phải (không có breadcrumb ngược trong trang project).
+
+## 6. Deploy prod (18/12/2026, ~10:55)
+
+- Image: web + backend `bih/plane-{frontend,backend}:v1.4.2-bih-pf.1`, build trên VM từ worktree
+  `/opt/bih-plane-portfolio` (nhánh `bih/portfolio`, nền `f84cc75a3` = bản đang chạy `bih.9`/`bih.7`).
+- Sao lưu: `/opt/bih-plane/plane-2026-12-18-portfolio.sql` (pg_dump đủ 112 bảng) +
+  `/opt/bih-plane/plane.env.bak-2026-12-18-pre-portfolio`.
+- `plane.env`: `PLANE_FRONTEND_IMAGE`/`PLANE_BACKEND_IMAGE` → `bih-pf.1`; `BIH_PORTFOLIO_URL=` (rỗng ⇒
+  script `portfolio-link.js` ở plane-gate thoát, mục "Portfolio" cũ trỏ sang BIH-OPS biến mất; trang
+  `/dashboard/projects/portfolio` của BIH-OPS vẫn mở được bằng URL).
+- `plane-migrator` ⇒ "Applying db.0125_bih_portfolio... OK"; rồi `up -d --no-deps` api/worker/beat/web,
+  `--force-recreate plane-gate`. Kiểm: API portfolio 200 (admin) / 401 (chưa đăng nhập), endpoint gốc
+  projects/issues/cycles/modules/members 200, log api không traceback.
+
+## 7. Rollback
+
+```sh
+E=/opt/bih-plane/plane.env
+DC="docker compose -p bih-plane -f /opt/bih-app/docker/plane/docker-compose.plane.yml --env-file $E"
+sudo cp -p /opt/bih-plane/plane.env.bak-2026-12-18-pre-portfolio $E      # về bih.9 / bih.7 + link Portfolio cũ
+sudo $DC up -d --no-deps plane-api plane-worker plane-beat-worker plane-web
+sudo $DC up -d --no-deps --force-recreate plane-gate
+```
+
+Không cần đảo DB: backend cũ bỏ qua 4 bảng mới. Muốn xoá hẳn dữ liệu portfolio: chạy
+`python manage.py migrate db 0124` bằng image `bih-pf.1` **trước** khi đổi image (mất portfolio, update
+sức khoẻ, ngày/trạng thái project). Khôi phục toàn bộ DB từ file sao lưu chỉ khi thật cần (mất mọi thay
+đổi Plane sau 10:55 18/12).
