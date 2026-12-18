@@ -56,13 +56,25 @@ def append_sanitized_xlsx_row(worksheet, row):
     """
     sanitized_row = sanitize_csv_row(row)
     worksheet.append(sanitized_row)
-    # Check the sanitized values rather than the cells: openpyxl already
-    # truncates over-limit strings when they are assigned to a cell.
-    for cell, value in zip(worksheet[worksheet.max_row], sanitized_row):
-        # Only undo a prefix sanitize_csv_value actually added: a plain
-        # long value that happens to start with an apostrophe is left as
-        # openpyxl truncates it.
-        if isinstance(value, str) and len(value) > _XLSX_CELL_CHAR_LIMIT and sanitize_csv_value(value[1:]) == value:
-            cell.value = value[1 : _XLSX_CELL_CHAR_LIMIT + 1]
-            cell.data_type = "s"
-            cell.quotePrefix = True
+    # Work out from the values, not the cells: openpyxl already truncates
+    # over-limit strings when they are assigned to a cell. Comparing each
+    # original with its sanitized form tells whether a prefix was actually
+    # added, so a long value that already starts with an apostrophe keeps
+    # it. Rows with nothing to repair return here, without touching
+    # worksheet.max_row, which scans every stored cell and would make
+    # writing a large export quadratic.
+    repairs = [
+        (index, original)
+        for index, (original, sanitized) in enumerate(zip(row, sanitized_row))
+        if isinstance(original, str)
+        and sanitized == "'" + original
+        and len(sanitized) > _XLSX_CELL_CHAR_LIMIT
+    ]
+    if not repairs:
+        return
+    row_index = worksheet.max_row
+    for index, original in repairs:
+        cell = worksheet.cell(row=row_index, column=index + 1)
+        cell.value = original[:_XLSX_CELL_CHAR_LIMIT]
+        cell.data_type = "s"
+        cell.quotePrefix = True

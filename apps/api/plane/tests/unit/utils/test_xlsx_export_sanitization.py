@@ -162,3 +162,12 @@ class TestXLSXCellLengthLimit:
         content = PorterXLSXFormatter().encode([{"name": value}])
         cell = _load_cells(content).cell(row=2, column=1)
         assert cell.value == value[:32767]
+
+    def test_original_apostrophe_before_trigger_is_kept(self):
+        # Sanitization adds nothing here, so the apostrophe is the user's
+        # own character and must not be stripped as if it were a prefix.
+        value = "'=" + "a" * 32765 + "Z"
+        assert len(value) == 32768
+        content = PorterXLSXFormatter().encode([{"name": value}])
+        cell = _load_cells(content).cell(row=2, column=1)
+        assert cell.value == value[:32767]
