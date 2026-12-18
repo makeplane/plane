@@ -13,8 +13,9 @@ type DevServerState = {
 const globalStore = globalThis as typeof globalThis & { __planeLiveDevServer?: DevServerState };
 const state = (globalStore.__planeLiveDevServer ??= { stopped: Promise.resolve(), exitHookAdded: false });
 
-// How long a server gets to shut down gracefully before it is killed.
-const STOP_TIMEOUT_MS = 5000;
+// How long a server gets to shut down gracefully before it is killed. On SIGTERM the server waits up to
+// SHUTDOWN_TIMEOUT_MS (25 s, src/server.ts) for pending document saves, then disconnects Redis; allow for both.
+const STOP_TIMEOUT_MS = 30_000;
 
 // Stop the server started by the previous build. The returned promise settles once it has exited,
 // so the next server can bind the same port.
