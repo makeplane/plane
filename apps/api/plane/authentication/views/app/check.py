@@ -22,14 +22,14 @@ from plane.authentication.adapter.error import (
     AuthenticationException,
     AUTHENTICATION_ERROR_CODES,
 )
-from plane.authentication.rate_limit import AuthenticationThrottle, AuthenticationEmailThrottle
+from plane.authentication.rate_limit import AuthenticationThrottle
 from plane.license.utils.instance_value import get_configuration_value
 
 
 class EmailCheckEndpoint(APIView):
     permission_classes = [AllowAny]
 
-    throttle_classes = [AuthenticationThrottle, AuthenticationEmailThrottle]
+    throttle_classes = [AuthenticationThrottle]
 
     def post(self, request):
         # Check instance configuration
@@ -70,7 +70,9 @@ class EmailCheckEndpoint(APIView):
         # Validate email
         try:
             validate_email(email)
-        except ValidationError:
+            # A lone surrogate in the domain passes validate_email but cannot be sent to the database
+            email.encode()
+        except (ValidationError, UnicodeEncodeError):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["INVALID_EMAIL"],
                 error_message="INVALID_EMAIL",

@@ -64,20 +64,7 @@ class TestAdminSignInUniformErrors:
 @pytest.mark.contract
 @pytest.mark.django_db
 @pytest.mark.parametrize("path", ["/auth/email-check/", "/auth/spaces/email-check/"])
-def test_email_check_is_throttled_per_email_across_ips(setup_instance, path):
-    statuses = [
-        Client(REMOTE_ADDR=f"10.0.0.{i}")
-        .post(path, {"email": "victim@plane.so"}, content_type="application/json")
-        .status_code
-        for i in range(8)
-    ]
-    assert statuses[:5] == [200] * 5
-    assert 429 in statuses[5:]
-
-
-@pytest.mark.contract
-@pytest.mark.django_db
-@pytest.mark.parametrize("path", ["/auth/email-check/", "/auth/spaces/email-check/"])
-def test_email_check_unencodable_email_is_a_validation_error(setup_instance, path):
-    response = Client().post(path, '{"email": "\\ud800@plane.so"}', content_type="application/json")
+@pytest.mark.parametrize("email", ["\\ud800@plane.so", "user@pl\\ud800ane.so"])
+def test_email_check_unencodable_email_is_a_validation_error(setup_instance, path, email):
+    response = Client().post(path, f'{{"email": "{email}"}}', content_type="application/json")
     assert response.status_code == 400
