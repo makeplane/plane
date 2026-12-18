@@ -240,6 +240,7 @@
   "project_id_max_char": "ID проєкту може містити максимум {max} символів",
   "project_description_placeholder": "Введіть опис проєкту",
   "select_network": "Вибрати мережу",
+  "select_role": "Вибрати роль",
   "lead": "Керівник",
   "date_range": "Діапазон дат",
   "private": "Приватний",
@@ -931,7 +932,8 @@
     "2_months_from_now": "Через 2 місяці",
     "1_week_ago": "1 тиждень тому",
     "2_weeks_ago": "2 тижні тому",
-    "1_month_ago": "1 місяць тому"
+    "1_month_ago": "1 місяць тому",
+    "custom": "Довільний період"
   },
   "sort_order": {
     "a": "А",

@@ -240,6 +240,7 @@
   "project_id_max_char": "프로젝트 ID는 최대 {max}자 이하여야 합니다",
   "project_description_placeholder": "프로젝트 설명 입력",
   "select_network": "네트워크 선택",
+  "select_role": "역할 선택",
   "lead": "리드",
   "date_range": "날짜 범위",
   "private": "비공개",
@@ -931,7 +932,8 @@
     "2_months_from_now": "2개월 후",
     "1_week_ago": "1주 전",
     "2_weeks_ago": "2주 전",
-    "1_month_ago": "1개월 전"
+    "1_month_ago": "1개월 전",
+    "custom": "사용자 지정"
   },
   "sort_order": {
     "a": "A",

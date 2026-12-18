@@ -240,6 +240,7 @@
   "project_id_max_char": "ID projektu może mieć maksymalnie {max} znaków",
   "project_description_placeholder": "Wpisz opis projektu",
   "select_network": "Wybierz sieć",
+  "select_role": "Wybierz rolę",
   "lead": "Lead",
   "date_range": "Zakres dat",
   "private": "Prywatny",
@@ -931,7 +932,8 @@
     "2_months_from_now": "Za 2 miesiące",
     "1_week_ago": "1 tydzień temu",
     "2_weeks_ago": "2 tygodnie temu",
-    "1_month_ago": "1 miesiąc temu"
+    "1_month_ago": "1 miesiąc temu",
+    "custom": "Niestandardowe"
   },
   "sort_order": {
     "a": "A",

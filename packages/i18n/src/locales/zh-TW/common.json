@@ -240,6 +240,7 @@
   "project_id_max_char": "專案 ID 最多只能有 {max} 個字元",
   "project_description_placeholder": "輸入專案描述",
   "select_network": "選擇網路",
+  "select_role": "選擇角色",
   "lead": "負責人",
   "date_range": "日期範圍",
   "private": "私人",
@@ -931,7 +932,8 @@
     "2_months_from_now": "2 個月後",
     "1_week_ago": "1 週前",
     "2_weeks_ago": "2 週前",
-    "1_month_ago": "1 個月前"
+    "1_month_ago": "1 個月前",
+    "custom": "自訂"
   },
   "sort_order": {
     "a": "A",

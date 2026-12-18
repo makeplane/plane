@@ -240,6 +240,7 @@
   "project_id_max_char": "ID-ul proiectului trebuie să aibă cel mult {max} caractere",
   "project_description_placeholder": "Introdu descrierea proiectului",
   "select_network": "Selectează rețeaua",
+  "select_role": "Selectează rolul",
   "lead": "Lider",
   "date_range": "Interval de date",
   "private": "Privat",
@@ -931,7 +932,8 @@
     "2_months_from_now": "Peste 2 luni",
     "1_week_ago": "Acum 1 săptămână",
     "2_weeks_ago": "Acum 2 săptămâni",
-    "1_month_ago": "Acum 1 lună"
+    "1_month_ago": "Acum 1 lună",
+    "custom": "Personalizat"
   },
   "sort_order": {
     "a": "A",

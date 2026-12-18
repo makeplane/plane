@@ -240,6 +240,7 @@
   "project_id_max_char": "Proje ID en fazla {max} karakter olmalı",
   "project_description_placeholder": "Proje açıklamasını girin",
   "select_network": "Ağ seç",
+  "select_role": "Rol seç",
   "lead": "Lider",
   "date_range": "Tarih aralığı",
   "private": "Özel",
@@ -931,7 +932,8 @@
     "2_months_from_now": "2 ay sonra",
     "1_week_ago": "1 hafta önce",
     "2_weeks_ago": "2 hafta önce",
-    "1_month_ago": "1 ay önce"
+    "1_month_ago": "1 ay önce",
+    "custom": "Özel"
   },
   "sort_order": {
     "a": "A",

@@ -240,6 +240,7 @@
   "project_id_max_char": "项目ID最多只能有{max}个字符",
   "project_description_placeholder": "输入项目描述",
   "select_network": "选择网络",
+  "select_role": "选择角色",
   "lead": "负责人",
   "date_range": "日期范围",
   "private": "私有",
@@ -931,7 +932,8 @@
     "2_months_from_now": "2个月后",
     "1_week_ago": "1周前",
     "2_weeks_ago": "2周前",
-    "1_month_ago": "1个月前"
+    "1_month_ago": "1个月前",
+    "custom": "自定义"
   },
   "sort_order": {
     "a": "A",

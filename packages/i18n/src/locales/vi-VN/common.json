@@ -240,6 +240,7 @@
   "project_id_max_char": "ID dự án chỉ được tối đa {max} ký tự",
   "project_description_placeholder": "Nhập mô tả dự án",
   "select_network": "Chọn mạng",
+  "select_role": "Chọn vai trò",
   "lead": "Người phụ trách",
   "date_range": "Khoảng thời gian",
   "private": "Riêng tư",
@@ -931,7 +932,8 @@
     "2_months_from_now": "Sau 2 tháng nữa",
     "1_week_ago": "1 tuần trước",
     "2_weeks_ago": "2 tuần trước",
-    "1_month_ago": "1 tháng trước"
+    "1_month_ago": "1 tháng trước",
+    "custom": "Tùy chỉnh"
   },
   "sort_order": {
     "a": "A",

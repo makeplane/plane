@@ -240,6 +240,7 @@
   "project_id_max_char": "ID проекта должен содержать максимум {max} символов",
   "project_description_placeholder": "Введите описание проекта",
   "select_network": "Выбрать сеть",
+  "select_role": "Выбрать роль",
   "lead": "Руководитель",
   "date_range": "Диапазон дат",
   "private": "Приватный",
@@ -931,7 +932,8 @@
     "2_months_from_now": "Через 2 месяца",
     "1_week_ago": "1 неделю назад",
     "2_weeks_ago": "2 недели назад",
-    "1_month_ago": "1 месяц назад"
+    "1_month_ago": "1 месяц назад",
+    "custom": "Произвольный период"
   },
   "sort_order": {
     "a": "А",

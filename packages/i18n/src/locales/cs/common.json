@@ -240,6 +240,7 @@
   "project_id_max_char": "ID projektu může mít maximálně {max} znaků",
   "project_description_placeholder": "Zadejte popis projektu",
   "select_network": "Vybrat síť",
+  "select_role": "Vybrat roli",
   "lead": "Vedoucí",
   "date_range": "Rozsah dat",
   "private": "Soukromý",
@@ -931,7 +932,8 @@
     "2_months_from_now": "Za 2 měsíce",
     "1_week_ago": "Před 1 týdnem",
     "2_weeks_ago": "Před 2 týdny",
-    "1_month_ago": "Před 1 měsícem"
+    "1_month_ago": "Před 1 měsícem",
+    "custom": "Vlastní"
   },
   "sort_order": {
     "a": "A",

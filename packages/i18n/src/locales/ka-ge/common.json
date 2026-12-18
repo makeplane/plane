@@ -240,6 +240,7 @@
   "project_id_max_char": "პროექტის ID უნდა იყოს მაქსიმუმ {max} სიმბოლო",
   "project_description_placeholder": "შეიყვანეთ პროექტის აღწერა",
   "select_network": "აირჩიეთ ქსელი",
+  "select_role": "აირჩიეთ როლი",
   "lead": "ხელმძღვანელი",
   "date_range": "თარიღის დიაპაზონი",
   "private": "პირადი",
@@ -931,7 +932,8 @@
     "2_months_from_now": "2 თვეში",
     "1_week_ago": "1 კვირის წინ",
     "2_weeks_ago": "2 კვირის წინ",
-    "1_month_ago": "1 თვის წინ"
+    "1_month_ago": "1 თვის წინ",
+    "custom": "მორგებული"
   },
   "sort_order": {
     "a": "ა",

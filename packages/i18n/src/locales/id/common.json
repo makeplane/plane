@@ -240,6 +240,7 @@
   "project_id_max_char": "ID proyek maksimal {max} karakter",
   "project_description_placeholder": "Masukkan deskripsi proyek",
   "select_network": "Pilih jaringan",
+  "select_role": "Pilih peran",
   "lead": "Pemimpin",
   "date_range": "Rentang tanggal",
   "private": "Pribadi",
@@ -931,7 +932,8 @@
     "2_months_from_now": "Dalam 2 bulan",
     "1_week_ago": "1 minggu yang lalu",
     "2_weeks_ago": "2 minggu yang lalu",
-    "1_month_ago": "1 bulan yang lalu"
+    "1_month_ago": "1 bulan yang lalu",
+    "custom": "Kustom"
   },
   "sort_order": {
     "a": "A",

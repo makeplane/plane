@@ -240,6 +240,7 @@
   "project_id_max_char": "Project-ID mag uit maximaal {max} tekens bestaan",
   "project_description_placeholder": "Voer projectomschrijving in",
   "select_network": "Netwerk selecteren",
+  "select_role": "Rol selecteren",
   "lead": "Lead",
   "date_range": "Datumbereik",
   "private": "Privé",
@@ -931,7 +932,8 @@
     "2_months_from_now": "Over 2 maanden",
     "1_week_ago": "1 week geleden",
     "2_weeks_ago": "2 weken geleden",
-    "1_month_ago": "1 maand geleden"
+    "1_month_ago": "1 maand geleden",
+    "custom": "Aangepast"
   },
   "sort_order": {
     "a": "A",

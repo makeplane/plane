@@ -240,6 +240,7 @@
   "project_id_max_char": "ID на проекта трябва да е най-много {max} знака",
   "project_description_placeholder": "Въведете описание на проекта",
   "select_network": "Изберете мрежа",
+  "select_role": "Изберете роля",
   "lead": "Отговорник",
   "date_range": "Период",
   "private": "Частен",
@@ -931,7 +932,8 @@
     "2_months_from_now": "След 2 месеца",
     "1_week_ago": "Преди 1 седмица",
     "2_weeks_ago": "Преди 2 седмици",
-    "1_month_ago": "Преди 1 месец"
+    "1_month_ago": "Преди 1 месец",
+    "custom": "Персонализирано"
   },
   "sort_order": {
     "a": "А",

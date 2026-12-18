@@ -240,6 +240,7 @@
   "project_id_max_char": "L'ID del progetto deve contenere al massimo {max} caratteri",
   "project_description_placeholder": "Inserisci la descrizione del progetto",
   "select_network": "Seleziona rete",
+  "select_role": "Seleziona ruolo",
   "lead": "Responsabile",
   "date_range": "Intervallo di date",
   "private": "Privato",
@@ -931,7 +932,8 @@
     "2_months_from_now": "Tra 2 mesi",
     "1_week_ago": "1 settimana fa",
     "2_weeks_ago": "2 settimane fa",
-    "1_month_ago": "1 mese fa"
+    "1_month_ago": "1 mese fa",
+    "custom": "Personalizzato"
   },
   "sort_order": {
     "a": "A",

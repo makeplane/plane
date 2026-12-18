@@ -240,6 +240,7 @@
   "project_id_max_char": "プロジェクトIDは最大{max}文字までです",
   "project_description_placeholder": "プロジェクトの説明を入力",
   "select_network": "ネットワークを選択",
+  "select_role": "役割を選択",
   "lead": "リード",
   "date_range": "日付範囲",
   "private": "プライベート",
@@ -931,7 +932,8 @@
     "2_months_from_now": "2 か月後",
     "1_week_ago": "1 週間前",
     "2_weeks_ago": "2 週間前",
-    "1_month_ago": "1 か月前"
+    "1_month_ago": "1 か月前",
+    "custom": "カスタム"
   },
   "sort_order": {
     "a": "A",

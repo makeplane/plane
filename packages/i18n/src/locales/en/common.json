@@ -240,6 +240,7 @@
   "project_id_max_char": "Project ID must at most be of {max} characters",
   "project_description_placeholder": "Enter project description",
   "select_network": "Select network",
+  "select_role": "Select role",
   "lead": "Lead",
   "date_range": "Date range",
   "private": "Private",
@@ -931,7 +932,8 @@
     "2_months_from_now": "2 months from now",
     "1_week_ago": "1 week ago",
     "2_weeks_ago": "2 weeks ago",
-    "1_month_ago": "1 month ago"
+    "1_month_ago": "1 month ago",
+    "custom": "Custom"
   },
   "sort_order": {
     "a": "A",
