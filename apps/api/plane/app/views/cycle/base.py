@@ -429,6 +429,9 @@ class CycleViewSet(BaseViewSet):
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def retrieve(self, request, slug, project_id, pk):
+        # A guest without guest_view_all_features only counts the work items they created, as in get_queryset,
+        # and doesn't get the progress snapshot, which covers every work item
+        restricted_guest = is_restricted_guest(request.user.id, project_id, slug)
         queryset = self.get_queryset().filter(archived_at__isnull=True).filter(pk=pk)
         data = (
             self.get_queryset()
@@ -436,6 +439,7 @@ class CycleViewSet(BaseViewSet):
             .filter(archived_at__isnull=True)
             .annotate(
                 sub_issues=Issue.issue_objects.filter(
+                    Q(created_by=request.user) if restricted_guest else Q(),
                     project_id=self.kwargs.get("project_id"),
                     parent__isnull=False,
                     issue_cycle__cycle_id=pk,
@@ -484,6 +488,8 @@ class CycleViewSet(BaseViewSet):
         project_timezone = project.timezone
         datetime_fields = ["start_date", "end_date"]
         data = user_timezone_converter(data, datetime_fields, project_timezone)
+        if restricted_guest:
+            data["progress_snapshot"] = {}
 
         recent_visited_task.delay(
             slug=slug,

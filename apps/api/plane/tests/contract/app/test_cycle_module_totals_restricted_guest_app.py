@@ -229,3 +229,18 @@ class TestCycleModuleTotalsRestrictedGuest:
             "progress": 2,
             "analytics labels": ["Roadmap"],
         }
+
+    def test_detail_totals_match_for_a_workspace_admin_who_is_a_restricted_guest(self, setup):
+        """Cycle and module detail are admin/member endpoints, but they also let in a workspace admin who is a
+        guest of the project; their totals, distributions and burndown must then all cover the same work items."""
+        WorkspaceMember.objects.filter(member=setup.guest).update(role=20)
+        Cycle.objects.filter(id=setup.cycle.id).update(progress_snapshot=SNAPSHOT)
+        client = client_for(setup.guest)
+        project_url = f"/api/workspaces/{setup.project.workspace.slug}/projects/{setup.project.id}"
+        cycle = client.get(f"{project_url}/cycles/{setup.cycle.id}/").data
+        module = client.get(f"{project_url}/modules/{setup.module.id}/").data
+
+        assert (cycle["total_issues"], cycle["sub_issues"], cycle["progress_snapshot"]) == (1, 0, {})
+        assert (module["total_issues"], module["sub_issues"]) == (1, 0)
+        assert distribution(module["distribution"]) == ([], ["Notes"], 1)
+        assert distribution(module["estimate_distribution"]) == ([], ["Notes"], 1.0)
