@@ -197,7 +197,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
                         getValues(`emails.${index}.role_active`) ? "text-primary" : "text-placeholder"
                       )}
                     >
-                      {t(ROLE_DETAILS[value].i18n_title)}
+                      {t(ROLE_DETAILS[value]?.i18n_title)}
                     </span>
                   </Select.Trigger>
                 </Select>

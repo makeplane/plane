@@ -112,7 +112,7 @@ export const InvitationFields = observer(function InvitationFields(props: TInvit
                     >
                       <Select.Trigger<TRoleOption> variant="select-2xl">
                         <span className="min-w-0 flex-1 truncate text-left text-caption-sm-regular sm:text-body-xs-regular">
-                          {t(ROLE_DETAILS[value].i18n_title)}
+                          {t(ROLE_DETAILS[value]?.i18n_title)}
                         </span>
                       </Select.Trigger>
                     </Select>

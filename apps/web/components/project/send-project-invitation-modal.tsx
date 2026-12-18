@@ -244,7 +244,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                                     tooltip={{ emptyContent: "Select role" }}
                                   >
                                     <span className="min-w-0 grow truncate text-left capitalize">
-                                      {value ? t(ROLE_DETAILS[value].i18n_title) : "Select role"}
+                                      {value ? t(ROLE_DETAILS[value]?.i18n_title) : "Select role"}
                                     </span>
                                   </Select.Trigger>
                                 </Select>
