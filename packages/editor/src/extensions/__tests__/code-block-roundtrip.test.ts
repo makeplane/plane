@@ -101,6 +101,15 @@ jkl</code></pre><p class="editor-paragraph-block" data-id="22ca5719-6fb6-4ca3-83
     expect(saved.getJSON()).toEqual(source.getJSON());
   });
 
+  it("keeps a markdown autolink instead of treating it as editor HTML", () => {
+    const open = editor();
+    open.commands.setContent("<https://example.com>");
+    expect(open.getText()).toContain("https://example.com");
+
+    const email = editor("<user@example.com>");
+    expect(email.getText()).toContain("user@example.com");
+  });
+
   it("still parses markdown that is not editor HTML", () => {
     const open = editor();
     open.commands.setContent("# Hello\n\nuse `jkl`");

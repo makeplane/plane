@@ -7,6 +7,11 @@
 import { commands } from "@tiptap/core";
 import { Markdown } from "tiptap-markdown";
 
+// A real tag (`<p>`, `<pre class="...">`, `</ul>`). Markdown autolinks such as
+// `<https://example.com>` and `<user@example.com>` start with `<` too, but the
+// character after the name is `:` or `@`, so they stay on the Markdown path.
+const EDITOR_HTML_TAG = /^<\/?[a-z][a-z0-9-]*(\s|\/?>)/i;
+
 /**
  * Stored editor documents are HTML. tiptap-markdown sends every string through
  * markdown-it, whose HTML-block rule closes a `<pre>` on the line that contains
@@ -14,7 +19,7 @@ import { Markdown } from "tiptap-markdown";
  * left outside the block and parsed as inline code.
  */
 function isEditorHTML(content: unknown): content is string {
-  return typeof content === "string" && content.trimStart().startsWith("<");
+  return typeof content === "string" && EDITOR_HTML_TAG.test(content.trimStart());
 }
 
 export const CustomMarkdownExtension = Markdown.extend({
