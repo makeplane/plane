@@ -45,6 +45,13 @@ class TestPorterCSVFormatterSanitization:
         rows = _read_rows(content)
         assert rows[1][0] == "'＝1+2"
 
+    def test_leading_tab_cr_and_lf_are_sanitized(self):
+        content = CSVFormatter().encode([{"name": "\tfoo"}, {"name": "\rfoo"}, {"name": "\nfoo"}])
+        rows = _read_rows(content)
+        assert rows[1][0] == "'\tfoo"
+        assert rows[2][0] == "'\rfoo"
+        assert rows[3][0] == "'\nfoo"
+
     def test_plain_values_with_leading_whitespace_are_kept(self):
         content = CSVFormatter().encode([{"name": " hello"}, {"name": "   "}])
         rows = _read_rows(content)

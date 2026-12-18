@@ -25,7 +25,9 @@ def sanitize_csv_value(value):
     """
     if isinstance(value, str) and value:
         stripped = value.lstrip(_CSV_LEADING_WHITESPACE)
-        if stripped and stripped[0] in _CSV_FORMULA_TRIGGERS:
+        # Tab, CR and LF are triggers in their own right, so the original
+        # first character has to be checked before lstrip removes them.
+        if value[0] in ("\t", "\r", "\n") or (stripped and stripped[0] in _CSV_FORMULA_TRIGGERS):
             return "'" + value
     return value
 
