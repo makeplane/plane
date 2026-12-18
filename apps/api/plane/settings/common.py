@@ -396,6 +396,7 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["application/json"]
+CELERY_BROKER_TRANSPORT_OPTIONS = {"confirm_publish": True}
 
 
 CELERY_IMPORTS = (
@@ -412,8 +413,14 @@ CELERY_IMPORTS = (
     "plane.bgtasks.issue_version_sync",
     "plane.bgtasks.issue_description_version_sync",
     # background tasks
+    "plane.bgtasks.deletion_task",
+    "plane.bgtasks.issue_activities_task",
     "plane.bgtasks.logger_task",
+    "plane.bgtasks.notification_task",
+    "plane.bgtasks.outbox_task",
+    "plane.bgtasks.storage_metadata_task",
     "plane.bgtasks.webhook_task",
+    "plane.bgtasks.work_item_link_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))

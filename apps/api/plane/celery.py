@@ -10,7 +10,7 @@ from datetime import timedelta
 # Third party imports
 from celery import Celery
 from pythonjsonlogger.json import JsonFormatter
-from celery.signals import after_setup_logger, after_setup_task_logger
+from celery.signals import after_setup_logger, after_setup_task_logger, worker_ready
 from celery.schedules import crontab, schedule
 
 # Module imports
@@ -45,6 +45,10 @@ app.config_from_object("django.conf:settings", namespace="CELERY")
 
 app.conf.beat_schedule = {
     # Intra day recurring jobs
+    "flush-task-outbox": {
+        "task": "plane.bgtasks.outbox_task.flush_task_outbox",
+        "schedule": schedule(run_every=timedelta(seconds=10)),
+    },
     "check-every-five-minutes-to-send-email-notifications": {
         "task": "plane.bgtasks.email_notification_task.stack_email_notification",
         "schedule": crontab(minute="*/5"),  # Every 5 minutes
@@ -120,5 +124,16 @@ def setup_task_loggers(logger, *args, **kwargs):
 
 # Load task modules from all registered Django app configs.
 app.autodiscover_tasks()
+
+
+@worker_ready.connect
+def flush_outbox_on_worker_ready(**kwargs):
+    try:
+        from plane.bgtasks.outbox_task import flush_task_outbox
+
+        flush_task_outbox.apply_async(retry=False)
+    except Exception:
+        pass
+
 
 app.conf.beat_scheduler = "django_celery_beat.schedulers.DatabaseScheduler"
