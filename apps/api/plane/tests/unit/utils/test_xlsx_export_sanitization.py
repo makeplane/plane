@@ -113,3 +113,52 @@ class TestSchemaXLSXFormatterSanitization:
         header = ws.cell(row=1, column=2)
         assert header.data_type != "f"
         assert header.value == "'=Estimate"
+
+
+@pytest.mark.unit
+class TestXLSXCellLengthLimit:
+    """Values at the 32,767-character cell limit must not lose characters.
+
+    Prefixing such a value would push it over the limit and openpyxl
+    would silently drop the final character, so the cell keeps the
+    original value marked as text instead.
+    """
+
+    def test_leading_whitespace_value_at_limit_is_kept_intact(self):
+        value = " =" + "a" * 32764 + "Z"
+        assert len(value) == 32767
+        content = PorterXLSXFormatter().encode([{"name": value}])
+        cell = _load_cells(content).cell(row=2, column=1)
+        assert cell.value == value
+        assert cell.data_type != "f"
+        assert cell.quotePrefix
+
+    def test_formula_value_at_limit_is_kept_intact(self):
+        value = "=" + "a" * 32765 + "Z"
+        assert len(value) == 32767
+        content = PorterXLSXFormatter().encode([{"name": value}])
+        cell = _load_cells(content).cell(row=2, column=1)
+        assert cell.value == value
+        assert cell.data_type != "f"
+        assert cell.quotePrefix
+
+    def test_schema_value_at_limit_is_kept_intact(self):
+        value = " =" + "a" * 32764 + "Z"
+        _, content = SchemaXLSXFormatter().format("export", [{"name": value, "estimate": 5}], _FakeSchema)
+        cell = _load_cells(content).cell(row=2, column=1)
+        assert cell.value == value
+        assert cell.data_type != "f"
+        assert cell.quotePrefix
+
+    def test_value_over_limit_is_truncated_to_limit_not_below(self):
+        value = " =" + "a" * 40000 + "Z"
+        content = PorterXLSXFormatter().encode([{"name": value}])
+        cell = _load_cells(content).cell(row=2, column=1)
+        assert cell.value == value[:32767]
+        assert cell.data_type != "f"
+
+    def test_plain_long_value_starting_with_apostrophe_is_unchanged(self):
+        value = "'" + "a" * 32767
+        content = PorterXLSXFormatter().encode([{"name": value}])
+        cell = _load_cells(content).cell(row=2, column=1)
+        assert cell.value == value[:32767]

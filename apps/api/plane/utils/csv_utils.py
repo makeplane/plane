@@ -35,3 +35,34 @@ def sanitize_csv_value(value):
 def sanitize_csv_row(row):
     """Sanitize all values in a CSV/XLSX row."""
     return [sanitize_csv_value(v) for v in row]
+
+
+# Excel caps a cell at 32,767 characters and openpyxl silently drops
+# anything past that when writing.
+_XLSX_CELL_CHAR_LIMIT = 32767
+
+
+def append_sanitized_xlsx_row(worksheet, row):
+    """Append a sanitized row to an XLSX worksheet.
+
+    Prefixing a value that is already at the cell character limit would
+    push it over and lose its final character to truncation. Those cells
+    keep the original value instead, marked as text with quotePrefix --
+    the spreadsheet's own text marker, playing the role the apostrophe
+    plays in CSV -- and stored with a string cell type so the value is
+    not read back as a formula. No character is added or dropped; a
+    value longer than the limit itself is still truncated to the limit,
+    as any XLSX cell is.
+    """
+    sanitized_row = sanitize_csv_row(row)
+    worksheet.append(sanitized_row)
+    # Check the sanitized values rather than the cells: openpyxl already
+    # truncates over-limit strings when they are assigned to a cell.
+    for cell, value in zip(worksheet[worksheet.max_row], sanitized_row):
+        # Only undo a prefix sanitize_csv_value actually added: a plain
+        # long value that happens to start with an apostrophe is left as
+        # openpyxl truncates it.
+        if isinstance(value, str) and len(value) > _XLSX_CELL_CHAR_LIMIT and sanitize_csv_value(value[1:]) == value:
+            cell.value = value[1 : _XLSX_CELL_CHAR_LIMIT + 1]
+            cell.data_type = "s"
+            cell.quotePrefix = True

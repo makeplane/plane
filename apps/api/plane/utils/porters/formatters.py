@@ -19,7 +19,7 @@ from openpyxl import Workbook, load_workbook
 
 
 # Module imports
-from plane.utils.csv_utils import sanitize_csv_row, sanitize_csv_value
+from plane.utils.csv_utils import append_sanitized_xlsx_row, sanitize_csv_row, sanitize_csv_value
 
 
 class BaseFormatter(ABC):
@@ -219,11 +219,11 @@ class XLSXFormatter(BaseFormatter):
             headers = [self._prettify_header(key) for key in fieldnames]
         else:
             headers = fieldnames
-        ws.append(sanitize_csv_row(headers))
+        append_sanitized_xlsx_row(ws, headers)
 
         # Write data rows
         for row in data:
-            ws.append(sanitize_csv_row([self._format_value(row.get(key, "")) for key in fieldnames]))
+            append_sanitized_xlsx_row(ws, [self._format_value(row.get(key, "")) for key in fieldnames])
 
         output = BytesIO()
         wb.save(output)

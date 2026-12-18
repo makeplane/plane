@@ -57,3 +57,10 @@ class TestPorterCSVFormatterSanitization:
         rows = _read_rows(content)
         assert rows[1][0] == " hello"
         assert rows[2][0] == "   "
+
+    def test_long_value_at_xlsx_limit_keeps_prefix_and_full_value(self):
+        # CSV has no cell length limit, so nothing is given up here.
+        value = " =" + "a" * 32764 + "Z"
+        content = CSVFormatter().encode([{"name": value}])
+        rows = _read_rows(content)
+        assert rows[1][0] == "'" + value
