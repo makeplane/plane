@@ -5,7 +5,7 @@
  */
 
 import { useCallback } from "react";
-import { LeftSidePaneOutline, LinkOutline, SearchOutline } from "@makeplane/propel/icons";
+import { LeftSidePaneOutline, LinkOutline, SearchOutline, UndoOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
@@ -14,12 +14,14 @@ import { copyTextToClipboard } from "@plane/utils";
 import type { TPowerKCommandConfig } from "@/components/power-k/core/types";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { usePowerK } from "@/hooks/store/use-power-k";
 
 export const usePowerKMiscellaneousCommands = (): TPowerKCommandConfig[] => {
   // store hooks
   const { toggleSidebar } = useAppTheme();
   const { topNavInputRef } = usePowerK();
+  const { stateUndo } = useIssueDetail().rootIssueStore;
   // translation
   const { t } = useTranslation();
 
@@ -50,6 +52,19 @@ export const usePowerKMiscellaneousCommands = (): TPowerKCommandConfig[] => {
   const hasTopNavInput = useCallback(() => Boolean(topNavInputRef?.current), [topNavInputRef]);
 
   return [
+    {
+      id: "undo_work_item_state",
+      group: "miscellaneous",
+      type: "action",
+      i18n_title: "issue.state_undo.command",
+      icon: UndoOutline,
+      action: () => void stateUndo.undo(),
+      modifierShortcut: "cmd+z",
+      isEnabled: () => stateUndo.canUndo(),
+      isVisible: (ctx) =>
+        stateUndo.canUndo({ userId: ctx.currentUserId, workspaceSlug: ctx.params.workspaceSlug?.toString() }),
+      closeOnSelect: true,
+    },
     {
       id: "toggle_app_sidebar",
       group: "miscellaneous",

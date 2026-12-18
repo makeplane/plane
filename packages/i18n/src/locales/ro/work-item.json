@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Anulează",
+      "changed": "Starea a fost modificată",
+      "command": "Anulează modificarea stării",
+      "reverted": "Modificarea stării a fost anulată",
+      "failed": "Modificarea stării nu a putut fi anulată"
+    },
     "label": "{count, plural, one {Activitate} other {Activități}}",
     "all": "Toate activitățile",
     "edit": "Editează activitatea",

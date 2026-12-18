@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Deshacer",
+      "changed": "Estado cambiado",
+      "command": "Deshacer el cambio de estado",
+      "reverted": "Cambio de estado deshecho",
+      "failed": "No se pudo deshacer el cambio de estado"
+    },
     "label": "{count, plural, one {Elemento de trabajo} other {Elementos de trabajo}}",
     "all": "Todos los elementos de trabajo",
     "edit": "Editar elemento de trabajo",

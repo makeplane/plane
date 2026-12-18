@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Zpět",
+      "changed": "Stav byl změněn",
+      "command": "Vrátit změnu stavu",
+      "reverted": "Změna stavu byla vrácena",
+      "failed": "Změnu stavu se nepodařilo vrátit"
+    },
     "label": "{count, plural, one {Pracovní položka} few {Pracovní položky} other {Pracovních položek}}",
     "all": "Všechny pracovní položky",
     "edit": "Upravit pracovní položku",

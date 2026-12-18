@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Undo",
+      "changed": "Status changed",
+      "command": "Undo status change",
+      "reverted": "Status change undone",
+      "failed": "Could not undo the status change"
+    },
     "label": "{count, plural, one {Work item} other {Work items}}",
     "all": "All Work items",
     "edit": "Edit work item",

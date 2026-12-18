@@ -95,7 +95,10 @@ export const useGroupIssuesDragNDrop = (
       delete data[moduleKey];
     }
 
-    updateIssue && updateIssue(projectId, issueId, data).catch(() => setToast(errorToastProps));
+    // Undo covers state and position only. Mixed moves update cycle/module memberships separately.
+    await updateIssue?.(projectId, issueId, data, !isCycleChanged && !isModuleChanged).catch(() =>
+      setToast(errorToastProps)
+    );
   };
 
   const handleOnDrop = async (source: GroupDropLocation, destination: GroupDropLocation) => {

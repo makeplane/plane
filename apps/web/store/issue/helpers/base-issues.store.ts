@@ -557,33 +557,120 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     projectId: string,
     issueId: string,
     data: Partial<TIssue>,
-    shouldSync = true
+    shouldSync = true,
+    trackUndo = true
   ) {
+    const sourceView = this.getIssueUpdateView();
+    const { stateUndo } = this.rootIssueStore;
+    const scope = { workspaceSlug, userId: this.rootIssueStore.rootStore.user.data?.id };
+    const changesPosition = shouldSync && (data.state_id !== undefined || data.sort_order !== undefined);
+    const sequence = shouldSync && data.state_id !== undefined && scope.userId ? stateUndo.nextSequence() : undefined;
+    const undoSequence =
+      trackUndo && Object.keys(data).every((key) => ["id", "project_id", "state_id", "sort_order"].includes(key))
+        ? sequence
+        : undefined;
+    const updateIssue = () =>
+      this.applyIssueUpdate(projectId, issueId, data, shouldSync, changesPosition, sourceView, scope, undoSequence);
+    // Assignees and labels need their optimistic values immediately so each click sees the previous selection.
+    return changesPosition ? stateUndo.runUpdate(issueId, updateIssue) : updateIssue();
+  }
+
+  private getIssueUpdateView() {
+    const { workspaceSlug, projectId, teamspaceId, moduleId, cycleId, viewId, globalViewId, userId } =
+      this.rootIssueStore;
+    return { workspaceSlug, projectId, teamspaceId, moduleId, cycleId, viewId, globalViewId, userId };
+  }
+
+  private async applyIssueUpdate(
+    projectId: string,
+    issueId: string,
+    data: Partial<TIssue>,
+    shouldSync: boolean,
+    changesPosition: boolean,
+    sourceView: ReturnType<BaseIssuesStore["getIssueUpdateView"]>,
+    scope: { workspaceSlug: string; userId: string | undefined },
+    sequence?: number
+  ) {
+    const { workspaceSlug } = scope;
     // Store Before state of the issue
     const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(issueId));
+    const { stateUndo } = this.rootIssueStore;
+    const isSourceView = () => isEqual(sourceView, this.getIssueUpdateView());
+    const parentId = sourceView.moduleId ?? sourceView.cycleId;
     try {
       // Update the Respective Stores
       this.rootIssueStore.issues.updateIssue(issueId, data);
-      this.updateIssueList({ ...issueBeforeUpdate, ...data } as TIssue, issueBeforeUpdate);
+      if (isSourceView()) this.updateIssueList({ ...issueBeforeUpdate, ...data } as TIssue, issueBeforeUpdate);
 
       // Check if should Sync
       if (!shouldSync) return;
 
       // update parent stats optimistically
-      this.updateParentStats(issueBeforeUpdate, {
-        ...issueBeforeUpdate,
-        ...data,
-      } as TIssue);
+      if (parentId || isSourceView()) {
+        this.updateParentStats(issueBeforeUpdate, { ...issueBeforeUpdate, ...data } as TIssue, parentId);
+      }
 
-      // call API to update the issue
-      await this.issueService.patchIssue(workspaceSlug, projectId, issueId, data);
+      const write = () =>
+        this.issueService.patchIssue(
+          workspaceSlug,
+          projectId,
+          issueId,
+          data,
+          sequence === undefined ? undefined : { trackStateChange: true }
+        );
+      // Status updates already own the queue. Other fields update the UI immediately,
+      // then wait here before writing to the server.
+      const change = await (changesPosition ? write() : stateUndo.runUpdate(issueId, write));
 
-      // call fetch Parent Stats
-      this.fetchParentStats(workspaceSlug, projectId);
+      if (sequence !== undefined && change?.previous.state_id && change.previous.state_id !== change.current.state_id) {
+        const expected = change.current;
+        const previous = {
+          state_id: change.previous.state_id,
+          ...(data.sort_order === undefined ? {} : { sort_order: change.previous.sort_order }),
+        };
+        const matchesExpected = (issue: TIssue | undefined) =>
+          issue?.state_id === expected.state_id &&
+          (data.sort_order === undefined || issue?.sort_order === expected.sort_order);
+
+        if (matchesExpected(this.rootIssueStore.issues.getIssueById(issueId))) {
+          stateUndo.offer(sequence, scope, () =>
+            stateUndo.runUndo(issueId, scope, async () => {
+              if (!matchesExpected(this.rootIssueStore.issues.getIssueById(issueId))) {
+                throw new Error("Work item state or position has changed");
+              }
+              await this.issueService.patchIssue(workspaceSlug, projectId, issueId, previous, {
+                expectedState: expected,
+              });
+              const current = this.rootIssueStore.issues.getIssueById(issueId);
+              if (current && matchesExpected(current)) {
+                const beforeUndo = clone(current);
+                const restored = { ...beforeUndo, ...previous };
+                this.rootIssueStore.issues.updateIssue(issueId, previous);
+                if (isSourceView()) this.updateIssueList(restored, beforeUndo);
+                if (parentId || isSourceView()) {
+                  this.updateParentStats(beforeUndo, restored, parentId);
+                  void this.fetchParentStats(workspaceSlug, projectId, parentId);
+                }
+              }
+            })
+          );
+        }
+      }
+
+      if (parentId || isSourceView()) this.fetchParentStats(workspaceSlug, projectId, parentId);
     } catch (error) {
-      // If errored out update store again to revert the change
-      this.rootIssueStore.issues.updateIssue(issueId, issueBeforeUpdate ?? {});
-      this.updateIssueList(issueBeforeUpdate, { ...issueBeforeUpdate, ...data } as TIssue);
+      const currentIssue = this.rootIssueStore.issues.getIssueById(issueId);
+      if (currentIssue && issueBeforeUpdate) {
+        const current = clone(currentIssue);
+        const rollback = Object.fromEntries(
+          (Object.keys(data) as (keyof TIssue)[])
+            .filter((key) => key !== "id" && key !== "project_id" && isEqual(current[key], data[key]))
+            .map((key) => [key, issueBeforeUpdate[key]])
+        );
+        this.rootIssueStore.issues.updateIssue(issueId, rollback);
+        if (isSourceView()) this.updateIssueList({ ...current, ...rollback }, current);
+      }
+      if (parentId || isSourceView()) this.fetchParentStats(workspaceSlug, projectId, parentId);
       throw error;
     }
   }

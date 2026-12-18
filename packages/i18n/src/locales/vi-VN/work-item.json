@@ -1,5 +1,12 @@
 {
   "issue": {
+    "state_undo": {
+      "undo": "Hoàn tác",
+      "changed": "Đã đổi trạng thái",
+      "command": "Hoàn tác thay đổi trạng thái",
+      "reverted": "Đã hoàn tác thay đổi trạng thái",
+      "failed": "Không thể hoàn tác thay đổi trạng thái"
+    },
     "label": "{count, plural, one {mục công việc} other {mục công việc}}",
     "all": "Tất cả mục công việc",
     "edit": "Chỉnh sửa mục công việc",
