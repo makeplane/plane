@@ -93,7 +93,13 @@ from .module import (
     ModuleUserPropertiesSerializer,
 )
 
-from .api import APITokenSerializer, APITokenReadSerializer
+from .api import (
+    APITokenAdminSerializer,
+    APITokenReadSerializer,
+    APITokenRevocationSerializer,
+    APITokenSerializer,
+    WorkspaceAPITokenSerializer,
+)
 
 from .importer import ImporterSerializer
 

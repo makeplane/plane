@@ -37,6 +37,8 @@ from plane.app.views.base import BaseAPIView, BaseViewSet
 from plane.app.views.workspace.user import _visible_issues_q
 from plane.db.models import (
     Account,
+    APIToken,
+    APITokenRevocation,
     IssueActivity,
     Profile,
     ProjectMember,
@@ -46,6 +48,7 @@ from plane.db.models import (
     Session,
 )
 from plane.license.models import Instance, InstanceAdmin
+from plane.utils.api_token_access import revoke_everywhere
 from plane.utils.paginator import BasePaginator
 from plane.utils.order_queryset import ACTIVITY_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.authentication.utils.host import user_ip
@@ -344,6 +347,13 @@ class UserEndpoint(BaseViewSet):
 
         # Delete all sessions
         Session.objects.filter(user_id=request.user.id).delete()
+
+        # Revoke all API tokens, so they don't start working again if the account is reactivated
+        revoke_everywhere(
+            APIToken.objects.filter(user=user),
+            reason=APITokenRevocation.Reason.ACCOUNT_DEACTIVATED,
+            revoked_by=user,
+        )
 
         # Profile updates
         profile = Profile.objects.get(user=user)
