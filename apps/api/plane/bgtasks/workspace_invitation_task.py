@@ -60,7 +60,8 @@ def workspace_invitation(email, workspace_id, token, current_site, inviter):
         text_content = generate_plain_text_from_html(html_content)
 
         workspace_member_invite.message = text_content
-        workspace_member_invite.save()
+        # A role change, acceptance, or deletion during render must not be overwritten.
+        workspace_member_invite.save(update_fields=["message", "updated_at"])
 
         connection = get_connection(
             host=EMAIL_HOST,

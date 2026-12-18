@@ -12,10 +12,14 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+from django.core.cache.backends.locmem import LocMemCache
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
+from rest_framework.throttling import SimpleRateThrottle
 
+from plane.app.views.workspace.invite import WorkspaceInvitationResendThrottle
+from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.db.models import WorkspaceMember, WorkspaceMemberInvite
 from plane.tests.factories import UserFactory
 
@@ -99,3 +103,35 @@ class TestWorkspaceInvitationResend:
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
         send.assert_not_called()
+
+    def test_repeated_resend_of_one_invite_is_throttled(
+        self, session_client, member_client, workspace, invite, monkeypatch
+    ):
+        cache = LocMemCache(f"resend-throttle-{uuid4().hex}", {})
+        monkeypatch.setattr(SimpleRateThrottle, "cache", cache)
+        monkeypatch.setattr(WorkspaceInvitationResendThrottle, "rate", "1/hour")
+
+        with patch("plane.app.views.workspace.invite.workspace_invitation.delay") as send:
+            first = session_client.post(_url(workspace.slug, invite.id))
+            second = session_client.post(_url(workspace.slug, invite.id))
+            other_caller = member_client.post(_url(workspace.slug, invite.id))
+
+        assert first.status_code == status.HTTP_200_OK
+        assert second.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+        assert other_caller.status_code == status.HTTP_200_OK
+        assert send.call_count == 2
+
+    def test_email_task_writes_only_the_message(self, workspace, invite, create_user):
+        saved = []
+        real_save = WorkspaceMemberInvite.save
+
+        def spy(self, *args, **kwargs):
+            saved.append(kwargs.get("update_fields"))
+            return real_save(self, *args, **kwargs)
+
+        with patch.object(WorkspaceMemberInvite, "save", spy):
+            workspace_invitation(invite.email, str(workspace.id), invite.token, "http://localhost", create_user.email)
+
+        assert ["message", "updated_at"] in saved
+        invite.refresh_from_db()
+        assert invite.role == 15
