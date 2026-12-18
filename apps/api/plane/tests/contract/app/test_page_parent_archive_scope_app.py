@@ -52,7 +52,10 @@ class TestPageParentArchiveScope:
 
         client = APIClient()
         client.force_authenticate(user=attacker)
-        client.patch(_page_url(workspace.slug, project.id, target.id), {"parent": str(own.id)}, format="json")
+        response = client.patch(
+            _page_url(workspace.slug, project.id, target.id), {"parent": str(own.id)}, format="json"
+        )
+        assert response.status_code == status.HTTP_200_OK, response.data
 
         response = client.post(_page_url(workspace.slug, project.id, own.id, "archive/"))
         assert response.status_code == status.HTTP_200_OK, response.data
