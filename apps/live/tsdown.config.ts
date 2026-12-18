@@ -2,23 +2,43 @@ import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 import { defineConfig } from "tsdown";
 
-let server: ChildProcess | undefined;
-let serverStopped: Promise<void> = Promise.resolve();
+type DevServerState = {
+  server?: ChildProcess;
+  stopped: Promise<void>;
+  exitHookAdded: boolean;
+};
+
+// tsdown re-evaluates this file when the config or package.json changes, so the running server is tracked on
+// globalThis: a reloaded config must still be able to stop the server the previous one started.
+const globalStore = globalThis as typeof globalThis & { __planeLiveDevServer?: DevServerState };
+const state = (globalStore.__planeLiveDevServer ??= { stopped: Promise.resolve(), exitHookAdded: false });
+
+// How long a server gets to shut down gracefully before it is killed.
+const STOP_TIMEOUT_MS = 5000;
 
 // Stop the server started by the previous build. The returned promise settles once it has exited,
 // so the next server can bind the same port.
 const stopServer = () => {
-  const current = server;
-  server = undefined;
+  const current = state.server;
+  state.server = undefined;
   if (current && current.exitCode === null && current.signalCode === null) {
-    serverStopped = new Promise((resolve) => current.once("exit", () => resolve()));
+    state.stopped = new Promise((resolve) => {
+      const forceKill = setTimeout(() => current.kill("SIGKILL"), STOP_TIMEOUT_MS);
+      current.once("exit", () => {
+        clearTimeout(forceKill);
+        resolve();
+      });
+    });
     current.kill();
   }
-  return serverStopped;
+  return state.stopped;
 };
 
 // If tsdown itself exits (Ctrl-C), do not leave the server running.
-process.once("exit", () => server?.kill());
+if (!state.exitHookAdded) {
+  state.exitHookAdded = true;
+  process.once("exit", () => state.server?.kill());
+}
 
 export default defineConfig({
   entry: ["src/start.ts"],
@@ -34,7 +54,7 @@ export default defineConfig({
   onSuccess: async (config, signal) => {
     if (!config.watch) return;
     await stopServer();
-    server = spawn(process.execPath, ["--env-file=.env", "."], {
+    state.server = spawn(process.execPath, ["--env-file=.env", "."], {
       cwd: config.cwd,
       stdio: ["ignore", "inherit", "inherit"],
     });
