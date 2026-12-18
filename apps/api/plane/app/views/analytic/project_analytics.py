@@ -24,6 +24,7 @@ from django.db import models
 from django.db.models import F, Case, When, Value
 from django.db.models.functions import Cast, Concat
 from plane.utils.build_chart import build_analytics_chart
+from plane.utils.date_range import clamp_end
 from plane.utils.date_utils import (
     get_analytics_filters,
 )
@@ -196,7 +197,7 @@ class ProjectAdvanceAnalyticsChartEndpoint(ProjectAdvanceAnalyticsBaseView):
             cycle = Cycle.objects.filter(id=cycle_id, workspace__slug=self._workspace_slug).first()
             if cycle and cycle.start_date:
                 start_date = cycle.start_date.date()
-                end_date = cycle.end_date.date()
+                end_date = clamp_end(start_date, cycle.end_date)
             else:
                 return {"data": [], "schema": {}}
             queryset = cycle_issues
@@ -208,7 +209,7 @@ class ProjectAdvanceAnalyticsChartEndpoint(ProjectAdvanceAnalyticsBaseView):
             module = Module.objects.filter(id=module_id, workspace__slug=self._workspace_slug).first()
             if module and module.start_date:
                 start_date = module.start_date
-                end_date = module.target_date
+                end_date = clamp_end(start_date, module.target_date)
             else:
                 return {"data": [], "schema": {}}
             queryset = module_issues
