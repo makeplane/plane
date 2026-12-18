@@ -181,8 +181,7 @@
       "unstarted": "Neîncepute",
       "started": "În desfășurare",
       "completed": "Finalizate",
-      "cancelled": "Anulate",
-      "canceled": "Anulate"
+      "cancelled": "Anulate"
     },
     "sort": {
       "manual": "Manual",

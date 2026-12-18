@@ -181,8 +181,7 @@
       "unstarted": "Başlatılmadı",
       "started": "Başlatıldı",
       "completed": "Tamamlandı",
-      "cancelled": "İptal Edildi",
-      "canceled": "İptal Edildi"
+      "cancelled": "İptal Edildi"
     },
     "sort": {
       "manual": "Manuel",

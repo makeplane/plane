@@ -45,7 +45,7 @@ export const STATE_GROUPS: {
   },
   cancelled: {
     key: "cancelled",
-    i18n_label: "workspace_projects.state.canceled",
+    i18n_label: "workspace_projects.state.cancelled",
     defaultStateName: "Cancelled",
     color: "#dc2626",
   },

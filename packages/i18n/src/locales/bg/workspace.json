@@ -181,8 +181,7 @@
       "unstarted": "Незапочнато",
       "started": "Започнато",
       "completed": "Завършено",
-      "cancelled": "Отменено",
-      "canceled": "Отменено"
+      "cancelled": "Отменено"
     },
     "sort": {
       "manual": "Ръчно",

@@ -181,8 +181,7 @@
       "unstarted": "Nezačato",
       "started": "Zahájeno",
       "completed": "Dokončeno",
-      "cancelled": "Zrušeno",
-      "canceled": "Zrušeno"
+      "cancelled": "Zrušeno"
     },
     "sort": {
       "manual": "Ručně",

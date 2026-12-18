@@ -181,8 +181,7 @@
       "unstarted": "未開始",
       "started": "已開始",
       "completed": "已完成",
-      "cancelled": "已取消",
-      "canceled": "已取消"
+      "cancelled": "已取消"
     },
     "sort": {
       "manual": "手動",

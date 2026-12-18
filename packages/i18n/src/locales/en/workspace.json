@@ -181,8 +181,7 @@
       "unstarted": "Unstarted",
       "started": "Started",
       "completed": "Completed",
-      "cancelled": "Cancelled",
-      "canceled": "Canceled"
+      "cancelled": "Cancelled"
     },
     "sort": {
       "manual": "Manual",

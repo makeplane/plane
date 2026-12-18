@@ -181,8 +181,7 @@
       "unstarted": "Belum dimulai",
       "started": "Dimulai",
       "completed": "Selesai",
-      "cancelled": "Dibatalkan",
-      "canceled": "Dibatalkan"
+      "cancelled": "Dibatalkan"
     },
     "sort": {
       "manual": "Manual",

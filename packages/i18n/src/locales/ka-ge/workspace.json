@@ -181,8 +181,7 @@
       "unstarted": "დაუწყებელი",
       "started": "დაწყებული",
       "completed": "დასრულებული",
-      "cancelled": "გაუქმებული",
-      "canceled": "გაუქმებული"
+      "cancelled": "გაუქმებული"
     },
     "sort": {
       "manual": "ხელით",

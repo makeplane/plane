@@ -181,8 +181,7 @@
       "unstarted": "Niet gestart",
       "started": "Gestart",
       "completed": "Voltooid",
-      "cancelled": "Geannuleerd",
-      "canceled": "Geannuleerd"
+      "cancelled": "Geannuleerd"
     },
     "sort": {
       "manual": "Handmatig",

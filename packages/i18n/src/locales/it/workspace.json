@@ -181,8 +181,7 @@
       "unstarted": "Non iniziato",
       "started": "Iniziato",
       "completed": "Completato",
-      "cancelled": "Annullato",
-      "canceled": "Annullato"
+      "cancelled": "Annullato"
     },
     "sort": {
       "manual": "Manuale",
