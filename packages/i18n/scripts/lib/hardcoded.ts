@@ -187,6 +187,7 @@ export function scanSource(file: string, source: string): Hit[] {
     } else if (ts.isTemplateExpression(e)) {
       const parts = [e.head.text, ...e.templateSpans.map((span) => span.literal.text)];
       if (isHumanText(parts.join(""))) add(e, parts.join("{}"));
+      for (const span of e.templateSpans) literals(span.expression);
     } else if (ts.isIdentifier(e)) {
       follow(checker.getSymbolAtLocation(e));
     } else if (ts.isConditionalExpression(e)) {
@@ -199,6 +200,8 @@ export function scanSource(file: string, source: string): Hit[] {
         literals(e.right);
       } else if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
         literals(e.right); // `cond && "text"`: only the right arm renders
+      } else if (op === ts.SyntaxKind.EqualsToken) {
+        literals(e.right); // `a = b = "text"`: an assignment evaluates to its right side
       } else if (op === ts.SyntaxKind.PlusToken) {
         literals(e.left);
         literals(e.right);

@@ -179,6 +179,26 @@ test("scanSource follows variables to the strings they hold", () => {
   );
 });
 
+test("scanSource follows chained assignments and template interpolations", () => {
+  const src = [
+    "let a, b;",
+    'a = b = "Save changes";',
+    "const x = <p>{a}</p>;",
+    'const kind = "Archived items";',
+    "const y = <p>{`${kind}`}</p>;",
+    'const z = <p title={`Open ${kind}`}>{`${count} ${done ? "Done now" : label}`}</p>;',
+  ].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [2, "Save changes"],
+      [4, "Archived items"],
+      [6, "Open {}"],
+      [6, "Done now"],
+    ]
+  );
+});
+
 test("scanSource reports followed strings in source order", () => {
   const src = ["const a = <b>{late}</b>;", "const c = <i>Second one</i>;", 'const late = "Third one";'].join("\n");
   assert.deepEqual(
