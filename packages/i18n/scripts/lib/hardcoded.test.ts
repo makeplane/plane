@@ -210,6 +210,10 @@ test("scanSource follows compound assignments, destructuring defaults and for...
     'const steps = ["First step"];',
     "for (const step of steps) rows.push(<li>{step}</li>);",
     'for (const tab of ["All tabs", t("done")]) rows.push(<li>{tab}</li>);',
+    'const views = ["All views"];',
+    "for (const view of [...views]) rows.push(<li>{view}</li>);",
+    "let item;",
+    'for (item of ["First item"]) rows.push(<li>{item}</li>);',
     "let name = props.name;",
     'name ??= "Untitled page";',
     "const c = <p>{name}</p>;",
@@ -223,7 +227,9 @@ test("scanSource follows compound assignments, destructuring defaults and for...
       [6, "Created date"],
       [7, "First step"],
       [9, "All tabs"],
-      [11, "Untitled page"],
+      [10, "All views"],
+      [13, "First item"],
+      [15, "Untitled page"],
     ]
   );
 });
@@ -233,7 +239,9 @@ test("scanSource does not flag destructured or looped strings that are never sho
     'const { reason = "Not found" } = props;',
     "console.error(reason);",
     'for (const key of ["Some key"]) console.log(key);',
-    "const a = ({ reason, key }) => <p title={key}>{reason}</p>;",
+    "let step;",
+    'for (step of ["Some step"]) console.log(step);',
+    "const a = ({ reason, key, step }) => <p title={key}>{reason} {step}</p>;",
     'let total = "Total count";',
     'total += " of items";',
   ].join("\n");

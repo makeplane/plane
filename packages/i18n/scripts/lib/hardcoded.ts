@@ -136,7 +136,7 @@ function createFileChecker(sf: ts.SourceFile): ts.TypeChecker {
   return ts.createProgram([sf.fileName], options, host).getTypeChecker();
 }
 
-/** Every assignment to a plain name in the file: `name = value`, and compound ones such as `name += value`. */
+/** Every write to a plain name in the file: `name = value`, `name += value` and the like, and `for (name of items)`. */
 function collectAssignments(sf: ts.SourceFile): { name: ts.Identifier; value: ts.Expression }[] {
   const found: { name: ts.Identifier; value: ts.Expression }[] = [];
   const visit = (node: ts.Node) => {
@@ -147,6 +147,8 @@ function collectAssignments(sf: ts.SourceFile): { name: ts.Identifier; value: ts
       ts.isIdentifier(node.left)
     ) {
       found.push({ name: node.left, value: node.right });
+    } else if (ts.isForOfStatement(node) && ts.isIdentifier(node.initializer)) {
+      found.push({ name: node.initializer, value: node.expression });
     }
     ts.forEachChild(node, visit);
   };
@@ -222,7 +224,7 @@ export function scanSource(file: string, source: string): Hit[] {
       e.elements.forEach(literals);
     } else if (ts.isAsExpression(e) || ts.isSatisfiesExpression(e) || ts.isNonNullExpression(e)) {
       literals(e.expression);
-    } else if (ts.isParenthesizedExpression(e)) {
+    } else if (ts.isParenthesizedExpression(e) || ts.isSpreadElement(e)) {
       literals(e.expression);
     }
   };
