@@ -199,6 +199,47 @@ test("scanSource follows chained assignments and template interpolations", () =>
   );
 });
 
+test("scanSource follows compound assignments, destructuring defaults and for...of items", () => {
+  const src = [
+    'let label = t("items");',
+    'label += " and more text";',
+    "const a = <p>{label}</p>;",
+    'const { message = "Something went wrong", code: text = "No code" } = props;',
+    "const b = <p title={text}>{message}</p>;",
+    'const Title = ({ heading = "Created date" }) => <h1>{heading}</h1>;',
+    'const steps = ["First step"];',
+    "for (const step of steps) rows.push(<li>{step}</li>);",
+    'for (const tab of ["All tabs", t("done")]) rows.push(<li>{tab}</li>);',
+    "let name = props.name;",
+    'name ??= "Untitled page";',
+    "const c = <p>{name}</p>;",
+  ].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [2, "and more text"],
+      [4, "Something went wrong"],
+      [4, "No code"],
+      [6, "Created date"],
+      [7, "First step"],
+      [9, "All tabs"],
+      [11, "Untitled page"],
+    ]
+  );
+});
+
+test("scanSource does not flag destructured or looped strings that are never shown", () => {
+  const src = [
+    'const { reason = "Not found" } = props;',
+    "console.error(reason);",
+    'for (const key of ["Some key"]) console.log(key);',
+    "const a = ({ reason, key }) => <p title={key}>{reason}</p>;",
+    'let total = "Total count";',
+    'total += " of items";',
+  ].join("\n");
+  assert.deepEqual(scanSource("x.tsx", src), []);
+});
+
 test("scanSource reports followed strings in source order", () => {
   const src = ["const a = <b>{late}</b>;", "const c = <i>Second one</i>;", 'const late = "Third one";'].join("\n");
   assert.deepEqual(

@@ -110,6 +110,22 @@ function isHtmlContentAttr(attr: ts.JsxAttribute, sf: ts.SourceFile): boolean {
   return attr.name.getText(sf) === "content" && ts.isIdentifier(tag) && /^[a-z]/.test(tag.text);
 }
 
+/** Operators whose result can hold text from either side. */
+const BOTH_SIDES = new Set<ts.SyntaxKind>([
+  ts.SyntaxKind.BarBarToken,
+  ts.SyntaxKind.QuestionQuestionToken,
+  ts.SyntaxKind.PlusToken,
+  ts.SyntaxKind.BarBarEqualsToken,
+  ts.SyntaxKind.QuestionQuestionEqualsToken,
+  ts.SyntaxKind.PlusEqualsToken,
+]);
+/** Operators where only the right side shows: `cond && "text"`, and `a = b = "text"`. */
+const RIGHT_SIDE = new Set<ts.SyntaxKind>([
+  ts.SyntaxKind.AmpersandAmpersandToken,
+  ts.SyntaxKind.EqualsToken,
+  ts.SyntaxKind.AmpersandAmpersandEqualsToken,
+]);
+
 /** Checker over this one file, used only to look up which declaration a name refers to. */
 function createFileChecker(sf: ts.SourceFile): ts.TypeChecker {
   const options: ts.CompilerOptions = { noLib: true, noResolve: true, types: [] };
@@ -120,13 +136,14 @@ function createFileChecker(sf: ts.SourceFile): ts.TypeChecker {
   return ts.createProgram([sf.fileName], options, host).getTypeChecker();
 }
 
-/** Every plain `name = value` assignment in the file. */
+/** Every assignment to a plain name in the file: `name = value`, and compound ones such as `name += value`. */
 function collectAssignments(sf: ts.SourceFile): { name: ts.Identifier; value: ts.Expression }[] {
   const found: { name: ts.Identifier; value: ts.Expression }[] = [];
   const visit = (node: ts.Node) => {
     if (
       ts.isBinaryExpression(node) &&
-      node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+      node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+      node.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
       ts.isIdentifier(node.left)
     ) {
       found.push({ name: node.left, value: node.right });
@@ -148,7 +165,9 @@ export function scanSource(file: string, source: string): Hit[] {
   );
   const lines = source.split("\n");
   const markers = markerLines(sf);
-  const checker = createFileChecker(sf);
+  // Built on first use: most of the scan time goes here, and many files never need it.
+  let fileChecker: ts.TypeChecker | undefined;
+  const checker = () => (fileChecker ??= createFileChecker(sf));
   const assignments = collectAssignments(sf);
   const followed = new Set<ts.Declaration>();
   // Keyed by start position, so a string reached through several uses of a variable is reported once.
@@ -164,17 +183,19 @@ export function scanSource(file: string, source: string): Hit[] {
     hitsByStart.set(start, { file, line, text: text.trim().replace(/\s+/g, " ") });
   };
 
-  // Scan what a same-file variable can hold: its initializer and every value assigned to it.
-  // Parameters, imports and destructured bindings are not `VariableDeclaration`s with a plain name.
+  // Scan what a same-file variable can hold: its initializer, the items it loops over, its
+  // destructuring default and every value assigned to it. Plain parameters and imports are not followed.
   const follow = (symbol: ts.Symbol | undefined) => {
     for (const declaration of symbol?.declarations ?? []) {
-      if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name)) continue;
+      if (!ts.isVariableDeclaration(declaration) && !ts.isBindingElement(declaration)) continue;
+      if (!ts.isIdentifier(declaration.name)) continue;
       if (followed.has(declaration)) continue;
       followed.add(declaration);
       const { text } = declaration.name;
-      literals(declaration.initializer);
+      const loop = declaration.parent.parent;
+      literals(ts.isForOfStatement(loop) ? loop.expression : declaration.initializer);
       for (const { name, value } of assignments) {
-        if (name.text === text && checker.getSymbolAtLocation(name) === symbol) literals(value);
+        if (name.text === text && checker().getSymbolAtLocation(name) === symbol) literals(value);
       }
     }
   };
@@ -189,23 +210,16 @@ export function scanSource(file: string, source: string): Hit[] {
       if (isHumanText(parts.join(""))) add(e, parts.join("{}"));
       for (const span of e.templateSpans) literals(span.expression);
     } else if (ts.isIdentifier(e)) {
-      follow(checker.getSymbolAtLocation(e));
+      follow(checker().getSymbolAtLocation(e));
     } else if (ts.isConditionalExpression(e)) {
       literals(e.whenTrue);
       literals(e.whenFalse);
     } else if (ts.isBinaryExpression(e)) {
       const op = e.operatorToken.kind;
-      if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
-        literals(e.left);
-        literals(e.right);
-      } else if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
-        literals(e.right); // `cond && "text"`: only the right arm renders
-      } else if (op === ts.SyntaxKind.EqualsToken) {
-        literals(e.right); // `a = b = "text"`: an assignment evaluates to its right side
-      } else if (op === ts.SyntaxKind.PlusToken) {
-        literals(e.left);
-        literals(e.right);
-      }
+      if (BOTH_SIDES.has(op)) literals(e.left);
+      if (BOTH_SIDES.has(op) || RIGHT_SIDE.has(op)) literals(e.right);
+    } else if (ts.isArrayLiteralExpression(e)) {
+      e.elements.forEach(literals);
     } else if (ts.isAsExpression(e) || ts.isSatisfiesExpression(e) || ts.isNonNullExpression(e)) {
       literals(e.expression);
     } else if (ts.isParenthesizedExpression(e)) {
@@ -224,7 +238,7 @@ export function scanSource(file: string, source: string): Hit[] {
     } else if (ts.isPropertyAssignment(node) && OBJECT_KEYS.has(node.name.getText(sf).replace(/['"]/g, ""))) {
       literals(node.initializer);
     } else if (ts.isShorthandPropertyAssignment(node) && OBJECT_KEYS.has(node.name.text)) {
-      follow(checker.getShorthandAssignmentValueSymbol(node));
+      follow(checker().getShorthandAssignmentValueSymbol(node));
     }
     ts.forEachChild(node, visit);
   };
