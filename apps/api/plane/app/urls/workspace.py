@@ -39,10 +39,47 @@ from plane.app.views import (
     WorkspaceHomePreferenceViewSet,
     WorkspaceStickyViewSet,
     WorkspaceUserPreferenceViewSet,
+    PortfolioEndpoint,
+    PortfolioProjectEndpoint,
+    PortfolioProjectDetailEndpoint,
+    ProjectPlanningEndpoint,
+    ProjectUpdateEndpoint,
 )
 
 
 urlpatterns = [
+    path("workspaces/<str:slug>/portfolios/", PortfolioEndpoint.as_view(), name="bih-portfolios"),
+    path("workspaces/<str:slug>/portfolios/<uuid:portfolio_id>/", PortfolioEndpoint.as_view(), name="bih-portfolio"),
+    path(
+        "workspaces/<str:slug>/portfolios/<uuid:portfolio_id>/projects/",
+        PortfolioProjectEndpoint.as_view(),
+        name="bih-portfolio-projects",
+    ),
+    path(
+        "workspaces/<str:slug>/portfolios/<uuid:portfolio_id>/projects/<uuid:project_id>/",
+        PortfolioProjectEndpoint.as_view(),
+        name="bih-portfolio-project",
+    ),
+    path(
+        "workspaces/<str:slug>/portfolio-projects/<uuid:project_id>/",
+        PortfolioProjectDetailEndpoint.as_view(),
+        name="bih-portfolio-project-detail",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/planning/",
+        ProjectPlanningEndpoint.as_view(),
+        name="bih-project-planning",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/health-updates/",
+        ProjectUpdateEndpoint.as_view(),
+        name="bih-project-updates",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/health-updates/<uuid:update_id>/",
+        ProjectUpdateEndpoint.as_view(),
+        name="bih-project-update",
+    ),
     path(
         "workspaces/<str:slug>/schedule-settings/",
         WorkspaceScheduleSettingsEndpoint.as_view(),

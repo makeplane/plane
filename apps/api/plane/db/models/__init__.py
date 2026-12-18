@@ -78,6 +78,7 @@ from .workspace import (
 )
 
 from .bih_schedule import WorkspaceScheduleSetting, WorkspaceHoliday
+from .bih_portfolio import Portfolio, PortfolioProject, ProjectPlanning, ProjectUpdate
 from .favorite import UserFavorite
 
 from .issue_type import IssueType

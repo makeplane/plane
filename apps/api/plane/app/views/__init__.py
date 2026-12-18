@@ -137,6 +137,14 @@ from .issue.bih_schedule import (
     WorkspaceIssueScheduleEndpoint,
 )
 
+from .workspace.bih_portfolio import (
+    PortfolioEndpoint,
+    PortfolioProjectEndpoint,
+    PortfolioProjectDetailEndpoint,
+    ProjectPlanningEndpoint,
+    ProjectUpdateEndpoint,
+)
+
 from .issue.activity import IssueActivityEndpoint
 
 from .issue.archive import IssueArchiveViewSet, BulkArchiveIssuesEndpoint
