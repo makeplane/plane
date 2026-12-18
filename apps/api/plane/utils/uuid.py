@@ -9,6 +9,8 @@ import hashlib
 
 def is_valid_uuid(uuid_str):
     """Check if a string is a valid UUID version 4"""
+    if not isinstance(uuid_str, str):
+        return False
     try:
         uuid_obj = uuid.UUID(uuid_str)
         return uuid_obj.version == 4
