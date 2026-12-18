@@ -204,6 +204,14 @@ export class WorkspaceService extends APIService {
       });
   }
 
+  async resendWorkspaceInvitation(workspaceSlug: string, invitationId: string): Promise<void> {
+    return this.post(`/api/workspaces/${workspaceSlug}/invitations/${invitationId}/resend/`)
+      .then(() => undefined)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
   async workspaceSlugCheck(slug: string): Promise<any> {
     return this.get(`/api/workspace-slug-check/?slug=${slug}`)
       .then((response) => response?.data)

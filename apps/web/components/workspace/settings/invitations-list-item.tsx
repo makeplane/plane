@@ -10,7 +10,13 @@ import { useParams } from "next/navigation";
 // plane imports
 import { ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { ChevronDownOutline, DeleteOutline, LinkOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import {
+  ChevronDownOutline,
+  DeleteOutline,
+  LinkOutline,
+  MailOutline,
+  MoreHorizontalOutline,
+} from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -42,12 +48,18 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
   const { workspaceSlug } = useParams();
   // states
   const [removeMemberModal, setRemoveMemberModal] = useState(false);
+  const [isResending, setIsResending] = useState(false);
   // plane hooks
   const { t } = useTranslation();
   // store hooks
   const { allowPermissions, workspaceInfoBySlug } = useUserPermissions();
   const {
-    workspace: { updateMemberInvitation, deleteMemberInvitation, getWorkspaceInvitationDetails },
+    workspace: {
+      updateMemberInvitation,
+      deleteMemberInvitation,
+      resendMemberInvitation,
+      getWorkspaceInvitationDetails,
+    },
   } = useMember();
   // derived values
   const invitationDetails = getWorkspaceInvitationDetails(invitationId);
@@ -93,6 +105,29 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
 
   if (!invitationDetails || !currentWorkspaceMemberInfo) return null;
 
+  const handleResendInvitation = async () => {
+    if (!workspaceSlug || !invitationDetails || isResending) return;
+
+    setIsResending(true);
+    try {
+      await resendMemberInvitation(workspaceSlug.toString(), invitationDetails.id);
+      setToast({
+        type: "success",
+        title: t("toast.success"),
+        message: t("workspace_settings.settings.members.invitations_sent_successfully"),
+      });
+    } catch (err: unknown) {
+      const error = err as { error?: string };
+      setToast({
+        type: "error",
+        title: t("toast.error"),
+        message: error?.error || t("common.errors.default.message"),
+      });
+    } finally {
+      setIsResending(false);
+    }
+  };
+
   const handleCopyText = async () => {
     try {
       const inviteLink = new URL(invitationDetails.invite_link, window.location.origin).href;
@@ -114,6 +149,14 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
       title: t("common.actions.copy_link"),
       icon: LinkOutline,
       shouldRender: !!invitationDetails.invite_link,
+    },
+    {
+      key: "resend",
+      action: () => void handleResendInvitation(),
+      title: t("common.resend"),
+      icon: MailOutline,
+      disabled: isResending,
+      shouldRender: isAdmin,
     },
     {
       key: "remove",

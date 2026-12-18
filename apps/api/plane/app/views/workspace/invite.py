@@ -179,6 +179,35 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         workspace_member_invite.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    def resend(self, request, slug, pk):
+        try:
+            workspace_member_invite = WorkspaceMemberInvite.objects.get(pk=pk, workspace__slug=slug)
+        except WorkspaceMemberInvite.DoesNotExist:
+            return Response({"error": "Invitation not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # A declined or accepted invite is no longer pending.
+        if workspace_member_invite.accepted or workspace_member_invite.responded_at is not None:
+            return Response(
+                {"error": "Invitation has already been responded to"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        requesting_user = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
+        if workspace_member_invite.role > requesting_user.role:
+            return Response(
+                {"error": "You cannot resend an invitation with a role higher than yours"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        workspace_invitation.delay(
+            workspace_member_invite.email,
+            workspace_member_invite.workspace_id,
+            workspace_member_invite.token,
+            base_host(request=request, is_app=True),
+            request.user.email,
+        )
+        return Response({"message": "Email sent successfully"}, status=status.HTTP_200_OK)
+
 
 class WorkspaceJoinEndpoint(BaseAPIView):
     permission_classes = [AllowAny]
