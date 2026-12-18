@@ -32,3 +32,21 @@ class TestPorterCSVFormatterSanitization:
         content = CSVFormatter(prettify_headers=False).encode([{"=evil": "value"}])
         rows = _read_rows(content)
         assert rows[0][0] == "'=evil"
+
+    def test_data_values_with_leading_whitespace_are_sanitized(self):
+        content = CSVFormatter().encode([{"name": " =1+2"}, {"name": "  +1+2"}, {"name": "\t@SUM(A1:A2)"}])
+        rows = _read_rows(content)
+        assert rows[1][0] == "' =1+2"
+        assert rows[2][0] == "'  +1+2"
+        assert rows[3][0] == "'\t@SUM(A1:A2)"
+
+    def test_full_width_formula_triggers_are_sanitized(self):
+        content = CSVFormatter().encode([{"name": "＝1+2"}])
+        rows = _read_rows(content)
+        assert rows[1][0] == "'＝1+2"
+
+    def test_plain_values_with_leading_whitespace_are_kept(self):
+        content = CSVFormatter().encode([{"name": " hello"}, {"name": "   "}])
+        rows = _read_rows(content)
+        assert rows[1][0] == " hello"
+        assert rows[2][0] == "   "
