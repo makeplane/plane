@@ -26,7 +26,7 @@ export const PROJECT_STATE_OPTIONS: TOption<TProjectPlanningState>[] = [
   { value: "draft", label: "Nháp", dot: "bg-layer-3", text: "text-secondary" },
   { value: "planning", label: "Lập kế hoạch", dot: "bg-accent-primary", text: "text-accent-primary" },
   { value: "execution", label: "Thực hiện", dot: "bg-warning-primary", text: "text-warning-primary" },
-  { value: "monitoring", label: "Giám sát", dot: "bg-accent-subtle", text: "text-accent-secondary" },
+  { value: "monitoring", label: "Giám sát", dot: "bg-success-subtle", text: "text-success-primary" },
   { value: "completed", label: "Hoàn thành", dot: "bg-success-primary", text: "text-success-primary" },
   { value: "cancelled", label: "Đã huỷ", dot: "bg-layer-3-active", text: "text-tertiary" },
 ];
@@ -85,3 +85,13 @@ export const formatRelative = (d: string | null | undefined): string => {
 export const todayString = (): string => format(new Date(), "yyyy-MM-dd");
 
 export const projectIssuesHref = (slug: string, projectId: string) => `/${slug}/projects/${projectId}/issues/`;
+
+/** Plane module statuses (modules with a target date are shown as milestones). */
+export const MODULE_STATUS_LABEL: Record<string, string> = {
+  backlog: "Backlog",
+  planned: "Đã lên kế hoạch",
+  "in-progress": "Đang làm",
+  paused: "Tạm dừng",
+  completed: "Hoàn thành",
+  cancelled: "Đã huỷ",
+};

@@ -123,6 +123,10 @@ Engine Python thuần chạy được không cần Django: `python -m unittest d
 - `PATCH` lạ ở sidebar: chưa tái hiện sau 2 lần bắt mạng local; xem báo cáo đối chiếu.
 - Thử tay local (web `bih.13`): đặt/đọc lag `OTHR-1 +3d` (đã xác nhận trong DB, đã trả về 0); hai tab sửa đồng thời ⇒ 409 "Lịch đã thay đổi — xem lại".
 
+## Danh mục dự án — Portfolio (migration 0125)
+
+Xem `BIH-PORTFOLIO.md`: so sánh với Plane Pro, bảng mới, API, quyền, kiểm tra, giới hạn, rollback.
+
 ## Đợt 11 (commit local, chưa deploy)
 
 - **Ngày lễ**: đối chiếu `LUNAR_HOLIDAYS` với báo chí: 2026 (Tết 17/2, Giỗ Tổ 26/4) và 2027 (Tết 6/2, Giỗ Tổ 16/4) khớp. 2028–2030 chưa có thông báo chính thức, chưa xác minh. Không sửa.
