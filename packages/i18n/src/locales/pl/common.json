@@ -906,5 +906,15 @@
     "properties": {
       "subscriber": "Subskrybent"
     }
+  },
+  "instance_language": {
+    "label": "Język domyślny",
+    "description": "Nowi użytkownicy zaczynają od tego języka i mogą go zmienić w preferencjach. Język obecnych użytkowników pozostaje bez zmian.",
+    "managed": "Tym ustawieniem zarządza zmienna środowiskowa DEFAULT_LANGUAGE.",
+    "placeholder": "Wybierz język",
+    "save": "Zapisz język",
+    "updated": "Zaktualizowano język domyślny",
+    "update_failed": "Nie udało się zaktualizować języka domyślnego",
+    "general_description": "Zarządzaj danymi instancji, domyślnym językiem nowych użytkowników i preferencjami telemetrii."
   }
 }

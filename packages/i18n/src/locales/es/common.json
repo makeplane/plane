@@ -906,5 +906,15 @@
     "properties": {
       "subscriber": "Suscriptor"
     }
+  },
+  "instance_language": {
+    "label": "Idioma predeterminado",
+    "description": "Los nuevos usuarios comienzan con este idioma y pueden cambiarlo en sus preferencias. Los usuarios actuales conservan su idioma.",
+    "managed": "Se gestiona mediante la variable de entorno DEFAULT_LANGUAGE.",
+    "placeholder": "Seleccionar un idioma",
+    "save": "Guardar idioma",
+    "updated": "Se ha actualizado el idioma predeterminado",
+    "update_failed": "No se pudo actualizar el idioma predeterminado",
+    "general_description": "Gestione los datos de la instancia, el idioma predeterminado para nuevos usuarios y las preferencias de telemetría."
   }
 }

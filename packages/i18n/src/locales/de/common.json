@@ -906,5 +906,15 @@
     "properties": {
       "subscriber": "Abonnent"
     }
+  },
+  "instance_language": {
+    "label": "Standardsprache",
+    "description": "Neue Benutzer starten mit dieser Sprache und können sie in ihren Einstellungen ändern. Für bestehende Benutzer bleibt die Sprache unverändert.",
+    "managed": "Wird über die Umgebungsvariable DEFAULT_LANGUAGE festgelegt.",
+    "placeholder": "Sprache auswählen",
+    "save": "Sprache speichern",
+    "updated": "Standardsprache erfolgreich aktualisiert",
+    "update_failed": "Standardsprache konnte nicht aktualisiert werden",
+    "general_description": "Instanzdetails, Standardsprache für neue Benutzer und Telemetrieeinstellungen verwalten."
   }
 }

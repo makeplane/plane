@@ -906,5 +906,15 @@
     "properties": {
       "subscriber": "Subscriber"
     }
+  },
+  "instance_language": {
+    "label": "Default language",
+    "description": "New users start in this language and can change it in their preferences. Existing users keep their language.",
+    "managed": "Managed by the DEFAULT_LANGUAGE environment variable.",
+    "placeholder": "Select a language",
+    "save": "Save language",
+    "updated": "Default language updated successfully",
+    "update_failed": "Failed to update default language",
+    "general_description": "Manage your instance details, default language for new users, and telemetry preferences."
   }
 }

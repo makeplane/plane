@@ -906,5 +906,15 @@
     "properties": {
       "subscriber": "Iscritto"
     }
+  },
+  "instance_language": {
+    "label": "Lingua predefinita",
+    "description": "I nuovi utenti iniziano con questa lingua e possono modificarla nelle preferenze. Gli utenti esistenti mantengono la propria lingua.",
+    "managed": "Gestita dalla variabile di ambiente DEFAULT_LANGUAGE.",
+    "placeholder": "Selezionare una lingua",
+    "save": "Salva lingua",
+    "updated": "Lingua predefinita aggiornata",
+    "update_failed": "Impossibile aggiornare la lingua predefinita",
+    "general_description": "Gestione dei dettagli dell’istanza, della lingua predefinita per i nuovi utenti e delle preferenze di telemetria."
   }
 }

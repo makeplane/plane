@@ -906,5 +906,15 @@
     "properties": {
       "subscriber": "Abonné"
     }
+  },
+  "instance_language": {
+    "label": "Langue par défaut",
+    "description": "Les nouveaux utilisateurs commencent avec cette langue et peuvent la modifier dans leurs préférences. Les utilisateurs existants conservent leur langue.",
+    "managed": "Ce réglage dépend de la variable d’environnement DEFAULT_LANGUAGE.",
+    "placeholder": "Sélectionner une langue",
+    "save": "Enregistrer la langue",
+    "updated": "Langue par défaut mise à jour",
+    "update_failed": "Impossible de mettre à jour la langue par défaut",
+    "general_description": "Gérez les détails de l’instance, la langue par défaut des nouveaux utilisateurs et les préférences de télémétrie."
   }
 }
