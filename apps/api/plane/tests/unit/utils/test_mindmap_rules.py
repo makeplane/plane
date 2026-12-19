@@ -384,3 +384,31 @@ class TestFillFromModules:
         assert fill_from_modules(mindmap) == 1
 
         assert MindMapNode.objects.get(mindmap=mindmap, module=child).parent_id == tree["a"].id
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+class TestMalformedIds:
+    def test_create_node_malformed_parent_id(self, mindmap, tree):
+        with pytest.raises(MindMapRuleError):
+            create_node(mindmap, parent_id="abc", text="x", module_id=None)
+
+    def test_create_node_malformed_module_id(self, mindmap):
+        with pytest.raises(MindMapRuleError):
+            create_node(mindmap, parent_id=None, text="x", module_id="abc")
+
+    def test_update_node_malformed_parent_id(self, tree):
+        with pytest.raises(MindMapRuleError):
+            update_node(tree["a"], parent_id="abc")
+
+    def test_update_node_malformed_module_id(self, tree):
+        with pytest.raises(MindMapRuleError):
+            update_node(tree["a"], module_id="abc")
+
+    def test_create_link_malformed_source_id(self, mindmap, tree):
+        with pytest.raises(MindMapRuleError):
+            create_link(mindmap, source_id="abc", target_id=tree["a"].id, label="")
+
+    def test_create_link_malformed_target_id(self, mindmap, tree):
+        with pytest.raises(MindMapRuleError):
+            create_link(mindmap, source_id=tree["a"].id, target_id="abc", label="")

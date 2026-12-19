@@ -10,6 +10,7 @@ is enforced here, so views stay thin.
 """
 
 # Django imports
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max, Q
 from django.utils import timezone
@@ -41,7 +42,7 @@ def _live_nodes(mindmap):
 def _get_node(mindmap, node_id, error):
     try:
         node = _live_nodes(mindmap).filter(id=node_id).first()
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, ValidationError):
         node = None
     if node is None:
         raise MindMapRuleError(error)
@@ -52,7 +53,7 @@ def _check_module(mindmap, module_id):
     """A bindable module is live, not archived and in the same project as the map."""
     try:
         found = Module.objects.filter(id=module_id, project_id=mindmap.project_id, archived_at__isnull=True).exists()
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, ValidationError):
         found = False
     if not found:
         raise MindMapRuleError("This module is not available in this project.")
