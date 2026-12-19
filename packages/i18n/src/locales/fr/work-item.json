@@ -296,6 +296,10 @@
       "success": "Sous-élément de travail supprimé avec succès",
       "error": "Erreur lors de la suppression du sous-élément de travail"
     },
+    "delete_warning": {
+      "all": "Ses sous-éléments de travail, et tous ceux qui se trouvent en dessous, seront également supprimés.",
+      "own": "Les sous-éléments de travail que vous avez créés seront également supprimés, sauf s'ils se trouvent sous un élément créé par quelqu'un d'autre. Ceux créés par d'autres sont conservés, avec tout ce qui se trouve en dessous."
+    },
     "empty_state": {
       "sub_list_filters": {
         "title": "Vous n’avez pas de sous-éléments de travail qui correspondent aux filtres que vous avez appliqués.",

@@ -296,6 +296,10 @@
       "success": "Sub-activitatea a fost eliminată cu succes",
       "error": "Eroare la eliminarea sub-activității"
     },
+    "delete_warning": {
+      "all": "Sub-activitățile sale, și toate cele de sub ele, vor fi șterse și ele.",
+      "own": "Sub-activitățile create de tine vor fi șterse și ele, cu excepția celor aflate sub una creată de altcineva. Cele create de alții sunt păstrate, împreună cu tot ce se află sub ele."
+    },
     "empty_state": {
       "sub_list_filters": {
         "title": "Nu ai sub-elemente de lucru care corespund filtrelor pe care le-ai aplicat.",

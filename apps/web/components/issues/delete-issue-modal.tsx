@@ -61,6 +61,8 @@ export const DeleteIssueModal = observer(function DeleteIssueModal(props: Props)
   );
 
   const authorized = isIssueCreator || canPerformProjectAdminActions;
+  // Deleting a work item deletes its sub-work-item tree; for non-admins, sub-work items created by others are kept
+  const subIssuesCount = issue && "sub_issues_count" in issue ? issue.sub_issues_count : 0;
 
   const onClose = () => {
     setIsDeleting(false);
@@ -123,6 +125,13 @@ export const DeleteIssueModal = observer(function DeleteIssueModal(props: Props)
             {projectDetails?.identifier}-{issue?.sequence_id}
           </span>
           {` ? All of the data related to the ${isEpic ? "epic" : "work item"} will be permanently removed. This action cannot be undone.`}
+          {subIssuesCount > 0 && (
+            <span className="mt-2 block">
+              {canPerformProjectAdminActions
+                ? t("sub_work_item.delete_warning.all")
+                : t("sub_work_item.delete_warning.own")}
+            </span>
+          )}
         </>
       }
     />

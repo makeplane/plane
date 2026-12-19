@@ -296,6 +296,10 @@
       "success": "Sub-work item removed successfully",
       "error": "Error removing sub-work item"
     },
+    "delete_warning": {
+      "all": "Its sub-work items, and any under them, will be deleted too.",
+      "own": "Sub-work items you created will be deleted too, unless they sit under one created by someone else. Ones created by others are kept, with everything under them."
+    },
     "empty_state": {
       "sub_list_filters": {
         "title": "You don't have sub-work items that match the filters you've applied.",

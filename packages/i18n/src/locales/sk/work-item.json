@@ -296,6 +296,10 @@
       "success": "Podriadená pracovná položka bola úspešne odstránená",
       "error": "Chyba pri odstraňovaní podriadenej položky"
     },
+    "delete_warning": {
+      "all": "Jeho podriadené pracovné položky a všetky položky pod nimi budú tiež odstránené.",
+      "own": "Podriadené pracovné položky, ktoré ste vytvorili, budú tiež odstránené, ak nie sú pod položkou vytvorenou niekým iným. Položky vytvorené ostatnými zostanú zachované aj so všetkým pod nimi."
+    },
     "empty_state": {
       "sub_list_filters": {
         "title": "Nemáte podriadené pracovné položky, ktoré zodpovedajú použitým filtrom.",

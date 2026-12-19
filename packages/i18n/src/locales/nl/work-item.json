@@ -296,6 +296,10 @@
       "success": "Subwerkitem succesvol verwijderd",
       "error": "Fout bij het verwijderen van het subwerkitem"
     },
+    "delete_warning": {
+      "all": "De subwerkitems, en alles daaronder, worden ook verwijderd.",
+      "own": "Subwerkitems die je zelf hebt gemaakt, worden ook verwijderd, tenzij ze onder een item van iemand anders staan. Items die anderen hebben gemaakt, blijven behouden, met alles daaronder."
+    },
     "empty_state": {
       "sub_list_filters": {
         "title": "Je hebt geen subwerkitems die overeenkomen met de toegepaste filters.",

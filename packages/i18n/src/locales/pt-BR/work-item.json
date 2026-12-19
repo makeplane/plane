@@ -296,6 +296,10 @@
       "success": "Sub-item de trabalho removido com sucesso",
       "error": "Erro ao remover sub-item de trabalho"
     },
+    "delete_warning": {
+      "all": "Seus sub-itens de trabalho, e todos os que estiverem abaixo deles, também serão excluídos.",
+      "own": "Os sub-itens de trabalho que você criou também serão excluídos, a menos que estejam abaixo de um criado por outra pessoa. Os criados por outras pessoas são mantidos, com tudo o que estiver abaixo deles."
+    },
     "empty_state": {
       "sub_list_filters": {
         "title": "Você não tem sub-itens de trabalho que correspondem aos filtros que você aplicou.",
