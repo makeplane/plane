@@ -6,6 +6,7 @@
     "rename": "Rename",
     "delete": "Delete",
     "add_child": "Add child",
+    "add_root": "Add first node",
     "add_sibling": "Add sibling",
     "unbind": "Unbind module",
     "fill_from_modules": "Fill from modules",

@@ -35,6 +35,8 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
   const [view, setView] = useState<TView>({ x: 40, y: 40, scale: 1 });
   const [selectedLinkId, setSelectedLinkId] = useState<string | null>(null);
   const [drag, setDrag] = useState<TDrag | null>(null);
+  const [focusNodeId, setFocusNodeId] = useState<string | null>(null);
+  const clearFocus = useCallback(() => setFocusNodeId(null), []);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -108,6 +110,13 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
       .catch(IDLE);
   };
 
+  /** Creates a node under `parentId` (null = root) and asks it to take focus once rendered. */
+  const createNode = (parentId: string | null) => {
+    addNode(parentId, "")
+      .then((node) => setFocusNodeId(node.id))
+      .catch(IDLE);
+  };
+
   if (!mindmap) return null;
   const selectedLink = mindmap.links.find((l) => l.id === selectedLinkId);
   const zoom = (factor: number) => setView((v) => ({ ...v, scale: clampScale(v.scale * factor) }));
@@ -146,7 +155,19 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
         </button>
       </div>
       <div ref={setFrame} className="size-full cursor-grab" onPointerDown={handleBackgroundPointerDown}>
-        {mindmap.nodes.length === 0 && <p className="p-6 text-13 text-tertiary">{t("mindmap.empty")}</p>}
+        {mindmap.nodes.length === 0 && (
+          <div className="flex flex-col items-start gap-3 p-6">
+            <p className="text-13 text-tertiary">{t("mindmap.empty")}</p>
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => createNode(null)}
+              className="rounded-md bg-accent-primary px-3 py-1.5 text-13 font-medium text-on-color hover:opacity-90"
+            >
+              {t("mindmap.add_root")}
+            </button>
+          </div>
+        )}
         <div
           className="relative"
           style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`, transformOrigin: "0 0" }}
@@ -196,8 +217,10 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
                 projectId={projectId}
                 isRoot={n.id === rootId}
                 onEdit={editNode}
-                onAddChild={(id) => addNode(id, "").catch(IDLE)}
-                onAddSibling={() => addNode(n.parent_id, "").catch(IDLE)}
+                shouldFocus={n.id === focusNodeId}
+                onFocused={clearFocus}
+                onAddChild={createNode}
+                onAddSibling={() => createNode(n.parent_id)}
                 onDelete={(id) => removeNode(id).catch(IDLE)}
                 onConnectStart={handleConnectStart}
               />

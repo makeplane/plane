@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent, PointerEvent } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
@@ -30,6 +30,10 @@ type Props = {
   onAddSibling: (nodeId: string) => void;
   onDelete: (nodeId: string) => void;
   onConnectStart: (nodeId: string, event: PointerEvent<HTMLElement>) => void;
+  /** When true the text input takes focus (a node that was just created). */
+  shouldFocus?: boolean;
+  /** Called once the input has been focused so the parent can clear its request. */
+  onFocused?: () => void;
 };
 
 /** One mindmap node: editable text, optional live module info, a menu and a connector handle. */
@@ -42,8 +46,18 @@ export const NodeCard = observer(function NodeCard(props: Props) {
   const [caret, setCaret] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => setDraft(node.text), [node.text]);
+
+  const { shouldFocus, onFocused } = props;
+  const onFocusedRef = useRef(onFocused);
+  onFocusedRef.current = onFocused;
+  useEffect(() => {
+    if (!shouldFocus) return;
+    inputRef.current?.focus();
+    onFocusedRef.current?.();
+  }, [shouldFocus]);
 
   const matches = trigger
     ? filterModules(
@@ -118,6 +132,7 @@ export const NodeCard = observer(function NodeCard(props: Props) {
       onPointerDown={(e) => e.stopPropagation()}
     >
       <input
+        ref={inputRef}
         value={draft}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
@@ -153,6 +168,15 @@ export const NodeCard = observer(function NodeCard(props: Props) {
         )
       )}
       {trigger && <ModulePicker modules={matches} activeIndex={activeIndex} onPick={pick} />}
+      <button
+        type="button"
+        aria-label={t("mindmap.add_child")}
+        title={t("mindmap.add_child")}
+        onClick={() => onAddChild(node.id)}
+        className="absolute start-1/2 -bottom-2.5 z-10 flex size-5 -translate-x-1/2 items-center justify-center rounded-full border border-subtle bg-surface-1 text-14 leading-none text-secondary hover:text-accent-primary focus-visible:text-accent-primary"
+      >
+        +
+      </button>
       <button
         type="button"
         aria-label={t("mindmap.title")}
