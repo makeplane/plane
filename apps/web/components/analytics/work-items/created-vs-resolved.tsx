@@ -27,7 +27,7 @@ const analyticsService = new AnalyticsService();
 const CreatedVsResolved = observer(function CreatedVsResolved() {
   const {
     selectedDuration,
-    selectedDurationLabel,
+    selectedDurationI18nLabel,
     selectedProjects,
     selectedCycle,
     selectedModule,
@@ -93,7 +93,7 @@ const CreatedVsResolved = observer(function CreatedVsResolved() {
   return (
     <AnalyticsSectionWrapper
       title={t("workspace_analytics.created_vs_resolved")}
-      subtitle={selectedDurationLabel}
+      subtitle={selectedDurationI18nLabel && t(selectedDurationI18nLabel)}
       className="col-span-1"
     >
       {isCreatedVsResolvedLoading ? (

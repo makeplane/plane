@@ -5,6 +5,56 @@
     "otherwise_try_refreshing_the_page_occasionally_or_visit_our": "否則，請偶爾重新整理頁面或造訪我們的",
     "status_page": "狀態頁面"
   },
+  "calendar_layouts": {
+    "month": "月版面配置",
+    "week": "週版面配置"
+  },
+  "months": {
+    "january": "1月",
+    "february": "2月",
+    "march": "3月",
+    "april": "4月",
+    "may": "5月",
+    "june": "6月",
+    "july": "7月",
+    "august": "8月",
+    "september": "9月",
+    "october": "10月",
+    "november": "11月",
+    "december": "12月"
+  },
+  "months_short": {
+    "jan": "1月",
+    "feb": "2月",
+    "mar": "3月",
+    "apr": "4月",
+    "may": "5月",
+    "jun": "6月",
+    "jul": "7月",
+    "aug": "8月",
+    "sep": "9月",
+    "oct": "10月",
+    "nov": "11月",
+    "dec": "12月"
+  },
+  "weekdays": {
+    "sunday": "星期日",
+    "monday": "星期一",
+    "tuesday": "星期二",
+    "wednesday": "星期三",
+    "thursday": "星期四",
+    "friday": "星期五",
+    "saturday": "星期六"
+  },
+  "weekdays_short": {
+    "sun": "週日",
+    "mon": "週一",
+    "tue": "週二",
+    "wed": "週三",
+    "thu": "週四",
+    "fri": "週五",
+    "sat": "週六"
+  },
   "submit": "送出",
   "submitting": "送出中",
   "cancel": "取消",
@@ -190,6 +240,7 @@
   "project_id_max_char": "專案 ID 最多只能有 {max} 個字元",
   "project_description_placeholder": "輸入專案描述",
   "select_network": "選擇網路",
+  "select_role": "選擇角色",
   "lead": "負責人",
   "date_range": "日期範圍",
   "private": "私人",
@@ -825,6 +876,13 @@
     "human_resources": "人力資源",
     "other": "其他"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "規劃和追蹤產品路線圖",
+    "manage_engineering_sprints": "管理工程衝刺",
+    "coordinate_cross_functional_projects": "協調跨職能專案",
+    "replace_current_tool": "取代我們目前的工具",
+    "just_exploring": "只是隨意看看"
+  },
   "default_global_view": {
     "all_issues": "所有工作事項",
     "assigned": "已指派",
@@ -863,6 +921,54 @@
     "success": "{fileName} 已上傳！"
   },
   "date": "日期",
+  "date_filters": {
+    "yesterday": "昨天",
+    "last_7_days": "過去 7 天",
+    "last_30_days": "過去 30 天",
+    "last_3_months": "過去 3 個月",
+    "1_week_from_now": "1 週後",
+    "2_weeks_from_now": "2 週後",
+    "1_month_from_now": "1 個月後",
+    "2_months_from_now": "2 個月後",
+    "1_week_ago": "1 週前",
+    "2_weeks_ago": "2 週前",
+    "1_month_ago": "1 個月前",
+    "custom": "自訂"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "新",
+    "old": "舊",
+    "low": "低",
+    "high": "高",
+    "most": "最多",
+    "least": "最少"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "用於 SSO 的 OIDC + SAML",
+    "time_tracking_and_bulk_ops": "時間追蹤和批次操作",
+    "integrations": "整合",
+    "public_views_and_pages": "公開檢視和頁面",
+    "dashboards_and_reports": "儀表板 + 報告",
+    "full_time_tracking_and_bulk_ops": "完整時間追蹤 + 批次操作",
+    "teamspaces": "團隊空間",
+    "trigger_and_action": "觸發器和動作",
+    "wikis": "Wiki",
+    "popular_integrations": "熱門整合",
+    "project_templates": "專案模板",
+    "workflows_and_approvals": "工作流程 + 審批",
+    "decision_and_loop_automation": "條件判斷 + 迴圈自動化",
+    "custom_reports": "自訂報告",
+    "nested_pages": "巢狀頁面",
+    "intake_forms": "Intake 表單",
+    "private_and_managed_deployments": "私有 + 託管部署",
+    "gac": "GAC",
+    "ldap_support": "LDAP 支援",
+    "databases_and_formulas": "資料庫 + 公式",
+    "unlimited_automation_flows": "無限制的完整自動化流程",
+    "professional_services": "全方位專業服務"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

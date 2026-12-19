@@ -79,23 +79,23 @@ export enum EPastDurationFilters {
 }
 
 export const PAST_DURATION_FILTER_OPTIONS: {
-  name: string;
+  i18n_label: string;
   value: string;
 }[] = [
   {
-    name: "Today",
+    i18n_label: "common.today",
     value: EPastDurationFilters.TODAY,
   },
   {
-    name: "Yesterday",
+    i18n_label: "date_filters.yesterday",
     value: EPastDurationFilters.YESTERDAY,
   },
   {
-    name: "Last 7 days",
+    i18n_label: "date_filters.last_7_days",
     value: EPastDurationFilters.LAST_7_DAYS,
   },
   {
-    name: "Last 30 days",
+    i18n_label: "date_filters.last_30_days",
     value: EPastDurationFilters.LAST_30_DAYS,
   },
 ];

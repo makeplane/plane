@@ -77,6 +77,8 @@
     },
     "stats": {
       "workload": "İş Yükü",
+      "workload_not_started": "Başlatılmadı",
+      "workload_working_on": "Devam ediyor",
       "overview": "Genel Bakış",
       "created": "Oluşturulan iş öğeleri",
       "assigned": "Atanan iş öğeleri",

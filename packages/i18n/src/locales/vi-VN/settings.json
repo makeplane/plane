@@ -77,6 +77,8 @@
     },
     "stats": {
       "workload": "Khối lượng công việc",
+      "workload_not_started": "Chưa bắt đầu",
+      "workload_working_on": "Đang thực hiện",
       "overview": "Tổng quan",
       "created": "Mục công việc đã tạo",
       "assigned": "Mục công việc đã giao",

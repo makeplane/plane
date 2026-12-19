@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Колко души ще използват това работно пространство?",
-        "placeholder": "Изберете диапазон"
+        "placeholder": "Изберете диапазон",
+        "just_myself": "Само аз"
       }
     },
     "errors": {
@@ -148,7 +149,10 @@
     "workitem_resolved_vs_pending": "Решени спрямо чакащи работни елементи",
     "projects_by_status": "Проекти по статус",
     "active_users": "Активни потребители",
-    "intake_trends": "Тенденции в Intake"
+    "intake_trends": "Тенденции в Intake",
+    "state_name": "Име на състоянието",
+    "estimate_point": "Точка за оценка",
+    "completed_date": "Дата на завършване"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Проект} other {Проекти}}",

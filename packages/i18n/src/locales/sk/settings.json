@@ -77,6 +77,8 @@
     },
     "stats": {
       "workload": "Vyťaženie",
+      "workload_not_started": "Nezačaté",
+      "workload_working_on": "Rozpracované",
       "overview": "Prehľad",
       "created": "Vytvorené položky",
       "assigned": "Priradené položky",

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
-import { ORGANIZATION_SIZE, RESTRICTED_URLS } from "@plane/constants";
+import { ORGANIZATION_SIZE, RESTRICTED_URLS, SOLO_ORGANIZATION_SIZE } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { InputField } from "@makeplane/propel/components/input-field";
@@ -86,7 +86,7 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
           });
           await fetchWorkspaces();
           await completeStep(workspaceResponse.id);
-          onComplete(formData.organization_size === "Just myself");
+          onComplete(formData.organization_size === SOLO_ORGANIZATION_SIZE);
         } catch {
           setToast({
             type: "error",
@@ -239,7 +239,11 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
                   {ORGANIZATION_SIZE.map((size) => (
                     <Toggle
                       key={size}
-                      label={size}
+                      label={
+                        size === SOLO_ORGANIZATION_SIZE
+                          ? t("workspace_creation.form.organization_size.just_myself")
+                          : size
+                      }
                       size="md"
                       startIcon={<Icon icon={TickCircleOutline} />}
                       pressed={value === size}

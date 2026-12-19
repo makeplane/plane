@@ -5,6 +5,56 @@
     "otherwise_try_refreshing_the_page_occasionally_or_visit_our": "Otherwise, try refreshing the page occasionally or visit our",
     "status_page": "Status page"
   },
+  "calendar_layouts": {
+    "month": "თვის განლაგება",
+    "week": "კვირის განლაგება"
+  },
+  "months": {
+    "january": "იანვარი",
+    "february": "თებერვალი",
+    "march": "მარტი",
+    "april": "აპრილი",
+    "may": "მაისი",
+    "june": "ივნისი",
+    "july": "ივლისი",
+    "august": "აგვისტო",
+    "september": "სექტემბერი",
+    "october": "ოქტომბერი",
+    "november": "ნოემბერი",
+    "december": "დეკემბერი"
+  },
+  "months_short": {
+    "jan": "იან",
+    "feb": "თებ",
+    "mar": "მარ",
+    "apr": "აპრ",
+    "may": "მაი",
+    "jun": "ივნ",
+    "jul": "ივლ",
+    "aug": "აგვ",
+    "sep": "სექ",
+    "oct": "ოქტ",
+    "nov": "ნოე",
+    "dec": "დეკ"
+  },
+  "weekdays": {
+    "sunday": "კვირა",
+    "monday": "ორშაბათი",
+    "tuesday": "სამშაბათი",
+    "wednesday": "ოთხშაბათი",
+    "thursday": "ხუთშაბათი",
+    "friday": "პარასკევი",
+    "saturday": "შაბათი"
+  },
+  "weekdays_short": {
+    "sun": "კვი",
+    "mon": "ორშ",
+    "tue": "სამ",
+    "wed": "ოთხ",
+    "thu": "ხუთ",
+    "fri": "პარ",
+    "sat": "შაბ"
+  },
   "submit": "გაგზავნა",
   "submitting": "იგზავნება",
   "cancel": "გაუქმება",
@@ -190,6 +240,7 @@
   "project_id_max_char": "პროექტის ID უნდა იყოს მაქსიმუმ {max} სიმბოლო",
   "project_description_placeholder": "შეიყვანეთ პროექტის აღწერა",
   "select_network": "აირჩიეთ ქსელი",
+  "select_role": "აირჩიეთ როლი",
   "lead": "ხელმძღვანელი",
   "date_range": "თარიღის დიაპაზონი",
   "private": "პირადი",
@@ -825,6 +876,13 @@
     "human_resources": "ადამიანური რესურსები",
     "other": "სხვა"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "პროდუქტის საგზაო რუკების დაგეგმვა და თვალყურის დევნება",
+    "manage_engineering_sprints": "საინჟინრო სპრინტების მართვა",
+    "coordinate_cross_functional_projects": "კროსფუნქციური პროექტების კოორდინაცია",
+    "replace_current_tool": "ჩვენი ამჟამინდელი ინსტრუმენტის ჩანაცვლება",
+    "just_exploring": "უბრალოდ ვეცნობი"
+  },
   "default_global_view": {
     "all_issues": "ყველა სამუშაო ელემენტი",
     "assigned": "მინიჭებული",
@@ -863,6 +921,54 @@
     "success": "{fileName} Uploaded!"
   },
   "date": "Date",
+  "date_filters": {
+    "yesterday": "გუშინ",
+    "last_7_days": "ბოლო 7 დღე",
+    "last_30_days": "ბოლო 30 დღე",
+    "last_3_months": "ბოლო 3 თვე",
+    "1_week_from_now": "1 კვირაში",
+    "2_weeks_from_now": "2 კვირაში",
+    "1_month_from_now": "1 თვეში",
+    "2_months_from_now": "2 თვეში",
+    "1_week_ago": "1 კვირის წინ",
+    "2_weeks_ago": "2 კვირის წინ",
+    "1_month_ago": "1 თვის წინ",
+    "custom": "მორგებული"
+  },
+  "sort_order": {
+    "a": "ა",
+    "z": "ჰ",
+    "new": "ახალი",
+    "old": "ძველი",
+    "low": "დაბალი",
+    "high": "მაღალი",
+    "most": "ყველაზე მეტი",
+    "least": "ყველაზე ნაკლები"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML SSO-სთვის",
+    "time_tracking_and_bulk_ops": "დროის აღრიცხვა და მასობრივი ოპერაციები",
+    "integrations": "ინტეგრაციები",
+    "public_views_and_pages": "საჯარო ხედები და გვერდები",
+    "dashboards_and_reports": "დაფები + ანგარიშები",
+    "full_time_tracking_and_bulk_ops": "დროის სრული აღრიცხვა + მასობრივი ოპერაციები",
+    "teamspaces": "გუნდის სივრცეები",
+    "trigger_and_action": "ტრიგერი და მოქმედება",
+    "wikis": "Wiki",
+    "popular_integrations": "პოპულარული ინტეგრაციები",
+    "project_templates": "პროექტის შაბლონები",
+    "workflows_and_approvals": "სამუშაო პროცესები + დამტკიცებები",
+    "decision_and_loop_automation": "ავტომატიზაცია პირობებით + ციკლებით",
+    "custom_reports": "მორგებული ანგარიშები",
+    "nested_pages": "ჩადგმული გვერდები",
+    "intake_forms": "Intake ფორმები",
+    "private_and_managed_deployments": "კერძო + მართვადი განთავსება",
+    "gac": "GAC",
+    "ldap_support": "LDAP მხარდაჭერა",
+    "databases_and_formulas": "მონაცემთა ბაზები + ფორმულები",
+    "unlimited_automation_flows": "შეუზღუდავი და სრული ავტომატიზაცია",
+    "professional_services": "პროფესიონალური სერვისების სრული პაკეტი"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

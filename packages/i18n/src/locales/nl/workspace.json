@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Hoeveel mensen gaan deze werkruimte gebruiken?",
-        "placeholder": "Kies een bereik"
+        "placeholder": "Kies een bereik",
+        "just_myself": "Alleen ikzelf"
       }
     },
     "errors": {
@@ -148,7 +149,10 @@
     "workitem_resolved_vs_pending": "Werkitems opgelost versus openstaand",
     "projects_by_status": "Projecten op status",
     "active_users": "Actieve gebruikers",
-    "intake_trends": "Intaketrends"
+    "intake_trends": "Intaketrends",
+    "state_name": "Statusnaam",
+    "estimate_point": "Inschattingspunt",
+    "completed_date": "Voltooiingsdatum"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Project} other {Projecten}}",

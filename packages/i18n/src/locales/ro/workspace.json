@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Câți oameni vor folosi acest spațiu de lucru?",
-        "placeholder": "Selectează un interval"
+        "placeholder": "Selectează un interval",
+        "just_myself": "Doar eu"
       }
     },
     "errors": {
@@ -148,7 +149,10 @@
     "workitem_resolved_vs_pending": "Elemente de lucru rezolvate vs în așteptare",
     "projects_by_status": "Proiecte după statut",
     "active_users": "Utilizatori activi",
-    "intake_trends": "Tendințe de admitere"
+    "intake_trends": "Tendințe Intake",
+    "state_name": "Numele stării",
+    "estimate_point": "Punct de estimare",
+    "completed_date": "Data finalizării"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Proiect} other {Proiecte}}",

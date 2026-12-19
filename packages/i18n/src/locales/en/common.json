@@ -5,6 +5,56 @@
     "otherwise_try_refreshing_the_page_occasionally_or_visit_our": "Otherwise, try refreshing the page occasionally or visit our",
     "status_page": "Status page"
   },
+  "calendar_layouts": {
+    "month": "Month layout",
+    "week": "Week layout"
+  },
+  "months": {
+    "january": "January",
+    "february": "February",
+    "march": "March",
+    "april": "April",
+    "may": "May",
+    "june": "June",
+    "july": "July",
+    "august": "August",
+    "september": "September",
+    "october": "October",
+    "november": "November",
+    "december": "December"
+  },
+  "months_short": {
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "May",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Aug",
+    "sep": "Sep",
+    "oct": "Oct",
+    "nov": "Nov",
+    "dec": "Dec"
+  },
+  "weekdays": {
+    "sunday": "Sunday",
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday"
+  },
+  "weekdays_short": {
+    "sun": "Sun",
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat"
+  },
   "submit": "Submit",
   "submitting": "Submitting",
   "cancel": "Cancel",
@@ -190,6 +240,7 @@
   "project_id_max_char": "Project ID must at most be of {max} characters",
   "project_description_placeholder": "Enter project description",
   "select_network": "Select network",
+  "select_role": "Select role",
   "lead": "Lead",
   "date_range": "Date range",
   "private": "Private",
@@ -825,6 +876,13 @@
     "human_resources": "Human / Resources",
     "other": "Other"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Plan and track product roadmaps",
+    "manage_engineering_sprints": "Manage engineering sprints",
+    "coordinate_cross_functional_projects": "Coordinate cross-functional projects",
+    "replace_current_tool": "Replace our current tool",
+    "just_exploring": "Just exploring"
+  },
   "default_global_view": {
     "all_issues": "All work items",
     "assigned": "Assigned",
@@ -863,6 +921,54 @@
     "success": "{fileName} Uploaded!"
   },
   "date": "Date",
+  "date_filters": {
+    "yesterday": "Yesterday",
+    "last_7_days": "Last 7 days",
+    "last_30_days": "Last 30 days",
+    "last_3_months": "Last 3 months",
+    "1_week_from_now": "1 week from now",
+    "2_weeks_from_now": "2 weeks from now",
+    "1_month_from_now": "1 month from now",
+    "2_months_from_now": "2 months from now",
+    "1_week_ago": "1 week ago",
+    "2_weeks_ago": "2 weeks ago",
+    "1_month_ago": "1 month ago",
+    "custom": "Custom"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "New",
+    "old": "Old",
+    "low": "Low",
+    "high": "High",
+    "most": "Most",
+    "least": "Least"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML for SSO",
+    "time_tracking_and_bulk_ops": "Time Tracking and Bulk Ops",
+    "integrations": "Integrations",
+    "public_views_and_pages": "Public Views and Pages",
+    "dashboards_and_reports": "Dashboards + Reports",
+    "full_time_tracking_and_bulk_ops": "Full Time Tracking + Bulk Ops",
+    "teamspaces": "Teamspaces",
+    "trigger_and_action": "Trigger And Action",
+    "wikis": "Wikis",
+    "popular_integrations": "Popular integrations",
+    "project_templates": "Project Templates",
+    "workflows_and_approvals": "Workflows + Approvals",
+    "decision_and_loop_automation": "Decision + Loops Automation",
+    "custom_reports": "Custom Reports",
+    "nested_pages": "Nested Pages",
+    "intake_forms": "Intake Forms",
+    "private_and_managed_deployments": "Private + managed deployments",
+    "gac": "GAC",
+    "ldap_support": "LDAP support",
+    "databases_and_formulas": "Databases + Formulas",
+    "unlimited_automation_flows": "Unlimited and full Automation Flows",
+    "professional_services": "Full-suite professional services"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

@@ -7,7 +7,10 @@
 import type { TStaticViewTypes, IWorkspaceSearchResults } from "@plane/types";
 import { EUserWorkspaceRoles } from "@plane/types";
 
-export const ORGANIZATION_SIZE: string[] = ["Just myself", "2-10", "11-50", "51-200", "201-500", "500+"];
+// Saved to the backend as is: translate only the label shown for it
+export const SOLO_ORGANIZATION_SIZE = "Just myself";
+
+export const ORGANIZATION_SIZE: string[] = [SOLO_ORGANIZATION_SIZE, "2-10", "11-50", "51-200", "201-500", "500+"];
 
 export const RESTRICTED_URLS: string[] = [
   "404",
@@ -76,12 +79,6 @@ export const RESTRICTED_URLS: string[] = [
   "instances",
   "instance",
 ];
-
-export const ROLE = {
-  [EUserWorkspaceRoles.GUEST]: "Guest",
-  [EUserWorkspaceRoles.MEMBER]: "Member",
-  [EUserWorkspaceRoles.ADMIN]: "Admin",
-};
 
 export const ROLE_DETAILS = {
   [EUserWorkspaceRoles.GUEST]: {
@@ -294,10 +291,26 @@ export const WORKSPACE_DEFAULT_SEARCH_RESULT: IWorkspaceSearchResults = {
   },
 };
 
+// `value` is saved to the backend as is: translate only the label
 export const USE_CASES = [
-  "Plan and track product roadmaps",
-  "Manage engineering sprints",
-  "Coordinate cross-functional projects",
-  "Replace our current tool",
-  "Just exploring",
+  {
+    value: "Plan and track product roadmaps",
+    i18n_label: "use_cases.plan_and_track_product_roadmaps",
+  },
+  {
+    value: "Manage engineering sprints",
+    i18n_label: "use_cases.manage_engineering_sprints",
+  },
+  {
+    value: "Coordinate cross-functional projects",
+    i18n_label: "use_cases.coordinate_cross_functional_projects",
+  },
+  {
+    value: "Replace our current tool",
+    i18n_label: "use_cases.replace_current_tool",
+  },
+  {
+    value: "Just exploring",
+    i18n_label: "use_cases.just_exploring",
+  },
 ];

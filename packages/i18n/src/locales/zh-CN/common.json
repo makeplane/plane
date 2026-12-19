@@ -5,6 +5,56 @@
     "otherwise_try_refreshing_the_page_occasionally_or_visit_our": "否则，请偶尔刷新页面或访问我们的",
     "status_page": "状态页面"
   },
+  "calendar_layouts": {
+    "month": "月布局",
+    "week": "周布局"
+  },
+  "months": {
+    "january": "一月",
+    "february": "二月",
+    "march": "三月",
+    "april": "四月",
+    "may": "五月",
+    "june": "六月",
+    "july": "七月",
+    "august": "八月",
+    "september": "九月",
+    "october": "十月",
+    "november": "十一月",
+    "december": "十二月"
+  },
+  "months_short": {
+    "jan": "1月",
+    "feb": "2月",
+    "mar": "3月",
+    "apr": "4月",
+    "may": "5月",
+    "jun": "6月",
+    "jul": "7月",
+    "aug": "8月",
+    "sep": "9月",
+    "oct": "10月",
+    "nov": "11月",
+    "dec": "12月"
+  },
+  "weekdays": {
+    "sunday": "星期日",
+    "monday": "星期一",
+    "tuesday": "星期二",
+    "wednesday": "星期三",
+    "thursday": "星期四",
+    "friday": "星期五",
+    "saturday": "星期六"
+  },
+  "weekdays_short": {
+    "sun": "周日",
+    "mon": "周一",
+    "tue": "周二",
+    "wed": "周三",
+    "thu": "周四",
+    "fri": "周五",
+    "sat": "周六"
+  },
   "submit": "提交",
   "submitting": "提交中",
   "cancel": "取消",
@@ -190,6 +240,7 @@
   "project_id_max_char": "项目ID最多只能有{max}个字符",
   "project_description_placeholder": "输入项目描述",
   "select_network": "选择网络",
+  "select_role": "选择角色",
   "lead": "负责人",
   "date_range": "日期范围",
   "private": "私有",
@@ -825,6 +876,13 @@
     "human_resources": "人力资源",
     "other": "其他"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "规划和跟踪产品路线图",
+    "manage_engineering_sprints": "管理工程冲刺",
+    "coordinate_cross_functional_projects": "协调跨职能项目",
+    "replace_current_tool": "替换我们当前的工具",
+    "just_exploring": "只是随便看看"
+  },
   "default_global_view": {
     "all_issues": "所有工作项",
     "assigned": "已分配",
@@ -863,6 +921,54 @@
     "success": "{fileName} 已上传！"
   },
   "date": "日期",
+  "date_filters": {
+    "yesterday": "昨天",
+    "last_7_days": "过去7天",
+    "last_30_days": "过去30天",
+    "last_3_months": "过去3个月",
+    "1_week_from_now": "1周后",
+    "2_weeks_from_now": "2周后",
+    "1_month_from_now": "1个月后",
+    "2_months_from_now": "2个月后",
+    "1_week_ago": "1周前",
+    "2_weeks_ago": "2周前",
+    "1_month_ago": "1个月前",
+    "custom": "自定义"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "新",
+    "old": "旧",
+    "low": "低",
+    "high": "高",
+    "most": "最多",
+    "least": "最少"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "用于 SSO 的 OIDC + SAML",
+    "time_tracking_and_bulk_ops": "时间跟踪和批量操作",
+    "integrations": "集成",
+    "public_views_and_pages": "公开视图和页面",
+    "dashboards_and_reports": "仪表板 + 报告",
+    "full_time_tracking_and_bulk_ops": "完整时间跟踪 + 批量操作",
+    "teamspaces": "团队空间",
+    "trigger_and_action": "触发器和操作",
+    "wikis": "Wiki",
+    "popular_integrations": "热门集成",
+    "project_templates": "项目模板",
+    "workflows_and_approvals": "工作流 + 审批",
+    "decision_and_loop_automation": "条件判断 + 循环自动化",
+    "custom_reports": "自定义报告",
+    "nested_pages": "嵌套页面",
+    "intake_forms": "Intake 表单",
+    "private_and_managed_deployments": "私有 + 托管部署",
+    "gac": "GAC",
+    "ldap_support": "LDAP 支持",
+    "databases_and_formulas": "数据库 + 公式",
+    "unlimited_automation_flows": "无限制的完整自动化流程",
+    "professional_services": "全方位专业服务"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

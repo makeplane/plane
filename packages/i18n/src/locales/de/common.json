@@ -5,6 +5,56 @@
     "otherwise_try_refreshing_the_page_occasionally_or_visit_our": "Andernfalls versuchen Sie gelegentlich die Seite zu aktualisieren oder besuchen Sie unsere",
     "status_page": "Statusseite"
   },
+  "calendar_layouts": {
+    "month": "Monatsansicht",
+    "week": "Wochenansicht"
+  },
+  "months": {
+    "january": "Januar",
+    "february": "Februar",
+    "march": "März",
+    "april": "April",
+    "may": "Mai",
+    "june": "Juni",
+    "july": "Juli",
+    "august": "August",
+    "september": "September",
+    "october": "Oktober",
+    "november": "November",
+    "december": "Dezember"
+  },
+  "months_short": {
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mär",
+    "apr": "Apr",
+    "may": "Mai",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Aug",
+    "sep": "Sep",
+    "oct": "Okt",
+    "nov": "Nov",
+    "dec": "Dez"
+  },
+  "weekdays": {
+    "sunday": "Sonntag",
+    "monday": "Montag",
+    "tuesday": "Dienstag",
+    "wednesday": "Mittwoch",
+    "thursday": "Donnerstag",
+    "friday": "Freitag",
+    "saturday": "Samstag"
+  },
+  "weekdays_short": {
+    "sun": "So",
+    "mon": "Mo",
+    "tue": "Di",
+    "wed": "Mi",
+    "thu": "Do",
+    "fri": "Fr",
+    "sat": "Sa"
+  },
   "submit": "Senden",
   "submitting": "Wird gesendet",
   "cancel": "Abbrechen",
@@ -190,6 +240,7 @@
   "project_id_max_char": "Projekt-ID darf maximal {max} Zeichen lang sein",
   "project_description_placeholder": "Geben Sie eine Projektbeschreibung ein",
   "select_network": "Netzwerk auswählen",
+  "select_role": "Rolle auswählen",
   "lead": "Leitung",
   "date_range": "Datumsbereich",
   "private": "Privat",
@@ -825,6 +876,13 @@
     "human_resources": "Personalwesen",
     "other": "Andere"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Produkt-Roadmaps planen und verfolgen",
+    "manage_engineering_sprints": "Entwicklungssprints verwalten",
+    "coordinate_cross_functional_projects": "Funktionsübergreifende Projekte koordinieren",
+    "replace_current_tool": "Unser aktuelles Tool ersetzen",
+    "just_exploring": "Nur umsehen"
+  },
   "default_global_view": {
     "all_issues": "Alle Elemente",
     "assigned": "Zugewiesen",
@@ -863,6 +921,54 @@
     "success": "{fileName} hochgeladen!"
   },
   "date": "Datum",
+  "date_filters": {
+    "yesterday": "Gestern",
+    "last_7_days": "Letzte 7 Tage",
+    "last_30_days": "Letzte 30 Tage",
+    "last_3_months": "Letzte 3 Monate",
+    "1_week_from_now": "In 1 Woche",
+    "2_weeks_from_now": "In 2 Wochen",
+    "1_month_from_now": "In 1 Monat",
+    "2_months_from_now": "In 2 Monaten",
+    "1_week_ago": "Vor 1 Woche",
+    "2_weeks_ago": "Vor 2 Wochen",
+    "1_month_ago": "Vor 1 Monat",
+    "custom": "Benutzerdefiniert"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Neu",
+    "old": "Alt",
+    "low": "Niedrig",
+    "high": "Hoch",
+    "most": "Meiste",
+    "least": "Wenigste"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML für SSO",
+    "time_tracking_and_bulk_ops": "Zeiterfassung und Massenaktionen",
+    "integrations": "Integrationen",
+    "public_views_and_pages": "Öffentliche Ansichten und Seiten",
+    "dashboards_and_reports": "Dashboards + Berichte",
+    "full_time_tracking_and_bulk_ops": "Vollständige Zeiterfassung + Massenaktionen",
+    "teamspaces": "Teamspaces",
+    "trigger_and_action": "Auslöser und Aktion",
+    "wikis": "Wikis",
+    "popular_integrations": "Beliebte Integrationen",
+    "project_templates": "Projektvorlagen",
+    "workflows_and_approvals": "Arbeitsabläufe + Genehmigungen",
+    "decision_and_loop_automation": "Automatisierung mit Entscheidungen + Schleifen",
+    "custom_reports": "Benutzerdefinierte Berichte",
+    "nested_pages": "Verschachtelte Seiten",
+    "intake_forms": "Intake-Formulare",
+    "private_and_managed_deployments": "Private + verwaltete Bereitstellungen",
+    "gac": "GAC",
+    "ldap_support": "LDAP-Unterstützung",
+    "databases_and_formulas": "Datenbanken + Formeln",
+    "unlimited_automation_flows": "Unbegrenzte, vollständige Automatisierungen",
+    "professional_services": "Umfassende professionelle Services"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

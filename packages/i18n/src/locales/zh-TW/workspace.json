@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "有多少人會使用這個工作區？",
-        "placeholder": "選擇一個範圍"
+        "placeholder": "選擇一個範圍",
+        "just_myself": "僅我自己"
       }
     },
     "errors": {
@@ -148,7 +149,10 @@
     "workitem_resolved_vs_pending": "已解決 vs 待處理的工作項目",
     "projects_by_status": "按狀態分類的專案",
     "active_users": "活躍使用者",
-    "intake_trends": "入學趨勢"
+    "intake_trends": "Intake 趨勢",
+    "state_name": "狀態名稱",
+    "estimate_point": "預估點數",
+    "completed_date": "完成日期"
   },
   "workspace_projects": {
     "label": "{count, plural, one {專案} other {專案}}",

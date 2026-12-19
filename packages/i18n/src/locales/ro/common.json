@@ -5,6 +5,56 @@
     "otherwise_try_refreshing_the_page_occasionally_or_visit_our": "Altfel, încercați să reîmprospătați pagina din când în când sau vizitați",
     "status_page": "pagina noastră de stare"
   },
+  "calendar_layouts": {
+    "month": "Aspect lunar",
+    "week": "Aspect săptămânal"
+  },
+  "months": {
+    "january": "Ianuarie",
+    "february": "Februarie",
+    "march": "Martie",
+    "april": "Aprilie",
+    "may": "Mai",
+    "june": "Iunie",
+    "july": "Iulie",
+    "august": "August",
+    "september": "Septembrie",
+    "october": "Octombrie",
+    "november": "Noiembrie",
+    "december": "Decembrie"
+  },
+  "months_short": {
+    "jan": "Ian.",
+    "feb": "Feb.",
+    "mar": "Mar.",
+    "apr": "Apr.",
+    "may": "Mai",
+    "jun": "Iun.",
+    "jul": "Iul.",
+    "aug": "Aug.",
+    "sep": "Sept.",
+    "oct": "Oct.",
+    "nov": "Nov.",
+    "dec": "Dec."
+  },
+  "weekdays": {
+    "sunday": "Duminică",
+    "monday": "Luni",
+    "tuesday": "Marți",
+    "wednesday": "Miercuri",
+    "thursday": "Joi",
+    "friday": "Vineri",
+    "saturday": "Sâmbătă"
+  },
+  "weekdays_short": {
+    "sun": "Dum.",
+    "mon": "Lun.",
+    "tue": "Mar.",
+    "wed": "Mie.",
+    "thu": "Joi",
+    "fri": "Vin.",
+    "sat": "Sâm."
+  },
   "submit": "Trimite",
   "submitting": "Se trimite",
   "cancel": "Anulează",
@@ -190,6 +240,7 @@
   "project_id_max_char": "ID-ul proiectului trebuie să aibă cel mult {max} caractere",
   "project_description_placeholder": "Introdu descrierea proiectului",
   "select_network": "Selectează rețeaua",
+  "select_role": "Selectează rolul",
   "lead": "Lider",
   "date_range": "Interval de date",
   "private": "Privat",
@@ -825,6 +876,13 @@
     "human_resources": "Resurse umane",
     "other": "Altceva"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Planificarea și urmărirea foilor de parcurs ale produsului",
+    "manage_engineering_sprints": "Gestionarea sprinturilor de dezvoltare",
+    "coordinate_cross_functional_projects": "Coordonarea proiectelor interfuncționale",
+    "replace_current_tool": "Înlocuirea instrumentului nostru actual",
+    "just_exploring": "Doar explorez"
+  },
   "default_global_view": {
     "all_issues": "Toate activitățile",
     "assigned": "Atribuite",
@@ -863,6 +921,54 @@
     "success": "{fileName} Încărcat!"
   },
   "date": "Dată",
+  "date_filters": {
+    "yesterday": "Ieri",
+    "last_7_days": "Ultimele 7 zile",
+    "last_30_days": "Ultimele 30 de zile",
+    "last_3_months": "Ultimele 3 luni",
+    "1_week_from_now": "Peste 1 săptămână",
+    "2_weeks_from_now": "Peste 2 săptămâni",
+    "1_month_from_now": "Peste 1 lună",
+    "2_months_from_now": "Peste 2 luni",
+    "1_week_ago": "Acum 1 săptămână",
+    "2_weeks_ago": "Acum 2 săptămâni",
+    "1_month_ago": "Acum 1 lună",
+    "custom": "Personalizat"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Nou",
+    "old": "Vechi",
+    "low": "Scăzută",
+    "high": "Ridicată",
+    "most": "Cele mai multe",
+    "least": "Cele mai puține"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML pentru SSO",
+    "time_tracking_and_bulk_ops": "Urmărirea timpului și operațiuni în masă",
+    "integrations": "Integrări",
+    "public_views_and_pages": "Vizualizări și pagini publice",
+    "dashboards_and_reports": "Dashboarduri + rapoarte",
+    "full_time_tracking_and_bulk_ops": "Urmărire completă a timpului + operațiuni în masă",
+    "teamspaces": "Spații de echipă",
+    "trigger_and_action": "Declanșator și acțiune",
+    "wikis": "Wiki",
+    "popular_integrations": "Integrări populare",
+    "project_templates": "Șabloane de proiect",
+    "workflows_and_approvals": "Fluxuri de lucru + aprobări",
+    "decision_and_loop_automation": "Automatizare cu decizii + bucle",
+    "custom_reports": "Rapoarte personalizate",
+    "nested_pages": "Pagini imbricate",
+    "intake_forms": "Formulare Intake",
+    "private_and_managed_deployments": "Implementări private + gestionate",
+    "gac": "GAC",
+    "ldap_support": "Suport LDAP",
+    "databases_and_formulas": "Baze de date + formule",
+    "unlimited_automation_flows": "Automatizări complete și nelimitate",
+    "professional_services": "Servicii profesionale complete"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

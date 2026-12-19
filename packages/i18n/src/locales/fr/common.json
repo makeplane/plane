@@ -5,6 +5,56 @@
     "otherwise_try_refreshing_the_page_occasionally_or_visit_our": "Sinon, essayez de rafraîchir la page de temps en temps ou visitez notre",
     "status_page": "page de statut"
   },
+  "calendar_layouts": {
+    "month": "Vue mensuelle",
+    "week": "Vue hebdomadaire"
+  },
+  "months": {
+    "january": "Janvier",
+    "february": "Février",
+    "march": "Mars",
+    "april": "Avril",
+    "may": "Mai",
+    "june": "Juin",
+    "july": "Juillet",
+    "august": "Août",
+    "september": "Septembre",
+    "october": "Octobre",
+    "november": "Novembre",
+    "december": "Décembre"
+  },
+  "months_short": {
+    "jan": "Janv.",
+    "feb": "Févr.",
+    "mar": "Mars",
+    "apr": "Avr.",
+    "may": "Mai",
+    "jun": "Juin",
+    "jul": "Juil.",
+    "aug": "Août",
+    "sep": "Sept.",
+    "oct": "Oct.",
+    "nov": "Nov.",
+    "dec": "Déc."
+  },
+  "weekdays": {
+    "sunday": "Dimanche",
+    "monday": "Lundi",
+    "tuesday": "Mardi",
+    "wednesday": "Mercredi",
+    "thursday": "Jeudi",
+    "friday": "Vendredi",
+    "saturday": "Samedi"
+  },
+  "weekdays_short": {
+    "sun": "Dim.",
+    "mon": "Lun.",
+    "tue": "Mar.",
+    "wed": "Mer.",
+    "thu": "Jeu.",
+    "fri": "Ven.",
+    "sat": "Sam."
+  },
   "submit": "Valider",
   "submitting": "Envoi en cours",
   "cancel": "Annuler",
@@ -190,6 +240,7 @@
   "project_id_max_char": "L'ID du projet doit comporter au plus {max} caractères",
   "project_description_placeholder": "Entrez la description du projet",
   "select_network": "Sélectionner le réseau",
+  "select_role": "Sélectionner le rôle",
   "lead": "Responsable",
   "date_range": "Plage de dates",
   "private": "Privé",
@@ -825,6 +876,13 @@
     "human_resources": "Ressources Humaines",
     "other": "Autre"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Planifier et suivre les feuilles de route produit",
+    "manage_engineering_sprints": "Gérer les sprints d'ingénierie",
+    "coordinate_cross_functional_projects": "Coordonner des projets transverses",
+    "replace_current_tool": "Remplacer notre outil actuel",
+    "just_exploring": "Simple découverte"
+  },
   "default_global_view": {
     "all_issues": "Tous les éléments de travail",
     "assigned": "Assignés",
@@ -863,6 +921,54 @@
     "success": "{fileName} téléchargé !"
   },
   "date": "Date",
+  "date_filters": {
+    "yesterday": "Hier",
+    "last_7_days": "7 derniers jours",
+    "last_30_days": "30 derniers jours",
+    "last_3_months": "3 derniers mois",
+    "1_week_from_now": "Dans 1 semaine",
+    "2_weeks_from_now": "Dans 2 semaines",
+    "1_month_from_now": "Dans 1 mois",
+    "2_months_from_now": "Dans 2 mois",
+    "1_week_ago": "Il y a 1 semaine",
+    "2_weeks_ago": "Il y a 2 semaines",
+    "1_month_ago": "Il y a 1 mois",
+    "custom": "Personnalisé"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Récent",
+    "old": "Ancien",
+    "low": "Faible",
+    "high": "Élevée",
+    "most": "Le plus",
+    "least": "Le moins"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML pour le SSO",
+    "time_tracking_and_bulk_ops": "Suivi du temps et actions groupées",
+    "integrations": "Intégrations",
+    "public_views_and_pages": "Vues et pages publiques",
+    "dashboards_and_reports": "Tableaux de bord + rapports",
+    "full_time_tracking_and_bulk_ops": "Suivi du temps complet + actions groupées",
+    "teamspaces": "Espaces d'équipe",
+    "trigger_and_action": "Déclencheur et action",
+    "wikis": "Wikis",
+    "popular_integrations": "Intégrations populaires",
+    "project_templates": "Modèles de projet",
+    "workflows_and_approvals": "Flux de travail + approbations",
+    "decision_and_loop_automation": "Automatisation avec décisions + boucles",
+    "custom_reports": "Rapports personnalisés",
+    "nested_pages": "Pages imbriquées",
+    "intake_forms": "Formulaires Intake",
+    "private_and_managed_deployments": "Déploiements privés + gérés",
+    "gac": "GAC",
+    "ldap_support": "Prise en charge de LDAP",
+    "databases_and_formulas": "Bases de données + formules",
+    "unlimited_automation_flows": "Automatisations complètes et illimitées",
+    "professional_services": "Services professionnels complets"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

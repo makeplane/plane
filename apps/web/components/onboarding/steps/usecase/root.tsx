@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
 import { USE_CASES } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { TickOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
@@ -29,6 +30,8 @@ const defaultValues = {
 };
 
 export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepChange }: Props) {
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { data: profile, updateUserProfile } = useUserProfile();
   // form info
@@ -98,7 +101,7 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
           }}
           render={({ field: { value, onChange } }) => (
             <div className="flex flex-col gap-3">
-              {USE_CASES.map((useCase) => {
+              {USE_CASES.map(({ value: useCase, i18n_label }) => {
                 const isSelected = value?.includes(useCase) || false;
                 return (
                   <button
@@ -144,7 +147,7 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
                         "text-primary": !isSelected,
                       })}
                     >
-                      {useCase}
+                      {t(i18n_label)}
                     </span>
                   </button>
                 );

@@ -111,7 +111,8 @@ export const useMemberColumns = () => {
         if (isSuspended(rowData)) return null;
         const loginMedium = rowData.member.last_login_medium;
         if (!loginMedium) return null;
-        return <div>{LOGIN_MEDIUM_LABELS[loginMedium]}</div>;
+        const label = LOGIN_MEDIUM_LABELS[loginMedium];
+        return <div>{typeof label === "object" ? t(label.i18n_label) : label}</div>;
       },
     },
 

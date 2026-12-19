@@ -5,6 +5,56 @@
     "otherwise_try_refreshing_the_page_occasionally_or_visit_our": "Jinak zkuste občas obnovit stránku nebo navštivte naši",
     "status_page": "stránku stavu"
   },
+  "calendar_layouts": {
+    "month": "Měsíční rozložení",
+    "week": "Týdenní rozložení"
+  },
+  "months": {
+    "january": "Leden",
+    "february": "Únor",
+    "march": "Březen",
+    "april": "Duben",
+    "may": "Květen",
+    "june": "Červen",
+    "july": "Červenec",
+    "august": "Srpen",
+    "september": "Září",
+    "october": "Říjen",
+    "november": "Listopad",
+    "december": "Prosinec"
+  },
+  "months_short": {
+    "jan": "Led",
+    "feb": "Úno",
+    "mar": "Bře",
+    "apr": "Dub",
+    "may": "Kvě",
+    "jun": "Čvn",
+    "jul": "Čvc",
+    "aug": "Srp",
+    "sep": "Zář",
+    "oct": "Říj",
+    "nov": "Lis",
+    "dec": "Pro"
+  },
+  "weekdays": {
+    "sunday": "Neděle",
+    "monday": "Pondělí",
+    "tuesday": "Úterý",
+    "wednesday": "Středa",
+    "thursday": "Čtvrtek",
+    "friday": "Pátek",
+    "saturday": "Sobota"
+  },
+  "weekdays_short": {
+    "sun": "Ne",
+    "mon": "Po",
+    "tue": "Út",
+    "wed": "St",
+    "thu": "Čt",
+    "fri": "Pá",
+    "sat": "So"
+  },
   "submit": "Odeslat",
   "submitting": "Odesílání",
   "cancel": "Zrušit",
@@ -190,6 +240,7 @@
   "project_id_max_char": "ID projektu může mít maximálně {max} znaků",
   "project_description_placeholder": "Zadejte popis projektu",
   "select_network": "Vybrat síť",
+  "select_role": "Vybrat roli",
   "lead": "Vedoucí",
   "date_range": "Rozsah dat",
   "private": "Soukromý",
@@ -825,6 +876,13 @@
     "human_resources": "Lidské zdroje",
     "other": "Jiné"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Plánovat a sledovat produktové roadmapy",
+    "manage_engineering_sprints": "Řídit vývojové sprinty",
+    "coordinate_cross_functional_projects": "Koordinovat mezioborové projekty",
+    "replace_current_tool": "Nahradit náš současný nástroj",
+    "just_exploring": "Jen se rozhlížím"
+  },
   "default_global_view": {
     "all_issues": "Všechny položky",
     "assigned": "Přiřazeno",
@@ -863,6 +921,54 @@
     "success": "{fileName} nahráno!"
   },
   "date": "Datum",
+  "date_filters": {
+    "yesterday": "Včera",
+    "last_7_days": "Posledních 7 dní",
+    "last_30_days": "Posledních 30 dní",
+    "last_3_months": "Poslední 3 měsíce",
+    "1_week_from_now": "Za 1 týden",
+    "2_weeks_from_now": "Za 2 týdny",
+    "1_month_from_now": "Za 1 měsíc",
+    "2_months_from_now": "Za 2 měsíce",
+    "1_week_ago": "Před 1 týdnem",
+    "2_weeks_ago": "Před 2 týdny",
+    "1_month_ago": "Před 1 měsícem",
+    "custom": "Vlastní"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Nové",
+    "old": "Staré",
+    "low": "Nízký",
+    "high": "Vysoký",
+    "most": "Nejvíce",
+    "least": "Nejméně"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML pro SSO",
+    "time_tracking_and_bulk_ops": "Sledování času a hromadné operace",
+    "integrations": "Integrace",
+    "public_views_and_pages": "Veřejná zobrazení a stránky",
+    "dashboards_and_reports": "Dashboardy + reporty",
+    "full_time_tracking_and_bulk_ops": "Plné sledování času + hromadné operace",
+    "teamspaces": "Týmové prostory",
+    "trigger_and_action": "Spouštěč a akce",
+    "wikis": "Wiki",
+    "popular_integrations": "Oblíbené integrace",
+    "project_templates": "Šablony projektů",
+    "workflows_and_approvals": "Workflow + schvalování",
+    "decision_and_loop_automation": "Automatizace s rozhodováním + smyčkami",
+    "custom_reports": "Vlastní reporty",
+    "nested_pages": "Vnořené stránky",
+    "intake_forms": "Formuláře Intake",
+    "private_and_managed_deployments": "Soukromá + spravovaná nasazení",
+    "gac": "GAC",
+    "ldap_support": "Podpora LDAP",
+    "databases_and_formulas": "Databáze + vzorce",
+    "unlimited_automation_flows": "Neomezené a plné automatizace",
+    "professional_services": "Kompletní profesionální služby"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

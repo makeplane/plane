@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "How many people will use this workspace?",
-        "placeholder": "Select a range"
+        "placeholder": "Select a range",
+        "just_myself": "Just myself"
       }
     },
     "errors": {
@@ -148,7 +149,10 @@
     "workitem_resolved_vs_pending": "Work items resolved vs pending",
     "projects_by_status": "Projects by status",
     "active_users": "Active users",
-    "intake_trends": "Intake Trends"
+    "intake_trends": "Intake Trends",
+    "state_name": "State name",
+    "estimate_point": "Estimate point",
+    "completed_date": "Completed date"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Project} other {Projects}}",

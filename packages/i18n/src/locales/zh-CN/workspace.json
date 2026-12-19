@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "有多少人将使用这个工作区？",
-        "placeholder": "选择一个范围"
+        "placeholder": "选择一个范围",
+        "just_myself": "仅我自己"
       }
     },
     "errors": {
@@ -148,7 +149,10 @@
     "workitem_resolved_vs_pending": "已解决 vs 待处理的工作项",
     "projects_by_status": "按状态分类的项目",
     "active_users": "活跃用户",
-    "intake_trends": "入学趋势"
+    "intake_trends": "Intake 趋势",
+    "state_name": "状态名称",
+    "estimate_point": "估算点数",
+    "completed_date": "完成日期"
   },
   "workspace_projects": {
     "label": "{count, plural, one {项目} other {项目}}",

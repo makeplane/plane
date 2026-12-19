@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "このワークスペースを何人で使用しますか？",
-        "placeholder": "範囲を選択"
+        "placeholder": "範囲を選択",
+        "just_myself": "自分のみ"
       }
     },
     "errors": {
@@ -148,7 +149,10 @@
     "workitem_resolved_vs_pending": "解決済み／保留中の作業項目",
     "projects_by_status": "ステータス別のプロジェクト",
     "active_users": "アクティブユーザー",
-    "intake_trends": "Intakeの推移"
+    "intake_trends": "Intakeの推移",
+    "state_name": "ステート名",
+    "estimate_point": "見積もりポイント",
+    "completed_date": "完了日"
   },
   "workspace_projects": {
     "label": "{count, plural, one {プロジェクト} other {プロジェクト}}",

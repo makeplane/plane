@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Berapa banyak orang yang akan menggunakan ruang kerja ini?",
-        "placeholder": "Pilih rentang"
+        "placeholder": "Pilih rentang",
+        "just_myself": "Hanya saya"
       }
     },
     "errors": {
@@ -148,7 +149,10 @@
     "workitem_resolved_vs_pending": "Item kerja yang diselesaikan vs tertunda",
     "projects_by_status": "Proyek berdasarkan status",
     "active_users": "Pengguna aktif",
-    "intake_trends": "Tren Penerimaan"
+    "intake_trends": "Tren Intake",
+    "state_name": "Nama status",
+    "estimate_point": "Poin perkiraan",
+    "completed_date": "Tanggal selesai"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Proyek} other {Proyek}}",

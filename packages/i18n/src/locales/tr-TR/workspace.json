@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Bu çalışma alanını kaç kişi kullanacak?",
-        "placeholder": "Bir aralık seçin"
+        "placeholder": "Bir aralık seçin",
+        "just_myself": "Yalnızca ben"
       }
     },
     "errors": {
@@ -148,7 +149,10 @@
     "workitem_resolved_vs_pending": "Çözülen vs bekleyen iş öğeleri",
     "projects_by_status": "Durumuna göre projeler",
     "active_users": "Aktif kullanıcılar",
-    "intake_trends": "Alım Eğilimleri"
+    "intake_trends": "Intake Eğilimleri",
+    "state_name": "Durum adı",
+    "estimate_point": "Tahmin puanı",
+    "completed_date": "Tamamlanma tarihi"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Proje} other {Projeler}}",
