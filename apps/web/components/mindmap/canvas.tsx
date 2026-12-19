@@ -98,7 +98,11 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
       setDrag(null);
       const targetId = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("[data-node-id]")
         ?.dataset.nodeId;
-      if (targetId && targetId !== sourceId) addLink(sourceId, targetId).catch(IDLE);
+      if (targetId && targetId !== sourceId) {
+        addLink(sourceId, targetId)
+          .then((link) => setSelectedLinkId(link.id))
+          .catch(IDLE);
+      }
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
@@ -177,7 +181,14 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
               const from = n.parent_id ? positions[n.parent_id] : undefined;
               const to = positions[n.id];
               return from && to ? (
-                <path key={n.id} d={linkPath(from, to)} fill="none" className="stroke-neutral-500" strokeWidth={1.5} />
+                <path
+                  key={n.id}
+                  d={linkPath(from, to)}
+                  fill="none"
+                  stroke="currentColor"
+                  className="text-tertiary"
+                  strokeWidth={1.5}
+                />
               ) : null;
             })}
             <g className="pointer-events-auto">
@@ -202,7 +213,8 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
                 y1={dragFrom.y + NODE_HEIGHT / 2}
                 x2={drag.x}
                 y2={drag.y}
-                className="stroke-accent-primary"
+                stroke="currentColor"
+                className="text-accent-primary"
                 strokeDasharray="4 4"
               />
             )}

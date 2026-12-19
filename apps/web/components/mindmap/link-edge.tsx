@@ -32,11 +32,12 @@ export function LinkEdge({ link, from, to, selected, onSelect }: Props) {
       <path
         d={linkPath(from, to)}
         fill="none"
-        className={selected ? "stroke-accent-primary" : "stroke-neutral-500"}
+        stroke="currentColor"
+        className={selected ? "text-accent-primary" : "text-secondary"}
         strokeWidth={selected ? 2.5 : 1.5}
         strokeDasharray="6 4"
       />
-      {link.label && (
+      {link.label ? (
         <>
           <rect
             x={mid.x - width / 2}
@@ -44,10 +45,39 @@ export function LinkEdge({ link, from, to, selected, onSelect }: Props) {
             width={width}
             height={20}
             rx={4}
-            className="fill-surface-1 stroke-neutral-400"
+            fill="var(--background-color-surface-1)"
+            stroke="var(--border-color-strong)"
           />
-          <text x={mid.x} y={mid.y + 4} textAnchor="middle" className="fill-current text-[11px] text-secondary">
+          <text
+            x={mid.x}
+            y={mid.y + 4}
+            textAnchor="middle"
+            fontSize={11}
+            fill="currentColor"
+            className="text-secondary"
+          >
             {link.label}
+          </text>
+        </>
+      ) : (
+        <>
+          <circle
+            cx={mid.x}
+            cy={mid.y}
+            r={8}
+            fill="var(--background-color-surface-1)"
+            stroke="currentColor"
+            className="text-accent-primary"
+          />
+          <text
+            x={mid.x}
+            y={mid.y + 4}
+            textAnchor="middle"
+            fontSize={12}
+            fill="currentColor"
+            className="text-accent-primary"
+          >
+            +
           </text>
         </>
       )}

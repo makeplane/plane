@@ -210,7 +210,7 @@ export const NodeCard = observer(function NodeCard(props: Props) {
           e.stopPropagation();
           props.onConnectStart(node.id, e);
         }}
-        className="border-accent-primary absolute -end-2 top-1/2 size-3 -translate-y-1/2 cursor-crosshair rounded-full border bg-surface-1"
+        className="absolute -end-2 top-1/2 size-4 -translate-y-1/2 cursor-crosshair rounded-full border-2 border-accent-strong bg-surface-1 hover:bg-accent-primary"
       />
     </div>
   );

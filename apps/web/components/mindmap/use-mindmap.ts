@@ -8,7 +8,7 @@ import useSWR from "swr";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
-import type { TMindmap, TMindmapNode } from "@plane/types";
+import type { TMindmap, TMindmapLink, TMindmapNode } from "@plane/types";
 // services
 import { MindmapService } from "@/services/mindmap.service";
 
@@ -21,7 +21,7 @@ export type TUseMindmap = {
   addNode: (parentId: string | null, text?: string) => Promise<TMindmapNode>;
   editNode: (nodeId: string, data: Parameters<MindmapService["updateNode"]>[4]) => Promise<void>;
   removeNode: (nodeId: string) => Promise<void>;
-  addLink: (sourceId: string, targetId: string, label?: string) => Promise<void>;
+  addLink: (sourceId: string, targetId: string, label?: string) => Promise<TMindmapLink>;
   editLink: (linkId: string, label: string) => Promise<void>;
   removeLink: (linkId: string) => Promise<void>;
   fillFromModules: () => Promise<number>;
@@ -88,16 +88,17 @@ export const useMindmap = (workspaceSlug: string, projectId: string, mindmapId: 
     }
   };
 
-  const addLink = async (sourceId: string, targetId: string, label?: string): Promise<void> => {
+  const addLink = async (sourceId: string, targetId: string, label?: string): Promise<TMindmapLink> => {
     try {
-      await mindmapService.createLink(workspaceSlug, projectId, mindmapId, {
+      const link = await mindmapService.createLink(workspaceSlug, projectId, mindmapId, {
         source_id: sourceId,
         target_id: targetId,
         label: label ?? "",
       });
       await mutate();
+      return link;
     } catch (err) {
-      handleMindmapError(err);
+      return handleMindmapError(err);
     }
   };
 
