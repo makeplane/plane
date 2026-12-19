@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "마인드맵 사용",
+        "toggle_description": "프로젝트 멤버가 마인드맵을 만들고 편집할 수 있습니다."
+      },
       "time_tracking": {
         "title": "시간 추적",
         "short_title": "시간 추적",

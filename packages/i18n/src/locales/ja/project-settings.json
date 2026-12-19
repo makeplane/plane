@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "マインドマップを有効にする",
+        "toggle_description": "プロジェクトメンバーがマインドマップを作成・編集できるようになります。"
+      },
       "time_tracking": {
         "title": "時間追跡",
         "short_title": "時間追跡",

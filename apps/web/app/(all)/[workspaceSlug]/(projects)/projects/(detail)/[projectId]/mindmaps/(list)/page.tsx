@@ -62,6 +62,7 @@ function ProjectMindmapsPage({ params }: Route.ComponentProps) {
   const pageTitle = project?.name ? `${project.name} - ${t("mindmap.title")}` : undefined;
   const canWrite = allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.PROJECT);
   const isNotInPlan = (error as { code?: string } | undefined)?.code === FEATURE_NOT_IN_PLAN_CODE;
+  const isTurnedOff = project?.mindmap_view === false;
   const mapUrl = (mindmapId: string) => `/${workspaceSlug}/projects/${projectId}/mindmaps/${mindmapId}`;
 
   const showError = (err: unknown) => {
@@ -118,6 +119,7 @@ function ProjectMindmapsPage({ params }: Route.ComponentProps) {
   };
 
   const renderContent = () => {
+    if (isTurnedOff) return <p className="p-6 text-13 text-tertiary">{t("mindmap.disabled")}</p>;
     if (isNotInPlan) return <p className="p-6 text-13 text-tertiary">{t("mindmap.not_in_plan")}</p>;
     if (error) return <p className="p-6 text-13 text-tertiary">{t("common.something_went_wrong_please_try_again")}</p>;
     if (!mindmaps) return null;
@@ -178,7 +180,7 @@ function ProjectMindmapsPage({ params }: Route.ComponentProps) {
     <>
       <PageHead title={pageTitle} />
       <div className="flex h-full w-full flex-col">
-        {canWrite && !isNotInPlan && (
+        {canWrite && !isNotInPlan && !isTurnedOff && (
           <div className="flex justify-end px-4 py-3">
             <Button
               variant="primary"

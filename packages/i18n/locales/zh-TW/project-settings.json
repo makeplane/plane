@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "啟用心智圖",
+        "toggle_description": "專案成員可以建立和編輯心智圖。"
+      },
       "time_tracking": {
         "title": "時間追蹤",
         "short_title": "時間追蹤",

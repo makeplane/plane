@@ -456,6 +456,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Enable mindmap",
+        "toggle_description": "Project members will be able to create and edit mindmaps."
+      },
       "time_tracking": {
         "title": "Time tracking",
         "short_title": "Time tracking",

@@ -93,7 +93,7 @@ export const useNavigationItems = ({
         href: `/${workspaceSlug}/projects/${projectId}/mindmaps`,
         icon: HierarchyOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-        shouldRender: !!project?.module_view,
+        shouldRender: !!project?.module_view && project?.mindmap_view !== false,
         sortOrder: 3.5,
       },
       {

@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Povoliť myšlienkovú mapu",
+        "toggle_description": "Členovia projektu budú môcť vytvárať a upravovať myšlienkové mapy."
+      },
       "time_tracking": {
         "title": "Sledovanie času",
         "short_title": "Sledovanie času",

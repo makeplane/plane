@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Bật sơ đồ tư duy",
+        "toggle_description": "Thành viên dự án có thể tạo và chỉnh sửa sơ đồ tư duy."
+      },
       "time_tracking": {
         "title": "Theo dõi thời gian",
         "short_title": "Theo dõi thời gian",

@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "გონებრივი რუკის ჩართვა",
+        "toggle_description": "პროექტის წევრებს შეეძლებათ გონებრივი რუკების შექმნა და რედაქტირება."
+      },
       "time_tracking": {
         "title": "Time tracking",
         "short_title": "Time tracking",

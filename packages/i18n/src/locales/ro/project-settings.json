@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Activează harta mentală",
+        "toggle_description": "Membrii proiectului vor putea crea și edita hărți mentale."
+      },
       "time_tracking": {
         "title": "Urmărire timp",
         "short_title": "Urmărire timp",

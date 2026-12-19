@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Mindmap inschakelen",
+        "toggle_description": "Projectleden kunnen mindmaps maken en bewerken."
+      },
       "time_tracking": {
         "title": "Tijdregistratie",
         "short_title": "Tijdregistratie",

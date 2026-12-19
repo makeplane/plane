@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Zihin haritasını etkinleştir",
+        "toggle_description": "Proje üyeleri zihin haritaları oluşturabilir ve düzenleyebilir."
+      },
       "time_tracking": {
         "title": "Zaman takibi",
         "short_title": "Zaman takibi",

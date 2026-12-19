@@ -21,12 +21,13 @@ const get = (obj: unknown, key: string) =>
   key.split(".").reduce<unknown>((acc, part) => (acc as Record<string, unknown> | undefined)?.[part], obj);
 
 describe("project Feature Settings page", () => {
-  it("lists exactly the four feature switches (modules lives on its own page), each writing a different project field", () => {
+  it("lists exactly the five feature switches (modules lives on its own page), each writing a different project field", () => {
     expect(PROJECT_FEATURE_TOGGLES.map((f) => f.property)).toEqual([
       "cycle_view",
       "issue_views_view",
       "page_view",
       "inbox_view",
+      "mindmap_view",
     ]);
     expect(PROJECT_FEATURE_TOGGLES.map((f) => f.property)).not.toContain("module_view");
   });

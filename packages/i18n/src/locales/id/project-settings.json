@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Aktifkan peta pikiran",
+        "toggle_description": "Anggota proyek dapat membuat dan mengedit peta pikiran."
+      },
       "time_tracking": {
         "title": "Pelacakan waktu",
         "short_title": "Pelacakan waktu",

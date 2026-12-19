@@ -19,6 +19,7 @@
     "empty": "No mindmaps yet. Create one to get started.",
     "zoom_in": "Zoom in",
     "zoom_out": "Zoom out",
-    "zoom_reset": "Reset zoom"
+    "zoom_reset": "Reset zoom",
+    "disabled": "Mindmap is turned off for this project. Turn it on in Feature Settings."
   }
 }

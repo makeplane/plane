@@ -196,6 +196,8 @@ class ProjectViewSet(BaseViewSet):
             "module_story_enabled",
             "module_feature_enabled",
             "page_view",
+            "mindmap_view",
+            "is_time_tracking_enabled",
             "inbox_view",
             "guest_view_all_features",
             "project_lead",

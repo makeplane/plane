@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Ativar mapa mental",
+        "toggle_description": "Os membros do projeto poderão criar e editar mapas mentais."
+      },
       "time_tracking": {
         "title": "Rastreamento de tempo",
         "short_title": "Rastreamento de tempo",

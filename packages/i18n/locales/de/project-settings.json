@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Mindmap aktivieren",
+        "toggle_description": "Projektmitglieder können Mindmaps erstellen und bearbeiten."
+      },
       "time_tracking": {
         "title": "Zeiterfassung",
         "short_title": "Zeiterfassung",

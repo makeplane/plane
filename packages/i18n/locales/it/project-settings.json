@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Abilita mappa mentale",
+        "toggle_description": "I membri del progetto potranno creare e modificare mappe mentali."
+      },
       "time_tracking": {
         "title": "Monitoraggio del tempo",
         "short_title": "Monitoraggio del tempo",

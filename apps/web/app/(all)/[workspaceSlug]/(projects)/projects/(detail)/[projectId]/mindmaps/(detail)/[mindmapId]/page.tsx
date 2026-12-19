@@ -33,17 +33,20 @@ function ProjectMindmapDetailPage({ params }: Route.ComponentProps) {
   // derived values
   const project = getProjectById(projectId);
   const pageTitle = project?.name && mindmap?.name ? `${project.name} - ${mindmap.name}` : undefined;
+  const isTurnedOff = project?.mindmap_view === false;
 
   return (
     <>
       <PageHead title={pageTitle} />
       <div className="flex h-full w-full flex-col">
-        {mindmap && (
+        {mindmap && !isTurnedOff && (
           <div className="truncate border-b border-subtle px-4 py-2 text-body-sm-medium text-primary">
             {mindmap.name}
           </div>
         )}
-        {error ? (
+        {isTurnedOff ? (
+          <p className="p-6 text-13 text-tertiary">{t("mindmap.disabled")}</p>
+        ) : error ? (
           <p className="p-6 text-13 text-tertiary">{t("common.something_went_wrong_please_try_again")}</p>
         ) : (
           <div className="relative min-h-0 w-full flex-1">

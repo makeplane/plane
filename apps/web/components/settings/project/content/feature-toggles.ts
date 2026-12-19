@@ -40,4 +40,9 @@ export const PROJECT_FEATURE_TOGGLES: TProjectFeatureToggle[] = [
     titleKey: "project_settings.features.intake.toggle_title",
     descriptionKey: "project_settings.features.intake.toggle_description",
   },
+  {
+    property: "mindmap_view",
+    titleKey: "project_settings.features.mindmap.toggle_title",
+    descriptionKey: "project_settings.features.mindmap.toggle_description",
+  },
 ];

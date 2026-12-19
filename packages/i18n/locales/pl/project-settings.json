@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Włącz mapę myśli",
+        "toggle_description": "Członkowie projektu będą mogli tworzyć i edytować mapy myśli."
+      },
       "time_tracking": {
         "title": "Śledzenie czasu",
         "short_title": "Śledzenie czasu",

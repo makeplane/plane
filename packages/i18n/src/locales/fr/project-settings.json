@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Activer la carte mentale",
+        "toggle_description": "Les membres du projet pourront créer et modifier des cartes mentales."
+      },
       "time_tracking": {
         "title": "Suivi du temps",
         "short_title": "Suivi du temps",

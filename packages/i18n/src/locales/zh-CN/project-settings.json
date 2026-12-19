@@ -451,6 +451,10 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "启用思维导图",
+        "toggle_description": "项目成员可以创建和编辑思维导图。"
+      },
       "time_tracking": {
         "title": "时间跟踪",
         "short_title": "时间跟踪",

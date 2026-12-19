@@ -130,7 +130,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         href: `/${slug}/projects/${id}/mindmaps`,
         icon: HierarchyOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-        shouldRender: project?.module_view ?? false,
+        shouldRender: (project?.module_view ?? false) && project?.mindmap_view !== false,
         sortOrder: 3.5,
       },
       {
