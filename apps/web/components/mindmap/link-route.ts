@@ -22,6 +22,13 @@ const BEND_COST = 30;
 const NEAR_FACTOR = 1.5;
 const OVERLAP_COST = 1e6;
 const MID_SEARCH_STEP = 10;
+/** Only frames within this distance of the two anchors can matter; the rest are ignored (keeps big maps fast). */
+const REGION_MARGINS = [360, 120];
+/** Grid size (columns x rows of padded frame edges) above which a margin is too wide and the next one is tried. */
+const MAX_CELLS = 60_000;
+/** Safety valve: A* gives up (and the simple lane route is used) after popping this many states. */
+const MAX_EXPANSIONS = 400_000;
+const CACHE_LIMIT = 600;
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
 
@@ -44,16 +51,6 @@ const sortedUnique = (values: number[]): number[] => {
     }
   }
   return out;
-};
-
-/** Length of the axis-aligned segment a-b lying strictly inside the box. */
-const segmentOverlap = (ax: number, ay: number, bx: number, by: number, box: Box): number => {
-  if (ay === by) {
-    if (ay <= box.y0 || ay >= box.y1) return 0;
-    return Math.max(0, Math.min(Math.max(ax, bx), box.x1) - Math.max(Math.min(ax, bx), box.x0));
-  }
-  if (ax <= box.x0 || ax >= box.x1) return 0;
-  return Math.max(0, Math.min(Math.max(ay, by), box.y1) - Math.max(Math.min(ay, by), box.y0));
 };
 
 class MinHeap {
@@ -99,10 +96,126 @@ class MinHeap {
   }
 }
 
+const lowerBound = (arr: number[], value: number): number => {
+  // first index whose element is >= value
+  let lo = 0;
+  let hi = arr.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid] < value) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+};
+
+const upperBound = (arr: number[], value: number): number => {
+  // first index whose element is > value
+  let lo = 0;
+  let hi = arr.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid] <= value) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+};
+
+/** Counts, per cell of a width x height grid, how many inclusive index rectangles cover it (2D difference array). */
+class CoverGrid {
+  private diff: Int32Array;
+  constructor(
+    private width: number,
+    private height: number
+  ) {
+    this.diff = new Int32Array((width + 1) * (height + 1));
+  }
+  add(x0: number, x1: number, y0: number, y1: number) {
+    if (x0 > x1 || y0 > y1 || x1 < 0 || y1 < 0 || x0 >= this.width || y0 >= this.height) return;
+    const w1 = this.width + 1;
+    const ax = Math.max(0, x0);
+    const ay = Math.max(0, y0);
+    const bx = Math.min(this.width - 1, x1);
+    const by = Math.min(this.height - 1, y1);
+    this.diff[ay * w1 + ax] += 1;
+    this.diff[ay * w1 + bx + 1] -= 1;
+    this.diff[(by + 1) * w1 + ax] -= 1;
+    this.diff[(by + 1) * w1 + bx + 1] += 1;
+  }
+  /** Prefix-summed counts, row-major width x height. */
+  counts(): Int32Array {
+    const { width, height, diff } = this;
+    const w1 = width + 1;
+    const out = new Int32Array(width * height);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const above = y > 0 ? out[(y - 1) * width + x] : 0;
+        const left = x > 0 ? out[y * width + x - 1] : 0;
+        const diag = x > 0 && y > 0 ? out[(y - 1) * width + x - 1] : 0;
+        out[y * width + x] = diff[y * w1 + x] + above + left - diag;
+      }
+    return out;
+  }
+}
+
+const intersects = (r: Rect, region: Box, pad: number): boolean =>
+  r.x + r.width + pad > region.x0 && r.x - pad < region.x1 && r.y + r.height + pad > region.y0 && r.y - pad < region.y1;
+
+const dedupeBoxes = (rects: Rect[], pad: number): Box[] => {
+  const seen = new Set<string>();
+  const boxes: Box[] = [];
+  for (const r of rects) {
+    const key = `${r.x},${r.y},${r.width},${r.height}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    boxes.push({ x0: r.x - pad, y0: r.y - pad, x1: r.x + r.width + pad, y1: r.y + r.height + pad });
+  }
+  return boxes;
+};
+
+const buildAxes = (boxes: Box[], s: Point, t: Point) => {
+  const xsRaw = [s.x, t.x];
+  const ysRaw = [s.y, t.y];
+  for (const b of boxes) {
+    xsRaw.push(b.x0, b.x1);
+    ysRaw.push(b.y0, b.y1);
+  }
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const v of xsRaw) {
+    if (v < minX) minX = v;
+    if (v > maxX) maxX = v;
+  }
+  for (const v of ysRaw) {
+    if (v < minY) minY = v;
+    if (v > maxY) maxY = v;
+  }
+  xsRaw.push(minX - MARGIN, maxX + MARGIN);
+  ysRaw.push(minY - MARGIN, maxY + MARGIN);
+  return { xs: sortedUnique(xsRaw), ys: sortedUnique(ysRaw) };
+};
+
+/** The area around both nodes (and their stubs) inside which frames can influence a route. */
+const regionAround = (from: Rect, to: Rect, stub: number, margin: number): Box => ({
+  x0: Math.min(from.x, to.x) - margin,
+  y0: Math.min(from.y, to.y) - stub - margin,
+  x1: Math.max(from.x + from.width, to.x + to.width) + margin,
+  y1: Math.max(from.y + from.height, to.y + to.height) + margin,
+});
+
+/** The route used when the grid is too big or A* runs out of budget: up, across at a lane above both nodes, down. */
+const laneWaypoints = (sa: Point, ta: Point, s: Point, t: Point): Point[] => {
+  const laneY = Math.min(s.y, t.y) - MARGIN;
+  return [sa, s, { x: s.x, y: laneY }, { x: t.x, y: laneY }, t, ta];
+};
+
 /**
  * Orthogonal waypoints of a dashed link: from the top-centre anchor of `from` up, around the node frames,
  * and down into the top-centre anchor of `to`. A* over the grid formed by the padded frame edges; crossing a
  * padded frame is allowed only as a last resort and is priced per pixel, so the least-overlapping route wins.
+ * Only frames near the two anchors are considered, edge prices come from precomputed arrays, and a grid or search
+ * budget falls back to a simple lane route, so large maps stay fast.
  */
 export const routeWaypoints = (from: Rect, to: Rect, obstacles: Rect[], options: RouteOptions = {}): Point[] => {
   const pad = options.padding ?? DEFAULT_PADDING;
@@ -113,43 +226,74 @@ export const routeWaypoints = (from: Rect, to: Rect, obstacles: Rect[], options:
   const s = { x: sa.x, y: sa.y - stub };
   const t = { x: ta.x, y: ta.y - stub };
 
-  const seen = new Set<string>();
-  const boxes: Box[] = [];
-  for (const r of [...obstacles, from, to]) {
-    const key = `${r.x},${r.y},${r.width},${r.height}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    boxes.push({ x0: r.x - pad, y0: r.y - pad, x1: r.x + r.width + pad, y1: r.y + r.height + pad });
+  for (const margin of REGION_MARGINS) {
+    const region = regionAround(from, to, stub, margin);
+    const boxes = dedupeBoxes([...obstacles.filter((r) => intersects(r, region, pad)), from, to], pad);
+    const found = searchRoute(boxes, s, t, pad);
+    if (found === "too-big") continue;
+    return finishWaypoints(sa, ta, found ?? [s, t]);
   }
+  return finishWaypoints(sa, ta, laneWaypoints(sa, ta, s, t).slice(1, -1));
+};
 
-  const xsRaw = [s.x, t.x];
-  const ysRaw = [s.y, t.y];
-  for (const b of boxes) {
-    xsRaw.push(b.x0, b.x1);
-    ysRaw.push(b.y0, b.y1);
-  }
-  xsRaw.push(Math.min(...xsRaw) - MARGIN, Math.max(...xsRaw) + MARGIN);
-  ysRaw.push(Math.min(...ysRaw) - MARGIN, Math.max(...ysRaw) + MARGIN);
-  const xs = sortedUnique(xsRaw);
-  const ys = sortedUnique(ysRaw);
+/** A* over the padded-frame grid. Returns the grid points, null when no route was found, "too-big" over budget. */
+const searchRoute = (boxes: Box[], s: Point, t: Point, pad: number): Point[] | null | "too-big" => {
+  const { xs, ys } = buildAxes(boxes, s, t);
   const nx = xs.length;
   const ny = ys.length;
+  if (nx * ny > MAX_CELLS) return "too-big";
   const six = xs.indexOf(s.x);
   const siy = ys.indexOf(s.y);
   const tix = xs.indexOf(t.x);
   const tiy = ys.indexOf(t.y);
 
-  const edgeCost = (ax: number, ay: number, bx: number, by: number): number => {
-    const length = Math.abs(bx - ax) + Math.abs(by - ay);
-    const mx = (ax + bx) / 2;
-    const my = (ay + by) / 2;
-    let overlap = 0;
-    let near = false;
-    for (const b of boxes) {
-      overlap += segmentOverlap(ax, ay, bx, by, b);
-      if (mx > b.x0 - pad && mx < b.x1 + pad && my > b.y0 - pad && my < b.y1 + pad) near = true;
+  // Horizontal edge (ix, iy) joins column ix and ix + 1 on row iy; vertical edge joins row iy and iy + 1 on column ix.
+  const midX = xs.slice(0, -1).map((x, i) => (x + xs[i + 1]) / 2);
+  const midY = ys.slice(0, -1).map((y, i) => (y + ys[i + 1]) / 2);
+  const hOverlap = new CoverGrid(nx - 1, ny);
+  const vOverlap = new CoverGrid(nx, ny - 1);
+  const hNear = new CoverGrid(nx - 1, ny);
+  const vNear = new CoverGrid(nx, ny - 1);
+  for (const b of boxes) {
+    const bx0 = xs.indexOf(b.x0);
+    const bx1 = xs.indexOf(b.x1);
+    const by0 = ys.indexOf(b.y0);
+    const by1 = ys.indexOf(b.y1);
+    hOverlap.add(bx0, bx1 - 1, by0 + 1, by1 - 1);
+    vOverlap.add(bx0 + 1, bx1 - 1, by0, by1 - 1);
+    const nearX0 = upperBound(midX, b.x0 - pad);
+    const nearX1 = lowerBound(midX, b.x1 + pad) - 1;
+    const nearY0 = upperBound(ys, b.y0 - pad);
+    const nearY1 = lowerBound(ys, b.y1 + pad) - 1;
+    hNear.add(nearX0, nearX1, nearY0, nearY1);
+    const nearVX0 = upperBound(xs, b.x0 - pad);
+    const nearVX1 = lowerBound(xs, b.x1 + pad) - 1;
+    const nearVY0 = upperBound(midY, b.y0 - pad);
+    const nearVY1 = lowerBound(midY, b.y1 + pad) - 1;
+    vNear.add(nearVX0, nearVX1, nearVY0, nearVY1);
+  }
+  const hOverlapCount = hOverlap.counts();
+  const vOverlapCount = vOverlap.counts();
+  const hNearCount = hNear.counts();
+  const vNearCount = vNear.counts();
+
+  // dir: 0 up, 1 right, 2 down, 3 left. Cost of the step leaving (ix, iy) in direction dir to the neighbour.
+  const stepCost = (ix: number, iy: number, dir: number): number => {
+    let length: number;
+    let overlap: number;
+    let near: number;
+    if (dir === 1 || dir === 3) {
+      const e = dir === 1 ? ix : ix - 1;
+      length = xs[e + 1] - xs[e];
+      overlap = hOverlapCount[iy * (nx - 1) + e];
+      near = hNearCount[iy * (nx - 1) + e];
+    } else {
+      const e = dir === 2 ? iy : iy - 1;
+      length = ys[e + 1] - ys[e];
+      overlap = vOverlapCount[e * nx + ix];
+      near = vNearCount[e * nx + ix];
     }
-    return length * (near ? NEAR_FACTOR : 1) + overlap * OVERLAP_COST;
+    return length * (near > 0 ? NEAR_FACTOR : 1) + length * overlap * OVERLAP_COST;
   };
 
   const states = nx * ny * 4;
@@ -166,11 +310,13 @@ export const routeWaypoints = (from: Rect, to: Rect, obstacles: Rect[], options:
 
   let best = Infinity;
   let bestState = -1;
+  let expansions = 0;
   while (heap.size > 0) {
     const { f, id } = heap.pop();
     if (f >= best) break;
     if (closed[id]) continue;
     closed[id] = 1;
+    if (++expansions > MAX_EXPANSIONS) return "too-big";
     const dir = id % 4;
     const cell = (id - dir) / 4;
     const ix = cell % nx;
@@ -192,7 +338,7 @@ export const routeWaypoints = (from: Rect, to: Rect, obstacles: Rect[], options:
       if (jx < 0 || jy < 0 || jx >= nx || jy >= ny) continue;
       const next = stateOf(jx, jy, d2);
       if (closed[next]) continue;
-      const cost = g[id] + edgeCost(xs[ix], ys[iy], xs[jx], ys[jy]) + (d2 === dir ? 0 : BEND_COST);
+      const cost = g[id] + stepCost(ix, iy, d2) + (d2 === dir ? 0 : BEND_COST);
       if (cost < g[next]) {
         g[next] = cost;
         parent[next] = id;
@@ -201,16 +347,18 @@ export const routeWaypoints = (from: Rect, to: Rect, obstacles: Rect[], options:
     }
   }
 
+  if (bestState < 0) return null;
   const raw: Point[] = [];
-  if (bestState >= 0) {
-    for (let st = bestState; st !== -1; st = parent[st]) {
-      const cell = (st - (st % 4)) / 4;
-      const ix = cell % nx;
-      raw.push({ x: xs[ix], y: ys[(cell - ix) / nx] });
-    }
-    raw.reverse();
-  } else raw.push(s, t);
+  for (let st = bestState; st !== -1; st = parent[st]) {
+    const cell = (st - (st % 4)) / 4;
+    const ix = cell % nx;
+    raw.push({ x: xs[ix], y: ys[(cell - ix) / nx] });
+  }
+  return raw.reverse(); // oxlint-disable-line no-array-reverse -- raw is a local array
+};
 
+/** Wraps the grid points with the anchors and drops duplicate and collinear points. */
+const finishWaypoints = (sa: Point, ta: Point, raw: Point[]): Point[] => {
   const all = [sa, ...raw, ta];
   const out: Point[] = [];
   for (const p of all) {
@@ -273,6 +421,9 @@ const pointAt = (flat: Point[], cumulative: number[], distance: number): Point =
   return flat[flat.length - 1];
 };
 
+/** Routes memoised per link: keyed by both rects, the options and every frame near them, so an unrelated edit reuses them. */
+const routeCache = new Map<string, { d: string; midpoint: Point }>();
+
 /**
  * Route of a dashed link as an SVG path with rounded corners, and the point on it where the label sits:
  * the arc-length midpoint, nudged along the path when that spot lies inside a node frame.
@@ -282,6 +433,24 @@ export const routeLink = (
   to: Rect,
   obstacles: Rect[],
   options: RouteOptions = {}
+): { d: string; midpoint: Point } => {
+  const pad = options.padding ?? DEFAULT_PADDING;
+  const region = regionAround(from, to, options.stub ?? pad, REGION_MARGINS[0]);
+  const nearby = obstacles.filter((r) => intersects(r, region, pad));
+  const key = JSON.stringify([from, to, options, nearby]);
+  const cached = routeCache.get(key);
+  if (cached) return cached;
+  const result = computeLink(from, to, nearby, options);
+  if (routeCache.size >= CACHE_LIMIT) routeCache.delete(routeCache.keys().next().value!);
+  routeCache.set(key, result);
+  return result;
+};
+
+const computeLink = (
+  from: Rect,
+  to: Rect,
+  obstacles: Rect[],
+  options: RouteOptions
 ): { d: string; midpoint: Point } => {
   const pts = routeWaypoints(from, to, obstacles, options);
   const { d, flat } = roundedPath(pts, options.radius ?? DEFAULT_RADIUS);

@@ -5,6 +5,8 @@
  */
 
 import { describe, expect, it } from "vitest";
+import type { TMindmapNode } from "@plane/types";
+import { NODE_HEIGHT, NODE_WIDTH, layoutTree } from "./layout";
 import { routeLink, routeWaypoints } from "./link-route";
 import type { Rect } from "./link-route";
 
@@ -208,5 +210,52 @@ describe("routeLink", () => {
       const inside = midpoint.x > r.x && midpoint.x < r.x + r.width && midpoint.y > r.y && midpoint.y < r.y + r.height;
       expect(inside).toBe(false);
     }
+  });
+});
+
+/** A tree of `breadth` children per node, `levels` deep, laid out the way the canvas does. */
+const bigMap = (breadth: number[], linkCount: number) => {
+  const nodes: TMindmapNode[] = [
+    { id: "n0", parent_id: null, text: "", position: 0, module_id: null, module_unavailable: false },
+  ];
+  let level = [nodes[0]];
+  for (const count of breadth) {
+    const next: TMindmapNode[] = [];
+    for (const parent of level)
+      for (let i = 0; i < count; i++) {
+        const node = {
+          id: `n${nodes.length}`,
+          parent_id: parent.id,
+          text: "",
+          position: i,
+          module_id: null,
+          module_unavailable: false,
+        };
+        nodes.push(node);
+        next.push(node);
+      }
+    level = next;
+  }
+  const positions = layoutTree(nodes, "ltr");
+  const rects = Object.values(positions).map((p) => ({ x: p.x, y: p.y, width: NODE_WIDTH, height: NODE_HEIGHT }));
+  const ids = nodes.map((n) => n.id);
+  const links: [string, string][] = [];
+  for (let i = 0; i < linkCount; i++) links.push([ids[(i * 37 + 5) % ids.length], ids[(i * 91 + 311) % ids.length]]);
+  return { nodes, positions, rects, links };
+};
+
+describe("routing a large map", () => {
+  it.each([
+    ["266 nodes / 20 links", [5, 6, 8], 20, 300],
+    ["711 nodes / 30 links", [10, 10, 6], 30, 800],
+  ])("%s stays within the frame budget", (_label, breadth, linkCount, budgetMs) => {
+    const { positions, rects, links } = bigMap(breadth as number[], linkCount as number);
+    const rectOf = (id: string) => ({ ...positions[id], width: NODE_WIDTH, height: NODE_HEIGHT });
+    const start = performance.now();
+    const routes = links.map(([a, b]) => routeLink(rectOf(a), rectOf(b), rects));
+    const elapsed = performance.now() - start;
+    console.info(`[perf] ${_label}: ${Math.round(elapsed)} ms`);
+    for (const route of routes) expect(route.d.startsWith("M ")).toBe(true);
+    expect(elapsed).toBeLessThan(budgetMs as number);
   });
 });
