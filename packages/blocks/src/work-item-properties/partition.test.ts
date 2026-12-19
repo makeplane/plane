@@ -51,6 +51,12 @@ describe("partitionWorkItemProperties", () => {
     expect(result.hiddenKeys).toEqual([]);
   });
 
+  it("shows all chips when the final chip takes less room than the overflow trigger", () => {
+    const result = partition([item("state", 0, 100), item("link", 12, 20)], 128);
+    expect(result.visibleKeys).toEqual(["state", "link"]);
+    expect(result.hiddenKeys).toEqual([]);
+  });
+
   it("keeps room for the +N trigger while anything is collapsed", () => {
     // state (100) + gap + priority (100) = 208 fits 230 on its own, but the trigger for the
     // collapsed due date needs another gap + 30.
