@@ -28,6 +28,7 @@ import {
   LayoutSelection,
   MobileLayoutSelection,
 } from "./issue-layouts/filters";
+import { RefreshWorkItemsButton } from "./refresh-button";
 
 type Props = {
   currentProjectDetails: TProject | undefined;
@@ -111,6 +112,7 @@ export const HeaderFilters = observer(function HeaderFilters(props: Props) {
         />
       </div>
       <WorkItemFiltersToggle entityType={storeType} entityId={projectId} />
+      {storeType === EIssuesStoreType.PROJECT && <RefreshWorkItemsButton storeType={storeType} />}
       <FiltersDropdown
         miniIcon={<PreferencesOutline className="size-3.5" />}
         title={t("common.display")}
