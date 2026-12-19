@@ -179,6 +179,16 @@ from .module.issue import ModuleIssueViewSet
 
 from .module.archive import ModuleArchiveUnarchiveEndpoint
 
+from .mindmap import (
+    MindMapListEndpoint,
+    MindMapDetailEndpoint,
+    MindMapNodeListEndpoint,
+    MindMapNodeDetailEndpoint,
+    MindMapLinkListEndpoint,
+    MindMapLinkDetailEndpoint,
+    MindMapFillFromModulesEndpoint,
+)
+
 from .api import ApiTokenEndpoint
 
 from .page.base import (
