@@ -736,7 +736,8 @@
       "created_on_date": "作成日：{date}",
       "priority": "優先度：{value}"
     },
-    "locked": "ロック中"
+    "locked": "ロック中",
+    "time_tracking": "時間トラッキング"
   },
   "chart": {
     "x_axis": "エックス アクシス",

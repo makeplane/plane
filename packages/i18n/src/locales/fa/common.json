@@ -743,7 +743,8 @@
       "created_on_date": "ایجادشده در {date}",
       "priority": "اولویت: {value}"
     },
-    "locked": "قفل‌شده"
+    "locked": "قفل‌شده",
+    "time_tracking": "ثبت زمان"
   },
   "chart": {
     "x_axis": "محور X",

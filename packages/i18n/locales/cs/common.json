@@ -736,7 +736,8 @@
       "created_on_date": "Vytvořeno dne {date}",
       "priority": "Priorita: {value}"
     },
-    "locked": "Uzamčeno"
+    "locked": "Uzamčeno",
+    "time_tracking": "Sledování času"
   },
   "chart": {
     "x_axis": "Osa X",

@@ -736,7 +736,8 @@
       "created_on_date": "Dibuat pada {date}",
       "priority": "Prioritas: {value}"
     },
-    "locked": "Terkunci"
+    "locked": "Terkunci",
+    "time_tracking": "Pelacakan waktu"
   },
   "chart": {
     "x_axis": "Sumbu-X",

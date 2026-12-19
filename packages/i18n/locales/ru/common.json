@@ -736,7 +736,8 @@
       "created_on_date": "Создано {date}",
       "priority": "Приоритет: {value}"
     },
-    "locked": "Заблокировано"
+    "locked": "Заблокировано",
+    "time_tracking": "Учет времени"
   },
   "chart": {
     "x_axis": "Ось X",

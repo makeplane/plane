@@ -736,7 +736,8 @@
       "created_on_date": "შექმნილია {date}",
       "priority": "პრიორიტეტი: {value}"
     },
-    "locked": "დაბლოკილი"
+    "locked": "დაბლოკილი",
+    "time_tracking": "დროის თვალყურის დევნება"
   },
   "chart": {
     "x_axis": "X-ღერძი",

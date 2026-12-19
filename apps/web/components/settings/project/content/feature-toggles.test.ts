@@ -76,6 +76,23 @@ describe("project settings navigation", () => {
     ).toBe(true);
   });
 
+  it.each(["locales", "src/locales"])("translates every sidebar label under Features in en and fa (%s)", (folder) => {
+    const features = GROUPED_PROJECT_SETTINGS[PROJECT_SETTINGS_CATEGORY.FEATURES];
+    for (const locale of ["en", "fa"]) {
+      const files = ["common", "project-settings"].map(
+        (name) =>
+          JSON.parse(fs.readFileSync(path.join(i18nRoot, folder, locale, `${name}.json`), "utf8")) as Record<
+            string,
+            unknown
+          >
+      );
+      for (const item of features) {
+        const found = files.some((file) => typeof get(file, item.i18n_label) === "string");
+        expect(found, `${locale} ${item.i18n_label}`).toBe(true);
+      }
+    }
+  });
+
   it("no longer has separate pages for cycles, views, pages and intake", () => {
     const keys = Object.keys(PROJECT_SETTINGS);
     for (const gone of ["features_cycles", "features_views", "features_pages", "features_intake"]) {

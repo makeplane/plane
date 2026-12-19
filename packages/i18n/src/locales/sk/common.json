@@ -736,7 +736,8 @@
       "created_on_date": "Vytvorené dňa {date}",
       "priority": "Priorita: {value}"
     },
-    "locked": "Uzamknuté"
+    "locked": "Uzamknuté",
+    "time_tracking": "Sledovanie času"
   },
   "chart": {
     "x_axis": "Os X",

@@ -736,7 +736,8 @@
       "created_on_date": "建立於 {date}",
       "priority": "優先順序：{value}"
     },
-    "locked": "已鎖定"
+    "locked": "已鎖定",
+    "time_tracking": "時間追蹤"
   },
   "chart": {
     "x_axis": "X 軸",

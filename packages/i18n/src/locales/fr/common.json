@@ -736,7 +736,8 @@
       "created_on_date": "Créé le {date}",
       "priority": "Priorité : {value}"
     },
-    "locked": "Verrouillé"
+    "locked": "Verrouillé",
+    "time_tracking": "Suivi du temps"
   },
   "chart": {
     "x_axis": "Axe X",

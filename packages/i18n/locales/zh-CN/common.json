@@ -736,7 +736,8 @@
       "created_on_date": "创建于 {date}",
       "priority": "优先级：{value}"
     },
-    "locked": "已锁定"
+    "locked": "已锁定",
+    "time_tracking": "时间跟踪"
   },
   "chart": {
     "x_axis": "X轴",
