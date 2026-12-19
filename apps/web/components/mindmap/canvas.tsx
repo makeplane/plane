@@ -157,7 +157,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
       <div ref={setFrame} className="size-full cursor-grab" onPointerDown={handleBackgroundPointerDown}>
         {mindmap.nodes.length === 0 && (
           <div className="flex flex-col items-start gap-3 p-6">
-            <p className="text-13 text-tertiary">{t("mindmap.empty")}</p>
+            <p className="text-13 text-tertiary">{t("mindmap.empty_nodes")}</p>
             <button
               type="button"
               onPointerDown={(e) => e.stopPropagation()}

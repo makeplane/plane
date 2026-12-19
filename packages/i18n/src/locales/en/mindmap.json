@@ -7,6 +7,7 @@
     "delete": "Delete",
     "add_child": "Add child",
     "add_root": "Add first node",
+    "empty_nodes": "This map has no nodes yet. Add the first node to start.",
     "add_sibling": "Add sibling",
     "unbind": "Unbind module",
     "fill_from_modules": "Fill from modules",
