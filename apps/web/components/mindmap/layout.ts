@@ -23,7 +23,7 @@ const compareNodes = (a: TMindmapNode, b: TMindmapNode): number =>
  * stacked below. Pure and deterministic: siblings sort by `position`, then `id`.
  */
 export const layoutTree = (nodes: TMindmapNode[], direction: "ltr" | "rtl"): Record<string, TPoint> => {
-  const sorted = [...nodes].toSorted(compareNodes);
+  const sorted = [...nodes].sort(compareNodes); // oxlint-disable-line no-array-sort -- sorts a copy;
   const ids = new Set(sorted.map((n) => n.id));
   const childrenOf = new Map<string, TMindmapNode[]>();
   for (const n of sorted) {

@@ -38,6 +38,9 @@ describe("applyModulePick", () => {
   it("keeps the text after the caret", () => {
     expect(applyModulePick("!xyztail", { start: 0 }, 4)).toBe("tail");
   });
+  it("treats a NaN caret as the trigger start", () => {
+    expect(applyModulePick("a !au", { start: 2 }, Number.NaN)).toBe("a !au");
+  });
   it("handles a trigger at the end", () => {
     expect(applyModulePick("a !au", { start: 2 }, 5)).toBe("a ");
   });

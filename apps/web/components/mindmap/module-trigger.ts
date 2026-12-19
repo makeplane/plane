@@ -22,7 +22,7 @@ export const findModuleTrigger = (text: string, caret: number): { start: number;
 
 /** Remove `text[start..caret]` (the `!query`), keep everything after the caret, and collapse one doubled space. */
 export const applyModulePick = (text: string, trigger: { start: number }, caret: number): string => {
-  const end = Math.min(Math.max(caret, trigger.start), text.length);
+  const end = Math.min(Math.max(Math.trunc(caret) || 0, trigger.start), text.length);
   const before = text.slice(0, trigger.start);
   const after = text.slice(end);
   if (before.endsWith(" ") && after.startsWith(" ")) return before + after.slice(1);
