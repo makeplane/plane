@@ -10,7 +10,6 @@ import { TaskItem } from "@tiptap/extension-task-item";
 import { TaskList } from "@tiptap/extension-task-list";
 import { Underline } from "@tiptap/extension-underline";
 import { CharacterCount } from "@tiptap/extensions";
-import { Markdown } from "tiptap-markdown";
 // extensions
 import {
   CustomCalloutExtension,
@@ -39,6 +38,7 @@ import type { IEditorProps } from "@/types";
 // local imports
 import { CustomImageExtension } from "./custom-image/extension";
 import { EmojiExtension } from "./emoji/extension";
+import { CustomMarkdownExtension } from "./markdown";
 import { CustomPlaceholderExtension } from "./placeholder";
 import { CustomStarterKitExtension } from "./starter-kit";
 import { CustomTextStyle as TextStyle } from "./text-style";
@@ -105,12 +105,7 @@ export const CoreEditorExtensions = (args: TArguments): Extensions => {
     }),
     CustomCodeBlockExtension,
     CustomCodeInlineExtension,
-    Markdown.configure({
-      html: true,
-      transformCopiedText: false,
-      transformPastedText: true,
-      breaks: true,
-    }),
+    CustomMarkdownExtension,
     Table,
     TableHeader,
     TableCell,
