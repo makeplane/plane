@@ -231,6 +231,9 @@ class AdvanceAnalyticsChartEndpoint(AdvanceAnalyticsBaseView):
         if self.filters["chart_period_range"]:
             start_date, end_date = self.filters["chart_period_range"]
             queryset = queryset.filter(created_at__date__gte=start_date, created_at__date__lte=end_date)
+            # The monthly buckets are keyed by TruncMonth (first of month), so the
+            # loop must also start on the first of the month or every lookup misses.
+            start_date = start_date.replace(day=1)
 
         # Annotate by month and count
         monthly_stats = (
