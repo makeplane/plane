@@ -162,6 +162,7 @@
   "something_went_wrong": "問題が発生しました",
   "failed_to_reorder_favorite": "お気に入りの並び替えに失敗しました",
   "favorite_removed_successfully": "お気に入りが正常に削除されました",
+  "favorite_unavailable": "利用不可",
   "failed_to_create_favorite": "お気に入りの作成に失敗しました",
   "failed_to_rename_favorite": "お気に入りの名前変更に失敗しました",
   "project_link_copied_to_clipboard": "プロジェクトリンクがクリップボードにコピーされました",

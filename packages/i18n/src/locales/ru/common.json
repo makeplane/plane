@@ -162,6 +162,7 @@
   "something_went_wrong": "Что-то пошло не так",
   "failed_to_reorder_favorite": "Ошибка изменения порядка избранного",
   "favorite_removed_successfully": "Избранное успешно удалено",
+  "favorite_unavailable": "Недоступно",
   "failed_to_create_favorite": "Ошибка создания избранного",
   "failed_to_rename_favorite": "Ошибка переименования избранного",
   "project_link_copied_to_clipboard": "Ссылка на проект скопирована в буфер обмена",

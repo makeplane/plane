@@ -162,6 +162,7 @@
   "something_went_wrong": "Đã xảy ra lỗi",
   "failed_to_reorder_favorite": "Không thể sắp xếp lại mục yêu thích",
   "favorite_removed_successfully": "Đã xóa mục yêu thích thành công",
+  "favorite_unavailable": "Không khả dụng",
   "failed_to_create_favorite": "Không thể tạo mục yêu thích",
   "failed_to_rename_favorite": "Không thể đổi tên mục yêu thích",
   "project_link_copied_to_clipboard": "Đã sao chép liên kết dự án vào bảng tạm",

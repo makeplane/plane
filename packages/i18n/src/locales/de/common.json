@@ -162,6 +162,7 @@
   "something_went_wrong": "Etwas ist schiefgelaufen",
   "failed_to_reorder_favorite": "Umsortieren des Favoriten fehlgeschlagen",
   "favorite_removed_successfully": "Favorit erfolgreich entfernt",
+  "favorite_unavailable": "Nicht verfügbar",
   "failed_to_create_favorite": "Erstellen des Favoriten fehlgeschlagen",
   "failed_to_rename_favorite": "Umbenennen des Favoriten fehlgeschlagen",
   "project_link_copied_to_clipboard": "Projektlink in die Zwischenablage kopiert",

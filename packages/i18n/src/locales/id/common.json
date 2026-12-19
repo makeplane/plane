@@ -162,6 +162,7 @@
   "something_went_wrong": "Terjadi kesalahan",
   "failed_to_reorder_favorite": "Gagal mengatur ulang favorit",
   "favorite_removed_successfully": "Favorit berhasil dihapus",
+  "favorite_unavailable": "Tidak tersedia",
   "failed_to_create_favorite": "Gagal membuat favorit",
   "failed_to_rename_favorite": "Gagal mengganti nama favorit",
   "project_link_copied_to_clipboard": "Tautan proyek disalin ke clipboard",
