@@ -111,7 +111,12 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
 
       <div className={cn("flex flex-col gap-5", { "opacity-60": disabled })}>
         <IssueDetailSidebarGroup label={t("common.details")}>
-          <SidebarPropertyListItem icon={ParentOutline} label={t("common.parent")}>
+          <SidebarPropertyListItem
+            icon={ParentOutline}
+            label={t("common.parent")}
+            className={issue.parent_id ? undefined : "flex-wrap"}
+            childrenClassName="basis-35"
+          >
             <IssueParentSelectRoot
               className="w-full grow"
               workspaceSlug={workspaceSlug}
