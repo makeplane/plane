@@ -45,6 +45,7 @@ from plane.db.models import (
     ProjectMember,
     EstimatePoint,
 )
+from plane.utils.issue_hierarchy import creates_parent_cycle
 from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
@@ -200,6 +201,10 @@ class IssueCreateSerializer(BaseSerializer):
             ).exists()
         ):
             raise serializers.ValidationError("Parent is not valid issue_id please pass a valid issue_id")
+
+        # A work item cannot be its own parent or the child of one of its sub-work items
+        if attrs.get("parent") and self.instance and creates_parent_cycle(self.instance.id, attrs.get("parent").id):
+            raise serializers.ValidationError("Parent cannot be the work item itself or one of its sub-work items")
 
         if (
             attrs.get("estimate_point")
