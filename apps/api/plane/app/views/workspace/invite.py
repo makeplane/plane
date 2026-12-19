@@ -17,6 +17,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
 
 # Module imports
 from plane.app.permissions import ROLE, WorkSpaceAdminPermission
@@ -34,6 +35,19 @@ from plane.utils.host import base_host
 from .. import BaseViewSet
 
 
+class WorkspaceInvitationResendThrottle(SimpleRateThrottle):
+    """A few resends per caller per invite. Another invite, or another caller, has its own budget."""
+
+    rate = "3/hour"
+    scope = "workspace_invitation_resend"
+
+    def get_cache_key(self, request, view):
+        invitation_id = view.kwargs.get("pk")
+        if not invitation_id or not request.user.is_authenticated:
+            return None
+        return self.cache_format % {"scope": self.scope, "ident": f"{request.user.pk}_{invitation_id}"}
+
+
 class WorkspaceInvitationsViewset(BaseViewSet):
     """Endpoint for creating, listing and  deleting workspaces"""
 
@@ -41,6 +55,11 @@ class WorkspaceInvitationsViewset(BaseViewSet):
     model = WorkspaceMemberInvite
 
     permission_classes = [WorkSpaceAdminPermission]
+
+    def get_throttles(self):
+        if self.action == "resend":
+            return [WorkspaceInvitationResendThrottle()]
+        return super().get_throttles()
 
     def get_queryset(self):
         return self.filter_queryset(
@@ -178,6 +197,35 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             )
         workspace_member_invite.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def resend(self, request, slug, pk):
+        try:
+            workspace_member_invite = WorkspaceMemberInvite.objects.get(pk=pk, workspace__slug=slug)
+        except WorkspaceMemberInvite.DoesNotExist:
+            return Response({"error": "Invitation not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # A declined or accepted invite is no longer pending.
+        if workspace_member_invite.accepted or workspace_member_invite.responded_at is not None:
+            return Response(
+                {"error": "Invitation has already been responded to"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        requesting_user = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
+        if workspace_member_invite.role > requesting_user.role:
+            return Response(
+                {"error": "You cannot resend an invitation with a role higher than yours"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        workspace_invitation.delay(
+            workspace_member_invite.email,
+            workspace_member_invite.workspace_id,
+            workspace_member_invite.token,
+            base_host(request=request, is_app=True),
+            request.user.email,
+        )
+        return Response({"message": "Email sent successfully"}, status=status.HTTP_200_OK)
 
 
 class WorkspaceJoinEndpoint(BaseAPIView):
