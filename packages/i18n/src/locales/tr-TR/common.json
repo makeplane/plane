@@ -906,5 +906,32 @@
     "properties": {
       "subscriber": "Abone"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Ad gereklidir",
+      "max_length": "Ad en fazla 50 karakter olmalıdır",
+      "special_characters": "Adlar {characters} gibi özel karakterler içeremez",
+      "allowed_characters": "Adlar yalnızca harfler, boşluklar, tireler ve kesme işaretleri içerebilir"
+    },
+    "display_name": {
+      "max_length": "Görünen ad en fazla 50 karakter olmalıdır",
+      "special_characters": "Görünen ad {characters} gibi özel karakterler içeremez",
+      "allowed_characters": "Görünen ad yalnızca harfler, rakamlar, noktalar, tireler ve alt çizgiler içerebilir"
+    },
+    "workspace_name": {
+      "required": "Çalışma alanı adı gereklidir",
+      "max_length": "Çalışma alanı adı en fazla 80 karakter olmalıdır",
+      "special_characters": "Çalışma alanı adı {characters} gibi özel karakterler içeremez",
+      "allowed_characters": "Çalışma alanı adı yalnızca harfler, rakamlar, boşluklar, tireler ve alt çizgiler içerebilir",
+      "alphanumeric": "Çalışma alanı adı en az bir harf veya rakam içermelidir"
+    },
+    "slug": {
+      "required": "Slug gereklidir",
+      "max_length": "Slug en fazla 48 karakter olmalıdır",
+      "special_characters": "Slug {characters} gibi özel karakterler içeremez",
+      "allowed_characters": "Slug yalnızca harfler, rakamlar, tireler ve alt çizgiler içerebilir"
+    }
+  },
+  "untitled": "Başlıksız"
 }

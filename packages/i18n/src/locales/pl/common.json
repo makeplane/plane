@@ -906,5 +906,32 @@
     "properties": {
       "subscriber": "Subskrybent"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "To pole jest wymagane",
+      "max_length": "Pole może mieć maksymalnie 50 znaków",
+      "special_characters": "Pole nie może zawierać znaków specjalnych, takich jak {characters}",
+      "allowed_characters": "Pole może zawierać tylko litery, spacje, myślniki i apostrofy"
+    },
+    "display_name": {
+      "max_length": "Nazwa wyświetlana może mieć maksymalnie 50 znaków",
+      "special_characters": "Nazwa wyświetlana nie może zawierać znaków specjalnych, takich jak {characters}",
+      "allowed_characters": "Nazwa wyświetlana może zawierać tylko litery, cyfry, kropki, myślniki i podkreślenia"
+    },
+    "workspace_name": {
+      "required": "Nazwa przestrzeni roboczej jest wymagana",
+      "max_length": "Nazwa przestrzeni roboczej może mieć maksymalnie 80 znaków",
+      "special_characters": "Nazwa przestrzeni roboczej nie może zawierać znaków specjalnych, takich jak {characters}",
+      "allowed_characters": "Nazwa przestrzeni roboczej może zawierać tylko litery, cyfry, spacje, myślniki i podkreślenia",
+      "alphanumeric": "Nazwa przestrzeni roboczej musi zawierać co najmniej jedną literę lub cyfrę"
+    },
+    "slug": {
+      "required": "Slug jest wymagany",
+      "max_length": "Slug może mieć maksymalnie 48 znaków",
+      "special_characters": "Slug nie może zawierać znaków specjalnych, takich jak {characters}",
+      "allowed_characters": "Slug może zawierać tylko litery, cyfry, myślniki i podkreślenia"
+    }
+  },
+  "untitled": "Bez tytułu"
 }

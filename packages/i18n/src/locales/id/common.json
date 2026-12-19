@@ -906,5 +906,32 @@
     "properties": {
       "subscriber": "Pelanggan"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Nama wajib diisi",
+      "max_length": "Nama maksimal 50 karakter",
+      "special_characters": "Nama tidak boleh mengandung karakter khusus seperti {characters}",
+      "allowed_characters": "Nama hanya boleh berisi huruf, spasi, tanda hubung, dan apostrof"
+    },
+    "display_name": {
+      "max_length": "Nama tampilan maksimal 50 karakter",
+      "special_characters": "Nama tampilan tidak boleh mengandung karakter khusus seperti {characters}",
+      "allowed_characters": "Nama tampilan hanya boleh berisi huruf, angka, titik, tanda hubung, dan garis bawah"
+    },
+    "workspace_name": {
+      "required": "Nama ruang kerja wajib diisi",
+      "max_length": "Nama ruang kerja maksimal 80 karakter",
+      "special_characters": "Nama ruang kerja tidak boleh mengandung karakter khusus seperti {characters}",
+      "allowed_characters": "Nama ruang kerja hanya boleh berisi huruf, angka, spasi, tanda hubung, dan garis bawah",
+      "alphanumeric": "Nama ruang kerja harus mengandung setidaknya satu huruf atau angka"
+    },
+    "slug": {
+      "required": "Slug wajib diisi",
+      "max_length": "Slug maksimal 48 karakter",
+      "special_characters": "Slug tidak boleh mengandung karakter khusus seperti {characters}",
+      "allowed_characters": "Slug hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah"
+    }
+  },
+  "untitled": "Tanpa judul"
 }

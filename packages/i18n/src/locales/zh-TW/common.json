@@ -906,5 +906,32 @@
     "properties": {
       "subscriber": "訂閱者"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "姓名為必填",
+      "max_length": "姓名不能超過 50 個字元",
+      "special_characters": "姓名不能包含 {characters} 等特殊字元",
+      "allowed_characters": "姓名只能包含字母、空格、連字號和撇號"
+    },
+    "display_name": {
+      "max_length": "顯示名稱不能超過 50 個字元",
+      "special_characters": "顯示名稱不能包含 {characters} 等特殊字元",
+      "allowed_characters": "顯示名稱只能包含字母、數字、句點、連字號和底線"
+    },
+    "workspace_name": {
+      "required": "工作區名稱為必填",
+      "max_length": "工作區名稱不能超過 80 個字元",
+      "special_characters": "工作區名稱不能包含 {characters} 等特殊字元",
+      "allowed_characters": "工作區名稱只能包含字母、數字、空格、連字號和底線",
+      "alphanumeric": "工作區名稱必須至少包含一個字母或數字"
+    },
+    "slug": {
+      "required": "網址為必填",
+      "max_length": "網址不能超過 48 個字元",
+      "special_characters": "網址不能包含 {characters} 等特殊字元",
+      "allowed_characters": "網址只能包含字母、數字、連字號和底線"
+    }
+  },
+  "untitled": "未命名"
 }

@@ -9,6 +9,7 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { PagesOutline } from "@makeplane/propel/icons";
 // plane import
+import { useTranslation } from "@plane/i18n";
 import type { TActivityEntityData, TPageEntityData } from "@plane/types";
 import { calculateTimeAgo, getFileURL, getPageName } from "@plane/utils";
 import { ListItem } from "@/components/core/list";
@@ -23,6 +24,8 @@ type BlockProps = {
 
 export function RecentPage(props: BlockProps) {
   const { activity, ref, workspaceSlug } = props;
+  // plane hooks
+  const { t } = useTranslation();
   // router
   const router = useRouter();
   // store hooks
@@ -41,7 +44,7 @@ export function RecentPage(props: BlockProps) {
     <ListItem
       key={activity.id}
       itemLink={pageLink}
-      title={getPageName(pageDetails?.name)}
+      title={getPageName(pageDetails?.name, t("untitled"))}
       prependTitleElement={
         <div className="flex flex-shrink-0 items-center gap-1.5">
           <div className="grid size-4 flex-shrink-0 place-items-center">

@@ -906,5 +906,32 @@
     "properties": {
       "subscriber": "Abonné"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Le nom est requis",
+      "max_length": "Le nom ne doit pas dépasser 50 caractères",
+      "special_characters": "Les noms ne peuvent pas contenir de caractères spéciaux comme {characters}",
+      "allowed_characters": "Les noms ne peuvent contenir que des lettres, des espaces, des tirets et des apostrophes"
+    },
+    "display_name": {
+      "max_length": "Le nom d’affichage ne doit pas dépasser 50 caractères",
+      "special_characters": "Le nom d’affichage ne peut pas contenir de caractères spéciaux comme {characters}",
+      "allowed_characters": "Le nom d’affichage ne peut contenir que des lettres, des chiffres, des points, des tirets et des tirets bas"
+    },
+    "workspace_name": {
+      "required": "Le nom de l’espace de travail est requis",
+      "max_length": "Le nom de l’espace de travail ne doit pas dépasser 80 caractères",
+      "special_characters": "Le nom de l’espace de travail ne peut pas contenir de caractères spéciaux comme {characters}",
+      "allowed_characters": "Le nom de l’espace de travail ne peut contenir que des lettres, des chiffres, des espaces, des tirets et des tirets bas",
+      "alphanumeric": "Le nom de l’espace de travail doit contenir au moins une lettre ou un chiffre"
+    },
+    "slug": {
+      "required": "Le slug est requis",
+      "max_length": "Le slug ne doit pas dépasser 48 caractères",
+      "special_characters": "Le slug ne peut pas contenir de caractères spéciaux comme {characters}",
+      "allowed_characters": "Le slug ne peut contenir que des lettres, des chiffres, des tirets et des tirets bas"
+    }
+  },
+  "untitled": "Sans titre"
 }

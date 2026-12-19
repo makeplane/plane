@@ -16,7 +16,8 @@ import { getMemberMultiSelectConfig } from "./shared";
 /**
  * Member picker property filter specific params
  */
-type TCreateMemberPickerPropertyFilterParams = TCustomPropertyFilterParams<IUserLite> & TCreateUserFilterParams;
+type TCreateMemberPickerPropertyFilterParams = TCustomPropertyFilterParams<IUserLite> &
+  Omit<TCreateUserFilterParams, "label">;
 
 /**
  * Get the member picker property filter config
@@ -32,8 +33,10 @@ export const getMemberPickerPropertyFilterConfig =
       label: params.propertyDisplayName,
       icon: params.filterIcon,
       supportedOperatorConfigsMap: new Map([
-        createOperatorConfigEntry(EQUALITY_OPERATOR.EXACT, params, (updatedParams) =>
-          getMemberMultiSelectConfig(updatedParams, EQUALITY_OPERATOR.EXACT)
+        createOperatorConfigEntry(
+          EQUALITY_OPERATOR.EXACT,
+          { ...params, label: params.propertyDisplayName },
+          (updatedParams) => getMemberMultiSelectConfig(updatedParams, EQUALITY_OPERATOR.EXACT)
         ),
       ]),
     });
