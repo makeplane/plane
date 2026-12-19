@@ -6,22 +6,23 @@
 
 import { observer } from "mobx-react";
 // plane imports
+import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // components
-import { EUserPermissions, EUserPermissionsLevel, SETTINGS_DOCS_URLS } from "@plane/constants";
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { PageHead } from "@/components/core/page-title";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 import { SettingsHeading } from "@/components/settings/heading";
+import { PROJECT_FEATURE_TOGGLES } from "@/components/settings/project/content/feature-toggles";
 import { ProjectSettingsFeatureControlItem } from "@/components/settings/project/content/feature-control-item";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 // local imports
 import type { Route } from "./+types/page";
-import { FeaturesPagesProjectSettingsHeader } from "./header";
+import { FeaturesSettingsProjectSettingsHeader } from "./header";
 
-function FeaturesPagesSettingsPage({ params }: Route.ComponentProps) {
+function FeaturesSettingsPage({ params }: Route.ComponentProps) {
   const { workspaceSlug, projectId } = params;
   // store hooks
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
@@ -30,7 +31,7 @@ function FeaturesPagesSettingsPage({ params }: Route.ComponentProps) {
   const { t } = useTranslation();
   // derived values
   const pageTitle = currentProjectDetails?.name
-    ? `${currentProjectDetails?.name} settings - ${t("project_settings.features.pages.short_title")}`
+    ? `${currentProjectDetails?.name} settings - ${t("project_settings.features.settings.short_title")}`
     : undefined;
   const canPerformProjectAdminActions = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT);
 
@@ -39,27 +40,29 @@ function FeaturesPagesSettingsPage({ params }: Route.ComponentProps) {
   }
 
   return (
-    <SettingsContentWrapper header={<FeaturesPagesProjectSettingsHeader />}>
+    <SettingsContentWrapper header={<FeaturesSettingsProjectSettingsHeader />}>
       <PageHead title={pageTitle} />
       <section className="w-full">
         <SettingsHeading
-          title={t("project_settings.features.pages.title")}
-          description={t("project_settings.features.pages.description")}
-          docHref={SETTINGS_DOCS_URLS.pages}
+          title={t("project_settings.features.settings.title")}
+          description={t("project_settings.features.settings.description")}
         />
-        <div className="mt-7">
-          <ProjectSettingsFeatureControlItem
-            title={t("project_settings.features.pages.toggle_title")}
-            description={t("project_settings.features.pages.toggle_description")}
-            featureProperty="page_view"
-            projectId={projectId}
-            value={!!currentProjectDetails?.page_view}
-            workspaceSlug={workspaceSlug}
-          />
+        <div className="mt-7 flex flex-col gap-y-4">
+          {PROJECT_FEATURE_TOGGLES.map((feature) => (
+            <ProjectSettingsFeatureControlItem
+              key={feature.property}
+              title={t(feature.titleKey)}
+              description={t(feature.descriptionKey)}
+              featureProperty={feature.property}
+              projectId={projectId}
+              value={!!currentProjectDetails?.[feature.property]}
+              workspaceSlug={workspaceSlug}
+            />
+          ))}
         </div>
       </section>
     </SettingsContentWrapper>
   );
 }
 
-export default observer(FeaturesPagesSettingsPage);
+export default observer(FeaturesSettingsPage);

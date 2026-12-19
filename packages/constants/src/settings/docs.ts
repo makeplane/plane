@@ -13,9 +13,5 @@ export const SETTINGS_DOCS_URLS = {
   states: "",
   labels: "",
   estimates: "",
-  cycles: "",
   modules: "",
-  views: "",
-  pages: "",
-  intake: "",
 } as const;
