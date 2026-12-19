@@ -120,6 +120,14 @@
       "label": "Aus Sammlung entfernen",
       "success_message": "Seite aus Sammlung entfernt.",
       "error_message": "Die Seite konnte nicht aus der Sammlung entfernt werden. Bitte versuchen Sie es erneut."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Seite ohne einige Bilder exportiert",
+          "message": "Einige Bilder konnten nicht eingefügt werden. Sie verweisen stattdessen auf Plane."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

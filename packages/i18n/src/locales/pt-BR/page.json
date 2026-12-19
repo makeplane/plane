@@ -120,6 +120,14 @@
       "label": "Remover da coleção",
       "success_message": "Página removida da coleção.",
       "error_message": "Não foi possível remover a página da coleção. Tente novamente."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Página exportada sem algumas imagens",
+          "message": "Não foi possível incluir algumas imagens. Em vez disso, elas apontam para o Plane."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

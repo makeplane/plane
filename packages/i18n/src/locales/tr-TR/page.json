@@ -120,6 +120,14 @@
       "label": "Koleksiyondan kaldır",
       "success_message": "Sayfa koleksiyondan kaldırıldı.",
       "error_message": "Sayfa koleksiyondan kaldırılamadı. Lütfen tekrar deneyin."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Sayfa bazı görseller olmadan dışa aktarıldı",
+          "message": "Bazı görseller eklenemedi. Bunun yerine Plane'e bağlantı veriyorlar."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

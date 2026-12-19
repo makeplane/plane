@@ -8,7 +8,7 @@ import { useCallback } from "react";
 // plane types
 import type { TSearchEntities } from "@plane/types";
 // helpers
-import { getBase64Image, getEditorAssetSrc } from "@plane/utils";
+import { convertHTMLToMarkdown, getBase64Image, getEditorAssetSrc } from "@plane/utils";
 import type { TCustomComponentsMetaData } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
@@ -271,9 +271,67 @@ export const useParseEditorContent = (args: TArgs) => {
     [getUserDetails, projectId, workspaceSlug]
   );
 
+  /**
+   * @description function to convert the html content to markdown, with uploaded images embedded as base64
+   * @param props
+   * @returns {Promise<{ markdown: string; failedImagesCount: number }>}
+   */
+  const convertHTMLContentToMarkdown = useCallback(
+    async (props: {
+      htmlContent: string;
+      noAssets?: boolean;
+    }): Promise<{ markdown: string; failedImagesCount: number }> => {
+      const { htmlContent, noAssets = false } = props;
+      let html = htmlContent;
+      if (noAssets) {
+        // remove the image elements before converting, so they leave no empty lines behind
+        const doc = new DOMParser().parseFromString(htmlContent, "text/html");
+        doc.querySelectorAll("image-component, img").forEach((element) => element.remove());
+        html = doc.body.innerHTML;
+      }
+      const metaData = getEditorMetaData(html);
+      // the markdown parser looks assets up by id, so convert each one once
+      metaData.file_assets = metaData.file_assets.filter(
+        (asset, index, assets) => assets.findIndex((a) => a.id === asset.id) === index
+      );
+      // embed uploaded images as base64: asset URLs need a Plane session, so they don't load outside Plane
+      let failedImagesCount = 0;
+      await Promise.all(
+        metaData.file_assets
+          // an external image (http src) already loads outside Plane
+          .filter((asset) => !asset.id.startsWith("http"))
+          .map(async (asset) => {
+            try {
+              const assetUrl = new URL(asset.url, window.location.origin);
+              // ask for the signed storage URL instead of a redirect: with an API on another origin,
+              // the browser blocks a credentialed redirect to storage (CORS)
+              assetUrl.searchParams.set("redirect", "false");
+              const response = await fetch(assetUrl.href, {
+                credentials: "include",
+                signal: AbortSignal.timeout(30_000),
+              });
+              if (!response.ok) throw new Error(`Failed to get the image URL: ${response.status}`);
+              const { url } = (await response.json()) as { url: string };
+              asset.url = await getBase64Image(url);
+            } catch (error) {
+              failedImagesCount++;
+              console.error("Failed to convert image to base64:", error);
+            }
+          })
+      );
+      const markdown = replaceCustomComponentsFromMarkdownContent({
+        markdownContent: convertHTMLToMarkdown({ description_html: html, metaData }),
+        noAssets,
+      });
+      return { markdown, failedImagesCount };
+    },
+    [getEditorMetaData, replaceCustomComponentsFromMarkdownContent]
+  );
+
   return {
     replaceCustomComponentsFromHTMLContent,
     replaceCustomComponentsFromMarkdownContent,
     getEditorMetaData,
+    convertHTMLContentToMarkdown,
   };
 };

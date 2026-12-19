@@ -120,6 +120,14 @@
       "label": "Hapus dari koleksi",
       "success_message": "Halaman dihapus dari koleksi.",
       "error_message": "Halaman tidak dapat dihapus dari koleksi. Silakan coba lagi."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Halaman diekspor tanpa beberapa gambar",
+          "message": "Beberapa gambar tidak dapat disertakan. Sebagai gantinya, gambar tersebut menautkan ke Plane."
+        }
+      }
     }
   },
   "page_content_limit_banner": {
