@@ -176,7 +176,7 @@
   "project_identifier_already_taken": "Идентификаторът на проекта вече е зает.",
   "project_cover_image_alt": "Изображение на корицата на проекта",
   "name_is_required": "Името е задължително",
-  "title_should_be_less_than_255_characters": "Заглавието трябва да е по-кратко от 255 знака",
+  "title_should_be_less_than_255_characters": "Заглавието може да е най-много 255 знака",
   "project_name": "Име на проекта",
   "project_id_must_be_at_least_1_character": "ID на проекта трябва да е поне 1 знак",
   "project_id_must_be_at_most_5_characters": "ID на проекта трябва да е най-много 5 знака",

@@ -176,7 +176,7 @@
   "project_identifier_already_taken": "프로젝트 식별자가 이미 사용 중입니다.",
   "project_cover_image_alt": "프로젝트 커버 이미지",
   "name_is_required": "이름이 필요합니다",
-  "title_should_be_less_than_255_characters": "제목은 255자 미만이어야 합니다",
+  "title_should_be_less_than_255_characters": "제목은 최대 255자까지 입력할 수 있습니다",
   "project_name": "프로젝트 이름",
   "project_id_must_be_at_least_1_character": "프로젝트 ID는 최소 1자 이상이어야 합니다",
   "project_id_must_be_at_most_5_characters": "프로젝트 ID는 최대 5자 이하여야 합니다",
