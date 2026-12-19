@@ -10,7 +10,7 @@ import { observer } from "mobx-react";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import { useModule } from "@/hooks/store/use-module";
-import { NODE_HEIGHT, NODE_WIDTH, layoutTree, linkPath } from "./layout";
+import { NODE_WIDTH, layoutTree, linkPath } from "./layout";
 import { LinkEdge, LinkLabelEditor } from "./link-edge";
 import { NodeCard } from "./node-card";
 import { linkMidpoint } from "./progress";
@@ -210,7 +210,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
             {drag && dragFrom && (
               <line
                 x1={dragFrom.x + NODE_WIDTH / 2}
-                y1={dragFrom.y + NODE_HEIGHT / 2}
+                y1={dragFrom.y}
                 x2={drag.x}
                 y2={drag.y}
                 stroke="currentColor"

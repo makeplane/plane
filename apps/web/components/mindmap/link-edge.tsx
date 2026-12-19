@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@plane/i18n";
 import type { TMindmapLink } from "@plane/types";
-import { linkPath } from "./layout";
+import { linkArcPath } from "./layout";
 import { linkMidpoint } from "./progress";
 
 type TPoint = { x: number; y: number };
@@ -28,9 +28,9 @@ export function LinkEdge({ link, from, to, selected, onSelect }: Props) {
   const width = Math.max(link.label.length * LABEL_CHAR_WIDTH + 16, 24);
   return (
     <g onClick={() => onSelect(link.id)} className="cursor-pointer">
-      <path d={linkPath(from, to)} fill="none" stroke="transparent" strokeWidth={14} />
+      <path d={linkArcPath(from, to)} fill="none" stroke="transparent" strokeWidth={14} />
       <path
-        d={linkPath(from, to)}
+        d={linkArcPath(from, to)}
         fill="none"
         stroke="currentColor"
         className={selected ? "text-accent-primary" : "text-secondary"}

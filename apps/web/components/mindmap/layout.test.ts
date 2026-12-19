@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { TMindmapNode } from "@plane/types";
-import { H_GAP, NODE_HEIGHT, NODE_WIDTH, V_GAP, layoutTree, linkPath } from "./layout";
+import { H_GAP, NODE_HEIGHT, NODE_WIDTH, V_GAP, layoutTree, linkArcPath, linkPath } from "./layout";
 
 const node = (id: string, parent_id: string | null, position = 0): TMindmapNode => ({
   id,
@@ -81,5 +81,19 @@ describe("linkPath", () => {
     const d = linkPath({ x: 0, y: 0 }, { x: -COL, y: 0 });
     expect(d.startsWith(`M 0 ${NODE_HEIGHT / 2}`)).toBe(true);
     expect(d.endsWith(`${-COL + NODE_WIDTH} ${NODE_HEIGHT / 2}`)).toBe(true);
+  });
+});
+
+describe("linkArcPath", () => {
+  it("arcs over the two top-centre anchors, rising 48 above the higher one", () => {
+    expect(linkArcPath({ x: 0, y: 0 }, { x: 400, y: 100 })).toBe("M 110 0 C 110 -48, 510 -48, 510 100");
+  });
+
+  it("works for a target to the left (rtl layouts)", () => {
+    expect(linkArcPath({ x: 0, y: 0 }, { x: -280, y: 0 })).toBe("M 110 0 C 110 -48, -170 -48, -170 0");
+  });
+
+  it("sways sideways by 80 when both nodes share a column so the curve is not a straight line", () => {
+    expect(linkArcPath({ x: 0, y: 0 }, { x: 0, y: 88 })).toBe("M 110 0 C 190 -48, 190 -48, 110 88");
   });
 });

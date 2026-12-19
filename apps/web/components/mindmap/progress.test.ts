@@ -20,8 +20,15 @@ describe("progressPercent", () => {
 });
 
 describe("linkMidpoint", () => {
-  it("sits between the facing edges of the two nodes", () => {
-    const mid = linkMidpoint({ x: 0, y: 0 }, { x: 400, y: 100 });
-    expect(mid).toEqual({ x: (220 + 400) / 2, y: (36 + 136) / 2 });
+  it("is the t=0.5 point of the arc between the two top anchors", () => {
+    expect(linkMidpoint({ x: 0, y: 0 }, { x: 400, y: 100 })).toEqual({ x: 310, y: -23.5 });
+  });
+
+  it("handles a target to the left", () => {
+    expect(linkMidpoint({ x: 0, y: 0 }, { x: -280, y: 0 })).toEqual({ x: -30, y: -36 });
+  });
+
+  it("includes the sideways sway for nodes in the same column", () => {
+    expect(linkMidpoint({ x: 0, y: 0 }, { x: 0, y: 88 })).toEqual({ x: 170, y: -25 });
   });
 });
