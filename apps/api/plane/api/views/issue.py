@@ -19,6 +19,7 @@ from django.db.models import (
     Func,
     Max,
     OuterRef,
+    Prefetch,
     Q,
     Value,
     When,
@@ -71,6 +72,8 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
     Issue,
     IssueActivity,
+    IssueAssignee,
+    IssueLabel,
     FileAsset,
     IssueComment,
     IssueLink,
@@ -322,7 +325,7 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
     use_read_replica = True
 
     def get_queryset(self):
-        return (
+        queryset = (
             Issue.issue_objects.annotate(
                 sub_issues_count=Issue.issue_objects.filter(parent=OuterRef("id"))
                 .order_by()
@@ -335,10 +338,29 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
             .select_related("workspace")
             .select_related("state")
             .select_related("parent")
-            .prefetch_related("assignees")
-            .prefetch_related("labels")
             .order_by(self.kwargs.get("order_by", "-created_at"))
         ).distinct()
+
+        # Load active links in their existing order. The many-to-many targets
+        # alone don't tell us whether the through row was soft-deleted.
+        fields, expand = self.fields, self.expand or []
+        if (not fields or "assignees" in fields) and "assignees" not in expand:
+            queryset = queryset.prefetch_related(
+                Prefetch(
+                    "issue_assignee",
+                    queryset=IssueAssignee.objects.only("issue_id", "assignee_id"),
+                    to_attr="active_assignments",
+                )
+            )
+        if (not fields or "labels" in fields) and "labels" not in expand:
+            queryset = queryset.prefetch_related(
+                Prefetch(
+                    "label_issue",
+                    queryset=IssueLabel.objects.only("issue_id", "label_id"),
+                    to_attr="active_labels",
+                )
+            )
+        return queryset
 
     @work_item_docs(
         operation_id="list_work_items",
