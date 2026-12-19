@@ -35,7 +35,9 @@ describe("layoutTree", () => {
   it("breaks position ties by id and ignores input order", () => {
     const nodes = [node("r", null), node("b", "r", 1), node("a", "r", 1)];
     const one = layoutTree(nodes, "ltr");
-    const two = layoutTree([...nodes].toReversed(), "ltr");
+    const reversed = [...nodes];
+    reversed.reverse();
+    const two = layoutTree(reversed, "ltr");
     expect(one).toEqual(two);
     expect(one.a.y).toBeLessThan(one.b.y);
   });
@@ -57,7 +59,9 @@ describe("layoutTree", () => {
 
   it("terminates on a cycle and places every node", () => {
     const pos = layoutTree([node("a", "b"), node("b", "a")], "ltr");
-    expect(Object.keys(pos).toSorted()).toEqual(["a", "b"]);
+    const keys = Object.keys(pos);
+    keys.sort();
+    expect(keys).toEqual(["a", "b"]);
   });
 
   it("returns an empty map for no nodes", () => {
