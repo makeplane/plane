@@ -34,10 +34,13 @@ class MindMapNode(ProjectBaseModel):
     )
     text = models.TextField(blank=True)
     position = models.IntegerField(default=0)
-    # SET_NULL: deleting a module keeps the node and only drops the binding.
+    # DO_NOTHING and no DB constraint: a deleted module keeps the node and the id. Modules are soft deleted, and the
+    # deletion task would clear a SET_NULL binding, so the node could no longer report `module_unavailable`. The
+    # serializer treats a missing, deleted or archived module as unavailable.
     module = models.ForeignKey(
         "db.Module",
-        on_delete=models.SET_NULL,
+        on_delete=models.DO_NOTHING,
+        db_constraint=False,
         related_name="mindmap_nodes",
         null=True,
         blank=True,

@@ -77,7 +77,8 @@ class MindMapBaseEndpoint(BaseAPIView):
             pk=mindmap_id, project_id=self.project.pk, workspace__slug=self.workspace_slug
         )
         if lock:
-            queryset = queryset.select_for_update()
+            # of=("self",): the workspace__slug filter joins workspaces; lock the map row only.
+            queryset = queryset.select_for_update(of=("self",))
         mindmap = queryset.first()
         if mindmap is None:
             raise Http404
@@ -154,21 +155,20 @@ class MindMapNodeDetailEndpoint(MindMapBaseEndpoint):
     def patch(self, request, slug, project_id, mindmap_id, node_id):
         if (blocked := self.rejection()) is not None:
             return blocked
-        mindmap = self.get_mindmap(mindmap_id)
-        node = self.get_node(mindmap, node_id)
         data = request.data
         text = data.get("text")
         if text is not None and not isinstance(text, str):
             raise MindMapRuleError("The text must be a string.")
-        position = data.get("position")
-        if position is not None and (isinstance(position, bool) or not isinstance(position, int)):
-            raise MindMapRuleError("The position must be a number.")
+        # Lock the map, then read the node and run every tree rule against the locked state, so two
+        # concurrent moves cannot both pass the cycle check and a parent cannot be deleted under a move.
         with transaction.atomic():
+            mindmap = self.get_mindmap(mindmap_id, lock=True)
+            node = self.get_node(mindmap, node_id)
             update_node(
                 node,
                 text=text,
                 parent_id=data["parent_id"] if "parent_id" in data else UNSET,
-                position=position,
+                position=data.get("position"),
                 module_id=data["module_id"] if "module_id" in data else UNSET,
             )
         return Response(self.node_payload(mindmap, node.id), status=status.HTTP_200_OK)
@@ -176,7 +176,9 @@ class MindMapNodeDetailEndpoint(MindMapBaseEndpoint):
     def delete(self, request, slug, project_id, mindmap_id, node_id):
         if (blocked := self.rejection()) is not None:
             return blocked
-        delete_node(self.get_node(self.get_mindmap(mindmap_id), node_id))
+        with transaction.atomic():
+            mindmap = self.get_mindmap(mindmap_id, lock=True)
+            delete_node(self.get_node(mindmap, node_id))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -184,16 +186,18 @@ class MindMapLinkListEndpoint(MindMapBaseEndpoint):
     def post(self, request, slug, project_id, mindmap_id):
         if (blocked := self.rejection()) is not None:
             return blocked
-        mindmap = self.get_mindmap(mindmap_id)
         label = request.data.get("label", "")
         if not isinstance(label, str):
             raise MindMapRuleError("The label must be a string.")
-        link = create_link(
-            mindmap,
-            source_id=request.data.get("source_id"),
-            target_id=request.data.get("target_id"),
-            label=label[:255],
-        )
+        # Lock the map so two opposite-direction POSTs cannot both pass the undirected duplicate check.
+        with transaction.atomic():
+            mindmap = self.get_mindmap(mindmap_id, lock=True)
+            link = create_link(
+                mindmap,
+                source_id=request.data.get("source_id"),
+                target_id=request.data.get("target_id"),
+                label=label[:255],
+            )
         return Response(_serialize_link(link), status=status.HTTP_201_CREATED)
 
 

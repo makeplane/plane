@@ -2,8 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+from unittest import mock
+
 import pytest
 from django.utils import timezone
+
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 
 from plane.db.models import MindMap, MindMapLink, MindMapNode, Module, Project, Workspace
 from plane.utils.mindmap import (
@@ -134,6 +138,17 @@ class TestUpdateNode:
 
         node.refresh_from_db()
         assert node.parent_id == tree["c"].id
+
+    @pytest.mark.parametrize("bad", [2**31, 9999999999, -1, "3", 1.5, True])
+    def test_invalid_position_refused(self, tree, bad):
+        with pytest.raises(MindMapRuleError):
+            update_node(tree["a"], position=bad)
+
+    def test_move_under_soft_deleted_parent_refused(self, tree):
+        delete_node(tree["c"])
+
+        with pytest.raises(MindMapRuleError):
+            update_node(tree["a"], parent_id=tree["c"].id)
 
     def test_move_sets_position(self, tree):
         node = update_node(tree["a"], position=5)
@@ -275,7 +290,7 @@ class TestSerialize:
 
     def test_unavailable_module_hides_name_and_id(self, mindmap, tree, module):
         update_node(tree["a"], module_id=module.id)
-        module.delete()  # soft delete: the FK is not nulled
+        module.delete()  # soft delete, deletion task mocked out (the next test runs it for real)
 
         node = next(n for n in serialize_mindmap(mindmap)["nodes"] if n["text"] == "a")
 
@@ -283,6 +298,21 @@ class TestSerialize:
         assert node["module_unavailable"] is True
         assert "name" not in node
         assert "Billing module" not in str(serialize_mindmap(mindmap))
+
+    def test_soft_deleted_module_unavailable_after_the_deletion_task_runs(self, mindmap, tree, module):
+        """Production runs soft_delete_related_objects after a soft delete. It must not clear the binding."""
+        update_node(tree["a"], module_id=module.id)
+
+        with mock.patch(
+            "plane.db.mixins.soft_delete_related_objects.delay", side_effect=soft_delete_related_objects
+        ) as task:
+            module.delete()
+
+        assert task.called
+        node = next(n for n in serialize_mindmap(mindmap)["nodes"] if n["text"] == "a")
+        assert node["module_id"] is None
+        assert node["module_unavailable"] is True
+        assert MindMapNode.objects.get(pk=tree["a"].pk).module_id == module.id
 
     def test_archived_module_is_unavailable(self, mindmap, tree, module):
         update_node(tree["a"], module_id=module.id)
@@ -294,14 +324,14 @@ class TestSerialize:
         assert node["module_id"] is None
         assert node["module_unavailable"] is True
 
-    def test_hard_deleted_module_is_not_flagged(self, mindmap, tree, module):
+    def test_hard_deleted_module_is_unavailable(self, mindmap, tree, module):
         update_node(tree["a"], module_id=module.id)
         module.delete(soft=False)
 
         node = next(n for n in serialize_mindmap(mindmap)["nodes"] if n["text"] == "a")
 
         assert node["module_id"] is None
-        assert node["module_unavailable"] is False
+        assert node["module_unavailable"] is True
 
     def test_excludes_deleted_nodes(self, mindmap, tree):
         delete_node(tree["a"])

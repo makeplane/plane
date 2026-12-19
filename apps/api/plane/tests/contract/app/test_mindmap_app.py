@@ -6,7 +6,10 @@
 
 from unittest import mock
 
+
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from rest_framework import status
 
 from plane.billing.models import FeatureFlag
@@ -291,3 +294,79 @@ def test_non_object_body_is_400(session_client, project):
     assert session_client.get(_map_url(project, mindmap)).status_code == status.HTTP_200_OK
     fill = session_client.post(_map_url(project, mindmap) + "fill-from-modules/")
     assert fill.status_code == status.HTTP_200_OK
+
+
+def _locking_selects(queries):
+    return [q["sql"] for q in queries if "FOR UPDATE" in q["sql"]]
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_mutations_lock_only_the_map_row(session_client, project):
+    """Every mutating node/link/fill handler takes FOR UPDATE on the map row alone (not the workspace)."""
+    mindmap = _make_map(project)
+    root = _make_node(mindmap, "root")
+    a = _make_node(mindmap, "a", parent=root)
+    b = _make_node(mindmap, "b", parent=root, position=1)
+    base = _map_url(project, mindmap)
+    calls = [
+        lambda: session_client.post(base + "nodes/", {"parent_id": str(root.id), "text": "x"}, format="json"),
+        lambda: session_client.patch(f"{base}nodes/{a.id}/", {"text": "y"}, format="json"),
+        lambda: session_client.post(base + "links/", {"source_id": str(a.id), "target_id": str(b.id)}, format="json"),
+        lambda: session_client.delete(f"{base}nodes/{b.id}/"),
+        lambda: session_client.post(base + "fill-from-modules/"),
+    ]
+    for call in calls:
+        with CaptureQueriesContext(connection) as ctx:
+            response = call()
+        assert response.status_code < 300, response.data
+        locks = _locking_selects(ctx.captured_queries)
+        assert locks, "handler did not lock the map row"
+        assert all('OF "mindmaps"' in sql for sql in locks), locks
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_move_under_soft_deleted_parent_refused(session_client, project):
+    mindmap = _make_map(project)
+    root = _make_node(mindmap, "root")
+    a = _make_node(mindmap, "a", parent=root)
+    gone = _make_node(mindmap, "gone", parent=root, position=1)
+    base = _map_url(project, mindmap)
+    assert session_client.delete(f"{base}nodes/{gone.id}/").status_code == status.HTTP_204_NO_CONTENT
+
+    moved = session_client.patch(f"{base}nodes/{a.id}/", {"parent_id": str(gone.id)}, format="json")
+    created = session_client.post(base + "nodes/", {"parent_id": str(gone.id), "text": "x"}, format="json")
+
+    assert moved.status_code == status.HTTP_400_BAD_REQUEST
+    assert created.status_code == status.HTTP_400_BAD_REQUEST
+    assert MindMapNode.objects.get(pk=a.pk).parent_id == root.id
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("bad", [9999999999, 2**31, -1, "3", 1.5, True, [1]])
+def test_invalid_position_is_400_not_500(session_client, project, bad):
+    mindmap = _make_map(project)
+    root = _make_node(mindmap, "root")
+    a = _make_node(mindmap, "a", parent=root, position=4)
+
+    response = session_client.patch(_map_url(project, mindmap) + f"nodes/{a.id}/", {"position": bad}, format="json")
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST, response.data
+    assert "error" in response.data
+    assert MindMapNode.objects.get(pk=a.pk).position == 4
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("good", [0, 7, 2**31 - 1])
+def test_valid_position_is_saved(session_client, project, good):
+    mindmap = _make_map(project)
+    root = _make_node(mindmap, "root")
+    a = _make_node(mindmap, "a", parent=root)
+
+    response = session_client.patch(_map_url(project, mindmap) + f"nodes/{a.id}/", {"position": good}, format="json")
+
+    assert response.status_code == status.HTTP_200_OK, response.data
+    assert MindMapNode.objects.get(pk=a.pk).position == good

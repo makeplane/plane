@@ -59,9 +59,17 @@ def _check_module(mindmap, module_id):
         raise MindMapRuleError("This module is not available in this project.")
 
 
+MAX_POSITION = 2**31 - 1  # the position column is a 4-byte integer
+
+
+def _check_position(position):
+    if isinstance(position, bool) or not isinstance(position, int) or not 0 <= position <= MAX_POSITION:
+        raise MindMapRuleError("The position must be a whole number between 0 and 2147483647.")
+
+
 def _next_position(mindmap, parent_id):
     last = _live_nodes(mindmap).filter(parent_id=parent_id).aggregate(last=Max("position"))["last"]
-    return 0 if last is None else last + 1
+    return 0 if last is None else min(last + 1, MAX_POSITION)
 
 
 def _descendant_ids(node):
@@ -96,7 +104,7 @@ def serialize_mindmap(mindmap) -> dict:
     nodes = list(_live_nodes(mindmap))
 
     # Look modules up through the unfiltered manager: a soft-deleted module keeps its FK
-    # (SET_NULL only fires on a hard delete) and must be reported as unavailable.
+    # (the binding is DO_NOTHING, never cleared) and must be reported as unavailable.
     module_ids = {node.module_id for node in nodes if node.module_id}
     modules = {
         row["id"]: row for row in Module.all_objects.filter(id__in=module_ids).values("id", "deleted_at", "archived_at")
@@ -161,6 +169,9 @@ def create_node(mindmap, *, parent_id, text, module_id) -> MindMapNode:
 
 def update_node(node, *, text=None, parent_id=UNSET, position=None, module_id=UNSET) -> MindMapNode:
     mindmap = node.mindmap
+
+    if position is not None:
+        _check_position(position)
 
     if parent_id is not UNSET and parent_id != node.parent_id:
         if node.parent_id is None:

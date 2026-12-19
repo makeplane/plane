@@ -61,13 +61,14 @@ class TestMindMapModels:
                 )
 
     @pytest.mark.django_db
-    def test_module_delete_nulls_binding(self, mindmap, module):
+    def test_module_hard_delete_keeps_the_binding_id(self, mindmap, module):
         node = MindMapNode.objects.create(
             mindmap=mindmap, project=mindmap.project, workspace=mindmap.workspace, module=module
         )
 
-        # Module.delete() is a soft delete by default; SET_NULL only fires on a hard delete.
+        # DO_NOTHING and no DB constraint: the node keeps the id, serialize_mindmap reports it unavailable.
+        module_id = module.id
         module.delete(soft=False)
         node.refresh_from_db()
 
-        assert node.module is None
+        assert node.module_id == module_id

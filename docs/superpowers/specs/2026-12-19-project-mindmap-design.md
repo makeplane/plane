@@ -37,7 +37,7 @@ bound to a module, so the map shows the live state of the project: each bound no
 - `MindMap(ProjectBaseModel)`: `name`.
 - `MindMapNode(ProjectBaseModel)`: `mindmap` FK, `parent` self FK (null for the root, `SET_NULL`-free: deleting a node
   deletes its subtree in the service), `text`, `position` int (order among siblings), `module` FK to `Module`
-  (null, `SET_NULL`).
+  (null; `DO_NOTHING` without a DB constraint, so the deletion task never clears the binding and a deleted module reads as unavailable).
 - `MindMapLink(ProjectBaseModel)`: `mindmap` FK, `source` and `target` FK to `MindMapNode`, `label` (blank allowed).
   Unique per (source, target) among live rows; no self links; source and target must be in the same map.
 
