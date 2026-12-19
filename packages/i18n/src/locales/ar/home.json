@@ -1,0 +1,77 @@
+{
+  "home": {
+    "empty": {
+      "quickstart_guide": "دليل البدء السريع",
+      "not_right_now": "ليس الآن",
+      "create_project": {
+        "title": "أنشئ مشروعًا",
+        "description": "تبدأ معظم الأمور بمشروع في Plane.",
+        "cta": "ابدأ الآن"
+      },
+      "invite_team": {
+        "title": "ادعُ فريقك",
+        "description": "ابنِ وأطلق وأدِر العمل مع زملائك.",
+        "cta": "ادعُهم"
+      },
+      "configure_workspace": {
+        "title": "اضبط مساحة العمل.",
+        "description": "فعّل الميزات أو عطّلها أو تجاوز ذلك.",
+        "cta": "اضبط مساحة العمل هذه"
+      },
+      "personalize_account": {
+        "title": "اجعل Plane خاصًا بك.",
+        "description": "اختر صورتك وألوانك والمزيد.",
+        "cta": "خصّص الآن"
+      },
+      "widgets": {
+        "title": "الهدوء يسود بلا أدوات، فعّلها",
+        "description": "يبدو أن جميع أدواتك معطّلة. فعّلها\nالآن لتحسين تجربتك!",
+        "primary_button": {
+          "text": "إدارة الأدوات"
+        }
+      }
+    },
+    "quick_links": {
+      "empty": "احفظ روابط لعناصر العمل التي تريدها في متناول يدك.",
+      "add": "إضافة رابط سريع",
+      "title": "رابط سريع",
+      "title_plural": "روابط سريعة"
+    },
+    "recents": {
+      "title": "الأخيرة",
+      "empty": {
+        "project": "ستظهر مشاريعك الأخيرة هنا بمجرد زيارة أحدها.",
+        "page": "ستظهر صفحاتك الأخيرة هنا بمجرد زيارة إحداها.",
+        "issue": "ستظهر عناصر العمل الأخيرة هنا بمجرد زيارة أحدها.",
+        "default": "ليس لديك أي عناصر أخيرة بعد."
+      },
+      "filters": {
+        "all": "الكل",
+        "projects": "المشاريع",
+        "pages": "الصفحات",
+        "issues": "عناصر العمل"
+      }
+    },
+    "new_at_plane": {
+      "title": "الجديد في Plane"
+    },
+    "quick_tutorial": {
+      "title": "شرح سريع"
+    },
+    "widget": {
+      "reordered_successfully": "تمت إعادة ترتيب الأداة بنجاح.",
+      "reordering_failed": "حدث خطأ أثناء إعادة ترتيب الأداة."
+    },
+    "manage_widgets": "إدارة الأدوات",
+    "title": "الرئيسية",
+    "star_us_on_github": "ضع نجمة لنا على GitHub",
+    "business_trial_banner": {
+      "title": "بدأت تجربتك لخطة Business لمدة 14 يومًا!",
+      "description": "استكشف جميع ميزات Business. وعندما تكون مستعدًا، اختر الاشتراك. لن يتم تحصيل أي رسوم منك تلقائيًا.",
+      "trial_ends_today": "تنتهي الفترة التجريبية اليوم",
+      "trial_ends_in_days": "تنتهي الفترة التجريبية خلال {days, plural, zero {أقل من يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "start_subscription": "بدء الاشتراك",
+      "explore_business_features": "استكشف ميزات Business"
+    }
+  }
+}
