@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   WORK_ITEM_PROPERTY_HIDE_ORDER,
   getWorkItemPropertyHidePriority,
@@ -125,6 +125,16 @@ describe("partitionWorkItemProperties", () => {
       previous = visibleKeys;
     }
     expect(previous).toHaveLength(items.length);
+  });
+
+  it("reuses the fitted trigger width and skips measuring when the next chip cannot fit", () => {
+    const measure = vi.fn((_hiddenCount: number) => TRIGGER);
+    const items = [item("state", 0, 120, 90), item("priority", 1, 90), item("link", 12, 90)];
+    const result = partitionWorkItemProperties({ items, budget: 160, gap: GAP, triggerWidth: measure });
+
+    expect(result.visibleKeys).toEqual(["state"]);
+    expect(result.tierByKey.get("state")).toBe(0);
+    expect(measure.mock.calls).toEqual([[2]]);
   });
 
   it("sizes the trigger reservation from the collapsed count", () => {
