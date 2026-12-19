@@ -326,6 +326,15 @@ export const getComputedDisplayProperties = (
   issue_type: displayProperties?.issue_type ?? true,
 });
 
+/**
+ * @description Hide work item IDs when Display → IDs is off. Callers that omit
+ * `displayProperties` (detail views, pickers, search) always show the identifier,
+ * and so does an empty object: layouts pass `{}` while the filter state is still
+ * loading, which must not read as "IDs are off".
+ */
+export const shouldDisplayWorkItemId = (displayProperties?: IIssueDisplayProperties): boolean =>
+  displayProperties?.key ?? true;
+
 export const generateWorkItemLink = ({
   workspaceSlug,
   projectId,
