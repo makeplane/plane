@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "Нагрузка",
+      "workload_not_started": "Не начато",
+      "workload_working_on": "В работе",
+      "count": "Количество",
       "overview": "Обзор",
       "created": "Созданные рабочие элементы",
       "assigned": "Назначенные рабочие элементы",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Недавняя активность",
+        "created": "создал(а)",
         "empty": "Данные не найдены",
         "button": "Скачать активность",
         "button_loading": "Скачивание"

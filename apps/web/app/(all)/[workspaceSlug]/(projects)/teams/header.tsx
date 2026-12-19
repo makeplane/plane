@@ -8,9 +8,11 @@ import { TeamspacesOutline } from "@makeplane/propel/icons";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
 // components
+import { useTranslation } from "@plane/i18n";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 
 export function TeamsHeader() {
+  const { t } = useTranslation();
   return (
     <Header>
       <Header.LeftItem>
@@ -18,7 +20,10 @@ export function TeamsHeader() {
           <Breadcrumbs>
             <Breadcrumbs.Item
               component={
-                <BreadcrumbLink label="Teams" icon={<TeamspacesOutline className="h-4 w-4 text-tertiary" />} />
+                <BreadcrumbLink
+                  label={t("team_hub.teams")}
+                  icon={<TeamspacesOutline className="h-4 w-4 text-tertiary" />}
+                />
               }
             />
           </Breadcrumbs>

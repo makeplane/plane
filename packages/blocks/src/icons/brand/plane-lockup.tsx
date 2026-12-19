@@ -5,10 +5,12 @@
  */
 
 import * as React from "react";
+import { PROJIA_MARK_VIEWBOX } from "./projia-mark-shape";
+import { ProjiaMarkShapes } from "./projia-mark";
 
 export type PlaneLockupProps = React.ComponentPropsWithoutRef<"svg">;
 
-/** The product's name as a wordmark, until it has a designed logo. */
+/** The product's logo: the mark, then its name as a wordmark in the text colour. */
 export function PlaneLockup({ width = "200", height = "53", className, color = "currentColor" }: PlaneLockupProps) {
   return (
     <svg
@@ -21,13 +23,16 @@ export function PlaneLockup({ width = "200", height = "53", className, color = "
       role="img"
       aria-label="Projia"
     >
+      <svg x="0" y="0" width="53" height="53" viewBox={PROJIA_MARK_VIEWBOX}>
+        <ProjiaMarkShapes />
+      </svg>
       <text
-        x="0"
+        x="64"
         y="41"
         fontSize="48"
         fontWeight="700"
         letterSpacing="-1"
-        textLength="160"
+        textLength="136"
         lengthAdjust="spacingAndGlyphs"
       >
         Projia

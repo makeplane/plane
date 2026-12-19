@@ -25,7 +25,13 @@ const report = vi.hoisted(() => {
   };
 });
 
-vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+// the shared pie chart draws with recharts, which has no size in jsdom
+vi.mock("@plane/blocks/charts/pie-chart", () => ({ PieChart: () => <div data-testid="pie-chart" /> }));
+vi.mock("@plane/blocks/charts/bar-chart", () => ({ BarChart: () => <div data-testid="bar-chart" /> }));
+vi.mock("@plane/i18n", () => ({
+  useTranslation: () => ({ t: (key: string) => key, currentLocale: "en" }),
+  isRtlLanguage: () => false,
+}));
 vi.mock("@/hooks/store/use-project", () => ({
   useProject: () => ({ getProjectById: () => ({ name: "Apollo", logo_props: {} }) }),
 }));
@@ -37,10 +43,10 @@ vi.mock("./home-project-report.service", () => ({
 
 import { HomeProjectReportCard } from "./home-project-report-card";
 
-const renderCard = (variant?: "card" | "embedded") =>
+const renderCard = (variant?: "card" | "embedded", extra: Record<string, unknown> = {}) =>
   render(
     <SWRConfig value={{ provider: () => new Map() }}>
-      <HomeProjectReportCard workspaceSlug="acme" projectId="p1" variant={variant} />
+      <HomeProjectReportCard workspaceSlug="acme" projectId="p1" variant={variant} {...extra} />
     </SWRConfig>
   );
 
@@ -50,6 +56,47 @@ describe("HomeProjectReportCard", () => {
 
     expect(await screen.findByText("home.project_report.widgets.progress")).toBeTruthy();
     expect(screen.getByText("Apollo")).toBeTruthy();
+  });
+
+  it("lets the project be chosen from a select in the header when there are projects to choose from", async () => {
+    renderCard("card", {
+      projects: [
+        { id: "p1", name: "Apollo" },
+        { id: "p2", name: "Borealis" },
+      ],
+      onProjectChange: () => {},
+    });
+
+    // the select shows the chosen project, as a button until it is opened
+    expect(await screen.findByRole("button", { name: "Apollo" })).toBeTruthy();
+  });
+
+  it("titles the frame, ahead of the project, and leaves the embedded variant untitled", async () => {
+    const { container, unmount } = renderCard("card", {
+      projects: [
+        { id: "p1", name: "Apollo" },
+        { id: "p2", name: "Borealis" },
+      ],
+      onProjectChange: () => {},
+    });
+
+    const title = await screen.findByText("home.project_report.title");
+    const select = await screen.findByRole("button", { name: "Apollo" });
+    // the title comes first in the header, then the project select
+    expect(title.compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.contains(title)).toBe(true);
+    unmount();
+
+    renderCard("embedded");
+    await screen.findByText("home.project_report.widgets.modules");
+    expect(screen.queryByText("home.project_report.title")).toBeNull();
+  });
+
+  it("keeps the plain project name when there is nothing to choose between", async () => {
+    renderCard("card", { projects: [{ id: "p1", name: "Apollo" }], onProjectChange: () => {} });
+
+    expect(await screen.findByText("Apollo")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Apollo" })).toBeNull();
   });
 
   it("leaves the list of modules by level out of the Home page, where the charts are enough", async () => {
@@ -77,8 +124,9 @@ describe("HomeProjectReportCard", () => {
     expect(await screen.findByText("home.project_report.chart.work_item_status_title")).toBeTruthy();
     expect(screen.getByText("workspace_projects.state.completed")).toBeTruthy();
     expect(screen.getByText("home.project_report.chart.work_item_priority_title")).toBeTruthy();
-    expect(screen.getByText("urgent")).toBeTruthy();
-    expect(screen.getByText("high")).toBeTruthy();
+    // module levels and work item priorities are both bar charts
+    expect(screen.getAllByTestId("bar-chart")).toHaveLength(2);
+    expect(screen.getAllByTestId("pie-chart")).toHaveLength(2);
   });
 
   it("charts the work items on the project page too", async () => {

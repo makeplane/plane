@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "İş Yükü",
+      "workload_not_started": "Başlamadı",
+      "workload_working_on": "Üzerinde çalışılıyor",
+      "count": "Sayı",
       "overview": "Genel Bakış",
       "created": "Oluşturulan iş öğeleri",
       "assigned": "Atanan iş öğeleri",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Son aktiviteler",
+        "created": "oluşturdu",
         "empty": "Veri bulunamadı. Lütfen girdilerinizi kontrol edin",
         "button": "Bugünün aktivitesini indir",
         "button_loading": "İndiriliyor"

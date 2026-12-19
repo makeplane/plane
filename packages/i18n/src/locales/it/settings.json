@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "Carico di lavoro",
+      "workload_not_started": "Non iniziato",
+      "workload_working_on": "In corso",
+      "count": "Conteggio",
       "overview": "Panoramica",
       "created": "Elementi di lavoro creati",
       "assigned": "Elementi di lavoro assegnati",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Attività recente",
+        "created": "ha creato",
         "empty": "Non abbiamo trovato dati. Per favore, controlla i tuoi input",
         "button": "Scarica l'attività di oggi",
         "button_loading": "Download in corso"

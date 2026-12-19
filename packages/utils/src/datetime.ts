@@ -6,6 +6,33 @@
 
 import { getCalendarAdapter, resolveCalendarSystem, toCalendarFormatOptions } from "@plane/calendar";
 import type { CalendarSystem } from "@plane/calendar";
+import type { Locale } from "date-fns";
+import {
+  ar,
+  bg,
+  cs,
+  de,
+  enUS,
+  es,
+  faIR,
+  fr,
+  id,
+  it,
+  ja,
+  ka,
+  ko,
+  nl,
+  pl,
+  ptBR,
+  ro,
+  ru,
+  sk,
+  tr,
+  uk,
+  vi,
+  zhCN,
+  zhTW,
+} from "date-fns/locale";
 import { differenceInDays, format, formatDistanceToNow, isAfter, isEqual, isValid, parseISO } from "date-fns";
 import { isNumber } from "lodash-es";
 
@@ -195,6 +222,53 @@ export const findHowManyDaysLeft = (
  * @example calculateTimeAgo("2023-01-01") // 1 year ago
  * @example calculateTimeAgo(new Date(Date.now() - 3 * 86_400_000), "persian") // ۳ روز پیش
  */
+/** date-fns locales of the languages Projia ships, by the code the i18n package uses for them. */
+const DATE_FNS_LOCALES: Record<string, Locale> = {
+  en: enUS,
+  fa: faIR,
+  ar,
+  bg,
+  cs,
+  de,
+  es,
+  fr,
+  id,
+  it,
+  ja,
+  ka,
+  "ka-ge": ka,
+  ko,
+  nl,
+  pl,
+  "pt-BR": ptBR,
+  ro,
+  ru,
+  sk,
+  "tr-TR": tr,
+  ua: uk,
+  "vi-VN": vi,
+  "zh-CN": zhCN,
+  "zh-TW": zhTW,
+};
+
+/**
+ * The language of the page. The i18n package writes it to the root element on every language change,
+ * so relative times follow the language the user picked, not the calendar.
+ */
+const pageLanguage = (): string => (typeof document === "undefined" ? "" : (document.documentElement?.lang ?? ""));
+
+const pageDateFnsLocale = (): Locale => {
+  const lang = pageLanguage();
+  return DATE_FNS_LOCALES[lang] ?? DATE_FNS_LOCALES[lang.split("-")[0]] ?? enUS;
+};
+
+/** The BCP 47 tag for `Intl`. The Ukrainian code `ua` is not a language tag; its tag is `uk`. */
+const pageIntlLocale = (): string => {
+  const lang = pageLanguage();
+  if (lang === "ua") return "uk";
+  return lang || "en";
+};
+
 export const calculateTimeAgo = (time: string | number | Date | null, system: CalendarSystem = "gregorian"): string => {
   if (!time) return "";
   // Parse the time to check if it is valid
@@ -203,9 +277,8 @@ export const calculateTimeAgo = (time: string | number | Date | null, system: Ca
   if (!parsedTime) return ""; // Return empty string for invalid dates
   const resolved = resolveCalendarSystem(system);
   if (resolved !== "gregorian") {
-    // date-fns' `formatDistanceToNow` has no locale option that reaches `Intl`, so the Persian and Hijri path
-    // goes through RelativeTimeFormat directly and keeps the same English default otherwise.
-    const relativeLocale = resolved === "hijri" ? "ar" : "fa";
+    // The Persian and Hijri calendars go through RelativeTimeFormat, in the language of the page.
+    const relativeLocale = pageIntlLocale();
     const seconds = Math.round((parsedTime.getTime() - Date.now()) / 1000);
     const units: Array<{ unit: Intl.RelativeTimeFormatUnit; seconds: number }> = [
       { unit: "year", seconds: 31_536_000 },
@@ -223,7 +296,7 @@ export const calculateTimeAgo = (time: string | number | Date | null, system: Ca
     );
   }
   // Format the time in the form of amount of time passed since the event happened
-  return formatDistanceToNow(parsedTime, { addSuffix: true });
+  return formatDistanceToNow(parsedTime, { addSuffix: true, locale: pageDateFnsLocale() });
 };
 
 export function calculateTimeAgoShort(date: string | number | Date | null): string {

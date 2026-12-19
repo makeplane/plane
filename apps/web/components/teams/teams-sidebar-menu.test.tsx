@@ -58,7 +58,7 @@ describe("TeamsSidebarMenu", () => {
     vi.stubGlobal("innerWidth", width);
     render(<TeamsSidebarMenu />);
 
-    fireEvent.click(linkFor("Members"));
+    fireEvent.click(linkFor("team_hub.members"));
 
     expect(toggleSidebar).toHaveBeenCalledTimes(times);
     vi.unstubAllGlobals();
@@ -70,29 +70,34 @@ describe("TeamsSidebarMenu", () => {
     render(<TeamsSidebarMenu />);
 
     const links = screen.getAllByRole("link");
-    expect(links.map((link) => link.textContent)).toEqual(["team_dashboard.menu", "Roles", "Members", "Teams"]);
+    expect(links.map((link) => link.textContent)).toEqual([
+      "team_dashboard.menu",
+      "team_hub.roles",
+      "team_hub.members",
+      "team_hub.teams",
+    ]);
     expect(links[0].getAttribute("href")).toBe("/acme/teams/dashboard/");
     expect(isHighlighted("team_dashboard.menu")).toBe(true);
-    expect(isHighlighted("Teams")).toBe(false);
+    expect(isHighlighted("team_hub.teams")).toBe(false);
   });
 
-  it("lists Roles, Members and Teams in that order with their workspace-scoped links", () => {
+  it("lists the roles, members and teams tabs in that order with their workspace-scoped links", () => {
     render(<TeamsSidebarMenu />);
 
-    expect(linkFor("Roles").getAttribute("href")).toBe("/acme/teams/roles/");
-    expect(linkFor("Members").getAttribute("href")).toBe("/acme/teams/members/");
-    expect(linkFor("Teams").getAttribute("href")).toBe("/acme/teams/teams/");
+    expect(linkFor("team_hub.roles").getAttribute("href")).toBe("/acme/teams/roles/");
+    expect(linkFor("team_hub.members").getAttribute("href")).toBe("/acme/teams/members/");
+    expect(linkFor("team_hub.teams").getAttribute("href")).toBe("/acme/teams/teams/");
 
     const labels = screen.getAllByRole("link").map((link) => link.textContent);
-    expect(labels).toEqual(["Roles", "Members", "Teams"]);
+    expect(labels).toEqual(["team_hub.roles", "team_hub.members", "team_hub.teams"]);
   });
 
   it("highlights only the sub-menu of the open page", () => {
     nav.pathname = "/acme/teams/members/";
     render(<TeamsSidebarMenu />);
 
-    expect(isHighlighted("Members")).toBe(true);
-    expect(isHighlighted("Roles")).toBe(false);
-    expect(isHighlighted("Teams")).toBe(false);
+    expect(isHighlighted("team_hub.members")).toBe(true);
+    expect(isHighlighted("team_hub.roles")).toBe(false);
+    expect(isHighlighted("team_hub.teams")).toBe(false);
   });
 });

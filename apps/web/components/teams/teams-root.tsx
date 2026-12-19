@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 // ui
 import { Button } from "@makeplane/propel/components/button";
@@ -40,6 +41,9 @@ type Props = { workspaceSlug: string };
 export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: Props) {
   // hooks
   const { allowPermissions } = useUserPermissions();
+  const { t } = useTranslation();
+  // the words of the Teams errors, in the language of the page
+  const errorCopy = { planRestricted: t("team_hub.plan_restricted"), generic: t("team_hub.generic_error") };
   const {
     workspace: { getWorkspaceMemberDetails },
     getMemberIds,
@@ -72,7 +76,7 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
   const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
   const [draft, setDraft] = useState<TTeamMemberInput[]>([]);
 
-  const planError = error ? describeTeamsError(error) : null;
+  const planError = error ? describeTeamsError(error, errorCopy) : null;
 
   const displayName = (id: string) => getUserDetails(id)?.display_name ?? id;
   // what the member search matches: display name, first and last name, and email
@@ -110,9 +114,9 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
       setDescription("");
       setSelected([]);
       await mutate();
-      setToast({ type: "success", title: "Team created" });
+      setToast({ type: "success", title: t("team_hub.team_created") });
     } catch (err) {
-      setFormError(describeTeamsError(err).message);
+      setFormError(describeTeamsError(err, errorCopy).message);
     } finally {
       setIsSaving(false);
     }
@@ -135,7 +139,7 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
       setEditingTeamId(null);
       await mutate();
     } catch (err) {
-      setFormError(describeTeamsError(err).message);
+      setFormError(describeTeamsError(err, errorCopy).message);
       await mutate();
     }
   };
@@ -146,7 +150,7 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
       await teamService.deleteTeam(workspaceSlug, teamId);
       await mutate();
     } catch (err) {
-      setFormError(describeTeamsError(err).message);
+      setFormError(describeTeamsError(err, errorCopy).message);
     }
   };
 
@@ -159,12 +163,12 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
     <div className="grid w-full max-w-6xl grid-cols-1 items-start gap-6 p-6 lg:grid-cols-2">
       {canManage && (
         <form onSubmit={handleCreate} className="flex flex-col gap-3 rounded-md border border-subtle p-4">
-          <h3 className="text-body-sm-semibold text-primary">New team</h3>
+          <h3 className="text-body-sm-semibold text-primary">{t("team_hub.new_team")}</h3>
           <Input
             size="md"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Team name"
+            placeholder={t("team_hub.team_name")}
             maxLength={255}
             required
           />
@@ -173,16 +177,16 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
             surface="field"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="What this team works on"
+            placeholder={t("team_hub.team_description")}
             rows={2}
           />
-          <p className="text-body-xs-medium text-tertiary">Members and their roles</p>
+          <p className="text-body-xs-medium text-tertiary">{t("team_hub.members_and_roles")}</p>
           <div className="flex items-center gap-3">
             <ExpandableSearch
               size="md"
-              aria-label="Search members"
-              clearLabel="Clear"
-              placeholder="Search members..."
+              aria-label={t("team_hub.search_members")}
+              clearLabel={t("team_hub.clear")}
+              placeholder={t("team_hub.search_members_placeholder")}
               value={memberQuery}
               onValueChange={(value) => setMemberQuery(value)}
             />
@@ -193,7 +197,9 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
             />
           </div>
           {visibleMemberIds.length === 0 && (
-            <p className="text-body-xs-regular text-tertiary">No members match &quot;{memberQuery.trim()}&quot;.</p>
+            <p className="text-body-xs-regular text-tertiary">
+              {t("team_hub.no_members_match", { query: memberQuery.trim() })}
+            </p>
           )}
           <TeamMemberPicker
             memberIds={visibleMemberIds}
@@ -210,7 +216,7 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
               variant="primary"
               size="sm"
               stretch="auto"
-              label="Create team"
+              label={t("team_hub.create_team")}
               disabled={isSaving || !name.trim()}
             />
           </div>
@@ -220,9 +226,9 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
       <div className="flex min-w-0 flex-col gap-3">
         {!canManage && formError && <p className="text-body-xs-regular text-danger-primary">{formError}</p>}
 
-        {isLoading && <p className="text-body-sm-regular text-tertiary">Loading teams…</p>}
+        {isLoading && <p className="text-body-sm-regular text-tertiary">{t("team_hub.loading_teams")}</p>}
 
-        {teams && teams.length === 0 && <p className="text-body-sm-regular text-tertiary">No teams yet.</p>}
+        {teams && teams.length === 0 && <p className="text-body-sm-regular text-tertiary">{t("team_hub.no_teams")}</p>}
 
         <ul className="flex flex-col gap-2">
           {(teams ?? []).map((team) => (
@@ -232,7 +238,7 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
                   <span className="text-body-sm-semibold text-primary">{team.name}</span>
                   {team.description && <span className="text-body-xs-regular text-secondary">{team.description}</span>}
                   <span className="text-body-xs-regular text-tertiary">
-                    {team.members.length} {team.members.length === 1 ? "member" : "members"}
+                    {t("team_hub.member_count", { count: team.members.length })}
                   </span>
                 </div>
                 {canManage && (
@@ -241,14 +247,14 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
                       variant="secondary"
                       size="sm"
                       stretch="auto"
-                      label="Edit members"
+                      label={t("team_hub.edit_members")}
                       onClick={() => startEditMembers(team)}
                     />
                     <Button
                       variant="secondary"
                       size="sm"
                       stretch="auto"
-                      label="Delete"
+                      label={t("team_hub.delete")}
                       onClick={() => handleDelete(team.id)}
                     />
                   </div>
@@ -270,14 +276,14 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
                       variant="secondary"
                       size="sm"
                       stretch="auto"
-                      label="Cancel"
+                      label={t("team_hub.cancel")}
                       onClick={() => setEditingTeamId(null)}
                     />
                     <Button
                       variant="primary"
                       size="sm"
                       stretch="auto"
-                      label="Save members"
+                      label={t("team_hub.save_members")}
                       onClick={() => handleSaveMembers(team)}
                     />
                   </div>

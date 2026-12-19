@@ -71,15 +71,21 @@ const FiguresLine = ({ figures, valueAvailable, attribute }: TFiguresLineProps) 
   );
 };
 
+/** A project to choose from in the header of the report. */
+export type TReportProject = { id: string; name: string };
+
 type TProjectReportCardProps = {
   workspaceSlug: string;
   projectId: string;
+  /** The projects the header's select offers. With fewer than two the header just names the project. */
+  projects?: TReportProject[];
+  onProjectChange?: (projectId: string) => void;
   /** "embedded" is for a page that already names the project and shows its summary figures. */
   variant?: "card" | "embedded";
 };
 
 export const HomeProjectReportCard = observer(function HomeProjectReportCard(props: TProjectReportCardProps) {
-  const { workspaceSlug, projectId, variant = "card" } = props;
+  const { workspaceSlug, projectId, projects = [], onProjectChange, variant = "card" } = props;
   const isEmbedded = variant === "embedded";
   // hooks
   const { t } = useTranslation();
@@ -115,8 +121,24 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
             </span>
           ) : (
             <>
+              <h2 className="shrink-0 text-body-md-semibold text-primary">{t("home.project_report.title")}</h2>
               <Logo logo={project.logo_props} size={16} />
-              <span className="truncate text-body-sm-semibold text-primary">{project.name}</span>
+              {projects.length > 1 && onProjectChange ? (
+                <Select<TReportProject>
+                  getValues={() => projects}
+                  value={projects.find((option) => option.id === projectId) ?? null}
+                  onChange={(value) => value && onProjectChange(String(value))}
+                  getOptionValue={(option) => option.id}
+                  getOptionLabel={(option) => option.name}
+                  pinSelected={false}
+                >
+                  <Select.Trigger variant="select-md" className="w-auto min-w-0">
+                    <span className="truncate text-body-sm-semibold">{project.name}</span>
+                  </Select.Trigger>
+                </Select>
+              ) : (
+                <span className="truncate text-body-sm-semibold text-primary">{project.name}</span>
+              )}
             </>
           )}
         </div>

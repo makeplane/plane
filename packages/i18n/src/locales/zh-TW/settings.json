@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "工作量",
+      "workload_not_started": "未開始",
+      "workload_working_on": "進行中",
+      "count": "數量",
       "overview": "概覽",
       "created": "已建立的工作事項",
       "assigned": "已指派的工作事項",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "最近活動",
+        "created": "建立了",
         "empty": "我們找不到資料。請檢查您的輸入",
         "button": "下載今天的活動",
         "button_loading": "下載中"

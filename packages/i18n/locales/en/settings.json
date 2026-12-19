@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "Workload",
+      "workload_not_started": "Not started",
+      "workload_working_on": "Working on",
+      "count": "Count",
       "overview": "Overview",
       "created": "Work items created",
       "assigned": "Work items assigned",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Recent activity",
+        "created": "created",
         "empty": "We couldn't find data. Kindly view your inputs",
         "button": "Download today's activity",
         "button_loading": "Downloading"

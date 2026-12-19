@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "工作量",
+      "workload_not_started": "未开始",
+      "workload_working_on": "进行中",
+      "count": "数量",
       "overview": "概览",
       "created": "已创建的工作项",
       "assigned": "已分配的工作项",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "最近活动",
+        "created": "创建了",
         "empty": "我们找不到数据。请查看您的输入",
         "button": "下载今天的活动",
         "button_loading": "下载中"

@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "Auslastung",
+      "workload_not_started": "Nicht gestartet",
+      "workload_working_on": "In Arbeit",
+      "count": "Anzahl",
       "overview": "Übersicht",
       "created": "Erstellte Elemente",
       "assigned": "Zugewiesene Elemente",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Letzte Aktivität",
+        "created": "erstellte",
         "empty": "Keine Aktivität gefunden.",
         "button": "Heutige Aktivität herunterladen",
         "button_loading": "Wird heruntergeladen"

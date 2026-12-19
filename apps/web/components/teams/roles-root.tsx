@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 // ui
 import { Button } from "@makeplane/propel/components/button";
@@ -28,6 +29,9 @@ type Props = { workspaceSlug: string };
 export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: Props) {
   // hooks
   const { allowPermissions } = useUserPermissions();
+  const { t } = useTranslation();
+  // the words of the Teams errors, in the language of the page
+  const errorCopy = { planRestricted: t("team_hub.plan_restricted"), generic: t("team_hub.generic_error") };
   const canManage = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const {
     data: roles,
@@ -47,7 +51,7 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
 
-  const planError = error ? describeTeamsError(error) : null;
+  const planError = error ? describeTeamsError(error, errorCopy) : null;
 
   const handleCreate = async (event: FormEvent) => {
     event.preventDefault();
@@ -59,9 +63,9 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
       setTitle("");
       setDescription("");
       await mutate();
-      setToast({ type: "success", title: "Role added" });
+      setToast({ type: "success", title: t("team_hub.role_added") });
     } catch (err) {
-      setFormError(describeTeamsError(err).message);
+      setFormError(describeTeamsError(err, errorCopy).message);
     } finally {
       setIsSaving(false);
     }
@@ -85,7 +89,7 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
       setEditingId(null);
       await mutate();
     } catch (err) {
-      setFormError(describeTeamsError(err).message);
+      setFormError(describeTeamsError(err, errorCopy).message);
     }
   };
 
@@ -95,7 +99,7 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
       await teamService.deleteRole(workspaceSlug, roleId);
       await mutate();
     } catch (err) {
-      setFormError(describeTeamsError(err).message);
+      setFormError(describeTeamsError(err, errorCopy).message);
     }
   };
 
@@ -107,12 +111,12 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
     <div className="flex w-full max-w-3xl flex-col gap-6 p-6">
       {canManage && (
         <form onSubmit={handleCreate} className="flex flex-col gap-3 rounded-md border border-subtle p-4">
-          <h3 className="text-body-sm-semibold text-primary">New role</h3>
+          <h3 className="text-body-sm-semibold text-primary">{t("team_hub.new_role")}</h3>
           <Input
             size="md"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder="Role title"
+            placeholder={t("team_hub.role_title")}
             maxLength={255}
             required
           />
@@ -121,7 +125,7 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
             surface="field"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="What this role does"
+            placeholder={t("team_hub.role_description")}
             rows={3}
           />
           <div className="flex justify-end">
@@ -130,7 +134,7 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
               variant="primary"
               size="sm"
               stretch="auto"
-              label="Add role"
+              label={t("team_hub.add_role")}
               disabled={isSaving || !title.trim()}
             />
           </div>
@@ -139,9 +143,9 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
 
       {formError && <p className="text-body-xs-regular text-danger-primary">{formError}</p>}
 
-      {isLoading && <p className="text-body-sm-regular text-tertiary">Loading roles…</p>}
+      {isLoading && <p className="text-body-sm-regular text-tertiary">{t("team_hub.loading_roles")}</p>}
 
-      {roles && roles.length === 0 && <p className="text-body-sm-regular text-tertiary">No roles yet.</p>}
+      {roles && roles.length === 0 && <p className="text-body-sm-regular text-tertiary">{t("team_hub.no_roles")}</p>}
 
       <ul className="flex flex-col gap-2">
         {(roles ?? []).map((role) => (
@@ -166,14 +170,14 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
                     variant="secondary"
                     size="sm"
                     stretch="auto"
-                    label="Cancel"
+                    label={t("team_hub.cancel")}
                     onClick={() => setEditingId(null)}
                   />
                   <Button
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label="Save"
+                    label={t("team_hub.save")}
                     onClick={() => handleSaveEdit(role.id)}
                   />
                 </div>
@@ -186,12 +190,18 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
                 </div>
                 {canManage && (
                   <div className="flex shrink-0 gap-2">
-                    <Button variant="secondary" size="sm" stretch="auto" label="Edit" onClick={() => startEdit(role)} />
                     <Button
                       variant="secondary"
                       size="sm"
                       stretch="auto"
-                      label="Delete"
+                      label={t("team_hub.edit")}
+                      onClick={() => startEdit(role)}
+                    />
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      stretch="auto"
+                      label={t("team_hub.delete")}
                       onClick={() => handleDelete(role.id)}
                     />
                   </div>

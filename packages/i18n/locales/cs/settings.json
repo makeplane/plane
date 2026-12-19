@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "Vytížení",
+      "workload_not_started": "Nezahájeno",
+      "workload_working_on": "Rozpracováno",
+      "count": "Počet",
       "overview": "Přehled",
       "created": "Vytvořené položky",
       "assigned": "Přiřazené položky",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Nedávná aktivita",
+        "created": "vytvořil(a)",
         "empty": "Nenalezena žádná aktivita.",
         "button": "Stáhnout dnešní aktivitu",
         "button_loading": "Stahování"
