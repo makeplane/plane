@@ -10,7 +10,13 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ColorSwatchPicker } from "./color-swatch-picker";
 
-const hexField = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Hex color" });
+vi.mock("@plane/i18n", () => ({
+  useTranslation: () => ({
+    t: (key: string) => key,
+  }),
+}));
+
+const hexField = () => screen.getByRole<HTMLInputElement>("textbox", { name: "aria_labels.color_picker.hex_input" });
 
 /** Every call site is controlled: it stores what `onChange` emits and feeds it straight back as `value`. */
 function ControlledPicker(props: { initial?: string; onChange: (hex: string) => void }) {
@@ -30,7 +36,7 @@ describe("ColorSwatchPicker", () => {
   it("fires onChange with the swatch's hex and marks the current one pressed", async () => {
     const onChange = vi.fn();
     render(<ColorSwatchPicker value="#FF6900" colors={["#FF6900", "#0693E3"]} onChange={onChange} />);
-    expect(screen.getByRole("group", { name: "Preset colors" }).children).toHaveLength(2);
+    expect(screen.getByRole("group", { name: "aria_labels.color_picker.swatches" }).children).toHaveLength(2);
     expect(screen.getByRole("button", { name: "#ff6900" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "#0693e3" }).getAttribute("aria-pressed")).toBe("false");
     await userEvent.click(screen.getByRole("button", { name: "#0693e3" }));
@@ -83,6 +89,19 @@ describe("ColorSwatchPicker", () => {
     expect(hexField().value).toBe("abcdef");
   });
 
+  it("keeps the latest selected color when the value changes during editing", async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<ColorSwatchPicker value="#0693e3" onChange={onChange} />);
+    await userEvent.click(hexField());
+    rerender(<ColorSwatchPicker value="#ff6900" onChange={onChange} />);
+    expect(hexField().value).toBe("0693e3");
+
+    await userEvent.tab();
+
+    expect(hexField().value).toBe("ff6900");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("drops a leading # and snaps an incomplete draft back to the value on blur", async () => {
     const onChange = vi.fn();
     render(<ColorSwatchPicker value="#0693e3" onChange={onChange} />);
@@ -97,6 +116,6 @@ describe("ColorSwatchPicker", () => {
 
   it("renders the ten default swatches when no palette is given", () => {
     render(<ColorSwatchPicker onChange={() => {}} />);
-    expect(screen.getByRole("group", { name: "Preset colors" }).children).toHaveLength(10);
+    expect(screen.getByRole("group", { name: "aria_labels.color_picker.swatches" }).children).toHaveLength(10);
   });
 });
