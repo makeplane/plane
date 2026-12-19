@@ -114,7 +114,7 @@ export function LinkLabelEditor({ link, at, onCommit, onDelete }: EditorProps) {
         onKeyDown={(e) => {
           if (e.key === "Enter") e.currentTarget.blur();
         }}
-        className="w-32 bg-transparent px-1 text-12 outline-none"
+        className="w-32 bg-transparent px-1 text-12 outline-none select-text"
       />
       <button
         type="button"

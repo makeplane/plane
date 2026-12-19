@@ -143,7 +143,7 @@ export const NodeCard = observer(function NodeCard(props: Props) {
           setTrigger(null);
           commitText();
         }}
-        className="w-full bg-transparent text-13 font-medium text-primary outline-none"
+        className="w-full bg-transparent text-13 font-medium text-primary outline-none select-text"
       />
       {node.module_unavailable ? (
         <p className="truncate text-11 text-tertiary">{t("mindmap.module_unavailable")}</p>

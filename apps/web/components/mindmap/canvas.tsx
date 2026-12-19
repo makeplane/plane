@@ -5,7 +5,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { MouseEvent, PointerEvent } from "react";
 import { observer } from "mobx-react";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
@@ -22,6 +22,44 @@ type TView = { x: number; y: number; scale: number };
 type TDrag = { sourceId: string; x: number; y: number };
 
 const IDLE = () => {};
+const noSelect = (ev: Event) => ev.preventDefault();
+
+/**
+ * Runs `onMove` for every pointer move until the pointer is released, cancelled or the window loses focus,
+ * then removes every listener and calls `onEnd` (null when cancelled), so a drag cannot get stuck.
+ */
+function trackPointer(
+  onMove: (ev: globalThis.PointerEvent) => void,
+  onEnd: (ev: globalThis.PointerEvent | null) => void
+) {
+  window.getSelection()?.removeAllRanges();
+  const finish = (ev: globalThis.PointerEvent | null) => {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", cancel);
+    window.removeEventListener("blur", cancel);
+    window.removeEventListener("selectstart", noSelect);
+    onEnd(ev);
+  };
+  const up = (ev: globalThis.PointerEvent) => finish(ev);
+  const cancel = () => finish(null);
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", cancel);
+  window.addEventListener("blur", cancel);
+  window.addEventListener("selectstart", noSelect);
+}
+
+// Native text selection must not start while dragging. Editable fields keep their normal behaviour.
+function handleFrameMouseDown(e: MouseEvent<HTMLDivElement>) {
+  if (e.button !== 0) return;
+  if ((e.target as HTMLElement).closest("input, textarea")) return;
+  e.preventDefault();
+  window.getSelection()?.removeAllRanges();
+  // preventDefault stops the focus change, so release a focused field the way a normal click would.
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active.matches("input, textarea")) active.blur();
+}
 
 /** Pannable, zoomable mindmap: SVG edges under absolutely positioned node cards. */
 export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, projectId, mindmapId }: Props) {
@@ -35,6 +73,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
   const [view, setView] = useState<TView>({ x: 40, y: 40, scale: 1 });
   const [selectedLinkId, setSelectedLinkId] = useState<string | null>(null);
   const [drag, setDrag] = useState<TDrag | null>(null);
+  const [panning, setPanning] = useState(false);
   const [focusNodeId, setFocusNodeId] = useState<string | null>(null);
   const clearFocus = useCallback(() => setFocusNodeId(null), []);
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -78,34 +117,30 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
   const handleBackgroundPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     setSelectedLinkId(null);
     const start = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
-    const move = (ev: globalThis.PointerEvent) =>
-      setView((v) => ({ ...v, x: start.vx + ev.clientX - start.x, y: start.vy + ev.clientY - start.y }));
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    setPanning(true);
+    trackPointer(
+      (ev) => setView((v) => ({ ...v, x: start.vx + ev.clientX - start.x, y: start.vy + ev.clientY - start.y })),
+      () => setPanning(false)
+    );
   };
 
   const handleConnectStart = (sourceId: string, e: PointerEvent<HTMLElement>) => {
     const startPoint = toWorld(e.clientX, e.clientY);
     setDrag({ sourceId, ...startPoint });
-    const move = (ev: globalThis.PointerEvent) => setDrag({ sourceId, ...toWorld(ev.clientX, ev.clientY) });
-    const up = (ev: globalThis.PointerEvent) => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      setDrag(null);
-      const targetId = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("[data-node-id]")
-        ?.dataset.nodeId;
-      if (targetId && targetId !== sourceId) {
-        addLink(sourceId, targetId)
-          .then((link) => setSelectedLinkId(link.id))
-          .catch(IDLE);
+    trackPointer(
+      (ev) => setDrag({ sourceId, ...toWorld(ev.clientX, ev.clientY) }),
+      (ev) => {
+        setDrag(null);
+        if (!ev) return;
+        const targetId = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("[data-node-id]")
+          ?.dataset.nodeId;
+        if (targetId && targetId !== sourceId) {
+          addLink(sourceId, targetId)
+            .then((link) => setSelectedLinkId(link.id))
+            .catch(IDLE);
+        }
       }
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    );
   };
 
   const handleFill = () => {
@@ -158,7 +193,13 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
           +
         </button>
       </div>
-      <div ref={setFrame} className="size-full cursor-grab" onPointerDown={handleBackgroundPointerDown}>
+      <div
+        role="presentation"
+        ref={setFrame}
+        className={`size-full cursor-grab select-none ${drag || panning ? "[&_*]:select-none" : ""}`}
+        onMouseDown={handleFrameMouseDown}
+        onPointerDown={handleBackgroundPointerDown}
+      >
         {mindmap.nodes.length === 0 && (
           <div className="flex flex-col items-start gap-3 p-6">
             <p className="text-13 text-tertiary">{t("mindmap.empty_nodes")}</p>
