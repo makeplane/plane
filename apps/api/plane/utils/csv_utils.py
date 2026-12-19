@@ -3,6 +3,8 @@
 # See the LICENSE file for details.
 
 # Utility functions for safe spreadsheet exports (CSV and XLSX)
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+
 # Characters that trigger formula evaluation in spreadsheet applications
 _CSV_FORMULA_TRIGGERS = frozenset(("=", "+", "-", "@", "\t", "\r", "\n"))
 
@@ -24,3 +26,14 @@ def sanitize_csv_value(value):
 def sanitize_csv_row(row):
     """Sanitize all values in a CSV/XLSX row."""
     return [sanitize_csv_value(v) for v in row]
+
+
+def sanitize_xlsx_row(row):
+    """Sanitize all values in an XLSX row.
+
+    Removes the control characters openpyxl refuses to write (it raises
+    IllegalCharacterError, e.g. for the vertical tab Word uses as a line break),
+    then applies the same formula-injection guard as CSV. Removing first keeps a
+    formula behind a control character from slipping past the guard.
+    """
+    return [sanitize_csv_value(ILLEGAL_CHARACTERS_RE.sub("", v) if isinstance(v, str) else v) for v in row]
