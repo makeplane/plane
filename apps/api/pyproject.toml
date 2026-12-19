@@ -1,11 +1,11 @@
 [project]
 name = "Plane"
-version = "1.5.1"
+version = "1.5.2"
 description = "Open-source project management that unlocks customer value"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     # django
-    "Django==5.2.17",
+    "Django==5.2.20",
     # rest framework
     "djangorestframework==3.18.3",
     # postgres (the psycopg implementation comes from a group: psycopg-c in

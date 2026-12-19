@@ -58,6 +58,7 @@ from plane.db.models import (
     ModuleIssue,
     Project,
     ProjectMember,
+    WorkspaceMember,
     UserRecentVisit,
 )
 from plane.utils.filters import ComplexFilterBackend, IssueFilterSet
@@ -68,6 +69,7 @@ from plane.utils.grouper import (
     issue_queryset_grouper,
 )
 from plane.utils.host import base_host
+from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
@@ -595,7 +597,7 @@ class IssueViewSet(BaseViewSet):
 
         """
         if the role is guest and guest_view_all_features is false and owned by is not
-        the requesting user then dont show the issue
+        the requesting user then don't show the issue
         """
 
         if (
@@ -631,7 +633,12 @@ class IssueViewSet(BaseViewSet):
         queryset = self.apply_annotations(queryset)
 
         skip_activity = request.data.pop("skip_activity", False)
-        is_description_update = request.data.get("description_html") is not None
+        # skip_activity only covers the editor's description migration, so it is ignored when any other field is sent
+        is_description_update = request.data.get("description_html") is not None and set(request.data) <= {
+            "description_html",
+            "description_json",
+            "description_binary",
+        }
 
         issue = (
             queryset.annotate(
@@ -719,6 +726,18 @@ class IssueViewSet(BaseViewSet):
     def destroy(self, request, slug, project_id, pk=None):
         issue = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
 
+        # Only admins may delete work items they did not create, through the sub-work-item cascade too
+        is_admin = (
+            ProjectMember.objects.filter(
+                workspace__slug=slug, project_id=project_id, member=request.user, is_active=True, role=ROLE.ADMIN.value
+            ).exists()
+            or WorkspaceMember.objects.filter(
+                workspace__slug=slug, member=request.user, is_active=True, role=ROLE.ADMIN.value
+            ).exists()
+        )
+        if not is_admin:
+            detach_sub_issues_not_created_by(issue.id, request.user.id)
+
         issue.delete()
         # delete the issue from recent visits
         UserRecentVisit.objects.filter(
@@ -746,21 +765,11 @@ class ProjectUserDisplayPropertyEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def patch(self, request, slug, project_id):
         try:
-            issue_property = ProjectUserProperty.objects.get(
-                user=request.user, 
-                project_id=project_id
-            )
+            issue_property = ProjectUserProperty.objects.get(user=request.user, project_id=project_id)
         except ProjectUserProperty.DoesNotExist:
-            issue_property = ProjectUserProperty.objects.create(
-                user=request.user, 
-                project_id=project_id
-            )
+            issue_property = ProjectUserProperty.objects.create(user=request.user, project_id=project_id)
 
-        serializer = ProjectUserPropertySerializer(
-            issue_property, 
-            data=request.data,
-            partial=True
-        )
+        serializer = ProjectUserPropertySerializer(issue_property, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -1091,6 +1100,9 @@ class IssueDetailEndpoint(BaseAPIView):
         )
 
 
+MAX_BULK_DATE_UPDATES = 500
+
+
 class IssueBulkUpdateDateEndpoint(BaseAPIView):
     def validate_dates(self, current_start, current_target, new_start, new_target):
         """
@@ -1115,6 +1127,14 @@ class IssueBulkUpdateDateEndpoint(BaseAPIView):
     def post(self, request, slug, project_id):
         updates = request.data.get("updates", [])
 
+        if not isinstance(updates, list) or len(updates) > MAX_BULK_DATE_UPDATES:
+            return Response(
+                {"error": f"updates must be a list of at most {MAX_BULK_DATE_UPDATES} items"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # One update per work item (the last one wins) so a repeated id cannot multiply the work
+        updates = list({update["id"]: update for update in updates}.values())
         issue_ids = [update["id"] for update in updates]
         epoch = int(timezone.now().timestamp())
 
@@ -1166,7 +1186,7 @@ class IssueBulkUpdateDateEndpoint(BaseAPIView):
                 issues_to_update.append(issue)
 
         # Bulk update issues
-        Issue.objects.bulk_update(issues_to_update, ["start_date", "target_date"])
+        Issue.objects.bulk_update(issues_to_update, ["start_date", "target_date"], batch_size=100)
 
         return Response({"message": "Issues updated successfully"}, status=status.HTTP_200_OK)
 
@@ -1202,20 +1222,14 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Fetch the project
-        project = Project.objects.get(identifier__iexact=project_identifier, workspace__slug=slug)
-
-        # Check if the user is a member of the project
-        if not ProjectMember.objects.filter(
+        # Resolve the project through the caller's active membership so a
+        # missing and a non-member project are indistinguishable (404)
+        project = Project.objects.get(
+            identifier__iexact=project_identifier,
             workspace__slug=slug,
-            project_id=project.id,
-            member=request.user,
-            is_active=True,
-        ).exists():
-            return Response(
-                {"error": "You are not allowed to view this issue"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            project_projectmember__member=request.user,
+            project_projectmember__is_active=True,
+        )
 
         # Fetch the issue
         issue = (
@@ -1324,7 +1338,7 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
 
         """
         if the role is guest and guest_view_all_features is false and owned by is not
-        the requesting user then dont show the issue
+        the requesting user then don't show the issue
         """
 
         if (

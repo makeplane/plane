@@ -11,7 +11,7 @@ def clear_workspace_invitation_message(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("db", "0125_reset_project_deploy_board_identity"),
+        ("db", "0126_remove_page_parent"),
     ]
 
     operations = [

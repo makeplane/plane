@@ -764,6 +764,19 @@ describe("PDF Rendering Integration", () => {
       expect(text).toContain("[Image");
     });
 
+    it.each(["image", "imageComponent"])("never follows a URL inside an inline SVG on a %s node", async (type) => {
+      const { requests, text } = await renderCountingRequests((url) => {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><image href="${url}" src="${url}" width="100" height="100"/></svg>`;
+        return {
+          type: "doc",
+          content: [{ type, attrs: { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}` } }],
+        };
+      });
+
+      expect(requests).toBe(0);
+      expect(text).toContain("[Image");
+    });
+
     it("draws an image node from the data the export resolved for its source", async () => {
       const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#f00" } })
         .png()

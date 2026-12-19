@@ -100,7 +100,7 @@ def test_migration_clears_stored_invitation_emails(workspace):
         workspace=workspace, email="other@plane.so", token="other-token", message="See you there"
     )
 
-    import_module("plane.db.migrations.0126_clear_workspace_invitation_message").clear_workspace_invitation_message(
+    import_module("plane.db.migrations.0127_clear_workspace_invitation_message").clear_workspace_invitation_message(
         apps, None
     )
 

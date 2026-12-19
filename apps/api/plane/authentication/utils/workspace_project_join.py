@@ -2,9 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-# Python imports
-import os
-
 # Module imports
 from plane.db.models import (
     ProjectMember,
@@ -12,21 +9,16 @@ from plane.db.models import (
     WorkspaceMember,
     WorkspaceMemberInvite,
 )
-from plane.license.utils.instance_value import get_configuration_value
 from plane.utils.cache import invalidate_cache_directly
 
 
 def can_claim_invites_by_email(user):
     """Whether the invites addressed to the user's email can be claimed without the emailed invite token.
 
-    A verified email always can. An unverified one only can on an instance without SMTP:
-    nothing can be mailed there, so no verification code reaches the account and no
-    invite link reaches the invitee.
+    Only a verified email can. An instance without SMTP cannot verify one, so there the
+    invitee joins with the invite link (and its token) that the admin shares.
     """
-    if user.is_email_verified:
-        return True
-    (email_host,) = get_configuration_value([{"key": "EMAIL_HOST", "default": os.environ.get("EMAIL_HOST", "")}])
-    return not email_host
+    return user.is_email_verified
 
 
 def process_workspace_project_invitations(user):
