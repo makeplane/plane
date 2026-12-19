@@ -15,13 +15,11 @@ export type TProjectFeatureToggle = {
   descriptionKey: string;
 };
 
-/** The switches shown on the project "Feature Settings" page, in display order. */
+/**
+ * The switches shown on the project "Feature Settings" page, in display order.
+ * Modules is not here on purpose: its switch lives on the Modules page, next to the hierarchy levels.
+ */
 export const PROJECT_FEATURE_TOGGLES: TProjectFeatureToggle[] = [
-  {
-    property: "module_view",
-    titleKey: "project_settings.features.modules.toggle_title",
-    descriptionKey: "project_settings.features.modules.toggle_description",
-  },
   {
     property: "cycle_view",
     titleKey: "project_settings.features.cycles.toggle_title",
