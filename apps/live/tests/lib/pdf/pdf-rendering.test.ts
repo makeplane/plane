@@ -8,8 +8,9 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { describe, it, expect } from "vitest";
 import { PDFParse } from "pdf-parse";
+import { isValidElement } from "react";
 import sharp from "sharp";
-import { renderPlaneDocToPdfBuffer } from "@/lib/pdf";
+import { renderNode, renderPlaneDocToPdfBuffer } from "@/lib/pdf";
 import type { TipTapDocument, PDFExportMetadata } from "@/lib/pdf";
 
 const PDF_HEADER = "%PDF-";
@@ -753,6 +754,23 @@ describe("PDF Rendering Integration", () => {
         await new Promise((resolve) => server.close(resolve));
       }
     };
+
+    it.each([
+      ["35%", "35%"],
+      ["35.5%", "35.5%"],
+      [".5%", "0.5%"],
+      ["140px", 140],
+      [140, 140],
+    ])("renders imageComponent width %s as %s", (width, expectedWidth) => {
+      const image = renderNode({
+        type: "imageComponent",
+        attrs: { src: "data:image/png;base64,AA==", width },
+      });
+
+      const { children } = image.props as { children: unknown };
+      if (!isValidElement<{ style: unknown }>(children)) throw new Error("Expected a rendered image");
+      expect(children.props.style).toContainEqual({ width: expectedWidth, maxHeight: 500 });
+    });
 
     it.each(["image", "imageComponent"])("never fetches a URL from a %s node", async (type) => {
       const { requests, text } = await renderCountingRequests((src) => ({
