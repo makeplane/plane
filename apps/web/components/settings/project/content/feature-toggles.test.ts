@@ -102,3 +102,25 @@ describe("project settings navigation", () => {
     expect(hrefs).toEqual(["/features/settings", "/features/modules", "/features/time-tracking"]);
   });
 });
+
+describe("time tracking settings page", () => {
+  const pageFile = path.resolve(
+    __dirname,
+    "../../../../app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/time-tracking/page.tsx"
+  );
+  const source = fs.readFileSync(pageFile, "utf8");
+
+  it("has no hardcoded Persian text, so it follows the selected language", () => {
+    expect(source).not.toMatch(/[\u0600-\u06FF]/);
+    expect(source).not.toContain('dir="rtl"');
+  });
+
+  it.each(["locales", "src/locales"])("has every key it uses in en and fa (%s)", (folder) => {
+    const keys = [...source.matchAll(/"(project_settings\.features\.time_tracking\.[a-z_.]+)"/g)].map((m) => m[1]);
+    expect(keys.length).toBeGreaterThan(20);
+    for (const locale of ["en", "fa"]) {
+      const file = readSettings(folder, locale);
+      for (const key of new Set(keys)) expect(get(file, key), `${locale} ${key}`).toBeTypeOf("string");
+    }
+  });
+});
