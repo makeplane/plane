@@ -10,7 +10,8 @@
  *
  * Security: Blocks injection-risk characters: < > ' " % # { } [ ] * ^ !
  * These patterns are designed to prevent XSS, SQL injection, template injection,
- * and other security vulnerabilities while maintaining good UX
+ * and other security vulnerabilities while maintaining good UX. Person names
+ * permit apostrophes, so that check is relaxed for person names only.
  */
 
 // =============================================================================
@@ -78,8 +79,8 @@ export const validatePersonName = (name: string): boolean | string => {
     return "Name must be 50 characters or less";
   }
 
-  if (hasInjectionRiskChars(name)) {
-    return "Names cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+  if (hasInjectionRiskChars(name, { allowApostrophe: true })) {
+    return 'Names cannot contain special characters like < > " { } [ ] * ^ ! # %';
   }
 
   if (!PERSON_NAME_REGEX.test(name)) {
@@ -242,7 +243,7 @@ export const validateSlug = (slug: string): boolean | string => {
  * hasInjectionRiskChars("Hello World") // returns false
  * hasInjectionRiskChars("Hello<script>") // returns true
  */
-export const hasInjectionRiskChars = (input: string): boolean => {
-  const injectionRiskPattern = /[<>'"{}[\]*^!#%]/;
+export const hasInjectionRiskChars = (input: string, options?: { allowApostrophe?: boolean }): boolean => {
+  const injectionRiskPattern = options?.allowApostrophe ? /[<>"{}[\]*^!#%]/ : /[<>'"{}[\]*^!#%]/;
   return injectionRiskPattern.test(input);
 };
