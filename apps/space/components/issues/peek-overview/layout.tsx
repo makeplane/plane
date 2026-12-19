@@ -128,6 +128,11 @@ export const IssuePeekOverview = observer(function IssuePeekOverview(props: TIss
       if (panelRef.current?.contains(target)) return;
       if (isInsideNestedPopup(target)) return;
       if (target.closest('a[href*="peekId="]')) return;
+      // A modal opened from the panel (e.g. Votes) is open: this click lands on its backdrop and only closes it.
+      const isNestedDialogOpen = Array.from(document.querySelectorAll('[role="dialog"]')).some(
+        (dialog) => dialog !== panelRef.current && !panelRef.current?.contains(dialog)
+      );
+      if (isNestedDialogOpen) return;
       onDismiss();
     };
 
