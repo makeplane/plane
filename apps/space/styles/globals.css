@@ -2,6 +2,25 @@
 @import "@plane/editor/styles";
 @plugin "@tailwindcss/typography";
 
+/*
+ * UI font: Vazirmatn (SIL Open Font License, self-hosted in public/fonts/vazirmatn).
+ * It is a variable font, so one file covers every weight, and it has Latin glyphs, so it is
+ * used in every language. Inter stays in the stack only as a fallback.
+ */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/vazirmatn/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+:root[data-ds-template] {
+  --font-body: "Vazirmatn", Inter, "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  --font-heading: "Vazirmatn", Inter, "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+}
+
 /* stickies and editor colors
  * Text colors and the themed light/dark background ramps come from
  * @plane/editor/styles (imported above), which is their single source of truth.

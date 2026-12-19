@@ -5,6 +5,25 @@
    tokens (animate-spinner-reveal, animate-progress-indeterminate) its components rely on. */
 @import "@makeplane/propel/styles";
 
+/*
+ * UI font: Vazirmatn (SIL Open Font License, self-hosted in public/fonts/vazirmatn).
+ * It is a variable font, so one file covers every weight, and it has Latin glyphs, so it is
+ * used in every language. Inter stays in the stack only as a fallback.
+ */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/vazirmatn/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+:root[data-ds-template] {
+  --font-body: "Vazirmatn", Inter, "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  --font-heading: "Vazirmatn", Inter, "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+}
+
 .shadow-custom {
   box-shadow: 2px 2px 8px 2px rgba(234, 231, 250, 0.3); /* Convert #EAE7FA4D to rgba */
 }

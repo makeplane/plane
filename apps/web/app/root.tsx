@@ -30,7 +30,6 @@ import { CustomErrorComponent } from "./error";
 // fonts
 // oxlint-disable-next-line eslint-plugin-import(no-unassigned-import): font CSS is loaded for its side effect
 import "@fontsource-variable/inter";
-import interVariableWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 // oxlint-disable-next-line eslint-plugin-import(no-unassigned-import): font CSS is loaded for its side effect
 import "@fontsource/material-symbols-rounded";
 // oxlint-disable-next-line eslint-plugin-import(no-unassigned-import): font CSS is loaded for its side effect
@@ -50,7 +49,7 @@ export const links: LinksFunction = () => [
   { rel: "stylesheet", href: globalStyles },
   {
     rel: "preload",
-    href: interVariableWoff2,
+    href: "/fonts/vazirmatn/Vazirmatn-Variable.woff2",
     as: "font",
     type: "font/woff2",
     crossOrigin: "anonymous",
