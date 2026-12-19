@@ -55,6 +55,7 @@ from .module import (
     ModuleMember,
     ModuleUserProperties,
 )
+from .mindmap import MindMap, MindMapLink, MindMapNode
 from .notification import (
     NOTIFICATION_CHANNEL_BALE,
     NOTIFICATION_CHANNEL_CHOICES,
