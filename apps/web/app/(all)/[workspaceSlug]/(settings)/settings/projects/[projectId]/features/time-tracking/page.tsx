@@ -4,11 +4,12 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
 import { Input } from "@makeplane/propel/components/input";
@@ -38,21 +39,21 @@ type Props = {
 
 const SUB_PANEL_CLASSNAME = "flex w-full flex-col gap-3 rounded-lg border border-subtle bg-layer-2 px-4 py-3";
 
-const DEFAULT_VIEW_OPTIONS: { key: TTimeTrackingDefaultView; title: string; description: string }[] = [
+const DEFAULT_VIEW_OPTIONS: { key: TTimeTrackingDefaultView; titleKey: string; descriptionKey: string }[] = [
   {
     key: "grouped_by_date",
-    title: "به تفکیک تاریخ",
-    description: "دسته‌بندی لاگ‌های هر روز با مجموع زمان کاری آن تاریخ",
+    titleKey: "project_settings.features.time_tracking.page.view_by_date_title",
+    descriptionKey: "project_settings.features.time_tracking.page.view_by_date_description",
   },
   {
     key: "grouped_by_user",
-    title: "به تفکیک افراد",
-    description: "نمایش سهم هر یک از اعضای تیم در زمان انجام تسک",
+    titleKey: "project_settings.features.time_tracking.page.view_by_user_title",
+    descriptionKey: "project_settings.features.time_tracking.page.view_by_user_description",
   },
   {
     key: "timeline_intervals",
-    title: "مقاطع زمانی (تایم‌لاین)",
-    description: "فهرست ترتیبی تمامی نوبت‌ها با زمان شروع، پایان و یادداشت",
+    titleKey: "project_settings.features.time_tracking.page.view_timeline_title",
+    descriptionKey: "project_settings.features.time_tracking.page.view_timeline_description",
   },
 ];
 
@@ -61,6 +62,11 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
   const workspaceSlug = (params?.workspaceSlug || routerParams?.workspaceSlug || "") as string;
   const projectId = (params?.projectId || routerParams?.projectId || "") as string;
 
+  // translation
+  const { t } = useTranslation();
+  // keeps the data loader stable: `t` changes identity between renders
+  const tRef = useRef(t);
+  tRef.current = t;
   // store hooks
   const { currentProjectDetails, updateProject } = useProject();
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
@@ -86,8 +92,8 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
     } catch (err: any) {
       setToast({
         type: "error",
-        title: "خطا",
-        message: err?.error || "خطا در دریافت تنظیمات ثبت زمان",
+        title: tRef.current("project_settings.features.time_tracking.page.toast_error"),
+        message: err?.error || tRef.current("project_settings.features.time_tracking.page.load_failed"),
       });
     } finally {
       setIsLoading(false);
@@ -110,14 +116,14 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
       }
       setToast({
         type: "success",
-        title: "موفق",
-        message: "تنظیمات با موفقیت ذخیره شد.",
+        title: t("project_settings.features.time_tracking.page.toast_success"),
+        message: t("project_settings.features.time_tracking.page.saved"),
       });
     } catch (err: any) {
       setToast({
         type: "error",
-        title: "خطا",
-        message: err?.error || "خطا در ذخیره تنظیمات",
+        title: t("project_settings.features.time_tracking.page.toast_error"),
+        message: err?.error || t("project_settings.features.time_tracking.page.save_failed"),
       });
     }
   };
@@ -129,32 +135,34 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
   }
 
   const pageTitle = currentProjectDetails?.name
-    ? `${currentProjectDetails.name} settings - Time Tracking`
-    : "Time Tracking Settings";
+    ? `${currentProjectDetails.name} settings - ${t("project_settings.features.time_tracking.short_title")}`
+    : undefined;
 
   return (
     <SettingsContentWrapper header={<FeaturesTimeTrackingProjectSettingsHeader />}>
       <PageHead title={pageTitle} />
-      <section dir="rtl" className="w-full text-start">
+      <section className="w-full">
         <SettingsHeading
-          title="ثبت و ردگیری زمان (Time Tracking)"
-          description="پیکربندی ثبت زمان کاری، تایمر زنده تسک‌ها و فواصل استراحت برای اعضای این پروژه."
+          title={t("project_settings.features.time_tracking.page.heading_title")}
+          description={t("project_settings.features.time_tracking.page.heading_description")}
         />
 
         {isLoading ? (
-          <div className="mt-7 text-body-xs-regular text-tertiary">در حال بارگذاری تنظیمات...</div>
+          <div className="mt-7 text-body-xs-regular text-tertiary">
+            {t("project_settings.features.time_tracking.page.loading")}
+          </div>
         ) : settings ? (
           <div className="mt-7 flex flex-col gap-4">
             {/* 1. Main enable toggle */}
             <SettingsBoxedControlItem
-              title="فعال‌سازی قابلیت Time Tracking در پروژه"
-              description="با فعال بودن این گزینه، ویجت زمان، تایمر زنده و امکان لاگ زمان روی تمامی تسک‌های این پروژه در دسترس خواهد بود."
+              title={t("project_settings.features.time_tracking.page.enable_title")}
+              description={t("project_settings.features.time_tracking.page.enable_description")}
               control={
                 <Switch
                   size="sm"
                   checked={settings.is_enabled}
                   onCheckedChange={(checked) => handleUpdate({ is_enabled: checked })}
-                  aria-label="فعال‌سازی قابلیت Time Tracking در پروژه"
+                  aria-label={t("project_settings.features.time_tracking.page.enable_title")}
                 />
               }
             />
@@ -163,14 +171,14 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
               <>
                 {/* 2. Break announcements / focus intervals */}
                 <SettingsBoxedControlItem
-                  title="اعلام زمان‌های استراحت (دوره‌های تمرکز و آنتراکت)"
-                  description="ارسال اعلان و هشدار در ویجت شناور کاربر پس از گذشت مدت مشخصی از کار پیوسته."
+                  title={t("project_settings.features.time_tracking.page.breaks_title")}
+                  description={t("project_settings.features.time_tracking.page.breaks_description")}
                   control={
                     <Switch
                       size="sm"
                       checked={settings.breaks_enabled}
                       onCheckedChange={(checked) => handleUpdate({ breaks_enabled: checked })}
-                      aria-label="اعلام زمان‌های استراحت"
+                      aria-label={t("project_settings.features.time_tracking.page.breaks_aria")}
                     />
                   }
                 />
@@ -179,7 +187,7 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
                   <div className={cn(SUB_PANEL_CLASSNAME, "sm:grid sm:grid-cols-2 sm:gap-4")}>
                     <div className="flex flex-col gap-1.5">
                       <label htmlFor="focus-duration" className="text-body-xs-medium text-secondary">
-                        مدت زمان تمرکز (دقیقه)
+                        {t("project_settings.features.time_tracking.page.focus_label")}
                       </label>
                       <Input
                         id="focus-duration"
@@ -201,13 +209,13 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
                         }
                       />
                       <span className="text-caption-md-regular text-tertiary">
-                        مثال: هر ۱۵ یا ۲۵ دقیقه تمرکز پیوسته
+                        {t("project_settings.features.time_tracking.page.focus_example")}
                       </span>
                     </div>
 
                     <div className="flex flex-col gap-1.5">
                       <label htmlFor="break-duration" className="text-body-xs-medium text-secondary">
-                        مدت زمان آنتراکت و استراحت (دقیقه)
+                        {t("project_settings.features.time_tracking.page.break_label")}
                       </label>
                       <Input
                         id="break-duration"
@@ -228,7 +236,9 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
                           })
                         }
                       />
-                      <span className="text-caption-md-regular text-tertiary">مثال: ۵ دقیقه استراحت کوتاه</span>
+                      <span className="text-caption-md-regular text-tertiary">
+                        {t("project_settings.features.time_tracking.page.break_example")}
+                      </span>
                     </div>
                   </div>
                 )}
@@ -236,24 +246,32 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
                 {/* 3. Logging permissions */}
                 <div className={SUB_PANEL_CLASSNAME}>
                   <div className="flex flex-col gap-1">
-                    <h4 className="text-body-sm-medium text-primary">دسترسی و مجوز ثبت زمان روی تسک‌ها</h4>
+                    <h4 className="text-body-sm-medium text-primary">
+                      {t("project_settings.features.time_tracking.page.permission_title")}
+                    </h4>
                     <p className="text-caption-md-regular text-tertiary">
-                      تعیین کنید چه افرادی مجاز به استارت تایمر و ثبت لاگ زمان روی تسک‌های این پروژه هستند.
+                      {t("project_settings.features.time_tracking.page.permission_description")}
                     </p>
                   </div>
 
                   <RadioInput
                     name="logging_permission"
-                    ariaLabel="دسترسی ثبت زمان"
+                    ariaLabel={t("project_settings.features.time_tracking.page.permission_aria")}
                     vertical
                     selected={settings.logging_permission}
                     onChange={(value) =>
                       handleUpdate({ logging_permission: value as TProjectTimeTrackingSetting["logging_permission"] })
                     }
                     options={[
-                      { value: "all_members", label: "تمامی اعضای تیم این پروژه مجاز به ثبت زمان هستند" },
-                      { value: "assignee_only", label: "فقط فرد یا افرادی که تسک به آن‌ها محول شده است (Assignee)" },
-                      { value: "custom_members", label: "افراد خاصی به همراه فرد اساینی (انتخاب سفارشی اعضا)" },
+                      { value: "all_members", label: t("project_settings.features.time_tracking.page.permission_all") },
+                      {
+                        value: "assignee_only",
+                        label: t("project_settings.features.time_tracking.page.permission_assignee"),
+                      },
+                      {
+                        value: "custom_members",
+                        label: t("project_settings.features.time_tracking.page.permission_custom"),
+                      },
                     ]}
                   />
 
@@ -284,16 +302,17 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
                 {/* 4. Default report view */}
                 <div className={SUB_PANEL_CLASSNAME}>
                   <div className="flex flex-col gap-1">
-                    <h4 className="text-body-sm-medium text-primary">روش نمایش پیش‌فرض گزارش تایم روی تسک‌ها</h4>
+                    <h4 className="text-body-sm-medium text-primary">
+                      {t("project_settings.features.time_tracking.page.view_title")}
+                    </h4>
                     <p className="text-caption-md-regular text-tertiary">
-                      کاربران هنگام باز کردن جزئیات هر تسک، زمان ثبت‌شده را به چه صورتی مشاهده کنند؟ (قابل تغییر توسط
-                      کاربر در صفحه تسک)
+                      {t("project_settings.features.time_tracking.page.view_description")}
                     </p>
                   </div>
 
                   <RadioInput
                     name="default_view"
-                    ariaLabel="روش نمایش پیش‌فرض گزارش"
+                    ariaLabel={t("project_settings.features.time_tracking.page.view_aria")}
                     vertical
                     selected={settings.default_view}
                     onChange={(value) => handleUpdate({ default_view: value as TTimeTrackingDefaultView })}
@@ -301,8 +320,8 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
                       value: option.key,
                       label: (
                         <div className="flex flex-col">
-                          <span className="text-body-xs-medium text-primary">{option.title}</span>
-                          <span className="text-caption-md-regular text-tertiary">{option.description}</span>
+                          <span className="text-body-xs-medium text-primary">{t(option.titleKey)}</span>
+                          <span className="text-caption-md-regular text-tertiary">{t(option.descriptionKey)}</span>
                         </div>
                       ),
                     }))}

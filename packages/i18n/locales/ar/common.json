@@ -743,7 +743,8 @@
       "created_on_date": "أُنشئ في {date}",
       "priority": "الأولوية: {value}"
     },
-    "locked": "مقفل"
+    "locked": "مقفل",
+    "time_tracking": "تتبّع الوقت"
   },
   "chart": {
     "x_axis": "المحور السيني",

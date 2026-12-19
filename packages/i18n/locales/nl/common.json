@@ -736,7 +736,8 @@
       "created_on_date": "Aangemaakt op {date}",
       "priority": "Prioriteit: {value}"
     },
-    "locked": "Vergrendeld"
+    "locked": "Vergrendeld",
+    "time_tracking": "Tijdregistratie"
   },
   "chart": {
     "x_axis": "X-as",

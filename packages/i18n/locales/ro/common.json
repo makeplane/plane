@@ -736,7 +736,8 @@
       "created_on_date": "Creat la {date}",
       "priority": "Prioritate: {value}"
     },
-    "locked": "Blocat"
+    "locked": "Blocat",
+    "time_tracking": "Monitorizare timp"
   },
   "chart": {
     "x_axis": "axa-X",

@@ -365,9 +365,6 @@
     },
     "features": {
       "cycles": {
-        "title": "Chu kỳ",
-        "short_title": "Chu kỳ",
-        "description": "Lên lịch công việc trong các khoảng thời gian linh hoạt thích ứng với nhịp điệu và tốc độ độc đáo của dự án này.",
         "toggle_title": "Bật chu kỳ",
         "toggle_description": "Lập kế hoạch công việc trong khung thời gian tập trung."
       },
@@ -391,25 +388,16 @@
         }
       },
       "views": {
-        "title": "Chế độ xem",
-        "short_title": "Chế độ xem",
-        "description": "Lưu các tùy chọn sắp xếp, bộ lọc và hiển thị tùy chỉnh hoặc chia sẻ chúng với nhóm của bạn.",
         "toggle_title": "Bật chế độ xem",
         "toggle_description": "Thành viên dự án sẽ có thể tạo và chỉnh sửa chế độ xem."
       },
       "pages": {
-        "title": "Trang",
-        "short_title": "Trang",
-        "description": "Tạo và chỉnh sửa nội dung tự do: ghi chú, tài liệu, bất cứ thứ gì.",
         "toggle_title": "Bật trang",
         "toggle_description": "Thành viên dự án sẽ có thể tạo và chỉnh sửa trang."
       },
       "intake": {
         "intake_responsibility": "Trách nhiệm tiếp nhận",
         "intake_sources": "Nguồn tiếp nhận",
-        "title": "Tiếp nhận",
-        "short_title": "Tiếp nhận",
-        "description": "Cho phép những người không phải thành viên chia sẻ lỗi, phản hồi và đề xuất; mà không làm gián đoạn quy trình làm việc của bạn.",
         "toggle_title": "Bật tiếp nhận",
         "toggle_description": "Cho phép thành viên dự án tạo yêu cầu tiếp nhận trong ứng dụng.",
         "toggle_tooltip_on": "Yêu cầu Quản trị viên Dự án bật tính năng này.",

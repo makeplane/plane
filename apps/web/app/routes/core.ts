@@ -349,24 +349,12 @@ export const coreRoutes: RouteConfigEntry[] = [
             ),
             // Project Features
             route(
-              ":workspaceSlug/settings/projects/:projectId/features/cycles",
-              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/cycles/page.tsx"
+              ":workspaceSlug/settings/projects/:projectId/features/settings",
+              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/settings/page.tsx"
             ),
             route(
               ":workspaceSlug/settings/projects/:projectId/features/modules",
               "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/modules/page.tsx"
-            ),
-            route(
-              ":workspaceSlug/settings/projects/:projectId/features/views",
-              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/views/page.tsx"
-            ),
-            route(
-              ":workspaceSlug/settings/projects/:projectId/features/pages",
-              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/pages/page.tsx"
-            ),
-            route(
-              ":workspaceSlug/settings/projects/:projectId/features/intake",
-              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/intake/page.tsx"
             ),
             route(
               ":workspaceSlug/settings/projects/:projectId/features/time-tracking",
@@ -434,6 +422,37 @@ export const coreRoutes: RouteConfigEntry[] = [
   // Project settings redirect: /:workspaceSlug/projects/:projectId/settings/:path*
   // → /:workspaceSlug/settings/projects/:projectId/:path*
   route(":workspaceSlug/projects/:projectId/settings/*", "routes/redirects/core/project-settings.tsx"),
+
+  // Feature pages merged into "Feature Settings": /features/{cycles,views,pages,intake}
+  // → /features/settings
+  route(
+    ":workspaceSlug/settings/projects/:projectId/features/cycles",
+    "routes/redirects/core/project-feature-settings.tsx",
+    {
+      id: "redirect-project-feature-cycles",
+    }
+  ),
+  route(
+    ":workspaceSlug/settings/projects/:projectId/features/views",
+    "routes/redirects/core/project-feature-settings.tsx",
+    {
+      id: "redirect-project-feature-views",
+    }
+  ),
+  route(
+    ":workspaceSlug/settings/projects/:projectId/features/pages",
+    "routes/redirects/core/project-feature-settings.tsx",
+    {
+      id: "redirect-project-feature-pages",
+    }
+  ),
+  route(
+    ":workspaceSlug/settings/projects/:projectId/features/intake",
+    "routes/redirects/core/project-feature-settings.tsx",
+    {
+      id: "redirect-project-feature-intake",
+    }
+  ),
 
   // Analytics redirect: /:workspaceSlug/analytics → /:workspaceSlug/analytics/overview
   route(":workspaceSlug/analytics", "routes/redirects/core/analytics.tsx"),
