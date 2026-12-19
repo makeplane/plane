@@ -10,10 +10,10 @@ import { observer } from "mobx-react";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import { useModule } from "@/hooks/store/use-module";
-import { NODE_WIDTH, layoutTree, linkPath } from "./layout";
+import { NODE_HEIGHT, NODE_WIDTH, layoutTree, linkPath } from "./layout";
 import { LinkEdge, LinkLabelEditor } from "./link-edge";
 import { NodeCard } from "./node-card";
-import { linkMidpoint } from "./progress";
+import { routeLink } from "./link-route";
 import { useMindmap } from "./use-mindmap";
 import { clampScale, wheelScale } from "./zoom";
 
@@ -90,6 +90,20 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
     () => layoutTree(mindmap?.nodes ?? [], currentLocale === "fa" ? "rtl" : "ltr"),
     [mindmap?.nodes, currentLocale]
   );
+
+  // Dashed links route around the node frames. Depends only on the layout and the links, so pan and zoom never recompute it.
+  const routes = useMemo(() => {
+    const rects = Object.values(positions).map((p) => ({ x: p.x, y: p.y, width: NODE_WIDTH, height: NODE_HEIGHT }));
+    const result = new Map<string, ReturnType<typeof routeLink>>();
+    for (const l of mindmap?.links ?? []) {
+      const from = positions[l.source_id];
+      const to = positions[l.target_id];
+      if (!from || !to) continue;
+      const rect = (p: { x: number; y: number }) => ({ x: p.x, y: p.y, width: NODE_WIDTH, height: NODE_HEIGHT });
+      result.set(l.id, routeLink(rect(from), rect(to), rects));
+    }
+    return result;
+  }, [mindmap?.links, positions]);
 
   // ctrl + wheel zoom. A callback ref attaches the (non-passive) listener whenever the frame mounts,
   // which is after the data has loaded, and detaches it when it unmounts.
@@ -234,14 +248,12 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
             })}
             <g className="pointer-events-auto">
               {mindmap.links.map((l) => {
-                const from = positions[l.source_id];
-                const to = positions[l.target_id];
-                return from && to ? (
+                const route = routes.get(l.id);
+                return route ? (
                   <LinkEdge
                     key={l.id}
                     link={l}
-                    from={from}
-                    to={to}
+                    route={route}
                     selected={l.id === selectedLinkId}
                     onSelect={setSelectedLinkId}
                   />
@@ -279,10 +291,10 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
               />
             ) : null
           )}
-          {selectedLink && positions[selectedLink.source_id] && positions[selectedLink.target_id] && (
+          {selectedLink && routes.get(selectedLink.id) && (
             <LinkLabelEditor
               link={selectedLink}
-              at={linkMidpoint(positions[selectedLink.source_id], positions[selectedLink.target_id])}
+              at={routes.get(selectedLink.id)!.midpoint}
               onCommit={(label) => editLink(selectedLink.id, label).catch(IDLE)}
               onDelete={() => {
                 setSelectedLinkId(null);

@@ -74,22 +74,3 @@ export const linkPath = (from: TPoint, to: TPoint): string => {
   const mid = (startX + endX) / 2;
   return `M ${startX} ${startY} C ${mid} ${startY}, ${mid} ${endY}, ${endX} ${endY}`;
 };
-
-export const ARC_RISE = 48;
-export const ARC_SWAY = 80;
-
-/** Control points of the dashed-link arc between the top-centre anchors of two nodes. */
-export const linkArcPoints = (from: TPoint, to: TPoint) => {
-  const start = { x: from.x + NODE_WIDTH / 2, y: from.y };
-  const end = { x: to.x + NODE_WIDTH / 2, y: to.y };
-  const top = Math.min(start.y, end.y) - ARC_RISE;
-  // Nodes in one column would give a straight line through both cards, so bow the arc sideways.
-  const sway = start.x === end.x ? ARC_SWAY : 0;
-  return { start, end, c1: { x: start.x + sway, y: top }, c2: { x: end.x + sway, y: top } };
-};
-
-/** Cubic SVG path of a dashed link: an arc over the nodes from one top-centre anchor to the other. */
-export const linkArcPath = (from: TPoint, to: TPoint): string => {
-  const { start, end, c1, c2 } = linkArcPoints(from, to);
-  return `M ${start.x} ${start.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${end.x} ${end.y}`;
-};

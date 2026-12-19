@@ -7,30 +7,28 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@plane/i18n";
 import type { TMindmapLink } from "@plane/types";
-import { linkArcPath } from "./layout";
-import { linkMidpoint } from "./progress";
 
 type TPoint = { x: number; y: number };
 
 type Props = {
   link: TMindmapLink;
-  from: TPoint;
-  to: TPoint;
+  /** Routed path (SVG `d`) and label position, from `routeLink`. */
+  route: { d: string; midpoint: TPoint };
   selected: boolean;
   onSelect: (linkId: string) => void;
 };
 
 const LABEL_CHAR_WIDTH = 7;
 
-/** One dashed link: the curve (wide invisible stroke for easy clicking) and its label on a background rect. */
-export function LinkEdge({ link, from, to, selected, onSelect }: Props) {
-  const mid = linkMidpoint(from, to);
+/** One dashed link: the routed path (wide invisible stroke for easy clicking) and its label on a background rect. */
+export function LinkEdge({ link, route, selected, onSelect }: Props) {
+  const mid = route.midpoint;
   const width = Math.max(link.label.length * LABEL_CHAR_WIDTH + 16, 24);
   return (
     <g onClick={() => onSelect(link.id)} className="cursor-pointer">
-      <path d={linkArcPath(from, to)} fill="none" stroke="transparent" strokeWidth={14} />
+      <path d={route.d} fill="none" stroke="transparent" strokeWidth={14} />
       <path
-        d={linkArcPath(from, to)}
+        d={route.d}
         fill="none"
         stroke="currentColor"
         className={selected ? "text-accent-primary" : "text-secondary"}
