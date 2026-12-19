@@ -31,6 +31,13 @@
     "epics": "Epics",
     "upgrade_plan": "Abonnement upgraden",
     "plane_pro": "Projia Pro",
-    "business": "Business"
+    "business": "Business",
+    "work_spaces": "Werkruimtes",
+    "teams": "Teams",
+    "settings": "Instellingen",
+    "icon_only": "Alleen pictogram",
+    "icon_with_label": "Pictogram met naam",
+    "dock_rail": "App-balk vastzetten",
+    "undock_rail": "App-balk losmaken"
   }
 }

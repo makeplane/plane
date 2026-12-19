@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Stime",
+      "list_title": "Elenco degli attributi",
       "description": "Imposta sistemi di stima per tracciare e comunicare lo sforzo richiesto per ogni elemento di lavoro.",
       "label": "Stime",
       "title": "Abilita le stime per il mio progetto",

@@ -7,14 +7,9 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-const templateSwitcherSpy = vi.fn();
 const languageSwitcherSpy = vi.fn();
 
 vi.mock("@/components/appearance", () => ({
-  PlatformTemplateSwitcher: (props: unknown) => {
-    templateSwitcherSpy(props);
-    return <div data-testid="template-switcher" />;
-  },
   LanguageSwitcher: (props: unknown) => {
     languageSwitcherSpy(props);
     return <div data-testid="language-switcher" />;
@@ -24,16 +19,11 @@ vi.mock("@/components/appearance", () => ({
 import { WorkspacePlatformPreferences } from "./platform-preferences";
 
 describe("WorkspacePlatformPreferences", () => {
-  it("renders the template and language controls", () => {
-    const { getByTestId } = render(<WorkspacePlatformPreferences />);
+  it("renders the language control and no template choice", () => {
+    const { getByTestId, queryByTestId } = render(<WorkspacePlatformPreferences />);
 
-    expect(getByTestId("template-switcher")).toBeTruthy();
     expect(getByTestId("language-switcher")).toBeTruthy();
-    expect(templateSwitcherSpy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        option: expect.objectContaining({ title: "templates" }),
-      })
-    );
+    expect(queryByTestId("template-switcher")).toBeNull();
     expect(languageSwitcherSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         option: expect.objectContaining({ description: "language_setting" }),

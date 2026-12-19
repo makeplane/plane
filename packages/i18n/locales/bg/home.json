@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Раздели на началото",
       "at_a_glance": "Преглед",
-      "my_issues": "Моите задачи"
+      "my_issues": "Моите задачи",
+      "my_work": "Моята работа"
     },
     "project_report": {
       "title": "Отчети за проектите",
@@ -108,6 +109,11 @@
       "trial_ends_in_days": "Пробният период изтича след {days, plural, one {# ден} other {# дни}}",
       "start_subscription": "Започни абонамент",
       "explore_business_features": "Разгледайте функциите на Business"
+    },
+    "greeting": {
+      "morning": "Добро утро, {name}",
+      "afternoon": "Добър ден, {name}",
+      "evening": "Добър вечер, {name}"
     }
   }
 }

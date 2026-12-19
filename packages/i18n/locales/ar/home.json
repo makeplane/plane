@@ -3,7 +3,8 @@
     "tabs": {
       "label": "أقسام الصفحة الرئيسية",
       "at_a_glance": "نظرة عامة",
-      "my_issues": "مُسندة إليّ"
+      "my_issues": "مُسندة إليّ",
+      "my_work": "أعمالي"
     },
     "project_report": {
       "title": "تقارير المشاريع",
@@ -108,6 +109,11 @@
       "trial_ends_in_days": "تنتهي التجربة خلال {days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
       "start_subscription": "ابدأ الاشتراك",
       "explore_business_features": "استكشف ميزات Business"
+    },
+    "greeting": {
+      "morning": "صباح الخير، {name}",
+      "afternoon": "نهارك سعيد، {name}",
+      "evening": "مساء الخير، {name}"
     }
   }
 }

@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Inschattingen",
+      "list_title": "Attributenlijst",
       "description": "Stel inschattingssystemen in om de benodigde inspanning voor elk werkitem te volgen en te communiceren.",
       "label": "Inschattingen",
       "title": "Inschattingen inschakelen voor mijn project",

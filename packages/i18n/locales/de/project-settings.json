@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Schätzungen",
+      "list_title": "Attributliste",
       "description": "Sie helfen Ihnen, die Komplexität und Arbeitsbelastung des Teams zu kommunizieren.",
       "label": "Schätzungen",
       "title": "Schätzungen für mein Projekt aktivieren",

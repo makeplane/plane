@@ -31,6 +31,13 @@
     "epics": "إيبيكات",
     "upgrade_plan": "ترقية الخطة",
     "plane_pro": "Projia Pro",
-    "business": "Business"
+    "business": "Business",
+    "work_spaces": "مساحات العمل",
+    "teams": "الفرق",
+    "settings": "الإعدادات",
+    "icon_only": "أيقونة فقط",
+    "icon_with_label": "أيقونة مع الاسم",
+    "dock_rail": "تثبيت شريط التطبيقات",
+    "undock_rail": "إلغاء تثبيت شريط التطبيقات"
   }
 }

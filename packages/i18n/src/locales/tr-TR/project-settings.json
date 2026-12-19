@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Tahminler",
+      "list_title": "Öznitelik listesi",
       "description": "Takımınızın karmaşıklık ve iş yükünü iletişim kurmanıza yardımcı olurlar.",
       "label": "Tahminler",
       "title": "Projem için tahminleri etkinleştir",

@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Ana sayfa bölümleri",
       "at_a_glance": "Genel Bakış",
-      "my_issues": "İşlerim"
+      "my_issues": "İşlerim",
+      "my_work": "İşlerim"
     },
     "project_report": {
       "title": "Proje raporları",
@@ -108,6 +109,11 @@
       "trial_ends_in_days": "Deneme {days} gün içinde sona eriyor",
       "start_subscription": "Aboneliği başlat",
       "explore_business_features": "Business özelliklerini keşfet"
+    },
+    "greeting": {
+      "morning": "Günaydın, {name}",
+      "afternoon": "İyi günler, {name}",
+      "evening": "İyi akşamlar, {name}"
     }
   }
 }

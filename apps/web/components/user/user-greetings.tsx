@@ -13,12 +13,21 @@ import { useUserProfile } from "@/hooks/store/user";
 // helpers
 import { getClockTime, getGreetingBucket, getShortDate, getWeekdayName } from "@/helpers/calendar-display";
 
+// each greeting is one sentence: a word for "good" next to a word for the time of day is wrong in most languages
+const GREETING_KEYS = {
+  morning: "home.greeting.morning",
+  afternoon: "home.greeting.afternoon",
+  evening: "home.greeting.evening",
+} as const;
+
 export interface IUserGreetingsView {
   user: IUser;
+  /** A small greeting for the end of a row, such as the tab row of the Home page. */
+  compact?: boolean;
 }
 
 export function UserGreetingsView(props: IUserGreetingsView) {
-  const { user } = props;
+  const { user, compact = false } = props;
   // current time hook
   const { currentTime } = useCurrentTime();
   // store hooks
@@ -34,9 +43,9 @@ export function UserGreetingsView(props: IUserGreetingsView) {
   const timeString = getClockTime(currentTime, calendarSystem, user?.user_timezone);
 
   return (
-    <div className="my-6 flex flex-col items-center">
-      <h2 className="text-center text-h4-semibold">
-        {t("good")} {t(greeting)}, {user?.first_name} {user?.last_name}
+    <div className={compact ? "flex min-w-0 flex-col items-center text-center" : "my-6 flex flex-col items-center"}>
+      <h2 className={compact ? "truncate text-h5-semibold" : "text-center text-h4-semibold"}>
+        {t(GREETING_KEYS[greeting], { name: `${user?.first_name ?? ""} ${user?.last_name ?? ""}`.trim() })}
       </h2>
       <h5 className="flex items-center gap-2 font-medium text-placeholder">
         <div>{greeting === "morning" ? "🌤️" : greeting === "afternoon" ? "🌥️" : "🌙️"}</div>

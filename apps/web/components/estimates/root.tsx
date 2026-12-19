@@ -82,7 +82,7 @@ export const EstimateRoot = observer(function EstimateRoot(props: TEstimateRoot)
               {/* active estimates section */}
               <div className="mt-12 flex flex-col gap-y-4">
                 <div className="flex items-center justify-between gap-3">
-                  <SettingsHeading title="Attributes list" variant="h6" />
+                  <SettingsHeading title={t("project_settings.estimates.list_title")} variant="h6" />
                   {canAddEstimate && (
                     <Button
                       variant="primary"

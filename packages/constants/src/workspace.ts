@@ -288,6 +288,13 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     highlight: (pathname: string, url: string) => pathname.includes(url),
   },
+  "my-work-items": {
+    key: "my_work_items",
+    labelTranslationKey: "home.tabs.my_issues",
+    href: `/my-work-items/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, url: string) => pathname.includes(url),
+  },
   drafts: {
     key: "drafts",
     labelTranslationKey: "drafts",

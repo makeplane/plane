@@ -5,7 +5,7 @@
  */
 
 import type { KeyboardEvent } from "react";
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import { addDays } from "date-fns";
 import type { CalendarAdapter, CalendarMonthParts } from "../types";
 
@@ -16,9 +16,6 @@ const ARROW_KEYS: Record<string, number> = {
   ArrowUp: -7,
   ArrowDown: 7,
 };
-
-/** Years offered in the jump dropdown, centred on the visible year. */
-const YEAR_WINDOW_RADIUS = 10;
 
 type Args = {
   adapter: CalendarAdapter;
@@ -106,10 +103,5 @@ export const useCalendarNavigation = ({
     [focused, isRtl, moveFocus, offsetIntoWeek, step]
   );
 
-  const years = useMemo(
-    () => Array.from({ length: YEAR_WINDOW_RADIUS * 2 + 1 }, (_, index) => month.year - YEAR_WINDOW_RADIUS + index),
-    [month.year]
-  );
-
-  return { step, moveFocus, handleKeyDown, years };
+  return { step, moveFocus, handleKeyDown };
 };

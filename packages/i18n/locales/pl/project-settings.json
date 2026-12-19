@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Szacunki",
+      "list_title": "Lista atrybutów",
       "description": "Skonfiguruj systemy szacowania, aby śledzić i komunikować nakład pracy wymagany dla każdego elementu pracy.",
       "label": "Szacunki",
       "title": "Włącz szacunki dla mojego projektu",

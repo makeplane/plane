@@ -3,7 +3,8 @@
     "tabs": {
       "label": "홈 섹션",
       "at_a_glance": "한눈에 보기",
-      "my_issues": "내 작업"
+      "my_issues": "내 작업",
+      "my_work": "내 작업"
     },
     "project_report": {
       "title": "프로젝트 리포트",
@@ -108,6 +109,11 @@
       "trial_ends_in_days": "체험판 종료까지 {days}일 남음",
       "start_subscription": "구독 시작",
       "explore_business_features": "Business 기능 살펴보기"
+    },
+    "greeting": {
+      "morning": "좋은 아침이에요, {name}님",
+      "afternoon": "좋은 오후예요, {name}님",
+      "evening": "좋은 저녁이에요, {name}님"
     }
   }
 }

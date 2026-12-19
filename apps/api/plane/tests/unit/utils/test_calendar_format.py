@@ -127,31 +127,35 @@ HIJRI_REFERENCE = [
     (2118, 11, 24, 1543, 4, 10),
 ]
 
+ARABIC_INDIC = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
 
 @pytest.mark.unit
 class TestHijri:
-    """The Hijri calendar renders the same day the web calendar does."""
+    """The Hijri calendar renders the same day the web calendar does, in Arabic-Indic digits."""
 
     GREGORIAN_INPUT = "2024-08-22 14:30:00"
 
     def test_activity_datetime(self):
         # 2024-08-22 is 16 Safar 1446
-        assert format_activity_datetime(self.GREGORIAN_INPUT, "hijri") == "۱۴۴۶/۰۲/۱۶، ۱۴:۳۰"
+        assert format_activity_datetime(self.GREGORIAN_INPUT, "hijri") == "١٤٤٦/٠٢/١٦، ١٤:٣٠"
 
     def test_date_str(self):
-        assert format_date_str("2024-08-22", "hijri") == "۱۴۴۶/۰۲/۱۶"
-        assert format_date_str("2024-07-08", "hijri") == "۱۴۴۶/۰۱/۰۱"
+        assert format_date_str("2024-08-22", "hijri") == "١٤٤٦/٠٢/١٦"
+        assert format_date_str("2024-07-08", "hijri") == "١٤٤٦/٠١/٠١"
+        # Saturday 9 Rajab 1448, as the Iranian calendars print it
+        assert format_date_str("2026-12-19", "hijri") == "١٤٤٨/٠٧/٠٩"
 
-    def test_uses_persian_numerals(self):
+    def test_uses_arabic_indic_numerals(self):
         for result in (
             format_activity_datetime(self.GREGORIAN_INPUT, "hijri"),
             format_date_str("2024-08-22", "hijri"),
         ):
-            assert not any(ch in "0123456789" for ch in result), result
+            assert not any(ch in "0123456789۰۱۲۳۴۵۶۷۸۹" for ch in result), result
 
     @pytest.mark.parametrize("year, month, day, h_year, h_month, h_day", HIJRI_REFERENCE)
     def test_matches_the_browser_calendar(self, year, month, day, h_year, h_month, h_day):
-        expected = f"{h_year}/{h_month:02d}/{h_day:02d}".translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+        expected = f"{h_year}/{h_month:02d}/{h_day:02d}".translate(ARABIC_INDIC)
         assert format_date_str(f"{year:04d}-{month:02d}-{day:02d}", "hijri") == expected
 
     def test_an_unparseable_date_comes_back_unchanged(self):

@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Sekcie domovskej stránky",
       "at_a_glance": "Prehľad",
-      "my_issues": "Moje úlohy"
+      "my_issues": "Moje úlohy",
+      "my_work": "Moja práca"
     },
     "project_report": {
       "title": "Reporty projektov",
@@ -108,6 +109,11 @@
       "trial_ends_in_days": "Skúšobná verzia končí za {days, plural, one {# deň} few {# dni} other {# dní}}",
       "start_subscription": "Začať predplatné",
       "explore_business_features": "Preskúmať funkcie Business"
+    },
+    "greeting": {
+      "morning": "Dobré ráno, {name}",
+      "afternoon": "Dobré popoludnie, {name}",
+      "evening": "Dobrý večer, {name}"
     }
   }
 }

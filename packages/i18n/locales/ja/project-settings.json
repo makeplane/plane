@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "見積もり",
+      "list_title": "属性一覧",
       "description": "チームの複雑さと作業負荷を伝えるのに役立ちます。",
       "label": "見積もり",
       "title": "プロジェクトの見積もりを有効にする",

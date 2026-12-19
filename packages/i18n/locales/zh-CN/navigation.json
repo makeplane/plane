@@ -31,6 +31,13 @@
     "epics": "史诗",
     "upgrade_plan": "升级计划",
     "plane_pro": "Projia Pro",
-    "business": "商业版"
+    "business": "商业版",
+    "work_spaces": "工作空间",
+    "teams": "团队",
+    "settings": "设置",
+    "icon_only": "仅图标",
+    "icon_with_label": "图标和名称",
+    "dock_rail": "固定应用栏",
+    "undock_rail": "取消固定应用栏"
   }
 }

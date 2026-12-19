@@ -71,8 +71,8 @@ export const SAMPLE_TEXT: Record<SampleLocale, SampleText> = {
     bannerBody: "Cette modification s'applique à tous les projets de l'espace de travail.",
   },
   fa: {
-    createWorkItem: "ایجاد آیتم کار",
-    addWorkItem: "افزودن آیتم کار",
+    createWorkItem: "ایجاد آیتم کاری",
+    addWorkItem: "افزودن آیتم کاری",
     inProgress: "در حال انجام",
     priority: "اولویت",
     notifyMe: "به من اطلاع بده",

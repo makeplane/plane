@@ -9,6 +9,7 @@ import React from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { HomeOutline, Projects, TeamspacesOutline, WorkspaceOutline } from "@makeplane/propel/icons";
 import { COMPANY_DASHBOARD_FLAG_CODE } from "@/components/company-dashboard/access";
 import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
@@ -25,6 +26,7 @@ type WithDockItemsProps = {
 export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: React.ComponentType<P>) {
   const ComponentWithDockItems = observer(function ComponentWithDockItems(props: Omit<P, keyof WithDockItemsProps>) {
     const { workspaceSlug } = useParams();
+    const { t } = useTranslation();
     const { isProjectsPath, isNotificationsPath, isProjectsHubPath, isWorkSpacesHubPath, isTeamsHubPath } =
       useWorkspacePaths();
     const template = usePlatformTemplate();
@@ -49,28 +51,28 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
       template === "modern"
         ? [
             {
-              label: "Home",
+              label: t("sidebar.home"),
               icon: <HomeOutline className="size-5" />,
               href: `/${workspaceSlug}/`,
               isActive: isInHubs && !isProjectsHubPath && !isWorkSpacesHubPath && !isTeamsHubPath,
               shouldRender: true,
             },
             {
-              label: "Work Spaces",
+              label: t("sidebar.work_spaces"),
               icon: <WorkspaceOutline className="size-5" />,
               href: workSpacesHref,
               isActive: isInHubs && isWorkSpacesHubPath,
               shouldRender: true,
             },
             {
-              label: "Teams",
+              label: t("sidebar.teams"),
               icon: <TeamspacesOutline className="size-5" />,
               href: teamsHref,
               isActive: isInHubs && isTeamsHubPath,
               shouldRender: true,
             },
             {
-              label: "Projects",
+              label: t("sidebar.projects"),
               icon: <Projects className="size-5" />,
               href: `/${workspaceSlug}/projects/`,
               isActive: isInHubs && isProjectsHubPath,
@@ -79,7 +81,7 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
           ]
         : [
             {
-              label: "Projects",
+              label: t("sidebar.projects"),
               icon: <Projects className="size-5" />,
               href: `/${workspaceSlug}/`,
               isActive: isInHubs,

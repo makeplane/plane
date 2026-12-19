@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Estimări",
+      "list_title": "Lista atributelor",
       "description": "Te ajută să comunici complexitatea și volumul de muncă al echipei.",
       "label": "Estimări",
       "title": "Activează estimările pentru proiectul meu",

@@ -1,12 +1,12 @@
 {
   "power_k": {
     "actions_commands": {
-      "bulk_delete_work_items": "حذف گروهی آیتم‌های کار"
+      "bulk_delete_work_items": "حذف گروهی آیتم‌های کاری"
     },
     "contextual_actions": {
       "work_item": {
-        "title": "اقدامات آیتم کار",
-        "indicator": "آیتم کار",
+        "title": "اقدامات آیتم کاری",
+        "indicator": "آیتم کاری",
         "change_state": "تغییر وضعیت",
         "change_priority": "تغییر اولویت",
         "change_assignees": "واگذاری به",
@@ -20,14 +20,14 @@
         "unsubscribe": "لغو اشتراک از اعلان‌ها",
         "delete": "حذف",
         "copy_id": "کپی شناسه",
-        "copy_id_toast_success": "شناسه‌ی آیتم کار در کلیپ‌بورد کپی شد.",
-        "copy_id_toast_error": "هنگام کپی شناسه‌ی آیتم کار در کلیپ‌بورد خطایی رخ داد.",
+        "copy_id_toast_success": "شناسه‌ی آیتم کاری در کلیپ‌بورد کپی شد.",
+        "copy_id_toast_error": "هنگام کپی شناسه‌ی آیتم کاری در کلیپ‌بورد خطایی رخ داد.",
         "copy_title": "کپی عنوان",
-        "copy_title_toast_success": "عنوان آیتم کار در کلیپ‌بورد کپی شد.",
-        "copy_title_toast_error": "هنگام کپی عنوان آیتم کار در کلیپ‌بورد خطایی رخ داد.",
+        "copy_title_toast_success": "عنوان آیتم کاری در کلیپ‌بورد کپی شد.",
+        "copy_title_toast_error": "هنگام کپی عنوان آیتم کاری در کلیپ‌بورد خطایی رخ داد.",
         "copy_url": "کپی نشانی",
-        "copy_url_toast_success": "نشانی آیتم کار در کلیپ‌بورد کپی شد.",
-        "copy_url_toast_error": "هنگام کپی نشانی آیتم کار در کلیپ‌بورد خطایی رخ داد."
+        "copy_url_toast_success": "نشانی آیتم کاری در کلیپ‌بورد کپی شد.",
+        "copy_url_toast_error": "هنگام کپی نشانی آیتم کاری در کلیپ‌بورد خطایی رخ داد."
       },
       "cycle": {
         "title": "اقدامات چرخه",
@@ -66,7 +66,7 @@
       }
     },
     "creation_actions": {
-      "create_work_item": "آیتم کار جدید",
+      "create_work_item": "آیتم کاری جدید",
       "create_page": "صفحه‌ی جدید",
       "create_view": "نمای جدید",
       "create_cycle": "چرخه‌ی جدید",
@@ -83,16 +83,16 @@
       "nav_account_settings": "رفتن به تنظیمات حساب",
       "open_project": "باز کردن یک پروژه",
       "nav_projects_list": "رفتن به فهرست پروژه‌ها",
-      "nav_all_workspace_work_items": "رفتن به همه‌ی آیتم‌های کار",
-      "nav_assigned_workspace_work_items": "رفتن به آیتم‌های کار واگذارشده",
-      "nav_created_workspace_work_items": "رفتن به آیتم‌های کار ایجادشده",
-      "nav_subscribed_workspace_work_items": "رفتن به آیتم‌های کار موردِ اشتراک",
+      "nav_all_workspace_work_items": "رفتن به همه‌ی آیتم‌های کاری",
+      "nav_assigned_workspace_work_items": "رفتن به آیتم‌های کاری واگذارشده",
+      "nav_created_workspace_work_items": "رفتن به آیتم‌های کاری ایجادشده",
+      "nav_subscribed_workspace_work_items": "رفتن به آیتم‌های کاری موردِ اشتراک",
       "nav_workspace_analytics": "رفتن به تحلیل‌های فضای کاری",
       "nav_workspace_drafts": "رفتن به پیش‌نویس‌های فضای کاری",
       "nav_workspace_archives": "رفتن به بایگانی فضای کاری",
       "open_workspace_setting": "باز کردن یک تنظیم فضای کاری",
       "nav_workspace_settings": "رفتن به تنظیمات فضای کاری",
-      "nav_project_work_items": "رفتن به آیتم‌های کار",
+      "nav_project_work_items": "رفتن به آیتم‌های کاری",
       "open_project_cycle": "باز کردن یک چرخه",
       "nav_project_cycles": "رفتن به چرخه‌ها",
       "open_project_module": "باز کردن یک ماژول",

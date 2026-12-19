@@ -3,7 +3,8 @@
     "tabs": {
       "label": "მთავარი გვერდის სექციები",
       "at_a_glance": "მიმოხილვა",
-      "my_issues": "ჩემი ამოცანები"
+      "my_issues": "ჩემი ამოცანები",
+      "my_work": "ჩემი სამუშაო"
     },
     "project_report": {
       "title": "პროექტების ანგარიშები",
@@ -108,6 +109,11 @@
       "trial_ends_in_days": "Trial ends in {days, plural, one {# day} other {# days}}",
       "start_subscription": "Start subscription",
       "explore_business_features": "Explore Business features"
+    },
+    "greeting": {
+      "morning": "დილა მშვიდობისა, {name}",
+      "afternoon": "დღე მშვიდობისა, {name}",
+      "evening": "საღამო მშვიდობისა, {name}"
     }
   }
 }

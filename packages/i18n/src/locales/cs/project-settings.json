@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Odhady",
+      "list_title": "Seznam atributů",
       "description": "Nastavte systémy odhadů pro sledování a komunikaci úsilí potřebného pro každou pracovní položku.",
       "label": "Odhady",
       "title": "Povolit odhady pro můj projekt",

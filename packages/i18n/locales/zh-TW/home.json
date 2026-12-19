@@ -3,7 +3,8 @@
     "tabs": {
       "label": "首頁區塊",
       "at_a_glance": "總覽",
-      "my_issues": "我的工作項目"
+      "my_issues": "我的工作項目",
+      "my_work": "我的工作"
     },
     "project_report": {
       "title": "專案報告",
@@ -108,6 +109,11 @@
       "trial_ends_in_days": "試用將在{days}天後結束",
       "start_subscription": "開始訂閱",
       "explore_business_features": "探索Business功能"
+    },
+    "greeting": {
+      "morning": "早安，{name}",
+      "afternoon": "午安，{name}",
+      "evening": "晚上好，{name}"
     }
   }
 }

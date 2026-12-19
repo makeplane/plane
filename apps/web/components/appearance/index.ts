@@ -6,5 +6,5 @@
 
 export * from "./theme-switcher";
 export * from "./language-switcher";
-export * from "./platform-template-switcher";
+export * from "./localized-digits";
 export * from "./platform-template-sync";

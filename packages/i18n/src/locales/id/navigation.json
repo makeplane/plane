@@ -31,6 +31,13 @@
     "epics": "Epics",
     "upgrade_plan": "Tingkatkan paket",
     "plane_pro": "Projia Pro",
-    "business": "Bisnis"
+    "business": "Bisnis",
+    "work_spaces": "Ruang kerja",
+    "teams": "Tim",
+    "settings": "Pengaturan",
+    "icon_only": "Hanya ikon",
+    "icon_with_label": "Ikon dengan nama",
+    "dock_rail": "Sematkan bilah aplikasi",
+    "undock_rail": "Lepas bilah aplikasi"
   }
 }

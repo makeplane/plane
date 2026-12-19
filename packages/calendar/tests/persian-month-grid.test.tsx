@@ -164,8 +164,8 @@ describe.each([
     for (const weekStartsOn of [0, 1, 6]) {
       const { unmount } = renderGrid({ adapter, month, weekStartsOn });
       const names = columnHeaders();
-      expect(names[0]).toBe(adapter.getWeekdayNames("short", 6)[0]);
-      expect(names[6]).toBe(adapter.getWeekdayNames("short", 6)[6]);
+      expect(names[0]).toBe(adapter.getWeekdayNames("narrow", 6)[0]);
+      expect(names[6]).toBe(adapter.getWeekdayNames("narrow", 6)[6]);
       unmount();
     }
   });
@@ -179,10 +179,35 @@ describe.each([
     );
   });
 
-  it("flips the month arrows so the previous month is on the right", () => {
+  it("has the Gregorian calendar's header: month and year switches, arrows at the end", () => {
     renderGrid({ adapter, month });
-    expect(screen.getByRole("button", { name: "Previous month" }).textContent).toBe("›");
-    expect(screen.getByRole("button", { name: "Next month" }).textContent).toBe("‹");
+    const monthName = adapter.getMonthNames("short")[month.month - 1]!;
+    expect(screen.getByRole("button", { name: "Choose month" }).textContent).toContain(monthName);
+    expect(screen.getByRole("button", { name: "Choose year" }).textContent).toContain(
+      adapter.format(adapter.fromParts(month.year, 1, 1), { year: "numeric" })
+    );
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Next month" })).toBeTruthy();
+  });
+
+  it("picks a month from the month view", async () => {
+    const user = userEvent.setup();
+    const { onMonthChange } = renderGrid({ adapter, month });
+    await user.click(screen.getByRole("button", { name: "Choose month" }));
+    expect(screen.queryAllByRole("columnheader")).toHaveLength(0);
+    await user.click(screen.getByText(adapter.getMonthNames("short")[2]!));
+    expect(onMonthChange).toHaveBeenLastCalledWith({ year: month.year, month: 3 });
+    expect(screen.getAllByRole("columnheader")).toHaveLength(7);
+  });
+
+  it("picks a year, then a month, from the year view", async () => {
+    const user = userEvent.setup();
+    const { onMonthChange } = renderGrid({ adapter, month });
+    const yearText = (year: number) => adapter.format(adapter.fromParts(year, 1, 1), { year: "numeric" });
+    await user.click(screen.getByRole("button", { name: "Choose year" }));
+    await user.click(screen.getByText(yearText(month.year + 1)));
+    await user.click(screen.getByText(adapter.getMonthNames("short")[0]!));
+    expect(onMonthChange).toHaveBeenLastCalledWith({ year: month.year + 1, month: 1 });
   });
 });
 
@@ -190,6 +215,6 @@ describe("Gregorian grid layout", () => {
   it("stays left to right and keeps the requested week start", () => {
     renderGrid({ adapter: gregorianCalendar, month: { year: 2024, month: 8 }, weekStartsOn: 1 });
     expect(screen.getByRole("grid").parentElement?.getAttribute("dir")).not.toBe("rtl");
-    expect(screen.getAllByRole("columnheader")[0]?.textContent).toBe(gregorianCalendar.getWeekdayNames("short", 1)[0]);
+    expect(screen.getAllByRole("columnheader")[0]?.textContent).toBe(gregorianCalendar.getWeekdayNames("narrow", 1)[0]);
   });
 });

@@ -6,7 +6,6 @@
 
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
 import useSWR from "swr";
 // plane imports
 import { ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
@@ -20,6 +19,8 @@ import { WorkItemFiltersRow } from "@/components/work-item-filters/filters-row";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
+// local imports
+import { useProfileUser } from "./profile-user-context";
 
 type Props = {
   type: "assigned" | "subscribed" | "created";
@@ -29,8 +30,8 @@ type Props = {
 
 export const ProfileIssuesPage = observer(function ProfileIssuesPage(props: Props) {
   const { type, userId: userIdProp } = props;
-  const { workspaceSlug, userId: userIdParam } = useParams();
-  const userId = (userIdProp ?? userIdParam)?.toString();
+  const { workspaceSlug, userId: contextUserId } = useProfileUser();
+  const userId = userIdProp ?? contextUserId;
   // store hooks
   const {
     issues: { setViewId },

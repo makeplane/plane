@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Ước tính",
+      "list_title": "Danh sách thuộc tính",
       "description": "Thiết lập hệ thống ước tính để theo dõi và truyền đạt nỗ lực cần thiết cho mỗi mục công việc.",
       "label": "Ước tính",
       "title": "Bật ước tính cho dự án của tôi",

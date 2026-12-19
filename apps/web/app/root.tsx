@@ -21,6 +21,7 @@ import globalStyles from "@/styles/globals.css?url";
 import type { Route } from "./+types/root";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
+import { LocalizedDigits } from "@/components/appearance/localized-digits";
 import { PlatformTemplateSync } from "@/components/appearance/platform-template-sync";
 // lib
 import { isStaleAssetError, recoverFromStaleAsset } from "@/lib/stale-asset-error";
@@ -95,6 +96,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div id="editor-portal" />
         <ThemeProvider themes={["light", "dark", "light-contrast", "dark-contrast", "custom"]} defaultTheme="system">
           <PlatformTemplateSync />
+          <LocalizedDigits />
           {children}
         </ThemeProvider>
         <Scripts />

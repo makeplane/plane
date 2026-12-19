@@ -31,6 +31,13 @@
     "epics": "Epics",
     "upgrade_plan": "Actualizar plan",
     "plane_pro": "Projia Pro",
-    "business": "Business"
+    "business": "Business",
+    "work_spaces": "Espacios de trabajo",
+    "teams": "Equipos",
+    "settings": "Configuración",
+    "icon_only": "Solo icono",
+    "icon_with_label": "Icono con nombre",
+    "dock_rail": "Anclar barra de aplicaciones",
+    "undock_rail": "Desanclar barra de aplicaciones"
   }
 }

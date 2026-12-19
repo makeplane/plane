@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "評估",
+      "list_title": "屬性列表",
       "description": "幫助你傳達團隊的複雜性和工作負荷。",
       "label": "預估",
       "title": "為我的專案啟用預估",

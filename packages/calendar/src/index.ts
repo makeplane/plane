@@ -13,6 +13,5 @@ export * from "./layout";
 // `dist/` would also break the single-entry `tsdown` build.
 export * from "./picker/calendar-surface";
 export * from "./picker/day-cell";
-export * from "./picker/month-year-picker";
 export * from "./picker/persian-month-grid";
 export * from "./picker/use-calendar-navigation";

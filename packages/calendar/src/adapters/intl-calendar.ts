@@ -46,9 +46,9 @@ const MAX_BRACKET_DAYS = 4096;
 const MAX_MONTH_LENGTH = 31;
 const MIN_MONTH_LENGTH = 29;
 
-/** `fa` locales emit Persian digits (۰-۹); `parseInt` yields `NaN` on them. */
+/** `fa` locales emit Persian digits (۰-۹) and `ar` ones Arabic-Indic digits (٠-٩); `parseInt` yields `NaN` on both. */
 const toLatinDigits = (value: string): string =>
-  value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
+  value.replace(/[۰-۹٠-٩]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit) + "٠١٢٣٤٥٦٧٨٩".indexOf(digit) + 1));
 
 const compareParts = (parts: CalendarDateParts, target: CalendarDateParts): number =>
   parts.year - target.year || parts.month - target.month || parts.day - target.day;

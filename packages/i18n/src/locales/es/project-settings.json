@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Estimaciones",
+      "list_title": "Lista de atributos",
       "description": "Te ayudan a comunicar la complejidad y la carga de trabajo del equipo.",
       "label": "Estimaciones",
       "title": "Activar estimaciones para mi proyecto",

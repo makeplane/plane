@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Attributes",
+      "list_title": "Attributes list",
       "description": "Set up attribute systems to track and communicate the effort required for each work item.",
       "label": "Estimates",
       "title": "Enable attributes for my project",

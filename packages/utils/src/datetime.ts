@@ -205,6 +205,7 @@ export const calculateTimeAgo = (time: string | number | Date | null, system: Ca
   if (resolved !== "gregorian") {
     // date-fns' `formatDistanceToNow` has no locale option that reaches `Intl`, so the Persian and Hijri path
     // goes through RelativeTimeFormat directly and keeps the same English default otherwise.
+    const relativeLocale = resolved === "hijri" ? "ar" : "fa";
     const seconds = Math.round((parsedTime.getTime() - Date.now()) / 1000);
     const units: Array<{ unit: Intl.RelativeTimeFormatUnit; seconds: number }> = [
       { unit: "year", seconds: 31_536_000 },
@@ -215,8 +216,8 @@ export const calculateTimeAgo = (time: string | number | Date | null, system: Ca
       { unit: "minute", seconds: 60 },
     ];
     const match = units.find((candidate) => Math.abs(seconds) >= candidate.seconds);
-    if (!match) return new Intl.RelativeTimeFormat("fa", { numeric: "auto" }).format(seconds, "second");
-    return new Intl.RelativeTimeFormat("fa", { numeric: "auto" }).format(
+    if (!match) return new Intl.RelativeTimeFormat(relativeLocale, { numeric: "auto" }).format(seconds, "second");
+    return new Intl.RelativeTimeFormat(relativeLocale, { numeric: "auto" }).format(
       Math.round(seconds / match.seconds),
       match.unit
     );

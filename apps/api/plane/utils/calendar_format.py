@@ -38,18 +38,22 @@ def _gregorian_to_hijri(d: date) -> tuple[int, int, int]:
     return year, month, jdn - _hijri_to_jdn(year, month, 1) + 1
 
 
+def _to_arabic_numerals(s: str) -> str:
+    return s.translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
+
+
 def format_activity_datetime(dt_str: str, calendar_system: str) -> str:
     """
     Format a "%Y-%m-%d %H:%M:%S" datetime string for display in emails.
 
     Gregorian: "Aug 22, 2024, 02:30 PM"
     Persian:   "۱۴۰۳/۰۶/۰۱، ۱۴:۳۰"
-    Hijri:     "۱۴۴۶/۰۲/۱۶، ۱۴:۳۰"
+    Hijri:     "١٤٤٦/٠٢/١٦، ١٤:٣٠" (Arabic-Indic digits)
     """
     dt = datetime.strptime(dt_str, "%Y-%m-%d %H:%M:%S")
     if calendar_system == "hijri":
         year, month, day = _gregorian_to_hijri(dt.date())
-        return _to_persian_numerals(f"{year}/{month:02d}/{day:02d}، {dt.hour:02d}:{dt.minute:02d}")
+        return _to_arabic_numerals(f"{year}/{month:02d}/{day:02d}، {dt.hour:02d}:{dt.minute:02d}")
     if calendar_system == "persian":
         import jdatetime  # local import — only pulled when the user needs Persian
 
@@ -66,7 +70,7 @@ def format_date_str(date_str: str | None, calendar_system: str) -> str:
 
     Gregorian: "Aug 22, 2024"
     Persian:   "۱۴۰۳/۰۶/۰۱"
-    Hijri:     "۱۴۴۶/۰۲/۱۶"
+    Hijri:     "١٤٤٦/٠٢/١٦" (Arabic-Indic digits)
     Returns the original string unchanged if it cannot be parsed.
     """
     if not date_str:
@@ -77,7 +81,7 @@ def format_date_str(date_str: str | None, calendar_system: str) -> str:
         return date_str
     if calendar_system == "hijri":
         year, month, day = _gregorian_to_hijri(d)
-        return _to_persian_numerals(f"{year}/{month:02d}/{day:02d}")
+        return _to_arabic_numerals(f"{year}/{month:02d}/{day:02d}")
     if calendar_system == "persian":
         import jdatetime
 

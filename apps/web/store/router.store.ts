@@ -11,8 +11,10 @@ import type { TProfileViews } from "@plane/types";
 export interface IRouterStore {
   // observables
   query: ParsedUrlQuery;
+  embeddedUserId: string | undefined;
   // actions
   setQuery: (query: ParsedUrlQuery) => void;
+  setEmbeddedUserId: (userId: string | undefined) => void;
   // computed
   workspaceSlug: string | undefined;
   teamspaceId: string | undefined;
@@ -33,13 +35,17 @@ export interface IRouterStore {
 export class RouterStore implements IRouterStore {
   // observables
   query: ParsedUrlQuery = {};
+  /** The user a profile view shows when it sits on a page whose route has no user, such as the Home My work tab. */
+  embeddedUserId: string | undefined = undefined;
 
   constructor() {
     makeObservable(this, {
       // observables
       query: observable,
+      embeddedUserId: observable,
       // actions
       setQuery: action.bound,
+      setEmbeddedUserId: action.bound,
       //computed
       workspaceSlug: computed,
       teamspaceId: computed,
@@ -65,6 +71,12 @@ export class RouterStore implements IRouterStore {
   setQuery = (query: ParsedUrlQuery) => {
     runInAction(() => {
       this.query = query;
+    });
+  };
+
+  setEmbeddedUserId = (userId: string | undefined) => {
+    runInAction(() => {
+      this.embeddedUserId = userId;
     });
   };
 
@@ -133,11 +145,11 @@ export class RouterStore implements IRouterStore {
   }
 
   /**
-   * Returns the user id from the query
+   * Returns the user id from the query, or the one a view embeds in a page that has none
    * @returns string|undefined
    */
   get userId() {
-    return this.query?.userId?.toString();
+    return this.query?.userId?.toString() ?? this.embeddedUserId;
   }
 
   /**

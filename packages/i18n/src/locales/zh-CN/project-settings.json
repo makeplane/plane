@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "估算",
+      "list_title": "属性列表",
       "description": "设置估算系统以跟踪和传达每个工作项所需的工作量。",
       "label": "估算",
       "title": "为我的项目启用估算",

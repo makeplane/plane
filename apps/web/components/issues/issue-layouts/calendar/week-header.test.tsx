@@ -30,14 +30,17 @@ describe("calendar layout week header", () => {
     expect(names[6]).toBe("Sat");
   });
 
-  it.each(["persian", "hijri"])("puts Saturday on the right and Friday on the left in the %s calendar", (system) => {
+  it.each([
+    ["persian", "جمعه", "شنبه"],
+    ["hijri", "الجمعة", "السبت"],
+  ])("puts Saturday on the right and Friday on the left in the %s calendar", (system, friday, saturday) => {
     // whatever start of week the profile holds
     profile.data = { calendar_system: system, start_of_the_week: 0 };
     render(<CalendarWeekHeader isLoading={false} showWeekends />);
 
     const names = columns();
     expect(names).toHaveLength(7);
-    expect(names[0]).toBe("جمعه");
-    expect(names[6]).toBe("شنبه");
+    expect(names[0]).toBe(friday);
+    expect(names[6]).toBe(saturday);
   });
 });

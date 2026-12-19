@@ -5,6 +5,7 @@
  */
 
 import { useSyncExternalStore } from "react";
+import { PLATFORM_TEMPLATE } from "@/helpers/platform-template";
 
 const TEMPLATE_ATTRIBUTE = "data-ds-template";
 
@@ -16,11 +17,12 @@ function subscribe(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-const getSnapshot = () => document.documentElement.getAttribute(TEMPLATE_ATTRIBUTE) ?? "default";
-const getServerSnapshot = () => "default";
+const getSnapshot = () => document.documentElement.getAttribute(TEMPLATE_ATTRIBUTE) ?? PLATFORM_TEMPLATE;
+const getServerSnapshot = () => PLATFORM_TEMPLATE;
 
 /**
- * The UI kit template active on the document root ("default" or "modern"). Re-renders when it changes,
+ * The UI kit template active on the document root: "modern", unless the design-system page switches it.
+ * Re-renders when it changes,
  * so layout pieces can adapt without a reload.
  */
 export function usePlatformTemplate(): string {

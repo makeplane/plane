@@ -19,9 +19,11 @@ describe("hijriCalendar", () => {
   });
 
   it("reports Hijri parts for known Gregorian dates", () => {
-    // Tabular (civil) calendar: 22 August 2024 is 16 Safar 1446, and 1 Muharram 1446 is 8 July 2024.
+    // Tabular (civil) rule: 22 August 2024 is 16 Safar 1446, and 1 Muharram 1446 is 8 July 2024.
     expect(hijriCalendar.toParts(g(2024, 7, 22))).toEqual({ year: 1446, month: 2, day: 16 });
     expect(hijriCalendar.toParts(g(2024, 6, 8))).toEqual({ year: 1446, month: 1, day: 1 });
+    // Saturday 19 December 2026 is 9 Rajab 1448, as the Iranian calendars print it.
+    expect(hijriCalendar.toParts(g(2026, 11, 19))).toEqual({ year: 1448, month: 7, day: 9 });
   });
 
   it("converts Hijri parts back to the right Gregorian day, at local midnight", () => {
@@ -73,19 +75,21 @@ describe("hijriCalendar", () => {
     expect(hijriCalendar.addMonths({ year: 1446, month: 1 }, -1)).toEqual({ year: 1445, month: 12 });
   });
 
-  it("names the 12 months and 7 weekdays in Persian, Saturday first when asked", () => {
+  it("names the 12 months and 7 weekdays in Arabic, Saturday first when asked", () => {
     const months = hijriCalendar.getMonthNames("long");
     expect(months).toHaveLength(12);
     expect(months[0]).toBe("محرم");
+    expect(months[6]).toBe("رجب");
     expect(months[8]).toBe("رمضان");
-    expect(hijriCalendar.getWeekdayNames("long", 6)[0]).toBe("شنبه");
-    expect(hijriCalendar.getWeekdayNames("long", 6)[6]).toBe("جمعه");
+    expect(months[2]).toBe("ربيع الأول");
+    expect(hijriCalendar.getWeekdayNames("long", 6)[0]).toBe("السبت");
+    expect(hijriCalendar.getWeekdayNames("long", 6)[6]).toBe("الجمعة");
   });
 
-  it("formats with the Hijri year", () => {
+  it("formats with the Hijri year and Arabic-Indic digits", () => {
     const text = hijriCalendar.format(g(2024, 7, 22), { year: "numeric", month: "long", day: "numeric" });
-    expect(text).toContain("صفر");
-    expect(text).toContain("۱۴۴۶");
+    expect(text).toContain("١٦ صفر ١٤٤٦");
+    expect(hijriCalendar.format(g(2026, 11, 19), { day: "numeric" })).toBe("٩");
   });
 
   it("degrades an invalid date to NaN parts instead of throwing", () => {

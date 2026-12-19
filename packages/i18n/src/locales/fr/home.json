@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Sections de l'accueil",
       "at_a_glance": "En un coup d'œil",
-      "my_issues": "Mes tâches"
+      "my_issues": "Mes tâches",
+      "my_work": "Mon travail"
     },
     "project_report": {
       "title": "Rapports de projet",
@@ -108,6 +109,11 @@
       "trial_ends_in_days": "L'essai se termine dans {days, plural, one {# jour} other {# jours}}",
       "start_subscription": "Démarrer l'abonnement",
       "explore_business_features": "Explorer les fonctionnalités Business"
+    },
+    "greeting": {
+      "morning": "Bonjour, {name}",
+      "afternoon": "Bon après-midi, {name}",
+      "evening": "Bonsoir, {name}"
     }
   }
 }

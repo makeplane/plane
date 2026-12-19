@@ -31,6 +31,13 @@
     "epics": "Епици",
     "upgrade_plan": "Надграждане на плана",
     "plane_pro": "Projia Pro",
-    "business": "Business"
+    "business": "Business",
+    "work_spaces": "Работни пространства",
+    "teams": "Екипи",
+    "settings": "Настройки",
+    "icon_only": "Само икона",
+    "icon_with_label": "Икона с име",
+    "dock_rail": "Закачане на лентата",
+    "undock_rail": "Откачане на лентата"
   }
 }

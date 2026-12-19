@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Odhady",
+      "list_title": "Zoznam atribútov",
       "description": "Pomáhajú vám komunikovať zložitosť a pracovné zaťaženie tímu.",
       "label": "Odhady",
       "title": "Povoliť odhady pre môj projekt",

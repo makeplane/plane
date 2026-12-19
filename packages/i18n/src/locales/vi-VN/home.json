@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Mục trang chủ",
       "at_a_glance": "Tổng quan",
-      "my_issues": "Công việc của tôi"
+      "my_issues": "Công việc của tôi",
+      "my_work": "Công việc của tôi"
     },
     "project_report": {
       "title": "Báo cáo dự án",
@@ -108,6 +109,11 @@
       "trial_ends_in_days": "Bản dùng thử kết thúc sau {days} ngày",
       "start_subscription": "Bắt đầu đăng ký",
       "explore_business_features": "Khám phá tính năng Business"
+    },
+    "greeting": {
+      "morning": "Chào buổi sáng, {name}",
+      "afternoon": "Chào buổi chiều, {name}",
+      "evening": "Chào buổi tối, {name}"
     }
   }
 }

@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Perkiraan",
+      "list_title": "Daftar atribut",
       "description": "Ini membantu Anda dalam mengkomunikasikan kompleksitas dan beban kerja tim.",
       "label": "Perkiraan",
       "title": "Aktifkan perkiraan untuk proyek saya",

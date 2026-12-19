@@ -31,6 +31,13 @@
     "epics": "Epiks",
     "upgrade_plan": "Apgreyd plen",
     "plane_pro": "Pleyn Pro",
-    "business": "Biznis"
+    "business": "Biznis",
+    "work_spaces": "Çalışma Alanları",
+    "teams": "Takımlar",
+    "settings": "Ayarlar",
+    "icon_only": "Yalnızca simge",
+    "icon_with_label": "Simge ve ad",
+    "dock_rail": "Uygulama çubuğunu sabitle",
+    "undock_rail": "Uygulama çubuğunu çöz"
   }
 }

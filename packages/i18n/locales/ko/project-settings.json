@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "추정",
+      "list_title": "속성 목록",
       "description": "각 작업 항목에 필요한 노력을 추적하고 전달할 수 있는 추정 시스템을 설정하세요.",
       "label": "추정",
       "title": "프로젝트 추정 활성화",

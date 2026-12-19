@@ -31,6 +31,13 @@
     "epics": "エピック",
     "upgrade_plan": "プランをアップグレード",
     "plane_pro": "Projia Pro",
-    "business": "ビジネス"
+    "business": "ビジネス",
+    "work_spaces": "ワークスペース",
+    "teams": "チーム",
+    "settings": "設定",
+    "icon_only": "アイコンのみ",
+    "icon_with_label": "アイコンと名前",
+    "dock_rail": "アプリレールを固定",
+    "undock_rail": "アプリレールの固定を解除"
   }
 }

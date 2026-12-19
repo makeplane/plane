@@ -4,7 +4,10 @@
  * See the LICENSE file for details.
  */
 
+import { calendarClassNames } from "@makeplane/propel/elements/calendar";
 import type { CalendarAdapter } from "../types";
+
+const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
 /**
  * The accessible name of a day cell, in whichever calendar the adapter speaks.
@@ -46,10 +49,9 @@ type Props = {
 /**
  * One day in the grid.
  *
- * A plain `<button>` rather than propel's `Button`: a day cell is 42 instances of the same shape
- * whose whole appearance is per-cell state (selected / in range / today / padding month), and
- * propel's element `Button` deliberately omits `className` from its props so a consumer cannot
- * restyle it at all. The state below is exactly what those variants would encode anyway.
+ * A plain `<button>` carrying propel's own day classes (`calendarClassNames`), the ones the Gregorian
+ * calendar's days wear, so a Persian or Hijri day looks the same: round, a dot under today, accent
+ * fill when selected.
  *
  * The accessible name is built by the adapter rather than hardcoded English, which is what lets the
  * same grid speak Persian. It is the label the existing `date-picker` tests query day cells by, so
@@ -74,6 +76,14 @@ export const DayCell = ({
     // ARIA defines as selectable within a `grid`.
     <div
       role="gridcell"
+      className={classes(
+        calendarClassNames.day,
+        isInRange && !isSelected && "bg-accent-subtle-hover",
+        isSelected && calendarClassNames.selected,
+        isToday && calendarClassNames.today,
+        !isCurrentMonth && calendarClassNames.outside,
+        isDisabled && calendarClassNames.disabled
+      )}
       aria-selected={isSelected}
       data-in-month={isCurrentMonth ? "true" : "false"}
       data-in-range={isInRange ? "true" : "false"}
@@ -88,15 +98,7 @@ export const DayCell = ({
         disabled={isDisabled}
         onClick={() => onSelect(date)}
         onFocus={() => onFocus(date)}
-        className={[
-          "h-8 w-8 rounded-md text-11",
-          isCurrentMonth ? "text-primary" : "text-tertiary",
-          isInRange && "bg-accent-subtle",
-          isSelected && "bg-accent-primary text-white",
-          isToday && !isSelected && "ring-1 ring-accent-strong",
-        ]
-          .filter(Boolean)
-          .join(" ")}
+        className={calendarClassNames.day_button}
       >
         {/* Day numbers in Persian are Persian digits, so even the visible number comes from the
             adapter rather than from `date-fns`. */}

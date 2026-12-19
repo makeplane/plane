@@ -31,6 +31,13 @@
     "epics": "Epics",
     "upgrade_plan": "Plan upgraden",
     "plane_pro": "Projia Pro",
-    "business": "Business"
+    "business": "Business",
+    "work_spaces": "Arbeitsbereiche",
+    "teams": "Teams",
+    "settings": "Einstellungen",
+    "icon_only": "Nur Symbol",
+    "icon_with_label": "Symbol mit Name",
+    "dock_rail": "App-Leiste andocken",
+    "undock_rail": "App-Leiste lösen"
   }
 }

@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
 }));
 const captured = vi.hoisted(() => ({ labels: [] as string[], hrefs: {} as Record<string, string | undefined> }));
 
+vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("next/navigation", () => ({
   useParams: () => ({ workspaceSlug: "acme" }),
 }));
@@ -61,44 +62,44 @@ describe("withDockItems", () => {
 
   it("opens Teams on its dashboard for those who may see it, and on Roles for everyone else", () => {
     render(<Rail />);
-    expect(captured.hrefs.Teams).toBe("/acme/teams/roles/");
+    expect(captured.hrefs["sidebar.teams"]).toBe("/acme/teams/roles/");
 
     state.teamDashboard = true;
     render(<Rail />);
-    expect(captured.hrefs.Teams).toBe("/acme/teams/dashboard/");
+    expect(captured.hrefs["sidebar.teams"]).toBe("/acme/teams/dashboard/");
   });
 
   it("opens the company dashboard from Work Spaces for an admin whose plan includes it", () => {
     render(<Rail />);
 
-    expect(captured.hrefs["Work Spaces"]).toBe("/acme/dashboard/");
+    expect(captured.hrefs["sidebar.work_spaces"]).toBe("/acme/dashboard/");
   });
 
   it("opens the Views list from Work Spaces when the dashboard is not in the plan", () => {
     state.dashboardAllowed = false;
     render(<Rail />);
 
-    expect(captured.hrefs["Work Spaces"]).toBe("/acme/workspace-views/");
+    expect(captured.hrefs["sidebar.work_spaces"]).toBe("/acme/workspace-views/");
   });
 
   it("opens the Views list from Work Spaces for a member, even when the plan includes the dashboard", () => {
     state.role = 15;
     render(<Rail />);
 
-    expect(captured.hrefs["Work Spaces"]).toBe("/acme/workspace-views/");
+    expect(captured.hrefs["sidebar.work_spaces"]).toBe("/acme/workspace-views/");
   });
 
   it("opens the Views list until the flags load, so the link does not flash", () => {
     state.dashboardAllowed = undefined;
     render(<Rail />);
 
-    expect(captured.hrefs["Work Spaces"]).toBe("/acme/workspace-views/");
+    expect(captured.hrefs["sidebar.work_spaces"]).toBe("/acme/workspace-views/");
   });
 
   it("lists Teams above Projects in the modern rail", () => {
     render(<Rail />);
 
-    expect(captured.labels).toEqual(["Home", "Work Spaces", "Teams", "Projects"]);
+    expect(captured.labels).toEqual(["sidebar.home", "sidebar.work_spaces", "sidebar.teams", "sidebar.projects"]);
   });
 
   it("keeps the single Projects item on the other templates", () => {
@@ -106,6 +107,6 @@ describe("withDockItems", () => {
 
     render(<Rail />);
 
-    expect(captured.labels).toEqual(["Projects"]);
+    expect(captured.labels).toEqual(["sidebar.projects"]);
   });
 });
