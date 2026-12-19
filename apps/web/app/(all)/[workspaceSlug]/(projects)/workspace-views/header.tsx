@@ -28,6 +28,7 @@ import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-to
 import { DefaultWorkspaceViewQuickActions } from "@/components/workspace/views/default-view-quick-action";
 import { CreateUpdateWorkspaceViewModal } from "@/components/workspace/views/modal";
 import { WorkspaceViewQuickActions } from "@/components/workspace/views/quick-action";
+import { RefreshWorkItemsButton } from "@/components/issues/refresh-button";
 // hooks
 import { useGlobalView } from "@/hooks/store/use-global-view";
 import { useIssues } from "@/hooks/store/use-issues";
@@ -149,25 +150,34 @@ export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
         </Header.LeftItem>
 
         <Header.RightItem className="items-center">
-          {globalViewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.GLOBAL} entityId={globalViewId} />}
-          {!isLocked && (
-            <FiltersDropdown title={t("common.display")} placement="bottom-end">
-              <DisplayFiltersSelection
-                layoutDisplayFiltersOptions={currentLayoutFilters}
-                displayFilters={issueFilters?.displayFilters ?? {}}
-                handleDisplayFiltersUpdate={handleDisplayFilters}
-                displayProperties={issueFilters?.displayProperties ?? {}}
-                handleDisplayPropertiesUpdate={handleDisplayProperties}
-              />
-            </FiltersDropdown>
-          )}
-          <Button
-            variant="primary"
-            size="md"
-            stretch="auto"
-            label={t("workspace_views.add_view")}
-            onClick={() => setCreateViewModal(true)}
-          />
+          <div className="hidden md:contents">
+            {globalViewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.GLOBAL} entityId={globalViewId} />}
+          </div>
+          {/* on phones display and refresh are in the mobile header */}
+          <div className="hidden md:contents">
+            {globalViewId && <RefreshWorkItemsButton storeType={EIssuesStoreType.GLOBAL} />}
+            {!isLocked && (
+              <FiltersDropdown title={t("common.display")} placement="bottom-end">
+                <DisplayFiltersSelection
+                  layoutDisplayFiltersOptions={currentLayoutFilters}
+                  displayFilters={issueFilters?.displayFilters ?? {}}
+                  handleDisplayFiltersUpdate={handleDisplayFilters}
+                  displayProperties={issueFilters?.displayProperties ?? {}}
+                  handleDisplayPropertiesUpdate={handleDisplayProperties}
+                />
+              </FiltersDropdown>
+            )}
+          </div>
+          {/* on phones Add view is an icon button in the mobile header */}
+          <div className="hidden md:block">
+            <Button
+              variant="primary"
+              size="md"
+              stretch="auto"
+              label={t("workspace_views.add_view")}
+              onClick={() => setCreateViewModal(true)}
+            />
+          </div>
           <div className="hidden md:block">
             {viewDetails && <WorkspaceViewQuickActions workspaceSlug={workspaceSlug?.toString()} view={viewDetails} />}
             {isDefaultView && defaultViewDetails && (
