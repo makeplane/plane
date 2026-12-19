@@ -202,9 +202,10 @@ export const calculateTimeAgo = (time: string | number | Date | null, system: Ca
   // return if undefined
   if (!parsedTime) return ""; // Return empty string for invalid dates
   const resolved = resolveCalendarSystem(system);
-  if (resolved === "persian") {
-    // date-fns' `formatDistanceToNow` has no locale option that reaches `Intl`, so the Persian path
+  if (resolved !== "gregorian") {
+    // date-fns' `formatDistanceToNow` has no locale option that reaches `Intl`, so the Persian and Hijri path
     // goes through RelativeTimeFormat directly and keeps the same English default otherwise.
+    const relativeLocale = resolved === "hijri" ? "ar" : "fa";
     const seconds = Math.round((parsedTime.getTime() - Date.now()) / 1000);
     const units: Array<{ unit: Intl.RelativeTimeFormatUnit; seconds: number }> = [
       { unit: "year", seconds: 31_536_000 },
@@ -215,8 +216,8 @@ export const calculateTimeAgo = (time: string | number | Date | null, system: Ca
       { unit: "minute", seconds: 60 },
     ];
     const match = units.find((candidate) => Math.abs(seconds) >= candidate.seconds);
-    if (!match) return new Intl.RelativeTimeFormat("fa", { numeric: "auto" }).format(seconds, "second");
-    return new Intl.RelativeTimeFormat("fa", { numeric: "auto" }).format(
+    if (!match) return new Intl.RelativeTimeFormat(relativeLocale, { numeric: "auto" }).format(seconds, "second");
+    return new Intl.RelativeTimeFormat(relativeLocale, { numeric: "auto" }).format(
       Math.round(seconds / match.seconds),
       match.unit
     );
@@ -548,18 +549,18 @@ export const formatDateRange = (
   }
 
   const adapter = getCalendarAdapter(resolveCalendarSystem(system));
-  const isPersian = adapter.system === "persian";
+  const isLocalCalendar = adapter.system !== "gregorian";
 
   // If only start date is provided
   if (parsedStartDate && !parsedEndDate) {
-    return isPersian
+    return isLocalCalendar
       ? adapter.format(parsedStartDate, { year: "numeric", month: "short", day: "numeric" })
       : format(parsedStartDate, "MMM dd, yyyy");
   }
 
   // If only end date is provided
   if (!parsedStartDate && parsedEndDate) {
-    return isPersian
+    return isLocalCalendar
       ? adapter.format(parsedEndDate, { year: "numeric", month: "short", day: "numeric" })
       : format(parsedEndDate, "MMM dd, yyyy");
   }
@@ -571,7 +572,7 @@ export const formatDateRange = (
     const endYear = parsedEndDate.getFullYear();
     const endMonth = parsedEndDate.getMonth();
 
-    if (isPersian) {
+    if (isLocalCalendar) {
       // Persian months are 31 or 30 days, so the Gregorian "same month" shortcut — which relies on
       // both dates sharing a month index — is re-derived from the adapter's own parts. The
       // comparison uses `toParts` (Latin numbers), but every rendered number must come back through

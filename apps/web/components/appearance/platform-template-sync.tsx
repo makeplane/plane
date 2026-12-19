@@ -5,12 +5,12 @@
  */
 
 import { useEffect } from "react";
-import { applyPlatformTemplate, getStoredPlatformTemplate } from "@/helpers/platform-template";
+import { applyPlatformTemplate } from "@/helpers/platform-template";
 
-/** Applies the saved platform template to the document root on every load. Renders nothing. */
+/** Applies the platform template to the document root on every load. Renders nothing. */
 export function PlatformTemplateSync() {
   useEffect(() => {
-    applyPlatformTemplate(getStoredPlatformTemplate());
+    applyPlatformTemplate();
   }, []);
   return null;
 }

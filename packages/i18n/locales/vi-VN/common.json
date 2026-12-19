@@ -736,7 +736,8 @@
       "created_on_date": "Được tạo vào {date}",
       "priority": "Ưu tiên: {value}"
     },
-    "locked": "Đã khóa"
+    "locked": "Đã khóa",
+    "time_tracking": "Theo dõi thời gian"
   },
   "chart": {
     "x_axis": "Trục X",

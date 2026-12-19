@@ -34,6 +34,7 @@ export interface IPartialProject {
   module_story_enabled?: boolean;
   module_feature_enabled?: boolean;
   page_view: boolean;
+  mindmap_view: boolean;
   inbox_view: boolean;
   guest_view_all_features?: boolean;
   project_lead?: IUserLite | string | null;

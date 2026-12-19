@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Разделы главной страницы",
       "at_a_glance": "Обзор",
-      "my_issues": "Мои задачи"
+      "my_issues": "Мои задачи",
+      "my_work": "Моя работа"
     },
     "project_report": {
       "title": "Отчёты по проектам",
@@ -33,7 +34,10 @@
       "chart": {
         "status_title": "Статус модулей",
         "level_title": "Прогресс по уровням",
-        "modules_count": "Модули: {count}"
+        "modules_count": "Модули: {count}",
+        "work_item_status_title": "Статус элементов работы",
+        "work_item_priority_title": "Прогресс по приоритетам",
+        "work_items_count": "Элементы работы: {count}"
       }
     },
     "empty": {
@@ -108,6 +112,11 @@
       "trial_ends_in_days": "Пробный период заканчивается через {days, plural, one {# день} few {# дня} other {# дней}}",
       "start_subscription": "Оформить подписку",
       "explore_business_features": "Изучить функции Business"
+    },
+    "greeting": {
+      "morning": "Доброе утро, {name}",
+      "afternoon": "Добрый день, {name}",
+      "evening": "Добрый вечер, {name}"
     }
   }
 }

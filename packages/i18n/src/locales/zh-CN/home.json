@@ -3,7 +3,8 @@
     "tabs": {
       "label": "首页分区",
       "at_a_glance": "概览",
-      "my_issues": "我的工作项"
+      "my_issues": "我的工作项",
+      "my_work": "我的工作"
     },
     "project_report": {
       "title": "项目报告",
@@ -33,7 +34,10 @@
       "chart": {
         "status_title": "模块状态",
         "level_title": "按层级的进度",
-        "modules_count": "模块：{count}"
+        "modules_count": "模块：{count}",
+        "work_item_status_title": "工作项状态",
+        "work_item_priority_title": "按优先级的进度",
+        "work_items_count": "工作项：{count}"
       }
     },
     "empty": {
@@ -108,6 +112,11 @@
       "trial_ends_in_days": "试用将在{days}天后结束",
       "start_subscription": "开始订阅",
       "explore_business_features": "探索Business功能"
+    },
+    "greeting": {
+      "morning": "早上好，{name}",
+      "afternoon": "下午好，{name}",
+      "evening": "晚上好，{name}"
     }
   }
 }

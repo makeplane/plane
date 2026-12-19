@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Attributes",
+      "list_title": "Attributes list",
       "description": "Set up attribute systems to track and communicate the effort required for each work item.",
       "label": "Estimates",
       "title": "Enable attributes for my project",
@@ -364,10 +365,12 @@
       "description": "Create and customize different types of work items with unique properties"
     },
     "features": {
+      "settings": {
+        "title": "Feature Settings",
+        "short_title": "Feature Settings",
+        "description": "Turn this project's features on or off in one place."
+      },
       "cycles": {
-        "title": "Cycles",
-        "short_title": "Cycles",
-        "description": "Schedule work in flexible periods that adapt to this project's unique rhythm and pace.",
         "toggle_title": "Enable cycles",
         "toggle_description": "Plan work in focused timeframes."
       },
@@ -391,25 +394,16 @@
         }
       },
       "views": {
-        "title": "Views",
-        "short_title": "Views",
-        "description": "Save custom sorts, filters, and display options or share them with your team.",
         "toggle_title": "Enable views",
         "toggle_description": "Project members will be able to create and edit views."
       },
       "pages": {
-        "title": "Pages",
-        "short_title": "Pages",
-        "description": "Create and edit free-form content; notes, docs, anything.",
         "toggle_title": "Enable pages",
         "toggle_description": "Project members will be able to create and edit pages."
       },
       "intake": {
         "intake_responsibility": "Intake responsibility",
         "intake_sources": "Intake sources",
-        "title": "Intake",
-        "short_title": "Intake",
-        "description": "Let non-members share bugs, feedback, and suggestions; without disrupting your workflow.",
         "toggle_title": "Enable intake",
         "toggle_description": "Let project members create in app intake requests.",
         "toggle_tooltip_on": "Ask your Project Admin to turn this on.",
@@ -463,12 +457,50 @@
           }
         }
       },
+      "mindmap": {
+        "toggle_title": "Enable mindmap",
+        "toggle_description": "Project members will be able to create and edit mindmaps."
+      },
       "time_tracking": {
         "title": "Time tracking",
         "short_title": "Time tracking",
         "description": "Log time spent on work items and projects.",
         "toggle_title": "Enable time tracking",
-        "toggle_description": "Project members will be able to log time worked."
+        "toggle_description": "Project members will be able to log time worked.",
+        "page": {
+          "heading_title": "Time tracking",
+          "heading_description": "Configure time logging, the live task timer and break reminders for this project's members.",
+          "loading": "Loading settings...",
+          "toast_error": "Error",
+          "toast_success": "Success",
+          "load_failed": "Could not load the time tracking settings",
+          "saved": "Settings saved successfully.",
+          "save_failed": "Could not save the settings",
+          "enable_title": "Enable time tracking in this project",
+          "enable_description": "When on, the time widget, the live timer and time logging are available on all work items of this project.",
+          "breaks_title": "Announce break times (focus and rest periods)",
+          "breaks_description": "Notify the user in the floating widget after a set period of continuous work.",
+          "breaks_aria": "Announce break times",
+          "focus_label": "Focus duration (minutes)",
+          "focus_example": "Example: every 15 or 25 minutes of continuous focus",
+          "break_label": "Break duration (minutes)",
+          "break_example": "Example: a short 5 minute break",
+          "permission_title": "Who can log time on work items",
+          "permission_description": "Choose who may start the timer and log time on this project's work items.",
+          "permission_aria": "Time logging access",
+          "permission_all": "All members of this project can log time",
+          "permission_assignee": "Only the assignees of the work item",
+          "permission_custom": "Selected members plus the assignees (custom selection)",
+          "view_title": "Default way to show the time report on work items",
+          "view_description": "How should logged time appear when users open a work item? (users can change it on the work item)",
+          "view_aria": "Default report view",
+          "view_by_date_title": "Grouped by date",
+          "view_by_date_description": "Logs grouped per day with that day's total time",
+          "view_by_user_title": "Grouped by person",
+          "view_by_user_description": "Each team member's share of the time spent on the work item",
+          "view_timeline_title": "Timeline",
+          "view_timeline_description": "All sessions in order with start, end and note"
+        }
       },
       "milestones": {
         "title": "Milestones",

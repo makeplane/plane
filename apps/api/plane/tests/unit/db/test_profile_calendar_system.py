@@ -51,6 +51,12 @@ class TestProfileCalendarSystem:
         serializer.save()
         assert Profile.objects.get(user=profile.user).calendar_system == "persian"
 
+    def test_round_trips_hijri_through_the_serializer(self, profile):
+        serializer = ProfileSerializer(profile, data={"calendar_system": "hijri"}, partial=True)
+        assert serializer.is_valid(), serializer.errors
+        serializer.save()
+        assert Profile.objects.get(user=profile.user).calendar_system == "hijri"
+
     def test_rejects_an_unknown_system(self, profile):
         serializer = ProfileSerializer(profile, data={"calendar_system": "mayan"}, partial=True)
         assert not serializer.is_valid()

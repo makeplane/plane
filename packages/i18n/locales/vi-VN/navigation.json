@@ -31,6 +31,13 @@
     "epics": "Epics",
     "upgrade_plan": "Nâng cấp gói",
     "plane_pro": "Projia Pro",
-    "business": "Doanh nghiệp"
+    "business": "Doanh nghiệp",
+    "work_spaces": "Không gian làm việc",
+    "teams": "Nhóm",
+    "settings": "Cài đặt",
+    "icon_only": "Chỉ biểu tượng",
+    "icon_with_label": "Biểu tượng kèm tên",
+    "dock_rail": "Ghim thanh ứng dụng",
+    "undock_rail": "Bỏ ghim thanh ứng dụng"
   }
 }

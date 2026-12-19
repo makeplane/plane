@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Estimaciones",
+      "list_title": "Lista de atributos",
       "description": "Te ayudan a comunicar la complejidad y la carga de trabajo del equipo.",
       "label": "Estimaciones",
       "title": "Activar estimaciones para mi proyecto",
@@ -365,9 +366,6 @@
     },
     "features": {
       "cycles": {
-        "title": "Ciclos",
-        "short_title": "Ciclos",
-        "description": "Programa el trabajo en períodos flexibles que se adaptan al ritmo y al tempo únicos de este proyecto.",
         "toggle_title": "Habilitar ciclos",
         "toggle_description": "Planifica el trabajo en períodos de tiempo enfocados."
       },
@@ -391,25 +389,16 @@
         }
       },
       "views": {
-        "title": "Vistas",
-        "short_title": "Vistas",
-        "description": "Guarda ordenaciones, filtros y opciones de visualización personalizadas o compártelos con tu equipo.",
         "toggle_title": "Habilitar vistas",
         "toggle_description": "Los miembros del proyecto podrán crear y editar vistas."
       },
       "pages": {
-        "title": "Páginas",
-        "short_title": "Páginas",
-        "description": "Crea y edita contenido libre: notas, documentos, cualquier cosa.",
         "toggle_title": "Habilitar páginas",
         "toggle_description": "Los miembros del proyecto podrán crear y editar páginas."
       },
       "intake": {
         "intake_responsibility": "Responsabilidad de ingreso",
         "intake_sources": "Fuentes de ingreso",
-        "title": "Recepción",
-        "short_title": "Recepción",
-        "description": "Permite que los no miembros compartan errores, comentarios y sugerencias; sin interrumpir tu flujo de trabajo.",
         "toggle_title": "Habilitar recepción",
         "toggle_description": "Permitir a los miembros del proyecto crear solicitudes de recepción en la aplicación.",
         "toggle_tooltip_on": "Pide a tu administrador del proyecto que active esto.",
@@ -462,6 +451,10 @@
             }
           }
         }
+      },
+      "mindmap": {
+        "toggle_title": "Activar mapa mental",
+        "toggle_description": "Los miembros del proyecto podrán crear y editar mapas mentales."
       },
       "time_tracking": {
         "title": "Seguimiento de tiempo",

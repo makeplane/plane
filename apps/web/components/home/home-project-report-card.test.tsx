@@ -17,6 +17,11 @@ const report = vi.hoisted(() => {
     project: figures,
     module_status: { backlog: 1 },
     modules: [{ ...figures, id: "m1", name: "Checkout", level: "epic", status: "backlog", parent_id: null }],
+    work_item_status: { backlog: 0, unstarted: 1, started: 0, completed: 1, cancelled: 0 } as Record<string, number>,
+    work_item_priority: [
+      { priority: "urgent", work_items: 2, done_work_items: 1, progress: 50 },
+      { priority: "high", work_items: 0, done_work_items: 0, progress: 0 },
+    ] as { priority: string; work_items: number; done_work_items: number; progress: number }[],
   };
 });
 
@@ -43,19 +48,60 @@ describe("HomeProjectReportCard", () => {
   it("names the project and shows its summary widgets by default", async () => {
     renderCard();
 
-    expect(await screen.findByText("Checkout")).toBeTruthy();
+    expect(await screen.findByText("home.project_report.widgets.progress")).toBeTruthy();
     expect(screen.getByText("Apollo")).toBeTruthy();
-    expect(screen.getByText("home.project_report.widgets.progress")).toBeTruthy();
+  });
+
+  it("leaves the list of modules by level out of the Home page, where the charts are enough", async () => {
+    renderCard();
+
+    expect(await screen.findByText("home.project_report.chart.level_title")).toBeTruthy();
+    expect(screen.queryByText("home.project_report.modules_by_level")).toBeNull();
+    expect(screen.queryByText("Checkout")).toBeNull();
   });
 
   it("leaves the project name and summary widgets to the page when embedded", async () => {
     renderCard("embedded");
 
     expect(await screen.findByText("Checkout")).toBeTruthy();
+    expect(screen.getByText("home.project_report.modules_by_level")).toBeTruthy();
     expect(screen.queryByText("Apollo")).toBeNull();
     expect(screen.queryByText("home.project_report.widgets.progress")).toBeNull();
     expect(screen.getByText("home.project_report.attribute")).toBeTruthy();
     expect(screen.getByText("home.project_report.chart.status_title")).toBeTruthy();
+  });
+
+  it("charts the work items by state group and by priority, like the modules", async () => {
+    renderCard();
+
+    expect(await screen.findByText("home.project_report.chart.work_item_status_title")).toBeTruthy();
+    expect(screen.getByText("workspace_projects.state.completed")).toBeTruthy();
+    expect(screen.getByText("home.project_report.chart.work_item_priority_title")).toBeTruthy();
+    expect(screen.getByText("urgent")).toBeTruthy();
+    expect(screen.getByText("high")).toBeTruthy();
+  });
+
+  it("charts the work items on the project page too", async () => {
+    renderCard("embedded");
+
+    expect(await screen.findByText("home.project_report.chart.work_item_status_title")).toBeTruthy();
+    expect(screen.getByText("home.project_report.chart.work_item_priority_title")).toBeTruthy();
+  });
+
+  it("still shows the module charts when the server sends no work item figures", async () => {
+    const figures = report as Record<string, unknown>;
+    const { work_item_status, work_item_priority } = report;
+    figures.work_item_status = undefined;
+    figures.work_item_priority = undefined;
+    try {
+      renderCard();
+
+      expect(await screen.findByText("home.project_report.chart.status_title")).toBeTruthy();
+      expect(screen.queryByText("home.project_report.chart.work_item_status_title")).toBeNull();
+    } finally {
+      figures.work_item_status = work_item_status;
+      figures.work_item_priority = work_item_priority;
+    }
   });
 
   it("names the currency of a cost attribute beside its value", async () => {

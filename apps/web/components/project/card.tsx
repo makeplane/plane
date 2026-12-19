@@ -52,6 +52,8 @@ import { CoverImage } from "@/components/common/cover-image";
 import { DeleteProjectModal } from "./delete-project-modal";
 import { JoinProjectModal } from "./join-project-modal";
 import { ArchiveRestoreProjectModal } from "./archive-restore-modal";
+import { ProjectCardStats } from "./card-stats";
+import { useProjectStats } from "./use-project-stats";
 import { ProjectCurrencyDialog } from "./currency/dialog";
 
 type Props = {
@@ -92,6 +94,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   // hooks
   const { isMobile } = usePlatformOS();
   // derived values
+  const { isLoaded: areStatsLoaded, getStats } = useProjectStats(workspaceSlug?.toString());
   const projectMembers = (project.members ?? []).flatMap((memberId) => {
     const member = getUserDetails(memberId);
     return member ? [member] : [];
@@ -361,6 +364,12 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
                 </div>
               )}
             </div>
+            {/* the main numbers of the project */}
+            <ProjectCardStats
+              stats={areStatsLoaded ? getStats(project.id) : undefined}
+              showModules={!!project.module_view}
+              showCycles={!!project.cycle_view}
+            />
           </div>
           {/* footer */}
           <div className="flex items-center justify-between gap-2 border-t border-subtle p-3">

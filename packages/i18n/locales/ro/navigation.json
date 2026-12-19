@@ -31,6 +31,13 @@
     "epics": "Epice",
     "upgrade_plan": "Actualizare plan",
     "plane_pro": "Projia Pro",
-    "business": "Business"
+    "business": "Business",
+    "work_spaces": "Spații de lucru",
+    "teams": "Echipe",
+    "settings": "Setări",
+    "icon_only": "Doar pictogramă",
+    "icon_with_label": "Pictogramă cu nume",
+    "dock_rail": "Fixează bara de aplicații",
+    "undock_rail": "Detașează bara de aplicații"
   }
 }

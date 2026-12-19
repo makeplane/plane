@@ -16,13 +16,16 @@ import { useSticky } from "@/hooks/use-stickies";
 // components
 import { ContentOverflowWrapper } from "../../core/content-overflow-HOC";
 import { StickiesLayout } from "./stickies-list";
+import { StickiesTiles } from "./stickies-tiles";
 
 type StickiesTruncatedProps = {
   handleClose?: () => void;
+  /** `tiles`: small squares, as on the Home page. `masonry`: the full, editable notes. */
+  layout?: "masonry" | "tiles";
 };
 
 export const StickiesTruncated = observer(function StickiesTruncated(props: StickiesTruncatedProps) {
-  const { handleClose = () => {} } = props;
+  const { handleClose = () => {}, layout = "masonry" } = props;
   // navigation
   const { workspaceSlug } = useParams();
   // store hooks
@@ -52,7 +55,11 @@ export const StickiesTruncated = observer(function StickiesTruncated(props: Stic
         </Link>
       }
     >
-      <StickiesLayout workspaceSlug={workspaceSlug?.toString()} />
+      {layout === "tiles" ? (
+        <StickiesTiles workspaceSlug={workspaceSlug?.toString() ?? ""} />
+      ) : (
+        <StickiesLayout workspaceSlug={workspaceSlug?.toString()} />
+      )}
     </ContentOverflowWrapper>
   );
 });

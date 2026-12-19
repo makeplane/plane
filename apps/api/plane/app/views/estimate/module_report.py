@@ -22,7 +22,7 @@ from plane.db.models.estimate import EstimateType
 from plane.utils.estimate_rollup import SUMMED_TYPES
 from plane.utils.logged_time import logged_time_amounts_by_issue
 from plane.utils.member_rates import auto_cost_spend, can_see_auto_cost
-from plane.utils.module_report import build_module_report
+from plane.utils.module_report import build_module_report, build_work_item_report
 from plane.utils.project_dashboard import visible_work_items
 
 
@@ -101,7 +101,7 @@ class ProjectModuleReportEndpoint(BaseAPIView):
         )
 
         issues = visible_work_items(project, request.user)
-        visible = list(issues.values("id", "state__group"))
+        visible = list(issues.values("id", "state__group", "priority"))
         visible_ids = {row["id"] for row in visible}
         done_ids = {str(row["id"]) for row in visible if row["state__group"] == "completed"}
         # a parent is found from all the project's work items, as the spend endpoint does
@@ -159,6 +159,7 @@ class ProjectModuleReportEndpoint(BaseAPIView):
                 ],
                 "value_available": values is not None,
                 **report,
+                **build_work_item_report((row["state__group"], row["priority"]) for row in visible),
             },
             status=status.HTTP_200_OK,
         )

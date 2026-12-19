@@ -8,7 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
-import { ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { PROJECT_ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { ChevronDownOutline, DeleteOutline, LinkOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -22,7 +22,10 @@ import { Select, SelectDropdownPlacementContext } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
 import { copyTextToClipboard } from "@plane/utils";
 // components
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { PROJECT_MANAGER_ROLE_FLAG_CODE } from "@/components/project/project-manager-access.helpers";
 import { ConfirmWorkspaceMemberRemove } from "@/components/workspace/confirm-workspace-member-remove";
+import { fromRoleChoice, toRoleChoice, workspaceRoleChoices } from "@/components/workspace/role-choice";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUserPermissions } from "@/hooks/store/user";
@@ -63,13 +66,10 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     EUserPermissionsLevel.WORKSPACE
   );
+  const { allowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), PROJECT_MANAGER_ROLE_FLAG_CODE);
+  const isManagerEnabled = allowed === true;
   // non-admins can only assign roles up to their own
-  const roleOptions: TRoleOption[] = Object.entries(ROLE)
-    .map(([key, label]) => ({ key: parseInt(key, 10), label }))
-    .filter(
-      (role) =>
-        !(currentWorkspaceRole && Number(currentWorkspaceRole) !== 20 && Number(currentWorkspaceRole) < role.key)
-    );
+  const roleOptions: TRoleOption[] = workspaceRoleChoices(currentWorkspaceRole, isManagerEnabled);
 
   const handleRemoveInvitation = async () => {
     try {
@@ -153,21 +153,21 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
           <Badge variant="warning" size="sm" label={t("common.pending")} />
           <SelectDropdownPlacementContext.Provider value={ROLE_DROPDOWN_PLACEMENT}>
             <Select<TRoleOption>
-              value={roleOptions.find((role) => role.key === invitationDetails.role) ?? null}
+              value={roleOptions.find((role) => role.key === toRoleChoice(invitationDetails, isManagerEnabled)) ?? null}
               onChange={(val) => {
                 const value = Number(val) as EUserPermissions;
                 if (!workspaceSlug || !value) return;
 
-                updateMemberInvitation(workspaceSlug.toString(), invitationDetails.id, {
-                  role: value,
-                }).catch((err: unknown) => {
-                  const error = err as { error?: string };
-                  setToast({
-                    type: "error",
-                    title: "Error!",
-                    message: error?.error || "An error occurred while updating member role. Please try again.",
-                  });
-                });
+                updateMemberInvitation(workspaceSlug.toString(), invitationDetails.id, fromRoleChoice(value)).catch(
+                  (err: unknown) => {
+                    const error = err as { error?: string };
+                    setToast({
+                      type: "error",
+                      title: "Error!",
+                      message: error?.error || "An error occurred while updating member role. Please try again.",
+                    });
+                  }
+                );
               }}
               getValues={() => roleOptions}
               getOptionValue={(role) => String(role.key)}
@@ -180,7 +180,9 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
                 variant="pill-sm"
                 appendIcon={hasRoleChangeAccess ? <ChevronDownOutline /> : undefined}
               >
-                <span className="min-w-0 truncate">{ROLE[invitationDetails.role]}</span>
+                <span className="min-w-0 truncate">
+                  {PROJECT_ROLE[toRoleChoice(invitationDetails, isManagerEnabled)]}
+                </span>
               </Select.Trigger>
             </Select>
           </SelectDropdownPlacementContext.Provider>

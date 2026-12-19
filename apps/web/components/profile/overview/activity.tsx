@@ -5,7 +5,6 @@
  */
 
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
 import useSWR from "swr";
 // ui
 import { useTranslation } from "@plane/i18n";
@@ -22,12 +21,13 @@ import { USER_PROFILE_ACTIVITY } from "@plane/constants";
 // hooks
 import { useUser, useUserProfile } from "@/hooks/store/user";
 // services
+import { useProfileUser } from "../profile-user-context";
 import { UserService } from "@/services/user.service";
 
 const userService = new UserService();
 
 export const ProfileActivity = observer(function ProfileActivity() {
-  const { workspaceSlug, userId } = useParams();
+  const { workspaceSlug, userId } = useProfileUser();
   // store hooks
   const { data: currentUser } = useUser();
   const { calendarSystem } = useUserProfile();

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Projia">
+  <defs>
+    <linearGradient id="bg" x1="4" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00a7ff" />
+      <stop offset=".45" stop-color="#2456ff" />
+      <stop offset="1" stop-color="#6a1ffe" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)" />
+  <g transform="translate(9 12) scale(0.078)" fill="#ffffff">
+    <path d="M110 0h285a195 195 0 0 1 0 390H270V220h140a35 35 0 0 1 0-70H0v-40A110 110 0 0 1 110 0Z" />
+    <path d="M55 220h155v270a45 45 0 0 1-45 45h-35A130 130 0 0 1 0 405v-130a55 55 0 0 1 55-55Z" />
+  </g>
+</svg>

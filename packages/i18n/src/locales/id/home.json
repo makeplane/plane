@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Bagian beranda",
       "at_a_glance": "Sekilas",
-      "my_issues": "Item saya"
+      "my_issues": "Item saya",
+      "my_work": "Pekerjaan saya"
     },
     "project_report": {
       "title": "Laporan proyek",
@@ -33,7 +34,10 @@
       "chart": {
         "status_title": "Status modul",
         "level_title": "Progres menurut level",
-        "modules_count": "Modul: {count}"
+        "modules_count": "Modul: {count}",
+        "work_item_status_title": "Status item kerja",
+        "work_item_priority_title": "Progres menurut prioritas",
+        "work_items_count": "Item kerja: {count}"
       }
     },
     "empty": {
@@ -108,6 +112,11 @@
       "trial_ends_in_days": "Uji coba berakhir dalam {days} hari",
       "start_subscription": "Mulai berlangganan",
       "explore_business_features": "Jelajahi fitur Business"
+    },
+    "greeting": {
+      "morning": "Selamat pagi, {name}",
+      "afternoon": "Selamat siang, {name}",
+      "evening": "Selamat malam, {name}"
     }
   }
 }

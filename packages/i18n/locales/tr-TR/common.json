@@ -736,7 +736,8 @@
       "created_on_date": "Oluşturulma tarihi: {date}",
       "priority": "Öncelik: {value}"
     },
-    "locked": "Kilitli"
+    "locked": "Kilitli",
+    "time_tracking": "Zaman Takibi"
   },
   "chart": {
     "x_axis": "X ekseni",

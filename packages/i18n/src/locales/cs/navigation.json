@@ -31,6 +31,13 @@
     "epics": "Epiky",
     "upgrade_plan": "Plán upgradu",
     "plane_pro": "Projia Pro",
-    "business": "Byznys"
+    "business": "Byznys",
+    "work_spaces": "Pracovní prostory",
+    "teams": "Týmy",
+    "settings": "Nastavení",
+    "icon_only": "Jen ikona",
+    "icon_with_label": "Ikona s názvem",
+    "dock_rail": "Ukotvit lištu aplikací",
+    "undock_rail": "Uvolnit lištu aplikací"
   }
 }

@@ -8,6 +8,7 @@ import { isEmpty } from "lodash-es";
 import { observer } from "mobx-react";
 // plane helpers
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 // components
 import { SidebarWrapper } from "@/components/sidebar/sidebar-wrapper";
 import { SidebarFavoritesMenu } from "@/components/workspace/sidebar/favorites/favorites-menu";
@@ -23,6 +24,7 @@ import { useWorkspacePaths } from "@/hooks/use-workspace-paths";
 
 export const AppSidebar = observer(function AppSidebar() {
   // store hooks
+  const { t } = useTranslation();
   const { allowPermissions } = useUserPermissions();
   const { groupedFavorites } = useFavorite();
   const template = usePlatformTemplate();
@@ -43,10 +45,16 @@ export const AppSidebar = observer(function AppSidebar() {
   const isHomeHub = isHubbed && !isProjectsHubPath && !isWorkSpacesHubPath && !isTeamsHubPath;
   const showHome = !isHubbed || isHomeHub;
   const showProjects = !isHubbed || isProjectsHubPath;
-  const title = isWorkSpacesHub ? "Work Spaces" : isTeamsHub ? "Teams" : isHomeHub ? "Home" : "Projects";
+  const title = isWorkSpacesHub
+    ? t("sidebar.work_spaces")
+    : isTeamsHub
+      ? t("sidebar.teams")
+      : isHomeHub
+        ? t("sidebar.home")
+        : t("sidebar.projects");
 
   return (
-    <SidebarWrapper title={title} quickActions={<SidebarQuickActions />}>
+    <SidebarWrapper title={title} showCustomizeNavigation={!isTeamsHub} quickActions={<SidebarQuickActions />}>
       {/* Home hub: static links. Every other template also shows the Workspace group here. */}
       {showHome && <SidebarMenuItems showWorkspace={!isHubbed} />}
       {/* Work Spaces hub: the Workspace group (Projects, Views, Analytics, Archives) */}

@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { HOME_TABS_FLAG_CODE, isFeatureFlagAllowed } from "./home-tabs-access";
+import { HOME_TABS_FLAG_CODE, hasYourWorkMenuItem, isFeatureFlagAllowed } from "./home-tabs-access";
 
 const row = (overrides: { has_access: boolean; is_enabled: boolean }) => ({
   code: HOME_TABS_FLAG_CODE,
@@ -32,5 +32,16 @@ describe("isFeatureFlagAllowed for the Home tabs flag", () => {
   it("ignores rows for other flags", () => {
     const other = { code: "analytic", has_access: false, is_enabled: false };
     expect(isFeatureFlagAllowed([other], HOME_TABS_FLAG_CODE)).toBe(true);
+  });
+});
+
+describe("the Your work menu item", () => {
+  it("is gone while the Home tabs hold its content, and while that is not known yet", () => {
+    expect(hasYourWorkMenuItem(true)).toBe(false);
+    expect(hasYourWorkMenuItem(undefined)).toBe(false);
+  });
+
+  it("stays when the workspace has no Home tabs, so its content is not lost", () => {
+    expect(hasYourWorkMenuItem(false)).toBe(true);
   });
 });

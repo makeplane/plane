@@ -736,7 +736,8 @@
       "created_on_date": "생성일: {date}",
       "priority": "우선순위: {value}"
     },
-    "locked": "잠김"
+    "locked": "잠김",
+    "time_tracking": "시간 추적"
   },
   "chart": {
     "x_axis": "X축",

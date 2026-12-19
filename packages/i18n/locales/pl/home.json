@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Sekcje strony głównej",
       "at_a_glance": "Przegląd",
-      "my_issues": "Moje zadania"
+      "my_issues": "Moje zadania",
+      "my_work": "Moja praca"
     },
     "project_report": {
       "title": "Raporty projektów",
@@ -33,7 +34,10 @@
       "chart": {
         "status_title": "Status modułów",
         "level_title": "Postęp wg poziomu",
-        "modules_count": "Moduły: {count}"
+        "modules_count": "Moduły: {count}",
+        "work_item_status_title": "Status elementów pracy",
+        "work_item_priority_title": "Postęp wg priorytetu",
+        "work_items_count": "Elementy pracy: {count}"
       }
     },
     "empty": {
@@ -108,6 +112,11 @@
       "trial_ends_in_days": "Okres próbny kończy się za {days, plural, one {# dzień} few {# dni} other {# dni}}",
       "start_subscription": "Rozpocznij subskrypcję",
       "explore_business_features": "Poznaj funkcje Business"
+    },
+    "greeting": {
+      "morning": "Dzień dobry, {name}",
+      "afternoon": "Dzień dobry, {name}",
+      "evening": "Dobry wieczór, {name}"
     }
   }
 }

@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Inschattingen",
+      "list_title": "Attributenlijst",
       "description": "Stel inschattingssystemen in om de benodigde inspanning voor elk werkitem te volgen en te communiceren.",
       "label": "Inschattingen",
       "title": "Inschattingen inschakelen voor mijn project",
@@ -365,9 +366,6 @@
     },
     "features": {
       "cycles": {
-        "title": "Cycli",
-        "short_title": "Cycli",
-        "description": "Plan werk in flexibele periodes die zich aanpassen aan het unieke ritme en tempo van dit project.",
         "toggle_title": "Cycli inschakelen",
         "toggle_description": "Plan werk in gerichte tijdvakken."
       },
@@ -391,25 +389,16 @@
         }
       },
       "views": {
-        "title": "Weergaven",
-        "short_title": "Weergaven",
-        "description": "Sla eigen sorteringen, filters en weergaveopties op of deel ze met je team.",
         "toggle_title": "Weergaven inschakelen",
         "toggle_description": "Projectleden kunnen weergaven aanmaken en bewerken."
       },
       "pages": {
-        "title": "Pagina's",
-        "short_title": "Pagina's",
-        "description": "Maak en bewerk vrije inhoud; notities, documenten, van alles.",
         "toggle_title": "Pagina's inschakelen",
         "toggle_description": "Projectleden kunnen pagina's aanmaken en bewerken."
       },
       "intake": {
         "intake_responsibility": "Intakeverantwoordelijkheid",
         "intake_sources": "Intakebronnen",
-        "title": "Intake",
-        "short_title": "Intake",
-        "description": "Laat niet-leden bugs, feedback en suggesties delen zonder je workflow te verstoren.",
         "toggle_title": "Intake inschakelen",
         "toggle_description": "Laat projectleden in-app intakeverzoeken aanmaken.",
         "toggle_tooltip_on": "Vraag je projectbeheerder om dit aan te zetten.",
@@ -462,6 +451,10 @@
             }
           }
         }
+      },
+      "mindmap": {
+        "toggle_title": "Mindmap inschakelen",
+        "toggle_description": "Projectleden kunnen mindmaps maken en bewerken."
       },
       "time_tracking": {
         "title": "Tijdregistratie",

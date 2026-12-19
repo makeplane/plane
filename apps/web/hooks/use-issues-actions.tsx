@@ -5,6 +5,8 @@
  */
 
 /* eslint-disable react-hooks/exhaustive-deps */
+// the callbacks name their arguments after the route params they stand in for
+/* oxlint-disable no-shadow */
 import { useCallback, useMemo } from "react";
 // types
 import { useParams } from "next/navigation";
@@ -22,6 +24,7 @@ import type {
 } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
 import { useIssues } from "./store/use-issues";
+import { useRouterParams } from "./store/use-router-params";
 
 export interface IssueActions {
   fetchIssues: (
@@ -451,7 +454,9 @@ const useProfileIssueActions = () => {
   // router
   const { workspaceSlug: routerWorkspaceSlug, userId: routerUserId } = useParams();
   const workspaceSlug = routerWorkspaceSlug?.toString();
-  const userId = routerUserId?.toString();
+  // the Home My work tab shows a profile view on a page whose route has no user: the router store holds it
+  const { userId: embeddedUserId } = useRouterParams();
+  const userId = (routerUserId ?? embeddedUserId)?.toString();
   // store hooks
   const { issues, issuesFilter } = useIssues(EIssuesStoreType.PROFILE);
 

@@ -26,6 +26,14 @@ export type TModuleReportRow = TProgressFigures & {
   parent_id: string | null;
 };
 
+/** Progress of the work items of one priority, by count. */
+export type TWorkItemPriorityRow = {
+  priority: string;
+  work_items: number;
+  done_work_items: number;
+  progress: number;
+};
+
 export type TProjectAttribute = {
   id: string;
   name: string;
@@ -42,6 +50,9 @@ export type TModuleReport = {
   project: TProgressFigures;
   module_status: Record<string, number>;
   modules: TModuleReportRow[];
+  /** Work items by state group, and progress by priority. A server that predates them sends neither. */
+  work_item_status?: Record<string, number>;
+  work_item_priority?: TWorkItemPriorityRow[];
 };
 
 /** Reads the Home project report. */

@@ -5,7 +5,7 @@
  */
 
 import type { KeyboardEvent } from "react";
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import { addDays } from "date-fns";
 import type { CalendarAdapter, CalendarMonthParts } from "../types";
 
@@ -17,9 +17,6 @@ const ARROW_KEYS: Record<string, number> = {
   ArrowDown: 7,
 };
 
-/** Years offered in the jump dropdown, centred on the visible year. */
-const YEAR_WINDOW_RADIUS = 10;
-
 type Args = {
   adapter: CalendarAdapter;
   month: CalendarMonthParts;
@@ -29,6 +26,8 @@ type Args = {
   onFocusedChange: (date: Date) => void;
   /** 0 = Sunday … 6 = Saturday, the same numbering the adapter's grid takes. */
   weekStartsOn: number;
+  /** The grid reads right to left, so the left arrow reaches the *next* cell. */
+  isRtl?: boolean;
 };
 
 /**
@@ -47,6 +46,7 @@ export const useCalendarNavigation = ({
   focused,
   onFocusedChange,
   weekStartsOn,
+  isRtl = false,
 }: Args) => {
   /** Steps the visible month, always relative to the month the parent last handed down. */
   const step = useCallback(
@@ -78,7 +78,8 @@ export const useCalendarNavigation = ({
   const handleKeyDown = useCallback(
     (event: KeyboardEvent): boolean => {
       if (event.key in ARROW_KEYS) {
-        moveFocus(ARROW_KEYS[event.key]);
+        const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
+        moveFocus(horizontal && isRtl ? -ARROW_KEYS[event.key] : ARROW_KEYS[event.key]);
         return true;
       }
       if (event.key === "PageDown") {
@@ -99,13 +100,8 @@ export const useCalendarNavigation = ({
       }
       return false;
     },
-    [focused, moveFocus, offsetIntoWeek, step]
+    [focused, isRtl, moveFocus, offsetIntoWeek, step]
   );
 
-  const years = useMemo(
-    () => Array.from({ length: YEAR_WINDOW_RADIUS * 2 + 1 }, (_, index) => month.year - YEAR_WINDOW_RADIUS + index),
-    [month.year]
-  );
-
-  return { step, moveFocus, handleKeyDown, years };
+  return { step, moveFocus, handleKeyDown };
 };

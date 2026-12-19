@@ -20,10 +20,11 @@ import {
   groupModulesByLevel,
   moduleStatusKey,
   progressTone,
+  STATE_GROUP_CHART_COLORS,
   TONE_CLASSES,
 } from "./home-project-report.helpers";
 import type { TProgressTone } from "./home-project-report.helpers";
-import { LevelChart, StatWidget, StatusDonut, ToneBar } from "./home-project-report-charts";
+import { LevelChart, PriorityChart, StatWidget, StatusDonut, ToneBar } from "./home-project-report-charts";
 import type { TModuleReportRow, TProgressFigures, TProjectAttribute } from "./home-project-report.service";
 import { HomeProjectReportService } from "./home-project-report.service";
 
@@ -204,39 +205,67 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
             </div>
           </section>
 
-          <section className="flex flex-col gap-3">
-            <div className="text-body-xs-semibold text-secondary">{t("home.project_report.modules_by_level")}</div>
-            {MODULE_LEVELS.map((level) => (
-              <div key={level} className="flex flex-col gap-2">
-                <div className="text-body-xs-semibold text-primary">
-                  {t(`home.project_report.level.${level}`)} ({groups[level].length})
+          {report.work_item_status && report.work_item_priority && (
+            <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="flex flex-col gap-3 rounded-md border border-subtle p-3">
+                <div className="text-body-xs-semibold text-secondary">
+                  {t("home.project_report.chart.work_item_status_title")}
                 </div>
-                {groups[level].length === 0 ? (
-                  <div className="text-body-xs-regular text-tertiary">{t("home.project_report.no_modules")}</div>
-                ) : (
-                  groups[level].map((module: TModuleReportRow) => (
-                    <div key={module.id} className="flex flex-col gap-1 rounded-md px-2 py-1.5 hover:bg-layer-1-hover">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="truncate text-body-xs-regular text-primary">{module.name}</span>
-                        <span className="flex shrink-0 items-center gap-2 text-body-xs-regular">
-                          <span className="text-tertiary">
-                            {t(`project_modules.status.${moduleStatusKey(module.status)}`)}
-                          </span>
-                          <span
-                            className={`rounded px-1.5 py-0.5 ${TONE_CLASSES[moduleTone(module)].soft} ${TONE_CLASSES[moduleTone(module)].text}`}
-                          >
-                            {module.progress}%
-                          </span>
-                        </span>
-                      </div>
-                      <ToneBar percent={module.progress} tone={moduleTone(module)} />
-                      <FiguresLine figures={module} valueAvailable={valueAvailable} attribute={selectedAttribute} />
-                    </div>
-                  ))
-                )}
+                <StatusDonut
+                  counts={report.work_item_status}
+                  colors={STATE_GROUP_CHART_COLORS}
+                  labelKey={(group) => `workspace_projects.state.${group}`}
+                  titleKey="home.project_report.chart.work_item_status_title"
+                />
               </div>
-            ))}
-          </section>
+              <div className="flex flex-col gap-3 rounded-md border border-subtle p-3">
+                <div className="text-body-xs-semibold text-secondary">
+                  {t("home.project_report.chart.work_item_priority_title")}
+                </div>
+                <PriorityChart rows={report.work_item_priority} />
+              </div>
+            </section>
+          )}
+
+          {/* the Home page keeps to the charts; the project page lists the modules */}
+          {isEmbedded && (
+            <section className="flex flex-col gap-3">
+              <div className="text-body-xs-semibold text-secondary">{t("home.project_report.modules_by_level")}</div>
+              {MODULE_LEVELS.map((level) => (
+                <div key={level} className="flex flex-col gap-2">
+                  <div className="text-body-xs-semibold text-primary">
+                    {t(`home.project_report.level.${level}`)} ({groups[level].length})
+                  </div>
+                  {groups[level].length === 0 ? (
+                    <div className="text-body-xs-regular text-tertiary">{t("home.project_report.no_modules")}</div>
+                  ) : (
+                    groups[level].map((module: TModuleReportRow) => (
+                      <div
+                        key={module.id}
+                        className="flex flex-col gap-1 rounded-md px-2 py-1.5 hover:bg-layer-1-hover"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="truncate text-body-xs-regular text-primary">{module.name}</span>
+                          <span className="flex shrink-0 items-center gap-2 text-body-xs-regular">
+                            <span className="text-tertiary">
+                              {t(`project_modules.status.${moduleStatusKey(module.status)}`)}
+                            </span>
+                            <span
+                              className={`rounded px-1.5 py-0.5 ${TONE_CLASSES[moduleTone(module)].soft} ${TONE_CLASSES[moduleTone(module)].text}`}
+                            >
+                              {module.progress}%
+                            </span>
+                          </span>
+                        </div>
+                        <ToneBar percent={module.progress} tone={moduleTone(module)} />
+                        <FiguresLine figures={module} valueAvailable={valueAvailable} attribute={selectedAttribute} />
+                      </div>
+                    ))
+                  )}
+                </div>
+              ))}
+            </section>
+          )}
         </>
       )}
     </div>

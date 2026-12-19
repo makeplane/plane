@@ -74,6 +74,7 @@ export const iconsMap: ActivityIconMap = {
   cycle_view: CyclesOutline,
   issue_views_view: WorkItemsOutline,
   page_view: DocumentationOutline,
+  mindmap_view: HierarchyOutline,
   intake_view: IntakeOutline,
 };
 
@@ -255,6 +256,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
     case "cycle_view":
     case "issue_views_view":
     case "page_view":
+    case "mindmap_view":
     case "intake_view":
       return {
         message: (

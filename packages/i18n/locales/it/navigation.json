@@ -31,6 +31,13 @@
     "epics": "Epiche",
     "upgrade_plan": "Piano di aggiornamento",
     "plane_pro": "Projia Pro",
-    "business": "Business"
+    "business": "Business",
+    "work_spaces": "Spazi di lavoro",
+    "teams": "Team",
+    "settings": "Impostazioni",
+    "icon_only": "Solo icona",
+    "icon_with_label": "Icona con nome",
+    "dock_rail": "Ancora barra app",
+    "undock_rail": "Sgancia barra app"
   }
 }

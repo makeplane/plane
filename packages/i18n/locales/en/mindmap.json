@@ -1,0 +1,25 @@
+{
+  "mindmap": {
+    "title": "Mindmap",
+    "default_name": "New mindmap",
+    "new": "New mindmap",
+    "rename": "Rename",
+    "delete": "Delete",
+    "add_child": "Add child",
+    "add_root": "Add first node",
+    "empty_nodes": "This map has no nodes yet. Add the first node to start.",
+    "add_sibling": "Add sibling",
+    "unbind": "Unbind module",
+    "fill_from_modules": "Fill from modules",
+    "filled": "{count, plural, one {# module added} other {# modules added}}",
+    "no_modules": "There are no modules in this project",
+    "module_unavailable": "Module unavailable",
+    "link_label_placeholder": "Link label",
+    "not_in_plan": "Mindmaps are not included in your workspace's current plan.",
+    "empty": "No mindmaps yet. Create one to get started.",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "zoom_reset": "Reset zoom",
+    "disabled": "Mindmap is turned off for this project. Turn it on in Feature Settings."
+  }
+}

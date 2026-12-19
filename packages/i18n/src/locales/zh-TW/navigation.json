@@ -31,6 +31,13 @@
     "epics": "史詩",
     "upgrade_plan": "升級方案",
     "plane_pro": "平面專業版",
-    "business": "商業"
+    "business": "商業",
+    "work_spaces": "工作空間",
+    "teams": "團隊",
+    "settings": "設定",
+    "icon_only": "僅圖示",
+    "icon_with_label": "圖示與名稱",
+    "dock_rail": "固定應用程式列",
+    "undock_rail": "取消固定應用程式列"
   }
 }

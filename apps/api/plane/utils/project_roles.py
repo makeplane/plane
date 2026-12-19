@@ -42,6 +42,33 @@ def manager_role_enabled(workspace) -> bool:
     return project_manager_role_rejection(workspace) is None
 
 
+def default_manager_refusal(workspace, role, requesting_role):
+    """Why "manager by default" cannot be stored, as (body, status), or None when it can."""
+    rejection = project_manager_role_rejection(workspace)
+    if rejection is not None:
+        return rejection, status.HTTP_403_FORBIDDEN
+    if requesting_role != ROLE.ADMIN.value:
+        return {"error": "Only a workspace admin can make someone a manager"}, status.HTTP_400_BAD_REQUEST
+    if int(role) != ROLE.MEMBER.value:
+        return {"error": "Only a workspace member can be a manager by default"}, status.HTTP_400_BAD_REQUEST
+    return None
+
+
+def is_role_choice(data):
+    """Whether a request body changes a role and nothing else."""
+    return "role" in data and set(data) <= {"role", "default_project_manager"}
+
+
+def default_project_role(workspace_member):
+    """The role a workspace member gets in a project nobody chose one for."""
+    starts_as_manager = (
+        workspace_member.default_project_manager
+        and workspace_member.role == ROLE.MEMBER.value
+        and manager_role_enabled(workspace_member.workspace)
+    )
+    return ROLE.MANAGER.value if starts_as_manager else workspace_member.role
+
+
 def project_role(user, project_id):
     """The role the user acts with in the project, or None when they are not in it.
 

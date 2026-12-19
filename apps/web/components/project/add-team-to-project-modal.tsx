@@ -24,6 +24,7 @@ import {
 } from "@makeplane/propel/components/dialog";
 // components
 import { describeTeamsError } from "@/components/teams/team-errors";
+import { toRoleChoice } from "@/components/workspace/role-choice";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
@@ -33,6 +34,7 @@ import { teamService, type TWorkspaceTeam } from "@/services/team.service";
 import { isRateRefusal, withRateAnswers, type TRateAnswers, type TRateRefusal } from "./rate-required/helper";
 import { RateRequiredList } from "./rate-required/list";
 import { projectRoleForWorkspaceMember, teamChanges } from "./team-members-to-add";
+import { useProjectManagerAccess } from "./use-project-manager-access";
 
 type Props = {
   isOpen: boolean;
@@ -67,6 +69,7 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
   } = useMember();
   const { getProjectRoleByWorkspaceSlugAndProjectId } = useUserPermissions();
   const { data: currentUser } = useUser();
+  const { isRoleEnabled } = useProjectManagerAccess(workspaceSlug, projectId);
   // teams, fetched only while the dialog is open
   const {
     data: teams,
@@ -84,7 +87,7 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
   };
   const roleOf = (memberId: string) =>
     projectRoleForWorkspaceMember(
-      getWorkspaceMemberDetails(memberId)?.role ?? EUserPermissions.MEMBER,
+      toRoleChoice(getWorkspaceMemberDetails(memberId) ?? { role: EUserPermissions.MEMBER }, isRoleEnabled),
       currentProjectRole ?? EUserPermissions.GUEST
     );
   const nameOf = (memberId: string) => getWorkspaceMemberDetails(memberId)?.member.display_name ?? memberId;

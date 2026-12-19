@@ -46,5 +46,12 @@ export const useWorkspaceFeatureAccess = (workspaceSlug: string | undefined, cod
 };
 
 /** Whether the Home tabs are open to this workspace. */
+/**
+ * Whether the sidebar lists "Your work". Its content lives in the "My work" tab of the Home page, so
+ * the item is only needed where the workspace has no Home tabs. Hidden while the flags load, so it
+ * does not flash.
+ */
+export const hasYourWorkMenuItem = (homeTabsAllowed: boolean | undefined): boolean => homeTabsAllowed === false;
+
 export const useHomeTabsAccess = (workspaceSlug: string | undefined): TFeatureAccess =>
   useWorkspaceFeatureAccess(workspaceSlug, HOME_TABS_FLAG_CODE);

@@ -53,7 +53,7 @@ export const StickiesWidget = observer(function StickiesWidget() {
       {/* clip the -mx-2 bleed so the sticky grid never adds a horizontal scrollbar */}
       <div className="overflow-x-clip">
         <div className="-mx-2">
-          <StickiesTruncated />
+          <StickiesTruncated layout="tiles" />
         </div>
       </div>
     </div>

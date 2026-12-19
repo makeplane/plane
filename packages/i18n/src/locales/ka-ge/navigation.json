@@ -31,6 +31,13 @@
     "epics": "Epics",
     "upgrade_plan": "Upgrade plan",
     "plane_pro": "Projia Pro",
-    "business": "Business"
+    "business": "Business",
+    "work_spaces": "სამუშაო სივრცეები",
+    "teams": "გუნდები",
+    "settings": "პარამეტრები",
+    "icon_only": "მხოლოდ ხატულა",
+    "icon_with_label": "ხატულა სახელით",
+    "dock_rail": "აპლიკაციების ზოლის მიმაგრება",
+    "undock_rail": "აპლიკაციების ზოლის მოხსნა"
   }
 }

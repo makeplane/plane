@@ -5,9 +5,9 @@
     "select": "افزودن ماژول‌ها",
     "details_drawer": {
       "progress": {
-        "done": "{completed} از {scope, plural, one {# آیتم کار} other {# آیتم کار}} انجام شد",
+        "done": "{completed} از {scope, plural, one {# آیتم کاری} other {# آیتم کاری}} انجام شد",
         "points_done": "{completed} از {scope, plural, one {# امتیاز} other {# امتیاز}} انجام شد",
-        "empty": "برای ردیابی پیشرفت، آیتم‌های کار را به ماژول اضافه کنید."
+        "empty": "برای ردیابی پیشرفت، آیتم‌های کاری را به ماژول اضافه کنید."
       }
     },
     "hierarchy": {
@@ -27,8 +27,8 @@
       "show_descendants": "نمایش زیرآیتم‌ها",
       "tree": {
         "title": "درخت",
-        "load_failed": "آیتم‌های کار بارگذاری نشد.",
-        "more_items": "آیتم‌های کار بیشتر در صفحه ماژول هستند.",
+        "load_failed": "آیتم‌های کاری بارگذاری نشد.",
+        "more_items": "آیتم‌های کاری بیشتر در صفحه ماژول هستند.",
         "hidden_modules": "ماژول‌های پنهان"
       }
     }

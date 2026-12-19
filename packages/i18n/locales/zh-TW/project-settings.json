@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "評估",
+      "list_title": "屬性列表",
       "description": "幫助你傳達團隊的複雜性和工作負荷。",
       "label": "預估",
       "title": "為我的專案啟用預估",
@@ -365,9 +366,6 @@
     },
     "features": {
       "cycles": {
-        "title": "週期",
-        "short_title": "週期",
-        "description": "在靈活的時間段內安排工作，以適應該專案獨特的節奏和步調。",
         "toggle_title": "啟用週期",
         "toggle_description": "在集中的時間段內規劃工作。"
       },
@@ -391,25 +389,16 @@
         }
       },
       "views": {
-        "title": "檢視",
-        "short_title": "檢視",
-        "description": "儲存自訂排序、篩選器和顯示選項，或與團隊共享。",
         "toggle_title": "啟用檢視",
         "toggle_description": "專案成員將能夠建立和編輯檢視。"
       },
       "pages": {
-        "title": "頁面",
-        "short_title": "頁面",
-        "description": "建立和編輯自由格式的內容：筆記、文件、任何內容。",
         "toggle_title": "啟用頁面",
         "toggle_description": "專案成員將能夠建立和編輯頁面。"
       },
       "intake": {
         "intake_responsibility": "接收責任",
         "intake_sources": "接收來源",
-        "title": "接收",
-        "short_title": "接收",
-        "description": "讓非成員分享錯誤、回饋和建議；而不會中斷您的工作流程。",
         "toggle_title": "啟用接收",
         "toggle_description": "允許專案成員在應用程式中建立接收請求。",
         "toggle_tooltip_on": "請專案管理員代為開啟。",
@@ -462,6 +451,10 @@
             }
           }
         }
+      },
+      "mindmap": {
+        "toggle_title": "啟用心智圖",
+        "toggle_description": "專案成員可以建立和編輯心智圖。"
       },
       "time_tracking": {
         "title": "時間追蹤",

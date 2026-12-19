@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Secțiuni ale paginii de start",
       "at_a_glance": "Privire de ansamblu",
-      "my_issues": "Sarcinile mele"
+      "my_issues": "Sarcinile mele",
+      "my_work": "Munca mea"
     },
     "project_report": {
       "title": "Rapoarte de proiect",
@@ -33,7 +34,10 @@
       "chart": {
         "status_title": "Starea modulelor",
         "level_title": "Progres pe nivel",
-        "modules_count": "Module: {count}"
+        "modules_count": "Module: {count}",
+        "work_item_status_title": "Starea elementelor de lucru",
+        "work_item_priority_title": "Progres pe prioritate",
+        "work_items_count": "Elemente de lucru: {count}"
       }
     },
     "empty": {
@@ -108,6 +112,11 @@
       "trial_ends_in_days": "Perioada de probă se încheie în {days, plural, one {# zi} other {# zile}}",
       "start_subscription": "Începe abonamentul",
       "explore_business_features": "Explorează funcțiile Business"
+    },
+    "greeting": {
+      "morning": "Bună dimineața, {name}",
+      "afternoon": "Bună ziua, {name}",
+      "evening": "Bună seara, {name}"
     }
   }
 }

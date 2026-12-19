@@ -15,6 +15,7 @@ export const NAMESPACES = [
   "home",
   "inbox",
   "integration",
+  "mindmap",
   "module",
   "navigation",
   "notification",

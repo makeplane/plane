@@ -13,6 +13,7 @@ import { PowerKModalCommandItem } from "../../modal/command-item";
 
 const CALENDAR_SYSTEM_OPTIONS = [
   { value: ECalendarSystem.PERSIAN, label: "Persian (شمسی)" },
+  { value: ECalendarSystem.HIJRI, label: "Hijri (هجری قمری)" },
   { value: ECalendarSystem.GREGORIAN, label: "Gregorian (میلادی)" },
 ];
 

@@ -22,6 +22,7 @@
     "work_items": "Work items",
     "cycles": "Cycles",
     "modules": "Modules",
+    "mindmaps": "Mindmap",
     "intake": "Intake",
     "drafts": "Drafts",
     "favorites": "Favorites",
@@ -31,6 +32,13 @@
     "epics": "Epics",
     "upgrade_plan": "Upgrade plan",
     "plane_pro": "Projia Pro",
-    "business": "Business"
+    "business": "Business",
+    "work_spaces": "Work Spaces",
+    "teams": "Teams",
+    "settings": "Settings",
+    "icon_only": "Icon only",
+    "icon_with_label": "Icon with name",
+    "dock_rail": "Dock App Rail",
+    "undock_rail": "Undock App Rail"
   }
 }

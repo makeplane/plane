@@ -131,3 +131,20 @@ def test_unknown_attribute_is_rejected(session_client, project, points):
     response = session_client.get(_url(project), {"estimate_id": "00000000-0000-0000-0000-000000000000"})
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+@pytest.mark.django_db
+def test_reports_the_project_work_items_by_state_group_and_priority(session_client, project):
+    done_state = State.objects.create(name="Done", group="completed", project=project, workspace=project.workspace)
+    todo_state = State.objects.create(name="Todo", group="unstarted", project=project, workspace=project.workspace)
+    Issue.objects.create(name="a", project=project, state=done_state, priority="urgent")
+    Issue.objects.create(name="b", project=project, state=todo_state, priority="urgent")
+    Issue.objects.create(name="c", project=project, state=todo_state, priority="low")
+
+    response = session_client.get(_url(project))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.data["work_item_status"]["completed"] == 1
+    assert response.data["work_item_status"]["unstarted"] == 2
+    urgent = next(row for row in response.data["work_item_priority"] if row["priority"] == "urgent")
+    assert (urgent["work_items"], urgent["done_work_items"], urgent["progress"]) == (2, 1, 50)

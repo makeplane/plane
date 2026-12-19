@@ -24,12 +24,14 @@ import { Icon } from "@makeplane/propel/components/icon";
 
 type TSidebarWrapperProps = {
   title: string;
+  /** The Teams hub has no navigation of its own to customize. */
+  showCustomizeNavigation?: boolean;
   children: React.ReactNode;
   quickActions?: React.ReactNode;
 };
 
 export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWrapperProps) {
-  const { title, children, quickActions } = props;
+  const { title, children, quickActions, showCustomizeNavigation = true } = props;
   // translation
   const { t } = useTranslation();
   // state
@@ -61,7 +63,7 @@ export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWr
           <div className="flex items-center justify-between gap-2 px-1">
             <span className="text-body-md-medium text-primary">{title}</span>
             <div className="flex items-center gap-2">
-              {(title === "Projects" || title === "Home" || title === "Work Spaces") && (
+              {showCustomizeNavigation && (
                 <IconButton
                   size="md"
                   variant="ghost"

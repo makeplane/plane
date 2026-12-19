@@ -31,6 +31,13 @@
     "epics": "에픽스",
     "upgrade_plan": "업그레이드 플랜",
     "plane_pro": "플레인 프로",
-    "business": "비즈니스"
+    "business": "비즈니스",
+    "work_spaces": "워크스페이스",
+    "teams": "팀",
+    "settings": "설정",
+    "icon_only": "아이콘만",
+    "icon_with_label": "아이콘과 이름",
+    "dock_rail": "앱 레일 고정",
+    "undock_rail": "앱 레일 고정 해제"
   }
 }

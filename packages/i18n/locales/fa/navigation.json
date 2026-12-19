@@ -13,15 +13,16 @@
     "your_work": "کارهای شما",
     "projects": "پروژه‌ها",
     "pages": "صفحه‌ها",
-    "new_work_item": "آیتم کار جدید",
+    "new_work_item": "آیتم کاری جدید",
     "home": "خانه",
     "inbox": "صندوق ورودی",
     "workspace": "فضای کاری",
     "views": "نماها",
     "analytics": "تحلیل‌ها",
-    "work_items": "آیتم‌های کار",
+    "work_items": "آیتم‌های کاری",
     "cycles": "چرخه‌ها",
     "modules": "ماژول‌ها",
+    "mindmaps": "نقشه ذهنی",
     "intake": "Intake",
     "drafts": "پیش‌نویس‌ها",
     "favorites": "علاقه‌مندی‌ها",
@@ -31,6 +32,13 @@
     "epics": "ایپیک‌ها",
     "upgrade_plan": "ارتقای پلن",
     "plane_pro": "Projia Pro",
-    "business": "Business"
+    "business": "Business",
+    "work_spaces": "فضاهای کاری",
+    "teams": "تیم‌ها",
+    "settings": "تنظیمات",
+    "icon_only": "فقط آیکون",
+    "icon_with_label": "آیکون با نام",
+    "dock_rail": "ثابت کردن نوار برنامه",
+    "undock_rail": "آزاد کردن نوار برنامه"
   }
 }

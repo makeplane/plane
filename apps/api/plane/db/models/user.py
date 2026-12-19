@@ -226,6 +226,7 @@ class Profile(TimeAuditModel):
     class CalendarSystem(models.TextChoices):
         GREGORIAN = "gregorian", _("Gregorian")
         PERSIAN = "persian", _("Persian")
+        HIJRI = "hijri", _("Hijri")
 
     class TextDirection(models.TextChoices):
         RIGHT_TO_LEFT = "rtl", _("Right-to-left")

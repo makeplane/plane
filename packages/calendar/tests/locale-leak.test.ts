@@ -67,7 +67,7 @@ describe("adapter locale/system pairs drive clock formatting", () => {
   });
 
   it("falls back to the Gregorian clock for an unknown system", () => {
-    expect(clockThroughAdapter(getCalendarAdapter(resolveCalendarSystem("hijri")), afternoon)).toBe("14:30");
+    expect(clockThroughAdapter(getCalendarAdapter(resolveCalendarSystem("julian")), afternoon)).toBe("14:30");
   });
 });
 

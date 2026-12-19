@@ -9,6 +9,9 @@ import type { Control, FieldArrayWithId, FormState, UseFormWatch } from "react-h
 import { useFieldArray, useForm } from "react-hook-form";
 // plane imports
 import { EUserPermissions } from "@plane/constants";
+import type { IWorkspaceBulkInviteFormData } from "@plane/types";
+// components
+import { fromRoleChoice } from "@/components/workspace/role-choice";
 
 type EmailRole = {
   email: string;
@@ -29,7 +32,7 @@ const SEND_WORKSPACE_INVITATION_MODAL_DEFAULT_VALUES: InvitationFormValues = {
 };
 
 type TUseWorkspaceInvitationProps = {
-  onSubmit: (data: InvitationFormValues) => Promise<void> | undefined;
+  onSubmit: (data: IWorkspaceBulkInviteFormData) => Promise<void> | undefined;
   onClose: () => void;
 };
 
@@ -69,8 +72,11 @@ export const useWorkspaceInvitationActions = (props: TUseWorkspaceInvitationProp
   };
 
   const onSubmitForm = async (data: InvitationFormValues) => {
-    await onSubmit(data)?.then(() => {
+    // the form holds the choice from the list, which is not always a workspace role
+    const emails = data.emails.map(({ email, role }) => ({ email, ...fromRoleChoice(role) }));
+    await onSubmit({ emails })?.then(() => {
       reset(SEND_WORKSPACE_INVITATION_MODAL_DEFAULT_VALUES);
+      return undefined;
     });
   };
 

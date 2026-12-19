@@ -209,6 +209,8 @@ class WorkspaceMember(BaseModel):
     issue_props = models.JSONField(default=get_issue_props)
     is_active = models.BooleanField(default=True)
     getting_started_checklist = models.JSONField(default=dict)
+    # a member who starts as manager in the projects they are added to; means nothing for other roles
+    default_project_manager = models.BooleanField(default=False)
     tips = models.JSONField(default=dict)
     explored_features = models.JSONField(default=dict)
 
@@ -239,6 +241,7 @@ class WorkspaceMemberInvite(BaseModel):
     message = models.TextField(null=True)
     responded_at = models.DateTimeField(null=True)
     role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=5)
+    default_project_manager = models.BooleanField(default=False)
 
     class Meta:
         unique_together = ["email", "workspace", "deleted_at"]

@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Szacunki",
+      "list_title": "Lista atrybutów",
       "description": "Skonfiguruj systemy szacowania, aby śledzić i komunikować nakład pracy wymagany dla każdego elementu pracy.",
       "label": "Szacunki",
       "title": "Włącz szacunki dla mojego projektu",
@@ -365,9 +366,6 @@
     },
     "features": {
       "cycles": {
-        "title": "Cykle",
-        "short_title": "Cykle",
-        "description": "Planuj pracę w elastycznych okresach, które dostosowują się do unikalnego rytmu i tempa tego projektu.",
         "toggle_title": "Włącz cykle",
         "toggle_description": "Planuj pracę w skoncentrowanych ramach czasowych."
       },
@@ -391,25 +389,16 @@
         }
       },
       "views": {
-        "title": "Widoki",
-        "short_title": "Widoki",
-        "description": "Zapisuj niestandardowe sortowania, filtry i opcje wyświetlania lub udostępniaj je zespołowi.",
         "toggle_title": "Włącz widoki",
         "toggle_description": "Członkowie projektu będą mogli tworzyć i edytować widoki."
       },
       "pages": {
-        "title": "Strony",
-        "short_title": "Strony",
-        "description": "Twórz i edytuj dowolne treści: notatki, dokumenty, cokolwiek.",
         "toggle_title": "Włącz strony",
         "toggle_description": "Członkowie projektu będą mogli tworzyć i edytować strony."
       },
       "intake": {
         "intake_responsibility": "Odpowiedzialność za przyjęcie",
         "intake_sources": "Źródła przyjęć",
-        "title": "Odbiór",
-        "short_title": "Odbiór",
-        "description": "Pozwól osobom niebędącym członkami dzielić się błędami, opiniami i sugestiami; bez zakłócania przepływu pracy.",
         "toggle_title": "Włącz odbiór",
         "toggle_description": "Pozwól członkom projektu tworzyć żądania odbioru w aplikacji.",
         "toggle_tooltip_on": "Poproś administratora projektu o włączenie.",
@@ -462,6 +451,10 @@
             }
           }
         }
+      },
+      "mindmap": {
+        "toggle_title": "Włącz mapę myśli",
+        "toggle_description": "Członkowie projektu będą mogli tworzyć i edytować mapy myśli."
       },
       "time_tracking": {
         "title": "Śledzenie czasu",

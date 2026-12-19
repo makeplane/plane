@@ -16,7 +16,7 @@ describe("getCalendarAdapter", () => {
   it("falls back to Gregorian for an unknown or missing system", () => {
     // Pre-migration rows and older API payloads can both arrive without the field.
     expect(getCalendarAdapter(undefined as never).system).toBe("gregorian");
-    expect(getCalendarAdapter("hijri" as never).system).toBe("gregorian");
+    expect(getCalendarAdapter("julian" as never).system).toBe("gregorian");
   });
 });
 

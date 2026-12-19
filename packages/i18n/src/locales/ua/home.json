@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Розділи головної сторінки",
       "at_a_glance": "Огляд",
-      "my_issues": "Мої завдання"
+      "my_issues": "Мої завдання",
+      "my_work": "Моя робота"
     },
     "project_report": {
       "title": "Звіти за проєктами",
@@ -33,7 +34,10 @@
       "chart": {
         "status_title": "Статус модулів",
         "level_title": "Прогрес за рівнями",
-        "modules_count": "Модулі: {count}"
+        "modules_count": "Модулі: {count}",
+        "work_item_status_title": "Статус елементів роботи",
+        "work_item_priority_title": "Прогрес за пріоритетами",
+        "work_items_count": "Елементи роботи: {count}"
       }
     },
     "empty": {
@@ -108,6 +112,11 @@
       "trial_ends_in_days": "Пробний період закінчується через {days, plural, one {# день} few {# дні} other {# днів}}",
       "start_subscription": "Оформити підписку",
       "explore_business_features": "Ознайомитися з функціями Business"
+    },
+    "greeting": {
+      "morning": "Доброго ранку, {name}",
+      "afternoon": "Доброго дня, {name}",
+      "evening": "Доброго вечора, {name}"
     }
   }
 }

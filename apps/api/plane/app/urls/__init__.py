@@ -11,6 +11,7 @@ from .external import urlpatterns as external_urls
 from .intake import urlpatterns as intake_urls
 from .issue import urlpatterns as issue_urls
 from .module import urlpatterns as module_urls
+from .mindmap import urlpatterns as mindmap_urls
 from .notification import urlpatterns as notification_urls
 from .page import urlpatterns as page_urls
 from .project import urlpatterns as project_urls
@@ -33,6 +34,7 @@ urlpatterns = [
     *intake_urls,
     *issue_urls,
     *module_urls,
+    *mindmap_urls,
     *notification_urls,
     *page_urls,
     *project_urls,

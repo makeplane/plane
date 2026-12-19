@@ -13,11 +13,12 @@ import {
   TONE_CLASSES,
   clampPercent,
   donutArcs,
+  PRIORITY_CHART_COLORS,
   moduleStatusKey,
   progressTone,
 } from "./home-project-report.helpers";
 import type { TProgressTone } from "./home-project-report.helpers";
-import type { TModuleLevel, TModuleReportRow } from "./home-project-report.service";
+import type { TModuleLevel, TModuleReportRow, TWorkItemPriorityRow } from "./home-project-report.service";
 
 // ---------------------------------------------------------------------------
 // colored stat widget
@@ -49,22 +50,30 @@ const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 
 type TStatusDonutProps = {
   counts: Record<string, number>;
+  /** Colour of each key. The module statuses by default. */
+  colors?: Record<string, string>;
+  /** Translation key of the label of a key. The module statuses by default. */
+  labelKey?: (key: string) => string;
+  /** Translation key of the chart's accessible name. */
+  titleKey?: string;
 };
 
-/** Donut of the project's modules by status, with a legend of the counts. */
-export const StatusDonut = ({ counts }: TStatusDonutProps) => {
+const moduleStatusLabelKey = (status: string) => `project_modules.status.${moduleStatusKey(status)}`;
+
+/** Donut of a project's modules by status (or any counts by key), with a legend of the counts. */
+export const StatusDonut = ({
+  counts,
+  colors = STATUS_CHART_COLORS,
+  labelKey = moduleStatusLabelKey,
+  titleKey = "home.project_report.chart.status_title",
+}: TStatusDonutProps) => {
   const { t } = useTranslation();
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
-  const arcs = donutArcs(counts, STATUS_CHART_COLORS, DONUT_CIRCUMFERENCE);
+  const arcs = donutArcs(counts, colors, DONUT_CIRCUMFERENCE);
 
   return (
     <div className="flex items-center gap-4">
-      <svg
-        viewBox="0 0 100 100"
-        className="h-24 w-24 shrink-0"
-        role="img"
-        aria-label={t("home.project_report.chart.status_title")}
-      >
+      <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0" role="img" aria-label={t(titleKey)}>
         <circle
           cx="50"
           cy="50"
@@ -96,11 +105,8 @@ export const StatusDonut = ({ counts }: TStatusDonutProps) => {
         {Object.entries(counts).map(([status, count]) => (
           <li key={status} className="flex items-center justify-between gap-2 text-body-xs-regular text-secondary">
             <span className="flex min-w-0 items-center gap-2">
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: STATUS_CHART_COLORS[status] }}
-              />
-              <span className="truncate">{t(`project_modules.status.${moduleStatusKey(status)}`)}</span>
+              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: colors[status] }} />
+              <span className="truncate">{t(labelKey(status))}</span>
             </span>
             <span className="text-primary">{count}</span>
           </li>
@@ -149,6 +155,38 @@ export const LevelChart = ({ groups }: TLevelChartProps) => {
           </div>
         );
       })}
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// work item progress by priority
+// ---------------------------------------------------------------------------
+
+/** One bar per priority: the share of its work items that are done, in the priority's colour. */
+export const PriorityChart = ({ rows }: { rows: TWorkItemPriorityRow[] }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-3">
+      {rows.map((row) => (
+        <div key={row.priority} className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-2 text-body-xs-regular">
+            <span className="flex items-center gap-2 text-primary">
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: PRIORITY_CHART_COLORS[row.priority] }} />
+              {t(row.priority)}
+            </span>
+            <span className="text-tertiary">
+              {t("home.project_report.chart.work_items_count", { count: row.work_items })} · {row.progress}%
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-layer-2">
+            <div
+              className="h-full rounded-full"
+              style={{ width: `${clampPercent(row.progress)}%`, backgroundColor: PRIORITY_CHART_COLORS[row.priority] }}
+            />
+          </div>
+        </div>
+      ))}
     </div>
   );
 };

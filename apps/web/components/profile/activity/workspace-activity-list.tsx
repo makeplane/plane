@@ -5,7 +5,6 @@
  */
 
 import { useEffect } from "react";
-import { useParams } from "next/navigation";
 import useSWR from "swr";
 // plane imports
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
@@ -14,6 +13,7 @@ import { useTranslation } from "@plane/i18n";
 // services
 import { UserService } from "@/services/user.service";
 // components
+import { useProfileUser } from "../profile-user-context";
 import { ActivityList } from "./activity-list";
 // fetch-keys
 
@@ -31,7 +31,7 @@ type Props = {
 export function WorkspaceActivityListPage(props: Props) {
   const { cursor, perPage, isFirstPage, updateResultsCount, updateTotalPages } = props;
   // router
-  const { workspaceSlug, userId } = useParams();
+  const { workspaceSlug, userId } = useProfileUser();
   // plane hooks
   const { t } = useTranslation();
 

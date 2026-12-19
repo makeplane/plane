@@ -9,7 +9,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { differenceInCalendarDays, format } from "date-fns";
 import { describe, expect, it, vi } from "vitest";
-import { gregorianCalendar, persianCalendar } from "../src/adapters";
+import { gregorianCalendar, hijriCalendar, persianCalendar } from "../src/adapters";
 import { dayCellLabel } from "../src/picker/day-cell";
 import { PersianMonthGrid } from "../src/picker/persian-month-grid";
 
@@ -100,8 +100,11 @@ describe("PersianMonthGrid", () => {
     const { onMonthChange } = renderGrid({ value: g(2024, 7, 22) });
     const cell = screen.getByRole("button", { name: labelFor(g(2024, 7, 22)) });
     cell.focus();
-    await user.keyboard("{ArrowRight}");
+    // The grid reads right to left, so the key that points at the next cell on screen (left) is the next day.
+    await user.keyboard("{ArrowLeft}");
     expect(document.activeElement?.getAttribute("aria-label")).toBe(labelFor(g(2024, 7, 23)));
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(labelFor(g(2024, 7, 22)));
     await user.keyboard("{PageDown}");
     expect(onMonthChange).toHaveBeenCalledWith({ year: 1403, month: 7 });
   });
@@ -143,5 +146,75 @@ describe("dayCellLabel", () => {
     }
     // The string itself, so a failure here says what changed.
     expect(dayCellLabel(new Date(2025, 5, 15), gregorianCalendar)).toBe("Sunday, June 15th, 2025");
+  });
+});
+
+describe.each([
+  ["Persian", persianCalendar, { year: 1403, month: 6 }],
+  ["Hijri", hijriCalendar, { year: 1446, month: 2 }],
+] as const)("%s grid layout", (_name, adapter, month) => {
+  const columnHeaders = () => screen.getAllByRole("columnheader").map((header) => header.textContent);
+
+  it("reads right to left", () => {
+    renderGrid({ adapter, month });
+    expect(screen.getByRole("grid").parentElement?.getAttribute("dir")).toBe("rtl");
+  });
+
+  it("starts the week on Saturday, whatever week start is asked for", () => {
+    for (const weekStartsOn of [0, 1, 6]) {
+      const { unmount } = renderGrid({ adapter, month, weekStartsOn });
+      const names = columnHeaders();
+      expect(names[0]).toBe(adapter.getWeekdayNames("narrow", 6)[0]);
+      expect(names[6]).toBe(adapter.getWeekdayNames("narrow", 6)[6]);
+      unmount();
+    }
+  });
+
+  it("puts the first Saturday cell in the first column, which is the right-hand one", () => {
+    renderGrid({ adapter, month });
+    const firstRow = screen.getAllByRole("row")[1];
+    const firstCell = firstRow?.querySelector("button");
+    expect(firstCell?.getAttribute("aria-label")).toBe(
+      dayCellLabel(adapter.getMonthGrid(month.year, month.month, 6)[0]!, adapter)
+    );
+  });
+
+  it("has the Gregorian calendar's header: month and year switches, arrows at the end", () => {
+    renderGrid({ adapter, month });
+    const monthName = adapter.getMonthNames("short")[month.month - 1]!;
+    expect(screen.getByRole("button", { name: "Choose month" }).textContent).toContain(monthName);
+    expect(screen.getByRole("button", { name: "Choose year" }).textContent).toContain(
+      adapter.format(adapter.fromParts(month.year, 1, 1), { year: "numeric" })
+    );
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Next month" })).toBeTruthy();
+  });
+
+  it("picks a month from the month view", async () => {
+    const user = userEvent.setup();
+    const { onMonthChange } = renderGrid({ adapter, month });
+    await user.click(screen.getByRole("button", { name: "Choose month" }));
+    expect(screen.queryAllByRole("columnheader")).toHaveLength(0);
+    await user.click(screen.getByText(adapter.getMonthNames("short")[2]!));
+    expect(onMonthChange).toHaveBeenLastCalledWith({ year: month.year, month: 3 });
+    expect(screen.getAllByRole("columnheader")).toHaveLength(7);
+  });
+
+  it("picks a year, then a month, from the year view", async () => {
+    const user = userEvent.setup();
+    const { onMonthChange } = renderGrid({ adapter, month });
+    const yearText = (year: number) => adapter.format(adapter.fromParts(year, 1, 1), { year: "numeric" });
+    await user.click(screen.getByRole("button", { name: "Choose year" }));
+    await user.click(screen.getByText(yearText(month.year + 1)));
+    await user.click(screen.getByText(adapter.getMonthNames("short")[0]!));
+    expect(onMonthChange).toHaveBeenLastCalledWith({ year: month.year + 1, month: 1 });
+  });
+});
+
+describe("Gregorian grid layout", () => {
+  it("stays left to right and keeps the requested week start", () => {
+    renderGrid({ adapter: gregorianCalendar, month: { year: 2024, month: 8 }, weekStartsOn: 1 });
+    expect(screen.getByRole("grid").parentElement?.getAttribute("dir")).not.toBe("rtl");
+    expect(screen.getAllByRole("columnheader")[0]?.textContent).toBe(gregorianCalendar.getWeekdayNames("narrow", 1)[0]);
   });
 });

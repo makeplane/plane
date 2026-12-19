@@ -31,6 +31,13 @@
     "epics": "Epiki",
     "upgrade_plan": "Apgrejduj plan",
     "plane_pro": "Plejn Pro",
-    "business": "Biznes"
+    "business": "Biznes",
+    "work_spaces": "Przestrzenie robocze",
+    "teams": "Zespoły",
+    "settings": "Ustawienia",
+    "icon_only": "Tylko ikona",
+    "icon_with_label": "Ikona z nazwą",
+    "dock_rail": "Zadokuj pasek aplikacji",
+    "undock_rail": "Odepnij pasek aplikacji"
   }
 }

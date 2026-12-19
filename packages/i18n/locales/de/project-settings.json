@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Schätzungen",
+      "list_title": "Attributliste",
       "description": "Sie helfen Ihnen, die Komplexität und Arbeitsbelastung des Teams zu kommunizieren.",
       "label": "Schätzungen",
       "title": "Schätzungen für mein Projekt aktivieren",
@@ -365,9 +366,6 @@
     },
     "features": {
       "cycles": {
-        "title": "Zyklen",
-        "short_title": "Zyklen",
-        "description": "Planen Sie die Arbeit in flexiblen Zeiträumen, die sich dem einzigartigen Rhythmus und Tempo dieses Projekts anpassen.",
         "toggle_title": "Zyklen aktivieren",
         "toggle_description": "Planen Sie die Arbeit in fokussierten Zeiträumen."
       },
@@ -391,25 +389,16 @@
         }
       },
       "views": {
-        "title": "Ansichten",
-        "short_title": "Ansichten",
-        "description": "Speichern Sie benutzerdefinierte Sortierungen, Filter und Anzeigeoptionen oder teilen Sie sie mit Ihrem Team.",
         "toggle_title": "Ansichten aktivieren",
         "toggle_description": "Projektmitglieder können Ansichten erstellen und bearbeiten."
       },
       "pages": {
-        "title": "Seiten",
-        "short_title": "Seiten",
-        "description": "Erstellen und bearbeiten Sie freie Inhalte: Notizen, Dokumente, alles.",
         "toggle_title": "Seiten aktivieren",
         "toggle_description": "Projektmitglieder können Seiten erstellen und bearbeiten."
       },
       "intake": {
         "intake_responsibility": "Intake-Verantwortung",
         "intake_sources": "Intake-Quellen",
-        "title": "Aufnahme",
-        "short_title": "Aufnahme",
-        "description": "Ermöglichen Sie Nicht-Mitgliedern, Fehler, Feedback und Vorschläge zu teilen, ohne Ihren Workflow zu unterbrechen.",
         "toggle_title": "Aufnahme aktivieren",
         "toggle_description": "Projektmitgliedern erlauben, In-App-Aufnahmeanfragen zu erstellen.",
         "toggle_tooltip_on": "Bitten Sie Ihren Projekt-Admin, dies zu aktivieren.",
@@ -462,6 +451,10 @@
             }
           }
         }
+      },
+      "mindmap": {
+        "toggle_title": "Mindmap aktivieren",
+        "toggle_description": "Projektmitglieder können Mindmaps erstellen und bearbeiten."
       },
       "time_tracking": {
         "title": "Zeiterfassung",

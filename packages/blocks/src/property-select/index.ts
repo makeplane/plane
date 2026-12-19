@@ -12,7 +12,9 @@
 // and it must read those names from the same adapter the grid is drawn in.
 export {
   CalendarSurface,
+  calendarWeekStart,
   getCalendarAdapter,
+  isRtlCalendar,
   isWeekend,
   monthName,
   resolveCalendarSystem,

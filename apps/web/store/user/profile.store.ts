@@ -98,7 +98,8 @@ export class ProfileStore implements IUserProfileStore {
    * adapter handles — `getCalendarAdapter` also falls back, but components read this directly.
    */
   get calendarSystem(): ECalendarSystem {
-    return this.data.calendar_system === ECalendarSystem.PERSIAN ? ECalendarSystem.PERSIAN : ECalendarSystem.GREGORIAN;
+    const system = this.data.calendar_system;
+    return system === ECalendarSystem.PERSIAN || system === ECalendarSystem.HIJRI ? system : ECalendarSystem.GREGORIAN;
   }
 
   /**

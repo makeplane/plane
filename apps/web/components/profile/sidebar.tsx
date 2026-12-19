@@ -6,7 +6,6 @@
 
 import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
 // plane imports
 import { useOutsideClickDetector } from "@plane/hooks";
 import { useTranslation } from "@plane/i18n";
@@ -31,6 +30,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUser, useUserProfile } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // components
+import { useProfileUser } from "./profile-user-context";
 import { ProfileSidebarTime } from "./time";
 
 type TProfileSidebar = {
@@ -43,7 +43,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
   // refs
   const ref = useRef<HTMLDivElement>(null);
   // router
-  const { userId } = useParams();
+  const { userId } = useProfileUser();
   // store hooks
   const { data: currentUser } = useUser();
   const { calendarSystem } = useUserProfile();
@@ -87,6 +87,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
     window.addEventListener("resize", handleToggleProfileSidebar);
     handleToggleProfileSidebar();
     return () => window.removeEventListener("resize", handleToggleProfileSidebar);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- subscribes once; re-running would re-expand a sidebar the user collapsed
   }, []);
 
   return (

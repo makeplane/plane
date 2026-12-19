@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Sekce domovské stránky",
       "at_a_glance": "Přehled",
-      "my_issues": "Moje úkoly"
+      "my_issues": "Moje úkoly",
+      "my_work": "Moje práce"
     },
     "project_report": {
       "title": "Reporty projektů",
@@ -33,7 +34,10 @@
       "chart": {
         "status_title": "Stav modulů",
         "level_title": "Pokrok podle úrovně",
-        "modules_count": "Moduly: {count}"
+        "modules_count": "Moduly: {count}",
+        "work_item_status_title": "Stav položek práce",
+        "work_item_priority_title": "Pokrok podle priority",
+        "work_items_count": "Položky práce: {count}"
       }
     },
     "empty": {
@@ -108,6 +112,11 @@
       "trial_ends_in_days": "Zkušební verze končí za {days, plural, one {# den} few {# dny} other {# dní}}",
       "start_subscription": "Zahájit předplatné",
       "explore_business_features": "Prozkoumat funkce Business"
+    },
+    "greeting": {
+      "morning": "Dobré ráno, {name}",
+      "afternoon": "Dobré odpoledne, {name}",
+      "evening": "Dobrý večer, {name}"
     }
   }
 }

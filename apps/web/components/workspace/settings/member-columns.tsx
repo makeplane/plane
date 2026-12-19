@@ -8,7 +8,7 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
-import { ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { PROJECT_ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { DeactivatedUserOutline, DeleteOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -23,6 +23,9 @@ import { Select } from "@plane/blocks/select";
 // helpers
 import { getFileURL } from "@plane/utils";
 // hooks
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { PROJECT_MANAGER_ROLE_FLAG_CODE } from "@/components/project/project-manager-access.helpers";
+import { fromRoleChoice, toRoleChoice, workspaceRoleChoices } from "@/components/workspace/role-choice";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 
@@ -41,11 +44,6 @@ type NameProps = {
 };
 
 type TRoleOption = { key: EUserPermissions; label: string };
-
-const ROLE_OPTIONS: TRoleOption[] = Object.entries(ROLE).map(([key, label]) => ({
-  key: Number(key) as EUserPermissions,
-  label,
-}));
 
 type AccountTypeProps = {
   rowData: RowData;
@@ -123,6 +121,11 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
   const isAdminRole = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
   const isRoleNonEditable = isCurrentUser || !isAdminRole;
   const isSuspended = rowData.is_active === false;
+  const { allowed } = useWorkspaceFeatureAccess(workspaceSlug, PROJECT_MANAGER_ROLE_FLAG_CODE);
+  const isManagerEnabled = allowed === true;
+  const roleChoice = toRoleChoice(rowData, isManagerEnabled);
+  // only admins get the list, so every choice is theirs to give
+  const roleOptions: TRoleOption[] = workspaceRoleChoices(EUserPermissions.ADMIN, isManagerEnabled);
 
   return (
     <>
@@ -132,7 +135,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
         </div>
       ) : isRoleNonEditable ? (
         <div className="flex max-w-32">
-          <span>{ROLE[rowData.role]}</span>
+          <span>{PROJECT_ROLE[roleChoice]}</span>
         </div>
       ) : (
         <Controller
@@ -142,30 +145,30 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
           render={() => (
             <div className="max-w-32">
               <Select<TRoleOption>
-                value={ROLE_OPTIONS.find((role) => role.key === rowData.role) ?? null}
+                value={roleOptions.find((role) => role.key === roleChoice) ?? null}
                 onChange={(val) => {
                   if (!workspaceSlug) return;
-                  updateMember(workspaceSlug.toString(), rowData.member.id, {
-                    role: Number(val) as EUserPermissions,
-                  }).catch((err: unknown) => {
-                    const error = err as { error?: string | string[] };
-                    const errorString = Array.isArray(error?.error) ? error.error[0] : error?.error;
+                  updateMember(workspaceSlug.toString(), rowData.member.id, fromRoleChoice(Number(val))).catch(
+                    (err: unknown) => {
+                      const error = err as { error?: string | string[] };
+                      const errorString = Array.isArray(error?.error) ? error.error[0] : error?.error;
 
-                    setToast({
-                      type: "error",
-                      title: "Error!",
-                      message: errorString ?? "An error occurred while updating member role. Please try again.",
-                    });
-                  });
+                      setToast({
+                        type: "error",
+                        title: "Error!",
+                        message: errorString ?? "An error occurred while updating member role. Please try again.",
+                      });
+                    }
+                  );
                 }}
-                getValues={() => ROLE_OPTIONS}
+                getValues={() => roleOptions}
                 getOptionValue={(role) => String(role.key)}
                 getOptionLabel={(role) => role.label}
                 showSearch={false}
                 pinSelected={false}
               >
                 <Select.Trigger<TRoleOption> variant="select-ghost-md">
-                  <span className="min-w-0 flex-1 truncate text-left">{ROLE[rowData.role]}</span>
+                  <span className="min-w-0 flex-1 truncate text-left">{PROJECT_ROLE[roleChoice]}</span>
                 </Select.Trigger>
               </Select>
             </div>

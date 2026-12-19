@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 // plane imports
 import { ContentWrapper } from "@plane/blocks/layout";
@@ -18,14 +18,15 @@ import { useUserProfile, useUser } from "@/hooks/store/user";
 // plane web imports
 import { TourRoot } from "@/components/onboarding/tour/root";
 // local imports
-import { DashboardWidgets } from "./home-dashboard-widgets";
 import { UserGreetingsView } from "../user/user-greetings";
+import { HomeAtAGlance } from "./home-at-a-glance";
 import { HomePeekOverviewsRoot } from "../issues/peek-overview/peek-overviews";
-import { HomeMyIssues } from "./home-my-issues";
+import { HomeMyWork } from "./home-my-work";
 import { useHomeTabsAccess } from "./home-tabs-access";
-import { HomeProjectReports } from "./home-project-reports";
 
-type THomeTab = "at_a_glance" | "my_issues";
+type THomeTab = "at_a_glance" | "my_work";
+
+const HOME_TABS: THomeTab[] = ["at_a_glance", "my_work"];
 
 export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
   // store hooks
@@ -34,7 +35,9 @@ export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
   const { data: currentUserProfile, updateTourCompleted } = useUserProfile();
   const { fetchWidgets } = useHome();
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<THomeTab>("at_a_glance");
+  // `?tab=my_work` opens the page on that tab, which is how links to "My work" reach it
+  const requestedTab = useSearchParams().get("tab");
+  const [activeTab, setActiveTab] = useState<THomeTab>(HOME_TABS.find((tab) => tab === requestedTab) ?? "at_a_glance");
   const { allowed: homeTabsAllowed } = useHomeTabsAccess(workspaceSlug?.toString());
 
   useSWR(
@@ -55,13 +58,7 @@ export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
     }
   };
 
-  const atAGlanceContent = (
-    <div className="mx-auto w-full max-w-[750px]">
-      {currentUser && <UserGreetingsView user={currentUser} />}
-      <DashboardWidgets />
-      <HomeProjectReports />
-    </div>
-  );
+  const atAGlanceContent = <HomeAtAGlance />;
 
   // TODO: refactor loader implementation
   return (
@@ -77,17 +74,27 @@ export const WorkspaceHomeView = observer(function WorkspaceHomeView() {
           <div className="flex w-full flex-col gap-6">
             {homeTabsAllowed ? (
               <Tabs variant="underline" value={activeTab} onValueChange={(value) => setActiveTab(value as THomeTab)}>
-                <TabsList aria-label={t("home.tabs.label")}>
-                  <Tab value="at_a_glance" label={t("home.tabs.at_a_glance")} />
-                  <Tab value="my_issues" label={t("home.tabs.my_issues")} />
-                </TabsList>
+                {/* the greeting shares the row of the tab titles, in the middle of the page */}
+                <div className="grid w-full grid-cols-1 items-center gap-2 md:grid-cols-[1fr_auto_1fr]">
+                  <TabsList aria-label={t("home.tabs.label")}>
+                    <Tab value="at_a_glance" label={t("home.tabs.at_a_glance")} />
+                    <Tab value="my_work" label={t("home.tabs.my_work")} />
+                  </TabsList>
+                  <div className="justify-self-center">
+                    {currentUser && <UserGreetingsView user={currentUser} compact />}
+                  </div>
+                  <div aria-hidden className="hidden md:block" />
+                </div>
                 <TabsPanel value="at_a_glance">{atAGlanceContent}</TabsPanel>
-                <TabsPanel value="my_issues">
-                  <HomeMyIssues />
+                <TabsPanel value="my_work">
+                  <HomeMyWork />
                 </TabsPanel>
               </Tabs>
             ) : (
-              atAGlanceContent
+              <>
+                {currentUser && <UserGreetingsView user={currentUser} />}
+                {atAGlanceContent}
+              </>
             )}
           </div>
         </ContentWrapper>

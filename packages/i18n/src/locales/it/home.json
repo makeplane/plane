@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Sezioni home",
       "at_a_glance": "Colpo d'occhio",
-      "my_issues": "I miei task"
+      "my_issues": "I miei task",
+      "my_work": "Il mio lavoro"
     },
     "project_report": {
       "title": "Report dei progetti",
@@ -33,7 +34,10 @@
       "chart": {
         "status_title": "Stato dei moduli",
         "level_title": "Avanzamento per livello",
-        "modules_count": "Moduli: {count}"
+        "modules_count": "Moduli: {count}",
+        "work_item_status_title": "Stato degli elementi di lavoro",
+        "work_item_priority_title": "Avanzamento per priorità",
+        "work_items_count": "Elementi di lavoro: {count}"
       }
     },
     "empty": {
@@ -108,6 +112,11 @@
       "trial_ends_in_days": "La prova scade tra {days, plural, one {# giorno} other {# giorni}}",
       "start_subscription": "Avvia abbonamento",
       "explore_business_features": "Esplora funzionalità Business"
+    },
+    "greeting": {
+      "morning": "Buongiorno, {name}",
+      "afternoon": "Buon pomeriggio, {name}",
+      "evening": "Buonasera, {name}"
     }
   }
 }

@@ -736,7 +736,8 @@
       "created_on_date": "Създадено на {date}",
       "priority": "Приоритет: {value}"
     },
-    "locked": "Заключено"
+    "locked": "Заключено",
+    "time_tracking": "Проследяване на времето"
   },
   "chart": {
     "x_axis": "Ос X",

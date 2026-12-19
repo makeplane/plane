@@ -10,7 +10,7 @@ import type { TGroupedIssues, TIssue, TIssueMap, TPaginationData, ICalendarDate,
 import { cn, getOrderedDays, renderFormattedPayloadDate } from "@plane/utils";
 import { isWeekend } from "@plane/blocks/property-select";
 // hooks
-import { useUserProfile } from "@/hooks/store/user";
+import { inDrawingOrder, useCalendarWeek } from "@/hooks/use-calendar-week";
 // types
 import type { ICycleIssuesFilter } from "@/store/issue/cycle";
 import type { IModuleIssuesFilter } from "@/store/issue/module";
@@ -67,8 +67,7 @@ export const CalendarWeekDays = observer(function CalendarWeekDays(props: Props)
     isEpic = false,
   } = props;
   // hooks
-  const { data } = useUserProfile();
-  const startOfWeek = data?.start_of_the_week;
+  const { isRtl, startOfWeek } = useCalendarWeek();
 
   const calendarLayout = issuesFilterStore?.issueFilters?.displayFilters?.calendar?.layout ?? "month";
   const showWeekends = issuesFilterStore?.issueFilters?.displayFilters?.calendar?.show_weekends ?? false;
@@ -82,7 +81,8 @@ export const CalendarWeekDays = observer(function CalendarWeekDays(props: Props)
     return !isWeekend(dayDate, startOfWeek);
   };
 
-  const sortedWeekDays = getOrderedDays(Object.values(week), (item) => item.date.getDay(), startOfWeek);
+  const weekDays = getOrderedDays(Object.values(week), (item) => item.date.getDay(), startOfWeek);
+  const sortedWeekDays = inDrawingOrder(weekDays, isRtl);
 
   return (
     <div

@@ -78,6 +78,7 @@
     },
     "estimates": {
       "heading": "Odhady",
+      "list_title": "Seznam atributů",
       "description": "Nastavte systémy odhadů pro sledování a komunikaci úsilí potřebného pro každou pracovní položku.",
       "label": "Odhady",
       "title": "Povolit odhady pro můj projekt",
@@ -365,9 +366,6 @@
     },
     "features": {
       "cycles": {
-        "title": "Cykly",
-        "short_title": "Cykly",
-        "description": "Naplánujte práci v flexibilních obdobích, která se přizpůsobí jedinečnému rytmu a tempu tohoto projektu.",
         "toggle_title": "Povolit cykly",
         "toggle_description": "Naplánujte práci v soustředěných časových rámcích."
       },
@@ -391,25 +389,16 @@
         }
       },
       "views": {
-        "title": "Zobrazení",
-        "short_title": "Zobrazení",
-        "description": "Uložte vlastní řazení, filtry a možnosti zobrazení nebo je sdílejte se svým týmem.",
         "toggle_title": "Povolit zobrazení",
         "toggle_description": "Členové projektu budou moci vytvářet a upravovat zobrazení."
       },
       "pages": {
-        "title": "Stránky",
-        "short_title": "Stránky",
-        "description": "Vytvářejte a upravujte volný obsah: poznámky, dokumenty, cokoliv.",
         "toggle_title": "Povolit stránky",
         "toggle_description": "Členové projektu budou moci vytvářet a upravovat stránky."
       },
       "intake": {
         "intake_responsibility": "Odpovědnost za příjem",
         "intake_sources": "Zdroje příjmu",
-        "title": "Příjem",
-        "short_title": "Příjem",
-        "description": "Umožněte nečlenům sdílet chyby, zpětnou vazbu a návrhy; bez narušení vašeho pracovního postupu.",
         "toggle_title": "Povolit příjem",
         "toggle_description": "Povolit členům projektu vytvářet žádosti o příjem v aplikaci.",
         "toggle_tooltip_on": "Požádejte správce projektu, aby to zapnul.",
@@ -462,6 +451,10 @@
             }
           }
         }
+      },
+      "mindmap": {
+        "toggle_title": "Povolit myšlenkovou mapu",
+        "toggle_description": "Členové projektu budou moci vytvářet a upravovat myšlenkové mapy."
       },
       "time_tracking": {
         "title": "Sledování času",

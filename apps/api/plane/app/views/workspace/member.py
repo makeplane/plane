@@ -24,6 +24,7 @@ from plane.app.serializers import (
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Project, ProjectMember, WorkspaceMember, DraftIssue
 from plane.utils.cache import invalidate_cache
+from plane.utils.project_roles import default_manager_refusal, is_role_choice
 
 from .. import BaseViewSet
 
@@ -65,9 +66,13 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         # Get all active workspace members
         workspace_members = self.get_queryset()
         if workspace_member.role > 5:
-            serializer = WorkspaceMemberAdminSerializer(workspace_members, fields=("id", "member", "role"), many=True)
+            serializer = WorkspaceMemberAdminSerializer(
+                workspace_members, fields=("id", "member", "role", "default_project_manager"), many=True
+            )
         else:
-            serializer = WorkSpaceMemberSerializer(workspace_members, fields=("id", "member", "role"), many=True)
+            serializer = WorkSpaceMemberSerializer(
+                workspace_members, fields=("id", "member", "role", "default_project_manager"), many=True
+            )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
@@ -84,9 +89,11 @@ class WorkSpaceMemberViewSet(BaseViewSet):
             )
 
         if workspace_member.role > ROLE.GUEST.value:
-            serializer = WorkspaceMemberAdminSerializer(member, fields=("id", "member", "role"))
+            serializer = WorkspaceMemberAdminSerializer(
+                member, fields=("id", "member", "role", "default_project_manager")
+            )
         else:
-            serializer = WorkSpaceMemberSerializer(member, fields=("id", "member", "role"))
+            serializer = WorkSpaceMemberSerializer(member, fields=("id", "member", "role", "default_project_manager"))
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN], level="WORKSPACE")
@@ -100,9 +107,9 @@ class WorkSpaceMemberViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # SECURITY: only ``role`` is writable here. Passing other keys through let an
+        # SECURITY: only the role choice is writable here. Passing other keys through let an
         # admin move a member row into another workspace via ``workspace``.
-        if not isinstance(request.data, dict) or set(request.data) != {"role"}:
+        if not isinstance(request.data, dict) or not is_role_choice(request.data):
             return Response(
                 {"error": "Only the role of a workspace member can be updated"},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -112,6 +119,14 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         role = serializer.validated_data["role"]
+
+        # choosing a role replaces the whole choice, so leaving the flag out clears it
+        is_manager = request.data.get("default_project_manager") is True
+        if is_manager:
+            requesting_member = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
+            refusal = default_manager_refusal(workspace_member.workspace, role, requesting_member.role)
+            if refusal is not None:
+                return Response(refusal[0], status=refusal[1])
 
         # A guest can't hold any other project role, so demoting downgrades every project membership.
         is_guest = role == ROLE.GUEST.value
@@ -129,8 +144,9 @@ class WorkSpaceMemberViewSet(BaseViewSet):
                     workspace_id=workspace_member.workspace_id, member_id=workspace_member.member_id
                 ).update(role=ROLE.GUEST.value, updated_at=timezone.now())
             workspace_member.role = role
+            workspace_member.default_project_manager = is_manager
             # Write only these columns so a concurrent removal or view_props save isn't reverted.
-            workspace_member.save(update_fields=["role", "updated_at", "updated_by"])
+            workspace_member.save(update_fields=["role", "default_project_manager", "updated_at", "updated_by"])
 
         return Response(WorkSpaceMemberSerializer(workspace_member).data, status=status.HTTP_200_OK)
 

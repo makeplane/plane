@@ -11,6 +11,13 @@ import type { IUser } from "@plane/types";
 // hooks
 import { useCurrentTime } from "@/hooks/use-current-time";
 
+// each greeting is one sentence: a word for "good" next to a word for the time of day is wrong in most languages
+const GREETING_KEYS = {
+  morning: "home.greeting.morning",
+  afternoon: "home.greeting.afternoon",
+  evening: "home.greeting.evening",
+} as const;
+
 export interface IUserGreetingsView {
   user: IUser;
 }
@@ -48,7 +55,7 @@ export function UserGreetingsView(props: IUserGreetingsView) {
   return (
     <div className="my-6 flex flex-col items-center">
       <h2 className="text-center text-h4-semibold">
-        {t("good")} {t(greeting)}, {user?.first_name} {user?.last_name}
+        {t(GREETING_KEYS[greeting], { name: `${user?.first_name ?? ""} ${user?.last_name ?? ""}`.trim() })}
       </h2>
       <h5 className="flex items-center gap-2 font-medium text-placeholder">
         <div>{greeting === "morning" ? "🌤️" : greeting === "afternoon" ? "🌥️" : "🌙️"}</div>

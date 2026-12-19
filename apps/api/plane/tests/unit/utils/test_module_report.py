@@ -6,7 +6,14 @@
 
 from decimal import Decimal
 
-from plane.utils.module_report import MODULE_STATUSES, build_module_report, progress_percent
+from plane.utils.module_report import (
+    MODULE_STATUSES,
+    PRIORITIES,
+    STATE_GROUPS,
+    build_module_report,
+    build_work_item_report,
+    progress_percent,
+)
 
 
 def _module(module_id, level="feature", status="in-progress"):
@@ -95,3 +102,42 @@ def test_a_module_without_work_items_has_zero_progress():
 
     assert report["modules"][0]["work_items"] == 0
     assert report["modules"][0]["progress"] == 0
+
+
+# ---- work items of the project, by state group and by priority ----
+
+
+def test_work_item_status_counts_every_state_group_even_when_empty():
+    report = build_work_item_report([("completed", "high"), ("completed", "low"), ("started", "high")])
+
+    assert list(report["work_item_status"]) == list(STATE_GROUPS)
+    assert report["work_item_status"]["completed"] == 2
+    assert report["work_item_status"]["started"] == 1
+    assert report["work_item_status"]["backlog"] == 0
+
+
+def test_work_item_priority_rows_carry_count_done_and_progress():
+    report = build_work_item_report(
+        [("completed", "urgent"), ("started", "urgent"), ("completed", "low"), ("unstarted", "none")]
+    )
+
+    assert [row["priority"] for row in report["work_item_priority"]] == list(PRIORITIES)
+    urgent = next(row for row in report["work_item_priority"] if row["priority"] == "urgent")
+    assert (urgent["work_items"], urgent["done_work_items"], urgent["progress"]) == (2, 1, 50)
+    empty = next(row for row in report["work_item_priority"] if row["priority"] == "medium")
+    assert (empty["work_items"], empty["done_work_items"], empty["progress"]) == (0, 0, 0)
+
+
+def test_a_work_item_without_a_priority_counts_as_none():
+    report = build_work_item_report([("completed", None), ("started", "")])
+
+    none = next(row for row in report["work_item_priority"] if row["priority"] == "none")
+    assert none["work_items"] == 2
+    assert none["done_work_items"] == 1
+
+
+def test_no_work_items_gives_empty_figures():
+    report = build_work_item_report([])
+
+    assert sum(report["work_item_status"].values()) == 0
+    assert all(row["work_items"] == 0 and row["progress"] == 0 for row in report["work_item_priority"])

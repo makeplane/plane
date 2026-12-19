@@ -5,7 +5,6 @@
  */
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 
 // ui
 import { useTranslation } from "@plane/i18n";
@@ -13,14 +12,32 @@ import { AddWorkItemOutline, SubscribeOutline, UserOutline } from "@makeplane/pr
 import type { IUserProfileData } from "@plane/types";
 import { Card } from "@plane/blocks/card";
 import { Loader } from "@plane/blocks/skeleton";
+import { useProfileUser } from "../profile-user-context";
 // types
 
 type Props = {
   userProfile: IUserProfileData | undefined;
 };
 
+/** A card that opens a section of the profile: in place when the view is embedded, as a link otherwise. */
+function StatsLink(props: { href: string; onOpen: (() => void) | undefined; children: React.ReactNode }) {
+  const { href, onOpen, children } = props;
+  const className = "min-w-0 rounded-xl text-start outline-none focus-visible:ring-2 focus-visible:ring-accent-strong";
+  if (onOpen)
+    return (
+      <button type="button" onClick={onOpen} className={className}>
+        {children}
+      </button>
+    );
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
+
 export function ProfileStats({ userProfile }: Props) {
-  const { workspaceSlug, userId } = useParams();
+  const { workspaceSlug, userId, openSection } = useProfileUser();
 
   const { t } = useTranslation();
 
@@ -51,10 +68,10 @@ export function ProfileStats({ userProfile }: Props) {
       {userProfile ? (
         <div className="grid grid-cols-1 gap-3 @[40rem]:grid-cols-3">
           {overviewCards.map((card) => (
-            <Link
+            <StatsLink
               key={card.route}
               href={`/${workspaceSlug}/profile/${userId}/${card.route}`}
-              className="min-w-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+              onOpen={openSection ? () => openSection(card.route) : undefined}
             >
               <Card
                 direction="column"
@@ -71,7 +88,7 @@ export function ProfileStats({ userProfile }: Props) {
                   <p className="text-h5-semibold">{card.value}</p>
                 </div>
               </Card>
-            </Link>
+            </StatsLink>
           ))}
         </div>
       ) : (

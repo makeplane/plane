@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { useParams } from "next/navigation";
+import { useProfileUser } from "../profile-user-context";
 // services
 // ui
 import { useTranslation } from "@plane/i18n";
@@ -20,7 +20,7 @@ export function DownloadActivityButton() {
   // states
   const [isDownloading, setIsDownloading] = useState(false);
   // router
-  const { workspaceSlug, userId } = useParams();
+  const { workspaceSlug, userId } = useProfileUser();
   //hooks
   const { t } = useTranslation();
 

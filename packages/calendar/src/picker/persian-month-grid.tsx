@@ -7,9 +7,21 @@
 import type { KeyboardEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isSameDay, isToday } from "date-fns";
+import { calendarWeekStart, isRtlCalendar } from "../layout";
 import type { CalendarAdapter, CalendarMonthParts } from "../types";
+import {
+  calendarClassNames,
+  CalendarView,
+  CalendarViewGrid,
+  CalendarViewHeader,
+  CalendarViewHeading,
+  CalendarViewNav,
+  CalendarViewOption,
+  CalendarViewSwitch,
+  CalendarViewTitle,
+} from "@makeplane/propel/elements/calendar";
+import { ChevronDownOutline, ChevronLeftOutline, ChevronRightOutline } from "@makeplane/propel/icons";
 import { DayCell } from "./day-cell";
-import { MonthYearPicker } from "./month-year-picker";
 import { useCalendarNavigation } from "./use-calendar-navigation";
 
 /** Matches the shape `date-range-select.tsx` already uses, so a value passes straight through. */
@@ -51,6 +63,18 @@ const isOutOfBounds = (date: Date, minDate?: Date, maxDate?: Date): boolean => {
 /** The empty range, so the derived `shown` value keeps a stable identity across renders. */
 const EMPTY_RANGE: DateRangeValue = { from: null, to: null };
 
+/** The three things the grid can show, as in the Gregorian calendar: days, a year's months, a page of years. */
+type View = "days" | "months" | "years";
+
+/** Years per page of the year view. */
+const YEARS_PER_PAGE = 12;
+
+/** A year that starts a page of the year view, so the current year sits mid-page: 2020 in Gregorian. */
+const YEAR_PAGE_ANCHOR = { persian: 1400, hijri: 1440, gregorian: 2020 } as const;
+
+const yearPageFor = (year: number, anchor: number): number =>
+  anchor + Math.floor((year - anchor) / YEARS_PER_PAGE) * YEARS_PER_PAGE;
+
 /** Cells per week, and therefore rows in the fixed-height grid. */
 const DAYS_PER_WEEK = 7;
 
@@ -61,7 +85,8 @@ const chunk = (days: Date[], size: number): Date[][] => {
 };
 
 /**
- * A 6×7 month grid in the adapter's calendar.
+ * A 6×7 month grid in the adapter's calendar, dressed like the Gregorian calendar: the same header
+ * with month and year switches, the same arrows, round day cells, and the same month and year views.
  *
  * The grid is always 42 cells, so its height never changes as the user pages; leading and trailing
  * cells come from the adjacent months and stay selectable, which is what makes stepping past a month
@@ -80,7 +105,7 @@ export const PersianMonthGrid = (props: PersianMonthGridProps) => {
     onRangeSelect,
     month,
     onMonthChange,
-    weekStartsOn = 0,
+    weekStartsOn: requestedWeekStart = 0,
     minDate,
     maxDate,
     disabled = false,
@@ -92,6 +117,9 @@ export const PersianMonthGrid = (props: PersianMonthGridProps) => {
    * range, and a caller that has not yet been told about it cannot be relied on to echo it back.
    * `shown` is what the grid highlights, so the in-progress pick is visible immediately.
    */
+  // A right-to-left calendar's week always starts on Saturday, which then sits in the right-hand column.
+  const weekStartsOn = calendarWeekStart(adapter.system, requestedWeekStart);
+  const isRtl = isRtlCalendar(adapter.system);
   const [draft, setDraft] = useState<DateRangeValue | null>(null);
   const shown = draft ?? range ?? EMPTY_RANGE;
 
@@ -111,6 +139,7 @@ export const PersianMonthGrid = (props: PersianMonthGridProps) => {
       setFocused(date);
     },
     weekStartsOn,
+    isRtl,
   });
 
   const days = useMemo(
@@ -118,7 +147,31 @@ export const PersianMonthGrid = (props: PersianMonthGridProps) => {
     [adapter, month.year, month.month, weekStartsOn]
   );
 
-  const weekdayNames = useMemo(() => adapter.getWeekdayNames("short", weekStartsOn), [adapter, weekStartsOn]);
+  // The column headers are single letters, as in the Gregorian calendar's two-letter ones: a full
+  // Persian or Arabic weekday name does not fit a day-wide column. The full name is the label.
+  const weekdayNames = useMemo(() => adapter.getWeekdayNames("narrow", weekStartsOn), [adapter, weekStartsOn]);
+  const weekdayLabels = useMemo(() => adapter.getWeekdayNames("long", weekStartsOn), [adapter, weekStartsOn]);
+  const monthNames = useMemo(() => adapter.getMonthNames("short"), [adapter]);
+  const monthLabels = useMemo(() => adapter.getMonthNames("long"), [adapter]);
+
+  const [view, setView] = useState<View>("days");
+  const [candidateYear, setCandidateYear] = useState(month.year);
+  const pageAnchor = YEAR_PAGE_ANCHOR[adapter.system];
+  const [yearPageStart, setYearPageStart] = useState(() => yearPageFor(month.year, pageAnchor));
+  useEffect(() => {
+    setCandidateYear(month.year);
+    setYearPageStart(yearPageFor(month.year, pageAnchor));
+  }, [month.year, pageAnchor]);
+
+  const yearText = useCallback(
+    (year: number) => adapter.format(adapter.fromParts(year, 1, 1), { year: "numeric" }),
+    [adapter]
+  );
+  /** A year the adapter can convert; outside its range it would silently answer another year. */
+  const isYearAvailable = useCallback(
+    (year: number) => adapter.toParts(adapter.fromParts(year, 1, 1)).year === year,
+    [adapter]
+  );
 
   // The cell carrying the roving tabindex is the one to focus after a keyboard move. Looked up by
   // its data attribute rather than by holding a ref per cell, so the grid stays a plain list.
@@ -159,60 +212,157 @@ export const PersianMonthGrid = (props: PersianMonthGridProps) => {
     [navigation]
   );
 
-  return (
-    <div className="w-64">
-      <div className="flex items-center justify-between pb-2">
-        <button type="button" aria-label="Previous month" onClick={() => navigation.step(-1)} className="px-2 text-11">
-          ‹
-        </button>
-        <MonthYearPicker adapter={adapter} month={month} years={navigation.years} onChange={onMonthChange} />
-        <button type="button" aria-label="Next month" onClick={() => navigation.step(1)} className="px-2 text-11">
-          ›
-        </button>
-      </div>
+  const goPrevious = () => {
+    if (view === "days") navigation.step(-1);
+    else if (view === "months") setCandidateYear((year) => year - 1);
+    else setYearPageStart((start) => start - YEARS_PER_PAGE);
+  };
+  const goNext = () => {
+    if (view === "days") navigation.step(1);
+    else if (view === "months") setCandidateYear((year) => year + 1);
+    else setYearPageStart((start) => start + YEARS_PER_PAGE);
+  };
+  const previousLabel = view === "days" ? "Previous month" : view === "months" ? "Previous year" : "Previous 12 years";
+  const nextLabel = view === "days" ? "Next month" : view === "months" ? "Next year" : "Next 12 years";
 
-      {/* `role="grid"` requires `row` children, and `gridcell` requires a `row` ancestor, so the
-          rows are real elements rather than a flat list of cells. The weekday header is its own
-          `row` of `columnheader`s, as `react-day-picker` renders it. The `grid-cols-7` lives on
-          each row so the columns stay aligned while the rows themselves stack. */}
-      <div ref={gridRef} role="grid" className="flex flex-col gap-0.5" onKeyDown={handleKeyDown}>
-        <div role="row" className="grid grid-cols-7">
-          {weekdayNames.map((name) => (
-            <div key={name} role="columnheader" className="flex h-8 items-center justify-center text-10 text-tertiary">
-              {name}
+  const showMonths = (year: number) => {
+    setCandidateYear(year);
+    setView("months");
+  };
+  const showYears = (year: number) => {
+    setCandidateYear(year);
+    setYearPageStart(yearPageFor(year, pageAnchor));
+    setView("years");
+  };
+
+  const monthSwitch = (
+    <CalendarViewSwitch type="button" aria-label="Choose month" onClick={() => showMonths(month.year)}>
+      {monthNames[month.month - 1]}
+      <ChevronDownOutline aria-hidden className="size-3.5" />
+    </CalendarViewSwitch>
+  );
+  const yearSwitch = (year: number) => (
+    <CalendarViewSwitch type="button" aria-label="Choose year" onClick={() => showYears(year)}>
+      {yearText(year)}
+      <ChevronDownOutline aria-hidden className="size-3.5" />
+    </CalendarViewSwitch>
+  );
+
+  return (
+    <CalendarView dir={isRtl ? "rtl" : undefined}>
+      <CalendarViewHeader>
+        <CalendarViewHeading aria-live="polite" aria-atomic="true">
+          {view === "days" ? (
+            <>
+              {monthSwitch}
+              {yearSwitch(month.year)}
+            </>
+          ) : view === "months" ? (
+            yearSwitch(candidateYear)
+          ) : (
+            <CalendarViewTitle>
+              {yearText(yearPageStart)}–{yearText(yearPageStart + YEARS_PER_PAGE - 1)}
+            </CalendarViewTitle>
+          )}
+        </CalendarViewHeading>
+        <CalendarViewNav>
+          <button
+            type="button"
+            aria-label={previousLabel}
+            onClick={goPrevious}
+            className={calendarClassNames.button_previous}
+          >
+            <ChevronLeftOutline aria-hidden className={calendarClassNames.chevron} />
+          </button>
+          <button type="button" aria-label={nextLabel} onClick={goNext} className={calendarClassNames.button_next}>
+            <ChevronRightOutline aria-hidden className={calendarClassNames.chevron} />
+          </button>
+        </CalendarViewNav>
+      </CalendarViewHeader>
+
+      {view === "days" ? (
+        /* `role="grid"` requires `row` children, and `gridcell` requires a `row` ancestor, so the
+           rows are real elements rather than a flat list of cells. The weekday header is its own
+           `row` of `columnheader`s, as `react-day-picker` renders it. */
+        <div ref={gridRef} role="grid" className="flex flex-col" onKeyDown={handleKeyDown}>
+          <div role="row" className={calendarClassNames.weekdays}>
+            {weekdayLabels.map((label, index) => (
+              <div key={label} role="columnheader" aria-label={label} className={calendarClassNames.weekday}>
+                {weekdayNames[index]}
+              </div>
+            ))}
+          </div>
+          {chunk(days, DAYS_PER_WEEK).map((week) => (
+            <div role="row" key={week[0]?.getTime()} className={calendarClassNames.week}>
+              {week.map((date) => {
+                const parts = adapter.toParts(date);
+                const isCurrentMonth = parts.year === month.year && parts.month === month.month;
+                // `shown` is the draft while one is open, so the open end of a half-picked range
+                // already counts as in-range and needs no separate case here. Compared as timestamps
+                // rather than by calendar day: a DST day is not 24 hours, so a same-day comparison
+                // via timestamps would drop a cell on the far side of a transition.
+                const inRange = Boolean(shown.from && date >= shown.from && (!shown.to || date <= shown.to));
+                return (
+                  <DayCell
+                    key={date.getTime()}
+                    adapter={adapter}
+                    date={date}
+                    isCurrentMonth={isCurrentMonth}
+                    isSelected={sameDay(date, value) || sameDay(date, shown.from) || sameDay(date, shown.to)}
+                    isInRange={inRange}
+                    isToday={isToday(date)}
+                    isDisabled={disabled || isOutOfBounds(date, minDate, maxDate)}
+                    isFocused={sameDay(date, focused)}
+                    onSelect={handleSelect}
+                    onFocus={setFocused}
+                  />
+                );
+              })}
             </div>
           ))}
         </div>
-        {chunk(days, DAYS_PER_WEEK).map((week) => (
-          <div role="row" key={week[0]?.getTime()} className="grid grid-cols-7 gap-0.5">
-            {week.map((date) => {
-              const parts = adapter.toParts(date);
-              const isCurrentMonth = parts.year === month.year && parts.month === month.month;
-              // `shown` is the draft while one is open, so the open end of a half-picked range
-              // already counts as in-range and needs no separate case here. Compared as timestamps
-              // rather than by calendar day: a DST day is not 24 hours, so a same-day comparison
-              // via timestamps would drop a cell on the far side of a transition.
-              const inRange = Boolean(shown.from && date >= shown.from && (!shown.to || date <= shown.to));
+      ) : (
+        <CalendarViewGrid
+          role="group"
+          aria-label={view === "months" ? `Choose month for ${yearText(candidateYear)}` : "Choose year"}
+        >
+          {Array.from({ length: YEARS_PER_PAGE }, (_, index) => {
+            if (view === "months") {
+              const isActive = candidateYear === month.year && index + 1 === month.month;
               return (
-                <DayCell
-                  key={date.getTime()}
-                  adapter={adapter}
-                  date={date}
-                  isCurrentMonth={isCurrentMonth}
-                  isSelected={sameDay(date, value) || sameDay(date, shown.from) || sameDay(date, shown.to)}
-                  isInRange={inRange}
-                  isToday={isToday(date)}
-                  isDisabled={disabled || isOutOfBounds(date, minDate, maxDate)}
-                  isFocused={sameDay(date, focused)}
-                  onSelect={handleSelect}
-                  onFocus={setFocused}
-                />
+                <CalendarViewOption
+                  key={monthLabels[index]}
+                  type="button"
+                  data-active={isActive ? "" : undefined}
+                  aria-label={`${monthLabels[index]} ${yearText(candidateYear)}`}
+                  aria-current={isActive ? "true" : undefined}
+                  onClick={() => {
+                    onMonthChange({ year: candidateYear, month: index + 1 });
+                    setView("days");
+                  }}
+                >
+                  {monthNames[index]}
+                </CalendarViewOption>
               );
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
+            }
+            const year = yearPageStart + index;
+            const isActive = year === month.year;
+            return (
+              <CalendarViewOption
+                key={year}
+                type="button"
+                data-active={isActive ? "" : undefined}
+                aria-current={isActive ? "true" : undefined}
+                disabled={!isYearAvailable(year)}
+                onClick={() => showMonths(year)}
+              >
+                {yearText(year)}
+              </CalendarViewOption>
+            );
+          })}
+        </CalendarViewGrid>
+      )}
+    </CalendarView>
   );
 };
 

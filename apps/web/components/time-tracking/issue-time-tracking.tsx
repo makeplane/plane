@@ -20,6 +20,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TIssueWorklogItem, TIssueWorklogsResponse, TTimeTrackingDefaultView } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
 // hooks
+import { useProject } from "@/hooks/store/use-project";
 import { useTimeTracking } from "@/hooks/use-time-tracking";
 // components
 import { formatTimerClock, TimeDialog } from "./time-dialog";
@@ -134,7 +135,7 @@ type Props = {
   leading?: React.ReactNode;
 };
 
-export function IssueTimeTracking(props: Props) {
+function IssueTimeTrackingSection(props: Props) {
   const { workspaceSlug, projectId, issueId, disabled = false, leading } = props;
   // translation
   const { t } = useTranslation();
@@ -443,4 +444,14 @@ export function IssueTimeTracking(props: Props) {
       </TimeDialog>
     </div>
   );
+}
+
+/**
+ * The time tracking row of a work item. A project that has the feature off gets none of it, only
+ * the identifier that shares the row.
+ */
+export function IssueTimeTracking(props: Props) {
+  const { getProjectById } = useProject();
+  if (getProjectById(props.projectId)?.is_time_tracking_enabled !== true) return <>{props.leading}</>;
+  return <IssueTimeTrackingSection {...props} />;
 }

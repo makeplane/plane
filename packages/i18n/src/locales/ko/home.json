@@ -3,7 +3,8 @@
     "tabs": {
       "label": "홈 섹션",
       "at_a_glance": "한눈에 보기",
-      "my_issues": "내 작업"
+      "my_issues": "내 작업",
+      "my_work": "내 작업"
     },
     "project_report": {
       "title": "프로젝트 리포트",
@@ -33,7 +34,10 @@
       "chart": {
         "status_title": "모듈 상태",
         "level_title": "레벨별 진행률",
-        "modules_count": "모듈: {count}"
+        "modules_count": "모듈: {count}",
+        "work_item_status_title": "작업 항목 상태",
+        "work_item_priority_title": "우선순위별 진행률",
+        "work_items_count": "작업 항목: {count}"
       }
     },
     "empty": {
@@ -108,6 +112,11 @@
       "trial_ends_in_days": "체험판 종료까지 {days}일 남음",
       "start_subscription": "구독 시작",
       "explore_business_features": "Business 기능 살펴보기"
+    },
+    "greeting": {
+      "morning": "좋은 아침이에요, {name}님",
+      "afternoon": "좋은 오후예요, {name}님",
+      "evening": "좋은 저녁이에요, {name}님"
     }
   }
 }

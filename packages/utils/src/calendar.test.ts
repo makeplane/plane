@@ -10,8 +10,12 @@ import { EStartOfTheWeek } from "@plane/types";
 import { generateCalendarData, getCalendarPayloadBucket } from "./calendar";
 import { renderFormattedPayloadDate } from "./datetime";
 
-const gridFor = (date: Date, system: "gregorian" | "persian") => {
-  const payload = generateCalendarData(null, date, EStartOfTheWeek.SATURDAY, system);
+const gridFor = (
+  date: Date,
+  system: "gregorian" | "persian" | "hijri",
+  startOfWeek: EStartOfTheWeek = EStartOfTheWeek.SATURDAY
+) => {
+  const payload = generateCalendarData(null, date, startOfWeek, system);
   const { year, month } = getCalendarPayloadBucket(date, system);
   return Object.values(payload[`y-${year}`]?.[`m-${month}`] ?? {}).flatMap((week) => Object.keys(week));
 };
@@ -39,5 +43,30 @@ describe("getCalendarPayloadBucket", () => {
       const date = addDays(new Date(2026, 0, 1), offset);
       expect(gridFor(date, system)).toContain(renderFormattedPayloadDate(date));
     }
+  });
+});
+
+describe("generateCalendarData week start", () => {
+  const firstColumnDays = (date: Date, system: "gregorian" | "persian" | "hijri", startOfWeek: EStartOfTheWeek) =>
+    gridFor(date, system, startOfWeek)
+      .filter((_, index) => index % 7 === 0)
+      .map((key) => new Date(`${key}T12:00:00`).getDay());
+
+  it("starts a Persian or Hijri week on Saturday whatever the profile says", () => {
+    const date = new Date(2026, 11, 4);
+    for (const system of ["persian", "hijri"] as const) {
+      expect(new Set(firstColumnDays(date, system, EStartOfTheWeek.SUNDAY))).toEqual(new Set([6]));
+      expect(new Set(firstColumnDays(date, system, EStartOfTheWeek.MONDAY))).toEqual(new Set([6]));
+    }
+  });
+
+  it("keeps the chosen start of week in the Gregorian calendar", () => {
+    expect(new Set(firstColumnDays(new Date(2026, 11, 4), "gregorian", EStartOfTheWeek.MONDAY))).toEqual(new Set([1]));
+  });
+
+  it("lays a Hijri month over its own days", () => {
+    // 22 August 2024 is 16 Safar 1446, a month that starts on 7 August.
+    expect(gridFor(new Date(2024, 7, 22), "hijri")).toContain("2024-08-22");
+    expect(gridFor(new Date(2024, 7, 22), "hijri")).toContain("2024-08-07");
   });
 });

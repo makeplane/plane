@@ -24,7 +24,7 @@ import {
 import { useTranslation } from "@plane/i18n";
 // components
 import { COMPANY_DASHBOARD_FLAG_CODE } from "@/components/company-dashboard/access";
-import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { hasYourWorkMenuItem, useHomeTabsAccess, useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
@@ -116,6 +116,7 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
   const { t } = useTranslation();
   // router
   const { workspaceSlug } = useParams();
+  const { allowed: isHomeTabsAllowed } = useHomeTabsAccess(workspaceSlug?.toString());
   const { allowed: isCompanyDashboardAllowed } = useWorkspaceFeatureAccess(
     workspaceSlug?.toString(),
     COMPANY_DASHBOARD_FLAG_CODE
@@ -138,7 +139,19 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
         sort_order: personalPreferences.items.stickies.sort_order,
       });
     }
-    if (personalPreferences.items.your_work?.enabled && WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["your-work"]) {
+    // My work items: the work items assigned to the user, which were a tab of the Home page. It sits
+    // where Your work used to be, and comes with the Home tabs.
+    if (isHomeTabsAllowed === true && WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["my-work-items"]) {
+      personalItems.push({
+        ...WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["my-work-items"],
+        sort_order: personalPreferences.items.your_work?.sort_order ?? 0,
+      });
+    }
+    if (
+      personalPreferences.items.your_work?.enabled &&
+      hasYourWorkMenuItem(isHomeTabsAllowed) &&
+      WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["your-work"]
+    ) {
       personalItems.push({
         ...WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["your-work"],
         sort_order: personalPreferences.items.your_work.sort_order,
@@ -164,7 +177,7 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
       WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["settings"]
     );
     return merged;
-  }, [personalPreferences]);
+  }, [personalPreferences, isHomeTabsAllowed]);
 
   // the dashboard link waits for the workspace's flags
   const pinnedWorkspaceItems = WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS.filter(

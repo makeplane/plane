@@ -7,7 +7,12 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ role: 20, allowed: true as boolean | undefined, asked: [] as string[] }));
+const state = vi.hoisted(() => ({
+  role: 20,
+  allowed: true as boolean | undefined,
+  homeTabs: true as boolean | undefined,
+  asked: [] as string[],
+}));
 
 vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("next/navigation", () => ({
@@ -28,10 +33,12 @@ vi.mock("@/hooks/store/user", () => ({
 vi.mock("@/hooks/store/use-app-theme", () => ({ useAppTheme: () => ({ toggleSidebar: () => {} }) }));
 vi.mock("@/hooks/use-local-storage", () => ({ default: () => ({ setValue: () => {}, storedValue: true }) }));
 vi.mock("@/hooks/use-navigation-preferences", () => ({
-  usePersonalNavigationPreferences: () => ({ preferences: { items: {} } }),
+  usePersonalNavigationPreferences: () => ({ preferences: { items: { your_work: { enabled: true, sort_order: 1 } } } }),
   useWorkspaceNavigationPreferences: () => ({ preferences: { items: {} }, isWorkspaceItemPinned: () => false }),
 }));
 vi.mock("@/components/home/home-tabs-access", () => ({
+  hasYourWorkMenuItem: (homeTabsAllowed: boolean | undefined) => homeTabsAllowed === false,
+  useHomeTabsAccess: () => ({ isLoading: state.homeTabs === undefined, allowed: state.homeTabs }),
   useWorkspaceFeatureAccess: (_slug: string, code: string) => {
     state.asked.push(code);
     return { isLoading: state.allowed === undefined, allowed: state.allowed };
@@ -46,6 +53,7 @@ describe("SidebarMenuItems: company dashboard", () => {
   beforeEach(() => {
     state.role = 20;
     state.allowed = true;
+    state.homeTabs = true;
     state.asked = [];
   });
 
@@ -78,5 +86,59 @@ describe("SidebarMenuItems: company dashboard", () => {
     render(<SidebarMenuItems showStatic={false} />);
 
     expect(dashboardLink()).toBeNull();
+  });
+});
+
+describe("SidebarMenuItems: Your work", () => {
+  const yourWorkLink = () => screen.queryByRole("link", { name: "your_work" });
+
+  beforeEach(() => {
+    state.role = 20;
+    state.homeTabs = true;
+  });
+
+  it("is gone where the Home page has the My work tab", () => {
+    render(<SidebarMenuItems showWorkspace={false} />);
+
+    expect(yourWorkLink()).toBeNull();
+  });
+
+  it("stays where the workspace has no Home tabs", () => {
+    state.homeTabs = false;
+
+    render(<SidebarMenuItems showWorkspace={false} />);
+
+    expect(yourWorkLink()?.getAttribute("href")).toBe("/acme/profile/u1");
+  });
+});
+
+describe("SidebarMenuItems: My work items", () => {
+  const myWorkItemsLink = () => screen.queryByRole("link", { name: "home.tabs.my_issues" });
+
+  beforeEach(() => {
+    state.role = 20;
+    state.homeTabs = true;
+  });
+
+  it("is a menu item of its own, no longer a tab of the Home page", () => {
+    render(<SidebarMenuItems showWorkspace={false} />);
+
+    expect(myWorkItemsLink()?.getAttribute("href")).toBe("/acme/my-work-items/");
+  });
+
+  it("is hidden from guests", () => {
+    state.role = 5;
+
+    render(<SidebarMenuItems showWorkspace={false} />);
+
+    expect(myWorkItemsLink()).toBeNull();
+  });
+
+  it.each([false, undefined])("is hidden while the Home tabs flag is %s", (flag) => {
+    state.homeTabs = flag;
+
+    render(<SidebarMenuItems showWorkspace={false} />);
+
+    expect(myWorkItemsLink()).toBeNull();
   });
 });

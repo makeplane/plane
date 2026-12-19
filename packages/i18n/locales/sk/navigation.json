@@ -31,6 +31,13 @@
     "epics": "Epiky",
     "upgrade_plan": "Apgrejd plán",
     "plane_pro": "Plejn Pro",
-    "business": "Biznis"
+    "business": "Biznis",
+    "work_spaces": "Pracovné priestory",
+    "teams": "Tímy",
+    "settings": "Nastavenia",
+    "icon_only": "Iba ikona",
+    "icon_with_label": "Ikona s názvom",
+    "dock_rail": "Ukotviť panel aplikácií",
+    "undock_rail": "Uvoľniť panel aplikácií"
   }
 }

@@ -3,7 +3,8 @@
     "tabs": {
       "label": "Раздели на началото",
       "at_a_glance": "Преглед",
-      "my_issues": "Моите задачи"
+      "my_issues": "Моите задачи",
+      "my_work": "Моята работа"
     },
     "project_report": {
       "title": "Отчети за проектите",
@@ -33,7 +34,10 @@
       "chart": {
         "status_title": "Състояние на модулите",
         "level_title": "Напредък по ниво",
-        "modules_count": "Модули: {count}"
+        "modules_count": "Модули: {count}",
+        "work_item_status_title": "Състояние на елементите на работа",
+        "work_item_priority_title": "Напредък по приоритет",
+        "work_items_count": "Елементи на работа: {count}"
       }
     },
     "empty": {
@@ -108,6 +112,11 @@
       "trial_ends_in_days": "Пробният период изтича след {days, plural, one {# ден} other {# дни}}",
       "start_subscription": "Започни абонамент",
       "explore_business_features": "Разгледайте функциите на Business"
+    },
+    "greeting": {
+      "morning": "Добро утро, {name}",
+      "afternoon": "Добър ден, {name}",
+      "evening": "Добър вечер, {name}"
     }
   }
 }

@@ -12,6 +12,7 @@ import { PiChatLogo } from "@plane/blocks/icons";
 import { DashboardsOutline, DraftsOutline, HomeOutline, YourWorkOutline } from "@makeplane/propel/icons";
 import { EUserWorkspaceRoles } from "@plane/types";
 // hooks
+import { useHomeTabsAccess } from "@/components/home/home-tabs-access";
 import { useUserPermissions, useUser } from "@/hooks/store/user";
 // local imports
 import { SidebarUserMenuItem } from "./user-menu-item";
@@ -22,6 +23,8 @@ export const SidebarUserMenu = observer(function SidebarUserMenu() {
   // store hooks
   const { workspaceUserInfo } = useUserPermissions();
   const { data: currentUser } = useUser();
+  // the content of Your work is the My work tab of Home, where the workspace has the Home tabs
+  const { allowed: isHomeTabsAllowed } = useHomeTabsAccess(workspaceSlug?.toString());
 
   const SIDEBAR_USER_MENU_ITEMS = [
     {
@@ -41,7 +44,9 @@ export const SidebarUserMenu = observer(function SidebarUserMenu() {
     {
       key: "your-work",
       labelTranslationKey: "sidebar.your_work",
-      href: `/${workspaceSlug.toString()}/profile/${currentUser?.id}/`,
+      href: isHomeTabsAllowed
+        ? `/${workspaceSlug.toString()}/?tab=my_work`
+        : `/${workspaceSlug.toString()}/profile/${currentUser?.id}/`,
       access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
       Icon: YourWorkOutline,
     },

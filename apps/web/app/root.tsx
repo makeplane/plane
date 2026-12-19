@@ -21,6 +21,7 @@ import globalStyles from "@/styles/globals.css?url";
 import type { Route } from "./+types/root";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
+import { LocalizedDigits } from "@/components/appearance/localized-digits";
 import { PlatformTemplateSync } from "@/components/appearance/platform-template-sync";
 // lib
 import { isStaleAssetError, recoverFromStaleAsset } from "@/lib/stale-asset-error";
@@ -29,7 +30,6 @@ import { CustomErrorComponent } from "./error";
 // fonts
 // oxlint-disable-next-line eslint-plugin-import(no-unassigned-import): font CSS is loaded for its side effect
 import "@fontsource-variable/inter";
-import interVariableWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 // oxlint-disable-next-line eslint-plugin-import(no-unassigned-import): font CSS is loaded for its side effect
 import "@fontsource/material-symbols-rounded";
 // oxlint-disable-next-line eslint-plugin-import(no-unassigned-import): font CSS is loaded for its side effect
@@ -49,7 +49,7 @@ export const links: LinksFunction = () => [
   { rel: "stylesheet", href: globalStyles },
   {
     rel: "preload",
-    href: interVariableWoff2,
+    href: "/fonts/vazirmatn/Vazirmatn-Variable.woff2",
     as: "font",
     type: "font/woff2",
     crossOrigin: "anonymous",
@@ -95,6 +95,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div id="editor-portal" />
         <ThemeProvider themes={["light", "dark", "light-contrast", "dark-contrast", "custom"]} defaultTheme="system">
           <PlatformTemplateSync />
+          <LocalizedDigits />
           {children}
         </ThemeProvider>
         <Scripts />

@@ -36,7 +36,7 @@ from plane.db.models import (
 )
 from plane.db.models.project import ProjectNetwork
 from plane.utils.host import base_host
-from plane.utils.project_roles import guard_role_assignment
+from plane.utils.project_roles import default_project_role, guard_role_assignment
 
 
 class ProjectInvitationsViewset(BaseViewSet):
@@ -164,7 +164,7 @@ class UserProjectInvitationsViewset(BaseViewSet):
                     status=status.HTTP_403_FORBIDDEN,
                 )
 
-        workspace_role = workspace_member.role
+        workspace_role = default_project_role(workspace_member)
         workspace = workspace_member.workspace
 
         # Membership writes use only the project IDs validated above: projects in
