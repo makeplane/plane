@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { TMindmapNode } from "@plane/types";
-import { H_GAP, NODE_HEIGHT, NODE_WIDTH, V_GAP, layoutTree, linkPath } from "./layout";
+import { H_GAP, NODE_HEIGHT, NODE_WIDTH, V_GAP, layoutTree, linkPath, viewOrigin } from "./layout";
 
 const node = (id: string, parent_id: string | null, position = 0): TMindmapNode => ({
   id,
@@ -81,5 +81,28 @@ describe("linkPath", () => {
     const d = linkPath({ x: 0, y: 0 }, { x: -COL, y: 0 });
     expect(d.startsWith(`M 0 ${NODE_HEIGHT / 2}`)).toBe(true);
     expect(d.endsWith(`${-COL + NODE_WIDTH} ${NODE_HEIGHT / 2}`)).toBe(true);
+  });
+});
+
+describe("viewOrigin", () => {
+  const nodes = [node("r", null), node("a", "r", 1), node("g", "a", 1)];
+
+  it("ltr: the root sits at the margin", () => {
+    expect(viewOrigin(layoutTree(nodes, "ltr"), "ltr", 1200)).toEqual({ x: 40, y: 40 });
+  });
+
+  it("rtl: the root is right aligned so the children to its left are on screen", () => {
+    const positions = layoutTree(nodes, "rtl");
+    const origin = viewOrigin(positions, "rtl", 1200);
+    expect(origin.x).toBe(1200 - 40 - NODE_WIDTH);
+    for (const p of Object.values(positions)) {
+      expect(p.x + origin.x).toBeGreaterThanOrEqual(0);
+      expect(p.x + origin.x + NODE_WIDTH).toBeLessThanOrEqual(1200 - 40);
+    }
+    expect(positions.a.x + origin.x).toBeGreaterThan(0);
+  });
+
+  it("an empty map keeps the default margin", () => {
+    expect(viewOrigin({}, "rtl", 1200)).toEqual({ x: 40, y: 40 });
   });
 });

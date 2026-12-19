@@ -74,3 +74,20 @@ export const linkPath = (from: TPoint, to: TPoint): string => {
   const mid = (startX + endX) / 2;
   return `M ${startX} ${startY} C ${mid} ${startY}, ${mid} ${endY}, ${endX} ${endY}`;
 };
+
+/**
+ * Pan offset that brings the laid-out tree into view: top-left aligned for "ltr", right aligned for "rtl"
+ * (the tree grows to the left of its root there, so a fixed origin would start with the children off screen).
+ */
+export const viewOrigin = (
+  positions: Record<string, TPoint>,
+  direction: "ltr" | "rtl",
+  frameWidth: number,
+  margin = 40
+): TPoint => {
+  const all = Object.values(positions);
+  if (all.length === 0) return { x: margin, y: margin };
+  const minY = Math.min(...all.map((p) => p.y));
+  if (direction === "ltr") return { x: margin - Math.min(...all.map((p) => p.x)), y: margin - minY };
+  return { x: frameWidth - margin - NODE_WIDTH - Math.max(...all.map((p) => p.x)), y: margin - minY };
+};

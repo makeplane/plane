@@ -5,12 +5,13 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { MouseEvent, PointerEvent } from "react";
+import type { PointerEvent } from "react";
 import { observer } from "mobx-react";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import { useModule } from "@/hooks/store/use-module";
-import { NODE_HEIGHT, NODE_WIDTH, layoutTree, linkPath } from "./layout";
+import { handleFrameMouseDown } from "./frame-mouse";
+import { NODE_HEIGHT, NODE_WIDTH, layoutTree, linkPath, viewOrigin } from "./layout";
 import { LinkEdge, LinkLabelEditor } from "./link-edge";
 import { NodeCard } from "./node-card";
 import { routeLink } from "./link-route";
@@ -50,17 +51,6 @@ function trackPointer(
   window.addEventListener("selectstart", noSelect);
 }
 
-// Native text selection must not start while dragging. Editable fields keep their normal behaviour.
-function handleFrameMouseDown(e: MouseEvent<HTMLDivElement>) {
-  if (e.button !== 0) return;
-  if ((e.target as HTMLElement).closest("input, textarea")) return;
-  e.preventDefault();
-  window.getSelection()?.removeAllRanges();
-  // preventDefault stops the focus change, so release a focused field the way a normal click would.
-  const active = document.activeElement;
-  if (active instanceof HTMLElement && active.matches("input, textarea")) active.blur();
-}
-
 /** Pannable, zoomable mindmap: SVG edges under absolutely positioned node cards. */
 export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, projectId, mindmapId }: Props) {
   const { t, currentLocale } = useTranslation();
@@ -71,6 +61,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
     mindmapId
   );
   const [view, setView] = useState<TView>({ x: 40, y: 40, scale: 1 });
+  const mindmapLoaded = Boolean(mindmap);
   const [selectedLinkId, setSelectedLinkId] = useState<string | null>(null);
   const [drag, setDrag] = useState<TDrag | null>(null);
   const [panning, setPanning] = useState(false);
@@ -86,10 +77,22 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the store object is stable; refetch only per project
   }, [workspaceSlug, projectId]);
 
-  const positions = useMemo(
-    () => layoutTree(mindmap?.nodes ?? [], currentLocale === "fa" ? "rtl" : "ltr"),
-    [mindmap?.nodes, currentLocale]
-  );
+  const direction = currentLocale === "fa" ? "rtl" : "ltr";
+  const positions = useMemo(() => layoutTree(mindmap?.nodes ?? [], direction), [mindmap?.nodes, direction]);
+  const positionsRef = useRef(positions);
+  positionsRef.current = positions;
+  const hasNodes = (mindmap?.nodes.length ?? 0) > 0;
+
+  // Bring the tree into view on load, when the map or the text direction changes, and when the first node appears
+  // (in rtl the tree grows to the left of the root, so a fixed origin would hide every child).
+  const fittedKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const key = `${mindmapId}:${direction}:${hasNodes}`;
+    const frame = frameRef.current;
+    if (!mindmapLoaded || !frame || fittedKeyRef.current === key) return;
+    fittedKeyRef.current = key;
+    setView({ ...viewOrigin(positionsRef.current, direction, frame.clientWidth), scale: 1 });
+  }, [mindmapId, direction, hasNodes, mindmapLoaded]);
 
   // Dashed links route around the node frames. Depends only on the layout and the links, so pan and zoom never recompute it.
   const routes = useMemo(() => {
@@ -193,7 +196,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
         <button
           type="button"
           aria-label={t("mindmap.zoom_reset")}
-          onClick={() => setView({ x: 40, y: 40, scale: 1 })}
+          onClick={() => setView({ ...viewOrigin(positions, direction, frameRef.current?.clientWidth ?? 0), scale: 1 })}
           className="px-2 py-1 text-secondary"
         >
           {Math.round(view.scale * 100)}%
