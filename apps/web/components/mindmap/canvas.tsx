@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { observer } from "mobx-react";
 import { setToast } from "@plane/blocks/toast";
@@ -15,14 +15,12 @@ import { LinkEdge, LinkLabelEditor } from "./link-edge";
 import { NodeCard } from "./node-card";
 import { linkMidpoint } from "./progress";
 import { useMindmap } from "./use-mindmap";
+import { clampScale, wheelScale } from "./zoom";
 
 type Props = { workspaceSlug: string; projectId: string; mindmapId: string };
 type TView = { x: number; y: number; scale: number };
 type TDrag = { sourceId: string; x: number; y: number };
 
-const MIN_SCALE = 0.3;
-const MAX_SCALE = 2;
-const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
 const IDLE = () => {};
 
 /** Pannable, zoomable mindmap: SVG edges under absolutely positioned node cards. */
@@ -37,7 +35,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
   const [view, setView] = useState<TView>({ x: 40, y: 40, scale: 1 });
   const [selectedLinkId, setSelectedLinkId] = useState<string | null>(null);
   const [drag, setDrag] = useState<TDrag | null>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
 
@@ -52,17 +50,21 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
     [mindmap?.nodes, currentLocale]
   );
 
-  // ctrl + wheel zoom (non-passive so the page does not zoom too)
-  useEffect(() => {
-    const frame = frameRef.current;
+  // ctrl + wheel zoom. A callback ref attaches the (non-passive) listener whenever the frame mounts,
+  // which is after the data has loaded, and detaches it when it unmounts.
+  const frameCleanupRef = useRef<(() => void) | null>(null);
+  const setFrame = useCallback((frame: HTMLDivElement | null) => {
+    frameCleanupRef.current?.();
+    frameCleanupRef.current = null;
+    frameRef.current = frame;
     if (!frame) return;
     const onWheel = (e: WheelEvent) => {
       if (!e.ctrlKey) return;
       e.preventDefault();
-      setView((v) => ({ ...v, scale: clampScale(v.scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1)) }));
+      setView((v) => ({ ...v, scale: wheelScale(v.scale, e.deltaY) }));
     };
     frame.addEventListener("wheel", onWheel, { passive: false });
-    return () => frame.removeEventListener("wheel", onWheel);
+    frameCleanupRef.current = () => frame.removeEventListener("wheel", onWheel);
   }, []);
 
   const toWorld = (clientX: number, clientY: number) => {
@@ -133,7 +135,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
           +
         </button>
       </div>
-      <div ref={frameRef} className="size-full cursor-grab" onPointerDown={handleBackgroundPointerDown}>
+      <div ref={setFrame} className="size-full cursor-grab" onPointerDown={handleBackgroundPointerDown}>
         {mindmap.nodes.length === 0 && <p className="p-6 text-13 text-tertiary">{t("mindmap.empty")}</p>}
         <div
           className="relative"
