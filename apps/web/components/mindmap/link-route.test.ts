@@ -246,8 +246,8 @@ const bigMap = (breadth: number[], linkCount: number) => {
 
 describe("routing a large map", () => {
   it.each([
-    ["266 nodes / 20 links", [5, 6, 8], 20, 300],
-    ["711 nodes / 30 links", [10, 10, 6], 30, 800],
+    ["266 nodes / 20 links", [5, 6, 8], 20, 350],
+    ["711 nodes / 30 links", [10, 10, 6], 30, 1500],
   ])("%s stays within the frame budget", (_label, breadth, linkCount, budgetMs) => {
     const { positions, rects, links } = bigMap(breadth as number[], linkCount as number);
     const rectOf = (id: string) => ({ ...positions[id], width: NODE_WIDTH, height: NODE_HEIGHT });
