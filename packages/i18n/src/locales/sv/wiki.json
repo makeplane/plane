@@ -1,0 +1,113 @@
+{
+  "wiki_collections": {
+    "predefined": {
+      "general": "Allmänt",
+      "private": "Privat",
+      "shared": "Delat",
+      "archived": "Arkiverat"
+    },
+    "fallback_name": "Samling",
+    "form": {
+      "name_required": "Samlingstitel krävs",
+      "name_max_length": "Samlingsnamnet måste vara kortare än 255 tecken",
+      "name_placeholder_create": "Ge samlingen en titel",
+      "name_placeholder_edit": "Samlingsnamn"
+    },
+    "create_modal": {
+      "title": "Skapa en samling",
+      "submit": "Skapa samling"
+    },
+    "edit_modal": {
+      "title": "Redigera samling"
+    },
+    "delete_modal": {
+      "title": "Ta bort samling",
+      "page_count": "Den här samlingen har {pageCount} {pageCount, plural, one {sida} other {sidor}}. Välj vad som ska hända med dem.",
+      "transfer_title": "Flytta sidor och ta bort samling",
+      "transfer_description": "Flytta alla sidor till en annan samling innan borttagning. Sidor och deras behörigheter bevaras.",
+      "transfer_warning": "Flyttade sidor ärver behörigheterna från den valda samlingen.",
+      "transfer_target_label": "Flytta sidor till",
+      "transfer_target_placeholder": "Välj en samling",
+      "delete_with_pages_title": "Ta bort samling med sidor",
+      "delete_with_pages_description": "Ta bort samlingen och alla dess sidor permanent. Den här åtgärden kan inte ångras.",
+      "submit": "Ta bort samling"
+    },
+    "header": {
+      "add_page": "Lägg till sida"
+    },
+    "menu": {
+      "create_new_page": "Skapa ny sida",
+      "add_existing_page": "Lägg till befintlig sida",
+      "edit_collection": "Redigera samling",
+      "collection_options": "Samlingsalternativ"
+    },
+    "add_existing_page_modal": {
+      "search_placeholder": "Sök efter sidor",
+      "success_message": "{count} {count, plural, one {sida} other {sidor}} lades till i samlingen.",
+      "error_message": "Det gick inte att flytta sidorna. Försök igen.",
+      "no_pages_found": "Inga sidor hittades som matchar din sökning",
+      "no_pages_available": "Inga sidor tillgängliga att flytta",
+      "submit": "Flytta"
+    },
+    "list": {
+      "invite_only": "Endast via inbjudan",
+      "remove_error": "Det gick inte att ta bort sidan från samlingen.",
+      "no_matching_pages": "Inga matchande sidor",
+      "remove_search_criteria": "Ta bort sökkriterierna för att visa alla sidor",
+      "remove_filters": "Ta bort filtren för att visa alla sidor",
+      "no_pages_title": "Inga sidor ännu",
+      "no_pages_description": "Den här samlingen har inga sidor just nu.",
+      "untitled": "Namnlös",
+      "restricted_access": "Begränsad åtkomst",
+      "collapse_page": "Fäll ihop sida",
+      "expand_page": "Fäll ut sida",
+      "page_actions": "Sidåtgärder",
+      "page_link_copied": "Sidlänken har kopierats till urklipp.",
+      "columns": {
+        "page_name": "Sidnamn",
+        "owner": "Ägare",
+        "nested_pages": "Undersidor",
+        "last_activity": "Senaste aktivitet",
+        "actions": "Åtgärder"
+      }
+    },
+    "toasts": {
+      "created": "Samlingen har skapats.",
+      "create_error": "Det gick inte att skapa samlingen. Försök igen.",
+      "renamed": "Samlingen har bytt namn.",
+      "rename_error": "Det gick inte att uppdatera samlingen. Försök igen.",
+      "transferred_deleted": "Sidorna har flyttats och samlingen har tagits bort.",
+      "deleted_with_pages": "Samlingen och dess sidor har tagits bort.",
+      "delete_error": "Det gick inte att ta bort samlingen. Försök igen.",
+      "target_required": "Välj en samling att flytta sidorna till.",
+      "create_page_error": "Det gick inte att skapa sidan. Försök igen.",
+      "create_page_in_collection_error": "Det gick inte att skapa sidan eller lägga till den i samlingen. Försök igen.",
+      "collection_link_copied": "Samlingslänken har kopierats till urklipp."
+    }
+  },
+  "wiki": {
+    "upgrade_flow": {
+      "title": "Uppgradera för att låsa upp Wiki",
+      "description": "Lås upp offentliga sidor, versionshistorik, delade sidor, samarbete i realtid och arbetsytesidor för wikier, företagsövergripande dokumentation och kunskapsbaser med Plane Pro.",
+      "upgrade_button": {
+        "text": "Uppgradera"
+      },
+      "learn_more_button": {
+        "text": "Läs mer"
+      },
+      "download_button": {
+        "text": "Ladda ner data",
+        "loading": "Laddar ner"
+      },
+      "tabs": {
+        "nested_pages": "Undersidor",
+        "add_embeds": "Lägg till inbäddningar",
+        "publish_pages": "Publicera sidor",
+        "comments": "Kommentarer"
+      }
+    },
+    "nested_pages_download_banner": {
+      "title": "Undersidor kräver en betald plan. Uppgradera för att låsa upp."
+    }
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "common_empty_state": {
+    "progress": {
+      "title": "Det finns inga förloppsmått att visa än.",
+      "description": "Börja ange egenskapsvärden på arbetsuppgifter för att se förloppsmått här."
+    },
+    "updates": {
+      "title": "Inga uppdateringar än.",
+      "description": "När projektmedlemmar lägger till uppdateringar visas de här"
+    },
+    "search": {
+      "title": "Inga matchande resultat.",
+      "description": "Inga resultat hittades. Prova att ändra dina sökord."
+    },
+    "not_found": {
+      "title": "Hoppsan, något verkar ha gått fel",
+      "description": "Vi kan inte hämta ditt Plane-konto just nu. Det kan bero på ett nätverksfel.",
+      "cta_primary": "Försök ladda om"
+    },
+    "server_error": {
+      "title": "Serverfel",
+      "description": "Vi kan inte ansluta och hämta data från vår server. Oroa dig inte, vi jobbar på det.",
+      "cta_primary": "Försök ladda om"
+    }
+  },
+  "project_empty_state": {
+    "no_access": {
+      "title": "Det verkar som att du inte har åtkomst till det här projektet",
+      "restricted_description": "Kontakta en administratör för att begära åtkomst så att du kan fortsätta här.",
+      "join_description": "Klicka på knappen nedan för att gå med i det.",
+      "cta_primary": "Gå med i projekt",
+      "cta_loading": "Går med i projekt"
+    },
+    "invalid_project": {
+      "title": "Projektet hittades inte",
+      "description": "Projektet du letar efter finns inte."
+    },
+    "work_items": {
+      "title": "Börja med din första arbetsuppgift.",
+      "description": "Arbetsuppgifter är byggstenarna i ditt projekt – tilldela ansvariga, ange prioriteringar och följ förloppet på ett enkelt sätt.",
+      "cta_primary": "Skapa din första arbetsuppgift"
+    },
+    "cycles": {
+      "title": "Gruppera och tidsbegränsa arbetet i cykler.",
+      "description": "Dela upp arbetet i tidsbegränsade perioder, arbeta baklänges från projektets deadline för att sätta datum och gör tydliga framsteg som team.",
+      "cta_primary": "Skapa din första cykel"
+    },
+    "cycle_work_items": {
+      "title": "Inga arbetsuppgifter att visa i den här cykeln",
+      "description": "Skapa arbetsuppgifter för att börja följa ditt teams framsteg under cykeln och nå era mål i tid.",
+      "cta_primary": "Skapa arbetsuppgift",
+      "cta_secondary": "Lägg till befintlig arbetsuppgift"
+    },
+    "modules": {
+      "title": "Koppla projektets mål till moduler och följ upp enkelt.",
+      "description": "Moduler består av sammanhängande arbetsuppgifter. De hjälper dig att följa förloppet genom projektets faser, var och en med egna deadlines och analyser som visar hur nära ni är målet.",
+      "cta_primary": "Skapa din första modul"
+    },
+    "module_work_items": {
+      "title": "Inga arbetsuppgifter att visa i den här modulen",
+      "description": "Skapa arbetsuppgifter för att börja följa den här modulen.",
+      "cta_primary": "Skapa arbetsuppgift",
+      "cta_secondary": "Lägg till befintlig arbetsuppgift"
+    },
+    "views": {
+      "title": "Spara anpassade vyer för ditt projekt",
+      "description": "Vyer är sparade filter som hjälper dig att snabbt nå informationen du använder oftast. Samarbeta smidigt när kollegor delar och anpassar vyer efter sina behov.",
+      "cta_primary": "Skapa vy"
+    },
+    "no_work_items_in_project": {
+      "title": "Inga arbetsuppgifter i projektet än",
+      "description": "Lägg till arbetsuppgifter i ditt projekt och dela upp arbetet i spårbara delar med hjälp av vyer.",
+      "cta_primary": "Lägg till arbetsuppgift"
+    },
+    "work_item_filter": {
+      "title": "Inga arbetsuppgifter hittades",
+      "description": "Ditt aktuella filter gav inga träffar. Prova att ändra filtren.",
+      "cta_primary": "Lägg till arbetsuppgift"
+    },
+    "pages": {
+      "title": "Dokumentera allt – från anteckningar till kravspecifikationer",
+      "description": "Med sidor samlar och organiserar du information på ett ställe. Skriv mötesanteckningar, projektdokumentation och kravspecifikationer, bädda in arbetsuppgifter och strukturera dem med färdiga komponenter.",
+      "cta_primary": "Skapa din första sida"
+    },
+    "archive_pages": {
+      "title": "Inga arkiverade sidor än",
+      "description": "Arkivera sidor som inte är aktuella just nu. Kom åt dem här när du behöver dem."
+    },
+    "intake_sidebar": {
+      "title": "Registrera förfrågningar i Intake",
+      "description": "Skicka in nya förfrågningar för granskning, prioritering och uppföljning i projektets arbetsflöde.",
+      "cta_primary": "Skapa förfrågan i Intake"
+    },
+    "intake_main": {
+      "title": "Välj en arbetsuppgift i Intake för att visa detaljer"
+    },
+    "epics": {
+      "title": "Omvandla komplexa projekt till strukturerade epics.",
+      "description": "En epic hjälper dig att dela upp stora mål i mindre, spårbara uppgifter.",
+      "cta_primary": "Skapa en epic",
+      "cta_secondary": "Dokumentation"
+    },
+    "epic_work_items": {
+      "title": "Du har inte lagt till några arbetsuppgifter i den här epicen än.",
+      "description": "Börja med att lägga till arbetsuppgifter i den här epicen och följ dem här.",
+      "cta_secondary": "Lägg till arbetsuppgifter"
+    }
+  },
+  "workspace_empty_state": {
+    "archive_epics": {
+      "title": "Inga arkiverade epics än",
+      "description": "Du kan arkivera epics som är slutförda eller avbrutna. De visas här när de har arkiverats."
+    },
+    "archive_work_items": {
+      "title": "Inga arkiverade arbetsuppgifter än",
+      "description": "Du kan arkivera arbetsuppgifter som är slutförda eller avbrutna, manuellt eller via automatisering. De visas här när de har arkiverats.",
+      "cta_primary": "Konfigurera automatisering"
+    },
+    "archive_cycles": {
+      "title": "Inga arkiverade cykler än",
+      "description": "Arkivera avslutade cykler för att hålla ordning i projektet. De visas här när de har arkiverats."
+    },
+    "archive_modules": {
+      "title": "Inga arkiverade moduler än",
+      "description": "Arkivera slutförda eller avbrutna moduler för att hålla ordning i projektet. De visas här när de har arkiverats."
+    },
+    "home_widget_quick_links": {
+      "title": "Ha viktiga referenser, resurser och dokument nära till hands i arbetet"
+    },
+    "inbox_sidebar_all": {
+      "title": "Uppdateringar för arbetsuppgifter du prenumererar på visas här"
+    },
+    "inbox_sidebar_mentions": {
+      "title": "Omnämnanden för dina arbetsuppgifter visas här"
+    },
+    "your_work_by_priority": {
+      "title": "Ingen tilldelad arbetsuppgift än"
+    },
+    "your_work_by_state": {
+      "title": "Ingen tilldelad arbetsuppgift än"
+    },
+    "views": {
+      "title": "Inga vyer än",
+      "description": "Lägg till arbetsuppgifter i ditt projekt och använd vyer för att filtrera, sortera och följa förloppet enkelt.",
+      "cta_primary": "Lägg till arbetsuppgift"
+    },
+    "drafts": {
+      "title": "Halvskrivna arbetsuppgifter",
+      "description": "För att testa kan du börja lägga till en arbetsuppgift och lämna den halvvägs, eller skapa ditt första utkast nedan.",
+      "cta_primary": "Skapa utkast till arbetsuppgift"
+    },
+    "projects_archived": {
+      "title": "Inga arkiverade projekt",
+      "description": "Det ser ut som att alla dina projekt fortfarande är aktiva – bra jobbat."
+    },
+    "analytics_projects": {
+      "title": "Skapa projekt för att visualisera projektmått här."
+    },
+    "analytics_work_items": {
+      "title": "Skapa projekt med arbetsuppgifter och tilldelade personer för att börja följa resultat, framsteg och teamets genomslag här."
+    },
+    "analytics_no_cycle": {
+      "title": "Skapa cykler för att organisera arbetet i tidsbegränsade faser och följa framsteg över sprintar."
+    },
+    "analytics_no_module": {
+      "title": "Skapa moduler för att organisera arbetet och följa framsteg i olika skeden."
+    },
+    "analytics_no_intake": {
+      "title": "Konfigurera Intake för att hantera inkommande förfrågningar och följa hur de godkänns och avvisas"
+    },
+    "home_widget_stickies": {
+      "title": "Skriv ner en idé, fånga en snilleblixt eller notera en tanke. Lägg till en Sticky för att komma igång."
+    },
+    "stickies": {
+      "title": "Fånga idéer direkt",
+      "description": "Skapa Stickies för snabba anteckningar och att göra-uppgifter och ha dem med dig överallt.",
+      "cta_primary": "Skapa din första Sticky",
+      "cta_secondary": "Dokumentation"
+    },
+    "active_cycles": {
+      "title": "Inga aktiva cykler",
+      "description": "Du har inga pågående cykler just nu. Aktiva cykler visas här när de omfattar dagens datum."
+    },
+    "dashboard": {
+      "title": "Visualisera dina framsteg med översikter",
+      "description": "Bygg anpassningsbara översikter för att följa nyckeltal, mäta resultat och presentera insikter effektivt.",
+      "cta_primary": "Skapa ny översikt"
+    },
+    "wiki": {
+      "title": "Skriv en anteckning, ett dokument eller en hel kunskapsbas.",
+      "description": "Sidor är ytan för tankar och dokumentation i Plane. Skriv mötesanteckningar, formatera dem enkelt, bädda in arbetsuppgifter, strukturera med ett bibliotek av komponenter och håll allt samlat i projektets sammanhang.",
+      "cta_primary": "Skapa din sida"
+    },
+    "project_overview_state_sidebar": {
+      "title": "Aktivera projektstatusar",
+      "description": "Aktivera projektstatusar för att visa och hantera egenskaper som status, prioritet, förfallodatum med mera."
+    }
+  },
+  "settings_empty_state": {
+    "estimates": {
+      "title": "Inga estimat än",
+      "description": "Definiera hur teamet mäter arbetsinsats och följ det konsekvent för alla arbetsuppgifter.",
+      "cta_primary": "Lägg till estimatsystem"
+    },
+    "labels": {
+      "title": "Inga etiketter än",
+      "description": "Skapa egna etiketter för att kategorisera och hantera dina arbetsuppgifter effektivt.",
+      "cta_primary": "Skapa din första etikett"
+    },
+    "exports": {
+      "title": "Inga exporter än",
+      "description": "Du har inga exporterade poster just nu. När du har exporterat data visas alla poster här."
+    },
+    "tokens": {
+      "title": "Ingen personlig token än",
+      "description": "Generera säkra API-tokens för att ansluta din arbetsyta till externa system och applikationer.",
+      "cta_primary": "Lägg till åtkomsttoken"
+    },
+    "workspace_tokens": {
+      "title": "Inga åtkomsttokens än",
+      "description": "Generera säkra API-tokens för att ansluta din arbetsyta till externa system och applikationer.",
+      "cta_primary": "Lägg till åtkomsttoken"
+    },
+    "webhooks": {
+      "title": "Ingen webhook tillagd än",
+      "description": "Automatisera aviseringar till externa tjänster när händelser inträffar i projektet.",
+      "cta_primary": "Lägg till webhook"
+    },
+    "work_item_types": {
+      "title": "Skapa och anpassa arbetsuppgiftstyper",
+      "description": "Definiera unika arbetsuppgiftstyper för ditt projekt. Varje typ kan ha egna egenskaper, arbetsflöden och fält – anpassade efter projektets och teamets behov.",
+      "cta_primary": "Aktivera"
+    },
+    "work_item_type_properties": {
+      "title": "Definiera egenskapen och detaljerna du vill registrera för den här arbetsuppgiftstypen. Anpassa den efter projektets arbetsflöde.",
+      "cta_secondary": "Lägg till egenskap"
+    },
+    "templates": {
+      "title": "Inga mallar än",
+      "description": "Spara tid genom att skapa mallar för arbetsuppgifter och sidor – och kom igång med nytt arbete på några sekunder.",
+      "cta_primary": "Skapa din första mall"
+    },
+    "recurring_work_items": {
+      "title": "Ingen återkommande arbetsuppgift än",
+      "description": "Konfigurera återkommande arbetsuppgifter för att automatisera upprepade uppgifter och hålla tidsplanen enkelt.",
+      "cta_primary": "Skapa återkommande arbetsuppgift"
+    },
+    "worklogs": {
+      "title": "Följ tidrapporter för alla medlemmar",
+      "description": "Logga tid på arbetsuppgifter för att visa detaljerade tidrapporter för valfri teammedlem över projekt."
+    },
+    "group_syncing": {
+      "title": "Inga gruppmappningar än"
+    },
+    "template_setting": {
+      "title": "Inga mallar än",
+      "description": "Spara tid genom att skapa mallar för projekt, arbetsuppgifter och sidor – och kom igång med nytt arbete på några sekunder.",
+      "cta_primary": "Skapa mall"
+    },
+    "workflows": {
+      "title": "Inga arbetsflöden än",
+      "description": "Skapa arbetsflöden för att styra förloppet för dina arbetsuppgifter.",
+      "cta_primary": "Lägg till nytt arbetsflöde",
+      "states": {
+        "title": "Lägg till statusar",
+        "description": "Välj vilka statusar arbetsuppgiften går igenom."
+      }
+    }
+  }
+}

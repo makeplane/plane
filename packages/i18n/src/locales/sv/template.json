@@ -1,0 +1,333 @@
+{
+  "templates": {
+    "settings": {
+      "title": "Mallar",
+      "description": "Spara 80 % av tiden det tar att skapa projekt, arbetsuppgifter och sidor genom att använda mallar.",
+      "new_project_template": "Ny projektmall",
+      "new_work_item_template": "Ny arbetsuppgiftsmall",
+      "new_page_template": "Ny sidmall",
+      "options": {
+        "project": {
+          "label": "Projektmallar"
+        },
+        "work_item": {
+          "label": "Arbetsuppgiftsmallar"
+        },
+        "page": {
+          "label": "Sidmallar"
+        }
+      },
+      "create_template": {
+        "label": "Skapa mall",
+        "no_permission": {
+          "project": "Kontakta din projektadministratör för att skapa mallar",
+          "workspace": "Kontakta din arbetsyteadministratör för att skapa mallar"
+        }
+      },
+      "use_template": {
+        "button": {
+          "default": "Använd mall",
+          "loading": "Tillämpar"
+        }
+      },
+      "template_source": {
+        "workspace": {
+          "info": "Ärvd från arbetsyta"
+        },
+        "project": {
+          "info": "Ärvd från projekt"
+        }
+      },
+      "form": {
+        "project": {
+          "template": {
+            "name": {
+              "placeholder": "Namnge din projektmall.",
+              "validation": {
+                "required": "Mallnamn krävs",
+                "maxLength": "Mallnamnet måste vara kortare än 255 tecken"
+              }
+            },
+            "description": {
+              "placeholder": "Beskriv när och hur den här mallen ska användas."
+            }
+          },
+          "name": {
+            "placeholder": "Namnge ditt projekt.",
+            "validation": {
+              "required": "Projekttitel krävs",
+              "maxLength": "Projekttiteln måste vara kortare än 255 tecken"
+            }
+          },
+          "description": {
+            "placeholder": "Beskriv syftet och målen med det här projektet."
+          },
+          "button": {
+            "create": "Skapa projektmall",
+            "update": "Uppdatera projektmall"
+          }
+        },
+        "work_item": {
+          "template": {
+            "name": {
+              "placeholder": "Namnge din arbetsuppgiftsmall.",
+              "validation": {
+                "required": "Mallnamn krävs",
+                "maxLength": "Mallnamnet måste vara kortare än 255 tecken"
+              }
+            },
+            "description": {
+              "placeholder": "Beskriv när och hur den här mallen ska användas."
+            }
+          },
+          "name": {
+            "placeholder": "Ge den här arbetsuppgiften en titel.",
+            "validation": {
+              "required": "Titel på arbetsuppgift krävs",
+              "maxLength": "Titeln på arbetsuppgiften måste vara kortare än 255 tecken"
+            }
+          },
+          "description": {
+            "placeholder": "Beskriv den här arbetsuppgiften så att det blir tydligt vad du uppnår när du slutför den."
+          },
+          "button": {
+            "create": "Skapa arbetsuppgiftsmall",
+            "update": "Uppdatera arbetsuppgiftsmall"
+          }
+        },
+        "page": {
+          "template": {
+            "name": {
+              "placeholder": "Namnge din sidmall.",
+              "validation": {
+                "required": "Mallnamn krävs",
+                "maxLength": "Mallnamnet måste vara kortare än 255 tecken"
+              }
+            },
+            "description": {
+              "placeholder": "Beskriv när och hur den här mallen ska användas."
+            }
+          },
+          "name": {
+            "placeholder": "Namnlös sida",
+            "validation": {
+              "maxLength": "Sidnamnet måste vara kortare än 255 tecken"
+            }
+          },
+          "button": {
+            "create": "Skapa sidmall",
+            "update": "Uppdatera sidmall"
+          }
+        },
+        "publish": {
+          "action": "{isPublished, select, true {Publiceringsinställningar} other {Publicera på Marketplace}}",
+          "unpublish_action": "Avpublicera från Marketplace",
+          "title": "Gör din mall lätt att hitta och känna igen.",
+          "name": {
+            "label": "Mallens namn",
+            "placeholder": "Namnge din mall",
+            "validation": {
+              "required": "Mallnamn krävs",
+              "maxLength": "Mallnamnet måste vara kortare än 255 tecken"
+            }
+          },
+          "short_description": {
+            "label": "Kort beskrivning",
+            "placeholder": "Den här mallen passar utmärkt för projektledare som hanterar flera projekt samtidigt.",
+            "validation": {
+              "required": "Kort beskrivning krävs"
+            }
+          },
+          "description": {
+            "label": "Beskrivning",
+            "placeholder": "Öka produktiviteten och effektivisera kommunikationen med vår tal-till-text-integration.\n• Transkribering i realtid: Omvandla talade ord till korrekt text direkt.\n• Skapande av uppgifter och kommentarer: Lägg till uppgifter, beskrivningar och kommentarer med röstkommandon.",
+            "validation": {
+              "required": "Beskrivning krävs"
+            }
+          },
+          "category": {
+            "label": "Kategori",
+            "placeholder": "Välj var du tycker att den här mallen passar bäst. Du kan välja mer än en.",
+            "validation": {
+              "required": "Minst en kategori krävs"
+            }
+          },
+          "keywords": {
+            "label": "Nyckelord",
+            "placeholder": "Använd termer som du tror att dina användare kommer att söka efter när de letar efter den här mallen.",
+            "helperText": "Ange kommaseparerade nyckelord som hjälper användare att hitta mallen via sökning.",
+            "validation": {
+              "required": "Minst ett nyckelord krävs"
+            }
+          },
+          "website": {
+            "label": "Webbplats-URL",
+            "placeholder": "https://plane.so",
+            "validation": {
+              "invalid": "Ogiltig URL",
+              "maxLength": "URL:en måste vara kortare än 800 tecken"
+            }
+          },
+          "company_name": {
+            "label": "Företagsnamn",
+            "placeholder": "Plane",
+            "validation": {
+              "required": "Företagsnamn krävs",
+              "maxLength": "Företagsnamnet måste vara kortare än 255 tecken"
+            }
+          },
+          "contact_email": {
+            "label": "Kontakt-e-post",
+            "placeholder": "help@plane.so",
+            "validation": {
+              "invalid": "Ogiltig e-postadress",
+              "maxLength": "Kontakt-e-posten måste vara kortare än 255 tecken"
+            }
+          },
+          "privacy_policy_url": {
+            "label": "Länk till din integritetspolicy",
+            "placeholder": "https://plane.so/privacy-policy",
+            "validation": {
+              "invalid": "Ogiltig URL",
+              "maxLength": "URL:en måste vara kortare än 800 tecken"
+            }
+          },
+          "terms_of_service_url": {
+            "label": "Länk till dina användarvillkor",
+            "placeholder": "https://plane.so/terms-of-use",
+            "validation": {
+              "invalid": "Ogiltig URL",
+              "maxLength": "URL:en måste vara kortare än 800 tecken"
+            }
+          },
+          "cover_image": {
+            "label": "Lägg till en omslagsbild som visas på marknadsplatsen",
+            "upload_title": "Ladda upp omslagsbild",
+            "upload_placeholder": "Klicka för att ladda upp eller dra och släpp för att ladda upp en omslagsbild",
+            "drop_here": "Släpp här",
+            "click_to_upload": "Klicka för att ladda upp",
+            "invalid_file_or_exceeds_size_limit": "Ogiltig fil eller för stor filstorlek. Försök igen.",
+            "upload_and_save": "Ladda upp och spara",
+            "uploading": "Laddar upp",
+            "remove": "Ta bort",
+            "removing": "Tar bort",
+            "validation": {
+              "required": "Omslagsbild krävs"
+            }
+          },
+          "attach_screenshots": {
+            "label": "Lägg till bilder som du tror väcker intresse hos dem som ser den här mallen.",
+            "validation": {
+              "required": "Minst en skärmbild krävs"
+            }
+          }
+        }
+      }
+    },
+    "empty_state": {
+      "upgrade": {
+        "title": "Mallar",
+        "description": "Med mallar för projekt, arbetsuppgifter och sidor i Plane slipper du skapa projekt från grunden eller ange egenskaper för arbetsuppgifter manuellt.",
+        "sub_description": "Få tillbaka 80 % av din administrationstid när du använder mallar."
+      },
+      "no_templates": {
+        "button": "Skapa din första mall"
+      },
+      "no_labels": {
+        "description": "Inga etiketter ännu. Skapa etiketter för att organisera och filtrera arbetsuppgifter i ditt projekt."
+      },
+      "no_modules": {
+        "description": "Inga moduler ännu. Organisera arbetet i delprojekt med utsedda ansvariga och tilldelade."
+      },
+      "no_work_items": {
+        "description": "Inga arbetsuppgifter ännu. Lägg till en för att strukturera ditt arbete bättre."
+      },
+      "no_sub_work_items": {
+        "description": "Inga underuppgifter ännu. Lägg till en för att strukturera ditt arbete bättre."
+      },
+      "page": {
+        "no_templates": {
+          "title": "Det finns inga mallar som du har åtkomst till.",
+          "description": "Skapa en mall"
+        },
+        "no_results": {
+          "title": "Det matchade ingen mall.",
+          "description": "Prova att söka med andra sökord."
+        }
+      }
+    },
+    "toasts": {
+      "create": {
+        "success": {
+          "title": "Mall skapad",
+          "message": "Mallen {templateName} ({templateType}) är nu tillgänglig i din arbetsyta."
+        },
+        "error": {
+          "title": "Det gick inte att skapa mallen den här gången.",
+          "message": "Försök spara dina uppgifter igen eller kopiera dem till en ny mall, gärna i en annan flik."
+        }
+      },
+      "update": {
+        "success": {
+          "title": "Mall uppdaterad",
+          "message": "Mallen {templateName} ({templateType}) har uppdaterats."
+        },
+        "error": {
+          "title": "Det gick inte att spara ändringarna för den här mallen.",
+          "message": "Försök spara dina uppgifter igen eller kom tillbaka till mallen senare. Hör av dig till oss om problemet kvarstår."
+        }
+      },
+      "delete": {
+        "success": {
+          "title": "Mall borttagen",
+          "message": "Mallen {templateName} ({templateType}) har nu tagits bort från din arbetsyta."
+        },
+        "error": {
+          "title": "Det gick inte att ta bort mallen den här gången.",
+          "message": "Försök ta bort den igen eller kom tillbaka senare. Hör av dig till oss om det fortfarande inte går att ta bort den."
+        }
+      },
+      "unpublish": {
+        "success": {
+          "title": "Mall avpublicerad",
+          "message": "Mallen {templateName} ({templateType}) har nu avpublicerats."
+        },
+        "error": {
+          "title": "Det gick inte att avpublicera mallen den här gången.",
+          "message": "Försök avpublicera den igen eller kom tillbaka senare. Hör av dig till oss om det fortfarande inte går att avpublicera den."
+        }
+      }
+    },
+    "delete_confirmation": {
+      "title": "Ta bort mall",
+      "description": {
+        "prefix": "Vill du verkligen ta bort mallen ",
+        "suffix": "? All data som är kopplad till mallen tas bort permanent. Den här åtgärden kan inte ångras."
+      }
+    },
+    "unpublish_confirmation": {
+      "title": "Avpublicera mall",
+      "description": {
+        "prefix": "Vill du verkligen avpublicera mallen ",
+        "suffix": "? Mallen kommer inte längre att vara tillgänglig för användare på marknadsplatsen."
+      }
+    },
+    "dropdown": {
+      "add": {
+        "work_item": "Lägg till ny mall",
+        "project": "Lägg till ny mall"
+      },
+      "label": {
+        "project": "Välj en projektmall",
+        "page": "Välj från mall"
+      },
+      "tooltip": {
+        "work_item": "Välj en arbetsuppgiftsmall"
+      },
+      "no_results": {
+        "work_item": "Inga mallar hittades.",
+        "project": "Inga mallar hittades."
+      }
+    }
+  }
+}

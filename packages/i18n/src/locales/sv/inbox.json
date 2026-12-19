@@ -1,0 +1,87 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "Väntande",
+        "description": "Väntande"
+      },
+      "declined": {
+        "title": "Avvisad",
+        "description": "Avvisad"
+      },
+      "snoozed": {
+        "title": "Uppskjuten",
+        "description": "{days, plural, one{# dag} other{# dagar}} kvar"
+      },
+      "accepted": {
+        "title": "Godkänd",
+        "description": "Godkänd"
+      },
+      "duplicate": {
+        "title": "Dubblett",
+        "description": "Dubblett"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Avvisa arbetsuppgift",
+        "content": "Vill du verkligen avvisa arbetsuppgiften {value}?"
+      },
+      "delete": {
+        "title": "Ta bort arbetsuppgift",
+        "content": "Vill du verkligen ta bort arbetsuppgiften {value}?",
+        "success": "Arbetsuppgiften har tagits bort"
+      }
+    },
+    "errors": {
+      "snooze_permission": "Endast projektadministratörer kan skjuta upp eller ångra uppskjutning av arbetsuppgifter",
+      "accept_permission": "Endast projektadministratörer kan godkänna arbetsuppgifter",
+      "decline_permission": "Endast projektadministratörer kan avvisa arbetsuppgifter"
+    },
+    "actions": {
+      "accept": "Godkänn",
+      "decline": "Avvisa",
+      "snooze": "Skjut upp",
+      "unsnooze": "Ångra uppskjutning",
+      "copy": "Kopiera länk till arbetsuppgift",
+      "delete": "Ta bort",
+      "open": "Öppna arbetsuppgift",
+      "mark_as_duplicate": "Markera som dubblett",
+      "move": "Flytta {value} till projektets arbetsuppgifter"
+    },
+    "source": {
+      "in-app": "i appen"
+    },
+    "order_by": {
+      "created_at": "Skapad",
+      "updated_at": "Uppdaterad",
+      "id": "ID"
+    },
+    "label": "Intake",
+    "page_label": "{workspace} - Intake",
+    "modal": {
+      "title": "Skapa arbetsuppgift i Intake"
+    },
+    "tabs": {
+      "open": "Öppna",
+      "closed": "Stängda"
+    },
+    "empty_state": {
+      "sidebar_open_tab": {
+        "title": "Inga öppna arbetsuppgifter",
+        "description": "Här hittar du öppna arbetsuppgifter. Skapa en ny arbetsuppgift."
+      },
+      "sidebar_closed_tab": {
+        "title": "Inga stängda arbetsuppgifter",
+        "description": "Alla arbetsuppgifter, både godkända och avvisade, visas här."
+      },
+      "sidebar_filter": {
+        "title": "Inga matchande arbetsuppgifter",
+        "description": "Ingen arbetsuppgift matchar det tillämpade filtret i Intake. Skapa en ny arbetsuppgift."
+      },
+      "detail": {
+        "title": "Välj en arbetsuppgift för att visa detaljer."
+      }
+    }
+  }
+}
