@@ -1,0 +1,209 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent } from "react";
+import { observer } from "mobx-react";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
+import { useModule } from "@/hooks/store/use-module";
+import { NODE_HEIGHT, NODE_WIDTH, layoutTree, linkPath } from "./layout";
+import { LinkEdge, LinkLabelEditor } from "./link-edge";
+import { NodeCard } from "./node-card";
+import { linkMidpoint } from "./progress";
+import { useMindmap } from "./use-mindmap";
+
+type Props = { workspaceSlug: string; projectId: string; mindmapId: string };
+type TView = { x: number; y: number; scale: number };
+type TDrag = { sourceId: string; x: number; y: number };
+
+const MIN_SCALE = 0.3;
+const MAX_SCALE = 2;
+const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
+const IDLE = () => {};
+
+/** Pannable, zoomable mindmap: SVG edges under absolutely positioned node cards. */
+export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, projectId, mindmapId }: Props) {
+  const { t, currentLocale } = useTranslation();
+  const moduleStore = useModule();
+  const { mindmap, addNode, editNode, removeNode, addLink, editLink, removeLink, fillFromModules } = useMindmap(
+    workspaceSlug,
+    projectId,
+    mindmapId
+  );
+  const [view, setView] = useState<TView>({ x: 40, y: 40, scale: 1 });
+  const [selectedLinkId, setSelectedLinkId] = useState<string | null>(null);
+  const [drag, setDrag] = useState<TDrag | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+
+  useEffect(() => {
+    moduleStore.fetchModules(workspaceSlug, projectId).catch(IDLE);
+    moduleStore.fetchHierarchyProgress(workspaceSlug, projectId).catch(IDLE);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the store object is stable; refetch only per project
+  }, [workspaceSlug, projectId]);
+
+  const positions = useMemo(
+    () => layoutTree(mindmap?.nodes ?? [], currentLocale === "fa" ? "rtl" : "ltr"),
+    [mindmap?.nodes, currentLocale]
+  );
+
+  // ctrl + wheel zoom (non-passive so the page does not zoom too)
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      setView((v) => ({ ...v, scale: clampScale(v.scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1)) }));
+    };
+    frame.addEventListener("wheel", onWheel, { passive: false });
+    return () => frame.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const toWorld = (clientX: number, clientY: number) => {
+    const rect = frameRef.current?.getBoundingClientRect();
+    const v = viewRef.current;
+    return { x: (clientX - (rect?.left ?? 0) - v.x) / v.scale, y: (clientY - (rect?.top ?? 0) - v.y) / v.scale };
+  };
+
+  const handleBackgroundPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    setSelectedLinkId(null);
+    const start = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+    const move = (ev: globalThis.PointerEvent) =>
+      setView((v) => ({ ...v, x: start.vx + ev.clientX - start.x, y: start.vy + ev.clientY - start.y }));
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
+  const handleConnectStart = (sourceId: string, e: PointerEvent<HTMLElement>) => {
+    const startPoint = toWorld(e.clientX, e.clientY);
+    setDrag({ sourceId, ...startPoint });
+    const move = (ev: globalThis.PointerEvent) => setDrag({ sourceId, ...toWorld(ev.clientX, ev.clientY) });
+    const up = (ev: globalThis.PointerEvent) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      setDrag(null);
+      const targetId = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("[data-node-id]")
+        ?.dataset.nodeId;
+      if (targetId && targetId !== sourceId) addLink(sourceId, targetId).catch(IDLE);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
+  const handleFill = () => {
+    fillFromModules()
+      .then((count) => setToast({ type: "success", title: t("mindmap.filled", { count }) }))
+      .catch(IDLE);
+  };
+
+  if (!mindmap) return null;
+  const selectedLink = mindmap.links.find((l) => l.id === selectedLinkId);
+  const zoom = (factor: number) => setView((v) => ({ ...v, scale: clampScale(v.scale * factor) }));
+  const rootId = mindmap.nodes.find((n) => n.parent_id === null)?.id;
+  const dragFrom = drag ? positions[drag.sourceId] : undefined;
+
+  return (
+    <div className="relative size-full overflow-hidden bg-surface-2" dir="ltr">
+      <div className="absolute end-3 top-3 z-30 flex items-center gap-1 rounded-md border border-subtle bg-surface-1 p-1 text-12">
+        <button type="button" onClick={handleFill} className="px-2 py-1 text-secondary">
+          {t("mindmap.fill_from_modules")}
+        </button>
+        <button type="button" aria-label="-" onClick={() => zoom(1 / 1.2)} className="px-2 py-1 text-secondary">
+          -
+        </button>
+        <button
+          type="button"
+          aria-label="reset"
+          onClick={() => setView({ x: 40, y: 40, scale: 1 })}
+          className="px-2 py-1 text-secondary"
+        >
+          {Math.round(view.scale * 100)}%
+        </button>
+        <button type="button" aria-label="+" onClick={() => zoom(1.2)} className="px-2 py-1 text-secondary">
+          +
+        </button>
+      </div>
+      <div ref={frameRef} className="size-full cursor-grab" onPointerDown={handleBackgroundPointerDown}>
+        {mindmap.nodes.length === 0 && <p className="p-6 text-13 text-tertiary">{t("mindmap.empty")}</p>}
+        <div
+          className="relative"
+          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`, transformOrigin: "0 0" }}
+        >
+          <svg className="pointer-events-none absolute top-0 left-0 overflow-visible" width={1} height={1}>
+            {mindmap.nodes.map((n) => {
+              const from = n.parent_id ? positions[n.parent_id] : undefined;
+              const to = positions[n.id];
+              return from && to ? (
+                <path key={n.id} d={linkPath(from, to)} fill="none" className="stroke-neutral-500" strokeWidth={1.5} />
+              ) : null;
+            })}
+            <g className="pointer-events-auto">
+              {mindmap.links.map((l) => {
+                const from = positions[l.source_id];
+                const to = positions[l.target_id];
+                return from && to ? (
+                  <LinkEdge
+                    key={l.id}
+                    link={l}
+                    from={from}
+                    to={to}
+                    selected={l.id === selectedLinkId}
+                    onSelect={setSelectedLinkId}
+                  />
+                ) : null;
+              })}
+            </g>
+            {drag && dragFrom && (
+              <line
+                x1={dragFrom.x + NODE_WIDTH / 2}
+                y1={dragFrom.y + NODE_HEIGHT / 2}
+                x2={drag.x}
+                y2={drag.y}
+                className="stroke-accent-primary"
+                strokeDasharray="4 4"
+              />
+            )}
+          </svg>
+          {mindmap.nodes.map((n) =>
+            positions[n.id] ? (
+              <NodeCard
+                key={n.id}
+                node={n}
+                position={positions[n.id]}
+                workspaceSlug={workspaceSlug}
+                projectId={projectId}
+                isRoot={n.id === rootId}
+                onEdit={editNode}
+                onAddChild={(id) => addNode(id, "").catch(IDLE)}
+                onAddSibling={() => addNode(n.parent_id, "").catch(IDLE)}
+                onDelete={(id) => removeNode(id).catch(IDLE)}
+                onConnectStart={handleConnectStart}
+              />
+            ) : null
+          )}
+          {selectedLink && positions[selectedLink.source_id] && positions[selectedLink.target_id] && (
+            <LinkLabelEditor
+              link={selectedLink}
+              at={linkMidpoint(positions[selectedLink.source_id], positions[selectedLink.target_id])}
+              onCommit={(label) => editLink(selectedLink.id, label).catch(IDLE)}
+              onDelete={() => {
+                setSelectedLinkId(null);
+                removeLink(selectedLink.id).catch(IDLE);
+              }}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
