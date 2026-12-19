@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "Status modul",
         "level_title": "Progres menurut level",
-        "modules_count": "Modul: {count}"
+        "modules_count": "Modul: {count}",
+        "work_item_status_title": "Status item kerja",
+        "work_item_priority_title": "Progres menurut prioritas",
+        "work_items_count": "Item kerja: {count}"
       }
     },
     "empty": {

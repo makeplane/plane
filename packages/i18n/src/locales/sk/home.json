@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "Stav modulov",
         "level_title": "Pokrok podľa úrovne",
-        "modules_count": "Moduly: {count}"
+        "modules_count": "Moduly: {count}",
+        "work_item_status_title": "Stav pracovných položiek",
+        "work_item_priority_title": "Pokrok podľa priority",
+        "work_items_count": "Pracovné položky: {count}"
       }
     },
     "empty": {

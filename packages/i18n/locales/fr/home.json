@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "Statut des modules",
         "level_title": "Progression par niveau",
-        "modules_count": "Modules : {count}"
+        "modules_count": "Modules : {count}",
+        "work_item_status_title": "Statut des éléments de travail",
+        "work_item_priority_title": "Progression par priorité",
+        "work_items_count": "Éléments de travail : {count}"
       }
     },
     "empty": {

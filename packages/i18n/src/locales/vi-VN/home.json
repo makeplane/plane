@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "Trạng thái mô-đun",
         "level_title": "Tiến độ theo cấp",
-        "modules_count": "Mô-đun: {count}"
+        "modules_count": "Mô-đun: {count}",
+        "work_item_status_title": "Trạng thái mục công việc",
+        "work_item_priority_title": "Tiến độ theo mức ưu tiên",
+        "work_items_count": "Mục công việc: {count}"
       }
     },
     "empty": {

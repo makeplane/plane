@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "მოდულების სტატუსი",
         "level_title": "პროგრესი დონის მიხედვით",
-        "modules_count": "მოდულები: {count}"
+        "modules_count": "მოდულები: {count}",
+        "work_item_status_title": "სამუშაო ელემენტების სტატუსი",
+        "work_item_priority_title": "პროგრესი პრიორიტეტის მიხედვით",
+        "work_items_count": "სამუშაო ელემენტები: {count}"
       }
     },
     "empty": {

@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "Modül durumu",
         "level_title": "Seviyeye göre ilerleme",
-        "modules_count": "Modüller: {count}"
+        "modules_count": "Modüller: {count}",
+        "work_item_status_title": "İş öğelerinin durumu",
+        "work_item_priority_title": "Önceliğe göre ilerleme",
+        "work_items_count": "İş öğeleri: {count}"
       }
     },
     "empty": {

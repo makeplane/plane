@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "Състояние на модулите",
         "level_title": "Напредък по ниво",
-        "modules_count": "Модули: {count}"
+        "modules_count": "Модули: {count}",
+        "work_item_status_title": "Състояние на елементите на работа",
+        "work_item_priority_title": "Напредък по приоритет",
+        "work_items_count": "Елементи на работа: {count}"
       }
     },
     "empty": {

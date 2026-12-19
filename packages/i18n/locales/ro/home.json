@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "Starea modulelor",
         "level_title": "Progres pe nivel",
-        "modules_count": "Module: {count}"
+        "modules_count": "Module: {count}",
+        "work_item_status_title": "Starea elementelor de lucru",
+        "work_item_priority_title": "Progres pe prioritate",
+        "work_items_count": "Elemente de lucru: {count}"
       }
     },
     "empty": {

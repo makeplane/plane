@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "Module status",
         "level_title": "Progress by level",
-        "modules_count": "Modules: {count}"
+        "modules_count": "Modules: {count}",
+        "work_item_status_title": "Work item status",
+        "work_item_priority_title": "Progress by priority",
+        "work_items_count": "Work items: {count}"
       }
     },
     "empty": {

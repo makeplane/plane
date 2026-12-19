@@ -6,6 +6,8 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  PRIORITY_CHART_COLORS,
+  STATE_GROUP_CHART_COLORS,
   clampPercent,
   donutArcs,
   groupModulesByLevel,
@@ -80,5 +82,16 @@ describe("donutArcs", () => {
   it("leaves out zero counts and returns nothing for an empty chart", () => {
     expect(donutArcs({ a: 0, b: 2 }, colors, 100).map((arc) => arc.key)).toEqual(["b"]);
     expect(donutArcs({ a: 0, b: 0 }, colors, 100)).toEqual([]);
+  });
+});
+
+describe("work item chart colours", () => {
+  it("has a colour for every state group and every priority", () => {
+    for (const group of ["backlog", "unstarted", "started", "completed", "cancelled"]) {
+      expect(STATE_GROUP_CHART_COLORS[group], group).toMatch(/^#/);
+    }
+    for (const priority of ["urgent", "high", "medium", "low", "none"]) {
+      expect(PRIORITY_CHART_COLORS[priority], priority).toMatch(/^#/);
+    }
   });
 });

@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "モジュールの状態",
         "level_title": "レベル別の進捗",
-        "modules_count": "モジュール: {count}"
+        "modules_count": "モジュール: {count}",
+        "work_item_status_title": "作業アイテムの状態",
+        "work_item_priority_title": "優先度別の進捗",
+        "work_items_count": "作業アイテム: {count}"
       }
     },
     "empty": {

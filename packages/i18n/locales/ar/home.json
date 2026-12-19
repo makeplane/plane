@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "حالة الوحدات",
         "level_title": "التقدم حسب المستوى",
-        "modules_count": "الوحدات: {count}"
+        "modules_count": "الوحدات: {count}",
+        "work_item_status_title": "حالة عناصر العمل",
+        "work_item_priority_title": "التقدم حسب الأولوية",
+        "work_items_count": "عناصر العمل: {count}"
       }
     },
     "empty": {

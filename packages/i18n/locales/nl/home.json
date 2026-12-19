@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "Modulestatus",
         "level_title": "Voortgang per niveau",
-        "modules_count": "Modules: {count}"
+        "modules_count": "Modules: {count}",
+        "work_item_status_title": "Status van werkitems",
+        "work_item_priority_title": "Voortgang per prioriteit",
+        "work_items_count": "Werkitems: {count}"
       }
     },
     "empty": {

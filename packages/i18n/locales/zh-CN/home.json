@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "模块状态",
         "level_title": "按层级的进度",
-        "modules_count": "模块：{count}"
+        "modules_count": "模块：{count}",
+        "work_item_status_title": "工作项状态",
+        "work_item_priority_title": "按优先级的进度",
+        "work_items_count": "工作项：{count}"
       }
     },
     "empty": {

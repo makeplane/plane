@@ -16,6 +16,8 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 from typing import Dict, Iterable, Optional, Set, Tuple
 
+STATE_GROUPS = ("backlog", "unstarted", "started", "completed", "cancelled")
+PRIORITIES = ("urgent", "high", "medium", "low", "none")
 MODULE_STATUSES = ("backlog", "planned", "in-progress", "paused", "completed", "cancelled")
 
 
@@ -79,4 +81,34 @@ def build_module_report(
         "modules": rows,
         "project": _metrics(project_issues, done_ids, values),
         "module_status": {status: status_counts.get(status, 0) for status in MODULE_STATUSES},
+    }
+
+
+def build_work_item_report(rows: Iterable[Tuple[str, Optional[str]]]) -> dict:
+    """Figures of the project's work items: counts by state group, and progress by priority.
+
+    ``rows`` is one (state group, priority) pair per work item the user may see. A work item
+    without a priority counts as "none". Every state group and every priority is present, so
+    the charts keep their shape in a project with few work items.
+    """
+    status_counts: Counter = Counter()
+    total: Counter = Counter()
+    done: Counter = Counter()
+    for group, priority in rows:
+        priority = priority or "none"
+        status_counts[group] += 1
+        total[priority] += 1
+        if group == "completed":
+            done[priority] += 1
+    return {
+        "work_item_status": {group: status_counts.get(group, 0) for group in STATE_GROUPS},
+        "work_item_priority": [
+            {
+                "priority": priority,
+                "work_items": total.get(priority, 0),
+                "done_work_items": done.get(priority, 0),
+                "progress": progress_percent(None, None, done.get(priority, 0), total.get(priority, 0)),
+            }
+            for priority in PRIORITIES
+        ],
     }

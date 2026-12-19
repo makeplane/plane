@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "وضعیت ماژول‌ها",
         "level_title": "پیشرفت به تفکیک سطح",
-        "modules_count": "ماژول: {count}"
+        "modules_count": "ماژول: {count}",
+        "work_item_status_title": "وضعیت آیتم‌های کاری",
+        "work_item_priority_title": "پیشرفت به تفکیک اولویت",
+        "work_items_count": "آیتم کاری: {count}"
       }
     },
     "empty": {

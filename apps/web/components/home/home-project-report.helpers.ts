@@ -60,6 +60,24 @@ export const LEVEL_CHART_COLORS: Record<TModuleLevel, string> = {
   feature: "#14b8a6",
 };
 
+/** Chart colours of the work item state groups. */
+export const STATE_GROUP_CHART_COLORS: Record<string, string> = {
+  backlog: "#9ca3af",
+  unstarted: "#6366f1",
+  started: "#f59e0b",
+  completed: "#22c55e",
+  cancelled: "#ef4444",
+};
+
+/** Chart colours of the work item priorities. */
+export const PRIORITY_CHART_COLORS: Record<string, string> = {
+  urgent: "#ef4444",
+  high: "#f97316",
+  medium: "#f59e0b",
+  low: "#3b82f6",
+  none: "#9ca3af",
+};
+
 export type TDonutArc = { key: string; count: number; color: string; dash: number; offset: number };
 
 /**

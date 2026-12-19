@@ -34,7 +34,10 @@
       "chart": {
         "status_title": "模組狀態",
         "level_title": "依層級的進度",
-        "modules_count": "模組：{count}"
+        "modules_count": "模組：{count}",
+        "work_item_status_title": "工作項目狀態",
+        "work_item_priority_title": "依優先級的進度",
+        "work_items_count": "工作項目：{count}"
       }
     },
     "empty": {
