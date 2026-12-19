@@ -5,6 +5,9 @@
 """Project Mindmap endpoints. Tree rules live in plane.utils.mindmap; these views only route,
 gate (plan + role), scope every lookup to the URL's workspace/project/map, and shape responses."""
 
+# Python imports
+from collections.abc import Mapping
+
 # Django imports
 from django.db import transaction
 from django.http import Http404
@@ -48,6 +51,8 @@ class MindMapBaseEndpoint(BaseAPIView):
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
+        if request.method in ("POST", "PUT", "PATCH") and not isinstance(request.data, Mapping):
+            raise MindMapRuleError("The request body must be an object.")
         self.project = (
             Project.objects.select_related("workspace")
             .filter(pk=self.project_id, workspace__slug=self.workspace_slug)

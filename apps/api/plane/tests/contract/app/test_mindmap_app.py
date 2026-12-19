@@ -271,3 +271,23 @@ def test_other_project_map_is_404(session_client, project, workspace, create_use
     assert session_client.delete(_map_url(project, own_map) + f"nodes/{foreign_node.id}/").status_code == 404
     assert MindMapNode.objects.filter(pk=foreign_node.pk).exists()
     assert MindMapNode.objects.filter(pk=own_node.pk).exists()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_non_object_body_is_400(session_client, project):
+    mindmap = _make_map(project)
+    root = _make_node(mindmap, "root")
+
+    posted = session_client.post(_base(project), data=[1], format="json")
+    assert posted.status_code == status.HTTP_400_BAD_REQUEST
+    assert "error" in posted.data
+
+    patched = session_client.patch(_map_url(project, mindmap) + f"nodes/{root.id}/", data=[1], format="json")
+    assert patched.status_code == status.HTTP_400_BAD_REQUEST
+    assert "error" in patched.data
+
+    # requests without a body are unaffected
+    assert session_client.get(_map_url(project, mindmap)).status_code == status.HTTP_200_OK
+    fill = session_client.post(_map_url(project, mindmap) + "fill-from-modules/")
+    assert fill.status_code == status.HTTP_200_OK
