@@ -13,6 +13,7 @@ import { useTranslation } from "@plane/i18n";
 import {
   CyclesOutline,
   DashboardsOutline,
+  HierarchyOutline,
   IntakeOutline,
   ModuleOutline,
   PagesOutline,
@@ -121,6 +122,16 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
         shouldRender: project?.module_view ?? false,
         sortOrder: 3,
+      },
+      {
+        i18n_key: "sidebar.mindmaps",
+        key: "mindmaps",
+        name: "Mindmap",
+        href: `/${slug}/projects/${id}/mindmaps`,
+        icon: HierarchyOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+        shouldRender: project?.module_view ?? false,
+        sortOrder: 3.5,
       },
       {
         i18n_key: "sidebar.views",

@@ -120,18 +120,28 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
         <button type="button" onClick={handleFill} className="px-2 py-1 text-secondary">
           {t("mindmap.fill_from_modules")}
         </button>
-        <button type="button" aria-label="-" onClick={() => zoom(1 / 1.2)} className="px-2 py-1 text-secondary">
+        <button
+          type="button"
+          aria-label={t("mindmap.zoom_out")}
+          onClick={() => zoom(1 / 1.2)}
+          className="px-2 py-1 text-secondary"
+        >
           -
         </button>
         <button
           type="button"
-          aria-label="reset"
+          aria-label={t("mindmap.zoom_reset")}
           onClick={() => setView({ x: 40, y: 40, scale: 1 })}
           className="px-2 py-1 text-secondary"
         >
           {Math.round(view.scale * 100)}%
         </button>
-        <button type="button" aria-label="+" onClick={() => zoom(1.2)} className="px-2 py-1 text-secondary">
+        <button
+          type="button"
+          aria-label={t("mindmap.zoom_in")}
+          onClick={() => zoom(1.2)}
+          className="px-2 py-1 text-secondary"
+        >
           +
         </button>
       </div>

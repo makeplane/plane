@@ -10,6 +10,7 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import {
   CyclesOutline,
   DashboardsOutline,
+  HierarchyOutline,
   IntakeOutline,
   ModuleOutline,
   PagesOutline,
@@ -84,6 +85,16 @@ export const useNavigationItems = ({
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
         shouldRender: !!project?.module_view,
         sortOrder: 3,
+      },
+      {
+        i18n_key: "sidebar.mindmaps",
+        key: "mindmaps",
+        name: "Mindmap",
+        href: `/${workspaceSlug}/projects/${projectId}/mindmaps`,
+        icon: HierarchyOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+        shouldRender: !!project?.module_view,
+        sortOrder: 3.5,
       },
       {
         i18n_key: "sidebar.views",

@@ -7,27 +7,12 @@
 import useSWR from "swr";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 import type { TMindmap, TMindmapNode } from "@plane/types";
 // services
 import { MindmapService } from "@/services/mindmap.service";
 
 const mindmapService = new MindmapService();
-
-const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
-
-/**
- * Shows the API's `error` text (the service rethrows `{ error: string }`) as an error toast,
- * then rethrows so callers can react to the failure.
- */
-const handleMindmapError = (error: unknown): never => {
-  const apiMessage = (error as { error?: unknown } | undefined)?.error;
-  setToast({
-    type: "error",
-    title: "Error!",
-    message: typeof apiMessage === "string" && apiMessage.length > 0 ? apiMessage : GENERIC_ERROR_MESSAGE,
-  });
-  throw error;
-};
 
 export type TUseMindmap = {
   mindmap: TMindmap | undefined;
@@ -47,11 +32,29 @@ export type TUseMindmap = {
  * the API, then revalidates the map. On failure the action toasts the error and rethrows it.
  */
 export const useMindmap = (workspaceSlug: string, projectId: string, mindmapId: string): TUseMindmap => {
+  const { t } = useTranslation();
   const swrKey = workspaceSlug && projectId && mindmapId ? ["mindmap", workspaceSlug, projectId, mindmapId] : null;
 
   const { data, error, isLoading, mutate } = useSWR<TMindmap>(swrKey, () =>
     mindmapService.retrieve(workspaceSlug, projectId, mindmapId)
   );
+
+  /**
+   * Shows the API's `error` text (the service rethrows `{ error: string }`) as an error toast,
+   * then rethrows so callers can react to the failure.
+   */
+  const handleMindmapError = (err: unknown): never => {
+    const apiMessage = (err as { error?: unknown } | undefined)?.error;
+    setToast({
+      type: "error",
+      title: t("common.toast.error"),
+      message:
+        typeof apiMessage === "string" && apiMessage.length > 0
+          ? apiMessage
+          : t("common.something_went_wrong_please_try_again"),
+    });
+    throw err;
+  };
 
   const addNode = async (parentId: string | null, text?: string): Promise<TMindmapNode> => {
     try {

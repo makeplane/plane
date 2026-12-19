@@ -207,6 +207,22 @@ export const coreRoutes: RouteConfigEntry[] = [
             ),
           ]),
 
+          // Mindmap Detail
+          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/mindmaps/(detail)/layout.tsx", [
+            route(
+              ":workspaceSlug/projects/:projectId/mindmaps/:mindmapId",
+              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/mindmaps/(detail)/[mindmapId]/page.tsx"
+            ),
+          ]),
+
+          // Mindmaps List
+          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/mindmaps/(list)/layout.tsx", [
+            route(
+              ":workspaceSlug/projects/:projectId/mindmaps",
+              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/mindmaps/(list)/page.tsx"
+            ),
+          ]),
+
           // View Detail
           layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/views/(detail)/layout.tsx", [
             route(
