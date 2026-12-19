@@ -353,20 +353,32 @@ def webhook_send_task(
             retry_count=self.request.retries,
             event_type=event,
         )
+        # Any 2xx is a delivered webhook. A 5xx is a failed delivery and is
+        # retried; a 4xx is a deliberate rejection and is not.
+        if not 200 <= response.status_code < 300:
+            logger.error(f"Webhook {webhook.id} returned HTTP {response.status_code}")
+            if response.status_code >= 500:
+                raise requests.HTTPError(
+                    f"Webhook {webhook.id} returned HTTP {response.status_code}",
+                    response=response,
+                )
+            return
         logger.info(f"Webhook {webhook.id} sent successfully")
     except requests.RequestException as e:
-        # Log the failed webhook request
-        save_webhook_log(
-            webhook=webhook,
-            request_method=action,
-            request_headers=headers,
-            request_body=payload,
-            response_status=500,
-            response_headers="",
-            response_body=str(e),
-            retry_count=self.request.retries,
-            event_type=event,
-        )
+        # A failed response was already logged above, so only a transport error
+        # writes a log row here: one delivery attempt, one row.
+        if e.response is None:
+            save_webhook_log(
+                webhook=webhook,
+                request_method=action,
+                request_headers=headers,
+                request_body=payload,
+                response_status=500,
+                response_headers="",
+                response_body=str(e),
+                retry_count=self.request.retries,
+                event_type=event,
+            )
         logger.error(f"Webhook {webhook.id} failed with error: {e}")
         # Retry logic
         if self.request.retries >= self.max_retries:
@@ -380,7 +392,7 @@ def webhook_send_task(
                     current_site=current_site,
                 )
             return
-        raise requests.RequestException()
+        raise requests.RequestException() from e
 
     except ValueError as e:
         # SSRF validation failure (blocked/internal target or unresolvable host).
