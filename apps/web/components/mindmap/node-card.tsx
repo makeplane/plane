@@ -17,6 +17,9 @@ import { ModulePicker } from "./module-picker";
 import { applyModulePick, filterModules, findModuleTrigger } from "./module-trigger";
 import { progressPercent } from "./progress";
 
+const AFFORDANCE =
+  "absolute z-10 flex size-5 items-center justify-center rounded-full border border-subtle bg-surface-1 text-14 leading-none text-secondary hover:text-accent-primary focus-visible:text-accent-primary";
+
 type TTrigger = { start: number; query: string };
 
 type Props = {
@@ -39,7 +42,7 @@ type Props = {
 /** One mindmap node: editable text, optional live module info, a menu and a connector handle. */
 export const NodeCard = observer(function NodeCard(props: Props) {
   const { node, position, workspaceSlug, projectId, isRoot, onEdit, onAddChild, onAddSibling, onDelete } = props;
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
   const moduleStore = useModule();
   const [draft, setDraft] = useState(node.text);
   const [trigger, setTrigger] = useState<TTrigger | null>(null);
@@ -168,15 +171,27 @@ export const NodeCard = observer(function NodeCard(props: Props) {
         )
       )}
       {trigger && <ModulePicker modules={matches} activeIndex={activeIndex} onPick={pick} />}
+      {/* The canvas is always dir="ltr"; children grow to the left in rtl locales, so the child button follows them. */}
       <button
         type="button"
         aria-label={t("mindmap.add_child")}
         title={t("mindmap.add_child")}
         onClick={() => onAddChild(node.id)}
-        className="absolute start-1/2 -bottom-2.5 z-10 flex size-5 -translate-x-1/2 items-center justify-center rounded-full border border-subtle bg-surface-1 text-14 leading-none text-secondary hover:text-accent-primary focus-visible:text-accent-primary"
+        className={`${AFFORDANCE} top-1/2 -translate-y-1/2 ${currentLocale === "fa" ? "-left-2.5" : "-right-2.5"}`}
       >
         +
       </button>
+      {!isRoot && (
+        <button
+          type="button"
+          aria-label={t("mindmap.add_sibling")}
+          title={t("mindmap.add_sibling")}
+          onClick={() => onAddSibling(node.id)}
+          className={`${AFFORDANCE} -bottom-2.5 left-1/2 -translate-x-1/2`}
+        >
+          ↓
+        </button>
+      )}
       <button
         type="button"
         aria-label={t("mindmap.title")}
