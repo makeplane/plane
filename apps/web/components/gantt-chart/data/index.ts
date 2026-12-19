@@ -75,7 +75,7 @@ export const generateWeeks = (
       key,
       shortTitle,
       title: titles[index] ?? shortTitle,
-      abbreviation: adapter.system === "persian" ? shortTitle : (GREGORIAN_WEEKDAY_ABBREVIATIONS[key] ?? shortTitle),
+      abbreviation: adapter.system !== "gregorian" ? shortTitle : (GREGORIAN_WEEKDAY_ABBREVIATIONS[key] ?? shortTitle),
     };
   });
 };
@@ -98,7 +98,7 @@ export const generateMonths = (adapter: CalendarAdapter = GREGORIAN_ADAPTER): We
     // year ("Jan 2025"), and the short form is what the hand-written table used. September is the
     // one month CLDR abbreviates differently from the old table — "Sep" vs the "Sept" users see in
     // the week header and in the "Jul - Sept" quarter title — so it is restored for Gregorian only.
-    abbreviation: adapter.system === "persian" || index !== 8 ? shortTitle : GREGORIAN_SEPTEMBER_ABBREVIATION,
+    abbreviation: adapter.system !== "gregorian" || index !== 8 ? shortTitle : GREGORIAN_SEPTEMBER_ABBREVIATION,
   }));
 };
 

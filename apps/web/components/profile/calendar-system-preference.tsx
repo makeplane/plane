@@ -23,6 +23,7 @@ type TCalendarSystemOption = {
 // each with a single right-aligned control, and a two-option radio pair breaks that rhythm.
 const CALENDAR_SYSTEM_OPTIONS: TCalendarSystemOption[] = [
   { value: ECalendarSystem.PERSIAN, label: "Persian (شمسی)" },
+  { value: ECalendarSystem.HIJRI, label: "Hijri (هجری قمری)" },
   { value: ECalendarSystem.GREGORIAN, label: "Gregorian (میلادی)" },
 ];
 

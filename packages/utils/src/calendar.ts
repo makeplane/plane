@@ -6,7 +6,7 @@
 
 // plane imports
 import { addDays } from "date-fns";
-import { getCalendarAdapter, resolveCalendarSystem } from "@plane/calendar";
+import { calendarWeekStart, getCalendarAdapter, resolveCalendarSystem } from "@plane/calendar";
 import type { CalendarAdapter, CalendarMonthParts, CalendarSystem } from "@plane/calendar";
 import type { ICalendarDate, ICalendarPayload } from "@plane/types";
 import { EStartOfTheWeek } from "@plane/types";
@@ -76,7 +76,8 @@ export const generateCalendarData = (
 
   // Adjust firstDayOfMonth based on startOfWeek preference
   // This calculates how many empty cells we need at the start of the calendar
-  const firstDayOfMonth = (firstDayOfMonthRaw - startOfWeek + 7) % 7;
+  // A Persian or Hijri week always starts on Saturday, whatever the profile says.
+  const firstDayOfMonth = (firstDayOfMonthRaw - calendarWeekStart(adapter.system, startOfWeek) + 7) % 7;
 
   calendarData[`y-${year}`] ||= {};
   // Always reset the month data to ensure clean regeneration with correct startOfWeek

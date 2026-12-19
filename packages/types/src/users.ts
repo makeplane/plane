@@ -30,6 +30,7 @@ export enum EStartOfTheWeek {
 export enum ECalendarSystem {
   GREGORIAN = "gregorian",
   PERSIAN = "persian",
+  HIJRI = "hijri",
 }
 
 /**

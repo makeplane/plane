@@ -5,10 +5,9 @@
  */
 
 import { observer } from "mobx-react";
-import { getCalendarAdapter, isWeekend, resolveCalendarSystem, weekdayNames } from "@plane/blocks/property-select";
-// helpers
+import { getCalendarAdapter, isWeekend, weekdayNames } from "@plane/blocks/property-select";
 // hooks
-import { useUserProfile } from "@/hooks/store/user";
+import { inDrawingOrder, useCalendarWeek } from "@/hooks/use-calendar-week";
 
 type Props = {
   isLoading: boolean;
@@ -24,19 +23,19 @@ const dateForWeekday = (dayIndex: number) => new Date(2025, 5, 15 + dayIndex);
 export const CalendarWeekHeader = observer(function CalendarWeekHeader(props: Props) {
   const { isLoading, showWeekends } = props;
   // hooks
-  const { data: userProfile } = useUserProfile();
-  const startOfWeek = userProfile?.start_of_the_week;
+  const { system, isRtl, startOfWeek } = useCalendarWeek();
 
-  const adapter = getCalendarAdapter(resolveCalendarSystem(userProfile?.calendar_system));
+  const adapter = getCalendarAdapter(system);
 
   // The adapter already rotates the names so column 0 is the user's first day of the week, so the
   // rotation that used to happen here — sorting `DAYS_LIST` by `EStartOfTheWeek.value` — is part of
   // the lookup. The weekday index is recovered from the column position, which is the only place
   // it is needed: to decide which two columns are the weekend.
-  const orderedDays = weekdayNames(adapter, "short", startOfWeek).map((name, index) => ({
+  const weekDays = weekdayNames(adapter, "short", startOfWeek).map((name, index) => ({
     name,
     dayIndex: (startOfWeek + index) % 7,
   }));
+  const orderedDays = inDrawingOrder(weekDays, isRtl);
 
   return (
     <div

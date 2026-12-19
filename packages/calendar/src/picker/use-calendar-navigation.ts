@@ -29,6 +29,8 @@ type Args = {
   onFocusedChange: (date: Date) => void;
   /** 0 = Sunday … 6 = Saturday, the same numbering the adapter's grid takes. */
   weekStartsOn: number;
+  /** The grid reads right to left, so the left arrow reaches the *next* cell. */
+  isRtl?: boolean;
 };
 
 /**
@@ -47,6 +49,7 @@ export const useCalendarNavigation = ({
   focused,
   onFocusedChange,
   weekStartsOn,
+  isRtl = false,
 }: Args) => {
   /** Steps the visible month, always relative to the month the parent last handed down. */
   const step = useCallback(
@@ -78,7 +81,8 @@ export const useCalendarNavigation = ({
   const handleKeyDown = useCallback(
     (event: KeyboardEvent): boolean => {
       if (event.key in ARROW_KEYS) {
-        moveFocus(ARROW_KEYS[event.key]);
+        const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
+        moveFocus(horizontal && isRtl ? -ARROW_KEYS[event.key] : ARROW_KEYS[event.key]);
         return true;
       }
       if (event.key === "PageDown") {
@@ -99,7 +103,7 @@ export const useCalendarNavigation = ({
       }
       return false;
     },
-    [focused, moveFocus, offsetIntoWeek, step]
+    [focused, isRtl, moveFocus, offsetIntoWeek, step]
   );
 
   const years = useMemo(

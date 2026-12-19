@@ -6,9 +6,11 @@
 
 import type { CalendarAdapter, CalendarSystem } from "../types";
 import { gregorianCalendar } from "./gregorian";
+import { hijriCalendar, isHijriCalendarSupported } from "./hijri";
 import { isPersianCalendarSupported, persianCalendar } from "./persian";
 
 export { gregorianCalendar, toCalendarFormatOptions } from "./gregorian";
+export { hijriCalendar, hijriDayCount, isHijriCalendarSupported } from "./hijri";
 export { isPersianCalendarSupported, persianCalendar, persianDayCount } from "./persian";
 
 /**
@@ -18,17 +20,18 @@ export { isPersianCalendarSupported, persianCalendar, persianDayCount } from "./
  */
 export const resolveCalendarSystem = (value: unknown): CalendarSystem => {
   if (value === "persian") return "persian";
+  if (value === "hijri") return "hijri";
   return "gregorian";
 };
 
 /**
- * The adapter for a system. A Persian request on a runtime without `calendar: "persian"` support
- * returns the Gregorian adapter instead of one that would report Persian month names over
- * Gregorian dates.
+ * The adapter for a system. A request on a runtime without that calendar (`persian`, `islamic-civil`)
+ * returns the Gregorian adapter instead of one that would report its month names over Gregorian
+ * dates.
  */
 export const getCalendarAdapter = (system: CalendarSystem = "gregorian"): CalendarAdapter => {
-  if (resolveCalendarSystem(system) === "persian" && isPersianCalendarSupported()) {
-    return persianCalendar;
-  }
+  const resolved = resolveCalendarSystem(system);
+  if (resolved === "persian" && isPersianCalendarSupported()) return persianCalendar;
+  if (resolved === "hijri" && isHijriCalendarSupported()) return hijriCalendar;
   return gregorianCalendar;
 };

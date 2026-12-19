@@ -7,6 +7,7 @@
 import type { KeyboardEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isSameDay, isToday } from "date-fns";
+import { calendarWeekStart, isRtlCalendar } from "../layout";
 import type { CalendarAdapter, CalendarMonthParts } from "../types";
 import { DayCell } from "./day-cell";
 import { MonthYearPicker } from "./month-year-picker";
@@ -80,7 +81,7 @@ export const PersianMonthGrid = (props: PersianMonthGridProps) => {
     onRangeSelect,
     month,
     onMonthChange,
-    weekStartsOn = 0,
+    weekStartsOn: requestedWeekStart = 0,
     minDate,
     maxDate,
     disabled = false,
@@ -92,6 +93,9 @@ export const PersianMonthGrid = (props: PersianMonthGridProps) => {
    * range, and a caller that has not yet been told about it cannot be relied on to echo it back.
    * `shown` is what the grid highlights, so the in-progress pick is visible immediately.
    */
+  // A right-to-left calendar's week always starts on Saturday, which then sits in the right-hand column.
+  const weekStartsOn = calendarWeekStart(adapter.system, requestedWeekStart);
+  const isRtl = isRtlCalendar(adapter.system);
   const [draft, setDraft] = useState<DateRangeValue | null>(null);
   const shown = draft ?? range ?? EMPTY_RANGE;
 
@@ -111,6 +115,7 @@ export const PersianMonthGrid = (props: PersianMonthGridProps) => {
       setFocused(date);
     },
     weekStartsOn,
+    isRtl,
   });
 
   const days = useMemo(
@@ -160,14 +165,14 @@ export const PersianMonthGrid = (props: PersianMonthGridProps) => {
   );
 
   return (
-    <div className="w-64">
+    <div className="w-64" dir={isRtl ? "rtl" : undefined}>
       <div className="flex items-center justify-between pb-2">
         <button type="button" aria-label="Previous month" onClick={() => navigation.step(-1)} className="px-2 text-11">
-          ‹
+          {isRtl ? "›" : "‹"}
         </button>
         <MonthYearPicker adapter={adapter} month={month} years={navigation.years} onChange={onMonthChange} />
         <button type="button" aria-label="Next month" onClick={() => navigation.step(1)} className="px-2 text-11">
-          ›
+          {isRtl ? "‹" : "›"}
         </button>
       </div>
 

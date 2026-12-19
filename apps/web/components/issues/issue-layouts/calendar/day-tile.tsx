@@ -25,6 +25,7 @@ import { highlightIssueOnDrop } from "@/components/issues/issue-layouts/utils";
 // helpers
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
+import { useCalendarWeek } from "@/hooks/use-calendar-week";
 // types
 import type { ICycleIssuesFilter } from "@/store/issue/cycle";
 import type { IModuleIssuesFilter } from "@/store/issue/module";
@@ -84,6 +85,7 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
 
   const { data: userProfile } = useUserProfile();
+  const { startOfWeek } = useCalendarWeek();
 
   const adapter = getCalendarAdapter(resolveCalendarSystem(userProfile?.calendar_system));
 
@@ -151,7 +153,7 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
   // Aliased on import: this component's own `isWeekend` below is a *value*, and importing the
   // helper under its own name would shadow it. The weekend is the boundary of the user's week, so
   // it follows `start_of_the_week` rather than being the Sat/Sun literal it used to be.
-  const isWeekend = isWeekendDay(date.date, userProfile?.start_of_the_week);
+  const isWeekend = isWeekendDay(date.date, startOfWeek);
   const isMonthLayout = calendarLayout === "month";
 
   // The month a tile's day starts is the *calendar* month, so the "1st" marker has to fire on the

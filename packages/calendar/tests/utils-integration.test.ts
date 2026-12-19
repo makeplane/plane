@@ -204,3 +204,36 @@ describe("calculateTimeAgo with a calendar system", () => {
     expect(formatted).toContain("روز");
   });
 });
+
+describe("the Hijri calendar through the date helpers", () => {
+  const persianLetters = /[؀-ۿ]/;
+
+  it("renders a date in Hijri", () => {
+    // 22 August 2024 is 16 Safar 1446 in the tabular calendar.
+    expect(renderFormattedDate(g(2024, 7, 22), undefined, "hijri")).toContain("۱۶ صفر ۱۴۴۶");
+    expect(renderFormattedDateWithoutYear(g(2024, 7, 22), "hijri")).toBe("۱۶ صفر");
+  });
+
+  it("keeps the Gregorian payload format whatever the calendar", () => {
+    expect(renderFormattedPayloadDate(g(2024, 7, 22))).toBe("2024-08-22");
+  });
+
+  it("renders a range in Hijri months and years", () => {
+    const sameMonth = formatDateRange(g(2024, 7, 22), g(2024, 7, 25), "hijri");
+    expect(sameMonth).toContain("صفر");
+    expect(sameMonth).toContain("۱۴۴۶");
+    expect(sameMonth).not.toMatch(/[A-Za-z]/);
+
+    // 16 Safar and 18 Rabi I (1446) are in different Hijri months of the same year.
+    const crossMonth = formatDateRange(g(2024, 7, 22), g(2024, 8, 20), "hijri");
+    expect(crossMonth).toContain("صفر");
+    expect(crossMonth).toContain("ربیع‌الاول");
+    expect(crossMonth).not.toMatch(/[A-Za-z]/);
+
+    expect(formatDateRange(g(2024, 7, 22), null, "hijri")).toContain("صفر");
+  });
+
+  it("says how long ago in Persian words", () => {
+    expect(calculateTimeAgo(new Date(Date.now() - 3 * 86_400_000), "hijri")).toMatch(persianLetters);
+  });
+});

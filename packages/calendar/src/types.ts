@@ -5,7 +5,7 @@
  */
 
 /** Which calendar the user sees. Storage is always Gregorian regardless of this value. */
-export type CalendarSystem = "gregorian" | "persian";
+export type CalendarSystem = "gregorian" | "persian" | "hijri";
 
 /** A day broken into its calendar's own numbering. Months are 1-based. */
 export type CalendarDateParts = {
