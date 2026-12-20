@@ -51,14 +51,16 @@ def intake_issue(db, workspace, create_user, requester):
         workspace=workspace,
     )
     intake = Intake.objects.create(name="Intake", project=project, workspace=workspace, is_default=True)
-    issue = Issue.objects.create(name="Intake Issue", project=project, workspace=workspace, created_by=requester)
-    return IntakeIssue.objects.create(
+    issue = Issue.objects.create(name="Intake Issue", project=project, workspace=workspace)
+    intake_issue = IntakeIssue.objects.create(
         intake=intake,
         issue=issue,
         project=project,
         workspace=workspace,
-        created_by=requester,
     )
+    IntakeIssue.objects.filter(pk=intake_issue.pk).update(created_by=requester)
+    intake_issue.refresh_from_db()
+    return intake_issue
 
 
 def _app_url(intake_issue):
