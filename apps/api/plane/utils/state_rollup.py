@@ -135,6 +135,58 @@ def propagate_from_module(module_id) -> None:
         current_id = parent.parent_id
 
 
+OPEN_SUB_ITEMS_MESSAGE = "This item has open sub-items; it cannot be marked done."
+OPEN_MODULE_WORK_MESSAGE = "This module has open work; it cannot be marked completed."
+
+
+def open_children_rejection_for_issue(instance, new_state) -> dict | None:
+    """Error body when a manual move to a done state would leave open sub-work items, else None.
+
+    Applies only to an existing work item whose state group is really changing into a done group,
+    and only when the workspace has the rollup enabled.
+    """
+    if instance is None or instance.pk is None or new_state is None:
+        return None
+    if new_state.group not in DONE_GROUPS:
+        return None
+    if instance.state_id and instance.state.group in DONE_GROUPS:
+        return None
+    if not state_rollup_enabled(instance.workspace):
+        return None
+    has_open = (
+        Issue.issue_objects.filter(parent_id=instance.pk)
+        .exclude(state__group__in=["cancelled", "triage"])
+        .exclude(state__group__in=DONE_GROUPS)
+        .exists()
+    )
+    return {"state": OPEN_SUB_ITEMS_MESSAGE} if has_open else None
+
+
+def open_work_rejection_for_module(instance, new_status) -> dict | None:
+    """Error body when a manual move to completed would leave open work in the module, else None.
+
+    Counts the way `_recompute_module` does: live direct member work items that are not done or
+    cancelled, plus non-archived child modules that are not completed or cancelled.
+    """
+    if instance is None or instance.pk is None or new_status != "completed":
+        return None
+    if instance.status == "completed":
+        return None
+    if not state_rollup_enabled(instance.workspace):
+        return None
+    open_members = (
+        ModuleIssue.objects.filter(module_id=instance.pk, issue_id__in=Issue.issue_objects.values("pk"))
+        .exclude(issue__state__group__in=["cancelled", *DONE_GROUPS])
+        .exists()
+    )
+    open_children = (
+        Module.objects.filter(parent_id=instance.pk, archived_at__isnull=True)
+        .exclude(status__in=["cancelled", "completed"])
+        .exists()
+    )
+    return {"status": OPEN_MODULE_WORK_MESSAGE} if open_members or open_children else None
+
+
 def _recompute_modules_containing(issue_id, workspace=None) -> None:
     """The one place a work item change reaches modules. Checks the flag once, before any module read.
 

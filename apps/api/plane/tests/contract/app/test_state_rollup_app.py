@@ -310,3 +310,142 @@ def test_bulk_archive_updates_parent(session_client, workspace, project, states)
 
     assert response.status_code == 200
     assert _state_of(parent) == "completed"
+
+
+def _flag_off():
+    FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
+
+
+def _issue_serializer(parent, state):
+    from plane.app.serializers import IssueCreateSerializer
+
+    return IssueCreateSerializer(
+        parent, data={"state": str(state.pk)}, partial=True, context={"project_id": parent.project_id}
+    )
+
+
+def _api_issue_serializer(parent, state):
+    from plane.api.serializers import IssueSerializer
+
+    return IssueSerializer(
+        parent,
+        data={"state": str(state.pk)},
+        partial=True,
+        context={"project_id": parent.project_id, "workspace_id": parent.workspace_id},
+    )
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("make", [_issue_serializer, _api_issue_serializer])
+def test_manual_done_rejected_while_child_open(project, states, make):
+    parent = _issue(project, "P", states["started"])
+    _issue(project, "open", states["started"], parent=parent)
+    Issue.objects.filter(pk=parent.pk).update(state=states["started"])
+    parent.refresh_from_db()
+
+    serializer = make(parent, states["completed"])
+
+    assert not serializer.is_valid()
+    assert serializer.errors["state"] == ["This item has open sub-items; it cannot be marked done."]
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("make", [_issue_serializer, _api_issue_serializer])
+def test_manual_done_allowed_when_flag_off(project, states, make):
+    _flag_off()
+    parent = _issue(project, "P", states["started"])
+    _issue(project, "open", states["started"], parent=parent)
+
+    assert make(parent, states["completed"]).is_valid()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("make", [_issue_serializer, _api_issue_serializer])
+def test_manual_done_allowed_when_children_done_or_cancelled(project, states, make):
+    parent = _issue(project, "P", states["started"])
+    _issue(project, "cancelled", states["cancelled"], parent=parent)
+    Issue.objects.filter(pk=parent.pk).update(state=states["started"])
+    parent.refresh_from_db()
+
+    assert make(parent, states["completed"]).is_valid()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("make", [_issue_serializer, _api_issue_serializer])
+def test_manual_done_again_on_done_item_not_blocked(project, states, make):
+    parent = _issue(project, "P", states["started"])
+    _issue(project, "open", states["started"], parent=parent)
+    Issue.objects.filter(pk=parent.pk).update(state=states["completed"])
+    parent.refresh_from_db()
+    other_done = State.objects.create(name="shipped", color="#000000", group="completed", project=project)
+
+    assert make(parent, other_done).is_valid()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_manual_done_rejected_for_module_with_open_task(project, states):
+    from plane.app.serializers import ModuleWriteSerializer
+    from plane.db.models import Module, ModuleIssue
+
+    module = Module.objects.create(name="M", project=project, status="in-progress")
+    open_item = _issue(project, "open", states["started"])
+    ModuleIssue.objects.create(module=module, issue=open_item, project=project)
+
+    serializer = ModuleWriteSerializer(module, data={"status": "completed"}, partial=True)
+    assert not serializer.is_valid()
+    assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
+
+    _flag_off()
+    assert ModuleWriteSerializer(module, data={"status": "completed"}, partial=True).is_valid()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_manual_completed_rejected_for_module_with_open_child_module_api(project, states):
+    from plane.api.serializers import ModuleUpdateSerializer
+    from plane.db.models import Module
+
+    project.module_view = True
+    project.save()
+    module = Module.objects.create(name="M", project=project, status="in-progress")
+    Module.objects.create(name="C", project=project, parent=module, status="in-progress")
+
+    serializer = ModuleUpdateSerializer(
+        module, data={"status": "completed"}, partial=True, context={"project_id": project.id}
+    )
+    assert not serializer.is_valid()
+    assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_module_with_done_child_modules_still_blocked_by_direct_open_task(project, states):
+    from plane.app.serializers import ModuleWriteSerializer
+    from plane.db.models import Module, ModuleIssue
+
+    module = Module.objects.create(name="M", project=project, status="in-progress")
+    Module.objects.create(name="C", project=project, parent=module, status="completed")
+    ModuleIssue.objects.create(module=module, issue=_issue(project, "open", states["started"]), project=project)
+
+    serializer = ModuleWriteSerializer(module, data={"status": "completed"}, partial=True)
+    assert not serializer.is_valid()
+    assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_manual_completed_again_on_completed_module_not_blocked(project, states):
+    from plane.app.serializers import ModuleWriteSerializer
+    from plane.db.models import Module, ModuleIssue
+
+    module = Module.objects.create(name="M", project=project, status="in-progress")
+    ModuleIssue.objects.create(module=module, issue=_issue(project, "open", states["started"]), project=project)
+    Module.objects.filter(pk=module.pk).update(status="completed")
+    module.refresh_from_db()
+
+    assert ModuleWriteSerializer(module, data={"status": "completed"}, partial=True).is_valid()
