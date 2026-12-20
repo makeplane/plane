@@ -9,7 +9,7 @@
     "fallback_name": "Collection",
     "form": {
       "name_required": "Collection title is required",
-      "name_max_length": "Collection name must be less than 255 characters",
+      "name_max_length": "Collection name must be at most 255 characters",
       "name_placeholder_create": "Give a title to the collection",
       "name_placeholder_edit": "Collection name"
     },
