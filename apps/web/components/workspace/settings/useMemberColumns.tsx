@@ -153,7 +153,7 @@ export const useMemberColumns = (
       content: t("workspace_settings.settings.members.details.joining_date"),
       tdRender: (rowData: RowData) =>
         isSuspended(rowData) ? null : (
-          <div>{renderFormattedDate(rowData?.member?.joining_date, undefined, calendarSystem)}</div>
+          <div dir="rtl">{renderFormattedDate(rowData?.member?.joining_date, undefined, calendarSystem)}</div>
         ),
       thRender: () => (
         <MemberHeaderColumn
