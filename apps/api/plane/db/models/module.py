@@ -74,7 +74,7 @@ class ModuleLevel(models.TextChoices):
 
 
 class Module(ChangeTrackerMixin, ProjectBaseModel):
-    TRACKED_FIELDS = ["status", "parent_id"]
+    TRACKED_FIELDS = ["status", "parent_id", "archived_at", "deleted_at"]
 
     name = models.CharField(max_length=255, verbose_name="Module Name")
     description = models.TextField(verbose_name="Module Description", blank=True)
@@ -148,9 +148,9 @@ def propagate_status_on_module_save(sender, instance, created, **kwargs):
     from plane.billing.services.entitlements import state_rollup_enabled
     from plane.utils.state_rollup import recompute_module_and_ancestors
 
-    if not state_rollup_enabled(instance.workspace):
+    if not (created or any(instance.has_changed(field) for field in instance.TRACKED_FIELDS)):
         return
-    if not (created or instance.has_changed("status") or instance.has_changed("parent_id")):
+    if not state_rollup_enabled(instance.workspace):
         return
 
     if instance.parent_id:

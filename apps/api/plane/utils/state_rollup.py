@@ -96,7 +96,10 @@ def propagate_from_issue(issue_id) -> None:
 
 
 def _recompute_module(module) -> bool:
-    """Move one module to the status its work items and child modules call for. True when it changed."""
+    """Move one module to the status its work items and child modules call for. True when it changed.
+
+    It has no flag check of its own: its callers check `state_rollup_enabled` first.
+    """
     if module.archived_at is not None:
         return False
     member_groups = ModuleIssue.objects.filter(
@@ -133,14 +136,15 @@ def propagate_from_module(module_id) -> None:
 
 
 def _recompute_modules_containing(issue_id) -> None:
-    """The one place a work item change reaches modules."""
+    """The one place a work item change reaches modules. Checks the flag once, before any module read."""
+    issue = Issue.objects.filter(pk=issue_id).select_related("workspace").first()
+    if issue is None or not state_rollup_enabled(issue.workspace):
+        return
     modules = Module.objects.filter(
         pk__in=ModuleIssue.objects.filter(issue_id=issue_id).values("module_id"),
         archived_at__isnull=True,
-    ).select_related("workspace")
+    )
     for module in modules:
-        if not state_rollup_enabled(module.workspace):
-            return
         if _recompute_module(module):
             propagate_from_module(module.pk)
 

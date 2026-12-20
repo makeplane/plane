@@ -849,10 +849,9 @@ def propagate_state_on_issue_save(sender, instance, created, **kwargs):
     from plane.billing.services.entitlements import state_rollup_enabled
     from plane.utils.state_rollup import _recompute_modules_containing, recompute_issue_and_ancestors
 
-    if not state_rollup_enabled(instance.workspace):
+    if not (created or any(instance.has_changed(field) for field in instance.TRACKED_FIELDS)):
         return
-    tracked = ("state_id", "parent_id", "deleted_at", "archived_at")
-    if not (created or any(instance.has_changed(field) for field in tracked)):
+    if not state_rollup_enabled(instance.workspace):
         return
 
     if instance.parent_id:

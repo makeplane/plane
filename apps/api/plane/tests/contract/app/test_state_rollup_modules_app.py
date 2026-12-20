@@ -5,11 +5,12 @@
 """A module follows its work items and child modules, behind a plan flag."""
 
 import pytest
+from django.utils import timezone
 
 from plane.billing.models import FeatureFlag
 from plane.billing.services.entitlements import STATE_ROLLUP_FLAG_CODE
 from plane.db.models import Issue, Module, ModuleIssue, Project, ProjectMember, State
-from plane.utils.state_rollup import _recompute_module, propagate_from_issue
+from plane.utils.state_rollup import _recompute_module, _recompute_modules_containing, propagate_from_module
 
 
 @pytest.fixture
@@ -50,11 +51,8 @@ def test_module_completes_when_all_its_tasks_complete(project, states, module):
     b = _task(project, module, states["started"], "B")
 
     Issue.objects.filter(pk=a.pk).update(state=states["completed"])
-    propagate_from_issue(a.pk)
-    _recompute_module(module)
-    assert _status(module) == "in-progress"
-
-    from plane.utils.state_rollup import _recompute_modules_containing
+    _recompute_modules_containing(a.pk)
+    assert _status(module) == "in-progress"  # b is still open
 
     Issue.objects.filter(pk=b.pk).update(state=states["completed"])
     _recompute_modules_containing(b.pk)
@@ -77,7 +75,7 @@ def test_removing_last_open_task_completes_module(project, states, module):
 @pytest.mark.django_db
 def test_module_reverts_to_in_progress_when_open_task_added(project, states, module):
     _task(project, module, states["completed"], "A")
-    _recompute_module(module)
+    assert _recompute_module(module) is True
     assert _status(module) == "completed"
 
     _task(project, module, states["unstarted"], "B")
@@ -93,9 +91,6 @@ def test_parent_module_completes_when_child_modules_complete(project, states):
     two = Module.objects.create(name="two", project=project, parent=epic, status="in-progress")
     a = _task(project, one, states["completed"], "A")
     b = _task(project, two, states["started"], "B")
-
-    propagate_from_issue(a.pk)  # no parent work item: the module hook is not reached by the walk
-    from plane.utils.state_rollup import _recompute_modules_containing
 
     _recompute_modules_containing(a.pk)
     assert _status(one) == "completed"
@@ -122,8 +117,6 @@ def test_direct_tasks_of_parent_module_block_completion(project, states):
 @pytest.mark.contract
 @pytest.mark.django_db
 def test_cancelled_members_and_archived_modules_are_ignored(project, states, module):
-    from django.utils import timezone
-
     _task(project, module, states["completed"], "A")
     _task(project, module, states["cancelled"], "B")
     assert _recompute_module(module) is True
@@ -138,13 +131,40 @@ def test_cancelled_members_and_archived_modules_are_ignored(project, states, mod
 @pytest.mark.contract
 @pytest.mark.django_db
 def test_flag_off_writes_nothing(project, states, module):
-    from plane.utils.state_rollup import _recompute_modules_containing
-
+    # An ACTIVE flag row with no plan grant means "off": the gate rejects a workspace whose plan is not granted it.
     FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
     a = _task(project, module, states["completed"], "A")
 
     _recompute_modules_containing(a.pk)
     assert _status(module) == "in-progress"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_flag_off_module_walk_writes_nothing(project, states):
+    FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
+    epic = Module.objects.create(name="epic", project=project, status="in-progress")
+    child = Module.objects.create(name="child", project=project, parent=epic, status="in-progress")
+    Module.objects.filter(pk=child.pk).update(status="completed")
+
+    propagate_from_module(child.pk)
+
+    assert _status(epic) == "in-progress"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_parent_module_ignores_archived_and_cancelled_children(project, states):
+    epic = Module.objects.create(name="epic", project=project, status="in-progress")
+    Module.objects.create(
+        name="archived", project=project, parent=epic, status="in-progress", archived_at=timezone.now()
+    )
+    Module.objects.create(name="cancelled", project=project, parent=epic, status="cancelled")
+    assert _status(epic) == "in-progress"
+
+    Module.objects.create(name="done", project=project, parent=epic, status="completed")
+
+    assert _status(epic) == "completed"
 
 
 @pytest.mark.contract
@@ -164,6 +184,33 @@ def test_module_parent_recomputed_when_child_module_status_changes(project, stat
 
     two.status = "in-progress"
     two.save()
+    assert _status(epic) == "in-progress"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_archiving_last_open_child_module_completes_parent(project, states):
+    epic = Module.objects.create(name="epic", project=project, status="in-progress")
+    Module.objects.create(name="done", project=project, parent=epic, status="completed")
+    open_child = Module.objects.create(name="open", project=project, parent=epic, status="in-progress")
+    assert _status(epic) == "in-progress"
+
+    open_child.archived_at = timezone.now()
+    open_child.save()
+
+    assert _status(epic) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_module_save_does_nothing_when_flag_is_off(project, states):
+    FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
+    epic = Module.objects.create(name="epic", project=project, status="in-progress")
+    child = Module.objects.create(name="child", project=project, parent=epic, status="in-progress")
+
+    child.status = "completed"
+    child.save()
+
     assert _status(epic) == "in-progress"
 
 

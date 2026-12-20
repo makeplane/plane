@@ -4,7 +4,10 @@
 
 """A work item follows the state of its sub-work items, behind a plan flag."""
 
+import logging
+
 import pytest
+from django.utils import timezone
 
 from plane.billing.models import FeatureFlag
 from plane.billing.services.entitlements import STATE_ROLLUP_FLAG_CODE
@@ -113,24 +116,30 @@ def test_cyclic_parent_chain_terminates(project, states):
     propagate_from_issue(a.pk)
 
     assert _state_of(b) == "completed"
+    assert _state_of(a) == "completed"  # the walk never recomputes the node it starts from
 
 
 @pytest.mark.contract
 @pytest.mark.django_db
-def test_missing_target_state_leaves_parent_and_stops(project, states, workspace, create_user):
+def test_missing_target_state_leaves_parent_and_stops(project, states, workspace, create_user, caplog):
     bare = Project.objects.create(name="Bare", identifier="BAR", workspace=workspace, created_by=create_user)
     only_started = State.objects.create(name="started", color="#000000", group="started", project=bare)
     parent = _issue(bare, "P", only_started)  # its project has no completed state
     a = _issue(project, "A", states["completed"], parent=parent)
+    states_before = State.objects.count()
 
-    propagate_from_issue(a.pk)
+    with caplog.at_level(logging.WARNING, logger="plane.worker"):
+        propagate_from_issue(a.pk)
 
     assert _state_of(parent) == "started"
+    assert f"project {bare.pk} has no completed state, work item {parent.pk} left as is" in caplog.text
+    assert State.objects.count() == states_before
 
 
 @pytest.mark.contract
 @pytest.mark.django_db
 def test_nothing_changes_when_flag_is_off(project, states, workspace):
+    # An ACTIVE flag row with no plan grant means "off": the gate rejects a workspace whose plan is not granted it.
     FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
     parent = _issue(project, "P", states["started"])
     a = _issue(project, "A", states["completed"], parent=parent)
@@ -181,6 +190,38 @@ def test_plain_save_of_child_state_updates_parent(project, states):
     child.save()
 
     assert _state_of(parent) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_archiving_last_open_child_completes_parent(project, states):
+    parent = _issue(project, "P", states["started"])
+    _issue(project, "done", states["completed"], parent=parent)
+    open_child = _issue(project, "open", states["started"], parent=parent)
+    assert _state_of(parent) == "started"
+
+    open_child.archived_at = timezone.now().date()
+    open_child.save()
+
+    assert _state_of(parent) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_new_open_child_reverts_done_parent(project, states):
+    parent = _issue(project, "P", states["started"])
+    _issue(project, "done", states["completed"], parent=parent)
+    assert _state_of(parent) == "completed"
+
+    _issue(project, "new", states["unstarted"], parent=parent)
+    assert _state_of(parent) == "unstarted"  # no open child is in progress
+
+    parent_done = _issue(project, "P2", states["started"])
+    _issue(project, "done2", states["completed"], parent=parent_done)
+    assert _state_of(parent_done) == "completed"
+
+    _issue(project, "wip", states["started"], parent=parent_done)
+    assert _state_of(parent_done) == "started"  # an open child is in progress
 
 
 @pytest.mark.contract
