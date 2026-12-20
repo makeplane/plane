@@ -1,4 +1,13 @@
-"""Pure rules for state rollup. No database access."""
+"""State rollup: pure rules, plus the walk that applies them to work items."""
+
+import logging
+
+from django.utils import timezone
+
+from plane.billing.services.entitlements import state_rollup_enabled
+from plane.db.models import Issue, State
+
+logger = logging.getLogger("plane.worker")
 
 DONE_GROUPS: frozenset[str] = frozenset({"completed"})
 
@@ -38,3 +47,54 @@ def module_target(child_done: list[bool], current_status: str) -> str | None:
     if current_status == "completed":
         return "in-progress"
     return None
+
+
+def _recompute_modules_containing(issue_id) -> None:
+    # Stub: Task 4 replaces this with the module-side hook.
+    return None
+
+
+def _recompute_issue(issue) -> bool:
+    """Move one parent work item to the state its children call for. True when it changed."""
+    child_groups = list(Issue.issue_objects.filter(parent_id=issue.pk).values_list("state__group", flat=True))
+    current_group = issue.state.group if issue.state_id else "backlog"
+    target_group = issue_target(child_groups, current_group)
+    if target_group is None:
+        return False
+
+    target = (
+        State.objects.filter(project_id=issue.project_id, group=target_group).order_by("-default", "sequence").first()
+    )
+    if target is None:
+        logger.warning(
+            "state_rollup: project %s has no %s state, work item %s left as is",
+            issue.project_id,
+            target_group,
+            issue.pk,
+        )
+        return False
+
+    now = timezone.now()
+    Issue.objects.filter(pk=issue.pk).update(
+        state=target,
+        completed_at=now if target_group in DONE_GROUPS else None,
+        updated_at=now,
+    )
+    return True
+
+
+def propagate_from_issue(issue_id) -> None:
+    """Walk the ancestors of a work item upward, stopping at the first one that does not change."""
+    node = Issue.issue_objects.filter(pk=issue_id).select_related("workspace").first()
+    if node is None or not state_rollup_enabled(node.workspace):
+        return
+
+    seen = {node.pk}
+    current_id = node.parent_id
+    while current_id is not None and current_id not in seen:
+        seen.add(current_id)
+        parent = Issue.issue_objects.filter(pk=current_id).select_related("state").first()
+        if parent is None or not _recompute_issue(parent):
+            return
+        _recompute_modules_containing(parent.pk)
+        current_id = parent.parent_id
