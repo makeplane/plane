@@ -95,7 +95,7 @@ def _zone(workspace):
         return ZoneInfo("UTC")
 
 
-def _rate_in_force(history, day, currency, multi_currency):
+def rate_in_force(history, day, currency, multi_currency):
     """The rate of ``currency`` that prices a day, from a member's rates listed newest first.
 
     With several currencies each has its own history. Without, the newest rate ends the
@@ -128,7 +128,7 @@ def members_without_rate(workspace, member_ids, currency) -> list:
     return [
         member_id
         for member_id in member_ids
-        if _rate_in_force(history[member_id], today, currency, multi_currency) is None
+        if rate_in_force(history[member_id], today, currency, multi_currency) is None
     ]
 
 
@@ -179,9 +179,9 @@ def auto_cost_spend(estimate, workspace, issue_ids) -> dict:
         return {}
 
     history = defaultdict(list)
-    for rate in MemberHourlyRate.objects.filter(
-        workspace=workspace, member_id__in={log[1] for log in logs}
-    ).order_by("-effective_from"):
+    for rate in MemberHourlyRate.objects.filter(workspace=workspace, member_id__in={log[1] for log in logs}).order_by(
+        "-effective_from"
+    ):
         history[rate.member_id].append(rate)
 
     zone = _zone(workspace)
@@ -189,7 +189,7 @@ def auto_cost_spend(estimate, workspace, issue_ids) -> dict:
     totals = {}
     for issue_id, user_id, start_time, created_at, seconds in logs:
         day = (start_time or created_at).astimezone(zone).date()
-        rate = _rate_in_force(history[user_id], day, estimate.currency, multi_currency)
+        rate = rate_in_force(history[user_id], day, estimate.currency, multi_currency)
         total = totals.setdefault(issue_id, {"amount": None, "uncovered_seconds": 0})
         if rate is None:
             total["uncovered_seconds"] += seconds

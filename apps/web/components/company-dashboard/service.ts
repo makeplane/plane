@@ -26,6 +26,37 @@ export type TCompanyProjectRow = {
   accuracy: { measured: number; accurate_percent: number | null } | null;
 };
 
+export type TCompanyCostCurrency = {
+  currency: string;
+  /** null when no work item of the currency has a cost value */
+  budget: number | null;
+  actual: number;
+  unpriced_seconds: number;
+};
+
+export type TCompanyCostProject = {
+  id: string;
+  name: string;
+  workspace_slug: string;
+  currency: string;
+  budget: number | null;
+  actual: number;
+  /** null without a budget, or while some of the time has no rate */
+  used_percent: number | null;
+  unpriced_seconds: number;
+  unvalued_items: number;
+};
+
+export type TCompanyCostTrend = { start: string; end: string; currency: string; actual: number | null };
+
+export type TCompanyCost = {
+  currencies: TCompanyCostCurrency[];
+  projects: TCompanyCostProject[];
+  trend: TCompanyCostTrend[];
+  /** projects whose cost the viewer may not read, left out of the tab */
+  hidden_projects: number;
+};
+
 export type TCompanyMemberRow = {
   id: string;
   display_name: string;
@@ -33,6 +64,14 @@ export type TCompanyMemberRow = {
   delivered: number;
   on_time: number;
   with_due_date: number;
+  /** open work items the person is assigned to */
+  open: number;
+  /** the sum of the person's allocated shares of their projects; null when none is set */
+  allocated_percent: number | null;
+  capacity_hours: number | null;
+  utilization_percent: number | null;
+  /** null when the viewer may not read this person's rates */
+  cost: { currency: string; amount: number | null }[] | null;
   overdue: number;
   /** null when the person belongs to no workspace where time can be logged. */
   logged_seconds: number | null;
@@ -74,8 +113,10 @@ export type TCompanyDashboard = {
   };
   projects: TCompanyProjectRow[];
   members: TCompanyMemberRow[];
+  /** null when the cost tab is not in the plan of any covered workspace */
+  cost: TCompanyCost | null;
   /** false when no workspace in the report can fill the column. */
-  columns: { logged_time: boolean; accuracy: boolean };
+  columns: { logged_time: boolean; accuracy: boolean; cost: boolean; capacity: boolean };
 };
 
 export class CompanyDashboardService extends APIService {

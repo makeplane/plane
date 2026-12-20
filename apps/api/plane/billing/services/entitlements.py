@@ -84,6 +84,8 @@ PROJECT_DASHBOARD_FLAG_CODE = "project_dashboard"
 ESTIMATE_ACCURACY_FLAG_CODE = "estimate_accuracy"
 COMPANY_DASHBOARD_FLAG_CODE = "company_dashboard"
 COMPANY_DASHBOARD_NOT_IN_PLAN_MESSAGE = "داشبورد شرکت در پلن این ورک‌اسپیس فعال نیست."
+COMPANY_DASHBOARD_COST_FLAG_CODE = "company_dashboard_cost"
+COMPANY_DASHBOARD_CAPACITY_FLAG_CODE = "company_dashboard_capacity"
 ESTIMATE_ACCURACY_NOT_IN_PLAN_MESSAGE = "دقت برآورد در پلن این ورک‌اسپیس فعال نیست."
 PROJECT_DASHBOARD_NOT_IN_PLAN_MESSAGE = "داشبورد پروژه در پلن این ورک‌اسپیس فعال نیست."
 TEAMS_NOT_IN_PLAN_MESSAGE = "تیم‌ها و نقش‌ها در پلن این ورک‌اسپیس فعال نیست."
@@ -552,6 +554,16 @@ def estimate_accuracy_rejection(workspace) -> Optional[Dict[str, Any]]:
 
 def company_dashboard_rejection(workspace) -> Optional[Dict[str, Any]]:
     return feature_gate_rejection(workspace, COMPANY_DASHBOARD_FLAG_CODE, message=COMPANY_DASHBOARD_NOT_IN_PLAN_MESSAGE)
+
+
+def company_dashboard_cost_rejection(workspace) -> Optional[Dict[str, Any]]:
+    """The cost tab of the company dashboard."""
+    return feature_gate_rejection(workspace, COMPANY_DASHBOARD_COST_FLAG_CODE)
+
+
+def company_dashboard_capacity_rejection(workspace) -> Optional[Dict[str, Any]]:
+    """The capacity figures (allocation against logged time) of the company dashboard's People tab."""
+    return feature_gate_rejection(workspace, COMPANY_DASHBOARD_CAPACITY_FLAG_CODE)
 
 
 def team_dashboard_rejection(workspace) -> Optional[Dict[str, Any]]:
