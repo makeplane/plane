@@ -14,6 +14,7 @@ from django.utils import timezone
 from plane.billing.models import FeatureFlag
 from plane.billing.services.entitlements import STATE_ROLLUP_FLAG_CODE
 from plane.db.models import Issue, Project, ProjectMember, State
+from plane.utils.error_codes import ERROR_CODES
 from plane.utils.state_rollup import propagate_from_issue
 
 
@@ -349,6 +350,7 @@ def test_manual_done_rejected_while_child_open(project, states, make):
 
     assert not serializer.is_valid()
     assert serializer.errors["state"] == ["This item has open sub-items; it cannot be marked done."]
+    assert [int(code) for code in serializer.errors["error_code"]] == [ERROR_CODES["ISSUE_OPEN_SUB_ITEMS"]]
 
 
 @pytest.mark.contract
@@ -400,6 +402,7 @@ def test_manual_done_rejected_for_module_with_open_task(project, states):
     serializer = ModuleWriteSerializer(module, data={"status": "completed"}, partial=True)
     assert not serializer.is_valid()
     assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
+    assert [int(code) for code in serializer.errors["error_code"]] == [ERROR_CODES["MODULE_OPEN_WORK"]]
 
     _flag_without_entitlement()
     assert ModuleWriteSerializer(module, data={"status": "completed"}, partial=True).is_valid()
@@ -417,6 +420,7 @@ def test_manual_completed_rejected_for_module_with_open_child_module_app(project
     serializer = ModuleWriteSerializer(module, data={"status": "completed"}, partial=True)
     assert not serializer.is_valid()
     assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
+    assert [int(code) for code in serializer.errors["error_code"]] == [ERROR_CODES["MODULE_OPEN_WORK"]]
 
 
 @pytest.mark.contract
@@ -435,6 +439,7 @@ def test_manual_completed_rejected_for_module_with_open_task_api(project, states
     )
     assert not serializer.is_valid()
     assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
+    assert [int(code) for code in serializer.errors["error_code"]] == [ERROR_CODES["MODULE_OPEN_WORK"]]
 
 
 @pytest.mark.contract
@@ -453,6 +458,7 @@ def test_manual_completed_rejected_for_module_with_open_child_module_api(project
     )
     assert not serializer.is_valid()
     assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
+    assert [int(code) for code in serializer.errors["error_code"]] == [ERROR_CODES["MODULE_OPEN_WORK"]]
 
 
 @pytest.mark.contract
@@ -468,6 +474,7 @@ def test_module_with_done_child_modules_still_blocked_by_direct_open_task(projec
     serializer = ModuleWriteSerializer(module, data={"status": "completed"}, partial=True)
     assert not serializer.is_valid()
     assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
+    assert [int(code) for code in serializer.errors["error_code"]] == [ERROR_CODES["MODULE_OPEN_WORK"]]
 
 
 @pytest.mark.contract

@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from plane.billing.services.entitlements import state_rollup_enabled
 from plane.db.models import Issue, Module, ModuleIssue, State
+from plane.utils.error_codes import ERROR_CODES
 
 logger = logging.getLogger("plane.worker")
 
@@ -187,7 +188,12 @@ def open_children_rejection_for_issue(instance, new_state) -> dict | None:
         .exclude(state__group__in=DONE_GROUPS)
         .exists()
     )
-    return {"state": OPEN_SUB_ITEMS_MESSAGE} if has_open else None
+    if not has_open:
+        return None
+    return {
+        "error_code": [ERROR_CODES["ISSUE_OPEN_SUB_ITEMS"]],
+        "state": [OPEN_SUB_ITEMS_MESSAGE],
+    }
 
 
 def open_work_rejection_for_module(instance, new_status) -> dict | None:
@@ -212,7 +218,12 @@ def open_work_rejection_for_module(instance, new_status) -> dict | None:
         .exclude(status__in=["cancelled", "completed"])
         .exists()
     )
-    return {"status": OPEN_MODULE_WORK_MESSAGE} if open_members or open_children else None
+    if not (open_members or open_children):
+        return None
+    return {
+        "error_code": [ERROR_CODES["MODULE_OPEN_WORK"]],
+        "status": [OPEN_MODULE_WORK_MESSAGE],
+    }
 
 
 def _recompute_modules_containing(issue_id, workspace=None) -> None:
