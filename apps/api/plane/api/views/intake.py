@@ -52,7 +52,8 @@ from plane.utils.openapi import (
     INVALID_REQUEST_RESPONSE,
     DELETED_RESPONSE,
 )
-from plane.utils.project_roles import is_project_manager
+from plane.utils.access_policy import Capability
+from plane.utils.project_roles import has_project_capability
 
 
 class IntakeIssueListCreateAPIEndpoint(BaseAPIView):
@@ -406,7 +407,7 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
                 return Response(issue_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         # Only project admins and members can edit intake issue attributes
-        if is_project_manager(request.user, intake_issue.project):
+        if has_project_capability(request.user, intake_issue.project, Capability.INTAKE_DECIDE):
             intake_serializer = IntakeIssueUpdateSerializer(intake_issue, data=request.data, partial=True)
 
             if not intake_serializer.is_valid():
@@ -498,8 +499,12 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
         # Only the work item's creator, a project admin or a workspace admin can delete it
         issue = Issue.objects.filter(workspace__slug=slug, project_id=project_id, pk=issue_id).first()
         if not (
-            (issue is not None and issue.created_by_id == request.user.id)
-            or is_project_manager(request.user, project)
+            (
+                issue is not None
+                and issue.created_by_id == request.user.id
+                and has_project_capability(request.user, project, Capability.INTAKE_WITHDRAW_OWN)
+            )
+            or has_project_capability(request.user, project, Capability.INTAKE_DECIDE)
             or ProjectMember.objects.filter(
                 workspace__slug=slug,
                 member=request.user,

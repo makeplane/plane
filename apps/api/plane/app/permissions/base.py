@@ -17,7 +17,29 @@ class ROLE(Enum):
     GUEST = 5
 
 
-def allow_permission(allowed_roles, level="PROJECT", creator=False, model=None):
+def _capability_allowed(request, kwargs, level, capability) -> bool:
+    """Whether the caller may do a configurable capability for the URL's workspace or project."""
+    # Imported here: the project roles module imports the billing services, which import this package.
+    from plane.db.models import Project, Workspace
+    from plane.utils.project_roles import has_project_capability, has_workspace_capability
+
+    if level == "WORKSPACE":
+        workspace = Workspace.objects.filter(slug=kwargs["slug"]).first()
+        return workspace is not None and has_workspace_capability(request.user, workspace, capability)
+
+    project = (
+        Project.objects.select_related("workspace").filter(pk=kwargs["project_id"], workspace__slug=kwargs["slug"]).first()
+    )
+    return project is not None and has_project_capability(request.user, project, capability)
+
+
+def allow_permission(allowed_roles=None, level="PROJECT", creator=False, model=None, capability=None):
+    """Guard a view method by role, or by a configurable capability.
+
+    With ``capability`` set, ``allowed_roles`` is ignored and the answer comes from the role-access
+    matrix (baseline when the flag is off). The creator rule still applies first, as before.
+    """
+
     def decorator(view_func):
         @wraps(view_func)
         def _wrapped_view(instance, request, *args, **kwargs):
@@ -52,6 +74,14 @@ def allow_permission(allowed_roles, level="PROJECT", creator=False, model=None):
                 obj = model.objects.filter(id=kwargs["pk"], created_by=request.user).exists()
                 if obj:
                     return view_func(instance, request, *args, **kwargs)
+
+            if capability is not None:
+                if _capability_allowed(request, kwargs, level, capability):
+                    return view_func(instance, request, *args, **kwargs)
+                return Response(
+                    {"error": "You don't have the required permissions."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
 
             # Convert allowed_roles to their values if they are enum members
             allowed_role_values = [role.value if isinstance(role, ROLE) else role for role in allowed_roles]

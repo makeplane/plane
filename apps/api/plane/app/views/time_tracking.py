@@ -43,7 +43,8 @@ from plane.billing.services.entitlements import (
 from plane.utils.running_timers import running_timers_visible_to
 from plane.utils.single_timer import lock_timers_of, running_timer_elsewhere
 from plane.utils.work_item_history import record_change, record_log
-from plane.utils.project_roles import is_project_manager
+from plane.utils.access_policy import Capability
+from plane.utils.project_roles import has_project_capability
 
 
 def _record_logged_time(worklog, actor, verb, old=None, new=None, field="worklog"):
@@ -354,7 +355,7 @@ class IssueWorklogDetailEndpoint(BaseAPIView):
             return Response({"error": "Worklog not found"}, status=status.HTTP_404_NOT_FOUND)
 
         is_owner = worklog.user_id == request.user.id
-        is_admin = is_project_manager(request.user, worklog.project)
+        is_admin = has_project_capability(request.user, worklog.project, Capability.TIME_LOG_EDIT_OTHERS)
 
         if not (is_owner or is_admin):
             return Response({"error": "اجازه ویرایش این لاگ را ندارید."}, status=status.HTTP_403_FORBIDDEN)
@@ -392,7 +393,7 @@ class IssueWorklogDetailEndpoint(BaseAPIView):
             return Response({"error": "Worklog not found"}, status=status.HTTP_404_NOT_FOUND)
 
         is_owner = worklog.user_id == request.user.id
-        is_admin = is_project_manager(request.user, worklog.project)
+        is_admin = has_project_capability(request.user, worklog.project, Capability.TIME_LOG_EDIT_OTHERS)
 
         if not (is_owner or is_admin):
             return Response({"error": "اجازه حذف این لاگ را ندارید."}, status=status.HTTP_403_FORBIDDEN)

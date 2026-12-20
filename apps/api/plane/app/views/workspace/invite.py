@@ -21,6 +21,8 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import WorkSpaceAdminPermission
+from plane.utils.access_policy import Capability
+from plane.utils.project_roles import has_workspace_capability
 from plane.app.serializers import (
     WorkSpaceMemberInviteSerializer,
     WorkSpaceMemberInvitePublicSerializer,
@@ -69,6 +71,15 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         )
 
     def create(self, request, slug):
+        invite_workspace = Workspace.objects.filter(slug=slug).first()
+        if invite_workspace is None or not has_workspace_capability(
+            request.user, invite_workspace, Capability.WORKSPACE_INVITE
+        ):
+            return Response(
+                {"error": "You don't have the required permissions."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         emails = request.data.get("emails", [])
         # Check if email is provided
         if not emails:

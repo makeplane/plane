@@ -513,6 +513,37 @@
         "heading": "Skrip",
         "new_script": "Skrip Baru",
         "description": "Otomatisasi alur kerja Anda dengan skrip kustom dan aturan otomatisasi."
+      },
+      "access": {
+        "title": "Akses",
+        "description": "Pilih apa yang dapat dilakukan setiap peran di ruang kerja ini. Anda dapat mempersempit batas instans, tetapi tidak dapat memperluasnya.",
+        "disabled_notice": "Matriks akses berdasarkan peran tidak termasuk dalam paket ruang kerja ini.",
+        "loading": "Memuat pengaturan akses…",
+        "load_failed": "Pengaturan akses tidak dapat dimuat.",
+        "capability_column": "Kemampuan",
+        "roles": {
+          "admin": "Admin",
+          "manager": "Manajer",
+          "member": "Anggota",
+          "guest": "Tamu"
+        },
+        "capabilities": {
+          "work_item_delete": "Hapus item kerja",
+          "work_item_cancel_estimate": "Ubah atau hapus estimasi",
+          "work_item_rename": "Ganti nama item kerja",
+          "intake_decide": "Terima atau tolak permintaan Intake",
+          "intake_withdraw_own": "Tarik kembali permintaan Intake sendiri",
+          "time_log_edit_others": "Edit catatan waktu milik orang lain",
+          "project_create": "Buat proyek",
+          "workspace_invite": "Undang anggota ruang kerja",
+          "workspace_theme_manage": "Kelola tema ruang kerja",
+          "page_delete": "Hapus halaman"
+        },
+        "ceiling_locked": "Instans telah menonaktifkan ini untuk peran ini.",
+        "save": "Simpan",
+        "saving": "Menyimpan…",
+        "discard": "Batalkan",
+        "save_failed": "Pengaturan akses tidak dapat disimpan."
       }
     },
     "empty_state": {

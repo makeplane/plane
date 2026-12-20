@@ -7,7 +7,9 @@
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
 import type {
+  TAccessPolicyRowPayload,
   TBillingAnalyticsResponse,
+  TInstanceAccessPolicyResponse,
   TBillingFreePlanResult,
   TBillingWorkspaceEntitlement,
   TBillingWorkspaceFeatureFlagListResponse,
@@ -503,6 +505,23 @@ export class BillingService extends APIService {
    * The flag catalogue, already ordered by (category, code) on the server so the
    * UI can group directly.
    */
+  /** God mode: the instance ceiling of the role access matrix. */
+  async getAccessPolicy(): Promise<TInstanceAccessPolicyResponse> {
+    return this.get("/api/billing/admin/access-policy/")
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async updateAccessPolicy(rows: TAccessPolicyRowPayload[]): Promise<TInstanceAccessPolicyResponse> {
+    return this.put("/api/billing/admin/access-policy/", { rows })
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
   async featureFlags(params: TBillingListParams): Promise<TFeatureFlagListResponse> {
     return this.get("/api/billing/admin/feature-flags/", { params })
       .then((response) => response.data)

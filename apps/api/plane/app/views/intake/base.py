@@ -53,7 +53,12 @@ from plane.utils.global_paginator import paginate
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
 from plane.db.models.intake import SourceType
-from plane.utils.project_roles import is_project_manager, require_creator_or_manager
+from plane.utils.access_policy import Capability
+from plane.utils.project_roles import (
+    has_project_capability,
+    require_creator_or_manager,
+    require_intake_withdraw_rights,
+)
 
 
 class IntakeViewSet(BaseViewSet):
@@ -426,7 +431,7 @@ class IntakeIssueViewSet(BaseViewSet):
         intake_serializer = None
         intake_current_instance = None
 
-        if is_project_manager(request.user, intake_issue.project) or is_workspace_admin:
+        if has_project_capability(request.user, intake_issue.project, Capability.INTAKE_DECIDE) or is_workspace_admin:
             intake_current_instance = json.dumps(IntakeIssueSerializer(intake_issue).data, cls=DjangoJSONEncoder)
             intake_serializer = IntakeIssueSerializer(intake_issue, data=request.data, partial=True)
 
@@ -553,7 +558,8 @@ class IntakeIssueViewSet(BaseViewSet):
         issue = IntakeIssueDetailSerializer(intake_issue).data
         return Response(issue, status=status.HTTP_200_OK)
 
-    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MANAGER], creator=True, model=Issue)
+    # Any project member reaches this; require_intake_withdraw_rights decides by capability.
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MANAGER, ROLE.MEMBER, ROLE.GUEST], creator=True, model=Issue)
     def destroy(self, request, slug, project_id, pk):
         intake_id = Intake.objects.filter(workspace__slug=slug, project_id=project_id).first()
         intake_issue = IntakeIssue.objects.get(
@@ -562,7 +568,7 @@ class IntakeIssueViewSet(BaseViewSet):
             project_id=project_id,
             intake_id=intake_id,
         )
-        require_creator_or_manager(request.user, intake_issue.project, intake_issue.issue)
+        require_intake_withdraw_rights(request.user, intake_issue.project, intake_issue.issue)
 
         # Check the issue status
         if intake_issue.status in [-2, -1, 0, 2]:

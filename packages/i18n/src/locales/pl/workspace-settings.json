@@ -513,6 +513,37 @@
         "heading": "Skrypty",
         "new_script": "Nowy skrypt",
         "description": "Automatyzuj swoje przepływy pracy za pomocą niestandardowych skryptów i reguł automatyzacji."
+      },
+      "access": {
+        "title": "Dostęp",
+        "description": "Wybierz, co może robić każda rola w tym obszarze roboczym. Możesz zawęzić limit instancji, ale nie możesz go poszerzyć.",
+        "disabled_notice": "Macierz dostępu według ról nie jest uwzględniona w planie tego obszaru roboczego.",
+        "loading": "Wczytywanie ustawień dostępu…",
+        "load_failed": "Nie udało się wczytać ustawień dostępu.",
+        "capability_column": "Uprawnienie",
+        "roles": {
+          "admin": "Administrator",
+          "manager": "Manager",
+          "member": "Członek",
+          "guest": "Gość"
+        },
+        "capabilities": {
+          "work_item_delete": "Usuwanie elementów pracy",
+          "work_item_cancel_estimate": "Zmiana lub czyszczenie szacunków",
+          "work_item_rename": "Zmiana nazw elementów pracy",
+          "intake_decide": "Akceptowanie lub odrzucanie zgłoszeń Intake",
+          "intake_withdraw_own": "Wycofywanie własnych zgłoszeń Intake",
+          "time_log_edit_others": "Edycja cudzych wpisów czasu",
+          "project_create": "Tworzenie projektów",
+          "workspace_invite": "Zapraszanie członków obszaru roboczego",
+          "workspace_theme_manage": "Zarządzanie motywem obszaru roboczego",
+          "page_delete": "Usuwanie stron"
+        },
+        "ceiling_locked": "Instancja wyłączyła tę opcję dla tej roli.",
+        "save": "Zapisz",
+        "saving": "Zapisywanie…",
+        "discard": "Odrzuć",
+        "save_failed": "Nie udało się zapisać ustawień dostępu."
       }
     },
     "empty_state": {

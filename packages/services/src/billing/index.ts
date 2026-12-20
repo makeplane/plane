@@ -7,6 +7,7 @@
 import { BillingService as BillingServiceClass } from "./billing.service";
 
 export * from "./billing.service";
+export * from "./access-policy";
 
 /**
  * Ready to use billing service. The API resources are singleton in practice, so the instance is
@@ -129,6 +130,8 @@ export const BILLING_ADMIN_WORKSPACE_BILLING = (workspaceSlug: string) =>
  */
 export const BILLING_ADMIN_WORKSPACES = (params: Record<string, string | number | undefined> = {}) =>
   buildBillingListKey("billing-admin-workspaces", params);
+
+export const BILLING_ACCESS_POLICY = "billing-access-policy";
 
 export const BILLING_FEATURE_FLAGS = (params: Record<string, string | number | undefined> = {}) =>
   buildBillingListKey("billing-feature-flags", params);

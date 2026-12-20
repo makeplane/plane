@@ -513,6 +513,37 @@
         "heading": "Skripte",
         "new_script": "Neues Skript",
         "description": "Automatisieren Sie Ihre Workflows mit benutzerdefinierten Skripten und Automatisierungsregeln."
+      },
+      "access": {
+        "title": "Zugriff",
+        "description": "Legen Sie fest, was jede Rolle in diesem Workspace tun darf. Sie können das Limit der Instanz einschränken, aber nicht erweitern.",
+        "disabled_notice": "Die Zugriffsmatrix für Rollen ist im Tarif dieses Workspaces nicht enthalten.",
+        "loading": "Zugriffseinstellungen werden geladen…",
+        "load_failed": "Die Zugriffseinstellungen konnten nicht geladen werden.",
+        "capability_column": "Berechtigung",
+        "roles": {
+          "admin": "Admin",
+          "manager": "Manager",
+          "member": "Mitglied",
+          "guest": "Gast"
+        },
+        "capabilities": {
+          "work_item_delete": "Arbeitselemente löschen",
+          "work_item_cancel_estimate": "Schätzungen ändern oder entfernen",
+          "work_item_rename": "Arbeitselemente umbenennen",
+          "intake_decide": "Intake-Anfragen annehmen oder ablehnen",
+          "intake_withdraw_own": "Eigene Intake-Anfragen zurückziehen",
+          "time_log_edit_others": "Zeiteinträge anderer bearbeiten",
+          "project_create": "Projekte erstellen",
+          "workspace_invite": "Workspace-Mitglieder einladen",
+          "workspace_theme_manage": "Workspace-Design verwalten",
+          "page_delete": "Seiten löschen"
+        },
+        "ceiling_locked": "Die Instanz hat diese Option für diese Rolle gesperrt.",
+        "save": "Speichern",
+        "saving": "Wird gespeichert…",
+        "discard": "Verwerfen",
+        "save_failed": "Die Zugriffseinstellungen konnten nicht gespeichert werden."
       }
     },
     "empty_state": {

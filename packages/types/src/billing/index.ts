@@ -615,3 +615,62 @@ export type TBillingAnalyticsResponse = {
   gateway_distribution: TBillingGatewayDistribution[];
   status_distribution: TBillingStatusDistribution[];
 };
+
+/**
+ * The role access matrix (role-access-control design). Role values follow the backend ROLE enum:
+ * 20 admin, 18 manager, 15 member, 5 guest. The capability codes are the dotted codes of the spec.
+ */
+export type TAccessRole = 20 | 18 | 15 | 5;
+
+export type TAccessCapability =
+  | "work_item.delete"
+  | "work_item.cancel_estimate"
+  | "work_item.rename"
+  | "intake.decide"
+  | "intake.withdraw_own"
+  | "time_log.edit_others"
+  | "project.create"
+  | "workspace.invite"
+  | "workspace.theme.manage"
+  | "page.delete";
+
+/** One cell of the instance ceiling (god mode). `allowed` is the value in effect. */
+export type TInstanceAccessPolicyRow = {
+  capability: TAccessCapability;
+  role: TAccessRole;
+  allowed: boolean;
+  stored: boolean;
+};
+
+export type TInstanceAccessPolicyResponse = {
+  rows: TInstanceAccessPolicyRow[];
+};
+
+/**
+ * One cell of a workspace's restriction. `allowed` is the workspace's own value (true when no row is
+ * stored); `ceiling` is what the instance allows. The value in effect is `allowed && ceiling`.
+ */
+export type TWorkspaceAccessPolicyRow = {
+  capability: TAccessCapability;
+  role: TAccessRole;
+  allowed: boolean;
+  ceiling: boolean;
+  stored: boolean;
+};
+
+export type TWorkspaceAccessPolicyResponse = {
+  enabled: boolean;
+  rows: TWorkspaceAccessPolicyRow[];
+};
+
+/** The caller's workspace-level capabilities after the ceiling and the restriction. */
+export type TEffectiveAccessResponse = {
+  capabilities: Record<TAccessCapability, boolean>;
+};
+
+/** One row sent to a PUT of the access matrix. */
+export type TAccessPolicyRowPayload = {
+  capability: TAccessCapability;
+  role: TAccessRole;
+  allowed: boolean;
+};

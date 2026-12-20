@@ -77,6 +77,7 @@ WORK_ITEM_SECTIONS_NOT_IN_PLAN_MESSAGE = "بخش‌های توضیحات فنی 
 TEAMS_FLAG_CODE = "teams"
 PROJECT_CURRENCY_FLAG_CODE = "project_currency"
 PROJECT_MANAGER_ROLE_FLAG_CODE = "project_manager_role"
+ROLE_ACCESS_MATRIX_FLAG_CODE = "role_access_matrix"
 PROJECT_CURRENCY_NOT_IN_PLAN_MESSAGE = "تعیین واحد پول پروژه در پلن این ورک‌اسپیس فعال نیست."
 TEAM_DASHBOARD_FLAG_CODE = "team_dashboard"
 TEAM_DASHBOARD_NOT_IN_PLAN_MESSAGE = "داشبورد تیم‌ها در پلن این ورک‌اسپیس فعال نیست."

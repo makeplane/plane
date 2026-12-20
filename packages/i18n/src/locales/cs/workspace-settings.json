@@ -513,6 +513,37 @@
         "heading": "Skripty",
         "new_script": "Nový skript",
         "description": "Automatizujte své pracovní postupy pomocí vlastních skriptů a pravidel automatizace."
+      },
+      "access": {
+        "title": "Přístup",
+        "description": "Vyberte, co může každá role dělat v tomto pracovním prostoru. Limit instance můžete omezit, ale nelze ho rozšířit.",
+        "disabled_notice": "Matice přístupu podle rolí není součástí tarifu tohoto pracovního prostoru.",
+        "loading": "Načítání nastavení přístupu…",
+        "load_failed": "Nastavení přístupu se nepodařilo načíst.",
+        "capability_column": "Oprávnění",
+        "roles": {
+          "admin": "Správce",
+          "manager": "Manažer",
+          "member": "Člen",
+          "guest": "Host"
+        },
+        "capabilities": {
+          "work_item_delete": "Mazání pracovních položek",
+          "work_item_cancel_estimate": "Změna nebo mazání odhadů",
+          "work_item_rename": "Přejmenování pracovních položek",
+          "intake_decide": "Přijímání a odmítání požadavků Intake",
+          "intake_withdraw_own": "Odvolání vlastních požadavků Intake",
+          "time_log_edit_others": "Úprava časových záznamů jiných",
+          "project_create": "Vytváření projektů",
+          "workspace_invite": "Zvání členů pracovního prostoru",
+          "workspace_theme_manage": "Správa motivu pracovního prostoru",
+          "page_delete": "Mazání stránek"
+        },
+        "ceiling_locked": "Instance tuto možnost pro tuto roli vypnula.",
+        "save": "Uložit",
+        "saving": "Ukládání…",
+        "discard": "Zahodit",
+        "save_failed": "Nastavení přístupu se nepodařilo uložit."
       }
     },
     "empty_state": {

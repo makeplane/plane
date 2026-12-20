@@ -17,6 +17,7 @@ from rest_framework.exceptions import APIException, PermissionDenied
 from plane.billing.services.entitlements import project_manager_role_rejection
 from plane.db.models import Project, ProjectMember, WorkspaceMember
 from plane.db.models.project import ROLE
+from plane.utils.access_policy import Capability, effective_allowed
 from plane.utils.error_codes import ERROR_CODES
 
 # Everyone who may work in a project; guests only read and report.
@@ -98,20 +99,70 @@ def is_project_manager(user, project) -> bool:
     return role == ROLE.MANAGER.value and manager_role_enabled(project.workspace)
 
 
-def require_manager(user, project) -> None:
-    """For actions every member had before the role existed: cancelling and estimating."""
-    if manager_role_enabled(project.workspace) and project_role(user, project.pk) not in MANAGING_ROLES:
+def _is_restricted_guest(user, project) -> bool:
+    """A guest who sees only the work items they created (guest view-all is off)."""
+    return (
+        not project.guest_view_all_features
+        and ProjectMember.objects.filter(
+            project=project, member=user, role=ROLE.GUEST.value, is_active=True
+        ).exists()
+    )
+
+
+def has_project_capability(user, project, capability: str) -> bool:
+    """Whether the user may do a configurable capability in the project (role-access-control design).
+
+    False for a user who is not in the project. Admin is always allowed. A restricted guest is never
+    granted a role-level capability: it could reach work items they cannot see. Their own-item
+    rules are the only path, and they are checked where the item is known.
+    """
+    role = project_role(user, project.pk)
+    if role is None:
+        return False
+    if role == ROLE.GUEST.value and capability != Capability.INTAKE_WITHDRAW_OWN and _is_restricted_guest(user, project):
+        return False
+    return effective_allowed(project.workspace, capability, role, manager_role_enabled(project.workspace))
+
+
+def has_workspace_capability(user, workspace, capability: str) -> bool:
+    """Whether the user may do a workspace-level configurable capability, from their workspace role."""
+    if user is None or not getattr(user, "is_authenticated", False):
+        return False
+    role = (
+        WorkspaceMember.objects.filter(workspace=workspace, member=user, is_active=True)
+        .values_list("role", flat=True)
+        .first()
+    )
+    if role is None:
+        return False
+    return effective_allowed(workspace, capability, role, manager_enabled=False)
+
+
+def require_manager(user, project, capability: str = Capability.WORK_ITEM_CANCEL_ESTIMATE) -> None:
+    """For actions every member had before the role existed: cancelling and estimating.
+
+    The rule applies only while the plan has the manager role; otherwise it is the previous behaviour.
+    """
+    if manager_role_enabled(project.workspace) and not has_project_capability(user, project, capability):
         raise ProjectManagerRequired()
 
 
 def require_delete_rights(user, project, obj) -> None:
     """Managers and admins delete. Without the role in the plan, whoever created it may too."""
-    role = project_role(user, project.pk)
     if manager_role_enabled(project.workspace):
-        if role not in MANAGING_ROLES:
+        if not has_project_capability(user, project, Capability.WORK_ITEM_DELETE):
             raise ProjectManagerRequired()
-    elif role != ROLE.ADMIN.value and obj.created_by_id != user.pk:
+    elif project_role(user, project.pk) != ROLE.ADMIN.value and obj.created_by_id != user.pk:
         raise PermissionDenied("Only admin or creator can delete this")
+
+
+def require_intake_withdraw_rights(user, project, obj) -> None:
+    """Deciding an intake request is for managers. The creator may still withdraw their own, if allowed."""
+    if has_project_capability(user, project, Capability.INTAKE_DECIDE):
+        return
+    if obj.created_by_id == user.pk and has_project_capability(user, project, Capability.INTAKE_WITHDRAW_OWN):
+        return
+    raise PermissionDenied("Only admin or creator can do this")
 
 
 def require_project_admin(user, project_id) -> None:

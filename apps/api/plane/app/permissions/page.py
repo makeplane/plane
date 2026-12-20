@@ -33,6 +33,8 @@ class ProjectPagePermission(BasePermission):
         slug = view.kwargs.get("slug")
         page_id = view.kwargs.get("page_id")
         project_id = view.kwargs.get("project_id")
+        # The delete rule is a configurable capability, so it needs the URL's project.
+        self._scope = (slug, project_id)
 
         # Hook for extended validation
         extended_access, role = self._check_access_and_get_role(request, slug, project_id)
@@ -124,14 +126,25 @@ class ProjectPagePermission(BasePermission):
                 return True
             return False
 
-        # DELETE: Only admins can delete
+        # DELETE: a configurable capability; baseline is admin only
         if method == "DELETE":
-            if role in [ADMIN]:
-                return True
-            return False
+            return self._page_delete_allowed(role)
 
         # Deny by default
         return False
+
+    def _page_delete_allowed(self, role):
+        """Whether the project role may delete pages (the configurable page.delete capability)."""
+        # Imported here: the project roles module imports the billing services, which import this package.
+        from plane.db.models import Project
+        from plane.utils.access_policy import Capability, effective_allowed
+        from plane.utils.project_roles import manager_role_enabled
+
+        slug, project_id = self._scope
+        project = Project.objects.select_related("workspace").filter(pk=project_id, workspace__slug=slug).first()
+        if project is None:
+            return False
+        return effective_allowed(project.workspace, Capability.PAGE_DELETE, role, manager_role_enabled(project.workspace))
 
     def _has_public_page_action_access(self, request, role):
         """

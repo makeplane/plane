@@ -513,6 +513,37 @@
         "heading": "Script",
         "new_script": "Nuovo script",
         "description": "Automatizza i tuoi flussi di lavoro con script personalizzati e regole di automazione."
+      },
+      "access": {
+        "title": "Accesso",
+        "description": "Scelga cosa può fare ciascun ruolo in questo workspace. Può limitare il massimale dell'istanza, ma non ampliarlo.",
+        "disabled_notice": "La matrice di accesso per ruolo non è inclusa nel piano di questo workspace.",
+        "loading": "Caricamento delle impostazioni di accesso…",
+        "load_failed": "Impossibile caricare le impostazioni di accesso.",
+        "capability_column": "Funzione",
+        "roles": {
+          "admin": "Amministratore",
+          "manager": "Manager",
+          "member": "Membro",
+          "guest": "Ospite"
+        },
+        "capabilities": {
+          "work_item_delete": "Eliminare elementi di lavoro",
+          "work_item_cancel_estimate": "Modificare o cancellare le stime",
+          "work_item_rename": "Rinominare elementi di lavoro",
+          "intake_decide": "Accettare o rifiutare le richieste Intake",
+          "intake_withdraw_own": "Ritirare le proprie richieste Intake",
+          "time_log_edit_others": "Modificare i log di tempo di altri",
+          "project_create": "Creare progetti",
+          "workspace_invite": "Invitare membri del workspace",
+          "workspace_theme_manage": "Gestire il tema del workspace",
+          "page_delete": "Eliminare pagine"
+        },
+        "ceiling_locked": "L'istanza ha disattivato questa opzione per questo ruolo.",
+        "save": "Salva",
+        "saving": "Salvataggio…",
+        "discard": "Annulla",
+        "save_failed": "Impossibile salvare le impostazioni di accesso."
       }
     },
     "empty_state": {
