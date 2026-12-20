@@ -5,7 +5,7 @@ import logging
 from django.utils import timezone
 
 from plane.billing.services.entitlements import state_rollup_enabled
-from plane.db.models import Issue, State
+from plane.db.models import Issue, Module, ModuleIssue, State
 
 logger = logging.getLogger("plane.worker")
 
@@ -46,11 +46,6 @@ def module_target(child_done: list[bool], current_status: str) -> str | None:
         return None if current_status == "completed" else "completed"
     if current_status == "completed":
         return "in-progress"
-    return None
-
-
-def _recompute_modules_containing(issue_id) -> None:
-    # Stub: Task 4 replaces this with the module-side hook.
     return None
 
 
@@ -98,3 +93,53 @@ def propagate_from_issue(issue_id) -> None:
             return
         _recompute_modules_containing(parent.pk)
         current_id = parent.parent_id
+
+
+def _recompute_module(module) -> bool:
+    """Move one module to the status its work items and child modules call for. True when it changed."""
+    if module.archived_at is not None:
+        return False
+    member_groups = ModuleIssue.objects.filter(
+        module_id=module.pk,
+        issue_id__in=Issue.issue_objects.values("pk"),
+    ).values_list("issue__state__group", flat=True)
+    flags = [group in DONE_GROUPS for group in member_groups if group != "cancelled"]
+    child_statuses = Module.objects.filter(parent_id=module.pk, archived_at__isnull=True).values_list(
+        "status", flat=True
+    )
+    flags += [status == "completed" for status in child_statuses if status != "cancelled"]
+
+    target = module_target(flags, module.status)
+    if target is None:
+        return False
+    Module.objects.filter(pk=module.pk).update(status=target, updated_at=timezone.now())
+    return True
+
+
+def propagate_from_module(module_id) -> None:
+    """Walk the parent modules upward, stopping at the first one that does not change."""
+    node = Module.objects.filter(pk=module_id).select_related("workspace").first()
+    if node is None or not state_rollup_enabled(node.workspace):
+        return
+
+    seen = {node.pk}
+    current_id = node.parent_id
+    while current_id is not None and current_id not in seen:
+        seen.add(current_id)
+        parent = Module.objects.filter(pk=current_id).first()
+        if parent is None or not _recompute_module(parent):
+            return
+        current_id = parent.parent_id
+
+
+def _recompute_modules_containing(issue_id) -> None:
+    """The one place a work item change reaches modules."""
+    modules = Module.objects.filter(
+        pk__in=ModuleIssue.objects.filter(issue_id=issue_id).values("module_id"),
+        archived_at__isnull=True,
+    ).select_related("workspace")
+    for module in modules:
+        if not state_rollup_enabled(module.workspace):
+            return
+        if _recompute_module(module):
+            propagate_from_module(module.pk)

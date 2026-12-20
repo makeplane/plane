@@ -1,0 +1,147 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""A module follows its work items and child modules, behind a plan flag."""
+
+import pytest
+
+from plane.billing.models import FeatureFlag
+from plane.billing.services.entitlements import STATE_ROLLUP_FLAG_CODE
+from plane.db.models import Issue, Module, ModuleIssue, Project, ProjectMember, State
+from plane.utils.state_rollup import _recompute_module, propagate_from_issue
+
+
+@pytest.fixture
+def project(db, workspace, create_user):
+    project = Project.objects.create(name="Roll", identifier="ROL", workspace=workspace, created_by=create_user)
+    ProjectMember.objects.create(project=project, member=create_user, workspace=workspace, role=20)
+    return project
+
+
+@pytest.fixture
+def states(project):
+    made = {}
+    for group in ("backlog", "unstarted", "started", "completed", "cancelled"):
+        made[group] = State.objects.create(name=group, color="#000000", group=group, project=project)
+    return made
+
+
+@pytest.fixture
+def module(project):
+    return Module.objects.create(name="M", project=project, status="in-progress")
+
+
+def _task(project, module, state, name="T"):
+    item = Issue.objects.create(name=name, project=project, state=state)
+    ModuleIssue.objects.create(module=module, issue=item, project=project)
+    return item
+
+
+def _status(module):
+    module.refresh_from_db()
+    return module.status
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_module_completes_when_all_its_tasks_complete(project, states, module):
+    a = _task(project, module, states["started"], "A")
+    b = _task(project, module, states["started"], "B")
+
+    Issue.objects.filter(pk=a.pk).update(state=states["completed"])
+    propagate_from_issue(a.pk)
+    _recompute_module(module)
+    assert _status(module) == "in-progress"
+
+    from plane.utils.state_rollup import _recompute_modules_containing
+
+    Issue.objects.filter(pk=b.pk).update(state=states["completed"])
+    _recompute_modules_containing(b.pk)
+    assert _status(module) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_removing_last_open_task_completes_module(project, states, module):
+    _task(project, module, states["completed"], "A")
+    open_item = _task(project, module, states["started"], "B")
+    assert _recompute_module(module) is False
+
+    ModuleIssue.objects.filter(module=module, issue=open_item).delete()
+    assert _recompute_module(module) is True
+    assert _status(module) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_module_reverts_to_in_progress_when_open_task_added(project, states, module):
+    _task(project, module, states["completed"], "A")
+    _recompute_module(module)
+    assert _status(module) == "completed"
+
+    _task(project, module, states["unstarted"], "B")
+    assert _recompute_module(module) is True
+    assert _status(module) == "in-progress"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_parent_module_completes_when_child_modules_complete(project, states):
+    epic = Module.objects.create(name="epic", project=project, status="in-progress")
+    one = Module.objects.create(name="one", project=project, parent=epic, status="in-progress")
+    two = Module.objects.create(name="two", project=project, parent=epic, status="in-progress")
+    a = _task(project, one, states["completed"], "A")
+    b = _task(project, two, states["started"], "B")
+
+    propagate_from_issue(a.pk)  # no parent work item: the module hook is not reached by the walk
+    from plane.utils.state_rollup import _recompute_modules_containing
+
+    _recompute_modules_containing(a.pk)
+    assert _status(one) == "completed"
+    assert _status(epic) == "in-progress"  # child two is still open
+
+    Issue.objects.filter(pk=b.pk).update(state=states["completed"])
+    _recompute_modules_containing(b.pk)
+    assert _status(two) == "completed"
+    assert _status(epic) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_direct_tasks_of_parent_module_block_completion(project, states):
+    epic = Module.objects.create(name="epic", project=project, status="in-progress")
+    child = Module.objects.create(name="child", project=project, parent=epic, status="completed")
+    _task(project, epic, states["started"], "direct")
+
+    assert _recompute_module(epic) is False
+    assert _status(epic) == "in-progress"
+    assert _status(child) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_cancelled_members_and_archived_modules_are_ignored(project, states, module):
+    from django.utils import timezone
+
+    _task(project, module, states["completed"], "A")
+    _task(project, module, states["cancelled"], "B")
+    assert _recompute_module(module) is True
+    assert _status(module) == "completed"
+
+    archived = Module.objects.create(name="old", project=project, status="in-progress", archived_at=timezone.now())
+    _task(project, archived, states["completed"], "C")
+    assert _recompute_module(archived) is False
+    assert _status(archived) == "in-progress"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_flag_off_writes_nothing(project, states, module):
+    from plane.utils.state_rollup import _recompute_modules_containing
+
+    FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
+    a = _task(project, module, states["completed"], "A")
+
+    _recompute_modules_containing(a.pk)
+    assert _status(module) == "in-progress"
