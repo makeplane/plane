@@ -517,7 +517,7 @@
       "access": {
         "title": "Acceso",
         "description": "Elija qué puede hacer cada rol en este espacio de trabajo. Puede restringir el límite de la instancia, pero no ampliarlo.",
-        "disabled_notice": "La matriz de acceso por roles no está incluida en el plan de este espacio de trabajo.",
+        "disabled_notice": "La matriz de acceso por roles no está activada en este espacio de trabajo.",
         "loading": "Cargando la configuración de acceso…",
         "load_failed": "No se pudo cargar la configuración de acceso.",
         "capability_column": "Capacidad",

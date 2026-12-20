@@ -517,7 +517,7 @@
       "access": {
         "title": "Access",
         "description": "Choose what each role may do in this workspace. You can narrow the instance limit, never widen it.",
-        "disabled_notice": "The role access matrix is not included in this workspace's plan.",
+        "disabled_notice": "The role access matrix is not enabled for this workspace.",
         "loading": "Loading access settings…",
         "load_failed": "Could not load access settings.",
         "capability_column": "Capability",

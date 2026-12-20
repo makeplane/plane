@@ -517,7 +517,7 @@
       "access": {
         "title": "Acesso",
         "description": "Escolha o que cada função pode fazer neste workspace. Você pode restringir o limite da instância, mas nunca ampliá-lo.",
-        "disabled_notice": "A matriz de acesso por função não está incluída no plano deste workspace.",
+        "disabled_notice": "A matriz de acesso por função não está ativada neste workspace.",
         "loading": "Carregando configurações de acesso…",
         "load_failed": "Não foi possível carregar as configurações de acesso.",
         "capability_column": "Permissão",

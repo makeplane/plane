@@ -517,7 +517,7 @@
       "access": {
         "title": "存取權限",
         "description": "設定每個角色在此工作區中可以執行的操作。您只能收緊執行個體的上限，不能放寬。",
-        "disabled_notice": "此工作區的方案不包含角色存取矩陣。",
+        "disabled_notice": "此工作區未啟用角色存取矩陣。",
         "loading": "正在載入存取設定…",
         "load_failed": "無法載入存取設定。",
         "capability_column": "權限",

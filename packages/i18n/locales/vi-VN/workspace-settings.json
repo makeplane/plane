@@ -517,7 +517,7 @@
       "access": {
         "title": "Quyền truy cập",
         "description": "Chọn những gì mỗi vai trò được phép làm trong không gian làm việc này. Bạn chỉ có thể thu hẹp giới hạn của hệ thống, không thể mở rộng.",
-        "disabled_notice": "Ma trận quyền truy cập theo vai trò không nằm trong gói của không gian làm việc này.",
+        "disabled_notice": "Ma trận quyền truy cập theo vai trò chưa được bật cho không gian làm việc này.",
         "loading": "Đang tải cài đặt quyền truy cập…",
         "load_failed": "Không thể tải cài đặt quyền truy cập.",
         "capability_column": "Quyền",

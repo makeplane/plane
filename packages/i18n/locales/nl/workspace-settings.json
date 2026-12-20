@@ -517,7 +517,7 @@
       "access": {
         "title": "Toegang",
         "description": "Kies wat elke rol in deze werkruimte mag doen. Je kunt de limiet van de instantie beperken, maar niet verruimen.",
-        "disabled_notice": "De toegangsmatrix per rol is niet opgenomen in het abonnement van deze werkruimte.",
+        "disabled_notice": "De toegangsmatrix per rol is niet ingeschakeld voor deze werkruimte.",
         "loading": "Toegangsinstellingen laden…",
         "load_failed": "Toegangsinstellingen konden niet worden geladen.",
         "capability_column": "Bevoegdheid",

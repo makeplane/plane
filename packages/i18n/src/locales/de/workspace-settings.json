@@ -517,7 +517,7 @@
       "access": {
         "title": "Zugriff",
         "description": "Legen Sie fest, was jede Rolle in diesem Workspace tun darf. Sie können das Limit der Instanz einschränken, aber nicht erweitern.",
-        "disabled_notice": "Die Zugriffsmatrix für Rollen ist im Tarif dieses Workspaces nicht enthalten.",
+        "disabled_notice": "Die Zugriffsmatrix für Rollen ist für diesen Workspace nicht aktiviert.",
         "loading": "Zugriffseinstellungen werden geladen…",
         "load_failed": "Die Zugriffseinstellungen konnten nicht geladen werden.",
         "capability_column": "Berechtigung",

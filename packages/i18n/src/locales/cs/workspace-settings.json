@@ -517,7 +517,7 @@
       "access": {
         "title": "Přístup",
         "description": "Vyberte, co může každá role dělat v tomto pracovním prostoru. Limit instance můžete omezit, ale nelze ho rozšířit.",
-        "disabled_notice": "Matice přístupu podle rolí není součástí tarifu tohoto pracovního prostoru.",
+        "disabled_notice": "Matice přístupu podle rolí není pro tento pracovní prostor zapnutá.",
         "loading": "Načítání nastavení přístupu…",
         "load_failed": "Nastavení přístupu se nepodařilo načíst.",
         "capability_column": "Oprávnění",

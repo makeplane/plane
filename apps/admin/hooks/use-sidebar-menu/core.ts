@@ -12,6 +12,7 @@ import {
   MailOutline,
   PhoneOutline,
   SettingsOutline,
+  ShieldOutline,
   WorkspaceOutline,
 } from "@makeplane/propel/icons";
 import { CreditCard } from "lucide-react";
@@ -25,6 +26,7 @@ export type TCoreSidebarMenuKey =
   | "billing"
   | "workspace"
   | "authentication"
+  | "access-policy"
   | "ai"
   | "image";
 
@@ -64,6 +66,12 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
     name: "Authentication",
     description: "Configure authentication modes.",
     href: `/authentication/`,
+  },
+  "access-policy": {
+    Icon: ShieldOutline,
+    name: "Role access",
+    description: "Set the access ceiling for manager, member and guest roles.",
+    href: `/access-policy/`,
   },
   ai: {
     Icon: AiStarFourOutline,

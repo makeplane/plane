@@ -517,7 +517,7 @@
       "access": {
         "title": "Acces",
         "description": "Alegeți ce poate face fiecare rol în acest spațiu de lucru. Puteți restrânge limita instanței, dar nu o puteți extinde.",
-        "disabled_notice": "Matricea de acces pe roluri nu este inclusă în planul acestui spațiu de lucru.",
+        "disabled_notice": "Matricea de acces pe roluri nu este activată pentru acest spațiu de lucru.",
         "loading": "Se încarcă setările de acces…",
         "load_failed": "Setările de acces nu au putut fi încărcate.",
         "capability_column": "Capabilitate",

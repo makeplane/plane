@@ -517,7 +517,7 @@
       "access": {
         "title": "Accesso",
         "description": "Scelga cosa può fare ciascun ruolo in questo workspace. Può limitare il massimale dell'istanza, ma non ampliarlo.",
-        "disabled_notice": "La matrice di accesso per ruolo non è inclusa nel piano di questo workspace.",
+        "disabled_notice": "La matrice di accesso per ruolo non è attiva per questo workspace.",
         "loading": "Caricamento delle impostazioni di accesso…",
         "load_failed": "Impossibile caricare le impostazioni di accesso.",
         "capability_column": "Funzione",

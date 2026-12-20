@@ -517,7 +517,7 @@
       "access": {
         "title": "Dostęp",
         "description": "Wybierz, co może robić każda rola w tym obszarze roboczym. Możesz zawęzić limit instancji, ale nie możesz go poszerzyć.",
-        "disabled_notice": "Macierz dostępu według ról nie jest uwzględniona w planie tego obszaru roboczego.",
+        "disabled_notice": "Macierz dostępu według ról nie jest włączona w tym obszarze roboczym.",
         "loading": "Wczytywanie ustawień dostępu…",
         "load_failed": "Nie udało się wczytać ustawień dostępu.",
         "capability_column": "Uprawnienie",

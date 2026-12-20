@@ -11,8 +11,8 @@ import type { TAccessCapability, TAccessRole, TInstanceAccessPolicyRow } from "@
 import { Button } from "@makeplane/propel/components/button";
 import { Switch } from "@makeplane/propel/components/switch";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
-import { getErrorMessage } from "../utils";
+import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../billing/components/billing-layout";
+import { getErrorMessage } from "../billing/utils";
 
 const PAGE_TITLE = "ماتریس دسترسی نقش‌ها";
 const PAGE_DESCRIPTION =
@@ -41,7 +41,7 @@ const ROLE_COLUMNS: { role: TAccessRole; label: string }[] = [
 
 const CAPABILITY_ORDER = Object.keys(CAPABILITY_LABELS) as TAccessCapability[];
 
-export default function BillingAccessPolicyPage() {
+export default function AccessPolicyPage() {
   const { data, error, isLoading, mutate } = useSWR(BILLING_ACCESS_POLICY, () => BillingService.getAccessPolicy());
   // Local edits stay in `draft` until the user saves; `null` means nothing is pending.
   const [draft, setDraft] = useState<TInstanceAccessPolicyRow[] | null>(null);
@@ -106,7 +106,6 @@ export default function BillingAccessPolicyPage() {
   if (isLoading) {
     return (
       <BillingRTLFrame title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
-        <BillingNav />
         <BillingEmptyState message="در حال بارگذاری ماتریس دسترسی…" />
       </BillingRTLFrame>
     );
@@ -115,7 +114,6 @@ export default function BillingAccessPolicyPage() {
   if (error) {
     return (
       <BillingRTLFrame title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
-        <BillingNav />
         <BillingEmptyState message={getErrorMessage(error, "بارگذاری ماتریس دسترسی ناموفق بود.")} />
       </BillingRTLFrame>
     );
@@ -123,8 +121,6 @@ export default function BillingAccessPolicyPage() {
 
   return (
     <BillingRTLFrame title={PAGE_TITLE} description={PAGE_DESCRIPTION} actions={actions}>
-      <BillingNav />
-
       {saveError && (
         <p role="alert" className="text-13 text-danger-primary">
           {saveError}

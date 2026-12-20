@@ -517,7 +517,7 @@
       "access": {
         "title": "Accès",
         "description": "Choisissez ce que chaque rôle peut faire dans cet espace de travail. Vous pouvez restreindre la limite de l'instance, jamais l'élargir.",
-        "disabled_notice": "La matrice d'accès par rôle n'est pas incluse dans le forfait de cet espace de travail.",
+        "disabled_notice": "La matrice d'accès par rôle n'est pas activée pour cet espace de travail.",
         "loading": "Chargement des paramètres d'accès…",
         "load_failed": "Impossible de charger les paramètres d'accès.",
         "capability_column": "Capacité",

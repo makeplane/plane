@@ -517,7 +517,7 @@
       "access": {
         "title": "Prístup",
         "description": "Vyberte, čo môže každá rola robiť v tomto pracovnom priestore. Limit inštancie môžete obmedziť, no nemôžete ho rozšíriť.",
-        "disabled_notice": "Matica prístupu podľa rolí nie je súčasťou tarifu tohto pracovného priestoru.",
+        "disabled_notice": "Matica prístupu podľa rolí nie je pre tento pracovný priestor zapnutá.",
         "loading": "Načítavanie nastavení prístupu…",
         "load_failed": "Nastavenia prístupu sa nepodarilo načítať.",
         "capability_column": "Oprávnenie",

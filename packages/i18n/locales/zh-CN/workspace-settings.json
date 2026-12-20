@@ -517,7 +517,7 @@
       "access": {
         "title": "访问权限",
         "description": "设置每个角色在此工作区中可以执行的操作。您只能收紧实例的上限，不能放宽。",
-        "disabled_notice": "此工作区的套餐不包含角色访问矩阵。",
+        "disabled_notice": "此工作区未启用角色访问矩阵。",
         "loading": "正在加载访问设置…",
         "load_failed": "无法加载访问设置。",
         "capability_column": "权限",

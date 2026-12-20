@@ -517,7 +517,7 @@
       "access": {
         "title": "Erişim",
         "description": "Bu çalışma alanında her rolün neler yapabileceğini seçin. Örnek sınırını daraltabilirsiniz ancak genişletemezsiniz.",
-        "disabled_notice": "Rol bazlı erişim matrisi bu çalışma alanının planında yer almıyor.",
+        "disabled_notice": "Rol bazlı erişim matrisi bu çalışma alanında etkin değil.",
         "loading": "Erişim ayarları yükleniyor…",
         "load_failed": "Erişim ayarları yüklenemedi.",
         "capability_column": "Yetki",
