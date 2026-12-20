@@ -116,7 +116,7 @@ def test_close_old_issues_falls_back_when_default_state_is_deleted(make_project,
     assert issue.state_id == replacement.id
 
 
-def test_archive_old_issues_ignores_removed_cycle_link(make_project, activity_calls):
+def test_archive_old_issues_ignores_removed_cycle_link(make_project, create_user, activity_calls):
     project = make_project(archive_in=1)
     done = State.objects.create(name="Done", project=project, workspace=project.workspace, group="completed")
     issue = _make_issue(project, done)
@@ -125,6 +125,7 @@ def test_archive_old_issues_ignores_removed_cycle_link(make_project, activity_ca
         name="Running",
         project=project,
         workspace=project.workspace,
+        owned_by=create_user,
         end_date=timezone.now() + timedelta(days=10),
     )
     link = CycleIssue.objects.create(issue=issue, cycle=running_cycle, project=project, workspace=project.workspace)
