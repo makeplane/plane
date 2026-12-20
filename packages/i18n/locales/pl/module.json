@@ -31,6 +31,11 @@
         "more_items": "Więcej elementów pracy znajdziesz na stronie modułu.",
         "hidden_modules": "Ukryte moduły"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Ten moduł ma otwarte elementy pracy, dlatego nie można oznaczyć go jako ukończonego."
+      }
     }
   }
 }

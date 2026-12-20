@@ -131,6 +131,11 @@
           "title": "Niet toegestaan",
           "message": "Alleen een projectmanager of beheerder kan verwijderen, annuleren of schatten."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Dit werkitem heeft open subitems en kan daarom niet als voltooid worden gemarkeerd."
+        }
       }
     },
     "comments": {

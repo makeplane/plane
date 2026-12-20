@@ -31,6 +31,11 @@
         "more_items": "Weitere Arbeitselemente finden Sie auf der Modulseite.",
         "hidden_modules": "Ausgeblendete Module"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Dieses Modul hat offene Arbeit und kann daher nicht als abgeschlossen markiert werden."
+      }
     }
   }
 }

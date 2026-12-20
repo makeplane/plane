@@ -131,6 +131,11 @@
           "title": "Not allowed",
           "message": "Only a project manager or admin can delete, cancel or estimate work."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "This work item has open sub-items, so it cannot be marked done."
+        }
       }
     },
     "comments": {

@@ -31,6 +31,11 @@
         "more_items": "Hay más elementos de trabajo en la página del módulo.",
         "hidden_modules": "Módulos ocultos"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Este módulo tiene trabajo pendiente, así que no se puede marcar como completado."
+      }
     }
   }
 }

@@ -31,6 +31,11 @@
         "more_items": "Xem thêm hạng mục công việc trên trang mô-đun.",
         "hidden_modules": "Mô-đun ẩn"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Mô-đun này còn công việc chưa hoàn thành, nên không thể đánh dấu là đã hoàn thành."
+      }
     }
   }
 }

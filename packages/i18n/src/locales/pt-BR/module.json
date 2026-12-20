@@ -31,6 +31,11 @@
         "more_items": "Há mais itens de trabalho na página do módulo.",
         "hidden_modules": "Módulos ocultos"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Este módulo tem trabalho em aberto, portanto não pode ser marcado como concluído."
+      }
     }
   }
 }

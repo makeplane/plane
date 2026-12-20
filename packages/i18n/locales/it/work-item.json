@@ -131,6 +131,11 @@
           "title": "Non consentito",
           "message": "Solo un manager del progetto o un amministratore può eliminare, annullare o stimare."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Questo work item ha sotto-work item aperti, quindi non può essere contrassegnato come completato."
+        }
       }
     },
     "comments": {

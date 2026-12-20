@@ -31,6 +31,11 @@
         "more_items": "Altri elementi di lavoro sono nella pagina del modulo.",
         "hidden_modules": "Moduli nascosti"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Questo modulo contiene lavoro aperto, quindi non può essere contrassegnato come completato."
+      }
     }
   }
 }

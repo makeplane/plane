@@ -31,6 +31,11 @@
         "more_items": "更多工作項目請在模組頁面查看。",
         "hidden_modules": "隱藏的模組"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "此模組還有未完成的工作，因此無法標記為已完成。"
+      }
     }
   }
 }

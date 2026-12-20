@@ -31,6 +31,11 @@
         "more_items": "More work items are on the module page.",
         "hidden_modules": "Hidden modules"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "This module has open work, so it cannot be marked completed."
+      }
     }
   }
 }

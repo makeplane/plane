@@ -131,6 +131,11 @@
           "title": "Tidak diizinkan",
           "message": "Hanya manajer proyek atau admin yang dapat menghapus, membatalkan, atau memperkirakan."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Item kerja ini memiliki sub-item yang belum selesai, sehingga tidak dapat ditandai selesai."
+        }
       }
     },
     "comments": {
