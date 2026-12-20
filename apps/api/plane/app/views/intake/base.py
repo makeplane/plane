@@ -47,12 +47,13 @@ from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import INTAKE_ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.issue_description_version_task import issue_description_version_task
+from plane.bgtasks.intake_notification_task import send_intake_declined_email
 from plane.app.views.base import BaseAPIView
 from plane.utils.timezone_converter import user_timezone_converter
 from plane.utils.global_paginator import paginate
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
-from plane.db.models.intake import SourceType
+from plane.db.models.intake import IntakeIssueStatus, SourceType
 
 
 class IntakeViewSet(BaseViewSet):
@@ -349,6 +350,7 @@ class IntakeIssueViewSet(BaseViewSet):
             project_id=project_id,
             intake_id=intake_id,
         )
+        previous_intake_status = intake_issue.status
 
         project_member = ProjectMember.objects.filter(
             workspace__slug=slug,
@@ -466,6 +468,15 @@ class IntakeIssueViewSet(BaseViewSet):
 
         if intake_serializer:
             intake_serializer.save()
+            if (
+                intake_issue.status == IntakeIssueStatus.REJECTED
+                and previous_intake_status != IntakeIssueStatus.REJECTED
+            ):
+                send_intake_declined_email.delay(
+                    intake_issue_id=str(intake_issue.id),
+                    actor_id=str(request.user.id),
+                    current_site=base_host(request=request, is_app=True),
+                )
             # create a activity for status change
             issue_activity.delay(
                 type="intake.activity.created",
