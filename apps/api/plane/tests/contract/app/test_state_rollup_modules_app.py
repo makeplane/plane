@@ -111,8 +111,8 @@ def test_parent_module_completes_when_child_modules_complete(project, states):
 @pytest.mark.django_db
 def test_direct_tasks_of_parent_module_block_completion(project, states):
     epic = Module.objects.create(name="epic", project=project, status="in-progress")
-    child = Module.objects.create(name="child", project=project, parent=epic, status="completed")
     _task(project, epic, states["started"], "direct")
+    child = Module.objects.create(name="child", project=project, parent=epic, status="completed")
 
     assert _recompute_module(epic) is False
     assert _status(epic) == "in-progress"
@@ -145,3 +145,51 @@ def test_flag_off_writes_nothing(project, states, module):
 
     _recompute_modules_containing(a.pk)
     assert _status(module) == "in-progress"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_module_parent_recomputed_when_child_module_status_changes(project, states):
+    epic = Module.objects.create(name="epic", project=project, status="in-progress")
+    one = Module.objects.create(name="one", project=project, parent=epic, status="in-progress")
+    two = Module.objects.create(name="two", project=project, parent=epic, status="in-progress")
+
+    one.status = "completed"
+    one.save()
+    assert _status(epic) == "in-progress"  # two is still open
+
+    two.status = "completed"
+    two.save()
+    assert _status(epic) == "completed"
+
+    two.status = "in-progress"
+    two.save()
+    assert _status(epic) == "in-progress"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_moving_module_to_another_parent_updates_both_parents(project, states):
+    old_epic = Module.objects.create(name="old", project=project, status="in-progress")
+    Module.objects.create(name="done", project=project, parent=old_epic, status="completed")
+    mover = Module.objects.create(name="mover", project=project, parent=old_epic, status="in-progress")
+    new_epic = Module.objects.create(name="new", project=project, status="in-progress")
+    Module.objects.create(name="done2", project=project, parent=new_epic, status="completed")
+    assert _status(new_epic) == "completed"
+
+    mover.parent = new_epic
+    mover.save()
+
+    assert _status(old_epic) == "completed"
+    assert _status(new_epic) == "in-progress"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_saving_a_task_updates_its_module(project, states, module):
+    a = _task(project, module, states["started"], "A")
+
+    a.state = states["completed"]
+    a.save()
+
+    assert _status(module) == "completed"

@@ -143,3 +143,27 @@ def _recompute_modules_containing(issue_id) -> None:
             return
         if _recompute_module(module):
             propagate_from_module(module.pk)
+
+
+def recompute_issue_and_ancestors(issue_id) -> None:
+    """Recompute one work item from its children, then keep walking up while something changes.
+
+    `propagate_from_issue` starts at the parent of the node it is given. A save hook that
+    holds only the parent's id (a child that was moved away or soft deleted is no longer
+    readable through `issue_objects`) enters here instead.
+    """
+    node = Issue.issue_objects.filter(pk=issue_id).select_related("workspace", "state").first()
+    if node is None or not state_rollup_enabled(node.workspace):
+        return
+    if _recompute_issue(node):
+        _recompute_modules_containing(node.pk)
+        propagate_from_issue(node.pk)
+
+
+def recompute_module_and_ancestors(module_id) -> None:
+    """Recompute one module from its members, then keep walking up while something changes."""
+    node = Module.objects.filter(pk=module_id).select_related("workspace").first()
+    if node is None or not state_rollup_enabled(node.workspace):
+        return
+    if _recompute_module(node):
+        propagate_from_module(node.pk)

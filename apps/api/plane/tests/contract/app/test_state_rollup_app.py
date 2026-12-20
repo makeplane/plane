@@ -138,3 +138,59 @@ def test_nothing_changes_when_flag_is_off(project, states, workspace):
     propagate_from_issue(a.pk)
 
     assert _state_of(parent) == "started"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_moving_child_to_another_parent_updates_both_parents(project, states):
+    old_parent = _issue(project, "old", states["started"])
+    _issue(project, "stays", states["completed"], parent=old_parent)
+    mover = _issue(project, "mover", states["started"], parent=old_parent)
+    new_parent = _issue(project, "new", states["started"])
+    _issue(project, "done", states["completed"], parent=new_parent)
+    assert _state_of(old_parent) == "started"
+    assert _state_of(new_parent) == "completed"
+
+    mover.parent = new_parent
+    mover.save()
+
+    assert _state_of(old_parent) == "completed"  # only the done child is left
+    assert _state_of(new_parent) == "started"  # it gained an open child
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_soft_deleting_last_open_child_completes_parent(project, states):
+    parent = _issue(project, "P", states["started"])
+    _issue(project, "done", states["completed"], parent=parent)
+    open_child = _issue(project, "open", states["started"], parent=parent)
+    assert _state_of(parent) == "started"
+
+    open_child.delete()
+
+    assert _state_of(parent) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_plain_save_of_child_state_updates_parent(project, states):
+    parent = _issue(project, "P", states["started"])
+    child = _issue(project, "C", states["started"], parent=parent)
+
+    child.state = states["completed"]
+    child.save()
+
+    assert _state_of(parent) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_plain_save_does_nothing_when_flag_is_off(project, states):
+    FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
+    parent = _issue(project, "P", states["started"])
+    child = _issue(project, "C", states["started"], parent=parent)
+
+    child.state = states["completed"]
+    child.save()
+
+    assert _state_of(parent) == "started"

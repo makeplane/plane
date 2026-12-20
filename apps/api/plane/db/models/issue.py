@@ -105,7 +105,7 @@ class IssueManager(SoftDeletionManager):
 
 
 class Issue(ChangeTrackerMixin, ProjectBaseModel):
-    TRACKED_FIELDS = ["state_id"]
+    TRACKED_FIELDS = ["state_id", "parent_id", "deleted_at", "archived_at"]
 
     PRIORITY_CHOICES = (
         ("urgent", "Urgent"),
@@ -841,3 +841,23 @@ def clear_parent_own_estimates(sender, instance, **kwargs):
         from plane.utils.estimate_rollup import clear_own_values
 
         clear_own_values(instance.parent_id)
+
+
+@receiver(post_save, sender=Issue)
+def propagate_state_on_issue_save(sender, instance, created, **kwargs):
+    """A saved work item moves its parent (and the parent it left) and its modules."""
+    from plane.billing.services.entitlements import state_rollup_enabled
+    from plane.utils.state_rollup import _recompute_modules_containing, recompute_issue_and_ancestors
+
+    if not state_rollup_enabled(instance.workspace):
+        return
+    tracked = ("state_id", "parent_id", "deleted_at", "archived_at")
+    if not (created or any(instance.has_changed(field) for field in tracked)):
+        return
+
+    if instance.parent_id:
+        recompute_issue_and_ancestors(instance.parent_id)
+    old_parent_id = instance.old_values.get("parent_id")
+    if instance.has_changed("parent_id") and old_parent_id:
+        recompute_issue_and_ancestors(old_parent_id)
+    _recompute_modules_containing(instance.id)
