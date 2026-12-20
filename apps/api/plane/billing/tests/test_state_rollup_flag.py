@@ -35,9 +35,7 @@ def _granted_workspace(workspace_factory, plan_enabled=True):
         seats=1,
         cycle=BillingCycle.MONTHLY,
     )
-    flag = FeatureFlag.objects.create(
-        code=STATE_ROLLUP_FLAG_CODE, name="rollup", limit_type="boolean", is_active=True
-    )
+    flag = FeatureFlag.objects.create(code=STATE_ROLLUP_FLAG_CODE, name="rollup", limit_type="boolean", is_active=True)
     PlanFeatureFlag.objects.create(plan=plan, feature_flag=flag, is_enabled=plan_enabled)
     WorkspaceFeatureFlag.objects.create(workspace=workspace, feature_flag=flag, is_enabled=True)
     return workspace
