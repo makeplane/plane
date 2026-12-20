@@ -91,7 +91,7 @@ def propagate_from_issue(issue_id) -> None:
         parent = Issue.issue_objects.filter(pk=current_id).select_related("state").first()
         if parent is None or not _recompute_issue(parent):
             return
-        _recompute_modules_containing(parent.pk)
+        _recompute_modules_containing(parent.pk, node.workspace)
         current_id = parent.parent_id
 
 
@@ -135,10 +135,18 @@ def propagate_from_module(module_id) -> None:
         current_id = parent.parent_id
 
 
-def _recompute_modules_containing(issue_id) -> None:
-    """The one place a work item change reaches modules. Checks the flag once, before any module read."""
-    issue = Issue.objects.filter(pk=issue_id).select_related("workspace").first()
-    if issue is None or not state_rollup_enabled(issue.workspace):
+def _recompute_modules_containing(issue_id, workspace=None) -> None:
+    """The one place a work item change reaches modules. Checks the flag once, before any module read.
+
+    Callers that hold the work item pass its workspace. Without it the row is read through
+    `all_objects`, because a soft deleted or archived work item must still reach its modules.
+    """
+    if workspace is None:
+        issue = Issue.all_objects.filter(pk=issue_id).select_related("workspace").first()
+        if issue is None:
+            return
+        workspace = issue.workspace
+    if not state_rollup_enabled(workspace):
         return
     modules = Module.objects.filter(
         pk__in=ModuleIssue.objects.filter(issue_id=issue_id).values("module_id"),
@@ -160,7 +168,7 @@ def recompute_issue_and_ancestors(issue_id) -> None:
     if node is None or not state_rollup_enabled(node.workspace):
         return
     if _recompute_issue(node):
-        _recompute_modules_containing(node.pk)
+        _recompute_modules_containing(node.pk, node.workspace)
         propagate_from_issue(node.pk)
 
 

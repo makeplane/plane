@@ -203,6 +203,18 @@ def test_archiving_last_open_child_module_completes_parent(project, states):
 
 @pytest.mark.contract
 @pytest.mark.django_db
+def test_soft_deleting_last_open_member_completes_module(project, states, module):
+    _task(project, module, states["completed"], "done")
+    open_item = _task(project, module, states["started"], "open")
+    assert _status(module) == "in-progress"
+
+    open_item.delete()
+
+    assert _status(module) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
 def test_module_save_does_nothing_when_flag_is_off(project, states):
     FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
     epic = Module.objects.create(name="epic", project=project, status="in-progress")

@@ -859,4 +859,4 @@ def propagate_state_on_issue_save(sender, instance, created, **kwargs):
     old_parent_id = instance.old_values.get("parent_id")
     if instance.has_changed("parent_id") and old_parent_id:
         recompute_issue_and_ancestors(old_parent_id)
-    _recompute_modules_containing(instance.id)
+    _recompute_modules_containing(instance.id, instance.workspace)
