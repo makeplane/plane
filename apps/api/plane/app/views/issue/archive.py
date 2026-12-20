@@ -42,6 +42,7 @@ from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
 from plane.app.permissions import allow_permission, ROLE
 from plane.utils.error_codes import ERROR_CODES
+from plane.utils.state_rollup import propagate_for_changed_issues
 from plane.utils.host import base_host
 
 # Module imports
@@ -339,5 +340,7 @@ class BulkArchiveIssuesEndpoint(BaseAPIView):
             issue.archived_at = timezone.now().date()
             bulk_archive_issues.append(issue)
         Issue.objects.bulk_update(bulk_archive_issues, ["archived_at"])
+        # a bulk update sends no save signal
+        propagate_for_changed_issues([issue.pk for issue in bulk_archive_issues])
 
         return Response({"archived_at": str(timezone.now().date())}, status=status.HTTP_200_OK)

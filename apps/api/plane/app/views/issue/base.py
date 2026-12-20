@@ -80,6 +80,7 @@ from .. import BaseAPIView, BaseViewSet
 from plane.utils.access_policy import Capability
 from plane.utils.project_roles import require_delete_rights
 from plane.utils.project_roles import has_project_capability
+from plane.utils.state_rollup import propagate_for_changed_issues, propagate_for_changed_modules
 
 
 class IssueListEndpoint(BaseAPIView):
@@ -816,6 +817,12 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
 
         total_issues = len(issues)
 
+        # a queryset delete sends no save signal: note what the rollup needs before the rows go
+        deleted_issue_ids = [issue.pk for issue in issues]
+        affected_module_ids = list(
+            ModuleIssue.objects.filter(issue_id__in=deleted_issue_ids).values_list("module_id", flat=True)
+        )
+
         # First, delete all related cycle issues
         CycleIssue.objects.filter(issue__in=issues).delete()
 
@@ -824,6 +831,8 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
 
         # Finally, delete the issues themselves
         issues.delete()
+        propagate_for_changed_issues(deleted_issue_ids)
+        propagate_for_changed_modules(affected_module_ids)
 
         return Response(
             {"message": f"{total_issues} issues were deleted"},

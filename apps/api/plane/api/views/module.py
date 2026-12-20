@@ -75,6 +75,7 @@ from plane.utils.openapi import (
     CANNOT_ARCHIVE_RESPONSE,
 )
 from plane.utils.project_roles import require_delete_rights
+from plane.utils.state_rollup import propagate_for_changed_modules
 
 
 class ModuleListCreateAPIEndpoint(BaseAPIView):
@@ -570,6 +571,8 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
             module.delete()
         # Delete the module issues
         ModuleIssue.objects.filter(module=pk, project_id=project_id).delete()
+        # a soft delete of the module leaves its former parent to recompute
+        propagate_for_changed_modules([pk])
         # Delete the user favorite module
         UserFavorite.objects.filter(entity_type="module", entity_identifier=pk, project_id=project_id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -758,6 +761,9 @@ class ModuleIssueListCreateAPIEndpoint(BaseAPIView):
 
         ModuleIssue.objects.bulk_update(records_to_update, ["module"], batch_size=10)
 
+        # bulk writes send no save signal: the target module and every module an item left
+        propagate_for_changed_modules([module_id, *(entry["old_module_id"] for entry in update_module_issue_activity)])
+
         # Capture Issue Activity
         issue_activity.delay(
             type="module.activity.created",
@@ -928,6 +934,8 @@ class ModuleIssueDetailAPIEndpoint(BaseAPIView):
 
         module_name = module_issue.module.name if module_issue.module is not None else ""
         module_issue.delete()
+        # a delete sends no save signal
+        propagate_for_changed_modules([module_id])
         issue_activity.delay(
             type="module.activity.deleted",
             requested_data=json.dumps({"module_id": str(module_id), "issues": [str(module_issue.issue_id)]}),

@@ -25,6 +25,7 @@ from plane.app.permissions import ProjectEntityPermission
 from plane.db.models import Issue, IssueLink, FileAsset, CycleIssue, IssueLabel, IssueAssignee, ModuleIssue
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.estimate_rollup import clear_own_values
+from plane.utils.state_rollup import propagate_for_changed_issues, recompute_issue_and_ancestors
 from plane.utils.timezone_converter import user_timezone_converter
 from collections import defaultdict
 from plane.utils.host import base_host
@@ -233,12 +234,19 @@ class SubIssuesEndpoint(BaseAPIView):
             id__in=sub_issue_ids, workspace__slug=slug, project_id=project_id
         )
 
+        previous_parent_ids = set()
         for sub_issue in sub_issues:
+            if sub_issue.parent_id and sub_issue.parent_id != parent_issue.pk:
+                previous_parent_ids.add(sub_issue.parent_id)
             sub_issue.parent = parent_issue
 
         _ = Issue.objects.bulk_update(sub_issues, ["parent"], batch_size=10)
         # a bulk update sends no save signal
         clear_own_values(parent_issue.pk)
+        # the new parent and the modules of every moved item, then the parents they left
+        propagate_for_changed_issues([sub_issue.pk for sub_issue in sub_issues])
+        for previous_parent_id in previous_parent_ids:
+            recompute_issue_and_ancestors(previous_parent_id)
 
         # Only the issues that were actually re-parented — i.e. the project-scoped
         # `sub_issues`, not the raw caller-supplied ids. Otherwise a cross-project id

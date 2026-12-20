@@ -252,3 +252,122 @@ def test_saving_a_task_updates_its_module(project, states, module):
     a.save()
 
     assert _status(module) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_bulk_add_to_module_reopens_completed_module(session_client, workspace, project, states, module):
+    from unittest import mock
+
+    _task(project, module, states["completed"], "A")
+    _recompute_module(module)
+    assert _status(module) == "completed"
+    open_item = Issue.objects.create(name="B", project=project, state=states["started"])
+
+    url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/modules/{module.id}/issues/"
+    with mock.patch("plane.app.views.module.issue.issue_activity"):
+        response = session_client.post(url, {"issues": [str(open_item.id)]}, format="json")
+
+    assert response.status_code == 201
+    assert _status(module) == "in-progress"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_issue_modules_post_adds_and_removes_membership(session_client, workspace, project, states, module):
+    from unittest import mock
+
+    done = _task(project, module, states["completed"], "A")
+    other = Module.objects.create(name="other", project=project, status="completed")
+    _task(project, other, states["completed"], "C")
+    open_item = _task(project, module, states["started"], "B")
+    assert _recompute_module(other) is False
+
+    # open_item leaves `module` (which completes) and joins `other` (which reopens)
+    url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/issues/{open_item.id}/modules/"
+    with mock.patch("plane.app.views.module.issue.issue_activity"):
+        response = session_client.post(
+            url, {"modules": [str(other.id)], "removed_modules": [str(module.id)]}, format="json"
+        )
+
+    assert response.status_code == 201
+    assert _status(module) == "completed"
+    assert _status(other) == "in-progress"
+    assert done.pk
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_module_issue_destroy_completes_module(session_client, workspace, project, states, module):
+    from unittest import mock
+
+    _task(project, module, states["completed"], "A")
+    open_item = _task(project, module, states["started"], "B")
+    assert _status(module) == "in-progress"
+
+    url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/modules/{module.id}/issues/{open_item.id}/"
+    with mock.patch("plane.app.views.module.issue.issue_activity"):
+        response = session_client.delete(url)
+
+    assert response.status_code == 204
+    assert _status(module) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_module_delete_recomputes_former_parent(session_client, workspace, project, states):
+    from unittest import mock
+
+    epic = Module.objects.create(name="epic", project=project, status="in-progress")
+    open_child = Module.objects.create(name="open", project=project, parent=epic, status="in-progress")
+    done_child = Module.objects.create(name="done", project=project, parent=epic, status="completed")
+    _task(project, open_child, states["started"], "A")
+    _task(project, done_child, states["completed"], "B")
+    assert _status(epic) == "in-progress"
+
+    url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/modules/{open_child.id}/"
+    with mock.patch("plane.app.views.module.base.issue_activity"):
+        response = session_client.delete(url)
+
+    assert response.status_code == 204
+    assert _status(epic) == "completed"
+
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_bulk_entry_points_write_nothing_when_flag_is_off(project, states, module):
+    # An ACTIVE flag row with no plan grant means "off": the gate rejects a workspace whose plan is not granted it.
+    FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
+    from plane.utils.state_rollup import propagate_for_changed_issues, propagate_for_changed_modules
+
+    item = _task(project, module, states["completed"], "A")
+    epic = Module.objects.create(name="epic", project=project, status="in-progress")
+    Module.objects.filter(pk=module.pk).update(parent=epic)
+
+    propagate_for_changed_issues([item.pk, item.pk])
+    propagate_for_changed_modules([module.pk])
+
+    assert _status(module) == "in-progress"
+    assert _status(epic) == "in-progress"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_bulk_delete_updates_parent_and_module(session_client, workspace, project, states, module):
+    parent = Issue.objects.create(name="P", project=project, state=states["started"])
+    Issue.objects.create(name="done", project=project, state=states["completed"], parent=parent)
+    open_child = Issue.objects.create(name="open", project=project, state=states["started"], parent=parent)
+    ModuleIssue.objects.create(module=module, issue=open_child, project=project)
+    finished = Issue.objects.create(name="X", project=project, state=states["completed"])
+    ModuleIssue.objects.create(module=module, issue=finished, project=project)
+    _recompute_module(module)
+    assert _status(module) == "in-progress"
+
+    url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/bulk-delete-issues/"
+    response = session_client.delete(url, {"issue_ids": [str(open_child.id)]}, format="json")
+
+    assert response.status_code == 200
+    parent.refresh_from_db()
+    assert parent.state.group == "completed"
+    assert _status(module) == "completed"

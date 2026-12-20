@@ -179,3 +179,46 @@ def recompute_module_and_ancestors(module_id) -> None:
         return
     if _recompute_module(node):
         propagate_from_module(node.pk)
+
+
+def propagate_for_changed_issues(issue_ids) -> None:
+    """Entry point for write sites that send no save signal (`.update()`, `bulk_update`, queryset deletes).
+
+    For each work item, recompute the modules that hold it and walk its parent chain. The row is read
+    through `all_objects`, so a work item that was just archived or soft deleted still reaches its
+    parent and modules. The flag is checked per workspace before anything else is read or written.
+    """
+    enabled: dict = {}
+    for issue_id in dict.fromkeys(issue_ids):
+        issue = Issue.all_objects.filter(pk=issue_id).select_related("workspace").first()
+        if issue is None:
+            continue
+        if issue.workspace_id not in enabled:
+            enabled[issue.workspace_id] = state_rollup_enabled(issue.workspace)
+        if not enabled[issue.workspace_id]:
+            continue
+        _recompute_modules_containing(issue.pk, issue.workspace)
+        if issue.parent_id:
+            recompute_issue_and_ancestors(issue.parent_id)
+
+
+def propagate_for_changed_modules(module_ids) -> None:
+    """Entry point for write sites that change what a module holds or that remove a module.
+
+    A live module is recomputed from its members and then its ancestors are walked. A deleted
+    module has nothing left to recompute, so its former parent is recomputed instead. The flag is
+    checked per workspace before anything else is read or written.
+    """
+    enabled: dict = {}
+    for module_id in dict.fromkeys(module_ids):
+        module = Module.all_objects.filter(pk=module_id).select_related("workspace").first()
+        if module is None:
+            continue
+        if module.workspace_id not in enabled:
+            enabled[module.workspace_id] = state_rollup_enabled(module.workspace)
+        if not enabled[module.workspace_id]:
+            continue
+        if module.deleted_at is None:
+            recompute_module_and_ancestors(module.pk)
+        elif module.parent_id:
+            recompute_module_and_ancestors(module.parent_id)

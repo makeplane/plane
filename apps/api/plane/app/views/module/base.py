@@ -79,6 +79,7 @@ from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.utils.host import base_host
 from plane.utils.access_policy import Capability
 from plane.utils.project_roles import require_delete_rights
+from plane.utils.state_rollup import propagate_for_changed_modules
 
 
 class ModuleViewSet(BaseViewSet):
@@ -777,6 +778,8 @@ class ModuleViewSet(BaseViewSet):
             module.delete()
         # Delete the module issues
         ModuleIssue.objects.filter(module=pk, project_id=project_id).delete()
+        # a soft delete of the module leaves its former parent to recompute
+        propagate_for_changed_modules([pk])
         # Delete the user favorite module
         UserFavorite.objects.filter(
             user=request.user,

@@ -32,6 +32,7 @@ from plane.db.models import (
 )
 from plane.billing.services.entitlements import module_hierarchy_rejection
 from plane.utils.module_rollup import scope_issue_ids, wants_descendants
+from plane.utils.state_rollup import propagate_for_changed_modules
 from plane.utils.grouper import (
     issue_group_values,
     issue_on_results,
@@ -249,6 +250,8 @@ class ModuleIssueViewSet(BaseViewSet):
             batch_size=10,
             ignore_conflicts=True,
         )
+        # a bulk create sends no save signal
+        propagate_for_changed_modules([module_id])
         # Bulk Update the activity
         _ = [
             issue_activity.delay(
@@ -342,6 +345,12 @@ class ModuleIssueViewSet(BaseViewSet):
             )
             module_issue.delete()
 
+        # bulk writes and queryset deletes send no save signal
+        removed_in_project = Module.objects.filter(
+            pk__in=removed_modules, project_id=project_id, workspace__slug=slug
+        ).values_list("id", flat=True)
+        propagate_for_changed_modules([*modules, *removed_in_project])
+
         return Response({"message": "success"}, status=status.HTTP_201_CREATED)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -368,4 +377,6 @@ class ModuleIssueViewSet(BaseViewSet):
             origin=base_host(request=request, is_app=True),
         )
         module_issue.delete()
+        # a queryset delete sends no save signal
+        propagate_for_changed_modules([module_id])
         return Response(status=status.HTTP_204_NO_CONTENT)
