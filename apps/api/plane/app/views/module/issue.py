@@ -349,7 +349,10 @@ class ModuleIssueViewSet(BaseViewSet):
         removed_in_project = Module.objects.filter(
             pk__in=removed_modules, project_id=project_id, workspace__slug=slug
         ).values_list("id", flat=True)
-        propagate_for_changed_modules([*modules, *removed_in_project])
+        added_in_project = Module.objects.filter(
+            pk__in=modules, project_id=project_id, workspace__slug=slug
+        ).values_list("id", flat=True)
+        propagate_for_changed_modules([*added_in_project, *removed_in_project])
 
         return Response({"message": "success"}, status=status.HTTP_201_CREATED)
 

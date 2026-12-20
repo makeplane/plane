@@ -778,7 +778,8 @@ class ModuleViewSet(BaseViewSet):
             module.delete()
         # Delete the module issues
         ModuleIssue.objects.filter(module=pk, project_id=project_id).delete()
-        # a soft delete of the module leaves its former parent to recompute
+        # safety net: the Module save receiver already recomputes the former parent on a soft
+        # delete; this call keeps the walk going if that path is ever bypassed
         propagate_for_changed_modules([pk])
         # Delete the user favorite module
         UserFavorite.objects.filter(

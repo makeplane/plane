@@ -277,7 +277,7 @@ def test_bulk_add_to_module_reopens_completed_module(session_client, workspace, 
 def test_issue_modules_post_adds_and_removes_membership(session_client, workspace, project, states, module):
     from unittest import mock
 
-    done = _task(project, module, states["completed"], "A")
+    _task(project, module, states["completed"], "A")
     other = Module.objects.create(name="other", project=project, status="completed")
     _task(project, other, states["completed"], "C")
     open_item = _task(project, module, states["started"], "B")
@@ -293,7 +293,6 @@ def test_issue_modules_post_adds_and_removes_membership(session_client, workspac
     assert response.status_code == 201
     assert _status(module) == "completed"
     assert _status(other) == "in-progress"
-    assert done.pk
 
 
 @pytest.mark.contract
@@ -331,7 +330,6 @@ def test_module_delete_recomputes_former_parent(session_client, workspace, proje
 
     assert response.status_code == 204
     assert _status(epic) == "completed"
-
 
 
 @pytest.mark.contract

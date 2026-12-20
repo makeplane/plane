@@ -254,7 +254,7 @@ def test_auto_close_updates_parent_and_module(project, states):
     project.save()
 
     parent = _issue(project, "parent", states["started"])
-    done = _issue(project, "done", states["completed"], parent=parent)
+    _issue(project, "done", states["completed"], parent=parent)
     stale = _issue(project, "stale", states["started"], parent=parent)
     module = Module.objects.create(
         name="M", project=project, status="in-progress", target_date=timezone.now().date() - timedelta(days=1)
@@ -270,7 +270,6 @@ def test_auto_close_updates_parent_and_module(project, states):
     assert _state_of(parent) == "completed"
     module.refresh_from_db()
     assert module.status == "completed"
-    assert done.pk
 
 
 @pytest.mark.contract
@@ -301,10 +300,9 @@ def test_bulk_archive_updates_parent(session_client, workspace, project, states)
     from unittest import mock
 
     parent = _issue(project, "parent", states["backlog"])
-    keep = _issue(project, "keep", states["completed"], parent=parent)
+    _issue(project, "keep", states["completed"], parent=parent)
     gone = _issue(project, "gone", states["completed"], parent=parent)
     Issue.objects.filter(pk=parent.pk).update(state=states["started"])
-    assert keep.pk
 
     url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/bulk-archive-issues/"
     with mock.patch("plane.app.views.issue.archive.issue_activity"):
@@ -314,7 +312,8 @@ def test_bulk_archive_updates_parent(session_client, workspace, project, states)
     assert _state_of(parent) == "completed"
 
 
-def _flag_off():
+def _flag_without_entitlement():
+    # a flag row that is active but granted by no plan entitlement: the rollup is off for the test
     FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
 
 
@@ -355,8 +354,8 @@ def test_manual_done_rejected_while_child_open(project, states, make):
 @pytest.mark.contract
 @pytest.mark.django_db
 @pytest.mark.parametrize("make", [_issue_serializer, _api_issue_serializer])
-def test_manual_done_allowed_when_flag_off(project, states, make):
-    _flag_off()
+def test_manual_done_allowed_when_flag_without_entitlement(project, states, make):
+    _flag_without_entitlement()
     parent = _issue(project, "P", states["started"])
     _issue(project, "open", states["started"], parent=parent)
 
@@ -402,8 +401,40 @@ def test_manual_done_rejected_for_module_with_open_task(project, states):
     assert not serializer.is_valid()
     assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
 
-    _flag_off()
+    _flag_without_entitlement()
     assert ModuleWriteSerializer(module, data={"status": "completed"}, partial=True).is_valid()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_manual_completed_rejected_for_module_with_open_child_module_app(project, states):
+    from plane.app.serializers import ModuleWriteSerializer
+    from plane.db.models import Module
+
+    module = Module.objects.create(name="M", project=project, status="in-progress")
+    Module.objects.create(name="C", project=project, parent=module, status="in-progress")
+
+    serializer = ModuleWriteSerializer(module, data={"status": "completed"}, partial=True)
+    assert not serializer.is_valid()
+    assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_manual_completed_rejected_for_module_with_open_task_api(project, states):
+    from plane.api.serializers import ModuleUpdateSerializer
+    from plane.db.models import Module, ModuleIssue
+
+    project.module_view = True
+    project.save()
+    module = Module.objects.create(name="M", project=project, status="in-progress")
+    ModuleIssue.objects.create(module=module, issue=_issue(project, "open", states["started"]), project=project)
+
+    serializer = ModuleUpdateSerializer(
+        module, data={"status": "completed"}, partial=True, context={"project_id": project.id}
+    )
+    assert not serializer.is_valid()
+    assert serializer.errors["status"] == ["This module has open work; it cannot be marked completed."]
 
 
 @pytest.mark.contract
@@ -476,6 +507,22 @@ def test_automatic_parent_change_writes_activity_with_automation_flag(project, s
     assert kwargs["actor_id"] == str(create_user.pk)
     assert kwargs["subscriber"] is False
     assert kwargs["notification"] is True
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_automatic_change_without_creator_or_user_records_activity_with_no_actor(project, states):
+    Project.objects.filter(pk=project.pk).update(created_by=None)
+    parent = _issue(project, "P", states["started"])
+    a = _issue(project, "A", states["started"], parent=parent)
+
+    with patch("plane.bgtasks.issue_activities_task.issue_activity") as activity:
+        _move(a, states["completed"])
+        propagate_from_issue(a.pk)
+
+    assert _state_of(parent) == "completed"
+    activity.delay.assert_called_once()
+    assert activity.delay.call_args.kwargs["actor_id"] is None
 
 
 @pytest.mark.contract

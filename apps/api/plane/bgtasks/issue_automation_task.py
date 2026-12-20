@@ -136,8 +136,6 @@ def close_old_issues():
                 # Bulk Update the issues and log the activity
                 if issues_to_update:
                     Issue.objects.bulk_update(issues_to_update, ["state"], batch_size=100)
-                    # a bulk update sends no save signal
-                    propagate_for_changed_issues([issue.id for issue in issues_to_update])
                     [
                         issue_activity.delay(
                             type="issue.activity.updated",
@@ -152,6 +150,9 @@ def close_old_issues():
                         )
                         for issue in issues_to_update
                     ]
+                    # a bulk update sends no save signal; run after the history is queued so a
+                    # failure in the rollup cannot drop this batch's activity
+                    propagate_for_changed_issues([issue.id for issue in issues_to_update])
         return
     except Exception as e:
         log_exception(e)

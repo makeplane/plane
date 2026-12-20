@@ -7,7 +7,7 @@ from crum import get_current_user
 from django.utils import timezone
 
 from plane.billing.services.entitlements import state_rollup_enabled
-from plane.db.models import Issue, Module, ModuleIssue, Project, State
+from plane.db.models import Issue, Module, ModuleIssue, State
 
 logger = logging.getLogger("plane.worker")
 
@@ -91,7 +91,8 @@ def _record_activity(issue, old_state_id, new_state) -> None:
     if user is not None and user.is_authenticated:
         actor_id = user.pk
     else:
-        actor_id = Project.objects.filter(pk=issue.project_id).values_list("created_by_id", flat=True).first()
+        # the walk loads each item with its project, so this costs no query per item
+        actor_id = issue.project.created_by_id
     issue_activity.delay(
         type="issue.activity.updated",
         requested_data=json.dumps({"state": str(new_state.id), "automation": True}),
@@ -115,7 +116,7 @@ def propagate_from_issue(issue_id) -> None:
     current_id = node.parent_id
     while current_id is not None and current_id not in seen:
         seen.add(current_id)
-        parent = Issue.issue_objects.filter(pk=current_id).select_related("state").first()
+        parent = Issue.issue_objects.filter(pk=current_id).select_related("state", "project").first()
         if parent is None or not _recompute_issue(parent):
             return
         _recompute_modules_containing(parent.pk, node.workspace)
@@ -176,9 +177,9 @@ def open_children_rejection_for_issue(instance, new_state) -> dict | None:
         return None
     if new_state.group not in DONE_GROUPS:
         return None
-    if instance.state_id and instance.state.group in DONE_GROUPS:
-        return None
     if not state_rollup_enabled(instance.workspace):
+        return None
+    if instance.state_id and instance.state.group in DONE_GROUPS:
         return None
     has_open = (
         Issue.issue_objects.filter(parent_id=instance.pk)
@@ -243,7 +244,7 @@ def recompute_issue_and_ancestors(issue_id) -> None:
     holds only the parent's id (a child that was moved away or soft deleted is no longer
     readable through `issue_objects`) enters here instead.
     """
-    node = Issue.issue_objects.filter(pk=issue_id).select_related("workspace", "state").first()
+    node = Issue.issue_objects.filter(pk=issue_id).select_related("workspace", "state", "project").first()
     if node is None or not state_rollup_enabled(node.workspace):
         return
     if _recompute_issue(node):
