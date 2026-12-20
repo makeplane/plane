@@ -24,6 +24,7 @@ def process_workspace_project_invitations(user):
                 workspace_id=workspace_member_invite.workspace_id,
                 member=user,
                 role=workspace_member_invite.role,
+                workspace_role_id=workspace_member_invite.workspace_role_id,
                 default_project_manager=workspace_member_invite.default_project_manager,
             )
             for workspace_member_invite in workspace_member_invites

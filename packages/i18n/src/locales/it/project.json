@@ -577,6 +577,13 @@
     "clear": "Cancella",
     "plan_restricted": "I team non sono inclusi nel piano di questo workspace.",
     "generic_error": "Qualcosa è andato storto. Riprova.",
-    "role_of": "Ruolo di {name}"
+    "role_of": "Ruolo di {name}",
+    "job_role": "Ruolo"
+  },
+  "time_allocation": {
+    "column": "Tempo allocato (%)",
+    "save_failed": "Impossibile salvare il tempo allocato.",
+    "total": "Totale",
+    "by_project": "Per progetto"
   }
 }

@@ -50,7 +50,7 @@
           "full_name": "Nume complet",
           "display_name": "Nume afișat",
           "email_address": "Adresă de email",
-          "account_type": "Tip cont",
+          "account_type": "Acces",
           "authentication": "Autentificare",
           "joining_date": "Data înscrierii"
         },

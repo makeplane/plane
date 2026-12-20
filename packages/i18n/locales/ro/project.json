@@ -577,6 +577,13 @@
     "clear": "Șterge text",
     "plan_restricted": "Echipele nu sunt incluse în planul acestui spațiu de lucru.",
     "generic_error": "Ceva nu a mers bine. Încercați din nou.",
-    "role_of": "Rolul lui {name}"
+    "role_of": "Rolul lui {name}",
+    "job_role": "Rol"
+  },
+  "time_allocation": {
+    "column": "Timp alocat (%)",
+    "save_failed": "Timpul alocat nu a putut fi salvat.",
+    "total": "Total",
+    "by_project": "Pe proiect"
   }
 }

@@ -50,7 +50,7 @@
           "full_name": "Tam ad",
           "display_name": "Görünen ad",
           "email_address": "E-posta adresi",
-          "account_type": "Hesap türü",
+          "account_type": "Erişim",
           "authentication": "Kimlik Doğrulama",
           "joining_date": "Katılma tarihi"
         },

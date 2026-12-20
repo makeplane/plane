@@ -577,6 +577,13 @@
     "clear": "清除",
     "plan_restricted": "目前工作區的方案不包含團隊功能。",
     "generic_error": "發生問題，請再試一次。",
-    "role_of": "{name}的角色"
+    "role_of": "{name}的角色",
+    "job_role": "角色"
+  },
+  "time_allocation": {
+    "column": "時間分配 (%)",
+    "save_failed": "無法儲存時間分配。",
+    "total": "合計",
+    "by_project": "依專案"
   }
 }

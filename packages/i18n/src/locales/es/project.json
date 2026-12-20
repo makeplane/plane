@@ -577,6 +577,13 @@
     "clear": "Borrar",
     "plan_restricted": "Los equipos no están incluidos en el plan de este espacio de trabajo.",
     "generic_error": "Algo salió mal. Inténtalo de nuevo.",
-    "role_of": "Rol de {name}"
+    "role_of": "Rol de {name}",
+    "job_role": "Rol"
+  },
+  "time_allocation": {
+    "column": "Tiempo asignado (%)",
+    "save_failed": "No se pudo guardar el tiempo asignado.",
+    "total": "Total",
+    "by_project": "Por proyecto"
   }
 }

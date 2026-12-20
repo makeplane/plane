@@ -50,7 +50,7 @@
           "full_name": "全名",
           "display_name": "顯示名稱",
           "email_address": "電子郵件地址",
-          "account_type": "帳號類型",
+          "account_type": "存取權限",
           "authentication": "驗證",
           "joining_date": "加入日期"
         },

@@ -104,6 +104,8 @@ export interface IProjectMemberLite {
 export type TProjectMembership = {
   member: string;
   role: TUserPermissions | EUserProjectRoles;
+  // share of this member's working time planned on the project (0-100); null when not set
+  time_allocation_percent?: number | null;
 } & (
   | {
       id: string;

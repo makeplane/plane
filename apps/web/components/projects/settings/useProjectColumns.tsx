@@ -7,17 +7,21 @@
 import { useState } from "react";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import type { IWorkspaceMember, TProjectMembership } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
 // components
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
 import { MemberHeaderColumn } from "@/components/project/member-header-column";
 import { AccountTypeColumn, NameColumn } from "@/components/project/settings/member-columns";
+import { TIME_ALLOCATION_FLAG_CODE } from "@/components/project/settings/time-allocation";
+import { TimeAllocationColumn } from "@/components/project/settings/time-allocation-column";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions, useUserProfile } from "@/hooks/store/user";
 import type { IMemberFilters } from "@/store/member/utils";
 
-export interface RowData extends Pick<TProjectMembership, "original_role"> {
+export interface RowData extends Pick<TProjectMembership, "original_role" | "time_allocation_percent"> {
   member: IWorkspaceMember;
 }
 
@@ -30,6 +34,8 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
   const { projectId, workspaceSlug } = props;
   // states
   const [removeMemberModal, setRemoveMemberModal] = useState<RowData | null>(null);
+  // i18n
+  const { t } = useTranslation();
 
   // store hooks
   const { data: currentUser } = useUser();
@@ -53,6 +59,8 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
     getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug.toString(), projectId.toString()) ?? EUserPermissions.GUEST;
 
   const displayFilters = getFilters(projectId);
+  // the time allocation column is shown only where the plan grants the feature
+  const { allowed: timeAllocationAllowed } = useWorkspaceFeatureAccess(workspaceSlug, TIME_ALLOCATION_FLAG_CODE);
 
   // handlers
   const handleDisplayFilterUpdate = (filters: Partial<IMemberFilters>) => {
@@ -124,6 +132,23 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
         />
       ),
     },
+    ...(timeAllocationAllowed === true
+      ? [
+          {
+            key: "Time allocation",
+            content: "Time allocation %",
+            thRender: () => <span className="text-body-xs-regular text-secondary">{t("time_allocation.column")}</span>,
+            tdRender: (rowData: RowData) => (
+              <TimeAllocationColumn
+                rowData={rowData}
+                projectId={projectId}
+                workspaceSlug={workspaceSlug}
+                isAdmin={isAdmin}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       key: "Joining Date",
       content: "Joining date",

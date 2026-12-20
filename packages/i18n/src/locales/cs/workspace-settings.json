@@ -50,7 +50,7 @@
           "full_name": "Celé jméno",
           "display_name": "Zobrazované jméno",
           "email_address": "E-mailová adresa",
-          "account_type": "Typ účtu",
+          "account_type": "Přístup",
           "authentication": "Ověřování",
           "joining_date": "Datum připojení"
         },

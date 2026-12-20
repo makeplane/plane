@@ -577,6 +577,13 @@
     "clear": "クリア",
     "plan_restricted": "このワークスペースのプランにはチームが含まれていません。",
     "generic_error": "問題が発生しました。もう一度お試しください。",
-    "role_of": "{name}のロール"
+    "role_of": "{name}のロール",
+    "job_role": "役割"
+  },
+  "time_allocation": {
+    "column": "時間配分 (%)",
+    "save_failed": "時間配分を保存できませんでした。",
+    "total": "合計",
+    "by_project": "プロジェクト別"
   }
 }

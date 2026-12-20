@@ -24,8 +24,11 @@ import { WorkspaceMembersListItem } from "./members-list-item";
 export const WorkspaceMembersList = observer(function WorkspaceMembersList(props: {
   searchQuery: string;
   isAdmin: boolean;
+  showTimeAllocation?: boolean;
+  showJobRole?: boolean;
+  showAuthentication?: boolean;
 }) {
-  const { searchQuery, isAdmin } = props;
+  const { searchQuery, isAdmin, showTimeAllocation = false, showJobRole = false, showAuthentication = true } = props;
   const [showPendingInvites, setShowPendingInvites] = useState<boolean>(true);
 
   // router
@@ -63,7 +66,7 @@ export const WorkspaceMembersList = observer(function WorkspaceMembersList(props
   const searchedInvitationsIds = getSearchedWorkspaceInvitationIds(searchQuery);
   const memberDetails = searchedMemberIds
     ?.map((memberId) => getWorkspaceMemberDetails(memberId))
-    .sort((a, b) => {
+    .toSorted((a, b) => {
       if (a?.is_active && !b?.is_active) return -1;
       if (!a?.is_active && b?.is_active) return 1;
       return 0;
@@ -72,7 +75,14 @@ export const WorkspaceMembersList = observer(function WorkspaceMembersList(props
   return (
     <>
       <div className="flex min-h-[50vh] grow flex-col overflow-hidden">
-        {searchedMemberIds?.length !== 0 && <WorkspaceMembersListItem memberDetails={memberDetails ?? []} />}
+        {searchedMemberIds?.length !== 0 && (
+          <WorkspaceMembersListItem
+            memberDetails={memberDetails ?? []}
+            showTimeAllocation={showTimeAllocation}
+            showJobRole={showJobRole}
+            showAuthentication={showAuthentication}
+          />
+        )}
         {searchedInvitationsIds?.length === 0 && searchedMemberIds?.length === 0 && (
           <EmptyStateCompact
             assetKey="search-compact"

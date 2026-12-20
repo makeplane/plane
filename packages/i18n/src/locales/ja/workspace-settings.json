@@ -50,7 +50,7 @@
           "full_name": "フルネーム",
           "display_name": "表示名",
           "email_address": "メールアドレス",
-          "account_type": "アカウントタイプ",
+          "account_type": "アクセス権",
           "authentication": "認証",
           "joining_date": "参加日"
         },

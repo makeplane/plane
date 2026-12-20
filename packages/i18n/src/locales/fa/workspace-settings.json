@@ -50,7 +50,7 @@
           "full_name": "نام کامل",
           "display_name": "نام نمایشی",
           "email_address": "نشانی ایمیل",
-          "account_type": "نوع حساب",
+          "account_type": "دسترسی",
           "authentication": "احراز هویت",
           "joining_date": "تاریخ پیوستن"
         },

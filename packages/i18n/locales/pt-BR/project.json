@@ -577,6 +577,13 @@
     "clear": "Limpar",
     "plan_restricted": "As equipes não estão incluídas no plano deste workspace.",
     "generic_error": "Algo deu errado. Tente novamente.",
-    "role_of": "Função de {name}"
+    "role_of": "Função de {name}",
+    "job_role": "Função"
+  },
+  "time_allocation": {
+    "column": "Tempo alocado (%)",
+    "save_failed": "Não foi possível salvar o tempo alocado.",
+    "total": "Total",
+    "by_project": "Por projeto"
   }
 }

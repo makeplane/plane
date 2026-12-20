@@ -67,11 +67,15 @@ class WorkSpaceMemberViewSet(BaseViewSet):
         workspace_members = self.get_queryset()
         if workspace_member.role > 5:
             serializer = WorkspaceMemberAdminSerializer(
-                workspace_members, fields=("id", "member", "role", "default_project_manager"), many=True
+                workspace_members,
+                fields=("id", "member", "role", "default_project_manager", "workspace_role"),
+                many=True,
             )
         else:
             serializer = WorkSpaceMemberSerializer(
-                workspace_members, fields=("id", "member", "role", "default_project_manager"), many=True
+                workspace_members,
+                fields=("id", "member", "role", "default_project_manager", "workspace_role"),
+                many=True,
             )
         return Response(serializer.data, status=status.HTTP_200_OK)
 

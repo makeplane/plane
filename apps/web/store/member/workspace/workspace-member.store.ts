@@ -26,6 +26,7 @@ export interface IWorkspaceMembership {
   member: string;
   role: EUserPermissions;
   default_project_manager?: boolean;
+  workspace_role?: string | null;
   is_active?: boolean;
 }
 
@@ -213,6 +214,7 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
       id: workspaceMember.id,
       role: workspaceMember.role,
       default_project_manager: workspaceMember.default_project_manager,
+      workspace_role: workspaceMember.workspace_role,
       member: this.memberRoot?.memberMap?.[workspaceMember.member],
       is_active: workspaceMember.is_active,
     };
@@ -248,6 +250,7 @@ export class WorkspaceMemberStore implements IWorkspaceMemberStore {
             member: member.member.id,
             role: member.role,
             default_project_manager: member.default_project_manager,
+            workspace_role: member.workspace_role,
             is_active: member.is_active,
           });
         });

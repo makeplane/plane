@@ -577,6 +577,13 @@
     "clear": "Effacer",
     "plan_restricted": "Les équipes ne sont pas incluses dans le forfait de cet espace de travail.",
     "generic_error": "Une erreur s’est produite. Réessayez.",
-    "role_of": "Rôle de {name}"
+    "role_of": "Rôle de {name}",
+    "job_role": "Rôle"
+  },
+  "time_allocation": {
+    "column": "Temps alloué (%)",
+    "save_failed": "Impossible d’enregistrer le temps alloué.",
+    "total": "Total",
+    "by_project": "Par projet"
   }
 }

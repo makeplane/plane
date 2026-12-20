@@ -50,7 +50,7 @@
           "full_name": "Volledige naam",
           "display_name": "Weergavenaam",
           "email_address": "E-mailadres",
-          "account_type": "Accounttype",
+          "account_type": "Toegang",
           "authentication": "Authenticatie",
           "joining_date": "Datum van deelname"
         },

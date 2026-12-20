@@ -69,7 +69,7 @@ describe("inviting a future manager to the workspace", () => {
     await act(async () => result.current.form.onFormSubmit());
 
     expect(onSubmit).toHaveBeenCalledWith({
-      emails: [{ email: "lead@plane.so", role: 15, default_project_manager: true }],
+      emails: [{ email: "lead@plane.so", role: 15, default_project_manager: true, workspace_role: null }],
     });
   });
 });

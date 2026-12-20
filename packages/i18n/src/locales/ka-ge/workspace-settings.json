@@ -50,7 +50,7 @@
           "full_name": "სრული სახელი",
           "display_name": "საჩვენებელი სახელი",
           "email_address": "ელფოსტის მისამართი",
-          "account_type": "ანგარიშის ტიპი",
+          "account_type": "წვდომა",
           "authentication": "ავთენტიფიკაცია",
           "joining_date": "შეერთების თარიღი"
         },

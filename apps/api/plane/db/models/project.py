@@ -287,6 +287,12 @@ class ProjectMember(ProjectBaseModel):
     is_active = models.BooleanField(default=True)
     # declared on joining: no hourly rate is needed for this person in this project
     rate_exempt = models.BooleanField(default=False)
+    # share of this person's working time planned on this project (0-100); null = not set
+    time_allocation_percent = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
 
     def save(self, *args, **kwargs):
         if self._state.adding and self.member:

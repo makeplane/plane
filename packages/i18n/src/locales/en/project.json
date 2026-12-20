@@ -577,6 +577,13 @@
     "clear": "Clear",
     "plan_restricted": "Teams are not included in this workspace's plan.",
     "generic_error": "Something went wrong. Please try again.",
-    "role_of": "Role of {name}"
+    "role_of": "Role of {name}",
+    "job_role": "Role"
+  },
+  "time_allocation": {
+    "column": "Time allocation %",
+    "save_failed": "Could not save the time allocation.",
+    "total": "Total",
+    "by_project": "By project"
   }
 }

@@ -577,6 +577,13 @@
     "clear": "清除",
     "plan_restricted": "当前工作区的套餐不包含团队功能。",
     "generic_error": "出现问题，请重试。",
-    "role_of": "{name}的角色"
+    "role_of": "{name}的角色",
+    "job_role": "角色"
+  },
+  "time_allocation": {
+    "column": "时间分配 (%)",
+    "save_failed": "无法保存时间分配。",
+    "total": "合计",
+    "by_project": "按项目"
   }
 }

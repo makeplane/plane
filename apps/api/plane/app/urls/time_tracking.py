@@ -17,6 +17,7 @@ from plane.app.views import (
     IssueTimerCancelEndpoint,
     WorkspaceActiveTimerEndpoint,
     WorkspaceRunningTimersEndpoint,
+    WorkspaceTimeAllocationEndpoint,
 )
 
 urlpatterns = [
@@ -25,6 +26,12 @@ urlpatterns = [
         "workspaces/<str:slug>/time-logs/running-timers/",
         WorkspaceRunningTimersEndpoint.as_view(),
         name="workspace-running-timers",
+    ),
+    # Planned time per member across the workspace's projects (Teams > Members)
+    path(
+        "workspaces/<str:slug>/time-allocation/",
+        WorkspaceTimeAllocationEndpoint.as_view(),
+        name="workspace-time-allocation",
     ),
     # Project Time Tracking Settings
     path(

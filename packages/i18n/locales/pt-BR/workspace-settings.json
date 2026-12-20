@@ -50,7 +50,7 @@
           "full_name": "Nome completo",
           "display_name": "Nome de exibição",
           "email_address": "Endereço de e-mail",
-          "account_type": "Tipo de conta",
+          "account_type": "Acesso",
           "authentication": "Autenticação",
           "joining_date": "Data de adesão"
         },

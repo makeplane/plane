@@ -50,7 +50,7 @@
           "full_name": "전체 이름",
           "display_name": "표시 이름",
           "email_address": "이메일 주소",
-          "account_type": "계정 유형",
+          "account_type": "액세스 권한",
           "authentication": "인증",
           "joining_date": "가입 날짜"
         },

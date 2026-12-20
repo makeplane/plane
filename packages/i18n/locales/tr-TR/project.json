@@ -577,6 +577,13 @@
     "clear": "Temizle",
     "plan_restricted": "Takımlar bu çalışma alanının planına dahil değil.",
     "generic_error": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-    "role_of": "{name} rolü"
+    "role_of": "{name} rolü",
+    "job_role": "Rol"
+  },
+  "time_allocation": {
+    "column": "Ayrılan zaman (%)",
+    "save_failed": "Ayrılan zaman kaydedilemedi.",
+    "total": "Toplam",
+    "by_project": "Projeye göre"
   }
 }

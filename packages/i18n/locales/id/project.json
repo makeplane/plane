@@ -577,6 +577,13 @@
     "clear": "Hapus isian",
     "plan_restricted": "Tim tidak termasuk dalam paket ruang kerja ini.",
     "generic_error": "Terjadi kesalahan. Silakan coba lagi.",
-    "role_of": "Peran {name}"
+    "role_of": "Peran {name}",
+    "job_role": "Peran"
+  },
+  "time_allocation": {
+    "column": "Alokasi waktu (%)",
+    "save_failed": "Alokasi waktu tidak dapat disimpan.",
+    "total": "Total",
+    "by_project": "Menurut proyek"
   }
 }

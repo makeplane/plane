@@ -50,7 +50,7 @@
           "full_name": "Imię i nazwisko",
           "display_name": "Nazwa wyświetlana",
           "email_address": "Adres e-mail",
-          "account_type": "Typ konta",
+          "account_type": "Dostęp",
           "authentication": "Uwierzytelnianie",
           "joining_date": "Data dołączenia"
         },

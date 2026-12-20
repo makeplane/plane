@@ -291,5 +291,6 @@ from .time_tracking import (
     IssueTimerCancelEndpoint,
     WorkspaceActiveTimerEndpoint,
     WorkspaceRunningTimersEndpoint,
+    WorkspaceTimeAllocationEndpoint,
     ProjectLoggedSecondsEndpoint,
 )

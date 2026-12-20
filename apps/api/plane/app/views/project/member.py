@@ -30,6 +30,7 @@ from plane.utils.member_rates import (
     today_in,
 )
 from plane.app.permissions.base import allow_permission, ROLE
+from plane.billing.services.entitlements import time_allocation_rejection
 from plane.utils.project_roles import guard_role_assignment
 
 # Personal fields of a membership row, only returned to the member who owns it
@@ -371,6 +372,13 @@ class ProjectMemberViewSet(BaseViewSet):
                     {"error": "You cannot update the status of a member with a role equal to or higher than your own"},
                     status=status.HTTP_403_FORBIDDEN,
                 )
+
+        # The time allocation is a plan feature; refuse the write (not the read) when the plan does not grant it.
+        # The 0-100 range is enforced by the model field's validators through the serializer.
+        if "time_allocation_percent" in request.data:
+            rejection = time_allocation_rejection(project_member.project.workspace)
+            if rejection is not None:
+                return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
         serializer = ProjectMemberSerializer(project_member, data=request.data, partial=True)
 

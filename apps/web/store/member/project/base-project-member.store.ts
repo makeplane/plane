@@ -81,6 +81,12 @@ export interface IBaseProjectMemberStore {
     userId: string,
     role: EUserProjectRoles
   ) => Promise<TProjectMembership>;
+  updateMemberTimeAllocation: (
+    workspaceSlug: string,
+    projectId: string,
+    userId: string,
+    percent: number | null
+  ) => Promise<TProjectMembership>;
   removeMemberFromProject: (workspaceSlug: string, projectId: string, userId: string) => Promise<void>;
 }
 
@@ -120,6 +126,7 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       updateProjectUserProperties: action,
       bulkAddMembersToProject: action,
       updateMemberRole: action,
+      updateMemberTimeAllocation: action,
       removeMemberFromProject: action,
     });
     // root store
@@ -221,6 +228,7 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       id: projectMember.id,
       role: projectMember.role,
       original_role: projectMember.original_role,
+      time_allocation_percent: projectMember.time_allocation_percent ?? null,
       member: {
         ...userDetails,
         joining_date: projectMember.created_at ?? undefined,
@@ -274,6 +282,7 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
       id: projectMember.id,
       role: projectMember.role,
       original_role: projectMember.original_role,
+      time_allocation_percent: projectMember.time_allocation_percent ?? null,
       member: {
         ...userDetails,
         joining_date: projectMember.created_at ?? undefined,
@@ -427,6 +436,28 @@ export class BaseProjectMemberStore implements IBaseProjectMemberStore {
    * @param projectId
    * @param userId
    */
+  /**
+   * @description set how much of a member's working time is planned on this project (0-100, or null to clear it)
+   * The store is updated only after the server accepts the value, so a refused write (for example when the plan
+   * does not include the feature) leaves the table showing what is actually saved.
+   */
+  updateMemberTimeAllocation = async (
+    workspaceSlug: string,
+    projectId: string,
+    userId: string,
+    percent: number | null
+  ) => {
+    const memberDetails = this.getProjectMemberDetails(userId, projectId);
+    if (!memberDetails?.id) throw new Error("Member not found");
+    const response = await this.projectMemberService.updateProjectMember(workspaceSlug, projectId, memberDetails.id, {
+      time_allocation_percent: percent,
+    });
+    runInAction(() => {
+      set(this.projectMemberMap, [projectId, userId, "time_allocation_percent"], percent);
+    });
+    return response;
+  };
+
   removeMemberFromProject = async (workspaceSlug: string, projectId: string, userId: string) => {
     const memberDetails = this.getProjectMemberDetails(userId, projectId);
     if (!memberDetails || !memberDetails?.id) throw new Error("Member not found");

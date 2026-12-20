@@ -577,6 +577,13 @@
     "clear": "Wissen",
     "plan_restricted": "Teams zijn niet opgenomen in het abonnement van deze werkruimte.",
     "generic_error": "Er is iets misgegaan. Probeer het opnieuw.",
-    "role_of": "Rol van {name}"
+    "role_of": "Rol van {name}",
+    "job_role": "Rol"
+  },
+  "time_allocation": {
+    "column": "Tijdsbesteding (%)",
+    "save_failed": "De tijdsbesteding kon niet worden opgeslagen.",
+    "total": "Totaal",
+    "by_project": "Per project"
   }
 }

@@ -577,6 +577,13 @@
     "clear": "Vymazat",
     "plan_restricted": "Týmy nejsou v tarifu tohoto pracovního prostoru.",
     "generic_error": "Něco se pokazilo. Zkuste to znovu.",
-    "role_of": "Role uživatele {name}"
+    "role_of": "Role uživatele {name}",
+    "job_role": "Role"
+  },
+  "time_allocation": {
+    "column": "Přidělený čas (%)",
+    "save_failed": "Přidělený čas se nepodařilo uložit.",
+    "total": "Celkem",
+    "by_project": "Podle projektu"
   }
 }

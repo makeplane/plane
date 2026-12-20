@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 # Python imports
+import uuid
 from datetime import datetime
 
 import jwt
@@ -28,11 +29,27 @@ from plane.app.serializers import (
 from plane.app.views.base import BaseAPIView
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.billing.services.entitlements import seat_limit_rejection
-from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite
+from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite, WorkspaceRole
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
 from plane.utils.host import base_host
 from plane.utils.project_roles import default_manager_refusal, is_role_choice
 from .. import BaseViewSet
+
+
+def workspace_roles_are_valid(workspace, emails):
+    """True when every role given on the invitations is a role of this workspace (or none is given)."""
+    given = {str(email.get("workspace_role")) for email in emails if email.get("workspace_role")}
+    if not given:
+        return True
+    try:
+        wanted = {str(uuid.UUID(role_id)) for role_id in given}
+    except (TypeError, ValueError):
+        return False
+    found = {
+        str(role_id)
+        for role_id in WorkspaceRole.objects.filter(workspace=workspace, id__in=wanted).values_list("id", flat=True)
+    }
+    return found == wanted
 
 
 class WorkspaceInvitationsViewset(BaseViewSet):
@@ -70,6 +87,10 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         # Get the workspace object
         workspace = Workspace.objects.get(slug=slug)
 
+        # The job role is optional, but when it is given it must be one of this workspace's roles.
+        if not workspace_roles_are_valid(workspace, emails):
+            return Response({"error": "Unknown workspace role"}, status=status.HTTP_400_BAD_REQUEST)
+
         for email in emails:
             if email.get("default_project_manager"):
                 refusal = default_manager_refusal(workspace, email.get("role", 5), requesting_user.role)
@@ -100,12 +121,18 @@ class WorkspaceInvitationsViewset(BaseViewSet):
                     WorkspaceMemberInvite(
                         email=email.get("email").strip().lower(),
                         workspace_id=workspace.id,
+                        # The job role is kept out of the token: it is stored on the invitation, and
+                        # a UUID here would push the token past the 255 characters the column holds.
                         token=jwt.encode(
-                            {"email": email, "timestamp": datetime.now().timestamp()},
+                            {
+                                "email": {k: v for k, v in email.items() if k != "workspace_role"},
+                                "timestamp": datetime.now().timestamp(),
+                            },
                             settings.SECRET_KEY,
                             algorithm="HS256",
                         ),
                         role=email.get("role", 5),
+                        workspace_role_id=email.get("workspace_role") or None,
                         default_project_manager=bool(email.get("default_project_manager")),
                         created_by=request.user,
                     )
@@ -255,6 +282,7 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                     if workspace_member is not None:
                         workspace_member.is_active = True
                         workspace_member.role = workspace_invite.role
+                        workspace_member.workspace_role_id = workspace_invite.workspace_role_id
                         workspace_member.default_project_manager = workspace_invite.default_project_manager
                         workspace_member.save()
                     else:
@@ -263,6 +291,7 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                             workspace=workspace_invite.workspace,
                             member=user,
                             role=workspace_invite.role,
+                            workspace_role_id=workspace_invite.workspace_role_id,
                             default_project_manager=workspace_invite.default_project_manager,
                         )
 

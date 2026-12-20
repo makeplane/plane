@@ -50,7 +50,7 @@
           "full_name": "Полное имя",
           "display_name": "Отображаемое имя",
           "email_address": "Email",
-          "account_type": "Тип аккаунта",
+          "account_type": "Доступ",
           "authentication": "Аутентификация",
           "joining_date": "Дата присоединения"
         },

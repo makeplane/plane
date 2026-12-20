@@ -577,6 +577,13 @@
     "clear": "مسح",
     "plan_restricted": "الفرق غير متضمنة في خطة مساحة العمل هذه.",
     "generic_error": "حدث خطأ ما. حاول مرة أخرى.",
-    "role_of": "دور {name}"
+    "role_of": "دور {name}",
+    "job_role": "الدور"
+  },
+  "time_allocation": {
+    "column": "نسبة الوقت المخصص (%)",
+    "save_failed": "تعذّر حفظ نسبة الوقت المخصص.",
+    "total": "الإجمالي",
+    "by_project": "حسب المشروع"
   }
 }

@@ -577,6 +577,13 @@
     "clear": "지우기",
     "plan_restricted": "이 워크스페이스의 요금제에는 팀이 포함되어 있지 않습니다.",
     "generic_error": "문제가 발생했습니다. 다시 시도해 주세요.",
-    "role_of": "{name}의 역할"
+    "role_of": "{name}의 역할",
+    "job_role": "역할"
+  },
+  "time_allocation": {
+    "column": "시간 배분 (%)",
+    "save_failed": "시간 배분을 저장하지 못했습니다.",
+    "total": "합계",
+    "by_project": "프로젝트별"
   }
 }

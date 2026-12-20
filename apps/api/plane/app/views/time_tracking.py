@@ -35,7 +35,11 @@ from plane.db.models import (
     IssueLogEvent,
 )
 from plane.db.models.project import ROLE
-from plane.billing.services.entitlements import running_timer_indicator_rejection, time_tracking_rejection
+from plane.billing.services.entitlements import (
+    running_timer_indicator_rejection,
+    time_allocation_rejection,
+    time_tracking_rejection,
+)
 from plane.utils.running_timers import running_timers_visible_to
 from plane.utils.single_timer import lock_timers_of, running_timer_elsewhere
 from plane.utils.work_item_history import record_change, record_log
@@ -750,3 +754,44 @@ class WorkspaceRunningTimersEndpoint(BaseAPIView):
         if rejection is not None:
             return Response(rejection, status=status.HTTP_403_FORBIDDEN)
         return Response({"timers": running_timers_visible_to(request.user, workspace)}, status=status.HTTP_200_OK)
+
+
+class WorkspaceTimeAllocationEndpoint(BaseAPIView):
+    """How much of each member's time is planned across the workspace's projects, with the share per project.
+
+    Only members who have a share set on at least one project are listed. A member's total is the sum of
+    their shares on every active project of the workspace.
+    """
+
+    @allow_permission([ALLOWED_ROLE.ADMIN, ALLOWED_ROLE.MEMBER], level="WORKSPACE")
+    def get(self, request, slug):
+        workspace = Workspace.objects.get(slug=slug)
+        rejection = time_allocation_rejection(workspace)
+        if rejection is not None:
+            return Response(rejection, status=status.HTTP_403_FORBIDDEN)
+
+        rows = (
+            ProjectMember.objects.filter(
+                workspace=workspace,
+                is_active=True,
+                time_allocation_percent__isnull=False,
+                project__archived_at__isnull=True,
+                member__is_bot=False,
+            )
+            .values("member_id", "project_id", "project__name", "time_allocation_percent")
+            .order_by("project__name")
+        )
+
+        members = {}
+        for row in rows:
+            member_id = str(row["member_id"])
+            entry = members.setdefault(member_id, {"member_id": member_id, "total": 0, "projects": []})
+            entry["total"] += row["time_allocation_percent"]
+            entry["projects"].append(
+                {
+                    "project_id": str(row["project_id"]),
+                    "project_name": row["project__name"],
+                    "percent": row["time_allocation_percent"],
+                }
+            )
+        return Response({"results": list(members.values())}, status=status.HTTP_200_OK)

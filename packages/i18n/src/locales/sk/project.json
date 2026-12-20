@@ -577,6 +577,13 @@
     "clear": "Vymazať",
     "plan_restricted": "Tímy nie sú súčasťou tarifu tohto pracovného priestoru.",
     "generic_error": "Niečo sa pokazilo. Skúste to znova.",
-    "role_of": "Rola: {name}"
+    "role_of": "Rola: {name}",
+    "job_role": "Rola"
+  },
+  "time_allocation": {
+    "column": "Pridelený čas (%)",
+    "save_failed": "Pridelený čas sa nepodarilo uložiť.",
+    "total": "Celkom",
+    "by_project": "Podľa projektu"
   }
 }

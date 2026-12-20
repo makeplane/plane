@@ -50,7 +50,7 @@
           "full_name": "الاسم الكامل",
           "display_name": "اسم العرض",
           "email_address": "البريد الإلكتروني",
-          "account_type": "نوع الحساب",
+          "account_type": "الوصول",
           "authentication": "المصادقة",
           "joining_date": "تاريخ الانضمام"
         },

@@ -577,6 +577,13 @@
     "clear": "پاک کردن",
     "plan_restricted": "تیم‌ها در پلن این ورک‌اسپیس نیستند.",
     "generic_error": "مشکلی پیش آمد. دوباره تلاش کنید.",
-    "role_of": "نقش {name}"
+    "role_of": "نقش {name}",
+    "job_role": "نقش"
+  },
+  "time_allocation": {
+    "column": "زمان تخصیصی (%)",
+    "save_failed": "ذخیره زمان تخصیصی انجام نشد.",
+    "total": "جمع کل",
+    "by_project": "به تفکیک پروژه"
   }
 }

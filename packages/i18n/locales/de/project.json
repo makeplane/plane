@@ -577,6 +577,13 @@
     "clear": "Leeren",
     "plan_restricted": "Teams sind im Tarif dieses Workspaces nicht enthalten.",
     "generic_error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
-    "role_of": "Rolle von {name}"
+    "role_of": "Rolle von {name}",
+    "job_role": "Rolle"
+  },
+  "time_allocation": {
+    "column": "Zeitanteil (%)",
+    "save_failed": "Der Zeitanteil konnte nicht gespeichert werden.",
+    "total": "Gesamt",
+    "by_project": "Nach Projekt"
   }
 }

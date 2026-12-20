@@ -33,7 +33,12 @@ export const TeamMembersView = observer(function TeamMembersView({ workspaceSlug
     <>
       <PageHead title={t("team_hub.members")} />
       <div className="relative h-full w-full min-w-0 overflow-y-auto p-6">
-        <WorkspaceMembersSection workspaceSlug={workspaceSlug} />
+        <WorkspaceMembersSection
+          workspaceSlug={workspaceSlug}
+          showTimeAllocation
+          showJobRole
+          showAuthentication={false}
+        />
       </div>
     </>
   );

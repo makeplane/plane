@@ -12,13 +12,20 @@ import { renderFormattedDate } from "@plane/utils";
 import { MemberHeaderColumn } from "@/components/project/member-header-column";
 import type { RowData } from "@/components/workspace/settings/member-columns";
 import { AccountTypeColumn, NameColumn } from "@/components/workspace/settings/member-columns";
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { MemberTimeAllocationCell } from "@/components/teams/member-time-allocation-cell";
+import { useMemberTimeAllocation } from "@/components/teams/use-member-time-allocation";
+import { useWorkspaceRoles } from "@/components/teams/use-workspace-roles";
+import { TIME_ALLOCATION_FLAG_CODE } from "@/components/project/settings/time-allocation";
 import { MemberRateCell } from "@/components/workspace/settings/member-rate/cell";
 import { useMemberHourlyRates } from "@/components/workspace/settings/member-rate/helper";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions, useUserProfile } from "@/hooks/store/user";
 import type { IMemberFilters } from "@/store/member/utils";
 
-export const useMemberColumns = () => {
+export const useMemberColumns = (
+  options: { showTimeAllocation?: boolean; showJobRole?: boolean; showAuthentication?: boolean } = {}
+) => {
   // states
   const [removeMemberModal, setRemoveMemberModal] = useState<RowData | null>(null);
   const [rateModalMember, setRateModalMember] = useState<RowData | null>(null);
@@ -37,6 +44,20 @@ export const useMemberColumns = () => {
   } = useMember();
   const { t } = useTranslation();
   const { data: hourlyRates, mutate: mutateHourlyRates } = useMemberHourlyRates(workspaceSlug?.toString());
+  // the planned time per member is shown only on the Teams hub, and only where the plan grants it
+  const { allowed: timeAllocationAllowed } = useWorkspaceFeatureAccess(
+    workspaceSlug?.toString(),
+    TIME_ALLOCATION_FLAG_CODE
+  );
+  const isTimeAllocationShown = options.showTimeAllocation === true && timeAllocationAllowed === true;
+  // the job role is shown on the Teams hub only, next to the access column
+  const isJobRoleShown = options.showJobRole === true;
+  // the authentication method is listed in workspace settings, not on the Teams hub
+  const isAuthenticationShown = options.showAuthentication !== false;
+  const { roles: workspaceRoles } = useWorkspaceRoles(workspaceSlug?.toString());
+  const { byMember: timeAllocationByMember } = useMemberTimeAllocation(
+    isTimeAllocationShown ? workspaceSlug?.toString() : null
+  );
 
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
@@ -108,6 +129,7 @@ export const useMemberColumns = () => {
       thRender: () => (
         <MemberHeaderColumn
           property="role"
+          titleKey="workspace_settings.settings.members.details.account_type"
           displayFilters={filters}
           handleDisplayFilterUpdate={handleDisplayFilterUpdate}
         />
@@ -143,6 +165,27 @@ export const useMemberColumns = () => {
     },
   ];
 
+  if (isJobRoleShown) {
+    const accessIndex = columns.findIndex((column) => column.key === "Account type");
+    columns.splice(accessIndex + 1, 0, {
+      key: "Job role",
+      content: t("team_hub.job_role"),
+      tdRender: (rowData: RowData) => {
+        const role = workspaceRoles.find((item) => item.id === rowData.member.workspace_role);
+        return <div className="max-w-32 truncate">{role ? role.title : t("team_hub.no_role")}</div>;
+      },
+    });
+  }
+
+  if (isTimeAllocationShown)
+    columns.splice(columns.length - 1, 0, {
+      key: "Time allocation",
+      content: t("time_allocation.column"),
+      tdRender: (rowData: RowData) => (
+        <MemberTimeAllocationCell allocation={timeAllocationByMember.get(rowData.member.id)} />
+      ),
+    });
+
   if (hourlyRates)
     columns.splice(4, 0, {
       key: "Hourly rate",
@@ -156,6 +199,11 @@ export const useMemberColumns = () => {
         />
       ),
     });
+
+  if (!isAuthenticationShown) {
+    const authenticationIndex = columns.findIndex((column) => column.key === "Authentication");
+    if (authenticationIndex !== -1) columns.splice(authenticationIndex, 1);
+  }
 
   return {
     columns,

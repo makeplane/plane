@@ -50,7 +50,7 @@
           "full_name": "Повне ім'я",
           "display_name": "Відображуване ім'я",
           "email_address": "Електронна пошта",
-          "account_type": "Тип облікового запису",
+          "account_type": "Доступ",
           "authentication": "Автентифікація",
           "joining_date": "Дата приєднання"
         },

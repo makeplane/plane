@@ -50,7 +50,7 @@
           "full_name": "Пълно име",
           "display_name": "Показвано име",
           "email_address": "Имейл адрес",
-          "account_type": "Тип акаунт",
+          "account_type": "Достъп",
           "authentication": "Удостоверяване",
           "joining_date": "Дата на присъединяване"
         },

@@ -50,7 +50,7 @@
           "full_name": "Tên đầy đủ",
           "display_name": "Tên hiển thị",
           "email_address": "Địa chỉ email",
-          "account_type": "Loại tài khoản",
+          "account_type": "Quyền truy cập",
           "authentication": "Xác thực",
           "joining_date": "Ngày tham gia"
         },

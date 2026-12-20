@@ -50,7 +50,7 @@
           "full_name": "Nama lengkap",
           "display_name": "Nama tampilan",
           "email_address": "Alamat email",
-          "account_type": "Tipe akun",
+          "account_type": "Akses",
           "authentication": "Autentikasi",
           "joining_date": "Tanggal bergabung"
         },

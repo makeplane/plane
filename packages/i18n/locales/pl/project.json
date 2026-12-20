@@ -577,6 +577,13 @@
     "clear": "Wyczyść",
     "plan_restricted": "Zespoły nie są uwzględnione w planie tej przestrzeni roboczej.",
     "generic_error": "Coś poszło nie tak. Spróbuj ponownie.",
-    "role_of": "Rola: {name}"
+    "role_of": "Rola: {name}",
+    "job_role": "Rola"
+  },
+  "time_allocation": {
+    "column": "Przydział czasu (%)",
+    "save_failed": "Nie udało się zapisać przydziału czasu.",
+    "total": "Razem",
+    "by_project": "Według projektu"
   }
 }
