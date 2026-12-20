@@ -54,6 +54,7 @@ TIME_ALLOCATION_FLAG_CODE = "time_allocation"
 PROJECT_REPORT_FLAG_CODE = "project_report"
 WORK_ITEM_PROGRESS_FLAG_CODE = "work_item_progress"
 ESTIMATE_ROLLUP_FLAG_CODE = "estimate_rollup"
+STATE_ROLLUP_FLAG_CODE = "auto_state_rollup"
 RUNNING_TIMER_INDICATOR_FLAG_CODE = "running_timer_indicator"
 MEMBER_HOURLY_RATE_FLAG_CODE = "member_hourly_rate"
 MULTI_CURRENCY_RATE_FLAG_CODE = "multi_currency_hourly_rate"
@@ -582,6 +583,11 @@ def teams_rejection(workspace) -> Optional[Dict[str, Any]]:
 def estimate_rollup_enabled(workspace) -> bool:
     """Whether parents take points, time and cost from their sub-work items."""
     return feature_gate_rejection(workspace, ESTIMATE_ROLLUP_FLAG_CODE) is None
+
+
+def state_rollup_enabled(workspace) -> bool:
+    """Whether a parent work item or module follows the state of its children."""
+    return feature_gate_rejection(workspace, STATE_ROLLUP_FLAG_CODE) is None
 
 
 def member_hourly_rate_rejection(workspace) -> Optional[Dict[str, Any]]:
