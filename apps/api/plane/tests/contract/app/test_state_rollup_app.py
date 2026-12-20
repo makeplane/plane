@@ -4,7 +4,9 @@
 
 """A work item follows the state of its sub-work items, behind a plan flag."""
 
+import json
 import logging
+from unittest.mock import patch
 
 import pytest
 from django.utils import timezone
@@ -449,3 +451,55 @@ def test_manual_completed_again_on_completed_module_not_blocked(project, states)
     module.refresh_from_db()
 
     assert ModuleWriteSerializer(module, data={"status": "completed"}, partial=True).is_valid()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_automatic_parent_change_writes_activity_with_automation_flag(project, states, create_user):
+    # no request user here, so the actor falls back to the project creator
+    Project.objects.filter(pk=project.pk).update(created_by=create_user)
+    parent = _issue(project, "P", states["started"])
+    a = _issue(project, "A", states["started"], parent=parent)
+
+    with patch("plane.bgtasks.issue_activities_task.issue_activity") as activity:
+        _move(a, states["completed"])
+        propagate_from_issue(a.pk)
+
+    assert _state_of(parent) == "completed"
+    activity.delay.assert_called_once()
+    kwargs = activity.delay.call_args.kwargs
+    assert kwargs["type"] == "issue.activity.updated"
+    assert json.loads(kwargs["requested_data"]) == {"state": str(states["completed"].id), "automation": True}
+    assert json.loads(kwargs["current_instance"]) == {"state": str(states["started"].id)}
+    assert kwargs["issue_id"] == str(parent.pk)
+    assert kwargs["project_id"] == str(project.pk)
+    assert kwargs["actor_id"] == str(create_user.pk)
+    assert kwargs["subscriber"] is False
+    assert kwargs["notification"] is True
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_no_activity_when_rollup_changes_nothing(project, states):
+    parent = _issue(project, "P", states["started"])
+    a = _issue(project, "A", states["started"], parent=parent)
+
+    with patch("plane.bgtasks.issue_activities_task.issue_activity") as activity:
+        propagate_from_issue(a.pk)
+
+    assert _state_of(parent) == "started"
+    activity.delay.assert_not_called()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_no_activity_when_flag_is_off(project, states, workspace):
+    FeatureFlag.objects.update_or_create(code=STATE_ROLLUP_FLAG_CODE, defaults={"name": "roll", "is_active": True})
+    parent = _issue(project, "P", states["started"])
+    a = _issue(project, "A", states["completed"], parent=parent)
+
+    with patch("plane.bgtasks.issue_activities_task.issue_activity") as activity:
+        propagate_from_issue(a.pk)
+
+    assert _state_of(parent) == "started"
+    activity.delay.assert_not_called()

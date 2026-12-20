@@ -1,11 +1,13 @@
 """State rollup: pure rules, plus the walk that applies them to work items."""
 
+import json
 import logging
 
+from crum import get_current_user
 from django.utils import timezone
 
 from plane.billing.services.entitlements import state_rollup_enabled
-from plane.db.models import Issue, Module, ModuleIssue, State
+from plane.db.models import Issue, Module, ModuleIssue, Project, State
 
 logger = logging.getLogger("plane.worker")
 
@@ -69,13 +71,38 @@ def _recompute_issue(issue) -> bool:
         )
         return False
 
+    old_state_id = issue.state_id
     now = timezone.now()
     Issue.objects.filter(pk=issue.pk).update(
         state=target,
         completed_at=now if target_group in DONE_GROUPS else None,
         updated_at=now,
     )
+    _record_activity(issue, old_state_id, target)
     return True
+
+
+def _record_activity(issue, old_state_id, new_state) -> None:
+    """Write the history entry for an automatic state change, marked as automation."""
+    # imported here: the activity module reaches the serializers, which import this module
+    from plane.bgtasks.issue_activities_task import issue_activity
+
+    user = get_current_user()
+    if user is not None and user.is_authenticated:
+        actor_id = user.pk
+    else:
+        actor_id = Project.objects.filter(pk=issue.project_id).values_list("created_by_id", flat=True).first()
+    issue_activity.delay(
+        type="issue.activity.updated",
+        requested_data=json.dumps({"state": str(new_state.id), "automation": True}),
+        actor_id=str(actor_id) if actor_id else None,
+        issue_id=str(issue.pk),
+        project_id=str(issue.project_id),
+        current_instance=json.dumps({"state": str(old_state_id) if old_state_id else None}),
+        subscriber=False,
+        epoch=int(timezone.now().timestamp()),
+        notification=True,
+    )
 
 
 def propagate_from_issue(issue_id) -> None:
