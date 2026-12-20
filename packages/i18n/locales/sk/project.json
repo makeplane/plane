@@ -520,7 +520,19 @@
     "load_high": "Vyťažený",
     "load_over": "Preťažený",
     "allocated": "Pridelené",
-    "utilization": "Využitie"
+    "utilization": "Využitie",
+    "card_at_risk": "{count} v riziku",
+    "card_avg_progress": "priemerný pokrok {percent}%",
+    "card_open_up": "{count} viac otvorených než na začiatku",
+    "card_open_down": "{count} menej otvorených než na začiatku",
+    "card_open_flat": "rovnako ako na začiatku",
+    "card_open_trend": "Otvorená práca za obdobie",
+    "card_last_week": "{count} dokončených minulý týždeň",
+    "card_week_up": "{count} viac než predchádzajúci týždeň",
+    "card_week_down": "{count} menej než predchádzajúci týždeň",
+    "card_week_flat": "rovnako ako predchádzajúci týždeň",
+    "card_delivered_trend": "Dokončenia za týždeň",
+    "card_overdue_share": "{percent}% otvorenej práce"
   },
   "team_dashboard": {
     "days_30": "30 dní",

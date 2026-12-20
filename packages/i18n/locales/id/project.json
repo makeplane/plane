@@ -520,7 +520,19 @@
     "load_high": "Sibuk",
     "load_over": "Melebihi kapasitas",
     "allocated": "Dialokasikan",
-    "utilization": "Pemanfaatan"
+    "utilization": "Pemanfaatan",
+    "card_at_risk": "{count} berisiko",
+    "card_avg_progress": "rata-rata kemajuan {percent}%",
+    "card_open_up": "{count} lebih banyak terbuka dibanding awal",
+    "card_open_down": "{count} lebih sedikit terbuka dibanding awal",
+    "card_open_flat": "sama dengan awal",
+    "card_open_trend": "Pekerjaan terbuka selama periode",
+    "card_last_week": "{count} diselesaikan minggu lalu",
+    "card_week_up": "{count} lebih banyak dari minggu sebelumnya",
+    "card_week_down": "{count} lebih sedikit dari minggu sebelumnya",
+    "card_week_flat": "sama dengan minggu sebelumnya",
+    "card_delivered_trend": "Penyelesaian per minggu",
+    "card_overdue_share": "{percent}% dari pekerjaan terbuka"
   },
   "team_dashboard": {
     "days_30": "30 hari",

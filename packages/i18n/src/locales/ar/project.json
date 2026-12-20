@@ -520,7 +520,19 @@
     "load_high": "مشغول",
     "load_over": "فوق الطاقة",
     "allocated": "المخصص",
-    "utilization": "الاستخدام"
+    "utilization": "الاستخدام",
+    "card_at_risk": "{count} في خطر",
+    "card_avg_progress": "متوسط التقدم {percent}٪",
+    "card_open_up": "{count} عمل مفتوح أكثر من البداية",
+    "card_open_down": "{count} عمل مفتوح أقل من البداية",
+    "card_open_flat": "مساوٍ للبداية",
+    "card_open_trend": "الأعمال المفتوحة خلال الفترة",
+    "card_last_week": "{count} تم تسليمها في الأسبوع الماضي",
+    "card_week_up": "{count} أكثر من الأسبوع السابق",
+    "card_week_down": "{count} أقل من الأسبوع السابق",
+    "card_week_flat": "مساوٍ للأسبوع السابق",
+    "card_delivered_trend": "التسليمات في كل أسبوع",
+    "card_overdue_share": "{percent}٪ من الأعمال المفتوحة"
   },
   "team_dashboard": {
     "days_30": "30 يومًا",

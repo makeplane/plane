@@ -520,7 +520,19 @@
     "load_high": "Yoğun",
     "load_over": "Aşırı yüklü",
     "allocated": "Tahsis edilen",
-    "utilization": "Kullanım"
+    "utilization": "Kullanım",
+    "card_at_risk": "{count} risk altında",
+    "card_avg_progress": "ortalama ilerleme {percent}%",
+    "card_open_up": "başlangıca göre {count} açık iş fazla",
+    "card_open_down": "başlangıca göre {count} açık iş eksik",
+    "card_open_flat": "başlangıçla aynı",
+    "card_open_trend": "Dönemdeki açık işler",
+    "card_last_week": "geçen hafta {count} tamamlandı",
+    "card_week_up": "önceki haftadan {count} fazla",
+    "card_week_down": "önceki haftadan {count} eksik",
+    "card_week_flat": "önceki haftayla aynı",
+    "card_delivered_trend": "Haftalık tamamlamalar",
+    "card_overdue_share": "açık işin %{percent}'i"
   },
   "team_dashboard": {
     "days_30": "30 gün",

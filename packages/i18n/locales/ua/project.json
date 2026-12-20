@@ -520,7 +520,19 @@
     "load_high": "Завантажений",
     "load_over": "Перевантаження",
     "allocated": "Виділено",
-    "utilization": "Завантаження"
+    "utilization": "Завантаження",
+    "card_at_risk": "{count} під ризиком",
+    "card_avg_progress": "середній прогрес {percent}%",
+    "card_open_up": "на {count} більше відкритих, ніж на початку",
+    "card_open_down": "на {count} менше відкритих, ніж на початку",
+    "card_open_flat": "як на початку",
+    "card_open_trend": "Відкрита робота за період",
+    "card_last_week": "{count} виконано минулого тижня",
+    "card_week_up": "на {count} більше, ніж минулого тижня",
+    "card_week_down": "на {count} менше, ніж минулого тижня",
+    "card_week_flat": "як минулого тижня",
+    "card_delivered_trend": "Виконання за тижні",
+    "card_overdue_share": "{percent}% відкритої роботи"
   },
   "team_dashboard": {
     "days_30": "30 днів",

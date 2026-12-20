@@ -520,7 +520,19 @@
     "load_high": "多忙",
     "load_over": "過負荷",
     "allocated": "割り当て",
-    "utilization": "稼働率"
+    "utilization": "稼働率",
+    "card_at_risk": "{count} 件が要注意",
+    "card_avg_progress": "平均進捗 {percent}%",
+    "card_open_up": "開始時より {count} 件多く未完了",
+    "card_open_down": "開始時より {count} 件少なく未完了",
+    "card_open_flat": "開始時と同じ",
+    "card_open_trend": "期間中の未完了作業",
+    "card_last_week": "先週の完了 {count} 件",
+    "card_week_up": "前週より {count} 件多い",
+    "card_week_down": "前週より {count} 件少ない",
+    "card_week_flat": "前週と同じ",
+    "card_delivered_trend": "週ごとの完了数",
+    "card_overdue_share": "未完了作業の {percent}%"
   },
   "team_dashboard": {
     "days_30": "30日間",

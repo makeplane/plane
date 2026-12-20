@@ -347,6 +347,17 @@ describe("CompanyDashboardView", () => {
     expect(screen.getAllByText("company_dashboard.as_of_now")).toHaveLength(3);
   });
 
+  it("shows the summary cards with the project risk, the open trend, this week's deliveries and the overdue share", () => {
+    show();
+
+    // both projects of the fixture have overdue work
+    expect(screen.getByRole("img", { name: "company_dashboard.card_at_risk:2" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "company_dashboard.card_open_trend" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "company_dashboard.card_delivered_trend" })).toBeTruthy();
+    // 5 of 42 open work items are overdue
+    expect(screen.getByText("company_dashboard.card_overdue_share:12")).toBeTruthy();
+  });
+
   it("leaves the cost tab out when the plan has no cost", () => {
     show();
 

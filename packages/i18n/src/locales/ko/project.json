@@ -520,7 +520,19 @@
     "load_high": "바쁨",
     "load_over": "과부하",
     "allocated": "배정",
-    "utilization": "가동률"
+    "utilization": "가동률",
+    "card_at_risk": "위험 {count}개",
+    "card_avg_progress": "평균 진행률 {percent}%",
+    "card_open_up": "시작보다 열린 작업 {count}개 많음",
+    "card_open_down": "시작보다 열린 작업 {count}개 적음",
+    "card_open_flat": "시작과 같음",
+    "card_open_trend": "기간 동안의 열린 작업",
+    "card_last_week": "지난주 완료 {count}개",
+    "card_week_up": "지난주보다 {count}개 많음",
+    "card_week_down": "지난주보다 {count}개 적음",
+    "card_week_flat": "지난주와 같음",
+    "card_delivered_trend": "주별 완료 수",
+    "card_overdue_share": "열린 작업의 {percent}%"
   },
   "team_dashboard": {
     "days_30": "30일",

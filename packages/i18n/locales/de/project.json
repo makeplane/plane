@@ -520,7 +520,19 @@
     "load_high": "Ausgelastet",
     "load_over": "Überlastet",
     "allocated": "Zugeteilt",
-    "utilization": "Auslastung"
+    "utilization": "Auslastung",
+    "card_at_risk": "{count} gefährdet",
+    "card_avg_progress": "Durchschnittlicher Fortschritt {percent}%",
+    "card_open_up": "{count} mehr offen als zu Beginn",
+    "card_open_down": "{count} weniger offen als zu Beginn",
+    "card_open_flat": "wie zu Beginn",
+    "card_open_trend": "Offene Arbeit im Zeitraum",
+    "card_last_week": "{count} in der letzten Woche erledigt",
+    "card_week_up": "{count} mehr als in der Vorwoche",
+    "card_week_down": "{count} weniger als in der Vorwoche",
+    "card_week_flat": "wie in der Vorwoche",
+    "card_delivered_trend": "Erledigungen pro Woche",
+    "card_overdue_share": "{percent}% der offenen Arbeit"
   },
   "team_dashboard": {
     "days_30": "30 Tage",

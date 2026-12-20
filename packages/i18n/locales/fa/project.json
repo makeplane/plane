@@ -520,7 +520,19 @@
     "load_high": "شلوغ",
     "load_over": "بیش از ظرفیت",
     "allocated": "تخصیص",
-    "utilization": "بهره‌وری"
+    "utilization": "بهره‌وری",
+    "card_at_risk": "{count} در معرض عقب‌افتادگی",
+    "card_avg_progress": "میانگین پیشرفت {percent}٪",
+    "card_open_up": "{count} کار باز بیشتر از ابتدای دوره",
+    "card_open_down": "{count} کار باز کمتر از ابتدای دوره",
+    "card_open_flat": "برابر ابتدای دوره",
+    "card_open_trend": "کارهای باز در طول دوره",
+    "card_last_week": "{count} تحویل در هفته گذشته",
+    "card_week_up": "{count} تحویل بیشتر از هفته قبل",
+    "card_week_down": "{count} تحویل کمتر از هفته قبل",
+    "card_week_flat": "برابر هفته قبل",
+    "card_delivered_trend": "تحویل‌ها در هر هفته",
+    "card_overdue_share": "{percent}٪ از کارهای باز"
   },
   "team_dashboard": {
     "days_30": "۳۰ روز",

@@ -520,7 +520,19 @@
     "load_high": "Obciążony",
     "load_over": "Przeciążony",
     "allocated": "Przydzielono",
-    "utilization": "Wykorzystanie"
+    "utilization": "Wykorzystanie",
+    "card_at_risk": "{count} zagrożonych",
+    "card_avg_progress": "średni postęp {percent}%",
+    "card_open_up": "{count} więcej otwartych niż na początku",
+    "card_open_down": "{count} mniej otwartych niż na początku",
+    "card_open_flat": "tak samo jak na początku",
+    "card_open_trend": "Otwarta praca w okresie",
+    "card_last_week": "{count} dostarczonych w zeszłym tygodniu",
+    "card_week_up": "{count} więcej niż tydzień wcześniej",
+    "card_week_down": "{count} mniej niż tydzień wcześniej",
+    "card_week_flat": "tak samo jak tydzień wcześniej",
+    "card_delivered_trend": "Dostawy na tydzień",
+    "card_overdue_share": "{percent}% otwartej pracy"
   },
   "team_dashboard": {
     "days_30": "30 dni",

@@ -520,7 +520,19 @@
     "load_high": "忙碌",
     "load_over": "超載",
     "allocated": "已分配",
-    "utilization": "使用率"
+    "utilization": "使用率",
+    "card_at_risk": "{count} 個有風險",
+    "card_avg_progress": "平均進度 {percent}%",
+    "card_open_up": "比期初多 {count} 個未完成",
+    "card_open_down": "比期初少 {count} 個未完成",
+    "card_open_flat": "與期初持平",
+    "card_open_trend": "期間內未完成的工作",
+    "card_last_week": "上週完成 {count} 個",
+    "card_week_up": "比前一週多 {count} 個",
+    "card_week_down": "比前一週少 {count} 個",
+    "card_week_flat": "與前一週持平",
+    "card_delivered_trend": "每週完成數",
+    "card_overdue_share": "佔未完成工作的 {percent}%"
   },
   "team_dashboard": {
     "days_30": "30 天",

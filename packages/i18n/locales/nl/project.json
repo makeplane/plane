@@ -520,7 +520,19 @@
     "load_high": "Druk",
     "load_over": "Overbelast",
     "allocated": "Toegewezen",
-    "utilization": "Benutting"
+    "utilization": "Benutting",
+    "card_at_risk": "{count} in gevaar",
+    "card_avg_progress": "gemiddelde voortgang {percent}%",
+    "card_open_up": "{count} meer open dan aan het begin",
+    "card_open_down": "{count} minder open dan aan het begin",
+    "card_open_flat": "gelijk aan het begin",
+    "card_open_trend": "Open werk in de periode",
+    "card_last_week": "{count} afgerond vorige week",
+    "card_week_up": "{count} meer dan de week ervoor",
+    "card_week_down": "{count} minder dan de week ervoor",
+    "card_week_flat": "gelijk aan de week ervoor",
+    "card_delivered_trend": "Afgeronde items per week",
+    "card_overdue_share": "{percent}% van het open werk"
   },
   "team_dashboard": {
     "days_30": "30 dagen",

@@ -520,7 +520,19 @@
     "load_high": "Загружен",
     "load_over": "Перегрузка",
     "allocated": "Выделено",
-    "utilization": "Загрузка"
+    "utilization": "Загрузка",
+    "card_at_risk": "{count} в зоне риска",
+    "card_avg_progress": "средний прогресс {percent}%",
+    "card_open_up": "открыто на {count} больше, чем в начале",
+    "card_open_down": "открыто на {count} меньше, чем в начале",
+    "card_open_flat": "как в начале",
+    "card_open_trend": "Открытая работа за период",
+    "card_last_week": "{count} выполнено на прошлой неделе",
+    "card_week_up": "на {count} больше, чем на прошлой неделе",
+    "card_week_down": "на {count} меньше, чем на прошлой неделе",
+    "card_week_flat": "как на прошлой неделе",
+    "card_delivered_trend": "Выполнено по неделям",
+    "card_overdue_share": "{percent}% открытой работы"
   },
   "team_dashboard": {
     "days_30": "30 дней",

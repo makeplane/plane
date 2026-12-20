@@ -520,7 +520,19 @@
     "load_high": "Натоварен",
     "load_over": "Над капацитета",
     "allocated": "Разпределено",
-    "utilization": "Използване"
+    "utilization": "Използване",
+    "card_at_risk": "{count} в риск",
+    "card_avg_progress": "среден напредък {percent}%",
+    "card_open_up": "{count} повече отворени от началото",
+    "card_open_down": "{count} по-малко отворени от началото",
+    "card_open_flat": "както в началото",
+    "card_open_trend": "Отворена работа през периода",
+    "card_last_week": "{count} предадени миналата седмица",
+    "card_week_up": "{count} повече от предишната седмица",
+    "card_week_down": "{count} по-малко от предишната седмица",
+    "card_week_flat": "както предишната седмица",
+    "card_delivered_trend": "Предадено по седмици",
+    "card_overdue_share": "{percent}% от отворената работа"
   },
   "team_dashboard": {
     "days_30": "30 дни",

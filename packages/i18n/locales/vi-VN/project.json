@@ -520,7 +520,19 @@
     "load_high": "Bận",
     "load_over": "Quá tải",
     "allocated": "Đã phân bổ",
-    "utilization": "Mức sử dụng"
+    "utilization": "Mức sử dụng",
+    "card_at_risk": "{count} có rủi ro",
+    "card_avg_progress": "tiến độ trung bình {percent}%",
+    "card_open_up": "nhiều hơn {count} mục mở so với lúc đầu",
+    "card_open_down": "ít hơn {count} mục mở so với lúc đầu",
+    "card_open_flat": "bằng lúc đầu",
+    "card_open_trend": "Công việc đang mở trong kỳ",
+    "card_last_week": "tuần trước hoàn thành {count}",
+    "card_week_up": "nhiều hơn tuần trước {count}",
+    "card_week_down": "ít hơn tuần trước {count}",
+    "card_week_flat": "bằng tuần trước",
+    "card_delivered_trend": "Hoàn thành theo tuần",
+    "card_overdue_share": "{percent}% công việc đang mở"
   },
   "team_dashboard": {
     "days_30": "30 ngày",

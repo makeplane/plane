@@ -520,7 +520,19 @@
     "load_high": "დატვირთული",
     "load_over": "გადატვირთული",
     "allocated": "გამოყოფილი",
-    "utilization": "გამოყენება"
+    "utilization": "გამოყენება",
+    "card_at_risk": "{count} რისკში",
+    "card_avg_progress": "საშუალო პროგრესი {percent}%",
+    "card_open_up": "{count} მეტი ღია, ვიდრე დასაწყისში",
+    "card_open_down": "{count} ნაკლები ღია, ვიდრე დასაწყისში",
+    "card_open_flat": "დასაწყისის ტოლი",
+    "card_open_trend": "ღია სამუშაო პერიოდში",
+    "card_last_week": "წინა კვირაში დასრულდა: {count}",
+    "card_week_up": "{count}-ით მეტი, ვიდრე წინა კვირაში",
+    "card_week_down": "{count}-ით ნაკლები, ვიდრე წინა კვირაში",
+    "card_week_flat": "წინა კვირის ტოლი",
+    "card_delivered_trend": "დასრულებები კვირის მიხედვით",
+    "card_overdue_share": "ღია სამუშაოს {percent}%"
   },
   "team_dashboard": {
     "days_30": "30 დღე",

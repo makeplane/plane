@@ -520,7 +520,19 @@
     "load_high": "Ocupat",
     "load_over": "Supraîncărcat",
     "allocated": "Alocat",
-    "utilization": "Utilizare"
+    "utilization": "Utilizare",
+    "card_at_risk": "{count} în risc",
+    "card_avg_progress": "progres mediu {percent}%",
+    "card_open_up": "{count} mai multe deschise decât la început",
+    "card_open_down": "{count} mai puține deschise decât la început",
+    "card_open_flat": "egal cu începutul",
+    "card_open_trend": "Lucru deschis în perioadă",
+    "card_last_week": "{count} livrate săptămâna trecută",
+    "card_week_up": "{count} mai mult decât săptămâna precedentă",
+    "card_week_down": "{count} mai puțin decât săptămâna precedentă",
+    "card_week_flat": "egal cu săptămâna precedentă",
+    "card_delivered_trend": "Livrări pe săptămână",
+    "card_overdue_share": "{percent}% din lucrul deschis"
   },
   "team_dashboard": {
     "days_30": "30 de zile",
