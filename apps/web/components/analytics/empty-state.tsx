@@ -21,7 +21,7 @@ type Props = {
 function AnalyticsEmptyState({ title, description, assetPath, className }: Props) {
   // theme hook
   const { resolvedTheme } = useTheme();
-  const backgroundReolvedPath = resolvedTheme === "light" ? lightBackgroundAsset : darkBackgroundAsset;
+  const backgroundResolvedPath = resolvedTheme === "light" ? lightBackgroundAsset : darkBackgroundAsset;
 
   return (
     <div
@@ -35,13 +35,13 @@ function AnalyticsEmptyState({ title, description, assetPath, className }: Props
           <div className="relative flex max-h-[200px] max-w-[200px] items-center justify-center">
             <img src={assetPath} alt={title} className="z-10 h-2/3 w-2/3 object-contain" />
             <div className="absolute inset-0">
-              <img src={backgroundReolvedPath} alt={title} className="h-full w-full object-contain" />
+              <img src={backgroundResolvedPath} alt={title} className="h-full w-full object-contain" />
             </div>
           </div>
         )}
         <div className="flex flex-shrink flex-col items-center gap-1.5 text-center">
-          <h3 className={cn("text-18 font-semibold")}>{title}</h3>
-          {description && <p className="max-w-[350px] text-13 text-tertiary">{description}</p>}
+          <h3 className={cn("text-h5-semibold")}>{title}</h3>
+          {description && <p className="max-w-[350px] text-body-xs-regular text-tertiary">{description}</p>}
         </div>
       </div>
     </div>

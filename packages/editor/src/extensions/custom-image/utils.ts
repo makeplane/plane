@@ -68,3 +68,6 @@ export const isImageDuplicationComplete = (status: ECustomImageStatus) =>
 
 export const hasImageDuplicationFailed = (status: ECustomImageStatus) =>
   status === ECustomImageStatus.DUPLICATION_FAILED;
+
+// the image src is stored content and can point at any site: keep that page from reaching this tab via window.opener
+export const openImageInNewTab = (url: string) => window.open(url, "_blank", "noopener,noreferrer");

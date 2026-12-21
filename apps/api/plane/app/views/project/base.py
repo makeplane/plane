@@ -276,7 +276,17 @@ class ProjectViewSet(BaseViewSet):
                 ProjectMember.objects.create(
                     project_id=serializer.data["id"],
                     member_id=serializer.data["project_lead"],
-                    role=ROLE.ADMIN.value,
+                    # A workspace guest can only be a project guest, as when added as a member.
+                    role=(
+                        ROLE.GUEST.value
+                        if WorkspaceMember.objects.filter(
+                            workspace=workspace,
+                            member_id=serializer.data["project_lead"],
+                            role=ROLE.GUEST.value,
+                            is_active=True,
+                        ).exists()
+                        else ROLE.ADMIN.value
+                    ),
                 )
 
             State.objects.bulk_create(
@@ -560,6 +570,9 @@ class DeployBoardViewSet(BaseViewSet):
         serializer = DeployBoardSerializer(project_deploy_board)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    # Publishing makes the project's work items public, so publish, update and
+    # unpublish are project-admin actions; reads stay with ProjectMemberPermission.
+    @allow_permission([ROLE.ADMIN])
     def create(self, request, slug, project_id):
         comments = request.data.get("is_comments_enabled", False)
         reactions = request.data.get("is_reactions_enabled", False)
@@ -599,3 +612,11 @@ class DeployBoardViewSet(BaseViewSet):
 
         serializer = DeployBoardSerializer(project_deploy_board)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN])
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(request, *args, **kwargs)
+
+    @allow_permission([ROLE.ADMIN])
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)

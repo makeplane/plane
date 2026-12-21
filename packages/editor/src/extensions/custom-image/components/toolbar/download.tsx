@@ -6,7 +6,11 @@
 
 import { DownloadOutline } from "@makeplane/propel/icons";
 // plane imports
+import { Icon } from "@makeplane/propel/components/icon";
+import { ToolbarButton } from "@makeplane/propel/elements/toolbar";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
+// local imports
+import { openImageInNewTab } from "../../utils";
 
 type Props = {
   src: string;
@@ -17,14 +21,15 @@ export function ImageDownloadAction(props: Props) {
 
   return (
     <Tooltip label="Download">
-      <button
+      <ToolbarButton
         type="button"
-        onClick={() => window.open(src, "_blank")}
-        className="grid h-full flex-shrink-0 place-items-center text-white/60 transition-colors hover:text-white"
+        size="sm"
+        labeled={false}
+        onClick={() => openImageInNewTab(src)}
         aria-label="Download image"
       >
-        <DownloadOutline className="size-3" />
-      </button>
+        <Icon icon={DownloadOutline} />
+      </ToolbarButton>
     </Tooltip>
   );
 }

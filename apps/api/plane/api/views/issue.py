@@ -65,6 +65,8 @@ from plane.app.permissions import (
     ProjectEntityPermission,
     ProjectLitePermission,
     ProjectMemberPermission,
+    is_restricted_guest,
+    visible_issue_q,
 )
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
@@ -91,6 +93,7 @@ from plane.utils.order_queryset import (
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from .base import BaseAPIView
 from plane.utils.host import base_host
+from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.bgtasks.webhook_task import model_activity
@@ -165,10 +168,8 @@ from plane.utils.openapi import (
 from plane.bgtasks.work_item_link_task import crawl_work_item_link_title
 
 
-def user_has_issue_permission(user_id, project_id, issue=None, allowed_roles=None, allow_creator=True):
-    if allow_creator and issue is not None and user_id == issue.created_by_id:
-        return True
-
+def user_has_issue_permission(user_id, project_id, allowed_roles=None):
+    # No creator shortcut: a work item's creator loses access once removed from the project.
     qs = ProjectMember.objects.filter(
         project_id=project_id,
         member_id=user_id,
@@ -198,20 +199,6 @@ def is_project_or_workspace_admin(user_id, project_id, slug):
     )
 
 
-def is_restricted_guest(user_id, project_id, slug):
-    """A "restricted guest" holds the GUEST role on a project that has not
-    enabled `guest_view_all_features`, and may only see work items they
-    created (mirrors `IssueViewSet.list`/`.retrieve` in app/views/issue)."""
-    return ProjectMember.objects.filter(
-        workspace__slug=slug,
-        project_id=project_id,
-        member_id=user_id,
-        is_active=True,
-        role=ROLE.GUEST.value,
-        project__guest_view_all_features=False,
-    ).exists()
-
-
 def guest_cannot_view_issue(user_id, issue, slug):
     """True when `issue` exists but a restricted guest did not create it.
     Callers deny the whole request with 404, the same response as a missing
@@ -219,30 +206,12 @@ def guest_cannot_view_issue(user_id, issue, slug):
     return issue is not None and issue.created_by_id != user_id and is_restricted_guest(user_id, issue.project_id, slug)
 
 
-def visible_issue_q(user):
-    """Issue filter for work items `user` may view, across projects: every
-    issue in a project where they are an active member above GUEST or a GUEST
-    with `guest_view_all_features`, otherwise only the issues they created."""
-    return (
-        Q(
-            project__project_projectmember__member=user,
-            project__project_projectmember__is_active=True,
-            project__project_projectmember__role__gt=ROLE.GUEST.value,
-        )
-        | Q(
-            project__project_projectmember__member=user,
-            project__project_projectmember__is_active=True,
-            project__project_projectmember__role=ROLE.GUEST.value,
-            project__guest_view_all_features=True,
-        )
-        | Q(
-            project__project_projectmember__member=user,
-            project__project_projectmember__is_active=True,
-            project__project_projectmember__role=ROLE.GUEST.value,
-            project__guest_view_all_features=False,
-            created_by=user,
-        )
-    )
+def with_saved_comment_html(data, comment):
+    """The request data with comment_html replaced by the sanitized value that was saved."""
+    data = data.copy()
+    if "comment_html" in data:
+        data["comment_html"] = comment.comment_html
+    return data
 
 
 class WorkspaceIssueAPIEndpoint(BaseAPIView):
@@ -323,7 +292,7 @@ class WorkspaceIssueAPIEndpoint(BaseAPIView):
             if guest_cannot_view_issue(request.user.id, issue, slug):
                 raise Issue.DoesNotExist()
             return Response(
-                IssueSerializer(issue, fields=self.fields, expand=self.expand).data,
+                IssueSerializer(issue, fields=self.fields, expand=self.expand, context={"request": self.request}).data,
                 status=status.HTTP_200_OK,
             )
 
@@ -416,7 +385,7 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
             if guest_cannot_view_issue(request.user.id, issue, slug):
                 raise Issue.DoesNotExist()
             return Response(
-                IssueSerializer(issue, fields=self.fields, expand=self.expand).data,
+                IssueSerializer(issue, fields=self.fields, expand=self.expand, context={"request": self.request}).data,
                 status=status.HTTP_200_OK,
             )
 
@@ -509,7 +478,9 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
             request=request,
             queryset=(issue_queryset),
             total_count_queryset=total_issue_queryset,
-            on_results=lambda issues: IssueSerializer(issues, many=True, fields=self.fields, expand=self.expand).data,
+            on_results=lambda issues: IssueSerializer(
+                issues, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
         )
 
     @work_item_docs(
@@ -668,7 +639,7 @@ class IssueDetailAPIEndpoint(BaseAPIView):
         if guest_cannot_view_issue(request.user.id, issue, slug):
             raise Issue.DoesNotExist()
         return Response(
-            IssueSerializer(issue, fields=self.fields, expand=self.expand).data,
+            IssueSerializer(issue, fields=self.fields, expand=self.expand, context={"request": self.request}).data,
             status=status.HTTP_200_OK,
         )
 
@@ -843,7 +814,8 @@ class IssueDetailAPIEndpoint(BaseAPIView):
         Partially update an existing work item with the provided fields.
         Supports external ID validation to prevent conflicts.
         """
-        issue = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
+        # Triage items are reviewed through the intake endpoints, not this PATCH
+        issue = Issue.objects.exclude(state__group="triage").get(workspace__slug=slug, project_id=project_id, pk=pk)
         project = Project.objects.get(pk=project_id)
         current_instance = json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder)
         serializer = IssueSerializer(
@@ -932,6 +904,11 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         current_instance = json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder)
+        # A creator who is not a project admin only deletes their own sub-work items with it
+        if not ProjectMember.objects.filter(
+            workspace__slug=slug, member=request.user, role=20, project_id=project_id, is_active=True
+        ).exists():
+            detach_sub_issues_not_created_by(issue.id, request.user.id)
         issue.delete()
         issue_activity.delay(
             type="issue.activity.deleted",
@@ -1073,7 +1050,9 @@ class LabelListCreateAPIEndpoint(BaseAPIView):
         return self.paginate(
             request=request,
             queryset=(self.get_queryset()),
-            on_results=lambda labels: LabelSerializer(labels, many=True, fields=self.fields, expand=self.expand).data,
+            on_results=lambda labels: LabelSerializer(
+                labels, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
         )
 
 
@@ -1247,7 +1226,9 @@ class IssueLinkListCreateAPIEndpoint(BaseAPIView):
             request=request,
             queryset=(self.get_queryset()),
             on_results=lambda issue_links: (
-                IssueLinkSerializer(issue_links, many=True, fields=self.fields, expand=self.expand).data
+                IssueLinkSerializer(
+                    issue_links, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+                ).data
             ),
         )
 
@@ -1277,7 +1258,8 @@ class IssueLinkListCreateAPIEndpoint(BaseAPIView):
         Add a new external link to a work item with URL, title, and metadata.
         Automatically tracks link creation activity.
         """
-        Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=issue_id)
+        # No new links in an archived project: the same 404 as the work item read
+        Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=issue_id, project__archived_at__isnull=True)
         serializer = IssueLinkCreateSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(project_id=project_id, issue_id=issue_id)
@@ -1356,16 +1338,26 @@ class IssueLinkDetailAPIEndpoint(BaseAPIView):
         """
         if pk is None:
             issue_links = self.get_queryset()
-            serializer = IssueLinkSerializer(issue_links, fields=self.fields, expand=self.expand)
+            serializer = IssueLinkSerializer(
+                issue_links, fields=self.fields, expand=self.expand, context={"request": self.request}
+            )
             return self.paginate(
                 request=request,
                 queryset=(self.get_queryset()),
                 on_results=lambda issue_links: (
-                    IssueLinkSerializer(issue_links, many=True, fields=self.fields, expand=self.expand).data
+                    IssueLinkSerializer(
+                        issue_links,
+                        many=True,
+                        fields=self.fields,
+                        expand=self.expand,
+                        context={"request": self.request},
+                    ).data
                 ),
             )
         issue_link = self.get_queryset().get(pk=pk)
-        serializer = IssueLinkSerializer(issue_link, fields=self.fields, expand=self.expand)
+        serializer = IssueLinkSerializer(
+            issue_link, fields=self.fields, expand=self.expand, context={"request": self.request}
+        )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @issue_link_docs(
@@ -1395,7 +1387,10 @@ class IssueLinkDetailAPIEndpoint(BaseAPIView):
         Modify the URL, title, or metadata of an existing issue link.
         Tracks all changes in issue activity logs.
         """
-        issue_link = IssueLink.objects.get(workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk)
+        # Links in an archived project are not updated: the same 404 as the link read
+        issue_link = IssueLink.objects.get(
+            workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk, project__archived_at__isnull=True
+        )
         requested_data = json.dumps(request.data, cls=DjangoJSONEncoder)
         current_instance = json.dumps(IssueLinkSerializer(issue_link).data, cls=DjangoJSONEncoder)
         previous_url = issue_link.url
@@ -1523,7 +1518,9 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
             request=request,
             queryset=(self.get_queryset()),
             on_results=lambda issue_comments: (
-                IssueCommentSerializer(issue_comments, many=True, fields=self.fields, expand=self.expand).data
+                IssueCommentSerializer(
+                    issue_comments, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+                ).data
             ),
         )
 
@@ -1587,6 +1584,7 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
         if serializer.is_valid():
             serializer.save(project_id=project_id, issue_id=issue_id, actor=request.user)
             issue_comment = IssueComment.objects.get(pk=serializer.instance.id)
+            saved_data = with_saved_comment_html(request.data, issue_comment)
 
             issue_activity.delay(
                 type="comment.activity.created",
@@ -1602,7 +1600,7 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
             model_activity.delay(
                 model_name="issue_comment",
                 model_id=str(serializer.instance.id),
-                requested_data=request.data,
+                requested_data=saved_data,
                 current_instance=None,
                 actor_id=request.user.id,
                 slug=slug,
@@ -1679,7 +1677,9 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
         Retrieve details of a specific comment.
         """
         issue_comment = self.get_queryset().get(pk=pk)
-        serializer = IssueCommentSerializer(issue_comment, fields=self.fields, expand=self.expand)
+        serializer = IssueCommentSerializer(
+            issue_comment, fields=self.fields, expand=self.expand, context={"request": self.request}
+        )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @issue_comment_docs(
@@ -1725,7 +1725,6 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
                 {"error": "You are not allowed to edit this comment"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        requested_data = json.dumps(self.request.data, cls=DjangoJSONEncoder)
         current_instance = json.dumps(IssueCommentSerializer(issue_comment).data, cls=DjangoJSONEncoder)
 
         # Validation check if the issue already exists
@@ -1750,9 +1749,10 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
         serializer = IssueCommentCreateSerializer(issue_comment, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
+            saved_data = with_saved_comment_html(request.data, serializer.instance)
             issue_activity.delay(
                 type="comment.activity.updated",
-                requested_data=requested_data,
+                requested_data=json.dumps(saved_data, cls=DjangoJSONEncoder),
                 actor_id=str(request.user.id),
                 issue_id=str(issue_id),
                 project_id=str(project_id),
@@ -1763,7 +1763,7 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
             model_activity.delay(
                 model_name="issue_comment",
                 model_id=str(pk),
-                requested_data=request.data,
+                requested_data=saved_data,
                 current_instance=current_instance,
                 actor_id=request.user.id,
                 slug=slug,
@@ -1875,7 +1875,9 @@ class IssueActivityListAPIEndpoint(BaseAPIView):
             request=request,
             queryset=(issue_activities),
             on_results=lambda issue_activity: (
-                IssueActivitySerializer(issue_activity, many=True, fields=self.fields, expand=self.expand).data
+                IssueActivitySerializer(
+                    issue_activity, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+                ).data
             ),
         )
 
@@ -1940,7 +1942,9 @@ class IssueActivityDetailAPIEndpoint(BaseAPIView):
             return Response({"message": "Activity not found.", "code": "NOT_FOUND"}, status=status.HTTP_404_NOT_FOUND)
 
         return Response(
-            IssueActivitySerializer(issue_activity, fields=self.fields, expand=self.expand).data,
+            IssueActivitySerializer(
+                issue_activity, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
             status=status.HTTP_200_OK,
         )
 
@@ -2029,13 +2033,11 @@ class IssueAttachmentListCreateAPIEndpoint(BaseAPIView):
         Validates file type and size before creating the attachment record.
         """
         issue = Issue.objects.get(pk=issue_id, workspace__slug=slug, project_id=project_id)
-        # if the user is creator or admin,member then allow the upload
+        # uploading requires active project membership, even for the work item's creator
         if not user_has_issue_permission(
             request.user.id,
             project_id=project_id,
-            issue=issue,
             allowed_roles=[ROLE.ADMIN.value, ROLE.MEMBER.value, ROLE.GUEST.value],
-            allow_creator=True,
         ):
             return Response(
                 {"error": "You are not allowed to upload this attachment"},
@@ -2157,7 +2159,7 @@ class IssueAttachmentListCreateAPIEndpoint(BaseAPIView):
         List all attachments for an issue.
         """
         # Reading attachments requires active project membership
-        if not user_has_issue_permission(request.user.id, project_id=project_id, allow_creator=False):
+        if not user_has_issue_permission(request.user.id, project_id=project_id):
             return Response(
                 {"error": "You are not allowed to view these attachments"},
                 status=status.HTTP_403_FORBIDDEN,
@@ -2293,13 +2295,7 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
         Retrieve details of a specific attachment.
         """
         # if the user is part of the project then allow the download
-        if not user_has_issue_permission(
-            request.user.id,
-            project_id=project_id,
-            issue=None,
-            allowed_roles=None,
-            allow_creator=False,
-        ):
+        if not user_has_issue_permission(request.user.id, project_id=project_id):
             return Response(
                 {"error": "You are not allowed to download this attachment"},
                 status=status.HTTP_403_FORBIDDEN,
@@ -2367,13 +2363,11 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
         """
 
         issue = Issue.objects.get(pk=issue_id, workspace__slug=slug, project_id=project_id)
-        # if the user is creator or admin then allow the upload
+        # confirming an upload requires active project membership, even for the work item's creator
         if not user_has_issue_permission(
             request.user.id,
             project_id=project_id,
-            issue=issue,
             allowed_roles=[ROLE.ADMIN.value, ROLE.MEMBER.value, ROLE.GUEST.value],
-            allow_creator=True,
         ):
             return Response(
                 {"error": "You are not allowed to upload this attachment"},
@@ -2732,13 +2726,14 @@ class IssueRelationListCreateAPIEndpoint(BaseAPIView):
         actual_relation = get_actual_relation(relation_type)
         is_reverse = relation_type in ["blocking", "start_after", "finish_after"]
 
-        # Scope to workspace to prevent cross-tenant IDOR
-        # Relations can cross projects so only workspace scope is enforced
+        # Relations can cross projects: keep the workspace's work items the caller may view and drop the rest.
         issues = list(
             Issue.issue_objects.filter(
                 workspace__slug=slug,
                 pk__in=issues,
-            ).values_list("id", flat=True)
+            )
+            .filter(pk__in=Issue.objects.filter(visible_issue_q(request.user)).values("id"))
+            .values_list("id", flat=True)
         )
 
         IssueRelation.objects.bulk_create(

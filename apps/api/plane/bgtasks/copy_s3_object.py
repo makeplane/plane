@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 
 # Django imports
 from django.conf import settings
+from django.db.models import Q
 
 # Module imports
 from plane.db.models import FileAsset, Page, Issue
@@ -70,7 +71,7 @@ def sync_with_external_service(entity_name, description_html):
     try:
         data = {
             "description_html": description_html,
-            "variant": "rich" if entity_name == "PAGE" else "document",
+            "variant": "document" if entity_name == "PAGE" else "rich",
         }
 
         live_url = settings.LIVE_URL
@@ -79,7 +80,12 @@ def sync_with_external_service(entity_name, description_html):
 
         url = normalize_url_path(f"{live_url}/convert-document/")
 
-        response = requests.post(url, json=data, headers=None)
+        response = requests.post(
+            url,
+            json=data,
+            headers={"live-server-secret-key": settings.LIVE_SERVER_SECRET_KEY},
+            timeout=30,
+        )
         if response.status_code == 200:
             return response.json()
     except requests.RequestException as e:
@@ -91,7 +97,10 @@ def copy_assets(entity, entity_identifier, project_id, asset_ids, user_id):
     duplicated_assets = []
     workspace = entity.workspace
     storage = S3Storage()
-    original_assets = FileAsset.objects.filter(workspace=workspace, project_id=project_id, id__in=asset_ids)
+    # A private page's files are copied only for its owner, as on the page routes; skipped ones keep their src
+    original_assets = FileAsset.objects.filter(workspace=workspace, project_id=project_id, id__in=asset_ids).filter(
+        Q(page__isnull=True) | Q(page__access=Page.PUBLIC_ACCESS) | Q(page__owned_by_id=user_id)
+    )
 
     for original_asset in original_assets:
         destination_key = f"{workspace.id}/{uuid.uuid4().hex}-{original_asset.attributes.get('name')}"

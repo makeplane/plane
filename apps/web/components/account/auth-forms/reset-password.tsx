@@ -11,7 +11,7 @@ import { useSearchParams } from "next/navigation";
 import { HideOutline, ShowOutline } from "@makeplane/propel/icons";
 // ui
 import { Banner } from "@makeplane/propel/components/banner";
-import { Input, InputGroup } from "@makeplane/propel/components/input";
+import { InputField } from "@makeplane/propel/components/input-field";
 import { API_BASE_URL, E_PASSWORD_STRENGTH } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
@@ -19,8 +19,8 @@ import { PasswordStrengthIndicator } from "@plane/blocks/auth";
 // components
 import { getPasswordStrength } from "@plane/utils";
 // helpers
-import type { EAuthenticationErrorCodes, TAuthErrorInfo } from "@/helpers/authentication.helper";
-import { EErrorAlertType, authErrorHandler } from "@/helpers/authentication.helper";
+import type { TAuthErrorInfo } from "@/helpers/authentication.helper";
+import { EAuthenticationErrorCodes, EErrorAlertType, authErrorHandler } from "@/helpers/authentication.helper";
 // services
 import { AuthService } from "@/services/auth.service";
 // local imports
@@ -41,6 +41,9 @@ const defaultValues: TResetPasswordFormValues = {
 // services
 const authService = new AuthService();
 
+// uidb64 and token go into the form action beside a CSRF token, so only accept the URL-safe characters the API emits
+const RESET_LINK_PARAM_REGEX = /^[A-Za-z0-9_-]+$/;
+
 export const ResetPasswordForm = observer(function ResetPasswordForm() {
   // search params
   const searchParams = useSearchParams();
@@ -48,6 +51,7 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
   const token = searchParams.get("token");
   const email = searchParams.get("email");
   const error_code = searchParams.get("error_code");
+  const isValidResetLink = RESET_LINK_PARAM_REGEX.test(uidb64 ?? "") && RESET_LINK_PARAM_REGEX.test(token ?? "");
   // states
   const [showPassword, setShowPassword] = useState({
     password: false,
@@ -71,28 +75,27 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
     setResetFormData((prev) => ({ ...prev, [key]: value }));
 
   useEffect(() => {
-    if (csrfToken === undefined)
+    if (isValidResetLink && csrfToken === undefined)
       authService.requestCSRFToken().then((data) => data?.csrf_token && setCsrfToken(data.csrf_token));
-  }, [csrfToken]);
+  }, [csrfToken, isValidResetLink]);
 
   const isButtonDisabled = useMemo(
     () =>
-      !!resetFormData.password &&
-      getPasswordStrength(resetFormData.password) === E_PASSWORD_STRENGTH.STRENGTH_VALID &&
-      resetFormData.password === resetFormData.confirm_password
-        ? false
-        : true,
+      !(
+        !!resetFormData.password &&
+        getPasswordStrength(resetFormData.password) === E_PASSWORD_STRENGTH.STRENGTH_VALID &&
+        resetFormData.password === resetFormData.confirm_password
+      ),
     [resetFormData]
   );
 
   useEffect(() => {
-    if (error_code) {
-      const errorhandler = authErrorHandler(error_code?.toString() as EAuthenticationErrorCodes);
-      if (errorhandler) {
-        setErrorInfo(errorhandler);
-      }
-    }
-  }, [error_code]);
+    // an unknown or empty error_code must not hide the invalid-link error
+    const errorhandler =
+      (error_code ? authErrorHandler(error_code as EAuthenticationErrorCodes) : undefined) ??
+      (isValidResetLink ? undefined : authErrorHandler(EAuthenticationErrorCodes.INVALID_PASSWORD_TOKEN));
+    if (errorhandler) setErrorInfo(errorhandler);
+  }, [error_code, isValidResetLink]);
 
   const password = resetFormData?.password ?? "";
   const confirmPassword = resetFormData?.confirm_password ?? "";
@@ -105,46 +108,41 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
       {errorInfo && errorInfo?.type === EErrorAlertType.BANNER_ALERT && (
         <Banner
           placement="inline"
-          variant="accent"
+          variant="info"
           role="alert"
           description={errorInfo.message}
           dismissLabel={t("close")}
           onDismiss={() => setErrorInfo(undefined)}
         />
       )}
-      <form
-        className="space-y-4"
-        method="POST"
-        action={`${API_BASE_URL}/auth/reset-password/${uidb64?.toString()}/${token?.toString()}/`}
-      >
-        <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
-        <div className="space-y-1">
-          <label className="text-13 font-medium text-tertiary" htmlFor="email">
-            {t("auth.common.email.label")}
-          </label>
-          <InputGroup size="2xl">
-            <Input
-              size="2xl"
-              id="email"
-              name="email"
-              type="email"
-              value={resetFormData.email}
-              placeholder={t("auth.common.email.placeholder")}
-              autoComplete="off"
-              disabled
-            />
-          </InputGroup>
-        </div>
-        <div className="space-y-1">
-          <label className="text-13 font-medium text-tertiary" htmlFor="password">
-            {t("auth.common.password.label")}
-          </label>
-          <InputGroup size="2xl">
-            <Input
-              size="2xl"
+      {isValidResetLink && (
+        <form
+          className="space-y-4"
+          method="POST"
+          action={`${API_BASE_URL}/auth/reset-password/${encodeURIComponent(uidb64 ?? "")}/${encodeURIComponent(token ?? "")}/`}
+        >
+          <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
+          <InputField
+            size="xl"
+            orientation="vertical"
+            label={t("auth.common.email.label")}
+            id="email"
+            name="email"
+            type="email"
+            value={resetFormData.email}
+            placeholder={t("auth.common.email.placeholder")}
+            autoComplete="off"
+            disabled
+          />
+          <div className="space-y-1">
+            <InputField
+              size="xl"
+              orientation="vertical"
+              label={t("auth.common.password.label")}
               type={showPassword.password ? "text" : "password"}
               name="password"
               id="password"
+              aria-describedby="reset-password-support"
               value={resetFormData.password}
               onChange={(e) => handleFormChange("password", e.target.value)}
               placeholder={t("auth.common.password.placeholder")}
@@ -152,66 +150,78 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
               onFocus={() => setIsPasswordInputFocused(true)}
               onBlur={() => setIsPasswordInputFocused(false)}
               autoComplete="new-password"
+              // oxlint-disable-next-line jsx-a11y/no-autofocus -- sole primary field of a dedicated auth step; matches standard sign-in flows
               autoFocus
+              endIcon={
+                <button
+                  type="button"
+                  onClick={() => handleShowPassword("password")}
+                  className="grid size-5 shrink-0 place-items-center"
+                  aria-label={t(
+                    showPassword.password
+                      ? "aria_labels.auth_forms.hide_password"
+                      : "aria_labels.auth_forms.show_password"
+                  )}
+                >
+                  {showPassword.password ? (
+                    <HideOutline className="size-5 text-placeholder" />
+                  ) : (
+                    <ShowOutline className="size-5 text-placeholder" />
+                  )}
+                </button>
+              }
             />
-            <button
-              type="button"
-              onClick={() => handleShowPassword("password")}
-              className="grid size-5 place-items-center"
-            >
-              {showPassword.password ? (
-                <HideOutline className="size-5 text-placeholder" />
-              ) : (
-                <ShowOutline className="size-5 text-placeholder" />
-              )}
-            </button>
-          </InputGroup>
-          <PasswordStrengthIndicator password={resetFormData.password} isFocused={isPasswordInputFocused} />
-        </div>
-        <div className="space-y-1">
-          <label className="text-13 font-medium text-tertiary" htmlFor="confirm_password">
-            {t("auth.common.password.confirm_password.label")}
-          </label>
-          <InputGroup size="2xl">
-            <Input
-              size="2xl"
-              type={showPassword.retypePassword ? "text" : "password"}
-              name="confirm_password"
-              id="confirm_password"
-              value={resetFormData.confirm_password}
-              onChange={(e) => handleFormChange("confirm_password", e.target.value)}
-              placeholder={t("auth.common.password.confirm_password.placeholder")}
-              onFocus={() => setIsRetryPasswordInputFocused(true)}
-              onBlur={() => setIsRetryPasswordInputFocused(false)}
-              autoComplete="new-password"
-            />
-            <button
-              type="button"
-              onClick={() => handleShowPassword("retypePassword")}
-              className="grid size-5 place-items-center"
-            >
-              {showPassword.retypePassword ? (
-                <HideOutline className="size-5 text-placeholder" />
-              ) : (
-                <ShowOutline className="size-5 text-placeholder" />
-              )}
-            </button>
-          </InputGroup>
-          {!!resetFormData.confirm_password &&
-            resetFormData.password !== resetFormData.confirm_password &&
-            renderPasswordMatchError && (
-              <span className="text-13 text-danger-primary">{t("auth.common.password.errors.match")}</span>
-            )}
-        </div>
-        <Button
-          type="submit"
-          variant="primary"
-          size="lg"
-          stretch="full"
-          label={t("auth.common.password.submit")}
-          disabled={isButtonDisabled}
-        />
-      </form>
+            <div id="reset-password-support">
+              <PasswordStrengthIndicator password={resetFormData.password} isFocused={isPasswordInputFocused} />
+            </div>
+          </div>
+          <InputField
+            size="xl"
+            orientation="vertical"
+            label={t("auth.common.password.confirm_password.label")}
+            type={showPassword.retypePassword ? "text" : "password"}
+            name="confirm_password"
+            id="confirm_password"
+            value={resetFormData.confirm_password}
+            onChange={(e) => handleFormChange("confirm_password", e.target.value)}
+            placeholder={t("auth.common.password.confirm_password.placeholder")}
+            onFocus={() => setIsRetryPasswordInputFocused(true)}
+            onBlur={() => setIsRetryPasswordInputFocused(false)}
+            autoComplete="new-password"
+            endIcon={
+              <button
+                type="button"
+                onClick={() => handleShowPassword("retypePassword")}
+                className="grid size-5 shrink-0 place-items-center"
+                aria-label={t(
+                  showPassword.retypePassword
+                    ? "aria_labels.auth_forms.hide_password"
+                    : "aria_labels.auth_forms.show_password"
+                )}
+              >
+                {showPassword.retypePassword ? (
+                  <HideOutline className="size-5 text-placeholder" />
+                ) : (
+                  <ShowOutline className="size-5 text-placeholder" />
+                )}
+              </button>
+            }
+            error={
+              !!confirmPassword && password !== confirmPassword && renderPasswordMatchError
+                ? t("auth.common.password.errors.match")
+                : undefined
+            }
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            stretch="full"
+            label={t("auth.common.password.submit")}
+            disabled={isButtonDisabled}
+          />
+        </form>
+      )}
     </FormContainer>
   );
 });
