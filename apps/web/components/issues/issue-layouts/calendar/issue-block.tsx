@@ -41,6 +41,7 @@ export const CalendarIssueBlock = observer(
     const { issue, quickActions, isDragging = false, isEpic = false } = props;
     // states
     const [isMenuActive, setIsMenuActive] = useState(false);
+    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
     // refs
     const blockRef = useRef(null);
     const menuActionRef = useRef<HTMLButtonElement | null>(null);
@@ -98,7 +99,7 @@ export const CalendarIssueBlock = observer(
     });
 
     return (
-      <Popover>
+      <Popover open={isPreviewOpen && !isMenuActive} onOpenChange={(open) => setIsPreviewOpen(open && !isMenuActive)}>
         <PopoverTrigger
           openOnHover
           delay={100}
