@@ -110,6 +110,7 @@ To ensure consistency throughout the source code, please keep these rules in min
 
 - All features or bug fixes must be tested by one or more specs (unit-tests).
 - We lint with [OxLint](https://oxc.rs/docs/guide/usage/linter) using the shared `.oxlintrc.json` and format with [oxfmt](https://oxc.rs/docs/guide/usage/formatter) using `.oxfmtrc.json` (see [docs/linting.md](./docs/linting.md)). The backend in `apps/api` is linted with [Ruff](https://docs.astral.sh/ruff/) using `apps/api/ruff.toml`.
+- User-facing strings go through `t()`. CI fails a pull request that adds a hardcoded one (see [Hardcoded strings](#hardcoded-strings)).
 - See [AGENTS.md](./AGENTS.md) for the full command reference, code style, backend dependency (uv), migration and backend test workflows.
 
 ## Submitting a pull request
@@ -217,6 +218,34 @@ pnpm --filter=@plane/i18n sync:check
 ```
 
 The TypeScript key types (`packages/i18n/src/types/keys.generated.ts`) are generated from the English files during build and type check. The file is git-ignored; do not edit it by hand.
+
+### Hardcoded strings
+
+User-facing text in `apps/web`, `apps/admin`, `apps/space` and `packages/*` must go through `t()`. This covers JSX text, attributes such as `placeholder`, `title` or `aria-label`, and object props such as `title`, `message` or `description`. CI fails a pull request that adds a new hardcoded string. Existing strings, and strings that only moved, do not fail it. Run the same check locally before pushing (it compares your branch with `origin/preview`):
+
+```bash
+pnpm --filter=@plane/i18n check:hardcoded
+```
+
+To fix a failure, add the string to `locales/en/` (see [Adding new translation keys](#adding-new-translation-keys)) and use `t()`.
+
+If a string must not be translated (a standalone product name such as `Wiki`, a code sample), mark it with `i18n-ignore` and a reason:
+
+```tsx
+const app = { title: "Plane" }; // i18n-ignore: product name
+
+<nav>
+  {/* i18n-ignore: product name */}
+  <span>Wiki</span>
+</nav>;
+```
+
+- The reason is required.
+- Put the marker on the same line as the string, or on a comment-only line directly above it.
+- Inside JSX, use `{/* i18n-ignore: <reason> */}`. A bare `//` there is text that shows on screen, and the check ignores it.
+- A marker covers one string. On a line with several strings it covers none, so put the string on its own line.
+
+If copy is not final, or a hotfix cannot wait for translations, a maintainer can add the `i18n-hardcoded-ok` label. The check then lists the new strings as a warning and passes.
 
 ### Adding new languages
 

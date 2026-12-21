@@ -52,6 +52,10 @@ class TimezoneEndpoint(APIView):
             ),  # UTC-06:00 (DST: UTC-05:00)
             ("Tegucigalpa, Honduras", "America/Tegucigalpa"),  # UTC-06:00
             ("Costa Rica", "America/Costa_Rica"),  # UTC-06:00
+            ("Guatemala", "America/Guatemala"),  # UTC-06:00
+            ("San Salvador, El Salvador", "America/El_Salvador"),  # UTC-06:00
+            ("Managua, Nicaragua", "America/Managua"),  # UTC-06:00
+            ("Belize", "America/Belize"),  # UTC-06:00
             (
                 "Eastern Time (US and Canada)",
                 "America/New_York",
@@ -59,6 +63,7 @@ class TimezoneEndpoint(APIView):
             ("Lima", "America/Lima"),  # UTC-05:00
             ("Bogota", "America/Bogota"),  # UTC-05:00
             ("Quito", "America/Guayaquil"),  # UTC-05:00
+            ("Panama", "America/Panama"),  # UTC-05:00
             ("Chetumal", "America/Cancun"),  # UTC-05:00 (DST: UTC-04:00)
             ("Caracas (Old Venezuela Time)", "America/Caracas"),  # UTC-04:30
             ("Atlantic Time (Canada)", "America/Halifax"),  # UTC-04:00 (DST: UTC-03:00)
@@ -181,12 +186,8 @@ class TimezoneEndpoint(APIView):
                 tz = pytz.timezone(tz_identifier)
                 current_offset = now.astimezone(tz).strftime("%z")
 
-                # converting and formatting UTC offset to GMT offset
-                current_utc_offset = now.astimezone(tz).utcoffset()
-                total_seconds = int(current_utc_offset.total_seconds())
-                hours_offset = total_seconds // 3600
-                minutes_offset = abs(total_seconds % 3600) // 60
-                offset = f"{'+' if hours_offset >= 0 else '-'}{abs(hours_offset):02}:{minutes_offset:02}"
+                # "+HHMM" -> "+HH:MM"; reusing %z keeps the sign right for zones like -09:30
+                offset = f"{current_offset[:3]}:{current_offset[3:5]}"
 
                 timezone_value = {
                     "offset": int(current_offset),
