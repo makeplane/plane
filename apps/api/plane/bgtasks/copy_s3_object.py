@@ -13,7 +13,7 @@ from django.conf import settings
 from django.db.models import Q
 
 # Module imports
-from plane.db.models import FileAsset, Page, Issue
+from plane.db.models import FileAsset, Page, Issue, ProjectPage, User
 from plane.utils.exception_logger import log_exception
 from plane.settings.storage import S3Storage
 from celery import shared_task
@@ -97,12 +97,19 @@ def copy_assets(entity, entity_identifier, project_id, asset_ids, user_id):
     duplicated_assets = []
     workspace = entity.workspace
     storage = S3Storage()
-    # A private page's files are copied only for its owner, as on the page routes; skipped ones keep their src
-    original_assets = FileAsset.objects.filter(workspace=workspace, project_id=project_id, id__in=asset_ids).filter(
-        Q(page__isnull=True) | Q(page__access=Page.PUBLIC_ACCESS) | Q(page__owned_by_id=user_id)
+    user = User.objects.get(pk=user_id)
+    # Legacy page images carry no project_id; their page's link to the project stands in for it
+    project_pages = ProjectPage.objects.filter(project_id=project_id).values("page_id")
+    original_assets = FileAsset.objects.filter(
+        Q(project_id=project_id) | Q(project_id__isnull=True, page_id__in=project_pages),
+        workspace=workspace,
+        id__in=asset_ids,
     )
 
     for original_asset in original_assets:
+        # Copy only what the user may read, as on the asset routes; a skipped file keeps its src
+        if not original_asset.is_project_accessible_to(user):
+            continue
         destination_key = f"{workspace.id}/{uuid.uuid4().hex}-{original_asset.attributes.get('name')}"
         duplicated_asset = FileAsset.objects.create(
             attributes={

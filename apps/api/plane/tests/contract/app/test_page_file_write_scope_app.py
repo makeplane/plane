@@ -23,7 +23,16 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from plane.bgtasks.copy_s3_object import copy_s3_objects_of_description_and_assets, extract_asset_ids
-from plane.db.models import APIToken, FileAsset, Page, ProjectMember, ProjectPage, User, WorkspaceMember
+from plane.db.models import (
+    APIToken,
+    FileAsset,
+    Page,
+    Project,
+    ProjectMember,
+    ProjectPage,
+    User,
+    WorkspaceMember,
+)
 from plane.tests.contract.app.test_guest_issue_subresource_scope_app import _make_issue, project  # noqa: F401
 
 TYPES = FileAsset.EntityTypeContext
@@ -272,3 +281,43 @@ class TestPageDuplicateCopiesOnlyOpenPageFiles:
 
         assert len(copied) == 1 and set(srcs) == copied and copy_object.call_count == 1
         assert srcs != [str(image.id)]
+
+    def test_image_without_project_is_copied_with_its_page(self, workspace, project, users):
+        # Legacy rows carry no project_id; left uncopied, the copy would point at the private page's image
+        page = _page(workspace, project, users["owner"], Page.PRIVATE_ACCESS)
+        image = _page_file(workspace, page)
+        page.description_html = _html(image)
+        page.save()
+
+        srcs, copied, copy_object = _duplicate(users["owner"], workspace, project, page)
+
+        assert len(copied) == 1 and set(srcs) == copied and copy_object.call_count == 1
+        assert srcs != [str(image.id)]
+        assert FileAsset.objects.get(pk=srcs[0]).project_id == project.id
+
+    def test_image_without_project_of_a_page_the_user_cannot_open_is_left_as_is(self, workspace, project, users):
+        other = Project.objects.create(name="Other", identifier="OT", workspace=workspace, created_by=users["admin"])
+        images = [
+            _page_file(workspace, _page(workspace, project, users["owner"], Page.PRIVATE_ACCESS)),
+            _page_file(workspace, _page(workspace, other, users["owner"], Page.PUBLIC_ACCESS)),
+        ]
+        page = _page(workspace, project, users["member"], Page.PUBLIC_ACCESS, html=_html(*images))
+
+        srcs, copied, copy_object = _duplicate(users["member"], workspace, project, page)
+
+        assert srcs == [str(image.id) for image in images]
+        assert not copied and copy_object.call_count == 0
+
+    def test_restricted_guest_copies_only_images_they_can_open(self, workspace, project, users):
+        # A page owner who was made a guest still opens and duplicates their own page, but no other page
+        ProjectMember.objects.filter(member=users["member"]).update(role=5)
+        page = _page(workspace, project, users["member"], Page.PUBLIC_ACCESS)
+        own_image = _page_file(workspace, page, project)
+        public_image = _page_file(workspace, _page(workspace, project, users["owner"], Page.PUBLIC_ACCESS), project)
+        page.description_html = _html(own_image, public_image)
+        page.save()
+
+        srcs, copied, copy_object = _duplicate(users["member"], workspace, project, page)
+
+        assert copied == {srcs[0]} and copy_object.call_count == 1
+        assert srcs[1] == str(public_image.id)
