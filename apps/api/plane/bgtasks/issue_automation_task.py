@@ -19,6 +19,7 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import IntakeIssue, Issue, Project, State
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.exception_logger import log_exception
+from plane.utils.issue_blocking import blocked_from_group
 from plane.utils.state_rollup import propagate_for_changed_issues
 
 logger = logging.getLogger("plane.worker")
@@ -128,8 +129,16 @@ def close_old_issues():
                 else:
                     close_state = project.default_state
 
+                # a work item waiting on an open blocker keeps its state, as a manual move would be refused
+                blocked = (
+                    blocked_from_group([issue.id for issue in issues], close_state.group, project.workspace)
+                    if close_state is not None
+                    else set()
+                )
                 issues_to_update = []
                 for issue in issues:
+                    if str(issue.id) in blocked:
+                        continue
                     issue.state = close_state
                     issues_to_update.append(issue)
 

@@ -847,6 +847,7 @@ def clear_parent_own_estimates(sender, instance, **kwargs):
 def propagate_state_on_issue_save(sender, instance, created, **kwargs):
     """A saved work item moves its parent (and the parent it left) and its modules."""
     from plane.billing.services.entitlements import state_rollup_enabled
+    from plane.utils.issue_blocking import BLOCKED_BY_RELATION_TYPE, RESOLVED_STATE_GROUPS
     from plane.utils.state_rollup import _recompute_modules_containing, recompute_issue_and_ancestors
 
     if not (created or any(instance.has_changed(field) for field in instance.TRACKED_FIELDS)):
@@ -859,4 +860,13 @@ def propagate_state_on_issue_save(sender, instance, created, **kwargs):
     old_parent_id = instance.old_values.get("parent_id")
     if instance.has_changed("parent_id") and old_parent_id:
         recompute_issue_and_ancestors(old_parent_id)
+    # the blocker is done: the items it was holding back may now follow their own children
+    if instance.has_changed("state_id") and instance.state_id and instance.state.group in RESOLVED_STATE_GROUPS:
+        from plane.db.models import IssueRelation
+
+        waiting_ids = IssueRelation.objects.filter(
+            related_issue_id=instance.id, relation_type=BLOCKED_BY_RELATION_TYPE
+        ).values_list("issue_id", flat=True)
+        for waiting_id in set(waiting_ids):
+            recompute_issue_and_ancestors(waiting_id)
     _recompute_modules_containing(instance.id, instance.workspace)

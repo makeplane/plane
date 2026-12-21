@@ -9,6 +9,7 @@ from django.utils import timezone
 from plane.billing.services.entitlements import state_rollup_enabled
 from plane.db.models import Issue, Module, ModuleIssue, State
 from plane.utils.error_codes import ERROR_CODES
+from plane.utils.issue_blocking import blocked_from_group
 
 logger = logging.getLogger("plane.worker")
 
@@ -58,6 +59,9 @@ def _recompute_issue(issue) -> bool:
     current_group = issue.state.group if issue.state_id else "backlog"
     target_group = issue_target(child_groups, current_group)
     if target_group is None:
+        return False
+    # a work item waiting on an open blocker stays where it is, as a manual move would be refused
+    if str(issue.pk) in blocked_from_group([issue.pk], target_group, issue.workspace):
         return False
 
     target = (
