@@ -78,7 +78,7 @@ def test_counts_point_spend_picked_from_the_scale(session_client, project, point
         ModuleIssue.objects.create(module=module, issue=issue, **scope)
         IssueSpendValue.objects.create(issue=issue, estimate=points, estimate_point=point, **scope)
 
-    response = session_client.get(_url(project))
+    response = session_client.get(_url(project), {"estimate_id": str(points.id)})
 
     row = response.data["modules"][0]
     assert row["value"] == 5.0
@@ -148,3 +148,92 @@ def test_reports_the_project_work_items_by_state_group_and_priority(session_clie
     assert response.data["work_item_status"]["unstarted"] == 2
     urgent = next(row for row in response.data["work_item_priority"] if row["priority"] == "urgent")
     assert (urgent["work_items"], urgent["done_work_items"], urgent["progress"]) == (2, 1, 50)
+
+
+@pytest.mark.django_db
+def test_a_project_without_estimates_reports_on_its_work_items_count(session_client, project):
+    done_state = State.objects.create(name="Done", group="completed", project=project, workspace=project.workspace)
+    todo_state = State.objects.create(name="Todo", group="unstarted", project=project, workspace=project.workspace)
+    module = Module.objects.create(name="Checkout", project=project, workspace=project.workspace)
+    scope = {"project": project, "workspace": project.workspace}
+    for name, state in (("a", done_state), ("b", done_state), ("c", todo_state)):
+        issue = Issue.objects.create(name=name, project=project, state=state)
+        ModuleIssue.objects.create(module=module, issue=issue, **scope)
+
+    response = session_client.get(_url(project))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.data["selected_attribute_id"] == "work_items"
+    assert response.data["value_available"] is True
+    assert [attribute["type"] for attribute in response.data["attributes"]] == ["work_items"]
+    row = response.data["modules"][0]
+    assert (row["value"], row["done_value"], row["progress"]) == (3.0, 2.0, 67)
+
+
+@pytest.mark.django_db
+def test_the_work_items_count_is_offered_beside_the_estimates_and_can_be_picked(session_client, project, points):
+    done_state = State.objects.create(name="Done", group="completed", project=project, workspace=project.workspace)
+    module = Module.objects.create(name="Checkout", project=project, workspace=project.workspace)
+    scope = {"project": project, "workspace": project.workspace}
+    issue = Issue.objects.create(name="a", project=project, state=done_state)
+    ModuleIssue.objects.create(module=module, issue=issue, **scope)
+    IssueSpendValue.objects.create(issue=issue, estimate=points, amount=8, **scope)
+
+    default = session_client.get(_url(project))
+    picked = session_client.get(_url(project), {"estimate_id": str(points.id)})
+
+    # the work items count is the default; the estimate is an option beside it
+    assert default.data["selected_attribute_id"] == "work_items"
+    assert default.data["modules"][0]["value"] == 1.0
+    assert [attribute["type"] for attribute in default.data["attributes"]] == ["points", "work_items"]
+    assert picked.status_code == status.HTTP_200_OK
+    assert picked.data["selected_attribute_id"] == str(points.id)
+    assert picked.data["modules"][0]["value"] == 8.0
+
+
+@pytest.mark.django_db
+def test_without_the_work_items_flag_the_primary_estimate_stays_the_default(
+    session_client, project, points, work_items_flag
+):
+    response = session_client.get(_url(project))
+
+    assert response.data["selected_attribute_id"] == str(points.id)
+    assert [attribute["type"] for attribute in response.data["attributes"]] == ["points"]
+
+
+@pytest.fixture
+def work_items_flag(db, workspace, project):
+    """The work items count flag, active. The plan is created before it so the default grant signal adds nothing."""
+    Plan.objects.create(code="free", name="Free", is_active=True)
+    return FeatureFlag.objects.create(
+        code="project_report_work_items", name="Work items report", limit_type="boolean", is_active=True
+    )
+
+
+@pytest.mark.django_db
+def test_the_work_items_option_is_hidden_and_refused_when_the_plan_does_not_grant_its_flag(
+    session_client, project, work_items_flag
+):
+    response = session_client.get(_url(project))
+    refused = session_client.get(_url(project), {"estimate_id": "work_items"})
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.data["attributes"] == []
+    assert response.data["selected_attribute_id"] is None
+    assert response.data["value_available"] is False
+    assert refused.status_code == status.HTTP_403_FORBIDDEN
+    assert refused.data["code"] == "feature_not_in_plan"
+
+
+@pytest.mark.django_db
+def test_the_work_items_option_is_served_when_the_plan_grants_its_flag_and_the_workspace_switched_it_on(
+    session_client, project, work_items_flag
+):
+    PlanFeatureFlag.objects.create(plan=Plan.objects.get(code="free"), feature_flag=work_items_flag, is_enabled=True)
+    WorkspaceFeatureFlag.objects.create(workspace=project.workspace, feature_flag=work_items_flag, is_enabled=True)
+
+    response = session_client.get(_url(project))
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.data["selected_attribute_id"] == "work_items"
+    assert [attribute["type"] for attribute in response.data["attributes"]] == ["work_items"]

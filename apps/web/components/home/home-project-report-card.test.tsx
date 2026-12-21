@@ -39,6 +39,7 @@ vi.mock("./home-project-report.service", () => ({
   HomeProjectReportService: class {
     moduleReport = () => Promise.resolve(report);
   },
+  WORK_ITEMS_ATTRIBUTE_TYPE: "work_items",
 }));
 
 import { HomeProjectReportCard } from "./home-project-report-card";
@@ -160,5 +161,19 @@ describe("HomeProjectReportCard", () => {
     renderCard();
 
     expect(await screen.findByText("800/1,200 \u2068ریال\u2069")).toBeTruthy();
+  });
+
+  it("names the work items count in the user's language, beside the estimates", async () => {
+    report.attributes = [
+      { id: "a1", name: "Points", type: "points", is_primary: true },
+      { id: "work_items", name: "Work items", type: "work_items", is_primary: false },
+    ] as never;
+    report.selected_attribute_id = "work_items";
+    report.value_available = true;
+
+    renderCard();
+
+    expect((await screen.findAllByText("common.work_items")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Work items")).toBeNull();
   });
 });
