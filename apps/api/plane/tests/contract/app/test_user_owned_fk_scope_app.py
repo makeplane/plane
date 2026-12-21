@@ -163,10 +163,12 @@ class TestAvatarTextField:
         create_user.avatar_asset = avatar
         create_user.save()
 
-        assert session_client.delete(_user_asset_url(avatar.id)).status_code == status.HTTP_204_NO_CONTENT
+        response = session_client.delete(_user_asset_url(avatar.id))
+        assert response.status_code == status.HTTP_204_NO_CONTENT
         # A real request loads the user afresh; the forced test login reuses this object
         create_user.refresh_from_db()
-        assert session_client.patch(USER_URL, {"avatar_url": ""}, format="json").status_code == status.HTTP_200_OK
+        response = session_client.patch(USER_URL, {"avatar_url": ""}, format="json")
+        assert response.status_code == status.HTTP_200_OK
 
         create_user.refresh_from_db()
         assert create_user.avatar_asset_id is None
