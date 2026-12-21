@@ -18,6 +18,7 @@ mirroring ``IssueViewSet.list``.
 from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -143,3 +144,29 @@ class TestIssueListGuestScope:
         assert response.status_code == status.HTTP_200_OK
         returned_ids = {str(row["id"]) for row in response.data}
         assert {str(own_issue.id), str(foreign_issue.id)} <= returned_ids
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestDeletedIssuesGuestScope:
+    """``deleted-issues`` lists archived and deleted work items under the same guest rule."""
+
+    @pytest.fixture(autouse=True, params=["archived_at", "deleted_at"])
+    def _removed(self, request, own_issue, foreign_issue):
+        Issue.all_objects.filter(pk__in=[own_issue.pk, foreign_issue.pk]).update(**{request.param: timezone.now()})
+
+    def _ids(self, client, project, **params):
+        response = client.get(f"/api/workspaces/{project.workspace.slug}/projects/{project.id}/deleted-issues/", params)
+        assert response.status_code == status.HTTP_200_OK, response.data
+        return set(response.data)
+
+    @pytest.mark.parametrize("params", [{}, {"updated_at__gt": "2020-01-01T00:00:00Z"}], ids=["all", "updated_after"])
+    def test_restricted_guest_gets_own_issues(self, guest_client, project, own_issue, params):
+        assert self._ids(guest_client, project, **params) == {own_issue.id}
+
+    def test_guest_with_view_all_gets_every_issue(self, guest_client, project, own_issue, foreign_issue):
+        Project.objects.filter(pk=project.pk).update(guest_view_all_features=True)
+        assert self._ids(guest_client, project) == {own_issue.id, foreign_issue.id}
+
+    def test_project_member_gets_every_issue(self, session_client, project, own_issue, foreign_issue):
+        assert self._ids(session_client, project) == {own_issue.id, foreign_issue.id}

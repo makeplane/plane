@@ -32,7 +32,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, allow_permission, visible_relation_prefetches
+from plane.app.permissions import ROLE, allow_permission, is_restricted_guest, visible_relation_prefetches
 from plane.app.serializers import (
     IssueCreateSerializer,
     IssueDetailSerializer,
@@ -820,6 +820,9 @@ class DeletedIssuesListViewSet(BaseAPIView):
             .filter(**filters)
             .values_list("id", flat=True)
         )
+        # A guest without guest_view_all_features only gets the work items they created
+        if is_restricted_guest(request.user.id, project_id, slug):
+            deleted_issues = deleted_issues.filter(created_by=request.user)
 
         return Response(deleted_issues, status=status.HTTP_200_OK)
 
