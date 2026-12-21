@@ -20,11 +20,11 @@
 
 /**
  * Person Name Pattern (for first_name, last_name)
- * Allows: Unicode letters (\p{L}), spaces, hyphens, apostrophes
+ * Allows: Unicode letters (\p{L}), spaces, hyphens, apostrophes (straight ' and typographic ’)
  * Use case: Accommodates international names like "José", "李明", "محمد", "Müller"
  * Blocks: Injection-risk characters and special symbols
  */
-export const PERSON_NAME_REGEX = /^[\p{L}\s'-]+$/u;
+export const PERSON_NAME_REGEX = /^[\p{L}\s'\u2019-]+$/u;
 
 /**
  * Display Name Pattern (for display_name, usernames)
@@ -67,6 +67,7 @@ export const SLUG_REGEX = /^[\p{L}\p{N}_-]+$/u;
  * @example
  * validatePersonName("John") // returns true
  * validatePersonName("O'Brien") // returns true
+ * validatePersonName("O’Brien") // returns true (typographic apostrophe)
  * validatePersonName("Jean-Paul") // returns true
  * validatePersonName("John<script>") // returns error message
  */

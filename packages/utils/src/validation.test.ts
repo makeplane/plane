@@ -14,6 +14,11 @@ describe("validatePersonName", () => {
     expect(validateOptionalPersonName("O'Brien")).toBe(true);
   });
 
+  it("accepts typographic apostrophes from smart punctuation", () => {
+    expect(validatePersonName("O\u2019Brien")).toBe(true);
+    expect(validateOptionalPersonName("D\u2019Angelo")).toBe(true);
+  });
+
   it("still rejects other injection-risk characters", () => {
     expect(validatePersonName("John<script>")).toBe(
       'Names cannot contain special characters like < > " { } [ ] * ^ ! # %'
