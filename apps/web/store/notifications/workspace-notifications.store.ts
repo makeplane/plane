@@ -84,6 +84,9 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
     read: false,
   };
 
+  // bumped on every mark all request, so a late response can't overwrite a newer one
+  private markAllRequestId = 0;
+
   constructor(protected store: CoreRootStore) {
     makeObservable(this, {
       // observables
@@ -368,6 +371,7 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
    * @returns { void }
    */
   markAllNotificationsAsRead = async (workspaceSlug: string): Promise<void> => {
+    const requestId = ++this.markAllRequestId;
     try {
       this.loader = ENotificationLoader.MARK_ALL_AS_READY;
       const queryParams = this.generateNotificationQueryParams(ENotificationQueryParamType.INIT);
@@ -379,20 +383,17 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
         read: queryParams.read,
         mentioned: isMentionsTab,
       };
-      await workspaceNotificationService.markAllNotificationsAsRead(workspaceSlug, params);
-      // user moved to another workspace while the request was running
-      if (this.store.router.workspaceSlug !== workspaceSlug) return;
+      const unreadCount = await workspaceNotificationService.markAllNotificationsAsRead(workspaceSlug, params);
+      // user moved to another workspace or marked again while the request was running
+      if (this.store.router.workspaceSlug !== workspaceSlug || requestId !== this.markAllRequestId) return;
 
-      // with filters only part of the tab is marked, so get the real count
-      if (params.type || params.snoozed || params.archived) {
-        await this.getUnreadNotificationsCount(workspaceSlug).catch(() => undefined);
-      } else {
+      // the server sends back the counts after marking, filters can leave some unread
+      if (unreadCount?.total_unread_notifications_count !== undefined) {
         runInAction(() => {
-          update(
-            this.unreadNotificationsCount,
-            isMentionsTab ? "mention_unread_notifications_count" : "total_unread_notifications_count",
-            () => 0
-          );
+          this.unreadNotificationsCount = {
+            total_unread_notifications_count: unreadCount.total_unread_notifications_count,
+            mention_unread_notifications_count: unreadCount.mention_unread_notifications_count,
+          };
         });
       }
 
@@ -400,8 +401,11 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
       const { type, snoozed, archived } = this.generateNotificationQueryParams(ENotificationQueryParamType.INIT);
       if (type !== params.type || snoozed !== params.snoozed || archived !== params.archived) return;
 
+      // the map keeps notifications from other workspaces visited earlier
+      const workspaceId = this.store.workspaceRoot.getWorkspaceBySlug(workspaceSlug)?.id;
       runInAction(() => {
         Object.values(this.notifications)
+          .filter((n) => n.workspace === workspaceId)
           .filter((n) => (isMentionsTab ? n.is_mentioned_notification : !n.is_mentioned_notification))
           .forEach((notification) =>
             notification.mutateNotification({

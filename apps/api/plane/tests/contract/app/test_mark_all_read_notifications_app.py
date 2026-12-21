@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 
 from plane.db.models import Notification
@@ -65,3 +66,24 @@ class TestMarkAllReadNotifications:
         mentioned.refresh_from_db()
         assert subscribed.read_at is not None
         assert mentioned.read_at is not None
+
+    def test_returns_unread_counts_after_marking(self, session_client, workspace, notifications):
+        response = session_client.post(self.get_url(workspace), {"mentioned": True}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.data["total_unread_notifications_count"] == 1
+        assert response.data["mention_unread_notifications_count"] == 0
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_unread_count_skips_archived_and_snoozed(session_client, workspace, create_user, notifications):
+    for title, extra in (("Archived", {"archived_at": timezone.now()}), ("Snoozed", {"snoozed_till": timezone.now()})):
+        Notification.objects.create(
+            workspace=workspace, receiver=create_user, entity_name="issue", title=title, sender="in_app", **extra
+        )
+
+    response = session_client.get(f"/api/workspaces/{workspace.slug}/users/notifications/unread/")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.data == {"total_unread_notifications_count": 1, "mention_unread_notifications_count": 1}

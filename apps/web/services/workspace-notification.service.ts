@@ -109,7 +109,7 @@ export class WorkspaceNotificationService extends APIService {
   async markAllNotificationsAsRead(
     workspaceSlug: string,
     payload: TNotificationPaginatedInfoQueryParams
-  ): Promise<TNotification | undefined> {
+  ): Promise<TUnreadNotificationsCount | undefined> {
     try {
       const { data } = await this.post(`/api/workspaces/${workspaceSlug}/users/notifications/mark-all-read/`, payload);
       return data || undefined;

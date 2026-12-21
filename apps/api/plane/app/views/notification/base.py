@@ -198,40 +198,26 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
+def unread_notification_counts(slug, user_id):
+    unread = Notification.objects.filter(
+        workspace__slug=slug,
+        receiver_id=user_id,
+        read_at__isnull=True,
+        archived_at__isnull=True,
+        snoozed_till__isnull=True,
+    )
+    return {
+        "total_unread_notifications_count": unread.exclude(sender__icontains="mentioned").count(),
+        "mention_unread_notifications_count": unread.filter(sender__icontains="mentioned").count(),
+    }
+
+
 class UnreadNotificationEndpoint(BaseAPIView):
     use_read_replica = True
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def get(self, request, slug):
-        # Watching Issues Count
-        unread_notifications_count = (
-            Notification.objects.filter(
-                workspace__slug=slug,
-                receiver_id=request.user.id,
-                read_at__isnull=True,
-                archived_at__isnull=True,
-                snoozed_till__isnull=True,
-            )
-            .exclude(sender__icontains="mentioned")
-            .count()
-        )
-
-        mention_notifications_count = Notification.objects.filter(
-            workspace__slug=slug,
-            receiver_id=request.user.id,
-            read_at__isnull=True,
-            archived_at__isnull=True,
-            snoozed_till__isnull=True,
-            sender__icontains="mentioned",
-        ).count()
-
-        return Response(
-            {
-                "total_unread_notifications_count": int(unread_notifications_count),
-                "mention_unread_notifications_count": int(mention_notifications_count),
-            },
-            status=status.HTTP_200_OK,
-        )
+        return Response(unread_notification_counts(slug, request.user.id), status=status.HTTP_200_OK)
 
 
 class MarkAllReadNotificationViewSet(BaseViewSet):
@@ -297,7 +283,11 @@ class MarkAllReadNotificationViewSet(BaseViewSet):
             notification.read_at = timezone.now()
             updated_notifications.append(notification)
         Notification.objects.bulk_update(updated_notifications, ["read_at"], batch_size=100)
-        return Response({"message": "Successful"}, status=status.HTTP_200_OK)
+        # Send the new counts back, the unread endpoint reads from a replica that can lag behind
+        return Response(
+            {"message": "Successful", **unread_notification_counts(slug, request.user.id)},
+            status=status.HTTP_200_OK,
+        )
 
 
 class UserNotificationPreferenceEndpoint(BaseAPIView):
