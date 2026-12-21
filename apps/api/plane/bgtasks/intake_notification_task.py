@@ -21,6 +21,7 @@ from plane.utils.exception_logger import log_exception
 
 
 MAX_SEND_RETRIES = 3
+SMTP_TIMEOUT_SECONDS = 30
 
 
 def _is_transient_send_error(exc):
@@ -115,6 +116,7 @@ def send_intake_declined_email(self, intake_issue_id, actor_id, current_site):
             password=EMAIL_HOST_PASSWORD,
             use_tls=EMAIL_USE_TLS == "1",
             use_ssl=EMAIL_USE_SSL == "1",
+            timeout=SMTP_TIMEOUT_SECONDS,
         )
 
         msg = EmailMultiAlternatives(

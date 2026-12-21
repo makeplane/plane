@@ -202,7 +202,12 @@ def mail():
         mock.patch("plane.bgtasks.intake_notification_task.get_connection") as get_connection,
         mock.patch("plane.bgtasks.intake_notification_task.EmailMultiAlternatives") as message_cls,
     ):
-        yield mock.Mock(render=render, message_cls=message_cls, connection=get_connection.return_value)
+        yield mock.Mock(
+            render=render,
+            message_cls=message_cls,
+            get_connection=get_connection,
+            connection=get_connection.return_value,
+        )
 
 
 @pytest.mark.unit
@@ -224,6 +229,7 @@ class TestIntakeDeclinedEmailTask:
         )
         assert context["intake_url"] == expected_url
         assert expected_url in kwargs["body"]
+        assert mail.get_connection.call_args.kwargs["timeout"] > 0
 
     def test_skips_email_when_requester_declines_own_request(self, declined_intake_issue, requester, mail):
         _run_task(declined_intake_issue, requester.id)
