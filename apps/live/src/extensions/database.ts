@@ -13,6 +13,7 @@ import {
 import type { TDocumentPayload } from "@plane/types";
 import { logger } from "@plane/logger";
 // lib
+import { failedSaves } from "@/lib/drain-server";
 import { AppError } from "@/lib/errors";
 // services
 import { getPageService } from "@/services/page/handler";
@@ -71,6 +72,7 @@ const fetchDocument = async ({ context, documentName: pageId, instance }: FetchP
 
 const storeDocument = async ({
   context,
+  document,
   state: pageBinaryData,
   documentName: pageId,
   instance,
@@ -89,6 +91,7 @@ const storeDocument = async ({
       description_json: contentJSON,
     };
     await service.updateDescriptionBinary(pageId, payload);
+    failedSaves.delete(document);
   } catch (error) {
     const appError = new AppError(error, { context: { pageId } });
     logger.error("Error in updating document:", appError);
@@ -129,7 +132,11 @@ const storeDocument = async ({
       return;
     }
 
-    throw appError;
+    failedSaves.set(document, appError);
+    // An error with a message leaves Hocuspocus 3.4.4 waiting for this save forever, so that it never saves the page
+    // again. One without a message ends the save, and the next edit saves everything.
+    // oxlint-disable-next-line preserve-caught-error -- the original request error can hold the user's cookie
+    throw new Error("", { cause: appError });
   }
 };
 

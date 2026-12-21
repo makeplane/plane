@@ -4,7 +4,10 @@
  * See the LICENSE file for details.
  */
 
-import type { Hocuspocus } from "@hocuspocus/server";
+import type { Document, Hocuspocus } from "@hocuspocus/server";
+
+/** Why a page's last save failed. Hocuspocus cannot be given the error (see storeDocument), and the drain reports it. */
+export const failedSaves = new WeakMap<Document, unknown>();
 
 /** Keep persistence and Redis available until body/title saves and unload hooks finish. */
 export async function drainCollaborationServer(instance: Hocuspocus, timeoutMs = 60_000): Promise<void> {
@@ -39,6 +42,7 @@ export async function drainCollaborationServer(instance: Hocuspocus, timeoutMs =
           // oxlint-disable-next-line no-await-in-loop -- polling until the running save finishes
           await beforeDeadline(new Promise((resolve) => setTimeout(resolve, 10)));
         }
+        if (failedSaves.has(document)) throw failedSaves.get(document);
         await beforeDeadline(instance.unloadDocument(document));
       })
     );
