@@ -223,7 +223,7 @@
           "suffix": "?"
         },
         "removes_all": "Komentáře, přílohy a podřízené pracovní položky budou také trvale smazány. Tuto akci nelze vrátit zpět.",
-        "removes_own": "Komentáře, přílohy a podřízené pracovní položky, které jste vytvořili, budou také trvale smazány. Podřízené pracovní položky vytvořené ostatními zůstanou zachovány. Tuto akci nelze vrátit zpět."
+        "removes_own": "Komentáře a přílohy budou také trvale smazány, stejně jako podřízené pracovní položky, které jste vytvořili. Podřízené pracovní položky vytvořené ostatními zůstanou zachovány. Tuto akci nelze vrátit zpět."
       }
     },
     "subscription": {

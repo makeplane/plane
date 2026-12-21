@@ -223,7 +223,7 @@
           "suffix": "?"
         },
         "removes_all": "Komentáre, prílohy a podriadené pracovné položky budú tiež natrvalo zmazané. Túto akciu nie je možné vrátiť späť.",
-        "removes_own": "Komentáre, prílohy a podriadené pracovné položky, ktoré ste vytvorili, budú tiež natrvalo zmazané. Podriadené pracovné položky vytvorené ostatnými zostanú zachované. Túto akciu nie je možné vrátiť späť."
+        "removes_own": "Komentáre a prílohy budú tiež natrvalo zmazané, rovnako ako podriadené pracovné položky, ktoré ste vytvorili. Podriadené pracovné položky vytvorené ostatnými zostanú zachované. Túto akciu nie je možné vrátiť späť."
       }
     },
     "subscription": {
