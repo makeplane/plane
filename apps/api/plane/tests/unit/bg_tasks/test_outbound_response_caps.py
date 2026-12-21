@@ -12,6 +12,7 @@ import base64
 from unittest.mock import patch
 
 import pytest
+from celery.exceptions import SoftTimeLimitExceeded
 
 from plane.bgtasks import webhook_task, work_item_link_task
 from plane.bgtasks.webhook_task import MAX_WEBHOOK_RESPONSE_BYTES, webhook_send_task
@@ -99,6 +100,16 @@ class TestWorkItemLinkCrawlCaps:
         assert favicon.bytes_read < len(favicon.body)
         assert favicon.closed
 
+    def test_running_out_of_time_on_the_favicon_keeps_the_title(self):
+        with (
+            patch.object(work_item_link_task, "safe_get", side_effect=[(_page(), PAGE_URL), SoftTimeLimitExceeded()]),
+            patch.object(work_item_link_task, "validate_url_ip"),
+        ):
+            result = crawl_work_item_link_title_and_favicon(PAGE_URL)
+
+        assert result["title"] == "Docs"
+        assert result["favicon"] == DEFAULT_FAVICON_URI
+
 
 @pytest.mark.unit
 @pytest.mark.django_db
@@ -153,8 +164,13 @@ class TestReadCappedBody:
 class TestOutboundTaskTimeLimits:
     """requests only times out each socket read, so the tasks that fetch user-supplied URLs need a hard limit."""
 
-    def test_link_crawl_has_a_hard_time_limit(self):
-        assert work_item_link_task.crawl_work_item_link_title.time_limit == 30
+    def test_link_crawl_has_a_soft_and_a_hard_time_limit(self):
+        task = work_item_link_task.crawl_work_item_link_title
+
+        assert task.soft_time_limit == 10
+        assert task.time_limit == 15
+        # A page that streams slowly is parsed before the soft limit, with time left for its favicon
+        assert work_item_link_task.MAX_BODY_READ_SECONDS <= task.soft_time_limit / 2
 
     def test_webhook_delivery_has_a_hard_time_limit(self):
         assert webhook_task.webhook_send_task.time_limit == 120
