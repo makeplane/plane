@@ -20,7 +20,7 @@ from rest_framework.response import Response
 
 # Module imports
 from ..base import BaseViewSet
-from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions import allow_permission, is_project_or_workspace_admin, ROLE
 from plane.db.models import (
     Intake,
     IntakeIssue,
@@ -43,6 +43,7 @@ from plane.app.serializers import (
     IntakeIssueDetailSerializer,
     IssueDescriptionVersionDetailSerializer,
 )
+from plane.utils.issue_delete import delete_issue
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import INTAKE_ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.bgtasks.issue_activities_task import issue_activity
@@ -570,7 +571,8 @@ class IntakeIssueViewSet(BaseViewSet):
         if intake_issue.status in [-2, -1, 0, 2]:
             # Delete the issue also
             issue = Issue.objects.filter(workspace__slug=slug, project_id=project_id, pk=pk).first()
-            issue.delete()
+            is_admin = is_project_or_workspace_admin(request.user.id, project_id, slug)
+            delete_issue(issue, request.user.id, is_admin=is_admin)
 
         intake_issue.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

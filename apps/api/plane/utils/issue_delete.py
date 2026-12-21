@@ -19,3 +19,13 @@ def detach_sub_issues_not_created_by(issue_id, user_id):
         children.exclude(created_by_id=user_id).update(parent=None)
         frontier = [i for i in children.values_list("id", flat=True) if i not in seen]
         seen.update(frontier)
+
+
+def delete_issue(issue, user_id, is_admin):
+    """Soft-delete ``issue`` and its sub-work items. Unless ``user_id`` is an admin, only the
+    sub-work items they created go with it."""
+    if is_admin:
+        issue.delete()
+        return
+    detach_sub_issues_not_created_by(issue.id, user_id)
+    issue.delete(sub_issues_created_by=user_id)

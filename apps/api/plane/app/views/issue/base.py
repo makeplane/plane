@@ -32,7 +32,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, allow_permission, visible_relation_prefetches
+from plane.app.permissions import ROLE, allow_permission, is_project_or_workspace_admin, visible_relation_prefetches
 from plane.app.serializers import (
     IssueCreateSerializer,
     IssueDetailSerializer,
@@ -58,7 +58,6 @@ from plane.db.models import (
     ModuleIssue,
     Project,
     ProjectMember,
-    WorkspaceMember,
     UserRecentVisit,
 )
 from plane.utils.filters import ComplexFilterBackend, IssueFilterSet
@@ -69,7 +68,7 @@ from plane.utils.grouper import (
     issue_queryset_grouper,
 )
 from plane.utils.host import base_host
-from plane.utils.issue_delete import detach_sub_issues_not_created_by
+from plane.utils.issue_delete import delete_issue
 from plane.utils.serializers import writable_data
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
@@ -727,18 +726,8 @@ class IssueViewSet(BaseViewSet):
         issue = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
 
         # Only admins may delete work items they did not create, through the sub-work-item cascade too
-        is_admin = (
-            ProjectMember.objects.filter(
-                workspace__slug=slug, project_id=project_id, member=request.user, is_active=True, role=ROLE.ADMIN.value
-            ).exists()
-            or WorkspaceMember.objects.filter(
-                workspace__slug=slug, member=request.user, is_active=True, role=ROLE.ADMIN.value
-            ).exists()
-        )
-        if not is_admin:
-            detach_sub_issues_not_created_by(issue.id, request.user.id)
-
-        issue.delete()
+        is_admin = is_project_or_workspace_admin(request.user.id, project_id, slug)
+        delete_issue(issue, request.user.id, is_admin=is_admin)
         # delete the issue from recent visits
         UserRecentVisit.objects.filter(
             project_id=project_id,
