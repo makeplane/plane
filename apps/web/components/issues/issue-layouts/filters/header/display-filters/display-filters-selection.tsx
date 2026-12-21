@@ -6,6 +6,7 @@
 
 import { isEmpty } from "lodash-es";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import { MenuSeparator } from "@makeplane/propel/components/menu";
 import type {
   IIssueDisplayFilterOptions,
@@ -21,6 +22,8 @@ import {
   FilterOrderBy,
   FilterSubGroupBy,
 } from "@/components/issues/issue-layouts/filters";
+// hooks
+import { useProjectEstimates } from "@/hooks/store/estimates";
 
 type Props = {
   displayFilters: IIssueDisplayFilterOptions | undefined;
@@ -46,6 +49,13 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
     moduleViewDisabled = false,
     isEpic = false,
   } = props;
+  // router
+  const { projectId } = useParams();
+  // store hooks
+  const { areEstimateEnabledByProjectId } = useProjectEstimates();
+  // Every caller renders this menu for the project in the route. Workspace views have no project there and
+  // mix projects, so Estimate stays listed.
+  const estimateDisabled = !!projectId && !areEstimateEnabledByProjectId(projectId.toString());
 
   const isDisplayFilterEnabled = (displayFilter: keyof IIssueDisplayFilterOptions) =>
     Object.keys(layoutDisplayFiltersOptions?.display_filters ?? {}).includes(displayFilter);
@@ -79,6 +89,7 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
           handleUpdate={handleDisplayPropertiesUpdate}
           cycleViewDisabled={cycleViewDisabled}
           moduleViewDisabled={moduleViewDisabled}
+          estimateDisabled={estimateDisabled}
           isEpic={isEpic}
         />
       )}

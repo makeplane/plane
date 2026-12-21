@@ -5,7 +5,6 @@
  */
 
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { MenuGroup, MenuLabel } from "@makeplane/propel/components/menu";
 import { Toggle, ToggleLabel } from "@makeplane/propel/elements/toggle";
@@ -15,8 +14,6 @@ import { ISSUE_DISPLAY_PROPERTIES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // types
 import type { IIssueDisplayProperties } from "@plane/types";
-// hooks
-import { useProjectEstimates } from "@/hooks/store/estimates";
 
 type Props = {
   displayProperties: IIssueDisplayProperties;
@@ -24,6 +21,7 @@ type Props = {
   handleUpdate: (updatedDisplayProperties: Partial<IIssueDisplayProperties>) => void;
   cycleViewDisabled?: boolean;
   moduleViewDisabled?: boolean;
+  estimateDisabled?: boolean;
   isEpic?: boolean;
 };
 
@@ -34,15 +32,11 @@ export const FilterDisplayProperties = observer(function FilterDisplayProperties
     handleUpdate,
     cycleViewDisabled = false,
     moduleViewDisabled = false,
+    estimateDisabled = false,
     isEpic = false,
   } = props;
-  // router
-  const { projectId } = useParams();
   // hooks
   const { t } = useTranslation();
-  const { areEstimateEnabledByProjectId } = useProjectEstimates();
-  // Workspace-level views have no project in the route and mix projects, so estimates stay listed there.
-  const estimateDisabled = !!projectId && !areEstimateEnabledByProjectId(projectId.toString());
 
   // Filter out "cycle", "module" and "estimate" keys when that feature is off for the project
   // Also filter out display properties that should not be rendered
