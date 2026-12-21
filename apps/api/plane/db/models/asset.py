@@ -112,8 +112,9 @@ class FileAsset(BaseModel):
         comment/page assets, legacy editor uploads), the project of the bound issue,
         comment or project page. A restricted guest (a GUEST of a project with
         ``guest_view_all_features`` off) only reaches the assets of issues they created,
-        together with those issues' comments, and the project cover: the rule
-        ``issue_hidden_from_guest`` applies to the issue sub-resource endpoints.
+        together with those issues' comments, of pages they own, and the project cover: the
+        rules ``issue_hidden_from_guest`` and ``ProjectPagePermission`` apply to the issue
+        sub-resource and page endpoints.
         Draft assets are only reachable by the user who created them, and the files of a
         private page by its owner, as on the page endpoints.
 
@@ -182,5 +183,7 @@ class FileAsset(BaseModel):
             return owner.get("issue__created_by_id") == user.id
         if self.comment_id:
             return owner.get("comment__issue__created_by_id") == user.id
-        # No issue bound: only the project cover is project-level, pages and the rest are not for restricted guests.
+        if self.page_id:
+            return owner.get("page__owned_by_id") == user.id
+        # Nothing bound: only the project cover is project-level, the rest is not for restricted guests.
         return self.entity_type == self.EntityTypeContext.PROJECT_COVER

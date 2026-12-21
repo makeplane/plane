@@ -9,7 +9,8 @@
 page: a private page's files to its owner alone, a public page's to the project's members
 and, when the project has ``guest_view_all_features`` on, to its guests.
 ``FileAsset.is_project_accessible_to`` applies the rule for every route that calls it.
-Restricted guests, draft images and work item images keep their own rules.
+A restricted guest gets only the files of pages it owns. Draft images and work item images
+keep their own rules.
 """
 
 from unittest import mock
@@ -194,14 +195,14 @@ class TestPageFileFollowsPageAccess:
         assert _page_status(users["member"], workspace, project, page) == status.HTTP_200_OK
         assert _get_all(_client(users["member"]), workspace, project, asset) == [SERVED] * 4
 
-    def test_restricted_guest_refused_its_own_page_file(self, workspace, project, users):
-        # The page route lets an owner in before the guest rule; the asset routes keep refusing
-        # restricted guests every file not bound to their own work items, as before.
-        page = _page(workspace, project, users["guest"], Page.PUBLIC_ACCESS)
+    @pytest.mark.parametrize("access", [Page.PUBLIC_ACCESS, Page.PRIVATE_ACCESS])
+    def test_restricted_guest_own_page_file(self, workspace, project, users, access):
+        # Guests cannot create pages, but a page owner can be made a guest later and still opens the page
+        page = _page(workspace, project, users["guest"], access)
         asset = _page_file(workspace, page, project=project)
 
         assert _page_status(users["guest"], workspace, project, page) == status.HTTP_200_OK
-        assert _get_all(_client(users["guest"]), workspace, project, asset) == [REFUSED] * 4
+        assert _routes(users["guest"], workspace, project, asset) == _expected(asset, True)
 
 
 @pytest.mark.contract
