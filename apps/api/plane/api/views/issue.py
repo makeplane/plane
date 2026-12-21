@@ -677,6 +677,7 @@ class IssueDetailAPIEndpoint(BaseAPIView):
             ),
             400: INVALID_REQUEST_RESPONSE,
             404: WORK_ITEM_NOT_FOUND_RESPONSE,
+            409: EXTERNAL_ID_EXISTS_RESPONSE,
         },
     )
     def put(self, request, slug, project_id):
@@ -696,7 +697,7 @@ class IssueDetailAPIEndpoint(BaseAPIView):
         # external_source
         if external_id and external_source:
             try:
-                issue = Issue.objects.get(
+                issue = Issue.issue_objects.get(
                     project_id=project_id,
                     workspace__slug=slug,
                     external_id=external_id,
@@ -752,6 +753,22 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             except Issue.DoesNotExist:
+                # A triage, draft or archived item holding this external ID is not updated here and is not
+                # duplicated either: answer as the create endpoint does
+                existing_issue = Issue.objects.filter(
+                    project_id=project_id,
+                    workspace__slug=slug,
+                    external_id=external_id,
+                    external_source=external_source,
+                ).first()
+                if existing_issue:
+                    return Response(
+                        {
+                            "error": "Issue with the same external id and external source already exists",
+                            "id": str(existing_issue.id),
+                        },
+                        status=status.HTTP_409_CONFLICT,
+                    )
                 # If the issue does not exist, a new record needs to be created
                 # for the requested data.
                 # Serialize the data with the context of the project and
@@ -827,8 +844,8 @@ class IssueDetailAPIEndpoint(BaseAPIView):
         Partially update an existing work item with the provided fields.
         Supports external ID validation to prevent conflicts.
         """
-        # Triage items are reviewed through the intake endpoints, not this PATCH
-        issue = Issue.objects.exclude(state__group="triage").get(workspace__slug=slug, project_id=project_id, pk=pk)
+        # Same lookup as the GET: triage, draft and archived items are not edited through this route
+        issue = Issue.issue_objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
         project = Project.objects.get(pk=project_id)
         current_instance = json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder)
         serializer = IssueSerializer(
