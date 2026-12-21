@@ -380,12 +380,21 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
         mentioned: isMentionsTab,
       };
       await workspaceNotificationService.markAllNotificationsAsRead(workspaceSlug, params);
+
+      // with filters only part of the tab is marked, so get the real count
+      if (params.type || params.snoozed || params.archived) {
+        await this.getUnreadNotificationsCount(workspaceSlug).catch(() => undefined);
+      } else {
+        runInAction(() => {
+          update(
+            this.unreadNotificationsCount,
+            isMentionsTab ? "mention_unread_notifications_count" : "total_unread_notifications_count",
+            () => 0
+          );
+        });
+      }
+
       runInAction(() => {
-        update(
-          this.unreadNotificationsCount,
-          isMentionsTab ? "mention_unread_notifications_count" : "total_unread_notifications_count",
-          () => 0
-        );
         Object.values(this.notifications)
           .filter((n) => (isMentionsTab ? n.is_mentioned_notification : !n.is_mentioned_notification))
           .forEach((notification) =>
