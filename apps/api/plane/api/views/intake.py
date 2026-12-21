@@ -7,6 +7,7 @@ import json
 
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.utils import timezone
 from django.db.models import Q, Value, UUIDField
 from django.db.models.functions import Coalesce
@@ -351,7 +352,6 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
             project_id=project_id,
             intake_id=intake.id,
         )
-        previous_intake_status = intake_issue.status
 
         # Get the project member
         project_member = ProjectMember.objects.get(
@@ -460,7 +460,13 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
         # Save intake issue (state transition happens in serializer's update method)
         if intake_serializer:
             current_instance = json.dumps(IntakeIssueSerializer(intake_issue).data, cls=DjangoJSONEncoder)
-            intake_serializer.save()
+            # Hold the row lock from reading the old status until the save commits, so
+            # overlapping declines cannot both see a non-rejected status and both send.
+            with transaction.atomic():
+                previous_intake_status = (
+                    IntakeIssue.objects.select_for_update().values_list("status", flat=True).get(pk=intake_issue.pk)
+                )
+                intake_serializer.save()
             if (
                 intake_issue.status == IntakeIssueStatus.REJECTED
                 and previous_intake_status != IntakeIssueStatus.REJECTED

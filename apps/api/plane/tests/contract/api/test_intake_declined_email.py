@@ -4,14 +4,18 @@
 
 """Declining an intake work item emails the requester once."""
 
+import smtplib
 from unittest import mock
 
 import pytest
 from rest_framework import status
 
 from plane.bgtasks.intake_notification_task import send_intake_declined_email
+from celery.exceptions import Retry
+
 from plane.celery import app as celery_app
 from plane.db.models import Intake, IntakeIssue, Issue, Project, ProjectMember, State, User
+from plane.db.models.intake import IntakeIssueStatus
 
 
 @pytest.fixture(autouse=True)
@@ -138,49 +142,118 @@ class TestIntakeDeclinedEmailContract:
         email_task.delay.assert_not_called()
 
 
+EMAIL_CONFIGURATION = ("smtp.example.com", "user", "pass", "587", "1", "0", "Plane <no-reply@example.com>")
+
+
+@pytest.fixture
+def declined_intake_issue(intake_issue):
+    IntakeIssue.objects.filter(pk=intake_issue.pk).update(status=IntakeIssueStatus.REJECTED)
+    intake_issue.refresh_from_db()
+    return intake_issue
+
+
+def _run_task(intake_issue, actor_id):
+    send_intake_declined_email(
+        intake_issue_id=str(intake_issue.id),
+        actor_id=str(actor_id),
+        current_site="https://plane.example.com",
+    )
+
+
+@pytest.fixture
+def mail():
+    with (
+        mock.patch(
+            "plane.bgtasks.intake_notification_task.get_email_configuration",
+            return_value=EMAIL_CONFIGURATION,
+        ),
+        mock.patch("plane.bgtasks.intake_notification_task.render_to_string", return_value="<p>Declined</p>") as render,
+        mock.patch("plane.bgtasks.intake_notification_task.get_connection"),
+        mock.patch("plane.bgtasks.intake_notification_task.EmailMultiAlternatives") as message_cls,
+    ):
+        yield mock.Mock(render=render, message_cls=message_cls)
+
+
 @pytest.mark.unit
 @pytest.mark.django_db
 class TestIntakeDeclinedEmailTask:
-    def test_sends_email_to_requester(self, intake_issue, create_user):
-        with (
-            mock.patch(
-                "plane.bgtasks.intake_notification_task.get_email_configuration",
-                return_value=("smtp.example.com", "user", "pass", "587", "1", "0", "Plane <no-reply@example.com>"),
-            ),
-            mock.patch(
-                "plane.bgtasks.intake_notification_task.render_to_string", return_value="<p>Declined</p>"
-            ) as render,
-            mock.patch("plane.bgtasks.intake_notification_task.get_connection"),
-            mock.patch("plane.bgtasks.intake_notification_task.EmailMultiAlternatives") as message_cls,
-        ):
-            send_intake_declined_email(
-                intake_issue_id=str(intake_issue.id),
-                actor_id=str(create_user.id),
-                current_site="https://plane.example.com",
-            )
+    def test_sends_email_to_requester(self, declined_intake_issue, create_user, mail):
+        _run_task(declined_intake_issue, create_user.id)
 
-        message_cls.assert_called_once()
-        assert message_cls.call_args.kwargs["to"] == ["requester@plane.so"]
-        assert "IP-" in message_cls.call_args.kwargs["subject"]
-        message_cls.return_value.send.assert_called_once()
-        context = render.call_args.args[1]
+        mail.message_cls.assert_called_once()
+        kwargs = mail.message_cls.call_args.kwargs
+        assert kwargs["to"] == ["requester@plane.so"]
+        assert "IP-" in kwargs["subject"]
+        mail.message_cls.return_value.send.assert_called_once()
+        context = mail.render.call_args.args[1]
         assert context["issue_identifier"].startswith("IP-")
-        assert context["intake_url"].startswith(
-            f"https://plane.example.com/{intake_issue.workspace.slug}/projects/{intake_issue.project_id}/intake/"
+        expected_url = (
+            f"https://plane.example.com/{declined_intake_issue.workspace.slug}/projects/"
+            f"{declined_intake_issue.project_id}/intake/?currentTab=closed&inboxIssueId={declined_intake_issue.issue_id}"
+        )
+        assert context["intake_url"] == expected_url
+        assert expected_url in kwargs["body"]
+
+    def test_skips_email_when_requester_declines_own_request(self, declined_intake_issue, requester, mail):
+        _run_task(declined_intake_issue, requester.id)
+
+        mail.message_cls.assert_not_called()
+
+    def test_self_decline_does_not_fall_back_to_source_email(self, declined_intake_issue, requester, mail):
+        IntakeIssue.objects.filter(pk=declined_intake_issue.pk).update(source_email="someone@example.com")
+
+        _run_task(declined_intake_issue, requester.id)
+
+        mail.message_cls.assert_not_called()
+
+    def test_uses_source_email_when_there_is_no_requester(self, declined_intake_issue, create_user, mail):
+        IntakeIssue.objects.filter(pk=declined_intake_issue.pk).update(
+            created_by=None, source_email="someone@example.com"
         )
 
-    def test_skips_email_when_requester_declines_own_request(self, intake_issue, requester):
-        with (
-            mock.patch(
-                "plane.bgtasks.intake_notification_task.get_email_configuration",
-                return_value=("smtp.example.com", "user", "pass", "587", "1", "0", "Plane <no-reply@example.com>"),
-            ),
-            mock.patch("plane.bgtasks.intake_notification_task.EmailMultiAlternatives") as message_cls,
-        ):
-            send_intake_declined_email(
-                intake_issue_id=str(intake_issue.id),
-                actor_id=str(requester.id),
-                current_site="https://plane.example.com",
-            )
+        _run_task(declined_intake_issue, create_user.id)
 
-        message_cls.assert_not_called()
+        assert mail.message_cls.call_args.kwargs["to"] == ["someone@example.com"]
+
+    def test_skips_email_when_request_is_no_longer_declined(self, intake_issue, create_user, mail):
+        IntakeIssue.objects.filter(pk=intake_issue.pk).update(status=IntakeIssueStatus.ACCEPTED)
+
+        _run_task(intake_issue, create_user.id)
+
+        mail.message_cls.assert_not_called()
+
+    @pytest.mark.parametrize(
+        "error",
+        [
+            smtplib.SMTPServerDisconnected("connection lost"),
+            smtplib.SMTPRecipientsRefused({"requester@plane.so": (450, b"greylisted")}),
+            TimeoutError("timed out"),
+        ],
+    )
+    def test_retries_transient_delivery_failure(self, declined_intake_issue, create_user, mail, error):
+        mail.message_cls.return_value.send.side_effect = error
+
+        with mock.patch.object(send_intake_declined_email, "retry", side_effect=Retry()) as retry:
+            with pytest.raises(Retry):
+                _run_task(declined_intake_issue, create_user.id)
+
+        assert retry.call_args.kwargs["exc"] is error
+
+    @pytest.mark.parametrize(
+        "error",
+        [
+            smtplib.SMTPDataError(550, b"mailbox unavailable"),
+            smtplib.SMTPRecipientsRefused({"requester@plane.so": (550, b"no such user")}),
+        ],
+    )
+    def test_does_not_retry_permanent_delivery_failure(self, declined_intake_issue, create_user, mail, error):
+        mail.message_cls.return_value.send.side_effect = error
+
+        with (
+            mock.patch.object(send_intake_declined_email, "retry") as retry,
+            mock.patch("plane.bgtasks.intake_notification_task.log_exception") as log_exception,
+        ):
+            _run_task(declined_intake_issue, create_user.id)
+
+        retry.assert_not_called()
+        log_exception.assert_called_once()
