@@ -24,4 +24,6 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   export: ExportOutline,
   "billing-and-plans": BillingsOutline,
   webhooks: WebhooksOutline,
+  // no workflow icon yet; reuse the shield until one is designed
+  workflow: ShieldOutline,
 };
