@@ -43,3 +43,13 @@ export type TProjectSettingsItem = {
   access: EUserProjectRoles[];
   highlight: (pathname: string, baseUrl: string) => boolean;
 };
+
+export type TWorkflowSettingKey = "state_rollup" | "auto_close" | "blocked_gate";
+
+/** One workflow automation as the instance admin sees it: the instance default and where it comes from. */
+export type TWorkflowSettingDefault = {
+  key: TWorkflowSettingKey;
+  configurable: boolean;
+  value: unknown;
+  source: "instance" | "default";
+};

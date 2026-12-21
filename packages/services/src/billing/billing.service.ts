@@ -36,6 +36,7 @@ import type {
   TBillingAccessLogListResponse,
   TBillingSmsReportListResponse,
   TFeatureFlag,
+  TWorkflowSettingDefault,
   TFeatureFlagListResponse,
   TPlanFeatureFlagGrantInput,
   TPlanFeatureFlagListResponse,
@@ -524,6 +525,28 @@ export class BillingService extends APIService {
 
   async featureFlags(params: TBillingListParams): Promise<TFeatureFlagListResponse> {
     return this.get("/api/billing/admin/feature-flags/", { params })
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /**
+   * Instance defaults for the workflow automations.
+   */
+  async workflowSettingDefaults(): Promise<TWorkflowSettingDefault[]> {
+    return this.get("/api/billing/admin/workflow-settings/")
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /**
+   * Sets the instance default for one workflow automation.
+   */
+  async updateWorkflowSettingDefault(key: string, value: unknown): Promise<TWorkflowSettingDefault> {
+    return this.patch("/api/billing/admin/workflow-settings/", { key, value })
       .then((response) => response.data)
       .catch((error) => {
         throw error?.response?.data;
