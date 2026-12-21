@@ -35,6 +35,8 @@ type Props = {
   cycleViewDisabled?: boolean;
   moduleViewDisabled?: boolean;
   isEpic?: boolean;
+  /** Project the menu is rendered for, when it may differ from the route's (e.g. a view form opened from Power K). */
+  projectId?: string;
 };
 
 export const DisplayFiltersSelection = observer(function DisplayFiltersSelection(props: Props) {
@@ -48,14 +50,16 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
     cycleViewDisabled = false,
     moduleViewDisabled = false,
     isEpic = false,
+    projectId: propProjectId,
   } = props;
   // router
-  const { projectId } = useParams();
+  const { projectId: routeProjectId } = useParams();
   // store hooks
   const { areEstimateEnabledByProjectId } = useProjectEstimates();
-  // Every caller renders this menu for the project in the route. Workspace views have no project there and
-  // mix projects, so Estimate stays listed.
-  const estimateDisabled = !!projectId && !areEstimateEnabledByProjectId(projectId.toString());
+  // Prefer the project the caller renders this menu for, then the route's. Workspace views have neither and
+  // mix projects, so Estimate stays listed there.
+  const projectId = propProjectId ?? routeProjectId?.toString();
+  const estimateDisabled = !!projectId && !areEstimateEnabledByProjectId(projectId);
 
   const isDisplayFilterEnabled = (displayFilter: keyof IIssueDisplayFilterOptions) =>
     Object.keys(layoutDisplayFiltersOptions?.display_filters ?? {}).includes(displayFilter);
