@@ -32,7 +32,7 @@ export type SelectVirtualizer = {
 /**
  * One rendered row: an option, or the non-interactive heading that opens a section. The heading is
  * Plane-owned chrome rather than propel's `ComboboxGroupLabel`, which needs a `Combobox.Group`
- * ancestor — impossible here, since virtualized rows are absolutely-positioned siblings. It is
+ * ancestor — impossible here, since virtualized rows are flat siblings in one grid cell. It is
  * therefore `role="presentation"`: it labels the section visually, but assistive tech announces
  * each option on its own, as the legacy grouped `CustomSearchSelect` sections also did.
  */
@@ -42,8 +42,11 @@ type SelectListRow<T> =
 
 const GROUP_HEADING_CLASSNAME = "px-2 py-1.5 text-caption-md-medium text-tertiary";
 
-/** Wraps rather than truncating: descriptions run longer than the labels they sit under. */
-const DESCRIPTION_CLASSNAME = "text-caption-md-regular whitespace-normal text-tertiary";
+/**
+ * Wraps rather than truncating: descriptions run longer than the labels they sit under. `w-0 min-w-full`
+ * keeps a long description from setting the panel's width, so it wraps at the width the labels set.
+ */
+const DESCRIPTION_CLASSNAME = "w-0 min-w-full text-caption-md-regular whitespace-normal text-tertiary";
 
 /**
  * Propel's row is a fixed single-line `h-7`, which clips a description. A height utility would not
@@ -286,7 +289,7 @@ export function VirtualListBody<T>(props: VirtualListBodyProps<T>) {
     // is the one the virtualizer measures.
     <div ref={scrollRef} role="presentation" className="vertical-scrollbar scrollbar-sm max-h-60 overflow-y-auto">
       <ComboboxList aria-label={listLabel}>
-        <div role="presentation" className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
+        <div role="presentation" className="grid w-full" style={{ height: virtualizer.getTotalSize() }}>
           {virtualizer.getVirtualItems().map((virtualRow) => {
             const row = rows[virtualRow.index];
             if (row === undefined) return null;
@@ -294,7 +297,7 @@ export function VirtualListBody<T>(props: VirtualListBodyProps<T>) {
               role: "presentation" as const,
               "data-index": virtualRow.index,
               ref: virtualizer.measureElement,
-              className: "absolute top-0 left-0 w-full",
+              className: "col-start-1 row-start-1 min-w-0 self-start",
               style: { transform: `translateY(${virtualRow.start}px)` },
             };
             if (row.kind === "group") {
