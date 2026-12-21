@@ -8,6 +8,7 @@ import socket
 
 # Third party imports
 from celery import shared_task
+from celery.exceptions import SoftTimeLimitExceeded
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse, urljoin
@@ -157,6 +158,15 @@ def crawl_work_item_link_title_and_favicon(url: str) -> Dict[str, Any]:
 
         return result
 
+    except SoftTimeLimitExceeded:
+        # The time for the whole crawl is up, so the favicon is not fetched either
+        logger.warning("Work item link crawl stopped at its time limit")
+        return {
+            "title": None,
+            "favicon": f"data:image/svg+xml;base64,{DEFAULT_FAVICON}",
+            "url": url,
+            "favicon_url": None,
+        }
     except Exception as e:
         log_exception(e)
         return {

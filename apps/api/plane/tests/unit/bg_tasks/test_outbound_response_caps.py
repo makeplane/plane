@@ -100,6 +100,13 @@ class TestWorkItemLinkCrawlCaps:
         assert favicon.bytes_read < len(favicon.body)
         assert favicon.closed
 
+    def test_running_out_of_time_on_the_page_ends_the_crawl_with_the_default_favicon(self):
+        with patch.object(work_item_link_task, "safe_get", side_effect=SoftTimeLimitExceeded()) as fetch:
+            result = crawl_work_item_link_title_and_favicon(PAGE_URL)
+
+        assert result == {"title": None, "favicon": DEFAULT_FAVICON_URI, "url": PAGE_URL, "favicon_url": None}
+        assert fetch.call_count == 1
+
     def test_running_out_of_time_on_the_favicon_keeps_the_title(self):
         with (
             patch.object(work_item_link_task, "safe_get", side_effect=[(_page(), PAGE_URL), SoftTimeLimitExceeded()]),
