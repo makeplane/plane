@@ -587,3 +587,23 @@ def test_rollup_runs_when_the_workspace_setting_is_on(project, states, workspace
     propagate_from_issue(child.pk)
 
     assert _state_of(parent) == "completed"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_the_stored_rollup_setting_still_applies_when_the_workflow_settings_flag_is_off(
+    project, states, workspace, create_user
+):
+    # the workflow_settings flag only gates the page and its API; the automation keeps its stored value
+    from plane.billing.models import FeatureFlag as Flag
+    from plane.utils.workflow_settings import set_workspace_override
+
+    Flag.objects.create(code="workflow_settings", name="Workflow settings", limit_type="boolean", is_active=True)
+    set_workspace_override(workspace, "state_rollup", {"enabled": True}, create_user)
+    parent = _issue(project, "P", states["started"])
+    child = _issue(project, "A", states["started"], parent=parent)
+
+    _move(child, states["completed"])
+    propagate_from_issue(child.pk)
+
+    assert _state_of(parent) == "completed"

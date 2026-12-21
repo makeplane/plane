@@ -76,3 +76,13 @@ def test_a_second_instance_default_for_the_same_key_is_refused(create_user):
         from plane.db.models import WorkflowSetting
 
         WorkflowSetting.objects.create(workspace=None, key="auto_close", value=4)
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+def test_a_workspace_override_survives_a_later_change_to_the_instance_default(workspace, create_user):
+    set_workspace_override(workspace, "auto_close", 6, create_user)
+    set_instance_default("auto_close", 3, create_user)
+    set_instance_default("auto_close", 9, create_user)
+    assert effective_setting(workspace, "auto_close") == 6
+    assert setting_source(workspace, "auto_close") == "workspace"
