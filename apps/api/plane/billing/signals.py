@@ -27,6 +27,7 @@ DEFAULT_ON_FOR_NEW_PLANS = (
     "analytic",
     "home_tabs",
     "project_report",
+    "project_report_work_items",
     "work_item_progress",
     "teams",
     "project_dashboard",

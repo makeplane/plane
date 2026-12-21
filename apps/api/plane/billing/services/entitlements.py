@@ -52,6 +52,7 @@ MODULE_HIERARCHY_FLAG_CODE = "module_hierarchy"
 PROJECT_MINDMAP_FLAG_CODE = "project_mindmap"
 TIME_ALLOCATION_FLAG_CODE = "time_allocation"
 PROJECT_REPORT_FLAG_CODE = "project_report"
+PROJECT_REPORT_WORK_ITEMS_FLAG_CODE = "project_report_work_items"
 WORK_ITEM_PROGRESS_FLAG_CODE = "work_item_progress"
 ESTIMATE_ROLLUP_FLAG_CODE = "estimate_rollup"
 STATE_ROLLUP_FLAG_CODE = "auto_state_rollup"
@@ -69,6 +70,7 @@ MODULE_HIERARCHY_NOT_IN_PLAN_MESSAGE = "ساختار درختی ماژول‌ه�
 PROJECT_MINDMAP_NOT_IN_PLAN_MESSAGE = "نقشه‌ی ذهنی پروژه در پلن این ورک‌اسپیس فعال نیست."
 TIME_ALLOCATION_NOT_IN_PLAN_MESSAGE = "زمان تخصیصی اعضا به پروژه در پلن این ورک‌اسپیس فعال نیست."
 PROJECT_REPORT_NOT_IN_PLAN_MESSAGE = "گزارش پیشرفت ماژول‌های پروژه در پلن این ورک‌اسپیس فعال نیست."
+PROJECT_REPORT_WORK_ITEMS_NOT_IN_PLAN_MESSAGE = "گزارش بر اساس تعداد آیتم‌های کاری در پلن این ورک‌اسپیس فعال نیست."
 WORK_ITEM_PROGRESS_NOT_IN_PLAN_MESSAGE = "پیشرفت تسک در پلن این ورک‌اسپیس فعال نیست."
 ESTIMATE_SPEND_NOT_IN_PLAN_MESSAGE = "ثبت مقدار مصرف‌شده (Spend) در پلن این ورک‌اسپیس فعال نیست."
 MULTIPLE_ESTIMATES_NOT_IN_PLAN_MESSAGE = "داشتن چند سیستم تخمین در یک پروژه در پلن این ورک‌اسپیس فعال نیست."
@@ -538,6 +540,12 @@ def time_allocation_rejection(workspace) -> Optional[Dict[str, Any]]:
 
 def project_report_rejection(workspace) -> Optional[Dict[str, Any]]:
     return feature_gate_rejection(workspace, PROJECT_REPORT_FLAG_CODE, message=PROJECT_REPORT_NOT_IN_PLAN_MESSAGE)
+
+
+def project_report_work_items_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(
+        workspace, PROJECT_REPORT_WORK_ITEMS_FLAG_CODE, message=PROJECT_REPORT_WORK_ITEMS_NOT_IN_PLAN_MESSAGE
+    )
 
 
 def work_item_progress_rejection(workspace) -> Optional[Dict[str, Any]]:
