@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "Préférences",
-      "description": "Personnalisez votre expérience de l’application selon votre façon de travailler"
+      "description": "Personnalisez votre expérience de l’application selon votre façon de travailler",
+      "comment_submit_shortcut": {
+        "label": "Raccourci pour soumettre des commentaires",
+        "description": "Choisissez le raccourci clavier pour soumettre des commentaires."
+      }
     },
     "notifications": {
       "heading": "Notifications par e-mail",

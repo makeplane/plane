@@ -14,18 +14,30 @@ import {
   ISSUE_DISPLAY_FILTERS_BY_PAGE,
   EUserPermissions,
   EUserPermissionsLevel,
-  WORK_ITEM_TRACKER_ELEMENTS,
 } from "@plane/constants";
-import { Button } from "@plane/propel/button";
-import { LockIcon, ViewsIcon } from "@plane/propel/icons";
-import { Tooltip } from "@plane/propel/tooltip";
-import type { ICustomSearchSelectOption, IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
+import { useTranslation } from "@plane/i18n";
+import { Badge } from "@makeplane/propel/components/badge";
+import { Button } from "@makeplane/propel/components/button";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { IconButton as IconButtonElement } from "@makeplane/propel/elements/icon-button";
+import { AddOutline, LockOutline, PreferencesOutline, ViewsOutline } from "@makeplane/propel/icons";
+import { Tooltip } from "@makeplane/propel/components/tooltip";
+import type { IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
 import { EIssuesStoreType, EViewAccess, EIssueLayoutTypes } from "@plane/types";
-import { Breadcrumbs, Header, BreadcrumbNavigationSearchDropdown } from "@plane/ui";
+import type { BreadcrumbNavigationItem } from "@plane/blocks/breadcrumb";
+import { Breadcrumbs, BreadcrumbNavigationSelect } from "@plane/blocks/breadcrumb";
+import { Header } from "@plane/blocks/layout";
+import { getPublishViewLink } from "@plane/utils";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { SwitcherIcon, SwitcherLabel } from "@/components/common/switcher-label";
-import { DisplayFiltersSelection, FiltersDropdown, LayoutSelection } from "@/components/issues/issue-layouts/filters";
+import {
+  DisplayFiltersSelection,
+  FiltersDropdown,
+  LayoutSelection,
+  MobileLayoutSelection,
+} from "@/components/issues/issue-layouts/filters";
 import { ViewQuickActions } from "@/components/views/quick-actions";
 import { WorkItemFiltersToggle } from "@/components/work-item-filters/filters-toggle";
 // hooks
@@ -36,7 +48,8 @@ import { useProjectView } from "@/hooks/store/use-project-view";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 // plane web imports
-import { CommonProjectBreadcrumbs } from "@/plane-web/components/breadcrumbs/common";
+import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
+import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
 
 export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader() {
   // refs
@@ -44,9 +57,13 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
   // router
   const router = useAppRouter();
   const { workspaceSlug, projectId, viewId: routerViewId } = useParams();
+  const projectCrumb = useProjectCrumbProps(workspaceSlug?.toString(), projectId?.toString());
   const viewId = routerViewId ? routerViewId.toString() : undefined;
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const {
+    issues: { getGroupIssueCount },
     issuesFilter: { issueFilters, updateFilters },
   } = useIssues(EIssuesStoreType.PROJECT_VIEW);
   const { toggleCreateIssueModal } = useCommandPalette();
@@ -100,6 +117,8 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
   );
 
   const viewDetails = viewId ? getViewById(viewId.toString()) : null;
+  const workItemsCount = getGroupIssueCount(undefined, undefined, false);
+  const publishLink = getPublishViewLink(viewDetails?.anchor);
 
   const canUserCreateIssue = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -108,80 +127,130 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
 
   if (!viewDetails) return;
 
-  const switcherOptions = projectViewIds
-    ?.map((id) => {
+  const switcherOptions = (projectViewIds ?? [])
+    .map<BreadcrumbNavigationItem | undefined>((id) => {
       const _view = id === viewId ? viewDetails : getViewById(id);
       if (!_view) return;
       return {
-        value: _view.id,
-        query: _view.name,
-        content: <SwitcherLabel logo_props={_view.logo_props} name={_view.name} LabelIcon={ViewsIcon} />,
+        key: _view.id,
+        label: _view.name,
+        content: <SwitcherLabel logo_props={_view.logo_props} name={_view.name} LabelIcon={ViewsOutline} />,
       };
     })
-    .filter((option) => option !== undefined) as ICustomSearchSelectOption[];
+    .filter((option) => option !== undefined);
 
   return (
     <Header>
       <Header.LeftItem>
         <Breadcrumbs isLoading={loader === "init-loader"}>
-          <CommonProjectBreadcrumbs workspaceSlug={workspaceSlug?.toString()} projectId={projectId?.toString()} />
+          <CommonProjectBreadcrumbs
+            workspaceSlug={workspaceSlug?.toString()}
+            projectId={projectId?.toString()}
+            {...projectCrumb}
+          />
           <Breadcrumbs.Item
             component={
               <BreadcrumbLink
                 label="Views"
                 href={`/${workspaceSlug}/projects/${projectId}/views/`}
-                icon={<ViewsIcon className="h-4 w-4 text-tertiary" />}
+                icon={<ViewsOutline className="h-4 w-4 text-tertiary" />}
               />
             }
           />
           <Breadcrumbs.Item
             component={
-              <BreadcrumbNavigationSearchDropdown
-                selectedItem={viewId?.toString() ?? ""}
+              <BreadcrumbNavigationSelect
+                selectedItemKey={viewId ?? ""}
                 navigationItems={switcherOptions}
                 onChange={(value: string) => {
                   router.push(`/${workspaceSlug}/projects/${projectId}/views/${value}`);
                 }}
-                title={viewDetails?.name}
-                icon={
-                  <Breadcrumbs.Icon>
-                    <SwitcherIcon logo_props={viewDetails.logo_props} LabelIcon={ViewsIcon} size={16} />
-                  </Breadcrumbs.Icon>
+                label={viewDetails?.name}
+                icon={<SwitcherIcon logo_props={viewDetails.logo_props} LabelIcon={ViewsOutline} size={16} />}
+                placeholder={t("views")}
+                searchPlaceholder={t("common.search.label")}
+                emptyMessage={t("common.search.no_matches_found")}
+                suffix={
+                  workItemsCount && workItemsCount > 0 ? (
+                    <Tooltip label={`${workItemsCount} ${t("issue.label", { count: workItemsCount })}`} side="bottom">
+                      <Badge variant="brand" size="xs" label={String(workItemsCount)} />
+                    </Tooltip>
+                  ) : null
                 }
                 isLast
               />
             }
+            isLast
           />
         </Breadcrumbs>
 
         {viewDetails?.access === EViewAccess.PRIVATE ? (
           <div className="cursor-default text-tertiary">
-            <Tooltip tooltipContent={"Private"}>
-              <LockIcon className="h-4 w-4" />
+            <Tooltip label={"Private"}>
+              <LockOutline className="h-4 w-4" />
             </Tooltip>
           </div>
         ) : (
           <></>
         )}
+        {viewDetails.is_locked && (
+          <Badge variant="neutral" size="sm" startIcon={<Icon icon={LockOutline} />} label={t("common.locked")} />
+        )}
       </Header.LeftItem>
       <Header.RightItem className="items-center">
+        {viewDetails.anchor && publishLink && (
+          <a href={publishLink} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center">
+            <Badge
+              variant="success"
+              size="sm"
+              startIcon={<span className="size-1.5 shrink-0 rounded-full bg-success-primary" />}
+              label={t("common.live")}
+            />
+          </a>
+        )}
         <>
           {!viewDetails.is_locked && (
-            <LayoutSelection
-              layouts={[
-                EIssueLayoutTypes.LIST,
-                EIssueLayoutTypes.KANBAN,
-                EIssueLayoutTypes.CALENDAR,
-                EIssueLayoutTypes.SPREADSHEET,
-                EIssueLayoutTypes.GANTT,
-              ]}
-              onChange={(layout) => handleLayoutChange(layout)}
-              selectedLayout={activeLayout}
-            />
+            <>
+              {/* five layout buttons do not fit a phone header next to the view name, so a layout menu is used there */}
+              <div className="hidden @4xl:flex">
+                <LayoutSelection
+                  layouts={[
+                    EIssueLayoutTypes.LIST,
+                    EIssueLayoutTypes.KANBAN,
+                    EIssueLayoutTypes.CALENDAR,
+                    EIssueLayoutTypes.SPREADSHEET,
+                    EIssueLayoutTypes.GANTT,
+                  ]}
+                  onChange={(layout) => handleLayoutChange(layout)}
+                  selectedLayout={activeLayout}
+                />
+              </div>
+              <div className="flex @4xl:hidden">
+                <MobileLayoutSelection
+                  layouts={[
+                    EIssueLayoutTypes.LIST,
+                    EIssueLayoutTypes.KANBAN,
+                    EIssueLayoutTypes.CALENDAR,
+                    EIssueLayoutTypes.SPREADSHEET,
+                    EIssueLayoutTypes.GANTT,
+                  ]}
+                  onChange={(layout) => handleLayoutChange(layout)}
+                  activeLayout={activeLayout}
+                />
+              </div>
+            </>
           )}
           {viewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.PROJECT_VIEW} entityId={viewId} />}
           {!viewDetails.is_locked && (
-            <FiltersDropdown title="Display" placement="bottom-end">
+            <FiltersDropdown
+              title={t("common.display")}
+              placement="bottom-end"
+              menuButton={
+                <IconButtonElement variant="secondary" size="md" render={<span />}>
+                  <PreferencesOutline className="size-4" />
+                </IconButtonElement>
+              }
+            >
               <DisplayFiltersSelection
                 layoutDisplayFiltersOptions={
                   activeLayout ? ISSUE_DISPLAY_FILTERS_BY_PAGE.issues.layoutOptions[activeLayout] : undefined
@@ -197,16 +266,31 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
           )}
         </>
         {canUserCreateIssue && (
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={() => {
-              toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
-            }}
-            data-ph-element={WORK_ITEM_TRACKER_ELEMENTS.HEADER_ADD_BUTTON.PROJECT_VIEW}
-          >
-            Add work item
-          </Button>
+          <>
+            {/* the labelled button needs more room than a phone header has, so it is an icon button below md */}
+            <div className="hidden md:block">
+              <Button
+                variant="primary"
+                size="md"
+                stretch="auto"
+                label="Add work item"
+                onClick={() => {
+                  toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
+                }}
+              />
+            </div>
+            <div className="md:hidden">
+              <IconButton
+                variant="primary"
+                size="md"
+                icon={<Icon icon={AddOutline} />}
+                aria-label="Add work item"
+                onClick={() => {
+                  toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
+                }}
+              />
+            </div>
+          </>
         )}
         <div className="hidden md:block">
           <ViewQuickActions

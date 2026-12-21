@@ -8,9 +8,11 @@ from rest_framework import serializers
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
 from .user import UserLiteSerializer, UserAdminLiteSerializer
+from .favorite import get_favorite_entities
 
 
 from plane.db.models import (
+    FileAsset,
     Workspace,
     WorkspaceMember,
     WorkspaceMemberInvite,
@@ -31,9 +33,11 @@ from plane.utils.url import contains_url
 from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
+    has_alphanumeric,
 )
 
 # Django imports
+from django.db.models import Exists, Q
 from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
 import re
@@ -48,6 +52,13 @@ class WorkSpaceSerializer(DynamicBaseSerializer):
         # Check if the name contains a URL
         if contains_url(value):
             raise serializers.ValidationError("Name must not contain URLs")
+        # Reject symbol-only names like "-_________-" that have no letter or
+        # digit. Mirrors the frontend HAS_ALPHANUMERIC_REGEX check so the rule
+        # cannot be bypassed via a direct API call.
+        if not has_alphanumeric(value):
+            raise serializers.ValidationError(
+                "Name must contain at least one letter or number"
+            )
         return value
 
     def validate_slug(self, value):
@@ -61,6 +72,16 @@ class WorkSpaceSerializer(DynamicBaseSerializer):
             )
         return value
 
+    def validate_logo_asset(self, value):
+        # Only this workspace's own logo asset (or null) can be linked
+        if value is not None and (
+            self.instance is None
+            or value.workspace_id != self.instance.id
+            or value.entity_type != FileAsset.EntityTypeContext.WORKSPACE_LOGO
+        ):
+            raise serializers.ValidationError("Invalid asset.")
+        return value
+
     class Meta:
         model = Workspace
         fields = "__all__"
@@ -72,6 +93,7 @@ class WorkSpaceSerializer(DynamicBaseSerializer):
             "updated_at",
             "owner",
             "logo_url",
+            "deleted_at",
         ]
 
 
@@ -88,6 +110,16 @@ class WorkSpaceMemberSerializer(DynamicBaseSerializer):
     class Meta:
         model = WorkspaceMember
         fields = "__all__"
+        read_only_fields = [
+            "id",
+            "workspace",
+            "is_active",
+            "created_by",
+            "updated_by",
+            "created_at",
+            "updated_at",
+            "deleted_at",
+        ]
 
 
 class WorkspaceMemberMeSerializer(BaseSerializer):
@@ -98,12 +130,8 @@ class WorkspaceMemberMeSerializer(BaseSerializer):
         fields = "__all__"
 
 
-class WorkspaceMemberAdminSerializer(DynamicBaseSerializer):
+class WorkspaceMemberAdminSerializer(WorkSpaceMemberSerializer):
     member = UserAdminLiteSerializer(read_only=True)
-
-    class Meta:
-        model = WorkspaceMember
-        fields = "__all__"
 
 
 class WorkSpaceMemberInviteSerializer(BaseSerializer):
@@ -127,6 +155,32 @@ class WorkSpaceMemberInviteSerializer(BaseSerializer):
             "updated_at",
             "invite_link",
         ]
+
+
+class WorkSpaceMemberInvitePublicSerializer(BaseSerializer):
+    """Safe read-only serializer for the public workspace invite GET endpoint and for non-admin members.
+
+    Intentionally excludes ``token`` and ``invite_link`` so that an
+    unauthenticated caller cannot retrieve the acceptance token and use it to
+    hijack an invitation (GHSA-86mg-259g-pwgg / GHSA-gf48-p6jp-cwc4).
+    """
+
+    workspace = WorkspaceLiteSerializer(read_only=True)
+
+    class Meta:
+        model = WorkspaceMemberInvite
+        fields = [
+            "id",
+            "email",
+            "workspace",
+            "role",
+            "accepted",
+            "responded_at",
+            "created_at",
+            "updated_at",
+            "created_by",
+        ]
+        read_only_fields = fields
 
 
 class WorkspaceThemeSerializer(BaseSerializer):
@@ -286,7 +340,19 @@ class WorkspaceRecentVisitSerializer(BaseSerializer):
 
         if entity_model and entity_serializer:
             try:
-                entity = entity_model.objects.get(pk=entity_identifier)
+                # Resolve like favorites do: only entities the visitor can still access
+                entities = get_favorite_entities(entity_name, obj.user_id, obj.project_id)
+                if entity_name == "issue":
+                    # Guests without guest_view_all_features only see the issues they created
+                    restricted_guest = ProjectMember.objects.filter(
+                        project_id=obj.project_id,
+                        member_id=obj.user_id,
+                        is_active=True,
+                        role=5,
+                        project__guest_view_all_features=False,
+                    )
+                    entities = entities.filter(Q(created_by_id=obj.user_id) | ~Exists(restricted_guest))
+                entity = entities.get(pk=entity_identifier, workspace_id=obj.workspace_id)
 
                 return entity_serializer(entity).data
             except entity_model.DoesNotExist:

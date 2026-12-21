@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "偏好设置",
-      "description": "按照您的工作方式自定义您的应用体验"
+      "description": "按照您的工作方式自定义您的应用体验",
+      "comment_submit_shortcut": {
+        "label": "评论提交快捷键",
+        "description": "选择提交评论的键盘快捷键。"
+      }
     },
     "notifications": {
       "heading": "邮件通知",

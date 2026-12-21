@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "Tercihler",
-      "description": "Uygulama deneyiminizi çalışma şeklinize göre özelleştirin"
+      "description": "Uygulama deneyiminizi çalışma şeklinize göre özelleştirin",
+      "comment_submit_shortcut": {
+        "label": "Yorum gönderme kısayolu",
+        "description": "Yorum göndermek için klavye kısayolunu seçin."
+      }
     },
     "notifications": {
       "heading": "E-posta bildirimleri",

@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "Preferințe",
-      "description": "Personalizează experiența aplicației așa cum lucrezi"
+      "description": "Personalizează experiența aplicației așa cum lucrezi",
+      "comment_submit_shortcut": {
+        "label": "Comandă rapidă pentru trimiterea comentariilor",
+        "description": "Alegeți comanda rapidă de la tastatură pentru a trimite comentarii."
+      }
     },
     "notifications": {
       "heading": "Notificări prin e-mail",

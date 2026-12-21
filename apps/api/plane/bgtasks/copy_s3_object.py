@@ -10,13 +10,15 @@ from bs4 import BeautifulSoup
 
 # Django imports
 from django.conf import settings
+from django.db.models import Q
 
 # Module imports
-from plane.db.models import FileAsset, Page, Issue
+from plane.db.models import FileAsset, Page, Issue, ProjectPage, User
 from plane.utils.exception_logger import log_exception
 from plane.settings.storage import S3Storage
 from celery import shared_task
 from plane.utils.url import normalize_url_path
+from plane.utils.uuid import is_valid_uuid
 
 
 def get_entity_id_field(entity_type, entity_id):
@@ -37,7 +39,8 @@ def get_entity_id_field(entity_type, entity_id):
 def extract_asset_ids(html, tag):
     try:
         soup = BeautifulSoup(html, "html.parser")
-        return [tag.get("src") for tag in soup.find_all(tag) if tag.get("src")]
+        # Only uploaded assets carry a UUID src; external image URLs must not reach id__in
+        return [tag.get("src") for tag in soup.find_all(tag) if tag.get("src") and is_valid_uuid(tag.get("src"))]
     except Exception as e:
         log_exception(e)
         return []
@@ -68,7 +71,7 @@ def sync_with_external_service(entity_name, description_html):
     try:
         data = {
             "description_html": description_html,
-            "variant": "rich" if entity_name == "PAGE" else "document",
+            "variant": "document" if entity_name == "PAGE" else "rich",
         }
 
         live_url = settings.LIVE_URL
@@ -77,7 +80,12 @@ def sync_with_external_service(entity_name, description_html):
 
         url = normalize_url_path(f"{live_url}/convert-document/")
 
-        response = requests.post(url, json=data, headers=None)
+        response = requests.post(
+            url,
+            json=data,
+            headers={"live-server-secret-key": settings.LIVE_SERVER_SECRET_KEY},
+            timeout=30,
+        )
         if response.status_code == 200:
             return response.json()
     except requests.RequestException as e:
@@ -89,9 +97,19 @@ def copy_assets(entity, entity_identifier, project_id, asset_ids, user_id):
     duplicated_assets = []
     workspace = entity.workspace
     storage = S3Storage()
-    original_assets = FileAsset.objects.filter(workspace=workspace, project_id=project_id, id__in=asset_ids)
+    user = User.objects.get(pk=user_id)
+    # Legacy page images carry no project_id; their page's link to the project stands in for it
+    project_pages = ProjectPage.objects.filter(project_id=project_id).values("page_id")
+    original_assets = FileAsset.objects.filter(
+        Q(project_id=project_id) | Q(project_id__isnull=True, page_id__in=project_pages),
+        workspace=workspace,
+        id__in=asset_ids,
+    )
 
     for original_asset in original_assets:
+        # Copy only what the user may read, as on the asset routes; a skipped file keeps its src
+        if not original_asset.is_project_accessible_to(user):
+            continue
         destination_key = f"{workspace.id}/{uuid.uuid4().hex}-{original_asset.attributes.get('name')}"
         duplicated_asset = FileAsset.objects.create(
             attributes={

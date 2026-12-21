@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "Preferences",
-      "description": "Customize your app experience the way you work"
+      "description": "Customize your app experience the way you work",
+      "comment_submit_shortcut": {
+        "label": "Comment submit shortcut",
+        "description": "Choose the keyboard shortcut to submit comments."
+      }
     },
     "notifications": {
       "heading": "Email notifications",

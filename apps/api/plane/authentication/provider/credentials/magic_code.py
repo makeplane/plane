@@ -17,10 +17,59 @@ from plane.authentication.adapter.error import (
     AuthenticationException,
 )
 from plane.db.models import User
+from plane.authentication.rate_limit import AuthenticationThrottle
 
 
 class MagicCodeProvider(CredentialAdapter):
     provider = "magic-code"
+
+    # Max wrong-code verification attempts per issued token and client IP.
+    # One client cannot spend more than this, and cannot invalidate the code.
+    MAX_VERIFY_ATTEMPTS = 5
+
+    # Max wrong-code attempts per issued token across all clients, after which
+    # the token is invalidated. Prevents brute-forcing the 8-digit code space
+    # within the token TTL window.
+    MAX_VERIFY_ATTEMPTS_TOTAL = 25
+
+    # Codes issued per email and client IP are capped per window, independent
+    # of token lifetime: the first code plus three regenerations. The email as
+    # a whole has a higher cap, so one client cannot lock the address out for
+    # everyone else. The window starts at the first code and is not extended by
+    # later requests.
+    MAX_CODES_PER_WINDOW = 4
+    MAX_CODES_PER_WINDOW_TOTAL = 12
+    ISSUE_WINDOW_SECONDS = 600
+
+    # Atomic INCR + first-time EXPIRE for the verify-attempt and issued-code
+    # counters. Using dedicated counter keys with this script makes the
+    # increment safe under concurrent requests; a plain JSON read/modify/write
+    # would race and let parallel requests exceed the cap.
+    _INCREMENT_COUNTER_SCRIPT = (
+        'local count = redis.call("INCR", KEYS[1]) '
+        'if count == 1 then '
+        '    redis.call("EXPIRE", KEYS[1], tonumber(ARGV[1])) '
+        'end '
+        'return count'
+    )
+
+    @staticmethod
+    def _verify_attempts_key(token_key):
+        return f"{token_key}:verify_attempts"
+
+    @staticmethod
+    def _verify_ips_key(token_key):
+        return f"{token_key}:verify_ips"
+
+    @staticmethod
+    def _issued_key(token_key):
+        return f"{token_key}:issued"
+
+    def _client_ip(self):
+        return AuthenticationThrottle().get_ident(self.request)
+
+    def _issued_ip_key(self, token_key):
+        return f"{token_key}:issued:{self._client_ip()}"
 
     def __init__(self, request, key, code=None, callback=None):
         (EMAIL_HOST, ENABLE_MAGIC_LINK_LOGIN) = get_configuration_value(
@@ -53,95 +102,122 @@ class MagicCodeProvider(CredentialAdapter):
 
     def initiate(self):
         ## Generate a random token
-        token = str(secrets.randbelow(900000) + 100000)
+        token = str(secrets.randbelow(90000000) + 10000000)
 
         ri = redis_instance()
 
         key = "magic_" + str(self.key)
 
-        # Check if the key already exists in python
-        if ri.exists(key):
-            data = json.loads(ri.get(key))
+        # Admit against the per-client budget first, so a refused client never uses up the
+        # email-wide budget that the address owner depends on.
+        issued_by_ip = int(
+            ri.eval(
+                self._INCREMENT_COUNTER_SCRIPT,
+                1,
+                self._issued_ip_key(key),
+                self.ISSUE_WINDOW_SECONDS,
+            )
+        )
+        issued = 0
+        if issued_by_ip <= self.MAX_CODES_PER_WINDOW:
+            issued = int(
+                ri.eval(
+                    self._INCREMENT_COUNTER_SCRIPT,
+                    1,
+                    self._issued_key(key),
+                    self.ISSUE_WINDOW_SECONDS,
+                )
+            )
+        if issued > self.MAX_CODES_PER_WINDOW_TOTAL or issued_by_ip > self.MAX_CODES_PER_WINDOW:
+            email = str(self.key)
+            if User.objects.filter(email=email).exists():
+                raise AuthenticationException(
+                    error_code=AUTHENTICATION_ERROR_CODES["EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN"],
+                    error_message="EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN",
+                    payload={"email": email},
+                )
+            raise AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_UP"],
+                error_message="EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_UP",
+                payload={"email": email},
+            )
 
-            current_attempt = data["current_attempt"] + 1
-
-            if data["current_attempt"] > 2:
-                email = str(self.key).replace("magic_", "", 1)
-                if User.objects.filter(email=email).exists():
-                    raise AuthenticationException(
-                        error_code=AUTHENTICATION_ERROR_CODES["EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN"],
-                        error_message="EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN",
-                        payload={"email": str(email)},
-                    )
-                else:
-                    raise AuthenticationException(
-                        error_code=AUTHENTICATION_ERROR_CODES["EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_UP"],
-                        error_message="EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_UP",
-                        payload={"email": self.key},
-                    )
-
-            value = {
-                "current_attempt": current_attempt,
-                "email": str(self.key),
-                "token": token,
-            }
-            expiry = 600
-            ri.set(key, json.dumps(value), ex=expiry)
-        else:
-            value = {"current_attempt": 0, "email": self.key, "token": token}
-            expiry = 600
-
-            ri.set(key, json.dumps(value), ex=expiry)
+        # current_attempt is kept only so pre-upgrade pods can read the record
+        # during a rolling deploy; drop it next release.
+        ri.set(key, json.dumps({"current_attempt": 0, "email": str(self.key), "token": token}), ex=600)
+        # Reset the verify-attempt counter so each newly issued token starts
+        # with a fresh budget of MAX_VERIFY_ATTEMPTS.
+        ri.delete(self._verify_attempts_key(key), self._verify_ips_key(key))
         return key, token
+
+    @staticmethod
+    def _raise_for_email(error, email):
+        """Raise ``error`` as its SIGN_IN or SIGN_UP variant, depending on whether the user exists."""
+        variant = "SIGN_IN" if User.objects.filter(email=email).exists() else "SIGN_UP"
+        error_message = f"{error}_{variant}"
+        raise AuthenticationException(
+            error_code=AUTHENTICATION_ERROR_CODES[error_message],
+            error_message=error_message,
+            payload={"email": email},
+        )
 
     def set_user_data(self):
         ri = redis_instance()
+        email = str(self.key).replace("magic_", "", 1)
+        attempts_key = self._verify_attempts_key(self.key)
+        ips_key = self._verify_ips_key(self.key)
         if ri.exists(self.key):
-            data = json.loads(ri.get(self.key))
-            token = data["token"]
-            email = data["email"]
+            # Count the attempt before comparing, so at most MAX_VERIFY_ATTEMPTS
+            # codes are compared against a token, including concurrent ones.
+            # The Lua script sets the TTL only on the first increment, so the
+            # counter expires with the token. ri.ttl() returns -2 (missing),
+            # -1 (no expiry), 0 (under one second left) or a positive int.
+            # Clamp to >=1 because EXPIRE key 0 deletes the key immediately,
+            # which would reset the count.
+            remaining_ttl = ri.ttl(self.key)
+            if remaining_ttl is None or remaining_ttl <= 0:
+                remaining_ttl = 1
+            # Per-client count first: a client that spends its own budget is refused without
+            # touching the token-wide count, so it cannot invalidate the code for everyone else.
+            ip_attempts = ri.hincrby(ips_key, self._client_ip(), 1)
+            ri.expire(ips_key, remaining_ttl)
+            if ip_attempts > self.MAX_VERIFY_ATTEMPTS:
+                self._raise_for_email("EMAIL_CODE_ATTEMPT_EXHAUSTED", email)
+            verify_attempts = int(ri.eval(self._INCREMENT_COUNTER_SCRIPT, 1, attempts_key, remaining_ttl))
 
-            if str(token) == str(self.code):
-                super().set_user_data(
-                    {
-                        "email": email,
-                        "user": {
-                            "avatar": "",
-                            "first_name": "",
-                            "last_name": "",
-                            "provider_id": "",
-                            "is_password_autoset": True,
-                        },
-                    }
-                )
-                # Delete the token from redis if the code match is successful
-                ri.delete(self.key)
-                return
-            else:
-                email = str(self.key).replace("magic_", "", 1)
-                if User.objects.filter(email=email).exists():
-                    raise AuthenticationException(
-                        error_code=AUTHENTICATION_ERROR_CODES["INVALID_MAGIC_CODE_SIGN_IN"],
-                        error_message="INVALID_MAGIC_CODE_SIGN_IN",
-                        payload={"email": str(email)},
+            # Read the token after counting the attempt: a token removed in the
+            # meantime is reported as expired rather than compared.
+            raw = ri.get(self.key)
+            exhausted = verify_attempts > self.MAX_VERIFY_ATTEMPTS_TOTAL
+            if raw is not None and not exhausted:
+                data = json.loads(raw)
+                if str(data["token"]) == str(self.code):
+                    super().set_user_data(
+                        {
+                            "email": data["email"],
+                            "user": {
+                                "avatar": "",
+                                "first_name": "",
+                                "last_name": "",
+                                "provider_id": "",
+                                "is_password_autoset": True,
+                            },
+                        }
                     )
-                else:
-                    raise AuthenticationException(
-                        error_code=AUTHENTICATION_ERROR_CODES["INVALID_MAGIC_CODE_SIGN_UP"],
-                        error_message="INVALID_MAGIC_CODE_SIGN_UP",
-                        payload={"email": str(email)},
-                    )
-        else:
-            email = str(self.key).replace("magic_", "", 1)
-            if User.objects.filter(email=email).exists():
-                raise AuthenticationException(
-                    error_code=AUTHENTICATION_ERROR_CODES["EXPIRED_MAGIC_CODE_SIGN_IN"],
-                    error_message="EXPIRED_MAGIC_CODE_SIGN_IN",
-                    payload={"email": str(email)},
-                )
-            else:
-                raise AuthenticationException(
-                    error_code=AUTHENTICATION_ERROR_CODES["EXPIRED_MAGIC_CODE_SIGN_UP"],
-                    error_message="EXPIRED_MAGIC_CODE_SIGN_UP",
-                    payload={"email": str(email)},
-                )
+                    # Delete the token and its counters from redis on success.
+                    ri.delete(self.key, attempts_key, ips_key, self._issued_key(self.key))
+                    return
+                if ip_attempts == self.MAX_VERIFY_ATTEMPTS:
+                    self._raise_for_email("EMAIL_CODE_ATTEMPT_EXHAUSTED", email)
+                exhausted = verify_attempts == self.MAX_VERIFY_ATTEMPTS_TOTAL
+
+            if exhausted:
+                # Invalidate the token and its verify counter in one DEL so
+                # further attempts must regenerate; regeneration is capped by
+                # the separate issued-code counter, which is left in place.
+                ri.delete(self.key, attempts_key, ips_key)
+                self._raise_for_email("EMAIL_CODE_ATTEMPT_EXHAUSTED", email)
+            if raw is not None:
+                self._raise_for_email("INVALID_MAGIC_CODE", email)
+
+        self._raise_for_email("EXPIRED_MAGIC_CODE", email)

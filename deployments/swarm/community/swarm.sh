@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 BRANCH=${BRANCH:-master}
 SERVICE_FOLDER=plane-app
@@ -38,7 +38,7 @@ EOF
 
 function checkLatestRelease(){
     echo "Checking for the latest release..." >&2
-    local latest_release=$(curl -s https://api.github.com/repos/$GH_REPO/releases/latest |  grep -o '"tag_name": "[^"]*"' | sed 's/"tag_name": "//;s/"//g')
+    local latest_release=$(curl -s https://api.github.com/repos/$GH_REPO/releases/latest |  grep -o '"tag_name": *"[^"]*"' | sed 's/"tag_name": *"//;s/"//g')
     if [ -z "$latest_release" ]; then
         echo "Failed to check for the latest release. Exiting..." >&2
         exit 1
@@ -96,6 +96,48 @@ function syncEnvFile(){
     rm -f $PLANE_INSTALL_DIR/plane.env.bak
 }
 
+function generateSecretKeys(){
+    # Fresh installs only: SECRET_KEY keys the encryption of stored instance secrets, so
+    # rotating it on an existing install would make those values undecryptable.
+    if [ "$FRESH_ENV" != "true" ]; then
+        return 0
+    fi
+    local key
+    for key in SECRET_KEY LIVE_SERVER_SECRET_KEY; do
+        if [ "$(getEnvValue "$key" "$DOCKER_ENV_PATH")" == "change-this-key-on-deployment" ]; then
+            updateEnvFile "$key" "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 50)" "$DOCKER_ENV_PATH"
+        fi
+    done
+}
+
+function generateStorageCredentials(){
+    # Only the bundled MinIO takes its root login from plane.env; external S3 settings stay untouched.
+    local use_minio=$(getEnvValue "USE_MINIO" "$DOCKER_ENV_PATH")
+    local endpoint=$(getEnvValue "AWS_S3_ENDPOINT_URL" "$DOCKER_ENV_PATH")
+    if [ "${use_minio:-1}" != "1" ] || [ "${endpoint:-http://plane-minio:9000}" != "http://plane-minio:9000" ]; then
+        return 0
+    fi
+
+    # Empty values fall back to the access-key/secret-key placeholders in docker-compose.yml.
+    # Older templates quoted the values, so quotes are ignored when comparing.
+    local access_key=$(getEnvValue "AWS_ACCESS_KEY_ID" "$DOCKER_ENV_PATH")
+    local secret_key=$(getEnvValue "AWS_SECRET_ACCESS_KEY" "$DOCKER_ENV_PATH")
+    access_key=${access_key//[\"\']/}
+    secret_key=${secret_key//[\"\']/}
+    # The secret is what protects MinIO, so keep the pair only when the secret is not the template one.
+    if [ "${secret_key:-secret-key}" != "secret-key" ]; then
+        return 0
+    fi
+
+    updateEnvFile "AWS_ACCESS_KEY_ID" "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20)" "$DOCKER_ENV_PATH"
+    updateEnvFile "AWS_SECRET_ACCESS_KEY" "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 40)" "$DOCKER_ENV_PATH"
+    if [ -n "$access_key$secret_key" ]; then
+        echo "NOTICE: Default object-storage credentials were rotated; the new AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY are in plane.env" >&2
+    else
+        echo "Generated object-storage credentials (AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY) in plane.env" >&2
+    fi
+}
+
 function getEnvValue() {
     local key=$1
     local file=$2
@@ -138,6 +180,7 @@ function updateEnvFile() {
                 value=$(echo "$value" | sed 's/|/\\|/g')
                 sed -i '' "s|^$key=.*|$key=$value|g" "$file"
             else
+                value=$(echo "$value" | sed 's/\//\\\//g')
                 sed -i "s/^$key=.*/$key=$value/g" "$file"
             fi
         fi
@@ -202,8 +245,10 @@ function download() {
         fi
     fi
 
+    FRESH_ENV=true
     if [ -f "$DOCKER_ENV_PATH" ];
     then
+        FRESH_ENV=false
         cp "$DOCKER_ENV_PATH" "$PLANE_INSTALL_DIR/archive/$TS.env"
         cp "$DOCKER_ENV_PATH" "$PLANE_INSTALL_DIR/plane.env.bak"
     fi
@@ -211,6 +256,8 @@ function download() {
     mv $PLANE_INSTALL_DIR/variables-upgrade.env $DOCKER_ENV_PATH
 
     syncEnvFile
+    generateStorageCredentials
+    generateSecretKeys
 
     updateEnvFile "APP_RELEASE" "$APP_RELEASE" "$DOCKER_ENV_PATH"
 
@@ -220,7 +267,7 @@ function deployStack() {
     if [ ! -f "$DOCKER_FILE_PATH" ] || [ ! -f "$DOCKER_ENV_PATH" ]; then
         echo "Configuration files not found"
         echo "Downloading it now......"
-        APP_RELEASE=$(checkLatestRelease)
+        APP_RELEASE=$(checkLatestRelease) || exit 1
         download
     fi
     if [ -z "$stack_name" ]; then
@@ -335,7 +382,8 @@ function upgrade() {
         exit 1
     fi
     
-    local latest_release=$(checkLatestRelease)
+    local latest_release
+    latest_release=$(checkLatestRelease) || exit 1
 
     echo ""
     echo "Current release: $APP_RELEASE"
@@ -553,7 +601,7 @@ function askForAction() {
         echo "   7) Exit"
         echo 
         read -p "Action [3]: " ACTION
-        until [[ -z "$ACTION" || "$ACTION" =~ ^[1-6]$ ]]; do
+        until [[ -z "$ACTION" || "$ACTION" =~ ^[1-7]$ ]]; do
             echo "$ACTION: invalid selection."
             read -p "Action [3]: " ACTION
         done

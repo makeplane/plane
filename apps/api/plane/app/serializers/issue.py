@@ -10,9 +10,11 @@ from django.db import IntegrityError
 
 # Third Party imports
 from rest_framework import serializers
+from plane.utils.content_validator import validate_reaction_value
 
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
+from .asset import validate_uploaded_file
 from .user import UserLiteSerializer
 from .state import StateLiteSerializer
 from .project import ProjectLiteSerializer
@@ -110,7 +112,22 @@ class IssueCreateSerializer(BaseSerializer):
             "updated_by",
             "created_at",
             "updated_at",
+            "completed_at",
+            "deleted_at",
+            "archived_at",
+            "sequence_id",
+            # Written only through state_id and parent_id: the raw fields would override those aliases
+            # (e.g. {"state": null} undoing the triage state the intake view forces)
+            "state",
+            "parent",
         ]
+
+    def get_fields(self):
+        fields = super().get_fields()
+        # is_draft is set when a work item is created, not changed afterwards.
+        if self.instance is not None:
+            fields["is_draft"].read_only = True
+        return fields
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -324,7 +341,7 @@ class IssueCreateSerializer(BaseSerializer):
             except IntegrityError:
                 pass
 
-        # Time updation occues even when other related models are updated
+        # Time updation occurs even when other related models are updated
         instance.updated_at = timezone.now()
         return super().update(instance, validated_data)
 
@@ -628,6 +645,9 @@ class IssueAttachmentSerializer(BaseSerializer):
             "issue",
         ]
 
+    def validate_asset(self, value):
+        return validate_uploaded_file(value)
+
 
 class IssueAttachmentLiteSerializer(DynamicBaseSerializer):
     class Meta:
@@ -652,6 +672,9 @@ class IssueReactionSerializer(BaseSerializer):
         model = IssueReaction
         fields = "__all__"
         read_only_fields = ["workspace", "project", "issue", "actor", "deleted_at"]
+
+    def validate_reaction(self, value):
+        return validate_reaction_value(value)
 
 
 class IssueReactionLiteSerializer(DynamicBaseSerializer):
@@ -683,6 +706,9 @@ class CommentReactionSerializer(BaseSerializer):
         ]
         read_only_fields = ["workspace", "project", "comment", "actor", "deleted_at", "created_by", "updated_by"]
 
+    def validate_reaction(self, value):
+        return validate_reaction_value(value)
+
 
 class IssueVoteSerializer(BaseSerializer):
     actor_detail = UserLiteSerializer(read_only=True, source="actor")
@@ -713,6 +739,15 @@ class IssueCommentSerializer(BaseSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def validate(self, attrs):
+        if "comment_html" in attrs and attrs["comment_html"]:
+            is_valid, error_msg, sanitized_html = validate_html_content(attrs["comment_html"])
+            if not is_valid:
+                raise serializers.ValidationError({"comment_html": "HTML content is not valid"})
+            if sanitized_html is not None:
+                attrs["comment_html"] = sanitized_html
+        return attrs
 
 
 class IssueStateFlatSerializer(BaseSerializer):

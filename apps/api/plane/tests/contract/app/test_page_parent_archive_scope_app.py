@@ -1,0 +1,74 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""
+A member cannot archive another user's page by archiving their own: pages have no parent, so
+archive touches only the page it is called on, and a ``parent`` sent in a PATCH is ignored.
+"""
+
+from uuid import uuid4
+
+import pytest
+from rest_framework import status
+from rest_framework.test import APIClient
+
+from plane.db.models import Page, Project, ProjectMember, ProjectPage, User, WorkspaceMember
+
+
+def _page_url(slug, project_id, page_id, suffix=""):
+    return f"/api/workspaces/{slug}/projects/{project_id}/pages/{page_id}/{suffix}"
+
+
+def _user(workspace, project, role):
+    unique_id = uuid4().hex[:8]
+    user = User.objects.create(email=f"u-{unique_id}@plane.so", username=f"u_{unique_id}")
+    WorkspaceMember.objects.create(workspace=workspace, member=user, role=role)
+    ProjectMember.objects.create(project=project, member=user, workspace=workspace, role=role)
+    return user
+
+
+def _page(workspace, project, owner, access=Page.PUBLIC_ACCESS):
+    page = Page.objects.create(workspace=workspace, owned_by=owner, access=access, name="Page")
+    ProjectPage.objects.create(workspace=workspace, project=project, page=page)
+    return page
+
+
+@pytest.fixture
+def project(db, workspace, create_user):
+    project = Project.objects.create(name="Pages Project", identifier="PP", workspace=workspace)
+    ProjectMember.objects.create(project=project, member=create_user, workspace=workspace, role=20)
+    return project
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestPageParentArchiveScope:
+    def test_member_cannot_reparent_foreign_page_to_archive_it(self, workspace, project):
+        attacker = _user(workspace, project, 15)
+        victim = _user(workspace, project, 15)
+        own = _page(workspace, project, attacker)
+        target = _page(workspace, project, victim)
+
+        client = APIClient()
+        client.force_authenticate(user=attacker)
+        response = client.patch(
+            _page_url(workspace.slug, project.id, target.id), {"parent": str(own.id)}, format="json"
+        )
+        assert response.status_code == status.HTTP_200_OK, response.data
+
+        response = client.post(_page_url(workspace.slug, project.id, own.id, "archive/"))
+        assert response.status_code == status.HTTP_200_OK, response.data
+        own.refresh_from_db()
+        target.refresh_from_db()
+        assert own.archived_at is not None
+        assert target.archived_at is None
+
+    def test_member_can_still_edit_foreign_public_page(self, workspace, project):
+        member = _user(workspace, project, 15)
+        page = _page(workspace, project, _user(workspace, project, 15))
+
+        client = APIClient()
+        client.force_authenticate(user=member)
+        response = client.patch(_page_url(workspace.slug, project.id, page.id), {"name": "New"}, format="json")
+        assert response.status_code == status.HTTP_200_OK, response.data

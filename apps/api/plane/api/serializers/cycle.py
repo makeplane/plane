@@ -6,10 +6,16 @@
 import pytz
 from rest_framework import serializers
 
+from plane.utils.date_range import validate_range
+
 # Module imports
 from .base import BaseSerializer
-from plane.db.models import Cycle, CycleIssue, User, Project
+from plane.db.models import Cycle, CycleIssue, Project, ProjectMember, User
 from plane.utils.timezone_converter import convert_to_utc
+
+
+# Well inside the range where ranks stay distinct after adding or subtracting 10000
+MAX_SORT_ORDER = 1e9
 
 
 class CycleCreateSerializer(BaseSerializer):
@@ -59,8 +65,10 @@ class CycleCreateSerializer(BaseSerializer):
         ]
 
     def validate(self, data):
-        project_id = self.initial_data.get("project_id") or (
-            self.instance.project_id if self.instance and hasattr(self.instance, "project_id") else None
+        project_id = (
+            self.context.get("project_id")
+            or self.initial_data.get("project_id")
+            or (self.instance.project_id if self.instance and hasattr(self.instance, "project_id") else None)
         )
 
         if not project_id:
@@ -77,6 +85,7 @@ class CycleCreateSerializer(BaseSerializer):
             and data.get("start_date", None) > data.get("end_date", None)
         ):
             raise serializers.ValidationError("Start date cannot exceed end date")
+        validate_range(data, self.instance, "start_date", "end_date")
 
         if data.get("start_date", None) is not None and data.get("end_date", None) is not None:
             data["start_date"] = convert_to_utc(
@@ -89,7 +98,16 @@ class CycleCreateSerializer(BaseSerializer):
                 project_id=project_id,
             )
 
-        if not data.get("owned_by"):
+        # The owner is expanded into user details on read, so only an active member of this project can be named
+        owned_by = data.get("owned_by")
+        if (
+            owned_by
+            and not ProjectMember.objects.filter(project_id=project_id, member_id=owned_by.id, is_active=True).exists()
+        ):
+            raise serializers.ValidationError({"owned_by": "The owner must be an active member of this project."})
+
+        # Create, or an explicit null on update, assigns the requester; an update that omits it keeps the owner.
+        if not data.get("owned_by") and (self.instance is None or "owned_by" in data):
             data["owned_by"] = self.context["request"].user
 
         return data
@@ -107,10 +125,28 @@ class CycleUpdateSerializer(CycleCreateSerializer):
         model = Cycle
         fields = CycleCreateSerializer.Meta.fields + [
             "owned_by",
+            "sort_order",
         ]
 
+    def validate_sort_order(self, value):
+        # New cycles are ranked 10000 below the lowest rank, which float rounding loses for huge values
+        if abs(value) > MAX_SORT_ORDER:
+            raise serializers.ValidationError("sort_order is out of range.")
+        return value
 
-class CycleSerializer(BaseSerializer):
+
+class HideProgressSnapshotMixin:
+    """Leaves out the progress snapshot of cycles the view annotated with ``hide_progress_snapshot``,
+    for a guest without guest_view_all_features: the snapshot covers every work item."""
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if getattr(instance, "hide_progress_snapshot", False) and "progress_snapshot" in data:
+            data["progress_snapshot"] = {}
+        return data
+
+
+class CycleSerializer(HideProgressSnapshotMixin, BaseSerializer):
     """
     Cycle serializer with comprehensive project metrics and time tracking.
 
@@ -160,7 +196,7 @@ class CycleIssueSerializer(BaseSerializer):
         read_only_fields = ["workspace", "project", "cycle"]
 
 
-class CycleLiteSerializer(BaseSerializer):
+class CycleLiteSerializer(HideProgressSnapshotMixin, BaseSerializer):
     """
     Lightweight cycle serializer for minimal data transfer.
 
