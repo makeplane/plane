@@ -14,7 +14,7 @@ from plane.utils.content_validator import validate_reaction_value
 
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
-from .asset import validate_uploaded_file
+from .asset import FileAssetSerializer, validate_uploaded_file
 from .user import UserLiteSerializer
 from .state import StateLiteSerializer
 from .project import ProjectLiteSerializer
@@ -635,15 +635,7 @@ class IssueAttachmentSerializer(BaseSerializer):
     class Meta:
         model = FileAsset
         fields = "__all__"
-        read_only_fields = [
-            "created_by",
-            "updated_by",
-            "created_at",
-            "updated_at",
-            "workspace",
-            "project",
-            "issue",
-        ]
+        read_only_fields = FileAssetSerializer.Meta.read_only_fields
 
     def validate_asset(self, value):
         return validate_uploaded_file(value)

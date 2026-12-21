@@ -19,6 +19,7 @@ from rest_framework.parsers import MultiPartParser, FormParser
 
 # Module imports
 from .. import BaseAPIView
+from ..asset.v2 import can_modify_asset
 from plane.app.serializers import IssueAttachmentSerializer
 from plane.db.models import FileAsset, Issue, Workspace
 from plane.bgtasks.issue_activities_task import issue_activity
@@ -48,11 +49,14 @@ class IssueAttachmentEndpoint(BaseAPIView):
         # The URL issue must belong to the URL workspace + project (404 otherwise).
         Issue.objects.get(pk=issue_id, workspace=workspace, project_id=project_id)
         if serializer.is_valid():
+            # size/is_uploaded are server-derived: the file is stored by this save, so it is complete.
             serializer.save(
                 project_id=project_id,
                 issue_id=issue_id,
                 workspace_id=workspace.id,
                 entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
+                size=serializer.validated_data["asset"].size,
+                is_uploaded=True,
             )
             issue_activity.delay(
                 type="attachment.activity.created",
@@ -250,8 +254,18 @@ class IssueAttachmentV2Endpoint(BaseAPIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         issue_attachment = FileAsset.objects.get(
-            pk=pk, workspace__slug=slug, project_id=project_id, issue_id=issue_id
+            pk=pk,
+            workspace__slug=slug,
+            project_id=project_id,
+            issue_id=issue_id,
+            entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
         )
+        # Only its uploader or a project admin may confirm an attachment, as in delete
+        if not can_modify_asset(request.user, issue_attachment):
+            return Response(
+                {"error": "You don't have the required permissions."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         serializer = IssueAttachmentSerializer(issue_attachment)
 
         # Send this activity only if the attachment is not uploaded before
