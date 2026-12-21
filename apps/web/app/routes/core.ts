@@ -12,6 +12,10 @@ export const coreRoutes: RouteConfigEntry[] = [
   // Sign Up
   layout("./(all)/sign-up/layout.tsx", [route("sign-up", "./(all)/sign-up/page.tsx")]),
 
+  // Legal
+  layout("./(all)/terms/layout.tsx", [route("terms", "./(all)/terms/page.tsx")]),
+  layout("./(all)/privacy/layout.tsx", [route("privacy", "./(all)/privacy/page.tsx")]),
+
   // Account Routes - Password Management
   layout("./(all)/accounts/forgot-password/layout.tsx", [
     route("accounts/forgot-password", "./(all)/accounts/forgot-password/page.tsx"),
@@ -285,10 +289,7 @@ export const coreRoutes: RouteConfigEntry[] = [
             ":workspaceSlug/settings/recurring",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/recurring/page.tsx"
           ),
-          route(
-            ":workspaceSlug/settings/mee",
-            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/mee/page.tsx"
-          ),
+          route(":workspaceSlug/settings/mee", "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/mee/page.tsx"),
         ]),
 
         // --------------------------------------------------------------------
