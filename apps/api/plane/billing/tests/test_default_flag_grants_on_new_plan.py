@@ -105,3 +105,14 @@ def test_new_plan_gets_work_items_report_flag_enabled():
     grant = PlanFeatureFlag.objects.get(plan=plan, feature_flag__code="project_report_work_items")
     assert grant.is_enabled is True
     assert "project_report_work_items" in DEFAULT_ON_FOR_NEW_PLANS
+
+
+@pytest.mark.django_db
+def test_new_plan_gets_workflow_settings_flag_enabled():
+    FeatureFlag.objects.create(code="workflow_settings", name="Workflow settings", limit_type="boolean")
+
+    plan = Plan.objects.create(code="team", name="Team")
+
+    grant = PlanFeatureFlag.objects.get(plan=plan, feature_flag__code="workflow_settings")
+    assert grant.is_enabled is True
+    assert "workflow_settings" in DEFAULT_ON_FOR_NEW_PLANS
