@@ -28,7 +28,7 @@ export class SitesProjectPublishService extends APIService {
    * @throws {Error} If the API request fails
    */
   async retrieveSettingsByAnchor(anchor: string): Promise<TProjectPublishSettings> {
-    return this.get(`/api/public/anchor/${anchor}/settings/`)
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/settings/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -43,7 +43,9 @@ export class SitesProjectPublishService extends APIService {
    * @throws {Error} If the API request fails
    */
   async retrieveSettingsByProjectId(workspaceSlug: string, projectID: string): Promise<TProjectPublishSettings> {
-    return this.get(`/api/public/workspaces/${workspaceSlug}/projects/${projectID}/anchor/`)
+    return this.get(
+      `/api/public/workspaces/${encodeURIComponent(workspaceSlug)}/projects/${encodeURIComponent(projectID)}/anchor/`
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;

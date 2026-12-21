@@ -29,7 +29,7 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async list(anchor: string, params: any): Promise<TPublicIssuesResponse> {
-    return this.get(`/api/public/anchor/${anchor}/issues/`, {
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/issues/`, {
       params,
     })
       .then((response) => response?.data)
@@ -46,7 +46,7 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async retrieve(anchor: string, issueID: string): Promise<IPublicIssue> {
-    return this.get(`/api/public/anchor/${anchor}/issues/${issueID}/`)
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -61,7 +61,7 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async listVotes(anchor: string, issueID: string): Promise<any> {
-    return this.get(`/api/public/anchor/${anchor}/issues/${issueID}/votes/`)
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/votes/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -77,7 +77,10 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async addVote(anchor: string, issueID: string, data: any): Promise<any> {
-    return this.post(`/api/public/anchor/${anchor}/issues/${issueID}/votes/`, data)
+    return this.post(
+      `/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/votes/`,
+      data
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -92,7 +95,7 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async removeVote(anchor: string, issueID: string): Promise<any> {
-    return this.delete(`/api/public/anchor/${anchor}/issues/${issueID}/votes/`)
+    return this.delete(`/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/votes/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -107,7 +110,7 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async listReactions(anchor: string, issueID: string): Promise<any> {
-    return this.get(`/api/public/anchor/${anchor}/issues/${issueID}/reactions/`)
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/reactions/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -123,7 +126,10 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async addReaction(anchor: string, issueID: string, data: any): Promise<any> {
-    return this.post(`/api/public/anchor/${anchor}/issues/${issueID}/reactions/`, data)
+    return this.post(
+      `/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/reactions/`,
+      data
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -139,7 +145,9 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async removeReaction(anchor: string, issueID: string, reactionId: string): Promise<any> {
-    return this.delete(`/api/public/anchor/${anchor}/issues/${issueID}/reactions/${reactionId}/`)
+    return this.delete(
+      `/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/reactions/${encodeURIComponent(reactionId)}/`
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -154,7 +162,7 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async listComments(anchor: string, issueID: string): Promise<any> {
-    return this.get(`/api/public/anchor/${anchor}/issues/${issueID}/comments/`)
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/comments/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -170,7 +178,10 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async addComment(anchor: string, issueID: string, data: any): Promise<TIssuePublicComment> {
-    return this.post(`/api/public/anchor/${anchor}/issues/${issueID}/comments/`, data)
+    return this.post(
+      `/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/comments/`,
+      data
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -187,7 +198,10 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async updateComment(anchor: string, issueID: string, commentId: string, data: any): Promise<any> {
-    return this.patch(`/api/public/anchor/${anchor}/issues/${issueID}/comments/${commentId}/`, data)
+    return this.patch(
+      `/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/comments/${encodeURIComponent(commentId)}/`,
+      data
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -203,7 +217,9 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async removeComment(anchor: string, issueID: string, commentId: string): Promise<any> {
-    return this.delete(`/api/public/anchor/${anchor}/issues/${issueID}/comments/${commentId}/`)
+    return this.delete(
+      `/api/public/anchor/${encodeURIComponent(anchor)}/issues/${encodeURIComponent(issueID)}/comments/${encodeURIComponent(commentId)}/`
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -225,7 +241,10 @@ export class SitesIssueService extends APIService {
       reaction: string;
     }
   ): Promise<any> {
-    return this.post(`/api/public/anchor/${anchor}/comments/${commentId}/reactions/`, data)
+    return this.post(
+      `/api/public/anchor/${encodeURIComponent(anchor)}/comments/${encodeURIComponent(commentId)}/reactions/`,
+      data
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
@@ -241,7 +260,9 @@ export class SitesIssueService extends APIService {
    * @throws {Error} If the API request fails
    */
   async removeCommentReaction(anchor: string, commentId: string, reactionHex: string): Promise<any> {
-    return this.delete(`/api/public/anchor/${anchor}/comments/${commentId}/reactions/${reactionHex}/`)
+    return this.delete(
+      `/api/public/anchor/${encodeURIComponent(anchor)}/comments/${encodeURIComponent(commentId)}/reactions/${encodeURIComponent(reactionHex)}/`
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;

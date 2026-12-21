@@ -28,7 +28,7 @@ export class SitesCycleService extends APIService {
    * @throws {Error} If the request fails
    */
   async list(anchor: string): Promise<TPublicCycle[]> {
-    return this.get(`/api/public/anchor/${anchor}/cycles/`)
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/cycles/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

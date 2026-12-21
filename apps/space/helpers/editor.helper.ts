@@ -19,7 +19,7 @@ const sitesFileService = new SitesFileService();
 export const getEditorAssetSrc = (anchor: string, assetId: string): string | undefined => {
   // the asset id is read from an editor node, which is stored document content
   if (!isValidAssetId(assetId)) return undefined;
-  const url = getFileURL(`/api/public/assets/v2/anchor/${anchor}/${encodeURIComponent(assetId)}/`);
+  const url = getFileURL(`/api/public/assets/v2/anchor/${encodeURIComponent(anchor)}/${encodeURIComponent(assetId)}/`);
   return url;
 };
 
