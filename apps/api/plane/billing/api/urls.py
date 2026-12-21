@@ -13,6 +13,7 @@ from plane.billing.api.views.admin_views import (
     AdminWorkspaceListEndpoint,
     FeatureFlagDetailEndpoint,
     FeatureFlagListCreateEndpoint,
+    WorkflowSettingDefaultsEndpoint,
     GatewayDetailEndpoint,
     GatewayListCreateEndpoint,
     GatewayRoutingConfigEndpoint,
@@ -70,6 +71,11 @@ urlpatterns = [
         "admin/feature-flags/",
         FeatureFlagListCreateEndpoint.as_view(),
         name="billing-feature-flags",
+    ),
+    path(
+        "admin/workflow-settings/",
+        WorkflowSettingDefaultsEndpoint.as_view(),
+        name="billing-workflow-settings",
     ),
     path(
         "admin/feature-flags/<uuid:pk>/",
