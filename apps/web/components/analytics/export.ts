@@ -15,13 +15,17 @@ export const csvConfig = (workspaceSlug: string) =>
     useKeysAsHeaders: true,
   });
 
+// Same rule as sanitize_csv_value in apps/api/plane/utils/csv_utils.py, so both exports write text the same way.
+const sanitizeCSVValue = <V>(value: V) =>
+  typeof value === "string" && /^[=+\-@\t\r\n]/.test(value) ? `'${value}` : value;
+
 export const exportCSV = <T>(rows: Row<T>[], columns: ColumnDef<T>[], workspaceSlug: string) => {
   const rowData = rows.map((row) => {
     const exportColumns = columns.map((col) => col.meta?.export);
     const cells = exportColumns.reduce((acc: Record<string, string | number>, col) => {
       if (col) {
-        const cell = col?.value(row) ?? "-";
-        acc[col.label ?? col.key] = cell;
+        const cell = sanitizeCSVValue(col.value(row)) ?? "-";
+        acc[sanitizeCSVValue(col.label ?? col.key)] = cell;
       }
       return acc;
     }, {});
