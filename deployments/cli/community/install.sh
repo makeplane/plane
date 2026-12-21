@@ -635,6 +635,8 @@ function backup_container_dir() {
 }
 
 function backupData() {
+    # Backups hold all instance data, so only the user who runs the backup gets access to them
+    umask 077
     local datetime=$(date +"%Y%m%d-%H%M")
     local BACKUP_FOLDER=$PLANE_INSTALL_DIR/backup/$datetime
     mkdir -p "$BACKUP_FOLDER"
