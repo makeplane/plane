@@ -85,3 +85,46 @@ class TestLiveServerHearsAboutFreeze:
         assert response.status_code == status.HTTP_204_NO_CONTENT
         page.refresh_from_db()
         assert page.is_locked is True
+
+
+@pytest.mark.contract
+class TestLiveServerHearsAboutAccess:
+    @pytest.fixture
+    def published(self):
+        """What the page looked like, and the message, each time the live server was told."""
+        calls = []
+
+        def publish(channel, message):
+            data = json.loads(message)
+            calls.append((data, Page.objects.filter(pk=data["docId"]).values_list("access", flat=True).first()))
+
+        with mock.patch("plane.utils.live_access.redis_instance") as redis:
+            redis.return_value.publish.side_effect = publish
+            yield calls
+
+    @pytest.mark.parametrize("method,action", [("post", "access/"), ("patch", "")])
+    def test_access_change_is_published_after_it_is_saved(
+        self, session_client, workspace, page, published, method, action
+    ):
+        response = getattr(session_client, method)(
+            _url(workspace, page, action), {"access": Page.PRIVATE_ACCESS}, format="json"
+        )
+
+        assert status.is_success(response.status_code)
+        assert published == [({"command": "refresh_access", "docId": str(page.id)}, Page.PRIVATE_ACCESS)]
+
+    def test_delete_is_published_after_it_is_saved(self, session_client, workspace, page, published):
+        Page.objects.filter(pk=page.pk).update(archived_at=timezone.now().date())
+
+        response = session_client.delete(_url(workspace, page))
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        assert published == [({"command": "refresh_access", "docId": str(page.id)}, None)]
+
+    def test_other_changes_are_not_published(self, session_client, workspace, page, published):
+        response = session_client.patch(
+            _url(workspace, page), {"name": "After", "access": Page.PUBLIC_ACCESS}, format="json"
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert published == []

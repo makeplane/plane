@@ -19,6 +19,7 @@ export enum ForceCloseReason {
   SERVER_SHUTDOWN = "server_shutdown",
   SECURITY_VIOLATION = "security_violation",
   CORRUPTION_DETECTED = "corruption_detected",
+  ACCESS_REVOKED = "access_revoked",
 }
 
 /**
@@ -152,6 +153,7 @@ export function getForceCloseMessage(reason: ForceCloseReason): string {
     [ForceCloseReason.SERVER_SHUTDOWN]: "Server is shutting down. Please reconnect in a moment.",
     [ForceCloseReason.SECURITY_VIOLATION]: "Security violation detected. Connection terminated.",
     [ForceCloseReason.CORRUPTION_DETECTED]: "Data corruption detected. Please refresh the page.",
+    [ForceCloseReason.ACCESS_REVOKED]: "You no longer have access to this page.",
   };
 
   return messages[reason] || "Connection closed. Please refresh the page.";

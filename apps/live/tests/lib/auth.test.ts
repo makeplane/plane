@@ -45,9 +45,9 @@ describe("onAuthenticate page authorization", () => {
     currentUser.mockResolvedValue({ id: "user-1", display_name: "U" });
   });
 
-  it("rejects a connection to a page the user cannot access", async () => {
+  it.each([401, 403, 404])("rejects a connection the API refuses with %s", async (statusCode) => {
     // APIService rejects with an AppError carrying the response status.
-    getPageAccess.mockRejectedValue(new AppError("Page not found", { statusCode: 404 }));
+    getPageAccess.mockRejectedValue(new AppError("Page not found", { statusCode }));
     await expect(connect().result).rejects.toMatchObject({ code: "AUTH_PAGE_ACCESS_DENIED" });
     expect(getPageAccess).toHaveBeenCalledWith("session=abc", "ws", PAGE_ID, "view");
   });

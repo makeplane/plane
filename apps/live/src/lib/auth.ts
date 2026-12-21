@@ -97,6 +97,8 @@ export const onAuthenticate = async ({
   return authenticated;
 };
 
+export const PAGE_ACCESS_DENIED = "AUTH_PAGE_ACCESS_DENIED";
+
 /**
  * Checks the user's access to the page with their own cookie.
  * @returns the page's project, whether the user's role only lets them read it, and whether it is locked or archived
@@ -111,9 +113,10 @@ export const authorizePage = async (
   } catch (error) {
     const appError = new AppError(error, { context: { operation: "authorizePage", pageId } });
     logger.error("Page authorization failed", appError);
-    // Django denies with a 404; an outage also refuses the connection, under its own code.
+    // Django denies with a 404, and an ended session with a 401 or 403; an outage also refuses the connection, under
+    // its own code.
     throw new AppError("Page access denied", {
-      code: appError.statusCode === 404 ? "AUTH_PAGE_ACCESS_DENIED" : appError.code,
+      code: [401, 403, 404].includes(appError.statusCode ?? 0) ? PAGE_ACCESS_DENIED : appError.code,
     });
   }
   // An API older than this check gives no answer; refuse visibly rather than open a read-only socket that drops edits.
