@@ -1271,7 +1271,8 @@ class IssueLinkListCreateAPIEndpoint(BaseAPIView):
         Add a new external link to a work item with URL, title, and metadata.
         Automatically tracks link creation activity.
         """
-        Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=issue_id)
+        # No new links in an archived project: the same 404 as the work item read
+        Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=issue_id, project__archived_at__isnull=True)
         serializer = IssueLinkCreateSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(project_id=project_id, issue_id=issue_id)
@@ -1399,7 +1400,10 @@ class IssueLinkDetailAPIEndpoint(BaseAPIView):
         Modify the URL, title, or metadata of an existing issue link.
         Tracks all changes in issue activity logs.
         """
-        issue_link = IssueLink.objects.get(workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk)
+        # Links in an archived project are not updated: the same 404 as the link read
+        issue_link = IssueLink.objects.get(
+            workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk, project__archived_at__isnull=True
+        )
         requested_data = json.dumps(request.data, cls=DjangoJSONEncoder)
         current_instance = json.dumps(IssueLinkSerializer(issue_link).data, cls=DjangoJSONEncoder)
         previous_url = issue_link.url
