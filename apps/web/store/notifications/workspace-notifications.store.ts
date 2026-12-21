@@ -380,6 +380,8 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
         mentioned: isMentionsTab,
       };
       await workspaceNotificationService.markAllNotificationsAsRead(workspaceSlug, params);
+      // user moved to another workspace while the request was running
+      if (this.store.router.workspaceSlug !== workspaceSlug) return;
 
       // with filters only part of the tab is marked, so get the real count
       if (params.type || params.snoozed || params.archived) {
@@ -393,6 +395,10 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
           );
         });
       }
+
+      // filters changed in the meantime, the loaded list is not what was marked
+      const { type, snoozed, archived } = this.generateNotificationQueryParams(ENotificationQueryParamType.INIT);
+      if (type !== params.type || snoozed !== params.snoozed || archived !== params.archived) return;
 
       runInAction(() => {
         Object.values(this.notifications)
