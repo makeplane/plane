@@ -1,167 +1,149 @@
-<br /><br />
-
-<p align="center">
-<a href="https://plane.so">
-  <img src="https://media.docs.plane.so/logo/plane_github_readme.png" alt="Taskika Logo" width="400">
-</a>
-</p>
-<p align="center"><b>Modern project management for all teams</b></p>
-
-<p align="center">
-    <a href="https://plane.so/"><b>Website</b></a> •
-    <a href="https://forum.plane.so"><b>Forum</b></a> •
-    <a href="https://x.com/planepowers"><b>X</b></a> •
-    <a href="https://docs.plane.so/"><b>Documentation</b></a>
-</p>
+# Taskika
 
 <p>
-    <a href="https://app.plane.so/#gh-light-mode-only" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-top.webp"
-        alt="Taskika Screens"
-        width="100%"
-      />
-    </a>
+  <img src="apps/web/Taskika-Logo-Pack/02-PNG-Transparent/Taskika-Logo-Primary.png" alt="Taskika" width="360" />
 </p>
 
-Meet [Taskika](https://plane.so/), an open-source project management tool to track issues, run ~sprints~ cycles, and manage product roadmaps without the chaos of managing the tool itself. 🧘‍♀️
+**Taskika** is a modern, self-hosted project and office management platform for teams that need more than a simple task board. It combines work items, cycles, modules, views, pages and analytics with organization-wide governance: customizable roles and permissions, recurring todo workflows, and a full Monitoring & Evaluation (M&E) module.
 
-> Taskika is evolving every day. Your suggestions, ideas, and reported bugs help us immensely. Do not hesitate to join in the conversation on [Forum](https://forum.plane.so) or raise a GitHub issue. We read everything and respond to most.
+Taskika is built for organizations that need to know who owns what, track recurring responsibilities across weeks, months and quarters, and measure performance with structured evaluations and reports.
 
-## 🚀 Installation
+## Highlights
 
-Getting started with Taskika is simple. Choose the setup that works best for you:
+- **Work Items** — Create, assign and track rich work items with sub-properties, attachments, related items and activity history.
+- **Cycles & Modules** — Plan sprints and break large projects into manageable deliverables with progress and burn-down insights.
+- **Views & Pages** — Save filtered views, build a shared knowledge base and organize documentation with a rich text editor.
+- **Analytics** — Visualize project and workspace activity with configurable date ranges, comparisons and reports.
+- **Governance & RBAC** — Parameterized roles, permission groups and organization-defined access control. Sensible default roles are seeded for research and office teams and can be adapted without code changes.
+- **Recurring Todo Engine** — Define recurring responsibilities and automatically generate due todo periods and checklist items for individuals, teams or roles.
+- **Monitoring & Evaluation (M&E)** — Manage frameworks, indicators, periods, targets, evaluations and reports with role-based visibility.
+- **Team Management** — Invite members, assign roles and types, and manage workspace access from a unified settings area.
+- **East Africa Time** — Dates and time-based workflows default to `Africa/Dar_es_Salaam` (UTC+3) so office days and recurring periods follow local time. Set `TASKIKA_TIME_ZONE` to use another region.
+- **Taskika Branding** — A full logo pack lives in [`apps/web/Taskika-Logo-Pack`](apps/web/Taskika-Logo-Pack) and is used across the web, admin and space apps.
 
-- **Taskika Cloud**
-  Sign up for a free account on [Taskika Cloud](https://app.plane.so)—it's the fastest way to get up and running without worrying about infrastructure.
+## Default governance roles
 
-- **Self-host Taskika**
-  Prefer full control over your data and infrastructure? Install and run Taskika on your own servers. Follow our detailed [deployment guides](https://developers.plane.so/self-hosting/overview) to get started.
+Taskika seeds templates for common office roles so a new organization can start quickly and customize everything from there:
 
-| Installation methods | Docs link                                                                                                                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Docker               | [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)](https://developers.plane.so/self-hosting/methods/docker-compose)         |
-| Kubernetes           | [![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)](https://developers.plane.so/self-hosting/methods/kubernetes) |
-| All-in-one Docker    | [deployments/aio/community](./deployments/aio/community/README.md) · [docs](https://developers.plane.so/self-hosting/methods/docker-aio)                                                |
+1. Office Administrator and Finance
+2. Project Coordinator and Office Coordinator
+3. Researchers
+4. Researchers Associates
+5. Projects Specialists
+6. IT Admin
+7. Senior Management
+8. Research Assistance
 
-`Instance admins` can configure instance settings with [God mode](https://developers.plane.so/self-hosting/govern/instance-admin).
+Roles, permission groups and individual permissions are fully editable by the organization admin. Additional company templates provide starter workflows for other organization types.
 
-## 🌟 Features
+## 🚀 Quick start (native)
 
-- **Work Items**
-  Efficiently create and manage tasks with a robust rich text editor that supports file uploads. Enhance organization and tracking by adding sub-properties and referencing related issues.
+Taskika runs natively without Docker.
 
-- **Cycles**
-  Maintain your team’s momentum with Cycles. Track progress effortlessly using burn-down charts and other insightful tools.
+### Prerequisites
 
-- **Modules**
-  Simplify complex projects by dividing them into smaller, manageable modules.
+- Node.js `>= 22.22.0` and `pnpm` `11.10.0`
+- Python `3.12`
+- PostgreSQL and Redis running locally
 
-- **Views**
-  Customize your workflow by creating filters to display only the most relevant issues. Save and share these views with ease.
+### Start the project
 
-- **Pages**
-  Capture and organize ideas using Taskika Pages, complete with AI capabilities and a rich text editor. Format text, insert images, add hyperlinks, or convert your notes into actionable items.
+```bash
+./start.sh
+```
 
-- **Analytics**
-  Access real-time insights across all your Taskika data. Visualize trends, remove blockers, and keep your projects moving forward.
+`start.sh` prepares the environment, installs missing dependencies, runs database migrations, and starts:
 
-## 🛠️ Local development
+| Service       | URL                           |
+| ------------- | ----------------------------- |
+| API (Django)  | http://localhost:8050         |
+| Web app       | http://localhost:8051         |
+| Taskika Admin | http://localhost:3001/sultan/ |
 
-See [CONTRIBUTING](./CONTRIBUTING.md)
+Logs are written to `logs/` and process IDs to `.run/`. On first run, `start.sh` creates `apps/api/.env` with a generated `SECRET_KEY` if it does not already exist.
+
+### Stop the project
+
+```bash
+./stop.sh
+```
+
+### Ports and timezone
+
+You can override the defaults with environment variables:
+
+```bash
+API_PORT=8050 WEB_PORT=8051 ADMIN_PORT=3001 TASKIKA_TIME_ZONE=Africa/Dar_es_Salaam ./start.sh
+```
+
+## 🛠️ Development
+
+Install frontend dependencies from the repository root:
+
+```bash
+pnpm install
+```
+
+Common commands:
+
+```bash
+pnpm dev                 # Start frontend dev servers through Turborepo
+pnpm build               # Build all packages and apps
+pnpm check               # Run format, lint and type checks
+pnpm check:types         # TypeScript type checking
+pnpm check:lint          # OxLint across packages
+pnpm fix                 # Auto-fix formatting and lint issues
+```
+
+Backend commands run from `apps/api` using the project virtual environment:
+
+```bash
+cd apps/api
+.venv/bin/python manage.py migrate
+.venv/bin/pytest
+.venv/bin/pytest -m unit
+```
+
+Backend linting uses Ruff (configured in `apps/api/ruff.toml`), and Python dependencies are declared in `apps/api/pyproject.toml` with a root `requirements.txt` export used by `start.sh`.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and the [AGENTS.md](AGENTS.md) file for repository conventions.
+
+## 📁 Project structure
+
+| Path                   | Description                                                               |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `apps/api`             | Django REST API, background tasks, RBAC, recurring engine and M&E modules |
+| `apps/web`             | Main Taskika web application                                              |
+| `apps/admin`           | Instance administration (Taskika Admin)                                   |
+| `apps/space`           | Public space application                                                  |
+| `apps/live`            | Realtime collaboration service                                            |
+| `apps/proxy`           | HTTP proxy configuration                                                  |
+| `packages/*`           | Shared UI blocks, editor, types, utilities, i18n, hooks and configuration |
+| `start.sh` / `stop.sh` | Native project start and stop scripts                                     |
+| `requirements.txt`     | Python requirements used by the native setup                              |
 
 ## ⚙️ Built with
 
-[![React Router](https://img.shields.io/badge/-React%20Router-CA4245?logo=react-router&style=for-the-badge&logoColor=white)](https://reactrouter.com/)
-[![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=green)](https://www.djangoproject.com/)
-[![Node JS](https://img.shields.io/badge/node.js-339933?style=for-the-badge&logo=Node.js&logoColor=white)](https://nodejs.org/en)
-
-## 📸 Screenshots
-
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-work-items.webp"
-        alt="Taskika Views"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-cycles.webp"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-modules.webp"
-        alt="Taskika Cycles and Modules"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-views.webp"
-        alt="Taskika Analytics"
-        width="100%"
-      />
-    </a>
-  </p>
-   <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-analytics.webp"
-        alt="Taskika Pages"
-        width="100%"
-      />
-    </a>
-  </p>
-</p>
-
-## 📝 Documentation
-
-Explore Taskika's [product documentation](https://docs.plane.so/) and [developer documentation](https://developers.plane.so/) to learn about features, setup, and usage.
-
-## ❤️ Community
-
-Join the Taskika community on our [Forum](https://forum.plane.so), and use [GitHub issues](https://github.com/makeplane/plane/issues) for bug reports and feature requests. We follow a [Code of conduct](./CODE_OF_CONDUCT.md) in all our community channels.
-
-Feel free to ask questions, report bugs, participate in discussions, share ideas, request features, or showcase your projects. We’d love to hear from you!
+- [React Router](https://reactrouter.com/) and TypeScript
+- [Django](https://www.djangoproject.com/) and Django REST Framework
+- [MobX](https://mobx.js.org/) for frontend state management
+- [PostgreSQL](https://www.postgresql.org/) and [Redis](https://redis.io/)
 
 ## 🛡️ Security
 
-If you discover a security vulnerability in Taskika, please report it responsibly instead of opening a public issue. We take all legitimate reports seriously and will investigate them promptly. See [Security policy](./SECURITY.md) for more info.
-
-To disclose any security issues, please [report them privately on GitHub](https://github.com/makeplane/plane/security/advisories/new) or email us at security@plane.so.
+If you discover a security vulnerability, please report it responsibly instead of opening a public issue. See [SECURITY.md](SECURITY.md) for details.
 
 ## 🤝 Contributing
 
-There are many ways you can contribute to Taskika:
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
 
-- Report [bugs](https://github.com/makeplane/plane/issues/new?template=--bug-report.yaml) or submit [feature requests](https://github.com/makeplane/plane/issues/new?template=--feature-request.yaml).
-- Review the [documentation](https://docs.plane.so/) and tell us on the [Forum](https://forum.plane.so) or in a GitHub issue where it is wrong or incomplete.
-- Add or update [translations](./CONTRIBUTING.md#contributing-to-language-support).
-- Talk or write about Taskika or any other ecosystem integration and [let us know](https://forum.plane.so)!
-- Show your support by upvoting [popular feature requests](https://github.com/makeplane/plane/issues).
+## 💬 Support & contact
 
-Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for details on the process for submitting pull requests to us.
-
-### Repo activity
-
-![Taskika Repo Activity](https://repobeats.axiom.co/api/embed/2523c6ed2f77c082b7908c33e2ab208981d76c39.svg "Repobeats analytics image")
-
-### We couldn't have done this without you.
-
-<a href="https://github.com/makeplane/plane/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=makeplane/plane" />
-</a>
+- **Help number:** [+255 778 769 590](tel:+255778769590)
+- **Developer email:** [coderxsultan@gmail.com](mailto:coderxsultan@gmail.com)
+- **Developer portfolio:** [mohamadkamardin.space](https://mohamadkamardin.space)
+- **Repository:** [github.com/MohamadKamardin1/task](https://github.com/MohamadKamardin1/task)
 
 ## License
 
-This project is licensed under the [GNU Affero General Public License v3.0](./LICENSE.txt).
+This project is licensed under the [GNU Affero General Public License v3.0](LICENSE.txt).
