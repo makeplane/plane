@@ -178,7 +178,7 @@ def test_archive_old_issues_waits_for_all_live_module_links(make_project, activi
     [("archive_in", "completed", archive_old_issues), ("close_in", "backlog", close_old_issues)],
 )
 def test_archived_open_module_still_blocks_automation(make_project, activity_calls, setting, group, task):
-    """Restoring an archived module must bring back its issues unchanged."""
+    """Archiving an unfinished module does not release its issues to automation."""
     project = make_project(**{setting: 1})
     State.objects.create(name="Cancelled", project=project, workspace=project.workspace, group="cancelled")
     state = State.objects.create(name="Current", project=project, workspace=project.workspace, group=group)
