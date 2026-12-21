@@ -24,6 +24,7 @@ from django.db import models
 from django.db.models import F, Case, When, Value
 from django.db.models.functions import Cast, Concat
 from plane.utils.build_chart import build_analytics_chart
+from plane.utils.date_range import clamp_end
 from plane.utils.date_utils import (
     get_analytics_filters,
 )
@@ -61,14 +62,14 @@ class ProjectAdvanceAnalyticsEndpoint(ProjectAdvanceAnalyticsBaseView):
         """
         base_queryset = None
         if cycle_id is not None:
-            cycle_issues = CycleIssue.objects.filter(**self.filters["base_filters"], cycle_id=cycle_id).values_list(
-                "issue_id", flat=True
-            )
+            cycle_issues = CycleIssue.objects.filter(
+                **self.filters["base_filters"], project_id=project_id, cycle_id=cycle_id
+            ).values_list("issue_id", flat=True)
             base_queryset = Issue.issue_objects.filter(id__in=cycle_issues)
         elif module_id is not None:
-            module_issues = ModuleIssue.objects.filter(**self.filters["base_filters"], module_id=module_id).values_list(
-                "issue_id", flat=True
-            )
+            module_issues = ModuleIssue.objects.filter(
+                **self.filters["base_filters"], project_id=project_id, module_id=module_id
+            ).values_list("issue_id", flat=True)
             base_queryset = Issue.issue_objects.filter(id__in=module_issues)
         else:
             base_queryset = Issue.issue_objects.filter(**self.filters["base_filters"], project_id=project_id)
@@ -119,14 +120,14 @@ class ProjectAdvanceAnalyticsStatsEndpoint(ProjectAdvanceAnalyticsBaseView):
     def get_work_items_stats(self, project_id, cycle_id=None, module_id=None) -> Dict[str, Dict[str, int]]:
         base_queryset = None
         if cycle_id is not None:
-            cycle_issues = CycleIssue.objects.filter(**self.filters["base_filters"], cycle_id=cycle_id).values_list(
-                "issue_id", flat=True
-            )
+            cycle_issues = CycleIssue.objects.filter(
+                **self.filters["base_filters"], project_id=project_id, cycle_id=cycle_id
+            ).values_list("issue_id", flat=True)
             base_queryset = Issue.issue_objects.filter(id__in=cycle_issues)
         elif module_id is not None:
-            module_issues = ModuleIssue.objects.filter(**self.filters["base_filters"], module_id=module_id).values_list(
-                "issue_id", flat=True
-            )
+            module_issues = ModuleIssue.objects.filter(
+                **self.filters["base_filters"], project_id=project_id, module_id=module_id
+            ).values_list("issue_id", flat=True)
             base_queryset = Issue.issue_objects.filter(id__in=module_issues)
         else:
             base_queryset = Issue.issue_objects.filter(**self.filters["base_filters"], project_id=project_id)
@@ -193,10 +194,12 @@ class ProjectAdvanceAnalyticsChartEndpoint(ProjectAdvanceAnalyticsBaseView):
             cycle_issues = CycleIssue.objects.filter(**self.filters["base_filters"], cycle_id=cycle_id).values_list(
                 "issue_id", flat=True
             )
-            cycle = Cycle.objects.filter(id=cycle_id).first()
+            cycle = Cycle.objects.filter(
+                id=cycle_id, project_id=project_id, workspace__slug=self._workspace_slug
+            ).first()
             if cycle and cycle.start_date:
                 start_date = cycle.start_date.date()
-                end_date = cycle.end_date.date()
+                end_date = clamp_end(start_date, cycle.end_date)
             else:
                 return {"data": [], "schema": {}}
             queryset = cycle_issues
@@ -205,10 +208,12 @@ class ProjectAdvanceAnalyticsChartEndpoint(ProjectAdvanceAnalyticsBaseView):
             module_issues = ModuleIssue.objects.filter(**self.filters["base_filters"], module_id=module_id).values_list(
                 "issue_id", flat=True
             )
-            module = Module.objects.filter(id=module_id).first()
+            module = Module.objects.filter(
+                id=module_id, project_id=project_id, workspace__slug=self._workspace_slug
+            ).first()
             if module and module.start_date:
                 start_date = module.start_date
-                end_date = module.target_date
+                end_date = clamp_end(start_date, module.target_date)
             else:
                 return {"data": [], "schema": {}}
             queryset = module_issues

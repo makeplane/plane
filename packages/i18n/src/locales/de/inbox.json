@@ -11,7 +11,7 @@
       },
       "snoozed": {
         "title": "Verschoben",
-        "description": "Noch {days, plural, one{# Tag} few{# Tage} other{# Tage}}"
+        "description": "Noch {days, plural, one{# Tag} other{# Tage}}"
       },
       "accepted": {
         "title": "Angenommen",
