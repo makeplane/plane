@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { MenuGroup, MenuLabel } from "@makeplane/propel/components/menu";
 import { Toggle, ToggleLabel } from "@makeplane/propel/elements/toggle";
@@ -14,6 +15,8 @@ import { ISSUE_DISPLAY_PROPERTIES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // types
 import type { IIssueDisplayProperties } from "@plane/types";
+// hooks
+import { useProjectEstimates } from "@/hooks/store/estimates";
 
 type Props = {
   displayProperties: IIssueDisplayProperties;
@@ -33,8 +36,11 @@ export const FilterDisplayProperties = observer(function FilterDisplayProperties
     moduleViewDisabled = false,
     isEpic = false,
   } = props;
+  // router
+  const { projectId } = useParams();
   // hooks
   const { t } = useTranslation();
+  const { areEstimateEnabledByProjectId } = useProjectEstimates();
 
   // Filter out "cycle" and "module" keys if cycleViewDisabled or moduleViewDisabled is true
   // Also filter out display properties that should not be rendered
@@ -45,6 +51,8 @@ export const FilterDisplayProperties = observer(function FilterDisplayProperties
         return !cycleViewDisabled;
       case "modules":
         return !moduleViewDisabled;
+      case "estimate":
+        return projectId ? areEstimateEnabledByProjectId(projectId.toString()) : true;
       default:
         return true;
     }
