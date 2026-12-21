@@ -98,7 +98,9 @@ class TestIssueNotificationContract:
         assert kwargs["notification"] is True
 
     @pytest.mark.django_db
-    def test_create_issue_sends_saved_assignees_to_activity(self, api_key_client, workspace, project, assignee_user):
+    def test_create_issue_sends_saved_assignees_to_activity(
+        self, api_key_client, workspace, project, assignee_user, mock_celery
+    ):
         """The activity task gets the saved assignees, not whatever ids were in the request."""
         ProjectMember.objects.create(project=project, member=assignee_user, role=15, is_active=True)
         url = self.get_list_url(workspace.slug, project.id)
