@@ -37,7 +37,7 @@ function addSpacesToCheckboxes() {
           child.type === "element" &&
           child.tagName === "li" &&
           child.properties &&
-          child.properties["data-type"] === "taskItem"
+          child.properties.dataType === "taskItem"
         ) {
           const liElement = child;
 
@@ -50,7 +50,12 @@ function addSpacesToCheckboxes() {
             | HASTElement
             | undefined;
 
-          if (label && contentDiv) {
+          // Without text next to it, a flattened checkbox is not written as a task
+          const firstBlock = contentDiv?.children?.find((c) => c.type === "element") as HASTElement | undefined;
+          const isEmpty =
+            firstBlock?.tagName === "p" && firstBlock.children.every((c) => c.type === "text" && c.value.trim() === "");
+
+          if (label && contentDiv && !isEmpty) {
             // Find the checkbox input
             const checkbox = label.children?.find(
               (c) => c.type === "element" && c.tagName === "input" && c.properties?.type === "checkbox"
@@ -61,8 +66,8 @@ function addSpacesToCheckboxes() {
               const textContent: ElementContent[] = [];
               if (contentDiv.children) {
                 for (const child of contentDiv.children) {
-                  if (child.type === "element" && child.tagName === "p") {
-                    // Unwrap paragraph - add its children directly
+                  if (textContent.length === 0 && child.type === "element" && child.tagName === "p") {
+                    // Unwrap the first paragraph so its text sits next to the checkbox
                     const pElement = child;
                     if (pElement.children) {
                       textContent.push(...pElement.children);
@@ -82,6 +87,8 @@ function addSpacesToCheckboxes() {
               ];
             }
           }
+          // Task items can hold nested task lists
+          helper(liElement);
         } else if (child && child.type === "element") {
           helper(child);
         }
