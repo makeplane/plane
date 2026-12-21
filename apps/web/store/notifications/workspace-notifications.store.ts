@@ -84,8 +84,11 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
     read: false,
   };
 
-  // bumped on every mark all request, so a late response can't overwrite a newer one
-  private markAllRequestId = 0;
+  // bumped on every mark all request per tab, so a late response can't overwrite a newer one
+  private markAllRequestIds: Record<TNotificationTab, number> = {
+    [ENotificationTab.ALL]: 0,
+    [ENotificationTab.MENTIONS]: 0,
+  };
 
   constructor(protected store: CoreRootStore) {
     makeObservable(this, {
@@ -371,11 +374,12 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
    * @returns { void }
    */
   markAllNotificationsAsRead = async (workspaceSlug: string): Promise<void> => {
-    const requestId = ++this.markAllRequestId;
     try {
       this.loader = ENotificationLoader.MARK_ALL_AS_READY;
       const queryParams = this.generateNotificationQueryParams(ENotificationQueryParamType.INIT);
-      const isMentionsTab = this.currentNotificationTab === ENotificationTab.MENTIONS;
+      const tab = this.currentNotificationTab;
+      const isMentionsTab = tab === ENotificationTab.MENTIONS;
+      const requestId = ++this.markAllRequestIds[tab];
       const params = {
         type: queryParams.type,
         snoozed: queryParams.snoozed,
@@ -385,16 +389,13 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
       };
       const unreadCount = await workspaceNotificationService.markAllNotificationsAsRead(workspaceSlug, params);
       // user moved to another workspace or marked again while the request was running
-      if (this.store.router.workspaceSlug !== workspaceSlug || requestId !== this.markAllRequestId) return;
+      if (this.store.router.workspaceSlug !== workspaceSlug || requestId !== this.markAllRequestIds[tab]) return;
 
-      // the server sends back the counts after marking, filters can leave some unread
-      if (unreadCount?.total_unread_notifications_count !== undefined) {
-        runInAction(() => {
-          this.unreadNotificationsCount = {
-            total_unread_notifications_count: unreadCount.total_unread_notifications_count,
-            mention_unread_notifications_count: unreadCount.mention_unread_notifications_count,
-          };
-        });
+      // the server sends back the counts after marking, filters can leave some unread.
+      // only this tab's count is taken, the other one may have changed since
+      const countKey = isMentionsTab ? "mention_unread_notifications_count" : "total_unread_notifications_count";
+      if (unreadCount?.[countKey] !== undefined) {
+        runInAction(() => set(this.unreadNotificationsCount, countKey, unreadCount[countKey]));
       }
 
       // filters changed in the meantime, the loaded list is not what was marked
