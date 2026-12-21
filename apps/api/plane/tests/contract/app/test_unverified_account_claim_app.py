@@ -16,6 +16,7 @@ from uuid import uuid4
 import pytest
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.cache import cache
+from django.core.management import call_command
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
@@ -29,16 +30,24 @@ from plane.settings.redis import redis_instance
 EMAIL = "claimed@plane.so"
 SIGNUP_PASSWORD = "Sign-up-pass-123!"
 ME_URL = "/api/users/me/"
+ADMIN_ME_URL = "/api/instances/admins/me/"
+SETUP_EMAIL = "setup@plane.so"
 
 
 def browser():
     return Client(HTTP_USER_AGENT="Mozilla/5.0")
 
 
+def clear_magic_codes(email):
+    ri = redis_instance()
+    for key in ri.scan_iter(f"magic_{email}*"):
+        ri.delete(key)
+
+
 @pytest.fixture(autouse=True)
 def _clean_state():
     cache.delete_pattern("throttle_authentication_*")
-    redis_instance().delete(f"magic_{EMAIL}", f"magic_{EMAIL}:issued")
+    clear_magic_codes(EMAIL)
     yield
     cache.delete_pattern("throttle_authentication_*")
 
@@ -68,13 +77,41 @@ def signed_up(db, setup_instance):
     return user, client, APIToken.objects.create(user=user)
 
 
-@patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
-def magic_sign_in(_mock):
-    redis_instance().delete(f"magic_{EMAIL}", f"magic_{EMAIL}:issued")
-    browser().post(reverse("magic-generate"), {"email": EMAIL}, content_type="application/json")
-    code = json.loads(redis_instance().get(f"magic_{EMAIL}"))["token"]
+@pytest.fixture
+def setup_admin(setup_instance):
+    """The admin created by the instance setup form, signed in to god-mode."""
+    Instance.objects.update(is_setup_done=False)
     client = browser()
-    response = client.post(reverse("magic-sign-in"), {"email": EMAIL, "code": code})
+    response = client.post(
+        "/api/instances/admins/sign-up/",
+        {"email": SETUP_EMAIL, "password": SIGNUP_PASSWORD, "first_name": "Setup"},
+    )
+    assert "error_code" not in response.url
+    return User.objects.get(email=SETUP_EMAIL), client
+
+
+def promote_by_command(_setup_client):
+    call_command("create_instance_admin", EMAIL)
+
+
+def promote_by_api(setup_client):
+    response = setup_client.post("/api/instances/admins/", {"email": EMAIL}, content_type="application/json")
+    assert response.status_code == 201
+
+
+def admin_sign_in(email, password):
+    client = browser()
+    client.post("/api/instances/admins/sign-in/", {"email": email, "password": password})
+    return client
+
+
+@patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+def magic_sign_in(_mock, email=EMAIL):
+    clear_magic_codes(email)
+    browser().post(reverse("magic-generate"), {"email": email}, content_type="application/json")
+    code = json.loads(redis_instance().get(f"magic_{email}"))["token"]
+    client = browser()
+    response = client.post(reverse("magic-sign-in"), {"email": email, "code": code})
     assert "error_code" not in response.url
     return client
 
@@ -110,7 +147,7 @@ class TestUnverifiedAccountClaim:
 
         assert_access(user, old_client, token, kept=True)
 
-    def test_instance_admin_keeps_its_access(self, signed_up, setup_instance):
+    def test_first_instance_admin_keeps_its_access(self, signed_up, setup_instance):
         user, old_client, token = signed_up
         InstanceAdmin.objects.create(user=user, instance=setup_instance)
 
@@ -129,7 +166,7 @@ class TestUnverifiedAccountClaim:
         assert user.check_password(NEW_PASSWORD) and user.is_email_verified
 
     @pytest.mark.parametrize("prefix", ["/auth/", "/auth/spaces/"])
-    def test_password_reset_keeps_instance_admin_tokens(self, signed_up, setup_instance, prefix):
+    def test_password_reset_keeps_first_instance_admin_tokens(self, signed_up, setup_instance, prefix):
         user, _, token = signed_up
         InstanceAdmin.objects.create(user=user, instance=setup_instance)
 
@@ -140,6 +177,56 @@ class TestUnverifiedAccountClaim:
         assert token.is_active
         user.refresh_from_db()
         assert user.check_password(NEW_PASSWORD) and user.is_email_verified
+
+    def test_setup_admin_keeps_its_access(self, setup_admin, signed_up):
+        user, god_mode = setup_admin
+        promote_by_command(god_mode)
+
+        magic_sign_in(email=SETUP_EMAIL)
+
+        user.refresh_from_db()
+        assert user.is_email_verified
+        assert god_mode.get(ADMIN_ME_URL).status_code == 200
+        assert admin_sign_in(SETUP_EMAIL, SIGNUP_PASSWORD).get(ADMIN_ME_URL).status_code == 200
+
+    @pytest.mark.parametrize("promote", [promote_by_command, promote_by_api])
+    def test_magic_sign_in_ends_promoted_admin_sign_up_access(self, setup_admin, signed_up, promote):
+        user, old_client, token = signed_up
+        promote(setup_admin[1])
+        old_god_mode = admin_sign_in(EMAIL, SIGNUP_PASSWORD)
+        assert old_god_mode.get(ADMIN_ME_URL).status_code == 200
+
+        new_client = magic_sign_in()
+
+        assert_access(user, old_client, token, kept=False)
+        assert old_god_mode.get(ADMIN_ME_URL).status_code == 401
+        assert admin_sign_in(EMAIL, SIGNUP_PASSWORD).get(ADMIN_ME_URL).status_code == 401
+        # still an admin: a new password, set from the app without any email, opens god-mode
+        response = new_client.post("/auth/set-password/", {"password": NEW_PASSWORD}, content_type="application/json")
+        assert response.status_code == 200
+        assert admin_sign_in(EMAIL, NEW_PASSWORD).get(ADMIN_ME_URL).status_code == 200
+
+    @pytest.mark.parametrize("prefix", ["/auth/", "/auth/spaces/"])
+    def test_password_reset_ends_promoted_admin_sign_up_access(self, setup_admin, signed_up, prefix):
+        user, old_client, token = signed_up
+        promote_by_command(setup_admin[1])
+
+        reset_password(user, prefix)
+
+        assert_access(user, old_client, token, kept=False)
+        assert admin_sign_in(EMAIL, NEW_PASSWORD).get(ADMIN_ME_URL).status_code == 200
+
+    def test_no_admin_is_exempt_once_the_setup_admin_is_removed(self, setup_admin, signed_up):
+        user, old_client, token = signed_up
+        promote_by_command(setup_admin[1])
+        InstanceAdmin.objects.filter(user=setup_admin[0]).delete()
+
+        magic_sign_in()
+        magic_sign_in(email=SETUP_EMAIL)
+
+        assert_access(user, old_client, token, kept=False)
+        setup_admin[0].refresh_from_db()
+        assert not setup_admin[0].check_password(SIGNUP_PASSWORD)
 
     @pytest.mark.parametrize("prefix", ["/auth/", "/auth/spaces/"])
     def test_failed_cleanup_leaves_account_unverified(self, signed_up, prefix):
