@@ -25,6 +25,23 @@
       "port": 3001
     },
     {
+      "name": "admin-3004",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "-y",
+        "pnpm@11.10.0",
+        "--config.verify-deps-before-run=false",
+        "--filter",
+        "admin",
+        "exec",
+        "react-router",
+        "dev",
+        "--port",
+        "3004"
+      ],
+      "port": 3004
+    },
+    {
       "name": "space",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["-y", "pnpm@11.10.0", "--config.verify-deps-before-run=false", "--filter", "space", "dev"],
