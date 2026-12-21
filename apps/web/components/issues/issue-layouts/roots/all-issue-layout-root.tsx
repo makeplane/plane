@@ -100,12 +100,17 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
       if (workspaceSlug && globalViewId) {
         clear();
         toggleLoading(true);
-        await fetchFilters(workspaceSlug, globalViewId);
-        await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
-          canGroup: false,
-          perPageCount: 100,
-        });
-        toggleLoading(false);
+        // `fetchFilters` throws for a view that does not exist; reset the loader either way so the
+        // "View does not exist" empty state can render instead of an endless loader.
+        try {
+          await fetchFilters(workspaceSlug, globalViewId);
+          await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
+            canGroup: false,
+            perPageCount: 100,
+          });
+        } finally {
+          toggleLoading(false);
+        }
       }
     },
     { revalidateIfStale: false, revalidateOnFocus: false }
