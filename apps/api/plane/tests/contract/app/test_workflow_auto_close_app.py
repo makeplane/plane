@@ -1,7 +1,7 @@
 # Copyright (c) 2023-present Plane Software, Inc. and contributors
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Auto close: a project's own period wins; a project at 0 takes the workspace period."""
+"""Auto close: a project's own period wins; null inherits the workspace period; 0 is off."""
 
 from datetime import timedelta
 
@@ -37,13 +37,23 @@ def _state_of(issue):
     return issue.state.group
 
 
+def _configure(project, states, close_in):
+    project.close_in = close_in
+    project.default_state = states["cancelled"]
+    project.save()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_a_new_project_inherits_the_workspace_period_by_default(project):
+    assert project.close_in is None
+
+
 @pytest.mark.contract
 @pytest.mark.django_db
 def test_a_project_with_its_own_period_keeps_it_over_the_workspace_period(project, states, workspace, create_user):
     set_workspace_override(workspace, "auto_close", 6, create_user)
-    project.close_in = 3
-    project.default_state = states["cancelled"]
-    project.save()
+    _configure(project, states, 3)
     item = Issue.objects.create(name="I", project=project, state=states["started"])
     _untouched_for(item, 4)
 
@@ -55,11 +65,9 @@ def test_a_project_with_its_own_period_keeps_it_over_the_workspace_period(projec
 
 @pytest.mark.contract
 @pytest.mark.django_db
-def test_a_project_at_zero_takes_the_workspace_period(project, states, workspace, create_user):
+def test_a_null_period_takes_the_workspace_period(project, states, workspace, create_user):
     set_workspace_override(workspace, "auto_close", 6, create_user)
-    project.close_in = 0
-    project.default_state = states["cancelled"]
-    project.save()
+    _configure(project, states, None)
     item = Issue.objects.create(name="I", project=project, state=states["started"])
     _untouched_for(item, 7)
 
@@ -70,10 +78,22 @@ def test_a_project_at_zero_takes_the_workspace_period(project, states, workspace
 
 @pytest.mark.contract
 @pytest.mark.django_db
-def test_a_project_at_zero_stays_open_when_no_period_is_set(project, states):
-    project.close_in = 0
-    project.default_state = states["cancelled"]
-    project.save()
+def test_zero_is_off_even_when_the_workspace_sets_a_period(project, states, workspace, create_user):
+    set_workspace_override(workspace, "auto_close", 6, create_user)
+    _configure(project, states, 0)
+    item = Issue.objects.create(name="I", project=project, state=states["started"])
+    _untouched_for(item, 7)
+
+    close_old_issues()
+
+    # an explicit off must not be overridden by the workspace period
+    assert _state_of(item) == "started"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_a_null_period_stays_open_when_no_period_is_set(project, states):
+    _configure(project, states, None)
     item = Issue.objects.create(name="I", project=project, state=states["started"])
     _untouched_for(item, 24)
 

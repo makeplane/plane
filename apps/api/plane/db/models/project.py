@@ -119,7 +119,10 @@ class Project(ChangeTrackerMixin, BaseModel):
     # what the project's money amounts are counted in; its cost attributes carry the same one
     currency = models.CharField(max_length=3, choices=EstimateCurrency.choices, default=EstimateCurrency.IRR)
     archive_in = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(12)])
-    close_in = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(12)])
+    # null: inherit the workspace's auto_close period; 0: auto close is off for this project
+    close_in = models.IntegerField(
+        null=True, blank=True, default=None, validators=[MinValueValidator(0), MaxValueValidator(12)]
+    )
     logo_props = models.JSONField(default=dict)
     default_state = models.ForeignKey("db.State", on_delete=models.SET_NULL, null=True, related_name="default_state")
     archived_at = models.DateTimeField(null=True)

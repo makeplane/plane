@@ -97,14 +97,16 @@ def archive_old_issues():
 
 def close_old_issues():
     try:
-        # Every project is read; the period is the project's own, else the workspace's (see below)
-        # every project is read: one at 0 takes the workspace period when the workspace sets one
+        # Every project is read: a null period inherits the workspace's, so no project is filtered out here
         projects = Project.objects.select_related("default_state", "workspace")
 
         for project in projects:
             project_id = project.id
-            # a project's own period wins; 0 means it takes the workspace's period
-            close_in = project.close_in or effective_setting(project.workspace, "auto_close")
+            # null inherits the workspace period; 0 is an explicit "off" and stays off
+            if project.close_in is None:
+                close_in = effective_setting(project.workspace, "auto_close")
+            else:
+                close_in = project.close_in
             if close_in <= 0:
                 continue
 

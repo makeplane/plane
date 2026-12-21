@@ -7,6 +7,7 @@
 import { useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
+import useSWR from "swr";
 import { StateOutline } from "@makeplane/propel/icons";
 // plane imports
 import { PROJECT_AUTOMATION_MONTHS, EUserPermissions, EUserPermissionsLevel, EIconSize } from "@plane/constants";
@@ -19,23 +20,29 @@ import { Select } from "@plane/blocks/select";
 import { Loader } from "@plane/blocks/skeleton";
 import { SelectMonthModal } from "@/components/automation";
 import { SettingsBoxedControlItem } from "@/components/settings/boxed-control-item";
+// services
+import { WorkflowSettingsService } from "@/services/workflow-settings.service";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserPermissions } from "@/hooks/store/user";
 // local imports
 import { AutomationPanel, AutomationPanelRow } from "./automation-panel";
+import { getEffectiveAutoCloseMonths } from "./auto-close-status";
 
 type Props = {
   handleChange: (formData: Partial<IProject>) => Promise<void>;
 };
 
 const CUSTOMIZE_TIME_RANGE = "customize-time-range";
+const INHERIT_WORKSPACE = "inherit-workspace";
 
 type TAutomationMonthOption = {
   id: string;
   label: string;
 };
+
+const workflowSettingsService = new WorkflowSettingsService();
 
 export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: Props) {
   const { handleChange } = props;
@@ -48,6 +55,15 @@ export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: 
   const { projectStates } = useProjectState();
   const { allowPermissions } = useUserPermissions();
   const { t } = useTranslation();
+
+  // The workspace's auto-close period, which a project with a null period inherits. A failed
+  // read (for example, the workflow feature is not in the plan) counts as no period.
+  const { data: workflowSettings } = useSWR(
+    workspaceSlug ? `workflow-settings-${workspaceSlug}` : null,
+    () => workflowSettingsService.list(workspaceSlug.toString()),
+    { shouldRetryOnError: false }
+  );
+  const inheritedMonths = Number(workflowSettings?.find((item) => item.key === "auto_close")?.value ?? 0);
 
   // const stateGroups = projectStateStore.groupedProjectStates ?? undefined;
 
@@ -64,13 +80,15 @@ export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: 
 
   // `close_in` is not constrained to the presets — the "Customize time range" modal writes any
   // month count — and `Select` names its trigger from the option list, so a value outside the
-  // presets has to join the list or the trigger reads empty.
+  // presets has to join the list or the trigger reads empty. `null` means "inherit", which has
+  // its own option instead of a month count.
   const closeIn = currentProjectDetails?.close_in;
   const monthOptions = useMemo<TAutomationMonthOption[]>(() => {
     const months = PROJECT_AUTOMATION_MONTHS.map((month) => month.value);
-    if (closeIn !== undefined && !months.includes(closeIn)) months.push(closeIn);
+    if (typeof closeIn === "number" && !months.includes(closeIn)) months.push(closeIn);
     months.sort((a, b) => a - b);
     return [
+      { id: INHERIT_WORKSPACE, label: t("project_settings.automations.auto-close.inherit_workspace") },
       ...months.map((month) => ({
         id: String(month),
         label: t("workspace_projects.common.months_count", { months: month }),
@@ -79,7 +97,8 @@ export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: 
       { id: CUSTOMIZE_TIME_RANGE, label: t("common.customize_time_range") },
     ];
   }, [t, closeIn]);
-  const selectedMonthOption = monthOptions.find((option) => option.id === String(closeIn)) ?? null;
+  const selectedMonthId = closeIn === null ? INHERIT_WORKSPACE : String(closeIn);
+  const selectedMonthOption = monthOptions.find((option) => option.id === selectedMonthId) ?? null;
 
   const initialValues: Partial<IProject> = {
     close_in: 1,
@@ -93,10 +112,11 @@ export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: 
     currentProjectDetails?.id
   );
 
-  const autoCloseStatus = useMemo(() => {
-    if (currentProjectDetails?.close_in === undefined) return false;
-    return currentProjectDetails.close_in !== 0;
-  }, [currentProjectDetails]);
+  // A null period shows the workspace's period, so the switch matches what the task will do.
+  const autoCloseStatus = useMemo(
+    () => getEffectiveAutoCloseMonths(closeIn, inheritedMonths) > 0,
+    [closeIn, inheritedMonths]
+  );
 
   return (
     <>
@@ -117,10 +137,11 @@ export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: 
               size="md"
               checked={autoCloseStatus}
               onCheckedChange={() => {
-                if (currentProjectDetails?.close_in === 0) {
-                  void handleChange({ close_in: 1, default_state: defaultState });
-                } else {
+                if (autoCloseStatus) {
+                  // an explicit 0 is "off" for this project, even when the workspace sets a period
                   void handleChange({ close_in: 0, default_state: null });
+                } else {
+                  void handleChange({ close_in: 1, default_state: defaultState });
                 }
               }}
               disabled={!isAdmin}
@@ -135,6 +156,10 @@ export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: 
                 getValues={() => monthOptions}
                 value={selectedMonthOption}
                 onChange={(id) => {
+                  if (id === INHERIT_WORKSPACE) {
+                    void handleChange({ close_in: null });
+                    return;
+                  }
                   if (id === CUSTOMIZE_TIME_RANGE) {
                     setmonthModal(true);
                     return;
