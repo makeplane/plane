@@ -36,8 +36,8 @@ def _is_own_board_comment(comment_id, deploy_board, user):
     ).exists()
 
 
-def _own_comment_assets(manager, deploy_board, user, pk):
-    """The user's own comment-image asset with this id: unbound, or on their own EXTERNAL comment of the board.
+def _own_comment_assets(manager, deploy_board, user):
+    """The user's own comment-image assets: unbound, or on their own EXTERNAL comment of the board.
 
     Keeps a removed project member from changing the attachments and description images they uploaded earlier.
     """
@@ -48,7 +48,6 @@ def _own_comment_assets(manager, deploy_board, user, pk):
             comment__access="EXTERNAL",
             comment__actor=user,
         ),
-        id=pk,
         workspace=deploy_board.workspace,
         project_id=deploy_board.project_id,
         created_by=user,
@@ -222,7 +221,7 @@ class EntityAssetEndpoint(BaseAPIView):
             return Response({"error": "Project is not published"}, status=status.HTTP_404_NOT_FOUND)
 
         # A public-site user may only update assets they created.
-        asset = _own_comment_assets(FileAsset.objects, deploy_board, request.user, pk).first()
+        asset = _own_comment_assets(FileAsset.objects, deploy_board, request.user).filter(id=pk).first()
         if asset is None:
             return Response({"error": "The requested asset could not be found."}, status=status.HTTP_404_NOT_FOUND)
         # get the storage metadata
@@ -244,7 +243,7 @@ class EntityAssetEndpoint(BaseAPIView):
         if not deploy_board:
             return Response({"error": "Project is not published"}, status=status.HTTP_404_NOT_FOUND)
         # A public-site user may only delete assets they created.
-        asset = _own_comment_assets(FileAsset.objects, deploy_board, request.user, pk).first()
+        asset = _own_comment_assets(FileAsset.objects, deploy_board, request.user).filter(id=pk).first()
         if asset is None:
             return Response({"error": "The requested asset could not be found."}, status=status.HTTP_404_NOT_FOUND)
         # Check deleted assets
@@ -266,7 +265,7 @@ class AssetRestoreEndpoint(BaseAPIView):
             return Response({"error": "Project is not published"}, status=status.HTTP_404_NOT_FOUND)
 
         # A public-site user may only restore assets they created.
-        asset = _own_comment_assets(FileAsset.all_objects, deploy_board, request.user, pk).first()
+        asset = _own_comment_assets(FileAsset.all_objects, deploy_board, request.user).filter(id=pk).first()
         if asset is None:
             return Response({"error": "The requested asset could not be found."}, status=status.HTTP_404_NOT_FOUND)
         asset.is_deleted = False
@@ -302,25 +301,10 @@ class EntityBulkAssetEndpoint(BaseAPIView):
             return Response({"error": "No asset ids provided."}, status=status.HTTP_400_BAD_REQUEST)
 
         # A public-site user may only rebind assets they created.
-        assets = FileAsset.objects.filter(
-            id__in=asset_ids,
-            workspace=deploy_board.workspace,
-            project_id=deploy_board.project_id,
-            created_by=request.user,
-        )
-
-        asset = assets.first()
-
-        # Check if the asset is uploaded
-        if not asset:
+        assets = _own_comment_assets(FileAsset.objects, deploy_board, request.user).filter(id__in=asset_ids)
+        if not assets.update(comment_id=entity_id):
             return Response(
                 {"error": "The requested asset could not be found."},
                 status=status.HTTP_404_NOT_FOUND,
             )
-
-        # Only the caller's own comment images are bound
-        assets.filter(
-            entity_type=FileAsset.EntityTypeContext.COMMENT_DESCRIPTION,
-            created_by=request.user,
-        ).update(comment_id=entity_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
