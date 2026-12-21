@@ -64,6 +64,9 @@ class UserAssetEndpoint(BaseAPIView):
         # User Avatar
         if entity_type == FileAsset.EntityTypeContext.USER_AVATAR:
             user = User.objects.get(id=asset.user_id)
+            # An upload that never became the avatar leaves the current picture alone
+            if user.avatar_asset_id != asset.id:
+                return
             user.avatar = ""
             user.avatar_asset_id = None
             user.save()
@@ -263,6 +266,9 @@ class UserServerAssetEndpoint(BaseAPIView):
         # User Avatar
         if entity_type == FileAsset.EntityTypeContext.USER_AVATAR:
             user = User.objects.get(id=asset.user_id)
+            # An upload that never became the avatar leaves the current picture alone
+            if user.avatar_asset_id != asset.id:
+                return
             user.avatar = ""
             user.avatar_asset_id = None
             user.save()

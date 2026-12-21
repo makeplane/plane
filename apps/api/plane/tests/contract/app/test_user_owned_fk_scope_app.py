@@ -175,3 +175,19 @@ class TestAvatarTextField:
         create_user.refresh_from_db()
         assert create_user.avatar_asset_id is None
         assert create_user.avatar_url is None
+
+    def test_unlinked_upload_delete_keeps_avatar(self, session_client, create_user):
+        """Deleting an upload that never became the avatar leaves the current picture alone."""
+        current = _asset(create_user, FileAsset.EntityTypeContext.USER_AVATAR)
+        unlinked = _asset(create_user, FileAsset.EntityTypeContext.USER_AVATAR)
+        create_user.avatar_asset = current
+        create_user.avatar = self.PROVIDER_AVATAR
+        create_user.save()
+
+        response = session_client.delete(_user_asset_url(unlinked.id))
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        create_user.refresh_from_db()
+        assert create_user.avatar_asset_id == current.id
+        assert create_user.avatar == self.PROVIDER_AVATAR
+        assert FileAsset.all_objects.get(pk=unlinked.pk).is_deleted is True
