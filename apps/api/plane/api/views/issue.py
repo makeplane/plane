@@ -993,7 +993,7 @@ class LabelListCreateAPIEndpoint(BaseAPIView):
         Supports external ID tracking for integration purposes.
         """
         try:
-            serializer = LabelCreateUpdateSerializer(data=request.data)
+            serializer = LabelCreateUpdateSerializer(data=request.data, context={"project_id": project_id})
             if serializer.is_valid():
                 if (
                     request.data.get("external_id")

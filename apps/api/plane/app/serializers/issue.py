@@ -401,6 +401,14 @@ class LabelSerializer(BaseSerializer):
 
         return value
 
+    def validate_parent(self, value):
+        # PUT passes no project in the context, so an update takes it from the label itself
+        project_id = self.instance.project_id if self.instance else self.context["project_id"]
+        if value and value.project_id != project_id:
+            raise serializers.ValidationError(detail="LABEL_PARENT_NOT_IN_PROJECT")
+
+        return value
+
 
 class LabelLiteSerializer(BaseSerializer):
     class Meta:
