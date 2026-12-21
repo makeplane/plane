@@ -5,6 +5,7 @@
 from django.urls import path
 
 
+from plane.app.views.workspace.workflow_settings import WorkflowSettingsEndpoint
 from plane.app.views import (
     UserWorkspaceInvitationsViewSet,
     WorkSpaceViewSet,
@@ -144,6 +145,11 @@ urlpatterns = [
         "workspaces/<str:slug>/workspace-views/",
         WorkspaceMemberUserViewsEndpoint.as_view(),
         name="workspace-member-views-details",
+    ),
+    path(
+        "workspaces/<str:slug>/workflow-settings/",
+        WorkflowSettingsEndpoint.as_view(),
+        name="workspace-workflow-settings",
     ),
     path(
         "workspaces/<str:slug>/workspace-themes/",
