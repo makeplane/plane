@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Unit tests for deriving the CORS settings.
 
 ``_cors_settings`` returns (allowed origins, allow all origins, allow credentials).
@@ -23,7 +19,7 @@ class TestCorsSettings:
         base_urls = [
             "https://plane.example.com/",
             "http://localhost:3001/god-mode/",
-            "https://Plane.example.com/spaces/",
+            "https://Taskika.example.com/spaces/",
             None,
             "",
             "not a url",

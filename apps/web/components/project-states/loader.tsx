@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { Loader } from "@plane/blocks/skeleton";
 
 const LOADER_GROUP_KEYS = ["group-1", "group-2", "group-3"];

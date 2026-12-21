@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """issue_export_task lists a work item's current assignees only.
 
 Removing an assignee soft-deletes its IssueAssignee row, but the export read

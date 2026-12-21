@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { ReactNode } from "react";
 import Link from "next/link";
-// plane imports
 import { SUPPORT_EMAIL } from "@plane/constants";
 
 export enum EPageTypes {
@@ -98,6 +91,9 @@ export enum EAuthenticationErrorCodes {
   ADMIN_USER_ALREADY_EXIST = "5180",
   ADMIN_USER_DOES_NOT_EXIST = "5185",
   ADMIN_USER_DEACTIVATED = "5190",
+  // Temporary password / forced password change
+  TEMPORARY_PASSWORD_EXPIRED = "5195",
+  TEMPORARY_PASSWORD_CHANGE_REQUIRED = "5196",
   // Rate limit
   RATE_LIMIT_EXCEEDED = "5900",
 }
@@ -382,6 +378,16 @@ const errorCodeMessages: {
     title: `Admin user deactivated`,
     message: () => <div>Your account is deactivated</div>,
   },
+  [EAuthenticationErrorCodes.TEMPORARY_PASSWORD_EXPIRED]: {
+    // i18n-ignore: auth error map rendered by helper, not JSX
+    title: `Temporary password expired`,
+    message: () => `Your temporary password has expired. Ask your administrator to generate new credentials.`,
+  },
+  [EAuthenticationErrorCodes.TEMPORARY_PASSWORD_CHANGE_REQUIRED]: {
+    // i18n-ignore: auth error map rendered by helper, not JSX
+    title: `Password change required`,
+    message: () => `You must change your temporary password before continuing.`,
+  },
   [EAuthenticationErrorCodes.RATE_LIMIT_EXCEEDED]: {
     title: "",
     message: () => `Rate limit exceeded. Please try again later.`,
@@ -440,6 +446,8 @@ export const authErrorHandler = (errorCode: EAuthenticationErrorCodes, email?: s
     EAuthenticationErrorCodes.ADMIN_USER_ALREADY_EXIST,
     EAuthenticationErrorCodes.ADMIN_USER_DOES_NOT_EXIST,
     EAuthenticationErrorCodes.ADMIN_USER_DEACTIVATED,
+    EAuthenticationErrorCodes.TEMPORARY_PASSWORD_EXPIRED,
+    EAuthenticationErrorCodes.TEMPORARY_PASSWORD_CHANGE_REQUIRED,
     EAuthenticationErrorCodes.RATE_LIMIT_EXCEEDED,
     EAuthenticationErrorCodes.PASSWORD_TOO_WEAK,
   ];

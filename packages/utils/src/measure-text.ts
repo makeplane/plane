@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 /** Font used when the caller passes none: the 12px caption type the property chips render with. */
 const DEFAULT_MEASURE_FONT = "400 12px sans-serif";
 /** Average glyph width relative to the font size, used when no canvas is available (SSR, tests). */

@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests: v1 cycle, label and project-member writes follow the app API's rules.
 
 - A cycle can be deleted by a project admin or its creator; an update never changes the owner

@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useId, useMemo } from "react";
 import uniq from "lodash-es/uniq";
 import { observer } from "mobx-react";
-// plane package imports
 import type { TActivityFilters } from "@plane/constants";
 import { E_SORT_ORDER, EActivityFilterType, defaultActivityFilters } from "@plane/constants";
 import { useLocalStorage } from "@plane/hooks";

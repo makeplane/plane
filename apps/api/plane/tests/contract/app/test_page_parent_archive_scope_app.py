@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 A member cannot archive another user's page by archiving their own: pages have no parent, so
 archive touches only the page it is called on, and a ``parent`` sent in a PATCH is ignored.

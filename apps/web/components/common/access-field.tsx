@@ -1,15 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { IconGlyph } from "@makeplane/propel/components/icon";
-// plane ui
 import { useTranslation } from "@plane/i18n";
 import type { ISvgIcons } from "@plane/blocks/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
-// plane utils
 import { cn } from "@plane/utils";
 
 type Props = {

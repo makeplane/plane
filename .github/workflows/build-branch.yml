@@ -154,7 +154,6 @@ jobs:
   #
   # buildx-driver is pinned to the local docker-container driver: each leg builds
   # its own architecture natively, so a remote builder buys nothing. The Docker
-  # Build Cloud path (makeplane/plane-dev) is gone from this workflow rather than
   # left as a no-op switch.
   branch_build_push_admin:
     name: Build-Push Admin Docker Image (${{ matrix.arch }})

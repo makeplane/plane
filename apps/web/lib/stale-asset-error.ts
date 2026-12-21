@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 // Error signatures produced when a deploy removes hashed assets that an open tab
 // still references (stale-tab version skew).
 const STALE_ASSET_ERROR_SIGNATURES = [

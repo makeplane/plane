@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState, useEffect, useRef } from "react";
 import { observer } from "mobx-react";
-// plane imports
 import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
 // hooks
@@ -14,7 +7,6 @@ import { ProductUpdatesFallback } from "@/components/global/product-updates/fall
 import { useInstance } from "@/hooks/store/use-instance";
 
 export const ProductUpdatesChangelog = observer(function ProductUpdatesChangelog() {
-  // plane hooks
   const { t } = useTranslation();
   // refs
   const isLoadingRef = useRef(true);

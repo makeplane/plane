@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState, useEffect } from "react";
 import { observer } from "mobx-react";
 import { LogOutOutline, PreferencesOutline, SettingsOutline } from "@makeplane/propel/icons";
-// plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
@@ -24,17 +17,18 @@ import { ensureTrailingSlash } from "@/app/compat/next/helper";
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useUser } from "@/hooks/store/user";
+// services
+import userService from "@/services/user.service";
 
 export const UserMenuRoot = observer(function UserMenuRoot() {
   // states
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isUserInstanceAdmin, setIsUserInstanceAdmin] = useState(false);
   // store hooks
   const { toggleAnySidebarDropdown } = useAppTheme();
   const { data: currentUser } = useUser();
   const { signOut } = useUser();
   const { toggleProfileSettingsModal } = useCommandPalette();
-  // derived values
-  const isUserInstanceAdmin = false;
   // translation
   const { t } = useTranslation();
 
@@ -47,6 +41,23 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
       })
     );
   };
+
+  // Detect organization / instance administrator status for this account.
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    let active = true;
+    userService
+      .currentUserInstanceAdminStatus()
+      .then((response) => {
+        if (active) setIsUserInstanceAdmin(Boolean(response?.is_instance_admin));
+      })
+      .catch(() => {
+        if (active) setIsUserInstanceAdmin(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.id]);
 
   // Toggle sidebar dropdown state when menu is open
   useEffect(() => {

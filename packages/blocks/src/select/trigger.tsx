@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { Icon as PropelIcon } from "@makeplane/propel/components/icon";
 import type { ReactNode } from "react";
 import { useLayoutEffect } from "react";
@@ -20,7 +14,6 @@ import type { SelectTriggerProps } from "./types";
 import { splitSelectVariant } from "./utils";
 
 /**
- * `search-input`'s chips frame. Plane-owned rather than propel's `ComboboxChips`, which hard-codes
  * `min-w-72` (288px) with no width axis — see the Ruling 28 note in `trigger-chrome.tsx`.
  */
 const CHIPS_FRAME_CLASSNAME =

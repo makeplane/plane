@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests for project archive/unarchive on the external API.
 
 Archiving (POST) or unarchiving (DELETE) a project requires an active

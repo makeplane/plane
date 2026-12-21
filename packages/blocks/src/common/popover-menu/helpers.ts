@@ -1,10 +1,4 @@
 /**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
-/**
  * Every placement popper accepts, kept as a literal union so Popper does not have to be a
  * dependency of this package. Structurally identical to popper's own `Placement`, so a call site
  * that stores one in a `Placement`-typed variable still assigns.

@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Cycle and module date ranges are bounded.
 
 Burndown and analytics charts build one entry per day between the start and end dates, so a module

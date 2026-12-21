@@ -1,8 +1,4 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
-"""Cookie-authenticated writes must come from the request's own origin or a configured Plane origin."""
+"""Cookie-authenticated writes must come from the request's own origin or a configured Taskika origin."""
 
 import pytest
 from django.test import RequestFactory, override_settings

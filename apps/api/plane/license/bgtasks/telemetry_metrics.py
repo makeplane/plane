@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 import os
 import logging
@@ -122,8 +118,6 @@ def _collect_and_push_metrics() -> None:
         module_issue_count = ModuleIssue.objects.count()
         page_count = Page.objects.exclude(owned_by__is_bot=True, access=1).count()
 
-        # Derive domain from WEB_URL env var (e.g. https://plane.acmecorp.com -> plane.acmecorp.com).
-        # Prepend "//" for scheme-less values (e.g. "plane.acmecorp.com") so urlparse
         # populates netloc correctly instead of treating the host as a path component.
         web_url = os.environ.get("WEB_URL", "")
         if web_url and "://" not in web_url:
@@ -173,7 +167,7 @@ def _collect_and_push_metrics() -> None:
         # Register observable gauges for instance metrics
         meter.create_observable_gauge(
             name="plane_instance_users_total",
-            description="Total number of users in the Plane instance",
+            description="Total number of users in the Taskika instance",
             callbacks=[users_callback],
         )
         meter.create_observable_gauge(

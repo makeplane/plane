@@ -1,14 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useMemo } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
-// plane package imports
 import { useTranslation } from "@plane/i18n";
 import { AreaChart } from "@plane/blocks/charts/area-chart";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
@@ -18,7 +11,6 @@ import { cn, renderFormattedDate } from "@plane/utils";
 import { useAnalytics } from "@/hooks/store/use-analytics";
 // services
 import { AnalyticsService } from "@/services/analytics.service";
-// plane web components
 import AnalyticsSectionWrapper from "../analytics-section-wrapper";
 import { ANALYTICS_CHART_HEIGHT_CLASSNAME } from "../constants";
 import { ChartLoader } from "../loaders";

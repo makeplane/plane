@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """The public estimate point endpoints reject a non-numeric value for a ``points`` estimate.
 
 POST  /api/v1/workspaces/<slug>/projects/<project_id>/estimates/<estimate_id>/estimate-points/
@@ -16,7 +12,6 @@ from rest_framework import status
 
 from plane.db.models import Estimate, EstimatePoint, Project, ProjectMember
 
-# plane.api.urls does not include the estimate routes, so mount them for these tests only
 urlpatterns = [path("api/v1/", include("plane.api.urls.estimate"))]
 pytestmark = pytest.mark.urls(__name__)
 

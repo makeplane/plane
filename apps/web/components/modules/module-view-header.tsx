@@ -1,15 +1,8 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useCallback } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
 import { ExpandableSearch } from "@makeplane/propel/components/expandable-search";
-// plane helpers
 import { MODULE_VIEW_LAYOUTS } from "@plane/constants";
 // types
 import { useTranslation } from "@plane/i18n";
@@ -17,7 +10,6 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { TModuleFilters } from "@plane/types";
 // ui
 import { calculateTotalFilters } from "@plane/utils";
-// plane utils
 // components
 import { ModuleOrderByDropdown } from "@/components/modules/dropdowns";
 // constants

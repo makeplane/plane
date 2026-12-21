@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """A points estimate holding text such as ``M = 2`` must not break cycle and module views.
 
 Existing rows: the views ran ``CAST(value AS double precision)`` in SQL, which Postgres

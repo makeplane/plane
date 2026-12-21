@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { ReactNode } from "react";
 import { useState } from "react";
-// plane imports
 import {
   MenuCheckboxItem,
   MenuSearch,
@@ -51,7 +44,6 @@ export function FilterSubmenuCount({ count }: { count: number }) {
  */
 export function FilterSubmenu<V extends string | number = string>(props: Props<V>) {
   const { label, options, appliedFilters, onToggle, searchable = false, children, onOpenChange } = props;
-  // plane hooks
   const { t } = useTranslation();
   // states
   const [searchQuery, setSearchQuery] = useState("");

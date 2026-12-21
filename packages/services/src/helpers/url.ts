@@ -1,10 +1,4 @@
 /**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
-/**
  * Ensures an API request URL has a trailing slash on its path component, preserving
  * the query string and hash. Required by the Django backend's `APPEND_SLASH` behavior
  * — under Kubernetes ingress, requests without a trailing slash can fail instead of

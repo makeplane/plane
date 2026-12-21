@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { ReactElement, Ref, ReactNode } from "react";
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
@@ -31,7 +25,6 @@ export type SelectVirtualizer = {
 
 /**
  * One rendered row: an option, or the non-interactive heading that opens a section. The heading is
- * Plane-owned chrome rather than propel's `ComboboxGroupLabel`, which needs a `Combobox.Group`
  * ancestor — impossible here, since virtualized rows are absolutely-positioned siblings. It is
  * therefore `role="presentation"`: it labels the section visually, but assistive tech announces
  * each option on its own, as the legacy grouped `CustomSearchSelect` sections also did.

@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import { AttachOutline, LinkOutline, SubWorkItemsOutline } from "@makeplane/propel/icons";
-// plane imports
 import { WorkItemPropertiesList, WorkItemPropertyCountChip } from "@plane/blocks/work-item-properties";
 import type { WorkItemPropertiesListProps } from "@plane/blocks/work-item-properties";
 import { useTranslation } from "@plane/i18n";
@@ -30,7 +23,6 @@ export interface IIssueProperties {
 
 /**
  * A public work item's property chips, read-only, in row order. Builds the same entry list the
- * web app hands to `@plane/blocks`, and renders it with the shared wrapping list.
  */
 export const IssueProperties = observer(function IssueProperties(props: IIssueProperties) {
   const { issue, displayProperties, className } = props;

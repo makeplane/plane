@@ -1,13 +1,10 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Global Settings"""
 
 # Python imports
 import ipaddress
 import logging
 import os
+import time
 from urllib.parse import parse_qs
 from urllib.parse import urlparse
 from urllib.parse import urljoin
@@ -83,7 +80,6 @@ WEBHOOK_ALLOWED_HOSTS = [
 # Webhook disallowed domains — comma-separated hostnames. Webhooks targeting
 # these domains or any of their subdomains are rejected (the request host is
 # always appended at validation time as a loop-back guard). Empty by default
-# for self-hosted deployments; set to e.g. "plane.so" to block specific domains.
 _webhook_disallowed_domains_raw = os.environ.get("WEBHOOK_DISALLOWED_DOMAINS", "")
 WEBHOOK_DISALLOWED_DOMAINS = [
     _d.strip().rstrip(".").lower()
@@ -112,6 +108,9 @@ INSTALLED_APPS = [
     "plane.license",
     "plane.api",
     "plane.authentication",
+    "plane.rbac.apps.RbacConfig",
+    "plane.recurring",
+    "plane.mee",
     # Third-party things
     "rest_framework",
     "corsheaders",
@@ -127,6 +126,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "plane.rbac.middleware.ForcePasswordChangeMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "crum.CurrentRequestUserMiddleware",
     "django.middleware.gzip.GZipMiddleware",
@@ -340,7 +340,12 @@ USE_I18N = True
 
 # Timezones
 USE_TZ = True
-TIME_ZONE = "UTC"
+TIME_ZONE = os.environ.get("TASKIKA_TIME_ZONE", "Africa/Dar_es_Salaam")
+# Make naive date.today()/datetime.now() calls and OS-level date reads use East Africa Time.
+# TASKIKA_TIME_ZONE overrides the default for deployments in another region.
+os.environ["TZ"] = TIME_ZONE
+if hasattr(time, "tzset"):
+    time.tzset()
 
 # Default Auto Field
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -362,7 +367,7 @@ if USE_MINIO and AWS_SECRET_ACCESS_KEY == "secret-key":
     _logger.critical(
         "SECURITY: AWS_SECRET_ACCESS_KEY is set to the placeholder value from the env templates "
         "while USE_MINIO is on. Set unique object-storage credentials (the latest CLI setup.sh "
-        "generates them on install and upgrade) and restart MinIO and Plane."
+        "generates them on install and upgrade) and restart MinIO and Taskika."
     )
 AWS_STORAGE_BUCKET_NAME = os.environ.get("AWS_S3_BUCKET_NAME", "uploads")
 AWS_REGION = os.environ.get("AWS_REGION", "")
@@ -436,7 +441,7 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))
 
 def _cookies_secure(web_url, cors_allowed_origins, app_base_url=None):
     """
-    Cookies are Secure when Plane is served over https, or when every configured
+    Cookies are Secure when Taskika is served over https, or when every configured
     CORS origin is https. Plain-http installs keep non-Secure cookies.
 
     The serving URL is WEB_URL, falling back to APP_BASE_URL when WEB_URL is
@@ -475,7 +480,7 @@ CSRF_FAILURE_VIEW = "plane.authentication.views.common.csrf_failure"
 ADMIN_BASE_URL = os.environ.get("ADMIN_BASE_URL", None)
 if ADMIN_BASE_URL and not is_valid_url(ADMIN_BASE_URL):
     ADMIN_BASE_URL = None
-ADMIN_BASE_PATH = os.environ.get("ADMIN_BASE_PATH", "/god-mode/")
+ADMIN_BASE_PATH = os.environ.get("ADMIN_BASE_PATH", "/sultan/")
 
 # Space Base URL
 SPACE_BASE_URL = os.environ.get("SPACE_BASE_URL", None)

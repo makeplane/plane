@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 import csv
 import io
@@ -44,6 +40,7 @@ from plane.db.models import (
     Profile,
 )
 from plane.app.permissions import ROLE, allow_permission
+from plane.rbac.permissions import is_workspace_it_admin
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
 from plane.license.utils.instance_value import get_configuration_value
 from plane.bgtasks.workspace_seed_task import workspace_seed
@@ -81,6 +78,21 @@ class WorkSpaceViewSet(BaseViewSet):
 
     def create(self, request):
         try:
+            # Existing members may create additional workspaces only if they are IT admins.
+            memberships = WorkspaceMember.objects.filter(
+                member=request.user, is_active=True, workspace__deleted_at__isnull=True
+            ).select_related("workspace")
+            if memberships.exists():
+                from plane.license.models import InstanceAdmin
+
+                has_it_admin = InstanceAdmin.objects.filter(user=request.user).exists() or any(
+                    is_workspace_it_admin(request.user, membership.workspace) for membership in memberships
+                )
+                if not has_it_admin:
+                    return Response(
+                        {"error": "Only IT administrators can create new workspaces."},
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
             (DISABLE_WORKSPACE_CREATION,) = get_configuration_value(
                 [
                     {
@@ -156,6 +168,12 @@ class WorkSpaceViewSet(BaseViewSet):
 
     @allow_permission([ROLE.ADMIN], level="WORKSPACE")
     def partial_update(self, request, *args, **kwargs):
+        workspace = self.get_object()
+        if not is_workspace_it_admin(request.user, workspace):
+            return Response(
+                {"error": "Only IT administrators can change workspace settings."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         return super().partial_update(request, *args, **kwargs)
 
     def remove_last_workspace_ids_from_user_settings(self, id: uuid.UUID) -> None:
@@ -169,6 +187,11 @@ class WorkSpaceViewSet(BaseViewSet):
     def destroy(self, request, *args, **kwargs):
         # Get the workspace
         workspace = self.get_object()
+        if not is_workspace_it_admin(request.user, workspace):
+            return Response(
+                {"error": "Only IT administrators can delete a workspace."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         self.remove_last_workspace_ids_from_user_settings(workspace.id)
         return super().destroy(request, *args, **kwargs)
 
@@ -237,7 +260,7 @@ class UserWorkspaceDashboardEndpoint(BaseAPIView):
             IssueActivity.objects.filter(
                 actor=request.user,
                 workspace__slug=slug,
-                created_at__date__gte=date.today() + relativedelta(months=-3),
+                created_at__date__gte=timezone.localdate() + relativedelta(months=-3),
             )
             .annotate(created_date=Cast("created_at", DateField()))
             .values("created_date")
@@ -276,7 +299,7 @@ class UserWorkspaceDashboardEndpoint(BaseAPIView):
         issues_due_week = (
             Issue.issue_objects.filter(workspace__slug=slug, assignees__in=[request.user])
             .annotate(target_week=ExtractWeek("target_date"))
-            .filter(target_week=timezone.now().date().isocalendar()[1])
+            .filter(target_week=timezone.localdate().isocalendar()[1])
             .count()
         )
 

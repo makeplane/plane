@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Regression tests for order_by injection on the external REST API.
 
 Covers GHSA-p885-6jpg-cr2p: the external-API project list and work-item

@@ -1,9 +1,15 @@
-# Latest migration of every Plane app. `python manage.py makemigrations` rewrites
+# Latest migration of every Taskika app. `python manage.py makemigrations` rewrites
 # this file; never edit it by hand.
 #
 # A merge conflict here means another PR added a migration to the same app first:
 # merge preview, delete your migration, and run makemigrations again.
 
-db: 0127_clear_workspace_invitation_message
+db: 0128_east_africa_timezone_default
 
 license: 0006_instance_is_current_version_deprecated
+
+mee: 0002_initial
+
+rbac: 0004_role_is_it_admin
+
+recurring: 0001_initial

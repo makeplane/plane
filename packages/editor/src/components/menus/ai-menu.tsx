@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { autoUpdate, computePosition, flip, shift } from "@floating-ui/dom";
 import { useCallback, useEffect, useRef, useState } from "react";
-// plane utils
 import { cn } from "@plane/utils";
 // types
 import type { TAIHandler } from "@/types";

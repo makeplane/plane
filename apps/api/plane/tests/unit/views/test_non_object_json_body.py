@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Both v1 base classes reject scalar write bodies and allow objects and arrays."""
 
 from unittest.mock import patch

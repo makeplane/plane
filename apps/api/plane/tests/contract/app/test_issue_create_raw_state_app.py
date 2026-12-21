@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """A work item's state and parent are written only through ``state_id`` and ``parent_id``.
 
 ``IssueCreateSerializer`` uses ``fields = "__all__"``, so the raw ``state`` relation used to be

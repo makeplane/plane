@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests for ``DeployBoardViewSet`` authorization.
 
 Regression coverage for the app-side sibling of GHSA-w2vf-m9x9-mvmc (WEB-8075).

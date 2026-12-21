@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import { WEB_BASE_URL } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-// plane internal packages
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -46,7 +39,6 @@ const helpOptions = [
 ];
 
 export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection() {
-  // plane hooks
   const { t } = useTranslation();
   // store
   const { instance } = useInstance();
@@ -64,14 +56,14 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
       })}
     >
       {isSidebarCollapsed ? (
-        <Tooltip label="Redirect to Plane" side="right">
+        <Tooltip label={"Redirect to Taskika" /* i18n-ignore: rebranded product name */} side="right">
           <IconButton
             variant="secondary"
             size="md"
-            aria-label="Redirect to Plane"
+            aria-label={"Redirect to Taskika" /* i18n-ignore: rebranded product name */}
             showTooltip={false}
             nativeButton={false}
-            render={<a href={redirectionLink} aria-label="Redirect to Plane" />}
+            render={<a href={redirectionLink} aria-label={"Redirect to Taskika" /* i18n-ignore: rebranded product name */} />}
             icon={<Icon icon={NewTabOutline} />}
           />
         </Tooltip>
@@ -81,9 +73,9 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
           size="sm"
           stretch="auto"
           nativeButton={false}
-          render={<a href={redirectionLink} aria-label="Redirect to Plane" />}
+          render={<a href={redirectionLink} aria-label={"Redirect to Taskika" /* i18n-ignore: rebranded product name */} />}
           icon={<Icon icon={NewTabOutline} />}
-          label="Redirect to Plane"
+          label={"Redirect to Taskika" /* i18n-ignore: rebranded product name */}
         />
       )}
       <div className={cn("flex items-center gap-1", isSidebarCollapsed ? "flex-col" : "ml-auto")}>

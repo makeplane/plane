@@ -1,6 +1,6 @@
-# Contributing to Plane
+# Contributing to Taskika
 
-Thank you for showing an interest in contributing to Plane! All kinds of contributions are valuable to us. In this guide, we will cover how you can quickly onboard and make your first contribution.
+Thank you for showing an interest in contributing to Taskika! All kinds of contributions are valuable to us. In this guide, we will cover how you can quickly onboard and make your first contribution.
 
 ## Submitting an issue
 
@@ -94,7 +94,7 @@ docker compose -f docker-compose-local.yml up
 pnpm dev
 ```
 
-5. Open your browser to http://localhost:3001/god-mode/ and register yourself as instance admin
+5. Open your browser to http://localhost:3001/sultan/ and register yourself as instance admin
 6. Open up your browser to http://localhost:3000 then log in using the same credentials from the previous step
 
 That’s it! You’re all set to begin coding. Remember to refresh your browser if changes don’t auto-reload. Happy contributing! 🎉
@@ -118,12 +118,11 @@ To ensure consistency throughout the source code, please keep these rules in min
 1. Branch off `preview` and open your pull request against `preview`.
 2. Before pushing, run `pnpm check` (format, lint and types). For backend changes, also run `uv run ruff check .` in `apps/api` and the backend tests (`docker compose -f docker-compose-test.yml up --build --abort-on-container-exit --exit-code-from api-tests`, see [apps/api/tests/RUNNING_TESTS.md](./apps/api/tests/RUNNING_TESTS.md)).
 3. If you add a Django migration, generate it with `makemigrations` and commit the updated `apps/api/migrations_lockfile.txt` with it (see [AGENTS.md](./AGENTS.md#migrations)).
-4. New source files need the copyright header from `COPYRIGHT.txt` (see [COPYRIGHT_CHECK.md](./COPYRIGHT_CHECK.md)).
 5. Fill in the pull request template. Reviewers rely most on **Where to look** (the order to read the diff in) and on **Proof**: what you ran, what you did not verify, and the confidence that follows from it. Add before and after screenshots for UI changes.
 
 ## Ways to contribute
 
-- Try Plane Cloud and the self hosting platform and give feedback
+- Try Taskika Cloud and the self hosting platform and give feedback
 - Add new integrations
 - Add or update translations
 - Help with open [issues](https://github.com/makeplane/plane/issues) or [create your own](https://github.com/makeplane/plane/issues/new/choose)
@@ -232,7 +231,7 @@ To fix a failure, add the string to `locales/en/` (see [Adding new translation k
 If a string must not be translated (a standalone product name such as `Wiki`, a code sample), mark it with `i18n-ignore` and a reason:
 
 ```tsx
-const app = { title: "Plane" }; // i18n-ignore: product name
+const app = { title: "Taskika" }; // i18n-ignore: product name
 
 <nav>
   {/* i18n-ignore: product name */}

@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-// plane imports
 import { ContextMenu as PropelContextMenu, ContextMenuContent } from "@makeplane/propel/components/context-menu";
 import { usePlatformOS } from "@plane/hooks";
 // local imports
@@ -22,7 +15,6 @@ export type ContextMenuProps = {
 };
 
 /**
- * The right-click menu Plane's boards, lists and tables share. Takes the same `{ parentRef, items }`
  * contract as the retired UI package's `ContextMenu` and renders it with Propel's context-menu parts.
  *
  * Propel's `ContextMenuTrigger` wants to own its right-click target, but this contract hands us a

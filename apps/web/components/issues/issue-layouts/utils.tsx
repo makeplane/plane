@@ -1,10 +1,4 @@
 // oxlint-disable no-shadow
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { CSSProperties } from "react";
 import { extractInstruction } from "@atlaskit/pragmatic-drag-and-drop-hitbox/tree-item";
 import { clone, isNil, pull, uniq, concat } from "lodash-es";
@@ -25,7 +19,6 @@ import {
   StateOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
-// plane types
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { EIconSize, ISSUE_PRIORITIES, STATE_GROUPS } from "@plane/constants";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
@@ -47,7 +40,6 @@ import type {
   TSpreadsheetColumn,
 } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
-// plane ui
 
 import { renderFormattedDate, getFileURL } from "@plane/utils";
 // store

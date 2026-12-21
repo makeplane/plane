@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React, { useState, useEffect, useMemo } from "react";
 import { observer } from "mobx-react";
-// plane imports
 import type {
   IFilterOption,
   TFilterProperty,
@@ -31,7 +24,6 @@ export const SingleSelectFilterValueInput = observer(function SingleSelectFilter
   props: TSingleSelectFilterValueInputProps<P>
 ) {
   const { config, condition, onChange, isDisabled } = props;
-  // plane hooks
   const { t } = useTranslation();
   // states
   const [options, setOptions] = useState<IFilterOption<string>[]>([]);

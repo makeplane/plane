@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Children, Fragment, isValidElement } from "react";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -170,7 +164,6 @@ function PillTriggerChrome({
  *
  * Propel owns field, pill and breadcrumb styling. `width="fit"` removes the field's default
  * 288px floor; CE's full-width layout can then fit narrow property columns. Table cells and bare
- * icons keep their Plane-specific geometry. Existing CE size names and className stay supported.
  */
 export function SelectTriggerChrome({
   variant,

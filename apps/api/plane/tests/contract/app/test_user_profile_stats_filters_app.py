@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """``WorkspaceUserProfileStatsEndpoint`` applies work item filters to the subscribed count too.
 
 The subscribed count queries ``IssueSubscriber``, and the work item filters were applied to it

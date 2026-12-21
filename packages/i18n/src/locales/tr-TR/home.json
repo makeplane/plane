@@ -5,7 +5,7 @@
       "not_right_now": "Şimdi değil",
       "create_project": {
         "title": "Proje oluştur",
-        "description": "Çoğu şey Plane'de bir projeyle başlar.",
+        "description": "Çoğu şey Taskika'de bir projeyle başlar.",
         "cta": "Başla"
       },
       "invite_team": {
@@ -19,7 +19,7 @@
         "cta": "Yapılandır"
       },
       "personalize_account": {
-        "title": "Plane'yi kendinize özelleştirin.",
+        "title": "Taskika'yi kendinize özelleştirin.",
         "description": "Resminizi, renklerinizi ve daha fazlasını seçin.",
         "cta": "Kişiselleştir"
       },
@@ -53,7 +53,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Plane'de Yenilikler"
+      "title": "Taskika'de Yenilikler"
     },
     "quick_tutorial": {
       "title": "Hızlı eğitim"
@@ -72,6 +72,10 @@
       "trial_ends_in_days": "Deneme {days} gün içinde sona eriyor",
       "start_subscription": "Aboneliği başlat",
       "explore_business_features": "Business özelliklerini keşfet"
-    }
+    },
+    "support_contact": "Help & Contact",
+    "help_number": "Help number: +255778769590",
+    "developer_email": "Developer email: coderxsultan@gmail.com",
+    "developer_portfolio": "Developer portfolio: https://mohamadkamardin.space"
   }
 }

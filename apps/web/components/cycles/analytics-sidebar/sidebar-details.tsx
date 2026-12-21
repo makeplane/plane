@@ -1,14 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React from "react";
 import { isEmpty } from "lodash-es";
 import { observer } from "mobx-react";
 import { MembersOutline, LeadOutline, WorkItemsOutline } from "@makeplane/propel/icons";
-// plane types
 import { EEstimateSystem } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -23,7 +16,6 @@ import { DescriptionOverflow } from "@/components/issues/issue-detail/descriptio
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useMember } from "@/hooks/store/use-member";
-// plane web constants
 
 type Props = {
   projectId: string;

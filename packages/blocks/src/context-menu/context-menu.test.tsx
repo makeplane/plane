@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type * as React from "react";
 import { useRef } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

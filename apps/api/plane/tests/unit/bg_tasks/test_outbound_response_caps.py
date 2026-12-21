@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Outbound fetches read the response body as a stream and stop at a size cap.
 
 Covers the work item link crawl (page title and favicon) and webhook delivery

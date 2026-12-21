@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 from rest_framework.response import Response
 from rest_framework import status
 from typing import Dict, Any
@@ -290,7 +286,7 @@ class ProjectAdvanceAnalyticsChartEndpoint(ProjectAdvanceAnalyticsBaseView):
             # Generate monthly data (ensure months with 0 count are included)
             data = []
             # include the current date at the end
-            end_date = timezone.now().date()
+            end_date = timezone.localdate()
             last_month = end_date.replace(day=1)
             current_month = start_date
 

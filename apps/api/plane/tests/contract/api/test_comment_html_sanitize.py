@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Comment HTML written through the v1 API is sanitized like the app API.
 
 The v1 sanitizer sat on the response serializer, which never writes, so ``<script>``, ``onerror=``

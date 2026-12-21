@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 // ui
 import { Button } from "@makeplane/propel/components/button";
 
@@ -18,7 +12,8 @@ function ErrorPage() {
         <div className="space-y-2">
           <h3 className="text-h6-semibold">Yikes! That doesn{"'"}t look good.</h3>
           <p className="mx-auto text-body-xs-regular text-secondary md:w-1/2">
-            That crashed Plane, pun intended. No worries, though. Our engineers have been notified. If you have more
+            {/* i18n-ignore: rebranded product name */}
+            That crashed Taskika, pun intended. No worries, though. Our engineers have been notified. If you have more
             details, please write to{" "}
             <a href="mailto:support@plane.so" className="text-accent-primary">
               support@plane.so

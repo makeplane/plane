@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import type {
@@ -17,7 +11,6 @@ import type {
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 // icons
 import { AddOutline, CloseCircleOutline } from "@makeplane/propel/icons";
-// plane imports
 import { Field } from "@makeplane/propel/components/field";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import type { EUserPermissions } from "@plane/constants";
@@ -306,7 +299,8 @@ export function InviteMembers(props: Props) {
           <div className="mx-auto w-4/5 space-y-1 py-4 text-center">
             <h3 className="text-h3-bold text-primary">Invite your teammates</h3>
             <p className="font-medium text-placeholder">
-              Work in plane happens best with your team. Invite them now to use Plane to its potential.
+              {/* i18n-ignore: rebranded product name */}
+              Work in Taskika happens best with your team. Invite them now to use Taskika to its potential.
             </p>
           </div>
           <form

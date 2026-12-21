@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { EditorProps } from "@tiptap/pm/view";
-// plane utils
 import { cn } from "@plane/utils";
 // helpers
 import { processAssetDuplication } from "@/helpers/paste-asset";

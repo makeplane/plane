@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 Regression tests for GHSA-g49r-p85q-qq2w / GHSA-ghcr-frqr-6pqr.
 

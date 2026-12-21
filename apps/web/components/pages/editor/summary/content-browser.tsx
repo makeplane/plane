@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState, useEffect, useCallback } from "react";
-// plane imports
 import type { EditorRefApi, IMarking } from "@plane/editor";
 import { cn } from "@plane/utils";
 // components

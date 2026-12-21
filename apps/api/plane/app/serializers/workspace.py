@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Third party imports
 from rest_framework import serializers
 
@@ -62,6 +58,9 @@ class WorkSpaceSerializer(DynamicBaseSerializer):
         return value
 
     def validate_slug(self, value):
+        value = (value or "").strip()
+        if not value:
+            raise serializers.ValidationError("Workspace URL is required")
         # Check if the slug is restricted
         if value in RESTRICTED_WORKSPACE_SLUGS:
             raise serializers.ValidationError("Slug is not valid")
@@ -70,6 +69,12 @@ class WorkSpaceSerializer(DynamicBaseSerializer):
             raise serializers.ValidationError(
                 "Slug can only contain letters, numbers, hyphens (-), and underscores (_)"
             )
+        # Uniqueness check gives a clean 400 on rename instead of a DB IntegrityError.
+        queryset = Workspace.all_objects.filter(slug=value)
+        if self.instance is not None:
+            queryset = queryset.exclude(pk=self.instance.pk)
+        if queryset.exists():
+            raise serializers.ValidationError("This workspace URL is already taken")
         return value
 
     def validate_logo_asset(self, value):
@@ -124,6 +129,12 @@ class WorkSpaceMemberSerializer(DynamicBaseSerializer):
 
 class WorkspaceMemberMeSerializer(BaseSerializer):
     draft_issue_count = serializers.IntegerField(read_only=True)
+    is_it_admin = serializers.SerializerMethodField()
+
+    def get_is_it_admin(self, obj):
+        from plane.rbac.permissions import is_workspace_it_admin
+
+        return is_workspace_it_admin(obj.member, obj.workspace)
 
     class Meta:
         model = WorkspaceMember

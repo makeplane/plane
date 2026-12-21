@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """The workspace views route only edits and deletes workspace-level views.
 
 PATCH and DELETE /workspaces/<slug>/views/<pk>/ also reached project views, skipping the

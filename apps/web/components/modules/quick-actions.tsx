@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { MoreHorizontalOutline } from "@makeplane/propel/icons";
-// plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -39,7 +32,6 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
   const { parentRef, moduleId, projectId, workspaceSlug, customClassName, size = "md" } = props;
   // router
   const router = useAppRouter();
-  // plane hooks
   const { t } = useTranslation();
   // states
   const [editModal, setEditModal] = useState(false);
@@ -89,7 +81,6 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
     }
   };
 
-  // Use unified menu hook from plane-web (resolves to CE or EE)
   const menuResult = useModuleMenuItems({
     moduleDetails: moduleDetails ?? undefined,
     workspaceSlug,

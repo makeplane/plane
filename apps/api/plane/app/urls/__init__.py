@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 from .analytic import urlpatterns as analytic_urls
 from .api import urlpatterns as api_urls
 from .asset import urlpatterns as asset_urls
@@ -22,6 +18,9 @@ from .webhook import urlpatterns as webhook_urls
 from .workspace import urlpatterns as workspace_urls
 from .timezone import urlpatterns as timezone_urls
 from .exporter import urlpatterns as exporter_urls
+from plane.rbac.urls import urlpatterns as rbac_urls
+from plane.recurring.urls import urlpatterns as recurring_urls
+from plane.mee.urls import urlpatterns as mee_urls
 
 urlpatterns = [
     *analytic_urls,
@@ -44,4 +43,7 @@ urlpatterns = [
     *webhook_urls,
     *timezone_urls,
     *exporter_urls,
+    *rbac_urls,
+    *recurring_urls,
+    *mee_urls,
 ]

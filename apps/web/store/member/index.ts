@@ -1,14 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { makeObservable, observable } from "mobx";
 import { computedFn } from "mobx-utils";
-// plane imports
 import type { IUserLite } from "@plane/types";
-// plane web imports
 import type { IProjectMemberStore } from "@/store/member/project/base-project-member.store";
 import { ProjectMemberStore } from "@/store/member/project/base-project-member.store";
 import type { RootStore } from "@/store/root.store";

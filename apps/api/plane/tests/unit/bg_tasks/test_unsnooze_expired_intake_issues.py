@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Lapsed intake snoozes return to PENDING; snoozes are day-granular in the project timezone."""
 
 from datetime import datetime, timedelta, timezone as dt_timezone

@@ -1,11 +1,26 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { differenceInDays, format, formatDistanceToNow, isAfter, isEqual, isValid, parseISO } from "date-fns";
 import { isNumber } from "lodash-es";
+
+export const EAST_AFRICA_TIME_ZONE = "Africa/Dar_es_Salaam";
+
+/**
+ * Returns the calendar date (YYYY-MM-DD) for the given instant in the provided timezone.
+ * Defaults to East Africa Time so date engines use the local office day instead of UTC.
+ */
+export const getDateInTimeZone = (date: Date = new Date(), timeZone: string = EAST_AFRICA_TIME_ZONE): string => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+};
+
+/** Today's calendar date in East Africa Time (YYYY-MM-DD). */
+export const getTodayInEastAfrica = (): string => getDateInTimeZone(new Date());
+
 
 // Format Date Helpers
 /**

@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState } from "react";
 import { observer } from "mobx-react";
-// plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 // Element tier on purpose: the menu trigger is the native button, so only its styling is borrowed.
@@ -33,7 +26,6 @@ type Props = {
  */
 export const RichFiltersViewControls = observer(function RichFiltersViewControls(props: Props) {
   const { save, update } = props;
-  // plane hooks
   const { t } = useTranslation();
   // derived values
   const saveLabel = save.label ?? t("rich_filters.view_controls.save_as");

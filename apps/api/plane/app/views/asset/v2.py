@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 import uuid
 
@@ -37,7 +33,7 @@ from plane.app.permissions import allow_permission, ROLE
 from plane.app.permissions.base import issue_hidden_from_guest_user
 from plane.utils.cache import invalidate_cache_directly
 from plane.utils.path_validator import sanitize_filename
-from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
+from plane.bgtasks.storage_metadata_task import enqueue_asset_object_metadata, get_asset_object_metadata
 from plane.throttles.asset import AssetRateThrottle, AssetUserRateThrottle
 
 
@@ -319,7 +315,7 @@ class UserAssetsV2Endpoint(BaseAPIView):
         asset.is_uploaded = True
         # get the storage metadata
         if not asset.storage_metadata:
-            get_asset_object_metadata.delay(asset_id=str(asset_id))
+            enqueue_asset_object_metadata(asset_id=str(asset_id))
         # get the entity and save the asset id for the request field
         self.entity_asset_save(
             asset_id=asset_id,
@@ -571,7 +567,7 @@ class WorkspaceFileAssetEndpoint(BaseAPIView):
         asset.is_uploaded = True
         # get the storage metadata
         if not asset.storage_metadata:
-            get_asset_object_metadata.delay(asset_id=str(asset_id))
+            enqueue_asset_object_metadata(asset_id=str(asset_id))
         # get the entity and save the asset id for the request field
         self.entity_asset_save(
             asset_id=asset_id,
@@ -815,7 +811,7 @@ class ProjectAssetEndpoint(BaseAPIView):
         asset.is_uploaded = True
         # get the storage metadata
         if not asset.storage_metadata:
-            get_asset_object_metadata.delay(asset_id=str(pk))
+            enqueue_asset_object_metadata(asset_id=str(pk))
 
         # update the attributes
         asset.attributes = request.data.get("attributes", asset.attributes)

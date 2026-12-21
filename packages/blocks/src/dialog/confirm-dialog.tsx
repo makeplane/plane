@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type * as React from "react";
-// plane imports
 import {
   AlertDialog,
   AlertDialogActions,
@@ -94,7 +87,6 @@ const BUTTON_VARIANTS: Record<TConfirmDialogVariant, ButtonVariant> = {
 };
 
 /**
- * The confirmation dialog every destructive action in Plane funnels through — a titled alert with a
  * single confirm and a cancel.
  */
 export function ConfirmDialog(props: ConfirmDialogProps) {
@@ -112,7 +104,6 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     variant = "danger",
     customIcon,
   } = props;
-  // plane hooks
   const { t } = useTranslation();
   // derived values
   const confirmLabels = primaryButtonText ?? { loading: t("deleting"), default: t("delete") };

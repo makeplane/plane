@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
@@ -11,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useHref } from "react-router";
 // icons
 import { MenuOutline, SettingsOutline } from "@makeplane/propel/icons";
-// plane internal packages
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";

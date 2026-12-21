@@ -2,7 +2,7 @@
   "name": "@plane/editor",
   "version": "1.5.2",
   "private": true,
-  "description": "Core Editor that powers Plane",
+  "description": "Core Editor that powers Taskika",
   "keywords": [
     "editor",
     "markdown",

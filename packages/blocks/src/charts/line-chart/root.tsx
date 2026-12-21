@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React, { useMemo, useState } from "react";
 import {
   CartesianGrid,
@@ -15,7 +9,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-// plane imports
 import { AXIS_LABEL_CLASSNAME } from "@plane/constants";
 import type { TLineChartProps } from "@plane/types";
 // local components

@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """``can_modify_asset`` follows the project that owns an asset through its issue, comment
 or page when the row has no ``project_id`` (legacy uploads), and keeps a draft asset to
 its creator. So delete and restore are denied to workspace members outside the project,

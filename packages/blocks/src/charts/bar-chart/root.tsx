@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useCallback, useMemo, useState } from "react";
 import {
@@ -16,7 +10,6 @@ import {
   Legend,
   CartesianGrid,
 } from "recharts";
-// plane imports
 import { AXIS_LABEL_CLASSNAME } from "@plane/constants";
 import type { TBarChartProps } from "@plane/types";
 // local components

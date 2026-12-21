@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 Invitation updates (``PATCH /api/workspaces/<slug>/invitations/<pk>/``) may only
 change ``role``, and members may only assign invitation roles up to their own

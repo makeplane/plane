@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """notifications: project guests on a project with guest_view_all_features off only get
 notifications, email logs and mention subscriptions for work items they created."""
 

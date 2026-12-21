@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 /*
  * CE deviation from EE: EE routes `description` into the leaf row's `trailing` slot
  * because Propel's context-menu row was single-line when it was written. Propel 0.7.3's
@@ -13,7 +7,6 @@
  */
 
 import type * as React from "react";
-// plane imports
 import {
   ContextMenuItem as PropelContextMenuItem,
   ContextMenuSubmenu,

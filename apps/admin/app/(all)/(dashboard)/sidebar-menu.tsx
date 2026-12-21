@@ -1,14 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { MouseEvent } from "react";
 import { observer } from "mobx-react";
 import { usePathname } from "next/navigation";
 import { useHref, useLinkClickHandler } from "react-router";
-// plane internal packages
 import { Icon } from "@makeplane/propel/components/icon";
 import { List, ListItem, ListItemLink } from "@makeplane/propel/components/list";
 import { ScrollArea } from "@makeplane/propel/components/scroll-area";

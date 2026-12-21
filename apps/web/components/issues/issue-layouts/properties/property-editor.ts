@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 /** Classes that turn a property trigger into an invisible layer over whatever shows its value. */
 export const PROPERTY_EDITOR_OVERLAY_CLASSNAME = "absolute inset-0 size-full max-w-none rounded-none opacity-0";
 

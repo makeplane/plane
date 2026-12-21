@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { Server as HttpServer } from "http";
 import type { Hocuspocus } from "@hocuspocus/server";
 import compression from "compression";
@@ -12,7 +6,6 @@ import type { Express, Request, Response, Router } from "express";
 import express from "express";
 import expressWs from "express-ws";
 import helmet from "helmet";
-// plane imports
 import { registerController } from "@plane/decorators";
 import { logger, loggerMiddleware } from "@plane/logger";
 // controllers
@@ -98,9 +91,10 @@ export class Server {
   }
 
   public listen() {
+    const host = process.env.HOST || "127.0.0.1";
     this.httpServer = this.app
-      .listen(this.app.get("port"), () => {
-        logger.info(`SERVER: Express server has started at port ${this.app.get("port")}`);
+      .listen(this.app.get("port"), host, () => {
+        logger.info(`SERVER: Express server has started at ${host}:${this.app.get("port")}`);
       })
       .on("error", (err) => {
         logger.error("SERVER: Failed to start server:", err);

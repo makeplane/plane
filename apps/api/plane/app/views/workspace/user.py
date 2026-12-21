@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 import copy
 from datetime import date
@@ -573,7 +569,7 @@ class UserActivityGraphEndpoint(BaseAPIView):
             IssueActivity.objects.filter(
                 actor=request.user,
                 workspace__slug=slug,
-                created_at__date__gte=date.today() + relativedelta(months=-6),
+                created_at__date__gte=timezone.localdate() + relativedelta(months=-6),
             )
             .annotate(created_date=Cast("created_at", DateField()))
             .values("created_date")

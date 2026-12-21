@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React, { useState } from "react";
 import { observer } from "mobx-react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
-// plane imports
 import {
   Combobox,
   ComboboxContent,
@@ -49,7 +42,6 @@ export const AddFilterDropdown = observer(function AddFilterDropdown<
   const { className, defaultOpen = false, isDisabled = false } = buttonConfig || {};
   // states
   const [searchQuery, setSearchQuery] = useState("");
-  // plane hooks
   const { t } = useTranslation();
   // derived values
   const availableConfigs = filter.configManager.allAvailableConfigs;

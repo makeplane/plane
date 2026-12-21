@@ -38,7 +38,14 @@
             "required": "会社の規模は必須です",
             "select_a_range": "組織の規模を選択"
           }
-        }
+        },
+        "slug_changed": {
+          "title": "Workspace URL updated",
+          "description": "Your workspace URL has changed to {url}. Continue to the new URL; you will stay signed in automatically.",
+          "go_to_workspace": "Go to new workspace URL",
+          "url_taken": "This workspace URL is already taken."
+        },
+        "workspace_url_hint": "Full URL: {url}"
       },
       "members": {
         "title": "メンバー",
@@ -320,7 +327,7 @@
         },
         "app_created": {
           "title": "アプリが正常に作成されました",
-          "description": "認証情報を使用して、Plane ワークスペースにアプリをインストールしてください"
+          "description": "認証情報を使用して、Taskika ワークスペースにアプリをインストールしてください"
         },
         "installed_apps": "インストール済みアプリ",
         "all_apps": "すべてのアプリ",
@@ -361,7 +368,7 @@
         },
         "redirect_uris": {
           "label": "リダイレクトURI（スペース区切り）",
-          "description": "ユーザーは Plane で認証した後、このパスにリダイレクトされます。",
+          "description": "ユーザーは Taskika で認証した後、このパスにリダイレクトされます。",
           "placeholder": "https://example.com https://example.com/"
         },
         "app_available_description": "使用を開始するにはPlaneワークスペースに接続してください",
@@ -485,12 +492,12 @@
         }
       },
       "plane-intelligence": {
-        "title": "Plane AI",
-        "heading": "Plane AI",
+        "title": "Taskika AI",
+        "heading": "Taskika AI",
         "description": "作業やナレッジベースと直接連携するAIで、よりスマートかつ迅速に作業を進められます。"
       },
       "runners": {
-        "title": "Plane Runner",
+        "title": "Taskika Runner",
         "heading": "スクリプト",
         "new_script": "新しいスクリプト",
         "description": "カスタムスクリプトと自動化ルールでワークフローを自動化します。"

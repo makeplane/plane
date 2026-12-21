@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { Button } from "@makeplane/propel/components/button";
 import type { ButtonSize, ButtonVariant as PropelButtonVariant } from "@makeplane/propel/components/button";
 import type { ActionButton, ButtonVariant } from "./types";
@@ -31,7 +25,6 @@ const VARIANT_MAP: Record<ButtonVariant, PropelButtonVariant> = {
 };
 
 // Safely detects a non-production build without requiring @types/node — same idiom as
-// `combobox.tsx` and `@plane/blocks`' toast manager.
 const __DEV__ = (() => {
   const proc = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process;
   return proc ? proc.env?.NODE_ENV !== "production" : false;

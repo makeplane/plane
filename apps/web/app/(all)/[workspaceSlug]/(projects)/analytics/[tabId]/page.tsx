@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
-// plane package imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
@@ -25,7 +18,6 @@ import type { Route } from "./+types/page";
 function AnalyticsPage({ params }: Route.ComponentProps) {
   const { tabId } = params;
 
-  // plane imports
   const { t } = useTranslation();
 
   // store hooks

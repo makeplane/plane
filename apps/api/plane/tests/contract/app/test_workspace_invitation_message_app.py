@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 The rendered invitation email, which carries the accept link and its token, is
 sent to the invitee but not stored on the invitation or returned by the

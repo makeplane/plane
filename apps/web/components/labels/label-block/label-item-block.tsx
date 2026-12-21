@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { MutableRefObject } from "react";
 import { useRef, useState } from "react";
 import type { IconGlyph } from "@makeplane/propel/components/icon";
-// plane helpers
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
@@ -54,7 +47,6 @@ export function LabelItemBlock(props: ILabelItemBlock) {
     disabled = false,
     draggable = true,
   } = props;
-  // plane hooks
   const { t } = useTranslation();
   // states
   const [isMenuActive, setIsMenuActive] = useState(true);

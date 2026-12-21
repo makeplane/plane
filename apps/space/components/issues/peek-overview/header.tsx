@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import type { ComponentType } from "react";
@@ -15,7 +9,6 @@ import {
   ModalPeekOutline,
   SidePeekOutline,
 } from "@makeplane/propel/icons";
-// plane imports
 import { Select } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
@@ -55,7 +48,6 @@ const PEEK_MODES: TPeekModeOption[] = [
 
 export const PeekOverviewHeader = observer(function PeekOverviewHeader(props: Props) {
   const { handleClose } = props;
-  // plane hooks
   const { t } = useTranslation();
 
   const { peekMode, setPeekMode } = useIssueDetails();

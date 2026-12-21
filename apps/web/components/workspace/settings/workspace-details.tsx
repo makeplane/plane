@@ -1,13 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
-// Plane Imports
+// Taskika Imports
 import { FieldLabel } from "@makeplane/propel/elements/field";
 import { Icon } from "@makeplane/propel/components/icon";
 import { InputField } from "@makeplane/propel/components/input-field";
@@ -16,32 +10,42 @@ import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
 import { ORGANIZATION_SIZE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogHeading,
+  DialogMain,
+  DialogTitle,
+} from "@makeplane/propel/components/dialog";
 import { EditOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import type { IWorkspace } from "@plane/types";
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
-import { cn, copyUrlToClipboard, getFileURL, validateWorkspaceName } from "@plane/utils";
+import { cn, copyUrlToClipboard, getFileURL, validateSlug, validateWorkspaceName } from "@plane/utils";
 // components
 import { WorkspaceImageUploadModal } from "@/components/core/modals/workspace-image-upload-modal";
 import { TimezoneSelect } from "@/components/global/timezone-select";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
-// plane web components
 import { DeleteWorkspaceSection } from "@/components/workspace/delete-workspace-section";
 
 const defaultValues: Partial<IWorkspace> = {
   name: "",
-  url: "",
+  slug: "",
   organization_size: "2-10",
   logo_url: null,
-  timezone: "UTC",
+  timezone: "Africa/Dar_es_Salaam",
 };
 
 export const WorkspaceDetails = observer(function WorkspaceDetails() {
   // states
   const [isLoading, setIsLoading] = useState(false);
   const [isImageUploadModalOpen, setIsImageUploadModalOpen] = useState(false);
+  const [newWorkspaceSlug, setNewWorkspaceSlug] = useState<string | null>(null);
   // store hooks
   const { currentWorkspace, updateWorkspace } = useWorkspace();
   const { allowPermissions } = useUserPermissions();
@@ -62,24 +66,46 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
 
   const onSubmit = async (formData: IWorkspace) => {
     if (!currentWorkspace) return;
+    const normalizedSlug = (formData.slug || "").trim().toLowerCase();
+    const slugValidation = validateSlug(normalizedSlug);
+    if (slugValidation !== true) {
+      setToast({ title: t("error"), type: "error", message: String(slugValidation) });
+      return;
+    }
 
     setIsLoading(true);
 
+    const slugChanged = normalizedSlug !== currentWorkspace.slug;
     const payload: Partial<IWorkspace> = {
       name: formData.name,
       organization_size: formData.organization_size,
       timezone: formData.timezone,
+      ...(slugChanged ? { slug: normalizedSlug } : {}),
     };
 
     try {
       await updateWorkspace(currentWorkspace.slug, payload);
-      setToast({
-        title: "Success!",
-        type: "success",
-        message: "Workspace updated successfully",
-      });
+      if (slugChanged) {
+        setNewWorkspaceSlug(normalizedSlug);
+      } else {
+        setToast({
+          title: t("success"),
+          type: "success",
+          message: t("workspace_settings.settings.general.update_workspace"),
+        });
+      }
     } catch (err: unknown) {
-      console.error(err);
+      const error = err as { slug?: string | string[]; error?: string; message?: string };
+      const message =
+        (Array.isArray(error?.slug) ? error.slug[0] : error?.slug) ||
+        error?.error ||
+        error?.message ||
+        t("error");
+      setToast({
+        title: t("error"),
+        type: "error",
+        message,
+      });
     } finally {
       setTimeout(() => {
         setIsLoading(false);
@@ -250,22 +276,33 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
             <div className="col-span-1 flex flex-col gap-1.5">
               <Controller
                 control={control}
-                name="url"
-                render={({ field: { onChange, ref } }) => (
+                name="slug"
+                rules={{
+                  validate: (value) => {
+                    const normalized = (value || "").trim().toLowerCase();
+                    const validation = validateSlug(normalized);
+                    return validation === true ? true : validation;
+                  },
+                }}
+                render={({ field: { onChange, ref, value } }) => (
                   <InputField
                     size="lg"
                     orientation="vertical"
-                    id="url"
-                    name="url"
-                    type="url"
-                    value={`${
-                      typeof window !== "undefined" &&
-                      window.location.origin.replace("http://", "").replace("https://", "")
-                    }/${currentWorkspace.slug}`}
-                    onChange={onChange}
+                    id="slug"
+                    name="slug"
+                    type="text"
+                    value={value ?? ""}
+                    onChange={(event) => onChange(event.target.value.toLowerCase().replace(/\s+/g, "-"))}
                     ref={ref}
                     label={t("workspace_settings.settings.general.url")}
-                    disabled
+                    hint={t("workspace_settings.settings.general.workspace_url_hint", {
+                      url: `${
+                        typeof window !== "undefined" &&
+                        window.location.origin.replace("http://", "").replace("https://", "")
+                      }/${(value || "").toLowerCase()}`,
+                    })}
+                    disabled={!isAdmin}
+                    error={errors.slug?.message}
                   />
                 )}
               />
@@ -309,6 +346,38 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
           <DeleteWorkspaceSection workspace={currentWorkspace} />
         </div>
       )}
+      <Dialog open={Boolean(newWorkspaceSlug)}>
+        <DialogContent size="md">
+          <DialogMain>
+            <DialogHeader>
+              <DialogHeading>
+                <DialogTitle>{t("workspace_settings.settings.general.slug_changed.title")}</DialogTitle>
+                <DialogDescription render={<div />}>
+                  {t("workspace_settings.settings.general.slug_changed.description", {
+                    url: `${typeof window !== "undefined" ? window.location.origin : ""}/${newWorkspaceSlug ?? ""}/`,
+                  })}
+                </DialogDescription>
+              </DialogHeading>
+            </DialogHeader>
+            <DialogBody tabIndex={0}>
+              <div className="break-all rounded-md border border-subtle bg-layer-1/40 px-3 py-2 text-body-sm text-primary">
+                {typeof window !== "undefined" ? window.location.origin : ""}/{newWorkspaceSlug}/
+              </div>
+              <div className="mt-5 flex items-center justify-end">
+                <Button
+                  variant="primary"
+                  size="md"
+                  stretch="auto"
+                  label={t("workspace_settings.settings.general.slug_changed.go_to_workspace")}
+                  onClick={() => {
+                    if (newWorkspaceSlug) window.location.assign(`/${newWorkspaceSlug}/`);
+                  }}
+                />
+              </div>
+            </DialogBody>
+          </DialogMain>
+        </DialogContent>
+      </Dialog>
     </>
   );
 });

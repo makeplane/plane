@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import { ProjectsOutline } from "@makeplane/propel/icons";
-// plane imports
 import type { BreadcrumbNavigationItem, TCrumbLabelProps } from "@plane/blocks/breadcrumb";
 import { Breadcrumbs, BreadcrumbNavigationSelect } from "@plane/blocks/breadcrumb";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
@@ -24,7 +17,6 @@ type TProjectBreadcrumbProps = {
 
 export const ProjectBreadcrumb = observer(function ProjectBreadcrumb(props: TProjectBreadcrumbProps) {
   const { workspaceSlug, projectId, handleOnClick, ...crumbProps } = props;
-  // plane hooks
   const { t } = useTranslation();
   // router
   const router = useAppRouter();

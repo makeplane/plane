@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
-// plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconPill } from "@makeplane/propel/components/pill";
 import { CloseOutline } from "@makeplane/propel/icons";
@@ -23,7 +16,6 @@ export const FilterItemCloseButton = observer(function FilterItemCloseButton<
   E extends TExternalFilter,
 >(props: FilterItemCloseButtonProps<P, E>) {
   const { conditionId, filter } = props;
-  // plane hooks
   const { t } = useTranslation();
 
   const handleRemoveFilter = () => {

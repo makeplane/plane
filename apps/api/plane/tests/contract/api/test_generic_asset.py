@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests for the public REST API ``GenericAssetEndpoint``.
 
 Regression coverage for the cross-workspace asset IDOR (the unfixed

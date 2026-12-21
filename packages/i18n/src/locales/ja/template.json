@@ -170,7 +170,7 @@
           },
           "company_name": {
             "label": "会社名",
-            "placeholder": "Plane",
+            "placeholder": "Taskika",
             "validation": {
               "required": "会社名は必須です",
               "maxLength": "会社名は255文字未満にしてください"

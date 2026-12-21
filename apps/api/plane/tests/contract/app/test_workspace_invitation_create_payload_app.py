@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 ``POST /api/workspaces/<slug>/invitations/`` takes ``emails`` as a list of
 objects, each with an ``email`` and an optional integer ``role``. Any other

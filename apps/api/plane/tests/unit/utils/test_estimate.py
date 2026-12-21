@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """A points estimate value counts as a number only when it is a plain non-negative decimal.
 
 The SQL side of the same rule (``estimate_value_as_float``) needs Postgres and is covered in

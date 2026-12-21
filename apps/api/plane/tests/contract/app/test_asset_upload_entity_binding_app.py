@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests for the entity an asset is bound to at upload, bulk-bind and duplicate time.
 
 An asset always belongs to the URL workspace. The issue, comment or page it is

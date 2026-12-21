@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Regression tests for created_at / updated_at rich-filter lookups (WEB-8477 Bug 5).
 
 ``created_at`` and ``updated_at`` are DateTimeFields, but the UI sends a bare calendar

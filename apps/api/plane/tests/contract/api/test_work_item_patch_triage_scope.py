@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """``PATCH /work-items/<pk>/`` does not reach intake work items that are still in triage.
 
 They are reviewed through the intake endpoints, which apply the creator/admin rule.

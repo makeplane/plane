@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React, { useMemo, useCallback, useState } from "react";
 import { EmojiRoot } from "../emoji-icon-picker/emoji/emoji";
 import { emojiToString } from "../emoji-icon-picker/helper";
@@ -48,7 +42,6 @@ export function EmojiReactionPicker(props: EmojiReactionPickerProps) {
     side = "bottom",
     align = "start",
   } = props;
-  // plane hooks
   const { t } = useTranslation();
 
   // local search state

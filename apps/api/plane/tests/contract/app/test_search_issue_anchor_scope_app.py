@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """The search-issues anchor (issue_id) is only honoured when the caller may view it."""
 
 from uuid import uuid4

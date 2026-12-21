@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState } from "react";
 import type * as React from "react";
-// plane imports
 import {
   AlertDialog,
   AlertDialogActions,
@@ -67,7 +60,6 @@ export type TypeToConfirmDialogProps = {
  */
 export function TypeToConfirmDialog(props: TypeToConfirmDialogProps) {
   const { isOpen, onClose, onConfirm, title, description, fields, confirmLabel, loadingLabel } = props;
-  // plane hooks
   const { t } = useTranslation();
   // states
   const [values, setValues] = useState<Record<string, string>>({});

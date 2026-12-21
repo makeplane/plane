@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 const HEX_3 = /^[0-9a-f]{3}$/i;
 const HEX_6 = /^[0-9a-f]{6}$/i;
 

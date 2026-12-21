@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests for ``ProjectInvitationsViewset`` authorization (WEB-8291).
 
 Listing, retrieving and deleting project invitations requires the project

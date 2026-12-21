@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """``deleted_at``, ``archived_at``, ``sequence_id`` and ``is_draft`` are read-only on ``IssueViewSet.partial_update``.
 
 Delete, archive and unarchive go through their dedicated endpoints."""

@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { once } from "node:events";
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import { Hocuspocus } from "@hocuspocus/server";
@@ -27,7 +21,7 @@ const V2_PAGE_WITHOUT_TITLE =
 const redisState = vi.hoisted(() => ({ client: null as RedisClient | null }));
 vi.mock("@/redis", () => ({ redisManager: { getClient: () => redisState.client } }));
 
-// Only the API boundary is replaced; Plane's codecs, persistence and title hooks run unchanged.
+// Only the API boundary is replaced; Taskika's codecs, persistence and title hooks run unchanged.
 const api = vi.hoisted(() => ({
   saved: new Map<string, Uint8Array>(),
   html: new Map<string, string>(),
@@ -52,7 +46,7 @@ vi.mock("@/services/page/handler", () => ({
 
 const REDIS_URL = process.env.TEST_REDIS_URL;
 
-describe.skipIf(!REDIS_URL)("Hocuspocus v3 with Plane's Redis extension and v2 documents", () => {
+describe.skipIf(!REDIS_URL)("Hocuspocus v3 with Taskika's Redis extension and v2 documents", () => {
   const servers: Hocuspocus[] = [];
   const sockets: WebSocketServer[] = [];
   const providers: HocuspocusProvider[] = [];

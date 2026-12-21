@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Drafts are private to their creator, so DELETE is too.
 
 ``destroy`` resolved the draft by workspace and pk only, and the decorator admits any workspace

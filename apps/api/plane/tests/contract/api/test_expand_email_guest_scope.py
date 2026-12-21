@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """`?expand=` on the public API gives workspace guests no user email addresses
 (WEB-10372); members still get them and /users/me keeps the caller's own."""
 

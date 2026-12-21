@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Adding project members checks each entry's role as an integer, once per member.
 
 The workspace-role ceiling compared the raw JSON role against integer lists, and bulk_create /

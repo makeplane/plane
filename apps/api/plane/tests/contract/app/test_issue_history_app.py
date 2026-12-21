@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """``IssueActivityEndpoint`` without ``activity_type`` merges activities and comments.
 
 It used to sort raw model instances with ``instance["created_at"]`` and raise

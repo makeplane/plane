@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect, useId, useRef, useState } from "react";
-// plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { Toolbar, ToolbarButton, ToolbarMenuTriggerButton } from "@makeplane/propel/elements/toolbar";
 import { useOutsideClickDetector } from "@plane/hooks";

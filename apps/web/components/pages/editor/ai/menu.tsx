@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React, { useEffect, useRef, useState } from "react";
 import {
   AiStar1Outline,
@@ -12,16 +6,12 @@ import {
   RefreshOutline,
   WarningTriangleOutline,
 } from "@makeplane/propel/icons";
-// plane editor
 import type { EditorRefApi } from "@plane/editor";
-// plane ui
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 // components
 import { cn } from "@plane/utils";
 import { RichTextEditor } from "@/components/editor/rich-text";
-// plane web constants
 import { AI_EDITOR_TASKS, LOADING_TEXTS } from "@plane/constants";
-// plane web services
 import type { TTaskPayload } from "@/services/ai.service";
 import { AIService } from "@/services/ai.service";
 import { AskPiMenu } from "./ask-pi-menu";

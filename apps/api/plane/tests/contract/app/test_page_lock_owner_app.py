@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Only the page owner or a project admin can lock a page.
 
 Any project member could lock any public page, which rejects every edit until an owner or admin

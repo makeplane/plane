@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
-// plane imports
 import { PagesOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { BreadcrumbNavigationItem } from "@plane/blocks/breadcrumb";
@@ -33,7 +26,6 @@ export interface IPagesHeaderProps {
 const storeType = EPageStoreType.PROJECT;
 
 export const PageDetailsHeader = observer(function PageDetailsHeader() {
-  // plane hooks
   const { t } = useTranslation();
   // router
   const router = useAppRouter();

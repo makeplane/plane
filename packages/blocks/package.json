@@ -2,7 +2,7 @@
   "name": "@plane/blocks",
   "version": "1.5.2",
   "private": true,
-  "description": "Composite components and Plane-specific building blocks, built on top of @makeplane/propel primitives",
+  "description": "Composite components and Taskika-specific building blocks, built on top of @makeplane/propel primitives",
   "license": "AGPL-3.0",
   "type": "module",
   "sideEffects": [

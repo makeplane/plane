@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { usePathname, useSearchParams } from "next/navigation";
-// plane imports
 import { Drawer, DrawerPanel } from "@makeplane/propel/components/drawer";
 import { useTranslation } from "@plane/i18n";
 // hooks
@@ -30,7 +23,6 @@ export const CyclePeekOverview = observer(function CyclePeekOverview(props: Prop
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const peekCycle = searchParams.get("peekCycle");
-  // plane hooks
   const { t } = useTranslation();
   // states
   const [drawerContainer, setDrawerContainer] = useState<HTMLDivElement | null>(null);

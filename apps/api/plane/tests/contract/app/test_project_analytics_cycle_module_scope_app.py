@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Project analytics read only the cycles and modules of the project in the URL.
 
 The project analytics endpoints take ``cycle_id`` or ``module_id`` from the query string. The work item

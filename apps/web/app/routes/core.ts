@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { index, layout, route } from "@react-router/dev/routes";
 import type { RouteConfig, RouteConfigEntry } from "@react-router/dev/routes";
 
@@ -18,6 +12,10 @@ export const coreRoutes: RouteConfigEntry[] = [
   // Sign Up
   layout("./(all)/sign-up/layout.tsx", [route("sign-up", "./(all)/sign-up/page.tsx")]),
 
+  // Legal
+  layout("./(all)/terms/layout.tsx", [route("terms", "./(all)/terms/page.tsx")]),
+  layout("./(all)/privacy/layout.tsx", [route("privacy", "./(all)/privacy/page.tsx")]),
+
   // Account Routes - Password Management
   layout("./(all)/accounts/forgot-password/layout.tsx", [
     route("accounts/forgot-password", "./(all)/accounts/forgot-password/page.tsx"),
@@ -27,6 +25,11 @@ export const coreRoutes: RouteConfigEntry[] = [
   ]),
   layout("./(all)/accounts/set-password/layout.tsx", [
     route("accounts/set-password", "./(all)/accounts/set-password/page.tsx"),
+  ]),
+
+  // Change Temporary Password
+  layout("./(all)/accounts/change-password/layout.tsx", [
+    route("accounts/change-password", "./(all)/accounts/change-password/page.tsx"),
   ]),
 
   // Create Workspace
@@ -267,10 +270,6 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/members/page.tsx"
           ),
           route(
-            ":workspaceSlug/settings/billing",
-            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/billing/page.tsx"
-          ),
-          route(
             ":workspaceSlug/settings/exports",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/exports/page.tsx"
           ),
@@ -282,6 +281,15 @@ export const coreRoutes: RouteConfigEntry[] = [
             ":workspaceSlug/settings/webhooks/:webhookId",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/webhooks/[webhookId]/page.tsx"
           ),
+          route(
+            ":workspaceSlug/settings/roles",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/roles/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/recurring",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/recurring/page.tsx"
+          ),
+          route(":workspaceSlug/settings/mee", "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/mee/page.tsx"),
         ]),
 
         // --------------------------------------------------------------------

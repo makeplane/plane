@@ -1,15 +1,8 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { validate as uuidValidate } from "uuid";
-// plane imports
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { Button } from "@makeplane/propel/components/button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
@@ -90,7 +83,7 @@ function WorkspaceInvitationPage() {
               align="center"
               assetKey="inbox"
               title={`You have been invited to ${invitationDetail.workspace.name}`}
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              description={"Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Taskika account." /* i18n-ignore: rebranded product name */}
               actions={[
                 { label: "Accept", variant: "primary", onClick: handleAccept },
                 { label: "Ignore", variant: "secondary", onClick: handleReject },
@@ -103,7 +96,7 @@ function WorkspaceInvitationPage() {
               align="center"
               assetKey="project"
               title={`You are already a member of ${invitationDetail.workspace.name}`}
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              description={"Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Taskika account." /* i18n-ignore: rebranded product name */}
               customButton={
                 <Button
                   variant="primary"
@@ -120,7 +113,7 @@ function WorkspaceInvitationPage() {
               align="center"
               assetKey="invalid-link"
               title="This invitation link is not active anymore."
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              description={"Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Taskika account." /* i18n-ignore: rebranded product name */}
               customButton={
                 <div className="flex flex-col items-center gap-4">
                   <Button

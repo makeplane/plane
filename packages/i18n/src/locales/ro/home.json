@@ -5,7 +5,7 @@
       "not_right_now": "Nu acum",
       "create_project": {
         "title": "Creează un proiect",
-        "description": "Majoritatea lucrurilor încep cu un proiect în Plane.",
+        "description": "Majoritatea lucrurilor încep cu un proiect în Taskika.",
         "cta": "Începe acum"
       },
       "invite_team": {
@@ -19,7 +19,7 @@
         "cta": "Configurează acest spațiu de lucru"
       },
       "personalize_account": {
-        "title": "Personalizează Plane.",
+        "title": "Personalizează Taskika.",
         "description": "Alege-ți poza de profil, culorile și multe altele.",
         "cta": "Personalizează acum"
       },
@@ -53,7 +53,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Noutăți în Plane"
+      "title": "Noutăți în Taskika"
     },
     "quick_tutorial": {
       "title": "Tutorial rapid"
@@ -72,6 +72,10 @@
       "trial_ends_in_days": "Perioada de probă se încheie în {days, plural, one {# zi} other {# zile}}",
       "start_subscription": "Începe abonamentul",
       "explore_business_features": "Explorează funcțiile Business"
-    }
+    },
+    "support_contact": "Help & Contact",
+    "help_number": "Help number: +255778769590",
+    "developer_email": "Developer email: coderxsultan@gmail.com",
+    "developer_portfolio": "Developer portfolio: https://mohamadkamardin.space"
   }
 }

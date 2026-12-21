@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Password strength checks score at most ZXCVBN_MAX_LENGTH characters from each end
 of the password. Long passwords are still accepted and stored in full.
 """

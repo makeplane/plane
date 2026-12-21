@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type * as React from "react";
-// plane imports
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { ChevronDownOutline, TickOutline } from "@makeplane/propel/icons";
 import type { IconElement } from "../types/icon";
@@ -124,7 +117,6 @@ function NavigationRow({ item, isSelected }: { item: BreadcrumbNavigationItem; i
 
 /**
  * A breadcrumb crumb you can switch: the current destination plus a dropdown of its siblings, built
- * on `@plane/blocks/select`. Replaces the retired UI package's `BreadcrumbNavigationDropdown` and
  * `BreadcrumbNavigationSearchDropdown` — one component, with `showSearch` covering the difference.
  *
  * The crumb is a pair of sibling controls inside one `Select`, matching the legacy split: a label

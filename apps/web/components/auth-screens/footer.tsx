@@ -1,44 +1,56 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React from "react";
-import { AccentureLogo, DolbyLogo, SonyLogo, ZerodhaLogo } from "@plane/blocks/icons";
 
-const BRAND_LOGOS: {
+const PARTNER_LOGOS: {
   id: string;
-  icon: React.ReactNode;
+  name: string;
+  src: string;
+  imageClassName: string;
 }[] = [
   {
-    id: "zerodha",
-    icon: <ZerodhaLogo className="h-7 w-24 text-[#387ED1]" />,
+    id: "zanelimu",
+    name: "ZanElimu",
+    src: "/partners/zanelimu.png",
+    imageClassName: "max-h-14",
   },
   {
-    id: "sony",
-    icon: <SonyLogo className="h-7 w-16 dark:text-on-color" />,
+    id: "zanzibar-college-of-health-and-technology",
+    name: "Zanzibar College of Health and Technology",
+    src: "/partners/zanzibar-college-of-health-and-technology.png",
+    imageClassName: "max-h-12",
   },
   {
-    id: "dolby",
-    icon: <DolbyLogo className="h-7 w-16 dark:text-on-color" />,
+    id: "zrcp",
+    name: "Zanzibar Research Centre for Socio-Economic and Policy Analysis (ZRCP)",
+    src: "/partners/zrcp.png",
+    imageClassName: "max-h-12 max-w-[8.5rem]",
   },
   {
-    id: "accenture",
-    icon: <AccentureLogo className="h-7 w-24 dark:text-on-color" />,
+    id: "nyota-tech-hub",
+    name: "Nyota Tech Hub",
+    src: "/partners/nyota-tech-hub.png",
+    imageClassName: "max-h-12",
   },
 ];
 
 export function AuthFooter() {
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="flex w-full flex-col items-center gap-6">
       <span className="text-body-xs-regular whitespace-nowrap text-tertiary">
-        Join 10,000+ teams building with Plane
+        {/* i18n-ignore: rebranded product name */}
+        Join 10,000+ teams building with Taskika
       </span>
-      <div className="flex w-full flex-wrap items-center justify-center gap-x-10 gap-y-4">
-        {BRAND_LOGOS.map((brand) => (
-          <div className="flex h-7 flex-1 items-center justify-center" key={brand.id}>
-            {brand.icon}
+      <div className="flex w-full flex-wrap items-center justify-center gap-4">
+        {PARTNER_LOGOS.map((partner) => (
+          <div
+            className="flex h-16 items-center justify-center rounded-lg border border-subtle bg-white px-3"
+            key={partner.id}
+          >
+            <img
+              src={partner.src}
+              alt={partner.name}
+              className={`${partner.imageClassName} w-auto object-contain`}
+              loading="lazy"
+            />
           </div>
         ))}
       </div>

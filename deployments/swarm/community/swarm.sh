@@ -73,7 +73,6 @@ function getStackName() {
 function syncEnvFile(){
     echo "Syncing environment variables..." >&2
     if [ -f "$PLANE_INSTALL_DIR/plane.env.bak" ]; then        
-        # READ keys of plane.env and update the values from plane.env.bak
         while IFS= read -r line
         do
             # ignore if the line is empty or starts with #
@@ -111,7 +110,6 @@ function generateSecretKeys(){
 }
 
 function generateStorageCredentials(){
-    # Only the bundled MinIO takes its root login from plane.env; external S3 settings stay untouched.
     local use_minio=$(getEnvValue "USE_MINIO" "$DOCKER_ENV_PATH")
     local endpoint=$(getEnvValue "AWS_S3_ENDPOINT_URL" "$DOCKER_ENV_PATH")
     if [ "${use_minio:-1}" != "1" ] || [ "${endpoint:-http://plane-minio:9000}" != "http://plane-minio:9000" ]; then
@@ -333,12 +331,12 @@ function deployStack() {
     done
 
     if [ -z "$api_service" ]; then
-        echo "Plane Server failed to start ❌"
+        echo "Taskika Server failed to start ❌"
         echo "Please check the logs for the 'api' service and resolve the issue(s)."
         echo "Stop the services by running the command: ./swarm.sh stop"
         exit 1
     fi
-    echo "   Plane Server started successfully ✅"
+    echo "   Taskika Server started successfully ✅"
     echo ""
     echo "   You can access the application at $WEB_URL"
     echo ""

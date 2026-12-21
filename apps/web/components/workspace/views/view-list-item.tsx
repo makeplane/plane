@@ -1,14 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-// plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
@@ -30,7 +23,6 @@ export const GlobalViewListItem = observer(function GlobalViewListItem(props: Pr
   const [deleteViewModal, setDeleteViewModal] = useState(false);
   // router
   const { workspaceSlug } = useParams();
-  // plane hooks
   const { t } = useTranslation();
   // store hooks
   const { getViewDetailsById } = useGlobalView();

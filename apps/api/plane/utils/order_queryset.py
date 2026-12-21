@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 from django.db.models import Case, CharField, Min, Value, When
 
 # Custom ordering for priority and state
@@ -91,7 +87,6 @@ EXPORTER_HISTORY_ORDER_BY_ALLOWLIST = frozenset({
 
 # ---------------------------------------------------------------------------
 # group_by / sub_group_by allowlist for Issue querysets — used by
-# GroupedOffsetPaginator / SubGroupedOffsetPaginator (plane/utils/paginator.py),
 # which pass the field name straight into F(), .values(), .order_by(), and
 # Window partition_by. Prevents unauthenticated ORM field-name injection via
 # user-supplied query params.

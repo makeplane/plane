@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
-// plane imports
 import { useTranslation } from "@plane/i18n";
 import type { TModulePlotType, TStateGroups } from "@plane/types";
 import { cn } from "@plane/utils";
@@ -49,7 +42,6 @@ export const ModuleProgressSummary = observer(function ModuleProgressSummary(pro
     selectedStateGroups,
     onStateGroupClick,
   } = props;
-  // plane hooks
   const { t } = useTranslation();
 
   if (total === 0)

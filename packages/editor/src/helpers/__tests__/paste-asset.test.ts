@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { afterEach, describe, expect, it } from "vitest";
 import { ECustomImageStatus } from "@/extensions/custom-image/types";
 import { assetDuplicationHandlers } from "../asset-duplication";

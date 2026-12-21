@@ -1,14 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useCallback } from "react";
 import { CloseOutline } from "@makeplane/propel/icons";
 import { observer } from "mobx-react";
 import { useParams } from "react-router";
-// plane imports
 import { Dialog, DialogClose, DialogCloseGroup, DialogContent, DialogTitle } from "@makeplane/propel/components/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -23,7 +16,6 @@ import { ProfileSettingsSidebarRoot } from "./sidebar";
 import { ProfileSettingsSidebarWorkspaceOptions } from "./sidebar/workspace-options";
 
 export const ProfileSettingsModal = observer(function ProfileSettingsModal() {
-  // plane hooks
   const { t } = useTranslation();
   const { profileTabId } = useParams();
   // store hooks

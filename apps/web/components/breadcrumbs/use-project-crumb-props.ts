@@ -1,10 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
-// plane imports
 import type { TCrumbLabelProps } from "@plane/blocks/breadcrumb";
 // hooks
 import { useProject } from "@/hooks/store/use-project";

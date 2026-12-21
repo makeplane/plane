@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 import { useSearchParams, usePathname } from "next/navigation";
@@ -25,7 +19,6 @@ type TAuthenticationWrapper = {
   pageType?: TPageType;
 };
 
-// Delegates to the shared isValidNextPath (@plane/utils) instead of a local
 // reimplementation. A from-scratch version here previously resolved the
 // value against location.origin and required the result to stay
 // same-origin — which has its own gap: a next_path like "http:evil.com"

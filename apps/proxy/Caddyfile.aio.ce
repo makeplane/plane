@@ -18,7 +18,7 @@
         reverse_proxy localhost:3004
     }
 
-	handle_path /god-mode* {
+	handle_path /sultan* {
         root * /app/admin
         try_files {path} {path}/ /index.html
         file_server

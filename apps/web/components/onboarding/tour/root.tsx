@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState } from "react";
 import { observer } from "mobx-react";
-// plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { PlaneLockup } from "@plane/blocks/icons";
 import { CloseOutline } from "@makeplane/propel/icons";
@@ -40,7 +33,7 @@ const TOUR_STEPS: {
     key: "work-items",
     title: "Plan with work items",
     description:
-      "The work item is the building block of the Plane. Most concepts in Plane are either associated with work items and their properties.",
+      "The work item is the building block of the Taskika. Most concepts in Taskika are either associated with work items and their properties.", // i18n-ignore: rebranded product name
     image: IssuesTour,
     nextStep: "cycles",
   },
@@ -100,11 +93,11 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
             </div>
             <div className="flex flex-col overflow-y-auto p-6">
               <h3 className="font-semibold sm:text-h5-regular">
-                Welcome to Plane, {currentUser?.first_name} {currentUser?.last_name}
+                {/* i18n-ignore: rebranded product name */}
+                Welcome to Taskika, {currentUser?.first_name} {currentUser?.last_name}
               </h3>
               <p className="mt-3 text-body-xs-regular text-secondary">
-                We{"'"}re glad that you decided to try out Plane. You can now manage your projects with ease. Get
-                started by creating a project.
+                {"We're glad that you decided to try out Taskika. You can now manage your projects with ease. Get started by creating a project." /* i18n-ignore: rebranded product name */}
               </p>
               <div className="flex h-full items-end">
                 <div className="mt-12 flex items-center gap-6">

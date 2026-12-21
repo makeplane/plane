@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
-// plane imports
 import { MenuCheckboxItem, MenuSeparator } from "@makeplane/propel/components/menu";
 import { PROJECT_CREATED_AT_FILTER_OPTIONS } from "@plane/constants";
 import type { TProjectDisplayFilters, TProjectFilters } from "@plane/types";

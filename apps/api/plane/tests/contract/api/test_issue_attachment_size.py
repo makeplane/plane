@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """POST /api/v1/.../issues/{issue_id}/issue-attachments/ with ``size`` as a string.
 
 ``size`` was passed straight to ``min(size, FILE_SIZE_LIMIT)``, so a numeric

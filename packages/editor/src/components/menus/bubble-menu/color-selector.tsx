@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { Editor } from "@tiptap/react";
 import { DeactivatedOutline, TextOutline } from "@makeplane/propel/icons";
 import { useMemo } from "react";
@@ -11,7 +5,6 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/elements/icon-button";
 import { PopoverPopup } from "@makeplane/propel/elements/popover";
 import { ToolbarMenuTriggerButton, ToolbarMenuTriggerLabel } from "@makeplane/propel/elements/toolbar";
-// plane utils
 import { cn } from "@plane/utils";
 // constants
 import { COLORS_LIST } from "@/constants/common";

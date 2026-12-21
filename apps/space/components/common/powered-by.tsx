@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { WEBSITE_URL } from "@plane/constants";
 // assets
 import { PlaneLogo } from "@plane/blocks/icons";
@@ -27,7 +21,9 @@ export function PoweredBy(props: TPoweredBy) {
     >
       <PlaneLogo className="h-3 w-auto text-primary" />
       <div className="text-caption-sm-regular">
-        Powered by <span className="font-semibold">Plane Publish</span>
+        Powered by{" "}
+        {/* i18n-ignore: rebranded product name */}
+        <span className="font-semibold">Taskika Publish</span>
       </div>
     </a>
   );

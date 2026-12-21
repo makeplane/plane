@@ -170,7 +170,7 @@
           },
           "company_name": {
             "label": "公司名稱",
-            "placeholder": "Plane",
+            "placeholder": "Taskika",
             "validation": {
               "required": "公司名稱為必填項",
               "maxLength": "公司名稱應少於255個字符"

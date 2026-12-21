@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests: rich text written through the page, module and public-board
 comment endpoints is stored sanitised, like work item descriptions and comments.
 """

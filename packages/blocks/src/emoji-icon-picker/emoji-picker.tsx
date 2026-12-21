@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useMemo, useCallback, useState } from "react";
 import { Popover, PopoverBody, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import { Tab, Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
@@ -58,7 +52,6 @@ export function EmojiPicker(props: EmojiPickerProps) {
     align = "start",
     showEmojiTab = true,
   } = props;
-  // plane hooks
   const { t } = useTranslation();
 
   const [searchQuery, setSearchQuery] = useState("");

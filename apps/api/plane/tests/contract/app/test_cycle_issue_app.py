@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Regression test for GHSA-4w5x-wc9w-f47x.
 
 CycleIssueViewSet.create reassigned any CycleIssue row matched by issue_id to
