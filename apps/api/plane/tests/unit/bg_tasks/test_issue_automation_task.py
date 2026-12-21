@@ -64,11 +64,14 @@ def _make_issue(project, state, *, days_old=40):
 
 def test_close_old_issues_uses_project_scoped_cancelled_state(make_project, activity_calls):
     other_project = make_project(slug="other-workspace", identifier="OTHER")
+    # Sort ahead of every state in `project`, so an unscoped
+    # State.objects.filter(group="cancelled").first() would pick this one.
     other_state = State.objects.create(
         name="Other cancelled",
         project=other_project,
         workspace=other_project.workspace,
         group="cancelled",
+        sequence=1000,
     )
 
     project = make_project(close_in=1)
@@ -80,6 +83,7 @@ def test_close_old_issues_uses_project_scoped_cancelled_state(make_project, acti
     )
     todo = State.objects.create(name="Todo", project=project, workspace=project.workspace, group="backlog")
     issue = _make_issue(project, todo)
+    assert other_state.sequence < cancelled.sequence
 
     close_old_issues()
 
@@ -157,12 +161,16 @@ def test_archive_old_issues_waits_for_all_live_module_links(make_project, activi
     )
     ModuleIssue.objects.create(issue=issue, module=ended, project=project, workspace=project.workspace)
     ModuleIssue.objects.create(issue=issue, module=open_module, project=project, workspace=project.workspace)
+    # Positive control: proves the task processed this project.
+    unlinked = _make_issue(project, done)
 
     archive_old_issues()
 
     issue.refresh_from_db()
+    unlinked.refresh_from_db()
     assert issue.archived_at is None
-    assert activity_calls == []
+    assert unlinked.archived_at is not None
+    assert [call["issue_id"] for call in activity_calls] == [unlinked.id]
 
 
 def test_archive_old_issues_logs_once_when_multiple_modules_ended(make_project, activity_calls):
