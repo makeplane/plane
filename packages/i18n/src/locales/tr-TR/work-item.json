@@ -215,12 +215,12 @@
       "error": "İş öğesi silinirken hata oluştu",
       "confirm": {
         "work_item": {
-          "prefix": "",
-          "suffix": " iş öğesini silmek istediğinizden emin misiniz?"
+          "prefix": "İş öğesi ",
+          "suffix": " silinsin mi?"
         },
         "epic": {
-          "prefix": "",
-          "suffix": " epiğini silmek istediğinizden emin misiniz?"
+          "prefix": "Epik ",
+          "suffix": " silinsin mi?"
         },
         "removes_all": "Yorumları, ekleri ve alt iş öğeleri de kalıcı olarak silinecektir. Bu işlem geri alınamaz.",
         "removes_own": "Yorumları, ekleri ve oluşturduğunuz alt iş öğeleri de kalıcı olarak silinecektir. Başkalarının oluşturduğu alt iş öğeleri korunur. Bu işlem geri alınamaz."
