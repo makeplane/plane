@@ -6,7 +6,7 @@ import pytest
 from django.utils import timezone
 from rest_framework import status
 
-from plane.db.models import Notification
+from plane.db.models import Issue, IssueAssignee, IssueSubscriber, Notification, Project, State
 
 
 @pytest.fixture
@@ -88,6 +88,33 @@ class TestMarkAllReadNotifications:
         mentioned.refresh_from_db()
         assert subscribed.read_at is None
         assert mentioned.read_at is None
+
+    def test_only_marks_selected_types(self, session_client, workspace, create_user):
+        project = Project.objects.create(name="Inbox", identifier="INB", workspace=workspace)
+        State.objects.create(name="Backlog", group="backlog", default=True, project=project, workspace=workspace)
+        assigned, subscribed, other = (Issue.objects.create(name=n, project=project) for n in ("a", "s", "o"))
+        IssueAssignee.objects.create(issue=assigned, assignee=create_user, project=project, workspace=workspace)
+        IssueSubscriber.objects.create(issue=subscribed, subscriber=create_user, project=project, workspace=workspace)
+        rows = {
+            issue.name: Notification.objects.create(
+                workspace=workspace,
+                receiver=create_user,
+                entity_name="issue",
+                entity_identifier=issue.id,
+                title=issue.name,
+                sender="in_app:issue_activities:subscribed",
+            )
+            for issue in (assigned, subscribed, other)
+        }
+
+        response = session_client.post(self.get_url(workspace), {"type": "assigned,subscribed"}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        for row in rows.values():
+            row.refresh_from_db()
+        assert rows["a"].read_at is not None
+        assert rows["s"].read_at is not None
+        assert rows["o"].read_at is None
 
     def test_returns_unread_counts_after_marking(self, session_client, workspace, notifications):
         response = session_client.post(self.get_url(workspace), {"mentioned": True}, format="json")

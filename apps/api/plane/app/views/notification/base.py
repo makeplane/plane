@@ -30,6 +30,40 @@ from plane.app.permissions import allow_permission, ROLE
 from ..base import BaseAPIView, BaseViewSet
 
 
+# `type` is a comma separated list of inbox type filters, e.g. "assigned,subscribed"
+def filter_by_notification_type(notifications, slug, user, type):
+    q_filters = Q()
+    type = type.split(",")
+    # Subscribed issues
+    if "subscribed" in type:
+        issue_ids = (
+            IssueSubscriber.objects.filter(workspace__slug=slug, subscriber_id=user.id)
+            .annotate(created=Exists(Issue.objects.filter(created_by=user, pk=OuterRef("issue_id"))))
+            .annotate(assigned=Exists(IssueAssignee.objects.filter(pk=OuterRef("issue_id"), assignee=user)))
+            .filter(created=False, assigned=False)
+            .values_list("issue_id", flat=True)
+        )
+        q_filters |= Q(entity_identifier__in=issue_ids)
+
+    # Assigned Issues
+    if "assigned" in type:
+        issue_ids = IssueAssignee.objects.filter(workspace__slug=slug, assignee_id=user.id).values_list(
+            "issue_id", flat=True
+        )
+        q_filters |= Q(entity_identifier__in=issue_ids)
+
+    # Created issues
+    if "created" in type:
+        if WorkspaceMember.objects.filter(workspace__slug=slug, member=user, role__lt=15, is_active=True).exists():
+            notifications = notifications.none()
+        else:
+            issue_ids = Issue.objects.filter(workspace__slug=slug, created_by=user).values_list("pk", flat=True)
+            q_filters |= Q(entity_identifier__in=issue_ids)
+
+    # Apply the combined Q object filters
+    return notifications.filter(q_filters)
+
+
 class NotificationViewSet(BaseViewSet, BasePaginator):
     model = Notification
     serializer_class = NotificationSerializer
@@ -53,7 +87,6 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
         read = request.GET.get("read", None)
         type = request.GET.get("type", "all")
         mentioned = request.GET.get("mentioned", False)
-        q_filters = Q()
 
         intake_issue = Issue.objects.filter(
             pk=OuterRef("entity_identifier"),
@@ -103,39 +136,7 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
         else:
             notifications = notifications.exclude(sender__icontains="mentioned")
 
-        type = type.split(",")
-        # Subscribed issues
-        if "subscribed" in type:
-            issue_ids = (
-                IssueSubscriber.objects.filter(workspace__slug=slug, subscriber_id=request.user.id)
-                .annotate(created=Exists(Issue.objects.filter(created_by=request.user, pk=OuterRef("issue_id"))))
-                .annotate(assigned=Exists(IssueAssignee.objects.filter(pk=OuterRef("issue_id"), assignee=request.user)))
-                .filter(created=False, assigned=False)
-                .values_list("issue_id", flat=True)
-            )
-            q_filters |= Q(entity_identifier__in=issue_ids)
-
-        # Assigned Issues
-        if "assigned" in type:
-            issue_ids = IssueAssignee.objects.filter(workspace__slug=slug, assignee_id=request.user.id).values_list(
-                "issue_id", flat=True
-            )
-            q_filters |= Q(entity_identifier__in=issue_ids)
-
-        # Created issues
-        if "created" in type:
-            if WorkspaceMember.objects.filter(
-                workspace__slug=slug, member=request.user, role__lt=15, is_active=True
-            ).exists():
-                notifications = notifications.none()
-            else:
-                issue_ids = Issue.objects.filter(workspace__slug=slug, created_by=request.user).values_list(
-                    "pk", flat=True
-                )
-                q_filters |= Q(entity_identifier__in=issue_ids)
-
-        # Apply the combined Q object filters
-        notifications = notifications.filter(q_filters)
+        notifications = filter_by_notification_type(notifications, slug, request.user, type)
 
         # Pagination
         if request.GET.get("per_page", False) and request.GET.get("cursor", False):
@@ -225,7 +226,9 @@ class MarkAllReadNotificationViewSet(BaseViewSet):
     def create(self, request, slug):
         snoozed = request.data.get("snoozed", False)
         archived = request.data.get("archived", False)
-        type = request.data.get("type", "all")
+        type = request.data.get("type") or "all"
+        if not isinstance(type, str):
+            return Response({"error": "type must be a comma separated string"}, status=status.HTTP_400_BAD_REQUEST)
 
         notifications = (
             Notification.objects.filter(workspace__slug=slug, receiver_id=request.user.id, read_at__isnull=True)
@@ -257,31 +260,8 @@ class MarkAllReadNotificationViewSet(BaseViewSet):
         elif mentioned is False:
             notifications = notifications.exclude(sender__icontains="mentioned")
 
-        # Subscribed issues
-        if type == "watching":
-            issue_ids = IssueSubscriber.objects.filter(workspace__slug=slug, subscriber_id=request.user.id).values_list(
-                "issue_id", flat=True
-            )
-            notifications = notifications.filter(entity_identifier__in=issue_ids)
-
-        # Assigned Issues
-        if type == "assigned":
-            issue_ids = IssueAssignee.objects.filter(workspace__slug=slug, assignee_id=request.user.id).values_list(
-                "issue_id", flat=True
-            )
-            notifications = notifications.filter(entity_identifier__in=issue_ids)
-
-        # Created issues
-        if type == "created":
-            if WorkspaceMember.objects.filter(
-                workspace__slug=slug, member=request.user, role__lt=15, is_active=True
-            ).exists():
-                notifications = Notification.objects.none()
-            else:
-                issue_ids = Issue.objects.filter(workspace__slug=slug, created_by=request.user).values_list(
-                    "pk", flat=True
-                )
-                notifications = notifications.filter(entity_identifier__in=issue_ids)
+        # same type filters as the inbox list
+        notifications = filter_by_notification_type(notifications, slug, request.user, type)
 
         updated_notifications = []
         for notification in notifications:
