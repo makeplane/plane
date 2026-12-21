@@ -6,7 +6,7 @@
 import pytz
 from rest_framework import serializers
 
-from plane.utils.date_range import validate_range
+from plane.utils.date_range import validate_date_order, validate_range
 
 # Module imports
 from .base import BaseSerializer
@@ -79,12 +79,7 @@ class CycleCreateSerializer(BaseSerializer):
             raise serializers.ValidationError("Project not found")
         if not project.cycle_view:
             raise serializers.ValidationError("Cycles are not enabled for this project")
-        if (
-            data.get("start_date", None) is not None
-            and data.get("end_date", None) is not None
-            and data.get("start_date", None) > data.get("end_date", None)
-        ):
-            raise serializers.ValidationError("Start date cannot exceed end date")
+        validate_date_order(data, self.instance, "start_date", "end_date", "Start date cannot exceed end date")
         validate_range(data, self.instance, "start_date", "end_date")
 
         if data.get("start_date", None) is not None and data.get("end_date", None) is not None:

@@ -35,6 +35,22 @@ def validate_range(data, instance, start_key, end_key):
         raise serializers.ValidationError(f"The date range cannot be longer than {MAX_RANGE_DAYS} days")
 
 
+def validate_date_order(data, instance, start_key, end_key, message):
+    """Reject a start after the end, counting a date the request leaves out from the stored one.
+
+    A partial update carrying only one date must still be checked against the
+    other stored date; checking only when both are submitted lets a PATCH
+    persist an inverted range. An unrelated update is not blocked by a range
+    stored before this check existed, mirroring validate_range.
+    """
+    if instance is not None and start_key not in data and end_key not in data:
+        return
+    start = data.get(start_key, getattr(instance, start_key, None))
+    end = data.get(end_key, getattr(instance, end_key, None))
+    if start is not None and end is not None and _as_date(start) > _as_date(end):
+        raise serializers.ValidationError(message)
+
+
 def clamp_end(start, end):
     """The end date, cut back to MAX_RANGE_DAYS after start (for ranges stored before the limit existed)."""
     start, end = _as_date(start), _as_date(end)

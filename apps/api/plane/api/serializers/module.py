@@ -5,7 +5,7 @@
 # Third party imports
 from rest_framework import serializers
 
-from plane.utils.date_range import validate_range
+from plane.utils.date_range import validate_date_order, validate_range
 
 # Module imports
 from .base import BaseSerializer
@@ -68,12 +68,7 @@ class ModuleCreateSerializer(BaseSerializer):
             raise serializers.ValidationError("Project not found")
         if not project.module_view:
             raise serializers.ValidationError("Modules are not enabled for this project")
-        if (
-            data.get("start_date", None) is not None
-            and data.get("target_date", None) is not None
-            and data.get("start_date", None) > data.get("target_date", None)
-        ):
-            raise serializers.ValidationError("Start date cannot exceed target date")
+        validate_date_order(data, self.instance, "start_date", "target_date", "Start date cannot exceed target date")
         validate_range(data, self.instance, "start_date", "target_date")
 
         if data.get("members", []):
