@@ -633,7 +633,12 @@ class IssueViewSet(BaseViewSet):
         queryset = self.apply_annotations(queryset)
 
         skip_activity = request.data.pop("skip_activity", False)
-        is_description_update = request.data.get("description_html") is not None
+        # skip_activity only covers the editor's description migration, so it is ignored when any other field is sent
+        is_description_update = request.data.get("description_html") is not None and set(request.data) <= {
+            "description_html",
+            "description_json",
+            "description_binary",
+        }
 
         issue = (
             queryset.annotate(
@@ -1095,6 +1100,9 @@ class IssueDetailEndpoint(BaseAPIView):
         )
 
 
+MAX_BULK_DATE_UPDATES = 500
+
+
 class IssueBulkUpdateDateEndpoint(BaseAPIView):
     def validate_dates(self, current_start, current_target, new_start, new_target):
         """
@@ -1119,6 +1127,14 @@ class IssueBulkUpdateDateEndpoint(BaseAPIView):
     def post(self, request, slug, project_id):
         updates = request.data.get("updates", [])
 
+        if not isinstance(updates, list) or len(updates) > MAX_BULK_DATE_UPDATES:
+            return Response(
+                {"error": f"updates must be a list of at most {MAX_BULK_DATE_UPDATES} items"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # One update per work item (the last one wins) so a repeated id cannot multiply the work
+        updates = list({update["id"]: update for update in updates}.values())
         issue_ids = [update["id"] for update in updates]
         epoch = int(timezone.now().timestamp())
 
@@ -1170,7 +1186,7 @@ class IssueBulkUpdateDateEndpoint(BaseAPIView):
                 issues_to_update.append(issue)
 
         # Bulk update issues
-        Issue.objects.bulk_update(issues_to_update, ["start_date", "target_date"])
+        Issue.objects.bulk_update(issues_to_update, ["start_date", "target_date"], batch_size=100)
 
         return Response({"message": "Issues updated successfully"}, status=status.HTTP_200_OK)
 
