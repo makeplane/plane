@@ -360,7 +360,23 @@ describe("DateRangeSelect", () => {
     expect(last.to?.getDate()).toBe(15);
   });
 
-  it("moves the end of a set range with one click", async () => {
+  it("moves the end of a set range to a day inside it with one click", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <ControlledRange onChange={onChange} initialValue={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) }} />
+    );
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 12th, 2025"));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
+    expect(range.from?.getDate()).toBe(10);
+    expect(range.to?.getDate()).toBe(12);
+  });
+
+  it("starts a new range from a day outside a set range", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
@@ -369,14 +385,16 @@ describe("DateRangeSelect", () => {
 
     await user.click(screen.getByRole("button", { name: /jun/i }));
     await user.click(day("June 20th, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
 
+    await user.click(day("June 25th, 2025"));
     expect(onChange).toHaveBeenCalledTimes(1);
     const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
-    expect(range.from?.getDate()).toBe(10);
-    expect(range.to?.getDate()).toBe(20);
+    expect(range.from?.getDate()).toBe(20);
+    expect(range.to?.getDate()).toBe(25);
   });
 
-  it("moves the start of a set range with one click", async () => {
+  it("starts a new range from a day before a set range", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
@@ -384,11 +402,13 @@ describe("DateRangeSelect", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /jun/i }));
-    await user.click(day("June 5th, 2025"));
+    await user.click(day("June 2nd, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
 
+    await user.click(day("June 4th, 2025"));
     expect(onChange).toHaveBeenCalledTimes(1);
     const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
-    expect(range.from?.getDate()).toBe(5);
-    expect(range.to?.getDate()).toBe(15);
+    expect(range.from?.getDate()).toBe(2);
+    expect(range.to?.getDate()).toBe(4);
   });
 });
