@@ -100,12 +100,15 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
       if (workspaceSlug && globalViewId) {
         clear();
         toggleLoading(true);
-        await fetchFilters(workspaceSlug, globalViewId);
-        await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
-          canGroup: false,
-          perPageCount: 100,
-        });
-        toggleLoading(false);
+        try {
+          await fetchFilters(workspaceSlug, globalViewId);
+          await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
+            canGroup: false,
+            perPageCount: 100,
+          });
+        } finally {
+          toggleLoading(false);
+        }
       }
     },
     { revalidateIfStale: false, revalidateOnFocus: false }
