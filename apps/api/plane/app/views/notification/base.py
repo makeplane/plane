@@ -39,9 +39,16 @@ def filter_by_notification_type(notifications, slug, user, type):
         issue_ids = (
             IssueSubscriber.objects.filter(workspace__slug=slug, subscriber_id=user.id)
             .annotate(created=Exists(Issue.objects.filter(created_by=user, pk=OuterRef("issue_id"))))
-            .annotate(assigned=Exists(IssueAssignee.objects.filter(pk=OuterRef("issue_id"), assignee=user)))
+            .annotate(assigned=Exists(IssueAssignee.objects.filter(issue_id=OuterRef("issue_id"), assignee=user)))
             .filter(created=False, assigned=False)
             .values_list("issue_id", flat=True)
+        )
+        q_filters |= Q(entity_identifier__in=issue_ids)
+
+    # "watching" is what older clients send, it covers every subscribed issue
+    if "watching" in type:
+        issue_ids = IssueSubscriber.objects.filter(workspace__slug=slug, subscriber_id=user.id).values_list(
+            "issue_id", flat=True
         )
         q_filters |= Q(entity_identifier__in=issue_ids)
 
@@ -54,8 +61,9 @@ def filter_by_notification_type(notifications, slug, user, type):
 
     # Created issues
     if "created" in type:
+        # guests don't get created notifications, but the other selected types still apply
         if WorkspaceMember.objects.filter(workspace__slug=slug, member=user, role__lt=15, is_active=True).exists():
-            notifications = notifications.none()
+            q_filters |= Q(pk__in=[])
         else:
             issue_ids = Issue.objects.filter(workspace__slug=slug, created_by=user).values_list("pk", flat=True)
             q_filters |= Q(entity_identifier__in=issue_ids)

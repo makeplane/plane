@@ -6,7 +6,7 @@ import pytest
 from django.utils import timezone
 from rest_framework import status
 
-from plane.db.models import Issue, IssueAssignee, IssueSubscriber, Notification, Project, State
+from plane.db.models import Issue, IssueAssignee, IssueSubscriber, Notification, Project, State, WorkspaceMember
 
 
 @pytest.fixture
@@ -26,6 +26,34 @@ def notifications(workspace, create_user):
         sender="in_app:issue_activities:mentioned",
     )
     return subscribed, mentioned
+
+
+@pytest.fixture
+def issue_notifications(workspace, create_user):
+    project = Project.objects.create(name="Inbox", identifier="INB", workspace=workspace)
+    State.objects.create(name="Backlog", group="backlog", default=True, project=project, workspace=workspace)
+    assigned, subscribed, other = (
+        Issue.objects.create(name=n, project=project) for n in ("assigned", "subscribed", "other")
+    )
+    IssueAssignee.objects.create(issue=assigned, assignee=create_user, project=project, workspace=workspace)
+    IssueSubscriber.objects.create(issue=subscribed, subscriber=create_user, project=project, workspace=workspace)
+    return [
+        Notification.objects.create(
+            workspace=workspace,
+            receiver=create_user,
+            entity_name="issue",
+            entity_identifier=issue.id,
+            title=issue.name,
+            sender="in_app:issue_activities:subscribed",
+        )
+        for issue in (assigned, subscribed, other)
+    ]
+
+
+def read_titles(notifications):
+    for notification in notifications:
+        notification.refresh_from_db()
+    return sorted(n.title for n in notifications if n.read_at)
 
 
 @pytest.mark.contract
@@ -89,32 +117,34 @@ class TestMarkAllReadNotifications:
         assert subscribed.read_at is None
         assert mentioned.read_at is None
 
-    def test_only_marks_selected_types(self, session_client, workspace, create_user):
-        project = Project.objects.create(name="Inbox", identifier="INB", workspace=workspace)
-        State.objects.create(name="Backlog", group="backlog", default=True, project=project, workspace=workspace)
-        assigned, subscribed, other = (Issue.objects.create(name=n, project=project) for n in ("a", "s", "o"))
-        IssueAssignee.objects.create(issue=assigned, assignee=create_user, project=project, workspace=workspace)
-        IssueSubscriber.objects.create(issue=subscribed, subscriber=create_user, project=project, workspace=workspace)
-        rows = {
-            issue.name: Notification.objects.create(
-                workspace=workspace,
-                receiver=create_user,
-                entity_name="issue",
-                entity_identifier=issue.id,
-                title=issue.name,
-                sender="in_app:issue_activities:subscribed",
-            )
-            for issue in (assigned, subscribed, other)
-        }
-
+    def test_only_marks_selected_types(self, session_client, workspace, issue_notifications):
         response = session_client.post(self.get_url(workspace), {"type": "assigned,subscribed"}, format="json")
 
         assert response.status_code == status.HTTP_200_OK
-        for row in rows.values():
-            row.refresh_from_db()
-        assert rows["a"].read_at is not None
-        assert rows["s"].read_at is not None
-        assert rows["o"].read_at is None
+        assert read_titles(issue_notifications) == ["assigned", "subscribed"]
+
+    def test_subscribed_skips_assigned_issues(self, session_client, workspace, create_user, issue_notifications):
+        issue = Issue.objects.get(name="subscribed")
+        IssueAssignee.objects.create(issue=issue, assignee=create_user, project=issue.project, workspace=workspace)
+
+        response = session_client.post(self.get_url(workspace), {"type": "subscribed"}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        assert read_titles(issue_notifications) == []
+
+    def test_watching_still_marks_subscribed_issues(self, session_client, workspace, issue_notifications):
+        response = session_client.post(self.get_url(workspace), {"type": "watching"}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        assert read_titles(issue_notifications) == ["subscribed"]
+
+    def test_guest_created_keeps_other_types(self, session_client, workspace, create_user, issue_notifications):
+        WorkspaceMember.objects.filter(workspace=workspace, member=create_user).update(role=5)
+
+        response = session_client.post(self.get_url(workspace), {"type": "assigned,created"}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        assert read_titles(issue_notifications) == ["assigned"]
 
     def test_returns_unread_counts_after_marking(self, session_client, workspace, notifications):
         response = session_client.post(self.get_url(workspace), {"mentioned": True}, format="json")
