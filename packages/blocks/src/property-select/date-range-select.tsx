@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { format } from "date-fns";
+import { format, isSameDay } from "date-fns";
 import { Calendar } from "@makeplane/propel/components/calendar";
 import type { DateSelectCommonProps } from "./date-select-shell";
 import { DateSelectShell } from "./date-select-shell";
@@ -156,8 +156,10 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
             setDraft(null);
             return;
           }
-          if (draft) {
-            // Second click: the range is complete, so commit it and close (which clears the draft).
+          // A click on a set range moves one of its ends, which is already a finished range.
+          const adjustsSetRange = !!value.from && !!value.to && !!next.to && !isSameDay(next.from, next.to);
+          if (draft || adjustsSetRange) {
+            // The range is complete, so commit it and close (which clears the draft).
             onChange(next);
             handleOpenChange(false);
             return;

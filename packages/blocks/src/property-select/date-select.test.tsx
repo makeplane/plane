@@ -131,8 +131,14 @@ describe("DateSelect", () => {
 });
 
 /** The range picker only advances to its second end when the caller feeds the first one back. */
-function ControlledRange({ onChange }: { onChange: (range: DateRangeValue) => void }) {
-  const [value, setValue] = useState<DateRangeValue>({ from: null, to: null });
+function ControlledRange({
+  onChange,
+  initialValue = { from: null, to: null },
+}: {
+  onChange: (range: DateRangeValue) => void;
+  initialValue?: DateRangeValue;
+}) {
+  const [value, setValue] = useState<DateRangeValue>(initialValue);
   return (
     <DateRangeSelect
       value={value}
@@ -352,5 +358,37 @@ describe("DateRangeSelect", () => {
     const last = onChange.mock.calls.at(-1)?.[0] as { from: Date | null; to: Date | null };
     expect(last.from?.getDate()).toBe(12);
     expect(last.to?.getDate()).toBe(15);
+  });
+
+  it("moves the end of a set range with one click", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <ControlledRange onChange={onChange} initialValue={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) }} />
+    );
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 20th, 2025"));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
+    expect(range.from?.getDate()).toBe(10);
+    expect(range.to?.getDate()).toBe(20);
+  });
+
+  it("moves the start of a set range with one click", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <ControlledRange onChange={onChange} initialValue={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) }} />
+    );
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 5th, 2025"));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
+    expect(range.from?.getDate()).toBe(5);
+    expect(range.to?.getDate()).toBe(15);
   });
 });
