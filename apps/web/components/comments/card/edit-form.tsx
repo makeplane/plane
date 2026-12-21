@@ -154,11 +154,6 @@ export const CommentCardEditForm = observer(function CommentCardEditForm(props: 
             value={null}
             handleEditorReady={setIsEditorReady}
             onChange={(_comment_json, comment_html) => setValue("comment_html", comment_html)}
-            onEnterKeyPress={(e) => {
-              if (!isEmpty && !isSubmitting) {
-                handleSubmit(onEnter)(e);
-              }
-            }}
             showSubmitButton={false}
             uploadFile={async (blockId, file) => {
               const { asset_id } = await activityOperations.uploadCommentAsset(blockId, file, comment.id);
