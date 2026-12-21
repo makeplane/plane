@@ -20,6 +20,12 @@ class TestStripTags:
             ("<ul><li><p>one</p></li><li><p>two</p></li></ul>", "one\ntwo"),
             ("line one<br>line two", "line one\nline two"),
             ("<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>", "a b\nc d"),
+            (
+                "<table><tr><th><p>H1</p></th><th><p>H2</p></th></tr>"
+                "<tr><td><p>a</p><p>a2</p></td><td><p>b</p></td></tr></table>",
+                "H1 H2\na\na2 b",
+            ),
+            ("<p>Fix login </p><p>Add tests</p>", "Fix login \nAdd tests"),
         ],
     )
     def test_keeps_blocks_apart(self, html, expected):

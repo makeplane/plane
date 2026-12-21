@@ -6,14 +6,20 @@ from io import StringIO
 from html.parser import HTMLParser
 
 
-# Tags that start or end a line of text, and tags whose text sits beside a neighbour's.
-# Without a separator, `<p>one</p><p>two</p>` would strip to "onetwo".
-LINE_BREAK_TAGS = {
+# Separators written between the text of neighbouring elements, so `<p>one</p><p>two</p>`
+# does not strip to "onetwo". When several boundaries meet, the strongest one wins: a new
+# table row starts a line, a new cell only adds a space (even after a paragraph inside the
+# previous cell), and any other block starts a line.
+BLOCK_TAGS = {
     "address", "article", "aside", "blockquote", "br", "dd", "details", "div", "dl", "dt",
     "figcaption", "figure", "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr",
-    "li", "main", "nav", "ol", "p", "pre", "section", "summary", "table", "tr", "ul",
+    "li", "main", "nav", "ol", "p", "pre", "section", "summary", "ul",
 }  # fmt: skip
-SPACE_TAGS = {"td", "th"}
+ROW_TAGS = {"table", "thead", "tbody", "tfoot", "tr"}
+CELL_TAGS = {"td", "th"}
+
+_BLOCK, _CELL, _ROW = 1, 2, 3
+_SEPARATORS = {_BLOCK: "\n", _CELL: " ", _ROW: "\n"}
 
 
 class MLStripper(HTMLParser):
@@ -27,32 +33,49 @@ class MLStripper(HTMLParser):
         self.strict = False
         self.convert_charrefs = True
         self.text = StringIO()
-        self.pending_separator = ""
-        self.ends_with_space = True
+        self.has_text = False
+        self.trailing_whitespace = ""
+        self.pending = 0
 
     def handle_starttag(self, tag, attrs):
-        self._mark_separator(tag)
+        if tag in ROW_TAGS:
+            self._mark(_ROW)
+        elif tag in CELL_TAGS:
+            self._mark(_CELL)
+        elif tag in BLOCK_TAGS:
+            self._mark(_BLOCK)
 
     def handle_endtag(self, tag):
-        self._mark_separator(tag)
+        if tag in ROW_TAGS:
+            self._mark(_ROW)
+        elif tag in BLOCK_TAGS:
+            self._mark(_BLOCK)
 
-    def _mark_separator(self, tag):
-        if tag in LINE_BREAK_TAGS:
-            self.pending_separator = "\n"
-        elif tag in SPACE_TAGS and not self.pending_separator:
-            self.pending_separator = " "
+    def _mark(self, boundary):
+        # A cell boundary replaces the line break left by a block that ended inside the previous cell.
+        if boundary == _CELL and self.pending == _BLOCK:
+            self.pending = _CELL
+        else:
+            self.pending = max(self.pending, boundary)
 
     def handle_data(self, d):
-        if not d:
+        if not d.strip():
+            self.text.write(d)
+            self.trailing_whitespace += d
             return
+
         # The separator goes between two pieces of text only, never at the start or the end,
-        # and only where the text does not already have whitespace there.
-        if self.pending_separator and not self.ends_with_space and not d[0].isspace():
-            self.text.write(self.pending_separator)
-        if d.strip():
-            self.pending_separator = ""
+        # and only where the whitespace already there does not do its job.
+        if self.pending and self.has_text:
+            separator = _SEPARATORS[self.pending]
+            whitespace = self.trailing_whitespace + d[: len(d) - len(d.lstrip())]
+            if (separator == "\n" and "\n" not in whitespace) or (separator == " " and not whitespace):
+                self.text.write(separator)
+
         self.text.write(d)
-        self.ends_with_space = d[-1].isspace()
+        self.has_text = True
+        self.pending = 0
+        self.trailing_whitespace = d[len(d.rstrip()) :]
 
     def get_data(self):
         return self.text.getvalue()
