@@ -77,7 +77,10 @@ export const CalendarIssueBlock = observer(
         aria-label={t("aria_labels.common.more_actions")}
         showTooltip={false}
         icon={<MoreHorizontalOutline className="size-3.5" />}
-        onClick={() => setIsMenuActive(!isMenuActive)}
+        onClick={() => {
+          setIsMenuActive(!isMenuActive);
+          setIsPreviewOpen(false);
+        }}
       />
     );
 
@@ -99,7 +102,12 @@ export const CalendarIssueBlock = observer(
     });
 
     return (
-      <Popover open={isPreviewOpen && !isMenuActive} onOpenChange={(open) => setIsPreviewOpen(open && !isMenuActive)}>
+      <Popover
+        open={isPreviewOpen}
+        onOpenChange={(open) =>
+          setIsPreviewOpen(open && menuActionRef.current?.getAttribute("aria-expanded") !== "true")
+        }
+      >
         <PopoverTrigger
           openOnHover
           delay={100}
