@@ -56,7 +56,12 @@ class GlobalSearchEndpoint(BaseAPIView):
             for field in fields:
                 q |= Q(**{f"{field}__icontains": query})
         return (
-            Workspace.objects.filter(q, workspace_member__member=self.request.user)
+            Workspace.objects.filter(
+                q,
+                workspace_member__member=self.request.user,
+                workspace_member__is_active=True,
+                workspace_member__deleted_at__isnull=True,
+            )
             .order_by("-created_at")
             .distinct()
             .values("name", "id", "slug")
