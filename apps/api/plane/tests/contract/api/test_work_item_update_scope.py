@@ -79,6 +79,18 @@ class TestWorkItemPatchScope:
         assert issue.name == "Original"
 
     @pytest.mark.django_db
+    def test_member_cannot_patch_a_work_item_in_an_archived_project(self, api_key_client, workspace, project):
+        issue = _work_item(workspace, project)
+        project.archived_at = timezone.now()
+        project.save(update_fields=["archived_at"])
+
+        response = api_key_client.patch(_url(workspace, project, issue), {"name": "Renamed"}, format="json")
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND, response.data
+        issue.refresh_from_db()
+        assert issue.name == "Original"
+
+    @pytest.mark.django_db
     def test_member_can_still_patch_a_regular_work_item(self, api_key_client, workspace, project):
         issue = _work_item(workspace, project)
 
@@ -118,6 +130,22 @@ class TestWorkItemPutScope:
         issue.refresh_from_db()
         assert issue.name == "Renamed"
         assert list(_with_external_id("ext-1")) == [issue]
+
+    @pytest.mark.django_db
+    def test_put_updates_the_regular_item_when_an_archived_one_shares_its_external_id(
+        self, api_token, workspace, project
+    ):
+        archived = _work_item(workspace, project, "archived", external_id="ext-1", external_source="github")
+        regular = _work_item(workspace, project, external_id="ext-1", external_source="github")
+
+        response = _put(
+            api_token, workspace, project, {"name": "Renamed", "external_id": "ext-1", "external_source": "github"}
+        )
+
+        assert response.status_code == status.HTTP_200_OK, response.data
+        archived.refresh_from_db()
+        regular.refresh_from_db()
+        assert (archived.name, regular.name) == ("Original", "Renamed")
 
     @pytest.mark.django_db
     def test_put_still_creates_a_new_work_item(self, api_token, workspace, project):
