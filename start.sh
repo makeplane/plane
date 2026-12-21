@@ -289,6 +289,7 @@ else
   rm -f "$WEB_PID_FILE"
   PNPM="$(resolve_pnpm)"
   export PNPM
+  export PATH="$(dirname "$PNPM"):$PATH"
   ensure_web_deps
 
   echo "Starting Taskika web frontend on ${FRONTEND_URL} ..."
@@ -331,6 +332,7 @@ else
   if [ -z "${PNPM:-}" ]; then
     PNPM="$(resolve_pnpm)"
     export PNPM
+    export PATH="$(dirname "$PNPM"):$PATH"
   fi
   ensure_admin_deps
 
