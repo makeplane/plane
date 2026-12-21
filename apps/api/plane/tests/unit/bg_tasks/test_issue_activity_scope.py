@@ -194,6 +194,14 @@ def test_assignee_activity_requires_project_membership(scope):
     assert not IssueSubscriber.objects.filter(subscriber=bystander).exists()
 
 
+def test_create_with_api_assignees_subscribes_assignee(scope):
+    user = scope["user"]
+    _run(scope, "issue.activity.created", {"name": "From API", "assignees": [str(user.id)]})
+
+    assert IssueActivity.objects.filter(issue=scope["issue"], field="assignees", new_identifier=user.id).exists()
+    assert IssueSubscriber.objects.filter(issue=scope["issue"], subscriber=user).exists()
+
+
 def test_parent_activity_skips_issues_outside_project(scope):
     _run(scope, "issue.activity.updated", {"parent_id": str(scope["foreign_issue"].id)}, {"parent_id": None})
     assert not IssueActivity.objects.filter(field="parent").exists()
