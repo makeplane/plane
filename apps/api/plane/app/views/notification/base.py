@@ -259,6 +259,13 @@ class MarkAllReadNotificationViewSet(BaseViewSet):
         else:
             notifications = notifications.filter(archived_at__isnull=True)
 
+        # Filter for the current inbox tab (mentions or the rest)
+        mentioned = request.data.get("mentioned")
+        if mentioned is True:
+            notifications = notifications.filter(sender__icontains="mentioned")
+        elif mentioned is False:
+            notifications = notifications.exclude(sender__icontains="mentioned")
+
         # Subscribed issues
         if type == "watching":
             issue_ids = IssueSubscriber.objects.filter(workspace__slug=slug, subscriber_id=request.user.id).values_list(

@@ -371,26 +371,28 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
     try {
       this.loader = ENotificationLoader.MARK_ALL_AS_READY;
       const queryParams = this.generateNotificationQueryParams(ENotificationQueryParamType.INIT);
+      const isMentionsTab = this.currentNotificationTab === ENotificationTab.MENTIONS;
       const params = {
         type: queryParams.type,
         snoozed: queryParams.snoozed,
         archived: queryParams.archived,
         read: queryParams.read,
+        mentioned: isMentionsTab,
       };
       await workspaceNotificationService.markAllNotificationsAsRead(workspaceSlug, params);
       runInAction(() => {
         update(
           this.unreadNotificationsCount,
-          this.currentNotificationTab === ENotificationTab.ALL
-            ? "total_unread_notifications_count"
-            : "mention_unread_notifications_count",
+          isMentionsTab ? "mention_unread_notifications_count" : "total_unread_notifications_count",
           () => 0
         );
-        Object.values(this.notifications).forEach((notification) =>
-          notification.mutateNotification({
-            read_at: new Date().toUTCString(),
-          })
-        );
+        Object.values(this.notifications)
+          .filter((n) => (isMentionsTab ? n.is_mentioned_notification : !n.is_mentioned_notification))
+          .forEach((notification) =>
+            notification.mutateNotification({
+              read_at: new Date().toUTCString(),
+            })
+          );
       });
     } catch (error) {
       console.error("WorkspaceNotificationStore -> markAllNotificationsAsRead -> error", error);
