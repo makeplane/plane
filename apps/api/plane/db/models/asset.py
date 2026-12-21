@@ -14,7 +14,7 @@ from django.db import models
 from plane.utils.path_validator import sanitize_filename
 
 from .base import BaseModel
-from .page import ProjectPage
+from .page import Page, ProjectPage
 from .project import ROLE, ProjectMember
 
 
@@ -114,7 +114,8 @@ class FileAsset(BaseModel):
         ``guest_view_all_features`` off) only reaches the assets of issues they created,
         together with those issues' comments, and the project cover: the rule
         ``issue_hidden_from_guest`` applies to the issue sub-resource endpoints.
-        Draft assets are only reachable by the user who created them.
+        Draft assets are only reachable by the user who created them, and the files of a
+        private page by its owner, as on the page endpoints.
 
         Callers still check workspace access (the endpoint's permission class or
         ``allow_permission(..., level="WORKSPACE")``). Lives on the model so the app and
@@ -145,9 +146,14 @@ class FileAsset(BaseModel):
                 "comment__issue_id",
                 "comment__issue__created_by_id",
                 "page_project_id",
+                "page__access",
+                "page__owned_by_id",
             )
             .first()
         ) or {}
+        # The join also resolves an archived or deleted page.
+        if owner.get("page__access") == Page.PRIVATE_ACCESS and owner.get("page__owned_by_id") != user.id:
+            return False
         project_id = (
             self.project_id
             or owner.get("issue__project_id")
