@@ -114,6 +114,10 @@ class TestWorkItemPutScope:
         )
 
         assert response.status_code == status.HTTP_409_CONFLICT, response.data
+        assert response.data == {
+            "error": "Issue with the same external id and external source already exists",
+            "id": str(issue.id),
+        }
         issue.refresh_from_db()
         assert issue.name == "Original"
         assert list(_with_external_id("ext-1")) == [issue]
