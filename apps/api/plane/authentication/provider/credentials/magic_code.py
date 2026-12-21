@@ -7,6 +7,9 @@ import json
 import os
 import secrets
 
+# Django imports
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 
 # Module imports
 from plane.authentication.adapter.credential import CredentialAdapter
@@ -41,6 +44,14 @@ class MagicCodeProvider(CredentialAdapter):
     MAX_CODES_PER_WINDOW_TOTAL = 12
     ISSUE_WINDOW_SECONDS = 600
 
+    # Wrong codes entered for an email are counted for a day, across every code
+    # issued to it. Past this many, new codes are longer. The count never
+    # refuses anyone, so it cannot block the address owner.
+    WRONG_CODES_BEFORE_LONG_CODE = 20
+    WRONG_CODES_WINDOW_SECONDS = 86400
+    CODE_DIGITS = 8
+    LONG_CODE_DIGITS = 12
+
     # Atomic INCR + first-time EXPIRE for the verify-attempt and issued-code
     # counters. Using dedicated counter keys with this script makes the
     # increment safe under concurrent requests; a plain JSON read/modify/write
@@ -53,23 +64,29 @@ class MagicCodeProvider(CredentialAdapter):
         'return count'
     )
 
+    # Codes are stored under "magic_<email>". Counter keys start differently, so
+    # a counter and a code can never share a key.
     @staticmethod
     def _verify_attempts_key(token_key):
-        return f"{token_key}:verify_attempts"
+        return f"magic-code:verify_attempts:{token_key}"
 
     @staticmethod
     def _verify_ips_key(token_key):
-        return f"{token_key}:verify_ips"
+        return f"magic-code:verify_ips:{token_key}"
 
     @staticmethod
     def _issued_key(token_key):
-        return f"{token_key}:issued"
+        return f"magic-code:issued:{token_key}"
+
+    @staticmethod
+    def _wrong_codes_key(token_key):
+        return f"magic-code:wrong_codes:{token_key}"
 
     def _client_ip(self):
         return AuthenticationThrottle().get_ident(self.request)
 
     def _issued_ip_key(self, token_key):
-        return f"{token_key}:issued:{self._client_ip()}"
+        return f"magic-code:issued_ip:{self._client_ip()}:{token_key}"
 
     def __init__(self, request, key, code=None, callback=None):
         (EMAIL_HOST, ENABLE_MAGIC_LINK_LOGIN) = get_configuration_value(
@@ -101,9 +118,6 @@ class MagicCodeProvider(CredentialAdapter):
         self.code = code
 
     def initiate(self):
-        ## Generate a random token
-        token = str(secrets.randbelow(90000000) + 10000000)
-
         ri = redis_instance()
 
         key = "magic_" + str(self.key)
@@ -142,6 +156,12 @@ class MagicCodeProvider(CredentialAdapter):
                 payload={"email": email},
             )
 
+        ## Generate a random token
+        wrong_codes = int(ri.get(self._wrong_codes_key(key)) or 0)
+        digits = self.LONG_CODE_DIGITS if wrong_codes >= self.WRONG_CODES_BEFORE_LONG_CODE else self.CODE_DIGITS
+        smallest = 10 ** (digits - 1)
+        token = str(secrets.randbelow(9 * smallest) + smallest)
+
         # current_attempt is kept only so pre-upgrade pods can read the record
         # during a rolling deploy; drop it next release.
         ri.set(key, json.dumps({"current_attempt": 0, "email": str(self.key), "token": token}), ex=600)
@@ -161,9 +181,23 @@ class MagicCodeProvider(CredentialAdapter):
             payload={"email": email},
         )
 
+    @staticmethod
+    def _read_record(raw):
+        """The stored code and email, or None when the record is missing or unreadable."""
+        try:
+            data = json.loads(raw or "null")
+        except ValueError:
+            return None
+        return data if isinstance(data, dict) and "token" in data and "email" in data else None
+
     def set_user_data(self):
-        ri = redis_instance()
         email = str(self.key).replace("magic_", "", 1)
+        try:
+            validate_email(email)
+        except ValidationError:
+            self._raise_for_email("INVALID_EMAIL_MAGIC", email)
+
+        ri = redis_instance()
         attempts_key = self._verify_attempts_key(self.key)
         ips_key = self._verify_ips_key(self.key)
         if ri.exists(self.key):
@@ -187,10 +221,9 @@ class MagicCodeProvider(CredentialAdapter):
 
             # Read the token after counting the attempt: a token removed in the
             # meantime is reported as expired rather than compared.
-            raw = ri.get(self.key)
+            data = self._read_record(ri.get(self.key))
             exhausted = verify_attempts > self.MAX_VERIFY_ATTEMPTS_TOTAL
-            if raw is not None and not exhausted:
-                data = json.loads(raw)
+            if data is not None and not exhausted:
                 if str(data["token"]) == str(self.code):
                     super().set_user_data(
                         {
@@ -204,9 +237,16 @@ class MagicCodeProvider(CredentialAdapter):
                             },
                         }
                     )
-                    # Delete the token and its counters from redis on success.
+                    # Delete the token and its counters from redis on success. The
+                    # day-long wrong-code count stays until its window ends.
                     ri.delete(self.key, attempts_key, ips_key, self._issued_key(self.key))
                     return
+                ri.eval(
+                    self._INCREMENT_COUNTER_SCRIPT,
+                    1,
+                    self._wrong_codes_key(self.key),
+                    self.WRONG_CODES_WINDOW_SECONDS,
+                )
                 if ip_attempts == self.MAX_VERIFY_ATTEMPTS:
                     self._raise_for_email("EMAIL_CODE_ATTEMPT_EXHAUSTED", email)
                 exhausted = verify_attempts == self.MAX_VERIFY_ATTEMPTS_TOTAL
@@ -217,7 +257,7 @@ class MagicCodeProvider(CredentialAdapter):
                 # the separate issued-code counter, which is left in place.
                 ri.delete(self.key, attempts_key, ips_key)
                 self._raise_for_email("EMAIL_CODE_ATTEMPT_EXHAUSTED", email)
-            if raw is not None:
+            if data is not None:
                 self._raise_for_email("INVALID_MAGIC_CODE", email)
 
         self._raise_for_email("EXPIRED_MAGIC_CODE", email)
