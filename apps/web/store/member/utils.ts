@@ -32,7 +32,11 @@ export const parseOrderKey = (orderKey?: TMemberOrderByOptions): { field: string
 };
 
 // Unified function to get sort key for any member type
-export const getMemberSortKey = (memberDetails: IUserLite, field: string, memberRole?: string): string | Date => {
+export const getMemberSortKey = (
+  memberDetails: IUserLite,
+  field: string,
+  memberRole?: string
+): string | Date | number => {
   switch (field) {
     case "display_name":
       return memberDetails.display_name?.toLowerCase() || "";
@@ -52,8 +56,12 @@ export const getMemberSortKey = (memberDetails: IUserLite, field: string, member
       // Return a very old date for invalid dates to sort them last
       return isNaN(date.getTime()) ? new Date(0) : date;
     }
-    case "role":
-      return (memberRole ?? "").toString().toLowerCase();
+    case "role": {
+      // Roles are numeric (EUserPermissions: Guest 5, Member 15, Admin 20), so
+      // they must compare numerically — as strings "15" < "20" < "5".
+      const role = memberRole ? Number(memberRole) : NaN;
+      return Number.isNaN(role) ? -1 : role;
+    }
     default:
       return "";
   }
@@ -135,6 +143,8 @@ export const sortMembers = <T>(
       const bTime = isNaN(bDate.getTime()) ? 0 : bDate.getTime();
 
       comparison = aTime - bTime;
+    } else if (field === "role") {
+      comparison = Number(aValue) - Number(bValue);
     } else {
       // For strings, use localeCompare for proper alphabetical sorting
       const aStr = String(aValue);
