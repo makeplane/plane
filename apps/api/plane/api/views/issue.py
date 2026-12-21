@@ -65,6 +65,7 @@ from plane.app.permissions import (
     ProjectEntityPermission,
     ProjectLitePermission,
     ProjectMemberPermission,
+    is_restricted_guest,
     visible_issue_q,
 )
 from plane.bgtasks.issue_activities_task import issue_activity
@@ -196,20 +197,6 @@ def is_project_or_workspace_admin(user_id, project_id, slug):
             workspace__slug=slug, member_id=user_id, role=ROLE.ADMIN.value, is_active=True
         ).exists()
     )
-
-
-def is_restricted_guest(user_id, project_id, slug):
-    """A "restricted guest" holds the GUEST role on a project that has not
-    enabled `guest_view_all_features`, and may only see work items they
-    created (mirrors `IssueViewSet.list`/`.retrieve` in app/views/issue)."""
-    return ProjectMember.objects.filter(
-        workspace__slug=slug,
-        project_id=project_id,
-        member_id=user_id,
-        is_active=True,
-        role=ROLE.GUEST.value,
-        project__guest_view_all_features=False,
-    ).exists()
 
 
 def guest_cannot_view_issue(user_id, issue, slug):
@@ -1271,7 +1258,8 @@ class IssueLinkListCreateAPIEndpoint(BaseAPIView):
         Add a new external link to a work item with URL, title, and metadata.
         Automatically tracks link creation activity.
         """
-        Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=issue_id)
+        # No new links in an archived project: the same 404 as the work item read
+        Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=issue_id, project__archived_at__isnull=True)
         serializer = IssueLinkCreateSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(project_id=project_id, issue_id=issue_id)
@@ -1399,7 +1387,10 @@ class IssueLinkDetailAPIEndpoint(BaseAPIView):
         Modify the URL, title, or metadata of an existing issue link.
         Tracks all changes in issue activity logs.
         """
-        issue_link = IssueLink.objects.get(workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk)
+        # Links in an archived project are not updated: the same 404 as the link read
+        issue_link = IssueLink.objects.get(
+            workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk, project__archived_at__isnull=True
+        )
         requested_data = json.dumps(request.data, cls=DjangoJSONEncoder)
         current_instance = json.dumps(IssueLinkSerializer(issue_link).data, cls=DjangoJSONEncoder)
         previous_url = issue_link.url
