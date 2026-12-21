@@ -212,7 +212,19 @@
     "copy_link": "Kopírovať odkaz na pracovnú položku",
     "delete": {
       "label": "Zmazať pracovnú položku",
-      "error": "Chyba pri mazaní pracovnej položky"
+      "error": "Chyba pri mazaní pracovnej položky",
+      "confirm": {
+        "work_item": {
+          "prefix": "Naozaj chcete zmazať pracovnú položku ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Naozaj chcete zmazať epik ",
+          "suffix": "?"
+        },
+        "removes_all": "Komentáre, prílohy a podriadené pracovné položky budú tiež natrvalo zmazané. Túto akciu nie je možné vrátiť späť.",
+        "removes_own": "Komentáre, prílohy a podriadené pracovné položky, ktoré ste vytvorili, budú tiež natrvalo zmazané. Podriadené pracovné položky vytvorené ostatnými zostanú zachované. Túto akciu nie je možné vrátiť späť."
+      }
     },
     "subscription": {
       "actions": {
