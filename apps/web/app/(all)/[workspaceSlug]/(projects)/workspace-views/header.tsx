@@ -131,7 +131,7 @@ export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
                   searchPlaceholder={t("common.search.label")}
                   emptyMessage={t("common.search.no_matches_found")}
                   suffix={
-                    workItemsCount && workItemsCount > 0 ? (
+                    (isDefaultView || viewDetails) && workItemsCount && workItemsCount > 0 ? (
                       <Tooltip label={`${workItemsCount} ${t("issue.label", { count: workItemsCount })}`} side="bottom">
                         <Badge variant="brand" size="xs" label={String(workItemsCount)} />
                       </Tooltip>
