@@ -9,16 +9,27 @@ import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PdfExportService as TPdfExportService } from "@/services/pdf-export/pdf-export.service";
 
-const mocks = vi.hoisted(() => ({ fetchPublicImage: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  fetchPublicImage: vi.fn(),
+  sharpInput: vi.fn(),
+  activeEncodes: 0,
+  maxActiveEncodes: 0,
+}));
 // Buffers starting with this marker "re-encode" to a 12 MiB result, so the 30 MiB budget can be tested cheaply.
 const FAKE_IMAGE = Buffer.from("FAKE-IMAGE");
 vi.mock("sharp", async (importOriginal) => {
   const actual = (await importOriginal()) as { default: (...args: unknown[]) => unknown };
   const wrapped = (input: unknown, ...rest: unknown[]) => {
+    mocks.sharpInput(input);
     if (Buffer.isBuffer(input) && input.subarray(0, FAKE_IMAGE.length).equals(FAKE_IMAGE)) {
       const chain: Record<string, unknown> = {};
       for (const name of ["rotate", "flatten", "resize", "jpeg"]) chain[name] = () => chain;
-      chain.toBuffer = async () => Buffer.alloc(12 * 1024 * 1024);
+      chain.toBuffer = async () => {
+        mocks.maxActiveEncodes = Math.max(mocks.maxActiveEncodes, ++mocks.activeEncodes);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        mocks.activeEncodes -= 1;
+        return Buffer.alloc(12 * 1024 * 1024);
+      };
       return chain;
     }
     return actual.default(input, ...rest);
@@ -36,10 +47,12 @@ const EXTERNAL = "https://images.example.com/a.png";
 const withService = <A>(use: (service: TPdfExportService) => Effect.Effect<A>) =>
   Effect.runPromise(Effect.provide(Effect.flatMap(PdfExportService, use), PdfExportService.Default));
 
-const png = () =>
-  sharp({ create: { width: 4, height: 4, channels: 3, background: "#0f0" } })
+const png = (width = 4, height = 4) =>
+  sharp({ create: { width, height, channels: 3, background: "#0f0" } })
     .png()
     .toBuffer();
+
+const inlinePng = (image: Buffer) => `data:image/png;base64,${image.toString("base64")}`;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -47,7 +60,7 @@ afterEach(() => {
 });
 
 describe("PdfExportService images", () => {
-  it("collects uploaded assets and external URLs, but not inline data", async () => {
+  it("collects uploaded assets, external URLs and inline PNG and JPEG data, but no other inline data", async () => {
     const sources = await withService((service) =>
       Effect.succeed(
         service.extractImageSources({
@@ -56,11 +69,88 @@ describe("PdfExportService images", () => {
             { type: "imageComponent", attrs: { src: ASSET_ID } },
             { type: "image", attrs: { src: EXTERNAL } },
             { type: "image", attrs: { src: "data:image/png;base64,AA==" } },
+            { type: "imageComponent", attrs: { src: "data:image/jpeg;base64,AA==" } },
+            { type: "image", attrs: { src: "data:image/svg+xml;base64,AA==" } },
           ],
         })
       )
     );
-    expect(sources).toEqual([ASSET_ID, EXTERNAL]);
+    expect(sources).toEqual([ASSET_ID, EXTERNAL, "data:image/png;base64,AA==", "data:image/jpeg;base64,AA=="]);
+  });
+
+  it("re-encodes inline images without looking them up as assets", async () => {
+    const inline = inlinePng(await png());
+    const pageService = { resolveImageAssetUrl: vi.fn() };
+
+    const resolved = await withService((service) =>
+      service.processImages(pageService as never, "ws", "project-1", [inline], "req-1")
+    );
+
+    expect(resolved[inline]).toMatch(/^data:image\/jpeg;base64,/);
+    expect(pageService.resolveImageAssetUrl).not.toHaveBeenCalled();
+  });
+
+  it("leaves out an inline image larger than 10 MB", async () => {
+    const image = await png();
+    const inline = inlinePng(image);
+    // a valid image followed by padding, so only the size limit can refuse it
+    const oversized = inlinePng(Buffer.concat([image, Buffer.alloc(11 * 1024 * 1024)]));
+
+    const resolved = await withService((service) =>
+      service.processImages({} as never, "ws", undefined, [inline, oversized], "req-1")
+    );
+
+    expect(Object.keys(resolved)).toEqual([inline]);
+  });
+
+  it("leaves out an image over 40 megapixels", async () => {
+    const atLimit = "https://images.example.com/at-limit.png";
+    const overLimit = "https://images.example.com/over-limit.png";
+    const images = new Map([
+      [atLimit, await png(8000, 5000)],
+      [overLimit, await png(8000, 5001)],
+    ]);
+    mocks.fetchPublicImage.mockImplementation(async (url: string) => images.get(url));
+
+    const resolved = await withService((service) =>
+      service.processImages({} as never, "ws", undefined, [atLimit, overLimit], "req-1")
+    );
+
+    expect(Object.keys(resolved)).toEqual([atLimit]);
+  });
+
+  it("retries a failed download, but not an image it cannot process", async () => {
+    const flaky = "https://images.example.com/flaky.png";
+    const broken = "https://images.example.com/broken.png";
+    const image = await png();
+    const notAnImage = Buffer.from("not an image");
+    const calls: string[] = [];
+    mocks.fetchPublicImage.mockImplementation(async (url: string) => {
+      calls.push(url);
+      if (url === broken) return notAnImage;
+      if (calls.filter((call) => call === flaky).length === 1) throw new Error("connection reset");
+      return image;
+    });
+
+    const resolved = await withService((service) =>
+      service.processImages({} as never, "ws", undefined, [flaky, broken], "req-1")
+    );
+
+    expect(Object.keys(resolved)).toEqual([flaky]);
+    expect(calls.toSorted()).toEqual([broken, flaky, flaky]);
+    expect(mocks.sharpInput.mock.calls.filter(([input]) => input === notAnImage)).toHaveLength(1);
+  });
+
+  it("re-encodes at most two images at a time across exports", async () => {
+    mocks.maxActiveEncodes = 0;
+    mocks.fetchPublicImage.mockResolvedValue(FAKE_IMAGE);
+    const urls = Array.from({ length: 4 }, (_, i) => `https://images.example.com/${i}.png`);
+    const runExport = () =>
+      withService((service) => service.processImages({} as never, "ws", undefined, urls, "req-1"));
+
+    await Promise.all([runExport(), runExport()]);
+
+    expect(mocks.maxActiveEncodes).toBe(2);
   });
 
   it("downloads external URLs only through the public-address guard", async () => {
