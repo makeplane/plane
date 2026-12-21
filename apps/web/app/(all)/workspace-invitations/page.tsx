@@ -13,6 +13,8 @@ import { validate as uuidValidate } from "uuid";
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { Button } from "@makeplane/propel/components/button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // constants
@@ -44,6 +46,7 @@ function WorkspaceInvitationPage() {
   const token = searchParams.get("token");
   // store hooks
   const { data: currentUser } = useUser();
+  const { t } = useTranslation();
 
   const { data: invitationDetail, error } = useSWR(
     invitation_id && slug && WORKSPACE_INVITATION(invitation_id.toString()),
@@ -51,6 +54,13 @@ function WorkspaceInvitationPage() {
       ? () => workspaceService.getWorkspaceInvitation(slug.toString(), invitation_id.toString())
       : null
   );
+
+  const showError = () =>
+    setToast({
+      type: "error",
+      title: t("error"),
+      message: t("something_went_wrong_please_try_again"),
+    });
 
   const handleAccept = () => {
     if (!invitationDetail || !slug || !invitation_id) return;
@@ -60,7 +70,10 @@ function WorkspaceInvitationPage() {
         token: token,
       })
       .then(() => router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/"))
-      .catch((err: unknown) => console.error(err));
+      .catch((err: unknown) => {
+        console.error(err);
+        showError();
+      });
   };
 
   const handleReject = () => {
@@ -71,7 +84,10 @@ function WorkspaceInvitationPage() {
         token: token,
       })
       .then(() => router.push("/"))
-      .catch((err: unknown) => console.error(err));
+      .catch((err: unknown) => {
+        console.error(err);
+        showError();
+      });
   };
 
   return (
