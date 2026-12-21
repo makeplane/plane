@@ -21,6 +21,7 @@ from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.exception_logger import log_exception
 from plane.utils.issue_blocking import blocked_from_group
 from plane.utils.state_rollup import propagate_for_changed_issues
+from plane.utils.workflow_settings import effective_setting
 
 logger = logging.getLogger("plane.worker")
 
@@ -96,12 +97,16 @@ def archive_old_issues():
 
 def close_old_issues():
     try:
-        # Get all the projects whose close_in is greater than 0
-        projects = Project.objects.filter(close_in__gt=0).select_related("default_state")
+        # Every project is read; the period is the project's own, else the workspace's (see below)
+        # every project is read: one at 0 takes the workspace period when the workspace sets one
+        projects = Project.objects.select_related("default_state", "workspace")
 
         for project in projects:
             project_id = project.id
-            close_in = project.close_in
+            # a project's own period wins; 0 means it takes the workspace's period
+            close_in = project.close_in or effective_setting(project.workspace, "auto_close")
+            if close_in <= 0:
+                continue
 
             # Get all the issues whose updated_at in less that the close_in month
             issues = Issue.issue_objects.filter(
