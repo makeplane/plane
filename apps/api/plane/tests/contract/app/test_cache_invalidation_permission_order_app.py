@@ -34,6 +34,7 @@ class TestCacheInvalidationPermissionOrder:
         [
             ("issue-labels", {"name": "Bug"}),
             ("states", {"name": "Review", "color": "#000000", "group": "started"}),
+            ("estimates", {"estimate": {"name": "Sizes"}, "estimate_points": [{"key": 1, "value": "S"}]}),
         ],
     )
     def test_denied_project_write_does_not_invalidate_cache(
