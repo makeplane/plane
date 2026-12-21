@@ -24,6 +24,7 @@ from plane.db.models import FileAsset, Issue, Workspace
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.app.permissions import allow_permission, issue_hidden_from_guest, ROLE
 from plane.settings.storage import S3Storage
+from plane.throttles.asset import AssetUserRateThrottle
 from plane.utils.path_validator import sanitize_filename
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from plane.utils.host import base_host
@@ -33,6 +34,7 @@ class IssueAttachmentEndpoint(BaseAPIView):
     serializer_class = IssueAttachmentSerializer
     model = FileAsset
     parser_classes = (MultiPartParser, FormParser)
+    throttle_classes = [AssetUserRateThrottle]
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def post(self, request, slug, project_id, issue_id):
@@ -48,11 +50,14 @@ class IssueAttachmentEndpoint(BaseAPIView):
         # The URL issue must belong to the URL workspace + project (404 otherwise).
         Issue.objects.get(pk=issue_id, workspace=workspace, project_id=project_id)
         if serializer.is_valid():
+            # size/is_uploaded are server-derived: the file is stored by this save, so it is complete.
             serializer.save(
                 project_id=project_id,
                 issue_id=issue_id,
                 workspace_id=workspace.id,
                 entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
+                size=serializer.validated_data["asset"].size,
+                is_uploaded=True,
             )
             issue_activity.delay(
                 type="attachment.activity.created",
@@ -116,6 +121,7 @@ class IssueAttachmentEndpoint(BaseAPIView):
 class IssueAttachmentV2Endpoint(BaseAPIView):
     serializer_class = IssueAttachmentSerializer
     model = FileAsset
+    throttle_classes = [AssetUserRateThrottle]
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def post(self, request, slug, project_id, issue_id):
@@ -275,5 +281,6 @@ class IssueAttachmentV2Endpoint(BaseAPIView):
         # Get the storage metadata
         if not issue_attachment.storage_metadata:
             get_asset_object_metadata.delay(str(issue_attachment.id))
-        issue_attachment.save()
+        # Only these fields, so a row the cleanup removed meanwhile is not brought back without its object
+        issue_attachment.save(update_fields=["is_uploaded", "updated_by", "updated_at"])
         return Response(status=status.HTTP_204_NO_CONTENT)
