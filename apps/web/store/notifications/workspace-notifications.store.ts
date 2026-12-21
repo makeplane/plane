@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { orderBy, isEmpty, update, set } from "lodash-es";
+import { orderBy, isEmpty, isEqual, update, set } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 // plane imports
@@ -411,10 +411,15 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
       // reload it instead, rows from the new filter may have been marked too
       const { type, snoozed, archived } = this.generateNotificationQueryParams(ENotificationQueryParamType.INIT);
       if (type !== params.type || snoozed !== params.snoozed || archived !== params.archived) {
+        const reloadParams = this.generateNotificationQueryParams(ENotificationQueryParamType.CURRENT);
         const response = await workspaceNotificationService
-          .fetchNotifications(workspaceSlug, this.generateNotificationQueryParams(ENotificationQueryParamType.CURRENT))
+          .fetchNotifications(workspaceSlug, reloadParams)
           .catch(() => undefined);
-        if (response?.results && this.store.router.workspaceSlug === workspaceSlug) {
+        // skip the rows if the workspace or filters changed again during the reload
+        const isStale =
+          this.store.router.workspaceSlug !== workspaceSlug ||
+          !isEqual(reloadParams, this.generateNotificationQueryParams(ENotificationQueryParamType.CURRENT));
+        if (response?.results && !isStale) {
           runInAction(() => this.mutateNotifications(response.results ?? []));
         }
         return;
