@@ -91,9 +91,10 @@ export class Server {
   }
 
   public listen() {
+    const host = process.env.HOST || "127.0.0.1";
     this.httpServer = this.app
-      .listen(this.app.get("port"), () => {
-        logger.info(`SERVER: Express server has started at port ${this.app.get("port")}`);
+      .listen(this.app.get("port"), host, () => {
+        logger.info(`SERVER: Express server has started at ${host}:${this.app.get("port")}`);
       })
       .on("error", (err) => {
         logger.error("SERVER: Failed to start server:", err);
