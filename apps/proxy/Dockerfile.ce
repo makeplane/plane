@@ -1,4 +1,8 @@
-FROM caddy:2.11.7-builder-alpine AS caddy-builder
+FROM caddy:2.11.9-builder-alpine AS caddy-builder
+
+# The 2.11.9 builder brings Go 1.27.5 (stdlib CVE-2026-97044 and others); Caddy
+# itself stays at v2.11.7, so only the toolchain changes.
+ENV CADDY_VERSION=v2.11.7
 
 # grpc and otel move together: grpc >= v1.83.0 requires otel v1.44.0, and xcaddy
 # resolves these --with pins in one `go get`, so a stale otel pin makes go walk
@@ -17,12 +21,13 @@ RUN XCADDY_SKIP_CLEANUP=1 xcaddy build \
 
 # Caddy's own go.mod pins x/crypto, x/net and x/text at versions with open CVEs;
 # xcaddy preserved its build dir above, so upgrade them there and rebuild.
-# x/net v0.62.0 requires x/crypto v0.58.0 and x/text v0.43.0, hence those floors.
+# x/net v0.64.0 (CVE-2026-97044, CVE-2026-97047) requires x/crypto v0.60.0 and
+# x/text v0.44.0, hence those floors.
 # klauspost/compress v1.20.2 fixes CVE-2026-116591 (zstd DoS).
 RUN cd "$(find /tmp -maxdepth 1 -name 'buildenv_*' -type d | head -1)" && \
-    go get golang.org/x/crypto@v0.58.0 && \
-    go get golang.org/x/net@v0.62.0 && \
-    go get golang.org/x/text@v0.43.0 && \
+    go get golang.org/x/crypto@v0.60.0 && \
+    go get golang.org/x/net@v0.64.0 && \
+    go get golang.org/x/text@v0.44.0 && \
     go get github.com/klauspost/compress@v1.20.2 && \
     go mod tidy && \
     go build -o /usr/bin/caddy -ldflags "-w -s" -trimpath -tags nobadger,nomysql,nopgx .
@@ -37,6 +42,8 @@ RUN go version -m /usr/bin/caddy | grep -qE 'google\.golang\.org/grpc[[:space:]]
 # `go get` sets an exact version, so a newer builder could be downgraded silently.
 RUN go version -m /usr/bin/caddy | grep -qE 'github\.com/klauspost/compress[[:space:]]v1\.20\.2[[:space:]]' \
     || { echo "caddy was not built against compress v1.20.2 -- check the go get pins" >&2; exit 1; }
+RUN go version -m /usr/bin/caddy | grep -qE 'golang\.org/x/net[[:space:]]v0\.64\.0[[:space:]]' \
+    || { echo "caddy was not built against x/net v0.64.0 -- check the go get pins" >&2; exit 1; }
 
 FROM caddy:2.11.4-alpine
 
