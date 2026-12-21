@@ -1,17 +1,9 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
-// plane package imports
 import type { ICycle, IModule, IProject } from "@plane/types";
 import { Spinner } from "@plane/blocks/spinner";
 // hooks
 import { useAnalytics } from "@/hooks/store/use-analytics";
-// plane web components
 import TotalInsights from "../../total-insights";
 import CreatedVsResolved from "../created-vs-resolved";
 import CustomizedInsights from "../customized-insights";

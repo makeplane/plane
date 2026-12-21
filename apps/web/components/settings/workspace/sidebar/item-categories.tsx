@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import { usePathname } from "next/navigation";
 import { useParams } from "react-router";
-// plane imports
 import { List } from "@makeplane/propel/components/list";
 import {
   EUserPermissionsLevel,
@@ -30,7 +23,8 @@ export const WorkspaceSettingsSidebarItemCategories = observer(function Workspac
   const { workspaceSlug } = useParams();
   const pathname = usePathname();
   // store hooks
-  const { allowPermissions } = useUserPermissions();
+  const { allowPermissions, workspaceInfoBySlug } = useUserPermissions();
+  const isItAdmin = Boolean(workspaceInfoBySlug(workspaceSlug?.toString() ?? "")?.is_it_admin);
   // translation
   const { t } = useTranslation();
 
@@ -38,9 +32,11 @@ export const WorkspaceSettingsSidebarItemCategories = observer(function Workspac
     <div className="mt-1.5 flex flex-col divide-y divide-subtle px-3 pb-2">
       {WORKSPACE_SETTINGS_CATEGORIES.map((category) => {
         const categoryItems = GROUPED_WORKSPACE_SETTINGS[category];
-        const accessibleItems = categoryItems.filter((item) =>
-          allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, workspaceSlug)
-        );
+        const accessibleItems = isItAdmin
+          ? categoryItems
+          : categoryItems.filter((item) =>
+              allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, workspaceSlug)
+            );
 
         if (accessibleItems.length === 0) return null;
 

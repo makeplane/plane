@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { Icon as PropelIcon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { ToastProvider } from "@makeplane/propel/components/toast";
@@ -22,7 +16,6 @@ export type PlaneToastProviderProps = {
  * renders the portal, viewport and toast list itself — nothing else needs mounting here.
  */
 export function PlaneToastProvider({ children }: PlaneToastProviderProps) {
-  // plane hooks
   const { t } = useTranslation();
 
   return (

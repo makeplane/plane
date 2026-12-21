@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { ArchiveOutline, GlobeOutline, LockOutline } from "@makeplane/propel/icons";
 import { EPageAccess } from "@plane/constants";
 import type { TPage } from "@plane/types";

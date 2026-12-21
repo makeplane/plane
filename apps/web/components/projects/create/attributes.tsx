@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { Controller, useFormContext } from "react-hook-form";
-// plane imports
 import { Select } from "@plane/blocks/select";
 import type { TNetworkChoice } from "@plane/constants";
 import { NETWORK_CHOICES, ETabIndices } from "@plane/constants";

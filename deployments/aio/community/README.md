@@ -1,14 +1,14 @@
-# Plane Community All-In-One (AIO) Docker Image
+# Taskika Community All-In-One (AIO) Docker Image
 
-The Plane Community All-In-One Docker image packages all Plane services into a single container for easy deployment and testing. This image includes web interface, API server, background workers, live server, and more.
+The Taskika Community All-In-One Docker image packages all Taskika services into a single container for easy deployment and testing. This image includes web interface, API server, background workers, live server, and more.
 
 ## What's Included
 
 The AIO image contains the following services:
 
 - **Proxy** (Port 80, 443): Caddy reverse proxy, the only exposed entry point
-- **Web App**: Main Plane web interface, static files served by the proxy at `/`
-- **Admin**: Instance admin (God mode), static files served by the proxy at `/god-mode`
+- **Web App**: Main Taskika web interface, static files served by the proxy at `/`
+- **Admin**: Instance admin (God mode), static files served by the proxy at `/sultan`
 - **Space** (internal port 3002): Public project spaces at `/spaces`
 - **API Server** (internal port 3004): Backend API at `/api` and `/auth`
 - **Live Server** (internal port 3005): Real-time collaboration at `/live`
@@ -147,7 +147,7 @@ IMAGE_NAME=myplane-aio ./build.sh --release=v1.5.0
 
 Available build options:
 
-- `--release`: Plane version to build (required)
+- `--release`: Taskika version to build (required)
 - `--image-name`: Custom image name (default: `makeplane/plane-aio-community`, or the `IMAGE_NAME` env var)
 
 ## Troubleshooting

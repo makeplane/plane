@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """The legacy ``file-assets/<workspace_id>/<asset_key>/`` route only serves GET/DELETE.
 
 ``FileAssetEndpoint.post`` takes ``slug``, so a POST on this route used to raise

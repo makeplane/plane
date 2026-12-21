@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """A v1 cycle's owner must be an active member of its project.
 
 Before the fix, ``owned_by`` took any user id, and ``?expand=owned_by`` then returned that user's

@@ -1,18 +1,9 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect, useState } from "react";
 import { useTranslation } from "@plane/i18n";
 import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
 import { getAssetIdFromUrl, checkURLValidity } from "@plane/utils";
-// plane ui
 // helpers
-// plane web components
 import { CreateProjectForm } from "@/components/projects/create/root";
-// plane web types
 import type { TProject } from "@plane/types";
 // services
 import { FileService } from "@/services/file.service";

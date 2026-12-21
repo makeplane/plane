@@ -5,7 +5,7 @@
       "not_right_now": "Nie teraz",
       "create_project": {
         "title": "Utwórz projekt",
-        "description": "Większość rzeczy zaczyna się od projektu w Plane.",
+        "description": "Większość rzeczy zaczyna się od projektu w Taskika.",
         "cta": "Zacznij"
       },
       "invite_team": {
@@ -19,7 +19,7 @@
         "cta": "Skonfiguruj tę przestrzeń"
       },
       "personalize_account": {
-        "title": "Spersonalizuj Plane.",
+        "title": "Spersonalizuj Taskika.",
         "description": "Wybierz zdjęcie, kolory i inne.",
         "cta": "Dostosuj teraz"
       },
@@ -53,7 +53,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Co nowego w Plane"
+      "title": "Co nowego w Taskika"
     },
     "quick_tutorial": {
       "title": "Szybki samouczek"
@@ -72,6 +72,10 @@
       "trial_ends_in_days": "Okres próbny kończy się za {days, plural, one {# dzień} few {# dni} other {# dni}}",
       "start_subscription": "Rozpocznij subskrypcję",
       "explore_business_features": "Poznaj funkcje Business"
-    }
+    },
+    "support_contact": "Help & Contact",
+    "help_number": "Help number: +255778769590",
+    "developer_email": "Developer email: coderxsultan@gmail.com",
+    "developer_portfolio": "Developer portfolio: https://mohamadkamardin.space"
   }
 }

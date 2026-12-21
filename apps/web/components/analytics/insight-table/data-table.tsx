@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import * as React from "react";
 import type {
   ColumnDef,
@@ -25,7 +19,6 @@ import {
 import { useTranslation } from "@plane/i18n";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { SearchOutline } from "@makeplane/propel/icons";
-// plane package imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { Table, TableBody, TableHeader, TableRow } from "@makeplane/propel/components/table";

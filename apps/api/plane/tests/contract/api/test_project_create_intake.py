@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Intake on projects created through the public API.
 
 POST /api/v1/workspaces/<slug>/projects/ with "intake_view": true

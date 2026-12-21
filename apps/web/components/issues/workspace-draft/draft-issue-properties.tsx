@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { ReactNode } from "react";
 import { Fragment, useCallback, useMemo } from "react";
 import { observer } from "mobx-react";
@@ -18,7 +12,6 @@ import {
   ModuleOutline,
   StartDateOutline,
 } from "@makeplane/propel/icons";
-// plane imports
 import { LabelPropertyIcon, PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
 import { DateSelect } from "@plane/blocks/property-select";
 import type { WorkItemPropertyEntry } from "@plane/blocks/work-item-properties";

@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
-// plane imports
 import { setToast } from "@plane/blocks/toast";
 // components
 import { DataTable } from "@/components/common/data-table";
@@ -13,7 +6,6 @@ import { DataTable } from "@/components/common/data-table";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
-// plane web imports
 import { useProjectColumns } from "@/components/projects/settings/useProjectColumns";
 import type { RowData } from "@/components/projects/settings/useProjectColumns";
 // store

@@ -1,10 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
-// plane imports
 import { CyclesOutline, ModuleOutline, PagesOutline, ViewsOutline, WorkItemsOutline } from "@makeplane/propel/icons";
 import type { ISvgIcons } from "@plane/blocks/icons";
 // types
@@ -53,7 +46,8 @@ export function TourSidebar({ step, setStep }: Props) {
       <h3 className="text-h6-medium">
         Let{"'"}s get started!
         <br />
-        Get more out of Plane.
+        {/* i18n-ignore: rebranded product name */}
+        Get more out of Taskika.
       </h3>
       <div className="mt-8 space-y-5">
         {sidebarOptions.map((option) => (

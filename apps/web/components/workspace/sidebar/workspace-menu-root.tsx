@@ -1,15 +1,8 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState, useEffect } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 // icons
 import { ChevronDownOutline, LogOutOutline, MailsOutline, PlusCircleOutline } from "@makeplane/propel/icons";
-// plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
 import { ScrollArea } from "@makeplane/propel/components/scroll-area";
@@ -24,7 +17,7 @@ import { AppSidebarItem } from "@/components/sidebar/sidebar-item";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useWorkspace } from "@/hooks/store/use-workspace";
-import { useUser, useUserProfile } from "@/hooks/store/user";
+import { useUser, useUserProfile, useUserPermissions } from "@/hooks/store/user";
 import { useInstance } from "@/hooks/store/use-instance";
 // components
 import SidebarDropdownItem from "./dropdown-item";
@@ -41,8 +34,11 @@ export const WorkspaceMenuRoot = observer(function WorkspaceMenuRoot(props: Work
   const { signOut } = useUser();
   const { updateUserProfile } = useUserProfile();
   const { currentWorkspace: activeWorkspace, workspaces } = useWorkspace();
+  const { workspaceInfoBySlug } = useUserPermissions();
   // derived values
   const isWorkspaceCreationDisabled = config?.is_workspace_creation_disabled ?? false;
+  const isItAdmin = Boolean(activeWorkspace && workspaceInfoBySlug(activeWorkspace.slug)?.is_it_admin);
+  const canCreateWorkspace = !isWorkspaceCreationDisabled && (!activeWorkspace || isItAdmin);
   // translation
   const { t } = useTranslation();
   // local state
@@ -172,7 +168,7 @@ export const WorkspaceMenuRoot = observer(function WorkspaceMenuRoot(props: Work
           )}
           <div className="shrink-0">
             <MenuSeparator />
-            {!isWorkspaceCreationDisabled && (
+            {canCreateWorkspace && (
               <MenuItem
                 icon={<Icon icon={PlusCircleOutline} />}
                 label={t("create_workspace")}

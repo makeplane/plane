@@ -1,19 +1,10 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import { usePathname } from "next/navigation";
 import { Outlet } from "react-router";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
-import { getWorkspaceActivePath, pathnameToAccessKey } from "@/components/settings/helper";
+import { getWorkspaceActivePath } from "@/components/settings/helper";
 import { SettingsMobileNav } from "@/components/settings/mobile/nav";
-// plane imports
-import { WORKSPACE_SETTINGS_ACCESS } from "@plane/constants";
-import type { EUserWorkspaceRoles } from "@plane/types";
 // components
 import { WorkspaceSettingsSidebarRoot } from "@/components/settings/workspace/sidebar";
 // hooks
@@ -25,17 +16,11 @@ const WorkspaceSettingLayout = observer(function WorkspaceSettingLayout({ params
   // router
   const { workspaceSlug } = params;
   // store hooks
-  const { workspaceUserInfo, getWorkspaceRoleByWorkspaceSlug } = useUserPermissions();
+  const { workspaceUserInfo, workspaceInfoBySlug } = useUserPermissions();
   // next hooks
   const pathname = usePathname();
-  // derived values
-  const { accessKey } = pathnameToAccessKey(pathname);
-  const userWorkspaceRole = getWorkspaceRoleByWorkspaceSlug(workspaceSlug);
-
-  let isAuthorized: boolean | string = false;
-  if (pathname && workspaceSlug && userWorkspaceRole) {
-    isAuthorized = WORKSPACE_SETTINGS_ACCESS[accessKey]?.includes(userWorkspaceRole as EUserWorkspaceRoles);
-  }
+  // Workspace settings are restricted to IT administrators (and the workspace owner).
+  const isAuthorized = Boolean(workspaceInfoBySlug(workspaceSlug?.toString() ?? "")?.is_it_admin);
 
   return (
     <>

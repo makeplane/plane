@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """The workspace user-profile endpoint gives workspace guests no email address of
 another member, matching the workspace member list. The rest of the profile is
 unchanged."""

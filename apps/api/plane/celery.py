@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 import os
 import logging
@@ -56,6 +52,10 @@ app.conf.beat_schedule = {
     "push-instance-metrics": {
         "task": "plane.license.bgtasks.telemetry_metrics.push_instance_metrics",
         "schedule": schedule(run_every=timedelta(minutes=METRICS_PUSH_INTERVAL_MINUTES)),
+    },
+    "generate-recurring-todos-every-15-minutes": {
+        "task": "plane.recurring.tasks.generate_recurring_todos",
+        "schedule": crontab(minute="*/15"),
     },
     # Occurs once every day
     "check-every-day-to-delete-hard-delete": {

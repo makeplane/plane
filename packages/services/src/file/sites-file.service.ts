@@ -1,10 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
-// plane imports
 import { API_BASE_URL } from "@plane/constants";
 // local services
 import type { TFileEntityInfo, TFileSignedURLResponse } from "@plane/types";
@@ -14,10 +7,8 @@ import { FileService } from "./file.service";
 import { generateFileUploadPayload, getAssetIdFromUrl, getFileMetaDataForUpload } from "./helper";
 
 /**
- * Service class for managing file operations within plane sites application.
  * Extends FileService to manage file-related operations.
  * @extends {FileService}
- * @remarks This service is only available for plane sites
  */
 export class SitesFileService extends FileService {
   private cancelSource: any;

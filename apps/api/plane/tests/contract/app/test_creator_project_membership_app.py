@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """The ``allow_permission(creator=True)`` shortcut on project routes applies only
 while the creator is still an active member of the URL project."""
 

@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 from datetime import timedelta
 from itertools import groupby
@@ -246,7 +242,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
                 if item["date"] is not None and item["date"] <= date
             )
             cumulative_pending_issues -= total_completed
-            if date > timezone.now().date():
+            if date > timezone.localdate():
                 chart_data[str(date)] = None
             else:
                 chart_data[str(date)] = cumulative_pending_issues
@@ -260,7 +256,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
                 if item["date"] is not None and item["date"] <= date
             )
             cumulative_pending_issues -= total_completed
-            if date > timezone.now().date():
+            if date > timezone.localdate():
                 chart_data[str(date)] = None
             else:
                 chart_data[str(date)] = cumulative_pending_issues

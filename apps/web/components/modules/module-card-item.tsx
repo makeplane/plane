@@ -1,16 +1,9 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { SyntheticEvent } from "react";
 import React, { useRef } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams, usePathname, useSearchParams } from "next/navigation";
 import { CalendarOutline, InfoOutline, LeadOutline, WorkItemsOutline } from "@makeplane/propel/icons";
-// plane package imports
 import {
   MODULE_STATUS,
   EUserPermissions,

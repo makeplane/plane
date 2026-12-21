@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests for who may update an intake work item through the external API.
 
 ``IntakeIssueDetailAPIEndpoint.patch`` follows the web app's rule: the work

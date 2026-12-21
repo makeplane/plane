@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """created_by/updated_by are read-only on the project, cycle and view write serializers.
 
 BaseModel.save() sets these audit fields from the current request user, so a

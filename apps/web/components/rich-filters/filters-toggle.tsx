@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
-// plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { FilterOutline, SelectedFilterOutline } from "@makeplane/propel/icons";
@@ -24,7 +17,6 @@ export const FiltersToggle = observer(function FiltersToggle<P extends TFilterPr
   props: TFiltersToggleProps<P, E>
 ) {
   const { filter } = props;
-  // plane hooks
   const { t } = useTranslation();
   // derived values
   const hasAnyConditions = (filter?.allConditionsForDisplay.length ?? 0) > 0;

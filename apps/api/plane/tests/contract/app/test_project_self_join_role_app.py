@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 Self-joining a public project (``UserProjectInvitationsViewset.create``) grants
 the joiner's workspace role. A previously deactivated membership row is

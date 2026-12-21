@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """POST /api/v1/.../cycles/<cycle_id>/cycle-issues/ only moves work items of the URL project.
 
 A body work item from another project keeps its existing cycle; a work item of the URL

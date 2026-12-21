@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 import { UsageOutline } from "@makeplane/propel/icons";
-// plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { Switch } from "@makeplane/propel/components/switch";
@@ -110,9 +103,11 @@ export const GeneralConfigurationForm = observer(function GeneralConfigurationFo
               </div>
             </div>
             <div className="grow">
-              <div className="text-body-sm-medium leading-5 text-primary">Let Plane collect anonymous usage data</div>
+              {/* i18n-ignore: rebranded product name */}
+              <div className="text-body-sm-medium leading-5 text-primary">Let Taskika collect anonymous usage data</div>
               <div className="text-body-xs-regular leading-5 text-tertiary">
-                No PII is collected.This anonymized data is used to understand how you use Plane and build new features
+                {/* i18n-ignore: rebranded product name */}
+                No PII is collected.This anonymized data is used to understand how you use Taskika and build new features
                 in line with{" "}
                 <a
                   href="https://developers.plane.so/self-hosting/telemetry"
@@ -131,7 +126,7 @@ export const GeneralConfigurationForm = observer(function GeneralConfigurationFo
               name="is_telemetry_enabled"
               render={({ field: { value, onChange } }) => (
                 <Switch
-                  aria-label="Let Plane collect anonymous usage data"
+                  aria-label={"Let Taskika collect anonymous usage data" /* i18n-ignore: rebranded product name */}
                   checked={value ?? false}
                   onCheckedChange={onChange}
                   size="sm"

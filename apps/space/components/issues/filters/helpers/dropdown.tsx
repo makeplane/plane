@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type React from "react";
-// plane imports
 import { toSideAndAlign } from "@plane/blocks/common";
 import type { TPopoverMenuPlacement } from "@plane/blocks/common";
 import { Button } from "@makeplane/propel/components/button";

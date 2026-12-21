@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { createServer, get } from "node:http";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";

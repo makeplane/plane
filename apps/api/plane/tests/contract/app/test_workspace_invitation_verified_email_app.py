@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 Invitations addressed to an account's email can be listed and accepted without
 the emailed invite token only once that email is verified. The emailed token

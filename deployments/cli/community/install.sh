@@ -88,7 +88,7 @@ function initialize(){
     wait "$pid"
 
     if [ $? -eq 0 ]; then
-        echo "Plane supports ${CPU_ARCH}" >&2
+        echo "Taskika supports ${CPU_ARCH}" >&2
         echo "available"
         return 0
     else
@@ -165,7 +165,6 @@ function syncEnvFile(){
     if [ -f "$PLANE_INSTALL_DIR/plane.env.bak" ]; then
         updateCustomVariables
         
-        # READ keys of plane.env and update the values from plane.env.bak
         while IFS= read -r line
         do
             # ignore is the line is empty or starts with #
@@ -197,7 +196,6 @@ function generateSecretKeys(){
 }
 
 function generateStorageCredentials(){
-    # Only the bundled MinIO takes its root login from plane.env; external S3 settings stay untouched.
     local use_minio=$(getEnvValue "USE_MINIO" "$DOCKER_ENV_PATH")
     local endpoint=$(getEnvValue "AWS_S3_ENDPOINT_URL" "$DOCKER_ENV_PATH")
     if [ "${use_minio:-1}" != "1" ] || [ "${endpoint:-http://plane-minio:9000}" != "http://plane-minio:9000" ]; then
@@ -232,7 +230,6 @@ function buildYourOwnImage(){
     export PULL_POLICY="never"
     CUSTOM_BUILD="true"
 
-    # checkout the code to ~/tmp/plane folder and build the images
     local PLANE_TEMP_CODE_DIR=~/tmp/plane
     rm -rf $PLANE_TEMP_CODE_DIR
     mkdir -p $PLANE_TEMP_CODE_DIR
@@ -255,7 +252,7 @@ function buildYourOwnImage(){
 }
 
 function install() {
-    echo "Begin Installing Plane"
+    echo "Begin Installing Taskika"
     echo ""
 
     if [ "$APP_RELEASE" == "stable" ]; then
@@ -377,7 +374,7 @@ function download() {
     fi
     
     echo ""
-    echo "Most recent version of Plane is now available for you to use"
+    echo "Most recent version of Taskika is now available for you to use"
     echo ""
     echo "In case of 'Upgrade', please check the 'plane.env 'file for any new variables and update them accordingly"
     echo ""
@@ -404,7 +401,7 @@ function startServices() {
     if [ -n "$migrator_container_id" ]; then
         local migrator_exit_code=$(docker inspect --format='{{.State.ExitCode}}' $migrator_container_id)
         if [ $migrator_exit_code -ne 0 ]; then
-            echo "Plane Server failed to start ❌"
+            echo "Taskika Server failed to start ❌"
             # stopServices
             echo
             echo "Please check the logs for the 'migrator' service and resolve the issue(s)."
@@ -458,7 +455,7 @@ function startServices() {
         echo "   ⚠️  API Service did not respond to health-check – please verify manually."
     fi
     source "${DOCKER_ENV_PATH}"
-    echo "   Plane Server started successfully ✅"
+    echo "   Taskika Server started successfully ✅"
     echo ""
     echo "   You can access the application at $WEB_URL"
     echo ""
@@ -498,7 +495,7 @@ function upgrade() {
 
     export APP_RELEASE=$latest_release
 
-    echo "Upgrading Plane to the latest release..."
+    echo "Upgrading Taskika to the latest release..."
     echo ""
 
     echo "***** STOPPING SERVICES ****"

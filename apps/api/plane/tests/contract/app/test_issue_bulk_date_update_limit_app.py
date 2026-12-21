@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """The bulk date update endpoint caps the batch size and handles a repeated work item once."""
 
 from unittest import mock

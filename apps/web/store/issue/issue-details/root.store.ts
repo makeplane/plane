@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { action, computed, makeObservable, observable } from "mobx";
 // types
 import type {
@@ -17,7 +11,6 @@ import type {
   TIssueServiceType,
   TWorkItemWidgets,
 } from "@plane/types";
-// plane web store
 import { IssueActivityStore } from "./activity.store";
 import type { IIssueActivityStore, IIssueActivityStoreActions, TActivityLoader } from "./activity.store";
 import type { IIssueRootStore } from "../root.store";

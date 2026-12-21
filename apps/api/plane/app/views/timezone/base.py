@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 import pytz
 from datetime import datetime
@@ -112,6 +108,7 @@ class TimezoneEndpoint(APIView):
             ("Moscow Time", "Europe/Moscow"),  # UTC+03:00
             ("Baghdad", "Asia/Baghdad"),  # UTC+03:00
             ("Nairobi", "Africa/Nairobi"),  # UTC+03:00
+            ("Dar es Salaam, East Africa Time", "Africa/Dar_es_Salaam"),  # UTC+03:00
             ("Kuwait, Riyadh", "Asia/Riyadh"),  # UTC+03:00
             ("Tehran", "Asia/Tehran"),  # UTC+03:30 (DST: UTC+04:30)
             ("Abu Dhabi", "Asia/Dubai"),  # UTC+04:00

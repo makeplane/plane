@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
 import { Tabs, TabsList, Tab, TabsPanel } from "@makeplane/propel/components/tabs";
@@ -35,7 +29,6 @@ const DEFAULT_TAB = "stat-assignees";
 
 export const ModuleProgressStats = observer(function ModuleProgressStats(props: TModuleProgressStats) {
   const { distribution, handleFiltersUpdate, isEditable = false, moduleId, plotType, selectedFilters } = props;
-  // plane imports
   const { t } = useTranslation();
   // hooks
   const { storedValue: currentTab, setValue: setModuleTab } = useLocalStorage(

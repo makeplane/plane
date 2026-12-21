@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """A restricted guest cannot edit or delete their comment on an issue hidden from them."""
 
 from uuid import uuid4

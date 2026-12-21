@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests for project scope on workspace drafts (INFRA-1125, INFRA-1136).
 
 Creating, updating or converting a draft requires the caller to be an active

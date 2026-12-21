@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Workspace estimates and the entity search's project results follow the project
 list's visibility: guests only get projects they are an active member of,
 members also get public projects."""

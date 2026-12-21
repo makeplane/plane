@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useTheme as useNextTheme } from "next-themes";
@@ -29,7 +23,8 @@ export const NewUserPopup = observer(function NewUserPopup() {
         <div className="grow">
           <div className="text-body-sm-semibold">Create workspace</div>
           <div className="py-2 text-body-xs-medium text-tertiary">
-            Instance setup done! Welcome to Plane instance portal. Start your journey with by creating your first
+            {/* i18n-ignore: rebranded product name */}
+            Instance setup done! Welcome to Taskika instance portal. Start your journey with by creating your first
             workspace.
           </div>
           <div className="flex items-center gap-4 pt-2">
@@ -49,7 +44,7 @@ export const NewUserPopup = observer(function NewUserPopup() {
             src={resolveGeneralTheme(resolvedTheme) === "dark" ? TakeoffIconDark : TakeoffIconLight}
             height={80}
             width={80}
-            alt="Plane icon"
+            alt={"Taskika icon" /* i18n-ignore: rebranded product name */}
           />
         </div>
       </div>

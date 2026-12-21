@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect, useState, useRef } from "react";
 import { Combobox, ComboboxItem, ComboboxList } from "@makeplane/propel/components/combobox";
 import { Dialog, DialogContent, DialogTitle } from "@makeplane/propel/components/dialog";

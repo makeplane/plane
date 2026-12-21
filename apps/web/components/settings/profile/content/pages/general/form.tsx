@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
-// plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { useTranslation } from "@plane/i18n";
@@ -78,7 +71,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       email: user.email || "",
       role: profile.role || "Product / Project Manager",
       language: profile.language || "en",
-      user_timezone: user.user_timezone || "Asia/Kolkata",
+      user_timezone: user.user_timezone || "Africa/Dar_es_Salaam",
     },
   });
   // derived values

@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 import logging
 from urllib.parse import urlparse
@@ -41,7 +37,7 @@ class WebhookSerializer(DynamicBaseSerializer):
         # Hosts explicitly trusted via WEBHOOK_ALLOWED_HOSTS bypass the
         # disallowed-domain check — they're already trusted for SSRF, so
         # the loop-back guard would only get in the way of legitimate
-        # sibling services that share a parent domain with Plane.
+        # sibling services that share a parent domain with Taskika.
         if hostname in settings.WEBHOOK_ALLOWED_HOSTS:
             return
 

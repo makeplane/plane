@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """created_by and created_at on external-API work items, comments and links come from the request.
 
 created_by is the authenticated caller and created_at the request time; values in

@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Bound the date ranges of cycles and modules.
 
 Charts build one entry per day between the start and end dates, so an unbounded range lets one

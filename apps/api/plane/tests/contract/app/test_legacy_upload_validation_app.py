@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """The legacy multipart upload routes store a file under the content type the client
 declares, so they apply the checks the presigned (v2) routes do: the declared type
 must be in ``ATTACHMENT_MIME_TYPES`` and the file within ``FILE_SIZE_LIMIT``."""

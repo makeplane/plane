@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React from "react";
 import { observer } from "mobx-react";
 import { StartDateOutline } from "@makeplane/propel/icons";
@@ -24,7 +18,6 @@ type Props = {
 
 export const SpreadsheetStartDateColumn = observer(function SpreadsheetStartDateColumn(props: Props) {
   const { issue, onChange, disabled, onClose } = props;
-  // plane hooks
   const { t } = useTranslation();
   // store hooks
   const { data: userProfile } = useUserProfile();

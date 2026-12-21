@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Deleting a work item only takes down the sub-work items its deleter may delete.
 
 Members can set the parent of any work item and may delete the ones they created, and deleting an

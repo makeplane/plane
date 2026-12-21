@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 A page's system fields (``is_locked``, ``archived_at`` and the audit fields) are
 read-only on the page serializer. Lock state and archival only change through

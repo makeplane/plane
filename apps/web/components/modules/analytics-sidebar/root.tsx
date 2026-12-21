@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -20,12 +14,10 @@ import {
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { MODULE_STATUS, EUserPermissions, EUserPermissionsLevel, EEstimateSystem } from "@plane/constants";
-// plane types
 import { useTranslation } from "@plane/i18n";
 import { ModuleStatusIcon } from "@plane/blocks/icons";
 import { setToast } from "@plane/blocks/toast";
 import type { ILinkDetails, IModule, ModuleLink } from "@plane/types";
-// plane ui
 import { DateRangeSelect } from "@plane/blocks/property-select";
 import { Loader } from "@plane/blocks/skeleton";
 // components
@@ -75,7 +67,6 @@ const ModuleLinksCollapsible = observer(function ModuleLinksCollapsible(props: T
   } = props;
   // states
   const [isOpen, setIsOpen] = useState(!!moduleDetails?.link_module?.length);
-  // plane hooks
   const { t } = useTranslation();
 
   const linkCount = moduleDetails.link_module?.length ?? 0;

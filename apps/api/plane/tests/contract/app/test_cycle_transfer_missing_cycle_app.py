@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Transferring work items to a cycle that doesn't exist in the project is a 400.
 
 ``transfer_cycle_issues`` read ``new_cycle.end_date`` on the result of

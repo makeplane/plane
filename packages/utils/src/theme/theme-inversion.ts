@@ -1,10 +1,4 @@
 /**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
-/**
  * Theme Inversion Utilities
  * Handles dark mode palette inversion and mapping
  */
@@ -41,7 +35,6 @@ export function invertPalette(palette: ColorPalette): ColorPalette {
 
 /**
  * Get CSS variable mapping for a theme mode
- * Maps 14-shade palette to Plane's CSS variable system
  *
  * For light mode:
  * - Uses lighter shades for backgrounds (50-100-200)

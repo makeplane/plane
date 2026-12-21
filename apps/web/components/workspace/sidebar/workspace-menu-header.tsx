@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams, useRouter } from "next/navigation";
@@ -11,10 +5,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { ArchiveOutline, MoreHorizontalOutline, SettingsOutline } from "@makeplane/propel/icons";
-// plane imports
-import { EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { EUserWorkspaceRoles } from "@plane/types";
 import { cn } from "@plane/utils";
 // store hooks
 import { useUserPermissions } from "@/hooks/store/user";
@@ -29,12 +20,9 @@ export const SidebarWorkspaceMenuHeader = observer(function SidebarWorkspaceMenu
   // hooks
   const { workspaceSlug } = useParams();
   const router = useRouter();
-  const { allowPermissions } = useUserPermissions();
+  const { workspaceInfoBySlug } = useUserPermissions();
   const { t } = useTranslation();
-
-  // TODO: fix types
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const isAdmin = allowPermissions([EUserWorkspaceRoles.ADMIN] as any, EUserPermissionsLevel.WORKSPACE);
+  const isAdmin = Boolean(workspaceInfoBySlug(workspaceSlug?.toString() ?? "")?.is_it_admin);
 
   return (
     <div

@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { ChevronDownOutline, FilterOutline } from "@makeplane/propel/icons";
 import { Button } from "@makeplane/propel/elements/button";
-// plane imports
 // components
 import { FiltersDropdown } from "@/components/issues/issue-layouts/filters";
 // hooks

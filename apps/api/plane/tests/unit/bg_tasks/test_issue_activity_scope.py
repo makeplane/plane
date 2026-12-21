@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """issue_activity only records objects from the activity's own project/workspace;
 ids outside that scope are skipped."""
 

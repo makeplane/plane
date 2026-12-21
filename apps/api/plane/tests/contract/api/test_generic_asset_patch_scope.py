@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests for who may confirm an upload on the external-API ``GenericAssetEndpoint``.
 
 ``patch`` follows the web app's rule (``can_modify_asset``): the uploader, or an

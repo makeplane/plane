@@ -5,7 +5,7 @@
       "not_right_now": "Teraz nie",
       "create_project": {
         "title": "Vytvoriť projekt",
-        "description": "Väčšina vecí začína projektom v Plane.",
+        "description": "Väčšina vecí začína projektom v Taskika.",
         "cta": "Začať"
       },
       "invite_team": {
@@ -19,7 +19,7 @@
         "cta": "Konfigurovať tento priestor"
       },
       "personalize_account": {
-        "title": "Prispôsobte si Plane.",
+        "title": "Prispôsobte si Taskika.",
         "description": "Vyberte si obrázok, farby a ďalšie.",
         "cta": "Prispôsobiť teraz"
       },
@@ -53,7 +53,7 @@
       }
     },
     "new_at_plane": {
-      "title": "Novinky v Plane"
+      "title": "Novinky v Taskika"
     },
     "quick_tutorial": {
       "title": "Rýchly tutoriál"
@@ -72,6 +72,10 @@
       "trial_ends_in_days": "Skúšobná verzia končí za {days, plural, one {# deň} few {# dni} other {# dní}}",
       "start_subscription": "Začať predplatné",
       "explore_business_features": "Preskúmať funkcie Business"
-    }
+    },
+    "support_contact": "Help & Contact",
+    "help_number": "Help number: +255778769590",
+    "developer_email": "Developer email: coderxsultan@gmail.com",
+    "developer_portfolio": "Developer portfolio: https://mohamadkamardin.space"
   }
 }

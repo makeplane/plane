@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """upload_to_s3: the export is uploaded as a private object, reachable only through
 the presigned URL, under a key that carries the full export token."""
 

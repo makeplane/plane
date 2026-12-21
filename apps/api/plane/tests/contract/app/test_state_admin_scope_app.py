@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests for StateViewSet write authorization and default-state handling.
 
 State configuration (create, edit, delete, set default) is project-admin-only, matching

@@ -1,10 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
-// plane imports
 import { API_BASE_URL } from "@plane/constants";
 // api service
 import type { TDuplicateAssetData, TDuplicateAssetResponse } from "@plane/types";
@@ -13,7 +6,6 @@ import { APIService } from "../api.service";
 import { getAssetIdFromUrl } from "./helper";
 
 /**
- * Service class for managing file operations within plane applications.
  * Extends APIService to handle HTTP requests to the file-related endpoints.
  * @extends {APIService}
  */

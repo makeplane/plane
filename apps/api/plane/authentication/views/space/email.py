@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Django imports
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -21,6 +17,7 @@ from plane.authentication.adapter.error import (
     AuthenticationException,
 )
 from plane.utils.path_validator import get_safe_redirect_url, validate_next_path, get_allowed_hosts
+from plane.rbac.credentials import get_pending_credential, is_credential_expired
 
 
 class SignInAuthSpaceEndpoint(View):
@@ -92,8 +89,21 @@ class SignInAuthSpaceEndpoint(View):
         try:
             provider = EmailProvider(request=request, key=email, code=password, is_signup=False)
             user = provider.authenticate()
+            pending_credential = get_pending_credential(user)
+            if pending_credential and is_credential_expired(pending_credential):
+                raise AuthenticationException(
+                    error_code=AUTHENTICATION_ERROR_CODES["TEMPORARY_PASSWORD_EXPIRED"],
+                    error_message="TEMPORARY_PASSWORD_EXPIRED",
+                    payload={"email": str(email)},
+                )
             # Login the user and record his device info
             user_login(request=request, user=user, is_space=True)
+            if pending_credential:
+                from urllib.parse import urljoin
+
+                from plane.authentication.utils.host import base_host as _base_host
+
+                return HttpResponseRedirect(urljoin(_base_host(request=request, is_app=True), "accounts/change-password/"))
             # redirect to referer path
             next_path = validate_next_path(next_path=next_path)
             url = f"{base_host(request=request, is_space=True).rstrip('/')}{next_path}"

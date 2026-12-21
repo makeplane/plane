@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { AxiosInstance, AxiosRequestConfig } from "axios";
 import { create } from "axios";
@@ -40,6 +34,15 @@ export abstract class APIService {
     this.axiosInstance.interceptors.response.use(
       (response) => response,
       (error) => {
+        const errorData = error.response?.data;
+        if (
+          error.response?.status === 403 &&
+          errorData?.error_code === 5196 &&
+          typeof window !== "undefined" &&
+          !window.location.pathname.includes("/accounts/change-password")
+        ) {
+          window.location.replace("/accounts/change-password/");
+        }
         if (error.response && error.response.status === 401) {
           const currentPath = window.location.pathname;
           // The entry page ("/") runs its own current-user request on mount;

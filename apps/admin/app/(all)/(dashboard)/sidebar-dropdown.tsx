@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useTheme as useNextTheme } from "next-themes";
@@ -20,7 +14,6 @@ import {
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { IconButton } from "@makeplane/propel/elements/icon-button";
 import { LogOutOutline, PaletteOutline, UserCogOutline } from "@makeplane/propel/icons";
-// plane internal packages
 import { API_BASE_URL } from "@plane/constants";
 import { AuthService } from "@plane/services";
 import { getFileURL } from "@plane/utils";

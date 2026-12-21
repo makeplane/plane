@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { RawData, WebSocket } from "ws";
 
 // Hocuspocus queues every message of a socket that has not authenticated yet, so bound what such a socket may send.

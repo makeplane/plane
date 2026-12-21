@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { timingSafeEqual } from "node:crypto";
 import type { Request, RequestHandler, Response, NextFunction } from "express";
 import { logger } from "@plane/logger";
@@ -49,7 +43,7 @@ const logGuardFailure = (operation: string, error: unknown) =>
   logger.error(`AUTH: ${operation} failed`, new AppError(error, { context: { operation } }));
 
 /**
- * Authenticates the caller from their Plane session cookie (`GET /api/users/me/`) and sets `req.userId`.
+ * Authenticates the caller from their Taskika session cookie (`GET /api/users/me/`) and sets `req.userId`.
  * Answers 401 when the session is missing or not valid, and 500 when the API cannot confirm it.
  * Apply it with `@Middleware(requireAuth)`.
  */
@@ -117,7 +111,7 @@ declare global {
   // oxlint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
     interface Request {
-      // Set by requireAuth: the authenticated caller's Plane user id.
+      // Set by requireAuth: the authenticated caller's Taskika user id.
       userId?: string;
     }
   }

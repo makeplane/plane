@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 import importlib
 import sys
 from pathlib import Path
@@ -14,7 +10,7 @@ from django.db.migrations.loader import MigrationLoader
 LOCKFILE = Path(settings.BASE_DIR).parent / "migrations_lockfile.txt"
 
 HEADER = """\
-# Latest migration of every Plane app. `python manage.py makemigrations` rewrites
+# Latest migration of every Taskika app. `python manage.py makemigrations` rewrites
 # this file; never edit it by hand.
 #
 # A merge conflict here means another PR added a migration to the same app first:

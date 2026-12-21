@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
-// plane imports
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { SUPPORTED_LANGUAGES, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
@@ -69,7 +62,7 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
           description={t("timezone_setting")}
           control={
             <TimezoneSelect
-              value={user?.user_timezone || "Asia/Kolkata"}
+              value={user?.user_timezone || "Africa/Dar_es_Salaam"}
               onChange={handleTimezoneChange}
               label={t("timezone")}
               size="md"

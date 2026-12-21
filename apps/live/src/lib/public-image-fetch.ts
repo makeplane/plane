@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { lookup } from "node:dns";
 import http from "node:http";
 import https from "node:https";
@@ -13,7 +7,6 @@ import type { LookupFunction } from "node:net";
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 8000;
 
-// Ranges that are not the public internet, kept in step with apps/api/plane/utils/ip_address.py.
 const NON_PUBLIC = new BlockList();
 for (const cidr of [
   "0.0.0.0/8",

@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 AUTHENTICATION_ERROR_CODES = {
     # Global
     "INSTANCE_NOT_CONFIGURED": 5000,
@@ -69,6 +65,9 @@ AUTHENTICATION_ERROR_CODES = {
     "ADMIN_USER_ALREADY_EXIST": 5180,
     "ADMIN_USER_DOES_NOT_EXIST": 5185,
     "ADMIN_USER_DEACTIVATED": 5190,
+    # Temporary password / forced password change
+    "TEMPORARY_PASSWORD_EXPIRED": 5195,
+    "TEMPORARY_PASSWORD_CHANGE_REQUIRED": 5196,
     # Rate limit
     "RATE_LIMIT_EXCEEDED": 5900,
     # Unknown

@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useCallback } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -11,7 +5,6 @@ import { ExpandableSearch } from "@makeplane/propel/components/expandable-search
 // icons
 import { FilterOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-// plane helpers
 // types
 import type { TCycleFilters } from "@plane/types";
 import { calculateTotalFilters } from "@plane/utils";

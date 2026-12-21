@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useId } from "react";
 import type { ReactNode } from "react";
-// plane internal packages
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CopyOutline } from "@makeplane/propel/icons";
@@ -29,7 +22,6 @@ export type TCopyField = {
 
 export function CopyField(props: Props) {
   const { label, url, description } = props;
-  // plane hooks
   const { t } = useTranslation();
   // ids linking the copy button to the field it copies
   const labelId = useId();

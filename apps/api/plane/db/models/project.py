@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 import pytz
 from uuid import uuid4
@@ -116,7 +112,7 @@ class Project(ChangeTrackerMixin, BaseModel):
     archived_at = models.DateTimeField(null=True)
     # timezone
     TIMEZONE_CHOICES = tuple(zip(pytz.common_timezones, pytz.common_timezones))
-    timezone = models.CharField(max_length=255, default="UTC", choices=TIMEZONE_CHOICES)
+    timezone = models.CharField(max_length=255, default="Africa/Dar_es_Salaam", choices=TIMEZONE_CHOICES)
     # external_id for imports
     external_source = models.CharField(max_length=255, null=True, blank=True)
     external_id = models.CharField(max_length=255, blank=True, null=True)
@@ -174,7 +170,6 @@ class Project(ChangeTrackerMixin, BaseModel):
         old zone's midnight.
         """
         # Inline imports: intake.py imports from this module (ProjectBaseModel), and
-        # timezone_converter imports plane.db.models.
         from plane.db.models.intake import IntakeIssue, IntakeIssueStatus
         from plane.utils.timezone_converter import project_day_start
 

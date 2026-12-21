@@ -1,10 +1,4 @@
 /**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
-/**
  * Work item property keys from the one kept longest to the one collapsed first. A key's index is
  * its hide priority; keys not listed collapse after all of these.
  */

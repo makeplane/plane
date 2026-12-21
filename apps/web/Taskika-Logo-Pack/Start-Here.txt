@@ -1,0 +1,23 @@
+TASKIKA LOGO PACK
+
+Use Taskika-Logo-Primary on white and light backgrounds. Use Taskika-Logo-White
+on navy or other dark backgrounds. Navy and black artwork are included for
+single-color use. The standalone wordmark is available in the same three
+single-color variants.
+
+01-SVG contains scalable, editable vector outlines. Each symbol and wordmark
+is separate within the full logo. The wordmark is outlined and needs no font.
+
+02-PNG-Transparent contains large ready-to-use versions. The full logo and
+wordmark are 4096 px wide, and the symbol and app icon are 2048 px square.
+
+03-App-Icon-Sizes contains the navy app icon in 1024, 512, 256, 128, 64 and
+32 px sizes. The corners outside the navy tile are transparent.
+
+Taskika-Logo-Preview.png shows the approved colors and four common placements.
+
+Colors
+Cobalt #184CEF
+Ink Navy #0E1A2A
+White #FFFFFF
+Black #000000

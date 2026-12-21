@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import type {
@@ -16,7 +10,6 @@ import type {
 } from "react-hook-form";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { AddOutline, CloseCircleOutline } from "@makeplane/propel/icons";
-// plane imports
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
 import type { EUserPermissions } from "@plane/constants";
@@ -308,7 +301,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
     >
       <CommonOnboardingHeader
         title="Invite your teammates"
-        description="Work in plane happens best with your team. Invite them now to use Plane to its potential."
+        description={"Work in Taskika happens best with your team. Invite them now to use Taskika to its potential." /* i18n-ignore: rebranded product name */}
       />
       <div className="flex w-full flex-col gap-6">
         <div className="flex flex-col gap-3">

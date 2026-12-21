@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
@@ -15,7 +9,6 @@ import {
   ToggleOffOutline,
   ToggleOnOutline,
 } from "@makeplane/propel/icons";
-// plane imports
 import { Badge } from "@makeplane/propel/components/badge";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -38,7 +31,6 @@ const WebhookQuickActions = observer(function WebhookQuickActions(props: { works
   const { workspaceSlug, webhook } = props;
   // states
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  // plane hooks
   const { t } = useTranslation();
   // router
   const router = useAppRouter();
@@ -103,7 +95,6 @@ const WebhookQuickActions = observer(function WebhookQuickActions(props: { works
 export const WebhooksList = observer(function WebhooksList() {
   // router
   const { workspaceSlug } = useParams();
-  // plane hooks
   const { t } = useTranslation();
   // store hooks
   const { webhooks } = useWebhook();

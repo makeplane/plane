@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 An invitee who opens the emailed invite link while signed out is sent to the
 sign-in screen with that link as ``next_path``. Every way of signing in or

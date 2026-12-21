@@ -26,9 +26,9 @@
 		X-XSS-Protection "1; mode=block"
 	}
 
-	# Build output under /god-mode/assets is content-hashed, so a file never changes once served.
+	# Build output under /sultan/assets is content-hashed, so a file never changes once served.
 	@asset {
-		path /god-mode/assets/*
+		path /sultan/assets/*
 		file
 	}
 	handle @asset {
@@ -38,7 +38,7 @@
 
 	# A missing hashed file (a tab open across an upgrade) must 404, not get index.html.
 	@missing_asset {
-		path /god-mode/assets/*
+		path /sultan/assets/*
 		not file
 	}
 	handle @missing_asset {
@@ -46,10 +46,10 @@
 		respond 404
 	}
 
-	# SPA fallback: the admin build is served from /god-mode; it always revalidates
+	# SPA fallback: the admin build is served from /sultan; it always revalidates
 	handle {
 		header Cache-Control "no-cache"
-		try_files {path} /god-mode/index.html
+		try_files {path} /sultan/index.html
 		file_server
 	}
 

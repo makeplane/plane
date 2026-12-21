@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Throttle regressions for asset presign / duplicate endpoints (SECU-282/283/285)."""
 
 from unittest.mock import patch

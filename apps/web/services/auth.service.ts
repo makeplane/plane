@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 // types
 import { API_BASE_URL } from "@plane/constants";
 import type { ICsrfTokenData, IEmailCheckData, IEmailCheckResponse } from "@plane/types";
@@ -36,6 +30,21 @@ export class AuthService extends APIService {
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;
+      });
+  }
+
+  async changeTemporaryPassword(
+    token: string,
+    data: { old_password: string; new_password: string }
+  ): Promise<any> {
+    return this.post(`/auth/change-password/`, data, {
+      headers: {
+        "X-CSRFTOKEN": token,
+      },
+    })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
       });
   }
 

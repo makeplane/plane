@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 ExportIssuesEndpoint.get sanitizes the order_by query param against
 EXPORTER_HISTORY_ORDER_BY_ALLOWLIST: only plain export-history fields are used

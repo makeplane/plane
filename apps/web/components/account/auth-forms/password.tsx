@@ -1,15 +1,8 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 // icons
 import { CloseCircleOutline, HideOutline, InfoOutline, ShowOutline } from "@makeplane/propel/icons";
-// plane imports
 import { Banner } from "@makeplane/propel/components/banner";
 import { Icon } from "@makeplane/propel/components/icon";
 import { InputField } from "@makeplane/propel/components/input-field";
@@ -47,7 +40,6 @@ const authService = new AuthService();
 
 export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props) {
   const { email, isSMTPConfigured, handleAuthStep, handleEmailClear, mode, nextPath } = props;
-  // plane imports
   const { t } = useTranslation();
   // ref
   const formRef = useRef<HTMLFormElement>(null);

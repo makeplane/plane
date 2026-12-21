@@ -72,6 +72,10 @@
       "trial_ends_in_days": "トライアル終了まであと{days}日",
       "start_subscription": "サブスクリプションを開始",
       "explore_business_features": "Business機能を探索"
-    }
+    },
+    "support_contact": "Help & Contact",
+    "help_number": "Help number: +255778769590",
+    "developer_email": "Developer email: coderxsultan@gmail.com",
+    "developer_portfolio": "Developer portfolio: https://mohamadkamardin.space"
   }
 }

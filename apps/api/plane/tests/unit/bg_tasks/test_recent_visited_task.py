@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """``recent_visited_task`` must write the audit fields in a single INSERT.
 
 It used to create the row and then ``save(update_fields=[...])`` again; if a

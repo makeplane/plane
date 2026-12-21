@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import {
   ActivityOutline,
   ArchiveOutline,
@@ -19,7 +13,6 @@ import {
   SettingsOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
-// plane imports
 import { EUserPermissionsLevel } from "@plane/constants";
 import type { ICycle, IModule, IPartialProject, IProjectView, IWorkspace } from "@plane/types";
 import { EUserProjectRoles, EUserWorkspaceRoles } from "@plane/types";

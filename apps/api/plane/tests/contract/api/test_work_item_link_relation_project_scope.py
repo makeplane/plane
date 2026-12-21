@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """v1 work item link and relation creates bind the URL ``issue_id`` to the URL
 workspace + project: 404 and nothing written otherwise."""
 

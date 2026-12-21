@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """DELETE .../modules/{module_id}/issues/{issue_id}/ when the link is already gone.
 
 ``module_issue.first().module`` raised ``AttributeError`` on ``None`` (HTTP 500)

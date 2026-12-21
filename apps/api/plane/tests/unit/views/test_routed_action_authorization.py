@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 Repo-wide invariant: no routed action may be served by a DRF generic mixin
 while the viewset relies on the bare default permission class.
@@ -80,7 +76,6 @@ def _guard_rejected():
 # stay a deliberate, reviewed statement rather than an accident.
 #
 # Every entry was checked against all clients (CE apps/web, space, admin,
-# packages; the full EE tree; the frozen plane-one snapshot) and has no caller.
 # Notably every PUT here is dead product-wide: the only put() calls that touch
 # an app URL are updateModule (no callers anywhere) and updateState (no PUT
 # route exists). Every live mutation path uses PATCH.
@@ -172,12 +167,8 @@ def test_guard_rejected_routes_match_the_reviewed_manifest():
     assert not messages, "\n\n".join(messages)
 
 
-# The same fall-through shape on the other two surfaces. `plane.api` (external
-# v1) and `plane.space` (published boards) each define their OWN BaseViewSet,
 # duplicated from the app one, so the runtime guard does not reach them.
 #
-# `plane.api` is currently clean: both of its fall-throughs sit on viewsets with
-# real permission classes. Everything below is `plane.space`, all reads, all on
 # the bare default permission class. They are listed rather than fixed here
 # because the published-board clients have not been checked against them and a
 # blanket refusal could break public boards.
@@ -213,7 +204,6 @@ def _other_surface_route_is_unguarded(viewset, action):
     # Imported rather than restated. An earlier version of this helper listed
     # only `(IsAuthenticated,)` and `()` as non-authorizing, which silently
     # treated `[AllowAny]` as a deliberate restrictive declaration — on
-    # plane.space, the one surface where AllowAny is routine. Sharing the guard's
     # own definition keeps the two from drifting apart again.
     from plane.app.views.base import _NON_AUTHORIZING_PERMISSIONS
 

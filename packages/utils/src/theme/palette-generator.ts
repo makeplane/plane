@@ -1,10 +1,4 @@
 /**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
-/**
  * Palette Generator
  * Generates 14-shade color palettes directly in OKLCH color space
  * Keeps C (chroma) and H (hue) constant, only varies L (lightness)
@@ -195,7 +189,6 @@ export function generateColorPalette(
 
 /**
  * Generate both brand and neutral palettes for a custom theme
- * Optimized for Plane's 2-color theme system
  * Uses auto-calculated value stops for better color matching
  *
  * @param brandColor - Brand accent color (hex)

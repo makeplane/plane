@@ -1,16 +1,9 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
 import { DefaultTabOutline, DeleteOutline, EditOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
-// plane imports
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
@@ -26,7 +19,6 @@ type TStateQuickActions = {
 /** The state row's "…" menu: edit, mark as default, and delete behind a confirmation. */
 export const StateQuickActions = observer(function StateQuickActions(props: TStateQuickActions) {
   const { totalStates, state, onEdit, stateOperationsCallbacks } = props;
-  // plane hooks
   const { t } = useTranslation();
   // states
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);

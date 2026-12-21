@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Django imports
 from django.shortcuts import render
 
@@ -24,6 +20,7 @@ from django.middleware.csrf import get_token
 from plane.utils.cache import invalidate_cache
 from plane.authentication.utils.host import base_host
 from plane.authentication.rate_limit import AuthenticationThrottle
+from plane.rbac.credentials import complete_password_change
 
 
 class CSRFTokenEndpoint(APIView):
@@ -94,6 +91,7 @@ class ChangePasswordEndpoint(APIView):
         user.set_password(new_password)
         user.is_password_autoset = False
         user.save()
+        complete_password_change(user)
         user_login(user=user, request=request, is_app=True)
         return Response({"message": "Password updated successfully"}, status=status.HTTP_200_OK)
 

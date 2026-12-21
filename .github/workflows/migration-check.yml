@@ -68,7 +68,6 @@ jobs:
       # numbered a migration off the same parent), on a dependency pointing at
       # a migration that does not exist, on models whose changes were never
       # written to a migration at all, and (exit 2, from the makemigrations
-      # override in plane/db) on a migrations_lockfile.txt that does not match
       # the migration graph. The lockfile fails only PRs that touch migrations
       # or the lockfile; on any other PR a stale lockfile is a warning, so one
       # bad merge into the base branch does not turn every PR red.

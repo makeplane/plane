@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { ReactNode, SyntheticEvent } from "react";
 import { Pill as PillChrome, PillLabel } from "@makeplane/propel/elements/pill";
 import { Tooltip } from "@makeplane/propel/components/tooltip";

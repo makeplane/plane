@@ -1,14 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { Field } from "@base-ui/react/field";
 import { FieldDescription } from "@makeplane/propel/components/field";
 import { FieldLabel } from "@makeplane/propel/elements/field";
 
-// plane imports
 import { cn } from "@plane/utils";
 // local imports
 import { SettingsDocsLink } from "./docs-link";

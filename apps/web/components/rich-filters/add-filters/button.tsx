@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React from "react";
 import { observer } from "mobx-react";
 import { FilterOutline } from "@makeplane/propel/icons";
-// plane imports
 import type { ButtonSize, ButtonVariant } from "@makeplane/propel/components/button";
 import { Button as ButtonElement } from "@makeplane/propel/elements/button";
 import { IconButton as IconButtonElement } from "@makeplane/propel/elements/icon-button";
@@ -47,7 +40,6 @@ export const AddFilterButton = observer(function AddFilterButton<P extends TFilt
     iconConfig = { shouldShowIcon: true },
     isDisabled = false,
   } = buttonConfig || {};
-  // plane hooks
   const { t } = useTranslation();
   // derived values
   const FilterIcon = iconConfig.iconComponent || FilterOutline;

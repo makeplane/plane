@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Activity for work items added to a module through the public API.
 
 POST /api/v1/workspaces/<slug>/projects/<project_id>/modules/<module_id>/module-issues/

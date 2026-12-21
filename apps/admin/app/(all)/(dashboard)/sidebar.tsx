@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect } from "react";
 import { observer } from "mobx-react";
-// plane internal packages
 import { TooltipProvider } from "@makeplane/propel/components/tooltip";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
@@ -21,7 +14,6 @@ import { AdminSidebarMenu } from "./sidebar-menu";
 const isMobileViewport = () => window.innerWidth < 768;
 
 export const AdminSidebar = observer(function AdminSidebar() {
-  // plane hooks
   const { t } = useTranslation();
   // store
   const { isSidebarCollapsed, toggleSidebar } = useTheme();

@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { Outlet, redirect } from "react-router";
-// plane imports
 import { cn } from "@plane/utils";
 // local
 import { ensureTrailingSlash } from "./compat/next/helper";

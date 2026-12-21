@@ -3,7 +3,7 @@
 print_header(){
     clear
     echo "------------------------------------------------"
-    echo "Plane Community (All-In-One)"
+    echo "Taskika Community (All-In-One)"
     echo "------------------------------------------------"
     echo ""
     echo "You are required to pass below environment variables to the script"
@@ -73,7 +73,6 @@ update_env_value(){
 
 }
 
-# Value from the environment, else from plane.env (variables.env), else empty.
 resolved_value(){
     local key="$1"
     if [ -n "${!key}" ]; then
@@ -212,7 +211,6 @@ main(){
     check_pre_requisites
     update_env_file
 
-    # load plane.env as exported variables
     # read line by line so values are exported verbatim (no word-splitting or quote stripping)
     while IFS= read -r line || [ -n "$line" ]; do
         case "$line" in

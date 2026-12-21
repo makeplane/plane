@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests: external-API write paths are capped to the caller's role (WEB-9425).
 
 * Comment PATCH/DELETE require the comment's creator or an admin.

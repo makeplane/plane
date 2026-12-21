@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 from datetime import datetime
 
@@ -20,6 +16,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, WorkSpaceAdminPermission
+from plane.rbac.permissions import is_workspace_it_admin
 from plane.app.serializers import (
     WorkSpaceMemberInviteSerializer,
     WorkSpaceMemberInvitePublicSerializer,
@@ -42,11 +39,26 @@ class WorkspaceInvitationsViewset(BaseViewSet):
 
     permission_classes = [WorkSpaceAdminPermission]
 
+    def _check_it_admin(self, request, slug):
+        from plane.db.models import Workspace
+
+        workspace = Workspace.objects.filter(slug=slug).first()
+        if workspace is None or not is_workspace_it_admin(request.user, workspace):
+            return Response(
+                {"error": "Only IT administrators can manage workspace invitations."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return None
+
     def get_queryset(self):
+        slug = self.kwargs.get("slug")
+        workspace = Workspace.objects.filter(slug=slug).first()
+        if workspace is None or not is_workspace_it_admin(self.request.user, workspace):
+            return WorkspaceMemberInvite.objects.none()
         return self.filter_queryset(
             super()
             .get_queryset()
-            .filter(workspace__slug=self.kwargs.get("slug"))
+            .filter(workspace__slug=slug)
             .select_related("workspace", "workspace__owner", "created_by")
         )
 
@@ -58,6 +70,9 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         return WorkSpaceMemberInviteSerializer if is_admin else WorkSpaceMemberInvitePublicSerializer
 
     def create(self, request, slug):
+        denied = self._check_it_admin(request, slug)
+        if denied:
+            return denied
         emails = request.data.get("emails", [])
         # Check if email is provided
         if not emails:

@@ -1,21 +1,9 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 // Usage: npx tsx packages/i18n/scripts/generate-types.ts
 // Reads: src/locales/en/*.json
 // Writes: src/types/keys.generated.ts
 
 import fs from "node:fs";
 import path from "node:path";
-
-const COPYRIGHT_HEADER = `/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */`;
 
 type NestedObject = { [key: string]: string | NestedObject };
 
@@ -151,8 +139,7 @@ function main(): void {
 
   // Generate the output file
   const keyLines = sortedKeys.map((key) => `  | "${key}"`).join("\n");
-  const output = `${COPYRIGHT_HEADER}
-
+  const output = `
 // AUTO-GENERATED — DO NOT EDIT
 // Generated from ${jsonFiles.length} English namespace files (${sortedKeys.length} keys)
 // Run: pnpm run generate:types

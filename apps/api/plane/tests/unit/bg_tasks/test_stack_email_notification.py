@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """``stack_email_notification`` must hand each per-issue email only that issue's log ids.
 
 Previously every email for a receiver got all of the receiver's log ids, so the

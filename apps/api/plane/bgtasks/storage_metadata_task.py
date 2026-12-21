@@ -1,13 +1,9 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Third party imports
 from celery import shared_task
 
 # Module imports
 from plane.db.models import FileAsset
-from plane.settings.storage import S3Storage
+from plane.settings.storage import S3Storage, local_storage_enabled
 from plane.utils.exception_logger import log_exception
 
 
@@ -28,3 +24,9 @@ def get_asset_object_metadata(asset_id):
     except Exception as e:
         log_exception(e)
         return
+
+
+def enqueue_asset_object_metadata(asset_id):
+    if local_storage_enabled():
+        return get_asset_object_metadata.run(asset_id=str(asset_id))
+    return get_asset_object_metadata.delay(asset_id=str(asset_id))

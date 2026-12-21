@@ -1,14 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { SetStateAction } from "react";
 import { observer } from "mobx-react";
 import { Badge } from "@makeplane/propel/components/badge";
 import { DragDropOutline } from "@makeplane/propel/icons";
-// plane imports
 import { StateGroupIcon } from "@plane/blocks/icons";
 import { useTranslation } from "@plane/i18n";
 import type { IState, TStateOperationsCallbacks } from "@plane/types";
@@ -37,7 +30,6 @@ export type TStateItemTitleProps = TEnabledStateItemTitleProps | TDisabledStateI
 
 export const StateItemTitle = observer(function StateItemTitle(props: TStateItemTitleProps) {
   const { stateCount, setUpdateStateModal, disabled, state, shouldShowDescription = true } = props;
-  // plane hooks
   const { t } = useTranslation();
   // store hooks
   const { getStatePercentageInGroup } = useProjectState();

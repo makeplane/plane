@@ -1,15 +1,8 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { createToastManager } from "@makeplane/propel/components/toast";
 import type { ToastAction, ToastData, ToastVariant } from "@makeplane/propel/components/toast";
 import type { ReactNode } from "react";
 
 /**
- * The imperative toast API Plane has always used, re-homed on Propel's toast manager. The exported
  * signatures deliberately mirror the previous in-repo Propel toast module one-for-one so the ~650
  * call sites change nothing but their import path.
  */
@@ -112,7 +105,6 @@ const describeActionItems = (actionItems: unknown): string => {
 /**
  * Narrows the legacy `actionItems` value to the data actions Propel can render, and splits them
  * across the two slots the component exposes: the left `actions` cluster and the right-aligned
- * `primaryAction`. Markup — which the old, plane-owned toast accepted — has no home in Propel's
  * closed surface, so it is dropped with a dev-only warning that names the offending value.
  */
 const toActionSlots = (

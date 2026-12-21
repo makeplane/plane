@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { cloneElement } from "react";
 import type { ComponentProps, CSSProperties, ReactElement } from "react";
 import { ComboboxItem, ComboboxPopup } from "@makeplane/propel/elements/combobox";

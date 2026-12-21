@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect, useId, useRef, useState } from "react";
 import type { ChangeEvent, FocusEvent } from "react";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
@@ -40,7 +34,6 @@ export type ColorSwatchPickerProps = {
  */
 export function ColorSwatchPicker(props: ColorSwatchPickerProps) {
   const { value = "", colors = DEFAULT_SWATCH_COLORS, onChange, labels } = props;
-  // plane hooks
   const { t } = useTranslation();
   const swatchesLabel = labels?.swatches ?? t("aria_labels.color_picker.swatches");
   const hexLabel = labels?.hexInput ?? t("aria_labels.color_picker.hex_input");

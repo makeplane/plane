@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useRef } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
-// plane imports
 import { cn } from "@plane/utils";
 
 export type TActivityTab<K extends string = string> = {

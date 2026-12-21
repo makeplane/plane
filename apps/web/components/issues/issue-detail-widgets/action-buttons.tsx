@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import React from "react";
 import { TooltipProvider } from "@makeplane/propel/components/tooltip";
 import { AttachOutline, LinkOutline, RelationsOutline, SubWorkItemsOutline } from "@makeplane/propel/icons";
-// plane imports
 import {
   EntityDetailWidgetToolbar,
   EntityDetailWidgetToolbarGroup,

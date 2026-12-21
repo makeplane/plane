@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """The project member endpoints give workspace guests no member email addresses,
 matching the web app's workspace member list, and the project member list only
 returns active members."""

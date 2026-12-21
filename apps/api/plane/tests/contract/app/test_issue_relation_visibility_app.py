@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Work item relations only reach work items the caller can view.
 
 Relations can cross projects, so the related side of a relation is checked with

@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Asset URLs are served inline only for allow-listed image types, with the response
 Content-Type pinned to that type. Any other type, or a missing type, is served as an
 attachment with no Content-Type override."""

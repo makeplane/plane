@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type React from "react";
-// plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuTrigger } from "@makeplane/propel/components/menu";
 // Element tier on purpose: the menu trigger is the one interactive element, so the chrome inside it

@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { Icon as PropelIcon } from "@makeplane/propel/components/icon";
 import * as React from "react";
 import { AnimatedCounter } from "./animated-counter";
@@ -115,7 +109,6 @@ const EmojiReactionButton = React.forwardRef(function EmojiReactionButton(
   { onAddReaction, className, ...props }: EmojiReactionButtonProps,
   ref: React.ForwardedRef<HTMLButtonElement>
 ) {
-  // plane hooks
   const { t } = useTranslation();
 
   return (

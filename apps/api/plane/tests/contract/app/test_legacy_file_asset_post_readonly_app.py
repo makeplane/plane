@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """WEB-10023 / SEC-055: the legacy ``FileAssetEndpoint.post`` must not let the
 client set identity/state fields (project, issue, entity_type, is_uploaded...)."""
 

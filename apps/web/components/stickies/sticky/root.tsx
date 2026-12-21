@@ -1,17 +1,9 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useCallback, useState } from "react";
 import { debounce } from "lodash-es";
 import { observer } from "mobx-react";
 import { CloseOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-// plane types
 import type { TSticky } from "@plane/types";
-// plane utils
 import { cn } from "@plane/utils";
 // hooks
 import { useSticky } from "@/hooks/use-stickies";
@@ -37,7 +29,6 @@ export const StickyNote = observer(function StickyNote(props: TProps) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   // store hooks
   const { stickies } = useSticky();
-  // plane hooks
   const { t } = useTranslation();
   // sticky operations
   const { stickyOperations } = useStickyOperations({ workspaceSlug });

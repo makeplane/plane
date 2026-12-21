@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useEffect, useState } from "react";
 // constants
 import type { EPageAccess } from "@plane/constants";
@@ -12,7 +6,6 @@ import type { TPage } from "@plane/types";
 import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
-// plane web hooks
 import type { EPageStoreType } from "@/hooks/store";
 import { usePageStore } from "@/hooks/store";
 // local imports

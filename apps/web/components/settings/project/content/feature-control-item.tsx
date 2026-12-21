@@ -1,11 +1,4 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
-// plane imports
 import { setPromiseToast } from "@plane/blocks/toast";
 import type { IProject } from "@plane/types";
 import { Switch } from "@makeplane/propel/components/switch";

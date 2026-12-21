@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useState } from "react";
 import { observer } from "mobx-react";
-// plane imports
 import {
   Dialog,
   DialogBody,
@@ -37,7 +30,6 @@ export const ShortcutsModal = observer(function ShortcutsModal(props: Props) {
   const { isOpen, onClose } = props;
   // states
   const [query, setQuery] = useState("");
-  // plane hooks
   const { t } = useTranslation();
   // store hooks
   const { commandRegistry } = usePowerK();

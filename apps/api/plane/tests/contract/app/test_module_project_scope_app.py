@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Module write endpoints bind the path module_id / issue_id to the URL project.
 
 ``create_module_issues``, ``create_issue_modules`` and module-link create return 404

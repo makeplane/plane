@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useLayoutEffect, useState } from "react";
 
 // Fixed parts of a single-line list row; they mirror the classes in `issue-layouts/list/block.tsx`

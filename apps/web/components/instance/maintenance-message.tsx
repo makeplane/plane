@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 export function MaintenanceMessage() {
   const linkMap = [
     {
@@ -17,7 +11,8 @@ export function MaintenanceMessage() {
     <>
       <div className="flex flex-col gap-2.5">
         <h1 className="text-left text-h5-semibold text-primary">
-          &#x1F6A7; Looks like Plane didn&apos;t start up correctly!
+          {/* i18n-ignore: rebranded product name */}
+          &#x1F6A7; Looks like Taskika didn&apos;t start up correctly!
         </h1>
         <span className="text-left text-body-sm-medium text-secondary">
           Some services might have failed to start. Please check your container logs to identify and resolve the issue.

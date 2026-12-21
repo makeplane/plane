@@ -1,13 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { GOD_MODE_URL } from "@plane/constants";
 // assets
-import GradientLogo from "@/app/assets/auth/gradient-logo.webp?url";
-import GradientBgLogo from "@/app/assets/auth/gradient-bg-logo.webp?url";
+import TaskikaLogo from "@/app/assets/taskika/Taskika-Logo-Primary.svg?url";
+import TaskikaSymbol from "@/app/assets/taskika/Taskika-Symbol-Cobalt.svg?url";
 import DefaultLayout from "@/layouts/default-layout";
 import { PlaneLockup } from "@plane/blocks/icons";
 import { Button } from "@makeplane/propel/components/button";
@@ -18,14 +12,14 @@ export function InstanceNotReady() {
       <div className="relative z-10 flex h-screen w-screen overflow-hidden">
         {/* Background decorations */}
         <img
-          src={GradientBgLogo}
-          className="pointer-events-none absolute -top-24 -left-32 h-56 w-96 opacity-15"
+          src={TaskikaSymbol}
+          className="pointer-events-none absolute -top-24 -left-32 h-56 w-96 opacity-10"
           alt=""
           aria-hidden="true"
         />
         <img
-          src={GradientBgLogo}
-          className="pointer-events-none absolute -right-20 -bottom-16 h-56 w-96 opacity-15"
+          src={TaskikaSymbol}
+          className="pointer-events-none absolute -right-20 -bottom-16 h-56 w-96 opacity-10"
           alt=""
           aria-hidden="true"
         />
@@ -36,9 +30,14 @@ export function InstanceNotReady() {
           </div>
           <div className="flex h-full w-full flex-col items-center justify-center gap-7">
             <div className="flex flex-col items-center gap-11">
-              <img src={GradientLogo} className="h-24 w-40 object-contain" alt="Plane Logo" />
+              <img
+                src={TaskikaLogo}
+                className="h-24 w-80 object-contain"
+                alt={"Taskika Logo" /* i18n-ignore: rebranded product name */}
+              />
               <div className="flex max-w-124 flex-col items-center gap-3">
-                <h1 className="text-h2-semibold text-primary">Welcome to Plane</h1>
+                {/* i18n-ignore: rebranded product name */}
+                <h1 className="text-h2-semibold text-primary">Welcome to Taskika</h1>
                 <p className="text-center text-body-md-regular text-secondary">
                   Set up your instance and create your first workspace to begin managing projects and work.
                 </p>

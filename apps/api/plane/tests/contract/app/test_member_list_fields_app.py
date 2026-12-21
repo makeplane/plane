@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Guests must only see ``id``/``member``/``role`` from the member endpoints (WEB-10019 / SEC-122).
 
 The views pass ``fields=("id", "member", "role")`` to ``WorkSpaceMemberSerializer``

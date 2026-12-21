@@ -1,12 +1,5 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useCallback } from "react";
 import { observer } from "mobx-react";
-// plane imports
 import { IntakeStateSelect as IntakeStateSelectBlock } from "@plane/blocks/property-select";
 import type { IntakeStateOption } from "@plane/blocks/property-select";
 import type { SelectPaginationParams, SelectVariant } from "@plane/blocks/select";

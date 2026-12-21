@@ -1,13 +1,6 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-// plane imports
 import { Popover as BasePopover } from "@base-ui/react/popover";
 // local imports
 import { MenuPanel, MenuRow } from "../menu-parts";

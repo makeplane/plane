@@ -44,7 +44,7 @@ After installation, you can verify the installation by opening a terminal (Comma
 
 ---
 
-## Installing Plane
+## Installing Taskika
 
 Installing plane is a very easy and minimal step process.
 
@@ -161,13 +161,13 @@ Below are the most import keys you must refer to. _<span style="color: #fcba03">
 
 > External services - To use your own Postgres, Redis, RabbitMQ or S3 instead of the bundled containers, set `DATABASE_URL`, `REDIS_URL`, `AMQP_URL`, and `USE_MINIO=0` with the `AWS_*` values in `plane.env`.
 
-There are many other settings you can play with. We suggest you also set up email (SMTP) so you can invite your teammates onto the platform. SMTP is not set in `plane.env`: configure it in the instance admin at `/god-mode` → Email after you start the services.
+There are many other settings you can play with. We suggest you also set up email (SMTP) so you can invite your teammates onto the platform. SMTP is not set in `plane.env`: configure it in the instance admin at `/sultan` → Email after you start the services.
 
 #### Client IP and rate limiting behind proxies
 
 Some endpoints are rate-limited per client IP. Two settings in `plane.env` control how that IP is determined:
 
-- **Plane directly on the internet behind the bundled proxy:** leave `NUM_PROXIES` empty (it defaults to `1`). Setting `TRUSTED_PROXIES=private_ranges` (or your load balancer's ranges) is also recommended.
+- **Taskika directly on the internet behind the bundled proxy:** leave `NUM_PROXIES` empty (it defaults to `1`). Setting `TRUSTED_PROXIES=private_ranges` (or your load balancer's ranges) is also recommended.
 - **Behind an additional load balancer or CDN:** add its ranges to `TRUSTED_PROXIES` (space-separated, e.g. `TRUSTED_PROXIES=private_ranges 203.0.113.0/24`) and raise `NUM_PROXIES` by one per extra hop (e.g. `NUM_PROXIES=2`). Otherwise every client is rate-limited as the load balancer's IP.
 
 Restart the services after changing these values.
@@ -201,7 +201,7 @@ Be patient as it might take sometime based on download speed and system configur
 
 This is the confirmation that all images were downloaded and the services are up & running.
 
-You have successfully self hosted `Plane` instance. Access the application by going to IP or domain you have configured it (e.g `https://plane.example.com:8080` or `http://[IP-ADDRESS]:8080`)
+You have successfully self hosted `Taskika` instance. Access the application by going to IP or domain you have configured it (e.g `https://plane.example.com:8080` or `http://[IP-ADDRESS]:8080`)
 
 ---
 
@@ -296,9 +296,9 @@ If all goes well, you will see the confirmation from docker cli
 
 ---
 
-### Upgrading Plane Version
+### Upgrading Taskika Version
 
-It is always advised to keep Plane up to date with the latest release.
+It is always advised to keep Taskika up to date with the latest release.
 
 > Download the latest `setup.sh` (see [Downloading Latest Release](#downloading-latest-release)) before upgrading. The upgrade runs your local copy of the script, and newer versions generate or rotate the object-storage (MinIO) credentials in `plane.env`.
 
@@ -506,7 +506,7 @@ Backup completed successfully. Backup files are stored in /....../plane-app/back
 
 When you want to restore the previously backed-up data, follow the instructions below.
 
-1. Make sure that Plane-CE is installed, started, and then stopped. This ensures that the Docker volumes are created. The restore script needs `jq` installed to check that Plane is stopped.
+1. Make sure that Taskika-CE is installed, started, and then stopped. This ensures that the Docker volumes are created. The restore script needs `jq` installed to check that Taskika is stopped.
 
 1. Download the restore script using the command below. We suggest downloading it in the same folder as `setup.sh`.
 
@@ -554,13 +554,13 @@ When you want to restore the previously backed-up data, follow the instructions 
    Restore completed successfully.
    ```
 
-1. Start the Plane instance using `./setup.sh start`.
+1. Start the Taskika instance using `./setup.sh start`.
 
 ---
 
 ### Restore for Commercial Air-Gapped (Docker Compose)
 
-When you want to restore the previously backed-up data on Plane Commercial Air-Gapped version, follow the instructions below.
+When you want to restore the previously backed-up data on Taskika Commercial Air-Gapped version, follow the instructions below.
 
 1. Download the restore script using the command below
 
@@ -571,7 +571,7 @@ When you want to restore the previously backed-up data on Plane Commercial Air-G
 
 1. Copy the backup folder and the `restore-airgapped.sh` to `Commercial Airgapped Edition` server
 
-1. Make sure that Plane Commercial (Airgapped) is extracted and ready to get started. In case it is running, you would need to stop that.
+1. Make sure that Taskika Commercial (Airgapped) is extracted and ready to get started. In case it is running, you would need to stop that.
 
 1. Execute the command below to restore your data.
 
@@ -581,7 +581,7 @@ When you want to restore the previously backed-up data on Plane Commercial Air-G
 
    The script asks for the install path of the Air-Gapped edition (default `$HOME/planeairgapped`); that folder must contain its `docker-compose.yml`.
 
-1. After restoration, you are ready to start Plane Commercial (Airgapped) will all your previously saved data.
+1. After restoration, you are ready to start Taskika Commercial (Airgapped) will all your previously saved data.
 
 ---
 

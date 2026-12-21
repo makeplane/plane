@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """
 With sign up disabled, only an invitee can sign up, and the sign-up has to
 prove the address is theirs. A password sign-up proves it with the invite

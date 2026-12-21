@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { observer } from "mobx-react";
 import Link from "next/link";
 // Base UI directly, not propel's `MenuItem`: the row body is a rich block (logo, role, member count
@@ -13,9 +7,9 @@ import { Menu } from "@base-ui/react/menu";
 import { SettingsOutline, TickOutline, UserPlusOutline } from "@makeplane/propel/icons";
 import { Button } from "@makeplane/propel/elements/button";
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
-// plane imports
-import { EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+// hooks
+import { useUserPermissions } from "@/hooks/store/user";
 import type { IWorkspace } from "@plane/types";
 import { cn, getFileURL, getUserRole } from "@plane/utils";
 
@@ -30,8 +24,10 @@ const SidebarDropdownItem = observer(function SidebarDropdownItem(props: TProps)
   const { workspace, activeWorkspace, handleItemClick, handleWorkspaceNavigation, handleClose } = props;
   // hooks
   const { t } = useTranslation();
+  const { workspaceInfoBySlug } = useUserPermissions();
   // derived values
   const isActiveWorkspace = workspace.id === activeWorkspace?.id;
+  const isItAdmin = Boolean(workspaceInfoBySlug(workspace.slug)?.is_it_admin);
 
   return (
     <div
@@ -72,40 +68,36 @@ const SidebarDropdownItem = observer(function SidebarDropdownItem(props: TProps)
           ) : null}
         </div>
       </Menu.Item>
-      {isActiveWorkspace && (
+      {isActiveWorkspace && isItAdmin && (
         <div className="flex flex-wrap gap-2">
-          {[EUserPermissions.ADMIN, EUserPermissions.MEMBER].includes(workspace?.role) && (
-            <Menu.Item
-              render={
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  stretch="auto"
-                  render={<Link href={`/${workspace.slug}/settings`} />}
-                />
-              }
-              onClick={handleClose}
-            >
-              <SettingsOutline className="size-3.5 shrink-0" />
-              {t("settings")}
-            </Menu.Item>
-          )}
-          {[EUserPermissions.ADMIN].includes(workspace?.role) && (
-            <Menu.Item
-              render={
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  stretch="auto"
-                  render={<Link href={`/${workspace.slug}/settings/members`} />}
-                />
-              }
-              onClick={handleClose}
-            >
-              <UserPlusOutline className="size-3.5 shrink-0" />
-              {t("project_settings.members.invite_members.title")}
-            </Menu.Item>
-          )}
+          <Menu.Item
+            render={
+              <Button
+                variant="secondary"
+                size="sm"
+                stretch="auto"
+                render={<Link href={`/${workspace.slug}/settings`} />}
+              />
+            }
+            onClick={handleClose}
+          >
+            <SettingsOutline className="size-3.5 shrink-0" />
+            {t("settings")}
+          </Menu.Item>
+          <Menu.Item
+            render={
+              <Button
+                variant="secondary"
+                size="sm"
+                stretch="auto"
+                render={<Link href={`/${workspace.slug}/settings/members`} />}
+              />
+            }
+            onClick={handleClose}
+          >
+            <UserPlusOutline className="size-3.5 shrink-0" />
+            {t("project_settings.members.invite_members.title")}
+          </Menu.Item>
         </div>
       )}
     </div>

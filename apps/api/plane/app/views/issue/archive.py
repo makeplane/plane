@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
 import copy
 import json
@@ -264,7 +260,7 @@ class IssueArchiveViewSet(BaseViewSet):
             )
         issue_activity.delay(
             type="issue.activity.updated",
-            requested_data=json.dumps({"archived_at": str(timezone.now().date()), "automation": False}),
+            requested_data=json.dumps({"archived_at": str(timezone.localdate()), "automation": False}),
             actor_id=str(request.user.id),
             issue_id=str(issue.id),
             project_id=str(project_id),
@@ -273,7 +269,7 @@ class IssueArchiveViewSet(BaseViewSet):
             notification=True,
             origin=base_host(request=request, is_app=True),
         )
-        issue.archived_at = timezone.now().date()
+        issue.archived_at = timezone.localdate()
         issue.save()
 
         return Response({"archived_at": str(issue.archived_at)}, status=status.HTTP_200_OK)
@@ -328,7 +324,7 @@ class BulkArchiveIssuesEndpoint(BaseAPIView):
                 )
             issue_activity.delay(
                 type="issue.activity.updated",
-                requested_data=json.dumps({"archived_at": str(timezone.now().date()), "automation": False}),
+                requested_data=json.dumps({"archived_at": str(timezone.localdate()), "automation": False}),
                 actor_id=str(request.user.id),
                 issue_id=str(issue.id),
                 project_id=str(project_id),
@@ -337,8 +333,8 @@ class BulkArchiveIssuesEndpoint(BaseAPIView):
                 notification=True,
                 origin=base_host(request=request, is_app=True),
             )
-            issue.archived_at = timezone.now().date()
+            issue.archived_at = timezone.localdate()
             bulk_archive_issues.append(issue)
         Issue.objects.bulk_update(bulk_archive_issues, ["archived_at"])
 
-        return Response({"archived_at": str(timezone.now().date())}, status=status.HTTP_200_OK)
+        return Response({"archived_at": str(timezone.localdate())}, status=status.HTTP_200_OK)

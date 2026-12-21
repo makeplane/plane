@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Issue lookup by identifier answers 404 for projects the caller is not in, same as for missing ones."""
 
 import pytest

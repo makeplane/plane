@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 import type { ComboboxContentSizing } from "@makeplane/propel/components/combobox";
 import type { ComboboxSize } from "@makeplane/propel/elements/combobox";
@@ -350,7 +344,6 @@ export type SelectTriggerProps<T> = {
   /**
    * The single source of chrome. `pill-{size}` composes Propel's `Pill` / `IconPill` elements;
    * `icon-{size}` is prepend-only (no label children) with transparent chrome — for compact attribute rows;
-   * `table-cell` keeps Plane's row geometry; `breadcrumb` uses Propel's breadcrumb element;
    * `select-{size}` / `select-ghost-{size}` use Propel's `ComboboxTrigger` and render `SelectContent`.
    * Unrecognised values fall
    * back to `pill-sm` in `splitSelectVariant`.

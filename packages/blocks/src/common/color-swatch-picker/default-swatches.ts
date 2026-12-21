@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 /** The ten preset colours the legacy picker offered by default (the same list as `LABEL_COLOR_OPTIONS`). */
 export const DEFAULT_SWATCH_COLORS: readonly string[] = [
   "#FF6900",

@@ -1,22 +1,62 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 # Python imports
+import hashlib
+import mimetypes
 import os
+import shutil
+import time
 import uuid
+from datetime import datetime, timezone as dt_timezone
+from pathlib import Path
+from urllib.parse import quote
 
 # Django imports
 from django.conf import settings
+from django.core import signing
 
 # Third party imports
 import boto3
 from botocore.exceptions import ClientError
-from urllib.parse import quote
+from storages.backends.s3boto3 import S3Boto3Storage
 
 # Module imports
 from plane.utils.exception_logger import log_exception
-from storages.backends.s3boto3 import S3Boto3Storage
+
+LOCAL_UPLOAD_SALT = "taskika.local-storage.upload"
+LOCAL_FILE_SALT = "taskika.local-storage.file"
+
+
+def local_storage_enabled():
+    return os.environ.get("LOCAL_STORAGE", "0") == "1"
+
+
+def local_storage_root():
+    root = Path(os.environ.get("LOCAL_STORAGE_ROOT") or os.path.join(settings.BASE_DIR, "uploads"))
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def local_storage_path(object_name):
+    root = local_storage_root().resolve()
+    target = (root / str(object_name).replace("\\", "/").lstrip("/")).resolve()
+    if target != root and root not in target.parents:
+        raise ValueError("Invalid storage path.")
+    return target
+
+
+def save_local_file(object_name, content):
+    target = local_storage_path(object_name)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with open(target, "wb") as fh:
+        fh.write(content)
+    return target
+
+
+def verify_local_token(token, salt):
+    payload = signing.loads(token, salt=salt)
+    expires = payload.get("exp")
+    if expires is not None and time.time() > expires:
+        raise signing.SignatureExpired("Storage URL has expired.")
+    return payload
 
 
 class S3Storage(S3Boto3Storage):
@@ -45,6 +85,12 @@ class S3Storage(S3Boto3Storage):
         self.aws_s3_endpoint_url = os.environ.get("AWS_S3_ENDPOINT_URL") or os.environ.get("MINIO_ENDPOINT_URL")
         # Use the SIGNED_URL_EXPIRATION environment variable for the expiration time (default: 3600 seconds)
         self.signed_url_expiration = int(os.environ.get("SIGNED_URL_EXPIRATION", "3600"))
+        self.request = request
+
+        if local_storage_enabled():
+            self.s3_client = None
+            self.presign_client = None
+            return
 
         def make_client(endpoint_url):
             return boto3.client(
@@ -57,7 +103,7 @@ class S3Storage(S3Boto3Storage):
             )
 
         # Presigned URLs make no network call, and with MinIO the signed URL must carry the host the
-        # browser used to reach Plane.
+        # browser used to reach Taskika.
         request_endpoint = None
         if os.environ.get("USE_MINIO") == "1" and request:
             endpoint_protocol = "https" if os.environ.get("MINIO_ENDPOINT_SSL") == "1" else request.scheme
@@ -68,10 +114,33 @@ class S3Storage(S3Boto3Storage):
         self.s3_client = make_client(self.aws_s3_endpoint_url or request_endpoint)
         self.presign_client = make_client(request_endpoint) if request_endpoint else self.s3_client
 
+    def _local_base_url(self):
+        configured = os.environ.get("LOCAL_STORAGE_BASE_URL")
+        if configured:
+            return configured.rstrip("/")
+        if self.request is not None:
+            return self.request.build_absolute_uri("/").rstrip("/")
+        return "http://localhost:8050"
+
     def generate_presigned_post(self, object_name, file_type, file_size, expiration=None):
         """Generate a presigned URL to upload an S3 object"""
         if expiration is None:
             expiration = self.signed_url_expiration
+        if local_storage_enabled():
+            token = signing.dumps(
+                {
+                    "key": str(object_name),
+                    "content_type": file_type,
+                    "max_size": file_size,
+                    "exp": time.time() + expiration,
+                },
+                salt=LOCAL_UPLOAD_SALT,
+                compress=True,
+            )
+            return {
+                "url": f"{self._local_base_url()}/api/assets/v2/local-upload/?token={quote(token, safe='')}",
+                "fields": {"key": str(object_name), "Content-Type": file_type},
+            }
         fields = {"Content-Type": file_type}
 
         conditions = [
@@ -132,6 +201,24 @@ class S3Storage(S3Boto3Storage):
         """
         if expiration is None:
             expiration = self.signed_url_expiration
+        if local_storage_enabled():
+            normalized_type = content_type.split(";")[0].strip().lower() if isinstance(content_type, str) else ""
+            if disposition == "inline" and normalized_type in settings.INLINE_SAFE_MIME_TYPES:
+                resolved_disposition = "inline"
+            else:
+                resolved_disposition = "attachment"
+            token = signing.dumps(
+                {
+                    "key": str(object_name),
+                    "disposition": resolved_disposition,
+                    "filename": filename or uuid.uuid4().hex,
+                    "content_type": normalized_type,
+                    "exp": time.time() + expiration,
+                },
+                salt=LOCAL_FILE_SALT,
+                compress=True,
+            )
+            return f"{self._local_base_url()}/api/assets/v2/local-file/?token={quote(token, safe='')}"
         params = {"Bucket": self.aws_storage_bucket_name, "Key": str(object_name)}
         content_type = content_type.split(";")[0].strip().lower() if isinstance(content_type, str) else ""
         if disposition == "inline" and content_type in settings.INLINE_SAFE_MIME_TYPES:
@@ -155,6 +242,25 @@ class S3Storage(S3Boto3Storage):
 
     def get_object_metadata(self, object_name):
         """Get the metadata for an S3 object"""
+        if local_storage_enabled():
+            try:
+                target = local_storage_path(object_name)
+                if not target.exists():
+                    return None
+                stat = target.stat()
+                content_type = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
+                with open(target, "rb") as fh:
+                    etag = hashlib.md5(fh.read()).hexdigest()
+                return {
+                    "ContentType": content_type,
+                    "ContentLength": stat.st_size,
+                    "LastModified": datetime.fromtimestamp(stat.st_mtime, tz=dt_timezone.utc).isoformat(),
+                    "ETag": f'"{etag}"',
+                    "Metadata": {},
+                }
+            except Exception as exc:
+                log_exception(exc)
+                return None
         try:
             response = self.s3_client.head_object(Bucket=self.aws_storage_bucket_name, Key=object_name)
         except ClientError as e:
@@ -173,6 +279,16 @@ class S3Storage(S3Boto3Storage):
 
     def copy_object(self, object_name, new_object_name):
         """Copy an S3 object to a new location"""
+        if local_storage_enabled():
+            try:
+                source = local_storage_path(object_name)
+                target = local_storage_path(new_object_name)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
+                return True
+            except Exception as exc:
+                log_exception(exc)
+                return None
         try:
             response = self.s3_client.copy_object(
                 Bucket=self.aws_storage_bucket_name,
@@ -193,6 +309,18 @@ class S3Storage(S3Boto3Storage):
         extra_args: dict = {},
     ) -> bool:
         """Upload a file directly to S3"""
+        if local_storage_enabled():
+            try:
+                target = local_storage_path(object_name)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if hasattr(file_obj, "seek"):
+                    file_obj.seek(0)
+                with open(target, "wb") as fh:
+                    shutil.copyfileobj(file_obj, fh)
+                return True
+            except Exception as exc:
+                log_exception(exc)
+                return False
         try:
             if content_type:
                 extra_args["ContentType"] = content_type
@@ -210,6 +338,16 @@ class S3Storage(S3Boto3Storage):
 
     def delete_files(self, object_names):
         """Delete an S3 object"""
+        if local_storage_enabled():
+            try:
+                for object_name in object_names:
+                    target = local_storage_path(object_name)
+                    if target.exists():
+                        target.unlink()
+                return True
+            except Exception as exc:
+                log_exception(exc)
+                return False
         try:
             self.s3_client.delete_objects(
                 Bucket=self.aws_storage_bucket_name,

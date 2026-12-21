@@ -1,16 +1,9 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { useMemo } from "react";
 import { isEmpty } from "lodash-es";
 import { observer } from "mobx-react";
 import { MenuSeparator } from "@makeplane/propel/components/menu";
 import { PreferencesOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-// plane imports
 import type { IIssueDisplayFilterOptions, ILayoutDisplayFiltersOptions, IIssueDisplayProperties } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
@@ -39,7 +32,6 @@ export const SubIssueDisplayFilters = observer(function SubIssueDisplayFilters(p
     handleDisplayFiltersUpdate,
     displayFilters,
   } = props;
-  // plane hooks
   const { t } = useTranslation();
 
   const isFilterApplied = useMemo(

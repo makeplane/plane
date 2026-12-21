@@ -100,7 +100,6 @@ build_dist_files(){
     echo "" >> $DIST_DIR/plane.env
     echo "" >> $DIST_DIR/plane.env
 
-    # update the plane.env file with the APP_RELEASE_VERSION
     update_env_file $DIST_DIR/plane.env "APP_RELEASE_VERSION" "$APP_RELEASE_VERSION"
     update_env_file $DIST_DIR/plane.env "APP_RELEASE" "$APP_RELEASE_VERSION"
     update_env_file $DIST_DIR/plane.env "APP_VERSION" "$APP_RELEASE_VERSION"

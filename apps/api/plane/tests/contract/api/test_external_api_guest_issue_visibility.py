@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Contract tests for guest visibility on the external API (WEB-9423).
 
 A restricted guest is a project member with the GUEST role on a project where

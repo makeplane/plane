@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 import re
 import uuid
 from datetime import timedelta
@@ -27,7 +23,7 @@ def filter_valid_uuids(uuid_list):
 
 # Get the 2_weeks, 3_months
 def string_date_filter(issue_filter, duration, subsequent, term, date_filter, offset):
-    now = timezone.now().date()
+    now = timezone.localdate()
     if term == "months":
         if subsequent == "after":
             if offset == "fromnow":

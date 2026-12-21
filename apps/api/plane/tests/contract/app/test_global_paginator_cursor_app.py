@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """Endpoints paginated by ``plane.utils.global_paginator`` reject a bad ``cursor`` with 400.
 
 A cursor that isn't ``page_size:page:offset`` raised ``ValueError``, a page size of 0

@@ -1,11 +1,9 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 from django.urls import path
 
 
 from plane.app.views import (
+    LocalStorageUploadEndpoint,
+    LocalStorageFileEndpoint,
     FileAssetEndpoint,
     UserAssetsEndpoint,
     FileAssetViewSet,
@@ -70,6 +68,16 @@ urlpatterns = [
         "assets/v2/workspaces/<str:slug>/restore/<uuid:asset_id>/",
         AssetRestoreEndpoint.as_view(),
         name="asset-restore",
+    ),
+    path(
+        "assets/v2/local-upload/",
+        LocalStorageUploadEndpoint.as_view(),
+        name="local-storage-upload",
+    ),
+    path(
+        "assets/v2/local-file/",
+        LocalStorageFileEndpoint.as_view(),
+        name="local-storage-file",
     ),
     path(
         "assets/v2/static/<uuid:asset_id>/",

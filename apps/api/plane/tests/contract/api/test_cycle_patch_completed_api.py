@@ -1,7 +1,3 @@
-# Copyright (c) 2023-present Plane Software, Inc. and contributors
-# SPDX-License-Identifier: AGPL-3.0-only
-# See the LICENSE file for details.
-
 """A completed cycle only accepts ``sort_order`` through the public API too.
 
 The v1 PATCH built a "sort order only" payload for completed cycles and then validated and saved the

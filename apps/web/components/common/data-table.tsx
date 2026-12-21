@@ -1,9 +1,3 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
-
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@makeplane/propel/components/table";
@@ -51,7 +45,6 @@ export type DataTableProps<T> = {
 };
 
 /**
- * The `columns` / `data` / `keyExtractor` table of the legacy `@plane/blocks/tables` `Table`, rendered with
  * propel's table parts. Chrome (dividers, header fill, cell padding, the rounded scroll frame) is
  * propel's; there is no className axis. Headers are `TableHead label` unless a column brings its
  * own `thRender`, and every cell is `TableCell padding="cell"` unless the column opts into
