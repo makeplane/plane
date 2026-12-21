@@ -23,7 +23,7 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from plane.bgtasks.copy_s3_object import copy_s3_objects_of_description_and_assets, extract_asset_ids
-from plane.db.models import FileAsset, Page, ProjectMember, ProjectPage, User, WorkspaceMember
+from plane.db.models import APIToken, FileAsset, Page, ProjectMember, ProjectPage, User, WorkspaceMember
 from plane.tests.contract.app.test_guest_issue_subresource_scope_app import _make_issue, project  # noqa: F401
 
 TYPES = FileAsset.EntityTypeContext
@@ -187,6 +187,18 @@ class TestPageFileWritesFollowPageAccess:
 
         assert _write(users["member"], workspace, project, make_file) == {name: REFUSED for name in ROUTES}
         assert _write(users["owner"], workspace, project, make_file) == {name: DONE for name in ROUTES}
+
+    @pytest.mark.parametrize(("user_key", "allowed"), [("owner", True), ("member", False), ("admin", False)])
+    def test_external_api_patch(self, workspace, project, users, user_key, allowed):
+        page = _page(workspace, project, users["owner"], Page.PRIVATE_ACCESS)
+        asset = _page_file(workspace, page, project)
+        FileAsset.objects.filter(pk=asset.pk).update(is_uploaded=False)
+        client = APIClient()
+        client.credentials(HTTP_X_API_KEY=APIToken.objects.create(user=users[user_key], token=uuid4().hex).token)
+
+        response = client.patch(f"/api/v1/workspaces/{workspace.slug}/assets/{asset.id}/", {}, format="json")
+
+        assert (response.status_code, FileAsset.objects.get(pk=asset.pk).is_uploaded) == (DONE if allowed else REFUSED)
 
     def test_work_item_file_unchanged(self, workspace, project, users):
         issue = _make_issue("Work item", project, workspace, users["owner"])
