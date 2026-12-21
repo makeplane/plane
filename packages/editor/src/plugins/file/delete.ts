@@ -16,6 +16,7 @@ import type { TFileHandler } from "@/types";
 // local imports
 import type { NodeFileMapType } from "../../constants/utility";
 import type { TFileNode } from "./types";
+import { isRemoteChange } from "./utils";
 
 const DELETE_PLUGIN_KEY = new PluginKey("delete-utility");
 
@@ -66,7 +67,7 @@ export const TrackFileDeletionPlugin = (editor: Editor, deleteHandler: TFileHand
           editor.commands.updateAssetsList?.({
             idToRemove: node.attrs.id,
           });
-          await deleteHandler(src);
+          if (!isRemoteChange(transactions)) await deleteHandler(src);
         } catch (error) {
           console.error("Error deleting file via delete utility plugin:", error);
         }

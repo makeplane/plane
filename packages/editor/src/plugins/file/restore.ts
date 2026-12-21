@@ -18,6 +18,7 @@ import type { TFileHandler } from "@/types";
 // local imports
 import type { NodeFileMapType } from "../../constants/utility";
 import type { TFileNode } from "./types";
+import { isRemoteChange } from "./utils";
 
 const RESTORE_PLUGIN_KEY = new PluginKey("restore-utility");
 
@@ -77,7 +78,7 @@ export const TrackFileRestorationPlugin = (editor: Editor, restoreHandler: TFile
             extensionFileSetStorage?.set(src, false);
           } else if (wasDeleted === true) {
             try {
-              await restoreHandler(src);
+              if (!isRemoteChange(transactions)) await restoreHandler(src);
               extensionFileSetStorage?.set(src, false);
             } catch (error) {
               console.error("Error restoring file via restore utility plugin:", error);
