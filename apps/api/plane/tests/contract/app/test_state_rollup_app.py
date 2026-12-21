@@ -557,3 +557,33 @@ def test_no_activity_when_flag_is_off(project, states, workspace):
 
     assert _state_of(parent) == "started"
     activity.delay.assert_not_called()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_rollup_stays_off_when_the_workspace_disables_it(project, states, workspace, create_user):
+    from plane.utils.workflow_settings import set_workspace_override
+
+    set_workspace_override(workspace, "state_rollup", {"enabled": False}, create_user)
+    parent = _issue(project, "P", states["started"])
+    child = _issue(project, "A", states["started"], parent=parent)
+
+    _move(child, states["completed"])
+    propagate_from_issue(child.pk)
+
+    assert _state_of(parent) == "started"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_rollup_runs_when_the_workspace_setting_is_on(project, states, workspace, create_user):
+    from plane.utils.workflow_settings import set_workspace_override
+
+    set_workspace_override(workspace, "state_rollup", {"enabled": True}, create_user)
+    parent = _issue(project, "P", states["started"])
+    child = _issue(project, "A", states["started"], parent=parent)
+
+    _move(child, states["completed"])
+    propagate_from_issue(child.pk)
+
+    assert _state_of(parent) == "completed"

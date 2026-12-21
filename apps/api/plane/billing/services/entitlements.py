@@ -594,8 +594,16 @@ def estimate_rollup_enabled(workspace) -> bool:
 
 
 def state_rollup_enabled(workspace) -> bool:
-    """Whether a parent work item or module follows the state of its children."""
-    return feature_gate_rejection(workspace, STATE_ROLLUP_FLAG_CODE) is None
+    """Whether a parent work item or module follows the state of its children.
+
+    Both the plan flag and the workspace's workflow setting must allow it.
+    """
+    # imported here: the workflow catalog reads the db models, which import this module's neighbours
+    from plane.utils.workflow_settings import effective_setting
+
+    if feature_gate_rejection(workspace, STATE_ROLLUP_FLAG_CODE) is not None:
+        return False
+    return bool(effective_setting(workspace, "state_rollup")["enabled"])
 
 
 def member_hourly_rate_rejection(workspace) -> Optional[Dict[str, Any]]:
