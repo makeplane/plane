@@ -1,0 +1,32 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import type { ReactNode } from "react";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { EmojiReaction } from "./emoji-reaction";
+
+vi.mock("@makeplane/propel/components/tooltip", () => ({
+  Tooltip: ({ label, children }: { label: string; children: ReactNode }) => (
+    <div data-testid="tooltip" data-label={label}>
+      {children}
+    </div>
+  ),
+}));
+
+describe("EmojiReaction", () => {
+  it("shows the emoji and the reacting users in the tooltip", () => {
+    render(<EmojiReaction emoji="👍" count={2} users={["Alice", "Bob"]} />);
+
+    expect(screen.getByTestId("tooltip").getAttribute("data-label")).toBe("👍: Alice, Bob");
+  });
+
+  it("summarises users beyond the first five", () => {
+    render(<EmojiReaction emoji="🎉" count={7} users={["A", "B", "C", "D", "E", "F", "G"]} />);
+
+    expect(screen.getByTestId("tooltip").getAttribute("data-label")).toBe("🎉: A, B, C, D, E and 2 more");
+  });
+});
