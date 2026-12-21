@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams, useSearchParams } from "next/navigation";
 import useSWR from "swr";
@@ -41,6 +41,10 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   const globalViewId = routerGlobalViewId ? routerGlobalViewId.toString() : undefined;
   // search params
   const searchParams = useSearchParams();
+  // states
+  // A saved view whose details failed to load (deleted, or no longer shared with the user). Tracked here because a
+  // view deleted elsewhere can still be cached in the global view store, which would otherwise hide the empty state.
+  const [unavailableViewId, setUnavailableViewId] = useState<string | undefined>(undefined);
   // store hooks
   const {
     issuesFilter: { filters, fetchFilters, updateFilterExpression },
@@ -103,7 +107,13 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
         // `fetchFilters` throws for a view that does not exist; reset the loader either way so the
         // "View does not exist" empty state can render instead of an endless loader.
         try {
-          await fetchFilters(workspaceSlug, globalViewId);
+          try {
+            await fetchFilters(workspaceSlug, globalViewId);
+            setUnavailableViewId((current) => (current === globalViewId ? undefined : current));
+          } catch (error) {
+            setUnavailableViewId(globalViewId);
+            throw error;
+          }
           await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
             canGroup: false,
             perPageCount: 100,
@@ -117,7 +127,8 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   );
 
   // Empty state
-  if (!isLoading && !globalViewsLoading && !issuesLoading && !viewDetails && !isDefaultView) {
+  const isViewUnavailable = !viewDetails || unavailableViewId === globalViewId;
+  if (!isLoading && !globalViewsLoading && !issuesLoading && isViewUnavailable && !isDefaultView) {
     return (
       <EmptyStateDetailed
         title="View does not exist"
