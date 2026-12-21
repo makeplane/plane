@@ -161,6 +161,8 @@ class TestAvatarTextField:
         """The web app removes an uploaded avatar on the asset route, then sends ``avatar_url: ""``."""
         avatar = _asset(create_user, FileAsset.EntityTypeContext.USER_AVATAR)
         create_user.avatar_asset = avatar
+        # Provider sign-up stores both; avatar_url falls back to the text once the asset is gone
+        create_user.avatar = self.PROVIDER_AVATAR
         create_user.save()
 
         response = session_client.delete(_user_asset_url(avatar.id))

@@ -64,6 +64,7 @@ class UserAssetEndpoint(BaseAPIView):
         # User Avatar
         if entity_type == FileAsset.EntityTypeContext.USER_AVATAR:
             user = User.objects.get(id=asset.user_id)
+            user.avatar = ""
             user.avatar_asset_id = None
             user.save()
             return
@@ -262,6 +263,7 @@ class UserServerAssetEndpoint(BaseAPIView):
         # User Avatar
         if entity_type == FileAsset.EntityTypeContext.USER_AVATAR:
             user = User.objects.get(id=asset.user_id)
+            user.avatar = ""
             user.avatar_asset_id = None
             user.save()
             return

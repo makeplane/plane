@@ -226,6 +226,7 @@ class UserAssetsV2Endpoint(BaseAPIView):
         # User Avatar
         if entity_type == FileAsset.EntityTypeContext.USER_AVATAR:
             user = User.objects.get(id=asset.user_id)
+            user.avatar = ""
             user.avatar_asset_id = None
             user.save()
             invalidate_cache_directly(path="/api/users/me/", url_params=False, user=True, request=request)
