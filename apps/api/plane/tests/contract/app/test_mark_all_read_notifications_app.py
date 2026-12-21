@@ -67,6 +67,28 @@ class TestMarkAllReadNotifications:
         assert subscribed.read_at is not None
         assert mentioned.read_at is not None
 
+    def test_mentioned_sent_as_form_string(self, session_client, workspace, notifications):
+        subscribed, mentioned = notifications
+
+        response = session_client.post(self.get_url(workspace), {"mentioned": "true"})
+
+        assert response.status_code == status.HTTP_200_OK
+        subscribed.refresh_from_db()
+        mentioned.refresh_from_db()
+        assert mentioned.read_at is not None
+        assert subscribed.read_at is None
+
+    def test_rejects_invalid_mentioned(self, session_client, workspace, notifications):
+        subscribed, mentioned = notifications
+
+        response = session_client.post(self.get_url(workspace), {"mentioned": "yes"}, format="json")
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        subscribed.refresh_from_db()
+        mentioned.refresh_from_db()
+        assert subscribed.read_at is None
+        assert mentioned.read_at is None
+
     def test_returns_unread_counts_after_marking(self, session_client, workspace, notifications):
         response = session_client.post(self.get_url(workspace), {"mentioned": True}, format="json")
 

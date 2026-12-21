@@ -247,6 +247,11 @@ class MarkAllReadNotificationViewSet(BaseViewSet):
 
         # Filter for the current inbox tab (mentions or the rest)
         mentioned = request.data.get("mentioned")
+        # form data sends booleans as strings
+        if isinstance(mentioned, str):
+            mentioned = {"true": True, "false": False}.get(mentioned.lower(), mentioned)
+        if mentioned is not None and not isinstance(mentioned, bool):
+            return Response({"error": "mentioned must be true or false"}, status=status.HTTP_400_BAD_REQUEST)
         if mentioned is True:
             notifications = notifications.filter(sender__icontains="mentioned")
         elif mentioned is False:
