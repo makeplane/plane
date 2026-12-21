@@ -164,6 +164,19 @@ SAFE_PROTOCOLS = {"http", "https", "mailto", "tel"}
 # url(), etc.) could overlay the page or load remote content, so it is dropped.
 ALLOWED_STYLE_PROPERTIES = {"color", "background-color", "text-align", "width", "min-width"}
 
+# Most columns or rows one table cell can span. Keep in sync with limit-cell-spans.ts in packages/editor.
+MAX_CELL_SPAN = 100
+
+
+def _filter_attribute(tag, attribute, value):
+    """Limit table cell spans; keep every other attribute as it is."""
+    if tag in ("td", "th") and attribute in ("colspan", "rowspan"):
+        try:
+            return str(min(max(int(value), 1), MAX_CELL_SPAN))
+        except ValueError:
+            return None
+    return value
+
 
 def _compute_html_sanitization_diff(before_html: str, after_html: str):
     """
@@ -231,6 +244,7 @@ def validate_html_content(html_content: str):
             html_content,
             tags=ALLOWED_TAGS,
             attributes=ATTRIBUTES,
+            attribute_filter=_filter_attribute,
             url_schemes=SAFE_PROTOCOLS,
             filter_style_properties=ALLOWED_STYLE_PROPERTIES,
         )

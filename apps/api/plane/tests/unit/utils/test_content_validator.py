@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Unit tests for inline style filtering in validate_html_content."""
+"""Unit tests for attribute filtering in validate_html_content."""
 
 import pytest
+from bs4 import BeautifulSoup
 
 from plane.utils.content_validator import validate_html_content
 
@@ -43,3 +44,26 @@ class TestInlineStyleFiltering:
         assert "color:red" in clean_html
         for dropped in ("position", "inset", "z-index", "url(", "evil.example"):
             assert dropped not in clean_html
+
+
+@pytest.mark.unit
+class TestTableCellSpanFiltering:
+    @pytest.mark.parametrize("tag", ["td", "th"])
+    @pytest.mark.parametrize(
+        "span, expected",
+        [
+            ("3", "3"),
+            ("100", "100"),
+            ("5000", "100"),
+            ("0", "1"),
+            ("-3", "1"),
+            ("abc", None),
+            pytest.param("9" * 5000, None, id="more digits than int() reads"),
+        ],
+    )
+    def test_cell_spans_are_limited(self, tag, span, expected):
+        html = f'<table><tbody><tr><{tag} colspan="{span}" rowspan="{span}">x</{tag}></tr></tbody></table>'
+        cell = BeautifulSoup(_clean(html), "html.parser").find(tag)
+        assert cell.get("colspan") == expected
+        assert cell.get("rowspan") == expected
+        assert cell.text == "x"
