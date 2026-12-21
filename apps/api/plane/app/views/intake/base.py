@@ -467,12 +467,13 @@ class IntakeIssueViewSet(BaseViewSet):
                     )
 
         if intake_serializer:
-            # Hold the row lock from reading the old status until the save commits, so
-            # overlapping declines cannot both see a non-rejected status and both send.
+            # Lock and reload the row, then validate again: a request that committed since the
+            # first read must not be overwritten or counted as this request's decline.
             with transaction.atomic():
-                previous_intake_status = (
-                    IntakeIssue.objects.select_for_update().values_list("status", flat=True).get(pk=intake_issue.pk)
-                )
+                intake_issue.refresh_from_db(from_queryset=IntakeIssue.objects.select_for_update())
+                previous_intake_status = intake_issue.status
+                intake_serializer = IntakeIssueSerializer(intake_issue, data=request.data, partial=True)
+                intake_serializer.is_valid(raise_exception=True)
                 intake_serializer.save()
             if (
                 intake_issue.status == IntakeIssueStatus.REJECTED

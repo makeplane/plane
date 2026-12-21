@@ -25,7 +25,7 @@ MAX_SEND_RETRIES = 3
 
 def _is_transient_send_error(exc):
     """True for delivery failures that may succeed on a later attempt."""
-    if isinstance(exc, (smtplib.SMTPServerDisconnected, smtplib.SMTPConnectError)):
+    if isinstance(exc, smtplib.SMTPServerDisconnected):
         return True
     if isinstance(exc, smtplib.SMTPResponseException):
         # 4xx replies are temporary; 5xx replies are permanent.
@@ -54,6 +54,7 @@ def send_intake_declined_email(self, intake_issue_id, actor_id, current_site):
         if intake_issue.status != IntakeIssueStatus.REJECTED:
             return
 
+        actor = User.objects.filter(pk=actor_id).first()
         receiver = intake_issue.created_by
         receiver_email = None
         receiver_name = ""
@@ -66,7 +67,9 @@ def send_intake_declined_email(self, intake_issue_id, actor_id, current_site):
             receiver_name = receiver.display_name
         else:
             # Intake items submitted without a Plane user keep the source email.
-            receiver_email = intake_issue.source_email
+            receiver_email = (intake_issue.source_email or "").strip()
+            if actor and actor.email and receiver_email.lower() == actor.email.lower():
+                return
 
         if not receiver_email:
             return
@@ -74,7 +77,6 @@ def send_intake_declined_email(self, intake_issue_id, actor_id, current_site):
         issue = intake_issue.issue
         project = issue.project
         workspace = project.workspace
-        actor = User.objects.filter(pk=actor_id).first()
         actor_name = actor.display_name if actor else "A project admin"
         issue_identifier = f"{project.identifier}-{issue.sequence_id}"
         intake_url = (
@@ -124,11 +126,19 @@ def send_intake_declined_email(self, intake_issue_id, actor_id, current_site):
         )
         msg.attach_alternative(html_content, "text/html")
         try:
+            # Open explicitly so send() leaves the connection open: a failed close must
+            # not look like a failed send and resend an accepted message.
+            connection.open()
             msg.send()
         except Exception as e:
             if _is_transient_send_error(e) and self.request.retries < MAX_SEND_RETRIES:
                 raise self.retry(exc=e, countdown=60 * 2**self.request.retries)
             raise
+        finally:
+            try:
+                connection.close()
+            except Exception as e:
+                log_exception(e)
         logging.getLogger("plane.worker").info("Intake declined email sent successfully.")
     except Retry:
         raise

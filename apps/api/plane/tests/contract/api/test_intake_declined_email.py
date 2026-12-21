@@ -8,6 +8,7 @@ import smtplib
 from unittest import mock
 
 import pytest
+from django.db import transaction
 from rest_framework import status
 
 from plane.bgtasks.intake_notification_task import send_intake_declined_email
@@ -130,6 +131,36 @@ class TestIntakeDeclinedEmailContract:
         assert response.status_code == status.HTTP_200_OK, response.data
         email_task.delay.assert_called_once()
 
+    @pytest.mark.parametrize("surface", ["app", "api"])
+    def test_stale_read_does_not_restore_a_reopened_decline(
+        self, surface, session_client, api_key_client, intake_issue
+    ):
+        """Another request reopens the item after this one read it as declined."""
+        IntakeIssue.objects.filter(pk=intake_issue.pk).update(status=IntakeIssueStatus.REJECTED)
+        module, client, url = {
+            "app": ("plane.app.views.intake.base", session_client, _app_url(intake_issue)),
+            "api": ("plane.api.views.intake", api_key_client, _api_url(intake_issue)),
+        }[surface]
+        real_atomic = transaction.atomic
+
+        def reopen_then_atomic():
+            IntakeIssue.objects.filter(pk=intake_issue.pk).update(status=IntakeIssueStatus.PENDING)
+            return real_atomic()
+
+        with (
+            mock.patch(f"{module}.send_intake_declined_email") as email_task,
+            mock.patch(f"{module}.issue_activity"),
+            mock.patch(f"{module}.base_host", return_value="https://plane.example.com"),
+            mock.patch(f"{module}.transaction", mock.Mock(atomic=reopen_then_atomic)),
+        ):
+            response = client.patch(url, {"source": "FORMS"}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK, response.data
+        intake_issue.refresh_from_db()
+        assert intake_issue.status == IntakeIssueStatus.PENDING
+        assert intake_issue.source == "FORMS"
+        email_task.delay.assert_not_called()
+
     def test_other_status_changes_do_not_send_declined_email(self, session_client, intake_issue, create_user):
         with (
             mock.patch("plane.app.views.intake.base.send_intake_declined_email") as email_task,
@@ -168,10 +199,10 @@ def mail():
             return_value=EMAIL_CONFIGURATION,
         ),
         mock.patch("plane.bgtasks.intake_notification_task.render_to_string", return_value="<p>Declined</p>") as render,
-        mock.patch("plane.bgtasks.intake_notification_task.get_connection"),
+        mock.patch("plane.bgtasks.intake_notification_task.get_connection") as get_connection,
         mock.patch("plane.bgtasks.intake_notification_task.EmailMultiAlternatives") as message_cls,
     ):
-        yield mock.Mock(render=render, message_cls=message_cls)
+        yield mock.Mock(render=render, message_cls=message_cls, connection=get_connection.return_value)
 
 
 @pytest.mark.unit
@@ -215,6 +246,28 @@ class TestIntakeDeclinedEmailTask:
 
         assert mail.message_cls.call_args.kwargs["to"] == ["someone@example.com"]
 
+    def test_skips_email_when_source_email_is_the_actor(self, declined_intake_issue, create_user, mail):
+        IntakeIssue.objects.filter(pk=declined_intake_issue.pk).update(
+            created_by=None, source_email=f" {create_user.email.upper()} "
+        )
+
+        _run_task(declined_intake_issue, create_user.id)
+
+        mail.message_cls.assert_not_called()
+
+    def test_does_not_retry_when_only_closing_the_connection_fails(self, declined_intake_issue, create_user, mail):
+        mail.connection.close.side_effect = TimeoutError("QUIT timed out")
+
+        with (
+            mock.patch.object(send_intake_declined_email, "retry") as retry,
+            mock.patch("plane.bgtasks.intake_notification_task.log_exception"),
+        ):
+            _run_task(declined_intake_issue, create_user.id)
+
+        mail.connection.open.assert_called_once()
+        mail.message_cls.return_value.send.assert_called_once()
+        retry.assert_not_called()
+
     def test_skips_email_when_request_is_no_longer_declined(self, intake_issue, create_user, mail):
         IntakeIssue.objects.filter(pk=intake_issue.pk).update(status=IntakeIssueStatus.ACCEPTED)
 
@@ -226,6 +279,7 @@ class TestIntakeDeclinedEmailTask:
         "error",
         [
             smtplib.SMTPServerDisconnected("connection lost"),
+            smtplib.SMTPConnectError(421, b"try again later"),
             smtplib.SMTPRecipientsRefused({"requester@plane.so": (450, b"greylisted")}),
             TimeoutError("timed out"),
         ],
@@ -242,6 +296,7 @@ class TestIntakeDeclinedEmailTask:
     @pytest.mark.parametrize(
         "error",
         [
+            smtplib.SMTPConnectError(554, b"no service"),
             smtplib.SMTPDataError(550, b"mailbox unavailable"),
             smtplib.SMTPRecipientsRefused({"requester@plane.so": (550, b"no such user")}),
         ],
