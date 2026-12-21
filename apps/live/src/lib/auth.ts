@@ -87,8 +87,10 @@ export const onAuthenticate = async ({
   // Hocuspocus loads a document once and hands it to every later connection without fetching it again, so the
   // first loader's fetch checks no one else: every connection must prove its own access to the page. The project
   // comes from the checked page, never from the socket.
+  context.accessCheckedAt = Date.now();
   const access = await authorizePage(context, documentName);
-  connectionConfig.readOnly = access.read_only;
+  context.canEdit = !access.read_only;
+  connectionConfig.readOnly = access.read_only || access.frozen;
   context.projectId = access.project_id;
   context.markAuthenticated?.();
 
@@ -97,13 +99,13 @@ export const onAuthenticate = async ({
 
 /**
  * Checks the user's access to the page with their own cookie.
- * @returns the page's project, and whether the connection must be read-only
+ * @returns the page's project, whether the user's role only lets them read it, and whether it is locked or archived
  */
-const authorizePage = async (
+export const authorizePage = async (
   context: HocusPocusServerContext,
   pageId: string
-): Promise<{ project_id: string; read_only: boolean }> => {
-  let access: { project_id: string; read_only?: boolean };
+): Promise<{ project_id: string; read_only: boolean; frozen: boolean }> => {
+  let access: { project_id: string; read_only?: boolean; frozen?: boolean };
   try {
     access = await new UserService().getPageAccess(context.cookie, context.workspaceSlug ?? "", pageId, "view");
   } catch (error) {
@@ -118,7 +120,7 @@ const authorizePage = async (
   if (typeof access.read_only !== "boolean") {
     throw new AppError("Page access unknown", { code: "AUTH_PAGE_ACCESS_UNKNOWN" });
   }
-  return { project_id: access.project_id, read_only: access.read_only };
+  return { project_id: access.project_id, read_only: access.read_only, frozen: access.frozen === true };
 };
 
 export const handleAuthentication = async ({ cookie, userId }: { cookie: string; userId: string }) => {

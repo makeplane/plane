@@ -29,6 +29,12 @@ export class Redis extends HocuspocusRedis {
 
   constructor() {
     super({ redis: getRedisClient() });
+    // The base class parses every message it receives as a document message, which an admin command is not.
+    const [onDocumentMessage] = this.sub.listeners("messageBuffer") as ((channel: Buffer, data: Buffer) => unknown)[];
+    this.sub.off("messageBuffer", onDocumentMessage);
+    this.sub.on("messageBuffer", (channel: Buffer, data: Buffer) => {
+      if (channel.toString() !== this.ADMIN_CHANNEL) onDocumentMessage(channel, data);
+    });
   }
 
   async onConfigure(payload: onConfigurePayload) {
