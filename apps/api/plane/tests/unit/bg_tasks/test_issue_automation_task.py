@@ -173,6 +173,30 @@ def test_archive_old_issues_waits_for_all_live_module_links(make_project, activi
     assert [call["issue_id"] for call in activity_calls] == [unlinked.id]
 
 
+@pytest.mark.parametrize(
+    ("setting", "group", "task"),
+    [("archive_in", "completed", archive_old_issues), ("close_in", "backlog", close_old_issues)],
+)
+def test_archived_open_module_still_blocks_automation(make_project, activity_calls, setting, group, task):
+    """Restoring an archived module must bring back its issues unchanged."""
+    project = make_project(**{setting: 1})
+    State.objects.create(name="Cancelled", project=project, workspace=project.workspace, group="cancelled")
+    state = State.objects.create(name="Current", project=project, workspace=project.workspace, group=group)
+    issue = _make_issue(project, state)
+    unlinked = _make_issue(project, state)
+    module = Module.objects.create(
+        name="Archived", project=project, workspace=project.workspace, archived_at=timezone.now()
+    )
+    ModuleIssue.objects.create(issue=issue, module=module, project=project, workspace=project.workspace)
+
+    task()
+
+    issue.refresh_from_db()
+    assert issue.archived_at is None
+    assert issue.state_id == state.id
+    assert [call["issue_id"] for call in activity_calls] == [unlinked.id]
+
+
 def test_archive_old_issues_logs_once_when_multiple_modules_ended(make_project, activity_calls):
     project = make_project(archive_in=1)
     done = State.objects.create(name="Done", project=project, workspace=project.workspace, group="completed")

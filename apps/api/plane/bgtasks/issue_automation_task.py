@@ -45,13 +45,11 @@ def archive_old_issues():
                 issue=OuterRef("pk"),
                 deleted_at__isnull=True,
                 cycle__deleted_at__isnull=True,
-                cycle__archived_at__isnull=True,
             ).filter(Q(cycle__end_date__isnull=True) | Q(cycle__end_date__gte=now))
             active_module_links = ModuleIssue.objects.filter(
                 issue=OuterRef("pk"),
                 deleted_at__isnull=True,
                 module__deleted_at__isnull=True,
-                module__archived_at__isnull=True,
             ).filter(Q(module__target_date__isnull=True) | Q(module__target_date__gte=now))
 
             # Get all the issues whose updated_at in less that the archive_in month
@@ -118,13 +116,11 @@ def close_old_issues():
                 issue=OuterRef("pk"),
                 deleted_at__isnull=True,
                 cycle__deleted_at__isnull=True,
-                cycle__archived_at__isnull=True,
             ).filter(Q(cycle__end_date__isnull=True) | Q(cycle__end_date__gte=now))
             active_module_links = ModuleIssue.objects.filter(
                 issue=OuterRef("pk"),
                 deleted_at__isnull=True,
                 module__deleted_at__isnull=True,
-                module__archived_at__isnull=True,
             ).filter(Q(module__target_date__isnull=True) | Q(module__target_date__gte=now))
 
             # Get all the issues whose updated_at in less that the close_in month
