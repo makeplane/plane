@@ -28,7 +28,6 @@ export const ChartAddBlock = observer(function ChartAddBlock(props: Props) {
   // states
   const [isButtonVisible, setIsButtonVisible] = useState(false);
   const [buttonXPosition, setButtonXPosition] = useState(0);
-  const [buttonStartDate, setButtonStartDate] = useState<Date | null>(null);
   // refs
   const containerRef = useRef<HTMLDivElement>(null);
   // hooks
@@ -36,21 +35,22 @@ export const ChartAddBlock = observer(function ChartAddBlock(props: Props) {
   // chart hook
   const { currentViewData, currentView } = useTimeLineChartStore();
 
-  const handleButtonClick = () => {
-    if (!currentViewData) return;
+  // the tooltip and the click both use this date, so they always match
+  const buttonStartDate = currentViewData
+    ? addDays(currentViewData.data.startDate, buttonXPosition / currentViewData.data.dayWidth)
+    : null;
 
-    const { startDate: chartStartDate, dayWidth } = currentViewData.data;
-    const columnNumber = buttonXPosition / dayWidth;
+  const handleButtonClick = () => {
+    if (!buttonStartDate) return;
 
     let numberOfDays = 1;
 
     if (currentView === "quarter") numberOfDays = 7;
 
-    const startDate = addDays(chartStartDate, columnNumber);
-    const endDate = addDays(startDate, numberOfDays);
+    const endDate = addDays(buttonStartDate, numberOfDays);
 
     blockUpdateHandler(block.data, {
-      start_date: renderFormattedPayloadDate(startDate) ?? undefined,
+      start_date: renderFormattedPayloadDate(buttonStartDate) ?? undefined,
       target_date: renderFormattedPayloadDate(endDate) ?? undefined,
       meta: block.meta,
     });
@@ -62,15 +62,7 @@ export const ChartAddBlock = observer(function ChartAddBlock(props: Props) {
     if (!container) return;
 
     const handleMouseMove = (e: MouseEvent) => {
-      if (!currentViewData) return;
-
       setButtonXPosition(e.offsetX);
-
-      const { startDate: chartStartDate, dayWidth } = currentViewData.data;
-      const columnNumber = e.offsetX / dayWidth;
-
-      const startDate = addDays(chartStartDate, columnNumber);
-      setButtonStartDate(startDate);
     };
 
     container.addEventListener("mousemove", handleMouseMove);
@@ -78,7 +70,7 @@ export const ChartAddBlock = observer(function ChartAddBlock(props: Props) {
     return () => {
       container?.removeEventListener("mousemove", handleMouseMove);
     };
-  }, [currentViewData]);
+  }, []);
 
   return (
     <div
