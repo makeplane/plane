@@ -28,6 +28,7 @@ from plane.billing.models import (
 )
 from plane.db.models import Project, WorkspaceMember, WorkspaceMemberInvite
 from plane.license.utils.instance_value import get_workspace_free_seat_limit
+from plane.billing.services.access import gate_enabled, is_in_trial
 
 FREE_PLAN_CODE = "free"
 WORKSPACE_ADMIN_ROLE = 20
@@ -179,6 +180,38 @@ def resolve_workspace_plan(workspace) -> Optional[Plan]:
 def current_workspace_subscription(workspace):
     """The live subscription bound to ``workspace`` that sets its plan, or None."""
     return _most_recent(_active_subscriptions().filter(workspace=workspace))
+
+
+WORKSPACE_STATE_TRIAL = "trial"
+WORKSPACE_STATE_PAID = "paid"
+WORKSPACE_STATE_FREE = "free"
+WORKSPACE_STATE_LOCKED = "locked"
+
+
+def has_ever_paid(workspace) -> bool:
+    """True when the workspace, or its owner, has any subscription to a paid (non-free) plan."""
+    return (
+        Subscription.objects.filter(Q(workspace=workspace) | Q(user_id=workspace.owner_id))
+        .exclude(plan__code=FREE_PLAN_CODE)
+        .exists()
+    )
+
+
+def workspace_access_state(workspace) -> str:
+    """trial, paid, free or locked. Checked in this order, see the access gate design.
+
+    With the gate off every workspace reports paid, so nothing is refused.
+    """
+    if not gate_enabled():
+        return WORKSPACE_STATE_PAID
+    if is_in_trial(workspace):
+        return WORKSPACE_STATE_TRIAL
+    plan = resolve_workspace_plan(workspace)
+    if plan is not None and plan.code != FREE_PLAN_CODE:
+        return WORKSPACE_STATE_PAID
+    if has_ever_paid(workspace):
+        return WORKSPACE_STATE_FREE
+    return WORKSPACE_STATE_LOCKED
 
 
 def schedule_free_plan(workspace) -> Dict[str, Any]:
