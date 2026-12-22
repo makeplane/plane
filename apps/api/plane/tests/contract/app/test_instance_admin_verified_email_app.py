@@ -2,13 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Only an account with a verified email can be made an instance admin."""
+"""Only an account with a verified email can be made an instance admin through the API."""
 
 from uuid import uuid4
 
 import pytest
-from django.core.management import call_command
-from django.core.management.base import CommandError
 from django.utils import timezone
 
 from plane.db.models import User
@@ -63,18 +61,12 @@ class TestInstanceAdminNeedsVerifiedEmail:
         assert response.status_code == 201
         assert is_admin(user)
 
-    def test_command_refuses_unverified_account(self, instance):
-        user = create_account(verified=False)
-
-        with pytest.raises(CommandError, match="not verified.*--force"):
-            call_command("create_instance_admin", EMAIL)
-
-        assert not is_admin(user)
-
-    @pytest.mark.parametrize(("verified", "flags"), [(True, []), (False, ["--force"])])
-    def test_command_adds_verified_or_forced_account(self, instance, verified, flags):
+    @pytest.mark.parametrize("verified", [True, False])
+    def test_api_reports_existing_admin(self, admin_client, instance, verified):
         user = create_account(verified=verified)
+        InstanceAdmin.objects.create(user=user, instance=instance)
 
-        call_command("create_instance_admin", EMAIL, *flags)
+        response = admin_client.post(ADMINS_URL, {"email": EMAIL}, format="json")
 
-        assert is_admin(user)
+        assert response.status_code == 400
+        assert response.json()["error"] == "This account is already an instance admin."

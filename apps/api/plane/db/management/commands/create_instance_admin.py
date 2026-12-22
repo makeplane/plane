@@ -32,6 +32,12 @@ class Command(BaseCommand):
         if user is None:
             raise CommandError("User with the provided email does not exist.")
 
+        # The newest one, as everywhere else
+        instance = Instance.objects.first()
+
+        if InstanceAdmin.objects.filter(user=user, instance=instance).exists():
+            raise CommandError("The provided email is already an instance admin.")
+
         if not user.is_email_verified and not options["force"]:
             raise CommandError(
                 "This account's email is not verified. Ask the user to sign in with an emailed code or an OAuth "
@@ -40,15 +46,7 @@ class Command(BaseCommand):
             )
 
         try:
-            # Get the instance
-            instance = Instance.objects.last()
-
-            # Get or create an instance admin
-            _, created = InstanceAdmin.objects.get_or_create(user=user, instance=instance, role=20)
-
-            if not created:
-                raise CommandError("The provided email is already an instance admin.")
-
+            InstanceAdmin.objects.create(user=user, instance=instance, role=20)
             self.stdout.write(self.style.SUCCESS("Successfully created the admin"))
         except Exception as e:
             self.stderr.write(str(e))

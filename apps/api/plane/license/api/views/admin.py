@@ -65,6 +65,12 @@ class InstanceAdminEndpoint(BaseAPIView):
         # Fetch the user
         user = User.objects.get(email=email)
 
+        if InstanceAdmin.objects.filter(instance=instance, user=user).exists():
+            return Response(
+                {"error": "This account is already an instance admin."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         if not user.is_email_verified:
             return Response(
                 {
