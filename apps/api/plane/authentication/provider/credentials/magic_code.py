@@ -32,7 +32,8 @@ class MagicCodeProvider(CredentialAdapter):
 
     # Max wrong-code attempts per issued token across all clients, after which
     # the token is invalidated. Prevents brute-forcing the 8-digit code space
-    # within the token TTL window.
+    # within the token TTL window. A LONG_CODE_DIGITS code is not invalidated:
+    # its length and the per-client limit are enough.
     MAX_VERIFY_ATTEMPTS_TOTAL = 25
 
     # Codes issued per email and client IP are capped per window, independent
@@ -222,7 +223,8 @@ class MagicCodeProvider(CredentialAdapter):
             # Read the token after counting the attempt: a token removed in the
             # meantime is reported as expired rather than compared.
             data = self._read_record(ri.get(self.key))
-            exhausted = verify_attempts > self.MAX_VERIFY_ATTEMPTS_TOTAL
+            has_total_limit = data is None or len(str(data["token"])) < self.LONG_CODE_DIGITS
+            exhausted = has_total_limit and verify_attempts > self.MAX_VERIFY_ATTEMPTS_TOTAL
             if data is not None and not exhausted:
                 if str(data["token"]) == str(self.code):
                     super().set_user_data(
@@ -249,7 +251,7 @@ class MagicCodeProvider(CredentialAdapter):
                 )
                 if ip_attempts == self.MAX_VERIFY_ATTEMPTS:
                     self._raise_for_email("EMAIL_CODE_ATTEMPT_EXHAUSTED", email)
-                exhausted = verify_attempts == self.MAX_VERIFY_ATTEMPTS_TOTAL
+                exhausted = has_total_limit and verify_attempts == self.MAX_VERIFY_ATTEMPTS_TOTAL
 
             if exhausted:
                 # Invalidate the token and its verify counter in one DEL so

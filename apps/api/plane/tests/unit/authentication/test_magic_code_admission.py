@@ -97,3 +97,43 @@ class TestMagicCodeAdmission:
         with mock.patch.object(CredentialAdapter, "set_user_data") as accepted:
             owner.set_user_data()
         assert accepted.called
+
+    def _spend_wrong_codes(self, count):
+        """Enter wrong codes, one per client, so no client reaches its own limit."""
+        for i in range(count):
+            with pytest.raises(AuthenticationException):
+                provider(f"10.0.4.{i}", code="00000000").set_user_data()
+
+    def _accepts(self, token):
+        owner = provider("10.0.0.2", code=token)
+        with mock.patch.object(CredentialAdapter, "set_user_data") as accepted:
+            try:
+                owner.set_user_data()
+            except AuthenticationException:
+                pass
+        return accepted.called
+
+    def test_wrong_codes_do_not_cancel_a_long_code(self):
+        redis_instance().set(MagicCodeProvider._wrong_codes_key(f"magic_{EMAIL}"), 20, ex=600)
+        _, token = provider("10.0.0.2").initiate()
+        assert len(token) == 12
+
+        self._spend_wrong_codes(MagicCodeProvider.MAX_VERIFY_ATTEMPTS_TOTAL * 4)
+        assert self._accepts(token)
+
+    def test_one_client_still_has_a_limit_on_a_long_code(self):
+        redis_instance().set(MagicCodeProvider._wrong_codes_key(f"magic_{EMAIL}"), 20, ex=600)
+        _, token = provider("10.0.0.2").initiate()
+
+        for _ in range(MagicCodeProvider.MAX_VERIFY_ATTEMPTS):
+            with pytest.raises(AuthenticationException):
+                provider("10.0.0.2", code="00000000").set_user_data()
+        assert not self._accepts(token)
+
+    def test_wrong_codes_cancel_a_short_code(self):
+        """The length of the stored code decides, not the wrong codes counted since it was issued."""
+        _, token = provider("10.0.0.2").initiate()
+        assert len(token) == 8
+
+        self._spend_wrong_codes(MagicCodeProvider.MAX_VERIFY_ATTEMPTS_TOTAL)
+        assert not self._accepts(token)
