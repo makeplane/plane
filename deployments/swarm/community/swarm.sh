@@ -108,6 +108,7 @@ function generateSecretKeys(){
     for key in $keys; do
         if [ "$(getEnvValue "$key" "$DOCKER_ENV_PATH")" == "change-this-key-on-deployment" ]; then
             updateEnvFile "$key" "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 50)" "$DOCKER_ENV_PATH"
+            echo "Generated $key in plane.env" >&2
         fi
     done
 }
