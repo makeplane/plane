@@ -8,6 +8,7 @@ Those settings hold the auth header, resource tags and private CA of the
 operator's collector.
 """
 
+import logging
 import os
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -18,6 +19,7 @@ import pytest
 from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import ExportMetricsServiceRequest
 
 from plane.license.bgtasks import telemetry_metrics
+from plane.observability.logging import TraceContextFilter
 
 OPERATOR_ENV = {
     "OTEL_EXPORTER_OTLP_HEADERS": "Authorization=Bearer%20OPERATORSECRET",
@@ -83,3 +85,13 @@ def test_operator_env_is_restored_even_after_an_error(operator_env):
     with pytest.raises(RuntimeError), telemetry_metrics._without_operator_otel_env():
         raise RuntimeError
     assert {key: os.environ.get(key) for key in OPERATOR_ENV} == OPERATOR_ENV
+
+
+@pytest.mark.unit
+def test_logs_keep_the_service_name_while_the_operator_env_is_hidden(operator_env):
+    # The env is process-wide, so this is what a task on another worker thread logs through.
+    context_filter = TraceContextFilter()
+    record = logging.makeLogRecord({})
+    with telemetry_metrics._without_operator_otel_env():
+        context_filter.filter(record)
+    assert record.service_name == OPERATOR_ENV["OTEL_SERVICE_NAME"]

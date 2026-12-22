@@ -47,8 +47,8 @@ def _without_operator_otel_env():
     private CA. The SDK reads them for every exporter and resource in the
     process, and merges them even with values passed explicitly.
 
-    shortcut: process-wide, so another thread sees no OTEL_* meanwhile; fine as
-    long as the SDK only reads them at startup.
+    shortcut: process-wide, so a task on another worker thread sees no OTEL_*
+    meanwhile; code that runs in a worker must read them at startup, not per call.
     """
     hidden = {key: os.environ.pop(key) for key in list(os.environ) if key.startswith("OTEL_")}
     try:

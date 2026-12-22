@@ -78,6 +78,11 @@ def is_log_export_active() -> bool:
 class TraceContextFilter(logging.Filter):
     """Inject trace_id, span_id, trace_flags, service_name into LogRecord."""
 
+    def __init__(self) -> None:
+        super().__init__()
+        # Read once: telemetry_metrics hides OTEL_* from the whole process while it builds its exporter.
+        self._service_name = os.environ.get("OTEL_SERVICE_NAME", "plane-api")
+
     def filter(self, record: logging.LogRecord) -> bool:
         ctx = trace.get_current_span().get_span_context()
         if ctx.is_valid:
@@ -88,7 +93,7 @@ class TraceContextFilter(logging.Filter):
             record.trace_id = ""
             record.span_id = ""
             record.trace_flags = 0
-        record.service_name = os.environ.get("OTEL_SERVICE_NAME", "plane-api")
+        record.service_name = self._service_name
         return True
 
 
