@@ -16,6 +16,7 @@ from plane.db.models import Project, ProjectIdentifier, WorkspaceMember
 from plane.utils.content_validator import (
     validate_html_content,
 )
+from plane.utils.serializers import validate_auto_close_state
 from .base import BaseSerializer
 
 
@@ -191,6 +192,11 @@ class ProjectUpdateSerializer(ProjectCreateSerializer):
         if value is not None and value.project_id != self.instance.id:
             raise serializers.ValidationError("Estimate should be an estimate in the project")
         return value
+
+    def validate(self, data):
+        data = super().validate(data)
+        validate_auto_close_state(self.instance, data)
+        return data
 
     def update(self, instance, validated_data):
         project_name = validated_data.get("name", None)
