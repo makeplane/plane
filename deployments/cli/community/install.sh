@@ -227,7 +227,9 @@ function generateStorageCredentials(){
 function noticeOldTrustedProxies(){
     # Only a notice: a 0.0.0.0/0 set on purpose looks the same as the old template default.
     local value=$(getEnvValue "TRUSTED_PROXIES" "$DOCKER_ENV_PATH")
-    if [ "$FRESH_ENV" == "false" ] && [ "${value//[\"\']/}" == "0.0.0.0/0" ]; then
+    # An inline comment, spaces and quotes are not part of the value.
+    value=${value%%[[:space:]]#*}
+    if [ "$FRESH_ENV" == "false" ] && [ "${value//[\"\'[:space:]]/}" == "0.0.0.0/0" ]; then
         cat >&2 <<EOF
 
 NOTICE: TRUSTED_PROXIES in $DOCKER_ENV_PATH is still 0.0.0.0/0, the default of earlier releases.

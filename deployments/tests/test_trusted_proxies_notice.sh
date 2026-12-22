@@ -63,9 +63,14 @@ failures=$(
     for script in $cli $swarm; do
         check notice $script upgrade 'TRUSTED_PROXIES=0.0.0.0/0' &
         check notice $script upgrade 'TRUSTED_PROXIES="0.0.0.0/0"' &
+        check notice $script upgrade 'TRUSTED_PROXIES=0.0.0.0/0 ' &
+        check notice $script upgrade 'TRUSTED_PROXIES=0.0.0.0/0 # all' &
+        check notice $script upgrade 'TRUSTED_PROXIES="0.0.0.0/0"  # all' &
         check silent $script upgrade 'TRUSTED_PROXIES=private_ranges' &
         check silent $script upgrade 'TRUSTED_PROXIES="private_ranges 203.0.113.0/24"' &
         check silent $script upgrade 'TRUSTED_PROXIES=10.0.0.0/8' &
+        check silent $script upgrade 'TRUSTED_PROXIES=10.0.0.0/8 # was 0.0.0.0/0' &
+        check silent $script upgrade 'TRUSTED_PROXIES="0.0.0.0/0 ::/0"' &
         check silent $script upgrade 'TRUSTED_PROXIES=' &
         check silent $script upgrade '' &
     done
