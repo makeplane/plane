@@ -19,6 +19,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 # Module imports
+from plane.app.permissions.workspace_access import WorkspaceLocked, workspace_access_refusal
 from plane.license.api.permissions import InstanceAdminPermission
 from plane.authentication.session import BaseSessionAuthentication
 from plane.utils.exception_logger import log_exception
@@ -49,6 +50,16 @@ class BaseAPIView(TimezoneMixin, APIView, BasePaginator):
     filterset_fields = []
 
     search_fields = []
+
+    # Billing workspace views that must stay open to a locked workspace set this to True.
+    workspace_access_exempt = False
+
+    def initial(self, request, *args, **kwargs):
+        # After super(), so authentication and permissions run first (401 before 403).
+        super().initial(request, *args, **kwargs)
+        refusal = workspace_access_refusal(self, request, kwargs)
+        if refusal is not None:
+            raise WorkspaceLocked(refusal)
 
     def filter_queryset(self, queryset):
         for backend in list(self.filter_backends):

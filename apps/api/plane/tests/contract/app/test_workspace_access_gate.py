@@ -108,3 +108,33 @@ class TestRefusalRules:
         _lock(workspace)
 
         assert workspace_access_refusal(self._View(), None, {"workspace_slug": workspace.slug}) is not None
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestPublicApiLockout:
+    # The public API (API key) is a second way into a workspace, so a locked workspace is refused there too.
+    def test_api_key_request_to_locked_workspace_is_refused(self, gate_on, api_key_client, workspace):
+        _lock(workspace)
+
+        response = api_key_client.get(f"/api/v1/workspaces/{workspace.slug}/projects/")
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.data["error_code"] == "workspace_locked"
+
+    def test_api_key_request_in_trial_is_allowed(self, gate_on, api_key_client, workspace):
+        response = api_key_client.get(f"/api/v1/workspaces/{workspace.slug}/projects/")
+
+        assert response.status_code == status.HTTP_200_OK
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestPublicDeployBoardLockout:
+    def test_anonymous_public_board_of_a_locked_workspace_is_refused(self, gate_on, api_client, workspace):
+        _lock(workspace)
+
+        response = api_client.get(f"/api/public/workspaces/{workspace.slug}/project-boards/")
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.data["error_code"] == "workspace_locked"
