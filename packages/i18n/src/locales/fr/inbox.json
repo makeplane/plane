@@ -30,7 +30,14 @@
       "delete": {
         "title": "Supprimer l’élément de travail",
         "content": "Êtes-vous sûr de vouloir supprimer l’élément de travail {value} ?",
-        "success": "Élément de travail supprimé avec succès"
+        "success": "Élément de travail supprimé avec succès",
+        "removed_from_intake": "Élément de travail retiré d’Intake",
+        "confirm": {
+          "prefix": "Voulez-vous vraiment supprimer l’élément de travail ",
+          "suffix": " ?",
+          "deletes_work_item": "L’élément de travail sera définitivement supprimé. Cette action est irréversible.",
+          "removes_from_intake": "Il sera retiré d’Intake mais restera dans le projet. Cette action est irréversible."
+        }
       }
     },
     "errors": {

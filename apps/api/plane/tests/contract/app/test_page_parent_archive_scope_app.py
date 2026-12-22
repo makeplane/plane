@@ -3,8 +3,8 @@
 # See the LICENSE file for details.
 
 """
-A member cannot pull another user's page under their own page and archive it:
-only the owner or a project admin may change a page's parent.
+A member cannot archive another user's page by archiving their own: pages have no parent, so
+archive touches only the page it is called on, and a ``parent`` sent in a PATCH is ignored.
 """
 
 from uuid import uuid4
@@ -47,39 +47,22 @@ class TestPageParentArchiveScope:
     def test_member_cannot_reparent_foreign_page_to_archive_it(self, workspace, project):
         attacker = _user(workspace, project, 15)
         victim = _user(workspace, project, 15)
-        third = _user(workspace, project, 15)
         own = _page(workspace, project, attacker)
         target = _page(workspace, project, victim)
-        child = _page(workspace, project, third, access=Page.PRIVATE_ACCESS)
-        Page.objects.filter(pk=child.pk).update(parent=target)
 
         client = APIClient()
         client.force_authenticate(user=attacker)
         response = client.patch(
             _page_url(workspace.slug, project.id, target.id), {"parent": str(own.id)}, format="json"
         )
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
-
-        client.post(_page_url(workspace.slug, project.id, own.id, "archive/"))
-        target.refresh_from_db()
-        child.refresh_from_db()
-        assert target.parent_id is None
-        assert target.archived_at is None
-        assert child.archived_at is None
-
-    def test_owner_can_still_set_parent(self, workspace, project):
-        owner = _user(workspace, project, 15)
-        parent = _page(workspace, project, owner)
-        page = _page(workspace, project, owner)
-
-        client = APIClient()
-        client.force_authenticate(user=owner)
-        response = client.patch(
-            _page_url(workspace.slug, project.id, page.id), {"parent": str(parent.id)}, format="json"
-        )
         assert response.status_code == status.HTTP_200_OK, response.data
-        page.refresh_from_db()
-        assert page.parent_id == parent.id
+
+        response = client.post(_page_url(workspace.slug, project.id, own.id, "archive/"))
+        assert response.status_code == status.HTTP_200_OK, response.data
+        own.refresh_from_db()
+        target.refresh_from_db()
+        assert own.archived_at is not None
+        assert target.archived_at is None
 
     def test_member_can_still_edit_foreign_public_page(self, workspace, project):
         member = _user(workspace, project, 15)

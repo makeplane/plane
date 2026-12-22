@@ -212,7 +212,19 @@
     "copy_link": "Kopírovat odkaz na pracovní položku",
     "delete": {
       "label": "Smazat pracovní položku",
-      "error": "Chyba při mazání pracovní položky"
+      "error": "Chyba při mazání pracovní položky",
+      "confirm": {
+        "work_item": {
+          "prefix": "Opravdu chcete smazat pracovní položku ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Opravdu chcete smazat epik ",
+          "suffix": "?"
+        },
+        "removes_all": "Komentáře, přílohy a podřízené pracovní položky budou také trvale smazány. Tuto akci nelze vrátit zpět.",
+        "removes_own": "Komentáře a přílohy budou také trvale smazány, stejně jako podřízené pracovní položky, které jste vytvořili. Podřízené pracovní položky vytvořené ostatními zůstanou zachovány i se vším, co je pod nimi. Tuto akci nelze vrátit zpět."
+      }
     },
     "subscription": {
       "actions": {

@@ -212,7 +212,19 @@
     "copy_link": "Kopiuj link do elementu pracy",
     "delete": {
       "label": "Usuń element pracy",
-      "error": "Błąd podczas usuwania elementu pracy"
+      "error": "Błąd podczas usuwania elementu pracy",
+      "confirm": {
+        "work_item": {
+          "prefix": "Czy na pewno usunąć element pracy ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Czy na pewno usunąć epik ",
+          "suffix": "?"
+        },
+        "removes_all": "Komentarze, załączniki i podrzędne elementy pracy również zostaną trwale usunięte. Tej operacji nie można cofnąć.",
+        "removes_own": "Komentarze, załączniki i własne podrzędne elementy pracy również zostaną trwale usunięte. Podrzędne elementy pracy utworzone przez innych, wraz ze wszystkim, co się pod nimi znajduje, zostaną zachowane. Tej operacji nie można cofnąć."
+      }
     },
     "subscription": {
       "actions": {

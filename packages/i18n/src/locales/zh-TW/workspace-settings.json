@@ -45,7 +45,7 @@
         "add_member": "新增成員",
         "pending_invites": "待處理的邀請",
         "invitations_sent_successfully": "邀請傳送成功",
-        "leave_confirmation": "您確定要離開工作區嗎？您將無法再存取此工作區。此操作無法復原。",
+        "leave_confirmation": "您確定要離開工作區 {workspaceName} 嗎？您將無法再存取此工作區。此操作無法復原。",
         "details": {
           "full_name": "全名",
           "display_name": "顯示名稱",

@@ -30,7 +30,14 @@
       "delete": {
         "title": "Eliminar elemento de trabajo",
         "content": "¿Estás seguro de que quieres eliminar el elemento de trabajo {value}?",
-        "success": "Elemento de trabajo eliminado correctamente"
+        "success": "Elemento de trabajo eliminado correctamente",
+        "removed_from_intake": "Elemento de trabajo quitado de Intake",
+        "confirm": {
+          "prefix": "¿Está seguro de que desea eliminar el elemento de trabajo ",
+          "suffix": "?",
+          "deletes_work_item": "El elemento de trabajo se eliminará de forma permanente. Esta acción no se puede deshacer.",
+          "removes_from_intake": "Se quitará de Intake, pero permanecerá en el proyecto. Esta acción no se puede deshacer."
+        }
       }
     },
     "errors": {

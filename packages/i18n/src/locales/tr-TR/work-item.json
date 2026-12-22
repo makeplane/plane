@@ -212,7 +212,19 @@
     "copy_link": "İş öğesi bağlantısını kopyala",
     "delete": {
       "label": "İş öğesini sil",
-      "error": "İş öğesi silinirken hata oluştu"
+      "error": "İş öğesi silinirken hata oluştu",
+      "confirm": {
+        "work_item": {
+          "prefix": "İş öğesi ",
+          "suffix": " silinsin mi?"
+        },
+        "epic": {
+          "prefix": "Epik ",
+          "suffix": " silinsin mi?"
+        },
+        "removes_all": "Yorumları, ekleri ve alt iş öğeleri de kalıcı olarak silinecektir. Bu işlem geri alınamaz.",
+        "removes_own": "Yorumları, ekleri ve oluşturduğunuz alt iş öğeleri de kalıcı olarak silinecektir. Başkalarının oluşturduğu alt iş öğeleri ve bunların altındaki her şey korunur. Bu işlem geri alınamaz."
+      }
     },
     "subscription": {
       "actions": {

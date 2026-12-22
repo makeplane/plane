@@ -30,7 +30,14 @@
       "delete": {
         "title": "Delete work item",
         "content": "Are you sure you want to delete work item {value}?",
-        "success": "Work item deleted successfully"
+        "success": "Work item deleted successfully",
+        "removed_from_intake": "Work item removed from Intake",
+        "confirm": {
+          "prefix": "Are you sure you want to delete work item ",
+          "suffix": "?",
+          "deletes_work_item": "The work item will be permanently deleted. This can't be undone.",
+          "removes_from_intake": "It will be removed from Intake but stays in the project. This can't be undone."
+        }
       }
     },
     "errors": {

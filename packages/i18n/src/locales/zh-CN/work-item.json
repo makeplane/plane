@@ -212,7 +212,19 @@
     "copy_link": "复制工作项链接",
     "delete": {
       "label": "删除工作项",
-      "error": "删除工作项时出错"
+      "error": "删除工作项时出错",
+      "confirm": {
+        "work_item": {
+          "prefix": "确定要删除工作项 ",
+          "suffix": " 吗？"
+        },
+        "epic": {
+          "prefix": "确定要删除史诗 ",
+          "suffix": " 吗？"
+        },
+        "removes_all": "其评论、附件和子工作项也将被永久删除。此操作无法撤销。",
+        "removes_own": "其评论、附件以及您创建的子工作项也将被永久删除。他人创建的子工作项及其下的所有内容将保留。此操作无法撤销。"
+      }
     },
     "subscription": {
       "actions": {

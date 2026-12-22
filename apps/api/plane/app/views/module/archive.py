@@ -28,7 +28,7 @@ from django.db import models
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
-from plane.app.permissions import ProjectEntityPermission
+from plane.app.permissions import ProjectEntityPermission, is_restricted_guest
 from plane.app.serializers import ModuleDetailSerializer
 from plane.db.models import Issue, Module, ModuleLink, UserFavorite, Project
 from plane.utils.analytics_plot import burndown_plot
@@ -51,8 +51,13 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
             project_id=self.kwargs.get("project_id"),
             workspace__slug=self.kwargs.get("slug"),
         )
+        # A guest without guest_view_all_features only counts the work items they created
+        visible = Q()
+        if is_restricted_guest(self.request.user.id, self.kwargs.get("project_id"), self.kwargs.get("slug")):
+            visible = Q(created_by=self.request.user)
         cancelled_issues = (
             Issue.issue_objects.filter(
+                visible,
                 state__group="cancelled",
                 issue_module__module_id=OuterRef("pk"),
                 issue_module__deleted_at__isnull=True,
@@ -63,6 +68,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         completed_issues = (
             Issue.issue_objects.filter(
+                visible,
                 state__group="completed",
                 issue_module__module_id=OuterRef("pk"),
                 issue_module__deleted_at__isnull=True,
@@ -73,6 +79,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         started_issues = (
             Issue.issue_objects.filter(
+                visible,
                 state__group="started",
                 issue_module__module_id=OuterRef("pk"),
                 issue_module__deleted_at__isnull=True,
@@ -83,6 +90,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         unstarted_issues = (
             Issue.issue_objects.filter(
+                visible,
                 state__group="unstarted",
                 issue_module__module_id=OuterRef("pk"),
                 issue_module__deleted_at__isnull=True,
@@ -93,6 +101,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         backlog_issues = (
             Issue.issue_objects.filter(
+                visible,
                 state__group="backlog",
                 issue_module__module_id=OuterRef("pk"),
                 issue_module__deleted_at__isnull=True,
@@ -103,6 +112,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         total_issues = (
             Issue.issue_objects.filter(
+                visible,
                 issue_module__module_id=OuterRef("pk"),
                 issue_module__deleted_at__isnull=True,
             )
@@ -112,6 +122,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         completed_estimate_point = (
             Issue.issue_objects.filter(
+                visible,
                 estimate_point__estimate__type="points",
                 state__group="completed",
                 issue_module__module_id=OuterRef("pk"),
@@ -124,6 +135,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
 
         total_estimate_point = (
             Issue.issue_objects.filter(
+                visible,
                 estimate_point__estimate__type="points",
                 issue_module__module_id=OuterRef("pk"),
                 issue_module__deleted_at__isnull=True,
@@ -134,6 +146,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         backlog_estimate_point = (
             Issue.issue_objects.filter(
+                visible,
                 estimate_point__estimate__type="points",
                 state__group="backlog",
                 issue_module__module_id=OuterRef("pk"),
@@ -145,6 +158,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         unstarted_estimate_point = (
             Issue.issue_objects.filter(
+                visible,
                 estimate_point__estimate__type="points",
                 state__group="unstarted",
                 issue_module__module_id=OuterRef("pk"),
@@ -156,6 +170,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         started_estimate_point = (
             Issue.issue_objects.filter(
+                visible,
                 estimate_point__estimate__type="points",
                 state__group="started",
                 issue_module__module_id=OuterRef("pk"),
@@ -167,6 +182,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
         )
         cancelled_estimate_point = (
             Issue.issue_objects.filter(
+                visible,
                 estimate_point__estimate__type="points",
                 state__group="cancelled",
                 issue_module__module_id=OuterRef("pk"),
@@ -293,11 +309,16 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
             modules = user_timezone_converter(modules, datetime_fields, request.user.user_timezone)
             return Response(modules, status=status.HTTP_200_OK)
         else:
+            # A guest without guest_view_all_features only counts the work items they created
+            visible = Q()
+            if is_restricted_guest(request.user.id, project_id, slug):
+                visible = Q(created_by=request.user)
             queryset = (
                 self.get_queryset()
                 .filter(pk=pk)
                 .annotate(
                     sub_issues=Issue.issue_objects.filter(
+                        visible,
                         project_id=self.kwargs.get("project_id"),
                         parent__isnull=False,
                         issue_module__module_id=pk,
@@ -324,6 +345,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
             if estimate_type:
                 assignee_distribution = (
                     Issue.issue_objects.filter(
+                        visible,
                         issue_module__module_id=pk,
                         issue_module__deleted_at__isnull=True,
                         workspace__slug=slug,
@@ -386,6 +408,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
 
                 label_distribution = (
                     Issue.issue_objects.filter(
+                        visible,
                         issue_module__module_id=pk,
                         workspace__slug=slug,
                         project_id=project_id,
@@ -427,10 +450,12 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
                         project_id=project_id,
                         plot_type="points",
                         module_id=pk,
+                        visible=visible,
                     )
 
             assignee_distribution = (
                 Issue.issue_objects.filter(
+                    visible,
                     issue_module__module_id=pk,
                     issue_module__deleted_at__isnull=True,
                     workspace__slug=slug,
@@ -493,6 +518,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
 
             label_distribution = (
                 Issue.issue_objects.filter(
+                    visible,
                     issue_module__module_id=pk,
                     issue_module__deleted_at__isnull=True,
                     workspace__slug=slug,
@@ -538,6 +564,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
                     project_id=project_id,
                     plot_type="issues",
                     module_id=pk,
+                    visible=visible,
                 )
 
             return Response(data, status=status.HTTP_200_OK)

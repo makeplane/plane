@@ -30,7 +30,14 @@
       "delete": {
         "title": "Werkitem verwijderen",
         "content": "Weet je zeker dat je werkitem {value} wilt verwijderen?",
-        "success": "Werkitem succesvol verwijderd"
+        "success": "Werkitem succesvol verwijderd",
+        "removed_from_intake": "Werkitem uit Intake verwijderd",
+        "confirm": {
+          "prefix": "Weet u zeker dat u werkitem ",
+          "suffix": " wilt verwijderen?",
+          "deletes_work_item": "Het werkitem wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+          "removes_from_intake": "Het wordt uit Intake verwijderd, maar blijft in het project. Dit kan niet ongedaan worden gemaakt."
+        }
       }
     },
     "errors": {

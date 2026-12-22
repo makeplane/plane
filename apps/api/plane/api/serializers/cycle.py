@@ -6,6 +6,8 @@
 import pytz
 from rest_framework import serializers
 
+from plane.utils.date_range import validate_range
+
 # Module imports
 from .base import BaseSerializer
 from plane.db.models import Cycle, CycleIssue, Project, ProjectMember, User
@@ -83,6 +85,7 @@ class CycleCreateSerializer(BaseSerializer):
             and data.get("start_date", None) > data.get("end_date", None)
         ):
             raise serializers.ValidationError("Start date cannot exceed end date")
+        validate_range(data, self.instance, "start_date", "end_date")
 
         if data.get("start_date", None) is not None and data.get("end_date", None) is not None:
             data["start_date"] = convert_to_utc(
@@ -132,7 +135,18 @@ class CycleUpdateSerializer(CycleCreateSerializer):
         return value
 
 
-class CycleSerializer(BaseSerializer):
+class HideProgressSnapshotMixin:
+    """Leaves out the progress snapshot of cycles the view annotated with ``hide_progress_snapshot``,
+    for a guest without guest_view_all_features: the snapshot covers every work item."""
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if getattr(instance, "hide_progress_snapshot", False) and "progress_snapshot" in data:
+            data["progress_snapshot"] = {}
+        return data
+
+
+class CycleSerializer(HideProgressSnapshotMixin, BaseSerializer):
     """
     Cycle serializer with comprehensive project metrics and time tracking.
 
@@ -182,7 +196,7 @@ class CycleIssueSerializer(BaseSerializer):
         read_only_fields = ["workspace", "project", "cycle"]
 
 
-class CycleLiteSerializer(BaseSerializer):
+class CycleLiteSerializer(HideProgressSnapshotMixin, BaseSerializer):
     """
     Lightweight cycle serializer for minimal data transfer.
 

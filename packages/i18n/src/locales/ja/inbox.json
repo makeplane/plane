@@ -30,7 +30,14 @@
       "delete": {
         "title": "作業項目を削除",
         "content": "作業項目{value}を削除してもよろしいですか？",
-        "success": "作業項目を削除しました"
+        "success": "作業項目を削除しました",
+        "removed_from_intake": "作業項目を Intake から削除しました",
+        "confirm": {
+          "prefix": "作業項目 ",
+          "suffix": " を削除してもよろしいですか？",
+          "deletes_work_item": "作業項目は完全に削除されます。この操作は元に戻せません。",
+          "removes_from_intake": "Intake からは削除されますが、プロジェクトには残ります。この操作は元に戻せません。"
+        }
       }
     },
     "errors": {

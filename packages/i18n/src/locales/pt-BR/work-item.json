@@ -212,7 +212,19 @@
     "copy_link": "Copiar link do item de trabalho",
     "delete": {
       "label": "Excluir item de trabalho",
-      "error": "Erro ao excluir item de trabalho"
+      "error": "Erro ao excluir item de trabalho",
+      "confirm": {
+        "work_item": {
+          "prefix": "Tem certeza de que deseja excluir o item de trabalho ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Tem certeza de que deseja excluir a Epic ",
+          "suffix": "?"
+        },
+        "removes_all": "Os comentários, anexos e sub-itens de trabalho também serão excluídos permanentemente. Esta ação não pode ser desfeita.",
+        "removes_own": "Os comentários, anexos e os sub-itens de trabalho que você criou também serão excluídos permanentemente. Os sub-itens de trabalho criados por outras pessoas, e tudo o que estiver abaixo deles, serão mantidos. Esta ação não pode ser desfeita."
+      }
     },
     "subscription": {
       "actions": {
