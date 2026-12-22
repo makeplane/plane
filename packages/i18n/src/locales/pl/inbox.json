@@ -30,7 +30,14 @@
       "delete": {
         "title": "Usuń element pracy",
         "content": "Czy na pewno chcesz usunąć element pracy {value}?",
-        "success": "Element pracy usunięto pomyślnie"
+        "success": "Element pracy usunięto pomyślnie",
+        "removed_from_intake": "Element pracy usunięto z Intake",
+        "confirm": {
+          "prefix": "Czy na pewno usunąć element pracy ",
+          "suffix": "?",
+          "deletes_work_item": "Element pracy zostanie trwale usunięty. Tej akcji nie można cofnąć.",
+          "removes_from_intake": "Zostanie usunięty z Intake, ale pozostanie w projekcie. Tej akcji nie można cofnąć."
+        }
       }
     },
     "errors": {

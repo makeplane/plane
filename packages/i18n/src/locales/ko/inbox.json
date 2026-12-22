@@ -30,7 +30,14 @@
       "delete": {
         "title": "작업 항목 삭제",
         "content": "작업 항목 {value}을(를) 삭제하시겠습니까?",
-        "success": "작업 항목이 성공적으로 삭제되었습니다"
+        "success": "작업 항목이 성공적으로 삭제되었습니다",
+        "removed_from_intake": "작업 항목이 Intake에서 제거되었습니다",
+        "confirm": {
+          "prefix": "정말 ",
+          "suffix": " 작업 항목을 삭제하시겠습니까?",
+          "deletes_work_item": "작업 항목이 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.",
+          "removes_from_intake": "Intake에서는 제거되지만 프로젝트에는 남아 있습니다. 이 작업은 취소할 수 없습니다."
+        }
       }
     },
     "errors": {

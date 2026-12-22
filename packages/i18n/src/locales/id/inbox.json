@@ -30,7 +30,14 @@
       "delete": {
         "title": "Hapus item kerja",
         "content": "Apakah Anda yakin ingin menghapus item kerja {value}?",
-        "success": "Item kerja berhasil dihapus"
+        "success": "Item kerja berhasil dihapus",
+        "removed_from_intake": "Item kerja dihapus dari Intake",
+        "confirm": {
+          "prefix": "Apakah Anda yakin ingin menghapus item kerja ",
+          "suffix": "?",
+          "deletes_work_item": "Item kerja akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
+          "removes_from_intake": "Item kerja akan dihapus dari Intake tetapi tetap ada di proyek. Tindakan ini tidak dapat dibatalkan."
+        }
       }
     },
     "errors": {
