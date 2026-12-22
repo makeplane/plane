@@ -211,6 +211,9 @@ def workspace_access_state(workspace) -> str:
         return WORKSPACE_STATE_PAID
     if has_ever_paid(workspace):
         return WORKSPACE_STATE_FREE
+    # An instance with no active plans has nothing to buy; locking it would block every workspace.
+    if not Plan.objects.filter(is_active=True).exists():
+        return WORKSPACE_STATE_PAID
     return WORKSPACE_STATE_LOCKED
 
 
@@ -463,10 +466,15 @@ def feature_limit_rejection(workspace, code: str, used: int, additional: int = 1
             "code": FEATURE_NOT_IN_PLAN_CODE,
         }
 
-    limit = feature_limit(workspace, code)
     if feature_flag.limit_type != LIMIT_TYPE_NUMBER:
         return None
 
+    # Trial: the feature is on with no bound. feature_limit returns None here, which
+    # means "no bound" during trial, so it must not be read as an unset limit.
+    if gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL:
+        return None
+
+    limit = feature_limit(workspace, code)
     requested = max(int(additional or 0), 0)
     counted = max(int(used or 0), 0)
     if limit is None:
@@ -719,6 +727,8 @@ def grantable_feature_codes(workspace) -> List[str]:
 
 def get_feature_flag_rows(workspace) -> List[Dict[str, Any]]:
     """Every active feature flag with this workspace's access state."""
+    # During trial every active feature is on, so the rows must say so too, or the UI hides what the API allows.
+    in_trial = gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL
     grantable = set(grantable_feature_codes(workspace))
     enabled_codes = set(
         WorkspaceFeatureFlag.objects.filter(
@@ -733,8 +743,8 @@ def get_feature_flag_rows(workspace) -> List[Dict[str, Any]]:
             "description": feature_flag.description,
             "category": feature_flag.category,
             "is_public": feature_flag.is_public,
-            "has_access": feature_flag.code in grantable,
-            "is_enabled": feature_flag.code in enabled_codes,
+            "has_access": in_trial or feature_flag.code in grantable,
+            "is_enabled": in_trial or feature_flag.code in enabled_codes,
         }
         for feature_flag in FeatureFlag.objects.filter(is_active=True).order_by("category", "code")
     ]

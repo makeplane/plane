@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework import status
 
 from plane.app.permissions.workspace_access import workspace_access_refusal
+from plane.billing.models import Plan
 from plane.db.models import Workspace
 
 
@@ -24,6 +25,8 @@ def _url(workspace):
 
 
 def _lock(workspace):
+    # A locked state needs an instance with plans (no plans means nothing is locked).
+    Plan.objects.get_or_create(code="free", defaults={"name": "Free", "max_seats": 10, "is_active": True})
     Workspace.objects.filter(pk=workspace.pk).update(trial_started_at=timezone.now() - timedelta(days=20))
     workspace.refresh_from_db()
     return workspace
@@ -138,3 +141,38 @@ class TestPublicDeployBoardLockout:
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
         assert response.data["error_code"] == "workspace_locked"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestLockedWorkspaceStillReadable:
+    def test_locked_member_can_read_their_own_membership(self, gate_on, session_client, workspace):
+        # The web app reads this first; without it a locked workspace shows "Not Authorized".
+        _lock(workspace)
+
+        response = session_client.get(f"/api/workspaces/{workspace.slug}/workspace-members/me/")
+
+        assert response.status_code == status.HTTP_200_OK
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+class TestAnchoredBoardsAreGated:
+    class _View:
+        workspace_access_exempt = False
+
+    def test_anchored_board_of_a_locked_workspace_is_refused(self, settings, workspace):
+        from uuid import uuid4
+
+        from plane.db.models import DeployBoard
+
+        settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+        _lock(workspace)
+        board = DeployBoard.objects.create(workspace=workspace, entity_name="project", entity_identifier=uuid4())
+
+        assert workspace_access_refusal(self._View(), None, {"anchor": board.anchor}) is not None
+
+    def test_unknown_anchor_is_not_refused(self, settings):
+        settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+
+        assert workspace_access_refusal(self._View(), None, {"anchor": "no-such-anchor"}) is None

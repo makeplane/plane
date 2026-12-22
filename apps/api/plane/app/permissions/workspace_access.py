@@ -13,7 +13,7 @@ from rest_framework.exceptions import APIException
 
 from plane.billing.services.access import gate_enabled
 from plane.billing.services.entitlements import WORKSPACE_STATE_LOCKED, workspace_access_state
-from plane.db.models import Workspace
+from plane.db.models import DeployBoard, Workspace
 
 LOCKED_MESSAGE = "This workspace is locked. Choose a paid plan to continue."
 
@@ -25,6 +25,24 @@ class WorkspaceLocked(APIException):
 
     def __init__(self, message: str = LOCKED_MESSAGE):
         super().__init__({"error_code": "workspace_locked", "error": message})
+
+
+def _workspace_named_by(kwargs):
+    """The workspace a URL names: by slug, by a public deploy board's anchor, or by id."""
+    slug = kwargs.get("slug") or kwargs.get("workspace_slug")
+    if slug:
+        return Workspace.objects.filter(slug=slug).first()
+
+    anchor = kwargs.get("anchor")
+    if anchor:
+        board = DeployBoard.objects.filter(anchor=anchor).select_related("workspace").first()
+        return board.workspace if board is not None else None
+
+    workspace_id = kwargs.get("workspace_id")
+    if workspace_id:
+        return Workspace.objects.filter(id=workspace_id).first()
+
+    return None
 
 
 def workspace_access_refusal(view, request, kwargs) -> str | None:
@@ -39,11 +57,7 @@ def workspace_access_refusal(view, request, kwargs) -> str | None:
     if getattr(view, "workspace_access_exempt", False):
         return None
 
-    slug = kwargs.get("slug") or kwargs.get("workspace_slug")
-    if not slug:
-        return None
-
-    workspace = Workspace.objects.filter(slug=slug).first()
+    workspace = _workspace_named_by(kwargs)
     if workspace is None:
         return None
 

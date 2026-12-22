@@ -10,6 +10,7 @@ import pytest
 from django.utils import timezone
 from rest_framework import status
 
+from plane.billing.models import Plan
 from plane.db.models import Workspace
 from plane.tests.factories import UserFactory, WorkspaceMemberFactory
 
@@ -26,6 +27,8 @@ def _url(workspace):
 
 
 def _lock(workspace):
+    # A locked state needs an instance with plans (no plans means nothing is locked).
+    Plan.objects.get_or_create(code="free", defaults={"name": "Free", "max_seats": 10, "is_active": True})
     Workspace.objects.filter(pk=workspace.pk).update(trial_started_at=timezone.now() - timedelta(days=20))
     workspace.refresh_from_db()
     return workspace

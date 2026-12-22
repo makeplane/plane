@@ -119,11 +119,11 @@ INSTALLED_APPS = [
     "django_celery_beat",
 ]
 
-# Middlewares
 # Workspace access gate: after the 14-day trial, a workspace that never paid is locked.
 # Set to "0" to turn the gate off (state reports "paid" and nothing is refused).
 WORKSPACE_ACCESS_GATE_ENABLED = os.environ.get("WORKSPACE_ACCESS_GATE_ENABLED", "1") == "1"
 
+# Middlewares
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",

@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework import status
 
 from plane.billing.api import urls as billing_urls
+from plane.billing.models import Plan
 from plane.db.models import Workspace, WorkspaceMember
 
 # Workspace-scoped billing views that stay reachable for a locked workspace.
@@ -62,6 +63,7 @@ def test_billing_view_exemption_matches_the_decision(route, cls):
 @pytest.fixture
 def locked_admin_workspace(db, workspace_factory, settings):
     settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+    Plan.objects.get_or_create(code="free", defaults={"name": "Free", "max_seats": 10, "is_active": True})
     workspace = workspace_factory()
     WorkspaceMember.objects.create(workspace=workspace, member=workspace.owner, role=20, is_active=True)
     Workspace.objects.filter(pk=workspace.pk).update(trial_started_at=timezone.now() - timedelta(days=20))

@@ -63,7 +63,16 @@ class DeployBoardAnchorMixin:
 class BaseViewSet(DeployBoardAnchorMixin, TimezoneMixin, ModelViewSet, BasePaginator):
     model = None
 
+    workspace_access_exempt = False
+
     permission_classes = [IsAuthenticated]
+
+    def initial(self, request, *args, **kwargs):
+        # Anchored board routes (anonymous or signed in) are refused for a locked workspace.
+        super().initial(request, *args, **kwargs)
+        refusal = workspace_access_refusal(self, request, kwargs)
+        if refusal is not None:
+            raise WorkspaceLocked(refusal)
 
     filter_backends = (DjangoFilterBackend, SearchFilter)
 

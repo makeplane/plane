@@ -118,3 +118,15 @@ class TestWorkspaceAccessState:
         workspace = _end_trial(_workspace("gate-off", owner))
 
         assert workspace_access_state(workspace) == WORKSPACE_STATE_PAID
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+class TestInstanceWithoutPlans:
+    def test_trial_over_with_no_plans_at_all_is_not_locked(self, settings):
+        # Review finding 10: with no active plan there is nothing to buy, so nothing is locked.
+        settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+        owner = _user("no-plans")
+        workspace = _end_trial(_workspace("no-plans", owner))
+
+        assert workspace_access_state(workspace) == WORKSPACE_STATE_PAID

@@ -15,6 +15,7 @@ from plane.api.views.base import BaseViewSet as PublicBaseViewSet
 from plane.app.views.base import BaseAPIView, BaseViewSet
 from plane.license.api.views.base import BaseAPIView as LicenseBaseAPIView
 from plane.space.views.base import BaseAPIView as SpaceBaseAPIView
+from plane.space.views.base import BaseViewSet as SpaceBaseViewSet
 
 GATED_BASES = (
     BaseAPIView,
@@ -23,6 +24,7 @@ GATED_BASES = (
     PublicBaseViewSet,
     LicenseBaseAPIView,
     SpaceBaseAPIView,
+    SpaceBaseViewSet,
 )
 # DRF's router index: it lists the routes and returns no workspace data.
 NO_DATA_VIEWS = (APIRootView,)
@@ -39,7 +41,7 @@ def _walk(patterns, prefix=""):
 
 def _names_a_workspace(route):
     # Matches <slug>, <str:slug>, <slug:workspace_slug> and similar converter forms.
-    return re.search(r"<(\w+:)?(slug|workspace_slug)>", route) is not None
+    return re.search(r"<(\w+:)?(slug|workspace_slug|anchor|workspace_id)>", route) is not None
 
 
 def _unguarded_workspace_routes():

@@ -249,6 +249,9 @@ class WorkspaceMemberUserViewsEndpoint(BaseAPIView):
 
 class WorkspaceMemberUserEndpoint(BaseAPIView):
     use_read_replica = True
+    # The web app reads the caller's own membership before anything else; a locked workspace
+    # must still show its lockout page, so this is not refused.
+    workspace_access_exempt = True
 
     def get(self, request, slug):
         draft_issue_count = (

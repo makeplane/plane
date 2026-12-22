@@ -73,3 +73,24 @@ class TestTrialFeatures:
         workspace = _end_trial(_workspace("after-trial"))
 
         assert has_feature(workspace, boolean_flag.code) is False
+
+
+from plane.billing.services.entitlements import feature_limit_rejection, get_feature_flag_rows  # noqa: E402
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+class TestTrialLimitsAndRows:
+    def test_trial_number_flag_is_not_refused_as_an_unset_limit(self, gate_on, number_flag):
+        # Review finding: feature_limit is None in trial, which must mean "no bound", not "unset".
+        workspace = _workspace("trial-reject")
+
+        assert feature_limit_rejection(workspace, number_flag.code, used=0) is None
+
+    def test_trial_feature_rows_show_every_active_flag_on(self, gate_on, boolean_flag):
+        workspace = _workspace("trial-rows")
+
+        row = next(r for r in get_feature_flag_rows(workspace) if r["code"] == boolean_flag.code)
+
+        assert row["has_access"] is True
+        assert row["is_enabled"] is True
