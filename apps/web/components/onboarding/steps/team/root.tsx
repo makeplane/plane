@@ -161,7 +161,8 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
                   aria-invalid={isEmailInvalid || undefined}
                   data-invalid={isEmailInvalid || undefined}
                   placeholder={placeholderEmails[index % placeholderEmails.length]}
-                  autoComplete="off"
+                  // Chrome ignores "off"; a section per row stops it filling every row with the same email
+                  autoComplete={`section-invite-${index} email`}
                 />
               )}
             />
@@ -268,7 +269,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
           title: "Success!",
           message: "Invitations sent successfully.",
         });
-        await nextStep();
+        return nextStep();
       })
       .catch((err) => {
         setToast({
