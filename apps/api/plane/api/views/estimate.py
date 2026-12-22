@@ -25,7 +25,7 @@ from plane.utils.openapi import (
     PROJECT_ID_PARAMETER,
     ESTIMATE_ID_PARAMETER,
 )
-from plane.utils.project_roles import require_project_admin
+from plane.utils.project_roles import require_estimate_admin
 from plane.billing.services.entitlements import ESTIMATES_FLAG_CODE
 
 
@@ -49,7 +49,7 @@ class ProjectEstimateAPIEndpoint(BaseAPIView):
         ),
     )
     def post(self, request, slug, project_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         project = Project.objects.filter(id=project_id, workspace__slug=slug).first()
         if not project:
             return Response(status=status.HTTP_404_NOT_FOUND, data={"error": "Project not found"})
@@ -109,7 +109,7 @@ class ProjectEstimateAPIEndpoint(BaseAPIView):
         },
     )
     def patch(self, request, slug, project_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         ALLOWED_FIELDS = ["name", "description"]
         estimate = self.get_queryset().first()
         if not estimate:
@@ -133,7 +133,7 @@ class ProjectEstimateAPIEndpoint(BaseAPIView):
         },
     )
     def delete(self, request, slug, project_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         estimate = self.get_queryset().first()
         if not estimate:
             return Response(status=status.HTTP_404_NOT_FOUND, data={"error": "Estimate not found"})
@@ -203,7 +203,7 @@ class EstimatePointListCreateAPIEndpoint(BaseAPIView):
         },
     )
     def post(self, request, slug, project_id, estimate_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         estimate = Estimate.objects.filter(
             id=estimate_id,
             workspace__slug=slug,
@@ -274,7 +274,7 @@ class EstimatePointDetailAPIEndpoint(BaseAPIView):
         },
     )
     def patch(self, request, slug, project_id, estimate_id, estimate_point_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         estimate_point = self.get_queryset().filter(id=estimate_point_id).first()
         if not estimate_point:
             return Response(status=status.HTTP_404_NOT_FOUND, data={"error": "Estimate point not found"})
@@ -297,7 +297,7 @@ class EstimatePointDetailAPIEndpoint(BaseAPIView):
         },
     )
     def delete(self, request, slug, project_id, estimate_id, estimate_point_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         estimate_point = self.get_queryset().filter(id=estimate_point_id).first()
         if not estimate_point:
             return Response(status=status.HTTP_404_NOT_FOUND, data={"error": "Estimate point not found"})

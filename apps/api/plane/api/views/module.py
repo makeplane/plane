@@ -77,6 +77,7 @@ from plane.utils.openapi import (
 from plane.utils.project_roles import require_delete_rights
 from plane.utils.state_rollup import propagate_for_changed_modules
 from plane.billing.services.entitlements import MODULES_FLAG_CODE
+from plane.utils.access_policy import Capability
 
 
 class ModuleListCreateAPIEndpoint(BaseAPIView):
@@ -552,7 +553,7 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
         Only admins or the module creator can perform this action.
         """
         module = Module.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
-        require_delete_rights(request.user, module.project, module)
+        require_delete_rights(request.user, module.project, module, Capability.MODULE_DELETE)
 
         module_issues = list(ModuleIssue.objects.filter(module_id=pk).values_list("issue", flat=True))
         issue_activity.delay(

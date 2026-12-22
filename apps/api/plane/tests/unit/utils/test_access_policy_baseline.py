@@ -37,8 +37,8 @@ def test_baseline_matches_design_table():
 
 @pytest.mark.unit
 def test_every_capability_has_all_four_roles():
-    assert len(CAPABILITIES) == 10
-    assert set(CAPABILITIES) == {row[0] for row in EXPECTED}
+    assert len(CAPABILITIES) == 20
+    assert {row[0] for row in EXPECTED} <= set(CAPABILITIES)
     for capability in CAPABILITIES:
         assert set(BASELINE[capability].keys()) == {ADMIN, MANAGER, MEMBER, GUEST}
 

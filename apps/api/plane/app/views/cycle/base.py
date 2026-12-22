@@ -480,10 +480,10 @@ class CycleViewSet(BaseViewSet):
         )
         return Response(data, status=status.HTTP_200_OK)
 
-    @allow_permission(capability=Capability.WORK_ITEM_DELETE, creator=True, model=Cycle)
+    @allow_permission(capability=Capability.CYCLE_DELETE, creator=True, model=Cycle)
     def destroy(self, request, slug, project_id, pk):
         cycle = Cycle.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
-        require_delete_rights(request.user, cycle.project, cycle)
+        require_delete_rights(request.user, cycle.project, cycle, Capability.CYCLE_DELETE)
 
         cycle_issues = list(CycleIssue.objects.filter(cycle_id=self.kwargs.get("pk")).values_list("issue", flat=True))
 

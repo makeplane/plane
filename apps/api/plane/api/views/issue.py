@@ -167,6 +167,8 @@ from plane.utils.openapi import (
 )
 from plane.bgtasks.work_item_link_task import crawl_work_item_link_title
 from plane.utils.project_roles import require_delete_rights
+from plane.utils.access_policy import Capability
+from plane.app.permissions.capability import capability_permission
 
 
 def user_has_issue_permission(user_id, project_id, issue=None, allowed_roles=None, allow_creator=True):
@@ -961,7 +963,7 @@ class LabelListCreateAPIEndpoint(BaseAPIView):
     def get_permissions(self):
         if self.request.method in SAFE_METHODS:
             return [ProjectMemberPermission()]
-        return [ProjectAdminPermission()]
+        return [capability_permission(Capability.LABEL_MANAGE, ProjectAdminPermission)()]
 
     def get_queryset(self):
         return (

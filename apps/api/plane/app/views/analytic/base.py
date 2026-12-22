@@ -35,6 +35,7 @@ from plane.utils.issue_filters import issue_filters
 from plane.app.permissions import allow_permission, ROLE
 from plane.app.permissions.feature_gate import ALL_METHODS
 from plane.billing.services.entitlements import ANALYTICS_FLAG_CODE
+from plane.utils.access_policy import Capability
 
 
 class AnalyticsEndpoint(BaseAPIView):
@@ -247,7 +248,7 @@ class ExportAnalyticsEndpoint(BaseAPIView):
     feature_flag = ANALYTICS_FLAG_CODE
     feature_flag_methods = ALL_METHODS
 
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    @allow_permission(capability=Capability.DATA_EXPORT, level="WORKSPACE")
     def post(self, request, slug):
         x_axis = request.data.get("x_axis", False)
         y_axis = request.data.get("y_axis", False)

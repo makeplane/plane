@@ -756,10 +756,10 @@ class ModuleViewSet(BaseViewSet):
             return Response(module, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @allow_permission(capability=Capability.WORK_ITEM_DELETE, creator=True, model=Module)
+    @allow_permission(capability=Capability.MODULE_DELETE, creator=True, model=Module)
     def destroy(self, request, slug, project_id, pk):
         module = Module.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
-        require_delete_rights(request.user, module.project, module)
+        require_delete_rights(request.user, module.project, module, Capability.MODULE_DELETE)
 
         module_issues = list(ModuleIssue.objects.filter(module_id=pk).values_list("issue", flat=True))
         _ = [

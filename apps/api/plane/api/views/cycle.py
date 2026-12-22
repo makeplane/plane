@@ -79,6 +79,7 @@ from plane.utils.openapi import (
 )
 from plane.utils.project_roles import require_delete_rights
 from plane.billing.services.entitlements import CYCLES_FLAG_CODE
+from plane.utils.access_policy import Capability
 
 
 class CycleListCreateAPIEndpoint(BaseAPIView):
@@ -627,7 +628,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
         Only admins or the cycle creator can perform this action.
         """
         cycle = Cycle.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
-        require_delete_rights(request.user, cycle.project, cycle)
+        require_delete_rights(request.user, cycle.project, cycle, Capability.CYCLE_DELETE)
 
         cycle_issues = list(CycleIssue.objects.filter(cycle_id=self.kwargs.get("pk")).values_list("issue", flat=True))
 

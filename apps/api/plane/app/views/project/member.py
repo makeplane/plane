@@ -32,6 +32,8 @@ from plane.utils.member_rates import (
 from plane.app.permissions.base import allow_permission, ROLE
 from plane.billing.services.entitlements import time_allocation_rejection
 from plane.utils.project_roles import guard_role_assignment
+from plane.utils.access_policy import Capability
+from plane.utils.project_roles import project_role, require_lower_roles
 
 # Personal fields of a membership row, only returned to the member who owns it
 PERSONAL_MEMBER_FIELDS = ("preferences", "view_props", "default_props")
@@ -106,7 +108,7 @@ class ProjectMemberViewSet(BaseViewSet):
             set_member_rate(workspace, member_id, fields)
         return None
 
-    @allow_permission([ROLE.ADMIN])
+    @allow_permission(capability=Capability.PROJECT_MEMBERS_MANAGE)
     def create(self, request, slug, project_id):
         # Get the list of members to be added to the project and their roles i.e. the user_id and the role
         members = request.data.get("members", [])
@@ -130,6 +132,19 @@ class ProjectMemberViewSet(BaseViewSet):
 
         for role in member_roles.values():
             guard_role_assignment(role, project.workspace)
+
+        require_lower_roles(request.user, project, member_roles.values())
+        # adding someone already in the project rewrites their role, which stays with admins
+        if (
+            project_role(request.user, project.pk) != ROLE.ADMIN.value
+            and ProjectMember.objects.filter(
+                project_id=project_id, member_id__in=list(member_roles), is_active=True
+            ).exists()
+        ):
+            return Response(
+                {"error": "Only a project admin can change the role of an existing member"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         # check the workspace role of the new user
         for member in member_roles:
@@ -389,7 +404,7 @@ class ProjectMemberViewSet(BaseViewSet):
             )
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @allow_permission([ROLE.ADMIN])
+    @allow_permission(capability=Capability.PROJECT_MEMBERS_MANAGE)
     def destroy(self, request, slug, project_id, pk):
         project_member = ProjectMember.objects.get(
             workspace__slug=slug,
@@ -417,6 +432,8 @@ class ProjectMemberViewSet(BaseViewSet):
                 {"error": "You cannot remove a user having role higher than you"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+        require_lower_roles(request.user, project_member.project, [project_member.role])
 
         project_member.is_active = False
         project_member.save()

@@ -6,7 +6,7 @@
 from rest_framework import status
 from rest_framework.response import Response
 
-from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions import allow_permission
 from plane.app.serializers import ExporterHistorySerializer
 from plane.bgtasks.export_task import issue_export_task
 from plane.db.models import ExporterHistory, Project, Workspace
@@ -14,13 +14,14 @@ from plane.utils.order_queryset import EXPORTER_HISTORY_ORDER_BY_ALLOWLIST, sani
 
 # Module imports
 from .. import BaseAPIView
+from plane.utils.access_policy import Capability
 
 
 class ExportIssuesEndpoint(BaseAPIView):
     model = ExporterHistory
     serializer_class = ExporterHistorySerializer
 
-    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    @allow_permission(capability=Capability.DATA_EXPORT, level="WORKSPACE")
     def post(self, request, slug):
         # Get the workspace
         workspace = Workspace.objects.get(slug=slug)
@@ -65,7 +66,7 @@ class ExportIssuesEndpoint(BaseAPIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    @allow_permission(capability=Capability.DATA_EXPORT, level="WORKSPACE")
     def get(self, request, slug):
         # Users see only the exports they initiated.
         exporter_history = ExporterHistory.objects.filter(
