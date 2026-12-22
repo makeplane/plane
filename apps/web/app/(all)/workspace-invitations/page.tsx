@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useRef } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -55,6 +56,8 @@ function WorkspaceInvitationPage() {
       : null
   );
 
+  const isRespondingRef = useRef(false);
+
   const showError = (err: unknown) => {
     const apiMessage = (err as { error?: unknown } | undefined)?.error;
     setToast({
@@ -65,7 +68,8 @@ function WorkspaceInvitationPage() {
   };
 
   const handleAccept = () => {
-    if (!invitationDetail || !slug || !invitation_id) return;
+    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    isRespondingRef.current = true;
     workspaceService
       .joinWorkspace(slug, invitation_id, {
         accepted: true,
@@ -73,13 +77,19 @@ function WorkspaceInvitationPage() {
       })
       .then(() => router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/"))
       .catch((err: unknown) => {
+        isRespondingRef.current = false;
         console.error(err);
         showError(err);
       });
   };
 
   const handleReject = () => {
-    if (!invitationDetail || !token || !slug || !invitation_id) return;
+    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    if (!token) {
+      showError(undefined);
+      return;
+    }
+    isRespondingRef.current = true;
     void workspaceService
       .joinWorkspace(slug, invitation_id, {
         accepted: false,
@@ -87,6 +97,7 @@ function WorkspaceInvitationPage() {
       })
       .then(() => router.push("/"))
       .catch((err: unknown) => {
+        isRespondingRef.current = false;
         console.error(err);
         showError(err);
       });
