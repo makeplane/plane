@@ -22,6 +22,8 @@ export function PlaneLockup({ width = "200", height = "53", className, color = "
       className={className}
       role="img"
       aria-label="Projia"
+      // the wordmark is Latin: on a right-to-left page it must not be laid out from the other side
+      direction="ltr"
     >
       <svg x="0" y="0" width="53" height="53" viewBox={PROJIA_MARK_VIEWBOX}>
         <ProjiaMarkShapes />

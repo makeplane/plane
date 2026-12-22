@@ -13,6 +13,7 @@ import { AppProgressBar } from "@/lib/b-progress";
 import { StoreProvider } from "./store.provider";
 import { InstanceProvider } from "./instance.provider";
 import { UserProvider } from "./user.provider";
+import { AdminLanguageSync } from "./admin-language-sync";
 
 const DEFAULT_SWR_CONFIG = {
   refreshWhenHidden: false,
@@ -30,6 +31,7 @@ export function CoreProviders({ children }: { children: React.ReactNode }) {
       {/* The toast viewport is a provider that calls `useTranslation`. Admin had no i18n provider,
           so TranslationProvider is mounted here for it. */}
       <TranslationProvider>
+        <AdminLanguageSync />
         <PlaneToastProvider>
           <SWRConfig value={DEFAULT_SWR_CONFIG}>
             <StoreProvider>

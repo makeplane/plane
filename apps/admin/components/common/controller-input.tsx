@@ -13,6 +13,7 @@ import { HideOutline, ShowOutline } from "@makeplane/propel/icons";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 // Generic over the form's values because react-hook-form's Control is invariant: its
 // `_options.validate` narrows `name` to a keyof union, so `Control<any>` no longer
@@ -42,25 +43,28 @@ export function ControllerInput<TFieldValues extends FieldValues = FieldValues>(
   const { name, control, type, label, description, placeholder, error, required } = props;
   // states
   const [showPassword, setShowPassword] = useState(false);
+  const { t } = useAdminLanguage();
 
   return (
     <Controller
       control={control}
       name={name}
-      rules={{ required: required ? `${label} is required.` : false }}
+      rules={{ required: required ? t("common.required_field", { field: label }) : false }}
       render={({ field: { value, onChange, ref }, fieldState }) => (
         <InputField
           size="lg"
           orientation="vertical"
           id={name}
           name={name}
+          // keys, hosts and addresses are Latin even on a right-to-left page
+          dir="auto"
           type={type === "password" && showPassword ? "text" : type}
           label={label}
           required={required}
           value={value ?? ""}
           onChange={onChange}
           ref={ref}
-          error={error ? (fieldState.error?.message ?? `${label} is invalid.`) : undefined}
+          error={error ? (fieldState.error?.message ?? t("common.invalid_field", { field: label })) : undefined}
           hint={description}
           placeholder={placeholder}
           endIcon={
@@ -68,7 +72,7 @@ export function ControllerInput<TFieldValues extends FieldValues = FieldValues>(
               <IconButton
                 variant="ghost"
                 size="sm"
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={t(showPassword ? "common.hide_password" : "common.show_password")}
                 aria-pressed={showPassword}
                 icon={<Icon icon={showPassword ? HideOutline : ShowOutline} />}
                 onClick={() => setShowPassword((visible) => !visible)}

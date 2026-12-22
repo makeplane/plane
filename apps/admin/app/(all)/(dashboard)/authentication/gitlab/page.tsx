@@ -21,12 +21,14 @@ import { useInstance } from "@/hooks/store";
 import type { Route } from "./+types/page";
 // local
 import { InstanceGitlabConfigForm } from "./form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const InstanceGitlabAuthenticationPage = observer(function InstanceGitlabAuthenticationPage(
   _props: Route.ComponentProps
 ) {
   // store
   const { fetchInstanceConfigurations, formattedConfig, updateInstanceConfigurations } = useInstance();
+  const { t } = useAdminLanguage();
   // state
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   // config
@@ -44,20 +46,21 @@ const InstanceGitlabAuthenticationPage = observer(function InstanceGitlabAuthent
     const updateConfigPromise = updateInstanceConfigurations(payload);
 
     setPromiseToast(updateConfigPromise, {
-      loading: "Saving Configuration",
+      loading: t("common.saving_config"),
       success: {
-        title: "Configuration saved",
-        message: () => `GitLab authentication is now ${value === "1" ? "active" : "disabled"}.`,
+        title: t("auth.provider_saved"),
+        message: () => t(value === "1" ? "auth.provider_now_on" : "auth.provider_now_off", { provider: "GitLab" }),
       },
       error: {
-        title: "Error",
-        message: () => "Failed to save configuration",
+        title: t("common.error"),
+        message: () => t("common.config_save_failed"),
       },
     });
 
     await updateConfigPromise
       .then(() => {
         setIsSubmitting(false);
+        return undefined;
       })
       .catch((err) => {
         console.error(err);
@@ -69,11 +72,11 @@ const InstanceGitlabAuthenticationPage = observer(function InstanceGitlabAuthent
       customHeader={
         <AuthenticationMethodCard
           name="GitLab"
-          description="Allow members to login or sign up to plane with their GitLab accounts."
-          icon={<img src={GitlabLogo} height={24} width={24} alt="GitLab Logo" />}
+          description={t("auth.provider_hint", { provider: "GitLab" })}
+          icon={<img src={GitlabLogo} height={24} width={24} alt={t("auth.logo_alt", { provider: "GitLab" })} />}
           config={
             <Switch
-              aria-label="Enable GitLab authentication"
+              aria-label={t("auth.enable_provider_auth", { provider: "GitLab" })}
               checked={Boolean(parseInt(enableGitlabConfig))}
               onCheckedChange={() => {
                 if (Boolean(parseInt(enableGitlabConfig)) === true) {

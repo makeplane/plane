@@ -16,6 +16,8 @@ import type { TCopyField } from "@/components/common/copy-field";
 import { OAuthProviderForm } from "@/components/authentication/oauth-provider-form";
 // hooks
 import { useOAuthProviderConfigForm } from "@/hooks/use-oauth-provider-config-form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
+import { RichMessage } from "@/components/common/rich-message";
 
 type Props = {
   config: IFormattedInstanceConfiguration;
@@ -30,6 +32,7 @@ const GITLAB_FORM_SWITCH_FIELD: TControllerSwitchFormField<GitlabConfigFormValue
 
 export function InstanceGitlabConfigForm(props: Props) {
   const { config } = props;
+  const { t } = useAdminLanguage();
   // form data
   const {
     control,
@@ -48,11 +51,9 @@ export function InstanceGitlabConfigForm(props: Props) {
     {
       key: "GITLAB_HOST",
       type: "text",
-      label: "Host",
+      label: t("auth.host"),
       description: (
-        <>
-          This is either https://gitlab.com or the <CodeBlock>domain.tld</CodeBlock> where you host GitLab.
-        </>
+        <RichMessage template={t("auth.gitlab_host_hint")} parts={{ domain: <CodeBlock>domain.tld</CodeBlock> }} />
       ),
       placeholder: "https://gitlab.com",
       error: Boolean(errors.GITLAB_HOST),
@@ -61,20 +62,23 @@ export function InstanceGitlabConfigForm(props: Props) {
     {
       key: "GITLAB_CLIENT_ID",
       type: "text",
-      label: "Application ID",
+      label: t("auth.application_id"),
       description: (
-        <>
-          Get this from your{" "}
-          <a
-            href="https://docs.gitlab.com/ee/integration/oauth_provider.html"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-          >
-            GitLab OAuth application settings
-          </a>
-          .
-        </>
+        <RichMessage
+          template={t("auth.get_from")}
+          parts={{
+            link: (
+              <a
+                href="https://docs.gitlab.com/ee/integration/oauth_provider.html"
+                target="_blank"
+                className="text-accent-primary hover:underline"
+                rel="noreferrer"
+              >
+                {t("auth.oauth_settings", { provider: "GitLab" })}
+              </a>
+            ),
+          }}
+        />
       ),
       placeholder: "c2ef2e7fc4e9d15aa7630f5637d59e8e4a27ff01dceebdb26b0d267b9adcf3c3",
       error: Boolean(errors.GITLAB_CLIENT_ID),
@@ -83,20 +87,23 @@ export function InstanceGitlabConfigForm(props: Props) {
     {
       key: "GITLAB_CLIENT_SECRET",
       type: "password",
-      label: "Secret",
+      label: t("auth.secret"),
       description: (
-        <>
-          The client secret is also found in your{" "}
-          <a
-            href="https://docs.gitlab.com/ee/integration/oauth_provider.html"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-          >
-            GitLab OAuth application settings
-          </a>
-          .
-        </>
+        <RichMessage
+          template={t("auth.secret_from")}
+          parts={{
+            link: (
+              <a
+                href="https://docs.gitlab.com/ee/integration/oauth_provider.html"
+                target="_blank"
+                className="text-accent-primary hover:underline"
+                rel="noreferrer"
+              >
+                {t("auth.oauth_settings", { provider: "GitLab" })}
+              </a>
+            ),
+          }}
+        />
       ),
       placeholder: "gloas-f79cfa9a03c97f6ffab303177a5a6778a53c61e3914ba093412f68a9298a1b28",
       error: Boolean(errors.GITLAB_CLIENT_SECRET),
@@ -107,21 +114,25 @@ export function InstanceGitlabConfigForm(props: Props) {
   const GITLAB_SERVICE_FIELD: TCopyField[] = [
     {
       key: "Callback_URL",
-      label: "Callback URL",
+      label: t("auth.callback_url"),
       url: `${originURL}/auth/gitlab/callback/`,
       description: (
-        <>
-          We will auto-generate this. Paste this into the <CodeBlock darkerShade>Redirect URI</CodeBlock> field of your{" "}
-          <a
-            href="https://docs.gitlab.com/ee/integration/oauth_provider.html"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-          >
-            GitLab OAuth application
-          </a>
-          .
-        </>
+        <RichMessage
+          template={t("auth.paste")}
+          parts={{
+            field: <CodeBlock darkerShade>Redirect URI</CodeBlock>,
+            link: (
+              <a
+                href="https://docs.gitlab.com/ee/integration/oauth_provider.html"
+                target="_blank"
+                className="text-accent-primary hover:underline"
+                rel="noreferrer"
+              >
+                {t("auth.oauth_application", { provider: "GitLab" })}
+              </a>
+            ),
+          }}
+        />
       ),
     },
   ];

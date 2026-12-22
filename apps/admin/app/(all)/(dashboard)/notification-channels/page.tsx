@@ -16,12 +16,14 @@ import type { Route } from "./+types/page";
 // local
 import { InstanceBaleConfigForm } from "./bale-config-form";
 import { InstanceKavenegarConfigForm } from "./kavenegar-config-form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const InstanceNotificationChannelsPage = observer(function InstanceNotificationChannelsPage(
   _props: Route.ComponentProps
 ) {
   // store
   const { config, formattedConfig, fetchInstanceConfigurations } = useInstance();
+  const { t } = useAdminLanguage();
 
   const { isLoading } = useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
 
@@ -34,10 +36,8 @@ const InstanceNotificationChannelsPage = observer(function InstanceNotificationC
   return (
     <PageWrapper
       header={{
-        title: "Notification channels",
-        description:
-          "Configure the providers that deliver notifications to your members. Members pick the events they want" +
-          " per channel in their own profile settings.",
+        title: t("notify.title"),
+        description: t("notify.description"),
       }}
     >
       {!isLoading && formattedConfig ? (

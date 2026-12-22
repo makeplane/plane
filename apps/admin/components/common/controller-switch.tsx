@@ -9,6 +9,7 @@ import type { Control, FieldPath, FieldValues } from "react-hook-form";
 import { Controller } from "react-hook-form";
 // plane internal packages
 import { Switch } from "@makeplane/propel/components/switch";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type Props<T extends FieldValues = FieldValues> = {
   control: Control<T>;
@@ -26,11 +27,12 @@ export function ControllerSwitch<T extends FieldValues>(props: Props<T>) {
     field: { name, label },
   } = props;
   const labelId = useId();
+  const { t } = useAdminLanguage();
 
   return (
     <div className="flex items-center justify-between gap-4 py-1">
       <span id={labelId} className="min-w-0 text-body-sm-medium text-primary">
-        Refresh user attributes from {label} during sign in
+        {t("auth.sync", { provider: label })}
       </span>
       <div className="shrink-0">
         <Controller

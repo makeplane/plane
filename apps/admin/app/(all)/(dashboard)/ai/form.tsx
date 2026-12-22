@@ -13,6 +13,8 @@ import { ControllerInput } from "@/components/common/controller-input";
 import { setToast } from "@plane/blocks/toast";
 // hooks
 import { useInstance } from "@/hooks/store";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
+import { RichMessage } from "@/components/common/rich-message";
 
 type IInstanceAIForm = {
   config: IFormattedInstanceConfiguration;
@@ -24,6 +26,7 @@ export function InstanceAIForm(props: IInstanceAIForm) {
   const { config } = props;
   // store
   const { updateInstanceConfigurations } = useInstance();
+  const { t } = useAdminLanguage();
   // form data
   const {
     handleSubmit,
@@ -40,20 +43,24 @@ export function InstanceAIForm(props: IInstanceAIForm) {
     {
       key: "LLM_MODEL",
       type: "text",
-      label: "LLM Model",
+      label: t("ai.model"),
       description: (
-        <>
-          Choose an OpenAI engine.{" "}
-          <a
-            href="https://platform.openai.com/docs/models/overview"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-            aria-label="OpenAI models documentation"
-          >
-            Learn more
-          </a>
-        </>
+        <RichMessage
+          template={t("ai.model_hint")}
+          parts={{
+            link: (
+              <a
+                href="https://platform.openai.com/docs/models/overview"
+                target="_blank"
+                className="text-accent-primary hover:underline"
+                rel="noreferrer"
+                aria-label={t("ai.models_aria")}
+              >
+                {t("common.learn_more")}
+              </a>
+            ),
+          }}
+        />
       ),
       placeholder: "gpt-4o-mini",
       error: Boolean(errors.LLM_MODEL),
@@ -62,20 +69,24 @@ export function InstanceAIForm(props: IInstanceAIForm) {
     {
       key: "LLM_API_KEY",
       type: "password",
-      label: "API key",
+      label: t("ai.api_key"),
       description: (
-        <>
-          You will find your API key{" "}
-          <a
-            href="https://platform.openai.com/api-keys"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-            aria-label="OpenAI API keys page"
-          >
-            here.
-          </a>
-        </>
+        <RichMessage
+          template={t("ai.api_key_hint")}
+          parts={{
+            link: (
+              <a
+                href="https://platform.openai.com/api-keys"
+                target="_blank"
+                className="text-accent-primary hover:underline"
+                rel="noreferrer"
+                aria-label={t("ai.keys_aria")}
+              >
+                {t("common.here")}
+              </a>
+            ),
+          }}
+        />
       ),
       placeholder: "sk-asddassdfasdefqsdfasd23das3dasdcasd",
       error: Boolean(errors.LLM_API_KEY),
@@ -90,8 +101,8 @@ export function InstanceAIForm(props: IInstanceAIForm) {
       .then(() =>
         setToast({
           type: "success",
-          title: "Success",
-          message: "AI Settings updated successfully",
+          title: t("common.success"),
+          message: t("ai.saved"),
         })
       )
       .catch((err) => console.error(err));
@@ -102,7 +113,7 @@ export function InstanceAIForm(props: IInstanceAIForm) {
       <div className="space-y-3">
         <div>
           <div className="pb-1 text-h6-medium text-primary">OpenAI</div>
-          <div className="text-body-sm-regular text-tertiary">If you use ChatGPT, this is for you.</div>
+          <div className="text-body-sm-regular text-tertiary">{t("ai.openai_hint")}</div>
         </div>
         <div className="grid-col grid w-full grid-cols-1 items-center justify-between gap-x-12 gap-y-8 lg:grid-cols-3">
           {aiFormFields.map((field) => (
@@ -128,7 +139,7 @@ export function InstanceAIForm(props: IInstanceAIForm) {
           stretch="auto"
           onClick={handleSubmit(onSubmit)}
           loading={isSubmitting}
-          label={isSubmitting ? "Saving" : "Save changes"}
+          label={t(isSubmitting ? "common.saving" : "common.save_changes")}
         />
       </div>
     </div>

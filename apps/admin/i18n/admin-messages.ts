@@ -6,11 +6,25 @@
 
 import type { TAdminLanguage } from "@/lib/admin-language";
 
+import { PANEL_MESSAGES } from "./panel-messages";
+
 /**
- * Admin-only strings for the billing and access-policy screens. Keys are flat and named by page.
+ * Admin panel strings. Keys are flat and named by page. This file holds the billing and
+ * access-policy screens; `panel-messages.ts` holds the rest of the panel.
  * The Persian dictionary is the source of truth; the English one must have every key (typed below).
  */
+
+type TPanelKey = keyof typeof PANEL_MESSAGES;
+
+/** One language column of the `[Persian, English]` panel entries. */
+const panelColumn = (column: 0 | 1) =>
+  Object.fromEntries(Object.entries(PANEL_MESSAGES).map(([key, pair]) => [key, pair[column]])) as Record<
+    TPanelKey,
+    string
+  >;
+
 const FA = {
+  ...panelColumn(0),
   "common.save": "ذخیره",
   "common.range": "{start} تا {end} از {total}",
   "sidebar.language_label": "زبان پنل",
@@ -558,6 +572,7 @@ const FA = {
 export type TAdminMessageKey = keyof typeof FA;
 
 const EN: Record<TAdminMessageKey, string> = {
+  ...panelColumn(1),
   "common.save": "Save",
   "common.range": "{start} to {end} of {total}",
   "sidebar.language_label": "Panel language",

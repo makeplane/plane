@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
 import { WEB_BASE_URL, ORGANIZATION_SIZE, RESTRICTED_URLS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+
 import { Button } from "@makeplane/propel/components/button";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
@@ -21,12 +21,13 @@ import { validateSlug, validateWorkspaceName } from "@plane/utils";
 import { setToast } from "@plane/blocks/toast";
 // hooks
 import { useWorkspace } from "@/hooks/store";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
+import { translateValidation } from "@/lib/workspace-validation";
 
 const instanceWorkspaceService = new InstanceWorkspaceService();
 
 export function WorkspaceCreateForm() {
-  // plane hooks
-  const { t } = useTranslation();
+  const { t } = useAdminLanguage();
   const organizationSizeLabelId = useId();
   const organizationSizeErrorId = useId();
   // router
@@ -68,25 +69,27 @@ export function WorkspaceCreateForm() {
             .then(async () => {
               setToast({
                 type: "success",
-                title: "Success!",
-                message: "Workspace created successfully.",
+                title: t("common.success_bang"),
+                message: t("space.created"),
               });
               router.push(`/workspace`);
+              return undefined;
             })
             .catch(() => {
               setToast({
                 type: "error",
-                title: "Error!",
-                message: "Workspace could not be created. Please try again.",
+                title: t("common.error_bang"),
+                message: t("space.create_failed"),
               });
             });
         } else setSlugError(true);
+        return undefined;
       })
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Some error occurred while creating workspace. Please try again.",
+          title: t("common.error_bang"),
+          message: t("space.create_error"),
         });
       });
   };
@@ -106,13 +109,13 @@ export function WorkspaceCreateForm() {
           control={control}
           name="name"
           rules={{
-            validate: (value) => validateWorkspaceName(value, true),
+            validate: (value) => translateValidation(validateWorkspaceName(value, true), t),
           }}
           render={({ field: { value, ref, onChange } }) => (
             <InputField
               size="lg"
               orientation="vertical"
-              label={t("workspace_creation.form.name.label")}
+              label={t("space.name")}
               required
               id="workspaceName"
               type="text"
@@ -125,49 +128,46 @@ export function WorkspaceCreateForm() {
                 });
               }}
               ref={ref}
-              placeholder="Something familiar and recognizable is always best."
+              placeholder={t("space.name_placeholder")}
               error={errors.name?.message}
             />
           )}
         />
-        <Controller
-          control={control}
-          name="slug"
-          rules={{
-            validate: (value) => validateSlug(value),
-          }}
-          render={({ field: { onChange, value, ref } }) => (
-            <InputField
-              id="workspaceUrl"
-              type="text"
-              size="lg"
-              orientation="vertical"
-              label={t("workspace_creation.form.url.label")}
-              required
-              startIcon={
-                <span className="text-body-xs-regular whitespace-nowrap text-secondary">{workspaceBaseURL}</span>
-              }
-              value={value.toLocaleLowerCase().trim().replace(/ /g, "-")}
-              onChange={(e) => {
-                if (/^[a-zA-Z0-9_-]+$/.test(e.target.value)) setInvalidSlug(false);
-                else setInvalidSlug(true);
-                onChange(e.target.value.toLowerCase());
-              }}
-              ref={ref}
-              placeholder="workspace-name"
-              error={
-                slugError
-                  ? "This URL is taken. Try something else."
-                  : invalidSlug
-                    ? "URLs can contain only ( - ), ( _ ) and alphanumeric characters."
-                    : errors.slug?.message
-              }
-            />
-          )}
-        />
+        {/* a URL reads left to right in every language: domain prefix first, then the slug */}
+        <div className="[&_div:has(>input)]:[direction:ltr]">
+          <Controller
+            control={control}
+            name="slug"
+            rules={{
+              validate: (value) => translateValidation(validateSlug(value), t),
+            }}
+            render={({ field: { onChange, value, ref } }) => (
+              <InputField
+                id="workspaceUrl"
+                type="text"
+                size="lg"
+                orientation="vertical"
+                label={t("space.url")}
+                required
+                startIcon={
+                  <span className="text-body-xs-regular whitespace-nowrap text-secondary">{workspaceBaseURL}</span>
+                }
+                value={value.toLocaleLowerCase().trim().replace(/ /g, "-")}
+                onChange={(e) => {
+                  if (/^[a-zA-Z0-9_-]+$/.test(e.target.value)) setInvalidSlug(false);
+                  else setInvalidSlug(true);
+                  onChange(e.target.value.toLowerCase());
+                }}
+                ref={ref}
+                placeholder="workspace-name"
+                error={slugError ? t("space.url_taken") : invalidSlug ? t("space.url_invalid") : errors.slug?.message}
+              />
+            )}
+          />
+        </div>
         <div className="flex flex-col gap-2">
           <span id={organizationSizeLabelId} className="text-body-xs-medium text-primary">
-            {t("workspace_creation.form.organization_size.label")}
+            {t("space.size")}
             <span className="ml-0.5 text-danger-primary" aria-hidden="true">
               *
             </span>
@@ -176,13 +176,13 @@ export function WorkspaceCreateForm() {
             <Controller
               name="organization_size"
               control={control}
-              rules={{ required: "This is a required field." }}
+              rules={{ required: t("common.required") }}
               render={({ field: { value, onChange } }) => (
                 <Select value={value} onValueChange={onChange}>
                   <SelectTrigger
                     variant="secondary"
                     size="lg"
-                    placeholder={t("workspace_creation.form.organization_size.placeholder")}
+                    placeholder={t("space.size_placeholder")}
                     aria-required="true"
                     aria-labelledby={organizationSizeLabelId}
                     aria-describedby={errors.organization_size ? organizationSizeErrorId : undefined}
@@ -191,7 +191,13 @@ export function WorkspaceCreateForm() {
                   <SelectContent>
                     <SelectList>
                       {ORGANIZATION_SIZE.map((item) => (
-                        <SelectItem key={item} value={item} label={item} size="lg" />
+                        <SelectItem
+                          key={item}
+                          value={item}
+                          // the stored value stays English; only the wording is translated
+                          label={item === "Just myself" ? t("space.size_solo") : item}
+                          size="lg"
+                        />
                       ))}
                     </SelectList>
                   </SelectContent>
@@ -214,7 +220,7 @@ export function WorkspaceCreateForm() {
           onClick={handleSubmit(handleCreateWorkspace)}
           disabled={!isValid}
           loading={isSubmitting}
-          label={isSubmitting ? "Creating workspace" : "Create workspace"}
+          label={t(isSubmitting ? "space.creating" : "space.create")}
         />
         <Button
           variant="secondary"
@@ -222,7 +228,7 @@ export function WorkspaceCreateForm() {
           stretch="auto"
           nativeButton={false}
           render={<Link href="/workspace" />}
-          label="Go back"
+          label={t("common.go_back")}
         />
       </div>
     </div>

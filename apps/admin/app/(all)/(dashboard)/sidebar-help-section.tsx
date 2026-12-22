@@ -6,7 +6,7 @@
 
 import { observer } from "mobx-react";
 import { WEB_BASE_URL } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+
 // plane internal packages
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -19,27 +19,26 @@ import { cn } from "@plane/utils";
 import { ensureTrailingSlash } from "@/app/compat/next/helper";
 // hooks
 import { useInstance, useTheme } from "@/hooks/store";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 // assets
 
 const helpOptions = [
   {
-    name: "Source code",
+    labelKey: "shell.source_code" as const,
     href: SOURCE_CODE_URL,
     Icon: Github,
   },
 ];
 
 export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection() {
-  // plane hooks
-  const { t } = useTranslation();
+  const { t, dir } = useAdminLanguage();
+  const endSide = dir === "rtl" ? "left" : "right";
   // store
   const { instance } = useInstance();
   const { isSidebarCollapsed, toggleSidebar } = useTheme();
 
   const redirectionLink = encodeURI(WEB_BASE_URL + "/");
-  const toggleSidebarLabel = isSidebarCollapsed
-    ? t("aria_labels.projects_sidebar.expand_sidebar")
-    : t("aria_labels.projects_sidebar.collapse_sidebar");
+  const toggleSidebarLabel = isSidebarCollapsed ? t("shell.expand_sidebar") : t("shell.collapse_sidebar");
 
   return (
     <div
@@ -48,14 +47,14 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
       })}
     >
       {isSidebarCollapsed ? (
-        <Tooltip label="Redirect to Projia" side="right">
+        <Tooltip label={t("shell.go_to_app")} side={endSide}>
           <IconButton
             variant="secondary"
             size="md"
-            aria-label="Redirect to Projia"
+            aria-label={t("shell.go_to_app")}
             showTooltip={false}
             nativeButton={false}
-            render={<a href={redirectionLink} aria-label="Redirect to Projia" />}
+            render={<a href={redirectionLink} aria-label={t("shell.go_to_app")} />}
             icon={<Icon icon={NewTabOutline} />}
           />
         </Tooltip>
@@ -65,21 +64,21 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
           size="sm"
           stretch="auto"
           nativeButton={false}
-          render={<a href={redirectionLink} aria-label="Redirect to Projia" />}
+          render={<a href={redirectionLink} aria-label={t("shell.go_to_app")} />}
           icon={<Icon icon={NewTabOutline} />}
-          label="Redirect to Projia"
+          label={t("shell.go_to_app")}
         />
       )}
-      <div className={cn("flex items-center gap-1", isSidebarCollapsed ? "flex-col" : "ml-auto")}>
+      <div className={cn("flex items-center gap-1", isSidebarCollapsed ? "flex-col" : "ms-auto")}>
         <Menu modal={false}>
-          <Tooltip label="Help" side={isSidebarCollapsed ? "right" : "top"}>
+          <Tooltip label={t("shell.help")} side={isSidebarCollapsed ? endSide : "top"}>
             <MenuTrigger
               render={
                 <IconButton
                   type="button"
                   variant="ghost"
                   size="md"
-                  aria-label="Help"
+                  aria-label={t("shell.help")}
                   showTooltip={false}
                   icon={<Icon icon={HelpOutline} />}
                 />
@@ -87,25 +86,27 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
             />
           </Tooltip>
           <MenuContent
-            side={isSidebarCollapsed ? "right" : "top"}
+            side={isSidebarCollapsed ? endSide : "top"}
             align="end"
             footer={
-              instance?.current_version ? <MenuFooter>Version: v{instance.current_version}</MenuFooter> : undefined
+              instance?.current_version ? (
+                <MenuFooter>{t("shell.version", { version: instance.current_version })}</MenuFooter>
+              ) : undefined
             }
           >
-            {helpOptions.map(({ name, Icon: HelpIcon, href }) => (
+            {helpOptions.map(({ labelKey, Icon: HelpIcon, href }) => (
               <MenuLinkItem
-                key={name}
+                key={labelKey}
                 href={ensureTrailingSlash(href)}
                 external
                 target="_blank"
-                label={name}
+                label={t(labelKey)}
                 icon={<Icon icon={HelpIcon} tint="secondary" />}
               />
             ))}
           </MenuContent>
         </Menu>
-        <Tooltip label={toggleSidebarLabel} side={isSidebarCollapsed ? "right" : "top"}>
+        <Tooltip label={toggleSidebarLabel} side={isSidebarCollapsed ? endSide : "top"}>
           <IconButton
             type="button"
             variant="ghost"
@@ -119,7 +120,7 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
                 icon={
                   <ArrowNarrowLeftOutline
                     className={cn("size-4 duration-300 motion-reduce:transition-none", {
-                      "rotate-180": isSidebarCollapsed,
+                      "rotate-180": isSidebarCollapsed !== (dir === "rtl"),
                     })}
                   />
                 }

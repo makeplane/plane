@@ -10,6 +10,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { ControllerInput } from "@/components/common/controller-input";
 // local imports
 import { ChannelConfiguredStatus } from "./channel-configured-status";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type Props<TFieldValues extends FieldValues = FieldValues> = {
   control: Control<TFieldValues>;
@@ -54,6 +55,7 @@ export function generateWebhookSecret(length: number = SECRET_LENGTH): string {
 export function WebhookSecretField<TFieldValues extends FieldValues = FieldValues>(props: Props<TFieldValues>) {
   const { control, name, label, placeholder, description, error, isSecretConfigured, isGenerateDisabled, onGenerate } =
     props;
+  const { t } = useAdminLanguage();
 
   return (
     <div className="flex flex-col gap-1">
@@ -77,7 +79,7 @@ export function WebhookSecretField<TFieldValues extends FieldValues = FieldValue
           onClick={onGenerate}
           disabled={isGenerateDisabled}
           tabIndex={0}
-          label="Generate"
+          label={t("common.generate")}
         />
       </div>
     </div>

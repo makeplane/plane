@@ -11,13 +11,16 @@ import { PageWrapper } from "@/components/common/page-wrapper";
 import type { Route } from "./+types/page";
 // local
 import { WorkspaceCreateForm } from "./form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const WorkspaceCreatePage = observer(function WorkspaceCreatePage(_props: Route.ComponentProps) {
+  const { t } = useAdminLanguage();
+
   return (
     <PageWrapper
       header={{
-        title: "Create a new workspace on this instance.",
-        description: "You will need to invite users from Workspace Settings after you create this workspace.",
+        title: t("space.create_title"),
+        description: t("space.create_description"),
       }}
     >
       <WorkspaceCreateForm />

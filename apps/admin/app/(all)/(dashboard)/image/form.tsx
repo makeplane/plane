@@ -12,6 +12,8 @@ import { ControllerInput } from "@/components/common/controller-input";
 import { setToast } from "@plane/blocks/toast";
 // hooks
 import { useInstance } from "@/hooks/store";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
+import { RichMessage } from "@/components/common/rich-message";
 
 type IInstanceImageConfigForm = {
   config: IFormattedInstanceConfiguration;
@@ -23,6 +25,7 @@ export function InstanceImageConfigForm(props: IInstanceImageConfigForm) {
   const { config } = props;
   // store hooks
   const { updateInstanceConfigurations } = useInstance();
+  const { t } = useAdminLanguage();
   // form data
   const {
     handleSubmit,
@@ -44,8 +47,8 @@ export function InstanceImageConfigForm(props: IInstanceImageConfigForm) {
       reset(formData);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Image Configuration Settings updated successfully",
+        title: t("common.success"),
+        message: t("image.saved"),
       });
     } catch (err) {
       console.error(err);
@@ -59,20 +62,24 @@ export function InstanceImageConfigForm(props: IInstanceImageConfigForm) {
           control={control}
           type="password"
           name="UNSPLASH_ACCESS_KEY"
-          label="Access key from your Unsplash account"
+          label={t("image.access_key")}
           description={
-            <>
-              You will find your access key in your Unsplash developer console.&nbsp;
-              <a
-                href="https://unsplash.com/documentation#creating-a-developer-account"
-                target="_blank"
-                className="text-accent-primary hover:underline"
-                rel="noreferrer"
-                aria-label="Unsplash developer account documentation"
-              >
-                Learn more.
-              </a>
-            </>
+            <RichMessage
+              template={t("image.access_key_hint")}
+              parts={{
+                link: (
+                  <a
+                    href="https://unsplash.com/documentation#creating-a-developer-account"
+                    target="_blank"
+                    className="text-accent-primary hover:underline"
+                    rel="noreferrer"
+                    aria-label={t("image.docs_aria")}
+                  >
+                    {t("common.learn_more")}
+                  </a>
+                ),
+              }}
+            />
           }
           placeholder="oXgq-sdfadsaeweqasdfasdf3234234rassd"
           error={Boolean(errors.UNSPLASH_ACCESS_KEY)}
@@ -88,7 +95,7 @@ export function InstanceImageConfigForm(props: IInstanceImageConfigForm) {
           onClick={handleSubmit(onSubmit)}
           loading={isSubmitting}
           disabled={!isDirty}
-          label={isSubmitting ? "Saving" : "Save changes"}
+          label={t(isSubmitting ? "common.saving" : "common.save_changes")}
         />
       </div>
     </div>

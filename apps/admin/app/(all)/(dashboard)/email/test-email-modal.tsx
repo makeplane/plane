@@ -19,6 +19,7 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { InstanceService } from "@plane/services";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type Props = {
   isOpen: boolean;
@@ -35,6 +36,7 @@ const instanceService = new InstanceService();
 
 export function SendTestEmailModal(props: Props) {
   const { isOpen, handleClose } = props;
+  const { t } = useAdminLanguage();
 
   // state
   const [receiverEmail, setReceiverEmail] = useState("");
@@ -61,7 +63,7 @@ export function SendTestEmailModal(props: Props) {
         return;
       })
       .catch((err) => {
-        setError(err?.error || "Failed to send email");
+        setError(err?.error || t("email.test_failed"));
         setSendEmailStep(ESendEmailSteps.FAILED);
       })
       .finally(() => {
@@ -87,10 +89,10 @@ export function SendTestEmailModal(props: Props) {
             <DialogHeading>
               <DialogTitle>
                 {sendEmailStep === ESendEmailSteps.SEND_EMAIL
-                  ? "Send test email"
+                  ? t("email.send_test")
                   : sendEmailStep === ESendEmailSteps.SUCCESS
-                    ? "Email send"
-                    : "Failed"}
+                    ? t("email.test_sent_title")
+                    : t("email.test_failed_title")}
               </DialogTitle>
             </DialogHeading>
           </DialogHeader>
@@ -101,20 +103,18 @@ export function SendTestEmailModal(props: Props) {
                 type="email"
                 size="lg"
                 orientation="vertical"
-                label="Receiver email"
+                label={t("email.receiver")}
                 value={receiverEmail}
                 onChange={(e) => setReceiverEmail(e.target.value)}
-                placeholder="Receiver email"
+                placeholder={t("email.receiver")}
                 autoComplete="email"
                 tabIndex={0}
               />
             )}
             {sendEmailStep === ESendEmailSteps.SUCCESS && (
               <div className="flex flex-col gap-y-4 text-body-xs-regular">
-                <p>
-                  We have sent the test email to {receiverEmail}. Please check your spam folder if you cannot find it.
-                </p>
-                <p>If you still cannot find it, recheck your SMTP configuration and trigger a new test email.</p>
+                <p>{t("email.test_sent_body", { email: receiverEmail })}</p>
+                <p>{t("email.test_sent_retry")}</p>
               </div>
             )}
             {sendEmailStep === ESendEmailSteps.FAILED && <div className="text-body-xs-regular">{error}</div>}
@@ -127,7 +127,7 @@ export function SendTestEmailModal(props: Props) {
             stretch="auto"
             onClick={handleClose}
             tabIndex={0}
-            label={sendEmailStep === ESendEmailSteps.SEND_EMAIL ? "Cancel" : "Close"}
+            label={t(sendEmailStep === ESendEmailSteps.SEND_EMAIL ? "common.cancel" : "common.close")}
           />
           {sendEmailStep === ESendEmailSteps.SEND_EMAIL && (
             <Button
@@ -137,7 +137,7 @@ export function SendTestEmailModal(props: Props) {
               loading={isLoading}
               onClick={handleSubmit}
               tabIndex={0}
-              label={isLoading ? "Sending email" : "Send email"}
+              label={t(isLoading ? "email.sending" : "email.send")}
             />
           )}
         </DialogActions>

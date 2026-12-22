@@ -19,6 +19,7 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { InstanceService } from "@plane/services";
 import type { TInstanceNotificationChannel } from "@plane/types";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type Props = {
   channel: TInstanceNotificationChannel;
@@ -41,6 +42,7 @@ const instanceService = new InstanceService();
  */
 export function CheckChannelCredentialsModal(props: Props) {
   const { channel, channelName, isOpen, handleClose } = props;
+  const { t } = useAdminLanguage();
 
   // state
   const [checkStep, setCheckStep] = useState<ECredentialsCheckSteps>(ECredentialsCheckSteps.CHECK_CREDENTIALS);
@@ -65,7 +67,7 @@ export function CheckChannelCredentialsModal(props: Props) {
         return;
       })
       .catch((err) => {
-        setError(err?.error || `We could not verify the ${channelName} credentials.`);
+        setError(err?.error || t("notify.verify_failed", { channel: channelName }));
         setCheckStep(ECredentialsCheckSteps.FAILED);
       })
       .finally(() => {
@@ -89,31 +91,29 @@ export function CheckChannelCredentialsModal(props: Props) {
           <DialogHeader>
             <DialogHeading>
               <DialogTitle>
-                {checkStep === ECredentialsCheckSteps.CHECK_CREDENTIALS && `Check ${channelName} credentials`}
-                {checkStep === ECredentialsCheckSteps.SUCCESS && "Credentials are valid"}
-                {checkStep === ECredentialsCheckSteps.FAILED && "Check failed"}
+                {checkStep === ECredentialsCheckSteps.CHECK_CREDENTIALS &&
+                  t("notify.check_title", { channel: channelName })}
+                {checkStep === ECredentialsCheckSteps.SUCCESS && t("notify.check_valid")}
+                {checkStep === ECredentialsCheckSteps.FAILED && t("notify.check_failed")}
               </DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody>
             {checkStep === ECredentialsCheckSteps.CHECK_CREDENTIALS && (
               <div className="flex flex-col gap-y-4 text-13">
-                <p>
-                  This verifies the {channelName} credentials that are currently saved on this instance. Save your
-                  changes before running the check.
-                </p>
+                <p>{t("notify.check_body", { channel: channelName })}</p>
               </div>
             )}
             {checkStep === ECredentialsCheckSteps.SUCCESS && (
               <div className="flex flex-col gap-y-4 text-13">
-                <p>Projia could reach {channelName} with the saved credentials.</p>
-                <p>Users can now subscribe to {channelName} notifications from their profile settings.</p>
+                <p>{t("notify.check_reached", { channel: channelName })}</p>
+                <p>{t("notify.check_subscribe", { channel: channelName })}</p>
               </div>
             )}
             {checkStep === ECredentialsCheckSteps.FAILED && (
               <div className="flex flex-col gap-y-4 text-13">
                 <p className="text-13 text-danger-primary">{error}</p>
-                <p>Review the credentials, save them and run the check again.</p>
+                <p>{t("notify.check_review")}</p>
               </div>
             )}
           </DialogBody>
@@ -125,7 +125,7 @@ export function CheckChannelCredentialsModal(props: Props) {
             stretch="auto"
             onClick={handleClose}
             tabIndex={0}
-            label={checkStep === ECredentialsCheckSteps.CHECK_CREDENTIALS ? "Cancel" : "Close"}
+            label={t(checkStep === ECredentialsCheckSteps.CHECK_CREDENTIALS ? "common.cancel" : "common.close")}
           />
           {checkStep === ECredentialsCheckSteps.CHECK_CREDENTIALS && (
             <Button
@@ -135,7 +135,7 @@ export function CheckChannelCredentialsModal(props: Props) {
               loading={isLoading}
               onClick={handleSubmit}
               tabIndex={0}
-              label={isLoading ? "Checking credentials" : "Check credentials"}
+              label={t(isLoading ? "notify.checking" : "notify.check")}
             />
           )}
         </DialogActions>

@@ -17,6 +17,8 @@ import type { TCopyField } from "@/components/common/copy-field";
 import { OAuthProviderForm } from "@/components/authentication/oauth-provider-form";
 // hooks
 import { useOAuthProviderConfigForm } from "@/hooks/use-oauth-provider-config-form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
+import { RichMessage } from "@/components/common/rich-message";
 
 type Props = {
   config: IFormattedInstanceConfiguration;
@@ -31,6 +33,7 @@ const GITEA_FORM_SWITCH_FIELD: TControllerSwitchFormField<GiteaConfigFormValues>
 
 export function InstanceGiteaConfigForm(props: Props) {
   const { config } = props;
+  const { t } = useAdminLanguage();
   // form data
   const {
     control,
@@ -51,10 +54,8 @@ export function InstanceGiteaConfigForm(props: Props) {
     {
       key: "GITEA_HOST",
       type: "text",
-      label: "Gitea Host",
-      description: (
-        <>Use the URL of your Gitea instance. For the official Gitea instance, use &quot;https://gitea.com&quot;.</>
-      ),
+      label: t("auth.gitea_host"),
+      description: t("auth.gitea_host_hint"),
       placeholder: "https://gitea.com",
       error: Boolean(errors.GITEA_HOST),
       required: true,
@@ -62,19 +63,23 @@ export function InstanceGiteaConfigForm(props: Props) {
     {
       key: "GITEA_CLIENT_ID",
       type: "text",
-      label: "Client ID",
+      label: t("auth.client_id"),
       description: (
-        <>
-          You will get this from your{" "}
-          <a
-            href="https://gitea.com/user/settings/applications"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-          >
-            Gitea OAuth application settings.
-          </a>
-        </>
+        <RichMessage
+          template={t("auth.get_from")}
+          parts={{
+            link: (
+              <a
+                href="https://gitea.com/user/settings/applications"
+                target="_blank"
+                className="text-accent-primary hover:underline"
+                rel="noreferrer"
+              >
+                {t("auth.oauth_settings", { provider: "Gitea" })}
+              </a>
+            ),
+          }}
+        />
       ),
       placeholder: "70a44354520df8bd9bcd",
       error: Boolean(errors.GITEA_CLIENT_ID),
@@ -83,19 +88,23 @@ export function InstanceGiteaConfigForm(props: Props) {
     {
       key: "GITEA_CLIENT_SECRET",
       type: "password",
-      label: "Client secret",
+      label: t("auth.client_secret"),
       description: (
-        <>
-          Your client secret is also found in your{" "}
-          <a
-            href="https://gitea.com/user/settings/applications"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-          >
-            Gitea OAuth application settings.
-          </a>
-        </>
+        <RichMessage
+          template={t("auth.secret_from")}
+          parts={{
+            link: (
+              <a
+                href="https://gitea.com/user/settings/applications"
+                target="_blank"
+                className="text-accent-primary hover:underline"
+                rel="noreferrer"
+              >
+                {t("auth.oauth_settings", { provider: "Gitea" })}
+              </a>
+            ),
+          }}
+        />
       ),
       placeholder: "9b0050f94ec1b744e32ce79ea4ffacd40d4119cb",
       error: Boolean(errors.GITEA_CLIENT_SECRET),
@@ -106,22 +115,26 @@ export function InstanceGiteaConfigForm(props: Props) {
   const GITEA_SERVICE_FIELD: TCopyField[] = [
     {
       key: "Callback_URI",
-      label: "Callback URI",
+      label: t("auth.callback_uri"),
       url: `${originURL}/auth/gitea/callback/`,
       description: (
-        <>
-          We will auto-generate this. Paste this into your <CodeBlock darkerShade>Authorized Callback URI</CodeBlock>{" "}
-          field{" "}
-          <a
-            href={`${giteaHost || "https://gitea.com"}/user/settings/applications`}
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-            aria-label="Gitea OAuth application settings"
-          >
-            here.
-          </a>
-        </>
+        <RichMessage
+          template={t("auth.paste")}
+          parts={{
+            field: <CodeBlock darkerShade>Authorized Callback URI</CodeBlock>,
+            link: (
+              <a
+                href={`${giteaHost || "https://gitea.com"}/user/settings/applications`}
+                target="_blank"
+                className="text-accent-primary hover:underline"
+                rel="noreferrer"
+                aria-label={t("auth.oauth_settings", { provider: "Gitea" })}
+              >
+                {t("common.here")}
+              </a>
+            ),
+          }}
+        />
       ),
     },
   ];

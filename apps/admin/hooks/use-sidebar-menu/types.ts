@@ -5,11 +5,12 @@
  */
 
 import type { IconGlyph } from "@makeplane/propel/components/icon";
+import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
 export type TSidebarMenuItem = {
   Icon: IconGlyph;
-  name: string;
+  nameKey: TAdminMessageKey;
   /** Shown as the row's tooltip; the sidebar renders names only. */
-  description: string;
+  descriptionKey: TAdminMessageKey;
   href: string;
 };

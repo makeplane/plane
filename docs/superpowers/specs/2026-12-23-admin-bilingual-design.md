@@ -13,7 +13,7 @@ Admins read the panel in English or Persian. Today the billing and access-policy
 - Default language stays Persian, so the current Persian screens do not change on first load.
 - Billing pages and the access-policy page are fully translated (labels, headings, empty states, buttons, toasts, filters, column headers, CSV header row).
 - Direction follows the language: RTL for FA, LTR for EN. Dates and numbers use `fa-IR` for FA and `en-US` for EN.
-- Pages that are already English (General, Email, Authentication, Workspace, AI, Image) stay as they are.
+- The whole panel is translated, not only billing: sidebar, header and breadcrumbs, General, Email, Notification channels, Authentication and its providers, Workspaces, AI, Images, sign-in, setup, and error screens. (Scope widened 2026-12-23 at the PO's request; the first version translated billing and access-policy only.)
 
 ## Non-goals
 
@@ -23,7 +23,7 @@ Admins read the panel in English or Persian. Today the billing and access-policy
 
 ## Anti-goals
 
-- A Persian screen that changes its wording or layout in FA mode.
+- A language choice that leaks into the web app (both apps share an origin in production).
 - A switch that resets other admin state (filters, pagination) when toggled.
 
 ## Approaches (considered)
@@ -35,9 +35,11 @@ Admins read the panel in English or Persian. Today the billing and access-policy
 ## Design
 
 - **Store:** `apps/admin/lib/admin-language.ts`. Key `projia-admin-language`, values `"fa" | "en"`, default `"fa"`. Reads and writes are wrapped so a blocked `localStorage` falls back to the default. An invalid stored value falls back to the default.
-- **Dictionary:** `apps/admin/i18n/admin-messages.ts`. A typed object `{ fa: {...}, en: {...} }` with the same keys. Missing EN keys fall back to FA.
+- **Dictionary:** `apps/admin/i18n/admin-messages.ts` (billing, access-policy) and `panel-messages.ts` (everything else, as `[fa, en]` pairs). TypeScript requires every key in both languages.
 - **Hook:** `useAdminLanguage()` returns `{ language, setLanguage, t, dir, locale }`. It subscribes to changes across components through a small event on the window, so the sidebar switch updates pages already on screen.
-- **Document:** a provider keeps `<html lang>` and `dir` in sync with the language.
+- **Document and shared components:** `AdminLanguageSync` changes the language on the `@plane/i18n` instance, which also sets `<html lang>` and `dir`. It does not use `setLanguage`, so the web app's saved language is not touched.
+- **Sentences with links or code inside:** `RichMessage` fills `{placeholders}` with elements, so each language keeps its own word order.
+- **Left-to-right islands:** the Projia wordmark (`PlaneLockup`, in `packages/blocks`), the workspace URL row, and copy fields stay LTR on an RTL page.
 - **Switch:** a segmented control in the sidebar footer labelled "EN / FA" in both languages.
 - **Frame:** `BillingRTLFrame` takes its `dir` from the language instead of always using `rtl`.
 - **Constants:** constant arrays of labels become functions or are read at render time, so they follow the language.
@@ -50,10 +52,12 @@ Admins read the panel in English or Persian. Today the billing and access-policy
 
 ## Changelist (summary)
 
-- Added: language store, dictionary, hook, provider, sidebar switch, admin Vitest setup.
-- Changed: billing and access-policy pages and the billing layout, constants, and formatters use the dictionary.
+- Added: language store, dictionary, hook, language sync, `RichMessage`, sidebar switch, admin Vitest setup.
+- Changed: every admin page, the sidebar, header and shared components read their text from the dictionary; sidebar, tooltips and menus mirror in RTL.
+- Fixed: the Projia wordmark drawing over its mark on RTL pages (affects any app that shows it in Persian).
 - Fixed earlier this session: the access-log hook-order crash.
-- Not changed: packages/i18n, web app, API.
+- Not changed: packages/i18n, the web app's own code, API.
+- Stays English: provider console field names (for example `Authorized origin URL`), browser tab titles, and error text the server sends.
 
 ## Calls I made (not asked)
 

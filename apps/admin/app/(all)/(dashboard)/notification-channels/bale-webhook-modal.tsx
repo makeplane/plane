@@ -21,6 +21,7 @@ import {
 import { InstanceService } from "@plane/services";
 import type { IBaleWebhookState } from "@plane/types";
 import { cn } from "@plane/utils";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 export type TBaleWebhookAction = "REGISTER" | "STATUS" | "UNREGISTER";
 
@@ -41,28 +42,28 @@ enum EBaleWebhookSteps {
 
 const ACTION_COPY = {
   REGISTER: {
-    title: "Register the webhook on Bale",
-    runningLabel: "Registering webhook",
-    actionLabel: "Register webhook",
-    successTitle: "Webhook registered",
-    successBody: "Bale now delivers every update to Projia through the webhook below.",
-    failureTitle: "Registration failed",
+    title: "bale.register_title",
+    runningLabel: "bale.registering",
+    actionLabel: "bale.register_webhook",
+    successTitle: "bale.registered_title",
+    successBody: "bale.registered_body",
+    failureTitle: "bale.register_failed",
   },
   STATUS: {
-    title: "Bale webhook status",
-    runningLabel: "Checking status",
-    actionLabel: "Check status",
-    successTitle: "Webhook status",
-    successBody: "This is what the Bale bot reports right now.",
-    failureTitle: "Status check failed",
+    title: "bale.status_title",
+    runningLabel: "bale.checking_status",
+    actionLabel: "bale.check_status",
+    successTitle: "bale.webhook_status",
+    successBody: "bale.status_body",
+    failureTitle: "bale.status_failed",
   },
   UNREGISTER: {
-    title: "Delete the webhook from Bale",
-    runningLabel: "Deleting webhook",
-    actionLabel: "Delete webhook",
-    successTitle: "Webhook deleted",
-    successBody: "The webhook URL was removed from the Bale bot.",
-    failureTitle: "Deletion failed",
+    title: "bale.delete_title",
+    runningLabel: "bale.deleting",
+    actionLabel: "bale.delete_webhook",
+    successTitle: "bale.deleted_title",
+    successBody: "bale.deleted_body",
+    failureTitle: "bale.delete_failed",
   },
 } as const;
 
@@ -73,6 +74,7 @@ const instanceService = new InstanceService();
  */
 function WebhookRegistrationBadge(props: { isRegistered: boolean }) {
   const { isRegistered } = props;
+  const { t } = useAdminLanguage();
 
   return (
     <span
@@ -81,7 +83,7 @@ function WebhookRegistrationBadge(props: { isRegistered: boolean }) {
         isRegistered ? "text-success-primary" : "text-tertiary"
       )}
     >
-      {isRegistered ? "Registered" : "Not registered"}
+      {t(isRegistered ? "bale.registered" : "bale.not_registered")}
     </span>
   );
 }
@@ -92,6 +94,7 @@ function WebhookRegistrationBadge(props: { isRegistered: boolean }) {
  */
 export function BaleWebhookModal(props: Props) {
   const { action, isOpen, isBotTokenConfigured, handleClose, onPendingChange, onRegistered } = props;
+  const { t } = useAdminLanguage();
 
   // state
   const [step, setStep] = useState<EBaleWebhookSteps>(EBaleWebhookSteps.CONFIRM);
@@ -135,7 +138,7 @@ export function BaleWebhookModal(props: Props) {
         return;
       })
       .catch((err) => {
-        setError(err?.error || `We could not run the ${action.toLowerCase()} request against Bale.`);
+        setError(err?.error || t("bale.request_failed"));
         setStep(EBaleWebhookSteps.FAILED);
       })
       .finally(() => {
@@ -161,64 +164,53 @@ export function BaleWebhookModal(props: Props) {
           <DialogHeader>
             <DialogHeading>
               <DialogTitle>
-                {step === EBaleWebhookSteps.CONFIRM && copy.title}
-                {step === EBaleWebhookSteps.SUCCESS && copy.successTitle}
-                {step === EBaleWebhookSteps.FAILED && copy.failureTitle}
+                {step === EBaleWebhookSteps.CONFIRM && t(copy.title)}
+                {step === EBaleWebhookSteps.SUCCESS && t(copy.successTitle)}
+                {step === EBaleWebhookSteps.FAILED && t(copy.failureTitle)}
               </DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody>
             {step === EBaleWebhookSteps.CONFIRM && action === "REGISTER" && (
               <div className="flex flex-col gap-y-4 text-13">
-                <p>
-                  Projia builds the webhook URL from the webhook base URL and the secret saved below, then asks the Bale
-                  bot to send every update to it. Leave the secret empty and Projia generates one for you.
-                </p>
+                <p>{t("bale.confirm_register")}</p>
                 {isBotTokenConfigured ? (
-                  <p>Only one bot is shared by every member of this instance.</p>
+                  <p>{t("bale.confirm_one_bot")}</p>
                 ) : (
-                  <p className="text-danger-primary">
-                    The bot token is not saved on this instance yet. Save the bot token before registering the webhook.
-                  </p>
+                  <p className="text-danger-primary">{t("bale.token_missing_body")}</p>
                 )}
               </div>
             )}
             {step === EBaleWebhookSteps.CONFIRM && action === "STATUS" && (
               <div className="flex flex-col gap-y-4 text-13">
-                <p>
-                  Asks the Bale bot which webhook it currently delivers to. This only reads the state, it changes
-                  nothing.
-                </p>
+                <p>{t("bale.confirm_status")}</p>
               </div>
             )}
             {step === EBaleWebhookSteps.CONFIRM && action === "UNREGISTER" && (
               <div className="flex flex-col gap-y-4 text-13">
-                <p className="text-danger-primary">
-                  This removes the webhook from the Bale bot itself. The bot stops delivering updates to Projia and
-                  members who already linked their Bale chat stop receiving notifications.
-                </p>
-                <p>Register the webhook again to restore the delivery. This cannot be undone from here.</p>
+                <p className="text-danger-primary">{t("bale.confirm_delete")}</p>
+                <p>{t("bale.confirm_delete_undo")}</p>
               </div>
             )}
             {step === EBaleWebhookSteps.SUCCESS && (
               <div className="flex flex-col gap-y-4 text-13">
-                <p>{copy.successBody}</p>
+                <p>{t(copy.successBody)}</p>
                 {result && (
                   <div className="flex flex-col gap-y-2 rounded border border-subtle p-3">
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-11 text-tertiary">Webhook</span>
+                      <span className="text-11 text-tertiary">{t("bale.webhook")}</span>
                       <WebhookRegistrationBadge isRegistered={result.is_registered} />
                     </div>
                     <div className="flex flex-col gap-y-1">
-                      <span className="text-11 text-tertiary">Registered URL</span>
+                      <span className="text-11 text-tertiary">{t("bale.registered_url")}</span>
                       <span className="font-mono text-11 break-all text-primary">
-                        {result.webhook_url || "Not reported"}
+                        {result.webhook_url || t("bale.not_reported")}
                       </span>
                     </div>
                     <div className="flex flex-col gap-y-1">
-                      <span className="text-11 text-tertiary">Bot</span>
+                      <span className="text-11 text-tertiary">{t("bale.bot")}</span>
                       <span className="text-11 text-primary">
-                        {result.bot_username || "Not reported"}
+                        {result.bot_username || t("bale.not_reported")}
                         {result.bot_id ? ` · ${result.bot_id}` : ""}
                       </span>
                     </div>
@@ -229,7 +221,7 @@ export function BaleWebhookModal(props: Props) {
             {step === EBaleWebhookSteps.FAILED && (
               <div className="flex flex-col gap-y-4 text-13">
                 <p className="text-danger-primary">{error}</p>
-                <p>Review the webhook base URL and the secret, save them and run the request again.</p>
+                <p>{t("bale.review")}</p>
               </div>
             )}
           </DialogBody>
@@ -242,7 +234,7 @@ export function BaleWebhookModal(props: Props) {
             onClick={handleClose}
             disabled={isLoading}
             tabIndex={0}
-            label={step === EBaleWebhookSteps.CONFIRM ? "Cancel" : "Close"}
+            label={t(step === EBaleWebhookSteps.CONFIRM ? "common.cancel" : "common.close")}
           />
           {step === EBaleWebhookSteps.CONFIRM && (
             <Button
@@ -253,7 +245,7 @@ export function BaleWebhookModal(props: Props) {
               onClick={handleSubmit}
               disabled={isBlocked || isLoading}
               tabIndex={0}
-              label={isLoading ? copy.runningLabel : copy.actionLabel}
+              label={t(isLoading ? copy.runningLabel : copy.actionLabel)}
             />
           )}
         </DialogActions>

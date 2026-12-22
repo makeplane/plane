@@ -19,17 +19,18 @@ import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { useTheme } from "@/hooks/store";
 import { useAdminLanguage } from "@/hooks/use-admin-language";
 // local imports
-import { CORE_HEADER_SEGMENT_LABELS } from "./core";
+import { CORE_HEADER_SEGMENT_KEYS, CORE_HEADER_SEGMENT_LABELS } from "./core";
 import { EXTENDED_HEADER_SEGMENT_LABELS } from "./extended";
 
 export const HamburgerToggle = observer(function HamburgerToggle() {
   const { isSidebarCollapsed, toggleSidebar } = useTheme();
+  const { t } = useAdminLanguage();
   return (
     <div className="shrink-0 md:hidden">
       <IconButton
         variant="ghost"
         size="md"
-        aria-label="Toggle sidebar"
+        aria-label={t("shell.toggle_sidebar")}
         aria-expanded={!isSidebarCollapsed}
         aria-controls="admin-sidebar"
         icon={<Icon icon={MenuOutline} />}
@@ -96,9 +97,10 @@ export const AdminHeader = observer(function AdminHeader() {
   const resolveCrumbHref = (path: string) => `${baseHref.replace(/\/+$/, "")}/${path.replace(/^\/+|\/+$/g, "")}/`;
 
   const { t } = useAdminLanguage();
-  const breadcrumbItems = generateBreadcrumbItems(pathName || "", { billing: t("header.billing") }).filter(
-    (item) => item.title
-  );
+  const breadcrumbItems = generateBreadcrumbItems(
+    pathName || "",
+    Object.fromEntries(Object.entries(CORE_HEADER_SEGMENT_KEYS).map(([segment, key]) => [segment, t(key)]))
+  ).filter((item) => item.title);
 
   return (
     <header className="relative z-10 flex h-header w-full shrink-0 items-center gap-2 border-b border-subtle bg-surface-1 px-4">
@@ -106,10 +108,14 @@ export const AdminHeader = observer(function AdminHeader() {
       <div className="min-w-0 flex-1">
         <Breadcrumbs>
           <Breadcrumbs.Item
-            crumbLabel="Settings"
+            crumbLabel={t("header.settings")}
             crumbHref={resolveCrumbHref("/general/")}
             component={
-              <HeaderCrumb label="Settings" href="/general/" icon={<SettingsOutline className="text-tertiary" />} />
+              <HeaderCrumb
+                label={t("header.settings")}
+                href="/general/"
+                icon={<SettingsOutline className="text-tertiary" />}
+              />
             }
           />
           {breadcrumbItems.map((item, index) => {

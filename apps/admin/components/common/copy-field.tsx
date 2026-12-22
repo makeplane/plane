@@ -11,8 +11,9 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CopyOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
-import { useTranslation } from "@plane/i18n";
+
 import { copyTextToClipboard } from "@plane/utils";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type Props = {
   label: string;
@@ -29,8 +30,7 @@ export type TCopyField = {
 
 export function CopyField(props: Props) {
   const { label, url, description } = props;
-  // plane hooks
-  const { t } = useTranslation();
+  const { t } = useAdminLanguage();
   // ids linking the copy button to the field it copies
   const labelId = useId();
   const valueId = useId();
@@ -38,10 +38,10 @@ export function CopyField(props: Props) {
   const handleCopy = async () => {
     try {
       await copyTextToClipboard(url);
-      setToast({ type: "success", title: t("copied_to_clipboard") });
+      setToast({ type: "success", title: t("common.copied") });
     } catch (error) {
       console.error(error);
-      setToast({ type: "error", title: t("common.clipboard_copy_failed") });
+      setToast({ type: "error", title: t("common.copy_failed") });
     }
   };
 
@@ -51,14 +51,14 @@ export function CopyField(props: Props) {
         {label}
       </span>
       <div className="flex w-full min-w-0 items-start gap-2 rounded-lg border border-subtle bg-layer-2 px-3 py-2">
-        <code id={valueId} className="min-w-0 flex-1 text-body-xs-regular break-all text-primary">
+        <code dir="ltr" id={valueId} className="min-w-0 flex-1 text-body-xs-regular break-all text-primary">
           {url}
         </code>
         <IconButton
           type="button"
           variant="ghost"
           size="sm"
-          aria-label={t("common.tooltip.copy_to_clipboard")}
+          aria-label={t("common.copy")}
           aria-describedby={`${labelId} ${valueId}`}
           icon={<Icon icon={CopyOutline} />}
           onClick={() => void handleCopy()}

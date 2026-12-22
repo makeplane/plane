@@ -20,6 +20,7 @@ import type { TControllerSwitchFormField } from "@/components/common/controller-
 import { ControllerSwitch } from "@/components/common/controller-switch";
 import type { TCopyField } from "@/components/common/copy-field";
 import { CopyField } from "@/components/common/copy-field";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type Props<T extends FieldValues> = {
   providerName: string;
@@ -34,6 +35,7 @@ type Props<T extends FieldValues> = {
 
 export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
   const { providerName, control, formFields, switchField, onSave, serviceDetails, webServiceDetails } = props;
+  const { t } = useAdminLanguage();
   // form state
   const { isDirty, isSubmitting } = useFormState({ control });
   // states
@@ -56,7 +58,7 @@ export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
       <div className="flex flex-col gap-8">
         <div className="grid w-full grid-cols-2 gap-x-8 gap-y-8">
           <div className="col-span-2 flex flex-col gap-y-4 pt-1 md:col-span-1">
-            <div className="text-h6-medium text-primary">{providerName}-provided details for Projia</div>
+            <div className="text-h6-medium text-primary">{t("auth.from_provider", { provider: providerName })}</div>
             {formFields.map((field) => (
               <ControllerInput
                 key={field.key}
@@ -80,7 +82,7 @@ export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
                   onClick={(e) => void onSave(e)}
                   loading={isSubmitting}
                   disabled={!isDirty}
-                  label={isSubmitting ? "Saving" : "Save changes"}
+                  label={t(isSubmitting ? "common.saving" : "common.save_changes")}
                 />
                 <Button
                   variant="secondary"
@@ -88,13 +90,13 @@ export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
                   stretch="auto"
                   nativeButton={false}
                   render={<Link href="/authentication" onClick={handleGoBack} />}
-                  label="Go back"
+                  label={t("common.go_back")}
                 />
               </div>
             </div>
           </div>
           <div className="col-span-2 flex flex-col gap-y-6 md:col-span-1">
-            <div className="text-h6-medium text-primary">Projia-provided details for {providerName}</div>
+            <div className="text-h6-medium text-primary">{t("auth.from_projia", { provider: providerName })}</div>
             <div className="flex flex-col gap-y-4">
               <div className="flex flex-col gap-y-4 rounded-lg bg-layer-1 px-6 py-4">
                 {serviceDetails.map((field) => (
@@ -105,7 +107,7 @@ export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
                 <div className="flex flex-col overflow-hidden rounded-lg">
                   <div className="flex items-center gap-x-2 bg-layer-3 px-6 py-3 text-caption-sm-medium text-secondary uppercase">
                     <MonitorOutline className="size-3.5" />
-                    Web
+                    {t("auth.web")}
                   </div>
                   <div className="flex flex-col gap-y-4 bg-layer-1 px-6 py-4">
                     {webServiceDetails.map((field) => (
