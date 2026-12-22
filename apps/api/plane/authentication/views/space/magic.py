@@ -87,6 +87,7 @@ class MagicSignInSpaceEndpoint(View):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["INVALID_EMAIL_MAGIC_SIGN_IN"],
                 error_message="INVALID_EMAIL_MAGIC_SIGN_IN",
+                payload={"email": email},
             )
             params = exc.get_error_dict()
             url = get_safe_redirect_url(

@@ -457,6 +457,7 @@ class TestMagicSignUp:
 
         assert response.status_code == 302
         assert error in response.url
+        assert "email=useremail.com" in response.url
 
     @pytest.mark.django_db
     @pytest.mark.parametrize("route", ["magic-sign-in", "space-magic-sign-in"])
