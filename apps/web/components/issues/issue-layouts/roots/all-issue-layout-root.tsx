@@ -83,7 +83,7 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   }, [fetchNextIssues, workspaceSlug, globalViewId]);
 
   // Fetch global views
-  const { isLoading: globalViewsLoading } = useSWR(
+  const { isLoading: globalViewsLoading, error: globalViewsError } = useSWR(
     workspaceSlug ? `WORKSPACE_GLOBAL_VIEWS_${workspaceSlug}` : null,
     async () => {
       if (workspaceSlug) {
@@ -92,6 +92,7 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
     },
     { revalidateIfStale: false, revalidateOnFocus: false }
   );
+  const isMissingView = !isDefaultView && !viewDetails && !globalViewsLoading && !globalViewsError;
 
   // Fetch issues
   const { isLoading: issuesLoading } = useSWR(
@@ -114,7 +115,7 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
     {
       revalidateIfStale: false,
       revalidateOnFocus: false,
-      shouldRetryOnError: () => isDefaultView || !!viewDetails,
+      shouldRetryOnError: () => !isMissingView,
     }
   );
 
