@@ -188,7 +188,7 @@ For new terms not on the glossary: prefer the native Korean word where one exist
 Register:
 
 - **System and error messages** → 합니다체 (high-formal: 합니다, 됩니다, 입니다). Existing files in this register today: `ko/auth.json`.
-- **Empty states, onboarding microcopy, tooltips** → 해요체 acceptable (softer: 해요, 돼요, 이에요) if the existing file uses it. Existing files in this register today: `ko/empty-state.json`, `ko/tour.json`. Always match the surrounding file rather than introducing a new register mid-namespace.
+- **Empty states, onboarding microcopy, tooltips** → 해요체 acceptable (softer: 해요, 돼요, 이에요) if the existing file uses it. Existing files in this register today: `ko/empty-state.json`. Always match the surrounding file rather than introducing a new register mid-namespace.
 - Never casual 반말.
 
 Punctuation: Western punctuation (`. , ? !`); straight quotes `"…"` and `'…'`.

@@ -28,14 +28,6 @@
       "detail": {
         "title": "Nie wybrano powiadomienia",
         "description": "Wybierz powiadomienie, aby zobaczyć jego szczegóły."
-      },
-      "all": {
-        "title": "Brak przypisanych elementów",
-        "description": "Aktualizacje przypisanych elementów pojawią się tutaj."
-      },
-      "mentions": {
-        "title": "Brak wzmianek",
-        "description": "Twoje wzmianki pojawią się tutaj."
       }
     },
     "tabs": {
