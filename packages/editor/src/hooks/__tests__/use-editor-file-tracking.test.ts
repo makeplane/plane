@@ -13,6 +13,7 @@ import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as Y from "yjs";
+import { CORE_EDITOR_META } from "@/constants/meta";
 import type { TEditorHookProps, TFileHandler } from "@/types";
 import { useEditor } from "../use-editor";
 
@@ -57,6 +58,7 @@ function Harness(props: Partial<TEditorHookProps>) {
 }
 const render = (props: Partial<TEditorHookProps>) => act(async () => root.render(createElement(Harness, props)));
 
+const assets = () => editor.storage.utility.assetsList.map((asset) => asset.src);
 const imageCount = () => {
   let count = 0;
   editor.state.doc.descendants((node) => {
@@ -83,7 +85,6 @@ afterEach(async () => {
 describe("file tracking in a collaborative editor", () => {
   let localDoc: Y.Doc;
   let otherDoc: Y.Doc;
-  const assets = () => editor.storage.utility.assetsList.map((asset) => asset.src);
 
   // applies a change made in another client's copy of the document
   const changeFromOtherClient = (change: (fragment: Y.XmlFragment) => void) =>
@@ -131,6 +132,7 @@ describe("file tracking in a collaborative editor", () => {
     undoManager().stopCapturing();
     await act(async () => deleteImage());
     expect(fileHandler.delete).toHaveBeenCalledTimes(1);
+    fileHandler.restore.mockClear();
 
     await act(async () => void editor.commands.undo());
     expect(imageCount()).toBe(1);
@@ -159,15 +161,49 @@ describe("file tracking in a collaborative editor", () => {
 
     expect(fileHandler.restore).toHaveBeenCalledExactlyOnceWith(SRC);
   });
+
+  it("restores a public image once when the user adds it and this editor has no record of its deletion", async () => {
+    await act(async () => void editor.commands.insertContentAt(0, [IMAGE, IMAGE]));
+
+    expect(imageCount()).toBe(2);
+    expect(fileHandler.restore).toHaveBeenCalledExactlyOnceWith(SRC);
+  });
+
+  it("does not restore a public image that another client adds", async () => {
+    await addImageFromOtherClient();
+
+    expect(imageCount()).toBe(1);
+    expect(fileHandler.restore).not.toHaveBeenCalled();
+  });
+
+  it("tries to restore a file again the next time the user adds it when the request failed", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    fileHandler.restore.mockRejectedValueOnce(new Error("network"));
+    await act(async () => void editor.commands.insertContentAt(0, IMAGE));
+    expect(fileHandler.restore).toHaveBeenCalledTimes(1);
+
+    // clearing the editor keeps the file, and so leaves the record of the failed request as it is
+    await act(async () => void editor.chain().setMeta(CORE_EDITOR_META.SKIP_FILE_DELETION, true).clearContent().run());
+    await act(async () => void editor.commands.insertContentAt(0, IMAGE));
+    await act(async () => void editor.commands.insertContentAt(0, IMAGE));
+    expect(fileHandler.restore).toHaveBeenCalledTimes(2);
+    consoleError.mockRestore();
+  });
 });
 
-describe("file tracking when the saved content is synced into the editor", () => {
-  it("does not delete a file that the new content no longer has", async () => {
-    await render({ initialValue: `${IMAGE_HTML}<p>text</p>`, value: `${IMAGE_HTML}<p>text</p>` });
+describe("file tracking when the content is replaced", () => {
+  it("updates the assets list without a storage request when the synced value adds and removes an image", async () => {
+    const onAssetChange = vi.fn();
+    await render({ initialValue: "<p>text</p>", onAssetChange });
+    await render({ initialValue: "<p>text</p>", onAssetChange, value: `${IMAGE_HTML}<p>text</p>` });
     expect(imageCount()).toBe(1);
+    expect(assets()).toEqual([SRC]);
 
-    await render({ initialValue: `${IMAGE_HTML}<p>text</p>`, value: "<p>text</p>" });
+    await render({ initialValue: "<p>text</p>", onAssetChange, value: "<p>text</p>" });
     expect(imageCount()).toBe(0);
+    expect(assets()).toEqual([]);
+    expect(onAssetChange).toHaveBeenLastCalledWith([]);
     expect(fileHandler.delete).not.toHaveBeenCalled();
+    expect(fileHandler.restore).not.toHaveBeenCalled();
   });
 });
