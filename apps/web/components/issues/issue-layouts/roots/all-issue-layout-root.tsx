@@ -93,12 +93,13 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   }, [fetchNextIssues, workspaceSlug, globalViewId]);
 
   // Fetch global views
-  const { isLoading: globalViewsLoading } = useSWR(
+  // Resolves to `true` once the list has loaded, so a failed list request is not mistaken for "view not in list".
+  const { isLoading: globalViewsLoading, data: hasGlobalViewsLoaded } = useSWR(
     workspaceSlug ? `WORKSPACE_GLOBAL_VIEWS_${workspaceSlug}` : null,
     async () => {
-      if (workspaceSlug) {
-        await fetchAllGlobalViews(workspaceSlug);
-      }
+      if (!workspaceSlug) return false;
+      await fetchAllGlobalViews(workspaceSlug);
+      return true;
     },
     { revalidateIfStale: false, revalidateOnFocus: false }
   );
@@ -135,7 +136,9 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   );
 
   // Empty state
-  const isViewUnavailable = !viewDetails || (!!globalViewId && !!unavailableViewIds[globalViewId]);
+  // Unavailable only when confirmed: the API answered 404/403 for it, or it is absent from a list that did load.
+  const isViewUnavailable =
+    (!!globalViewId && !!unavailableViewIds[globalViewId]) || (!viewDetails && hasGlobalViewsLoaded === true);
   if (!isLoading && !globalViewsLoading && !issuesLoading && isViewUnavailable && !isDefaultView) {
     return (
       <EmptyStateDetailed
