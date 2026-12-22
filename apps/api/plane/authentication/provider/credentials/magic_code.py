@@ -65,9 +65,10 @@ class MagicCodeProvider(CredentialAdapter):
         'return count'
     )
 
-    # Deletes a code and its counters, unless another code was issued since ARGV[1] was read.
-    _CANCEL_CODE_SCRIPT = (
-        'if redis.call("GET", KEYS[1]) == ARGV[1] then redis.call("DEL", KEYS[1], KEYS[2], KEYS[3]) end'
+    # Deletes a code and its counters if the code is still the one read as ARGV[1]. Returns 0
+    # when it is not: another request used it, or a new code replaced it.
+    _REMOVE_CODE_SCRIPT = (
+        'if redis.call("GET", KEYS[1]) == ARGV[1] then return redis.call("DEL", unpack(KEYS)) end return 0'
     )
 
     # Codes are stored under "magic_<email>". Counter keys start differently, so
@@ -233,6 +234,11 @@ class MagicCodeProvider(CredentialAdapter):
             exhausted = has_total_limit and verify_attempts > self.MAX_VERIFY_ATTEMPTS_TOTAL
             if data is not None and not exhausted:
                 if str(data["token"]) == str(self.code):
+                    # Only the request that removes the code may use it. The day-long
+                    # wrong-code count stays until its window ends.
+                    issued_key = self._issued_key(self.key)
+                    if not ri.eval(self._REMOVE_CODE_SCRIPT, 4, self.key, attempts_key, ips_key, issued_key, raw):
+                        self._raise_for_email("EXPIRED_MAGIC_CODE", email)
                     super().set_user_data(
                         {
                             "email": data["email"],
@@ -245,9 +251,6 @@ class MagicCodeProvider(CredentialAdapter):
                             },
                         }
                     )
-                    # Delete the token and its counters from redis on success. The
-                    # day-long wrong-code count stays until its window ends.
-                    ri.delete(self.key, attempts_key, ips_key, self._issued_key(self.key))
                     return
                 ri.eval(
                     self._INCREMENT_COUNTER_SCRIPT,
@@ -263,7 +266,7 @@ class MagicCodeProvider(CredentialAdapter):
                 # Invalidate the token and its verify counters in one step so
                 # further attempts must regenerate; regeneration is capped by
                 # the separate issued-code counter, which is left in place.
-                ri.eval(self._CANCEL_CODE_SCRIPT, 3, self.key, attempts_key, ips_key, raw)
+                ri.eval(self._REMOVE_CODE_SCRIPT, 3, self.key, attempts_key, ips_key, raw)
                 self._raise_for_email("EMAIL_CODE_ATTEMPT_EXHAUSTED", email)
             if data is not None:
                 self._raise_for_email("INVALID_MAGIC_CODE", email)

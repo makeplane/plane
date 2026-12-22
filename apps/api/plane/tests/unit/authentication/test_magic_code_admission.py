@@ -114,6 +114,18 @@ class TestMagicCodeAdmission:
             owner.set_user_data()
         return accepted.called
 
+    def _accepts_while(self, token, meanwhile):
+        """Check a code while ``meanwhile`` runs, right after the stored code was read."""
+        read_record, pending = MagicCodeProvider._read_record, [meanwhile]
+
+        def read(raw):
+            if pending:
+                pending.pop()()
+            return read_record(raw)
+
+        with mock.patch.object(MagicCodeProvider, "_read_record", staticmethod(read)):
+            return self._accepts(token)
+
     def test_wrong_codes_do_not_cancel_a_long_code(self):
         redis_instance().set(MagicCodeProvider._wrong_codes_key(f"magic_{EMAIL}"), 20, ex=600)
         _, token = provider("10.0.0.2").initiate()
@@ -143,14 +155,21 @@ class TestMagicCodeAdmission:
         """The owner requests a new code while the last allowed wrong code for the old one is checked."""
         provider("10.0.0.2").initiate()
         self._spend_wrong_codes(MagicCodeProvider.MAX_VERIFY_ATTEMPTS_TOTAL - 1)
-        read_record, issued = MagicCodeProvider._read_record, []
-
-        def replaced_after_read(raw):
-            issued.append(provider("10.0.0.2").initiate()[1])
-            return read_record(raw)
-
-        with mock.patch.object(MagicCodeProvider, "_read_record", staticmethod(replaced_after_read)):
-            with pytest.raises(AuthenticationException):
-                provider("10.0.5.1", code="00000000").set_user_data()
+        issued = []
+        self._accepts_while("00000000", lambda: issued.append(provider("10.0.0.2").initiate()[1]))
         assert len(issued[0]) == 12
         assert self._accepts(issued[0])
+
+    def test_accepting_a_code_keeps_the_code_that_replaced_it(self):
+        """The owner requests a new code while the right old one is checked: only the new one counts."""
+        _, token = provider("10.0.0.2").initiate()
+        issued = []
+        accepted = self._accepts_while(token, lambda: issued.append(provider("10.0.0.2").initiate()[1]))
+        assert self._accepts(issued[0])
+        assert not accepted
+
+    def test_code_sent_twice_at_the_same_time_is_accepted_once(self):
+        _, token = provider("10.0.0.2").initiate()
+        first = []
+        second = self._accepts_while(token, lambda: first.append(self._accepts(token)))
+        assert (first, second) == ([True], False)
