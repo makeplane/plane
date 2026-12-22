@@ -190,8 +190,8 @@
       "archived_projects": "Архивные"
     },
     "common": {
-      "months_count": "{months, plural, one{# месяц} other{# месяцев}}",
-      "days_count": "{days, plural, one{# день} other{# дней}}"
+      "months_count": "{months, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяцев}}",
+      "days_count": "{days, plural, one{# день} few{# дня} many{# дней} other{# дней}}"
     },
     "empty_state": {
       "general": {
