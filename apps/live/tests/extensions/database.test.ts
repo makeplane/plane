@@ -10,6 +10,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const service = vi.hoisted(() => ({ fetchDescriptionBinary: vi.fn(), updateDescriptionBinary: vi.fn() }));
 vi.mock("@/services/page/handler", () => ({ getPageService: () => service }));
+vi.mock("@/services/user.service", () => ({ UserService: vi.fn() }));
 vi.mock("@/redis", () => ({ redisManager: {} }));
 vi.mock("@plane/editor/server", () => ({
   getAllDocumentFormatsFromDocumentEditorBinaryData: (binary: Uint8Array) => {

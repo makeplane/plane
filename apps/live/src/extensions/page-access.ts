@@ -16,9 +16,13 @@ import type {
 import { messageYjsUpdate } from "y-protocols/sync";
 import { Redis } from "@/extensions/redis";
 import { authorizePage } from "@/lib/auth";
+import { retrySave } from "@/lib/failed-saves";
 import type { HocusPocusServerContext } from "@/types";
 import { AdminCommand } from "@/types/admin-commands";
 import type { RefreshAccessCommandData } from "@/types/admin-commands";
+
+// How often edits that are refused because the page is locked may lead to a check.
+export const LOCKED_RECHECK_AFTER_MS = 5_000;
 
 /**
  * Keeps what an open connection may do in step with the page. onAuthenticate asks Django once, but a page can be
@@ -42,11 +46,13 @@ export class PageAccess implements Extension {
   async connected({ connection }: connectedPayload) {
     if (this.lastChange >= ((connection.context as HocusPocusServerContext).accessCheckedAt ?? 0))
       await this.refresh(connection);
+    if (!connection.readOnly) await retrySave(connection.document);
   }
 
-  /** An edit on a locked page may mean that it was unlocked and the message was lost, so check without waiting. */
+  /** An edit on a locked page may mean that it was unlocked and the message was lost. */
   async beforeHandleMessage({ connection, update }: beforeHandleMessagePayload) {
-    if (!connection.readOnly || !(connection.context as HocusPocusServerContext).canEdit) return;
+    const { canEdit, accessCheckedAt = 0 } = connection.context as HocusPocusServerContext;
+    if (!connection.readOnly || !canEdit || Date.now() - accessCheckedAt < LOCKED_RECHECK_AFTER_MS) return;
     const message = new IncomingMessage(update);
     message.readVarString();
     if (message.readVarUint() === MessageType.Sync && message.readVarUint() === messageYjsUpdate) {
@@ -57,8 +63,10 @@ export class PageAccess implements Extension {
   /** Checks every open connection to the page on this server again. */
   async refreshDocument(instance: Hocuspocus, documentName: string) {
     this.lastChange = Date.now();
-    const connections = instance.documents.get(documentName)?.getConnections() ?? [];
-    await Promise.all(connections.map((connection) => this.refresh(connection)));
+    const document = instance.documents.get(documentName);
+    if (!document) return;
+    await Promise.all(document.getConnections().map((connection) => this.refresh(connection)));
+    await retrySave(document);
   }
 
   private async refresh(connection: Connection) {
@@ -81,12 +89,15 @@ export class PageAccess implements Extension {
     const { document } = connection;
     const context = connection.context as HocusPocusServerContext;
     let access: Awaited<ReturnType<typeof authorizePage>>;
+    context.accessCheckedAt = Date.now();
     try {
       access = await authorizePage(context, document.name);
     } catch {
       // Already logged. Keep the current access, so an API outage never stops someone from editing.
       return;
     }
+    // A newer check is about to answer, so do not let anyone edit on the strength of this one.
+    if (this.checking.get(connection)?.again && !access.read_only && !access.frozen) return;
     const wasReadOnly = connection.readOnly;
     context.canEdit = !access.read_only;
     connection.readOnly = access.read_only || access.frozen;

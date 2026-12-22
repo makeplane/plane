@@ -6,6 +6,9 @@
 
 import { Hocuspocus } from "@hocuspocus/server";
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/services/user.service", () => ({ UserService: vi.fn() }));
+
 import { drainCollaborationServer, withinShutdownDeadline } from "@/lib/drain-server";
 
 function serverWithDocument() {
