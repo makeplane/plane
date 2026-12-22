@@ -306,9 +306,10 @@ class TestAttachmentDelete:
     def test_upload_confirm_keeps_original_creator(
         self, client_for, workspace, project, issue, create_user, member_user
     ):
-        asset = _attachment(workspace, project, issue, create_user, is_uploaded=False)
+        """An admin may confirm a member's upload; the member stays its creator."""
+        asset = _attachment(workspace, project, issue, member_user, is_uploaded=False)
         url = _attachment_url(workspace, project, issue, asset)
-        client = client_for(member_user)
+        client = client_for(create_user)
         with (
             mock.patch("plane.api.views.issue.issue_activity"),
             mock.patch("plane.api.views.issue.get_asset_object_metadata"),
@@ -317,11 +318,7 @@ class TestAttachmentDelete:
         assert resp.status_code == status.HTTP_204_NO_CONTENT
         asset.refresh_from_db()
         assert asset.is_uploaded is True
-        assert asset.created_by_id == create_user.id
-        resp = client.delete(url)
-        assert resp.status_code == status.HTTP_403_FORBIDDEN
-        asset.refresh_from_db()
-        assert asset.is_deleted is False
+        assert asset.created_by_id == member_user.id
 
 
 @pytest.mark.contract

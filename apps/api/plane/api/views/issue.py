@@ -98,6 +98,7 @@ from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.bgtasks.webhook_task import model_activity
 from plane.app.permissions import ROLE
+from plane.app.views.asset.v2 import can_modify_asset
 from plane.utils.openapi import (
     work_item_docs,
     work_item_relation_docs,
@@ -2369,6 +2370,7 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
         responses={
             204: OpenApiResponse(description="Work item attachment uploaded successfully"),
             400: INVALID_REQUEST_RESPONSE,
+            403: FORBIDDEN_RESPONSE,
             404: ATTACHMENT_NOT_FOUND_RESPONSE,
         },
     )
@@ -2401,6 +2403,12 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
             issue_id=issue_id,
             entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
         )
+        # Only its uploader or a project admin may confirm an attachment, as in delete
+        if not can_modify_asset(request.user, issue_attachment):
+            return Response(
+                {"error": "You are not allowed to upload this attachment"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         serializer = IssueAttachmentSerializer(issue_attachment)
 
         # Send this activity only if the attachment is not uploaded before
