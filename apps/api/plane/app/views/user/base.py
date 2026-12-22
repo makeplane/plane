@@ -47,7 +47,7 @@ from plane.db.models import (
 from plane.license.models import Instance, InstanceAdmin
 from plane.utils.paginator import BasePaginator
 from plane.utils.order_queryset import ACTIVITY_ORDER_BY_ALLOWLIST, sanitize_order_by
-from plane.authentication.utils.email_change import change_account_email
+from plane.authentication.utils.email_change import change_account_email, email_change_code_keys
 from plane.authentication.utils.host import user_ip
 from plane.bgtasks.user_deactivation_email_task import user_deactivation_email
 from plane.utils.host import base_host
@@ -179,7 +179,7 @@ class UserEndpoint(BaseViewSet):
             self.throttled(request, None)
 
         try:
-            new_key, current_key = self._code_keys(user, new_email)
+            new_key, current_key = email_change_code_keys(user, new_email)
 
             # Send magic code to the new email
             send_email_update_magic_code.delay(new_email, self._issue_code(new_key))
@@ -209,19 +209,6 @@ class UserEndpoint(BaseViewSet):
         current address: only when that address was never verified, so it may not receive mail.
         """
         return not user.is_email_verified and not user.is_password_autoset
-
-    @staticmethod
-    def _code_keys(user, new_email):
-        """
-        Cache keys of the codes sent to the new and to the current address.
-
-        A special prefix distinguishes them from regular magic signin. They bind each code to the
-        user and the new address, and the second one also to the address it was sent to.
-        """
-        return (
-            f"magic_email_update_{user.id}_{new_email}",
-            f"magic_email_update_current_{user.id}_{user.email}_{new_email}",
-        )
 
     @staticmethod
     def _count(key, window):
@@ -342,7 +329,7 @@ class UserEndpoint(BaseViewSet):
             )
 
         # Verify the magic code sent to the new email, then the confirmation from the current account
-        new_key, current_key = self._code_keys(user, new_email)
+        new_key, current_key = email_change_code_keys(user, new_email)
         current_guesses_key = f"email_update_current_guesses:{user.id}"
         error = self._check_code("code", new_key, f"email_update_guesses:{user.id}", code)
         if not error and needs_password:

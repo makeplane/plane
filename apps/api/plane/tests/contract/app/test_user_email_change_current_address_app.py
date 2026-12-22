@@ -8,6 +8,7 @@ A verified account confirms with a second code sent to its current address. An a
 was never verified confirms with its password, or with the second code when it has no password.
 """
 
+from io import StringIO
 from unittest.mock import patch
 
 import pytest
@@ -22,7 +23,8 @@ from rest_framework.test import APIClient
 from plane.app.views.user.base import UserEndpoint
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
 from plane.bgtasks.user_email_update_task import send_email_update_magic_code
-from plane.db.models import Profile, Session, User
+from plane.db.models import APIToken, Profile, Session, User
+from plane.license.models import Instance, InstanceAdmin
 
 NEW_EMAIL = "changed@plane.so"
 OTHER_EMAIL = "another@plane.so"
@@ -107,6 +109,7 @@ class TestVerifiedAccountConfirmsFromCurrentAddress:
             session_key="own-other-device", session_data="", expire_date=timezone.now(), user_id=str(verified_user.id)
         )
         old_email = verified_user.email
+        api_token = APIToken.objects.create(user=verified_user)
         _, codes = _request_codes(session_client, send_code)
 
         response = _change(session_client, code=codes[NEW_EMAIL], current_email_code=codes[old_email])
@@ -115,6 +118,8 @@ class TestVerifiedAccountConfirmsFromCurrentAddress:
         verified_user.refresh_from_db()
         assert (verified_user.email, verified_user.is_email_verified) == (NEW_EMAIL, True)
         assert not Session.objects.filter(user_id=str(verified_user.id)).exists()
+        api_token.refresh_from_db()
+        assert api_token.is_active
 
     def test_code_from_the_new_address_is_not_enough(self, session_client, verified_user, send_code):
         _, codes = _request_codes(session_client, send_code)
@@ -215,6 +220,29 @@ class TestUnverifiedAccount:
         assert create_user.email == NEW_EMAIL
         # The code mailed to the new address proves it
         assert create_user.is_email_verified is True
+
+    @pytest.mark.parametrize("instance_admin", [False, True])
+    def test_first_proof_ends_earlier_api_tokens(self, verified_user, send_code, instance_admin):
+        """As on a first code or OAuth sign-in, which also leaves instance admins alone."""
+        api_token = APIToken.objects.create(user=verified_user)
+        if instance_admin:
+            instance = Instance.objects.create(
+                instance_name="Test", instance_id="test", current_version="1.0.0", last_checked_at=timezone.now()
+            )
+            InstanceAdmin.objects.create(user=verified_user, instance=instance)
+        call_command("change_email", verified_user.email, OTHER_EMAIL)
+        verified_user.refresh_from_db()
+        client = _client(verified_user)
+
+        _, codes = _request_codes(client, send_code)
+        response = _change(client, code=codes[NEW_EMAIL], current_password=PASSWORD)
+
+        assert response.status_code == status.HTTP_200_OK
+        verified_user.refresh_from_db()
+        api_token.refresh_from_db()
+        assert (verified_user.email, verified_user.is_email_verified) == (NEW_EMAIL, True)
+        assert verified_user.check_password(PASSWORD)
+        assert api_token.is_active is instance_admin
 
     @pytest.mark.parametrize("meanwhile", ["operator_changes_email", "password_changes"])
     def test_refused_if_the_account_changed_since_it_was_confirmed(
@@ -401,7 +429,8 @@ class TestCurrentAddressLimits:
         assert set(codes) == {NEW_EMAIL, other.email}
 
 
-@pytest.mark.unit
+@pytest.mark.contract
+@pytest.mark.django_db
 class TestCodeMail:
     @pytest.fixture
     def outbox(self, monkeypatch):
@@ -416,14 +445,35 @@ class TestCodeMail:
         mail.outbox = []
         return mail
 
-    def test_current_address_mail_names_the_change(self, outbox):
-        send_email_update_magic_code("old@plane.so", "12345678", NEW_EMAIL)
+    @pytest.fixture
+    def queued_mail(self, session_client, verified_user, send_code):
+        """The arguments of the queued mail to the current address."""
+        _request_codes(session_client, send_code)
+        (args,) = [call.args for call in send_code.call_args_list if call.args[0] == verified_user.email]
+        return args
+
+    def test_current_address_mail_names_the_change(self, outbox, queued_mail):
+        email, code, new_email = queued_mail
+        send_email_update_magic_code(*queued_mail)
         (message,) = outbox.outbox
         html = message.alternatives[0][0]
-        assert message.to == ["old@plane.so"]
+        assert message.to == [email]
         assert message.subject == "Confirm your email address change"
-        assert "12345678" in html and NEW_EMAIL in html
+        assert code in html and new_email in html
         assert "login code" not in html and "sign-in page" not in html
+
+    @pytest.mark.parametrize("superseded_by", ["operator", "new_request", "expiry"])
+    def test_superseded_current_address_mail_is_not_sent(
+        self, outbox, queued_mail, session_client, send_code, superseded_by
+    ):
+        if superseded_by == "operator":
+            call_command("change_email", queued_mail[0], OTHER_EMAIL)
+        elif superseded_by == "new_request":
+            _request_codes(session_client, send_code)
+        else:
+            _clear("magic_email_update_current_")
+        send_email_update_magic_code(*queued_mail)
+        assert outbox.outbox == []
 
     def test_new_address_mail_is_unchanged(self, outbox):
         send_email_update_magic_code(NEW_EMAIL, "12345678")
@@ -446,7 +496,8 @@ class TestChangeEmailCommand:
         for key, user in (("own", create_user), ("bystander", other)):
             Session.objects.create(session_key=key, session_data="", expire_date=timezone.now(), user_id=str(user.id))
 
-        call_command("change_email", f" {create_user.email.upper()} ", "Changed@Plane.so")
+        output = StringIO()
+        call_command("change_email", f" {create_user.email.upper()} ", "Changed@Plane.so", stdout=output)
 
         create_user.refresh_from_db()
         assert create_user.email == NEW_EMAIL
@@ -454,6 +505,8 @@ class TestChangeEmailCommand:
         assert create_user.is_email_verified is False
         assert create_user.check_password(PASSWORD)
         assert list(Session.objects.values_list("session_key", flat=True)) == ["bystander"]
+        # The password still works, so the operator is told how to end that as well
+        assert f"reset_password {NEW_EMAIL}" in output.getvalue()
 
     @pytest.mark.parametrize(
         "current,new,message",

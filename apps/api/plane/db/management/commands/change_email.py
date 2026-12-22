@@ -43,3 +43,9 @@ class Command(BaseCommand):
             raise CommandError("Error: The account changed while the command ran, run it again")
 
         self.stdout.write(self.style.SUCCESS("User email changed successfully"))
+        self.stdout.write(
+            "The password and API tokens still work. If someone else may have access to the account, also run:\n"
+            f"  python manage.py reset_password {new_email}\n"
+            "API tokens end when the user next proves the address, for example by signing in with a code. "
+            "Those of an instance admin have to be revoked."
+        )

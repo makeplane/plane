@@ -13,6 +13,7 @@ from django.core.mail import EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
 
 # Module imports
+from plane.authentication.utils.email_change import is_current_address_code_live
 from plane.license.utils.instance_value import get_email_configuration
 from plane.utils.email import generate_plain_text_from_html
 from plane.utils.exception_logger import log_exception
@@ -29,6 +30,10 @@ def send_email_update_magic_code(email, token, new_email=None):
         new_email: The address the account would move to; only given when the code goes to the current address
     """
     try:
+        # This mail names the new address, so it is dropped if the request was superseded while queued
+        if new_email and not is_current_address_code_live(email, new_email, token):
+            return
+
         (
             EMAIL_HOST,
             EMAIL_HOST_USER,
