@@ -26,6 +26,12 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
 import { useWorkspaceIssueProperties } from "@/hooks/use-workspace-issue-properties";
 
+// The API answers 404 for a view that does not exist or that the user may not see; 403 covers a permission check.
+const isViewUnavailableError = (error: unknown): boolean => {
+  const status = (error as { status?: number } | undefined)?.status;
+  return status === 404 || status === 403;
+};
+
 type Props = {
   isDefaultView: boolean;
   isLoading?: boolean;
@@ -42,9 +48,9 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   // search params
   const searchParams = useSearchParams();
   // states
-  // A saved view whose details failed to load (deleted, or no longer shared with the user). Tracked here because a
-  // view deleted elsewhere can still be cached in the global view store, which would otherwise hide the empty state.
-  const [unavailableViewId, setUnavailableViewId] = useState<string | undefined>(undefined);
+  // Saved views the API reported as missing or not shared with the user. Tracked per view because a view deleted
+  // elsewhere can still be cached in the global view store, which would otherwise hide the empty state.
+  const [unavailableViewIds, setUnavailableViewIds] = useState<Record<string, true>>({});
   // store hooks
   const {
     issuesFilter: { filters, fetchFilters, updateFilterExpression },
@@ -109,9 +115,11 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
         try {
           try {
             await fetchFilters(workspaceSlug, globalViewId);
-            setUnavailableViewId((current) => (current === globalViewId ? undefined : current));
+            setUnavailableViewIds(({ [globalViewId]: _loaded, ...rest }) => rest);
           } catch (error) {
-            setUnavailableViewId(globalViewId);
+            // Only a confirmed missing view; a network or server failure keeps the cached view and its layout.
+            if (isViewUnavailableError(error))
+              setUnavailableViewIds((current) => ({ ...current, [globalViewId]: true }));
             throw error;
           }
           await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
@@ -127,7 +135,7 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   );
 
   // Empty state
-  const isViewUnavailable = !viewDetails || unavailableViewId === globalViewId;
+  const isViewUnavailable = !viewDetails || (!!globalViewId && !!unavailableViewIds[globalViewId]);
   if (!isLoading && !globalViewsLoading && !issuesLoading && isViewUnavailable && !isDefaultView) {
     return (
       <EmptyStateDetailed
