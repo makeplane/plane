@@ -224,6 +224,21 @@ function generateStorageCredentials(){
     fi
 }
 
+function noticeOldTrustedProxies(){
+    # Only a notice: a 0.0.0.0/0 set on purpose looks the same as the old template default.
+    local value=$(getEnvValue "TRUSTED_PROXIES" "$DOCKER_ENV_PATH")
+    if [ "$FRESH_ENV" == "false" ] && [ "${value//[\"\']/}" == "0.0.0.0/0" ]; then
+        cat >&2 <<EOF
+
+NOTICE: TRUSTED_PROXIES in $DOCKER_ENV_PATH is still 0.0.0.0/0, the default of earlier releases.
+The default is now private_ranges. Your value was not changed.
+To use the new default, set TRUSTED_PROXIES=private_ranges and restart the services.
+Behind an external load balancer or CDN, list its ranges instead, e.g. TRUSTED_PROXIES="private_ranges 203.0.113.0/24"
+
+EOF
+    fi
+}
+
 function buildYourOwnImage(){
     echo "Building images locally..."
 
@@ -381,6 +396,7 @@ function download() {
     echo ""
     echo "In case of 'Upgrade', please check the 'plane.env 'file for any new variables and update them accordingly"
     echo ""
+    noticeOldTrustedProxies
 }
 function startServices() {
     bash -c "$COMPOSE_CMD -f $DOCKER_FILE_PATH --env-file=$DOCKER_ENV_PATH up -d --pull if_not_present --quiet-pull"

@@ -170,7 +170,7 @@ Some endpoints are rate-limited per client IP. Two settings in `plane.env` contr
 - **Plane directly on the internet behind the bundled proxy:** leave `NUM_PROXIES` empty (it defaults to `1`) and `TRUSTED_PROXIES` at its default, `private_ranges`.
 - **Behind an additional load balancer or CDN:** add its ranges to `TRUSTED_PROXIES` if they are public (space-separated and quoted, e.g. `TRUSTED_PROXIES="private_ranges 203.0.113.0/24"`) and raise `NUM_PROXIES` by one per extra hop (e.g. `NUM_PROXIES=2`). Otherwise every client is rate-limited as the load balancer's IP and, if the load balancer terminates TLS, OAuth callback and file upload URLs use `http`.
 
-Upgrading keeps the `TRUSTED_PROXIES` value already in your `plane.env`. Earlier releases set it to `0.0.0.0/0`; change it to `private_ranges`, plus your load balancer's ranges if they are public.
+Upgrading keeps the `TRUSTED_PROXIES` value already in your `plane.env`. Earlier releases set it to `0.0.0.0/0`, and the upgrade prints a notice while it still has that value; change it to `private_ranges`, plus your load balancer's ranges if they are public.
 
 Restart the services after changing these values.
 
