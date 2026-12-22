@@ -5,12 +5,15 @@
  */
 
 import type { Attrs, NodeType } from "@tiptap/pm/model";
+import type { EditorState } from "@tiptap/pm/state";
+import { isInTable, selectedRect } from "@tiptap/pm/tables";
 
-// keep in sync with MAX_CELL_SPAN in apps/api/plane/utils/content_validator.py
+// keep MAX_CELL_SPAN and the way a span is read in sync with apps/api/plane/utils/content_validator.py
 const MAX_CELL_SPAN = 100;
 
 const getCellSpan = (value: unknown): number => {
-  const span = Math.trunc(Number(value));
+  // like a browser, read the whole number that a text starts with
+  const span = typeof value === "number" ? Math.trunc(value) : parseInt(String(value), 10);
   return span >= 1 ? Math.min(span, MAX_CELL_SPAN) : 1;
 };
 
@@ -29,4 +32,28 @@ export const limitCellSpans = (type: NodeType) => {
     const computed = computeAttrs(attrs);
     return { ...computed, colspan: getCellSpan(computed.colspan), rowspan: getCellSpan(computed.rowspan) };
   };
+};
+
+/**
+ * Returns false if adding a column or row on this side of the selection would widen a cell past MAX_CELL_SPAN.
+ * The cell would keep its span, and its row would end up shorter than the others.
+ */
+export const canAddBeside = (state: EditorState, side: "left" | "right" | "top" | "bottom"): boolean => {
+  if (!isInTable(state)) return false;
+  const { map, table, [side]: index } = selectedRect(state);
+  if (index === 0) return true;
+  const isColumn = side === "left" || side === "right";
+  return !map.map.some(
+    (pos, i) =>
+      (isColumn ? i % map.width : Math.floor(i / map.width)) === index &&
+      map.map[i - (isColumn ? 1 : map.width)] === pos &&
+      table.nodeAt(pos)?.attrs[isColumn ? "colspan" : "rowspan"] >= MAX_CELL_SPAN
+  );
+};
+
+/** Returns false if the merged cell would span more than MAX_CELL_SPAN columns or rows. */
+export const canMergeSelection = (state: EditorState): boolean => {
+  if (!isInTable(state)) return false;
+  const { left, right, top, bottom } = selectedRect(state);
+  return right - left <= MAX_CELL_SPAN && bottom - top <= MAX_CELL_SPAN;
 };
