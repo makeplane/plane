@@ -111,7 +111,11 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
         }
       }
     },
-    { revalidateIfStale: false, revalidateOnFocus: false, shouldRetryOnError: false }
+    {
+      revalidateIfStale: false,
+      revalidateOnFocus: false,
+      shouldRetryOnError: () => isDefaultView || !!viewDetails,
+    }
   );
 
   // Empty state
