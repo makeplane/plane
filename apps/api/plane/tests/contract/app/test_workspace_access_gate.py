@@ -1,0 +1,110 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""The workspace access gate refuses a locked workspace in the base API views."""
+
+from datetime import timedelta
+
+import pytest
+from django.utils import timezone
+from rest_framework import status
+
+from plane.app.permissions.workspace_access import workspace_access_refusal
+from plane.db.models import Workspace
+
+
+@pytest.fixture
+def gate_on(settings):
+    settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+
+
+def _url(workspace):
+    return f"/api/workspaces/{workspace.slug}/access/effective/"
+
+
+def _lock(workspace):
+    Workspace.objects.filter(pk=workspace.pk).update(trial_started_at=timezone.now() - timedelta(days=20))
+    workspace.refresh_from_db()
+    return workspace
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestLockedWorkspaceRefusal:
+    def test_locked_member_get_is_refused_with_error_code(self, gate_on, session_client, workspace):
+        _lock(workspace)
+
+        response = session_client.get(_url(workspace))
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.data["error_code"] == "workspace_locked"
+        assert isinstance(response.data["error"], str) and response.data["error"]
+
+    def test_locked_post_is_refused_too(self, gate_on, session_client, workspace):
+        _lock(workspace)
+
+        response = session_client.post(_url(workspace), {}, format="json")
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert response.data["error_code"] == "workspace_locked"
+
+    def test_same_request_in_trial_is_allowed(self, gate_on, session_client, workspace):
+        response = session_client.get(_url(workspace))
+
+        assert response.status_code == status.HTTP_200_OK
+
+    def test_gate_off_never_refuses_a_locked_workspace(self, settings, session_client, workspace):
+        settings.WORKSPACE_ACCESS_GATE_ENABLED = False
+        _lock(workspace)
+
+        response = session_client.get(_url(workspace))
+
+        assert response.status_code == status.HTTP_200_OK
+
+    def test_anonymous_request_to_locked_workspace_is_401_not_403(self, gate_on, api_client, workspace):
+        # Review Focus 3: authentication runs before the access check.
+        _lock(workspace)
+
+        response = api_client.get(_url(workspace))
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
+
+    def test_unknown_slug_is_not_a_server_error(self, gate_on, session_client, workspace):
+        # Review Focus 4: a slug that matches no workspace must not turn into a 500.
+        response = session_client.get("/api/workspaces/no-such-workspace-slug/access/effective/")
+
+        assert response.status_code in (status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND)
+        assert response.data.get("error_code") != "workspace_locked"
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+class TestRefusalRules:
+    class _View:
+        workspace_access_exempt = False
+
+    class _ExemptView:
+        workspace_access_exempt = True
+
+    def test_exempt_view_is_never_refused(self, settings, workspace):
+        settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+        _lock(workspace)
+
+        assert workspace_access_refusal(self._ExemptView(), None, {"slug": workspace.slug}) is None
+
+    def test_url_without_a_workspace_is_not_refused(self, settings):
+        settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+
+        assert workspace_access_refusal(self._View(), None, {}) is None
+
+    def test_unknown_slug_is_not_refused(self, settings):
+        settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+
+        assert workspace_access_refusal(self._View(), None, {"slug": "missing-slug"}) is None
+
+    def test_workspace_slug_kwarg_is_checked(self, settings, workspace):
+        settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+        _lock(workspace)
+
+        assert workspace_access_refusal(self._View(), None, {"workspace_slug": workspace.slug}) is not None

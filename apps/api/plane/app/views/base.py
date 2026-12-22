@@ -25,6 +25,7 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
 # Module imports
+from plane.app.permissions.workspace_access import workspace_access_refusal, WorkspaceLocked
 from plane.authentication.session import BaseSessionAuthentication
 from plane.utils.exception_logger import log_exception
 from plane.utils.paginator import BasePaginator
@@ -66,6 +67,9 @@ _NON_AUTHORIZING_PERMISSIONS = frozenset({IsAuthenticated, AllowAny})
 
 class BaseViewSet(TimezoneMixin, ReadReplicaControlMixin, ModelViewSet, BasePaginator):
     model = None
+
+    # True on a viewset that must stay reachable for a locked workspace (billing, payments).
+    workspace_access_exempt = False
 
     permission_classes = [IsAuthenticated]
 
@@ -179,6 +183,10 @@ class BaseViewSet(TimezoneMixin, ReadReplicaControlMixin, ModelViewSet, BasePagi
         # route exists.
         super().initial(request, *args, **kwargs)
 
+        refusal = workspace_access_refusal(self, request, kwargs)
+        if refusal is not None:
+            raise WorkspaceLocked(refusal)
+
         if not self._resolved_action_is_authorized():
             # The route exists but nothing authorizes it. Refuse rather than let
             # the generic mixin operate on whatever get_queryset() happens to
@@ -288,6 +296,17 @@ class BaseAPIView(TimezoneMixin, ReadReplicaControlMixin, APIView, BasePaginator
     search_fields = []
 
     use_read_replica = False
+
+    # True on a view that must stay reachable for a locked workspace (billing, payments).
+    workspace_access_exempt = False
+
+    def initial(self, request, *args, **kwargs):
+        # After super(), so authentication and permissions run first (401 before 403).
+        super().initial(request, *args, **kwargs)
+
+        refusal = workspace_access_refusal(self, request, kwargs)
+        if refusal is not None:
+            raise WorkspaceLocked(refusal)
 
     def filter_queryset(self, queryset):
         for backend in list(self.filter_backends):
