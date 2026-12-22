@@ -35,10 +35,7 @@ export const CommentReactions = observer(function CommentReactions(props: TProps
     return Object.keys(reactionIds)
       .filter((reaction) => reactionIds[reaction]?.length > 0)
       .map((reaction) => {
-        // Get user names for this reaction
-        const tooltipContent = activityOperations.getReactionUsers(reaction, reactionIds);
-        // Parse the tooltip content string to extract user names
-        const users = tooltipContent ? tooltipContent.split(", ") : [];
+        const users = activityOperations.getReactionUsers(reaction, reactionIds);
 
         return {
           emoji: stringToEmoji(reaction),

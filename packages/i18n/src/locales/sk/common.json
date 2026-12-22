@@ -734,7 +734,10 @@
       "created_on_date": "Vytvorené dňa {date}",
       "priority": "Priorita: {value}"
     },
-    "locked": "Uzamknuté"
+    "locked": "Uzamknuté",
+    "reactions": {
+      "users_and_more": "{users} a {count, plural, one {# ďalší} few {# ďalší} many {# ďalšieho} other {# ďalších}}"
+    }
   },
   "chart": {
     "x_axis": "Os X",

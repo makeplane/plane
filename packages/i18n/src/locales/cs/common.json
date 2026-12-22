@@ -734,7 +734,10 @@
       "created_on_date": "Vytvořeno dne {date}",
       "priority": "Priorita: {value}"
     },
-    "locked": "Uzamčeno"
+    "locked": "Uzamčeno",
+    "reactions": {
+      "users_and_more": "{users} a {count, plural, one {# další} few {# další} many {# dalšího} other {# dalších}}"
+    }
   },
   "chart": {
     "x_axis": "Osa X",

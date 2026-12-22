@@ -27,6 +27,8 @@ export type EmojiReactionProps = React.ComponentPropsWithRef<"button"> & {
   users?: string[];
   onReactionClick?: (emoji: string) => void;
   showCount?: boolean;
+  /** How many user names the tooltip lists before summarising the rest as "and N more". @default 5 */
+  maxDisplayUsers?: number;
 };
 
 export type EmojiReactionGroupProps = React.ComponentPropsWithRef<"div"> & {
@@ -53,6 +55,7 @@ const EmojiReaction = React.forwardRef(function EmojiReaction(
     onReactionClick,
     className,
     showCount = true,
+    maxDisplayUsers = 5,
     ...props
   }: EmojiReactionProps,
   ref: React.ForwardedRef<HTMLButtonElement>
@@ -67,11 +70,14 @@ const EmojiReaction = React.forwardRef(function EmojiReaction(
   const tooltipContent = React.useMemo(() => {
     if (!users.length) return null;
 
-    const displayUsers = users.slice(0, 5);
+    const displayUsers = users.slice(0, maxDisplayUsers);
     const remainingCount = users.length - displayUsers.length;
 
-    return [emoji, `${displayUsers.join(", ")}${remainingCount > 0 ? ` and ${remainingCount} more` : ""}`].join(": ");
-  }, [emoji, users]);
+    const listed = displayUsers.join(", ");
+    const names =
+      remainingCount > 0 ? t("common.reactions.users_and_more", { users: listed, count: remainingCount }) : listed;
+    return `${emoji}: ${names}`;
+  }, [emoji, users, maxDisplayUsers, t]);
 
   const button = (
     <button
@@ -155,7 +161,8 @@ const EmojiReactionGroup = React.forwardRef(function EmojiReactionGroup(
           emoji={reaction.emoji}
           count={reaction.count}
           reacted={reaction.reacted}
-          users={reaction.users?.slice(0, maxDisplayUsers)}
+          users={reaction.users}
+          maxDisplayUsers={maxDisplayUsers}
           onReactionClick={onReactionClick}
           disabled={disabled}
         />

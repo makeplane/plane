@@ -734,7 +734,10 @@
       "created_on_date": "作成日：{date}",
       "priority": "優先度：{value}"
     },
-    "locked": "ロック中"
+    "locked": "ロック中",
+    "reactions": {
+      "users_and_more": "{users} 他 {count} 人"
+    }
   },
   "chart": {
     "x_axis": "エックス アクシス",

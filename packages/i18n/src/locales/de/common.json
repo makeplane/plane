@@ -734,7 +734,10 @@
       "created_on_date": "Erstellt am {date}",
       "priority": "Priorität: {value}"
     },
-    "locked": "Gesperrt"
+    "locked": "Gesperrt",
+    "reactions": {
+      "users_and_more": "{users} und {count, plural, one {# weitere Person} other {# weitere Personen}}"
+    }
   },
   "chart": {
     "x_axis": "X-Achse",

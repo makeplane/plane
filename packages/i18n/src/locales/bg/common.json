@@ -734,7 +734,10 @@
       "created_on_date": "Създадено на {date}",
       "priority": "Приоритет: {value}"
     },
-    "locked": "Заключено"
+    "locked": "Заключено",
+    "reactions": {
+      "users_and_more": "{users} и още {count}"
+    }
   },
   "chart": {
     "x_axis": "Ос X",

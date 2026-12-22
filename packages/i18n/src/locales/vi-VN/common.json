@@ -734,7 +734,10 @@
       "created_on_date": "Được tạo vào {date}",
       "priority": "Ưu tiên: {value}"
     },
-    "locked": "Đã khóa"
+    "locked": "Đã khóa",
+    "reactions": {
+      "users_and_more": "{users} và {count} người khác"
+    }
   },
   "chart": {
     "x_axis": "Trục X",

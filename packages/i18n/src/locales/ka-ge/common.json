@@ -734,7 +734,10 @@
       "created_on_date": "შექმნილია {date}",
       "priority": "პრიორიტეტი: {value}"
     },
-    "locked": "დაბლოკილი"
+    "locked": "დაბლოკილი",
+    "reactions": {
+      "users_and_more": "{users} და კიდევ {count}"
+    }
   },
   "chart": {
     "x_axis": "X-ღერძი",
