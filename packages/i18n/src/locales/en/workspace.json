@@ -1,4 +1,13 @@
 {
+  "workspace_access": {
+    "locked": {
+      "title": "This workspace is locked",
+      "description": "The 14-day trial has ended. Choose a paid plan to keep using Projia in this workspace.",
+      "trial_ended_on": "Trial ended on {date}",
+      "go_to_billing": "Go to billing",
+      "member_message": "Ask a workspace admin to choose a plan to unlock this workspace."
+    }
+  },
   "workspace_creation": {
     "heading": "Create your workspace",
     "subheading": "To start using Projia, you need to create or join a workspace.",
