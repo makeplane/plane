@@ -20,6 +20,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from plane.app.serializers import UserMeSerializer
 from plane.app.views.user.base import UserEndpoint
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
 from plane.bgtasks.user_email_update_task import send_email_update_magic_code
@@ -109,6 +110,10 @@ class TestVerifiedAccountConfirmsFromCurrentAddress:
             session_key="own-other-device", session_data="", expire_date=timezone.now(), user_id=str(verified_user.id)
         )
         old_email = verified_user.email
+        # Set on sign-in; from then on every save rotates the token
+        verified_user.token_updated_at = timezone.now()
+        verified_user.save()
+        old_token, signed_in_at = verified_user.token, verified_user.token_updated_at
         api_token = APIToken.objects.create(user=verified_user)
         _, codes = _request_codes(session_client, send_code)
 
@@ -116,6 +121,9 @@ class TestVerifiedAccountConfirmsFromCurrentAddress:
 
         assert response.status_code == status.HTTP_200_OK
         verified_user.refresh_from_db()
+        assert response.data == UserMeSerializer(verified_user).data
+        assert verified_user.token != old_token
+        assert verified_user.token_updated_at > signed_in_at
         assert (verified_user.email, verified_user.is_email_verified) == (NEW_EMAIL, True)
         assert not Session.objects.filter(user_id=str(verified_user.id)).exists()
         api_token.refresh_from_db()
