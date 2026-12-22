@@ -9,7 +9,8 @@ import useSWR from "swr";
 import { useParams } from "react-router";
 import { BillingService, BILLING_ADMIN_WORKSPACE_BILLING } from "@plane/services";
 import { Badge } from "@makeplane/propel/components/badge";
-import { formatNumber, formatToman, getErrorMessage } from "../../utils";
+import { getErrorMessage } from "../../utils";
+import { useBillingFormat } from "../../use-billing-format";
 
 import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../../components/billing-layout";
 import { WorkspaceBillingTabs } from "../../components/workspace-billing-tabs";
@@ -32,6 +33,7 @@ type TLedgerResponse = {
 };
 
 export default function BillingWorkspaceDetailPage() {
+  const { t, formatNumber, formatToman, locale } = useBillingFormat();
   const { slug } = useParams<{ slug: string }>();
   const [activeTab, setActiveTab] = useState<TWorkspaceBillingTab>("plan");
 
@@ -53,20 +55,22 @@ export default function BillingWorkspaceDetailPage() {
   const workspace = workspaceData;
   const ledger = ledgerData;
 
+  const formatDate = (value: string | null | undefined) => (value ? new Date(value).toLocaleDateString(locale) : "—");
+
   if (isWorkspaceLoading) {
     return (
-      <BillingRTLFrame title="بارگذاری…" description="در حال دریافت اطلاعات ورک‌اسپیس">
+      <BillingRTLFrame title={t("ws.loading_title")} description={t("ws.loading_description")}>
         <BillingNav />
-        <BillingEmptyState message="در حال بارگذاری اطلاعات ورک‌اسپیس…" />
+        <BillingEmptyState message={t("ws.loading")} />
       </BillingRTLFrame>
     );
   }
 
   if (workspaceError || !workspace) {
     return (
-      <BillingRTLFrame title="خطا" description="ورک‌اسپیس یافت نشد">
+      <BillingRTLFrame title={t("ws.error_title")} description={t("ws.error_description")}>
         <BillingNav />
-        <BillingEmptyState message={getErrorMessage(workspaceError, "ورک‌اسپیس یافت نشد.")} />
+        <BillingEmptyState message={getErrorMessage(workspaceError, t("ws.not_found"))} />
       </BillingRTLFrame>
     );
   }
@@ -78,10 +82,10 @@ export default function BillingWorkspaceDetailPage() {
       <WorkspaceBillingTabs activeTab={activeTab} onChange={setActiveTab} />
 
       {activeTab === "plan" && (
-        <BillingSection title="پلن فعال">
+        <BillingSection title={t("ws.plan.title")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">پلن</span>
+              <span className="text-12 text-tertiary">{t("ws.plan.name")}</span>
               {workspace.plan_name ? (
                 <span className="text-13 text-primary">{workspace.plan_name}</span>
               ) : (
@@ -89,7 +93,7 @@ export default function BillingWorkspaceDetailPage() {
               )}
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">کد پلن</span>
+              <span className="text-12 text-tertiary">{t("ws.plan.code")}</span>
               {workspace.plan_code ? (
                 <Badge size="xs" variant="neutral" label={workspace.plan_code} />
               ) : (
@@ -97,7 +101,7 @@ export default function BillingWorkspaceDetailPage() {
               )}
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">وضعیت اشتراک</span>
+              <span className="text-12 text-tertiary">{t("ws.sub.status")}</span>
               {workspace.subscription_status ? (
                 <Badge size="xs" variant="neutral" label={workspace.subscription_status} />
               ) : (
@@ -105,19 +109,15 @@ export default function BillingWorkspaceDetailPage() {
               )}
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">شروع اشتراک</span>
-              <span className="text-13 text-secondary">
-                {workspace.starts_at ? new Date(workspace.starts_at).toLocaleDateString("fa-IR") : "—"}
-              </span>
+              <span className="text-12 text-tertiary">{t("ws.sub.start")}</span>
+              <span className="text-13 text-secondary">{formatDate(workspace.starts_at)}</span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">انقضای اشتراک</span>
-              <span className="text-13 text-secondary">
-                {workspace.ends_at ? new Date(workspace.ends_at).toLocaleDateString("fa-IR") : "—"}
-              </span>
+              <span className="text-12 text-tertiary">{t("ws.sub.end")}</span>
+              <span className="text-13 text-secondary">{formatDate(workspace.ends_at)}</span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">حالت پروریشن</span>
+              <span className="text-12 text-tertiary">{t("ws.sub.proration")}</span>
               {workspace.proration_mode ? (
                 <Badge size="xs" variant="neutral" label={workspace.proration_mode} />
               ) : (
@@ -129,10 +129,10 @@ export default function BillingWorkspaceDetailPage() {
       )}
 
       {activeTab === "subscription" && (
-        <BillingSection title="اشتراک و انقضا">
+        <BillingSection title={t("ws.subscription.title")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">وضعیت اشتراک</span>
+              <span className="text-12 text-tertiary">{t("ws.sub.status")}</span>
               {workspace.subscription_status ? (
                 <Badge size="xs" variant="neutral" label={workspace.subscription_status} />
               ) : (
@@ -140,19 +140,15 @@ export default function BillingWorkspaceDetailPage() {
               )}
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">شروع اشتراک</span>
-              <span className="text-13 text-secondary">
-                {workspace.starts_at ? new Date(workspace.starts_at).toLocaleDateString("fa-IR") : "—"}
-              </span>
+              <span className="text-12 text-tertiary">{t("ws.sub.start")}</span>
+              <span className="text-13 text-secondary">{formatDate(workspace.starts_at)}</span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">انقضای اشتراک</span>
-              <span className="text-13 text-secondary">
-                {workspace.ends_at ? new Date(workspace.ends_at).toLocaleDateString("fa-IR") : "—"}
-              </span>
+              <span className="text-12 text-tertiary">{t("ws.sub.end")}</span>
+              <span className="text-13 text-secondary">{formatDate(workspace.ends_at)}</span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">قفل تمدید (روز)</span>
+              <span className="text-12 text-tertiary">{t("ws.sub.renew_lock")}</span>
               <span className="text-13 text-secondary">
                 {workspace.renew_lock_days !== null && workspace.renew_lock_days !== undefined
                   ? formatNumber(workspace.renew_lock_days)
@@ -160,7 +156,7 @@ export default function BillingWorkspaceDetailPage() {
               </span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">حالت پروریشن</span>
+              <span className="text-12 text-tertiary">{t("ws.sub.proration")}</span>
               {workspace.proration_mode ? (
                 <Badge size="xs" variant="neutral" label={workspace.proration_mode} />
               ) : (
@@ -172,18 +168,18 @@ export default function BillingWorkspaceDetailPage() {
       )}
 
       {activeTab === "seats" && (
-        <BillingSection title="صندلی و اعضا">
+        <BillingSection title={t("ws.seats.title")}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">تعداد صندلی</span>
+              <span className="text-12 text-tertiary">{t("ws.seats.count")}</span>
               <span className="text-13 text-secondary">{formatNumber(workspace.seats)}</span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">اعضای فعال</span>
+              <span className="text-12 text-tertiary">{t("ws.seats.active_members")}</span>
               <span className="text-13 text-secondary">{formatNumber(workspace.active_members)}</span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-12 text-tertiary">موجودی در نگهداری</span>
+              <span className="text-12 text-tertiary">{t("ws.wallet.hold")}</span>
               <span className="text-13 text-secondary">{formatToman(workspace.hold_balance_toman)}</span>
             </div>
           </div>
@@ -193,35 +189,35 @@ export default function BillingWorkspaceDetailPage() {
       {activeTab === "wallet" && (
         <>
           <div className="rounded-custom border border-warning-subtle bg-warning-subtle px-4 py-3 text-13 text-warning-primary">
-            این اطلاعات قابلیت مشاهدهٔ مشتری دارد و هر بار مشاهدهٔ آن ثبت می‌شود.
+            {t("ws.wallet.notice")}
           </div>
-          <BillingSection title="کیف پول و دفتر کل">
-            {isLedgerLoading && <BillingEmptyState message="در حال بارگذاری دفتر کل…" />}
+          <BillingSection title={t("ws.wallet.title")}>
+            {isLedgerLoading && <BillingEmptyState message={t("ws.wallet.ledger_loading")} />}
             {!isLedgerLoading && ledgerError && (
-              <BillingEmptyState message={getErrorMessage(ledgerError, "بارگذاری دفتر کل ناموفق بود.")} />
+              <BillingEmptyState message={getErrorMessage(ledgerError, t("ws.wallet.ledger_failed"))} />
             )}
             {!isLedgerLoading && !ledgerError && ledger && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-12 text-tertiary">موجودی فعلی</span>
+                  <span className="text-12 text-tertiary">{t("ws.wallet.balance")}</span>
                   <span className="text-13 text-primary">{formatToman(workspace.balance_toman)}</span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-12 text-tertiary">موجودی در نگهداری</span>
+                  <span className="text-12 text-tertiary">{t("ws.wallet.hold")}</span>
                   <span className="text-13 text-secondary">{formatToman(workspace.hold_balance_toman)}</span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-12 text-tertiary">موجودی قابل برداشت</span>
+                  <span className="text-12 text-tertiary">{t("ws.wallet.available")}</span>
                   <span className="text-success text-13">
                     {formatToman(workspace.balance_toman - workspace.hold_balance_toman)}
                   </span>
                 </div>
               </div>
             )}
-            {!isLedgerLoading && !ledgerError && !ledger && <BillingEmptyState message="دفتر کل خالی است." />}
+            {!isLedgerLoading && !ledgerError && !ledger && <BillingEmptyState message={t("ws.wallet.ledger_empty")} />}
             {ledger && (
               <div className="mt-4">
-                <span className="text-11 text-tertiary">تراکنش‌های اخیر</span>
+                <span className="text-11 text-tertiary">{t("ws.wallet.recent")}</span>
                 <ul className="mt-2 flex flex-col gap-2" role="list">
                   {ledger.results.slice(0, 10).map((entry: any) => (
                     <li key={entry.id} className="rounded-custom flex flex-col gap-1 border border-subtle p-3">
@@ -235,15 +231,15 @@ export default function BillingWorkspaceDetailPage() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-12 text-tertiary">
                         <span>{entry.type}</span>
-                        <span>{new Date(entry.created_at).toLocaleString("fa-IR")}</span>
-                        {entry.reference && <span>مرجع: {entry.reference}</span>}
+                        <span>{new Date(entry.created_at).toLocaleString(locale)}</span>
+                        {entry.reference && <span>{t("ws.wallet.reference", { value: entry.reference })}</span>}
                       </div>
                     </li>
                   ))}
                 </ul>
                 {ledger.results.length > 10 && (
                   <p className="mt-2 text-12 text-tertiary">
-                    و {formatNumber(ledger.results.length - 10)} تراکنش دیگر…
+                    {t("ws.wallet.more", { count: formatNumber(ledger.results.length - 10) })}
                   </p>
                 )}
               </div>

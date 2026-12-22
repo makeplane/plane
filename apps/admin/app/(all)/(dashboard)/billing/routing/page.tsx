@@ -22,10 +22,11 @@ import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@m
 import { setToast } from "@plane/blocks/toast";
 
 import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
-import { GATEWAY_LABELS, ROUTING_STRATEGIES } from "../constants";
-import { formatDateTime, formatHourRange, getErrorMessage, toSafeNumber } from "../utils";
+import { GATEWAY_LABEL_KEYS, ROUTING_STRATEGIES } from "../constants";
+import { useBillingFormat } from "../use-billing-format";
+import { getErrorMessage, toSafeNumber } from "../utils";
 
-const GATEWAY_CODES = Object.keys(GATEWAY_LABELS) as TPaymentGatewayCode[];
+const GATEWAY_CODES = Object.keys(GATEWAY_LABEL_KEYS) as TPaymentGatewayCode[];
 
 const emptyScheduleEntry = (): TPaymentGatewayScheduleEntry => ({
   start_hour: 0,
@@ -43,6 +44,9 @@ const emptyConfigPayload = (): TPaymentGatewayRoutingConfigPayload => ({
 });
 
 export default function BillingRoutingPage() {
+  const { t, formatDateTime, formatHourRange } = useBillingFormat();
+  const gatewayName = (code: string) =>
+    code in GATEWAY_LABEL_KEYS ? t(GATEWAY_LABEL_KEYS[code as TPaymentGatewayCode]) : code;
   const { data, error, isLoading, mutate } = useSWR(BILLING_ROUTING, () => BillingService.routing());
   const [draft, setDraft] = useState<TPaymentGatewayRoutingConfigPayload>(emptyConfigPayload);
   const [isSaving, setIsSaving] = useState(false);
@@ -81,18 +85,18 @@ export default function BillingRoutingPage() {
     setIsSaving(true);
     try {
       await BillingService.updateRouting(draft);
-      setToast({ type: "success", title: "ذخیره شد", message: "پیکربندی انتخاب درگاه ذخیره شد." });
+      setToast({ type: "success", title: t("routing.saved_title"), message: t("routing.saved_message") });
       mutate();
     } catch (err) {
       setToast({
         type: "error",
-        title: "ذخیره نشد",
-        message: getErrorMessage(err, "ذخیره پیکربندی انتخاب درگاه ناموفق بود."),
+        title: t("routing.save_failed_title"),
+        message: getErrorMessage(err, t("routing.save_failed")),
       });
     } finally {
       setIsSaving(false);
     }
-  }, [draft, mutate]);
+  }, [draft, mutate, t]);
 
   const movePriority = useCallback((index: number, direction: -1 | 1) => {
     setDraft((prev) => {
@@ -107,36 +111,29 @@ export default function BillingRoutingPage() {
   const config = data as unknown as TPaymentGatewayRoutingConfig | undefined;
 
   return (
-    <BillingRTLFrame
-      title="انتخاب درگاه"
-      description="تعیین کنید هر پرداخت با کدام درگاه آغاز شود. پرداخت ناموفق کاربر هرگز درگاه را عوض نمی‌کند و فقط خطای عدم دسترسی یا پردازش ناتمام باعث رفتن به درگاه بعدی می‌شود."
-    >
+    <BillingRTLFrame title={t("routing.title")} description={t("routing.description")}>
       <BillingNav />
 
-      {isLoading && <BillingEmptyState message="در حال بارگذاری پیکربندی…" />}
-      {!isLoading && error && (
-        <BillingEmptyState message={getErrorMessage(error, "بارگذاری پیکربندی انتخاب درگاه ناموفق بود.")} />
-      )}
+      {isLoading && <BillingEmptyState message={t("routing.loading")} />}
+      {!isLoading && error && <BillingEmptyState message={getErrorMessage(error, t("routing.load_failed"))} />}
 
       {!isLoading && !error && (
         <>
           {config?.last_selected_code && (
             <div className="flex flex-wrap items-center gap-2 text-13 text-secondary">
-              <span>آخرین درگاه انتخاب‌شده:</span>
-              <Badge
-                size="xs"
-                variant="neutral"
-                label={GATEWAY_LABELS[config.last_selected_code as TPaymentGatewayCode] ?? config.last_selected_code}
-              />
+              <span>{t("routing.last_selected")}</span>
+              <Badge size="xs" variant="neutral" label={gatewayName(config.last_selected_code)} />
               {config.last_selected_reason && <span>({config.last_selected_reason})</span>}
-              {config.updated_at && <span>آخرین به‌روزرسانی: {formatDateTime(config.updated_at)}</span>}
+              {config.updated_at && (
+                <span>{t("routing.last_updated", { date: formatDateTime(config.updated_at) ?? "" })}</span>
+              )}
             </div>
           )}
 
-          <BillingSection title="روش انتخاب درگاه">
+          <BillingSection title={t("routing.method_title")}>
             <RadioGroupField
               name="billing-routing-strategy"
-              label="یکی از روش‌های زیر را انتخاب کنید"
+              label={t("routing.method_label")}
               size="md"
               density="compact"
               value={draft.strategy}
@@ -148,15 +145,15 @@ export default function BillingRoutingPage() {
                 <RadioGroupFieldOption
                   key={strategy.value}
                   value={strategy.value}
-                  label={strategy.label}
-                  description={strategy.description}
+                  label={t(strategy.labelKey)}
+                  description={t(strategy.descriptionKey)}
                 />
               ))}
             </RadioGroupField>
           </BillingSection>
 
           {draft.strategy === "schedule" && (
-            <BillingSection title="بازه‌های زمانی روز">
+            <BillingSection title={t("routing.schedule_title")}>
               <div className="flex flex-col gap-3">
                 {draft.schedule_entries.map((entry, index) => (
                   <div
@@ -165,7 +162,7 @@ export default function BillingRoutingPage() {
                   >
                     <div className="flex flex-col gap-1">
                       <label className="text-13 text-tertiary" htmlFor={`schedule-start-${index}`}>
-                        ساعت شروع
+                        {t("routing.start_hour")}
                       </label>
                       <Input
                         id={`schedule-start-${index}`}
@@ -188,7 +185,7 @@ export default function BillingRoutingPage() {
                     </div>
                     <div className="flex flex-col gap-1">
                       <label className="text-13 text-tertiary" htmlFor={`schedule-end-${index}`}>
-                        ساعت پایان
+                        {t("routing.end_hour")}
                       </label>
                       <Input
                         id={`schedule-end-${index}`}
@@ -211,7 +208,7 @@ export default function BillingRoutingPage() {
                     </div>
                     <div className="flex flex-col gap-1">
                       <label className="text-13 text-tertiary" htmlFor={`schedule-gateway-${index}`}>
-                        درگاه
+                        {t("routing.gateway")}
                       </label>
                       <Select
                         value={entry.gateway_code}
@@ -225,11 +222,11 @@ export default function BillingRoutingPage() {
                           }));
                         }}
                       >
-                        <SelectTrigger id={`schedule-gateway-${index}`} size="lg" placeholder="درگاه" />
+                        <SelectTrigger id={`schedule-gateway-${index}`} size="lg" placeholder={t("routing.gateway")} />
                         <SelectContent>
                           <SelectList>
                             {GATEWAY_CODES.map((code) => (
-                              <SelectItem key={code} size="lg" value={code} label={GATEWAY_LABELS[code]} />
+                              <SelectItem key={code} size="lg" value={code} label={gatewayName(code)} />
                             ))}
                           </SelectList>
                         </SelectContent>
@@ -241,7 +238,7 @@ export default function BillingRoutingPage() {
                         variant="secondary"
                         size="sm"
                         stretch="auto"
-                        label="حذف"
+                        label={t("routing.remove")}
                         onClick={() =>
                           setDraft((prev) => ({
                             ...prev,
@@ -257,7 +254,7 @@ export default function BillingRoutingPage() {
                     variant="secondary"
                     size="md"
                     stretch="auto"
-                    label="افزودن بازه"
+                    label={t("routing.add_window")}
                     onClick={() =>
                       setDraft((prev) => ({
                         ...prev,
@@ -266,21 +263,18 @@ export default function BillingRoutingPage() {
                     }
                   />
                 </div>
-                <p className="text-11 text-tertiary">
-                  اگر ساعت پایان از ساعت شروع کوچک‌تر یا مساوی باشد، بازه از نیمه‌شب عبور می‌کند. زمان بر اساس ساعت تهران
-                  محاسبه می‌شود و در صورت نبود بازه منطبق، ترتیب اولویت به‌عنوان جایگزین استفاده می‌شود.
-                </p>
+                <p className="text-11 text-tertiary">{t("routing.schedule_note")}</p>
               </div>
             </BillingSection>
           )}
 
           {draft.strategy === "random" && (
-            <BillingSection title="وزن هر درگاه">
+            <BillingSection title={t("routing.weights_title")}>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {GATEWAY_CODES.map((code) => (
                   <div key={code} className="flex flex-col gap-1">
                     <label className="text-13 text-tertiary" htmlFor={`weight-${code}`}>
-                      وزن {GATEWAY_LABELS[code]}
+                      {t("routing.weight", { name: gatewayName(code) })}
                     </label>
                     <Input
                       id={`weight-${code}`}
@@ -298,14 +292,12 @@ export default function BillingRoutingPage() {
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-11 text-tertiary">
-                وزن‌ها نسبت احتمال انتخاب هستند. وزن صفر یعنی آن درگاه در انتخاب تصادفی شرکت نکند.
-              </p>
+              <p className="mt-3 text-11 text-tertiary">{t("routing.weights_note")}</p>
             </BillingSection>
           )}
 
           {draft.strategy === "priority" && (
-            <BillingSection title="ترتیب اولویت درگاه‌ها">
+            <BillingSection title={t("routing.priority_title")}>
               <div className="flex flex-col gap-2">
                 {draft.priority_order.map((code, index) => (
                   <div
@@ -313,39 +305,41 @@ export default function BillingRoutingPage() {
                     className="rounded-custom flex items-center justify-between border border-subtle px-3 py-2"
                   >
                     <div className="flex items-center gap-2">
-                      <Badge size="xs" variant={index === 0 ? "brand" : "neutral"} label={`اولویت ${index + 1}`} />
-                      <span className="text-13 text-primary">{GATEWAY_LABELS[code] ?? code}</span>
+                      <Badge
+                        size="xs"
+                        variant={index === 0 ? "brand" : "neutral"}
+                        label={t("routing.priority_badge", { index: index + 1 })}
+                      />
+                      <span className="text-13 text-primary">{gatewayName(code)}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Button
                         variant="secondary"
                         size="sm"
                         stretch="auto"
-                        label="بالا"
+                        label={t("routing.up")}
                         onClick={() => movePriority(index, -1)}
                       />
                       <Button
                         variant="secondary"
                         size="sm"
                         stretch="auto"
-                        label="پایین"
+                        label={t("routing.down")}
                         onClick={() => movePriority(index, 1)}
                       />
                     </div>
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-11 text-tertiary">
-                اولویت اول درگاه اصلی است؛ بقیه به‌صورت passive و فقط هنگام در دسترس نبودن درگاه قبلی فعال می‌شوند.
-              </p>
+              <p className="mt-3 text-11 text-tertiary">{t("routing.priority_note")}</p>
             </BillingSection>
           )}
 
-          <BillingSection title="محدودیت‌های جایگزینی">
+          <BillingSection title={t("routing.limits_title")}>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="flex flex-col gap-1">
                 <label className="text-13 text-tertiary" htmlFor="cooldown-seconds">
-                  مدت خنک‌سازی پس از خطا (ثانیه)
+                  {t("routing.cooldown")}
                 </label>
                 <Input
                   id="cooldown-seconds"
@@ -360,7 +354,7 @@ export default function BillingRoutingPage() {
               </div>
               <div className="flex flex-col gap-1">
                 <label className="text-13 text-tertiary" htmlFor="max-attempts">
-                  حداکثر تلاش روی هر درگاه
+                  {t("routing.max_attempts")}
                 </label>
                 <Input
                   id="max-attempts"
@@ -387,7 +381,7 @@ export default function BillingRoutingPage() {
               loading={isSaving}
               disabled={!isValid}
               onClick={handleSave}
-              label="ذخیره پیکربندی"
+              label={t("routing.save")}
             />
           </div>
         </>

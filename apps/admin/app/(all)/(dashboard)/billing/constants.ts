@@ -12,7 +12,12 @@ import type {
   TPaymentGatewayRoutingStrategy,
   TPaymentTransactionStatus,
 } from "@plane/types";
-import { formatNumber } from "./utils";
+import type { TAdminMessageKey } from "@/i18n/admin-messages";
+
+/*
+ * Labels are dictionary keys, not text. Components resolve them with `t(...)` from
+ * `useAdminLanguage()`, so the screens follow the language switch.
+ */
 
 /* gateways */
 
@@ -22,8 +27,9 @@ export type TGatewayCredentialFieldType = "password" | "select" | "text";
 
 export type TGatewayCredentialField = {
   key: TPaymentGatewayCredentialKey;
-  label: string;
-  placeholder: string;
+  labelKey: TAdminMessageKey;
+  placeholderKey?: TAdminMessageKey;
+  placeholder?: string;
   type: TGatewayCredentialFieldType;
   required: boolean;
   options?: { label: string; value: string }[];
@@ -34,7 +40,7 @@ export const GATEWAY_CREDENTIAL_FIELDS: Record<TPaymentGatewayCode, TGatewayCred
   zarinpal: [
     {
       key: "merchant_id",
-      label: "شناسه پذیرنده",
+      labelKey: "billing.field.merchant_id",
       placeholder: "00000000-0000-0000-0000-000000000000",
       type: "text",
       required: true,
@@ -43,8 +49,8 @@ export const GATEWAY_CREDENTIAL_FIELDS: Record<TPaymentGatewayCode, TGatewayCred
   payping: [
     {
       key: "api_token",
-      label: "توکن API",
-      placeholder: "توکن دریافتی از پنل پی‌پینگ",
+      labelKey: "billing.field.payping_token",
+      placeholderKey: "billing.placeholder.payping_token",
       type: "password",
       required: true,
     },
@@ -52,7 +58,7 @@ export const GATEWAY_CREDENTIAL_FIELDS: Record<TPaymentGatewayCode, TGatewayCred
   zibal: [
     {
       key: "merchant",
-      label: "شناسه پذیرنده",
+      labelKey: "billing.field.merchant_id",
       placeholder: "zibal",
       type: "text",
       required: true,
@@ -61,35 +67,35 @@ export const GATEWAY_CREDENTIAL_FIELDS: Record<TPaymentGatewayCode, TGatewayCred
   digipay: [
     {
       key: "client_id",
-      label: "شناسه کلاینت",
-      placeholder: "client_id دیجی‌پی",
+      labelKey: "billing.field.client_id",
+      placeholderKey: "billing.placeholder.digipay_client_id",
       type: "text",
       required: true,
     },
     {
       key: "client_secret",
-      label: "رمز کلاینت",
-      placeholder: "client_secret دیجی‌پی",
+      labelKey: "billing.field.client_secret",
+      placeholderKey: "billing.placeholder.digipay_client_secret",
       type: "password",
       required: true,
     },
     {
       key: "username",
-      label: "نام کاربری (اختیاری)",
-      placeholder: "نام کاربری دریافت توکن",
+      labelKey: "billing.field.username_optional",
+      placeholderKey: "billing.placeholder.digipay_username",
       type: "text",
       required: false,
     },
     {
       key: "password",
-      label: "رمز عبور (اختیاری)",
-      placeholder: "رمز عبور دریافت توکن",
+      labelKey: "billing.field.password_optional",
+      placeholderKey: "billing.placeholder.digipay_password",
       type: "password",
       required: false,
     },
     {
       key: "grant_type",
-      label: "نوع اعتبارسنجی",
+      labelKey: "billing.field.grant_type",
       placeholder: "password",
       type: "select",
       required: false,
@@ -102,11 +108,11 @@ export const GATEWAY_CREDENTIAL_FIELDS: Record<TPaymentGatewayCode, TGatewayCred
   ],
 };
 
-export const GATEWAY_LABELS: Record<TPaymentGatewayCode, string> = {
-  zarinpal: "زرین‌پال",
-  payping: "پی‌پینگ",
-  zibal: "زیبال",
-  digipay: "دیجی‌پی",
+export const GATEWAY_LABEL_KEYS: Record<TPaymentGatewayCode, TAdminMessageKey> = {
+  zarinpal: "billing.gateway.zarinpal",
+  payping: "billing.gateway.payping",
+  zibal: "billing.gateway.zibal",
+  digipay: "billing.gateway.digipay",
 };
 
 /** Amount unit each provider expects, mirrored from the backend adapter defaults. */
@@ -117,9 +123,9 @@ export const GATEWAY_DEFAULT_AMOUNT_UNIT: Record<TPaymentGatewayCode, TPaymentGa
   digipay: "rial",
 };
 
-export const AMOUNT_UNIT_OPTIONS: { label: string; value: TPaymentGatewayAmountUnit }[] = [
-  { label: "ریال", value: "rial" },
-  { label: "تومان", value: "toman" },
+export const AMOUNT_UNIT_OPTIONS: { labelKey: TAdminMessageKey; value: TPaymentGatewayAmountUnit }[] = [
+  { labelKey: "billing.unit.rial", value: "rial" },
+  { labelKey: "billing.unit.toman", value: "toman" },
 ];
 
 export const EXTRA_CONFIG_KEYS = [
@@ -131,44 +137,43 @@ export const EXTRA_CONFIG_KEYS = [
   "callback_url",
 ] as const;
 
-export const EXTRA_CONFIG_LABELS: Record<(typeof EXTRA_CONFIG_KEYS)[number], string> = {
-  amount_unit: "واحد پول ورودی",
-  timeout: "مهلت پاسخ درگاه (ثانیه)",
-  min_amount_toman: "حداقل مبلغ (تومان)",
-  max_amount_toman: "حداکثر مبلغ (تومان)",
-  base_url: "آدرس پایه درگاه",
-  callback_url: "آدرس بازگشت",
+export const EXTRA_CONFIG_LABEL_KEYS: Record<(typeof EXTRA_CONFIG_KEYS)[number], TAdminMessageKey> = {
+  amount_unit: "billing.config.amount_unit",
+  timeout: "billing.config.timeout",
+  min_amount_toman: "billing.config.min_amount",
+  max_amount_toman: "billing.config.max_amount",
+  base_url: "billing.config.base_url",
+  callback_url: "billing.config.callback_url",
 };
 
 /* routing */
 
 export const ROUTING_STRATEGIES: {
-  description: string;
-  label: string;
+  descriptionKey: TAdminMessageKey;
+  labelKey: TAdminMessageKey;
   value: TPaymentGatewayRoutingStrategy;
 }[] = [
   {
     value: "schedule",
-    label: "مبتنی بر زمان‌بندی",
-    description: "در هر بازه زمانی از روز، یک درگاه مشخص فعال می‌شود. بازه‌ها می‌توانند از نیمه‌شب عبور کنند.",
+    labelKey: "billing.routing.schedule.label",
+    descriptionKey: "billing.routing.schedule.description",
   },
   {
     value: "random",
-    label: "تصادفی",
-    description: "یکی از درگاه‌های فعال به‌صورت تصادفی و بر اساس وزن انتخاب می‌شود.",
+    labelKey: "billing.routing.random.label",
+    descriptionKey: "billing.routing.random.description",
   },
   {
     value: "priority",
-    label: "تکی با بقیه passive",
-    description:
-      "یک درگاه اصلی انتخاب می‌شود و بقیه به ترتیب اولویت، فقط هنگام در دسترس نبودن درگاه قبلی جایگزین می‌شوند.",
+    labelKey: "billing.routing.priority.label",
+    descriptionKey: "billing.routing.priority.description",
   },
 ];
 
-export const ROUTING_STRATEGY_LABELS: Record<TPaymentGatewayRoutingStrategy, string> = {
-  schedule: "مبتنی بر زمان‌بندی",
-  random: "تصادفی",
-  priority: "تکی با بقیه passive",
+export const ROUTING_STRATEGY_LABEL_KEYS: Record<TPaymentGatewayRoutingStrategy, TAdminMessageKey> = {
+  schedule: "billing.routing.schedule.label",
+  random: "billing.routing.random.label",
+  priority: "billing.routing.priority.label",
 };
 
 export const MIN_HOUR = 0;
@@ -176,20 +181,20 @@ export const MAX_HOUR = 24;
 
 /* plans */
 
-export const BILLING_CYCLE_LABELS: Record<"monthly" | "yearly", string> = {
-  monthly: "ماهانه",
-  yearly: "سالانه",
+export const BILLING_CYCLE_LABEL_KEYS: Record<"monthly" | "yearly", TAdminMessageKey> = {
+  monthly: "billing.cycle.monthly",
+  yearly: "billing.cycle.yearly",
 };
 
 /* invoices */
 
-export const INVOICE_STATUS_LABELS: Record<TInvoiceStatus, string> = {
-  draft: "پیش‌نویس",
-  issued: "صادر شده",
-  paid: "پرداخت شده",
-  cancelled: "لغو شده",
-  expired: "منقضی شده",
-  refund: "بازگشت وجه",
+export const INVOICE_STATUS_LABEL_KEYS: Record<TInvoiceStatus, TAdminMessageKey> = {
+  draft: "billing.invoice.draft",
+  issued: "billing.invoice.issued",
+  paid: "billing.invoice.paid",
+  cancelled: "billing.invoice.cancelled",
+  expired: "billing.invoice.expired",
+  refund: "billing.invoice.refund",
 };
 
 export const INVOICE_STATUS_VARIANTS: Record<
@@ -204,19 +209,19 @@ export const INVOICE_STATUS_VARIANTS: Record<
   refund: "brand",
 };
 
-export const INVOICE_STATUSES = Object.keys(INVOICE_STATUS_LABELS) as TInvoiceStatus[];
+export const INVOICE_STATUSES = Object.keys(INVOICE_STATUS_LABEL_KEYS) as TInvoiceStatus[];
 
 /* transactions */
 
-export const TRANSACTION_STATUS_LABELS: Record<TPaymentTransactionStatus, string> = {
-  pending: "در انتظار",
-  redirected: "هدایت شده",
-  processing: "در حال پردازش",
-  paid: "پرداخت شده",
-  failed: "ناموفق",
-  held: "قفل‌شده",
-  unavailable: "در دسترس نیست",
-  reversed: "بازگشت وجه",
+export const TRANSACTION_STATUS_LABEL_KEYS: Record<TPaymentTransactionStatus, TAdminMessageKey> = {
+  pending: "billing.transaction.pending",
+  redirected: "billing.transaction.redirected",
+  processing: "billing.transaction.processing",
+  paid: "billing.transaction.paid",
+  failed: "billing.transaction.failed",
+  held: "billing.transaction.held",
+  unavailable: "billing.transaction.unavailable",
+  reversed: "billing.transaction.reversed",
 };
 
 export const TRANSACTION_STATUS_VARIANTS: Record<
@@ -233,34 +238,23 @@ export const TRANSACTION_STATUS_VARIANTS: Record<
   reversed: "brand",
 };
 
-export const TRANSACTION_STATUSES = Object.keys(TRANSACTION_STATUS_LABELS) as TPaymentTransactionStatus[];
+export const TRANSACTION_STATUSES = Object.keys(TRANSACTION_STATUS_LABEL_KEYS) as TPaymentTransactionStatus[];
 
 /* sms report */
 
 /**
- * Persian labels for the notification events the SMS report breaks a workspace's
- * spend down by. The API sends the machine code, because that is what a plan's
- * price table is keyed by; the label is a display concern and belongs beside the
- * other labels this panel renders. An event the map does not know falls back to
- * its code on screen rather than disappearing.
+ * Labels for the notification events the SMS report breaks a workspace's spend down by. The API
+ * sends the machine code, because a plan's price table is keyed by it. An event the map does not
+ * know falls back to its code on screen rather than disappearing.
  */
-export const SMS_EVENT_LABELS: Record<string, string> = {
-  comment: "دیدگاه",
-  issue_completed: "تکمیل کار",
-  mention: "منشن",
-  property_change: "تغییر ویژگی",
-  state_change: "تغییر وضعیت",
+export const SMS_EVENT_LABEL_KEYS: Record<string, TAdminMessageKey> = {
+  comment: "billing.sms_event.comment",
+  issue_completed: "billing.sms_event.issue_completed",
+  mention: "billing.sms_event.mention",
+  property_change: "billing.sms_event.property_change",
+  state_change: "billing.sms_event.state_change",
 };
 
 /* pagination */
 
 export const BILLING_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
-
-export const PAGINATION_LABELS = {
-  root: "صفحه‌بندی",
-  previous: "صفحه قبل",
-  next: "صفحه بعد",
-  page: (page: number) => `رفتن به صفحه ${formatNumber(page)}`,
-  perPageValue: (pageSize: number) => formatNumber(pageSize),
-  perPage: "در هر صفحه",
-};

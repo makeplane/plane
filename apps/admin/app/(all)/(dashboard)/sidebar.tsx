@@ -16,6 +16,7 @@ import { useTheme } from "@/hooks/store";
 import { AdminSidebarDropdown } from "./sidebar-dropdown";
 import { AdminSidebarHelpSection } from "./sidebar-help-section";
 import { AdminSidebarMenu } from "./sidebar-menu";
+import { AdminLanguageSwitch } from "./sidebar-language-switch";
 
 // Below the `md` breakpoint the sidebar overlays the page instead of sitting beside it.
 const isMobileViewport = () => window.innerWidth < 768;
@@ -74,6 +75,7 @@ export const AdminSidebar = observer(function AdminSidebar() {
           <div className="flex h-full min-h-0 w-full flex-col">
             <AdminSidebarDropdown />
             <AdminSidebarMenu />
+            <AdminLanguageSwitch />
             <AdminSidebarHelpSection />
           </div>
         </TooltipProvider>
