@@ -52,7 +52,7 @@ from .base import BaseAPIView
 from .issue import guest_cannot_view_issue, is_restricted_guest
 from plane.bgtasks.webhook_task import model_activity
 from plane.utils.openapi.decorators import cycle_docs
-from plane.utils.external_id import external_pair_taken
+from plane.utils.external_id import external_pair_conflict
 from plane.utils.openapi import (
     CURSOR_PARAMETER,
     PER_PAGE_PARAMETER,
@@ -573,13 +573,14 @@ class CycleDetailAPIEndpoint(BaseAPIView):
             cycle, data=request_data, partial=True, context={"request": request, "project_id": project_id}
         )
         if serializer.is_valid():
-            if external_pair_taken(
+            conflict = external_pair_conflict(
                 Cycle.objects.filter(project_id=project_id, workspace__slug=slug), cycle, serializer.validated_data
-            ):
+            )
+            if conflict:
                 return Response(
                     {
                         "error": "Cycle with the same external id and external source already exists",
-                        "id": str(cycle.id),
+                        "id": str(conflict.id),
                     },
                     status=status.HTTP_409_CONFLICT,
                 )

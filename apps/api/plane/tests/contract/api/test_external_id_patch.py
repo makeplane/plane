@@ -26,9 +26,14 @@ def project(db, workspace, create_user):
     return project
 
 
-def make(kind, project, create_user, source, name=None):
+def make(kind, project, create_user, source, name=None, external_id="1"):
     name = name or f"From {source}"
-    common = {"project": project, "workspace": project.workspace, "external_id": "1", "external_source": source}
+    common = {
+        "project": project,
+        "workspace": project.workspace,
+        "external_id": external_id,
+        "external_source": source,
+    }
     if kind == "issues":
         return Issue.objects.create(name=name, **common)
     if kind == "cycles":
@@ -56,14 +61,76 @@ MODELS = {"issues": Issue, "cycles": Cycle, "modules": Module, "states": State, 
     ],
 )
 def test_patch_into_an_existing_external_pair_is_409(api_key_client, workspace, project, create_user, kind, body):
-    make(kind, project, create_user, "jira")
+    jira = make(kind, project, create_user, "jira")
     github = make(kind, project, create_user, "github")
     url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/{kind}/{github.id}/"
 
     response = api_key_client.patch(url, body, format="json")
 
     assert response.status_code == status.HTTP_409_CONFLICT
+    assert response.data["id"] == str(jira.id)  # the row that holds the pair, not the one being patched
     assert MODELS[kind].objects.filter(project=project, external_id="1", external_source="jira").count() == 1
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("kind", list(MODELS))
+def test_patch_into_a_taken_numeric_zero_id_is_409(api_key_client, workspace, project, create_user, kind):
+    zero = make(kind, project, create_user, "jira", name="Zero", external_id="0")
+    one = make(kind, project, create_user, "jira")
+    url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/{kind}/{one.id}/"
+
+    response = api_key_client.patch(url, {"external_id": 0}, format="json")
+
+    assert response.status_code == status.HTTP_409_CONFLICT
+    assert response.data["id"] == str(zero.id)
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("kind", list(MODELS))
+@pytest.mark.parametrize("empty", [None, ""])
+def test_clearing_the_source_ignores_rows_without_a_source(
+    api_key_client, workspace, project, create_user, kind, empty
+):
+    make(kind, project, create_user, empty)
+    github = make(kind, project, create_user, "github")
+    url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/{kind}/{github.id}/"
+
+    response = api_key_client.patch(url, {"external_source": empty}, format="json")
+
+    assert response.status_code == status.HTTP_200_OK
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("kind", list(MODELS))
+def test_sending_an_id_without_a_source_ignores_rows_without_a_source(
+    api_key_client, workspace, project, create_user, kind
+):
+    make(kind, project, create_user, None)
+    unlinked = make(kind, project, create_user, None, name="Unlinked", external_id=None)
+    url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/{kind}/{unlinked.id}/"
+
+    response = api_key_client.patch(url, {"external_id": "1"}, format="json")
+
+    assert response.status_code == status.HTTP_200_OK
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("kind", list(MODELS))
+def test_the_same_pair_in_another_project_is_allowed(api_key_client, workspace, project, create_user, kind):
+    other_project = Project.objects.create(
+        name="Other", identifier="OTHER", workspace=workspace, created_by=create_user
+    )
+    make(kind, other_project, create_user, "jira")
+    github = make(kind, project, create_user, "github")
+    url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/{kind}/{github.id}/"
+
+    response = api_key_client.patch(url, {"external_source": "jira"}, format="json")
+
+    assert response.status_code == status.HTTP_200_OK
 
 
 @pytest.mark.contract

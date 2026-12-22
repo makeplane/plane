@@ -16,7 +16,7 @@ from plane.api.serializers import StateSerializer
 from plane.app.permissions import ProjectAdminPermission, ProjectEntityPermission
 from plane.db.models import Issue, State
 from .base import BaseAPIView
-from plane.utils.external_id import external_pair_taken
+from plane.utils.external_id import external_pair_conflict
 from plane.utils.openapi import (
     state_docs,
     STATE_ID_PARAMETER,
@@ -293,13 +293,14 @@ class StateDetailAPIEndpoint(BaseAPIView):
         state = State.objects.get(workspace__slug=slug, project_id=project_id, pk=state_id)
         serializer = StateSerializer(state, data=request.data, partial=True)
         if serializer.is_valid():
-            if external_pair_taken(
+            conflict = external_pair_conflict(
                 State.objects.filter(project_id=project_id, workspace__slug=slug), state, serializer.validated_data
-            ):
+            )
+            if conflict:
                 return Response(
                     {
                         "error": "State with the same external id and external source already exists",
-                        "id": str(state.id),
+                        "id": str(conflict.id),
                     },
                     status=status.HTTP_409_CONFLICT,
                 )
