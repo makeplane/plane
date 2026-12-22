@@ -47,15 +47,16 @@ def csrf_failure(request, reason=""):
     )
 
 
-def save_chosen_password(request, password):
+def save_chosen_password(user, password):
     """
     Save the password the signed-in user chose and return the account.
 
-    The account is locked and read again, so an email change that lands during the request is neither
-    undone nor marked as verified. That change ended the session, so the request ends the same way.
+    `user` is the account as the request was authenticated and checked. If its email or password has
+    changed since, that change ended the session, so nothing is saved and the request ends the same way.
     """
     with transaction.atomic():
-        user = User.objects.select_for_update().filter(pk=request.user.pk, email=request.user.email).first()
+        account = User.objects.select_for_update().filter(pk=user.pk, email=user.email, password=user.password)
+        user = account.first()
         if user is None:
             raise NotAuthenticated()
 
@@ -75,7 +76,7 @@ class ChangePasswordEndpoint(APIView):
     throttle_classes = [AuthenticationThrottle]
 
     def post(self, request):
-        user = User.objects.get(pk=request.user.id)
+        user = request.user
 
         # If the user password is not autoset then we need to check the old passwords
         if not user.is_password_autoset:
@@ -116,7 +117,7 @@ class ChangePasswordEndpoint(APIView):
             )
             return Response(exc.get_error_dict(), status=status.HTTP_400_BAD_REQUEST)
 
-        user = save_chosen_password(request, new_password)
+        user = save_chosen_password(user, new_password)
         user_login(user=user, request=request, is_app=True)
         return Response({"message": "Password updated successfully"}, status=status.HTTP_200_OK)
 
@@ -124,7 +125,7 @@ class ChangePasswordEndpoint(APIView):
 class SetUserPasswordEndpoint(APIView):
     @invalidate_cache("/api/users/me/")
     def post(self, request):
-        user = User.objects.get(pk=request.user.id)
+        user = request.user
         password = request.data.get("password", False)
 
         # If the user password is not autoset then return error
@@ -152,7 +153,7 @@ class SetUserPasswordEndpoint(APIView):
             return Response(exc.get_error_dict(), status=status.HTTP_400_BAD_REQUEST)
 
         # Set the user password
-        user = save_chosen_password(request, password)
+        user = save_chosen_password(user, password)
         # Login the user as the session is invalidated
         user_login(user=user, request=request, is_app=True)
         # Return the user

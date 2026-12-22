@@ -298,6 +298,38 @@ class TestUnverifiedAccount:
         assert account.password == old_password
         assert response.status_code in (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN)
 
+    @pytest.mark.parametrize("during", ["authentication", "validation"])
+    @pytest.mark.parametrize(
+        "url,autoset,body",
+        [
+            ("/auth/set-password/", True, {"password": STRONG_PASSWORD}),
+            ("/auth/change-password/", False, {"old_password": PASSWORD, "new_password": STRONG_PASSWORD}),
+        ],
+    )
+    def test_setting_a_password_leaves_one_changed_meanwhile_alone(self, create_user, url, autoset, body, during):
+        create_user.is_password_autoset = autoset
+        create_user.save()
+        client = _client(create_user)
+
+        def mailbox_sign_in_replaces_password(*_args):
+            account = User.objects.get(pk=create_user.pk)
+            account.set_password("replaced-meanwhile")
+            account.is_password_autoset = account.is_email_verified = True
+            account.save()
+            return True
+
+        if during == "authentication":
+            mailbox_sign_in_replaces_password()
+            response = client.post(url, body, format="json")
+        else:
+            with patch("plane.authentication.views.common.is_password_strong", mailbox_sign_in_replaces_password):
+                response = client.post(url, body, format="json")
+
+        account = User.objects.get(pk=create_user.pk)
+        assert account.check_password("replaced-meanwhile")
+        assert account.is_password_autoset is True
+        assert response.status_code in (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN)
+
     @patch("plane.app.views.user.base.user_deactivation_email.delay")
     def test_deactivation_leaves_no_session_to_set_a_password_from(self, _mail, create_user):
         """Deactivation clears the password too, so a later session has to come from a new sign-in."""
