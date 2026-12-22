@@ -10,10 +10,11 @@ import { isInTable, selectedRect } from "@tiptap/pm/tables";
 
 // keep MAX_CELL_SPAN and the way a span is read in sync with apps/api/plane/utils/content_validator.py
 const MAX_CELL_SPAN = 100;
+const CELL_SPAN_PATTERN = /^[ \t\n\f\r]*([+-]?[0-9]+)/;
 
 const getCellSpan = (value: unknown): number => {
   // like a browser, read the whole number that a text starts with
-  const span = typeof value === "number" ? Math.trunc(value) : parseInt(String(value), 10);
+  const span = Math.trunc(Number(typeof value === "number" ? value : CELL_SPAN_PATTERN.exec(String(value))?.[1]));
   return span >= 1 ? Math.min(span, MAX_CELL_SPAN) : 1;
 };
 
