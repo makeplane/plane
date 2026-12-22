@@ -100,6 +100,20 @@ class TestInstanceSetupToken:
         assert "INVALID_SETUP_TOKEN" in submit("")
         assert "INVALID_SETUP_TOKEN" in submit("anything")
 
+    def test_token_works_for_one_setup_only(self):
+        token = start_api()
+
+        def finish_other_setup(_password):
+            stored_tokens().delete()
+            return True
+
+        # Another setup used the token after this request checked it
+        with patch("plane.license.api.views.admin.is_password_strong", side_effect=finish_other_setup):
+            url = submit(token)
+
+        assert "ADMIN_ALREADY_EXIST" in url
+        assert not User.objects.filter(email=EMAIL).exists()
+
     def test_error_redirect_never_contains_the_token(self):
         token = start_api()
 

@@ -55,7 +55,7 @@ export function InstanceSetupForm() {
   const searchParams = useSearchParams();
   const firstNameParam = searchParams?.get("first_name") || undefined;
   const lastNameParam = searchParams?.get("last_name") || undefined;
-  const companyParam = searchParams?.get("company") || undefined;
+  const companyParam = searchParams?.get("company_name") || undefined;
   const emailParam = searchParams?.get("email") || undefined;
   // only set when the API redirects back after a failed setup; otherwise the default (enabled) applies
   const telemetryParam = searchParams?.get("is_telemetry_enabled");

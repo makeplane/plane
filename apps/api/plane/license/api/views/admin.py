@@ -254,7 +254,8 @@ class InstanceAdminSignUpEndpoint(View):
                 # Re-check inside the lock — the pre-check above is racy; this
                 # is the authoritative guard. Global exists() (not scoped to
                 # this instance row) matches the pre-check (coderabbit).
-                if instance.is_setup_done or InstanceAdmin.objects.exists():
+                # The token goes first, so only one of several requests with it can complete setup.
+                if not delete_setup_token() or instance.is_setup_done or InstanceAdmin.objects.exists():
                     exc = AuthenticationException(
                         error_code=AUTHENTICATION_ERROR_CODES["ADMIN_ALREADY_EXIST"],
                         error_message="ADMIN_ALREADY_EXIST",
@@ -290,7 +291,6 @@ class InstanceAdminSignUpEndpoint(View):
                 instance.instance_name = company_name
                 instance.is_telemetry_enabled = is_telemetry_enabled
                 instance.save()
-                delete_setup_token()
 
             # get tokens for user (outside the transaction — session writes must
             # not be held under the DB lock)

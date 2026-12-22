@@ -30,5 +30,7 @@ def is_valid_setup_token(token):
 
 
 def delete_setup_token():
+    """Delete the token and return whether it was still there."""
     # A soft-deleted row would keep the token in the table
-    InstanceConfiguration.objects.filter(key=SETUP_TOKEN_KEY).delete(soft=False)
+    deleted, _ = InstanceConfiguration.objects.filter(key=SETUP_TOKEN_KEY).delete(soft=False)
+    return deleted > 0
