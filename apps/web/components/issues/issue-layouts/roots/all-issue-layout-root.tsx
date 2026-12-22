@@ -93,13 +93,12 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   }, [fetchNextIssues, workspaceSlug, globalViewId]);
 
   // Fetch global views
-  // Resolves to `true` once the list has loaded, so a failed list request is not mistaken for "view not in list".
-  const { isLoading: globalViewsLoading, data: hasGlobalViewsLoaded } = useSWR(
+  const { isLoading: globalViewsLoading } = useSWR(
     workspaceSlug ? `WORKSPACE_GLOBAL_VIEWS_${workspaceSlug}` : null,
     async () => {
-      if (!workspaceSlug) return false;
-      await fetchAllGlobalViews(workspaceSlug);
-      return true;
+      if (workspaceSlug) {
+        await fetchAllGlobalViews(workspaceSlug);
+      }
     },
     { revalidateIfStale: false, revalidateOnFocus: false }
   );
@@ -125,7 +124,8 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
           }
           // The view exists but may be newer than the cached list (created elsewhere); refresh the list once so it
           // is not taken for a missing view. A failed refresh is not fatal here: the work items still load.
-          if (!getViewDetailsById(globalViewId)) await fetchAllGlobalViews(workspaceSlug).catch(() => undefined);
+          if (!isDefaultView && !getViewDetailsById(globalViewId))
+            await fetchAllGlobalViews(workspaceSlug).catch(() => undefined);
           await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
             canGroup: false,
             perPageCount: 100,
@@ -139,9 +139,9 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   );
 
   // Empty state
-  // Unavailable only when confirmed: the API answered 404/403 for it, or it is absent from a list that did load.
-  const isViewUnavailable =
-    (!!globalViewId && !!unavailableViewIds[globalViewId]) || (!viewDetails && hasGlobalViewsLoaded === true);
+  // Only when the API confirmed it (404/403 for its details, which load on every visit): a cached, stale or failed
+  // view list says nothing about whether this view exists.
+  const isViewUnavailable = !!globalViewId && !!unavailableViewIds[globalViewId];
   if (!isLoading && !globalViewsLoading && !issuesLoading && isViewUnavailable && !isDefaultView) {
     return (
       <EmptyStateDetailed
