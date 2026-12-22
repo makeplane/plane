@@ -16,6 +16,7 @@ from django.db.models import (
     OuterRef,
     Q,
     Sum,
+    Value,
 )
 
 # Third party imports
@@ -89,6 +90,11 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
     use_read_replica = True
 
     def get_queryset(self):
+        # A guest without guest_view_all_features only counts the work items they created
+        restricted_guest = is_restricted_guest(
+            self.request.user.id, self.kwargs.get("project_id"), self.kwargs.get("slug")
+        )
+        visible = Q(issue_cycle__issue__created_by=self.request.user) if restricted_guest else Q()
         return (
             Cycle.objects.filter(workspace__slug=self.kwargs.get("slug"))
             .filter(project_id=self.kwargs.get("project_id"))
@@ -103,6 +109,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                 total_issues=Count(
                     "issue_cycle",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
                         issue_cycle__deleted_at__isnull=True,
@@ -113,6 +120,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                 completed_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="completed",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -124,6 +132,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                 cancelled_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="cancelled",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -135,6 +144,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                 started_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="started",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -146,6 +156,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                 unstarted_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="unstarted",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -157,6 +168,7 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                 backlog_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="backlog",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -164,6 +176,8 @@ class CycleListCreateAPIEndpoint(BaseAPIView):
                     ),
                 )
             )
+            # The progress snapshot covers every work item, so such a guest doesn't get it
+            .annotate(hide_progress_snapshot=Value(restricted_guest))
             .order_by(self.kwargs.get("order_by", "-created_at"))
             .distinct()
         )
@@ -389,6 +403,8 @@ class CycleListLiteAPIEndpoint(BaseAPIView):
             Cycle.objects.filter(workspace__slug=slug, project_id=project_id)
             .filter(archived_at__isnull=True)
             .select_related("project", "workspace", "owned_by")
+            # The progress snapshot covers every work item, so a guest without guest_view_all_features doesn't get it
+            .annotate(hide_progress_snapshot=Value(is_restricted_guest(request.user.id, project_id, slug)))
             .order_by(
                 sanitize_order_by(
                     request.GET.get("order_by", "-created_at"),
@@ -417,6 +433,11 @@ class CycleDetailAPIEndpoint(BaseAPIView):
     use_read_replica = True
 
     def get_queryset(self):
+        # A guest without guest_view_all_features only counts the work items they created
+        restricted_guest = is_restricted_guest(
+            self.request.user.id, self.kwargs.get("project_id"), self.kwargs.get("slug")
+        )
+        visible = Q(issue_cycle__issue__created_by=self.request.user) if restricted_guest else Q()
         return (
             Cycle.objects.filter(workspace__slug=self.kwargs.get("slug"))
             .filter(project_id=self.kwargs.get("project_id"))
@@ -431,6 +452,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                 total_issues=Count(
                     "issue_cycle",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
                         issue_cycle__deleted_at__isnull=True,
@@ -441,6 +463,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                 completed_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="completed",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -452,6 +475,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                 cancelled_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="cancelled",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -463,6 +487,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                 started_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="started",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -474,6 +499,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                 unstarted_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="unstarted",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -485,6 +511,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                 backlog_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="backlog",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -492,6 +519,8 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                     ),
                 )
             )
+            # The progress snapshot covers every work item, so such a guest doesn't get it
+            .annotate(hide_progress_snapshot=Value(restricted_guest))
             .order_by(self.kwargs.get("order_by", "-created_at"))
             .distinct()
         )
@@ -658,6 +687,11 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
     use_read_replica = True
 
     def get_queryset(self):
+        # A guest without guest_view_all_features only counts the work items they created
+        restricted_guest = is_restricted_guest(
+            self.request.user.id, self.kwargs.get("project_id"), self.kwargs.get("slug")
+        )
+        visible = Q(issue_cycle__issue__created_by=self.request.user) if restricted_guest else Q()
         return (
             Cycle.objects.filter(workspace__slug=self.kwargs.get("slug"))
             .filter(project_id=self.kwargs.get("project_id"))
@@ -673,6 +707,7 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 total_issues=Count(
                     "issue_cycle",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
                         issue_cycle__deleted_at__isnull=True,
@@ -683,6 +718,7 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 completed_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="completed",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -694,6 +730,7 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 cancelled_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="cancelled",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -705,6 +742,7 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 started_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="started",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -716,6 +754,7 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 unstarted_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="unstarted",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -727,6 +766,7 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 backlog_issues=Count(
                     "issue_cycle__issue__state__group",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="backlog",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -734,11 +774,12 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                     ),
                 )
             )
-            .annotate(total_estimates=Sum("issue_cycle__issue__estimate_point__key"))
+            .annotate(total_estimates=Sum("issue_cycle__issue__estimate_point__key", filter=visible))
             .annotate(
                 completed_estimates=Sum(
                     "issue_cycle__issue__estimate_point__key",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="completed",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -750,6 +791,7 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 started_estimates=Sum(
                     "issue_cycle__issue__estimate_point__key",
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="started",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -757,6 +799,8 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                     ),
                 )
             )
+            # The progress snapshot covers every work item, so such a guest doesn't get it
+            .annotate(hide_progress_snapshot=Value(restricted_guest))
             .order_by(self.kwargs.get("order_by", "-created_at"))
             .distinct()
         )

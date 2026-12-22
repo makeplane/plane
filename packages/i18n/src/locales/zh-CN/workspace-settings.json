@@ -45,7 +45,7 @@
         "add_member": "添加成员",
         "pending_invites": "待处理邀请",
         "invitations_sent_successfully": "邀请发送成功",
-        "leave_confirmation": "您确定要离开工作区吗？您将无法再访问此工作区。此操作无法撤消。",
+        "leave_confirmation": "您确定要离开工作区 {workspaceName} 吗？您将无法再访问此工作区。此操作无法撤消。",
         "details": {
           "full_name": "全名",
           "display_name": "显示名称",

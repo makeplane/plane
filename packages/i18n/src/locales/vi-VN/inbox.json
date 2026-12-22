@@ -30,7 +30,14 @@
       "delete": {
         "title": "Xóa mục công việc",
         "content": "Bạn có chắc chắn muốn xóa mục công việc {value} không?",
-        "success": "Đã xóa mục công việc thành công"
+        "success": "Đã xóa mục công việc thành công",
+        "removed_from_intake": "Đã gỡ mục công việc khỏi Intake",
+        "confirm": {
+          "prefix": "Bạn có chắc chắn muốn xóa mục công việc ",
+          "suffix": " không?",
+          "deletes_work_item": "Mục công việc sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
+          "removes_from_intake": "Mục này sẽ bị gỡ khỏi Intake nhưng vẫn còn trong dự án. Hành động này không thể hoàn tác."
+        }
       }
     },
     "errors": {

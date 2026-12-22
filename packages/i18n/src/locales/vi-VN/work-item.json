@@ -212,7 +212,19 @@
     "copy_link": "Sao chép liên kết mục công việc",
     "delete": {
       "label": "Xóa mục công việc",
-      "error": "Đã xảy ra lỗi khi xóa mục công việc"
+      "error": "Đã xảy ra lỗi khi xóa mục công việc",
+      "confirm": {
+        "work_item": {
+          "prefix": "Bạn có chắc chắn muốn xóa mục công việc ",
+          "suffix": " không?"
+        },
+        "epic": {
+          "prefix": "Bạn có chắc chắn muốn xóa Epic ",
+          "suffix": " không?"
+        },
+        "removes_all": "Bình luận, tệp đính kèm và các mục công việc con cũng sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
+        "removes_own": "Bình luận và tệp đính kèm cũng sẽ bị xóa vĩnh viễn, cùng với các mục công việc con do bạn tạo. Các mục công việc con do người khác tạo, cùng mọi thứ bên dưới chúng, sẽ được giữ lại. Hành động này không thể hoàn tác."
+      }
     },
     "subscription": {
       "actions": {

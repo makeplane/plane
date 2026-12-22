@@ -30,7 +30,14 @@
       "delete": {
         "title": "Zmazať pracovnú položku",
         "content": "Naozaj chcete zmazať pracovnú položku {value}?",
-        "success": "Pracovná položka bola úspešne zmazaná"
+        "success": "Pracovná položka bola úspešne zmazaná",
+        "removed_from_intake": "Pracovná položka bola odstránená z Intake",
+        "confirm": {
+          "prefix": "Naozaj chcete zmazať pracovnú položku ",
+          "suffix": "?",
+          "deletes_work_item": "Pracovná položka bude natrvalo zmazaná. Túto akciu nie je možné vrátiť späť.",
+          "removes_from_intake": "Bude odstránená z Intake, ale zostane v projekte. Túto akciu nie je možné vrátiť späť."
+        }
       }
     },
     "errors": {

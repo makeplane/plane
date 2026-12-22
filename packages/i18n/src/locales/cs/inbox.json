@@ -30,7 +30,14 @@
       "delete": {
         "title": "Smazat pracovní položku",
         "content": "Opravdu chcete smazat pracovní položku {value}?",
-        "success": "Pracovní položka úspěšně smazána"
+        "success": "Pracovní položka úspěšně smazána",
+        "removed_from_intake": "Pracovní položka odebrána z Intake",
+        "confirm": {
+          "prefix": "Opravdu chcete smazat pracovní položku ",
+          "suffix": "?",
+          "deletes_work_item": "Pracovní položka bude trvale smazána. Tuto akci nelze vrátit zpět.",
+          "removes_from_intake": "Bude odebrána z Intake, ale zůstane v projektu. Tuto akci nelze vrátit zpět."
+        }
       }
     },
     "errors": {

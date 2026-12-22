@@ -212,7 +212,19 @@
     "copy_link": "Copiază link-ul activității",
     "delete": {
       "label": "Șterge activitatea",
-      "error": "Eroare la ștergerea activității"
+      "error": "Eroare la ștergerea activității",
+      "confirm": {
+        "work_item": {
+          "prefix": "Sigur doriți să ștergeți activitatea ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Sigur doriți să ștergeți Epic-ul ",
+          "suffix": "?"
+        },
+        "removes_all": "Comentariile, atașamentele și sub-activitățile vor fi, de asemenea, șterse definitiv. Această acțiune nu poate fi anulată.",
+        "removes_own": "Comentariile și atașamentele vor fi, de asemenea, șterse definitiv, la fel ca sub-activitățile create de dumneavoastră. Sub-activitățile create de alții, împreună cu tot ce se află sub ele, se păstrează. Această acțiune nu poate fi anulată."
+      }
     },
     "subscription": {
       "actions": {

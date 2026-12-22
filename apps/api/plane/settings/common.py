@@ -142,6 +142,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "30/minute",
         "asset_id": "5/minute",
+        "asset_user": "60/minute",
     },
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
@@ -546,7 +547,6 @@ ATTACHMENT_MIME_TYPES = [
     "image/jpeg",
     "image/png",
     "image/gif",
-    "image/svg+xml",
     "image/webp",
     "image/tiff",
     "image/bmp",
@@ -617,12 +617,8 @@ ATTACHMENT_MIME_TYPES = [
     "font/woff",
     "font/woff2",
     # Other
-    "text/css",
-    "text/javascript",
     "application/json",
-    "text/xml",
     "text/csv",
-    "application/xml",
     # SQL
     "application/x-sql",
     # Gzip

@@ -30,7 +30,14 @@
       "delete": {
         "title": "İş öğesini sil",
         "content": "{value} iş öğesini silmek istediğinizden emin misiniz?",
-        "success": "İş öğesi başarıyla silindi"
+        "success": "İş öğesi başarıyla silindi",
+        "removed_from_intake": "İş öğesi Intake'ten kaldırıldı",
+        "confirm": {
+          "prefix": "İş öğesi ",
+          "suffix": " silinsin mi?",
+          "deletes_work_item": "İş öğesi kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+          "removes_from_intake": "Intake'ten kaldırılacak ancak projede kalacak. Bu işlem geri alınamaz."
+        }
       }
     },
     "errors": {

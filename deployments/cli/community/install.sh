@@ -182,6 +182,20 @@ function syncEnvFile(){
     echo "Environment variables synced successfully" >&2
 }
 
+function generateSecretKeys(){
+    # Fresh installs only: SECRET_KEY keys the encryption of stored instance secrets, so
+    # rotating it on an existing install would make those values undecryptable.
+    if [ "$FRESH_ENV" != "true" ]; then
+        return 0
+    fi
+    local key
+    for key in SECRET_KEY LIVE_SERVER_SECRET_KEY; do
+        if [ "$(getEnvValue "$key" "$DOCKER_ENV_PATH")" == "change-this-key-on-deployment" ]; then
+            updateEnvFile "$key" "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 50)" "$DOCKER_ENV_PATH"
+        fi
+    done
+}
+
 function generateStorageCredentials(){
     # Only the bundled MinIO takes its root login from plane.env; external S3 settings stay untouched.
     local use_minio=$(getEnvValue "USE_MINIO" "$DOCKER_ENV_PATH")
@@ -322,8 +336,10 @@ function download() {
         fi
     fi
 
+    FRESH_ENV=true
     if [ -f "$DOCKER_ENV_PATH" ];
     then
+        FRESH_ENV=false
         cp "$DOCKER_ENV_PATH" "$PLANE_INSTALL_DIR/archive/$TS.env"
         cp "$DOCKER_ENV_PATH" "$PLANE_INSTALL_DIR/plane.env.bak"
     fi
@@ -332,6 +348,7 @@ function download() {
 
     syncEnvFile
     generateStorageCredentials
+    generateSecretKeys
 
     if [ "$LOCAL_BUILD" == "true" ]; then
         export DOCKERHUB_USER="myplane"

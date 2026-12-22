@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('db', '0125_reset_project_deploy_board_identity'),
+        ('db', '0127_clear_workspace_invitation_message'),
     ]
 
     operations = [

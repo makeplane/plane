@@ -28,7 +28,7 @@ from plane.db.models import User
 from plane.license.utils.instance_value import get_configuration_value
 from plane.authentication.utils.host import base_host
 from plane.authentication.utils.account_claim import end_unverified_access
-from plane.authentication.utils.password import is_password_strong
+from plane.authentication.utils.password import forgot_password_email_allowed, is_password_strong
 from plane.authentication.adapter.error import (
     AuthenticationException,
     AUTHENTICATION_ERROR_CODES,
@@ -93,6 +93,12 @@ class ForgotPasswordSpaceEndpoint(APIView):
         # Get the user
         user = User.objects.filter(email=email).first()
         if user:
+            if not forgot_password_email_allowed(user.email):
+                exc = AuthenticationException(
+                    error_code=AUTHENTICATION_ERROR_CODES["RATE_LIMIT_EXCEEDED"],
+                    error_message="RATE_LIMIT_EXCEEDED",
+                )
+                return Response(exc.get_error_dict(), status=status.HTTP_429_TOO_MANY_REQUESTS)
             # Get the reset token for user
             uidb64, token = generate_password_token(user=user)
             current_site = base_host(request=request, is_space=True)

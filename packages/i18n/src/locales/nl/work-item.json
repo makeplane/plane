@@ -212,7 +212,19 @@
     "copy_link": "Koppeling naar werkitem kopiëren",
     "delete": {
       "label": "Werkitem verwijderen",
-      "error": "Fout bij het verwijderen van het werkitem"
+      "error": "Fout bij het verwijderen van het werkitem",
+      "confirm": {
+        "work_item": {
+          "prefix": "Weet u zeker dat u werkitem ",
+          "suffix": " wilt verwijderen?"
+        },
+        "epic": {
+          "prefix": "Weet u zeker dat u epic ",
+          "suffix": " wilt verwijderen?"
+        },
+        "removes_all": "Ook de opmerkingen, bijlagen en subwerkitems worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "removes_own": "Ook de opmerkingen, bijlagen en de subwerkitems die u hebt gemaakt, worden definitief verwijderd. Subwerkitems die door anderen zijn gemaakt, en alles daaronder, blijven behouden. Dit kan niet ongedaan worden gemaakt."
+      }
     },
     "subscription": {
       "actions": {

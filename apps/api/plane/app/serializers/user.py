@@ -67,6 +67,8 @@ class UserSerializer(BaseSerializer):
             "is_email_verified",
             "is_active",
             "token_updated_at",
+            # Set by the server from the sign-in provider; uploaded avatars use avatar_asset
+            "avatar",
         ]
 
         # If the user has already filled first name or last name then he is onboarded
