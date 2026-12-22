@@ -643,6 +643,8 @@ class AdminWorkspaceBillingEndpoint(WorkspaceContextMixin, BillingAdminAPIView):
     ``?slug=other`` has nowhere to land.
     """
 
+    workspace_access_exempt = True
+
     permission_classes = [InstanceAdminPermission]
 
     def get(self, request, slug):

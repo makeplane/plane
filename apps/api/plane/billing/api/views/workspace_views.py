@@ -48,6 +48,8 @@ class WorkspaceEntitlementEndpoint(WorkspaceEntitlementBaseView):
     Reading is open to every active member, no admin role needed.
     """
 
+    workspace_access_exempt = True
+
     permission_classes = [WorkspaceMemberPermission]
 
     def get(self, request, slug):
@@ -144,6 +146,8 @@ class WorkspaceFreePlanEndpoint(WorkspaceEntitlementBaseView):
 
     Admin only. No payment is involved, so the paid period is simply not renewed.
     """
+
+    workspace_access_exempt = True
 
     permission_classes = [WorkSpaceAdminPermission]
 
