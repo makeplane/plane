@@ -30,7 +30,13 @@
       "delete": {
         "title": "删除工作项",
         "content": "您确定要删除工作项 {value} 吗？",
-        "success": "工作项删除成功"
+        "success": "工作项删除成功",
+        "confirm": {
+          "prefix": "确定要删除工作项 ",
+          "suffix": " 吗？",
+          "deletes_work_item": "该工作项将被永久删除。此操作无法撤销。",
+          "removes_from_intake": "它将从 Intake 中移除，但仍保留在项目中。此操作无法撤销。"
+        }
       }
     },
     "errors": {
