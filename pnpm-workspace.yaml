@@ -332,6 +332,9 @@ overrides:
   # 6.2.0 and 8.0.0 only went ESM-only, so the API css-select calls is unchanged. Its CJS
   # build loads css-what through require(esm), which needs Node >= 20.19 / 22.12.
   css-what: 8.1.0
+  # EXACT pin, bump the number. CVE-2026-133245 (surrogate crash) has no 7.x fix; 8.x is
+  # ESM-only, so jsdom loads it through require(esm), like css-what above.
+  parse5: 8.1.1
   # vite's optional peer, no longer installed (nothing sets minify: "terser"). Floor in case
   # it returns: CVE-2026-140012 (sourcesContent leak) fixed in 5.51.3.
   terser: ">=5.51.3 <6"
