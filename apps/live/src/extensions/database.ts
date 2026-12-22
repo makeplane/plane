@@ -24,6 +24,7 @@ import { ForceCloseReason, CloseCode } from "@/types/admin-commands";
 import { broadcastError } from "@/utils/broadcast-error";
 // force close utility
 import { forceCloseDocumentAcrossServers } from "./force-close-handler";
+import { Redis } from "./redis";
 
 const fetchDocument = async ({ context, documentName: pageId, instance }: FetchPayloadWithContext) => {
   try {
@@ -132,6 +133,8 @@ const storeDocument = async ({ state: pageBinaryData, ...save }: StorePayloadWit
     }
 
     recordFailedSave(save, appError);
+    // The Redis extension only gives its save lock back after a successful save, and skips every save until it expires.
+    await instance.configuration.extensions.find((ext) => ext instanceof Redis)?.afterStoreDocument(save);
     // An error with a message leaves Hocuspocus 3.4.4 waiting for this save forever, so that it never saves the page
     // again. One without a message ends the save, and the next one saves everything.
     // oxlint-disable-next-line preserve-caught-error -- the original request error can hold the user's cookie

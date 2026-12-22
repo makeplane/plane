@@ -9,7 +9,6 @@ import { logger } from "@plane/logger";
 import { authorizePage } from "@/lib/auth";
 import type { HocusPocusServerContext } from "@/types";
 
-// Longer than the save lock in Redis (1 s), which a failed save leaves to expire and which skips any save until then.
 const FIRST_RETRY_MS = 2_000;
 const MAX_RETRY_MS = 5 * 60_000;
 /** How long a page that cannot be saved stays in memory after the last person left. */

@@ -32,7 +32,9 @@ export class PageAccess implements Extension {
   name = "PageAccess";
   private lastChange = 0;
   // Connections being checked now; `again` asks for one more check, so a stale answer is never the last one applied.
-  private checking = new WeakMap<Connection, { again: boolean }>();
+  private checking = new WeakMap<Connection, { again: boolean; done: Promise<void> }>();
+  // Checks that a connection's messages wait for: those of an announced change, so that no edit slips in before them.
+  private awaited = new WeakMap<Connection, Promise<void>>();
 
   async onConfigure({ instance }: onConfigurePayload) {
     const redisExt = instance.configuration.extensions.find((ext) => ext instanceof Redis);
@@ -42,15 +44,14 @@ export class PageAccess implements Extension {
     );
   }
 
-  /** A change that arrived while the connection was being set up did not reach it. */
   async connected({ connection }: connectedPayload) {
-    if (this.lastChange >= ((connection.context as HocusPocusServerContext).accessCheckedAt ?? 0))
-      await this.refresh(connection);
+    await this.catchUp(connection);
     if (!connection.readOnly) await retrySave(connection.document);
   }
 
   /** An edit on a locked page may mean that it was unlocked and the message was lost. */
   async beforeHandleMessage({ connection, update }: beforeHandleMessagePayload) {
+    await this.catchUp(connection);
     const { canEdit, accessCheckedAt = 0 } = connection.context as HocusPocusServerContext;
     if (!connection.readOnly || !canEdit || Date.now() - accessCheckedAt < LOCKED_RECHECK_AFTER_MS) return;
     const message = new IncomingMessage(update);
@@ -65,24 +66,44 @@ export class PageAccess implements Extension {
     this.lastChange = Date.now();
     const document = instance.documents.get(documentName);
     if (!document) return;
-    await Promise.all(document.getConnections().map((connection) => this.refresh(connection)));
+    await Promise.all(document.getConnections().map((connection) => this.refreshFirst(connection)));
     await retrySave(document);
   }
 
-  private async refresh(connection: Connection) {
+  /** Resolves when the announced changes so far apply. One that arrived during setup did not reach the connection. */
+  private catchUp(connection: Connection) {
+    const { accessCheckedAt = 0 } = connection.context as HocusPocusServerContext;
+    if (!this.awaited.has(connection)) {
+      if (this.lastChange >= accessCheckedAt) return this.refreshFirst(connection);
+      this.awaited.set(connection, Promise.resolve());
+    }
+    return this.awaited.get(connection);
+  }
+
+  private refreshFirst(connection: Connection) {
+    const check = this.refresh(connection);
+    this.awaited.set(connection, check);
+    return check;
+  }
+
+  private refresh(connection: Connection): Promise<void> {
     const running = this.checking.get(connection);
     if (running) {
       running.again = true;
-      return;
+      return running.done;
     }
-    const state = { again: true };
+    const state = { again: true, done: Promise.resolve() };
     this.checking.set(connection, state);
-    while (state.again) {
-      state.again = false;
-      // oxlint-disable-next-line no-await-in-loop -- one check at a time, so answers apply in order
-      await this.applyAccess(connection);
-    }
-    this.checking.delete(connection);
+    const check = async () => {
+      while (state.again) {
+        state.again = false;
+        // oxlint-disable-next-line no-await-in-loop -- one check at a time, so answers apply in order
+        await this.applyAccess(connection);
+      }
+      this.checking.delete(connection);
+    };
+    state.done = check();
+    return state.done;
   }
 
   private async applyAccess(connection: Connection) {

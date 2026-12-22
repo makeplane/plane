@@ -54,7 +54,21 @@ vi.mock("@/services/page/handler", () => ({
     },
   }),
 }));
-vi.mock("@/redis", () => ({ redisManager: {} }));
+vi.mock("@/extensions/redis", () => ({
+  // Like the real one, a save takes a lock that a successful save gives back and that otherwise lasts a second.
+  Redis: class {
+    priority = 1000;
+    private lockedUntil = 0;
+    onAdminCommand() {}
+    async onStoreDocument() {
+      if (Date.now() < this.lockedUntil) throw new Error("");
+      this.lockedUntil = Date.now() + 1000;
+    }
+    async afterStoreDocument() {
+      this.lockedUntil = 0;
+    }
+  },
+}));
 vi.mock("@/utils/broadcast-error", () => ({ broadcastError }));
 vi.mock("@plane/editor/server", () => ({
   getAllDocumentFormatsFromDocumentEditorBinaryData: (binary: Uint8Array) => ({ contentBinaryEncoded: binary }),
@@ -62,6 +76,7 @@ vi.mock("@plane/editor/server", () => ({
 
 import { Database } from "@/extensions/database";
 import { PageAccess } from "@/extensions/page-access";
+import { Redis } from "@/extensions/redis";
 import { onAuthenticate } from "@/lib/auth";
 import { drainCollaborationServer } from "@/lib/drain-server";
 import { AppError } from "@/lib/errors";
@@ -82,7 +97,8 @@ beforeEach(async () => {
   broadcastError.mockReset();
   providers = [];
   pageAccess = new PageAccess();
-  server = new Hocuspocus({ quiet: true, debounce: 300, onAuthenticate, extensions: [new Database(), pageAccess] });
+  const extensions = [new Redis(), new Database(), pageAccess];
+  server = new Hocuspocus({ quiet: true, debounce: 300, onAuthenticate, extensions });
   sockets = new WebSocketServer({ host: "127.0.0.1", port: 0 });
   sockets.on("connection", (ws, request) => server.handleConnection(ws, request));
   await once(sockets, "listening");
