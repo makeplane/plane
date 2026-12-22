@@ -189,9 +189,18 @@ WORKSPACE_STATE_LOCKED = "locked"
 
 
 def has_ever_paid(workspace) -> bool:
-    """True when the workspace, or its owner, has any subscription to a paid (non-free) plan."""
+    """True when the workspace, its owner, or one of its admins has any paid (non-free) subscription.
+
+    Admins are counted the same way ``resolve_workspace_plan`` counts them, so a subscription that
+    made the workspace paid can never leave it ``locked`` instead of ``free`` when it ends.
+    """
+    admin_ids = WorkspaceMember.objects.filter(
+        workspace=workspace, role__gte=WORKSPACE_ADMIN_ROLE, is_active=True
+    ).values_list("member_id", flat=True)
     return (
-        Subscription.objects.filter(Q(workspace=workspace) | Q(user_id=workspace.owner_id))
+        Subscription.objects.filter(
+            Q(workspace=workspace) | Q(user_id=workspace.owner_id) | Q(user_id__in=list(admin_ids))
+        )
         .exclude(plan__code=FREE_PLAN_CODE)
         .exists()
     )

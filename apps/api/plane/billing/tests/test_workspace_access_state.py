@@ -130,3 +130,19 @@ class TestInstanceWithoutPlans:
         workspace = _end_trial(_workspace("no-plans", owner))
 
         assert workspace_access_state(workspace) == WORKSPACE_STATE_PAID
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+class TestAdminSubscriptionCountsAsEverPaid:
+    def test_ended_admin_subscription_moves_workspace_to_free_not_locked(self, free_plan, paid_plan, settings):
+        # Review finding 6: a subscription that made a workspace paid via an admin must end in "free".
+        settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+        owner = _user("owner-admin-case")
+        workspace = _end_trial(_workspace("owner-admin-case", owner))
+        admin = _user("admin-paid")
+        WorkspaceMember.objects.create(workspace=workspace, member=admin, role=20, is_active=True)
+        _subscribe(admin, paid_plan, ends_at=timezone.now() - timedelta(days=1))
+
+        assert has_ever_paid(workspace) is True
+        assert workspace_access_state(workspace) == WORKSPACE_STATE_FREE

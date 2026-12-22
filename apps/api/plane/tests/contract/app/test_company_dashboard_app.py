@@ -144,6 +144,24 @@ def test_names_a_workspace_left_out_by_its_plan(session_client, create_user, pro
 
 
 @pytest.mark.django_db
+def test_a_locked_workspace_is_neither_read_nor_named(session_client, create_user, workspace, project, settings):
+    # Gate on: the viewer's own workspace is in trial, the admin's other workspace is locked.
+    # No company_dashboard flag row exists, so the plan check alone would let it through.
+    settings.WORKSPACE_ACCESS_GATE_ENABLED = True
+    Plan.objects.create(code="free", name="Free", max_seats=10, is_active=True)
+    Workspace.objects.filter(pk=workspace.pk).update(trial_started_at=timezone.now())
+    locked, _ = _workspace("locked", create_user, 20)
+    Workspace.objects.filter(pk=locked.pk).update(trial_started_at=timezone.now() - timedelta(days=30))
+
+    data = session_client.get(URL).data
+
+    assert [w["slug"] for w in data["workspaces"]] == ["test-workspace"]
+    assert data["excluded_workspaces"] == []
+    assert {p["workspace_slug"] for p in data["projects"]} == {"test-workspace"}
+    assert session_client.get(URL, {"workspace": "locked"}).status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("days", ["7", "abc"])
 def test_only_30_or_90_days(session_client, project, days):
     assert session_client.get(URL, {"days": days}).status_code == status.HTTP_400_BAD_REQUEST
