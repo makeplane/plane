@@ -223,7 +223,7 @@
           "suffix": "?"
         },
         "removes_all": "Komentarze, załączniki i podrzędne elementy pracy również zostaną trwale usunięte. Tej operacji nie można cofnąć.",
-        "removes_own": "Komentarze, załączniki i własne podrzędne elementy pracy również zostaną trwale usunięte. Podrzędne elementy pracy utworzone przez innych zostaną zachowane. Tej operacji nie można cofnąć."
+        "removes_own": "Komentarze, załączniki i własne podrzędne elementy pracy również zostaną trwale usunięte. Podrzędne elementy pracy utworzone przez innych, wraz ze wszystkim, co się pod nimi znajduje, zostaną zachowane. Tej operacji nie można cofnąć."
       }
     },
     "subscription": {

@@ -223,7 +223,7 @@
           "suffix": " ?"
         },
         "removes_all": "Ses commentaires, pièces jointes et sous-éléments de travail seront également supprimés définitivement. Cette action est irréversible.",
-        "removes_own": "Ses commentaires, pièces jointes et les sous-éléments de travail que vous avez créés seront également supprimés définitivement. Les sous-éléments de travail créés par d’autres sont conservés. Cette action est irréversible."
+        "removes_own": "Ses commentaires, pièces jointes et les sous-éléments de travail que vous avez créés seront également supprimés définitivement. Les sous-éléments de travail créés par d’autres, ainsi que tout ce qui se trouve en dessous, sont conservés. Cette action est irréversible."
       }
     },
     "subscription": {

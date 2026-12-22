@@ -223,7 +223,7 @@
           "suffix": "?"
         },
         "removes_all": "Its comments, attachments and sub-work items will be permanently deleted too. This can't be undone.",
-        "removes_own": "Its comments, attachments and the sub-work items you created will be permanently deleted too. Sub-work items created by others are kept. This can't be undone."
+        "removes_own": "Its comments, attachments and the sub-work items you created will be permanently deleted too. Sub-work items created by others, and everything under them, are kept. This can't be undone."
       }
     },
     "subscription": {

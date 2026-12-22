@@ -223,7 +223,7 @@
           "suffix": " silinsin mi?"
         },
         "removes_all": "Yorumları, ekleri ve alt iş öğeleri de kalıcı olarak silinecektir. Bu işlem geri alınamaz.",
-        "removes_own": "Yorumları, ekleri ve oluşturduğunuz alt iş öğeleri de kalıcı olarak silinecektir. Başkalarının oluşturduğu alt iş öğeleri korunur. Bu işlem geri alınamaz."
+        "removes_own": "Yorumları, ekleri ve oluşturduğunuz alt iş öğeleri de kalıcı olarak silinecektir. Başkalarının oluşturduğu alt iş öğeleri ve bunların altındaki her şey korunur. Bu işlem geri alınamaz."
       }
     },
     "subscription": {

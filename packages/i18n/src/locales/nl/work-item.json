@@ -223,7 +223,7 @@
           "suffix": " wilt verwijderen?"
         },
         "removes_all": "Ook de opmerkingen, bijlagen en subwerkitems worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
-        "removes_own": "Ook de opmerkingen, bijlagen en de subwerkitems die u hebt gemaakt, worden definitief verwijderd. Subwerkitems die door anderen zijn gemaakt, blijven behouden. Dit kan niet ongedaan worden gemaakt."
+        "removes_own": "Ook de opmerkingen, bijlagen en de subwerkitems die u hebt gemaakt, worden definitief verwijderd. Subwerkitems die door anderen zijn gemaakt, en alles daaronder, blijven behouden. Dit kan niet ongedaan worden gemaakt."
       }
     },
     "subscription": {

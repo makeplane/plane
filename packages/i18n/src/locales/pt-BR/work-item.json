@@ -223,7 +223,7 @@
           "suffix": "?"
         },
         "removes_all": "Os comentários, anexos e sub-itens de trabalho também serão excluídos permanentemente. Esta ação não pode ser desfeita.",
-        "removes_own": "Os comentários, anexos e os sub-itens de trabalho que você criou também serão excluídos permanentemente. Os sub-itens de trabalho criados por outras pessoas serão mantidos. Esta ação não pode ser desfeita."
+        "removes_own": "Os comentários, anexos e os sub-itens de trabalho que você criou também serão excluídos permanentemente. Os sub-itens de trabalho criados por outras pessoas, e tudo o que estiver abaixo deles, serão mantidos. Esta ação não pode ser desfeita."
       }
     },
     "subscription": {
