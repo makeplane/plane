@@ -31,6 +31,7 @@
         "title": "Arbeitselement löschen",
         "content": "Möchten Sie das Arbeitselement {value} wirklich löschen?",
         "success": "Arbeitselement erfolgreich gelöscht",
+        "removed_from_intake": "Arbeitselement aus Intake entfernt",
         "confirm": {
           "prefix": "Möchten Sie das Arbeitselement ",
           "suffix": " wirklich löschen?",

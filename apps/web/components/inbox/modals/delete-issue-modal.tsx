@@ -52,7 +52,9 @@ export const DeleteInboxIssueModal = observer(function DeleteInboxIssueModal({
         setToast({
           type: "success",
           title: `${t("success")}`,
-          message: `${t("inbox_issue.modals.delete.success")}`,
+          message: t(
+            isAccepted ? "inbox_issue.modals.delete.removed_from_intake" : "inbox_issue.modals.delete.success"
+          ),
         });
       })
       .catch((errors) => {

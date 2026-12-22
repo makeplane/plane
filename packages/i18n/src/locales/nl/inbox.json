@@ -31,6 +31,7 @@
         "title": "Werkitem verwijderen",
         "content": "Weet je zeker dat je werkitem {value} wilt verwijderen?",
         "success": "Werkitem succesvol verwijderd",
+        "removed_from_intake": "Werkitem uit Intake verwijderd",
         "confirm": {
           "prefix": "Weet u zeker dat u werkitem ",
           "suffix": " wilt verwijderen?",

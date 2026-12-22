@@ -31,6 +31,7 @@
         "title": "Delete work item",
         "content": "Are you sure you want to delete work item {value}?",
         "success": "Work item deleted successfully",
+        "removed_from_intake": "Work item removed from Intake",
         "confirm": {
           "prefix": "Are you sure you want to delete work item ",
           "suffix": "?",

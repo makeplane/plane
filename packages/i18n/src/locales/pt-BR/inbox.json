@@ -31,6 +31,7 @@
         "title": "Excluir item de trabalho",
         "content": "Tem certeza de que deseja excluir o item de trabalho {value}?",
         "success": "Item de trabalho excluído com sucesso",
+        "removed_from_intake": "Item de trabalho removido do Intake",
         "confirm": {
           "prefix": "Tem certeza de que deseja excluir o item de trabalho ",
           "suffix": "?",

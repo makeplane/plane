@@ -31,6 +31,7 @@
         "title": "작업 항목 삭제",
         "content": "작업 항목 {value}을(를) 삭제하시겠습니까?",
         "success": "작업 항목이 성공적으로 삭제되었습니다",
+        "removed_from_intake": "작업 항목이 Intake에서 제거되었습니다",
         "confirm": {
           "prefix": "정말 ",
           "suffix": " 작업 항목을 삭제하시겠습니까?",

@@ -31,6 +31,7 @@
         "title": "Șterge activitatea",
         "content": "Ești sigur că vrei să ștergi activitatea {value}?",
         "success": "Activitatea a fost ștersă cu succes",
+        "removed_from_intake": "Activitatea a fost eliminată din Intake",
         "confirm": {
           "prefix": "Sigur doriți să ștergeți activitatea ",
           "suffix": "?",

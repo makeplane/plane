@@ -31,6 +31,7 @@
         "title": "İş öğesini sil",
         "content": "{value} iş öğesini silmek istediğinizden emin misiniz?",
         "success": "İş öğesi başarıyla silindi",
+        "removed_from_intake": "İş öğesi Intake'ten kaldırıldı",
         "confirm": {
           "prefix": "İş öğesi ",
           "suffix": " silinsin mi?",

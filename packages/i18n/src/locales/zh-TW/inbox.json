@@ -31,6 +31,7 @@
         "title": "刪除工作事項",
         "content": "您確定要刪除工作事項 {value} 嗎？",
         "success": "工作事項刪除成功",
+        "removed_from_intake": "工作事項已從 Intake 中移除",
         "confirm": {
           "prefix": "確定要刪除工作事項 ",
           "suffix": " 嗎？",

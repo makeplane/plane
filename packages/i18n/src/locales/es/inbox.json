@@ -31,6 +31,7 @@
         "title": "Eliminar elemento de trabajo",
         "content": "¿Estás seguro de que quieres eliminar el elemento de trabajo {value}?",
         "success": "Elemento de trabajo eliminado correctamente",
+        "removed_from_intake": "Elemento de trabajo quitado de Intake",
         "confirm": {
           "prefix": "¿Está seguro de que desea eliminar el elemento de trabajo ",
           "suffix": "?",

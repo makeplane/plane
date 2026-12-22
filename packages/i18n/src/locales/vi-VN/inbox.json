@@ -31,6 +31,7 @@
         "title": "Xóa mục công việc",
         "content": "Bạn có chắc chắn muốn xóa mục công việc {value} không?",
         "success": "Đã xóa mục công việc thành công",
+        "removed_from_intake": "Đã gỡ mục công việc khỏi Intake",
         "confirm": {
           "prefix": "Bạn có chắc chắn muốn xóa mục công việc ",
           "suffix": " không?",
