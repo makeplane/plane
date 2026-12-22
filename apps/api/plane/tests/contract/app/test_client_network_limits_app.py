@@ -83,6 +83,21 @@ class TestClientNetworkLimits:
         assert response.status_code == (429 if shared else 200)
 
     @patch("plane.authentication.views.app.magic.magic_link.delay")
+    def test_code_requests(self, magic_link, user, monkeypatch):
+        monkeypatch.setenv("EMAIL_HOST", "smtp.example.com")
+        monkeypatch.setattr(AuthenticationThrottle, "rate", "1000/minute")
+
+        def request_code(ip):
+            data = {"email": EMAIL}
+            return APIClient().post("/auth/magic-generate/", data, format="json", HTTP_X_FORWARDED_FOR=ip).status_code
+
+        for i in range(MagicCodeProvider.MAX_CODES_PER_WINDOW):
+            assert request_code(f"2001:db8:0:1::{i + 1}") == 200
+
+        assert request_code("2001:db8:0:1::99") == 400
+        assert request_code("2001:db8:0:2::1") == 200
+
+    @patch("plane.authentication.views.app.magic.magic_link.delay")
     def test_wrong_codes(self, magic_link, user, monkeypatch):
         monkeypatch.setenv("EMAIL_HOST", "smtp.example.com")
         monkeypatch.setattr(AuthenticationThrottle, "rate", "1000/minute")
