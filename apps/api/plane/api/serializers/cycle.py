@@ -135,7 +135,18 @@ class CycleUpdateSerializer(CycleCreateSerializer):
         return value
 
 
-class CycleSerializer(BaseSerializer):
+class HideProgressSnapshotMixin:
+    """Leaves out the progress snapshot of cycles the view annotated with ``hide_progress_snapshot``,
+    for a guest without guest_view_all_features: the snapshot covers every work item."""
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if getattr(instance, "hide_progress_snapshot", False) and "progress_snapshot" in data:
+            data["progress_snapshot"] = {}
+        return data
+
+
+class CycleSerializer(HideProgressSnapshotMixin, BaseSerializer):
     """
     Cycle serializer with comprehensive project metrics and time tracking.
 
@@ -185,7 +196,7 @@ class CycleIssueSerializer(BaseSerializer):
         read_only_fields = ["workspace", "project", "cycle"]
 
 
-class CycleLiteSerializer(BaseSerializer):
+class CycleLiteSerializer(HideProgressSnapshotMixin, BaseSerializer):
     """
     Lightweight cycle serializer for minimal data transfer.
 
