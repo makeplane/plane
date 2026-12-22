@@ -305,7 +305,11 @@ export function VirtualListBody<T>(props: VirtualListBodyProps<T>) {
           {widestOption === undefined ? null : (
             <div aria-hidden className="invisible col-start-1 row-start-1 h-0 overflow-hidden">
               <ComboboxItemRow variant="neutral">
-                {multiple ? <ComboboxItemControl /> : null}
+                {multiple ? (
+                  <ComboboxItemControl>
+                    <ComboboxCheckboxItemIndicator />
+                  </ComboboxItemControl>
+                ) : null}
                 {getOptionIcon?.(widestOption)}
                 <ComboboxItemContent>
                   <ComboboxItemTitle>{getOptionLabel(widestOption)}</ComboboxItemTitle>
