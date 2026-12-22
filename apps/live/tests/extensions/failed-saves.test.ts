@@ -267,6 +267,15 @@ it("saves the page later when another server was saving it", async () => {
   await vi.waitFor(() => expect(server.documents.size).toBe(0));
 });
 
+it("saves a skipped save in the name of whoever made the changes", async () => {
+  await open("owner");
+  const member = await open("member");
+  django.lockedUntil = Date.now() + 1000;
+  await member.type("unsaved");
+
+  await vi.waitFor(() => expect(django.savedBy).toEqual(["member"]), 4000);
+});
+
 it("still tells the people on the page when saving fails after a skipped save", async () => {
   const member = await open("member");
   django.lockedUntil = Date.now() + 1000;
