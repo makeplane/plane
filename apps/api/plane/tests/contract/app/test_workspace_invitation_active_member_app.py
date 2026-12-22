@@ -56,6 +56,7 @@ class TestWorkspaceInvitationActiveMember:
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert response.data["error"] == "Some users are already member of workspace"
+        assert response.data["error_code"] == 4803
         assert not WorkspaceMemberInvite.objects.filter(workspace=workspace).exists()
         send.assert_not_called()
 

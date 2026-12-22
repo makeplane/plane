@@ -64,7 +64,9 @@
             "required": "Nous avons besoin d’une adresse e-mail pour les inviter.",
             "invalid": "L’e-mail est invalide",
             "too_many_emails": "Vous pouvez inviter jusqu’à {limit} personnes à la fois. Retirez quelques adresses e-mail et invitez ces personnes séparément.",
-            "too_many_requests": "Vous pouvez envoyer des invitations jusqu’à {limit} fois par heure. Attendez au maximum une heure, puis réessayez."
+            "too_many_requests": "Vous pouvez envoyer des invitations jusqu’à {limit} fois par heure. Attendez au maximum une heure, puis réessayez.",
+            "role_too_high": "Vous ne pouvez pas inviter une personne avec un rôle supérieur au vôtre. Choisissez un rôle inférieur.",
+            "already_member": "Vous invitez une personne qui est déjà membre de cet espace de travail. Retirez son adresse e-mail et réessayez."
           }
         },
         "leave_input_label": "Saisissez le nom de cet espace de travail pour continuer.",
