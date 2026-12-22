@@ -380,7 +380,8 @@ class ProjectViewSet(BaseViewSet):
             model_activity.delay(
                 model_name="project",
                 model_id=str(project.id),
-                requested_data=request.data,
+                # archived_at is ignored on save, so it is not reported as a change either.
+                requested_data={key: value for key, value in request.data.items() if key != "archived_at"},
                 current_instance=current_instance,
                 actor_id=request.user.id,
                 slug=slug,
