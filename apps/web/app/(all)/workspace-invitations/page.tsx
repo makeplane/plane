@@ -55,12 +55,14 @@ function WorkspaceInvitationPage() {
       : null
   );
 
-  const showError = () =>
+  const showError = (err: unknown) => {
+    const apiMessage = (err as { error?: unknown } | undefined)?.error;
     setToast({
       type: "error",
       title: t("error"),
-      message: t("something_went_wrong_please_try_again"),
+      message: typeof apiMessage === "string" && apiMessage ? apiMessage : t("something_went_wrong_please_try_again"),
     });
+  };
 
   const handleAccept = () => {
     if (!invitationDetail || !slug || !invitation_id) return;
@@ -72,7 +74,7 @@ function WorkspaceInvitationPage() {
       .then(() => router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/"))
       .catch((err: unknown) => {
         console.error(err);
-        showError();
+        showError(err);
       });
   };
 
@@ -86,7 +88,7 @@ function WorkspaceInvitationPage() {
       .then(() => router.push("/"))
       .catch((err: unknown) => {
         console.error(err);
-        showError();
+        showError(err);
       });
   };
 
