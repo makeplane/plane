@@ -116,6 +116,10 @@ export class ProfileStore implements IUserProfileStore {
       runInAction(() => {
         this.isLoading = false;
         this.data = userProfile;
+        // keep the values that are still being saved
+        (Object.keys(this.unsavedFields) as (keyof TUserProfile)[]).forEach((key) =>
+          set(this.data, key, this.unsavedFields[key]?.update[key])
+        );
       });
       if (userProfile.language) {
         void setLanguage(userProfile.language as TLanguage);
@@ -196,6 +200,9 @@ export class ProfileStore implements IUserProfileStore {
         },
         last_workspace_id: firstWorkspace?.id,
       };
+
+      // a step save that is still pending must not overwrite the final steps
+      await Promise.allSettled([this.unsavedFields.onboarding_step?.request]);
 
       // update user onboarding steps
       await this.userService.updateCurrentUserProfile(dataToUpdate);
