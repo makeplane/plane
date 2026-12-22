@@ -43,7 +43,7 @@ describe("TypeToConfirmDialog", () => {
     const dialog = await screen.findByRole("alertdialog", { name: "Delete project" });
     expect(dialog.hasAttribute("data-prevent-outside-click")).toBe(true);
     const input = screen.getByRole("textbox", { name: /Project name/ });
-    expect(input.getAttribute("placeholder")).toBe("Apollo");
+    expect(input.hasAttribute("placeholder")).toBe(false);
   });
 
   it("keeps confirm disabled until the typed value matches", async () => {
@@ -59,6 +59,24 @@ describe("TypeToConfirmDialog", () => {
     await user.type(screen.getByRole("textbox", { name: /Project name/ }), "o ");
     await user.click(await confirmButton());
     expect(props.onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("matches a name with repeated spaces when typed as the description shows it", async () => {
+    const { props } = renderDialog({
+      fields: [{ name: "projectName", label: "Project name", expectedValue: "Acme  Inc" }],
+    });
+    const user = userEvent.setup();
+    await user.type(screen.getByRole("textbox", { name: /Project name/ }), "Acme Inc");
+    await user.click(await confirmButton());
+    expect(props.onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("still tells letter case apart", async () => {
+    const { props } = renderDialog();
+    const user = userEvent.setup();
+    await user.type(screen.getByRole("textbox", { name: /Project name/ }), "apollo");
+    await user.click(await confirmButton());
+    expect(props.onConfirm).not.toHaveBeenCalled();
   });
 
   it("requires every field to match", async () => {

@@ -45,7 +45,7 @@
         "add_member": "Tambah anggota",
         "pending_invites": "Undangan yang tertunda",
         "invitations_sent_successfully": "Undangan berhasil dikirim",
-        "leave_confirmation": "Apakah Anda yakin ingin meninggalkan ruang kerja? Anda tidak akan lagi memiliki akses ke ruang kerja ini. Tindakan ini tidak dapat dibatalkan.",
+        "leave_confirmation": "Apakah Anda yakin ingin meninggalkan ruang kerja {workspaceName}? Anda tidak akan lagi memiliki akses ke ruang kerja ini. Tindakan ini tidak dapat dibatalkan.",
         "details": {
           "full_name": "Nama lengkap",
           "display_name": "Nama tampilan",

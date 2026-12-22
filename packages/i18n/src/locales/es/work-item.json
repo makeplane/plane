@@ -212,7 +212,19 @@
     "copy_link": "Copiar enlace del elemento de trabajo",
     "delete": {
       "label": "Eliminar elemento de trabajo",
-      "error": "Error al eliminar el elemento de trabajo"
+      "error": "Error al eliminar el elemento de trabajo",
+      "confirm": {
+        "work_item": {
+          "prefix": "¿Está seguro de que desea eliminar el elemento de trabajo ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "¿Está seguro de que desea eliminar la Epic ",
+          "suffix": "?"
+        },
+        "removes_all": "Sus comentarios, archivos adjuntos y sub-elementos de trabajo también se eliminarán de forma permanente. Esta acción no se puede deshacer.",
+        "removes_own": "Sus comentarios, archivos adjuntos y los sub-elementos de trabajo que usted creó también se eliminarán de forma permanente. Los sub-elementos de trabajo creados por otros, y todo lo que haya debajo de ellos, se conservan. Esta acción no se puede deshacer."
+      }
     },
     "subscription": {
       "actions": {

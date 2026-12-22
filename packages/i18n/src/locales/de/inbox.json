@@ -30,7 +30,14 @@
       "delete": {
         "title": "Arbeitselement löschen",
         "content": "Möchten Sie das Arbeitselement {value} wirklich löschen?",
-        "success": "Arbeitselement erfolgreich gelöscht"
+        "success": "Arbeitselement erfolgreich gelöscht",
+        "removed_from_intake": "Arbeitselement aus Intake entfernt",
+        "confirm": {
+          "prefix": "Möchten Sie das Arbeitselement ",
+          "suffix": " wirklich löschen?",
+          "deletes_work_item": "Das Arbeitselement wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
+          "removes_from_intake": "Es wird aus Intake entfernt, bleibt aber im Projekt. Dies kann nicht rückgängig gemacht werden."
+        }
       }
     },
     "errors": {

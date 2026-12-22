@@ -30,7 +30,14 @@
       "delete": {
         "title": "Excluir item de trabalho",
         "content": "Tem certeza de que deseja excluir o item de trabalho {value}?",
-        "success": "Item de trabalho excluído com sucesso"
+        "success": "Item de trabalho excluído com sucesso",
+        "removed_from_intake": "Item de trabalho removido do Intake",
+        "confirm": {
+          "prefix": "Tem certeza de que deseja excluir o item de trabalho ",
+          "suffix": "?",
+          "deletes_work_item": "O item de trabalho será excluído permanentemente. Esta ação não pode ser desfeita.",
+          "removes_from_intake": "Ele será removido do Intake, mas continuará no projeto. Esta ação não pode ser desfeita."
+        }
       }
     },
     "errors": {
