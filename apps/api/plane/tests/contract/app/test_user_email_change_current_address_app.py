@@ -274,6 +274,30 @@ class TestUnverifiedAccount:
         response = _change(session_client, code=codes[NEW_EMAIL], current_password=STRONG_PASSWORD)
         _assert_refused(response, passwordless_user, "current_email_code", "required")
 
+    @pytest.mark.parametrize("during", ["authentication", "validation"])
+    @pytest.mark.parametrize(
+        "url,field", [("/auth/set-password/", "password"), ("/auth/change-password/", "new_password")]
+    )
+    def test_setting_a_password_leaves_an_email_changed_meanwhile_alone(self, passwordless_user, url, field, during):
+        # The client keeps the account as it was when the request was authenticated
+        client, old_password = _client(passwordless_user), passwordless_user.password
+
+        def operator_changes_email(*_args):
+            call_command("change_email", passwordless_user.email, OTHER_EMAIL)
+            return True
+
+        if during == "authentication":
+            operator_changes_email()
+            response = client.post(url, {field: STRONG_PASSWORD}, format="json")
+        else:
+            with patch("plane.authentication.views.common.is_password_strong", operator_changes_email):
+                response = client.post(url, {field: STRONG_PASSWORD}, format="json")
+
+        account = User.objects.get(pk=passwordless_user.pk)
+        assert (account.email, account.is_email_verified) == (OTHER_EMAIL, False)
+        assert account.password == old_password
+        assert response.status_code in (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN)
+
     @patch("plane.app.views.user.base.user_deactivation_email.delay")
     def test_deactivation_leaves_no_session_to_set_a_password_from(self, _mail, create_user):
         """Deactivation clears the password too, so a later session has to come from a new sign-in."""

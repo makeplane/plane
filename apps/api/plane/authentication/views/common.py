@@ -3,10 +3,12 @@
 # See the LICENSE file for details.
 
 # Django imports
+from django.db import transaction
 from django.shortcuts import render
 
 # Third party imports
 from rest_framework import status
+from rest_framework.exceptions import NotAuthenticated
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -43,6 +45,30 @@ def csrf_failure(request, reason=""):
         "csrf_failure.html",
         {"reason": reason, "root_url": base_host(request=request)},
     )
+
+
+def save_chosen_password(request, password):
+    """
+    Save the password the signed-in user chose and return the account.
+
+    The account is locked and read again, so an email change that lands during the request is neither
+    undone nor marked as verified. That change ended the session, so the request ends the same way.
+    """
+    with transaction.atomic():
+        user = User.objects.select_for_update().filter(pk=request.user.pk, email=request.user.email).first()
+        if user is None:
+            raise NotAuthenticated()
+
+        # An account with no password of its own was signed in with a magic code or OAuth, which
+        # proves the mailbox. Deactivation clears the password too, but ends every session
+        if user.is_password_autoset:
+            user.is_email_verified = True
+
+        # set_password also hashes the password that the user will get
+        user.set_password(password)
+        user.is_password_autoset = False
+        user.save()
+    return user
 
 
 class ChangePasswordEndpoint(APIView):
@@ -90,15 +116,7 @@ class ChangePasswordEndpoint(APIView):
             )
             return Response(exc.get_error_dict(), status=status.HTTP_400_BAD_REQUEST)
 
-        # An account with no password of its own was signed in with a magic code or OAuth, which
-        # proves the mailbox. Deactivation clears the password too, but ends every session
-        if user.is_password_autoset:
-            user.is_email_verified = True
-
-        # set_password also hashes the password that the user will get
-        user.set_password(new_password)
-        user.is_password_autoset = False
-        user.save()
+        user = save_chosen_password(request, new_password)
         user_login(user=user, request=request, is_app=True)
         return Response({"message": "Password updated successfully"}, status=status.HTTP_200_OK)
 
@@ -133,14 +151,8 @@ class SetUserPasswordEndpoint(APIView):
             )
             return Response(exc.get_error_dict(), status=status.HTTP_400_BAD_REQUEST)
 
-        # An account with no password of its own was signed in with a magic code or OAuth, which
-        # proves the mailbox. Deactivation clears the password too, but ends every session
-        user.is_email_verified = True
-
         # Set the user password
-        user.set_password(password)
-        user.is_password_autoset = False
-        user.save()
+        user = save_chosen_password(request, password)
         # Login the user as the session is invalidated
         user_login(user=user, request=request, is_app=True)
         # Return the user
