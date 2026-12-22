@@ -8,7 +8,6 @@
     "rootDirs": [".", "./.react-router/types"],
     "types": ["vite/client"],
     "paths": {
-      "package.json": ["./package.json"],
       "@/*": ["./*"]
     }
   },

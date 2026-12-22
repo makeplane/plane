@@ -2,8 +2,7 @@
   "compilerOptions": {
     "rootDirs": [".", "./.react-router/types"],
     "paths": {
-      "@/*": ["./*"],
-      "package.json": ["./package.json"]
+      "@/*": ["./*"]
     },
     "strictNullChecks": true,
     "exactOptionalPropertyTypes": false,
