@@ -10,6 +10,7 @@ from typing import Optional, Any
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 # Module imports
 from .base import BaseModel
@@ -135,6 +136,8 @@ class Workspace(BaseModel):
     )
     slug = models.SlugField(max_length=48, db_index=True, unique=True, validators=[slug_validator])
     organization_size = models.CharField(max_length=20, blank=True, null=True)
+    # Start of the 14-day trial with every feature. Existing rows get the migration time.
+    trial_started_at = models.DateTimeField(default=timezone.now, verbose_name="Trial Started At")
     timezone = models.CharField(max_length=255, default="UTC", choices=TIMEZONE_CHOICES)
     background_color = models.CharField(max_length=255, default=get_random_color)
 

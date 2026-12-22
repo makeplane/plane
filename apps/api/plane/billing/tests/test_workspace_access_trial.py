@@ -36,3 +36,16 @@ def test_trial_is_over_at_exactly_fourteen_days():
 def test_is_in_trial_defaults_to_the_current_time():
     workspace = _workspace(NOW - timedelta(days=1))
     assert is_in_trial(workspace) is True
+
+
+import pytest  # noqa: E402
+from django.utils import timezone  # noqa: E402
+
+
+@pytest.fixture
+def workspace(workspace_factory):
+    return workspace_factory()
+
+
+def test_new_workspace_starts_its_trial_now(workspace):
+    assert abs((workspace.trial_started_at - timezone.now()).total_seconds()) < 60
