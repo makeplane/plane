@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "Preferenze",
-      "description": "Personalizza la tua esperienza dell'app al modo in cui lavori"
+      "description": "Personalizza la tua esperienza dell'app al modo in cui lavori",
+      "comment_submit_shortcut": {
+        "label": "Scorciatoia per inviare commenti",
+        "description": "Scelga la scorciatoia da tastiera per inviare commenti."
+      }
     },
     "notifications": {
       "heading": "Notifiche via email",
