@@ -195,6 +195,14 @@ class AnalyticViewViewset(BaseViewSet):
     def get_queryset(self):
         return self.filter_queryset(super().get_queryset().filter(workspace__slug=self.kwargs.get("slug")))
 
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE", creator=True, model=AnalyticView)
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(request, *args, **kwargs)
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE", creator=True, model=AnalyticView)
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
+
 
 class SavedAnalyticEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
