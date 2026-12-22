@@ -99,6 +99,18 @@ describe("Select on Propel combobox", () => {
     expect(popup().getAllByRole("option").length).toBeLessThan(60);
   });
 
+  it("sizes the panel for the longest label before its row is rendered", async () => {
+    const user = userEvent.setup();
+    const longLabel = "An option label long enough to widen the panel";
+    const withLongLabel = options.map((o, i) => (i === 150 ? { ...o, name: longLabel } : o));
+    renderSelect({ getValues: () => withLongLabel });
+
+    await openSelect(user);
+    await waitFor(() => expect(popup().getAllByRole("option").length).toBeGreaterThan(0));
+    expect(popup().queryByRole("option", { name: longLabel })).toBeNull();
+    expect(popup().getByText(longLabel).closest("[aria-hidden]")).not.toBeNull();
+  });
+
   it("shows the empty message when nothing matches", async () => {
     const user = userEvent.setup();
     renderSelect({ emptyMessage: "Nothing here" });

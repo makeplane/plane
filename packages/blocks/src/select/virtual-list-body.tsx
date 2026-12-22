@@ -14,6 +14,7 @@ import {
   ComboboxItem as ComboboxItemRow,
   ComboboxItemContent,
   ComboboxItemControl,
+  ComboboxItemIndicator as ComboboxItemIndicatorSlot,
   ComboboxItemTitle,
   ComboboxItemTrailing,
 } from "@makeplane/propel/elements/combobox";
@@ -284,12 +285,38 @@ export function VirtualListBody<T>(props: VirtualListBodyProps<T>) {
     // still intersecting, fire nothing, and strand paging with `hasMore` still true.
   }, [hasMore, requestNextPage, items.length]);
 
+  // Rows outside the window are not rendered, so they cannot widen the panel as it opens. A hidden,
+  // zero-height copy of the row with the longest label holds that width from the start.
+  const widestOption = useMemo(() => {
+    if (renderOption) return undefined;
+    let widest: T | undefined;
+    for (const item of items) {
+      if (widest === undefined || getOptionLabel(item).length > getOptionLabel(widest).length) widest = item;
+    }
+    return widest;
+  }, [items, getOptionLabel, renderOption]);
+
   return (
     // Bounded below the panel's own `max-h-72` cap so this scroller — not the panel's ScrollArea —
     // is the one the virtualizer measures.
     <div ref={scrollRef} role="presentation" className="vertical-scrollbar scrollbar-sm max-h-60 overflow-y-auto">
       <ComboboxList aria-label={listLabel}>
         <div role="presentation" className="grid w-full" style={{ height: virtualizer.getTotalSize() }}>
+          {widestOption === undefined ? null : (
+            <div aria-hidden className="invisible col-start-1 row-start-1 h-0 overflow-hidden">
+              <ComboboxItemRow variant="neutral">
+                {multiple ? <ComboboxItemControl /> : null}
+                {getOptionIcon?.(widestOption)}
+                <ComboboxItemContent>
+                  <ComboboxItemTitle>{getOptionLabel(widestOption)}</ComboboxItemTitle>
+                </ComboboxItemContent>
+                {multiple ? null : <ComboboxItemIndicatorSlot />}
+                {getOptionTrailing?.(widestOption) === undefined ? null : (
+                  <ComboboxItemTrailing>{getOptionTrailing?.(widestOption)}</ComboboxItemTrailing>
+                )}
+              </ComboboxItemRow>
+            </div>
+          )}
           {virtualizer.getVirtualItems().map((virtualRow) => {
             const row = rows[virtualRow.index];
             if (row === undefined) return null;
