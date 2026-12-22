@@ -61,6 +61,24 @@ describe("TypeToConfirmDialog", () => {
     expect(props.onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it("matches a name with repeated spaces when typed as the description shows it", async () => {
+    const { props } = renderDialog({
+      fields: [{ name: "projectName", label: "Project name", expectedValue: "Acme  Inc" }],
+    });
+    const user = userEvent.setup();
+    await user.type(screen.getByRole("textbox", { name: /Project name/ }), "Acme Inc");
+    await user.click(await confirmButton());
+    expect(props.onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("still tells letter case apart", async () => {
+    const { props } = renderDialog();
+    const user = userEvent.setup();
+    await user.type(screen.getByRole("textbox", { name: /Project name/ }), "apollo");
+    await user.click(await confirmButton());
+    expect(props.onConfirm).not.toHaveBeenCalled();
+  });
+
   it("requires every field to match", async () => {
     const { props } = renderDialog({
       fields: [
