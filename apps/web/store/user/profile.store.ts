@@ -69,8 +69,10 @@ export class ProfileStore implements IUserProfileStore {
     comment_submit_shortcut: "enter",
   };
 
-  // fields being saved: the value to go back to, and the latest update because saves can overlap
-  private unsavedFields: { [K in keyof TUserProfile]?: { savedValue: unknown; update: Partial<TUserProfile> } } = {};
+  // fields being saved: the value to go back to, and the latest update with its request because updates can overlap
+  private unsavedFields: {
+    [K in keyof TUserProfile]?: { savedValue: unknown; update: Partial<TUserProfile>; request: Promise<TUserProfile> };
+  } = {};
 
   // services
   userService: UserService;
@@ -138,13 +140,18 @@ export class ProfileStore implements IUserProfileStore {
    */
   updateUserProfile = async (data: Partial<TUserProfile>): Promise<TUserProfile | undefined> => {
     const keys = Object.keys(data) as (keyof TUserProfile)[];
+    // requests for the same field run one after another, so the latest update is also the last one saved
+    const earlierRequests = keys.map((key) => this.unsavedFields[key]?.request);
+    const request: Promise<TUserProfile> = Promise.allSettled(earlierRequests).then(() =>
+      this.userService.updateCurrentUserProfile(data)
+    );
     keys.forEach((key) => {
       const pending = this.unsavedFields[key];
-      this.unsavedFields[key] = { savedValue: pending ? pending.savedValue : this.data[key], update: data };
+      this.unsavedFields[key] = { savedValue: pending ? pending.savedValue : this.data[key], update: data, request };
     });
     try {
       this.mutateUserProfile(data);
-      const userProfile = await this.userService.updateCurrentUserProfile(data);
+      const userProfile = await request;
       keys.forEach((key) => {
         const pending = this.unsavedFields[key];
         if (pending?.update === data) delete this.unsavedFields[key];
@@ -166,8 +173,8 @@ export class ProfileStore implements IUserProfileStore {
         };
       });
     } finally {
-      // the UI language follows the setting, whichever way this update or an overlapping one ended
-      if (data.language && this.data.language) {
+      // once no language update is pending, the UI follows the saved language
+      if (data.language && this.data.language && !this.unsavedFields.language) {
         void setLanguage(this.data.language as TLanguage);
       }
     }
