@@ -26,6 +26,7 @@ export const CommentShortcutSelector = observer(function CommentShortcutSelector
   // translation
   const { t } = useTranslation();
   // derived values
+  // i18n-ignore: keyboard key name
   const modKey = platform === "MacOS" ? "⌘" : "Ctrl";
   const options: { value: CommentSubmitShortcut; label: string }[] = [
     // i18n-ignore: keyboard key name
