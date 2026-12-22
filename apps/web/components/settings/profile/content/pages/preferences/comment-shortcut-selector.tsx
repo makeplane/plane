@@ -7,6 +7,7 @@
 import { observer } from "mobx-react";
 // plane imports
 import { SelectField } from "@makeplane/propel/components/select-field";
+import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { CommentSubmitShortcut } from "@plane/types";
 // components
@@ -33,6 +34,18 @@ export const CommentShortcutSelector = observer(function CommentShortcutSelector
     { value: "mod_enter", label: `${modKey} + Enter` },
   ];
 
+  const handleChange = async (value: CommentSubmitShortcut) => {
+    // resolves to undefined when the save fails
+    const updatedProfile = await updateUserProfile({ comment_submit_shortcut: value });
+    if (!updatedProfile) {
+      setToast({
+        type: "error",
+        title: t("toast.error"),
+        message: t("something_went_wrong_please_try_again"),
+      });
+    }
+  };
+
   return (
     <SettingsControlItem
       title={t("account_settings.preferences.comment_submit_shortcut.label")}
@@ -45,7 +58,7 @@ export const CommentShortcutSelector = observer(function CommentShortcutSelector
           options={options}
           value={comment_submit_shortcut}
           onValueChange={(value) => {
-            if (value !== null) void updateUserProfile({ comment_submit_shortcut: value });
+            if (value !== null) void handleChange(value);
           }}
         />
       }

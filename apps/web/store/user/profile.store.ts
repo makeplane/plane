@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { cloneDeep, set } from "lodash-es";
+import { cloneDeep, pick, set } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
 // plane imports
 import { setLanguage } from "@plane/i18n";
@@ -134,21 +134,18 @@ export class ProfileStore implements IUserProfileStore {
    * @returns {Promise<TUserProfile | undefined>}
    */
   updateUserProfile = async (data: Partial<TUserProfile>): Promise<TUserProfile | undefined> => {
-    const currentUserProfileData = this.data;
+    // copy the old values, mutateUserProfile edits this.data in place
+    const previousValues: Partial<TUserProfile> = pick(this.data, Object.keys(data) as (keyof TUserProfile)[]);
     try {
-      if (currentUserProfileData) {
-        this.mutateUserProfile(data);
-      }
+      this.mutateUserProfile(data);
+      const userProfile = await this.userService.updateCurrentUserProfile(data);
       if (data.language) {
         void setLanguage(data.language as TLanguage);
       }
-      const userProfile = await this.userService.updateCurrentUserProfile(data);
       return userProfile;
     } catch {
-      if (currentUserProfileData) {
-        this.mutateUserProfile(currentUserProfileData);
-      }
       runInAction(() => {
+        this.mutateUserProfile(previousValues);
         this.error = {
           status: "user-profile-update-error",
           message: "Failed to update user profile",
