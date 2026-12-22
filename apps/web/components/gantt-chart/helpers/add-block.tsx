@@ -67,7 +67,7 @@ export const ChartAddBlock = observer(function ChartAddBlock(props: Props) {
       setButtonXPosition(e.offsetX);
 
       const { startDate: chartStartDate, dayWidth } = currentViewData.data;
-      const columnNumber = buttonXPosition / dayWidth;
+      const columnNumber = e.offsetX / dayWidth;
 
       const startDate = addDays(chartStartDate, columnNumber);
       setButtonStartDate(startDate);
@@ -78,7 +78,7 @@ export const ChartAddBlock = observer(function ChartAddBlock(props: Props) {
     return () => {
       container?.removeEventListener("mousemove", handleMouseMove);
     };
-  }, [buttonXPosition, currentViewData]);
+  }, [currentViewData]);
 
   return (
     <div
