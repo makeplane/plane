@@ -5,6 +5,7 @@
  */
 
 import { Database as HocuspocusDatabase } from "@hocuspocus/extension-database";
+import type { beforeUnloadDocumentPayload } from "@hocuspocus/server";
 // plane imports
 import {
   getAllDocumentFormatsFromDocumentEditorBinaryData,
@@ -13,8 +14,8 @@ import {
 import type { TDocumentPayload } from "@plane/types";
 import { logger } from "@plane/logger";
 // lib
-import { failedSaves } from "@/lib/drain-server";
 import { AppError } from "@/lib/errors";
+import { failedSaves, recordFailedSave } from "@/lib/failed-saves";
 // services
 import { getPageService } from "@/services/page/handler";
 // type
@@ -70,13 +71,8 @@ const fetchDocument = async ({ context, documentName: pageId, instance }: FetchP
   }
 };
 
-const storeDocument = async ({
-  context,
-  document,
-  state: pageBinaryData,
-  documentName: pageId,
-  instance,
-}: StorePayloadWithContext) => {
+const storeDocument = async ({ state: pageBinaryData, ...save }: StorePayloadWithContext) => {
+  const { context, document, documentName: pageId, instance } = save;
   try {
     const service = getPageService(context.documentType, context);
     // convert binary data to all formats
@@ -113,8 +109,10 @@ const storeDocument = async ({
       errorMessage = "Unable to save the page. Please try again.";
     }
 
-    // Broadcast error to frontend for user document types
-    await broadcastError(instance, pageId, errorMessage, "store", context, errorCode, shouldDisconnect);
+    // Broadcast error to frontend for user document types, once for a save that is retried until it works
+    if (shouldDisconnect || !failedSaves.has(document)) {
+      await broadcastError(instance, pageId, errorMessage, "store", context, errorCode, shouldDisconnect);
+    }
 
     // If we should disconnect, close connections and unload document
     if (shouldDisconnect) {
@@ -125,6 +123,7 @@ const storeDocument = async ({
       const closeCode = errorCode === "content_too_large" ? CloseCode.DOCUMENT_TOO_LARGE : CloseCode.FORCE_CLOSE;
 
       // force close connections and unload document
+      failedSaves.delete(document);
       await forceCloseDocumentAcrossServers(instance, pageId, reason, closeCode);
 
       // Don't throw after force close - document is already unloaded
@@ -132,9 +131,9 @@ const storeDocument = async ({
       return;
     }
 
-    failedSaves.set(document, appError);
+    recordFailedSave(save, appError);
     // An error with a message leaves Hocuspocus 3.4.4 waiting for this save forever, so that it never saves the page
-    // again. One without a message ends the save, and the next edit saves everything.
+    // again. One without a message ends the save, and the next one saves everything.
     // oxlint-disable-next-line preserve-caught-error -- the original request error can hold the user's cookie
     throw new Error("", { cause: appError });
   }
@@ -143,5 +142,10 @@ const storeDocument = async ({
 export class Database extends HocuspocusDatabase {
   constructor() {
     super({ fetch: fetchDocument, store: storeDocument });
+  }
+
+  /** Throwing keeps the page in memory. Must run before TitleSyncExtension's hook, which ends its title updates. */
+  async beforeUnloadDocument({ document }: beforeUnloadDocumentPayload) {
+    if (failedSaves.has(document)) throw new Error("");
   }
 }

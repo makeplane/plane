@@ -18,6 +18,7 @@ import { messageYjsUpdate } from "y-protocols/sync";
 import { Redis } from "@/extensions/redis";
 import { authorizePage, PAGE_ACCESS_DENIED } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
+import { retrySave } from "@/lib/failed-saves";
 import type { HocusPocusServerContext } from "@/types";
 import { AdminCommand, CloseCode, ForceCloseReason, getForceCloseMessage } from "@/types/admin-commands";
 import type { ClientForceCloseMessage, RefreshAccessCommandData } from "@/types/admin-commands";
@@ -25,6 +26,9 @@ import type { ClientForceCloseMessage, RefreshAccessCommandData } from "@/types/
 // Django announces changes to the page itself. Membership, role, project settings and sessions change in many places
 // that do not, so while a page is being edited every connection to it is checked again this long after its last check.
 export const RECHECK_AFTER_MS = 30_000;
+
+// How often edits that are refused because the page is locked may lead to a check.
+export const LOCKED_RECHECK_AFTER_MS = 5_000;
 
 /**
  * Keeps what an open connection may do in step with the page. onAuthenticate asks Django once, but a page can be
@@ -49,11 +53,13 @@ export class PageAccess implements Extension {
     if (this.lastChange >= ((connection.context as HocusPocusServerContext).accessCheckedAt ?? 0)) {
       await this.refresh(instance, connection);
     }
+    if (!connection.readOnly) await retrySave(connection.document);
   }
 
-  /** An edit on a locked page may mean that it was unlocked and the message was lost, so check without waiting. */
+  /** An edit on a locked page may mean that it was unlocked and the message was lost. */
   async beforeHandleMessage({ connection, instance, update }: beforeHandleMessagePayload) {
-    if (!connection.readOnly || !(connection.context as HocusPocusServerContext).canEdit) return;
+    const { canEdit, accessCheckedAt = 0 } = connection.context as HocusPocusServerContext;
+    if (!connection.readOnly || !canEdit || Date.now() - accessCheckedAt < LOCKED_RECHECK_AFTER_MS) return;
     const message = new IncomingMessage(update);
     message.readVarString();
     if (message.readVarUint() === MessageType.Sync && message.readVarUint() === messageYjsUpdate) {
@@ -74,8 +80,10 @@ export class PageAccess implements Extension {
   /** Checks every open connection to the page on this server again. */
   async refreshDocument(instance: Hocuspocus, documentName: string) {
     this.lastChange = Date.now();
-    const connections = instance.documents.get(documentName)?.getConnections() ?? [];
-    await Promise.all(connections.map((connection) => this.refresh(instance, connection)));
+    const document = instance.documents.get(documentName);
+    if (!document) return;
+    await Promise.all(document.getConnections().map((connection) => this.refresh(instance, connection)));
+    await retrySave(document);
   }
 
   private async refresh(instance: Hocuspocus, connection: Connection) {
@@ -106,6 +114,8 @@ export class PageAccess implements Extension {
       if (error instanceof AppError && error.code === PAGE_ACCESS_DENIED) this.close(instance, connection);
       return;
     }
+    // A newer check is about to answer, so do not let anyone edit on the strength of this one.
+    if (this.checking.get(connection)?.again && !access.read_only && !access.frozen) return;
     const wasReadOnly = connection.readOnly;
     context.canEdit = !access.read_only;
     connection.readOnly = access.read_only || access.frozen;

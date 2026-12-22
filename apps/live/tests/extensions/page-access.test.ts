@@ -22,7 +22,7 @@ vi.mock("@plane/editor/lib", () => ({
   DocumentCollaborativeEvents: { lock: { client: "locked" }, unlock: { client: "unlocked" } },
 }));
 
-import { PageAccess, RECHECK_AFTER_MS } from "@/extensions/page-access";
+import { LOCKED_RECHECK_AFTER_MS, PageAccess, RECHECK_AFTER_MS } from "@/extensions/page-access";
 import { onAuthenticate } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
 import { beforeHandleMessage, onStateless } from "@/lib/stateless";
@@ -157,13 +157,53 @@ describe("access of open page connections", () => {
   });
 
   it("notices an unlock on the next edit when the unlock message never arrived", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
     frozen = true;
     const member = await open("member");
 
     frozen = false;
+    vi.setSystemTime(Date.now() + LOCKED_RECHECK_AFTER_MS);
     member.type("edit");
 
     await vi.waitFor(() => expect(onServer()).toBe("edit"));
+  });
+
+  it("checks a locked page at most once per interval, however many edits arrive", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    frozen = true;
+    const member = await open("member");
+    getPageAccess.mockClear();
+
+    for (let round = 0; round < 3; round++) {
+      vi.setSystemTime(Date.now() + LOCKED_RECHECK_AFTER_MS);
+      for (let edit = 0; edit < 5; edit++) {
+        member.type("x");
+        // oxlint-disable-next-line no-await-in-loop -- each edit must arrive after the check before it has ended
+        await flushed(member);
+      }
+    }
+
+    expect(getPageAccess).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not let anyone edit on an answer that a newer check is about to replace", async () => {
+    frozen = true;
+    const member = await open("member");
+    const [connection] = server.documents.get(PAGE_ID)!.getConnections();
+    const answers: ((access: object) => void)[] = [];
+    getPageAccess.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+
+    const changes = [refresh(), refresh()];
+    answers[0]({ project_id: "p", read_only: false, frozen: false });
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    member.type("edit");
+    await flushed(member);
+    expect(connection.readOnly).toBe(true);
+    expect(onServer()).toBe("");
+
+    answers[1]({ project_id: "p", read_only: false, frozen: true });
+    await Promise.all(changes);
+    expect(connection.readOnly).toBe(true);
   });
 
   it("applies the latest state when the page is locked and unlocked in quick succession", async () => {

@@ -14,6 +14,8 @@ from plane.utils.exception_logger import log_exception
 
 # The live servers' server-to-server channel (apps/live/src/extensions/redis.ts)
 LIVE_ADMIN_CHANNEL = "hocuspocus:admin"
+# Seconds the request may wait for Redis to connect, and then for each of its answers
+PUBLISH_TIMEOUT = 2
 
 
 def refresh_live_page_access(page_id):
@@ -22,6 +24,7 @@ def refresh_live_page_access(page_id):
     Call it after the change is saved. The change stands even when the message cannot be sent.
     """
     try:
-        redis_instance().publish(LIVE_ADMIN_CHANNEL, json.dumps({"command": "refresh_access", "docId": str(page_id)}))
+        redis = redis_instance(socket_connect_timeout=PUBLISH_TIMEOUT, socket_timeout=PUBLISH_TIMEOUT)
+        redis.publish(LIVE_ADMIN_CHANNEL, json.dumps({"command": "refresh_access", "docId": str(page_id)}))
     except RedisError as e:
         log_exception(e)
