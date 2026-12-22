@@ -341,6 +341,10 @@ def _resolve_active_grant(workspace, code: str) -> Tuple[Optional[FeatureFlag], 
     if feature_flag is None:
         return None, None
 
+    # Trial: every active flag is on, with no plan grant and no numeric bound (grant None).
+    if gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL:
+        return feature_flag, None
+
     plan = resolve_workspace_plan(workspace)
     if plan is None:
         return None, None
@@ -392,6 +396,9 @@ def feature_limit(workspace, code: str) -> Optional[int]:
     """
     feature_flag, grant = _resolve_active_grant(workspace, code)
     if feature_flag is None or feature_flag.limit_type != LIMIT_TYPE_NUMBER:
+        return None
+    # No grant while the flag is on means the trial: every feature is on with no bound.
+    if grant is None:
         return None
 
     # A granted number flag with no stored limit cannot be gated on, so it grants
