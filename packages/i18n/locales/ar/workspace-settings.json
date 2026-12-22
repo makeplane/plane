@@ -50,7 +50,7 @@
           "full_name": "الاسم الكامل",
           "display_name": "اسم العرض",
           "email_address": "البريد الإلكتروني",
-          "account_type": "نوع الحساب",
+          "account_type": "الوصول",
           "authentication": "المصادقة",
           "joining_date": "تاريخ الانضمام"
         },
@@ -513,6 +513,37 @@
         "heading": "السكربتات",
         "new_script": "سكربت جديد",
         "description": "أتمتة سير عملك باستخدام سكربتات مخصصة وقواعد أتمتة."
+      },
+      "access": {
+        "title": "الوصول",
+        "description": "اختر ما يمكن لكل دور فعله في مساحة العمل هذه. يمكنك تقييد حد النسخة، لكن لا يمكنك توسيعه.",
+        "disabled_notice": "مصفوفة الوصول حسب الأدوار غير مفعّلة لمساحة العمل هذه.",
+        "loading": "جارٍ تحميل إعدادات الوصول…",
+        "load_failed": "تعذّر تحميل إعدادات الوصول.",
+        "capability_column": "الصلاحية",
+        "roles": {
+          "admin": "مسؤول",
+          "manager": "مدير",
+          "member": "عضو",
+          "guest": "ضيف"
+        },
+        "capabilities": {
+          "work_item_delete": "حذف عناصر العمل",
+          "work_item_cancel_estimate": "تغيير التقديرات أو مسحها",
+          "work_item_rename": "إعادة تسمية عناصر العمل",
+          "intake_decide": "قبول طلبات Intake أو رفضها",
+          "intake_withdraw_own": "سحب طلبات Intake الخاصة",
+          "time_log_edit_others": "تعديل سجلات الوقت للآخرين",
+          "project_create": "إنشاء المشاريع",
+          "workspace_invite": "دعوة أعضاء مساحة العمل",
+          "workspace_theme_manage": "إدارة سمة مساحة العمل",
+          "page_delete": "حذف الصفحات"
+        },
+        "ceiling_locked": "أوقفت النسخة هذه الصلاحية لهذا الدور.",
+        "save": "حفظ",
+        "saving": "جارٍ الحفظ…",
+        "discard": "تجاهل",
+        "save_failed": "تعذّر حفظ إعدادات الوصول."
       }
     },
     "empty_state": {

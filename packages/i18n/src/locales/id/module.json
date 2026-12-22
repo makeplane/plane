@@ -31,6 +31,11 @@
         "more_items": "Item kerja lainnya ada di halaman modul.",
         "hidden_modules": "Modul tersembunyi"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Modul ini masih memiliki pekerjaan yang belum selesai, sehingga tidak dapat ditandai selesai."
+      }
     }
   }
 }

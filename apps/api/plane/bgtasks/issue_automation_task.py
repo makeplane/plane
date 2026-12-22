@@ -19,6 +19,9 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import IntakeIssue, Issue, Project, State
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.exception_logger import log_exception
+from plane.utils.issue_blocking import blocked_from_group
+from plane.utils.state_rollup import propagate_for_changed_issues
+from plane.utils.workflow_settings import effective_setting
 
 logger = logging.getLogger("plane.worker")
 
@@ -70,6 +73,8 @@ def archive_old_issues():
                 # Bulk Update the issues and log the activity
                 if issues_to_update:
                     Issue.objects.bulk_update(issues_to_update, ["archived_at"], batch_size=100)
+                    # a bulk update sends no save signal
+                    propagate_for_changed_issues([issue.id for issue in issues_to_update])
                     _ = [
                         issue_activity.delay(
                             type="issue.activity.updated",
@@ -92,12 +97,18 @@ def archive_old_issues():
 
 def close_old_issues():
     try:
-        # Get all the projects whose close_in is greater than 0
-        projects = Project.objects.filter(close_in__gt=0).select_related("default_state")
+        # Every project is read: a null period inherits the workspace's, so no project is filtered out here
+        projects = Project.objects.select_related("default_state", "workspace")
 
         for project in projects:
             project_id = project.id
-            close_in = project.close_in
+            # null inherits the workspace period; 0 is an explicit "off" and stays off
+            if project.close_in is None:
+                close_in = effective_setting(project.workspace, "auto_close")
+            else:
+                close_in = project.close_in
+            if close_in <= 0:
+                continue
 
             # Get all the issues whose updated_at in less that the close_in month
             issues = Issue.issue_objects.filter(
@@ -125,8 +136,16 @@ def close_old_issues():
                 else:
                     close_state = project.default_state
 
+                # a work item waiting on an open blocker keeps its state, as a manual move would be refused
+                blocked = (
+                    blocked_from_group([issue.id for issue in issues], close_state.group, project.workspace)
+                    if close_state is not None
+                    else set()
+                )
                 issues_to_update = []
                 for issue in issues:
+                    if str(issue.id) in blocked:
+                        continue
                     issue.state = close_state
                     issues_to_update.append(issue)
 
@@ -147,6 +166,9 @@ def close_old_issues():
                         )
                         for issue in issues_to_update
                     ]
+                    # a bulk update sends no save signal; run after the history is queued so a
+                    # failure in the rollup cannot drop this batch's activity
+                    propagate_for_changed_issues([issue.id for issue in issues_to_update])
         return
     except Exception as e:
         log_exception(e)

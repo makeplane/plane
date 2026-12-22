@@ -17,7 +17,7 @@ vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
 
-import type { TCompanyDashboard } from "./service";
+import type { TCompanyCost, TCompanyDashboard } from "./service";
 import { CompanyDashboardView } from "./view";
 
 const data: TCompanyDashboard = {
@@ -112,6 +112,11 @@ const data: TCompanyDashboard = {
       on_time: 8,
       with_due_date: 10,
       overdue: 1,
+      open: 6,
+      allocated_percent: 80,
+      capacity_hours: 66.67,
+      utilization_percent: 70,
+      cost: [{ currency: "USD", amount: 1200 }],
       logged_seconds: 167400,
       accuracy: { measured: 11, accurate: 7, over: 3, under: 1 },
     },
@@ -123,11 +128,36 @@ const data: TCompanyDashboard = {
       on_time: 0,
       with_due_date: 0,
       overdue: 4,
+      open: 0,
+      allocated_percent: null,
+      capacity_hours: null,
+      utilization_percent: null,
+      cost: null,
       logged_seconds: 43200,
       accuracy: { measured: 0, accurate: 0, over: 0, under: 0 },
     },
   ],
-  columns: { logged_time: true, accuracy: true },
+  cost: null,
+  columns: { logged_time: true, accuracy: true, cost: false, capacity: false },
+};
+
+const cost: TCompanyCost = {
+  currencies: [{ currency: "USD", budget: null, actual: 4941.39, unpriced_seconds: 0 }],
+  projects: [
+    {
+      id: "p1",
+      name: "Mobile app",
+      workspace_slug: "acme",
+      currency: "USD",
+      budget: null,
+      actual: 4941.39,
+      used_percent: null,
+      unpriced_seconds: 0,
+      unvalued_items: 2,
+    },
+  ],
+  trend: [{ start: "2026-11-30", end: "2026-12-06", currency: "USD", actual: 120 }],
+  hidden_projects: 1,
 };
 
 const show = (changes: Partial<TCompanyDashboard> = {}) =>
@@ -138,6 +168,7 @@ const memberNames = () =>
   within(membersTable())
     .getAllByRole("rowheader")
     .map((cell) => cell.textContent);
+const openTab = (name: string) => fireEvent.click(screen.getByRole("tab", { name: `company_dashboard.tab_${name}` }));
 
 describe("CompanyDashboardView", () => {
   it("shows the four totals and one pair of bars per week", () => {
@@ -150,6 +181,7 @@ describe("CompanyDashboardView", () => {
 
   it("keeps the order of members until a column is picked, then sorts and reverses", () => {
     show();
+    openTab("people");
     expect(memberNames()).toEqual(["Ali", "Sara"]);
     const delivered = within(membersTable()).getByRole("button", { name: "company_dashboard.delivered" });
 
@@ -164,6 +196,7 @@ describe("CompanyDashboardView", () => {
 
   it("puts a share next to what it was taken from, and a dash for a share of nothing", () => {
     show();
+    openTab("people");
     const [, ali, sara] = within(membersTable()).getAllByRole("row");
 
     expect(ali.textContent).toContain("company_dashboard.percent_of:80/10");
@@ -181,6 +214,7 @@ describe("CompanyDashboardView", () => {
         { ...sara, logged_seconds: 0 },
       ],
     });
+    openTab("people");
     const [, first, second] = within(membersTable()).getAllByRole("row");
 
     expect(first.textContent).not.toContain("0h 0m");
@@ -189,7 +223,8 @@ describe("CompanyDashboardView", () => {
   });
 
   it("leaves out the columns that have no source", () => {
-    show({ columns: { logged_time: false, accuracy: false } });
+    show({ columns: { logged_time: false, accuracy: false, cost: false, capacity: false } });
+    openTab("people");
 
     expect(screen.queryByText("company_dashboard.logged_time")).toBeNull();
     expect(screen.queryByText("company_dashboard.accuracy")).toBeNull();
@@ -219,6 +254,7 @@ describe("CompanyDashboardView", () => {
 
   it("warns how the member figures are to be read", () => {
     show();
+    openTab("people");
 
     expect(screen.getByText("company_dashboard.footnote")).toBeTruthy();
   });
@@ -309,5 +345,47 @@ describe("CompanyDashboardView", () => {
     show();
 
     expect(screen.getAllByText("company_dashboard.as_of_now")).toHaveLength(3);
+  });
+
+  it("shows the summary cards with the project risk, the open trend, this week's deliveries and the overdue share", () => {
+    show();
+
+    // both projects of the fixture have overdue work
+    expect(screen.getByRole("img", { name: "company_dashboard.card_at_risk:2" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "company_dashboard.card_open_trend" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "company_dashboard.card_delivered_trend" })).toBeTruthy();
+    // 5 of 42 open work items are overdue
+    expect(screen.getByText("company_dashboard.card_overdue_share:12")).toBeTruthy();
+  });
+
+  it("leaves the cost tab out when the plan has no cost", () => {
+    show();
+
+    expect(screen.queryByRole("tab", { name: "company_dashboard.tab_cost" })).toBeNull();
+  });
+
+  it("shows the cost tab with the totals, the projects and the weeks when the plan allows it", () => {
+    show({ cost });
+    openTab("cost");
+
+    expect(screen.getByRole("region", { name: "USD" })).toBeTruthy();
+    const projects = screen.getByRole("table", { name: "company_dashboard.projects" });
+    expect(within(projects).getByText("Mobile app")).toBeTruthy();
+    expect(screen.getByRole("table", { name: "company_dashboard.cost_trend" })).toBeTruthy();
+    expect(screen.getByText("company_dashboard.cost_hidden:1")).toBeTruthy();
+  });
+
+  it("shows the capacity and cost columns of the people tab only when the report has them", () => {
+    show({ columns: { logged_time: true, accuracy: true, cost: true, capacity: true } });
+    openTab("people");
+
+    expect(screen.getByRole("button", { name: "company_dashboard.allocated" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "company_dashboard.utilization" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "company_dashboard.cost" })).toBeTruthy();
+    const [, ali] = within(membersTable()).getAllByRole("row");
+    expect(ali.textContent).toContain("80%");
+    expect(ali.textContent).toContain("66.67h");
+    expect(ali.textContent).toContain("70%");
+    expect(ali.textContent).toContain("1,200.00");
   });
 });

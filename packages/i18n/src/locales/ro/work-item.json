@@ -131,6 +131,11 @@
           "title": "Nepermis",
           "message": "Doar un manager de proiect sau un administrator poate șterge, anula sau estima."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Acest element de lucru are subelemente deschise, așa că nu poate fi marcat ca finalizat."
+        }
       }
     },
     "comments": {

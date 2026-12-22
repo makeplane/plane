@@ -131,6 +131,11 @@
           "title": "Nicht erlaubt",
           "message": "Nur ein Projektmanager oder Administrator kann löschen, abbrechen oder schätzen."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Dieses Arbeitselement hat offene Unterelemente und kann daher nicht als erledigt markiert werden."
+        }
       }
     },
     "comments": {

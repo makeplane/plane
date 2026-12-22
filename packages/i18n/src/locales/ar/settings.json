@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "حجم العمل",
+      "workload_not_started": "لم يبدأ",
+      "workload_working_on": "قيد العمل",
+      "count": "العدد",
       "overview": "نظرة عامة",
       "created": "عناصر العمل التي أنشأتها",
       "assigned": "عناصر العمل المسندة",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "النشاط الأخير",
+        "created": "أنشأ",
         "empty": "لم نتمكن من العثور على بيانات. يرجى مراجعة مدخلاتك.",
         "button": "تنزيل نشاط اليوم",
         "button_loading": "جارٍ التنزيل"

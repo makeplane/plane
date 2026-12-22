@@ -54,6 +54,7 @@ from plane.utils.work_item_sections import validate_work_item_sections
 from plane.utils.issue_blocking import validate_state_transition_allowed
 from plane.utils.work_item_progress import progress_rejection_for_sub_work_item
 from plane.utils.project_roles import guard_work_item_changes
+from plane.utils.state_rollup import open_children_rejection_for_issue
 
 
 class IssueFlatSerializer(BaseSerializer):
@@ -197,6 +198,9 @@ class IssueCreateSerializer(BaseSerializer):
         # A blocked work item may not enter a started state until every blocker is completed
         if attrs.get("state"):
             validate_state_transition_allowed(self.instance, attrs["state"])
+            rejection = open_children_rejection_for_issue(self.instance, attrs["state"])
+            if rejection:
+                raise serializers.ValidationError(rejection)
         guard_work_item_changes(self.context.get("project_id"), self.instance, attrs)
 
         # Check parent issue is from workspace as it can be cross workspace

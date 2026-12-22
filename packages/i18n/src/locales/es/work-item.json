@@ -131,6 +131,11 @@
           "title": "No permitido",
           "message": "Solo un gestor del proyecto o un administrador puede eliminar, cancelar o estimar."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Este elemento de trabajo tiene subelementos abiertos, así que no se puede marcar como completado."
+        }
       }
     },
     "comments": {

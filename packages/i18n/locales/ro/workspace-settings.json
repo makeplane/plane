@@ -50,7 +50,7 @@
           "full_name": "Nume complet",
           "display_name": "Nume afișat",
           "email_address": "Adresă de email",
-          "account_type": "Tip cont",
+          "account_type": "Acces",
           "authentication": "Autentificare",
           "joining_date": "Data înscrierii"
         },
@@ -513,6 +513,37 @@
         "heading": "Script-uri",
         "new_script": "Script nou",
         "description": "Automatizează fluxurile tale de lucru cu scripturi personalizate și reguli de automatizare."
+      },
+      "access": {
+        "title": "Acces",
+        "description": "Alegeți ce poate face fiecare rol în acest spațiu de lucru. Puteți restrânge limita instanței, dar nu o puteți extinde.",
+        "disabled_notice": "Matricea de acces pe roluri nu este activată pentru acest spațiu de lucru.",
+        "loading": "Se încarcă setările de acces…",
+        "load_failed": "Setările de acces nu au putut fi încărcate.",
+        "capability_column": "Capabilitate",
+        "roles": {
+          "admin": "Administrator",
+          "manager": "Manager",
+          "member": "Membru",
+          "guest": "Invitat"
+        },
+        "capabilities": {
+          "work_item_delete": "Ștergerea elementelor de lucru",
+          "work_item_cancel_estimate": "Modificarea sau eliminarea estimărilor",
+          "work_item_rename": "Redenumirea elementelor de lucru",
+          "intake_decide": "Acceptarea sau refuzul cererilor Intake",
+          "intake_withdraw_own": "Retragerea propriilor cereri Intake",
+          "time_log_edit_others": "Editarea înregistrărilor de timp ale altora",
+          "project_create": "Crearea proiectelor",
+          "workspace_invite": "Invitarea membrilor spațiului de lucru",
+          "workspace_theme_manage": "Gestionarea temei spațiului de lucru",
+          "page_delete": "Ștergerea paginilor"
+        },
+        "ceiling_locked": "Instanța a dezactivat această opțiune pentru acest rol.",
+        "save": "Salvează",
+        "saving": "Se salvează…",
+        "discard": "Renunță",
+        "save_failed": "Setările de acces nu au putut fi salvate."
       }
     },
     "empty_state": {

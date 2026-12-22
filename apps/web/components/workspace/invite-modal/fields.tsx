@@ -19,11 +19,14 @@ import { cn } from "@plane/utils";
 import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
 import { PROJECT_MANAGER_ROLE_FLAG_CODE } from "@/components/project/project-manager-access.helpers";
 import { workspaceRoleChoices } from "@/components/workspace/role-choice";
+import { useWorkspaceRoles } from "@/components/teams/use-workspace-roles";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import type { InvitationFormValues } from "@/hooks/use-workspace-invitation";
 
 type TRoleOption = { key: number; label: string };
+/** The job role choices: "" stands for no role, otherwise the id of a workspace role. */
+type TJobRoleOption = { key: string; label: string };
 
 type TInvitationFieldsProps = {
   workspaceSlug: string;
@@ -55,6 +58,12 @@ export const InvitationFields = observer(function InvitationFields(props: TInvit
   );
   // A member can only invite at or below their own role.
   const roleOptions: TRoleOption[] = workspaceRoleChoices(currentWorkspaceRole, isManagerEnabled === true);
+  // the job role is optional, so the list starts with "no role"
+  const { roles: workspaceRoles } = useWorkspaceRoles(workspaceSlug);
+  const jobRoleOptions: TJobRoleOption[] = [
+    { key: "", label: t("team_hub.no_role") },
+    ...workspaceRoles.map((role) => ({ key: role.id, label: role.title })),
+  ];
 
   return (
     <div className={cn("mb-3 space-y-4", className)}>
@@ -100,6 +109,34 @@ export const InvitationFields = observer(function InvitationFields(props: TInvit
             />
           </div>
           <div className="flex shrink-0 items-center justify-between gap-2">
+            <div className="flex flex-col gap-1">
+              <Controller
+                control={control}
+                name={`emails.${index}.workspace_role`}
+                render={({ field: { value, onChange } }) => {
+                  const selected = jobRoleOptions.find((option) => option.key === (value ?? ""));
+                  return (
+                    <div className="w-32 grow">
+                      <Select<TJobRoleOption>
+                        value={selected ?? null}
+                        onChange={(val) => onChange(val ? String(val) : null)}
+                        getValues={() => jobRoleOptions}
+                        getOptionValue={(option) => option.key}
+                        getOptionLabel={(option) => option.label}
+                        showSearch={false}
+                        pinSelected={false}
+                      >
+                        <Select.Trigger<TJobRoleOption> variant="select-2xl">
+                          <span className="min-w-0 flex-1 truncate text-left text-caption-sm-regular sm:text-body-xs-regular">
+                            {selected?.label ?? t("team_hub.no_role")}
+                          </span>
+                        </Select.Trigger>
+                      </Select>
+                    </div>
+                  );
+                }}
+              />
+            </div>
             <div className="flex flex-col gap-1">
               <Controller
                 control={control}

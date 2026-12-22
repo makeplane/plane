@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "Werklast",
+      "workload_not_started": "Niet gestart",
+      "workload_working_on": "In uitvoering",
+      "count": "Aantal",
       "overview": "Overzicht",
       "created": "Aangemaakte werkitems",
       "assigned": "Toegewezen werkitems",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Recente activiteit",
+        "created": "maakte aan",
         "empty": "We konden geen gegevens vinden. Bekijk je invoer",
         "button": "Activiteit van vandaag downloaden",
         "button_loading": "Downloaden"

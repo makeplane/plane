@@ -211,6 +211,14 @@ class WorkspaceMember(BaseModel):
     getting_started_checklist = models.JSONField(default=dict)
     # a member who starts as manager in the projects they are added to; means nothing for other roles
     default_project_manager = models.BooleanField(default=False)
+    # The job role (from the workspace's Roles) of this member. Optional; separate from the access `role`.
+    workspace_role = models.ForeignKey(
+        "db.WorkspaceRole",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="workspace_members",
+    )
     tips = models.JSONField(default=dict)
     explored_features = models.JSONField(default=dict)
 
@@ -242,6 +250,14 @@ class WorkspaceMemberInvite(BaseModel):
     responded_at = models.DateTimeField(null=True)
     role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=5)
     default_project_manager = models.BooleanField(default=False)
+    # The job role (from the workspace's Roles) the invitee gets once they join. Optional.
+    workspace_role = models.ForeignKey(
+        "db.WorkspaceRole",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="workspace_member_invites",
+    )
 
     class Meta:
         unique_together = ["email", "workspace", "deleted_at"]

@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "Obciążenie",
+      "workload_not_started": "Nierozpoczęte",
+      "workload_working_on": "W trakcie",
+      "count": "Liczba",
       "overview": "Przegląd",
       "created": "Utworzone elementy",
       "assigned": "Przypisane elementy",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Ostatnia aktywność",
+        "created": "utworzył(a)",
         "empty": "Brak aktywności.",
         "button": "Pobierz dzisiejszą aktywność",
         "button_loading": "Pobieranie"

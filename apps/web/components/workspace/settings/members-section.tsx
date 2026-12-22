@@ -26,10 +26,21 @@ import { useWorkspaceMembersAccess } from "@/hooks/use-workspace-members-access"
 
 type Props = {
   workspaceSlug: string;
+  /** Shows the planned time per member across projects (the Teams hub). */
+  showTimeAllocation?: boolean;
+  /** Shows the job role of each member (the Teams hub). */
+  showJobRole?: boolean;
+  /** Shows how each member signs in (workspace settings). The Teams hub hides it. */
+  showAuthentication?: boolean;
 };
 
 /** The workspace members list with search, role filter and invitations. Used by the settings page and the Teams hub. */
-export const WorkspaceMembersSection = observer(function WorkspaceMembersSection({ workspaceSlug }: Props) {
+export const WorkspaceMembersSection = observer(function WorkspaceMembersSection({
+  workspaceSlug,
+  showTimeAllocation = false,
+  showJobRole = false,
+  showAuthentication = true,
+}: Props) {
   // states
   const [inviteModal, setInviteModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -143,7 +154,13 @@ export const WorkspaceMembersSection = observer(function WorkspaceMembersSection
             </div>
           }
         />
-        <WorkspaceMembersList searchQuery={searchQuery} isAdmin={canPerformWorkspaceAdminActions} />
+        <WorkspaceMembersList
+          searchQuery={searchQuery}
+          isAdmin={canPerformWorkspaceAdminActions}
+          showTimeAllocation={showTimeAllocation}
+          showJobRole={showJobRole}
+          showAuthentication={showAuthentication}
+        />
       </section>
     </>
   );

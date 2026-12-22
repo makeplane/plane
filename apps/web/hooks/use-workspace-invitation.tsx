@@ -16,7 +16,17 @@ import { fromRoleChoice } from "@/components/workspace/role-choice";
 type EmailRole = {
   email: string;
   role: EUserPermissions;
+  /** The invitee's job role (one of the workspace's Roles), or null for none. */
+  workspace_role: string | null;
 };
+
+/** The payload rows: the access choice becomes the stored role, and the job role is sent as given (or null). */
+export const toInvitationEmails = (emails: EmailRole[]) =>
+  emails.map(({ email, role, workspace_role }) => ({
+    email,
+    ...fromRoleChoice(role),
+    workspace_role: workspace_role || null,
+  }));
 
 export type InvitationFormValues = {
   emails: EmailRole[];
@@ -27,6 +37,7 @@ const SEND_WORKSPACE_INVITATION_MODAL_DEFAULT_VALUES: InvitationFormValues = {
     {
       email: "",
       role: EUserPermissions.MEMBER,
+      workspace_role: null,
     },
   ],
 };
@@ -68,12 +79,12 @@ export const useWorkspaceInvitationActions = (props: TUseWorkspaceInvitationProp
   };
 
   const appendField = () => {
-    append({ email: "", role: EUserPermissions.MEMBER });
+    append({ email: "", role: EUserPermissions.MEMBER, workspace_role: null });
   };
 
   const onSubmitForm = async (data: InvitationFormValues) => {
     // the form holds the choice from the list, which is not always a workspace role
-    const emails = data.emails.map(({ email, role }) => ({ email, ...fromRoleChoice(role) }));
+    const emails = toInvitationEmails(data.emails);
     await onSubmit({ emails })?.then(() => {
       reset(SEND_WORKSPACE_INVITATION_MODAL_DEFAULT_VALUES);
       return undefined;
@@ -81,7 +92,7 @@ export const useWorkspaceInvitationActions = (props: TUseWorkspaceInvitationProp
   };
 
   useEffect(() => {
-    if (fields.length === 0) append([{ email: "", role: EUserPermissions.MEMBER }]);
+    if (fields.length === 0) append([{ email: "", role: EUserPermissions.MEMBER, workspace_role: null }]);
   }, [fields, append]);
 
   return {

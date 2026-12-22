@@ -50,7 +50,7 @@
           "full_name": "Celé meno",
           "display_name": "Zobrazované meno",
           "email_address": "E-mailová adresa",
-          "account_type": "Typ účtu",
+          "account_type": "Prístup",
           "authentication": "Overovanie",
           "joining_date": "Dátum pripojenia"
         },
@@ -513,6 +513,37 @@
         "heading": "Skripty",
         "new_script": "Nový skript",
         "description": "Automatizujte svoje pracovné postupy pomocou vlastných skriptov a automatizačných pravidiel."
+      },
+      "access": {
+        "title": "Prístup",
+        "description": "Vyberte, čo môže každá rola robiť v tomto pracovnom priestore. Limit inštancie môžete obmedziť, no nemôžete ho rozšíriť.",
+        "disabled_notice": "Matica prístupu podľa rolí nie je pre tento pracovný priestor zapnutá.",
+        "loading": "Načítavanie nastavení prístupu…",
+        "load_failed": "Nastavenia prístupu sa nepodarilo načítať.",
+        "capability_column": "Oprávnenie",
+        "roles": {
+          "admin": "Správca",
+          "manager": "Manažér",
+          "member": "Člen",
+          "guest": "Hosť"
+        },
+        "capabilities": {
+          "work_item_delete": "Mazanie pracovných položiek",
+          "work_item_cancel_estimate": "Zmena alebo mazanie odhadov",
+          "work_item_rename": "Premenovanie pracovných položiek",
+          "intake_decide": "Prijímanie a odmietanie žiadostí Intake",
+          "intake_withdraw_own": "Odvolanie vlastných žiadostí Intake",
+          "time_log_edit_others": "Úprava časových záznamov iných",
+          "project_create": "Vytváranie projektov",
+          "workspace_invite": "Pozývanie členov pracovného priestoru",
+          "workspace_theme_manage": "Správa témy pracovného priestoru",
+          "page_delete": "Mazanie stránok"
+        },
+        "ceiling_locked": "Inštancia túto možnosť pre túto rolu vypla.",
+        "save": "Uložiť",
+        "saving": "Ukladanie…",
+        "discard": "Zahodiť",
+        "save_failed": "Nastavenia prístupu sa nepodarilo uložiť."
       }
     },
     "empty_state": {

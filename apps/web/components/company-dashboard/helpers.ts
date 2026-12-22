@@ -7,6 +7,9 @@
 import type { TUserProfile } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
 
+/** The surface of each section of the page. */
+export const CARD = "flex min-w-0 flex-col gap-3 rounded-lg border border-subtle bg-layer-1 p-4";
+
 export const dayLabel = (date: string, system?: TUserProfile["calendar_system"]): string =>
   renderFormattedDate(date, "MMM dd", system) ?? date;
 

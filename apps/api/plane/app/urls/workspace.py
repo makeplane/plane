@@ -5,6 +5,7 @@
 from django.urls import path
 
 
+from plane.app.views.workspace.workflow_settings import WorkflowSettingsEndpoint
 from plane.app.views import (
     UserWorkspaceInvitationsViewSet,
     WorkSpaceViewSet,
@@ -16,6 +17,8 @@ from plane.app.views import (
     WorkspaceRoleDetailEndpoint,
     WorkspaceTeamEndpoint,
     WorkspaceTeamDashboardEndpoint,
+    WorkspaceAccessPolicyEndpoint,
+    WorkspaceEffectiveAccessEndpoint,
     WorkspaceTeamDetailEndpoint,
     WorkspaceTeamMembersEndpoint,
     WorkspaceTeamMemberDetailEndpoint,
@@ -142,6 +145,11 @@ urlpatterns = [
         "workspaces/<str:slug>/workspace-views/",
         WorkspaceMemberUserViewsEndpoint.as_view(),
         name="workspace-member-views-details",
+    ),
+    path(
+        "workspaces/<str:slug>/workflow-settings/",
+        WorkflowSettingsEndpoint.as_view(),
+        name="workspace-workflow-settings",
     ),
     path(
         "workspaces/<str:slug>/workspace-themes/",
@@ -285,6 +293,17 @@ urlpatterns = [
         "workspaces/<str:slug>/team-dashboard/",
         WorkspaceTeamDashboardEndpoint.as_view(),
         name="workspace-team-dashboard",
+    ),
+    # Role access matrix: workspace restriction and the caller's effective capabilities
+    path(
+        "workspaces/<str:slug>/access-policy/",
+        WorkspaceAccessPolicyEndpoint.as_view(),
+        name="workspace-access-policy",
+    ),
+    path(
+        "workspaces/<str:slug>/access/effective/",
+        WorkspaceEffectiveAccessEndpoint.as_view(),
+        name="workspace-effective-access",
     ),
     # Teams: roles and teams (gated by the "teams" feature flag)
     path("workspaces/<str:slug>/roles/", WorkspaceRoleEndpoint.as_view(), name="workspace-roles"),

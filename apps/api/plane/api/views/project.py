@@ -77,7 +77,8 @@ from plane.utils.openapi import (
     ARCHIVED_RESPONSE,
     UNARCHIVED_RESPONSE,
 )
-from plane.utils.project_roles import require_project_admin
+from plane.utils.access_policy import Capability
+from plane.utils.project_roles import has_workspace_capability, require_project_admin
 
 
 class ProjectListCreateAPIEndpoint(BaseAPIView):
@@ -235,6 +236,12 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
         """
         try:
             workspace = Workspace.objects.get(slug=slug)
+
+            if not has_workspace_capability(request.user, workspace, Capability.PROJECT_CREATE):
+                return Response(
+                    {"error": "You don't have the required permissions."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
 
             # The same gate the app API applies: an API token must not be a way
             # around a plan limit that the session API enforces.

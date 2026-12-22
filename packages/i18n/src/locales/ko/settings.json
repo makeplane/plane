@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "작업량",
+      "workload_not_started": "시작 전",
+      "workload_working_on": "진행 중",
+      "count": "개수",
       "overview": "개요",
       "created": "생성된 작업 항목",
       "assigned": "할당된 작업 항목",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "최근 활동",
+        "created": "생성함",
         "empty": "데이터를 찾을 수 없습니다. 입력을 확인하세요",
         "button": "오늘의 활동 다운로드",
         "button_loading": "다운로드 중"

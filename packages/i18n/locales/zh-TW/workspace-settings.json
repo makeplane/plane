@@ -50,7 +50,7 @@
           "full_name": "全名",
           "display_name": "顯示名稱",
           "email_address": "電子郵件地址",
-          "account_type": "帳號類型",
+          "account_type": "存取權限",
           "authentication": "驗證",
           "joining_date": "加入日期"
         },
@@ -513,6 +513,37 @@
         "heading": "指令碼",
         "new_script": "新指令碼",
         "description": "使用自訂指令碼和自動化規則，自動化您的工作流程。"
+      },
+      "access": {
+        "title": "存取權限",
+        "description": "設定每個角色在此工作區中可以執行的操作。您只能收緊執行個體的上限，不能放寬。",
+        "disabled_notice": "此工作區未啟用角色存取矩陣。",
+        "loading": "正在載入存取設定…",
+        "load_failed": "無法載入存取設定。",
+        "capability_column": "權限",
+        "roles": {
+          "admin": "管理員",
+          "manager": "經理",
+          "member": "成員",
+          "guest": "訪客"
+        },
+        "capabilities": {
+          "work_item_delete": "刪除工作項目",
+          "work_item_cancel_estimate": "修改或清除估算",
+          "work_item_rename": "重新命名工作項目",
+          "intake_decide": "接受或拒絕 Intake 請求",
+          "intake_withdraw_own": "撤回自己的 Intake 請求",
+          "time_log_edit_others": "編輯他人的工時紀錄",
+          "project_create": "建立專案",
+          "workspace_invite": "邀請工作區成員",
+          "workspace_theme_manage": "管理工作區主題",
+          "page_delete": "刪除頁面"
+        },
+        "ceiling_locked": "執行個體已為此角色關閉此權限。",
+        "save": "儲存",
+        "saving": "正在儲存…",
+        "discard": "捨棄",
+        "save_failed": "無法儲存存取設定。"
       }
     },
     "empty_state": {

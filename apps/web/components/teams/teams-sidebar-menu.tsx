@@ -35,9 +35,9 @@ export const TeamsSidebarMenu = observer(function TeamsSidebarMenu() {
     ...(canSeeDashboard
       ? [{ key: "dashboard", label: t("team_dashboard.menu"), icon: <AnalyticsOutline className="size-4" /> }]
       : []),
-    { key: "roles", label: "Roles", icon: <ShieldOutline className="size-4" /> },
-    { key: "members", label: "Members", icon: <MembersIcon className="size-4" /> },
-    { key: "teams", label: "Teams", icon: <TeamspacesOutline className="size-4" /> },
+    { key: "roles", label: t("team_hub.roles"), icon: <ShieldOutline className="size-4" /> },
+    { key: "members", label: t("team_hub.members"), icon: <MembersIcon className="size-4" /> },
+    { key: "teams", label: t("team_hub.teams"), icon: <TeamspacesOutline className="size-4" /> },
   ];
 
   return (

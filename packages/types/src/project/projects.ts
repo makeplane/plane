@@ -53,7 +53,8 @@ export interface IPartialProject {
 export interface IProject extends IPartialProject {
   is_time_tracking_enabled?: boolean;
   archive_in?: number;
-  close_in?: number;
+  // null: inherit the workspace's auto-close period; 0: auto close is off for this project
+  close_in?: number | null;
   // only for uploading the cover image
   cover_image_asset?: null;
   cover_image?: string;
@@ -104,6 +105,8 @@ export interface IProjectMemberLite {
 export type TProjectMembership = {
   member: string;
   role: TUserPermissions | EUserProjectRoles;
+  // share of this member's working time planned on the project (0-100); null when not set
+  time_allocation_percent?: number | null;
 } & (
   | {
       id: string;

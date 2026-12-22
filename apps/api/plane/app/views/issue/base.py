@@ -77,8 +77,10 @@ from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPagina
 from plane.utils.timezone_converter import user_timezone_converter
 
 from .. import BaseAPIView, BaseViewSet
+from plane.utils.access_policy import Capability
 from plane.utils.project_roles import require_delete_rights
-from plane.utils.project_roles import is_project_manager
+from plane.utils.project_roles import has_project_capability
+from plane.utils.state_rollup import propagate_for_changed_issues, propagate_for_changed_modules
 
 
 class IssueListEndpoint(BaseAPIView):
@@ -751,7 +753,7 @@ class IssueViewSet(BaseViewSet):
 
         return super().update(request, slug, project_id, pk=pk)
 
-    @allow_permission([ROLE.ADMIN, ROLE.MANAGER], creator=True, model=Issue)
+    @allow_permission(capability=Capability.WORK_ITEM_DELETE, creator=True, model=Issue)
     def destroy(self, request, slug, project_id, pk=None):
         issue = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
         require_delete_rights(request.user, issue.project, issue)
@@ -800,10 +802,10 @@ class ProjectUserDisplayPropertyEndpoint(BaseAPIView):
 
 
 class BulkDeleteIssuesEndpoint(BaseAPIView):
-    @allow_permission([ROLE.ADMIN, ROLE.MANAGER])
+    @allow_permission(capability=Capability.WORK_ITEM_DELETE)
     def delete(self, request, slug, project_id):
         project = Project.objects.select_related("workspace").get(pk=project_id, workspace__slug=slug)
-        if not is_project_manager(request.user, project):
+        if not has_project_capability(request.user, project, Capability.WORK_ITEM_DELETE):
             return Response({"error": "You don't have the required permissions."}, status=status.HTTP_403_FORBIDDEN)
 
         issue_ids = request.data.get("issue_ids", [])
@@ -815,6 +817,12 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
 
         total_issues = len(issues)
 
+        # a queryset delete sends no save signal: note what the rollup needs before the rows go
+        deleted_issue_ids = [issue.pk for issue in issues]
+        affected_module_ids = list(
+            ModuleIssue.objects.filter(issue_id__in=deleted_issue_ids).values_list("module_id", flat=True)
+        )
+
         # First, delete all related cycle issues
         CycleIssue.objects.filter(issue__in=issues).delete()
 
@@ -823,6 +831,8 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
 
         # Finally, delete the issues themselves
         issues.delete()
+        propagate_for_changed_issues(deleted_issue_ids)
+        propagate_for_changed_modules(affected_module_ids)
 
         return Response(
             {"message": f"{total_issues} issues were deleted"},

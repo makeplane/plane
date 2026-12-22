@@ -24,11 +24,26 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { getStateRollupErrorMessage } from "@/helpers/state-rollup.helper";
 // local components
 import { IssuePeekOverview } from "../peek-overview";
 import { IssueMainContent } from "./main-content";
 import { IssueDetailsSidebar } from "./sidebar";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+
+// The API answers rule violations with a field-keyed body such as {"state": ["..."]}.
+// Show that message instead of the generic failure when the server sent one.
+const getServerErrorMessage = (error: unknown): string | undefined => {
+  // The store rethrows the response body itself; an Axios-style wrapper is also accepted.
+  const wrapped = (error as { response?: { data?: unknown } } | null)?.response?.data;
+  const data = wrapped ?? error;
+  if (!data || typeof data !== "object") return undefined;
+  for (const value of Object.values(data as Record<string, unknown>)) {
+    if (typeof value === "string" && value) return value;
+    if (Array.isArray(value) && typeof value[0] === "string" && value[0]) return value[0];
+  }
+  return undefined;
+};
 
 export type TIssueOperations = {
   fetch: (workspaceSlug: string, projectId: string, issueId: string, loader?: boolean) => Promise<void>;
@@ -102,7 +117,10 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
           setToast({
             title: t("common.error.label"),
             type: "error",
-            message: t("entity.update.failed", { entity: t("issue.label") }),
+            message:
+              getStateRollupErrorMessage(error) ??
+              getServerErrorMessage(error) ??
+              t("entity.update.failed", { entity: t("issue.label") }),
           });
         }
       },

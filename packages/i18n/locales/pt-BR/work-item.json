@@ -131,6 +131,11 @@
           "title": "Não permitido",
           "message": "Somente um gerente do projeto ou um administrador pode excluir, cancelar ou estimar."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Este item de trabalho tem subitens abertos, portanto não pode ser marcado como concluído."
+        }
       }
     },
     "comments": {

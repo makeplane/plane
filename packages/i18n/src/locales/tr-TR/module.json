@@ -31,6 +31,11 @@
         "more_items": "Diğer iş öğeleri modül sayfasında.",
         "hidden_modules": "Gizli modüller"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Bu modülde açık iş var, bu nedenle tamamlandı olarak işaretlenemez."
+      }
     }
   }
 }

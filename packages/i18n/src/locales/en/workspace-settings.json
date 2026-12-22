@@ -50,7 +50,7 @@
           "full_name": "Full name",
           "display_name": "Display name",
           "email_address": "Email address",
-          "account_type": "Account type",
+          "account_type": "Access",
           "authentication": "Authentication",
           "joining_date": "Joining date"
         },
@@ -95,6 +95,24 @@
         "current_plan": "Current plan",
         "free_plan": "You are currently using the free plan",
         "view_plans": "View plans"
+      },
+      "workflow": {
+        "title": "Workflow",
+        "heading": "Workflow",
+        "description": "Choose how automatic state changes and auto close behave in this workspace. Blocking rules always stay on.",
+        "rollup_label": "Move a parent work item with its sub-work items",
+        "rollup_help": "A parent follows the state of its sub-work items.",
+        "auto_close_label": "Auto close after (months)",
+        "auto_close_help": "Work items that have not changed for this long are closed. 0 means off. A project with its own period keeps it.",
+        "blocked_label": "Blocked work items cannot start or complete",
+        "blocked_help": "Set by the product. It cannot be changed.",
+        "always_on": "Always on",
+        "source_workspace": "Set for this workspace",
+        "source_instance": "Instance default",
+        "source_default": "Built-in default",
+        "saved": "Saved",
+        "save_error": "The change could not be saved",
+        "not_in_plan": "Workflow settings are not included in this workspace's plan."
       },
       "exports": {
         "heading": "Exports",
@@ -513,6 +531,37 @@
         "heading": "Scripts",
         "new_script": "New Script",
         "description": "Automate your workflows with custom scripts and automation rules."
+      },
+      "access": {
+        "title": "Access",
+        "description": "Choose what each role may do in this workspace. You can narrow the instance limit, never widen it.",
+        "disabled_notice": "The role access matrix is not enabled for this workspace.",
+        "loading": "Loading access settings…",
+        "load_failed": "Could not load access settings.",
+        "capability_column": "Capability",
+        "roles": {
+          "admin": "Admin",
+          "manager": "Manager",
+          "member": "Member",
+          "guest": "Guest"
+        },
+        "capabilities": {
+          "work_item_delete": "Delete work items",
+          "work_item_cancel_estimate": "Change or clear estimates",
+          "work_item_rename": "Rename work items",
+          "intake_decide": "Accept or decline Intake requests",
+          "intake_withdraw_own": "Withdraw own Intake requests",
+          "time_log_edit_others": "Edit others' time logs",
+          "project_create": "Create projects",
+          "workspace_invite": "Invite workspace members",
+          "workspace_theme_manage": "Manage workspace theme",
+          "page_delete": "Delete pages"
+        },
+        "ceiling_locked": "The instance has closed this for this role.",
+        "save": "Save",
+        "saving": "Saving…",
+        "discard": "Discard",
+        "save_failed": "Could not save access settings."
       }
     },
     "empty_state": {

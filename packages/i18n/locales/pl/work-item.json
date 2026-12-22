@@ -131,6 +131,11 @@
           "title": "Niedozwolone",
           "message": "Tylko menedżer projektu lub administrator może usuwać, anulować i szacować."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Ten element pracy ma otwarte podelementy, dlatego nie można oznaczyć go jako ukończonego."
+        }
       }
     },
     "comments": {

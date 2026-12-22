@@ -61,7 +61,12 @@ export interface IWorkspaceMemberInvitation {
 }
 
 export interface IWorkspaceBulkInviteFormData {
-  emails: { email: string; role: TUserPermissions; default_project_manager?: boolean }[];
+  emails: {
+    email: string;
+    role: TUserPermissions;
+    default_project_manager?: boolean;
+    workspace_role?: string | null;
+  }[];
 }
 
 export type Properties = {
@@ -85,6 +90,8 @@ export interface IWorkspaceMember {
   member: IUserLite;
   role: TUserPermissions | EUserWorkspaceRoles;
   default_project_manager?: boolean;
+  /** The member's job role (from the workspace's Roles). Separate from the access `role`. */
+  workspace_role?: string | null;
   created_at?: string;
   avatar_url?: string;
   email?: string;

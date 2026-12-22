@@ -33,6 +33,25 @@ export const CustomYAxisTick = React.memo(function CustomYAxisTick({ x, y, paylo
 
 CustomYAxisTick.displayName = "CustomYAxisTick";
 
+/** Name of a bar on a horizontal bar chart: it ends at the axis, or starts at it when the chart is reversed. */
+export const CustomCategoryAxisTick = React.memo(function CustomCategoryAxisTick({ x, y, payload, reversed }: any) {
+  return (
+    <g transform={`translate(${x},${y})`}>
+      {/* the anchor is physical (left to right) whatever the page direction, and the name is ordered by its own script */}
+      <text
+        dx={reversed ? 8 : -8}
+        dy={4}
+        textAnchor={reversed ? "start" : "end"}
+        className={AXIS_TICK_CLASSNAME}
+        style={{ direction: "ltr", unicodeBidi: "plaintext" }}
+      >
+        {payload.value}
+      </text>
+    </g>
+  );
+});
+CustomCategoryAxisTick.displayName = "CustomCategoryAxisTick";
+
 export const CustomRadarAxisTick = React.memo(function CustomRadarAxisTick({
   x,
   y,

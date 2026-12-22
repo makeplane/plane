@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import type { TTeamMemberInput, TWorkspaceRole } from "@/services/team.service";
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
 
 /** The workspace members, each with a checkbox to add them and, once added, a select of the workspace roles. */
 export function TeamMemberPicker({ memberIds, assignments, roles, displayName, onToggle, onRoleChange }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="flex max-h-56 flex-col gap-1 overflow-y-auto">
       {memberIds.map((memberId) => {
@@ -29,12 +31,12 @@ export function TeamMemberPicker({ memberIds, assignments, roles, displayName, o
             </label>
             {assignment && (
               <select
-                aria-label={`Role of ${displayName(memberId)}`}
+                aria-label={t("team_hub.role_of", { name: displayName(memberId) })}
                 value={assignment.role_id ?? ""}
                 onChange={(event) => onRoleChange(memberId, event.target.value || null)}
                 className="rounded-md border border-subtle bg-layer-1 px-2 py-1 text-body-xs-regular text-primary"
               >
-                <option value="">No role</option>
+                <option value="">{t("team_hub.no_role")}</option>
                 {roles.map((role) => (
                   <option key={role.id} value={role.id}>
                     {role.title}

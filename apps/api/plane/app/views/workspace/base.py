@@ -48,6 +48,10 @@ from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
 from plane.license.utils.instance_value import get_configuration_value
 from plane.bgtasks.workspace_seed_task import workspace_seed
 from plane.utils.url import contains_url
+from plane.utils.access_policy import Capability
+from plane.utils.project_roles import has_workspace_capability
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import SAFE_METHODS
 from plane.utils.csv_utils import sanitize_csv_row
 
 
@@ -327,6 +331,15 @@ class WorkspaceThemeViewSet(BaseViewSet):
 
     def get_queryset(self):
         return super().get_queryset().filter(workspace__slug=self.kwargs.get("slug"))
+
+    def check_permissions(self, request):
+        # WorkSpaceAdminPermission admits members too; writing a theme is a configurable capability.
+        super().check_permissions(request)
+        if request.method in SAFE_METHODS:
+            return
+        workspace = Workspace.objects.filter(slug=self.kwargs.get("slug")).first()
+        if workspace is None or not has_workspace_capability(request.user, workspace, Capability.WORKSPACE_THEME_MANAGE):
+            raise PermissionDenied("You don't have the required permissions.")
 
     def create(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)

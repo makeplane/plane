@@ -131,6 +131,11 @@
           "title": "Không được phép",
           "message": "Chỉ quản lý dự án hoặc quản trị viên mới có thể xóa, hủy hoặc ước lượng."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Mục công việc này còn mục con chưa hoàn thành, nên không thể đánh dấu là đã xong."
+        }
       }
     },
     "comments": {

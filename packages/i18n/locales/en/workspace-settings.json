@@ -50,7 +50,7 @@
           "full_name": "Full name",
           "display_name": "Display name",
           "email_address": "Email address",
-          "account_type": "Account type",
+          "account_type": "Access",
           "authentication": "Authentication",
           "joining_date": "Joining date"
         },
@@ -513,6 +513,37 @@
         "heading": "Scripts",
         "new_script": "New Script",
         "description": "Automate your workflows with custom scripts and automation rules."
+      },
+      "access": {
+        "title": "Access",
+        "description": "Choose what each role may do in this workspace. You can narrow the instance limit, never widen it.",
+        "disabled_notice": "The role access matrix is not enabled for this workspace.",
+        "loading": "Loading access settings…",
+        "load_failed": "Could not load access settings.",
+        "capability_column": "Capability",
+        "roles": {
+          "admin": "Admin",
+          "manager": "Manager",
+          "member": "Member",
+          "guest": "Guest"
+        },
+        "capabilities": {
+          "work_item_delete": "Delete work items",
+          "work_item_cancel_estimate": "Change or clear estimates",
+          "work_item_rename": "Rename work items",
+          "intake_decide": "Accept or decline Intake requests",
+          "intake_withdraw_own": "Withdraw own Intake requests",
+          "time_log_edit_others": "Edit others' time logs",
+          "project_create": "Create projects",
+          "workspace_invite": "Invite workspace members",
+          "workspace_theme_manage": "Manage workspace theme",
+          "page_delete": "Delete pages"
+        },
+        "ceiling_locked": "The instance has closed this for this role.",
+        "save": "Save",
+        "saving": "Saving…",
+        "discard": "Discard",
+        "save_failed": "Could not save access settings."
       }
     },
     "empty_state": {

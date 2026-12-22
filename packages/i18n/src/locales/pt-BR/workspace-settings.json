@@ -50,7 +50,7 @@
           "full_name": "Nome completo",
           "display_name": "Nome de exibição",
           "email_address": "Endereço de e-mail",
-          "account_type": "Tipo de conta",
+          "account_type": "Acesso",
           "authentication": "Autenticação",
           "joining_date": "Data de adesão"
         },
@@ -513,6 +513,37 @@
         "heading": "Scripts",
         "new_script": "Novo Script",
         "description": "Automatize seus fluxos de trabalho com scripts personalizados e regras de automação."
+      },
+      "access": {
+        "title": "Acesso",
+        "description": "Escolha o que cada função pode fazer neste workspace. Você pode restringir o limite da instância, mas nunca ampliá-lo.",
+        "disabled_notice": "A matriz de acesso por função não está ativada neste workspace.",
+        "loading": "Carregando configurações de acesso…",
+        "load_failed": "Não foi possível carregar as configurações de acesso.",
+        "capability_column": "Permissão",
+        "roles": {
+          "admin": "Administrador",
+          "manager": "Gerente",
+          "member": "Membro",
+          "guest": "Convidado"
+        },
+        "capabilities": {
+          "work_item_delete": "Excluir itens de trabalho",
+          "work_item_cancel_estimate": "Alterar ou remover estimativas",
+          "work_item_rename": "Renomear itens de trabalho",
+          "intake_decide": "Aceitar ou recusar solicitações de Intake",
+          "intake_withdraw_own": "Retirar as próprias solicitações de Intake",
+          "time_log_edit_others": "Editar registros de tempo de outras pessoas",
+          "project_create": "Criar projetos",
+          "workspace_invite": "Convidar membros do workspace",
+          "workspace_theme_manage": "Gerenciar o tema do workspace",
+          "page_delete": "Excluir páginas"
+        },
+        "ceiling_locked": "A instância desativou esta opção para esta função.",
+        "save": "Salvar",
+        "saving": "Salvando…",
+        "discard": "Descartar",
+        "save_failed": "Não foi possível salvar as configurações de acesso."
       }
     },
     "empty_state": {

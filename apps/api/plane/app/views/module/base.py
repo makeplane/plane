@@ -77,7 +77,9 @@ from plane.bgtasks.webhook_task import model_activity
 from .. import BaseAPIView, BaseViewSet
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.utils.host import base_host
+from plane.utils.access_policy import Capability
 from plane.utils.project_roles import require_delete_rights
+from plane.utils.state_rollup import propagate_for_changed_modules
 
 
 class ModuleViewSet(BaseViewSet):
@@ -751,7 +753,7 @@ class ModuleViewSet(BaseViewSet):
             return Response(module, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @allow_permission([ROLE.ADMIN, ROLE.MANAGER], creator=True, model=Module)
+    @allow_permission(capability=Capability.WORK_ITEM_DELETE, creator=True, model=Module)
     def destroy(self, request, slug, project_id, pk):
         module = Module.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
         require_delete_rights(request.user, module.project, module)
@@ -776,6 +778,9 @@ class ModuleViewSet(BaseViewSet):
             module.delete()
         # Delete the module issues
         ModuleIssue.objects.filter(module=pk, project_id=project_id).delete()
+        # safety net: the Module save receiver already recomputes the former parent on a soft
+        # delete; this call keeps the walk going if that path is ever bypassed
+        propagate_for_changed_modules([pk])
         # Delete the user favorite module
         UserFavorite.objects.filter(
             user=request.user,

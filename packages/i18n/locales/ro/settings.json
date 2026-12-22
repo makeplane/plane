@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "Volum de muncă",
+      "workload_not_started": "Neînceput",
+      "workload_working_on": "În lucru",
+      "count": "Număr",
       "overview": "Prezentare generală",
       "created": "Activități create",
       "assigned": "Activități atribuite",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Activitate recentă",
+        "created": "a creat",
         "empty": "Nu am găsit date. Te rugăm să verifici activitățile tale.",
         "button": "Descarcă activitatea de azi",
         "button_loading": "Se descarcă"

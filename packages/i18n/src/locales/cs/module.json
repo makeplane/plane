@@ -31,6 +31,11 @@
         "more_items": "Další pracovní položky najdete na stránce modulu.",
         "hidden_modules": "Skryté moduly"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Tento modul obsahuje otevřenou práci, proto jej nelze označit jako dokončený."
+      }
     }
   }
 }

@@ -45,6 +45,7 @@ from .user import UserLiteSerializer
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from plane.utils.project_roles import guard_work_item_changes
+from plane.utils.state_rollup import open_children_rejection_for_issue
 
 
 class IssueSerializer(BaseSerializer):
@@ -167,6 +168,9 @@ class IssueSerializer(BaseSerializer):
         # A blocked work item may not enter a started state until every blocker is completed
         if data.get("state"):
             validate_state_transition_allowed(self.instance, data["state"])
+            rejection = open_children_rejection_for_issue(self.instance, data["state"])
+            if rejection:
+                raise serializers.ValidationError(rejection)
         guard_work_item_changes(self.context.get("project_id"), self.instance, data)
 
         # Check parent issue is from workspace as it can be cross workspace

@@ -50,7 +50,7 @@
           "full_name": "전체 이름",
           "display_name": "표시 이름",
           "email_address": "이메일 주소",
-          "account_type": "계정 유형",
+          "account_type": "액세스 권한",
           "authentication": "인증",
           "joining_date": "가입 날짜"
         },
@@ -513,6 +513,37 @@
         "heading": "스크립트",
         "new_script": "새 스크립트",
         "description": "커스텀 스크립트와 자동화 규칙으로 워크플로우를 자동화하세요."
+      },
+      "access": {
+        "title": "접근",
+        "description": "이 워크스페이스에서 각 역할이 할 수 있는 작업을 설정하세요. 인스턴스 한도는 좁힐 수 있지만 넓힐 수는 없습니다.",
+        "disabled_notice": "이 워크스페이스에서는 역할별 접근 매트릭스가 활성화되어 있지 않습니다.",
+        "loading": "접근 설정을 불러오는 중…",
+        "load_failed": "접근 설정을 불러올 수 없습니다.",
+        "capability_column": "권한",
+        "roles": {
+          "admin": "관리자",
+          "manager": "매니저",
+          "member": "멤버",
+          "guest": "게스트"
+        },
+        "capabilities": {
+          "work_item_delete": "작업 항목 삭제",
+          "work_item_cancel_estimate": "추정치 변경 또는 삭제",
+          "work_item_rename": "작업 항목 이름 변경",
+          "intake_decide": "Intake 요청 수락 또는 거절",
+          "intake_withdraw_own": "본인의 Intake 요청 철회",
+          "time_log_edit_others": "다른 사람의 시간 기록 편집",
+          "project_create": "프로젝트 생성",
+          "workspace_invite": "워크스페이스 멤버 초대",
+          "workspace_theme_manage": "워크스페이스 테마 관리",
+          "page_delete": "페이지 삭제"
+        },
+        "ceiling_locked": "인스턴스에서 이 역할에 대해 이 권한을 막아 두었습니다.",
+        "save": "저장",
+        "saving": "저장 중…",
+        "discard": "취소",
+        "save_failed": "접근 설정을 저장할 수 없습니다."
       }
     },
     "empty_state": {

@@ -50,7 +50,7 @@
           "full_name": "Nom complet",
           "display_name": "Nom d’affichage",
           "email_address": "Adresse e-mail",
-          "account_type": "Type de compte",
+          "account_type": "Accès",
           "authentication": "Authentification",
           "joining_date": "Date d’adhésion"
         },
@@ -513,6 +513,37 @@
         "heading": "Scripts",
         "new_script": "Nouveau script",
         "description": "Automatisez vos flux de travail avec des scripts personnalisés et des règles d’automatisation."
+      },
+      "access": {
+        "title": "Accès",
+        "description": "Choisissez ce que chaque rôle peut faire dans cet espace de travail. Vous pouvez restreindre la limite de l'instance, jamais l'élargir.",
+        "disabled_notice": "La matrice d'accès par rôle n'est pas activée pour cet espace de travail.",
+        "loading": "Chargement des paramètres d'accès…",
+        "load_failed": "Impossible de charger les paramètres d'accès.",
+        "capability_column": "Capacité",
+        "roles": {
+          "admin": "Admin",
+          "manager": "Manager",
+          "member": "Membre",
+          "guest": "Invité"
+        },
+        "capabilities": {
+          "work_item_delete": "Supprimer des éléments de travail",
+          "work_item_cancel_estimate": "Modifier ou effacer les estimations",
+          "work_item_rename": "Renommer des éléments de travail",
+          "intake_decide": "Accepter ou refuser les demandes Intake",
+          "intake_withdraw_own": "Retirer ses propres demandes Intake",
+          "time_log_edit_others": "Modifier les temps saisis par d'autres",
+          "project_create": "Créer des projets",
+          "workspace_invite": "Inviter des membres de l'espace de travail",
+          "workspace_theme_manage": "Gérer le thème de l'espace de travail",
+          "page_delete": "Supprimer des pages"
+        },
+        "ceiling_locked": "L'instance a désactivé cette option pour ce rôle.",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "discard": "Annuler les modifications",
+        "save_failed": "Impossible d'enregistrer les paramètres d'accès."
       }
     },
     "empty_state": {

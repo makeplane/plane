@@ -50,7 +50,7 @@
           "full_name": "Tên đầy đủ",
           "display_name": "Tên hiển thị",
           "email_address": "Địa chỉ email",
-          "account_type": "Loại tài khoản",
+          "account_type": "Quyền truy cập",
           "authentication": "Xác thực",
           "joining_date": "Ngày tham gia"
         },
@@ -513,6 +513,37 @@
         "heading": "Script",
         "new_script": "Script mới",
         "description": "Tự động hóa quy trình làm việc của bạn với các script và quy tắc tự động hóa tùy chỉnh."
+      },
+      "access": {
+        "title": "Quyền truy cập",
+        "description": "Chọn những gì mỗi vai trò được phép làm trong không gian làm việc này. Bạn chỉ có thể thu hẹp giới hạn của hệ thống, không thể mở rộng.",
+        "disabled_notice": "Ma trận quyền truy cập theo vai trò chưa được bật cho không gian làm việc này.",
+        "loading": "Đang tải cài đặt quyền truy cập…",
+        "load_failed": "Không thể tải cài đặt quyền truy cập.",
+        "capability_column": "Quyền",
+        "roles": {
+          "admin": "Quản trị viên",
+          "manager": "Quản lý dự án",
+          "member": "Thành viên",
+          "guest": "Khách"
+        },
+        "capabilities": {
+          "work_item_delete": "Xóa công việc",
+          "work_item_cancel_estimate": "Thay đổi hoặc xóa ước tính",
+          "work_item_rename": "Đổi tên công việc",
+          "intake_decide": "Chấp nhận hoặc từ chối yêu cầu Intake",
+          "intake_withdraw_own": "Rút lại yêu cầu Intake của mình",
+          "time_log_edit_others": "Chỉnh sửa nhật ký thời gian của người khác",
+          "project_create": "Tạo dự án",
+          "workspace_invite": "Mời thành viên không gian làm việc",
+          "workspace_theme_manage": "Quản lý giao diện không gian làm việc",
+          "page_delete": "Xóa trang"
+        },
+        "ceiling_locked": "Hệ thống đã tắt quyền này cho vai trò này.",
+        "save": "Lưu",
+        "saving": "Đang lưu…",
+        "discard": "Hủy thay đổi",
+        "save_failed": "Không thể lưu cài đặt quyền truy cập."
       }
     },
     "empty_state": {

@@ -26,10 +26,12 @@ interface Props {
   property: keyof IProjectMemberDisplayProperties;
   displayFilters?: IMemberFilters;
   handleDisplayFilterUpdate: (data: Partial<IMemberFilters>) => void;
+  /** Overrides the title of this property, for tables that name the same column differently. */
+  titleKey?: string;
 }
 
 export const MemberHeaderColumn = observer(function MemberHeaderColumn(props: Props) {
-  const { displayFilters, handleDisplayFilterUpdate, property } = props;
+  const { displayFilters, handleDisplayFilterUpdate, property, titleKey } = props;
   // i18n
   const { t } = useTranslation();
 
@@ -58,7 +60,7 @@ export const MemberHeaderColumn = observer(function MemberHeaderColumn(props: Pr
           />
         }
       >
-        <span>{t(propertyDetails.i18n_title)}</span>
+        <span>{t(titleKey ?? propertyDetails.i18n_title)}</span>
         <div className="ml-3 flex items-center">
           {(activeSortingProperty === propertyDetails.ascendingOrderKey ||
             activeSortingProperty === propertyDetails.descendingOrderKey) && (

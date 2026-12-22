@@ -35,6 +35,7 @@ import { handleTriggerKeyDown } from "@/components/common/trigger-guard";
 import { ButtonAvatars } from "@/components/dropdowns/member/avatar";
 import { ModuleQuickActions } from "@/components/modules";
 import { ModuleStatusDropdown } from "@/components/modules/module-status-dropdown";
+import { getStateRollupErrorMessage } from "@/helpers/state-rollup.helper";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useModule } from "@/hooks/store/use-module";
@@ -143,7 +144,7 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
         setToast({
           type: "error",
           title: "Error!",
-          message: err?.detail ?? "Module could not be updated. Please try again.",
+          message: getStateRollupErrorMessage(err) ?? err?.detail ?? "Module could not be updated. Please try again.",
         });
       });
   };

@@ -60,6 +60,7 @@ from plane.utils.cycle_transfer_issues import transfer_cycle_issues
 from .. import BaseAPIView, BaseViewSet
 from plane.bgtasks.webhook_task import model_activity
 from plane.utils.timezone_converter import convert_to_utc, user_timezone_converter
+from plane.utils.access_policy import Capability
 from plane.utils.project_roles import require_delete_rights
 
 
@@ -476,7 +477,7 @@ class CycleViewSet(BaseViewSet):
         )
         return Response(data, status=status.HTTP_200_OK)
 
-    @allow_permission([ROLE.ADMIN, ROLE.MANAGER], creator=True, model=Cycle)
+    @allow_permission(capability=Capability.WORK_ITEM_DELETE, creator=True, model=Cycle)
     def destroy(self, request, slug, project_id, pk):
         cycle = Cycle.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
         require_delete_rights(request.user, cycle.project, cycle)

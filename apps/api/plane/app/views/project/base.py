@@ -47,6 +47,7 @@ from plane.utils.cache import invalidate_cache
 from plane.utils.host import base_host
 from plane.utils.project_estimates import set_primary_estimate
 from plane.utils.order_queryset import PROJECT_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.access_policy import Capability
 from plane.utils.project_roles import require_project_admin
 from rest_framework.permissions import SAFE_METHODS
 
@@ -267,7 +268,7 @@ class ProjectViewSet(BaseViewSet):
         serializer = ProjectListSerializer(project)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    @allow_permission(capability=Capability.PROJECT_CREATE, level="WORKSPACE")
     def create(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)
 

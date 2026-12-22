@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { MODULE_STATUS_COLORS, STATE_GROUPS } from "@plane/constants";
 import type { TModuleLevel, TModuleReportRow } from "./home-project-report.service";
 
 /** The module levels in the order the report shows them. */
@@ -43,15 +44,8 @@ export const TONE_CLASSES: Record<TProgressTone, { fill: string; soft: string; t
   success: { fill: "bg-success-primary", soft: "bg-success-subtle", text: "text-success-primary" },
 };
 
-/** Chart colours of the module statuses, in the order the server sends them. */
-export const STATUS_CHART_COLORS: Record<string, string> = {
-  backlog: "#9ca3af",
-  planned: "#6366f1",
-  "in-progress": "#f59e0b",
-  paused: "#f97316",
-  completed: "#22c55e",
-  cancelled: "#ef4444",
-};
+/** Chart colours of the module statuses: the ones the module pages use. */
+export const STATUS_CHART_COLORS: Record<string, string> = MODULE_STATUS_COLORS;
 
 /** Chart colours of the module levels. */
 export const LEVEL_CHART_COLORS: Record<TModuleLevel, string> = {
@@ -60,14 +54,10 @@ export const LEVEL_CHART_COLORS: Record<TModuleLevel, string> = {
   feature: "#14b8a6",
 };
 
-/** Chart colours of the work item state groups. */
-export const STATE_GROUP_CHART_COLORS: Record<string, string> = {
-  backlog: "#9ca3af",
-  unstarted: "#6366f1",
-  started: "#f59e0b",
-  completed: "#22c55e",
-  cancelled: "#ef4444",
-};
+/** Chart colours of the work item state groups: the ones the state group charts use elsewhere. */
+export const STATE_GROUP_CHART_COLORS: Record<string, string> = Object.fromEntries(
+  Object.values(STATE_GROUPS).map((group) => [group.key, group.color])
+);
 
 /** Chart colours of the work item priorities. */
 export const PRIORITY_CHART_COLORS: Record<string, string> = {

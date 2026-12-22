@@ -31,6 +31,11 @@
         "more_items": "Mai multe elemente de lucru se află pe pagina modulului.",
         "hidden_modules": "Module ascunse"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Acest modul are lucru deschis, așa că nu poate fi marcat ca finalizat."
+      }
     }
   }
 }

@@ -26,10 +26,13 @@ import { useMemberColumns } from "@/components/workspace/settings/useMemberColum
 
 type Props = {
   memberDetails: (IWorkspaceMember | null)[];
+  showTimeAllocation?: boolean;
+  showJobRole?: boolean;
+  showAuthentication?: boolean;
 };
 
 export const WorkspaceMembersListItem = observer(function WorkspaceMembersListItem(props: Props) {
-  const { memberDetails } = props;
+  const { memberDetails, showTimeAllocation = false, showJobRole = false, showAuthentication = true } = props;
   const {
     columns,
     workspaceSlug,
@@ -39,7 +42,7 @@ export const WorkspaceMembersListItem = observer(function WorkspaceMembersListIt
     mutateHourlyRates,
     rateModalMember,
     setRateModalMember,
-  } = useMemberColumns();
+  } = useMemberColumns({ showTimeAllocation, showJobRole, showAuthentication });
   // router
   const router = useAppRouter();
   // store hooks

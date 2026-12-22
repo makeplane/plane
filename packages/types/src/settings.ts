@@ -10,7 +10,14 @@ import type { EUserWorkspaceRoles } from "./workspace";
 
 export type TProfileSettingsTabs = "general" | "preferences" | "notifications" | "security" | "api-tokens";
 
-export type TWorkspaceSettingsTabs = "general" | "members" | "billing-and-plans" | "export" | "webhooks";
+export type TWorkspaceSettingsTabs =
+  | "general"
+  | "members"
+  | "access"
+  | "billing-and-plans"
+  | "export"
+  | "webhooks"
+  | "workflow";
 export type TWorkspaceSettingsItem = {
   key: TWorkspaceSettingsTabs;
   i18n_label: string;
@@ -35,4 +42,14 @@ export type TProjectSettingsItem = {
   href: string;
   access: EUserProjectRoles[];
   highlight: (pathname: string, baseUrl: string) => boolean;
+};
+
+export type TWorkflowSettingKey = "state_rollup" | "auto_close" | "blocked_gate";
+
+/** One workflow automation as the instance admin sees it: the instance default and where it comes from. */
+export type TWorkflowSettingDefault = {
+  key: TWorkflowSettingKey;
+  configurable: boolean;
+  value: unknown;
+  source: "instance" | "default";
 };

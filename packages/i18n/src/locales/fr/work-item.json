@@ -131,6 +131,11 @@
           "title": "Non autorisé",
           "message": "Seul un gestionnaire du projet ou un administrateur peut supprimer, annuler ou estimer."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Ce work item contient des sous-work items ouverts, il ne peut donc pas être marqué comme terminé."
+        }
       }
     },
     "comments": {

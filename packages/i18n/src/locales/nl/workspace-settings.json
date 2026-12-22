@@ -50,7 +50,7 @@
           "full_name": "Volledige naam",
           "display_name": "Weergavenaam",
           "email_address": "E-mailadres",
-          "account_type": "Accounttype",
+          "account_type": "Toegang",
           "authentication": "Authenticatie",
           "joining_date": "Datum van deelname"
         },
@@ -513,6 +513,37 @@
         "heading": "Scripts",
         "new_script": "Nieuw script",
         "description": "Automatiseer je workflows met aangepaste scripts en automatiseringsregels."
+      },
+      "access": {
+        "title": "Toegang",
+        "description": "Kies wat elke rol in deze werkruimte mag doen. Je kunt de limiet van de instantie beperken, maar niet verruimen.",
+        "disabled_notice": "De toegangsmatrix per rol is niet ingeschakeld voor deze werkruimte.",
+        "loading": "Toegangsinstellingen laden…",
+        "load_failed": "Toegangsinstellingen konden niet worden geladen.",
+        "capability_column": "Bevoegdheid",
+        "roles": {
+          "admin": "Beheerder",
+          "manager": "Manager",
+          "member": "Lid",
+          "guest": "Gast"
+        },
+        "capabilities": {
+          "work_item_delete": "Werkitems verwijderen",
+          "work_item_cancel_estimate": "Schattingen wijzigen of wissen",
+          "work_item_rename": "Werkitems hernoemen",
+          "intake_decide": "Intake-verzoeken accepteren of weigeren",
+          "intake_withdraw_own": "Eigen Intake-verzoeken intrekken",
+          "time_log_edit_others": "Tijdregistraties van anderen bewerken",
+          "project_create": "Projecten maken",
+          "workspace_invite": "Werkruimteleden uitnodigen",
+          "workspace_theme_manage": "Werkruimtethema beheren",
+          "page_delete": "Pagina's verwijderen"
+        },
+        "ceiling_locked": "De instantie heeft deze optie voor deze rol uitgeschakeld.",
+        "save": "Opslaan",
+        "saving": "Opslaan…",
+        "discard": "Annuleren",
+        "save_failed": "Toegangsinstellingen konden niet worden opgeslagen."
       }
     },
     "empty_state": {

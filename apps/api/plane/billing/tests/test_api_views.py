@@ -43,6 +43,8 @@ ADMIN_URLS = [
     # The feature-flag catalogue predates this list, so this entry is the canary
     # finally covering it rather than a new route being added.
     ("get", "/api/billing/admin/feature-flags/"),
+    ("get", "/api/billing/admin/workflow-settings/"),
+    ("patch", "/api/billing/admin/workflow-settings/"),
     ("get", "/api/billing/admin/workspaces/"),
     ("get", "/api/billing/admin/workspaces/canary-team/wallet/"),
     ("get", "/api/billing/admin/workspaces/canary-team/wallet/ledger/"),
@@ -511,4 +513,3 @@ def test_admin_billing_analytics_endpoint(client, instance_admin, db):
     statuses = {s["status"]: s["count"] for s in data["status_distribution"]}
     assert statuses.get(TransactionStatus.PAID) == 1
     assert statuses.get(TransactionStatus.FAILED) == 1
-

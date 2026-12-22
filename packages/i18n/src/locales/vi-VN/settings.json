@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "Khối lượng công việc",
+      "workload_not_started": "Chưa bắt đầu",
+      "workload_working_on": "Đang thực hiện",
+      "count": "Số lượng",
       "overview": "Tổng quan",
       "created": "Mục công việc đã tạo",
       "assigned": "Mục công việc đã giao",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Hoạt động gần đây",
+        "created": "đã tạo",
         "empty": "Chúng tôi không tìm thấy dữ liệu. Vui lòng kiểm tra đầu vào của bạn",
         "button": "Tải xuống hoạt động hôm nay",
         "button_loading": "Đang tải xuống"

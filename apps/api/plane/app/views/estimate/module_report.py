@@ -16,6 +16,7 @@ from plane.billing.services.entitlements import (
     estimate_rollup_enabled,
     estimate_spend_rejection,
     project_report_rejection,
+    project_report_work_items_rejection,
 )
 from plane.db.models import Estimate, Issue, IssueSpendValue, Module, ModuleIssue, Project
 from plane.db.models.estimate import EstimateType
@@ -24,6 +25,12 @@ from plane.utils.logged_time import logged_time_amounts_by_issue
 from plane.utils.member_rates import auto_cost_spend, can_see_auto_cost
 from plane.utils.module_report import build_module_report, build_work_item_report
 from plane.utils.project_dashboard import visible_work_items
+
+
+# The work items count is offered beside the estimates: each work item is one unit of it, so every project
+# has at least one attribute to report on, even one with no estimates.
+WORK_ITEMS_ATTRIBUTE_ID = "work_items"
+WORK_ITEMS_ATTRIBUTE_TYPE = "work_items"
 
 
 def _typed_spend(estimate, issue_ids):
@@ -71,8 +78,9 @@ def _attribute_values(user, project, estimate, issue_ids, parent_ids):
 class ProjectModuleReportEndpoint(BaseAPIView):
     """Module progress of a project for one attribute, read by the Home project report.
 
-    ``estimate_id`` picks the attribute. Without it the primary attribute is used. A guest without the
-    "view all" setting only counts the work items they created.
+    ``estimate_id`` picks the attribute. Without it the work items count is used when the plan offers it, and
+    the primary attribute otherwise. ``estimate_id=work_items`` picks the work items count. A guest without
+    the "view all" setting only counts the work items they created.
     """
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
@@ -84,15 +92,26 @@ class ProjectModuleReportEndpoint(BaseAPIView):
         if rejection is not None:
             return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
+        # the work items count is a flag of its own: a plan that does not grant it neither offers nor serves it
+        work_items_rejection = project_report_work_items_rejection(project.workspace)
+        work_items_offered = work_items_rejection is None
+
         estimates = list(Estimate.objects.filter(project_id=project_id, last_used=True).order_by("created_at"))
         requested = request.query_params.get("estimate_id")
-        if requested:
+        counted = requested == WORK_ITEMS_ATTRIBUTE_ID
+        if counted and not work_items_offered:
+            return Response(work_items_rejection, status=status.HTTP_403_FORBIDDEN)
+        selected = None
+        if requested and not counted:
             selected = next((estimate for estimate in estimates if str(estimate.id) == requested), None)
             if selected is None:
                 return Response({"error": "Attribute not found"}, status=status.HTTP_400_BAD_REQUEST)
-        else:
+        elif not requested and not work_items_offered:
             selected = next((estimate for estimate in estimates if estimate.id == project.estimate_id), None)
             selected = selected or (estimates[0] if estimates else None)
+        # the work items count is the default when the plan offers it, and the only attribute of a project
+        # with no estimate; without the plan's grant the primary estimate stays the default
+        counted = counted or (work_items_offered and (not requested or selected is None))
 
         modules = list(
             Module.objects.filter(project_id=project_id, archived_at__isnull=True).values(
@@ -121,13 +140,16 @@ class ProjectModuleReportEndpoint(BaseAPIView):
         )
         module_issue_ids = {issue_id for _, issue_id in pairs}
 
-        values = _attribute_values(
-            request.user,
-            project,
-            selected,
-            list(module_issue_ids),
-            parent_ids,
-        )
+        if counted:
+            values = {str(pk): Decimal(1) for pk in module_issue_ids}
+        else:
+            values = _attribute_values(
+                request.user,
+                project,
+                selected,
+                list(module_issue_ids),
+                parent_ids,
+            )
 
         report = build_module_report(
             modules=[
@@ -146,7 +168,9 @@ class ProjectModuleReportEndpoint(BaseAPIView):
         )
         return Response(
             {
-                "selected_attribute_id": str(selected.id) if selected else None,
+                "selected_attribute_id": (
+                    WORK_ITEMS_ATTRIBUTE_ID if counted else (str(selected.id) if selected is not None else None)
+                ),
                 "attributes": [
                     {
                         "id": str(estimate.id),
@@ -156,7 +180,19 @@ class ProjectModuleReportEndpoint(BaseAPIView):
                         "currency": estimate.currency,
                     }
                     for estimate in estimates
-                ],
+                ]
+                + (
+                    [
+                        {
+                            "id": WORK_ITEMS_ATTRIBUTE_ID,
+                            "name": "Work items",
+                            "type": WORK_ITEMS_ATTRIBUTE_TYPE,
+                            "is_primary": False,
+                        }
+                    ]
+                    if work_items_offered
+                    else []
+                ),
                 "value_available": values is not None,
                 **report,
                 **build_work_item_report((row["state__group"], row["priority"]) for row in visible),

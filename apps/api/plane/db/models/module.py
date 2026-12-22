@@ -6,8 +6,11 @@
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
 # Module imports
+from plane.db.mixins import ChangeTrackerMixin
 from .project import ProjectBaseModel
 
 
@@ -70,7 +73,9 @@ class ModuleLevel(models.TextChoices):
     FEATURE = "feature", "Feature"
 
 
-class Module(ProjectBaseModel):
+class Module(ChangeTrackerMixin, ProjectBaseModel):
+    TRACKED_FIELDS = ["status", "parent_id", "archived_at", "deleted_at"]
+
     name = models.CharField(max_length=255, verbose_name="Module Name")
     description = models.TextField(verbose_name="Module Description", blank=True)
     description_text = models.JSONField(verbose_name="Module Description RT", blank=True, null=True)
@@ -135,6 +140,24 @@ class Module(ProjectBaseModel):
 
     def __str__(self):
         return f"{self.name} {self.start_date} {self.target_date}"
+
+
+@receiver(post_save, sender=Module)
+def propagate_status_on_module_save(sender, instance, created, **kwargs):
+    """A saved module moves its parent module (and the parent it left)."""
+    from plane.billing.services.entitlements import state_rollup_enabled
+    from plane.utils.state_rollup import recompute_module_and_ancestors
+
+    if not (created or any(instance.has_changed(field) for field in instance.TRACKED_FIELDS)):
+        return
+    if not state_rollup_enabled(instance.workspace):
+        return
+
+    if instance.parent_id:
+        recompute_module_and_ancestors(instance.parent_id)
+    old_parent_id = instance.old_values.get("parent_id")
+    if instance.has_changed("parent_id") and old_parent_id:
+        recompute_module_and_ancestors(old_parent_id)
 
 
 class ModuleMember(ProjectBaseModel):

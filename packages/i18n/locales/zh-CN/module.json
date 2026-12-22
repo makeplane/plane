@@ -31,6 +31,11 @@
         "more_items": "更多工作项请在模块页面查看。",
         "hidden_modules": "隐藏的模块"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "此模块还有未完成的工作，因此无法标记为已完成。"
+      }
     }
   }
 }

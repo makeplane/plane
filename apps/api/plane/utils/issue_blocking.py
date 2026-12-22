@@ -65,6 +65,19 @@ def get_unresolved_blockers(issue_ids):
     return blockers
 
 
+def blocked_from_group(issue_ids, group, workspace) -> set:
+    """Ids of the work items that may not enter ``group`` because a blocker is still open.
+
+    The same rule ``validate_state_transition_allowed`` applies to a manual move. The automatic moves
+    (the state rollup and the auto close) write the state without that check, so they ask here instead.
+    """
+    if group not in GATED_STATE_GROUPS or workspace is None:
+        return set()
+    if task_blocking_rejection(workspace) is not None:
+        return set()
+    return set(get_unresolved_blockers(issue_ids).keys())
+
+
 def validate_state_transition_allowed(issue, target_state):
     """Refuse to start or complete a work item that is still waiting on another."""
     # A work item that is not persisted yet cannot be blocked by anything.

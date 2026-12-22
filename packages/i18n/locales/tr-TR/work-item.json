@@ -131,6 +131,11 @@
           "title": "İzin verilmiyor",
           "message": "Yalnızca proje yöneticisi veya yönetici silebilir, iptal edebilir veya tahmin verebilir."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Bu iş öğesinin açık alt öğeleri var, bu nedenle tamamlandı olarak işaretlenemez."
+        }
       }
     },
     "comments": {

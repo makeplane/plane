@@ -6,6 +6,7 @@
 
 import { API_BASE_URL } from "@plane/constants";
 import type { IWorkspace, ILastActiveWorkspaceDetails, IWorkspaceSearchResults } from "@plane/types";
+import type { TAccessPolicyRowPayload, TEffectiveAccessResponse, TWorkspaceAccessPolicyResponse } from "@plane/types";
 import { APIService } from "../api.service";
 
 /**
@@ -140,6 +141,49 @@ export class WorkspaceService extends APIService {
       params,
     })
       .then((res) => res?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /**
+   * Retrieves the workspace's restriction of the role access matrix
+   * @param {string} workspaceSlug - The slug of the workspace
+   * @returns {Promise<TWorkspaceAccessPolicyResponse>} Whether the plan includes the matrix, and every cell
+   */
+  async getAccessPolicy(workspaceSlug: string): Promise<TWorkspaceAccessPolicyResponse> {
+    return this.get(`/api/workspaces/${workspaceSlug}/access-policy/`)
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /**
+   * Stores changed cells of the workspace restriction. Only the rows that moved are sent.
+   * @param {string} workspaceSlug - The slug of the workspace
+   * @param {TAccessPolicyRowPayload[]} rows - The changed cells
+   * @returns {Promise<TWorkspaceAccessPolicyResponse>} The workspace's cells after the save
+   */
+  async updateAccessPolicy(
+    workspaceSlug: string,
+    rows: TAccessPolicyRowPayload[]
+  ): Promise<TWorkspaceAccessPolicyResponse> {
+    return this.put(`/api/workspaces/${workspaceSlug}/access-policy/`, { rows })
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /**
+   * Retrieves the caller's workspace-level capabilities after the ceiling and the restriction
+   * @param {string} workspaceSlug - The slug of the workspace
+   * @returns {Promise<TEffectiveAccessResponse>} The capability map for the caller's workspace role
+   */
+  async getEffectiveAccess(workspaceSlug: string): Promise<TEffectiveAccessResponse> {
+    return this.get(`/api/workspaces/${workspaceSlug}/access/effective/`)
+      .then((response) => response.data)
       .catch((error) => {
         throw error?.response?.data;
       });

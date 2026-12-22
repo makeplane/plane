@@ -50,7 +50,7 @@
           "full_name": "Tam ad",
           "display_name": "Görünen ad",
           "email_address": "E-posta adresi",
-          "account_type": "Hesap türü",
+          "account_type": "Erişim",
           "authentication": "Kimlik Doğrulama",
           "joining_date": "Katılma tarihi"
         },
@@ -513,6 +513,37 @@
         "heading": "Komut Dosyaları",
         "new_script": "Yeni Komut Dosyası",
         "description": "İş akışlarınızı özel komut dosyaları ve otomasyon kurallarıyla otomatikleştirin."
+      },
+      "access": {
+        "title": "Erişim",
+        "description": "Bu çalışma alanında her rolün neler yapabileceğini seçin. Örnek sınırını daraltabilirsiniz ancak genişletemezsiniz.",
+        "disabled_notice": "Rol bazlı erişim matrisi bu çalışma alanında etkin değil.",
+        "loading": "Erişim ayarları yükleniyor…",
+        "load_failed": "Erişim ayarları yüklenemedi.",
+        "capability_column": "Yetki",
+        "roles": {
+          "admin": "Yönetici",
+          "manager": "Proje yöneticisi",
+          "member": "Üye",
+          "guest": "Misafir"
+        },
+        "capabilities": {
+          "work_item_delete": "İş öğelerini silme",
+          "work_item_cancel_estimate": "Tahminleri değiştirme veya temizleme",
+          "work_item_rename": "İş öğelerinin adlarını değiştirme",
+          "intake_decide": "Intake isteklerini kabul etme veya reddetme",
+          "intake_withdraw_own": "Kendi Intake isteklerini geri çekme",
+          "time_log_edit_others": "Başkalarının zaman kayıtlarını düzenleme",
+          "project_create": "Proje oluşturma",
+          "workspace_invite": "Çalışma alanı üyelerini davet etme",
+          "workspace_theme_manage": "Çalışma alanı temasını yönetme",
+          "page_delete": "Sayfaları silme"
+        },
+        "ceiling_locked": "Örnek bu rol için bu yetkiyi kapatmış.",
+        "save": "Kaydet",
+        "saving": "Kaydediliyor…",
+        "discard": "Vazgeç",
+        "save_failed": "Erişim ayarları kaydedilemedi."
       }
     },
     "empty_state": {

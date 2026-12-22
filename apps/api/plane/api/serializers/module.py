@@ -18,6 +18,7 @@ from plane.db.models import (
     Project,
 )
 from plane.utils.project_roles import guard_module_changes
+from plane.utils.state_rollup import open_work_rejection_for_module
 
 
 class ModuleCreateSerializer(BaseSerializer):
@@ -79,6 +80,9 @@ class ModuleCreateSerializer(BaseSerializer):
 
         clean_module_hierarchy(project, data, module=self.instance)
         guard_module_changes(project.pk, self.instance, data)
+        rejection = open_work_rejection_for_module(self.instance, data.get("status"))
+        if rejection:
+            raise serializers.ValidationError(rejection)
 
         if data.get("members", []):
             data["members"] = ProjectMember.objects.filter(

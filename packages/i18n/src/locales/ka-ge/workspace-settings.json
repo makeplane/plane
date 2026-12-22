@@ -50,7 +50,7 @@
           "full_name": "სრული სახელი",
           "display_name": "საჩვენებელი სახელი",
           "email_address": "ელფოსტის მისამართი",
-          "account_type": "ანგარიშის ტიპი",
+          "account_type": "წვდომა",
           "authentication": "ავთენტიფიკაცია",
           "joining_date": "შეერთების თარიღი"
         },
@@ -513,6 +513,37 @@
         "heading": "Scripts",
         "new_script": "New Script",
         "description": "Automate your workflows with custom scripts and automation rules."
+      },
+      "access": {
+        "title": "წვდომა",
+        "description": "აირჩიეთ, რისი გაკეთება შეუძლია თითოეულ როლს ამ სამუშაო სივრცეში. ინსტანციის ლიმიტი შეგიძლიათ შეზღუდოთ, მაგრამ გაზრდა არ შეგიძლიათ.",
+        "disabled_notice": "ამ სამუშაო სივრცისთვის როლების წვდომის მატრიცა ჩართული არ არის.",
+        "loading": "წვდომის პარამეტრები იტვირთება…",
+        "load_failed": "წვდომის პარამეტრების ჩატვირთვა ვერ მოხერხდა.",
+        "capability_column": "შესაძლებლობა",
+        "roles": {
+          "admin": "ადმინისტრატორი",
+          "manager": "მენეჯერი",
+          "member": "წევრი",
+          "guest": "სტუმარი"
+        },
+        "capabilities": {
+          "work_item_delete": "სამუშაო ელემენტების წაშლა",
+          "work_item_cancel_estimate": "შეფასებების შეცვლა ან გასუფთავება",
+          "work_item_rename": "სამუშაო ელემენტების სახელის შეცვლა",
+          "intake_decide": "Intake მოთხოვნების მიღება ან უარყოფა",
+          "intake_withdraw_own": "საკუთარი Intake მოთხოვნების გამოხმობა",
+          "time_log_edit_others": "სხვისი დროის ჩანაწერების რედაქტირება",
+          "project_create": "პროექტების შექმნა",
+          "workspace_invite": "სამუშაო სივრცის წევრების მოწვევა",
+          "workspace_theme_manage": "სამუშაო სივრცის თემის მართვა",
+          "page_delete": "გვერდების წაშლა"
+        },
+        "ceiling_locked": "ინსტანციამ ეს შესაძლებლობა ამ როლისთვის გათიშა.",
+        "save": "შენახვა",
+        "saving": "ინახება…",
+        "discard": "გაუქმება",
+        "save_failed": "წვდომის პარამეტრების შენახვა ვერ მოხერხდა."
       }
     },
     "empty_state": {

@@ -43,6 +43,10 @@ export type TAxisChartProps<K extends string, T extends string> = TBaseChartProp
     label?: string;
     strokeColor?: string;
     dy?: number;
+    /** Width of the axis of the names on a horizontal bar chart. */
+    width?: number;
+    /** How many names to skip between two shown on the horizontal axis: 0 shows every name. Unset lets the chart skip names that would overlap. */
+    interval?: number;
   };
   yAxis: {
     allowDecimals?: boolean;
@@ -84,6 +88,13 @@ export type TBarItem<T extends string> = {
 export type TBarChartProps<K extends string, T extends string> = TAxisChartProps<K, T> & {
   bars: TBarItem<T>[];
   barSize?: number;
+  /**
+   * "vertical" (the default) stands the bars up with the names along the bottom. "horizontal" lays them
+   * down with the names down the side: `xAxis` is still the axis of the names and `yAxis` the axis of the values.
+   */
+  orientation?: "vertical" | "horizontal";
+  /** Horizontal bars only: grow the bars from the right and put the names on the right, for right-to-left pages. */
+  reversed?: boolean;
 };
 
 // ============================================================

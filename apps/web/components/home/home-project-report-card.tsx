@@ -26,7 +26,7 @@ import {
 import type { TProgressTone } from "./home-project-report.helpers";
 import { LevelChart, PriorityChart, StatWidget, StatusDonut, ToneBar } from "./home-project-report-charts";
 import type { TModuleReportRow, TProgressFigures, TProjectAttribute } from "./home-project-report.service";
-import { HomeProjectReportService } from "./home-project-report.service";
+import { HomeProjectReportService, WORK_ITEMS_ATTRIBUTE_TYPE } from "./home-project-report.service";
 
 const reportService = new HomeProjectReportService();
 
@@ -71,15 +71,21 @@ const FiguresLine = ({ figures, valueAvailable, attribute }: TFiguresLineProps) 
   );
 };
 
+/** A project to choose from in the header of the report. */
+export type TReportProject = { id: string; name: string };
+
 type TProjectReportCardProps = {
   workspaceSlug: string;
   projectId: string;
+  /** The projects the header's select offers. With fewer than two the header just names the project. */
+  projects?: TReportProject[];
+  onProjectChange?: (projectId: string) => void;
   /** "embedded" is for a page that already names the project and shows its summary figures. */
   variant?: "card" | "embedded";
 };
 
 export const HomeProjectReportCard = observer(function HomeProjectReportCard(props: TProjectReportCardProps) {
-  const { workspaceSlug, projectId, variant = "card" } = props;
+  const { workspaceSlug, projectId, projects = [], onProjectChange, variant = "card" } = props;
   const isEmbedded = variant === "embedded";
   // hooks
   const { t } = useTranslation();
@@ -104,6 +110,9 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
   const selectedAttribute = attributes.find((attribute) => attribute.id === report?.selected_attribute_id) ?? null;
   const valueAvailable = report?.value_available ?? false;
   const groups = groupModulesByLevel(report?.modules ?? []);
+  // the work items count is named in the user's language; an estimate keeps its own name
+  const attributeLabel = (attribute: TProjectAttribute | null): string =>
+    attribute?.type === WORK_ITEMS_ATTRIBUTE_TYPE ? t("common.work_items") : (attribute?.name ?? "");
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-subtle bg-layer-1 p-4">
@@ -115,8 +124,24 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
             </span>
           ) : (
             <>
+              <h2 className="shrink-0 text-body-md-semibold text-primary">{t("home.project_report.title")}</h2>
               <Logo logo={project.logo_props} size={16} />
-              <span className="truncate text-body-sm-semibold text-primary">{project.name}</span>
+              {projects.length > 1 && onProjectChange ? (
+                <Select<TReportProject>
+                  getValues={() => projects}
+                  value={projects.find((option) => option.id === projectId) ?? null}
+                  onChange={(value) => value && onProjectChange(String(value))}
+                  getOptionValue={(option) => option.id}
+                  getOptionLabel={(option) => option.name}
+                  pinSelected={false}
+                >
+                  <Select.Trigger variant="select-md" className="w-auto min-w-0">
+                    <span className="truncate text-body-sm-semibold">{project.name}</span>
+                  </Select.Trigger>
+                </Select>
+              ) : (
+                <span className="truncate text-body-sm-semibold text-primary">{project.name}</span>
+              )}
             </>
           )}
         </div>
@@ -128,12 +153,12 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
               value={selectedAttribute}
               onChange={(value) => setSelectedEstimateId(value ? String(value) : undefined)}
               getOptionValue={(option) => option.id}
-              getOptionLabel={(option) => option.name}
+              getOptionLabel={(option) => attributeLabel(option)}
               showSearch={false}
               pinSelected={false}
             >
               <Select.Trigger variant="select-md" className="w-auto">
-                <span>{selectedAttribute?.name ?? ""}</span>
+                <span>{attributeLabel(selectedAttribute)}</span>
               </Select.Trigger>
             </Select>
           </div>
@@ -170,7 +195,7 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
                   value={Object.values(
                     formatDone(report.project.done_value ?? 0, report.project.value, selectedAttribute)
                   ).join("/")}
-                  hint={selectedAttribute?.name}
+                  hint={attributeLabel(selectedAttribute)}
                   tone={
                     report.project.value && report.project.value > 0 ? progressTone(report.project.progress) : "info"
                   }
@@ -179,7 +204,7 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
                 <StatWidget
                   label={t("home.project_report.widgets.value")}
                   value={t("home.project_report.widgets.no_value")}
-                  hint={selectedAttribute?.name}
+                  hint={attributeLabel(selectedAttribute)}
                   tone="warning"
                 />
               )}

@@ -21,11 +21,34 @@ import { AXIS_LABEL_CLASSNAME } from "@plane/constants";
 import type { TBarChartProps } from "@plane/types";
 // local components
 import { getLegendProps } from "../components/legend";
-import { CustomXAxisTick, CustomYAxisTick } from "../components/tick";
+import { CustomCategoryAxisTick, CustomXAxisTick, CustomYAxisTick } from "../components/tick";
 import { CustomTooltip } from "../components/tooltip";
 import { barShapeVariants, DEFAULT_BAR_FILL_COLOR } from "./bar";
 
-export const BarChart = React.memo(function BarChart<K extends string, T extends string>(props: TBarChartProps<K, T>) {
+/** A bar of a horizontal chart: rounded at both ends, in the colour of its bar item. */
+const HorizontalBar = ({ x, y, width, height, payload, bar, opacity }: any) => {
+  if (!width || !height) return null;
+  // a reversed axis gives the width a negative sign: turn the bar around so it has a size
+  const left = width < 0 ? x + width : x;
+  const length = Math.abs(width);
+  const fill = typeof bar.fill === "function" ? bar.fill(payload) : bar.fill;
+  return (
+    <rect
+      x={left}
+      y={y}
+      width={length}
+      height={height}
+      rx={Math.min(4, height / 2)}
+      fill={fill}
+      opacity={opacity}
+      style={{ transition: "opacity 200ms" }}
+    />
+  );
+};
+
+export const BarChart = React.memo(function BarChart<K extends string, T extends string>(
+  chartProps: TBarChartProps<K, T>
+) {
   const {
     data,
     bars,
@@ -42,7 +65,10 @@ export const BarChart = React.memo(function BarChart<K extends string, T extends
     customTicks,
     showTooltip = true,
     customTooltipContent,
-  } = props;
+    orientation = "vertical",
+    reversed = false,
+  } = chartProps;
+  const isHorizontal = orientation === "horizontal";
   // states
   const [activeBar, setActiveBar] = useState<string | null>(null);
   const [activeLegend, setActiveLegend] = useState<string | null>(null);
@@ -106,6 +132,7 @@ export const BarChart = React.memo(function BarChart<K extends string, T extends
           stackId={bar.stackId}
           opacity={!!activeLegend && activeLegend !== bar.key ? 0.1 : 1}
           shape={(shapeProps: any) => {
+            if (isHorizontal) return <HorizontalBar {...shapeProps} bar={bar} />;
             const shapeVariant = barShapeVariants[bar.shapeVariant ?? "bar"];
             const node = shapeVariant(shapeProps, bar, stackKeys);
             return React.isValidElement(node) ? node : <>{node}</>;
@@ -116,7 +143,7 @@ export const BarChart = React.memo(function BarChart<K extends string, T extends
           fill={getBarColor(data, bar.key)}
         />
       )),
-    [activeLegend, stackKeys, bars, getBarColor, data]
+    [activeLegend, stackKeys, bars, getBarColor, data, isHorizontal]
   );
 
   return (
@@ -131,43 +158,83 @@ export const BarChart = React.memo(function BarChart<K extends string, T extends
             left: margin?.left === undefined ? 20 : margin.left,
           }}
           barSize={barSize}
+          layout={isHorizontal ? "vertical" : "horizontal"}
           className="recharts-wrapper"
         >
-          <CartesianGrid stroke="var(--border-color-subtle)" vertical={false} />
-          <XAxis
-            dataKey={xAxis.key}
-            tick={(props) => {
-              const TickComponent = customTicks?.x || CustomXAxisTick;
-              return <TickComponent {...props} />;
-            }}
-            tickLine={false}
-            axisLine={false}
-            label={{
-              value: xAxis.label,
-              dy: xAxis.dy ?? 28,
-              className: AXIS_LABEL_CLASSNAME,
-            }}
-            tickCount={tickCount.x}
-          />
-          <YAxis
-            domain={yAxis.domain}
-            tickLine={false}
-            axisLine={false}
-            label={{
-              value: yAxis.label,
-              angle: -90,
-              position: "bottom",
-              offset: yAxis.offset ?? -24,
-              dx: yAxis.dx ?? -16,
-              className: AXIS_LABEL_CLASSNAME,
-            }}
-            tick={(props) => {
-              const TickComponent = customTicks?.y || CustomYAxisTick;
-              return <TickComponent {...props} />;
-            }}
-            tickCount={tickCount.y}
-            allowDecimals={!!yAxis.allowDecimals}
-          />
+          {isHorizontal ? (
+            <CartesianGrid stroke="var(--border-color-subtle)" horizontal={false} />
+          ) : (
+            <CartesianGrid stroke="var(--border-color-subtle)" vertical={false} />
+          )}
+          {isHorizontal ? (
+            <>
+              {/* values run along the bottom, the names down the side */}
+              <XAxis
+                type="number"
+                domain={yAxis.domain}
+                reversed={reversed}
+                tick={(props) => {
+                  const TickComponent = customTicks?.x || CustomXAxisTick;
+                  return <TickComponent {...props} />;
+                }}
+                tickLine={false}
+                axisLine={false}
+                tickCount={tickCount.x ?? 5}
+                allowDecimals={!!yAxis.allowDecimals}
+              />
+              <YAxis
+                type="category"
+                dataKey={xAxis.key as string}
+                orientation={reversed ? "right" : "left"}
+                width={xAxis.width ?? 90}
+                tickLine={false}
+                axisLine={false}
+                interval={0}
+                tick={(props) => {
+                  const TickComponent = customTicks?.y || CustomCategoryAxisTick;
+                  return <TickComponent {...props} reversed={reversed} />;
+                }}
+              />
+            </>
+          ) : (
+            <>
+              <XAxis
+                dataKey={xAxis.key}
+                tick={(props) => {
+                  const TickComponent = customTicks?.x || CustomXAxisTick;
+                  return <TickComponent {...props} />;
+                }}
+                tickLine={false}
+                axisLine={false}
+                label={{
+                  value: xAxis.label,
+                  dy: xAxis.dy ?? 28,
+                  className: AXIS_LABEL_CLASSNAME,
+                }}
+                tickCount={tickCount.x}
+                interval={xAxis.interval}
+              />
+              <YAxis
+                domain={yAxis.domain}
+                tickLine={false}
+                axisLine={false}
+                label={{
+                  value: yAxis.label,
+                  angle: -90,
+                  position: "bottom",
+                  offset: yAxis.offset ?? -24,
+                  dx: yAxis.dx ?? -16,
+                  className: AXIS_LABEL_CLASSNAME,
+                }}
+                tick={(props) => {
+                  const TickComponent = customTicks?.y || CustomYAxisTick;
+                  return <TickComponent {...props} />;
+                }}
+                tickCount={tickCount.y}
+                allowDecimals={!!yAxis.allowDecimals}
+              />
+            </>
+          )}
           {legend && (
             // @ts-expect-error recharts types are not up to date
             <Legend

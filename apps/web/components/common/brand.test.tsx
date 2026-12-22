@@ -23,6 +23,31 @@ describe("the Projia mark", () => {
     expect(screen.getByRole("img", { name: "Projia" })).toBeTruthy();
   });
 
+  it("is drawn in the brand gradient, not in the text colour", () => {
+    const { container } = render(<PlaneLogo />);
+    const fill = container.querySelector("path")?.getAttribute("fill") ?? "";
+    expect(fill).toMatch(/^url\(#.+\)$/);
+    const id = fill.slice(5, -1);
+    expect(document.getElementById(id)?.tagName).toBe("linearGradient");
+  });
+
+  it("gives each mark on a page its own gradient, so hiding one cannot blank another", () => {
+    const { container } = render(
+      <>
+        <PlaneLogo />
+        <PlaneLogo />
+      </>
+    );
+    const ids = [...container.querySelectorAll("linearGradient")].map((g) => g.id);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+  });
+
+  it("carries the mark in front of the wordmark", () => {
+    const { container } = render(<PlaneLockup />);
+    expect(container.querySelector("path")?.getAttribute("fill")).toMatch(/^url\(#/);
+  });
+
   it("is what turns while the app loads, not a picture of the old logo", () => {
     const { container } = render(<LogoSpinner />);
     expect(screen.getByRole("img", { name: "Projia" })).toBeTruthy();

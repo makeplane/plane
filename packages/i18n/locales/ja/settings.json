@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "作業負荷",
+      "workload_not_started": "未着手",
+      "workload_working_on": "作業中",
+      "count": "件数",
       "overview": "概要",
       "created": "作成した作業項目",
       "assigned": "割り当てられた作業項目",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "最近のアクティビティ",
+        "created": "作成しました",
         "empty": "データが見つかりませんでした。入力内容を確認してください",
         "button": "今日のアクティビティをダウンロード",
         "button_loading": "ダウンロード中"

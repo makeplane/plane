@@ -65,6 +65,8 @@ def tree(project):
     subsub = issue("subsub", parent=sub)
     moved = issue("moved", parent=task, module=other)
     on_story = issue("on story", state=done, module=story)
+    # the save path rolls states up: put back the hand-built mix of done and open levels
+    Issue.objects.filter(pk=sub.pk).update(state=done)
     # linked at two places of the same branch: counted once
     ModuleIssue.objects.create(module=epic, issue=on_story, project=project)
     return {

@@ -50,7 +50,7 @@
           "full_name": "フルネーム",
           "display_name": "表示名",
           "email_address": "メールアドレス",
-          "account_type": "アカウントタイプ",
+          "account_type": "アクセス権",
           "authentication": "認証",
           "joining_date": "参加日"
         },
@@ -513,6 +513,37 @@
         "heading": "スクリプト",
         "new_script": "新しいスクリプト",
         "description": "カスタムスクリプトと自動化ルールでワークフローを自動化します。"
+      },
+      "access": {
+        "title": "アクセス",
+        "description": "このワークスペースで各ロールができることを設定します。インスタンスの上限は狭めることはできますが、広げることはできません。",
+        "disabled_notice": "このワークスペースでは、ロール別アクセス設定が有効になっていません。",
+        "loading": "アクセス設定を読み込んでいます…",
+        "load_failed": "アクセス設定を読み込めませんでした。",
+        "capability_column": "権限",
+        "roles": {
+          "admin": "管理者",
+          "manager": "マネージャー",
+          "member": "メンバー",
+          "guest": "ゲスト"
+        },
+        "capabilities": {
+          "work_item_delete": "作業項目を削除",
+          "work_item_cancel_estimate": "見積もりの変更または削除",
+          "work_item_rename": "作業項目の名前変更",
+          "intake_decide": "Intake リクエストの承認または却下",
+          "intake_withdraw_own": "自分の Intake リクエストの取り下げ",
+          "time_log_edit_others": "他のユーザーの作業時間の編集",
+          "project_create": "プロジェクトの作成",
+          "workspace_invite": "ワークスペースメンバーの招待",
+          "workspace_theme_manage": "ワークスペースのテーマの管理",
+          "page_delete": "ページの削除"
+        },
+        "ceiling_locked": "インスタンスがこのロールに対してこの権限を無効にしています。",
+        "save": "保存",
+        "saving": "保存中…",
+        "discard": "破棄",
+        "save_failed": "アクセス設定を保存できませんでした。"
       }
     },
     "empty_state": {

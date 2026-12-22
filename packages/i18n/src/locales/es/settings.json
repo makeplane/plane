@@ -118,6 +118,9 @@
     },
     "stats": {
       "workload": "Carga de trabajo",
+      "workload_not_started": "Sin empezar",
+      "workload_working_on": "En curso",
+      "count": "Cantidad",
       "overview": "Resumen",
       "created": "Elementos de trabajo creados",
       "assigned": "Elementos de trabajo asignados",
@@ -132,6 +135,7 @@
       },
       "recent_activity": {
         "title": "Actividad reciente",
+        "created": "creó",
         "empty": "No pudimos encontrar datos. Por favor revisa tus entradas",
         "button": "Descargar actividad de hoy",
         "button_loading": "Descargando"

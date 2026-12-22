@@ -43,6 +43,7 @@ from .. import BaseViewSet
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.issue_filters import issue_filters
 from plane.utils.host import base_host
+from plane.utils.state_rollup import propagate_for_changed_modules
 
 
 def can_write_project(user, slug, project_id):
@@ -341,6 +342,8 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
                     ],
                     batch_size=10,
                 )
+                # a bulk create sends no save signal
+                propagate_for_changed_modules(request.data.get("module_ids", []))
                 # Update the activity
                 _ = [
                     issue_activity.delay(

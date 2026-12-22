@@ -34,6 +34,9 @@ export type TWorkItemPriorityRow = {
   progress: number;
 };
 
+/** The work items count, offered beside the estimates. Each work item is one unit of it. */
+export const WORK_ITEMS_ATTRIBUTE_TYPE = "work_items";
+
 export type TProjectAttribute = {
   id: string;
   name: string;

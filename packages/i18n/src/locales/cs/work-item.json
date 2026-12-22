@@ -131,6 +131,11 @@
           "title": "Není povoleno",
           "message": "Mazat, rušit a odhadovat může jen manažer projektu nebo správce."
         }
+      },
+      "open_sub_items": {
+        "error": {
+          "message": "Tato pracovní položka má otevřené podpoložky, proto ji nelze označit jako dokončenou."
+        }
       }
     },
     "comments": {

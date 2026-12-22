@@ -925,3 +925,35 @@ class AdminBillingAnalyticsEndpoint(BillingAdminAPIView):
             }
         )
 
+
+class WorkflowSettingDefaultsEndpoint(BillingAdminAPIView):
+    """The instance default for each workflow automation. A workspace override is set in the workspace API."""
+
+    permission_classes = [InstanceAdminPermission]
+
+    def _item(self, key):
+        from plane.utils.workflow_settings import AUTOMATIONS, effective_setting, setting_source
+
+        return {
+            "key": key,
+            "configurable": AUTOMATIONS[key].configurable,
+            "value": effective_setting(None, key),
+            "source": setting_source(None, key),
+        }
+
+    def get(self, request):
+        from plane.utils.workflow_settings import AUTOMATIONS
+
+        return Response([self._item(key) for key in AUTOMATIONS], status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        from plane.utils.workflow_settings import AUTOMATIONS, set_instance_default
+
+        key = request.data.get("key")
+        if key not in AUTOMATIONS:
+            return Response({"error": "unknown workflow setting"}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            set_instance_default(key, request.data.get("value"), request.user)
+        except ValueError as error:
+            return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(self._item(key), status=status.HTTP_200_OK)

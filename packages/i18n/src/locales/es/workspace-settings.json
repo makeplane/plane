@@ -50,7 +50,7 @@
           "full_name": "Nombre completo",
           "display_name": "Nombre para mostrar",
           "email_address": "Dirección de correo electrónico",
-          "account_type": "Tipo de cuenta",
+          "account_type": "Acceso",
           "authentication": "Autenticación",
           "joining_date": "Fecha de incorporación"
         },
@@ -513,6 +513,37 @@
         "heading": "Scripts",
         "new_script": "Nuevo script",
         "description": "Automatiza tus flujos de trabajo con scripts personalizados y reglas de automatización."
+      },
+      "access": {
+        "title": "Acceso",
+        "description": "Elija qué puede hacer cada rol en este espacio de trabajo. Puede restringir el límite de la instancia, pero no ampliarlo.",
+        "disabled_notice": "La matriz de acceso por roles no está activada en este espacio de trabajo.",
+        "loading": "Cargando la configuración de acceso…",
+        "load_failed": "No se pudo cargar la configuración de acceso.",
+        "capability_column": "Capacidad",
+        "roles": {
+          "admin": "Administrador",
+          "manager": "Gestor",
+          "member": "Miembro",
+          "guest": "Invitado"
+        },
+        "capabilities": {
+          "work_item_delete": "Eliminar elementos de trabajo",
+          "work_item_cancel_estimate": "Cambiar o borrar estimaciones",
+          "work_item_rename": "Renombrar elementos de trabajo",
+          "intake_decide": "Aceptar o rechazar solicitudes de Intake",
+          "intake_withdraw_own": "Retirar las propias solicitudes de Intake",
+          "time_log_edit_others": "Editar los registros de tiempo de otros",
+          "project_create": "Crear proyectos",
+          "workspace_invite": "Invitar a miembros del espacio de trabajo",
+          "workspace_theme_manage": "Gestionar el tema del espacio de trabajo",
+          "page_delete": "Eliminar páginas"
+        },
+        "ceiling_locked": "La instancia ha desactivado esta opción para este rol.",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "discard": "Descartar",
+        "save_failed": "No se pudo guardar la configuración de acceso."
       }
     },
     "empty_state": {

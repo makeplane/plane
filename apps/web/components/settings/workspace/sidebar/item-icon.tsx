@@ -10,6 +10,7 @@ import {
   BuildingOutline,
   ExportOutline,
   MembersOutline,
+  ShieldOutline,
   WebhooksOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -19,7 +20,10 @@ import type { TWorkspaceSettingsTabs } from "@plane/types";
 export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph | React.FC<ISvgIcons>> = {
   general: BuildingOutline,
   members: MembersOutline,
+  access: ShieldOutline,
   export: ExportOutline,
   "billing-and-plans": BillingsOutline,
   webhooks: WebhooksOutline,
+  // no workflow icon yet; reuse the shield until one is designed
+  workflow: ShieldOutline,
 };

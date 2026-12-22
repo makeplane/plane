@@ -50,7 +50,7 @@
           "full_name": "全名",
           "display_name": "显示名称",
           "email_address": "电子邮件地址",
-          "account_type": "账户类型",
+          "account_type": "访问权限",
           "authentication": "身份验证",
           "joining_date": "加入日期"
         },
@@ -513,6 +513,37 @@
         "heading": "脚本",
         "new_script": "新建脚本",
         "description": "使用自定义脚本和自动化规则自动化您的工作流程。"
+      },
+      "access": {
+        "title": "访问权限",
+        "description": "设置每个角色在此工作区中可以执行的操作。您只能收紧实例的上限，不能放宽。",
+        "disabled_notice": "此工作区未启用角色访问矩阵。",
+        "loading": "正在加载访问设置…",
+        "load_failed": "无法加载访问设置。",
+        "capability_column": "权限",
+        "roles": {
+          "admin": "管理员",
+          "manager": "经理",
+          "member": "成员",
+          "guest": "访客"
+        },
+        "capabilities": {
+          "work_item_delete": "删除工作项",
+          "work_item_cancel_estimate": "修改或清除估算",
+          "work_item_rename": "重命名工作项",
+          "intake_decide": "接受或拒绝 Intake 请求",
+          "intake_withdraw_own": "撤回自己的 Intake 请求",
+          "time_log_edit_others": "编辑他人的工时记录",
+          "project_create": "创建项目",
+          "workspace_invite": "邀请工作区成员",
+          "workspace_theme_manage": "管理工作区主题",
+          "page_delete": "删除页面"
+        },
+        "ceiling_locked": "实例已为此角色关闭此权限。",
+        "save": "保存",
+        "saving": "正在保存…",
+        "discard": "放弃",
+        "save_failed": "无法保存访问设置。"
       }
     },
     "empty_state": {

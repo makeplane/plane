@@ -31,6 +31,11 @@
         "more_items": "D’autres éléments de travail figurent sur la page du module.",
         "hidden_modules": "Modules masqués"
       }
+    },
+    "errors": {
+      "open_work": {
+        "message": "Ce module contient du travail en cours, il ne peut donc pas être marqué comme terminé."
+      }
     }
   }
 }
