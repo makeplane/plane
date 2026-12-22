@@ -285,7 +285,7 @@ export const ExportForm = observer(function ExportForm(props: Props) {
           </DialogMain>
           <DialogActions>
             <Button
-              variant="ghost"
+              variant="secondary"
               size="md"
               stretch="auto"
               type="button"
