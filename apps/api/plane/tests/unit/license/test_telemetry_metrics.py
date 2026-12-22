@@ -13,7 +13,7 @@ import os
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import ExportMetricsServiceRequest
@@ -95,3 +95,36 @@ def test_logs_keep_the_service_name_while_the_operator_env_is_hidden(operator_en
     with telemetry_metrics._without_operator_otel_env():
         context_filter.filter(record)
     assert record.service_name == OPERATOR_ENV["OTEL_SERVICE_NAME"]
+
+
+@pytest.mark.unit
+def test_overlapping_setups_carry_nothing_from_the_operator(operator_env, monkeypatch):
+    monkeypatch.setenv("OTLP_METRICS_PROTOCOL", "grpc")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_METRICS_INSECURE", "true")  # Plane's own switch
+    first_inside, overlapped, first_done = threading.Event(), threading.Event(), threading.Event()
+    seen = []
+
+    def exporter(**kwargs):
+        if first_inside.is_set():
+            overlapped.set()
+            first_done.wait(5)  # by now the first setup has put the operator's settings back
+        else:
+            first_inside.set()
+            overlapped.wait(0.3)  # give the second setup the chance to get in
+        seen.append((kwargs["insecure"], [key for key in os.environ if key.startswith("OTEL_")]))
+        return MagicMock()
+
+    def build():
+        telemetry_metrics._build_meter_provider(SimpleNamespace(instance_id="abc")).shutdown()
+
+    with patch("opentelemetry.exporter.otlp.proto.grpc.metric_exporter.OTLPMetricExporter", side_effect=exporter):
+        first, second = threading.Thread(target=build), threading.Thread(target=build)
+        first.start()
+        first_inside.wait(5)
+        second.start()
+        first.join(5)
+        first_done.set()
+        second.join(5)
+
+    assert seen == [(True, []), (True, [])]
+    assert {key: os.environ.get(key) for key in OPERATOR_ENV} == OPERATOR_ENV

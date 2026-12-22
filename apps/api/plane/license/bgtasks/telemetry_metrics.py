@@ -5,6 +5,7 @@
 # Python imports
 import os
 import logging
+import threading
 from contextlib import contextmanager
 from urllib.parse import urlparse
 
@@ -38,23 +39,29 @@ WORKSPACE_METRICS_LIMIT = 1000
 FLUSH_TIMEOUT_MILLIS = 30000
 EXPORT_INTERVAL_MILLIS = 20000
 
+_HIDE_OTEL_ENV_LOCK = threading.Lock()
+
 
 @contextmanager
 def _without_operator_otel_env():
-    """Hide the operator's OTEL_* settings while building Plane's own exporter.
+    """Hide the operator's OTEL_* settings while building Plane's own exporter, and yield them.
 
     They describe the operator's collector: its auth headers, resource tags and
     private CA. The SDK reads them for every exporter and resource in the
     process, and merges them even with values passed explicitly.
 
+    One task at a time: an overlapping one would find them already hidden, then
+    have them restored under it by the first.
+
     shortcut: process-wide, so a task on another worker thread sees no OTEL_*
     meanwhile; code that runs in a worker must read them at startup, not per call.
     """
-    hidden = {key: os.environ.pop(key) for key in list(os.environ) if key.startswith("OTEL_")}
-    try:
-        yield
-    finally:
-        os.environ.update(hidden)
+    with _HIDE_OTEL_ENV_LOCK:
+        hidden = {key: os.environ.pop(key) for key in list(os.environ) if key.startswith("OTEL_")}
+        try:
+            yield hidden
+        finally:
+            os.environ.update(hidden)
 
 
 def _create_otlp_metric_exporter(insecure: bool):
@@ -83,9 +90,9 @@ def _create_otlp_metric_exporter(insecure: bool):
 
 def _build_meter_provider(instance) -> MeterProvider:
     """Build the provider that sends this instance's metrics to Plane, and nothing of the operator's."""
-    # Plane's own switch despite its name, so read it before the OTEL_* vars are hidden.
-    insecure = os.environ.get("OTEL_EXPORTER_OTLP_METRICS_INSECURE", "").lower() == "true"
-    with _without_operator_otel_env():
+    with _without_operator_otel_env() as hidden:
+        # Plane's own switch despite its name.
+        insecure = hidden.get("OTEL_EXPORTER_OTLP_METRICS_INSECURE", "").lower() == "true"
         # Create resource with instance identification for the collector
         resource = Resource.create(
             {
