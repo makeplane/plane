@@ -71,6 +71,7 @@ class TestLiveServerHearsAboutFreeze:
             response = getattr(session_client, method)(_url(workspace, page, action))
 
         assert status.is_success(response.status_code)
+        redis.assert_called_once_with(socket_connect_timeout=2, socket_timeout=2)
         (channel, message), _ = redis.return_value.publish.call_args
         assert channel == "hocuspocus:admin"
         assert json.loads(message) == {"command": "refresh_access", "docId": str(page.id)}
