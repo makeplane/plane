@@ -269,7 +269,7 @@
         "name": {
           "placeholder": "Add a unique name",
           "validation": {
-            "max_length": "Name must be less than 255 characters",
+            "max_length": "Name must be at most 255 characters",
             "required": "Name is required",
             "invalid": "Name can only contain letters, numbers, spaces, hyphens, and apostrophes"
           }

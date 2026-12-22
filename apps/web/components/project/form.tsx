@@ -282,7 +282,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
             required: t("name_is_required"),
             maxLength: {
               value: 255,
-              message: "Project name should be less than 255 characters",
+              message: t("title_should_be_less_than_255_characters"),
             },
           }}
           render={({ field: { value, onChange, ref } }) => (

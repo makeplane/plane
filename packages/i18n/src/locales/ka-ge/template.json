@@ -45,7 +45,7 @@
               "placeholder": "Name your project template.",
               "validation": {
                 "required": "Template name is required",
-                "maxLength": "Template name should be less than 255 characters"
+                "maxLength": "Template name should be at most 255 characters"
               }
             },
             "description": {
@@ -56,7 +56,7 @@
             "placeholder": "Name your project.",
             "validation": {
               "required": "Project title is required",
-              "maxLength": "Project title should be less than 255 characters"
+              "maxLength": "Project title should be at most 255 characters"
             }
           },
           "description": {
@@ -73,7 +73,7 @@
               "placeholder": "Name your work-item template.",
               "validation": {
                 "required": "Template name is required",
-                "maxLength": "Template name should be less than 255 characters"
+                "maxLength": "Template name should be at most 255 characters"
               }
             },
             "description": {
@@ -84,7 +84,7 @@
             "placeholder": "Give this work item a title.",
             "validation": {
               "required": "Work item title is required",
-              "maxLength": "Work item title should be less than 255 characters"
+              "maxLength": "Work item title should be at most 255 characters"
             }
           },
           "description": {
@@ -101,7 +101,7 @@
               "placeholder": "Name your page template.",
               "validation": {
                 "required": "Template name is required",
-                "maxLength": "Template name should be less than 255 characters"
+                "maxLength": "Template name should be at most 255 characters"
               }
             },
             "description": {
@@ -111,7 +111,7 @@
           "name": {
             "placeholder": "Untitled page",
             "validation": {
-              "maxLength": "Page name should be less than 255 characters"
+              "maxLength": "Page name should be at most 255 characters"
             }
           },
           "button": {
@@ -128,7 +128,7 @@
             "placeholder": "Name your template",
             "validation": {
               "required": "Template name is required",
-              "maxLength": "Template name should be less than 255 characters"
+              "maxLength": "Template name should be at most 255 characters"
             }
           },
           "short_description": {
@@ -173,7 +173,7 @@
             "placeholder": "Plane",
             "validation": {
               "required": "Company name is required",
-              "maxLength": "Company name should be less than 255 characters"
+              "maxLength": "Company name should be at most 255 characters"
             }
           },
           "contact_email": {
@@ -181,7 +181,7 @@
             "placeholder": "help@plane.so",
             "validation": {
               "invalid": "Invalid email address",
-              "maxLength": "Contact email should be less than 255 characters"
+              "maxLength": "Contact email should be at most 255 characters"
             }
           },
           "privacy_policy_url": {
