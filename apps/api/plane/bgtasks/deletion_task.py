@@ -24,8 +24,8 @@ def soft_delete_related_objects(app_label, model_name, instance_pk, using=None, 
     """
     Soft delete related objects for a given model instance
 
-    With ``sub_issues_created_by`` (a user id), only the sub-work items that user created are
-    deleted; the others are detached from their parent.
+    With ``sub_issues_created_by`` (a user id), only the sub-work items and drafts that user created
+    are deleted; the others are detached from their parent.
     """
     # Get the model class using app registry
     model_class = apps.get_model(app_label, model_name)
@@ -92,8 +92,10 @@ def soft_delete_related_objects(app_label, model_name, instance_pk, using=None, 
                     related_queryset = getattr(instance, related_name)(manager="objects").all()
 
                     # Applied to the tree as it is when this task runs
-                    if sub_issues_created_by and related_name == "parent_issue":
-                        related_queryset.exclude(created_by_id=sub_issues_created_by).update(parent=None)
+                    if sub_issues_created_by and related_name in ("parent_issue", "draft_parent_issue"):
+                        related_queryset.exclude(created_by_id=sub_issues_created_by).update(
+                            parent=None, updated_at=timezone.now()
+                        )
                         related_queryset = related_queryset.filter(created_by_id=sub_issues_created_by)
 
                     for related_obj in related_queryset:
