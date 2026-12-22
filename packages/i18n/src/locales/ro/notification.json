@@ -28,14 +28,6 @@
       "detail": {
         "title": "Nicio notificare selectată",
         "description": "Selectează o notificare pentru a vedea detaliile."
-      },
-      "all": {
-        "title": "Nicio activitate atribuită",
-        "description": "Actualizările pentru activitățile atribuite ție pot fi\nvăzute aici"
-      },
-      "mentions": {
-        "title": "Nicio activitate atribuită",
-        "description": "Actualizările pentru activitățile atribuite ție pot fi\nvăzute aici"
       }
     },
     "tabs": {

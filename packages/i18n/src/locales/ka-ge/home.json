@@ -25,14 +25,10 @@
       },
       "widgets": {
         "title": "ჩუმადაა ვიჯეტების გარეშე, ჩართეთ ისინი",
-        "description": "როგორც ჩანს, ყველა თქვენი ვიჯეტი გამორთულია. ჩართეთ ისინი\nახლა თქვენი გამოცდილების გასაუმჯობესებლად!",
-        "primary_button": {
-          "text": "ვიჯეტების მართვა"
-        }
+        "description": "როგორც ჩანს, ყველა თქვენი ვიჯეტი გამორთულია. ჩართეთ ისინი\nახლა თქვენი გამოცდილების გასაუმჯობესებლად!"
       }
     },
     "quick_links": {
-      "empty": "შეინახეთ ბმულები სამუშაო საკითხებზე, რომლებიც გსურთ ხელთ გქონდეთ.",
       "add": "სწრაფი ბმულის დამატება",
       "title": "სწრაფი ბმული",
       "title_plural": "სწრაფი ბმულები"
@@ -64,14 +60,6 @@
     },
     "manage_widgets": "ვიჯეტების მართვა",
     "title": "მთავარი",
-    "star_us_on_github": "დაგვიფასეთ GitHub-ზე",
-    "business_trial_banner": {
-      "title": "Your 14-day Business plan trial is live!",
-      "description": "Explore all Business features. When you're ready, choose to subscribe. You'll not be billed automatically.",
-      "trial_ends_today": "Trial ends today",
-      "trial_ends_in_days": "Trial ends in {days, plural, one {# day} other {# days}}",
-      "start_subscription": "Start subscription",
-      "explore_business_features": "Explore Business features"
-    }
+    "star_us_on_github": "დაგვიფასეთ GitHub-ზე"
   }
 }

@@ -72,8 +72,7 @@
       "create_cycle": "新週期",
       "create_module": "新模組",
       "create_project": "新專案",
-      "create_workspace": "新工作區",
-      "create_project_automation": "新自動化"
+      "create_workspace": "新工作區"
     },
     "navigation_actions": {
       "open_workspace": "開啟工作區",
@@ -103,9 +102,7 @@
       "nav_project_intake": "前往進件",
       "nav_project_archives": "前往專案封存",
       "open_project_setting": "開啟專案設定",
-      "nav_project_settings": "前往專案設定",
-      "nav_workspace_active_cycle": "前往所有進行中的週期",
-      "nav_project_overview": "前往專案概覽"
+      "nav_project_settings": "前往專案設定"
     },
     "account_actions": {
       "sign_out": "登出",
@@ -125,7 +122,6 @@
       "update_language": "變更介面語言",
       "toast": {
         "theme": {
-          "success": "主題更新成功。",
           "error": "主題更新失敗，請再試一次。"
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "開啟鍵盤快速鍵",
       "open_plane_documentation": "開啟 Plane 文件",
       "join_forum": "加入我們的 Forum",
-      "report_bug": "回報錯誤",
-      "chat_with_us": "與我們聊天"
+      "report_bug": "回報錯誤"
     },
     "page_placeholders": {
       "default": "輸入指令或搜尋",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "找不到結果",
       "clear_search": "清除搜尋",
-      "go_to_advanced_search": "前往進階搜尋",
       "search_commands": "搜尋指令…"
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "然後"
     },
     "group_titles": {
-      "actions": "操作",
       "contextual": "情境",
       "navigation": "導覽",
       "create": "建立",
