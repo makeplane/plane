@@ -162,6 +162,17 @@ class TestVerifiedAccountConfirmsFromCurrentAddress:
         response = _change(session_client, code=codes_again[NEW_EMAIL], current_email_code=codes[old_email])
         _assert_refused(response, verified_user, "current_email_code", "invalid")
 
+    def test_missing_code_is_logged_without_the_addresses(self, session_client, verified_user, send_code):
+        _, codes = _request_codes(session_client, send_code)
+        _clear("magic_email_update_current_")
+        with patch("plane.app.views.user.base.logger") as logger:
+            response = _change(session_client, code=codes[NEW_EMAIL], current_email_code="10000000")
+        _assert_refused(response, verified_user, "current_email_code", "expired")
+        logged = str(logger.warning.call_args)
+        assert str(verified_user.id) in logged
+        assert NEW_EMAIL not in logged
+        assert verified_user.email not in logged
+
     def test_code_is_bound_to_the_new_address(self, session_client, verified_user, send_code):
         _, other_codes = _request_codes(session_client, send_code, email=OTHER_EMAIL)
         _, codes = _request_codes(session_client, send_code)

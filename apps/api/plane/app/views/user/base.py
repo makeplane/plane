@@ -271,7 +271,8 @@ class UserEndpoint(BaseViewSet):
             cached_data = cache.get(cache_key)
 
             if not cached_data:
-                logger.warning("Cache key not found: %s. Code may have expired or was never generated.", cache_key)
+                # The cache key holds email addresses, so name the field and the account instead
+                logger.warning("No live email change code: field=%s user=%s", field, self.request.user.id)
                 return self._confirmation_error(field, "expired", "Verification code has expired or is invalid")
 
             # Only a comparison against a live code spends the budget. It belongs to the account, so
