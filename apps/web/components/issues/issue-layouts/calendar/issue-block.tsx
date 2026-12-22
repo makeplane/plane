@@ -104,6 +104,8 @@ export const CalendarIssueBlock = observer(
     return (
       <Popover
         open={isPreviewOpen}
+        // aria-expanded, not isMenuActive: the flag only resets on an outside click, so it stays true
+        // after the menu closes with Escape.
         onOpenChange={(open) =>
           setIsPreviewOpen(open && menuActionRef.current?.getAttribute("aria-expanded") !== "true")
         }
@@ -127,6 +129,7 @@ export const CalendarIssueBlock = observer(
 
                 <div
                   ref={blockRef}
+                  onContextMenu={() => setIsPreviewOpen(false)}
                   className={cn(
                     "group/calendar-block flex h-10 w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-lg bg-layer-2 px-4 py-1.5 md:h-8 md:px-1",
                     {
