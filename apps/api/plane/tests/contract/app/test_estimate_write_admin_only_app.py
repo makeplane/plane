@@ -35,9 +35,9 @@ def point(estimate):
     return EstimatePoint.objects.create(estimate=estimate, project=estimate.project, key=1, value="S")
 
 
-def _set_roles(project, user, workspace_role, project_role):
+def _set_roles(project, user, workspace_role, project_role, project_active=True):
     WorkspaceMember.objects.filter(workspace=project.workspace, member=user).update(role=workspace_role)
-    ProjectMember.objects.filter(project=project, member=user).update(role=project_role)
+    ProjectMember.objects.filter(project=project, member=user).update(role=project_role, is_active=project_active)
 
 
 def _write(client, action, estimate, point):
@@ -77,8 +77,24 @@ ACTIONS = [
 @pytest.mark.django_db
 class TestEstimateWriteAdminOnly:
     @pytest.mark.parametrize("action", ACTIONS)
-    def test_project_member_cannot_write(self, session_client, create_user, project, estimate, point, action):
-        _set_roles(project, create_user, workspace_role=15, project_role=15)
+    @pytest.mark.parametrize(
+        "workspace_role, project_role, project_active",
+        [(15, 15, True), (15, 5, True), (20, 20, False)],
+        ids=["project member", "project guest", "workspace admin removed from the project"],
+    )
+    def test_non_admin_cannot_write(
+        self,
+        session_client,
+        create_user,
+        project,
+        estimate,
+        point,
+        action,
+        workspace_role,
+        project_role,
+        project_active,
+    ):
+        _set_roles(project, create_user, workspace_role, project_role, project_active)
 
         response = _write(session_client, action, estimate, point)
 
@@ -88,7 +104,9 @@ class TestEstimateWriteAdminOnly:
 
     @pytest.mark.parametrize("action", ACTIONS)
     @pytest.mark.parametrize(
-        "workspace_role, project_role", [(15, 20), (20, 15)], ids=["project admin", "workspace admin"]
+        "workspace_role, project_role",
+        [(15, 20), (20, 15), (20, 5)],
+        ids=["project admin", "workspace admin as project member", "workspace admin as project guest"],
     )
     def test_admin_can_write(
         self, session_client, create_user, project, estimate, point, action, workspace_role, project_role
@@ -110,3 +128,17 @@ class TestEstimateWriteAdminOnly:
         assert [row["id"] for row in listed.data] == [estimate.id]
         assert retrieved.data["id"] == estimate.id
         assert [row["id"] for row in active_points.data] == [point.id]
+
+    @pytest.mark.parametrize(
+        "project_active, expected",
+        [(True, status.HTTP_200_OK), (False, status.HTTP_403_FORBIDDEN)],
+        ids=["project guest", "removed from the project"],
+    )
+    def test_estimate_reads_need_only_an_active_project_membership(
+        self, session_client, create_user, project, estimate, project_active, expected
+    ):
+        _set_roles(project, create_user, workspace_role=15, project_role=5, project_active=project_active)
+        url = f"/api/workspaces/{project.workspace.slug}/projects/{project.id}/estimates/"
+
+        assert session_client.get(url).status_code == expected
+        assert session_client.get(f"{url}{estimate.id}/").status_code == expected

@@ -68,7 +68,13 @@ def test_project_member_cannot_write(api_key_client, project, estimate, point, a
 
 
 @pytest.mark.parametrize("action", ACTIONS)
-def test_project_admin_can_write(api_key_client, estimate, point, action):
+@pytest.mark.parametrize(
+    "workspace_role, project_role", [(15, 20), (20, 5)], ids=["project admin", "workspace admin as project guest"]
+)
+def test_admin_can_write(api_key_client, create_user, project, estimate, point, action, workspace_role, project_role):
+    WorkspaceMember.objects.filter(workspace=project.workspace, member=create_user).update(role=workspace_role)
+    ProjectMember.objects.filter(project=project, member=create_user).update(role=project_role)
+
     response = _write(api_key_client, action, estimate, point)
 
     assert status.is_success(response.status_code), response.data
