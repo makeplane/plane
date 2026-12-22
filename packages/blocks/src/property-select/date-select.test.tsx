@@ -360,7 +360,7 @@ describe("DateRangeSelect", () => {
     expect(last.to?.getDate()).toBe(15);
   });
 
-  it("moves the end of a set range to a day inside it with one click", async () => {
+  it("starts a new range from a day inside a set range", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
@@ -369,7 +369,27 @@ describe("DateRangeSelect", () => {
 
     await user.click(screen.getByRole("button", { name: /jun/i }));
     await user.click(day("June 12th, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
 
+    await user.click(day("June 14th, 2025"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
+    expect(range.from?.getDate()).toBe(12);
+    expect(range.to?.getDate()).toBe(14);
+  });
+
+  it("starts a new range from the day of a one-day range", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <ControlledRange onChange={onChange} initialValue={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 10) }} />
+    );
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 10th, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
+
+    await user.click(day("June 12th, 2025"));
     expect(onChange).toHaveBeenCalledTimes(1);
     const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
     expect(range.from?.getDate()).toBe(10);

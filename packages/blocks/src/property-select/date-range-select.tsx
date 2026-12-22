@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { differenceInCalendarDays, format } from "date-fns";
+import { format } from "date-fns";
 import { Calendar } from "@makeplane/propel/components/calendar";
 import type { DateSelectCommonProps } from "./date-select-shell";
 import { DateSelectShell } from "./date-select-shell";
@@ -22,8 +22,8 @@ export type DateRangeSelectProps = DateSelectCommonProps & {
   /**
    * Emits the completed range — both ends at once, on the second click. The first click only opens
    * the range (it is held internally and shown in the calendar, but not emitted), so a caller never
-   * has to persist a half-picked range. With a range already set, one click on a day inside it emits
-   * the range shortened to that day; a click anywhere else starts a new range there. A one-day range comes through as `from === to`. Clearing
+   * has to persist a half-picked range. With a range already set, the first click starts a new range
+   * from the clicked day. A one-day range comes through as `from === to`. Clearing
    * emits `{ from: null, to: null }`.
    */
   onChange: (range: DateRangeValue) => void;
@@ -151,6 +151,10 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
         disabled={disabledMatchers}
         weekStartsOn={weekStartsOn}
         onSelect={(range, clicked) => {
+          if (!draft && value.from && value.to) {
+            setDraft({ from: clicked, to: null });
+            return;
+          }
           const next = { from: range?.from ?? null, to: range?.to ?? null };
           // Deselecting the open end restarts the range without emitting.
           if (!next.from) {
@@ -161,16 +165,6 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
             // Second click: the range is complete, so commit it and close (which clears the draft).
             onChange(next);
             handleOpenChange(false);
-            return;
-          }
-          if (value.from && value.to) {
-            // A day inside a set range moves its end there; any other day starts a new range.
-            if (differenceInCalendarDays(clicked, value.from) > 0 && differenceInCalendarDays(value.to, clicked) > 0) {
-              onChange({ from: value.from, to: clicked });
-              handleOpenChange(false);
-              return;
-            }
-            setDraft({ from: clicked, to: null });
             return;
           }
           // First click: react-day-picker's `to === from` is not a finished range, it is the open
