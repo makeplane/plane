@@ -21,7 +21,7 @@
         "label": "建立模板",
         "no_permission": {
           "project": "聯繫您的專案管理員建立模板",
-          "workspace": "聯繫您的 workspace 管理員建立模板"
+          "workspace": "聯繫您的工作區管理員建立模板"
         }
       },
       "use_template": {
@@ -32,7 +32,7 @@
       },
       "template_source": {
         "workspace": {
-          "info": "源自workspace"
+          "info": "源自工作區"
         },
         "project": {
           "info": "源自專案"
@@ -177,11 +177,11 @@
             }
           },
           "contact_email": {
-            "label": "支持電子郵件",
+            "label": "聯絡電子郵件",
             "placeholder": "help@plane.so",
             "validation": {
               "invalid": "無效的電子郵件地址",
-              "maxLength": "支持電子郵件應少於255個字符"
+              "maxLength": "聯絡電子郵件應少於255個字元"
             }
           },
           "privacy_policy_url": {
@@ -247,7 +247,7 @@
       },
       "page": {
         "no_templates": {
-          "title": "您沒有訪問任何模板。",
+          "title": "沒有您可以存取的模板。",
           "description": "請建立一個模板"
         },
         "no_results": {
@@ -260,7 +260,7 @@
       "create": {
         "success": {
           "title": "模板已建立",
-          "message": "{templateName}，{templateType}模板，現已可用於您的workspace。"
+          "message": "{templateName}，{templateType}模板，現已可用於您的工作區。"
         },
         "error": {
           "title": "我們這次無法建立該模板。",
@@ -280,7 +280,7 @@
       "delete": {
         "success": {
           "title": "模板已刪除",
-          "message": "{templateName}，{templateType}模板，現已從您的workspace中刪除。"
+          "message": "{templateName}，{templateType}模板，現已從您的工作區中刪除。"
         },
         "error": {
           "title": "我們無法刪除該模板。",

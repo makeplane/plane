@@ -63,7 +63,7 @@
       },
       "step_four": {
         "title": "模組進度",
-        "description": "模組進度通過已完成的項目進行追蹤，並提供分析以監控效能。"
+        "description": "模組進度通過已完成的項目進行追蹤，並提供分析以監控績效。"
       }
     },
     "page": {
@@ -131,11 +131,11 @@
       },
       "step_one": {
         "title": "掌控更新",
-        "description": "您的收件箱將所有提及、批准和活動保存在一個地方，因此您永遠不會錯過重要的工作。"
+        "description": "您的收件匣將所有提及、批准和活動保存在一個地方，因此您永遠不會錯過重要的工作。"
       },
       "step_two": {
         "title": "個性化您的導航",
-        "description": "在首選項中自定義您看到的內容以及導航方式。"
+        "description": "在偏好設定中自訂您看到的內容以及導航方式。"
       }
     },
     "actions": {
@@ -185,7 +185,7 @@
     },
     "integrations_section": {
       "title": "增強您的工作區",
-      "more_integrations": "瀏覽更多集成"
+      "more_integrations": "瀏覽更多整合"
     },
     "switch_to_plane_section": {
       "title": "了解團隊為何切換到Plane",
