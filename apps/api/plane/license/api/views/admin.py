@@ -29,6 +29,7 @@ from plane.license.api.serializers import (
     InstanceAdminSerializer,
 )
 from plane.license.models import Instance, InstanceAdmin
+from plane.license.utils.setup_token import delete_setup_token, is_valid_setup_token
 from plane.db.models import User, Profile
 from plane.utils.cache import cache_response, invalidate_cache
 from plane.authentication.utils.login import user_login
@@ -140,6 +141,25 @@ class InstanceAdminSignUpEndpoint(View):
                 "yes",
                 "on",
             }
+
+        # Checked before the other fields, so their errors are only shown to someone with the token
+        if not is_valid_setup_token(request.POST.get("setup_token", "")):
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["INVALID_SETUP_TOKEN"],
+                error_message="INVALID_SETUP_TOKEN",
+                payload={
+                    "email": email,
+                    "first_name": first_name,
+                    "last_name": last_name,
+                    "company_name": company_name,
+                    "is_telemetry_enabled": is_telemetry_enabled,
+                },
+            )
+            url = urljoin(
+                base_host(request=request, is_admin=True),
+                "?" + urlencode(exc.get_error_dict()),
+            )
+            return HttpResponseRedirect(url)
 
         # return error if the email and password is not present
         if not email or not password or not first_name:
@@ -270,6 +290,7 @@ class InstanceAdminSignUpEndpoint(View):
                 instance.instance_name = company_name
                 instance.is_telemetry_enabled = is_telemetry_enabled
                 instance.save()
+                delete_setup_token()
 
             # get tokens for user (outside the transaction — session writes must
             # not be held under the DB lock)

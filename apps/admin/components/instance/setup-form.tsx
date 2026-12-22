@@ -16,6 +16,7 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { PasswordStrengthIndicator } from "@plane/blocks/auth";
+import { useTranslation } from "@plane/i18n";
 import { getPasswordStrength, validatePersonName, validateCompanyName } from "@plane/utils";
 // components
 import { AuthHeader } from "@/app/(all)/(home)/auth-header";
@@ -23,8 +24,12 @@ import { FormHeader } from "./form-header";
 // hooks
 import { useCsrfToken } from "@/hooks/use-csrf-token";
 
+// INVALID_SETUP_TOKEN in apps/api/plane/authentication/adapter/error.py
+const INVALID_SETUP_TOKEN_ERROR_CODE = "5195";
+
 // form data
 type TFormData = {
+  setup_token: string;
   first_name: string;
   last_name: string;
   email: string;
@@ -35,6 +40,7 @@ type TFormData = {
 };
 
 const defaultFromData: TFormData = {
+  setup_token: "",
   first_name: "",
   last_name: "",
   email: "",
@@ -44,6 +50,7 @@ const defaultFromData: TFormData = {
 };
 
 export function InstanceSetupForm() {
+  const { t } = useTranslation();
   // search params
   const searchParams = useSearchParams();
   const firstNameParam = searchParams?.get("first_name") || undefined;
@@ -53,6 +60,7 @@ export function InstanceSetupForm() {
   // only set when the API redirects back after a failed setup; otherwise the default (enabled) applies
   const telemetryParam = searchParams?.get("is_telemetry_enabled");
   const isTelemetryEnabledParam = telemetryParam ? telemetryParam === "True" : undefined;
+  const isSetupTokenInvalid = searchParams?.get("error_code") === INVALID_SETUP_TOKEN_ERROR_CODE;
   // state
   const [showPassword, setShowPassword] = useState({
     password: false,
@@ -83,12 +91,21 @@ export function InstanceSetupForm() {
     () =>
       isSubmitting ||
       !csrfToken ||
+      !formData.setup_token ||
       !formData.first_name ||
       !formData.email ||
       !formData.password ||
       getPasswordStrength(formData.password) !== E_PASSWORD_STRENGTH.STRENGTH_VALID ||
       formData.password !== formData.confirm_password,
-    [csrfToken, formData.confirm_password, formData.email, formData.first_name, formData.password, isSubmitting]
+    [
+      csrfToken,
+      formData.confirm_password,
+      formData.email,
+      formData.first_name,
+      formData.password,
+      formData.setup_token,
+      isSubmitting,
+    ]
   );
 
   const password = formData?.password ?? "";
@@ -114,6 +131,23 @@ export function InstanceSetupForm() {
             <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
             <input type="hidden" name="is_telemetry_enabled" value={formData.is_telemetry_enabled ? "True" : "False"} />
 
+            <InputField
+              size="xl"
+              id="setup_token"
+              name="setup_token"
+              type="text"
+              value={formData.setup_token}
+              onChange={(e) => handleFormChange("setup_token", e.target.value)}
+              autoComplete="off"
+              // oxlint-disable-next-line jsx-a11y/no-autofocus -- first field of the one-time instance setup page
+              autoFocus
+              orientation="vertical"
+              label={t("auth.instance_setup.token.label")}
+              description={t("auth.instance_setup.token.description")}
+              error={isSetupTokenInvalid && !formData.setup_token ? t("auth.instance_setup.token.error") : undefined}
+              required
+            />
+
             <div className="flex flex-col items-center gap-4 sm:flex-row">
               <div className="w-full">
                 <InputField
@@ -130,8 +164,6 @@ export function InstanceSetupForm() {
                     }
                   }}
                   autoComplete="off"
-                  // oxlint-disable-next-line jsx-a11y/no-autofocus -- first field of the one-time instance setup page
-                  autoFocus
                   maxLength={50}
                   orientation="vertical"
                   label="First name"

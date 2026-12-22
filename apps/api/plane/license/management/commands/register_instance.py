@@ -13,7 +13,8 @@ from django.utils import timezone
 
 
 # Module imports
-from plane.license.models import Instance, InstanceEdition
+from plane.license.models import Instance, InstanceAdmin, InstanceEdition
+from plane.license.utils.setup_token import get_or_create_setup_token
 from plane.license.bgtasks.telemetry_metrics import push_instance_metrics
 
 
@@ -80,6 +81,11 @@ class Command(BaseCommand):
             instance.is_test = os.environ.get("IS_TEST", "0") == "1"
             instance.edition = InstanceEdition.PLANE_COMMUNITY.value
             instance.save()
+
+        # Same condition under which the setup form is open
+        if not (instance.is_setup_done or InstanceAdmin.objects.exists()):
+            # The setup form tells operators to search the log for "Setup token"
+            self.stdout.write(f"Setup token for the instance setup form at /god-mode: {get_or_create_setup_token()}")
 
         # Push instance metrics on registration
         push_instance_metrics.delay()

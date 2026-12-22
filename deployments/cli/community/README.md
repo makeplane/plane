@@ -205,6 +205,14 @@ You have successfully self hosted `Plane` instance. Access the application by go
 
 ---
 
+### Continue with setup - Create the Instance Admin (Docker Compose and Docker Swarm)
+
+On a new instance, open `/god-mode` to create the instance admin. The form asks for a setup token, which the API writes to its log at each start until setup is done.
+
+Run `./setup.sh logs api`, find the line that starts with `Setup token` and copy the token at its end. Press `Ctrl+C` to leave the logs.
+
+---
+
 ### Stopping the Server / Remove Stack
 
 In case you want to make changes to `plane.env` variables, we suggest you to stop the services before doing that.
