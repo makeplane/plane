@@ -162,3 +162,35 @@ def test_favorites_and_display_settings_are_not_gated(session_client, workspace,
     response = session_client.post(url, {}, format="json")
 
     assert not _refused_for_plan(response)
+
+
+ANALYTICS_URLS = ["default-analytics/", "advance-analytics/?tab=overview", "analytic-view/"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("path", ANALYTICS_URLS)
+def test_analytics_reading_is_refused_when_the_plan_lacks_it(session_client, workspace, project, plan, path):
+    _flag("analytics")
+
+    response = session_client.get(f"/api/workspaces/{workspace.slug}/{path}")
+
+    assert _refused_for_plan(response), (response.status_code, response.data)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("path", ANALYTICS_URLS)
+def test_analytics_is_open_while_the_flag_is_inactive(session_client, workspace, project, plan, path):
+    _flag("analytics", active=False)
+
+    response = session_client.get(f"/api/workspaces/{workspace.slug}/{path}")
+
+    assert not _refused_for_plan(response)
+
+
+@pytest.mark.django_db
+def test_project_list_statistics_are_not_part_of_analytics(session_client, workspace, project, plan):
+    _flag("analytics")
+
+    response = session_client.get(f"/api/workspaces/{workspace.slug}/project-stats/")
+
+    assert response.status_code == status.HTTP_200_OK

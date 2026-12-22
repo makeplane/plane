@@ -27,9 +27,14 @@ from plane.utils.build_chart import build_analytics_chart
 from plane.utils.date_utils import (
     get_analytics_filters,
 )
+from plane.app.permissions.feature_gate import ALL_METHODS
+from plane.billing.services.entitlements import ANALYTICS_FLAG_CODE
 
 
 class ProjectAdvanceAnalyticsBaseView(BaseAPIView):
+    feature_flag = ANALYTICS_FLAG_CODE
+    feature_flag_methods = ALL_METHODS
+
     def initialize_workspace(self, slug: str, type: str) -> None:
         self._workspace_slug = slug
         self.filters = get_analytics_filters(

@@ -33,9 +33,14 @@ from plane.db.models import (
 from plane.utils.analytics_plot import build_graph_plot, VALID_ANALYTICS_FIELDS, VALID_YAXIS
 from plane.utils.issue_filters import issue_filters
 from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions.feature_gate import ALL_METHODS
+from plane.billing.services.entitlements import ANALYTICS_FLAG_CODE
 
 
 class AnalyticsEndpoint(BaseAPIView):
+    feature_flag = ANALYTICS_FLAG_CODE
+    feature_flag_methods = ALL_METHODS
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
     def get(self, request, slug):
         x_axis = request.GET.get("x_axis", False)
@@ -181,6 +186,9 @@ class AnalyticsEndpoint(BaseAPIView):
 
 
 class AnalyticViewViewset(BaseViewSet):
+    feature_flag = ANALYTICS_FLAG_CODE
+    feature_flag_methods = ALL_METHODS
+
     permission_classes = [WorkSpaceAdminPermission]
     model = AnalyticView
     serializer_class = AnalyticViewSerializer
@@ -194,6 +202,9 @@ class AnalyticViewViewset(BaseViewSet):
 
 
 class SavedAnalyticEndpoint(BaseAPIView):
+    feature_flag = ANALYTICS_FLAG_CODE
+    feature_flag_methods = ALL_METHODS
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
     def get(self, request, slug, analytic_id):
         analytic_view = AnalyticView.objects.get(pk=analytic_id, workspace__slug=slug)
@@ -233,6 +244,9 @@ class SavedAnalyticEndpoint(BaseAPIView):
 
 
 class ExportAnalyticsEndpoint(BaseAPIView):
+    feature_flag = ANALYTICS_FLAG_CODE
+    feature_flag_methods = ALL_METHODS
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
     def post(self, request, slug):
         x_axis = request.data.get("x_axis", False)
@@ -262,6 +276,9 @@ class ExportAnalyticsEndpoint(BaseAPIView):
 
 
 class DefaultAnalyticsEndpoint(BaseAPIView):
+    feature_flag = ANALYTICS_FLAG_CODE
+    feature_flag_methods = ALL_METHODS
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def get(self, request, slug):
         filters = issue_filters(request.GET, "GET")
