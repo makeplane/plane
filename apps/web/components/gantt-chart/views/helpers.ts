@@ -108,9 +108,8 @@ export const getItemPositionWidth = (chartData: ChartDataType, itemData: IGanttB
     : getPositionFromDate(chartData, itemTargetDate!, -1 * DEFAULT_BLOCK_WIDTH + chartData.data.dayWidth);
 
   if (itemStartDate && itemTargetDate) {
-    // get width of block
-    const widthTimeDifference: number = itemStartDate.getTime() - itemTargetDate.getTime();
-    const widthDaysDifference: number = Math.abs(Math.floor(widthTimeDifference / (1000 * 60 * 60 * 24)));
+    // get width of block using calendar-day difference so DST transitions do not shift the width by a day
+    const widthDaysDifference: number = Math.abs(findTotalDaysInRange(itemStartDate, itemTargetDate, false) ?? 0);
     scrollWidth = (widthDaysDifference + 1) * chartData.data.dayWidth;
   }
 
