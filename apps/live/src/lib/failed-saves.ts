@@ -14,7 +14,8 @@ const MAX_RETRY_MS = 5 * 60_000;
 /** How long a page that cannot be saved stays in memory after the last person left. */
 export const KEEP_UNSAVED_MS = 24 * 60 * 60_000;
 
-type TFailedSave = { save: onStoreDocumentPayload; error: unknown };
+/** `skipped`: the last save did not run, because another server was saving the page. `error`: the last refusal, if any. */
+type TFailedSave = { save: onStoreDocumentPayload; skipped: boolean; error?: unknown };
 
 /**
  * Pages whose last save failed. A page in here is not unloaded (see Database), so whoever opens it next gets the
@@ -23,13 +24,13 @@ type TFailedSave = { save: onStoreDocumentPayload; error: unknown };
  */
 export const failedSaves = new WeakMap<Document, TFailedSave>();
 
-export const recordFailedSave = (save: onStoreDocumentPayload, error: unknown) => {
+export const recordFailedSave = (save: onStoreDocumentPayload, error?: unknown) => {
   const known = failedSaves.get(save.document);
+  const failed: TFailedSave = { save, skipped: error === undefined, error: error ?? known?.error };
   if (known) {
-    Object.assign(known, { save, error });
+    Object.assign(known, failed);
     return;
   }
-  const failed = { save, error };
   failedSaves.set(save.document, failed);
   scheduleRetry(failed, FIRST_RETRY_MS, Date.now() + KEEP_UNSAVED_MS);
 };

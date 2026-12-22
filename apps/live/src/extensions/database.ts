@@ -111,7 +111,7 @@ const storeDocument = async ({ state: pageBinaryData, ...save }: StorePayloadWit
     }
 
     // Broadcast error to frontend for user document types, once for a save that is retried until it works
-    if (shouldDisconnect || !failedSaves.has(document)) {
+    if (shouldDisconnect || !failedSaves.get(document)?.error) {
       await broadcastError(instance, pageId, errorMessage, "store", context, errorCode, shouldDisconnect);
     }
 

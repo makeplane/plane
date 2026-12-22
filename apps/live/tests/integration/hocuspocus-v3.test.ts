@@ -238,6 +238,18 @@ describe.skipIf(!REDIS_URL)("Hocuspocus v3 with Plane's Redis extension and v2 d
     await disconnectAll("v2-page");
   });
 
+  it("saves a page later when another server was saving it", async () => {
+    const { document, provider } = connect(0, "v2-page");
+    await vi.waitFor(() => expect(provider.isSynced).toBe(true), { timeout: 10_000 });
+    await redisState.client!.set("hocuspocus:v2-page:lock", "another server", "PX", 1000);
+    document.getText("other").insert(0, "later ");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(savedDoc("v2-page").getText("other").toJSON()).not.toContain("later");
+
+    await disconnectAll("v2-page");
+    expect(savedDoc("v2-page").getText("other").toJSON()).toContain("later");
+  });
+
   it("converts an HTML-only page to Yjs on the server and saves it back", async () => {
     const { document, provider } = connect(1, "html-only-page");
     await vi.waitFor(() => expect(provider.isSynced).toBe(true), { timeout: 10_000 });
