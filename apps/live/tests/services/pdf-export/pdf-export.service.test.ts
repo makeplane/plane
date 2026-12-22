@@ -6,16 +6,17 @@
 
 import { Effect } from "effect";
 import sharp from "sharp";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PdfExportService as TPdfExportService } from "@/services/pdf-export/pdf-export.service";
 
 const mocks = vi.hoisted(() => ({
   fetchPublicImage: vi.fn(),
   sharpInput: vi.fn(),
+  encode: vi.fn<(timeoutSeconds?: number) => Promise<Buffer>>(),
   activeEncodes: 0,
   maxActiveEncodes: 0,
 }));
-// Buffers starting with this marker "re-encode" to a 12 MiB result, so the 30 MiB budget can be tested cheaply.
+// Buffers starting with this marker are "re-encoded" by mocks.encode, which gets the timeout sharp was given.
 const FAKE_IMAGE = Buffer.from("FAKE-IMAGE");
 vi.mock("sharp", async (importOriginal) => {
   const actual = (await importOriginal()) as { default: (...args: unknown[]) => unknown };
@@ -23,13 +24,13 @@ vi.mock("sharp", async (importOriginal) => {
     mocks.sharpInput(input);
     if (Buffer.isBuffer(input) && input.subarray(0, FAKE_IMAGE.length).equals(FAKE_IMAGE)) {
       const chain: Record<string, unknown> = {};
+      let timeoutSeconds: number | undefined;
       for (const name of ["rotate", "flatten", "resize", "jpeg"]) chain[name] = () => chain;
-      chain.toBuffer = async () => {
-        mocks.maxActiveEncodes = Math.max(mocks.maxActiveEncodes, ++mocks.activeEncodes);
-        await new Promise((resolve) => setTimeout(resolve, 5));
-        mocks.activeEncodes -= 1;
-        return Buffer.alloc(12 * 1024 * 1024);
+      chain.timeout = (options: { seconds: number }) => {
+        timeoutSeconds = options.seconds;
+        return chain;
       };
+      chain.toBuffer = () => mocks.encode(timeoutSeconds);
       return chain;
     }
     return actual.default(input, ...rest);
@@ -54,7 +55,23 @@ const png = (width = 4, height = 4) =>
 
 const inlinePng = (image: Buffer) => `data:image/png;base64,${image.toString("base64")}`;
 
+const externalUrls = (count: number) => Array.from({ length: count }, (_, i) => `https://images.example.com/${i}.png`);
+
+const exportImages = (sources: string[], pageService: object = {}) =>
+  withService((service) => service.processImages(pageService as never, "ws", "project-1", sources, "req-1"));
+
+beforeEach(() => {
+  // a 12 MiB result, so the 30 MiB budget can be tested cheaply
+  mocks.encode.mockImplementation(async () => {
+    mocks.maxActiveEncodes = Math.max(mocks.maxActiveEncodes, ++mocks.activeEncodes);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    mocks.activeEncodes -= 1;
+    return Buffer.alloc(12 * 1024 * 1024);
+  });
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -144,13 +161,130 @@ describe("PdfExportService images", () => {
   it("re-encodes at most two images at a time across exports", async () => {
     mocks.maxActiveEncodes = 0;
     mocks.fetchPublicImage.mockResolvedValue(FAKE_IMAGE);
-    const urls = Array.from({ length: 4 }, (_, i) => `https://images.example.com/${i}.png`);
-    const runExport = () =>
-      withService((service) => service.processImages({} as never, "ws", undefined, urls, "req-1"));
 
-    await Promise.all([runExport(), runExport()]);
+    await Promise.all([exportImages(externalUrls(4)), exportImages(externalUrls(4))]);
 
     expect(mocks.maxActiveEncodes).toBe(2);
+  });
+
+  describe("re-encodes that outlast their time", () => {
+    // Each started re-encode runs until its entry here is called, whatever timeout it was given.
+    let finish: Array<() => void>;
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      finish = [];
+      mocks.fetchPublicImage.mockResolvedValue(FAKE_IMAGE);
+      mocks.encode.mockImplementation(
+        () => new Promise((resolve) => finish.push(() => resolve(Buffer.from("re-encoded"))))
+      );
+    });
+
+    afterEach(async () => {
+      // give the shared slots back
+      finish.forEach((done) => done());
+      await vi.advanceTimersByTimeAsync(60_000);
+      finish.forEach((done) => done());
+      await vi.advanceTimersByTimeAsync(1);
+    });
+
+    it("keep a third image queued until one of them finishes", async () => {
+      const pending = exportImages(externalUrls(3));
+
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(finish).toHaveLength(2);
+
+      finish[0]();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(finish).toHaveLength(3);
+
+      finish.forEach((done) => done());
+      await vi.advanceTimersByTimeAsync(1);
+      expect(Object.keys(await pending)).toHaveLength(3);
+    });
+
+    it("keep their slots after their export reached its deadline", async () => {
+      // two are running and one is queued when the export gives up
+      const expired = exportImages(externalUrls(3));
+      await vi.advanceTimersByTimeAsync(31_000);
+      await expect(expired).resolves.toEqual({});
+
+      const next = exportImages(externalUrls(1));
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(finish).toHaveLength(2);
+
+      finish[0]();
+      finish[1]();
+      await vi.advanceTimersByTimeAsync(1);
+      // the next export's image, and not the one the expired export left queued
+      expect(finish).toHaveLength(3);
+
+      finish[2]();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(Object.keys(await next)).toHaveLength(1);
+    });
+  });
+
+  it("has sharp end a re-encode after 8 seconds, which frees its slot", async () => {
+    vi.useFakeTimers();
+    mocks.fetchPublicImage.mockResolvedValue(FAKE_IMAGE);
+    mocks.encode.mockImplementation(
+      (timeoutSeconds) =>
+        new Promise((_resolve, reject) => {
+          if (timeoutSeconds) setTimeout(() => reject(new Error("timeout")), timeoutSeconds * 1000);
+        })
+    );
+
+    const pending = exportImages(externalUrls(3));
+
+    await vi.advanceTimersByTimeAsync(7_900);
+    expect(mocks.encode).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(mocks.encode).toHaveBeenCalledTimes(3);
+    await vi.advanceTimersByTimeAsync(8_000);
+    await expect(pending).resolves.toEqual({});
+  });
+
+  it("stops an asset download that timed out before it tries again", async () => {
+    vi.useFakeTimers();
+    let started = 0;
+    let open = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init?: RequestInit) => {
+        started += 1;
+        open += 1;
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            open -= 1;
+            reject(new Error("aborted"));
+          });
+        });
+      })
+    );
+    const pageService = { resolveImageAssetUrl: vi.fn(async () => "http://storage.internal:9000/presigned") };
+
+    const pending = exportImages([ASSET_ID], pageService);
+
+    await vi.advanceTimersByTimeAsync(8_500);
+    expect({ started, open }).toEqual({ started: 2, open: 1 });
+    await vi.advanceTimersByTimeAsync(8_000);
+    expect({ started, open }).toEqual({ started: 2, open: 0 });
+    await expect(pending).resolves.toEqual({});
+  });
+
+  it("looks up no more asset URLs once the image deadline has passed", async () => {
+    vi.useFakeTimers();
+    const pageService = {
+      resolveImageAssetUrl: vi.fn(() => new Promise((resolve) => setTimeout(() => resolve(null), 20_000))),
+    };
+
+    const pending = exportImages(["asset-1", "asset-2", "asset-3", "asset-4"], pageService);
+
+    await vi.advanceTimersByTimeAsync(100_000);
+    await expect(pending).resolves.toEqual({});
+    // at 0 s and 20 s; the deadline is at 30 s
+    expect(pageService.resolveImageAssetUrl).toHaveBeenCalledTimes(2);
   });
 
   it("downloads external URLs only through the public-address guard", async () => {
@@ -166,8 +300,8 @@ describe("PdfExportService images", () => {
 
     expect(mocks.fetchPublicImage).toHaveBeenCalledWith(EXTERNAL);
     // the API decides an uploaded asset's URL, so it keeps the plain fetch
-    expect(fetchSpy).toHaveBeenCalledWith("http://storage.internal:9000/presigned");
-    expect(fetchSpy).not.toHaveBeenCalledWith(EXTERNAL);
+    expect(fetchSpy).toHaveBeenCalledWith("http://storage.internal:9000/presigned", expect.anything());
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(pageService.resolveImageAssetUrl).toHaveBeenCalledTimes(1);
     expect(resolved[ASSET_ID]).toMatch(/^data:image\/jpeg;base64,/);
     expect(resolved[EXTERNAL]).toMatch(/^data:image\/jpeg;base64,/);

@@ -42,6 +42,8 @@ type TipTapNode = {
   content?: TipTapNode[];
 };
 
+type ImageDownload = (signal: AbortSignal) => Promise<Buffer>;
+
 const isExternalUrl = (src: string) => /^https?:\/\//i.test(src);
 const isInlineImage = (src: string) => INLINE_RASTER_IMAGE.test(src);
 
@@ -52,8 +54,8 @@ const readInlineImage = async (src: string): Promise<Buffer> => {
 };
 
 // An uploaded asset's URL comes from the API (a presigned storage URL, which may be internal by design).
-const downloadAsset = async (url: string): Promise<Buffer> => {
-  const response = await fetch(url);
+const downloadAsset = async (url: string, signal: AbortSignal): Promise<Buffer> => {
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`Image fetch returned ${response.status}`);
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -206,7 +208,7 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
         let totalBytes = 0;
 
         // Process each image
-        const processSingleImage = ([source, download]: [string, () => Promise<Buffer>]) => {
+        const processSingleImage = ([source, download]: [string, ImageDownload]) => {
           // Inline data is the whole image, so it is not logged.
           const assetId = isInlineImage(source) ? "inline image" : source;
           return Effect.gen(function* () {
@@ -227,6 +229,7 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
                   .flatten({ background: { r: 255, g: 255, b: 255 } })
                   .resize(IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, { fit: "inside", withoutEnlargement: true })
                   .jpeg({ quality: 85 })
+                  .timeout({ seconds: IMAGE_TIMEOUT_MS / 1000 })
                   .toBuffer(),
               (cause) =>
                 new PdfImageProcessingError({
@@ -235,9 +238,11 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
                   cause,
                 })
             ).pipe(
-              // No retry: a second attempt would decode the same bytes again.
-              withTimeoutAndRetry(`process image ${assetId}`, { timeoutMs: IMAGE_TIMEOUT_MS, maxRetries: 0 }),
-              encodeSlots.withPermits(1)
+              // Interrupting the wait would not stop sharp, so a slot is held until the job itself has settled.
+              Effect.uninterruptible,
+              encodeSlots.withPermits(1),
+              // The deadline still ends the export's wait on time; the job then settles in the background.
+              Effect.disconnect
             );
 
             totalBytes += processedBuffer.length;
@@ -259,9 +264,10 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
         yield* Effect.gen(function* () {
           // Resolve URLs first (inside the deadline: each lookup is a network call)
           const resolvedUrlMap = yield* tryAsync(
-            async () => {
+            async (signal) => {
               const urlMap = new Map<string, string>();
               for (const assetId of assetIds) {
+                signal.throwIfAborted();
                 // oxlint-disable-next-line no-await-in-loop
                 const url = await pageService.resolveImageAssetUrl?.(workspaceSlug, assetId, projectId);
                 if (url) urlMap.set(assetId, url);
@@ -271,13 +277,13 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
             () => new Map<string, string>()
           ).pipe(recoverWithDefault(new Map<string, string>()));
 
-          const downloads: Array<[string, () => Promise<Buffer>]> = [
-            ...Array.from(resolvedUrlMap, ([assetId, url]): [string, () => Promise<Buffer>] => [
+          const downloads: Array<[string, ImageDownload]> = [
+            ...Array.from(resolvedUrlMap, ([assetId, url]): [string, ImageDownload] => [
               assetId,
-              () => downloadAsset(url),
+              (signal) => downloadAsset(url, signal),
             ]),
-            ...externalUrls.map((url): [string, () => Promise<Buffer>] => [url, () => fetchPublicImage(url)]),
-            ...inlineImages.map((src): [string, () => Promise<Buffer>] => [src, () => readInlineImage(src)]),
+            ...externalUrls.map((url): [string, ImageDownload] => [url, () => fetchPublicImage(url)]),
+            ...inlineImages.map((src): [string, ImageDownload] => [src, () => readInlineImage(src)]),
           ];
 
           if (downloads.length === 0) return;

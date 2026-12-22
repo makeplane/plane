@@ -47,9 +47,13 @@ export const recoverWithDefault =
     );
 
 /**
- * Wraps a promise-returning function with proper Effect error handling
+ * Wraps a promise-returning function with proper Effect error handling.
+ * The signal aborts when the effect is interrupted, which is also how a timeout ends it.
  */
-export const tryAsync = <A, E>(fn: () => Promise<A>, onError: (cause: unknown) => E): Effect.Effect<A, E> =>
+export const tryAsync = <A, E>(
+  fn: (signal: AbortSignal) => Promise<A>,
+  onError: (cause: unknown) => E
+): Effect.Effect<A, E> =>
   Effect.tryPromise({
     try: fn,
     catch: onError,
