@@ -254,6 +254,24 @@ class TestUnverifiedAccountClaim:
         assert admin_sign_in(EMAIL, SIGNUP_PASSWORD).get(ADMIN_ME_URL).status_code == 401
         assert_sets_new_god_mode_password(new_client)
 
+    def test_god_mode_sign_in_does_not_undo_a_proof_made_meanwhile(self, setup_admin, signed_up):
+        user, _, _ = signed_up
+        promote_by_command()
+        check_password = User.check_password
+
+        def check_then_prove(account, raw_password):
+            matches = check_password(account, raw_password)
+            magic_sign_in()
+            return matches
+
+        with patch.object(User, "check_password", check_then_prove):
+            god_mode = admin_sign_in(EMAIL, SIGNUP_PASSWORD)
+
+        user.refresh_from_db()
+        assert not user.check_password(SIGNUP_PASSWORD)
+        assert user.is_email_verified and user.is_password_autoset
+        assert god_mode.get(ADMIN_ME_URL).status_code == 401
+
     @pytest.mark.parametrize("prefix", ["/auth/", "/auth/spaces/"])
     def test_password_reset_ends_promoted_admin_sign_up_access(self, setup_admin, signed_up, prefix):
         user, old_client, token = signed_up
