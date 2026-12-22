@@ -4,7 +4,12 @@
 
 """Test Settings"""
 
+import os  # noqa
+
 from .common import *  # noqa
+
+# Off by default so the existing suite keeps its behaviour; Task 11 turns it on from the environment.
+WORKSPACE_ACCESS_GATE_ENABLED = os.environ.get("WORKSPACE_ACCESS_GATE_ENABLED", "0") == "1"
 
 DEBUG = True
 
