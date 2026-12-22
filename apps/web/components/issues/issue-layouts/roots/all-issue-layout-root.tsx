@@ -123,6 +123,9 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
               setUnavailableViewIds((current) => ({ ...current, [globalViewId]: true }));
             throw error;
           }
+          // The view exists but may be newer than the cached list (created elsewhere); refresh the list once so it
+          // is not taken for a missing view. A failed refresh is not fatal here: the work items still load.
+          if (!getViewDetailsById(globalViewId)) await fetchAllGlobalViews(workspaceSlug).catch(() => undefined);
           await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
             canGroup: false,
             perPageCount: 100,
