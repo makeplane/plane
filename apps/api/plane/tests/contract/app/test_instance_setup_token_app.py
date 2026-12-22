@@ -130,7 +130,10 @@ class TestInstanceSetupToken:
             assert "RATE_LIMIT_EXCEEDED" in submit(token)
 
     def test_every_api_start_prints_the_same_token(self):
-        assert start_api() == start_api() is not None
+        token = start_api()
+
+        assert token
+        assert start_api() == token
 
     def test_instance_registered_by_an_older_version_gets_a_token(self):
         create_instance()
