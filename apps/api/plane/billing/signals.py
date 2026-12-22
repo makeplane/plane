@@ -50,6 +50,7 @@ DEFAULT_ON_FOR_NEW_PLANS = (
     "estimate_spend",
     "estimate_time",
     "estimates",
+    "external_notification_channels",
     "intake",
     "member_hourly_rate",
     "module_hierarchy",

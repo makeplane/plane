@@ -103,6 +103,7 @@ ESTIMATES_FLAG_CODE = "estimates"
 INTAKE_FLAG_CODE = "intake"
 WEBHOOKS_FLAG_CODE = "webhooks"
 TIME_TRACKING_FLAG_CODE = "time_tracking"
+EXTERNAL_NOTIFICATION_CHANNELS_FLAG_CODE = "external_notification_channels"
 
 SEAT_LIMIT_REACHED_MESSAGE = "سقف صندلی این پلن تکمیل است. برای افزودن عضو بیشتر باید پلن ورک‌اسپیس را ارتقا دهید."
 SEAT_LIMIT_REACHED_PROJECT_MESSAGE = (
@@ -542,6 +543,10 @@ def feature_gate_rejection(workspace, code: str, message: Optional[str] = None) 
         }
 
     return None
+
+
+def external_notification_channels_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, EXTERNAL_NOTIFICATION_CHANNELS_FLAG_CODE)
 
 
 def project_manager_role_rejection(workspace) -> Optional[Dict[str, Any]]:
