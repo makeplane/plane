@@ -734,7 +734,10 @@
       "created_on_date": "생성일: {date}",
       "priority": "우선순위: {value}"
     },
-    "locked": "잠김"
+    "locked": "잠김",
+    "reactions": {
+      "users_and_more": "{users} 외 {count}명"
+    }
   },
   "chart": {
     "x_axis": "X축",

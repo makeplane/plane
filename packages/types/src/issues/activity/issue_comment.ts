@@ -63,7 +63,7 @@ export type TCommentsOperations = {
       }
     | undefined;
   userReactions: (commentId: string) => string[] | undefined;
-  getReactionUsers: (reaction: string, reactionIds: Record<string, string[]>) => string;
+  getReactionUsers: (reaction: string, reactionIds: Record<string, string[]>) => string[];
 };
 
 export type TIssueCommentMap = {

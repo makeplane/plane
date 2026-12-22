@@ -73,8 +73,11 @@ const EmojiReaction = React.forwardRef(function EmojiReaction(
     const displayUsers = users.slice(0, maxDisplayUsers);
     const remainingCount = users.length - displayUsers.length;
 
-    return [emoji, `${displayUsers.join(", ")}${remainingCount > 0 ? ` and ${remainingCount} more` : ""}`].join(": ");
-  }, [emoji, users, maxDisplayUsers]);
+    const listed = displayUsers.join(", ");
+    const names =
+      remainingCount > 0 ? t("common.reactions.users_and_more", { users: listed, count: remainingCount }) : listed;
+    return `${emoji}: ${names}`;
+  }, [emoji, users, maxDisplayUsers, t]);
 
   const button = (
     <button

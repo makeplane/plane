@@ -734,7 +734,10 @@
       "created_on_date": "Dibuat pada {date}",
       "priority": "Prioritas: {value}"
     },
-    "locked": "Terkunci"
+    "locked": "Terkunci",
+    "reactions": {
+      "users_and_more": "{users} dan {count} lainnya"
+    }
   },
   "chart": {
     "x_axis": "Sumbu-X",

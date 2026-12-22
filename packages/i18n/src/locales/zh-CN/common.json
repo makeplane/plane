@@ -734,7 +734,10 @@
       "created_on_date": "创建于 {date}",
       "priority": "优先级：{value}"
     },
-    "locked": "已锁定"
+    "locked": "已锁定",
+    "reactions": {
+      "users_and_more": "{users} 等另外 {count} 人"
+    }
   },
   "chart": {
     "x_axis": "X轴",

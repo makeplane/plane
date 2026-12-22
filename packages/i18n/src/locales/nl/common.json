@@ -734,7 +734,10 @@
       "created_on_date": "Aangemaakt op {date}",
       "priority": "Prioriteit: {value}"
     },
-    "locked": "Vergrendeld"
+    "locked": "Vergrendeld",
+    "reactions": {
+      "users_and_more": "{users} en {count} anderen"
+    }
   },
   "chart": {
     "x_axis": "X-as",

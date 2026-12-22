@@ -734,7 +734,10 @@
       "created_on_date": "Criado em {date}",
       "priority": "Prioridade: {value}"
     },
-    "locked": "Bloqueado"
+    "locked": "Bloqueado",
+    "reactions": {
+      "users_and_more": "{users} e mais {count}"
+    }
   },
   "chart": {
     "x_axis": "Eixo X",

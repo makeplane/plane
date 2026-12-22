@@ -734,7 +734,10 @@
       "created_on_date": "Creat la {date}",
       "priority": "Prioritate: {value}"
     },
-    "locked": "Blocat"
+    "locked": "Blocat",
+    "reactions": {
+      "users_and_more": "{users} și încă {count}"
+    }
   },
   "chart": {
     "x_axis": "axa-X",
