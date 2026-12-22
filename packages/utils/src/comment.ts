@@ -16,6 +16,7 @@ type IsCommentSubmissionValidArgs = {
 
 /**
  * Returns true if the keyboard event matches the configured comment submit shortcut and-
+ * - Enter is not picking a word in an input method (Chinese, Japanese, Korean),
  * - the comment is not empty,
  * - the editor is ready to discard,
  * - the form is not submitting.
@@ -28,6 +29,8 @@ export const isCommentSubmissionValid = ({
   isEditorReadyToDiscard,
 }: IsCommentSubmissionValidArgs): boolean => {
   if (e.key !== "Enter" || e.shiftKey) return false;
+  // Safari ends the composition before this event, so there only the key code 229 tells
+  if (e.nativeEvent.isComposing || e.keyCode === 229) return false;
   const isShortcutValid = shortcut === "enter" ? !e.ctrlKey && !e.metaKey : e.ctrlKey || e.metaKey;
   return isShortcutValid && !isEmpty && !isSubmitting && isEditorReadyToDiscard;
 };
