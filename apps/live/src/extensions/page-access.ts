@@ -40,7 +40,9 @@ export class PageAccess implements Extension {
   name = "PageAccess";
   private lastChange = 0;
   // Connections being checked now; `again` asks for one more check, so a stale answer is never the last one applied.
-  private checking = new WeakMap<Connection, { again: boolean }>();
+  private checking = new WeakMap<Connection, { again: boolean; done: Promise<void> }>();
+  // Checks that a connection's messages wait for: those of an announced change, so that no edit slips in before them.
+  private awaited = new WeakMap<Connection, Promise<void>>();
   private handingOver = new WeakSet<Document>();
 
   async onConfigure({ instance }: onConfigurePayload) {
@@ -51,16 +53,16 @@ export class PageAccess implements Extension {
     );
   }
 
-  /** A change that arrived while the connection was being set up did not reach it. */
   async connected({ connection, instance }: connectedPayload) {
-    if (this.lastChange >= ((connection.context as HocusPocusServerContext).accessCheckedAt ?? 0)) {
-      await this.refresh(instance, connection);
-    }
+    await this.catchUp(instance, connection);
     if (!connection.readOnly) await retrySave(connection.document);
   }
 
   /** An edit on a locked page may mean that it was unlocked and the message was lost. */
   async beforeHandleMessage({ connection, instance, update }: beforeHandleMessagePayload) {
+    await this.catchUp(instance, connection);
+    // Hocuspocus still applies a message whose connection was closed while it waited, unless this throws.
+    if (!connection.document.hasConnection(connection)) throw new Error("The connection was closed");
     const { canEdit, accessCheckedAt = 0 } = connection.context as HocusPocusServerContext;
     if (!connection.readOnly || !canEdit || Date.now() - accessCheckedAt < LOCKED_RECHECK_AFTER_MS) return;
     const message = new IncomingMessage(update);
@@ -85,24 +87,44 @@ export class PageAccess implements Extension {
     this.lastChange = Date.now();
     const document = instance.documents.get(documentName);
     if (!document) return;
-    await Promise.all(document.getConnections().map((connection) => this.refresh(instance, connection)));
+    await Promise.all(document.getConnections().map((connection) => this.refreshFirst(instance, connection)));
     await retrySave(document);
   }
 
-  private async refresh(instance: Hocuspocus, connection: Connection) {
+  /** Resolves when the announced changes so far apply. One that arrived during setup did not reach the connection. */
+  private catchUp(instance: Hocuspocus, connection: Connection) {
+    const { accessCheckedAt = 0 } = connection.context as HocusPocusServerContext;
+    if (!this.awaited.has(connection)) {
+      if (this.lastChange >= accessCheckedAt) return this.refreshFirst(instance, connection);
+      this.awaited.set(connection, Promise.resolve());
+    }
+    return this.awaited.get(connection);
+  }
+
+  private refreshFirst(instance: Hocuspocus, connection: Connection) {
+    const check = this.refresh(instance, connection);
+    this.awaited.set(connection, check);
+    return check;
+  }
+
+  private refresh(instance: Hocuspocus, connection: Connection): Promise<void> {
     const running = this.checking.get(connection);
     if (running) {
       running.again = true;
-      return;
+      return running.done;
     }
-    const state = { again: true };
+    const state = { again: true, done: Promise.resolve() };
     this.checking.set(connection, state);
-    while (state.again && connection.document.hasConnection(connection)) {
-      state.again = false;
-      // oxlint-disable-next-line no-await-in-loop -- one check at a time, so answers apply in order
-      await this.applyAccess(instance, connection);
-    }
-    this.checking.delete(connection);
+    const check = async () => {
+      while (state.again && connection.document.hasConnection(connection)) {
+        state.again = false;
+        // oxlint-disable-next-line no-await-in-loop -- one check at a time, so answers apply in order
+        await this.applyAccess(instance, connection);
+      }
+      this.checking.delete(connection);
+    };
+    state.done = check();
+    return state.done;
   }
 
   private async applyAccess(instance: Hocuspocus, connection: Connection) {

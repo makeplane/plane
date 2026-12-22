@@ -50,7 +50,8 @@ class TestArchivedPagePatch:
 
     def test_restored_page_accepts_changes(self, session_client, workspace, page):
         Page.objects.filter(pk=page.pk).update(archived_at=timezone.now().date())
-        session_client.delete(_url(workspace, page, "archive/"))
+        with mock.patch("plane.utils.live_access.redis_instance"):
+            session_client.delete(_url(workspace, page, "archive/"))
 
         assert session_client.patch(_url(workspace, page), {"name": "After"}, format="json").status_code == 200
 
@@ -58,9 +59,16 @@ class TestArchivedPagePatch:
 @pytest.mark.contract
 class TestLiveServerHearsAboutFreeze:
     @pytest.mark.parametrize(
-        "method,action", [("post", "lock/"), ("delete", "lock/"), ("post", "archive/"), ("delete", "archive/")]
+        "method,action,before",
+        [
+            ("post", "lock/", {"is_locked": False}),
+            ("delete", "lock/", {"is_locked": True}),
+            ("post", "archive/", {"archived_at": None}),
+            ("delete", "archive/", {"archived_at": "2026-01-01"}),
+        ],
     )
-    def test_change_is_published_after_it_is_saved(self, session_client, workspace, page, method, action):
+    def test_change_is_published_after_it_is_saved(self, session_client, workspace, page, method, action, before):
+        Page.objects.filter(pk=page.pk).update(**before)
         saved = []
 
         def publish(channel, message):

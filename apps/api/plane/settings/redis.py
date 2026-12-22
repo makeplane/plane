@@ -10,8 +10,11 @@ def redis_instance(**options):
     # connect to redis
     if settings.REDIS_SSL and settings.REDIS_URL and settings.REDIS_URL.startswith("rediss://"):
         # Use the same URL parsing for TLS credentials, database and query options.
-        ri = redis.Redis.from_url(settings.REDIS_URL, db=0, **settings.REDIS_SSL_KWARGS, **options)
+        ri = redis.Redis.from_url(settings.REDIS_URL, db=0, **settings.REDIS_SSL_KWARGS)
     else:
-        ri = redis.Redis.from_url(settings.REDIS_URL, db=0, **options)
+        ri = redis.Redis.from_url(settings.REDIS_URL, db=0)
+
+    # Set after the URL is parsed, because redis-py lets options in the URL win over keyword arguments.
+    ri.connection_pool.connection_kwargs.update(options)
 
     return ri

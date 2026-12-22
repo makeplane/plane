@@ -12,6 +12,7 @@ import type { HocusPocusServerContext } from "@/types";
 
 const updatePageProperties = vi.fn().mockResolvedValue({});
 const getPageService = vi.hoisted(() => vi.fn());
+vi.mock("@/services/user.service", () => ({ UserService: vi.fn() }));
 vi.mock("@/services/page/handler", () => ({ getPageService }));
 // the built editor package is not needed to exercise title routing
 vi.mock("@plane/editor/server", () => ({

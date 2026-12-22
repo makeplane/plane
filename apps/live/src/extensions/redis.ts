@@ -7,9 +7,10 @@
 import { Redis as HocuspocusRedis } from "@hocuspocus/extension-redis";
 import { Redlock } from "@sesamecare-oss/redlock";
 import { OutgoingMessage } from "@hocuspocus/server";
-import type { onConfigurePayload } from "@hocuspocus/server";
+import type { onConfigurePayload, onStoreDocumentPayload } from "@hocuspocus/server";
 import { logger } from "@plane/logger";
 import { AppError } from "@/lib/errors";
+import { recordFailedSave } from "@/lib/failed-saves";
 import { waitForRedisReady } from "@/lib/wait-for-redis";
 import { redisManager } from "@/redis";
 import { AdminCommand } from "@/types/admin-commands";
@@ -57,6 +58,17 @@ export class Redis extends HocuspocusRedis {
     // Listen for admin messages
     this.sub.on("message", this.handleAdminMessage);
     logger.info(`[Redis] Attached admin message listener`);
+  }
+
+  /** Skips the save while another server saves the page. That one may lack changes made here, so save again later. */
+  async onStoreDocument(payload: onStoreDocumentPayload) {
+    try {
+      await super.onStoreDocument(payload);
+    } catch (error) {
+      recordFailedSave(payload);
+      // Without a message, so that the page can be saved again (see storeDocument in database.ts).
+      throw new Error("", { cause: error });
+    }
   }
 
   private handleAdminMessage = async (channel: string, message: string) => {

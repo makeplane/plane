@@ -34,12 +34,17 @@ const api = vi.hoisted(() => ({
   html: new Map<string, string>(),
   titles: new Map<string, string>(),
   details: new Map<string, { name: string; description_html?: string }>(),
+  refusals: 0,
 }));
 vi.mock("@/services/page/handler", () => ({
   getPageService: () => ({
     fetchDescriptionBinary: (id: string) => Promise.resolve(api.saved.get(id) ?? new Uint8Array()),
     fetchDetails: (id: string) => Promise.resolve(api.details.get(id) ?? { name: "" }),
     updateDescriptionBinary: (id: string, payload: TDocumentPayload) => {
+      if (api.refusals > 0) {
+        api.refusals -= 1;
+        return Promise.reject(new Error("refused"));
+      }
       api.saved.set(id, Buffer.from(payload.description_binary!, "base64"));
       api.html.set(id, payload.description_html!);
       return Promise.resolve();
@@ -230,6 +235,36 @@ describe.skipIf(!REDIS_URL)("Hocuspocus v3 with Plane's Redis extension and v2 d
 
     await vi.waitFor(() => expect(getPageAccess).toHaveBeenCalled());
     await disconnectAll("v2-page");
+  });
+
+  it("saves a page again right after the API refused a save", async () => {
+    getPageAccess.mockResolvedValue({ project_id: "p", read_only: false, frozen: false });
+    const { document, provider } = connect(0, "v2-page");
+    await vi.waitFor(() => expect(provider.isSynced).toBe(true), { timeout: 10_000 });
+    api.refusals = 1;
+    document.getText("other").insert(0, "kept");
+    await vi.waitFor(() => expect(api.refusals).toBe(0));
+
+    await redisState.client!.publish(
+      "hocuspocus:admin",
+      JSON.stringify({ command: "refresh_access", docId: "v2-page" })
+    );
+
+    // Sooner than the save lock in Redis would expire (1 s).
+    await vi.waitFor(() => expect(savedDoc("v2-page").getText("other").toJSON()).toContain("kept"), { timeout: 700 });
+    await disconnectAll("v2-page");
+  });
+
+  it("saves a page later when another server was saving it", async () => {
+    const { document, provider } = connect(0, "v2-page");
+    await vi.waitFor(() => expect(provider.isSynced).toBe(true), { timeout: 10_000 });
+    await redisState.client!.set("hocuspocus:v2-page:lock", "another server", "PX", 1000);
+    document.getText("other").insert(0, "later ");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(savedDoc("v2-page").getText("other").toJSON()).not.toContain("later");
+
+    await disconnectAll("v2-page");
+    expect(savedDoc("v2-page").getText("other").toJSON()).toContain("later");
   });
 
   it("converts an HTML-only page to Yjs on the server and saves it back", async () => {

@@ -198,13 +198,13 @@ describe("access of open page connections", () => {
     answers[0]({ project_id: "p", read_only: false, frozen: false });
     await vi.waitFor(() => expect(answers).toHaveLength(2));
     member.type("edit");
-    await flushed(member);
     expect(connection.readOnly).toBe(true);
-    expect(onServer()).toBe("");
 
     answers[1]({ project_id: "p", read_only: false, frozen: true });
     await Promise.all(changes);
+    await flushed(member);
     expect(connection.readOnly).toBe(true);
+    expect(onServer()).toBe("");
   });
 
   it("applies the latest state when the page is locked and unlocked in quick succession", async () => {
@@ -233,6 +233,78 @@ describe("access of open page connections", () => {
 
     member.type("edit");
     await flushed(member);
+
+    expect(onServer()).toBe("");
+  });
+
+  it("does not apply an edit sent while a connection still has to catch up with a lock", async () => {
+    let answer: (access: object) => void = vi.fn();
+    getPageAccess
+      .mockImplementationOnce(async () => {
+        await refresh();
+        return { project_id: "p", read_only: false, frozen: false };
+      })
+      .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    frozen = true;
+    const { port } = sockets.address() as { port: number };
+    const provider = new HocuspocusProvider({
+      url: `ws://127.0.0.1:${port}/?documentType=project_page&workspaceSlug=ws`,
+      name: PAGE_ID,
+      token: JSON.stringify({ id: "member", cookie: "member" }),
+    });
+    providers.push(provider);
+    provider.document.getText("body").insert(0, "early");
+    await vi.waitFor(() => expect(getPageAccess).toHaveBeenCalledTimes(2));
+    provider.document.getText("body").insert(0, "edit ");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(onServer()).toBe("");
+
+    answer({ project_id: "p", read_only: false, frozen: true });
+    await vi.waitFor(() => expect(provider.isSynced).toBe(true));
+    expect(onServer()).toBe("");
+  });
+
+  it.each([
+    ["does not apply an edit sent while a lock is being checked", { read_only: false, frozen: true }, ""],
+    ["applies an edit sent while a change is being checked once it may", { read_only: false, frozen: false }, "edit"],
+    ["applies an edit sent while a change is being checked when the check fails", undefined, "edit"],
+  ])("%s", async (_name, access, expected) => {
+    const member = await open("member");
+    let settle: () => void = vi.fn();
+    getPageAccess.mockReturnValueOnce(
+      new Promise((resolve, reject) => {
+        settle = () =>
+          access ? resolve({ project_id: "p", ...access }) : reject(new AppError("down", { statusCode: 503 }));
+      })
+    );
+
+    const change = refresh();
+    member.type("edit");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(onServer()).toBe("");
+    settle();
+    await change;
+    await flushed(member);
+
+    expect(onServer()).toBe(expected);
+  });
+
+  it("does not apply an edit that was still waiting when its sender lost access", async () => {
+    const owner = await open("owner");
+    const member = await open("member");
+    let refuse: () => void = vi.fn();
+    getPageAccess.mockImplementation((cookie: string) =>
+      cookie === "owner"
+        ? Promise.resolve({ project_id: "p", read_only: false, frozen: false })
+        : new Promise((_resolve, reject) => (refuse = () => reject(new AppError("gone", { statusCode: 404 }))))
+    );
+
+    const change = refresh();
+    member.type("late");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    refuse();
+    await change;
+    await flushed(owner);
 
     expect(onServer()).toBe("");
   });
@@ -300,6 +372,20 @@ describe("access of open page connections", () => {
     // Each once, and the owner again before the pending save is handed to them.
     expect(getPageAccess.mock.calls.map(([cookie]) => cookie).toSorted()).toEqual(["owner", "owner", "reader"]);
     expect(owner.closed).not.toHaveBeenCalled();
+  });
+
+  it("notices a lock on the next edit after a while when the lock message never arrived", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const member = await open("member");
+    frozen = true;
+
+    vi.setSystemTime(Date.now() + RECHECK_AFTER_MS);
+    member.type("a");
+    await flushed(member);
+    member.type("b");
+    await flushed(member);
+
+    expect(onServer()).toBe("a");
   });
 
   it("saves what someone wrote before they lost access through another editor", async () => {

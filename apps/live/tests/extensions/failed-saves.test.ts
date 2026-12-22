@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { once } from "node:events";
+import { EventEmitter, once } from "node:events";
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import { Hocuspocus } from "@hocuspocus/server";
 import { WebSocketServer } from "ws";
@@ -19,6 +19,7 @@ const django = vi.hoisted(() => ({
   attempts: 0,
   frozen: false,
   down: false,
+  lockedUntil: 0,
   refused: new Set<string>(),
   guests: new Set<string>(),
   projects: new Map<string, string>(),
@@ -54,7 +55,33 @@ vi.mock("@/services/page/handler", () => ({
     },
   }),
 }));
-vi.mock("@/redis", () => ({ redisManager: {} }));
+vi.mock("@/redis", () => ({ redisManager: { getClient: () => ({ options: {} }) } }));
+vi.mock("@hocuspocus/extension-redis", () => ({
+  // Like the real one: one server at a time saves a page, any other save is skipped without a word, and the lock is only
+  // given back after a successful save or when it expires after a second.
+  Redis: class {
+    priority = 1000;
+    pub = {};
+    sub = Object.assign(
+      new EventEmitter().on("messageBuffer", () => {}),
+      {
+        status: "ready",
+        subscribe: () => Promise.resolve(),
+        unsubscribe: () => Promise.resolve(),
+      }
+    );
+    redlock = { settings: {} };
+    async onConfigure() {}
+    async onDestroy() {}
+    async onStoreDocument() {
+      if (Date.now() < django.lockedUntil) throw new Error("");
+      django.lockedUntil = Date.now() + 1000;
+    }
+    async afterStoreDocument() {
+      django.lockedUntil = 0;
+    }
+  },
+}));
 vi.mock("@/utils/broadcast-error", () => ({ broadcastError }));
 vi.mock("@plane/editor/server", () => ({
   getAllDocumentFormatsFromDocumentEditorBinaryData: (binary: Uint8Array) => ({ contentBinaryEncoded: binary }),
@@ -62,6 +89,7 @@ vi.mock("@plane/editor/server", () => ({
 
 import { Database } from "@/extensions/database";
 import { PageAccess } from "@/extensions/page-access";
+import { Redis } from "@/extensions/redis";
 import { onAuthenticate } from "@/lib/auth";
 import { drainCollaborationServer } from "@/lib/drain-server";
 import { AppError } from "@/lib/errors";
@@ -75,14 +103,23 @@ let sockets: WebSocketServer;
 let providers: HocuspocusProvider[];
 
 beforeEach(async () => {
-  Object.assign(django, { body: "", stored: undefined, savedBy: [], attempts: 0, frozen: false, down: false });
+  Object.assign(django, {
+    body: "",
+    stored: undefined,
+    savedBy: [],
+    attempts: 0,
+    frozen: false,
+    down: false,
+    lockedUntil: 0,
+  });
   django.refused.clear();
   django.guests.clear();
   django.projects.clear();
   broadcastError.mockReset();
   providers = [];
   pageAccess = new PageAccess();
-  server = new Hocuspocus({ quiet: true, debounce: 300, onAuthenticate, extensions: [new Database(), pageAccess] });
+  const extensions = [new Redis(), new Database(), pageAccess];
+  server = new Hocuspocus({ quiet: true, debounce: 300, onAuthenticate, extensions });
   sockets = new WebSocketServer({ host: "127.0.0.1", port: 0 });
   sockets.on("connection", (ws, request) => server.handleConnection(ws, request));
   await once(sockets, "listening");
@@ -215,6 +252,55 @@ it("tries once more to save the page when the server shuts down", async () => {
   await expect(drainCollaborationServer(server, 1000)).resolves.toBeUndefined();
 
   expect(django.body).toBe("unsaved");
+});
+
+it("saves the page later when another server was saving it", async () => {
+  const member = await open("member");
+  await member.type("unsaved");
+  django.lockedUntil = Date.now() + 1500;
+  member.leave();
+  await pause(600);
+  expect(django.attempts).toBe(0);
+
+  await vi.waitFor(() => expect(django.body).toBe("unsaved"), 4000);
+  expect(broadcastError).not.toHaveBeenCalled();
+  await vi.waitFor(() => expect(server.documents.size).toBe(0));
+});
+
+it("still tells the people on the page when saving fails after a skipped save", async () => {
+  const member = await open("member");
+  django.lockedUntil = Date.now() + 1000;
+  await member.type("unsaved");
+  await pause(600);
+  expect(broadcastError).not.toHaveBeenCalled();
+
+  django.down = true;
+  await vi.waitFor(() => expect(django.attempts).toBeGreaterThan(0), 4000);
+
+  await vi.waitFor(() => expect(broadcastError).toHaveBeenCalledTimes(1));
+});
+
+it("waits for another server's save of the page when the server shuts down", async () => {
+  const member = await open("member");
+  await member.type("unsaved");
+  django.lockedUntil = Date.now() + 500;
+
+  await expect(drainCollaborationServer(server, 5000)).resolves.toBeUndefined();
+
+  expect(django.body).toBe("unsaved");
+});
+
+it("saves what someone wrote before they lost access when another server was saving the page", async () => {
+  const member = await open("member");
+  await open("owner");
+  await member.type("unsaved");
+  django.lockedUntil = Date.now() + 1000;
+  django.refused.add("member");
+  await announce();
+  expect(django.attempts).toBe(0);
+
+  await vi.waitFor(() => expect(django.body).toBe("unsaved"), 4000);
+  expect(django.savedBy).toEqual(["owner"]);
 });
 
 it("saves through the project that lets a viewer edit now", async () => {
