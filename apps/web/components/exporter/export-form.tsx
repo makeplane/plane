@@ -91,10 +91,10 @@ export const ExportForm = observer(function ExportForm(props: Props) {
   // derived values
   const hasProjects = workspaceProjectIds && workspaceProjectIds.length > 0;
   const isMember = allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE);
-  const wsProjectIdsWithCreatePermisisons = projectsWithCreatePermissions
+  const wsProjectIdsWithCreatePermissions = projectsWithCreatePermissions
     ? intersection(workspaceProjectIds, Object.keys(projectsWithCreatePermissions))
     : [];
-  const wsProjectIdsWithCreatePermissionsSet = new Set(wsProjectIdsWithCreatePermisisons);
+  const wsProjectIdsWithCreatePermissionsSet = new Set(wsProjectIdsWithCreatePermissions);
   const exporterOptions = EXPORTERS_LIST.map((service) => ({
     label: t(service.i18n_title),
     value: service.provider,
