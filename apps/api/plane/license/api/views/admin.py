@@ -264,7 +264,7 @@ class InstanceAdminSignUpEndpoint(View):
                 user.save()
 
                 # Register the user as an instance admin
-                _ = InstanceAdmin.objects.create(user=user, instance=instance)
+                _ = InstanceAdmin.objects.create(user=user, instance=instance, is_setup_admin=True)
                 # Make the setup flag True
                 instance.is_setup_done = True
                 instance.instance_name = company_name

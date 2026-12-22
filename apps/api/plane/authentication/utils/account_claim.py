@@ -7,13 +7,11 @@ from plane.license.models import InstanceAdmin
 
 
 def is_setup_admin(user):
-    """Whether the user is the instance admin created by the setup form, not one promoted later.
+    """Whether the user is the instance admin created by the setup form.
 
-    Setup only runs while the instance has no admin, so its admin has the oldest row.
-    Soft-deleted rows count until they are purged, so the next admin does not take over the exemption.
+    Admins added in another way, or by a version that did not record this yet, do not count.
     """
-    first_admin = InstanceAdmin.all_objects.order_by("created_at").first()
-    return first_admin is not None and first_admin.deleted_at is None and first_admin.user_id == user.id
+    return InstanceAdmin.objects.filter(user=user, is_setup_admin=True).exists()
 
 
 def end_unverified_access(user):

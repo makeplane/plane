@@ -6,4 +6,4 @@
 
 db: 0127_clear_workspace_invitation_message
 
-license: 0006_instance_is_current_version_deprecated
+license: 0007_instanceadmin_is_setup_admin

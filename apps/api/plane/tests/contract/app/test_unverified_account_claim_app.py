@@ -10,10 +10,14 @@ and its API tokens working.
 """
 
 import json
+import os
+from contextlib import contextmanager
+from datetime import timedelta
 from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+from django.conf import settings
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.cache import cache
 from django.core.management import call_command
@@ -23,6 +27,8 @@ from django.utils import timezone
 from django.utils.encoding import smart_bytes
 from django.utils.http import urlsafe_base64_encode
 
+from plane.authentication.provider.oauth.google import GoogleOAuthProvider
+from plane.bgtasks.deletion_task import hard_delete
 from plane.db.models import APIToken, User
 from plane.license.models import Instance, InstanceAdmin
 from plane.settings.redis import redis_instance
@@ -90,13 +96,28 @@ def setup_admin(setup_instance):
     return User.objects.get(email=SETUP_EMAIL), client
 
 
-def promote_by_command(_setup_client):
-    call_command("create_instance_admin", EMAIL)
+@contextmanager
+def verified_during_promotion():
+    """These tests need an admin with an unverified email, however promotion itself treats such an account."""
+    User.objects.filter(email=EMAIL).update(is_email_verified=True)
+    yield
+    User.objects.filter(email=EMAIL).update(is_email_verified=False)
+
+
+def promote_by_command(_setup_client=None):
+    with verified_during_promotion():
+        call_command("create_instance_admin", EMAIL)
 
 
 def promote_by_api(setup_client):
-    response = setup_client.post("/api/instances/admins/", {"email": EMAIL}, content_type="application/json")
+    with verified_during_promotion():
+        response = setup_client.post("/api/instances/admins/", {"email": EMAIL}, content_type="application/json")
     assert response.status_code == 201
+
+
+def add_admin_of_older_version():
+    """An admin row from before the setup form marked its admin."""
+    InstanceAdmin.objects.create(user=User.objects.get(email=EMAIL), instance=Instance.objects.get())
 
 
 def admin_sign_in(email, password):
@@ -112,6 +133,23 @@ def magic_sign_in(_mock, email=EMAIL):
     code = json.loads(redis_instance().get(f"magic_{email}"))["token"]
     client = browser()
     response = client.post(reverse("magic-sign-in"), {"email": email, "code": code})
+    assert "error_code" not in response.url
+    return client
+
+
+def google_sign_in():
+    client = browser()
+    session = client.session
+    session["state"] = "state"
+    session.save()
+    profile = {"id": "1", "email": EMAIL, "verified_email": True}
+    google_config = {"IS_GOOGLE_ENABLED": "1", "GOOGLE_CLIENT_ID": "id", "GOOGLE_CLIENT_SECRET": "secret"}
+    with (
+        patch.dict(os.environ, google_config),
+        patch.object(GoogleOAuthProvider, "get_user_token", return_value={"access_token": "token"}),
+        patch.object(GoogleOAuthProvider, "get_user_response", return_value=profile),
+    ):
+        response = client.get(reverse("google-callback"), {"code": "code", "state": "state"})
     assert "error_code" not in response.url
     return client
 
@@ -147,13 +185,16 @@ class TestUnverifiedAccountClaim:
 
         assert_access(user, old_client, token, kept=True)
 
-    def test_first_instance_admin_keeps_its_access(self, signed_up, setup_instance):
+    @pytest.mark.parametrize("sign_in", [magic_sign_in, google_sign_in])
+    @pytest.mark.parametrize("add_admin", [promote_by_command, add_admin_of_older_version])
+    def test_first_admin_not_added_by_the_setup_form_is_not_exempt(self, signed_up, add_admin, sign_in):
         user, old_client, token = signed_up
-        InstanceAdmin.objects.create(user=user, instance=setup_instance)
+        add_admin()
 
-        magic_sign_in()
+        new_client = sign_in()
 
-        assert_access(user, old_client, token, kept=True)
+        assert_access(user, old_client, token, kept=False)
+        assert_sets_new_god_mode_password(new_client)
 
     @pytest.mark.parametrize("prefix", ["/auth/", "/auth/spaces/"])
     def test_password_reset_ends_sign_up_access(self, signed_up, prefix):
@@ -166,9 +207,19 @@ class TestUnverifiedAccountClaim:
         assert user.check_password(NEW_PASSWORD) and user.is_email_verified
 
     @pytest.mark.parametrize("prefix", ["/auth/", "/auth/spaces/"])
-    def test_password_reset_keeps_first_instance_admin_tokens(self, signed_up, setup_instance, prefix):
-        user, _, token = signed_up
-        InstanceAdmin.objects.create(user=user, instance=setup_instance)
+    def test_password_reset_of_admin_of_older_version(self, signed_up, prefix):
+        user, old_client, token = signed_up
+        add_admin_of_older_version()
+
+        reset_password(user, prefix)
+
+        assert_access(user, old_client, token, kept=False)
+        assert admin_sign_in(EMAIL, NEW_PASSWORD).get(ADMIN_ME_URL).status_code == 200
+
+    @pytest.mark.parametrize("prefix", ["/auth/", "/auth/spaces/"])
+    def test_password_reset_keeps_setup_admin_tokens(self, setup_admin, prefix):
+        user, _ = setup_admin
+        token = APIToken.objects.create(user=user)
 
         reset_password(user, prefix)
 
@@ -180,7 +231,7 @@ class TestUnverifiedAccountClaim:
 
     def test_setup_admin_keeps_its_access(self, setup_admin, signed_up):
         user, god_mode = setup_admin
-        promote_by_command(god_mode)
+        promote_by_command()
 
         magic_sign_in(email=SETUP_EMAIL)
 
@@ -201,25 +252,27 @@ class TestUnverifiedAccountClaim:
         assert_access(user, old_client, token, kept=False)
         assert old_god_mode.get(ADMIN_ME_URL).status_code == 401
         assert admin_sign_in(EMAIL, SIGNUP_PASSWORD).get(ADMIN_ME_URL).status_code == 401
-        # still an admin: a new password, set from the app without any email, opens god-mode
-        response = new_client.post("/auth/set-password/", {"password": NEW_PASSWORD}, content_type="application/json")
-        assert response.status_code == 200
-        assert admin_sign_in(EMAIL, NEW_PASSWORD).get(ADMIN_ME_URL).status_code == 200
+        assert_sets_new_god_mode_password(new_client)
 
     @pytest.mark.parametrize("prefix", ["/auth/", "/auth/spaces/"])
     def test_password_reset_ends_promoted_admin_sign_up_access(self, setup_admin, signed_up, prefix):
         user, old_client, token = signed_up
-        promote_by_command(setup_admin[1])
+        promote_by_command()
 
         reset_password(user, prefix)
 
         assert_access(user, old_client, token, kept=False)
         assert admin_sign_in(EMAIL, NEW_PASSWORD).get(ADMIN_ME_URL).status_code == 200
 
-    def test_no_admin_is_exempt_once_the_setup_admin_is_removed(self, setup_admin, signed_up):
+    @pytest.mark.parametrize("purged", [False, True])
+    def test_no_admin_is_exempt_once_the_setup_admin_is_removed(self, setup_admin, signed_up, purged):
         user, old_client, token = signed_up
-        promote_by_command(setup_admin[1])
-        InstanceAdmin.objects.filter(user=setup_admin[0]).delete()
+        promote_by_command()
+        removed = InstanceAdmin.all_objects.filter(user=setup_admin[0])
+        removed.update(deleted_at=timezone.now() - timedelta(days=settings.HARD_DELETE_AFTER_DAYS + 1))
+        if purged:
+            hard_delete()
+        assert removed.exists() != purged
 
         magic_sign_in()
         magic_sign_in(email=SETUP_EMAIL)
@@ -245,6 +298,13 @@ class TestUnverifiedAccountClaim:
 
 
 NEW_PASSWORD = "Owner-chosen-456!"
+
+
+def assert_sets_new_god_mode_password(client):
+    """The account is still an admin: a new password, set from the app without any email, opens god-mode."""
+    response = client.post("/auth/set-password/", {"password": NEW_PASSWORD}, content_type="application/json")
+    assert response.status_code == 200
+    assert admin_sign_in(EMAIL, NEW_PASSWORD).get(ADMIN_ME_URL).status_code == 200
 
 
 def reset_password(user, prefix):
