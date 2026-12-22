@@ -34,9 +34,13 @@ class ExportIssuesEndpoint(BaseAPIView):
         multiple = request.data.get("multiple", False)
 
         if provider in ["csv", "xlsx", "json"]:
+            # An empty list, or no project key, selects every project
+            selection = request.data.get("project", [])
             try:
-                selected_ids = {UUID(str(project_id)) for project_id in request.data.get("project") or []}
-            except (TypeError, ValueError):
+                if not isinstance(selection, list):
+                    raise ValueError
+                selected_ids = {UUID(str(project_id)) for project_id in selection}
+            except ValueError:
                 return Response(
                     {"error": "project must be a list of project IDs"},
                     status=status.HTTP_400_BAD_REQUEST,

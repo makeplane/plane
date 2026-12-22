@@ -69,7 +69,7 @@ class TestExportIssuesProjects:
         assert response.status_code == status.HTTP_200_OK
         assert sorted(_exported(export_task)) == sorted([str(first.id), str(second.id)])
 
-    @pytest.mark.parametrize("data", [{}, {"project": []}, {"project": None}])
+    @pytest.mark.parametrize("data", [{}, {"project": []}])
     def test_all_joined_projects_are_exported_when_none_is_selected(self, export, export_task, make_project, data):
         projects = [make_project("ONE"), make_project("TWO")]
 
@@ -116,7 +116,22 @@ class TestExportIssuesProjects:
         assert _exported(export_task) == []
 
     @pytest.mark.parametrize(
-        "project", ["not-a-list", "0a71748b-ec74-4bf5-83c2-41aa5504a871", 1, True, ["not-a-uuid"], [["nested"]], [None]]
+        "project",
+        [
+            None,
+            False,
+            True,
+            0,
+            1,
+            "",
+            "0a71748b-ec74-4bf5-83c2-41aa5504a871",
+            {},
+            {"0a71748b-ec74-4bf5-83c2-41aa5504a871": True},
+            ["not-a-uuid"],
+            [["nested"]],
+            [None],
+        ],
+        ids=repr,
     )
     def test_an_invalid_project_list_is_rejected(self, export, export_task, make_project, project):
         make_project("ONE")
