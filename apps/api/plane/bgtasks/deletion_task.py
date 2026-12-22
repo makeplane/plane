@@ -123,6 +123,7 @@ def hard_delete():
         Cycle,
         Module,
         Issue,
+        DraftIssue,
         Page,
         IssueView,
         Label,
@@ -138,51 +139,63 @@ def hard_delete():
         EstimatePoint,
     )
 
-    days = settings.HARD_DELETE_AFTER_DAYS
+    # One cutoff for the whole run, so nothing becomes due between the detach below and the deletes
+    cutoff = timezone.now() - timezone.timedelta(days=settings.HARD_DELETE_AFTER_DAYS)
+
+    # Deleting a work item row deletes the rows under it, whether or not those are due: detach the ones that are not
+    purged_issues = Issue.all_objects.filter(
+        models.Q(deleted_at__lt=cutoff)
+        | models.Q(state__deleted_at__lt=cutoff)
+        | models.Q(project__deleted_at__lt=cutoff)
+        | models.Q(workspace__deleted_at__lt=cutoff)
+    )
+    for model in (Issue, DraftIssue):
+        model.all_objects.filter(parent__in=purged_issues).exclude(deleted_at__lt=cutoff).update(parent=None)
+
     # check delete workspace
-    _ = Workspace.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Workspace.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete project
-    _ = Project.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Project.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete cycle
-    _ = Cycle.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Cycle.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete module
-    _ = Module.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Module.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete issue
-    _ = Issue.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Issue.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete page
-    _ = Page.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Page.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete view
-    _ = IssueView.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = IssueView.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete label
-    _ = Label.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Label.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete state
-    _ = State.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = State.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = IssueActivity.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = IssueActivity.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = IssueComment.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = IssueComment.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = IssueLink.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = IssueLink.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = IssueReaction.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = IssueReaction.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = UserFavorite.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = UserFavorite.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = ModuleIssue.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = ModuleIssue.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = CycleIssue.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = CycleIssue.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = Estimate.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Estimate.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = EstimatePoint.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = EstimatePoint.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # at last, check for every thing which ever is left and delete it
     # Get all Django models
@@ -193,6 +206,6 @@ def hard_delete():
         # Check if the model has a 'deleted_at' field
         if hasattr(model, "deleted_at"):
             # Get all instances where 'deleted_at' is greater than 30 days ago
-            _ = model.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+            _ = model.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     return
