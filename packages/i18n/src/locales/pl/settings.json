@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "Preferencje",
-      "description": "Dostosuj sposób korzystania z aplikacji do swojego stylu pracy"
+      "description": "Dostosuj sposób korzystania z aplikacji do swojego stylu pracy",
+      "comment_submit_shortcut": {
+        "label": "Skrót klawiszowy do wysyłania komentarzy",
+        "description": "Wybór skrótu klawiszowego do wysyłania komentarzy."
+      }
     },
     "notifications": {
       "heading": "Powiadomienia e-mail",

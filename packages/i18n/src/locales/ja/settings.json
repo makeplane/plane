@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "環境設定",
-      "description": "あなたの働き方に合わせてアプリの体験をカスタマイズします"
+      "description": "あなたの働き方に合わせてアプリの体験をカスタマイズします",
+      "comment_submit_shortcut": {
+        "label": "コメント送信のショートカット",
+        "description": "コメントを送信するキーボードショートカットを選択してください。"
+      }
     },
     "notifications": {
       "heading": "メール通知",

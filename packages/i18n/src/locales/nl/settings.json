@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "Voorkeuren",
-      "description": "Pas je app-ervaring aan zoals jij werkt"
+      "description": "Pas je app-ervaring aan zoals jij werkt",
+      "comment_submit_shortcut": {
+        "label": "Sneltoets voor het versturen van reacties",
+        "description": "Kies de sneltoets om reacties te versturen."
+      }
     },
     "notifications": {
       "heading": "E-mailmeldingen",

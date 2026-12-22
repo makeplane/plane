@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "Preferensi",
-      "description": "Sesuaikan pengalaman aplikasi Anda dengan cara kerja Anda"
+      "description": "Sesuaikan pengalaman aplikasi Anda dengan cara kerja Anda",
+      "comment_submit_shortcut": {
+        "label": "Pintasan keyboard untuk mengirim komentar",
+        "description": "Pilih pintasan keyboard untuk mengirim komentar."
+      }
     },
     "notifications": {
       "heading": "Notifikasi email",

@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "환경 설정",
-      "description": "작업 방식에 맞게 앱 환경을 사용자 정의하세요"
+      "description": "작업 방식에 맞게 앱 환경을 사용자 정의하세요",
+      "comment_submit_shortcut": {
+        "label": "댓글 제출 단축키",
+        "description": "댓글을 제출할 키보드 단축키를 선택하세요."
+      }
     },
     "notifications": {
       "heading": "이메일 알림",

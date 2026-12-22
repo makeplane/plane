@@ -41,7 +41,11 @@
     },
     "preferences": {
       "heading": "偏好設定",
-      "description": "以您工作的方式自訂您的應用程式體驗"
+      "description": "以您工作的方式自訂您的應用程式體驗",
+      "comment_submit_shortcut": {
+        "label": "留言提交快捷鍵",
+        "description": "選擇提交留言的鍵盤快捷鍵。"
+      }
     },
     "notifications": {
       "heading": "電子郵件通知",
