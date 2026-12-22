@@ -442,13 +442,27 @@ class TestMagicSignUp:
         assert "EXPIRED_MAGIC_CODE_SIGN_UP" in response.url or "INVALID_MAGIC_CODE_SIGN_UP" in response.url
 
     @pytest.mark.django_db
-    @pytest.mark.parametrize("route", ["magic-sign-up", "space-magic-sign-up"])
-    def test_invalid_email_is_refused(self, django_client, setup_instance, route):
+    @pytest.mark.parametrize(
+        "route, error",
+        [
+            ("magic-sign-up", "INVALID_EMAIL_MAGIC_SIGN_UP"),
+            ("space-magic-sign-up", "INVALID_EMAIL_MAGIC_SIGN_UP"),
+            ("magic-sign-in", "INVALID_EMAIL_MAGIC_SIGN_IN"),
+            ("space-magic-sign-in", "INVALID_EMAIL_MAGIC_SIGN_IN"),
+        ],
+    )
+    def test_invalid_email_is_refused(self, django_client, setup_instance, route, error):
         """An address that is not a valid email is refused before any code is looked up"""
         response = django_client.post(reverse(route), {"email": "useremail.com", "code": "12345678"}, follow=False)
 
         assert response.status_code == 302
-        assert "INVALID_EMAIL_MAGIC_SIGN_UP" in response.url
+        assert error in response.url
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("route", ["magic-sign-in", "space-magic-sign-in"])
+    def test_valid_email_without_an_account_is_still_reported(self, django_client, setup_instance, route):
+        response = django_client.post(reverse(route), {"email": "nobody@plane.so", "code": "12345678"}, follow=False)
+        assert "USER_DOES_NOT_EXIST" in response.url
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")

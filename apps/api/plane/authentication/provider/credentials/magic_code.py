@@ -223,7 +223,7 @@ class MagicCodeProvider(CredentialAdapter):
             # Read the token after counting the attempt: a token removed in the
             # meantime is reported as expired rather than compared.
             data = self._read_record(ri.get(self.key))
-            has_total_limit = data is None or len(str(data["token"])) < self.LONG_CODE_DIGITS
+            has_total_limit = data is not None and len(str(data["token"])) < self.LONG_CODE_DIGITS
             exhausted = has_total_limit and verify_attempts > self.MAX_VERIFY_ATTEMPTS_TOTAL
             if data is not None and not exhausted:
                 if str(data["token"]) == str(self.code):

@@ -4,6 +4,7 @@
 
 """A client that has spent its own magic-code budget must not use up the shared one."""
 
+from contextlib import suppress
 from unittest import mock
 
 import pytest
@@ -74,9 +75,12 @@ class TestMagicCodeAdmission:
         assert len(list(ri.scan_iter(f"*{key}*"))) > 1  # the counters were kept
         assert list(ri.scan_iter(f"magic_*{EMAIL}*")) == [key.encode()]
 
+    @pytest.mark.parametrize("wrong_codes", [0, MagicCodeProvider.MAX_VERIFY_ATTEMPTS_TOTAL + 1])
     @pytest.mark.parametrize("record", ["3", "not json", "[]", "{}"])
-    def test_unreadable_record_is_reported_as_expired(self, record):
-        redis_instance().set(f"magic_{EMAIL}", record, ex=600)
+    def test_unreadable_record_is_reported_as_expired(self, record, wrong_codes):
+        key = f"magic_{EMAIL}"
+        redis_instance().set(key, record, ex=600)
+        redis_instance().set(MagicCodeProvider._verify_attempts_key(key), wrong_codes, ex=600)
         with pytest.raises(AuthenticationException) as error:
             provider("10.0.0.2", code="12345678").set_user_data()
         assert error.value.error_message == "EXPIRED_MAGIC_CODE_SIGN_UP"
@@ -106,11 +110,8 @@ class TestMagicCodeAdmission:
 
     def _accepts(self, token):
         owner = provider("10.0.0.2", code=token)
-        with mock.patch.object(CredentialAdapter, "set_user_data") as accepted:
-            try:
-                owner.set_user_data()
-            except AuthenticationException:
-                pass
+        with mock.patch.object(CredentialAdapter, "set_user_data") as accepted, suppress(AuthenticationException):
+            owner.set_user_data()
         return accepted.called
 
     def test_wrong_codes_do_not_cancel_a_long_code(self):
