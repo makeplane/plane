@@ -65,6 +65,16 @@ class InstanceAdminEndpoint(BaseAPIView):
         # Fetch the user
         user = User.objects.get(email=email)
 
+        if not user.is_email_verified:
+            return Response(
+                {
+                    "error": "This account's email is not verified. Ask the user to sign in with an emailed code "
+                    "or an OAuth provider, or to reset their password, then try again. If this instance cannot send "
+                    "email, run the create_instance_admin command with --force."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         instance_admin = InstanceAdmin.objects.create(instance=instance, user=user, role=role)
         serializer = InstanceAdminSerializer(instance_admin)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
