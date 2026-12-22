@@ -9,16 +9,18 @@ import type {
   beforeHandleMessagePayload,
   connectedPayload,
   Connection,
+  Document,
   Extension,
   Hocuspocus,
   onChangePayload,
   onConfigurePayload,
 } from "@hocuspocus/server";
 import { messageYjsUpdate } from "y-protocols/sync";
+import { logger } from "@plane/logger";
 import { Redis } from "@/extensions/redis";
 import { authorizePage, PAGE_ACCESS_DENIED } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
-import { retrySave } from "@/lib/failed-saves";
+import { retrySave, saveAsEditor } from "@/lib/failed-saves";
 import type { HocusPocusServerContext } from "@/types";
 import { AdminCommand, CloseCode, ForceCloseReason, getForceCloseMessage } from "@/types/admin-commands";
 import type { ClientForceCloseMessage, RefreshAccessCommandData } from "@/types/admin-commands";
@@ -39,6 +41,7 @@ export class PageAccess implements Extension {
   private lastChange = 0;
   // Connections being checked now; `again` asks for one more check, so a stale answer is never the last one applied.
   private checking = new WeakMap<Connection, { again: boolean }>();
+  private handingOver = new WeakSet<Document>();
 
   async onConfigure({ instance }: onConfigurePayload) {
     const redisExt = instance.configuration.extensions.find((ext) => ext instanceof Redis);
@@ -117,8 +120,10 @@ export class PageAccess implements Extension {
     // A newer check is about to answer, so do not let anyone edit on the strength of this one.
     if (this.checking.get(connection)?.again && !access.read_only && !access.frozen) return;
     const wasReadOnly = connection.readOnly;
+    const couldEdit = context.canEdit;
     context.canEdit = !access.read_only;
     connection.readOnly = access.read_only || access.frozen;
+    if (couldEdit && !context.canEdit) void this.handOverSave(instance, document);
     if (wasReadOnly && !connection.readOnly) {
       // Edits sent while read-only were refused, and the client does not resend them: ask for what the server lacks.
       const syncStepOne = new OutgoingMessage(document.name).createSyncMessage().writeFirstSyncStepFor(document);
@@ -140,21 +145,22 @@ export class PageAccess implements Extension {
     connection.sendStateless(JSON.stringify(message));
     connection.close({ code, reason });
 
-    // A pending save uses the cookie of whoever edited last. That may be this user, whose save Django now refuses, so
-    // let someone who can still edit save what was written before.
-    const editor = document.getConnections().find(({ readOnly }) => !readOnly);
-    if (editor && instance.debouncer.isDebounced(`onStoreDocument-${document.name}`)) {
-      instance.storeDocumentHooks(document, {
-        clientsCount: document.getConnectionsCount(),
-        context: editor.context,
-        document,
-        documentName: document.name,
-        instance,
-        requestHeaders: editor.request.headers,
-        requestParameters: new URLSearchParams(editor.request.url?.split("?")[1]),
-        socketId: editor.socketId,
-        transactionOrigin: editor,
-      });
+    void this.handOverSave(instance, document);
+  }
+
+  /**
+   * A pending save uses the cookie of whoever edited last. That may be someone who can no longer edit, whose save Django
+   * refuses, so let someone who still can save what was written.
+   */
+  private async handOverSave(instance: Hocuspocus, document: Document) {
+    if (this.handingOver.has(document) || !instance.debouncer.isDebounced(`onStoreDocument-${document.name}`)) return;
+    this.handingOver.add(document);
+    try {
+      await saveAsEditor(instance, document);
+    } catch (error) {
+      logger.error(`Handing over the save of page ${document.name} failed`, error);
+    } finally {
+      this.handingOver.delete(document);
     }
   }
 }

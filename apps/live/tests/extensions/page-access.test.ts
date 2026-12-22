@@ -62,7 +62,8 @@ describe("access of open page connections", () => {
       debounce: 300,
       onAuthenticate,
       onStoreDocument: async ({ context, document }) => {
-        if (!refusals.has(context.cookie)) saved.push({ by: context.cookie, body: document.getText("body").toJSON() });
+        if (refusals.has(context.cookie) || guests.has(context.cookie)) return;
+        saved.push({ by: context.cookie, body: document.getText("body").toJSON() });
       },
       beforeHandleMessage,
       onStateless,
@@ -296,7 +297,8 @@ describe("access of open page connections", () => {
     owner.type("c");
     await vi.waitFor(() => expect(reader.closed).toHaveBeenCalledOnce());
     await flushed(owner);
-    expect(getPageAccess).toHaveBeenCalledTimes(2);
+    // Each once, and the owner again before the pending save is handed to them.
+    expect(getPageAccess.mock.calls.map(([cookie]) => cookie).toSorted()).toEqual(["owner", "owner", "reader"]);
     expect(owner.closed).not.toHaveBeenCalled();
   });
 
@@ -312,6 +314,36 @@ describe("access of open page connections", () => {
     await refresh();
 
     await vi.waitFor(() => expect(saves).toEqual([{ by: "owner", body: "written in time" }]));
+  });
+
+  it("saves what someone wrote before they became read-only through another editor", async () => {
+    await open("owner");
+    const member = await open("member");
+    member.type("written in time");
+    await vi.waitFor(() => expect(onServer()).toBe("written in time"));
+
+    guests.add("member");
+    await refresh();
+
+    await vi.waitFor(() => expect(saves).toEqual([{ by: "owner", body: "written in time" }]));
+    expect(member.closed).not.toHaveBeenCalled();
+  });
+
+  it("hands a save only to someone whose access was just confirmed, and only once", async () => {
+    await open("lowered");
+    await open("owner");
+    const members = [await open("first"), await open("second"), await open("member")];
+    for (const { connection } of server.documents.get(PAGE_ID)!.connections.values()) {
+      if (!["lowered", "owner"].includes(connection.context.cookie)) connection.context.accessCheckedAt = 0;
+    }
+    guests.add("lowered");
+    for (const user of ["first", "second", "member"]) refusals.set(user, 404);
+
+    members[2].type("written in time");
+
+    await vi.waitFor(() => expect(saves).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(saves).toEqual([{ by: "owner", body: "written in time" }]);
   });
 
   it("does not save a page only because someone lost access", async () => {

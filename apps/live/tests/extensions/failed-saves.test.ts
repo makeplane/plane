@@ -217,8 +217,10 @@ it("tries once more to save the page when the server shuts down", async () => {
   expect(django.body).toBe("unsaved");
 });
 
-it("saves through the project that lets the user edit now", async () => {
+it("saves through the project that lets a viewer edit now", async () => {
+  django.guests.add("member");
   const member = await open("member");
+  django.guests.delete("member");
   django.projects.set("member", "q");
   await announce();
 
