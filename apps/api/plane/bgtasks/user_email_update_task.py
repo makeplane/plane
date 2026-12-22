@@ -19,7 +19,15 @@ from plane.utils.exception_logger import log_exception
 
 
 @shared_task
-def send_email_update_magic_code(email, token):
+def send_email_update_magic_code(email, token, new_email=None):
+    """
+    Send a code that confirms an email change.
+
+    Args:
+        email: The address the code is sent to
+        token: The code
+        new_email: The address the account would move to; only given when the code goes to the current address
+    """
     try:
         (
             EMAIL_HOST,
@@ -32,10 +40,11 @@ def send_email_update_magic_code(email, token):
         ) = get_email_configuration()
 
         # Send the mail
-        subject = "Verify your new email address"
-        context = {"code": token, "email": email}
+        subject = "Confirm your email address change" if new_email else "Verify your new email address"
+        template = "emails/user/email_change_code.html" if new_email else "emails/auth/magic_signin.html"
+        context = {"code": token, "email": email, "new_email": new_email}
 
-        html_content = render_to_string("emails/auth/magic_signin.html", context)
+        html_content = render_to_string(template, context)
         text_content = generate_plain_text_from_html(html_content)
 
         connection = get_connection(

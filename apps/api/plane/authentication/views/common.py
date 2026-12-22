@@ -90,6 +90,11 @@ class ChangePasswordEndpoint(APIView):
             )
             return Response(exc.get_error_dict(), status=status.HTTP_400_BAD_REQUEST)
 
+        # An account with no password of its own was signed in with a magic code or OAuth, which
+        # proves the mailbox. Deactivation clears the password too, but ends every session
+        if user.is_password_autoset:
+            user.is_email_verified = True
+
         # set_password also hashes the password that the user will get
         user.set_password(new_password)
         user.is_password_autoset = False
@@ -127,6 +132,10 @@ class SetUserPasswordEndpoint(APIView):
                 error_message="INVALID_PASSWORD",
             )
             return Response(exc.get_error_dict(), status=status.HTTP_400_BAD_REQUEST)
+
+        # An account with no password of its own was signed in with a magic code or OAuth, which
+        # proves the mailbox. Deactivation clears the password too, but ends every session
+        user.is_email_verified = True
 
         # Set the user password
         user.set_password(password)

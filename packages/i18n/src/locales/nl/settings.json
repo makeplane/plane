@@ -25,7 +25,19 @@
             "helper_text": "Verificatiecode verzonden naar je nieuwe e-mailadres.",
             "errors": {
               "required": "Unieke code is verplicht",
-              "invalid": "Ongeldige verificatiecode. Probeer het opnieuw."
+              "invalid": "Ongeldige verificatiecode. Probeer het opnieuw.",
+              "expired": "Deze code is niet meer geldig. Begin opnieuw om een nieuwe te ontvangen.",
+              "too_many_attempts": "Te veel pogingen. Probeer het later opnieuw."
+            }
+          },
+          "current_email_code": {
+            "label": "Code uit de huidige e-mail",
+            "helper_text": "Er is nog een code verzonden naar {email}."
+          },
+          "current_password": {
+            "helper_text": "Het huidige e-mailadres is nooit geverifieerd. Daarom is het wachtwoord nodig om de wijziging te bevestigen.",
+            "errors": {
+              "invalid": "Onjuist wachtwoord. Probeer het opnieuw."
             }
           }
         },

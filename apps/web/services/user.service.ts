@@ -274,7 +274,7 @@ export class UserService extends APIService {
       });
   }
 
-  async generateEmailCode(data: { email: string }): Promise<any> {
+  async generateEmailCode(data: { email: string }): Promise<{ message: string; confirm_with: "code" | "password" }> {
     return this.post("/api/users/me/email/generate-code/", data)
       .then((response) => response?.data)
       .catch((error) => {
@@ -282,7 +282,12 @@ export class UserService extends APIService {
       });
   }
 
-  async verifyEmailCode(data: { email: string; code: string }): Promise<any> {
+  async verifyEmailCode(data: {
+    email: string;
+    code: string;
+    current_email_code?: string;
+    current_password?: string;
+  }): Promise<any> {
     return this.patch("/api/users/me/email/", data)
       .then((response) => response?.data)
       .catch((error) => {

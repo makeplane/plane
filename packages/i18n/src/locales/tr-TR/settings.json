@@ -25,7 +25,19 @@
             "helper_text": "Doğrulama kodu yeni e-postanıza gönderildi.",
             "errors": {
               "required": "Benzersiz kod zorunludur",
-              "invalid": "Geçersiz doğrulama kodu. Lütfen tekrar deneyin."
+              "invalid": "Geçersiz doğrulama kodu. Lütfen tekrar deneyin.",
+              "expired": "Bu kod artık geçerli değil. Yeni bir kod almak için baştan başlayın.",
+              "too_many_attempts": "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin."
+            }
+          },
+          "current_email_code": {
+            "label": "Mevcut e-postanıza gelen kod",
+            "helper_text": "{email} adresine başka bir kod gönderildi."
+          },
+          "current_password": {
+            "helper_text": "Mevcut e-postanız hiç doğrulanmadığı için değişikliği onaylamak üzere şifreniz gerekiyor.",
+            "errors": {
+              "invalid": "Yanlış şifre. Lütfen tekrar deneyin."
             }
           }
         },

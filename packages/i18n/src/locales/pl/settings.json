@@ -25,7 +25,19 @@
             "helper_text": "Kod weryfikacyjny wysłano na nowy e-mail.",
             "errors": {
               "required": "Unikalny kod jest wymagany",
-              "invalid": "Nieprawidłowy kod weryfikacyjny. Spróbuj ponownie."
+              "invalid": "Nieprawidłowy kod weryfikacyjny. Spróbuj ponownie.",
+              "expired": "Ten kod jest już nieważny. Aby otrzymać nowy, należy zacząć od nowa.",
+              "too_many_attempts": "Zbyt wiele prób. Proszę spróbować później."
+            }
+          },
+          "current_email_code": {
+            "label": "Kod z obecnego adresu e-mail",
+            "helper_text": "Kolejny kod wysłano na adres {email}."
+          },
+          "current_password": {
+            "helper_text": "Obecny adres e-mail nigdy nie został zweryfikowany, dlatego do potwierdzenia zmiany potrzebne jest hasło.",
+            "errors": {
+              "invalid": "Nieprawidłowe hasło. Proszę spróbować ponownie."
             }
           }
         },
