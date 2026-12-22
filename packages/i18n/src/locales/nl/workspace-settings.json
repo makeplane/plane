@@ -45,7 +45,7 @@
         "add_member": "Lid toevoegen",
         "pending_invites": "Openstaande uitnodigingen",
         "invitations_sent_successfully": "Uitnodigingen succesvol verzonden",
-        "leave_confirmation": "Weet je zeker dat je de werkruimte wilt verlaten? Je hebt dan geen toegang meer tot deze werkruimte. Deze actie kan niet ongedaan worden gemaakt.",
+        "leave_confirmation": "Weet je zeker dat je de werkruimte {workspaceName} wilt verlaten? Je hebt dan geen toegang meer tot deze werkruimte. Deze actie kan niet ongedaan worden gemaakt.",
         "details": {
           "full_name": "Volledige naam",
           "display_name": "Weergavenaam",

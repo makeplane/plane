@@ -45,7 +45,7 @@
         "add_member": "Thêm thành viên",
         "pending_invites": "Lời mời đang chờ xử lý",
         "invitations_sent_successfully": "Đã gửi lời mời thành công",
-        "leave_confirmation": "Bạn có chắc chắn muốn rời khỏi không gian làm việc này không? Bạn sẽ không thể truy cập không gian làm việc này nữa. Hành động này không thể hoàn tác.",
+        "leave_confirmation": "Bạn có chắc chắn muốn rời khỏi không gian làm việc {workspaceName} không? Bạn sẽ không thể truy cập không gian làm việc này nữa. Hành động này không thể hoàn tác.",
         "details": {
           "full_name": "Tên đầy đủ",
           "display_name": "Tên hiển thị",

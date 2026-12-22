@@ -45,7 +45,7 @@
         "add_member": "Adicionar membro",
         "pending_invites": "Convites pendentes",
         "invitations_sent_successfully": "Convites enviados com sucesso",
-        "leave_confirmation": "Tem certeza de que deseja sair do espaço de trabalho? Você não terá mais acesso a este espaço de trabalho. Esta ação não pode ser desfeita.",
+        "leave_confirmation": "Tem certeza de que deseja sair do espaço de trabalho {workspaceName}? Você não terá mais acesso a este espaço de trabalho. Esta ação não pode ser desfeita.",
         "details": {
           "full_name": "Nome completo",
           "display_name": "Nome de exibição",
