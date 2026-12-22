@@ -359,10 +359,10 @@ class UserEndpoint(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         old_email = user.email
-        # The new address was confirmed with the code mailed to it
-        user.is_email_verified = True
-        # Update the email - this updates the existing user record without creating a new user
-        change_account_email(user, new_email)
+        # Update the email - this updates the existing user record without creating a new user. The
+        # new address was confirmed with the code mailed to it
+        if not change_account_email(user, new_email, is_email_verified=True):
+            return self._confirmation_error("code", "expired", "Verification code has expired or is invalid")
 
         # delete the codes once the change has committed
         cache.delete_many([new_key, current_key])

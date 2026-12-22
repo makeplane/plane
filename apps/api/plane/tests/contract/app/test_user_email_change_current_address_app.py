@@ -19,6 +19,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from plane.app.views.user.base import UserEndpoint
 from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
 from plane.bgtasks.user_email_update_task import send_email_update_magic_code
 from plane.db.models import Profile, Session, User
@@ -212,6 +213,37 @@ class TestUnverifiedAccount:
         assert response.status_code == status.HTTP_200_OK
         create_user.refresh_from_db()
         assert create_user.email == NEW_EMAIL
+        # The code mailed to the new address proves it
+        assert create_user.is_email_verified is True
+
+    @pytest.mark.parametrize("meanwhile", ["operator_changes_email", "password_changes"])
+    def test_refused_if_the_account_changed_since_it_was_confirmed(
+        self, session_client, create_user, send_code, meanwhile
+    ):
+        _, codes = _request_codes(session_client, send_code)
+        check_password = UserEndpoint._check_password
+
+        def confirm_then_account_changes(view, user, *args):
+            error = check_password(view, user, *args)
+            if meanwhile == "operator_changes_email":
+                call_command("change_email", user.email, OTHER_EMAIL)
+            else:
+                account = User.objects.get(pk=user.pk)
+                account.set_password(STRONG_PASSWORD)
+                account.save()
+            return error
+
+        with patch.object(UserEndpoint, "_check_password", confirm_then_account_changes):
+            response = _change(session_client, code=codes[NEW_EMAIL], current_password=PASSWORD)
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert (response.data["field"], response.data["reason"]) == ("code", "expired")
+        account = User.objects.get(pk=create_user.pk)
+        if meanwhile == "operator_changes_email":
+            assert account.email == OTHER_EMAIL
+        else:
+            assert account.email == create_user.email
+            assert account.check_password(STRONG_PASSWORD)
 
     @pytest.fixture
     def passwordless_user(self, create_user):
@@ -251,7 +283,8 @@ class TestUnverifiedAccount:
         elsewhere.force_login(create_user)
         assert elsewhere.get("/api/users/me/").status_code == status.HTTP_200_OK
 
-        assert here.delete("/api/users/me/").status_code == status.HTTP_204_NO_CONTENT
+        response = here.delete("/api/users/me/")
+        assert response.status_code == status.HTTP_204_NO_CONTENT
         call_command("activate_user", create_user.email)
 
         for client in (here, elsewhere):
@@ -361,8 +394,8 @@ class TestChangeEmailCommand:
 
         create_user.refresh_from_db()
         assert create_user.email == NEW_EMAIL
-        # The command proves nothing about the mailbox, so it leaves the flag as it was
-        assert create_user.is_email_verified is verified
+        # The command does not prove the new mailbox, whatever was known about the old one
+        assert create_user.is_email_verified is False
         assert create_user.check_password(PASSWORD)
         assert list(Session.objects.values_list("session_key", flat=True)) == ["bystander"]
 

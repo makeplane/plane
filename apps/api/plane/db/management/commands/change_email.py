@@ -38,7 +38,8 @@ class Command(BaseCommand):
         if User.objects.filter(email=new_email).exists():
             raise CommandError(f"Error: {new_email} is already used by an account")
 
-        # is_email_verified stays as it is: the command does not prove the new mailbox
-        change_account_email(user, new_email)
+        # The command does not prove the new mailbox. The next code or OAuth sign-in, or password reset, does
+        if not change_account_email(user, new_email, is_email_verified=False):
+            raise CommandError("Error: The account changed while the command ran, run it again")
 
         self.stdout.write(self.style.SUCCESS("User email changed successfully"))
