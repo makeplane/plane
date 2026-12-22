@@ -51,7 +51,8 @@ def change_account_email(user, new_email, is_email_verified):
             return False
         user.email = new_email
         user.is_email_verified = is_email_verified
-        user.save()
+        # Only these fields: the rest of `user` may be older than the row
+        user.save(update_fields=["email", "is_email_verified", "updated_at"])
         Session.objects.filter(user_id=str(user.id)).delete()
         # The first proof of a mailbox also ends API tokens, with the same exemption as on sign-in
         first_proof = is_email_verified and not account.is_email_verified

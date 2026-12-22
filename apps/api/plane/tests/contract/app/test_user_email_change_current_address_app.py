@@ -221,6 +221,23 @@ class TestUnverifiedAccount:
         # The code mailed to the new address proves it
         assert create_user.is_email_verified is True
 
+    def test_keeps_a_profile_change_saved_meanwhile(self, session_client, create_user, send_code):
+        _, codes = _request_codes(session_client, send_code)
+        check_password = UserEndpoint._check_password
+
+        def confirm_then_profile_changes(view, user, *args):
+            error = check_password(view, user, *args)
+            User.objects.filter(pk=user.pk).update(first_name="Renamed")
+            return error
+
+        with patch.object(UserEndpoint, "_check_password", confirm_then_profile_changes):
+            response = _change(session_client, code=codes[NEW_EMAIL], current_password=PASSWORD)
+
+        assert response.status_code == status.HTTP_200_OK
+        account = User.objects.get(pk=create_user.pk)
+        assert (account.email, account.is_email_verified) == (NEW_EMAIL, True)
+        assert account.first_name == "Renamed"
+
     @pytest.mark.parametrize("instance_admin", [False, True])
     def test_first_proof_ends_earlier_api_tokens(self, verified_user, send_code, instance_admin):
         """As on a first code or OAuth sign-in, which also leaves instance admins alone."""
