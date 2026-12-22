@@ -65,6 +65,11 @@ class MagicCodeProvider(CredentialAdapter):
         'return count'
     )
 
+    # Deletes a code and its counters, unless another code was issued since ARGV[1] was read.
+    _CANCEL_CODE_SCRIPT = (
+        'if redis.call("GET", KEYS[1]) == ARGV[1] then redis.call("DEL", KEYS[1], KEYS[2], KEYS[3]) end'
+    )
+
     # Codes are stored under "magic_<email>". Counter keys start differently, so
     # a counter and a code can never share a key.
     @staticmethod
@@ -222,7 +227,8 @@ class MagicCodeProvider(CredentialAdapter):
 
             # Read the token after counting the attempt: a token removed in the
             # meantime is reported as expired rather than compared.
-            data = self._read_record(ri.get(self.key))
+            raw = ri.get(self.key)
+            data = self._read_record(raw)
             has_total_limit = data is not None and len(str(data["token"])) < self.LONG_CODE_DIGITS
             exhausted = has_total_limit and verify_attempts > self.MAX_VERIFY_ATTEMPTS_TOTAL
             if data is not None and not exhausted:
@@ -254,10 +260,10 @@ class MagicCodeProvider(CredentialAdapter):
                 exhausted = has_total_limit and verify_attempts == self.MAX_VERIFY_ATTEMPTS_TOTAL
 
             if exhausted:
-                # Invalidate the token and its verify counter in one DEL so
+                # Invalidate the token and its verify counters in one step so
                 # further attempts must regenerate; regeneration is capped by
                 # the separate issued-code counter, which is left in place.
-                ri.delete(self.key, attempts_key, ips_key)
+                ri.eval(self._CANCEL_CODE_SCRIPT, 3, self.key, attempts_key, ips_key, raw)
                 self._raise_for_email("EMAIL_CODE_ATTEMPT_EXHAUSTED", email)
             if data is not None:
                 self._raise_for_email("INVALID_MAGIC_CODE", email)

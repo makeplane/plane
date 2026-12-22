@@ -138,3 +138,19 @@ class TestMagicCodeAdmission:
 
         self._spend_wrong_codes(MagicCodeProvider.MAX_VERIFY_ATTEMPTS_TOTAL)
         assert not self._accepts(token)
+
+    def test_cancelling_a_short_code_keeps_the_code_that_replaced_it(self):
+        """The owner requests a new code while the last allowed wrong code for the old one is checked."""
+        provider("10.0.0.2").initiate()
+        self._spend_wrong_codes(MagicCodeProvider.MAX_VERIFY_ATTEMPTS_TOTAL - 1)
+        read_record, issued = MagicCodeProvider._read_record, []
+
+        def replaced_after_read(raw):
+            issued.append(provider("10.0.0.2").initiate()[1])
+            return read_record(raw)
+
+        with mock.patch.object(MagicCodeProvider, "_read_record", staticmethod(replaced_after_read)):
+            with pytest.raises(AuthenticationException):
+                provider("10.0.5.1", code="00000000").set_user_data()
+        assert len(issued[0]) == 12
+        assert self._accepts(issued[0])
