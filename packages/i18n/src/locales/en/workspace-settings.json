@@ -45,7 +45,7 @@
         "add_member": "Add member",
         "pending_invites": "Pending invites",
         "invitations_sent_successfully": "Invitations sent successfully",
-        "leave_confirmation": "Are you sure you want to leave the workspace? You will no longer have access to this workspace. This action cannot be undone.",
+        "leave_confirmation": "Are you sure you want to leave the workspace {workspaceName}? You will no longer have access to this workspace. This action cannot be undone.",
         "details": {
           "full_name": "Full name",
           "display_name": "Display name",

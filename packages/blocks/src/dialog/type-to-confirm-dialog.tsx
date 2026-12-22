@@ -35,7 +35,7 @@ export type TTypeToConfirmField = {
   label: string;
   /** The exact text (surrounding whitespace ignored) that unlocks confirm. */
   expectedValue: string;
-  /** Placeholder; defaults to the expected value so the user can see what to type. */
+  /** Placeholder; none by default, so the input reads as empty. Show the value in the description instead. */
   placeholder?: string;
 };
 
@@ -138,7 +138,7 @@ export function TypeToConfirmDialog(props: TypeToConfirmDialogProps) {
                   orientation="vertical"
                   required
                   label={field.label}
-                  placeholder={field.placeholder ?? field.expectedValue}
+                  placeholder={field.placeholder}
                   value={values[field.name] ?? ""}
                   onChange={(e) => {
                     const { value } = e.target;

@@ -45,7 +45,7 @@
         "add_member": "Přidat člena",
         "pending_invites": "Čekající pozvánky",
         "invitations_sent_successfully": "Pozvánky úspěšně odeslány",
-        "leave_confirmation": "Opravdu chcete opustit prostor? Ztratíte přístup. Akce je nevratná.",
+        "leave_confirmation": "Opravdu chcete opustit prostor {workspaceName}? Ztratíte přístup. Akce je nevratná.",
         "details": {
           "full_name": "Celé jméno",
           "display_name": "Zobrazované jméno",

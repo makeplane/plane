@@ -43,7 +43,7 @@ describe("TypeToConfirmDialog", () => {
     const dialog = await screen.findByRole("alertdialog", { name: "Delete project" });
     expect(dialog.hasAttribute("data-prevent-outside-click")).toBe(true);
     const input = screen.getByRole("textbox", { name: /Project name/ });
-    expect(input.getAttribute("placeholder")).toBe("Apollo");
+    expect(input.hasAttribute("placeholder")).toBe(false);
   });
 
   it("keeps confirm disabled until the typed value matches", async () => {
