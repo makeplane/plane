@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Auto-close moves work items only to a state of their own project."""
+"""Auto-close moves work items only to a cancelled state of their own project."""
 
 from datetime import timedelta
 
@@ -89,3 +89,19 @@ def test_deleted_default_state_is_not_used(project, cancelled, stale_issue):
     Project.objects.filter(pk=project.pk).update(default_state=deleted)
 
     assert _state_after_close(stale_issue) == cancelled.id
+
+
+@pytest.mark.parametrize("group", ["backlog", "unstarted", "started", "completed"])
+def test_default_state_that_is_not_cancelled_is_not_used(project, cancelled, stale_issue, group):
+    other_group = State.objects.create(name="Other group", group=group, project=project)
+    Project.objects.filter(pk=project.pk).update(default_state=other_group)
+
+    assert _state_after_close(stale_issue) == cancelled.id
+
+
+def test_open_default_state_without_a_cancelled_state_is_skipped(project, backlog, stale_issue, activity):
+    todo = State.objects.create(name="Todo", group="unstarted", project=project)
+    Project.objects.filter(pk=project.pk).update(default_state=todo)
+
+    assert _state_after_close(stale_issue) == backlog.id
+    activity.assert_not_called()
