@@ -5,7 +5,7 @@
 import pytest
 from django.test import RequestFactory, override_settings
 
-from plane.utils.ip_address import get_client_ip
+from plane.utils.ip_address import client_network, get_client_ip
 
 
 def _req(xff=None, remote="10.0.0.1"):
@@ -36,3 +36,26 @@ class TestGetClientIp:
     @override_settings(REST_FRAMEWORK={"NUM_PROXIES": 1})
     def test_no_header(self):
         assert get_client_ip(_req()) == "10.0.0.1"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "ip, network",
+    [
+        ("203.0.113.9", "203.0.113.9"),
+        ("2001:db8:0:1::1", "2001:db8:0:1::/64"),
+        ("2001:DB8:0:1:ffff:ffff:ffff:ffff", "2001:db8:0:1::/64"),
+        ("2001:db8:0:2::1", "2001:db8:0:2::/64"),
+        ("fe80::1%eth0", "fe80::/64"),
+        ("::1", "::/64"),
+        ("::ffff:203.0.113.9", "203.0.113.9"),
+        ("::ffff:cb00:7109", "203.0.113.9"),
+        # Not an address: kept, so the limit stays
+        ("203.0.113.9:4711", "203.0.113.9:4711"),
+        ("unknown", "unknown"),
+        ("", ""),
+        (None, None),
+    ],
+)
+def test_client_network(ip, network):
+    assert client_network(ip) == network

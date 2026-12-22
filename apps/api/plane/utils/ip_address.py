@@ -203,3 +203,18 @@ def get_client_ip(request):
     except ValueError:
         return remote_addr
     return ip
+
+
+def client_network(ip):
+    """The client that per-client limits count ``ip`` as: an IPv4 address itself, or the
+    /64 network of an IPv6 address. A value that is not an IP address is returned as it is,
+    so it still has a limit. Not for stored or logged addresses: use ``get_client_ip``."""
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if addr.version == 6:
+        if addr.ipv4_mapped is None:
+            return str(ipaddress.IPv6Network((int(addr), 64), strict=False))
+        addr = addr.ipv4_mapped
+    return str(addr)
