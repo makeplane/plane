@@ -15,6 +15,7 @@ The fix scopes the queryset to ``created_by=request.user`` for such guests,
 mirroring ``IssueViewSet.list``.
 """
 
+from unittest import mock
 from uuid import uuid4
 
 import pytest
@@ -22,6 +23,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.db.models import (
     Issue,
     Project,
@@ -170,3 +172,29 @@ class TestDeletedIssuesGuestScope:
 
     def test_project_member_gets_every_issue(self, session_client, project, own_issue, foreign_issue):
         assert self._ids(session_client, project) == {own_issue.id, foreign_issue.id}
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_restricted_guest_gets_own_issue_deleted_with_its_parent(
+    guest_client, session_client, project, own_issue, foreign_issue
+):
+    """The background task that deletes a sub-work item with its parent keeps who created it."""
+    Issue.objects.filter(pk=own_issue.pk).update(parent=foreign_issue)
+    url = f"/api/workspaces/{project.workspace.slug}/projects/{project.id}"
+    synced_at = timezone.now().isoformat()
+
+    with (
+        mock.patch("plane.app.views.issue.base.issue_activity"),
+        mock.patch("plane.db.mixins.soft_delete_related_objects.delay") as delay,
+    ):
+        response = session_client.delete(f"{url}/issues/{foreign_issue.id}/")
+    assert response.status_code == status.HTTP_204_NO_CONTENT
+    # Run outside the request, as the worker does: there is no current user
+    for call in delay.call_args_list:
+        soft_delete_related_objects(*call.args, **call.kwargs)
+
+    for params in ({}, {"updated_at__gt": synced_at}):
+        response = guest_client.get(f"{url}/deleted-issues/", params)
+        assert response.status_code == status.HTTP_200_OK
+        assert set(response.data) == {own_issue.id}
