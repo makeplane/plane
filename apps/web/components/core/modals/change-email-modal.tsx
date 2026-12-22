@@ -86,6 +86,7 @@ function ConfirmationInput(props: TConfirmationInputProps) {
                 onChange={onChange}
                 ref={ref}
                 placeholder={placeholder}
+                required
                 autoComplete={isPassword ? "current-password" : "off"}
                 aria-describedby={error ? `${name}-helper ${name}-error` : `${name}-helper`}
                 // oxlint-disable-next-line jsx-a11y/no-autofocus -- the first field of the step the user just moved to
@@ -276,6 +277,7 @@ export const ChangeEmailModal = observer(function ChangeEmailModal(props: Props)
                             onChange={onChange}
                             ref={ref}
                             placeholder={changeEmailT("form.email.placeholder")}
+                            required
                             autoComplete="off"
                             disabled={secondStep}
                           />
