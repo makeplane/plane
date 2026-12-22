@@ -212,7 +212,19 @@
     "copy_link": "Link zum Arbeitselement kopieren",
     "delete": {
       "label": "Arbeitselement löschen",
-      "error": "Fehler beim Löschen des Arbeitselements"
+      "error": "Fehler beim Löschen des Arbeitselements",
+      "confirm": {
+        "work_item": {
+          "prefix": "Möchten Sie das Arbeitselement ",
+          "suffix": " wirklich löschen?"
+        },
+        "epic": {
+          "prefix": "Möchten Sie das Epic ",
+          "suffix": " wirklich löschen?"
+        },
+        "removes_all": "Kommentare, Anhänge und untergeordnete Arbeitselemente werden ebenfalls dauerhaft gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden.",
+        "removes_own": "Kommentare, Anhänge und die von Ihnen erstellten untergeordneten Arbeitselemente werden ebenfalls dauerhaft gelöscht. Von anderen erstellte untergeordnete Arbeitselemente bleiben samt allem, was darunter liegt, erhalten. Dieser Vorgang kann nicht rückgängig gemacht werden."
+      }
     },
     "subscription": {
       "actions": {

@@ -212,7 +212,19 @@
     "copy_link": "Salin tautan item kerja",
     "delete": {
       "label": "Hapus item kerja",
-      "error": "Kesalahan saat menghapus item kerja"
+      "error": "Kesalahan saat menghapus item kerja",
+      "confirm": {
+        "work_item": {
+          "prefix": "Apakah Anda yakin ingin menghapus item kerja ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Apakah Anda yakin ingin menghapus Epik ",
+          "suffix": "?"
+        },
+        "removes_all": "Komentar, lampiran, dan sub-item kerjanya juga akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
+        "removes_own": "Komentar dan lampiran juga akan dihapus secara permanen, begitu pula sub-item kerja yang Anda buat. Sub-item kerja yang dibuat oleh orang lain, beserta semua yang ada di bawahnya, tetap disimpan. Tindakan ini tidak dapat dibatalkan."
+      }
     },
     "subscription": {
       "actions": {

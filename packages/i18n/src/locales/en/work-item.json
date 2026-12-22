@@ -212,7 +212,19 @@
     "copy_link": "Copy work item link",
     "delete": {
       "label": "Delete work item",
-      "error": "Error deleting work item"
+      "error": "Error deleting work item",
+      "confirm": {
+        "work_item": {
+          "prefix": "Are you sure you want to delete work item ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Are you sure you want to delete epic ",
+          "suffix": "?"
+        },
+        "removes_all": "Its comments, attachments and sub-work items will be permanently deleted too. This can't be undone.",
+        "removes_own": "Its comments, attachments and the sub-work items you created will be permanently deleted too. Sub-work items created by others, and everything under them, are kept. This can't be undone."
+      }
     },
     "subscription": {
       "actions": {
