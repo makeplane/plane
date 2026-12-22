@@ -734,9 +734,9 @@ class IssueViewSet(BaseViewSet):
             return Response(status=status.HTTP_204_NO_CONTENT)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], creator=True, model=Issue)
     def update(self, request, slug, project_id, pk=None):
-        # PUT is not overridden by IssueViewSet, so it would fall through to the
-        # default ModelViewSet handler. Apply the same title rule as PATCH.
+        # PUT needs the same role check as PATCH (the decorator above) and the same title rule.
         issue = Issue.objects.filter(workspace__slug=slug, project_id=project_id, pk=pk).first()
         if issue is None:
             return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
