@@ -223,7 +223,7 @@
           "suffix": "?"
         },
         "removes_all": "Komentar, lampiran, dan sub-item kerjanya juga akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
-        "removes_own": "Komentar, lampiran, dan sub-item kerja yang Anda buat juga akan dihapus secara permanen. Sub-item kerja yang dibuat oleh orang lain tetap disimpan. Tindakan ini tidak dapat dibatalkan."
+        "removes_own": "Komentar dan lampiran juga akan dihapus secara permanen, begitu pula sub-item kerja yang Anda buat. Sub-item kerja yang dibuat oleh orang lain tetap disimpan. Tindakan ini tidak dapat dibatalkan."
       }
     },
     "subscription": {

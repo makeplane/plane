@@ -223,7 +223,7 @@
           "suffix": "?"
         },
         "removes_all": "Anche i commenti, gli allegati e i sotto-elementi di lavoro verranno eliminati definitivamente. Questa azione non può essere annullata.",
-        "removes_own": "Anche i commenti, gli allegati e i sotto-elementi di lavoro che ha creato verranno eliminati definitivamente. I sotto-elementi di lavoro creati da altri vengono mantenuti. Questa azione non può essere annullata."
+        "removes_own": "Anche i commenti e gli allegati verranno eliminati definitivamente, così come i sotto-elementi di lavoro che ha creato. I sotto-elementi di lavoro creati da altri vengono mantenuti. Questa azione non può essere annullata."
       }
     },
     "subscription": {

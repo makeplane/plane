@@ -223,7 +223,7 @@
           "suffix": " không?"
         },
         "removes_all": "Bình luận, tệp đính kèm và các mục công việc con cũng sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
-        "removes_own": "Bình luận, tệp đính kèm và các mục công việc con do bạn tạo cũng sẽ bị xóa vĩnh viễn. Các mục công việc con do người khác tạo sẽ được giữ lại. Hành động này không thể hoàn tác."
+        "removes_own": "Bình luận và tệp đính kèm cũng sẽ bị xóa vĩnh viễn, cùng với các mục công việc con do bạn tạo. Các mục công việc con do người khác tạo sẽ được giữ lại. Hành động này không thể hoàn tác."
       }
     },
     "subscription": {
