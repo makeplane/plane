@@ -110,21 +110,22 @@ def test_adding_editing_and_deleting_a_time_log_is_activity(session_client, url,
 @pytest.mark.contract
 @pytest.mark.django_db
 def test_spend_and_extra_estimate_values_are_activity(session_client, url, project, issue):
-    estimate = Estimate.objects.create(name="Hours", project=project, type="time", last_used=True)
-    point = EstimatePoint.objects.create(estimate=estimate, project=project, key=0, value="60")
+    # Time and cost spend come from logged time and cannot be edited, so manual spend is set on a points estimate.
+    estimate = Estimate.objects.create(name="Points", project=project, type="points", last_used=True)
+    point = EstimatePoint.objects.create(estimate=estimate, project=project, key=0, value="3")
 
-    session_client.put(f"{url}/spend-values/{estimate.id}/", {"amount": "90"}, format="json")
+    session_client.put(f"{url}/spend-values/{estimate.id}/", {"estimate_point_id": str(point.id)}, format="json")
     # saving the same value again changes nothing
-    session_client.put(f"{url}/spend-values/{estimate.id}/", {"amount": "90.00"}, format="json")
-    session_client.put(f"{url}/spend-values/{estimate.id}/", {"amount": ""}, format="json")
+    session_client.put(f"{url}/spend-values/{estimate.id}/", {"estimate_point_id": str(point.id)}, format="json")
+    session_client.put(f"{url}/spend-values/{estimate.id}/", {"estimate_point_id": None}, format="json")
     session_client.put(f"{url}/estimate-values/{estimate.id}/", {"estimate_point_id": str(point.id)}, format="json")
     session_client.put(f"{url}/estimate-values/{estimate.id}/", {"estimate_point_id": None}, format="json")
 
     assert _changes(issue) == [
-        ("spend", "updated", None, "90"),
-        ("spend", "removed", "90", None),
-        ("estimate_value", "updated", None, "60"),
-        ("estimate_value", "removed", "60", None),
+        ("spend", "updated", None, "3"),
+        ("spend", "removed", "3", None),
+        ("estimate_value", "updated", None, "3"),
+        ("estimate_value", "removed", "3", None),
     ]
     assert {row.new_identifier for row in IssueActivity.objects.filter(issue=issue)} == {estimate.id}
 

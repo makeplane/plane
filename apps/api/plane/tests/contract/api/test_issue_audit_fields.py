@@ -143,18 +143,19 @@ class TestIssuePatchAuditFields:
             mock.patch("plane.api.views.issue.issue_activity") as issue_activity,
             mock.patch("plane.api.views.issue.model_activity") as model_activity,
         ):
+            # A member may not rename a work item (ISSUE_NAME_EDIT_NOT_ALLOWED), so the edit is another field.
             response = member_api_client.patch(
-                url, {"name": "Edited by member", "created_by": str(member_user.id)}, format="json"
+                url, {"priority": "high", "created_by": str(member_user.id)}, format="json"
             )
         assert response.status_code == status.HTTP_200_OK, f"got {response.status_code}: {response.data!r}"
 
         issue.refresh_from_db()
         assert issue.created_by_id == admin_user.id
-        assert issue.name == "Edited by member"
+        assert issue.priority == "high"
         # The ignored field is not reported as a change.
         assert "created_by" not in json.loads(issue_activity.delay.call_args.kwargs["requested_data"])
         assert "created_by" not in model_activity.delay.call_args.kwargs["requested_data"]
-        assert model_activity.delay.call_args.kwargs["requested_data"]["name"] == "Edited by member"
+        assert model_activity.delay.call_args.kwargs["requested_data"]["priority"] == "high"
 
 
 @pytest.mark.django_db

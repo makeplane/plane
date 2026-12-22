@@ -13,6 +13,7 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from plane.billing.models import FeatureFlag, Plan, PlanFeatureFlag
+from plane.app.views.estimate.module_report import WORK_ITEMS_ATTRIBUTE_ID
 from plane.billing.services.entitlements import FEATURE_NOT_IN_PLAN_CODE, PROJECT_CURRENCY_FLAG_CODE
 from plane.db.models import Estimate, Project, ProjectMember, User, WorkspaceMember
 
@@ -224,7 +225,9 @@ def test_the_module_report_names_the_currency_of_an_attribute(session_client, wo
     report = session_client.get(f"{_projects_url(workspace, project)}module-report/")
 
     assert report.status_code == status.HTTP_200_OK, report.data
-    assert [attribute["currency"] for attribute in report.data["attributes"]] == ["IRR"]
+    # the "Work items" count option is not an estimate and carries no currency
+    estimates = [attribute for attribute in report.data["attributes"] if attribute["id"] != WORK_ITEMS_ATTRIBUTE_ID]
+    assert [attribute["currency"] for attribute in estimates] == ["IRR"]
 
 
 @pytest.mark.contract
