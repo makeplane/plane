@@ -736,7 +736,7 @@
     },
     "locked": "Bloccato",
     "reactions": {
-      "users_and_more": "{users} e altri {count}"
+      "users_and_more": "{users} e {count, plural, one {# altro} many {altri #} other {altri #}}"
     }
   },
   "chart": {

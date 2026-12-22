@@ -736,7 +736,7 @@
     },
     "locked": "Gesperrt",
     "reactions": {
-      "users_and_more": "{users} und {count} weitere"
+      "users_and_more": "{users} und {count, plural, one {# weitere Person} other {# weitere Personen}}"
     }
   },
   "chart": {

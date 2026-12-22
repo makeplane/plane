@@ -736,7 +736,7 @@
     },
     "locked": "Uzamknuté",
     "reactions": {
-      "users_and_more": "{users} a {count} ďalší"
+      "users_and_more": "{users} a {count, plural, one {# ďalší} few {# ďalší} many {# ďalšieho} other {# ďalších}}"
     }
   },
   "chart": {

@@ -736,7 +736,7 @@
     },
     "locked": "Verrouillé",
     "reactions": {
-      "users_and_more": "{users} et {count} autres"
+      "users_and_more": "{users} et {count, plural, one {# autre} many {# autres} other {# autres}}"
     }
   },
   "chart": {
