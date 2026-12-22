@@ -20,6 +20,22 @@ type TArgs = {
   workspaceSlug: string;
 };
 
+/** Image formats react-pdf can render. It leaves any other image out of the PDF. */
+const PDF_IMAGE_REGEX = /^data:image\/(jpe?g|png|svg\+xml);/;
+
+/** Redraws an image react-pdf can't render, such as a GIF or WebP, as a PNG. An animated image keeps only its first frame. */
+const convertToPDFImage = async (base64Image: string): Promise<string> => {
+  if (PDF_IMAGE_REGEX.test(base64Image)) return base64Image;
+  const image = new Image();
+  image.src = base64Image;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  canvas.getContext("2d")?.drawImage(image, 0, 0);
+  return canvas.toDataURL("image/png");
+};
+
 export const useParseEditorContent = (args: TArgs) => {
   const { projectId, workspaceSlug } = args;
   // store hooks
@@ -114,7 +130,11 @@ export const useParseEditorContent = (args: TArgs) => {
           const width = component.getAttribute("width") ?? "";
           // create an img element to replace the image-component
           const img = doc.createElement("img");
-          img.src = src;
+          // an uploaded image's src is its asset id: resolve it to an absolute URL, as getBase64Image rejects relative ones
+          const assetSrc = src.startsWith("http")
+            ? undefined
+            : getEditorAssetSrc({ assetId: src, projectId, workspaceSlug });
+          img.src = assetSrc ? new URL(assetSrc, window.location.origin).href : src;
           img.style.height = height;
           img.style.width = width;
           // replace the image-component with the img element
@@ -130,7 +150,7 @@ export const useParseEditorContent = (args: TArgs) => {
           if (src) {
             try {
               const base64Image = await getBase64Image(src);
-              img.src = base64Image;
+              img.src = await convertToPDFImage(base64Image);
             } catch (error) {
               // log the error if the image conversion fails
               console.error("Failed to convert image to base64:", error);
@@ -160,7 +180,7 @@ export const useParseEditorContent = (args: TArgs) => {
       serializedDoc = serializedDoc.replace(/background-color: null/g, "").replace(/color: null/g, "");
       return serializedDoc;
     },
-    [getUserDetails, parseAdditionalEditorContent]
+    [getUserDetails, parseAdditionalEditorContent, projectId, workspaceSlug]
   );
 
   /**
