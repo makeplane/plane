@@ -35,6 +35,7 @@ from plane.authentication.utils.login import user_login
 from plane.authentication.utils.host import base_host, user_ip
 from plane.authentication.rate_limit import throttle_auth_redirect
 from plane.authentication.utils.password import is_password_strong
+from plane.authentication.utils.password_limit import forget_password_attempt, password_attempt_allowed
 from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
@@ -333,6 +334,19 @@ class InstanceAdminSignInEndpoint(View):
         # Fetch the user
         user = User.objects.filter(email=email).first()
 
+        # Emails without an account are counted too, so they get the same answers
+        if not password_attempt_allowed(request, None if user is None or user.is_bot else user, email):
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["PASSWORD_SIGN_IN_LIMITED"],
+                error_message="PASSWORD_SIGN_IN_LIMITED",
+                payload={"email": email},
+            )
+            url = urljoin(
+                base_host(request=request, is_admin=True),
+                "?" + urlencode(exc.get_error_dict()),
+            )
+            return HttpResponseRedirect(url)
+
         # Reject bot service accounts (defense-in-depth for the same intent as
         # BOT_USER_LOGIN_FORBIDDEN on the app/space flow). Bots are internal
         # identities that act only via API tokens and must never sign in to the
@@ -366,6 +380,8 @@ class InstanceAdminSignInEndpoint(View):
                 "?" + urlencode(exc.get_error_dict()),
             )
             return HttpResponseRedirect(url)
+
+        forget_password_attempt(user, email)
 
         # is_active (only revealed once the password is proven)
         if not user.is_active:

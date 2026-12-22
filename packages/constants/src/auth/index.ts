@@ -84,6 +84,7 @@ export type TAuthErrorInfo = {
 };
 
 export enum EAdminAuthErrorCodes {
+  PASSWORD_SIGN_IN_LIMITED = "5066",
   // Admin
   ADMIN_ALREADY_EXIST = "5150",
   REQUIRED_ADMIN_EMAIL_PASSWORD_FIRST_NAME = "5155",

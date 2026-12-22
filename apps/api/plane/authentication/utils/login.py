@@ -7,6 +7,7 @@ from django.contrib.auth import login
 from django.conf import settings
 
 # Module imports
+from plane.authentication.utils.password_limit import remember_browser
 from plane.utils.host import base_host
 from plane.utils.ip_address import get_client_ip
 
@@ -15,6 +16,7 @@ ADMIN_SESSION_KEY = "_plane_god_mode"
 
 def user_login(request, user, is_app=False, is_admin=False, is_space=False):
     login(request=request, user=user)
+    remember_browser(request, user)
 
     # If is admin cookie set the custom age
     if is_admin:
