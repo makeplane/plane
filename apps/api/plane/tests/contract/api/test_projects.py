@@ -387,6 +387,7 @@ class TestProjectV1LeadAssigneeMembership:
         assert project.project_lead_id is None
 
 
+@pytest.mark.contract
 class TestProjectNetworkAPI:
     """`network` (project visibility) must be accepted and validated on create and update.
 
