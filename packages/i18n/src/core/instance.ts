@@ -13,12 +13,23 @@ import { NAMESPACES, DEFAULT_NAMESPACE } from "../constants/namespaces";
 
 import type { i18n as I18nInstance } from "i18next";
 
+// i18next canonicalises regional codes ("ka-ge" becomes "ka-GE") before matching and loading them,
+// so match on the canonical code and map it back to our language value, which is also the folder name.
+const languageByCanonicalCode = new Map<string, string>(
+  SUPPORTED_LANGUAGES.map(({ value }) => [Intl.getCanonicalLocales(value)[0] ?? value, value])
+);
+
 export const i18nInstance: I18nInstance = i18n.createInstance();
 
 i18nInstance
   .use(ICU)
   .use(initReactI18next)
-  .use(resourcesToBackend((language: string, namespace: string) => import(`../locales/${language}/${namespace}.json`)));
+  .use(
+    resourcesToBackend((code: string, namespace: string) => {
+      const language = languageByCanonicalCode.get(code) ?? code;
+      return import(`../locales/${language}/${namespace}.json`);
+    })
+  );
 
 const initialLng =
   typeof window !== "undefined" ? localStorage.getItem(LANGUAGE_STORAGE_KEY) || FALLBACK_LANGUAGE : FALLBACK_LANGUAGE;
@@ -27,7 +38,7 @@ export const initPromise = i18nInstance
   .init({
     lng: initialLng,
     fallbackLng: FALLBACK_LANGUAGE,
-    supportedLngs: SUPPORTED_LANGUAGES.map((l) => l.value),
+    supportedLngs: [...languageByCanonicalCode.keys()],
     ns: NAMESPACES,
     defaultNS: DEFAULT_NAMESPACE,
     // fallbackNS ensures all namespaces are searched for any key, so components
