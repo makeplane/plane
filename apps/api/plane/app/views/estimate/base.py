@@ -11,7 +11,6 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 # Third party imports
-from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework import status
 
@@ -55,8 +54,9 @@ class BulkEstimatePointEndpoint(BaseViewSet):
     serializer_class = EstimateSerializer
 
     def get_permissions(self):
-        # ProjectEntityPermission refuses writes from a workspace admin who is a project guest
-        if self.request.method in SAFE_METHODS:
+        # ProjectEntityPermission refuses writes from a workspace admin who is a project guest.
+        # Anything that is not a known read gets the admin rule.
+        if getattr(self, "action", None) in ("list", "retrieve"):
             return [ProjectEntityPermission()]
         return [ProjectAdminPermission()]
 

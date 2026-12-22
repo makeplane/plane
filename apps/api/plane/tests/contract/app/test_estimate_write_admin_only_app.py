@@ -7,6 +7,8 @@
 import pytest
 from rest_framework import status
 
+from plane.app.permissions import ProjectAdminPermission
+from plane.app.views import BulkEstimatePointEndpoint
 from plane.db.models import Estimate, EstimatePoint, Project, ProjectMember, WorkspaceMember
 
 
@@ -71,6 +73,14 @@ ACTIONS = [
     "update point",
     "delete point",
 ]
+
+
+@pytest.mark.contract
+@pytest.mark.parametrize("attributes", [{"action": "update"}, {"action": None}, {}], ids=["unknown", "none", "missing"])
+def test_bulk_endpoint_needs_an_admin_unless_the_action_is_a_read(attributes):
+    view = BulkEstimatePointEndpoint(**attributes)
+
+    assert [type(permission) for permission in view.get_permissions()] == [ProjectAdminPermission]
 
 
 @pytest.mark.contract
