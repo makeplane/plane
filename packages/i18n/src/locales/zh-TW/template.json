@@ -2,7 +2,7 @@
   "templates": {
     "settings": {
       "title": "模板",
-      "description": "使用模板可節省80%的專案、工作項目和頁面創建時間。",
+      "description": "使用模板可節省80%的專案、工作項目和頁面建立時間。",
       "new_project_template": "新專案模板",
       "new_work_item_template": "新工作事項模板",
       "new_page_template": "新頁面模板",
@@ -18,10 +18,10 @@
         }
       },
       "create_template": {
-        "label": "創建模板",
+        "label": "建立模板",
         "no_permission": {
-          "project": "聯繫您的專案管理員創建模板",
-          "workspace": "聯繫您的workspace管理員創建模板"
+          "project": "聯繫您的專案管理員建立模板",
+          "workspace": "聯繫您的工作區管理員建立模板"
         }
       },
       "use_template": {
@@ -32,7 +32,7 @@
       },
       "template_source": {
         "workspace": {
-          "info": "源自workspace"
+          "info": "源自工作區"
         },
         "project": {
           "info": "源自專案"
@@ -63,7 +63,7 @@
             "placeholder": "描述此專案的目的和目標。"
           },
           "button": {
-            "create": "創建專案模板",
+            "create": "建立專案模板",
             "update": "更新專案模板"
           }
         },
@@ -91,7 +91,7 @@
             "placeholder": "描述此工作項目，以便清楚地了解完成時將實現什麼。"
           },
           "button": {
-            "create": "創建工作項目模板",
+            "create": "建立工作項目模板",
             "update": "更新工作項目模板"
           }
         },
@@ -115,7 +115,7 @@
             }
           },
           "button": {
-            "create": "創建頁面模板",
+            "create": "建立頁面模板",
             "update": "更新頁面模板"
           }
         },
@@ -140,7 +140,7 @@
           },
           "description": {
             "label": "描述",
-            "placeholder": "通過我們的語音轉文字整合提高生產力並簡化溝通。\n• 即時轉錄：立即將口語轉換為準確的文字。\n• 任務和評論創建：通過語音命令添加任務、描述和評論。",
+            "placeholder": "通過我們的語音轉文字整合提高生產力並簡化溝通。\n• 即時轉錄：立即將口語轉換為準確的文字。\n• 任務和評論建立：通過語音命令添加任務、描述和評論。",
             "validation": {
               "required": "描述為必填項"
             }
@@ -154,8 +154,8 @@
           },
           "keywords": {
             "label": "關鍵字",
-            "placeholder": "使用您認為用戶在尋找此模板時會搜索的術語。",
-            "helperText": "輸入逗號分隔的關鍵詞，這些關鍵詞可能會幫助人們從搜索中找到此模板。",
+            "placeholder": "使用您認為用戶在尋找此模板時會搜尋的術語。",
+            "helperText": "輸入逗號分隔的關鍵詞，這些關鍵詞可能會幫助人們從搜尋中找到此模板。",
             "validation": {
               "required": "至少需要一個關鍵詞"
             }
@@ -177,11 +177,11 @@
             }
           },
           "contact_email": {
-            "label": "支持電子郵件",
+            "label": "聯絡電子郵件",
             "placeholder": "help@plane.so",
             "validation": {
               "invalid": "無效的電子郵件地址",
-              "maxLength": "支持電子郵件應少於255個字符"
+              "maxLength": "聯絡電子郵件應少於255個字元"
             }
           },
           "privacy_policy_url": {
@@ -216,7 +216,7 @@
             }
           },
           "attach_screenshots": {
-            "label": "包含您認為會讓此模板的查看者感興趣的文檔和圖片。",
+            "label": "包含您認為會讓此模板的查看者感興趣的圖片。",
             "validation": {
               "required": "至少需要一張截圖"
             }
@@ -227,14 +227,14 @@
     "empty_state": {
       "upgrade": {
         "title": "模板",
-        "description": "使用Plane中的專案、工作項目和頁面模板，您無需從頭創建專案或手動設置工作項目屬性。",
+        "description": "使用 Plane 中的專案、工作項目和頁面模板，您無需從頭建立專案或手動設定工作項目屬性。",
         "sub_description": "使用模板可節省80%的管理時間。"
       },
       "no_templates": {
-        "button": "創建您的第一個模板"
+        "button": "建立您的第一個模板"
       },
       "no_labels": {
-        "description": " 尚無標籤。創建標籤以幫助組織和篩選專案中的工作項目。"
+        "description": " 尚無標籤。建立標籤以幫助組織和篩選專案中的工作項目。"
       },
       "no_modules": {
         "description": "尚無模組。將工作組織成具有專門負責人和受讓人的子專案。"
@@ -247,24 +247,24 @@
       },
       "page": {
         "no_templates": {
-          "title": "您沒有訪問任何模板。",
-          "description": "請創建一個模板"
+          "title": "沒有您可以存取的模板。",
+          "description": "請建立一個模板"
         },
         "no_results": {
           "title": "沒有找到模板。",
-          "description": "嘗試使用其他術語搜索。"
+          "description": "嘗試使用其他術語搜尋。"
         }
       }
     },
     "toasts": {
       "create": {
         "success": {
-          "title": "模板已創建",
-          "message": "{templateName}，{templateType}模板，現已可用於您的workspace。"
+          "title": "模板已建立",
+          "message": "{templateName}，{templateType}模板，現已可用於您的工作區。"
         },
         "error": {
-          "title": "我們這次無法創建該模板。",
-          "message": "嘗試再次保存您的詳細信息或將它們複製到新模板中，最好在另一個標籤頁中。"
+          "title": "我們這次無法建立該模板。",
+          "message": "嘗試再次保存您的詳細資訊或將它們複製到新模板中，最好在另一個標籤頁中。"
         }
       },
       "update": {
@@ -274,13 +274,13 @@
         },
         "error": {
           "title": "我們無法保存對此模板的更改。",
-          "message": "嘗試再次保存您的詳細信息或稍後返回此模板。如果仍有問題，請聯繫我們。"
+          "message": "嘗試再次保存您的詳細資訊或稍後返回此模板。如果仍有問題，請聯繫我們。"
         }
       },
       "delete": {
         "success": {
           "title": "模板已刪除",
-          "message": "{templateName}，{templateType}模板，現已從您的workspace中刪除。"
+          "message": "{templateName}，{templateType}模板，現已從您的工作區中刪除。"
         },
         "error": {
           "title": "我們無法刪除該模板。",

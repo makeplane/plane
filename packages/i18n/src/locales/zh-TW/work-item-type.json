@@ -4,7 +4,7 @@
     "label_lowercase": "工作項目類型",
     "settings": {
       "description": "自訂並新增您自己的屬性，以符合您團隊的需求。",
-      "cant_delete_default_message": "無法刪除此工作項目類型，因為它已設置為該專案的預設類型。",
+      "cant_delete_default_message": "無法刪除此工作項目類型，因為它已設定為該專案的預設類型。",
       "set_as_default": "設為預設",
       "cant_set_default_inactive_message": "請先啟用此類型再將其設為預設",
       "set_default_confirmation": {
@@ -13,9 +13,9 @@
         "confirm_button": "設為預設"
       },
       "properties": {
-        "title": "自定義屬性",
+        "title": "自訂屬性",
         "description": "建立和自訂屬性。",
-        "tooltip": "每種工作項目類型都有一組默認屬性，如標題、描述、負責人、狀態、優先級、開始日期、截止日期、模塊、週期等。您還可以自定義並添加自己的屬性，以適應您團隊的需求。",
+        "tooltip": "每種工作項目類型都有一組預設屬性，如標題、描述、負責人、狀態、優先級、開始日期、截止日期、模組、週期等。您還可以自訂並添加自己的屬性，以適應您團隊的需求。",
         "add_button": "添加新屬性",
         "project": {
           "add_button": {
@@ -79,12 +79,12 @@
               "label": "多選"
             },
             "no_default_value": {
-              "label": "無默認值"
+              "label": "無預設值"
             }
           },
           "boolean": {
             "label": "真 | 假",
-            "no_default": "無默認值"
+            "no_default": "無預設值"
           },
           "option": {
             "create_update": {
@@ -114,11 +114,11 @@
           "create": {
             "success": {
               "title": "成功！",
-              "message": "屬性 {name} 已成功創建。"
+              "message": "屬性 {name} 已成功建立。"
             },
             "error": {
               "title": "錯誤！",
-              "message": "創建屬性失敗。請再試一次！"
+              "message": "建立屬性失敗。請再試一次。"
             }
           },
           "update": {
@@ -219,7 +219,7 @@
         },
         "mandate_confirmation": {
           "label": "必填屬性",
-          "content": "此屬性似乎有一個默認選項。將屬性設為必填將移除默認值，用戶必須添加他們選擇的值。",
+          "content": "此屬性似乎有一個預設選項。將屬性設為必填將移除預設值，用戶必須添加他們選擇的值。",
           "tooltip": {
             "disabled": "此屬性類型不能設為必填",
             "enabled": "取消勾選以將字段標記為可選",
@@ -227,7 +227,7 @@
           }
         },
         "empty_state": {
-          "title": "添加自定義屬性",
+          "title": "添加自訂屬性",
           "description": "您為此工作項目類型添加的新屬性將顯示在此處。"
         }
       },
@@ -293,12 +293,12 @@
       }
     },
     "create": {
-      "title": "創建工作項目類型",
+      "title": "建立工作項目類型",
       "button": "添加工作項目類型",
       "toast": {
         "success": {
           "title": "成功！",
-          "message": "工作項目類型已成功創建。"
+          "message": "工作項目類型已成功建立。"
         },
         "error": {
           "title": "錯誤！",
@@ -352,7 +352,7 @@
     },
     "change_confirmation": {
       "title": "更改工作項目類型？",
-      "description": "更改工作項目類型可能會導致丟失特定於當前類型的自定義屬性值。此操作無法撤銷。",
+      "description": "更改工作項目類型可能會導致丟失特定於當前類型的自訂屬性值。此操作無法撤銷。",
       "button": {
         "loading": "更改中",
         "default": "更改類型"
@@ -361,29 +361,29 @@
     "empty_state": {
       "enable": {
         "title": "啟用工作項目類型",
-        "description": "使用工作項目類型為您的工作塑造工作項目。使用圖標、背景和屬性自定義它們，並為此專案配置它們。",
+        "description": "使用工作項目類型為您的工作塑造工作項目。使用圖標、背景和屬性自訂它們，並為此專案配置它們。",
         "primary_button": {
           "text": "啟用"
         },
         "confirmation": {
           "title": "一旦啟用，工作項目類型不能被禁用。",
-          "description": "Plane的工作項目將成為此專案的默認工作項目類型，並將在此專案中顯示其圖標和背景。",
+          "description": "Plane 的工作項目將成為此專案的預設工作項目類型，並將在此專案中顯示其圖標和背景。",
           "button": {
             "default": "啟用",
-            "loading": "設置中"
+            "loading": "設定中"
           }
         }
       },
       "get_pro": {
-        "title": "獲取專業版以啟用工作項目類型。",
-        "description": "使用工作項目類型為您的工作塑造工作項目。使用圖標、背景和屬性自定義它們，並為此專案配置它們。",
+        "title": "取得 Pro 以啟用工作項目類型。",
+        "description": "使用工作項目類型為您的工作塑造工作項目。使用圖標、背景和屬性自訂它們，並為此專案配置它們。",
         "primary_button": {
-          "text": "獲取專業版"
+          "text": "取得 Pro"
         }
       },
       "upgrade": {
         "title": "升級以啟用工作項目類型。",
-        "description": "使用工作項目類型為您的工作塑造工作項目。使用圖標、背景和屬性自定義它們，並為此專案配置它們。",
+        "description": "使用工作項目類型為您的工作塑造工作項目。使用圖標、背景和屬性自訂它們，並為此專案配置它們。",
         "primary_button": {
           "text": "升級"
         }
