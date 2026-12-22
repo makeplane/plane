@@ -62,7 +62,9 @@
           "placeholder": "jmeno@spolecnost.cz",
           "errors": {
             "required": "Vyžaduje se e-mailová adresa.",
-            "invalid": "E-mail je neplatný"
+            "invalid": "E-mail je neplatný",
+            "too_many_emails": "Najednou můžete pozvat nejvýše {limit} lidí. Odeberte některé e-maily a pozvěte tyto lidi zvlášť.",
+            "too_many_requests": "Pozvánky můžete odeslat nejvýše {limit}krát za hodinu. Počkejte nejvýše hodinu a zkuste to znovu."
           }
         },
         "leave_input_label": "Pro pokračování zadejte název tohoto pracovního prostoru.",

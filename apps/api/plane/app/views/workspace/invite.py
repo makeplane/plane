@@ -31,6 +31,7 @@ from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite
 from plane.throttles.invite import WorkspaceInviteUserRateThrottle
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
+from plane.utils.error_codes import ERROR_CODES
 from plane.utils.host import base_host
 from .. import BaseViewSet
 
@@ -79,7 +80,10 @@ class WorkspaceInvitationsViewset(BaseViewSet):
 
         if len(emails) > MAX_INVITES_PER_REQUEST:
             return Response(
-                {"error": f"You can invite at most {MAX_INVITES_PER_REQUEST} people at a time"},
+                {
+                    "error": f"You can invite at most {MAX_INVITES_PER_REQUEST} people at a time",
+                    "error_code": ERROR_CODES["INVITE_LIMIT_EXCEEDED"],
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

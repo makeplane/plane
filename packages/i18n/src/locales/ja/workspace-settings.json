@@ -62,7 +62,9 @@
           "placeholder": "name@company.com",
           "errors": {
             "required": "招待するにはメールアドレスが必要です。",
-            "invalid": "メールアドレスが無効です"
+            "invalid": "メールアドレスが無効です",
+            "too_many_emails": "一度に招待できるのは{limit}人までです。メールアドレスをいくつか削除し、その方々は別途招待してください。",
+            "too_many_requests": "招待を送信できるのは1時間に{limit}回までです。最長1時間待ってから、もう一度お試しください。"
           }
         },
         "leave_input_label": "続行するには、このワークスペースの名前を入力してください。",

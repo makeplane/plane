@@ -4,7 +4,8 @@
 
 """
 ``POST /api/workspaces/<slug>/invitations/`` takes at most 50 emails per
-request and a limited number of requests per user per hour.
+request and a limited number of requests per user per hour. The ``error_code``
+of a refused request tells the web app which limit was reached.
 """
 
 from unittest.mock import patch
@@ -57,6 +58,7 @@ class TestWorkspaceInvitationLimits:
         response = _invite(session_client, workspace, count=51)
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.data["error_code"] == 4801
         assert not WorkspaceMemberInvite.objects.filter(workspace=workspace).exists()
         send.assert_not_called()
 
@@ -66,9 +68,10 @@ class TestWorkspaceInvitationLimits:
         other_client = APIClient()
         other_client.force_authenticate(user=other)
 
-        codes = [_invite(session_client, workspace).status_code for _ in range(31)]
+        responses = [_invite(session_client, workspace) for _ in range(31)]
 
-        assert codes == [status.HTTP_200_OK] * 30 + [status.HTTP_429_TOO_MANY_REQUESTS]
+        assert [r.status_code for r in responses] == [status.HTTP_200_OK] * 30 + [status.HTTP_429_TOO_MANY_REQUESTS]
+        assert responses[-1].data["error_code"] == 5900
         assert _invite(other_client, workspace).status_code == status.HTTP_200_OK
         # Reading the pending invitations does not count and is not refused
         assert session_client.get(_url(workspace)).status_code == status.HTTP_200_OK
