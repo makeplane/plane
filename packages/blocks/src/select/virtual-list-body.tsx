@@ -5,7 +5,7 @@
  */
 
 import type { ReactElement, Ref, ReactNode } from "react";
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { TickOutline } from "@makeplane/propel/icons";
 import { ComboboxItem, ComboboxItemIndicator, ComboboxList } from "@makeplane/propel/components/combobox";
@@ -287,14 +287,33 @@ export function VirtualListBody<T>(props: VirtualListBodyProps<T>) {
 
   // Rows outside the window are not rendered, so they cannot widen the panel as it opens. A hidden,
   // zero-height copy of the row with the longest label holds that width from the start.
+  const sizingLabelRef = useRef<HTMLSpanElement>(null);
+  const [labelFont, setLabelFont] = useState<string>();
   const widestOption = useMemo(() => {
     if (renderOption) return undefined;
+    const context =
+      labelFont && typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(0, 0).getContext("2d") : null;
+    if (context && labelFont) context.font = labelFont;
+    const widthOf = (item: T) =>
+      context ? context.measureText(getOptionLabel(item)).width : getOptionLabel(item).length;
     let widest: T | undefined;
+    let widestWidth = -1;
     for (const item of items) {
-      if (widest === undefined || getOptionLabel(item).length > getOptionLabel(widest).length) widest = item;
+      const width = widthOf(item);
+      if (width > widestWidth) {
+        widest = item;
+        widestWidth = width;
+      }
     }
     return widest;
-  }, [items, getOptionLabel, renderOption]);
+  }, [items, getOptionLabel, renderOption, labelFont]);
+  const hasSizingRow = widestOption !== undefined;
+  useLayoutEffect(() => {
+    const label = sizingLabelRef.current;
+    if (!label) return;
+    const style = getComputedStyle(label);
+    setLabelFont(`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`);
+  }, [hasSizingRow]);
 
   return (
     // Bounded below the panel's own `max-h-72` cap so this scroller — not the panel's ScrollArea —
@@ -312,7 +331,9 @@ export function VirtualListBody<T>(props: VirtualListBodyProps<T>) {
                 ) : null}
                 {getOptionIcon?.(widestOption)}
                 <ComboboxItemContent>
-                  <ComboboxItemTitle>{getOptionLabel(widestOption)}</ComboboxItemTitle>
+                  <ComboboxItemTitle>
+                    <span ref={sizingLabelRef}>{getOptionLabel(widestOption)}</span>
+                  </ComboboxItemTitle>
                 </ComboboxItemContent>
                 {multiple ? null : <ComboboxItemIndicatorSlot />}
                 {getOptionTrailing?.(widestOption) === undefined ? null : (
