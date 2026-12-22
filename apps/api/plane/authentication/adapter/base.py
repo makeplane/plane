@@ -29,6 +29,7 @@ from plane.utils.host import base_host
 from plane.utils.ip_address import get_client_ip
 from plane.authentication.utils.account_claim import end_unverified_access
 from plane.authentication.utils.password import is_password_strong
+from plane.authentication.utils.login import save_sign_in
 
 from .error import AUTHENTICATION_ERROR_CODES, AuthenticationException
 
@@ -258,7 +259,7 @@ class Adapter:
         # Save first so activation is persisted before the email side-effect fires.
         was_inactive = not user.is_active
         user.is_active = True
-        user.save()
+        save_sign_in(user)
         if was_inactive:
             try:
                 user_activation_email.delay(base_host(request=self.request), user.id)
@@ -278,7 +279,7 @@ class Adapter:
                 asset.delete()
                 user.avatar_asset = None
                 user.avatar = ""
-                user.save()
+                save_sign_in(user)
             return
         except FileAsset.DoesNotExist:
             # Not the user's own asset: drop the link without touching the asset
@@ -317,7 +318,7 @@ class Adapter:
         else:
             user.avatar = avatar
 
-        user.save()
+        save_sign_in(user)
         return user
 
     def complete_login_or_signup(self):

@@ -4,6 +4,8 @@
 
 """After 50 wrong passwords in a day, only a browser that signed in to the account before may use its password."""
 
+import time
+from contextlib import contextmanager
 from itertools import count
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
@@ -11,13 +13,16 @@ from uuid import uuid4
 
 import pytest
 from django.core.cache import cache
-from django.test import Client
+from django.test import Client, RequestFactory
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from plane.authentication.adapter.base import Adapter
+from plane.authentication.utils.password_limit import finish_password_check, start_password_check
 from plane.authentication.views.app.password_management import generate_password_token
 from plane.db.models import Profile, User
 from plane.license.models import Instance, InstanceAdmin
+from plane.settings.redis import redis_instance
 
 EMAIL = "owner-limit@plane.so"
 PASSWORD = "Owner-pass-8842!"
@@ -51,11 +56,41 @@ def enter_wrong_passwords(times, paths=(APP, SPACE), email=EMAIL):
         Browser().sign_in(paths[i % len(paths)], password=f"wrong-{i}", email=email)
 
 
+def count_keys():
+    return list(redis_instance().scan_iter("*wrong_passwords:*"))
+
+
+def end_window():
+    redis_instance().delete(*count_keys())
+
+
+def reset_password(user):
+    uidb64, token = generate_password_token(user)
+    Browser().post(f"/auth/reset-password/{uidb64}/{token}/", {"password": NEW_PASSWORD})
+
+
+@contextmanager
+def meanwhile(owner, method, action):
+    """Run ``action`` once, at the moment a sign-in calls ``owner.method``."""
+    original, actions = getattr(owner, method), [action]
+
+    def wrapper(self, *args, **kwargs):
+        if actions:
+            actions.pop()()
+        return original(self, *args, **kwargs)
+
+    with patch.object(owner, method, wrapper):
+        yield
+
+
 @pytest.fixture(autouse=True)
 def _clean_cache():
     def clean():
-        for pattern in ("throttle_authentication_*", "forgot_password_issued:*", "wrong_passwords:*"):
+        for pattern in ("throttle_authentication_*", "forgot_password_issued:*"):
             cache.delete_pattern(pattern)
+        ri = redis_instance()
+        for key in [*count_keys(), *ri.scan_iter("password_checks:*")]:
+            ri.delete(key)
 
     clean()
     yield
@@ -108,16 +143,17 @@ class TestPasswordSignInLimit:
             assert Browser().sign_in(APP) is None
 
     def test_count_ends_a_day_after_the_first_wrong_password(self, owner):
+        ri = redis_instance()
         enter_wrong_passwords(1)
-        (key,) = cache.keys("wrong_passwords:*")
-        cache.expire(key, 100)
+        (key,) = count_keys()
+        ri.expire(key, 100)
         enter_wrong_passwords(LIMIT)
-        assert 0 < cache.ttl(key) <= 100
+        assert 0 < ri.ttl(key) <= 100
         assert Browser().sign_in(APP) == LIMITED
 
-        cache.delete(key)
+        end_window()
         enter_wrong_passwords(1)
-        assert 86000 < cache.ttl(key) <= 86400
+        assert 86000 < ri.ttl(key) <= 86400
 
     @pytest.mark.parametrize("known_from", [APP, SPACE, ADMIN])
     def test_known_browser_keeps_the_password(self, owner, known_from):
@@ -189,6 +225,71 @@ class TestPasswordSignInLimit:
         browser = Browser()
         browser.cookies["known-browser"] = laptop.cookies["known-browser"].value
         assert browser.sign_in(APP, password=NEW_PASSWORD) is None
+
+
+@pytest.mark.contract
+class TestOverlappingSignIns:
+    @pytest.mark.parametrize("path", [APP, SPACE, ADMIN])
+    def test_right_passwords_leave_the_count_unchanged(self, owner, path):
+        enter_wrong_passwords(LIMIT - 1)
+        second = []
+        with meanwhile(User, "check_password", lambda: second.append(Browser().sign_in(path))):
+            assert Browser().sign_in(path) is None
+        assert second == [LIMITED]  # the running check holds the last place
+
+        assert Browser().sign_in(path) is None
+        enter_wrong_passwords(1)
+        assert Browser().sign_in(path) == LIMITED
+
+    @pytest.mark.parametrize("path", [APP, SPACE, ADMIN])
+    def test_right_password_leaves_the_next_window_unchanged(self, owner, path):
+        def next_window():
+            end_window()
+            enter_wrong_passwords(1)
+
+        enter_wrong_passwords(1)
+        with meanwhile(User, "check_password", next_window):
+            assert Browser().sign_in(path) is None
+
+        enter_wrong_passwords(LIMIT - 2)
+        assert Browser().sign_in(path) is None
+        enter_wrong_passwords(1)
+        assert Browser().sign_in(path) == LIMITED
+
+    def test_checks_running_together_cannot_pass_the_limit(self, owner):
+        request = RequestFactory().post(APP)
+        checks = [start_password_check(request, owner, EMAIL) for _ in range(LIMIT + 10)]
+        assert checks.count(None) == 10
+
+        for check in checks[:LIMIT]:
+            finish_password_check(check, wrong=True)
+        assert Browser().sign_in(APP) == LIMITED
+
+    def test_check_that_never_finished_is_not_counted(self, owner):
+        enter_wrong_passwords(LIMIT - 1)
+        with patch.object(User, "check_password", side_effect=RuntimeError), pytest.raises(RuntimeError):
+            Browser().sign_in(APP)
+
+        with patch("time.time", return_value=time.time() + 61):
+            assert Browser().sign_in(APP) is None
+
+    @pytest.mark.parametrize(
+        "path, owner_class, method",
+        [(ADMIN, User, "check_password"), (APP, Adapter, "check_sync_enabled"), (SPACE, Adapter, "check_sync_enabled")],
+    )
+    def test_password_reset_during_a_sign_in_is_kept(self, owner, path, owner_class, method):
+        with meanwhile(owner_class, method, lambda: reset_password(owner)):
+            Browser().sign_in(path)
+        owner.refresh_from_db()
+        assert owner.check_password(NEW_PASSWORD)
+
+    def test_password_reset_during_a_profile_sync_is_kept(self, owner):
+        """OAuth sign-ins can copy the name and avatar, which takes as long as the avatar download."""
+        sync = patch.object(Adapter, "check_sync_enabled", return_value=True)
+        with sync, meanwhile(Adapter, "download_and_upload_avatar", lambda: reset_password(owner)):
+            Browser().sign_in(APP)
+        owner.refresh_from_db()
+        assert owner.check_password(NEW_PASSWORD)
 
 
 @pytest.mark.contract

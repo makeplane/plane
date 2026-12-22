@@ -11,7 +11,7 @@ from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
 )
-from plane.authentication.utils.password_limit import forget_password_attempt, password_attempt_allowed
+from plane.authentication.utils.password_limit import finish_password_check, start_password_check
 from plane.db.models import User
 from plane.license.utils.instance_value import get_configuration_value
 
@@ -71,7 +71,8 @@ class EmailProvider(CredentialAdapter):
                     payload={"email": self.key},
                 )
 
-            if not password_attempt_allowed(self.request, user, self.key):
+            password_check = start_password_check(self.request, user, self.key)
+            if password_check is None:
                 self.logger.warning("Password sign-in limited after too many wrong passwords")
                 raise AuthenticationException(
                     error_message="PASSWORD_SIGN_IN_LIMITED",
@@ -80,7 +81,9 @@ class EmailProvider(CredentialAdapter):
                 )
 
             # Check user password
-            if not user.check_password(self.code):
+            is_right = user.check_password(self.code)
+            finish_password_check(password_check, wrong=not is_right)
+            if not is_right:
                 self.logger.warning("Authentication failed - invalid credentials")
                 raise AuthenticationException(
                     error_message=(
@@ -91,7 +94,6 @@ class EmailProvider(CredentialAdapter):
                     ],
                     payload={"email": self.key},
                 )
-            forget_password_attempt(user, self.key)
 
             super().set_user_data({
                 "email": self.key,

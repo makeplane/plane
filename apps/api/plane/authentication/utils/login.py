@@ -14,6 +14,12 @@ from plane.utils.ip_address import get_client_ip
 ADMIN_SESSION_KEY = "_plane_god_mode"
 
 
+def save_sign_in(user):
+    """Save a user who signs in, without the password: a reset may have saved a new one since the user was read."""
+    fields = [field.name for field in user._meta.concrete_fields if field.name not in ("id", "password")]
+    user.save(update_fields=fields)
+
+
 def user_login(request, user, is_app=False, is_admin=False, is_space=False):
     login(request=request, user=user)
     remember_browser(request, user)
