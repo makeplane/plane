@@ -17,6 +17,7 @@ from django.utils import timezone
 # Module imports
 from plane.app.serializers import IssueActivitySerializer
 from plane.bgtasks.notification_task import notifications
+from plane.bgtasks.outbox_task import enqueue_outbox_task, outbox_atomic
 from plane.db.models import (
     CommentReaction,
     Cycle,
@@ -596,19 +597,25 @@ def create_issue_activity(
     issue_activities,
     epoch,
 ):
-    issue = Issue.objects.get(pk=issue_id)
-    issue_activity = IssueActivity.objects.create(
+    issue = Issue.all_objects.get(pk=issue_id)
+    if not IssueActivity.objects.filter(
         issue_id=issue_id,
         project_id=project_id,
-        workspace_id=workspace_id,
-        comment="created the issue",
         verb="created",
-        actor_id=actor_id,
-        epoch=epoch,
-    )
-    issue_activity.created_at = issue.created_at
-    issue_activity.actor_id = issue.created_by_id
-    issue_activity.save(update_fields=["created_at", "actor_id"])
+        field__isnull=True,
+    ).exists():
+        created_activity = IssueActivity.objects.create(
+            issue_id=issue_id,
+            project_id=project_id,
+            workspace_id=workspace_id,
+            comment="created the issue",
+            verb="created",
+            actor_id=actor_id,
+            epoch=epoch,
+        )
+        created_activity.created_at = issue.created_at
+        created_activity.actor_id = issue.created_by_id
+        created_activity.save(update_fields=["created_at", "actor_id"])
     requested_data = json.loads(requested_data) if requested_data is not None else None
     if requested_data.get("assignee_ids") is not None:
         track_assignees(
@@ -1548,9 +1555,7 @@ def create_intake_activity(
         )
 
 
-# Receive message from room group
-@shared_task
-def issue_activity(
+def _execute_issue_activity(
     type,
     requested_data,
     current_instance,
@@ -1562,59 +1567,67 @@ def issue_activity(
     notification=False,
     origin=None,
     intake=None,
+    _outbox_consume=None,
 ):
-    try:
-        issue_activities = []
+    issue_activities = []
 
-        # check if project_id is valid
-        if not is_valid_uuid(str(project_id)):
+    # check if project_id is valid
+    if not is_valid_uuid(str(project_id)):
+        if _outbox_consume is not None:
+            _outbox_consume()
+        return
+
+    project = Project.objects.get(pk=project_id)
+    workspace_id = project.workspace_id
+
+    if issue_id is not None and origin:
+        ri = redis_instance()
+        # set the request origin in redis
+        ri.set(str(issue_id), origin, ex=600)
+
+    ACTIVITY_MAPPER = {
+        "issue.activity.created": create_issue_activity,
+        "issue.activity.updated": update_issue_activity,
+        "issue.activity.deleted": delete_issue_activity,
+        "comment.activity.created": create_comment_activity,
+        "comment.activity.updated": update_comment_activity,
+        "comment.activity.deleted": delete_comment_activity,
+        "cycle.activity.created": create_cycle_issue_activity,
+        "cycle.activity.deleted": delete_cycle_issue_activity,
+        "module.activity.created": create_module_issue_activity,
+        "module.activity.deleted": delete_module_issue_activity,
+        "link.activity.created": create_link_activity,
+        "link.activity.updated": update_link_activity,
+        "link.activity.deleted": delete_link_activity,
+        "attachment.activity.created": create_attachment_activity,
+        "attachment.activity.deleted": delete_attachment_activity,
+        "issue_relation.activity.created": create_issue_relation_activity,
+        "issue_relation.activity.deleted": delete_issue_relation_activity,
+        "issue_reaction.activity.created": create_issue_reaction_activity,
+        "issue_reaction.activity.deleted": delete_issue_reaction_activity,
+        "comment_reaction.activity.created": create_comment_reaction_activity,
+        "comment_reaction.activity.deleted": delete_comment_reaction_activity,
+        "issue_vote.activity.created": create_issue_vote_activity,
+        "issue_vote.activity.deleted": delete_issue_vote_activity,
+        "issue_draft.activity.created": create_draft_issue_activity,
+        "issue_draft.activity.updated": update_draft_issue_activity,
+        "issue_draft.activity.deleted": delete_draft_issue_activity,
+        "intake.activity.created": create_intake_activity,
+    }
+
+    with outbox_atomic():
+        if _outbox_consume is not None and not _outbox_consume():
             return
 
-        project = Project.objects.get(pk=project_id)
-        workspace_id = project.workspace_id
-
         if issue_id is not None:
-            if origin:
-                ri = redis_instance()
-                # set the request origin in redis
-                ri.set(str(issue_id), origin, ex=600)
-            issue = Issue.objects.filter(pk=issue_id, project_id=project_id).first()
+            issue = Issue.all_objects.filter(pk=issue_id, project_id=project_id).first()
             if issue:
                 try:
-                    issue.updated_at = timezone.now()
-                    issue.save(update_fields=["updated_at"])
+                    with outbox_atomic():
+                        issue.updated_at = timezone.now()
+                        issue.save(update_fields=["updated_at"])
                 except Exception:
                     pass
-
-        ACTIVITY_MAPPER = {
-            "issue.activity.created": create_issue_activity,
-            "issue.activity.updated": update_issue_activity,
-            "issue.activity.deleted": delete_issue_activity,
-            "comment.activity.created": create_comment_activity,
-            "comment.activity.updated": update_comment_activity,
-            "comment.activity.deleted": delete_comment_activity,
-            "cycle.activity.created": create_cycle_issue_activity,
-            "cycle.activity.deleted": delete_cycle_issue_activity,
-            "module.activity.created": create_module_issue_activity,
-            "module.activity.deleted": delete_module_issue_activity,
-            "link.activity.created": create_link_activity,
-            "link.activity.updated": update_link_activity,
-            "link.activity.deleted": delete_link_activity,
-            "attachment.activity.created": create_attachment_activity,
-            "attachment.activity.deleted": delete_attachment_activity,
-            "issue_relation.activity.created": create_issue_relation_activity,
-            "issue_relation.activity.deleted": delete_issue_relation_activity,
-            "issue_reaction.activity.created": create_issue_reaction_activity,
-            "issue_reaction.activity.deleted": delete_issue_reaction_activity,
-            "comment_reaction.activity.created": create_comment_reaction_activity,
-            "comment_reaction.activity.deleted": delete_comment_reaction_activity,
-            "issue_vote.activity.created": create_issue_vote_activity,
-            "issue_vote.activity.deleted": delete_issue_vote_activity,
-            "issue_draft.activity.created": create_draft_issue_activity,
-            "issue_draft.activity.updated": update_draft_issue_activity,
-            "issue_draft.activity.deleted": delete_draft_issue_activity,
-            "intake.activity.created": create_intake_activity,
-        }
 
         func = ACTIVITY_MAPPER.get(type)
         if func is not None:
@@ -1633,21 +1646,57 @@ def issue_activity(
         issue_activities_created = IssueActivity.objects.bulk_create(issue_activities)
 
         if notification:
-            notifications.delay(
-                type=type,
-                issue_id=issue_id,
-                actor_id=actor_id,
-                project_id=project_id,
-                subscriber=subscriber,
-                issue_activities_created=json.dumps(
+            notification_kwargs = {
+                "type": type,
+                "issue_id": issue_id,
+                "actor_id": actor_id,
+                "project_id": project_id,
+                "subscriber": subscriber,
+                "issue_activities_created": json.dumps(
                     IssueActivitySerializer(issue_activities_created, many=True).data,
                     cls=DjangoJSONEncoder,
                 ),
-                requested_data=requested_data,
-                current_instance=current_instance,
-            )
+                "requested_data": requested_data,
+                "current_instance": current_instance,
+            }
+            if _outbox_consume is not None:
+                enqueue_outbox_task(notifications, **notification_kwargs)
+            else:
+                notifications.delay(**notification_kwargs)
 
-        return
+
+# Receive message from room group
+@shared_task
+def issue_activity(
+    type,
+    requested_data,
+    current_instance,
+    issue_id,
+    actor_id,
+    project_id,
+    epoch,
+    subscriber=True,
+    notification=False,
+    origin=None,
+    intake=None,
+):
+    try:
+        return _execute_issue_activity(
+            type=type,
+            requested_data=requested_data,
+            current_instance=current_instance,
+            issue_id=issue_id,
+            actor_id=actor_id,
+            project_id=project_id,
+            epoch=epoch,
+            subscriber=subscriber,
+            notification=notification,
+            origin=origin,
+            intake=intake,
+        )
     except Exception as e:
         log_exception(e)
         return
+
+
+issue_activity._outbox_runner = _execute_issue_activity

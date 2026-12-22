@@ -41,6 +41,7 @@ from plane.app.serializers import (
     ProjectUserPropertySerializer,
 )
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.outbox_task import enqueue_outbox_task, outbox_atomic
 from plane.bgtasks.issue_description_version_task import issue_description_version_task
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.bgtasks.webhook_task import model_activity
@@ -417,25 +418,48 @@ class IssueViewSet(BaseViewSet):
         )
 
         if serializer.is_valid():
-            serializer.save()
+            with outbox_atomic():
+                serializer.save()
+                created_id = str(serializer.data["id"])
 
-            # Track the issue
-            issue_activity.delay(
-                type="issue.activity.created",
-                requested_data=json.dumps(self.request.data, cls=DjangoJSONEncoder),
-                actor_id=str(request.user.id),
-                issue_id=str(serializer.data.get("id", None)),
-                project_id=str(project_id),
-                current_instance=None,
-                epoch=int(timezone.now().timestamp()),
-                notification=True,
-                origin=base_host(request=request, is_app=True),
-            )
+                # Track the issue
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="issue.activity.created",
+                    requested_data=json.dumps(self.request.data, cls=DjangoJSONEncoder),
+                    actor_id=str(request.user.id),
+                    issue_id=created_id,
+                    project_id=str(project_id),
+                    current_instance=None,
+                    epoch=int(timezone.now().timestamp()),
+                    notification=True,
+                    origin=base_host(request=request, is_app=True),
+                )
+                # Send the model activity
+                enqueue_outbox_task(
+                    model_activity,
+                    model_name="issue",
+                    model_id=created_id,
+                    requested_data=request.data,
+                    current_instance=None,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    origin=base_host(request=request, is_app=True),
+                    workspace_id=str(project.workspace_id),
+                )
+                # updated issue description version
+                enqueue_outbox_task(
+                    issue_description_version_task,
+                    updated_issue=json.dumps(request.data, cls=DjangoJSONEncoder),
+                    issue_id=created_id,
+                    user_id=request.user.id,
+                    is_creating=True,
+                )
             queryset = self.get_queryset()
             queryset = self.apply_annotations(queryset)
             issue = (
                 issue_queryset_grouper(
-                    queryset=queryset.filter(pk=serializer.data["id"]),
+                    queryset=queryset.filter(pk=created_id),
                     group_by=None,
                     sub_group_by=None,
                 )
@@ -471,23 +495,6 @@ class IssueViewSet(BaseViewSet):
             )
             datetime_fields = ["created_at", "updated_at"]
             issue = user_timezone_converter(issue, datetime_fields, request.user.user_timezone)
-            # Send the model activity
-            model_activity.delay(
-                model_name="issue",
-                model_id=str(serializer.data["id"]),
-                requested_data=request.data,
-                current_instance=None,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
-            # updated issue description version
-            issue_description_version_task.delay(
-                updated_issue=json.dumps(request.data, cls=DjangoJSONEncoder),
-                issue_id=str(serializer.data["id"]),
-                user_id=request.user.id,
-                is_creating=True,
-            )
             return Response(issue, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -686,39 +693,45 @@ class IssueViewSet(BaseViewSet):
 
         serializer = IssueCreateSerializer(issue, data=request.data, partial=True, context={"project_id": project_id})
         if serializer.is_valid():
-            serializer.save()
-            # Read-only fields are ignored on save, so they are not reported as changes either.
-            accepted_data = writable_data(serializer, request.data)
-            # Check if the update is a migration description update
-            is_migration_description_update = skip_activity and is_description_update
-            # Log all the updates
-            if not is_migration_description_update:
-                issue_activity.delay(
-                    type="issue.activity.updated",
-                    requested_data=json.dumps(accepted_data, cls=DjangoJSONEncoder),
-                    actor_id=str(request.user.id),
-                    issue_id=str(pk),
-                    project_id=str(project_id),
-                    current_instance=current_instance,
-                    epoch=int(timezone.now().timestamp()),
-                    notification=True,
-                    origin=base_host(request=request, is_app=True),
-                )
-                model_activity.delay(
-                    model_name="issue",
-                    model_id=str(serializer.data.get("id", None)),
-                    requested_data=accepted_data,
-                    current_instance=current_instance,
-                    actor_id=request.user.id,
-                    slug=slug,
-                    origin=base_host(request=request, is_app=True),
-                )
-                # updated issue description version
-                issue_description_version_task.delay(
-                    updated_issue=current_instance,
-                    issue_id=str(serializer.data.get("id", None)),
-                    user_id=request.user.id,
-                )
+            with outbox_atomic():
+                serializer.save()
+                # Read-only fields are ignored on save, so they are not reported as changes either.
+                accepted_data = writable_data(serializer, request.data)
+                # Check if the update is a migration description update
+                is_migration_description_update = skip_activity and is_description_update
+                # Log all the updates
+                if not is_migration_description_update:
+                    updated_id = str(serializer.data.get("id", None))
+                    enqueue_outbox_task(
+                        issue_activity,
+                        type="issue.activity.updated",
+                        requested_data=json.dumps(accepted_data, cls=DjangoJSONEncoder),
+                        actor_id=str(request.user.id),
+                        issue_id=str(pk),
+                        project_id=str(project_id),
+                        current_instance=current_instance,
+                        epoch=int(timezone.now().timestamp()),
+                        notification=True,
+                        origin=base_host(request=request, is_app=True),
+                    )
+                    enqueue_outbox_task(
+                        model_activity,
+                        model_name="issue",
+                        model_id=updated_id,
+                        requested_data=accepted_data,
+                        current_instance=current_instance,
+                        actor_id=request.user.id,
+                        slug=slug,
+                        origin=base_host(request=request, is_app=True),
+                        workspace_id=str(issue.workspace_id),
+                    )
+                    # updated issue description version
+                    enqueue_outbox_task(
+                        issue_description_version_task,
+                        updated_issue=current_instance,
+                        issue_id=updated_id,
+                        user_id=request.user.id,
+                    )
             return Response(status=status.HTTP_204_NO_CONTENT)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -735,29 +748,31 @@ class IssueViewSet(BaseViewSet):
                 workspace__slug=slug, member=request.user, is_active=True, role=ROLE.ADMIN.value
             ).exists()
         )
-        if not is_admin:
-            detach_sub_issues_not_created_by(issue.id, request.user.id)
+        with outbox_atomic():
+            if not is_admin:
+                detach_sub_issues_not_created_by(issue.id, request.user.id)
 
-        issue.delete()
-        # delete the issue from recent visits
-        UserRecentVisit.objects.filter(
-            project_id=project_id,
-            workspace__slug=slug,
-            entity_identifier=pk,
-            entity_name="issue",
-        ).delete(soft=False)
-        issue_activity.delay(
-            type="issue.activity.deleted",
-            requested_data=json.dumps({"issue_id": str(pk)}),
-            actor_id=str(request.user.id),
-            issue_id=str(pk),
-            project_id=str(project_id),
-            current_instance={},
-            epoch=int(timezone.now().timestamp()),
-            notification=True,
-            origin=base_host(request=request, is_app=True),
-            subscriber=False,
-        )
+            issue.delete()
+            # delete the issue from recent visits
+            UserRecentVisit.objects.filter(
+                project_id=project_id,
+                workspace__slug=slug,
+                entity_identifier=pk,
+                entity_name="issue",
+            ).delete(soft=False)
+            enqueue_outbox_task(
+                issue_activity,
+                type="issue.activity.deleted",
+                requested_data=json.dumps({"issue_id": str(pk)}),
+                actor_id=str(request.user.id),
+                issue_id=str(pk),
+                project_id=str(project_id),
+                current_instance={},
+                epoch=int(timezone.now().timestamp()),
+                notification=True,
+                origin=base_host(request=request, is_app=True),
+                subscriber=False,
+            )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

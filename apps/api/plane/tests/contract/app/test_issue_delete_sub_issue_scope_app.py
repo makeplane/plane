@@ -22,7 +22,7 @@ from plane.db.models import Issue, Project, ProjectMember, State, User, Workspac
 
 @pytest.fixture(autouse=True)
 def _run_cascade_in_process():
-    """The delete cascade is a Celery task; run it in-process and keep the activity task out."""
+    """The delete cascade is a Celery task sent on commit; run it in-process and keep the activity task out."""
     original = (celery_app.conf.task_always_eager, celery_app.conf.task_eager_propagates)
     celery_app.conf.task_always_eager, celery_app.conf.task_eager_propagates = True, True
     with (
@@ -77,7 +77,9 @@ def alive(issue):
 @pytest.mark.contract
 @pytest.mark.django_db
 class TestIssueDeleteSubIssueScope:
-    def test_member_delete_keeps_other_peoples_sub_issues(self, workspace, project, state):
+    def test_member_delete_keeps_other_peoples_sub_issues(
+        self, workspace, project, state, django_capture_on_commit_callbacks
+    ):
         attacker = make_user(workspace, project, role=15)
         victim = make_user(workspace, project, role=15)
         mine = make_issue(project, state, attacker)
@@ -86,7 +88,8 @@ class TestIssueDeleteSubIssueScope:
         foreign_under_own = make_issue(project, state, victim, parent=own_child)
         foreign_child = make_issue(project, state, victim, parent=foreign)
 
-        response = client_for(attacker).delete(delete_url(project, mine))
+        with django_capture_on_commit_callbacks(execute=True):
+            response = client_for(attacker).delete(delete_url(project, mine))
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not alive(mine) and not alive(own_child)
@@ -96,26 +99,32 @@ class TestIssueDeleteSubIssueScope:
         assert Issue.objects.get(id=foreign_under_own.id).parent_id is None
         assert Issue.objects.get(id=foreign_child.id).parent_id == foreign.id
 
-    def test_admin_delete_still_removes_the_sub_issues(self, workspace, project, state):
+    def test_admin_delete_still_removes_the_sub_issues(
+        self, workspace, project, state, django_capture_on_commit_callbacks
+    ):
         admin = make_user(workspace, project, role=20)
         author = make_user(workspace, project, role=15)
         parent = make_issue(project, state, author)
         child = make_issue(project, state, author, parent=parent)
 
-        response = client_for(admin).delete(delete_url(project, parent))
+        with django_capture_on_commit_callbacks(execute=True):
+            response = client_for(admin).delete(delete_url(project, parent))
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not alive(parent) and not alive(child)
 
     def test_v1_creator_delete_keeps_other_peoples_sub_issues(
-        self, api_key_client, create_user, workspace, project, state
+        self, api_key_client, create_user, workspace, project, state, django_capture_on_commit_callbacks
     ):
         ProjectMember.objects.create(project=project, member=create_user, workspace=workspace, role=15)
         victim = make_user(workspace, project, role=15)
         mine = make_issue(project, state, create_user)
         foreign = make_issue(project, state, victim, parent=mine)
 
-        response = api_key_client.delete(f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/issues/{mine.id}/")
+        with django_capture_on_commit_callbacks(execute=True):
+            response = api_key_client.delete(
+                f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/issues/{mine.id}/"
+            )
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not alive(mine) and alive(foreign)
