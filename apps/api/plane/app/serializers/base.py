@@ -5,6 +5,8 @@
 from django.db import models
 from rest_framework import serializers
 
+from plane.utils.serializers import ReadOnlyAuditFieldsMixin
+
 
 # Distinguishes "the instance has no such attribute" from "the attribute is None".
 _MISSING = object()
@@ -84,7 +86,7 @@ def get_expansion_mapper():
     }
 
 
-class BaseSerializer(serializers.ModelSerializer):
+class BaseSerializer(ReadOnlyAuditFieldsMixin, serializers.ModelSerializer):
     id = serializers.PrimaryKeyRelatedField(read_only=True)
 
 
