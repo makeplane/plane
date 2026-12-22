@@ -817,5 +817,6 @@ class TestSpacesBoardHiddenWrites:
         IssueVote.objects.create(
             issue=issue, project=board["project"], workspace=issue.workspace, actor=create_user, vote=1
         )
-        assert session_client.delete(votes_url(board["anchor"], issue.id)).status_code == status.HTTP_204_NO_CONTENT
+        response = session_client.delete(votes_url(board["anchor"], issue.id))
+        assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not IssueVote.objects.filter(issue=issue).exists()
