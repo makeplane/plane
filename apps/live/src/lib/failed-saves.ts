@@ -62,7 +62,8 @@ export const retrySave = async (document: Document) => {
   if (!failed || failed.save.instance.debouncer.isDebounced(`onStoreDocument-${document.name}`)) return;
   const { instance } = failed.save;
   try {
-    if (await saveAsEditor(instance, document)) return;
+    // A save that was only skipped stays in the name of whoever made the changes.
+    if (failed.error && (await saveAsEditor(instance, document))) return;
     // Nobody here may edit the page, but whoever edited it last may be allowed to again.
     await instance.storeDocumentHooks(document, failed.save, true);
   } catch (error) {
