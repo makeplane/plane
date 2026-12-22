@@ -22,7 +22,15 @@ from plane.app.serializers import (
     WorkSpaceMemberSerializer,
 )
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Project, ProjectMember, WorkspaceMember, DraftIssue
+from plane.db.models import (
+    APITokenRevocation,
+    APITokenWorkspaceAccess,
+    DraftIssue,
+    Project,
+    ProjectMember,
+    WorkspaceMember,
+)
+from plane.utils.api_token_access import block_unused_tokens, revoke_in_workspace
 from plane.utils.cache import invalidate_cache
 
 from .. import BaseViewSet
@@ -41,6 +49,26 @@ def is_sole_admin_of_any_project(slug, user_id):
         .filter(total_members=1, member_with_role=1, workspace__slug=slug)
         .exists()
     )
+
+
+def end_membership(workspace_member, reason, ended_by):
+    """Deactivate a member with their project memberships, and block their API tokens in the workspace."""
+    with transaction.atomic():
+        ProjectMember.objects.filter(
+            workspace_id=workspace_member.workspace_id, member_id=workspace_member.member_id, is_active=True
+        ).update(is_active=False, updated_at=timezone.now())
+
+        workspace_member.is_active = False
+        workspace_member.save()
+
+        # Otherwise the old tokens would start working again if the user is invited back
+        revoke_in_workspace(
+            APITokenWorkspaceAccess.objects.filter(token__user_id=workspace_member.member_id),
+            workspace=workspace_member.workspace,
+            reason=reason,
+            revoked_by=ended_by,
+        )
+        block_unused_tokens(workspace_member.member_id, workspace_member.workspace)
 
 
 # Guests only get id/member/role; the web app also reads is_active (suspended state) and created_at (join date).
@@ -170,13 +198,7 @@ class WorkSpaceMemberViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Deactivate the users from the projects where the user is part of
-        _ = ProjectMember.objects.filter(
-            workspace__slug=slug, member_id=workspace_member.member_id, is_active=True
-        ).update(is_active=False, updated_at=timezone.now())
-
-        workspace_member.is_active = False
-        workspace_member.save()
+        end_membership(workspace_member, APITokenRevocation.Reason.MEMBER_REMOVED, ended_by=request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
@@ -211,14 +233,7 @@ class WorkSpaceMemberViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # # Deactivate the users from the projects where the user is part of
-        _ = ProjectMember.objects.filter(
-            workspace__slug=slug, member_id=workspace_member.member_id, is_active=True
-        ).update(is_active=False, updated_at=timezone.now())
-
-        # # Deactivate the user
-        workspace_member.is_active = False
-        workspace_member.save()
+        end_membership(workspace_member, APITokenRevocation.Reason.MEMBER_LEFT, ended_by=request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
