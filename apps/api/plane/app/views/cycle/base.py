@@ -62,9 +62,12 @@ from plane.bgtasks.webhook_task import model_activity
 from plane.utils.timezone_converter import convert_to_utc, user_timezone_converter
 from plane.utils.access_policy import Capability
 from plane.utils.project_roles import require_delete_rights
+from plane.billing.services.entitlements import CYCLES_FLAG_CODE
 
 
 class CycleViewSet(BaseViewSet):
+    feature_flag = CYCLES_FLAG_CODE
+
     serializer_class = CycleSerializer
     model = Cycle
     webhook_event = "cycle"
@@ -522,6 +525,8 @@ class CycleViewSet(BaseViewSet):
 
 
 class CycleDateCheckEndpoint(BaseAPIView):
+    feature_flag = CYCLES_FLAG_CODE
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def post(self, request, slug, project_id):
         start_date = request.data.get("start_date", False)
@@ -600,6 +605,8 @@ class CycleFavoriteViewSet(BaseViewSet):
 
 
 class TransferCycleIssueEndpoint(BaseAPIView):
+    feature_flag = CYCLES_FLAG_CODE
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def post(self, request, slug, project_id, cycle_id):
         new_cycle_id = request.data.get("new_cycle_id", False)

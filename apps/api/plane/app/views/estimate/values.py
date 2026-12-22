@@ -27,6 +27,7 @@ from plane.utils.logged_time import (
 from plane.utils.member_rates import auto_cost_spend, can_see_auto_cost
 from plane.utils.work_item_history import record_estimate_change
 from plane.utils.project_roles import require_manager
+from plane.billing.services.entitlements import ESTIMATES_FLAG_CODE
 
 
 def _find_issue(slug, project_id, issue_id):
@@ -79,6 +80,8 @@ def _logged_spend_rows(user, issue):
 
 class IssueEstimateValueEndpoint(BaseAPIView):
     """Values of one work item in the project's non primary estimates."""
+
+    feature_flag = ESTIMATES_FLAG_CODE
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def get(self, request, slug, project_id, issue_id):

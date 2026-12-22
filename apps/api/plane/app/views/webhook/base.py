@@ -15,9 +15,12 @@ from plane.db.models.webhook import generate_token
 from ..base import BaseAPIView
 from plane.app.permissions import allow_permission, ROLE
 from plane.app.serializers import WebhookSerializer, WebhookLogSerializer
+from plane.billing.services.entitlements import WEBHOOKS_FLAG_CODE
 
 
 class WebhookEndpoint(BaseAPIView):
+    feature_flag = WEBHOOKS_FLAG_CODE
+
     @allow_permission(allowed_roles=[ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)
@@ -112,6 +115,8 @@ class WebhookEndpoint(BaseAPIView):
 
 
 class WebhookSecretRegenerateEndpoint(BaseAPIView):
+    feature_flag = WEBHOOKS_FLAG_CODE
+
     @allow_permission(allowed_roles=[ROLE.ADMIN], level="WORKSPACE")
     def post(self, request, slug, pk):
         webhook = Webhook.objects.get(workspace__slug=slug, pk=pk)

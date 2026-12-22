@@ -27,7 +27,7 @@ class WorkspaceLocked(APIException):
         super().__init__({"error_code": "workspace_locked", "error": message})
 
 
-def _workspace_named_by(kwargs):
+def workspace_named_by(kwargs):
     """The workspace a URL names: by slug, by a public deploy board's anchor, or by id."""
     slug = kwargs.get("slug") or kwargs.get("workspace_slug")
     if slug:
@@ -57,7 +57,7 @@ def workspace_access_refusal(view, request, kwargs) -> str | None:
     if getattr(view, "workspace_access_exempt", False):
         return None
 
-    workspace = _workspace_named_by(kwargs)
+    workspace = workspace_named_by(kwargs)
     if workspace is None:
         return None
 

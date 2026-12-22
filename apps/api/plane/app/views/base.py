@@ -25,6 +25,7 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
 # Module imports
+from plane.app.permissions.feature_gate import FeatureNotInPlan, feature_gate_refusal
 from plane.app.permissions.workspace_access import workspace_access_refusal, WorkspaceLocked
 from plane.authentication.session import BaseSessionAuthentication
 from plane.utils.exception_logger import log_exception
@@ -187,6 +188,10 @@ class BaseViewSet(TimezoneMixin, ReadReplicaControlMixin, ModelViewSet, BasePagi
         if refusal is not None:
             raise WorkspaceLocked(refusal)
 
+        feature_refusal = feature_gate_refusal(self, request, kwargs)
+        if feature_refusal is not None:
+            raise FeatureNotInPlan(feature_refusal)
+
         if not self._resolved_action_is_authorized():
             # The route exists but nothing authorizes it. Refuse rather than let
             # the generic mixin operate on whatever get_queryset() happens to
@@ -307,6 +312,10 @@ class BaseAPIView(TimezoneMixin, ReadReplicaControlMixin, APIView, BasePaginator
         refusal = workspace_access_refusal(self, request, kwargs)
         if refusal is not None:
             raise WorkspaceLocked(refusal)
+
+        feature_refusal = feature_gate_refusal(self, request, kwargs)
+        if feature_refusal is not None:
+            raise FeatureNotInPlan(feature_refusal)
 
     def filter_queryset(self, queryset):
         for backend in list(self.filter_backends):

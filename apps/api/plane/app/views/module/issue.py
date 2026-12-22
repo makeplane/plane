@@ -45,9 +45,12 @@ from plane.utils.filters import ComplexFilterBackend
 from plane.utils.filters import IssueFilterSet
 from .. import BaseViewSet
 from plane.utils.host import base_host
+from plane.billing.services.entitlements import MODULES_FLAG_CODE
 
 
 class ModuleIssueViewSet(BaseViewSet):
+    feature_flag = MODULES_FLAG_CODE
+
     serializer_class = ModuleIssueSerializer
     model = ModuleIssue
     webhook_event = "module_issue"

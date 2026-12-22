@@ -35,9 +35,12 @@ from plane.utils.analytics_plot import burndown_plot
 
 # Module imports
 from .. import BaseAPIView
+from plane.billing.services.entitlements import CYCLES_FLAG_CODE
 
 
 class CycleArchiveUnarchiveEndpoint(BaseAPIView):
+    feature_flag = CYCLES_FLAG_CODE
+
     def get_queryset(self):
         favorite_subquery = UserFavorite.objects.filter(
             user=self.request.user,

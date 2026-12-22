@@ -26,9 +26,12 @@ from plane.utils.openapi import (
     ESTIMATE_ID_PARAMETER,
 )
 from plane.utils.project_roles import require_project_admin
+from plane.billing.services.entitlements import ESTIMATES_FLAG_CODE
 
 
 class ProjectEstimateAPIEndpoint(BaseAPIView):
+    feature_flag = ESTIMATES_FLAG_CODE
+
     permission_classes = [ProjectEntityPermission]
     model = Estimate
     serializer_class = EstimateSerializer
@@ -141,6 +144,8 @@ class ProjectEstimateAPIEndpoint(BaseAPIView):
 class EstimatePointListCreateAPIEndpoint(BaseAPIView):
     """List and bulk create estimate points for an estimate."""
 
+    feature_flag = ESTIMATES_FLAG_CODE
+
     permission_classes = [ProjectEntityPermission]
     model = EstimatePoint
     serializer_class = EstimatePointSerializer
@@ -238,6 +243,8 @@ class EstimatePointListCreateAPIEndpoint(BaseAPIView):
 
 class EstimatePointDetailAPIEndpoint(BaseAPIView):
     """Update and delete a single estimate point."""
+
+    feature_flag = ESTIMATES_FLAG_CODE
 
     permission_classes = [ProjectEntityPermission]
     model = EstimatePoint

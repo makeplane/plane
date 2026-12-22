@@ -28,6 +28,7 @@ from plane.utils.project_currency import record_attribute_currency
 from plane.utils.project_estimates import check_can_activate, estimate_added, remove_estimate
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.project_roles import require_project_admin
+from plane.billing.services.entitlements import ESTIMATES_FLAG_CODE
 
 
 def generate_random_name(length=10):
@@ -51,6 +52,8 @@ class ProjectEstimatePointEndpoint(BaseAPIView):
 
 
 class BulkEstimatePointEndpoint(BaseViewSet):
+    feature_flag = ESTIMATES_FLAG_CODE
+
     permission_classes = [ProjectEntityPermission]
     model = Estimate
     serializer_class = EstimateSerializer
@@ -178,6 +181,8 @@ class BulkEstimatePointEndpoint(BaseViewSet):
 
 
 class EstimatePointEndpoint(BaseViewSet):
+    feature_flag = ESTIMATES_FLAG_CODE
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def create(self, request, slug, project_id, estimate_id):
         require_project_admin(request.user, project_id)

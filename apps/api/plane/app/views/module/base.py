@@ -80,9 +80,12 @@ from plane.utils.host import base_host
 from plane.utils.access_policy import Capability
 from plane.utils.project_roles import require_delete_rights
 from plane.utils.state_rollup import propagate_for_changed_modules
+from plane.billing.services.entitlements import MODULES_FLAG_CODE
 
 
 class ModuleViewSet(BaseViewSet):
+    feature_flag = MODULES_FLAG_CODE
+
     model = Module
     webhook_event = "module"
 
@@ -834,6 +837,8 @@ class IssueEffectiveModulesEndpoint(BaseAPIView):
 
 
 class ModuleLinkViewSet(BaseViewSet):
+    feature_flag = MODULES_FLAG_CODE
+
     permission_classes = [ProjectEntityPermission]
 
     model = ModuleLink
