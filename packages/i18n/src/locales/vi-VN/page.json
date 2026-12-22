@@ -120,6 +120,14 @@
       "label": "Xóa khỏi bộ sưu tập",
       "success_message": "Đã xóa trang khỏi bộ sưu tập.",
       "error_message": "Không thể xóa trang khỏi bộ sưu tập. Vui lòng thử lại."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Đã xuất trang nhưng thiếu một số hình ảnh",
+          "message": "Không thể đưa vào một số hình ảnh. Thay vào đó, chúng liên kết đến Plane."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

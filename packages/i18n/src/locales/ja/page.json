@@ -120,6 +120,14 @@
       "label": "コレクションから削除",
       "success_message": "ページをコレクションから削除しました。",
       "error_message": "ページをコレクションから削除できませんでした。もう一度お試しください。"
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "一部の画像を含めずにページをエクスポートしました",
+          "message": "一部の画像を含めることができませんでした。代わりにPlaneへのリンクになっています。"
+        }
+      }
     }
   },
   "page_content_limit_banner": {

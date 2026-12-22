@@ -59,13 +59,18 @@ export const getBase64Image = async (url: string): Promise<string> => {
     throw new Error("Invalid URL format");
   }
 
-  const response = await fetch(url);
+  // time out so a stalled image host can't hang the caller
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   // check if the response is OK
   if (!response.ok) {
     throw new Error(`Failed to fetch image: ${response.statusText}`);
   }
 
   const blob = await response.blob();
+  // a non-image response, such as an HTML page, would be embedded as a broken image
+  if (!blob.type.startsWith("image/")) {
+    throw new Error(`Expected an image, got "${blob.type}"`);
+  }
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 

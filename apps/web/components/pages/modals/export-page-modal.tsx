@@ -11,6 +11,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useParams } from "react-router";
 // plane editor
 import type { EditorRefApi } from "@plane/editor";
+import { useTranslation } from "@plane/i18n";
 // plane ui
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -120,12 +121,14 @@ export function ExportPageModal(props: Props) {
   const [isExporting, setIsExporting] = useState(false);
   // params
   const { workspaceSlug, projectId } = useParams();
+  // translation
+  const { t } = useTranslation();
   // form info
   const { control, reset, watch } = useForm<TFormValues>({
     defaultValues,
   });
   // parse editor content
-  const { replaceCustomComponentsFromHTMLContent, replaceCustomComponentsFromMarkdownContent } = useParseEditorContent({
+  const { replaceCustomComponentsFromHTMLContent, convertHTMLContentToMarkdown } = useParseEditorContent({
     projectId,
     workspaceSlug: workspaceSlug ?? "",
   });
@@ -175,14 +178,14 @@ export function ExportPageModal(props: Props) {
   // handle export as markdown
   const handleExportAsMarkdown = async () => {
     try {
-      const markdownContent = editorRef?.getMarkDown() ?? "";
-      const parsedMarkdownContent = replaceCustomComponentsFromMarkdownContent({
-        markdownContent,
+      const { markdown, failedImagesCount } = await convertHTMLContentToMarkdown({
+        htmlContent: editorRef?.getDocument().html ?? "<p></p>",
         noAssets: selectedContentVariety === "no-assets",
       });
 
-      const blob = new Blob([parsedMarkdownContent], { type: "text/markdown" });
+      const blob = new Blob([markdown], { type: "text/markdown" });
       initiateDownload(blob, `${fileName}.md`);
+      return failedImagesCount;
     } catch (error) {
       throw new Error(`Error in exporting as markdown: ${error}`, { cause: error });
     }
@@ -191,17 +194,26 @@ export function ExportPageModal(props: Props) {
   const handleExport = async () => {
     setIsExporting(true);
     try {
+      let failedImagesCount = 0;
       if (selectedExportFormat === "pdf") {
         await handleExportAsPDF();
       }
       if (selectedExportFormat === "markdown") {
-        await handleExportAsMarkdown();
+        failedImagesCount = await handleExportAsMarkdown();
       }
-      setToast({
-        type: "success",
-        title: "Success!",
-        message: "Page exported successfully.",
-      });
+      setToast(
+        failedImagesCount > 0
+          ? {
+              type: "warning",
+              title: t("page_actions.export_page.toasts.missing_images.title"),
+              message: t("page_actions.export_page.toasts.missing_images.message"),
+            }
+          : {
+              type: "success",
+              title: "Success!",
+              message: "Page exported successfully.",
+            }
+      );
       handleClose();
     } catch (error) {
       console.error("Error in exporting page:", error);

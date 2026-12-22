@@ -120,6 +120,14 @@
       "label": "Uit collectie verwijderen",
       "success_message": "Pagina uit collectie verwijderd.",
       "error_message": "Pagina kon niet uit de collectie worden verwijderd. Probeer het opnieuw."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Pagina geëxporteerd zonder enkele afbeeldingen",
+          "message": "Sommige afbeeldingen konden niet worden opgenomen. Ze linken in plaats daarvan naar Plane."
+        }
+      }
     }
   },
   "page_content_limit_banner": {

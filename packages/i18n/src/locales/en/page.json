@@ -120,6 +120,14 @@
       "label": "Remove from collection",
       "success_message": "Page removed from collection.",
       "error_message": "Page could not be removed from the collection. Please try again."
+    },
+    "export_page": {
+      "toasts": {
+        "missing_images": {
+          "title": "Page exported without some images",
+          "message": "Some images couldn't be included. They link to Plane instead."
+        }
+      }
     }
   },
   "page_content_limit_banner": {
