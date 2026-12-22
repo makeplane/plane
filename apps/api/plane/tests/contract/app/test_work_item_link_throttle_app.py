@@ -104,7 +104,8 @@ class TestWorkItemLinkThrottle:
 
         assert session_client.get(app_url).status_code == status.HTTP_200_OK
         assert _api_client(create_user).get(v1_url).status_code == status.HTTP_200_OK
-        assert session_client.delete(f"{app_url}{link.id}/").status_code == status.HTTP_204_NO_CONTENT
+        response = session_client.delete(f"{app_url}{link.id}/")
+        assert response.status_code == status.HTTP_204_NO_CONTENT
 
     def test_other_users_are_not_affected(self, session_client, workspace, issue, app_url):
         for _ in range(LIMIT + 1):
