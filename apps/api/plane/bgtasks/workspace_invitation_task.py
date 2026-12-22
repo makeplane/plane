@@ -15,7 +15,7 @@ from django.template.loader import render_to_string
 # Module imports
 from plane.db.models import User, Workspace, WorkspaceMemberInvite
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html, get_inviter_name
+from plane.utils.email import generate_plain_text_from_html, get_name_for_email
 from plane.utils.exception_logger import log_exception
 
 
@@ -46,7 +46,7 @@ def workspace_invitation(email, workspace_id, token, current_site, inviter):
         ) = get_email_configuration()
 
         # Subject of the email
-        inviter_name = get_inviter_name(user)
+        inviter_name = get_name_for_email(user)
         subject = f"{inviter_name} has invited you to join them in {workspace.name} on Plane"
 
         context = {

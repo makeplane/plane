@@ -5,7 +5,7 @@
 """
 A changed display name cannot contain a URL, while a plain handle such as ``first.last`` is accepted
 and an unchanged name always saves. Invitation emails name the inviter by the first of first name and
-display name that has no URL, or else by email address.
+display name that has no URL, or else by email address. Line breaks in a name become spaces.
 """
 
 import pytest
@@ -19,6 +19,8 @@ from rest_framework import status
 from plane.authentication.adapter.base import Adapter
 from plane.bgtasks.project_add_user_email_task import project_add_user_email
 from plane.bgtasks.project_invitation_task import project_invitation
+from plane.bgtasks.user_activation_email_task import user_activation_email
+from plane.bgtasks.user_deactivation_email_task import user_deactivation_email
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.db.models import Project, ProjectMember, ProjectMemberInvite, User, WorkspaceMemberInvite
 from plane.license.models import Instance
@@ -61,7 +63,7 @@ class TestDisplayNameUpdate:
         create_user.refresh_from_db()
         assert create_user.display_name == value
 
-    @pytest.mark.parametrize("stored", ["john.doe", "Verify at docs.example"])
+    @pytest.mark.parametrize("stored", ["john.doe", "Verify at docs.example", " Verify at docs.example ", " jane "])
     def test_patch_with_unchanged_name_saves_other_fields(self, session_client, create_user, stored):
         """The web profile form sends ``display_name`` with every save."""
         _set_names(create_user, "Jane", stored)
@@ -130,6 +132,31 @@ class TestInvitationInviterName:
         for part in parts:
             assert expected in part
             assert "docs.example" not in part
+
+    @pytest.mark.parametrize(
+        "first_name,display_name",
+        [("Jane\nDoe", "jd"), ("Jane\r\nDoe", "jd"), ("docs.example", "Jane\nDoe"), (" \n", "Jane Doe")],
+    )
+    def test_line_breaks_become_spaces(self, send, create_user, first_name, display_name):
+        _set_names(create_user, first_name, display_name)
+
+        for part in send():
+            assert "Jane Doe" in part
+
+    def test_project_invitation_email_is_not_stored(self, workspace, create_user):
+        self._project_email(workspace, create_user)
+
+        assert len(mail.outbox) == 1
+        assert ProjectMemberInvite.objects.get(token="project-token").message is None
+
+    @pytest.mark.parametrize("task", [user_activation_email, user_deactivation_email])
+    def test_line_breaks_become_spaces_in_account_emails(self, create_user, task):
+        _set_names(create_user, "Jane\nDoe", "jd")
+
+        task(SITE, create_user.id)
+
+        assert len(mail.outbox) == 1
+        assert mail.outbox[0].subject.startswith("Jane Doe has been ")
 
 
 @pytest.mark.contract

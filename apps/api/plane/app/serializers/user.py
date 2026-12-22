@@ -30,9 +30,10 @@ class UserSerializer(BaseSerializer):
         return value
 
     def validate_display_name(self, value):
-        # The web form sends the stored name with every save, so an unchanged name is always accepted
-        if self.instance is not None and value == self.instance.display_name:
-            return value
+        # The web form sends the stored name with every save, so an unchanged name is always accepted and
+        # kept as stored. The field trims the submitted value, so compare it with the trimmed stored name.
+        if self.instance is not None and value == self.instance.display_name.strip():
+            return self.instance.display_name
         # A first.last handle is the default display name, but contains_url reads it as a domain
         if not HANDLE_PATTERN.fullmatch(value) and contains_url(value):
             raise serializers.ValidationError("Display name cannot contain a URL.")

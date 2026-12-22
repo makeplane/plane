@@ -66,9 +66,11 @@ def generate_plain_text_from_html(html_content):
     return text_content
 
 
-def get_inviter_name(user):
-    """Return the name an invitation email shows for the inviter: a name without a URL, or else the email address."""
+def get_name_for_email(user):
+    """Return the name an email shows for a user: a one-line name without a URL, or else the email address."""
     for name in (user.first_name, user.display_name):
+        # An email subject cannot contain line breaks
+        name = " ".join(name.split())
         if name and not contains_url(name):
             return name
     return user.email

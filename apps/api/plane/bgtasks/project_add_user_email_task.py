@@ -15,7 +15,7 @@ from django.template.loader import render_to_string
 
 # Module imports
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html, get_inviter_name
+from plane.utils.email import generate_plain_text_from_html, get_name_for_email
 from plane.utils.exception_logger import log_exception
 from plane.db.models import ProjectMember
 from plane.db.models import User
@@ -26,7 +26,7 @@ def project_add_user_email(current_site, project_member_id, invitor_id):
     try:
         # Get the invitor
         invitor = User.objects.get(pk=invitor_id)
-        inviter_first_name = get_inviter_name(invitor)
+        inviter_first_name = get_name_for_email(invitor)
         # Get the project member
         project_member = ProjectMember.objects.get(pk=project_member_id)
         # Get the project member details
