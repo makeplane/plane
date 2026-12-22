@@ -110,9 +110,11 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
   // the calendar, withheld from `onChange` — until the second click completes it, so a caller never
   // sees a range it did not ask for.
   // The draft is tied to the dates it started from, so a change to `value` from outside discards it
-  // instead of letting the next click overwrite the new dates. Compared by time, not Date identity.
+  // for good instead of letting the next click overwrite the new dates. Compared by time, not Date
+  // identity.
   const valueKey = `${value.from?.getTime() ?? ""}|${value.to?.getTime() ?? ""}`;
   const [draftState, setDraftState] = useState<{ range: DateRangeValue; valueKey: string } | null>(null);
+  if (draftState && draftState.valueKey !== valueKey) setDraftState(null);
   const draft = draftState?.valueKey === valueKey ? draftState.range : null;
   const setDraft = (range: DateRangeValue | null) => setDraftState(range ? { range, valueKey } : null);
   // derived values

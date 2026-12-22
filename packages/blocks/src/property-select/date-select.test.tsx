@@ -393,6 +393,21 @@ describe("DateRangeSelect", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it("keeps a dropped half-picked range dropped when the dates change back", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const props = { onChange, variant: "select-md", placeholder: "Set dates", defaultMonth: JUNE_2025 } as const;
+    const original = { from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) };
+    const { rerender } = render(<DateRangeSelect {...props} value={original} />);
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 12th, 2025"));
+    rerender(<DateRangeSelect {...props} value={{ from: new Date(2025, 5, 20), to: new Date(2025, 5, 25) }} />);
+    rerender(<DateRangeSelect {...props} value={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) }} />);
+    await user.click(day("June 14th, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("starts a new range from the day of a one-day range", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
