@@ -56,10 +56,12 @@ class TestProjectArchiveRouteOnly:
     def test_archive_route_archives_and_restores(self, session_client, workspace, project):
         url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/archive/"
 
-        assert session_client.post(url).status_code == status.HTTP_200_OK
+        response = session_client.post(url)
+        assert response.status_code == status.HTTP_200_OK
         project.refresh_from_db()
         assert project.archived_at is not None
 
-        assert session_client.delete(url).status_code == status.HTTP_204_NO_CONTENT
+        response = session_client.delete(url)
+        assert response.status_code == status.HTTP_204_NO_CONTENT
         project.refresh_from_db()
         assert project.archived_at is None
