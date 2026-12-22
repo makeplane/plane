@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { cloneDeep, pick, set } from "lodash-es";
+import { cloneDeep, set } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
 // plane imports
 import { setLanguage } from "@plane/i18n";
@@ -68,6 +68,9 @@ export class ProfileStore implements IUserProfileStore {
     start_of_the_week: EStartOfTheWeek.SUNDAY,
     comment_submit_shortcut: "enter",
   };
+
+  // fields being saved: the value to go back to, and the latest update because saves can overlap
+  private unsavedFields: { [K in keyof TUserProfile]?: { savedValue: unknown; update: Partial<TUserProfile> } } = {};
 
   // services
   userService: UserService;
@@ -134,23 +137,39 @@ export class ProfileStore implements IUserProfileStore {
    * @returns {Promise<TUserProfile | undefined>}
    */
   updateUserProfile = async (data: Partial<TUserProfile>): Promise<TUserProfile | undefined> => {
-    // copy the old values, mutateUserProfile edits this.data in place
-    const previousValues: Partial<TUserProfile> = pick(this.data, Object.keys(data) as (keyof TUserProfile)[]);
+    const keys = Object.keys(data) as (keyof TUserProfile)[];
+    keys.forEach((key) => {
+      const pending = this.unsavedFields[key];
+      this.unsavedFields[key] = { savedValue: pending ? pending.savedValue : this.data[key], update: data };
+    });
     try {
       this.mutateUserProfile(data);
       const userProfile = await this.userService.updateCurrentUserProfile(data);
-      if (data.language) {
-        void setLanguage(data.language as TLanguage);
-      }
+      keys.forEach((key) => {
+        const pending = this.unsavedFields[key];
+        if (pending?.update === data) delete this.unsavedFields[key];
+        else if (pending) pending.savedValue = data[key];
+      });
       return userProfile;
     } catch {
       runInAction(() => {
-        this.mutateUserProfile(previousValues);
+        keys.forEach((key) => {
+          const pending = this.unsavedFields[key];
+          // a newer update owns this field
+          if (pending?.update !== data) return;
+          set(this.data, key, pending.savedValue);
+          delete this.unsavedFields[key];
+        });
         this.error = {
           status: "user-profile-update-error",
           message: "Failed to update user profile",
         };
       });
+    } finally {
+      // the UI language follows the setting, whichever way this update or an overlapping one ended
+      if (data.language && this.data.language) {
+        void setLanguage(this.data.language as TLanguage);
+      }
     }
   };
 
