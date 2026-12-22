@@ -46,10 +46,9 @@ export const IssuesLayoutsRoot = observer(function IssuesLayoutsRoot(props: Prop
     { revalidateIfStale: false, revalidateOnFocus: false }
   );
 
+  // the cards take their highlight from the stored id, so clear it when the route has no valid one
   useEffect(() => {
-    if (peekId) {
-      issueDetailStore.setPeekId(peekId.toString());
-    }
+    issueDetailStore.setPeekId(peekId ?? null);
   }, [peekId, issueDetailStore]);
 
   if (!anchor) return null;
