@@ -36,6 +36,9 @@ const IMAGES_DEADLINE_MS = 30_000;
 // Shared by all exports, and leaves two of libuv's four default threads free for other work.
 const encodeSlots = Effect.unsafeMakeSemaphore(2);
 
+// Only bitmap images are drawn, as for inline data: an SVG renders as the placeholder.
+sharp.block({ operation: ["VipsForeignLoadSvg"] });
+
 type TipTapNode = {
   type: string;
   attrs?: Record<string, unknown>;

@@ -4,7 +4,9 @@
  * See the LICENSE file for details.
  */
 
+import { gzipSync } from "node:zlib";
 import { Effect } from "effect";
+import { PDFParse } from "pdf-parse";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PdfExportService as TPdfExportService } from "@/services/pdf-export/pdf-export.service";
@@ -19,7 +21,7 @@ const mocks = vi.hoisted(() => ({
 // Buffers starting with this marker are "re-encoded" by mocks.encode, which gets the timeout sharp was given.
 const FAKE_IMAGE = Buffer.from("FAKE-IMAGE");
 vi.mock("sharp", async (importOriginal) => {
-  const actual = (await importOriginal()) as { default: (...args: unknown[]) => unknown };
+  const actual = (await importOriginal()) as { default: typeof sharp };
   const wrapped = (input: unknown, ...rest: unknown[]) => {
     mocks.sharpInput(input);
     if (Buffer.isBuffer(input) && input.subarray(0, FAKE_IMAGE.length).equals(FAKE_IMAGE)) {
@@ -33,9 +35,9 @@ vi.mock("sharp", async (importOriginal) => {
       chain.toBuffer = () => mocks.encode(timeoutSeconds);
       return chain;
     }
-    return actual.default(input, ...rest);
+    return (actual.default as (...args: unknown[]) => unknown)(input, ...rest);
   };
-  return { default: wrapped };
+  return { default: Object.assign(wrapped, { block: actual.default.block }) };
 });
 vi.mock("@/env", () => ({ env: { API_BASE_URL: "http://api.test" } }));
 vi.mock("@/lib/public-image-fetch", () => ({ fetchPublicImage: mocks.fetchPublicImage }));
@@ -134,6 +136,51 @@ describe("PdfExportService images", () => {
     );
 
     expect(Object.keys(resolved)).toEqual([atLimit]);
+  });
+
+  describe("in the exported PDF", () => {
+    // Exports a page whose only image is linked from `src`, and counts the images drawn in the PDF.
+    const exportPage = async (src: string) => {
+      const doc = {
+        type: "doc" as const,
+        content: [
+          { type: "paragraph", content: [{ type: "text", text: "Page text" }] },
+          { type: "image", attrs: { src } },
+        ],
+      };
+      const resolvedImageUrls = await exportImages([src]);
+      const pdf = await withService((service) =>
+        service.renderPdf(doc, { resolvedImageUrls }, {}, "req-1").pipe(Effect.orDie)
+      );
+      const { text } = await new PDFParse(new Uint8Array(pdf)).getText();
+      return { text, drawn: pdf.toString("latin1").split("/Subtype /Image").length - 1 };
+    };
+
+    it.each(["png", "jpeg", "webp", "gif"] as const)("draws a linked %s image", async (format) => {
+      const image = sharp({ create: { width: 4, height: 4, channels: 3, background: "#0f0" } }).toFormat(format);
+      mocks.fetchPublicImage.mockResolvedValue(await image.toBuffer());
+
+      const { text, drawn } = await exportPage(`https://images.example.com/a.${format}`);
+
+      expect(drawn).toBe(1);
+      expect(text).toContain("Page text");
+      expect(text).not.toContain("[Image");
+    });
+
+    const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle r="9"/></svg>';
+    it.each([
+      ["https://images.example.com/a.svg", Buffer.from(SVG)],
+      ["https://images.example.com/named-as.png", Buffer.from(`<?xml version="1.0"?>${SVG}`)],
+      ["https://images.example.com/compressed.svgz", gzipSync(SVG)],
+    ])("shows the placeholder for SVG linked as %s", async (src, svg) => {
+      mocks.fetchPublicImage.mockResolvedValue(svg);
+
+      const { text, drawn } = await exportPage(src);
+
+      expect(drawn).toBe(0);
+      expect(text).toContain("Page text");
+      expect(text).toContain("[Image]");
+    });
   });
 
   it("retries a failed download, but not an image it cannot process", async () => {
