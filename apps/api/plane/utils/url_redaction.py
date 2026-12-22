@@ -4,6 +4,7 @@
 
 """Mask credentials carried in request URLs before they are logged or exported."""
 
+import re
 from urllib.parse import unquote_plus
 
 from django.urls import Resolver404, resolve
@@ -20,6 +21,14 @@ SECRET_PATH_PREFIX = "/reset-password/"
 
 # Query parameters that carry credentials (OAuth callbacks).
 SECRET_QUERY_PARAMS = frozenset({"code", "state"})
+
+# How requests / urllib3 quote a URL in an error: "... exceeded with url: /path", "... for url: https://...".
+_ERROR_URL = re.compile(r"(\burl: )\S+")
+
+
+def redact_error_urls(text: str) -> str:
+    """Mask the URLs quoted in an outbound HTTP error message or traceback."""
+    return _ERROR_URL.sub(rf"\1{REDACTED}", text)
 
 
 def _resolve(path_info: str):

@@ -190,6 +190,148 @@ def test_metrics_only_keeps_loggers_alive_without_trace_fields(monkeypatch):
     assert "filters" not in config["handlers"]["console"]
 
 
+# ---------------------------------------------------------------------------
+# OTLP log export
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_plane_loggers_export_over_otlp_when_active(monkeypatch):
+    monkeypatch.setenv("OTEL_ENABLED", "1")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317")
+    config = _sample_logging_config()
+
+    extend_logging_config(config)
+
+    # Ahead of the console, whose filter copies the trace ids onto the record.
+    assert config["loggers"]["plane.api"]["handlers"] == ["otlp", "console"]
+    # An export failure must not be exported in turn.
+    assert config["loggers"]["opentelemetry"]["handlers"] == ["console"]
+    assert config["loggers"]["plane.observability"]["handlers"] == ["console"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "env",
+    [
+        {"OTEL_EXPORTER_OTLP_TRACES_ENDPOINT": "http://localhost:4317"},
+        {"OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:4317", "OTEL_LOGS_EXPORTER": "none"},
+    ],
+)
+def test_logs_stay_on_stdout_without_a_logs_endpoint(env, monkeypatch):
+    monkeypatch.setenv("OTEL_ENABLED", "1")
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    config = _sample_logging_config()
+
+    extend_logging_config(config)
+
+    assert "otlp" not in config["handlers"]
+    assert config["loggers"]["plane.api"]["handlers"] == ["console"]
+
+
+@pytest.fixture
+def exported_logs(monkeypatch):
+    """Send the configured `plane.api.request` logger through the real pipeline into memory."""
+    import logging.config
+
+    from opentelemetry.sdk._logs import LoggerProvider
+    from opentelemetry.sdk._logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor
+
+    from plane.observability.redaction import RedactingLogProcessor
+
+    exporter = InMemoryLogRecordExporter()
+    provider = LoggerProvider()
+    provider.add_log_record_processor(RedactingLogProcessor())
+    provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
+    monkeypatch.setattr("opentelemetry.instrumentation.logging.handler.get_logger_provider", lambda: provider)
+    monkeypatch.setenv("OTEL_ENABLED", "1")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317")
+    config = _sample_logging_config()
+    config["disable_existing_loggers"] = False
+    config["loggers"] = {"plane.otlp_test": {"level": "INFO", "handlers": ["console"], "propagate": False}}
+    extend_logging_config(config)
+    loggers = [logging.getLogger(name) for name in config["loggers"]]
+    saved = [(logger, logger.handlers[:], logger.propagate) for logger in loggers]
+    logging.config.dictConfig(config)
+    try:
+        yield logging.getLogger("plane.otlp_test"), lambda: [log.log_record for log in exporter.get_finished_logs()]
+    finally:
+        for logger, handlers, propagate in saved:
+            logger.handlers, logger.propagate = handlers, propagate
+
+
+@pytest.mark.unit
+def test_exported_log_carries_message_fields_and_trace(exported_logs):
+    log, records = exported_logs
+    with TracerProvider().get_tracer(__name__).start_as_current_span("request") as span:
+        log.info("GET /api/ 200", extra={"status_code": 200, "user_id": None})
+    (record,) = records()
+    assert record.body == "GET /api/ 200"
+    assert record.attributes["status_code"] == 200
+    assert record.trace_id == span.get_span_context().trace_id
+    assert "trace_id" not in record.attributes  # it is a first-class field, not an attribute
+
+
+@pytest.mark.unit
+def test_exported_log_masks_urls_in_error_text(exported_logs):
+    import requests
+
+    log, records = exported_logs
+    url = "http://127.0.0.1:9/services/T/B/PATHSECRET?key=QUERYSECRET"
+    try:
+        requests.get(url, timeout=1)  # the traceback quotes this line, so no secret on it
+    except requests.ConnectionError as exc:
+        log.exception(f"Webhook failed with error: {exc}")
+    (record,) = records()
+    assert "Max retries exceeded" in record.body
+    exported = record.body + str(dict(record.attributes))
+    assert "Traceback" in exported
+    assert "PATHSECRET" not in exported and "QUERYSECRET" not in exported
+
+
+@pytest.mark.unit
+def test_plane_loggers_without_their_own_config_are_exported_too(exported_logs):
+    _, records = exported_logs
+    logging.getLogger("plane.app.serializers.webhook").warning("from a module logger")
+    assert [record.body for record in records()] == ["from a module logger"]
+
+
+@pytest.mark.unit
+def test_exported_celery_log_leaves_out_the_task_arguments(exported_logs):
+    log, records = exported_logs
+    log.info("Task magic_link received", extra={"data": {"name": "magic_link", "kwargs": "{'token': 'SECRET'}"}})
+    (record,) = records()
+    assert "SECRET" not in str(dict(record.attributes))
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("env,exported", [({}, False), ({"OTEL_ENABLED": "1"}, True)])
+def test_celery_loggers_export_over_otlp_when_active(env, exported, monkeypatch):
+    from opentelemetry.instrumentation.logging.handler import LoggingHandler
+
+    from plane import celery
+
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317")
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    root, task = logging.Logger("root"), logging.Logger("celery.task")
+    celery_logger = logging.getLogger("celery")
+    before = celery_logger.handlers[:]
+    # What Django's dictConfig leaves behind: without this logger a crashed task logs nothing at all.
+    monkeypatch.setattr(logging.getLogger("celery.app.trace"), "disabled", True)
+    try:
+        celery.setup_loggers(root)
+        celery.setup_task_loggers(task)
+        # `celery`, not root: the root logger also gets third-party lines such as httpx's request URLs.
+        assert any(isinstance(h, LoggingHandler) for h in celery_logger.handlers) is exported
+        assert any(isinstance(h, LoggingHandler) for h in task.handlers) is exported
+        assert not any(isinstance(h, LoggingHandler) for h in root.handlers)
+        assert logging.getLogger("celery.app.trace").disabled is not exported
+    finally:
+        celery_logger.handlers = before
+
+
 @pytest.mark.unit
 @pytest.mark.parametrize(
     "enabled,endpoint,expected",

@@ -5,6 +5,7 @@
 # Python imports
 import os
 import logging
+from contextlib import contextmanager
 from urllib.parse import urlparse
 
 # Third party imports
@@ -38,19 +39,25 @@ FLUSH_TIMEOUT_MILLIS = 30000
 EXPORT_INTERVAL_MILLIS = 20000
 
 
-# Headers pinned on the instance-metrics exporter so it never inherits the
-# operator's OTLP env. Both OTLP exporters fall back to
-# OTEL_EXPORTER_OTLP_HEADERS / OTEL_EXPORTER_OTLP_METRICS_HEADERS when the
-# caller passes no headers, and an empty dict is falsy so it does not suppress
-# that fallback — the value has to be non-empty. Without this, a self-hoster who
-# points their own APM at Plane with e.g.
-# `OTEL_EXPORTER_OTLP_HEADERS=Authorization=Bearer <token>` would have that
-# credential attached to the instance metrics this task sends to Plane's
-# telemetry endpoint.
-_TELEMETRY_EXPORTER_HEADERS = {"x-plane-telemetry": "instance-metrics"}
+@contextmanager
+def _without_operator_otel_env():
+    """Hide the operator's OTEL_* settings while building Plane's own exporter.
+
+    They describe the operator's collector: its auth headers, resource tags and
+    private CA. The SDK reads them for every exporter and resource in the
+    process, and merges them even with values passed explicitly.
+
+    shortcut: process-wide, so another thread sees no OTEL_* meanwhile; fine as
+    long as the SDK only reads them at startup.
+    """
+    hidden = {key: os.environ.pop(key) for key in list(os.environ) if key.startswith("OTEL_")}
+    try:
+        yield
+    finally:
+        os.environ.update(hidden)
 
 
-def _create_otlp_metric_exporter():
+def _create_otlp_metric_exporter(insecure: bool):
     """
     Create OTLP metric exporter based on OTLP_METRICS_PROTOCOL (http or grpc).
     Uses shared endpoint helpers so metrics and traces target the same collector.
@@ -64,22 +71,34 @@ def _create_otlp_metric_exporter():
         )
 
         grpc_endpoint = get_otlp_grpc_endpoint()
-        insecure = os.environ.get("OTEL_EXPORTER_OTLP_METRICS_INSECURE", "").lower() == "true"
-        return GrpcOTLPMetricExporter(
-            endpoint=grpc_endpoint,
-            insecure=insecure,
-            headers=_TELEMETRY_EXPORTER_HEADERS,
-        )
+        return GrpcOTLPMetricExporter(endpoint=grpc_endpoint, insecure=insecure)
 
     # HTTP fallback
     from opentelemetry.exporter.otlp.proto.http.metric_exporter import (
         OTLPMetricExporter as HttpOTLPMetricExporter,
     )
 
-    return HttpOTLPMetricExporter(
-        endpoint=get_otlp_http_metrics_url(),
-        headers=_TELEMETRY_EXPORTER_HEADERS,
-    )
+    return HttpOTLPMetricExporter(endpoint=get_otlp_http_metrics_url())
+
+
+def _build_meter_provider(instance) -> MeterProvider:
+    """Build the provider that sends this instance's metrics to Plane, and nothing of the operator's."""
+    # Plane's own switch despite its name, so read it before the OTEL_* vars are hidden.
+    insecure = os.environ.get("OTEL_EXPORTER_OTLP_METRICS_INSECURE", "").lower() == "true"
+    with _without_operator_otel_env():
+        # Create resource with instance identification for the collector
+        resource = Resource.create(
+            {
+                "service.name": os.environ.get("SERVICE_NAME", "plane-ce-api"),
+                "instance_id": str(instance.instance_id or ""),
+                "plane.instance.type": "self-hosted",
+            }
+        )
+        reader = PeriodicExportingMetricReader(
+            _create_otlp_metric_exporter(insecure),
+            export_interval_millis=EXPORT_INTERVAL_MILLIS,
+        )
+        return MeterProvider(resource=resource, metric_readers=[reader])
 
 
 def _collect_and_push_metrics() -> None:
@@ -104,27 +123,12 @@ def _collect_and_push_metrics() -> None:
     protocol = (os.environ.get("OTLP_METRICS_PROTOCOL") or "grpc").strip().lower()
     export_endpoint = get_otlp_grpc_endpoint() if protocol == "grpc" else get_otlp_http_metrics_url()
 
-    service_name = os.environ.get("SERVICE_NAME", "plane-ce-api")
-
-    # Create resource with instance identification for the collector
-    resource = Resource.create({
-        "service.name": service_name,
-        "instance_id": str(instance.instance_id or ""),
-        "plane.instance.type": "self-hosted",
-    })
-
-    # Configure the OTLP metric exporter (HTTP or gRPC)
     logger.info(f"Configuring OTLP exporter: protocol={protocol}, endpoint={export_endpoint}")
-    exporter = _create_otlp_metric_exporter()
-    reader = PeriodicExportingMetricReader(
-        exporter,
-        export_interval_millis=EXPORT_INTERVAL_MILLIS,
-    )
 
     # Create a new MeterProvider per execution. Gauges use callbacks that capture
     # current DB counts, so we need fresh meters each run. provider.shutdown() in
     # finally ensures clean teardown. For a 6-hour periodic task, this overhead is acceptable.
-    provider = MeterProvider(resource=resource, metric_readers=[reader])
+    provider = _build_meter_provider(instance)
 
     try:
         # Get a meter

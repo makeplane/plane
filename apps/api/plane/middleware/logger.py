@@ -58,8 +58,11 @@ class RequestLoggerMiddleware:
         if not log_true:
             return response
 
+        # A string because the OTLP log handler warns about every UUID it has to convert.
         user_id = (
-            request.user.id if getattr(request, "user") and getattr(request.user, "is_authenticated", False) else None
+            str(request.user.id)
+            if getattr(request, "user") and getattr(request.user, "is_authenticated", False)
+            else None
         )
 
         user_agent = request.META.get("HTTP_USER_AGENT", "")

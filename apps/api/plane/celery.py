@@ -34,7 +34,7 @@ from plane.observability.setup import (  # noqa: E402
     flush_otel,
     init_process_providers,
 )
-from plane.observability.logging import TraceContextFilter, is_otel_active  # noqa: E402
+from plane.observability.logging import TraceContextFilter, is_log_export_active, is_otel_active  # noqa: E402
 
 
 # Celery worker processes defer exporter creation until the pool is known; every
@@ -105,6 +105,18 @@ def _build_celery_log_handler() -> logging.Handler:
     if _OTEL_LOG_ENABLED:
         handler.addFilter(TraceContextFilter())
     return handler
+
+
+def _export_logs(logger: logging.Logger) -> None:
+    """Also send `logger` to the collector. No-op unless OTel log export is active.
+
+    shortcut: in the prefork MainProcess, which has no exporter (see
+    configure_otel above), records only reach stdout; a lost worker is one.
+    """
+    if is_log_export_active():
+        from opentelemetry.instrumentation.logging.handler import LoggingHandler
+
+        logger.addHandler(LoggingHandler(level=logging.INFO))
 
 
 ri = redis_instance()
@@ -193,11 +205,17 @@ app.conf.beat_schedule = {
 @after_setup_logger.connect
 def setup_loggers(logger, *args, **kwargs):
     logger.addHandler(_build_celery_log_handler())
+    # Not `logger`, the root: it also gets third-party lines, such as httpx's raw request URLs.
+    _export_logs(logging.getLogger("celery"))
+    if is_log_export_active():
+        # Django's dictConfig disabled it, which hides the error of every task that crashes.
+        logging.getLogger("celery.app.trace").disabled = False
 
 
 @after_setup_task_logger.connect
 def setup_task_loggers(logger, *args, **kwargs):
     logger.addHandler(_build_celery_log_handler())
+    _export_logs(logger)
 
 
 # Load task modules from all registered Django app configs.

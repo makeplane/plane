@@ -29,13 +29,7 @@ from opentelemetry import trace
 # behaves identically everywhere.
 _TRUTHY_VALUES = ("1", "true", "yes", "on")
 
-# Any of these makes the pinned OTLP exporters able to reach a collector; the
-# spec lets an operator set only the signal-specific ones.
-_ENDPOINT_VARS = (
-    "OTEL_EXPORTER_OTLP_ENDPOINT",
-    "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
-    "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT",
-)
+SIGNALS = ("TRACES", "METRICS", "LOGS")
 
 # Trace-context fields appended to the JSON log formatter when OTel is enabled;
 # populated by TraceContextFilter.
@@ -48,15 +42,19 @@ def is_otel_enabled() -> bool:
 
 
 def has_otel_endpoint() -> bool:
-    """Return True when at least one OTLP endpoint var is set."""
-    return any(os.environ.get(name, "").strip() for name in _ENDPOINT_VARS)
+    """Return True when at least one signal has an OTLP endpoint to export to."""
+    return any(has_signal_endpoint(signal) for signal in SIGNALS)
 
 
 def has_signal_endpoint(signal: str) -> bool:
-    """Return True when the shared or the `signal`-specific (TRACES/METRICS) endpoint is set.
+    """Return True when the shared or the `signal`-specific (see SIGNALS) endpoint is set.
 
     Blank counts as unset: compose injects `${VAR:-}` as an empty string.
+    OTEL_<SIGNAL>_EXPORTER=none, the standard switch, turns one signal off for
+    backends that reject it (Jaeger, for one, takes only traces).
     """
+    if os.environ.get(f"OTEL_{signal}_EXPORTER", "").strip().lower() == "none":
+        return False
     names = ("OTEL_EXPORTER_OTLP_ENDPOINT", f"OTEL_EXPORTER_OTLP_{signal}_ENDPOINT")
     return any(os.environ.get(name, "").strip() for name in names)
 
@@ -70,6 +68,11 @@ def is_otel_active() -> bool:
     TracerProvider is installed (no endpoint at all, or a metrics-only setup).
     """
     return is_otel_enabled() and has_signal_endpoint("TRACES")
+
+
+def is_log_export_active() -> bool:
+    """Return True when this process also sends its logs to the collector."""
+    return is_otel_enabled() and has_signal_endpoint("LOGS")
 
 
 class TraceContextFilter(logging.Filter):
@@ -98,6 +101,10 @@ def extend_logging_config(logging_config: dict) -> None:
     `opentelemetry.*` loggers — any logger not named here would be disabled,
     silencing export errors, instrumentor failures and flush warnings.
 
+    When logs are exported (is_log_export_active), every Plane logger also gets
+    the OTLP handler. Uvicorn's and gunicorn's loggers are not in LOGGING and so
+    stay out: their access lines hold raw request URLs, secrets included.
+
     Only when traces are exported (is_otel_active), also extends the JSON
     formatter's fmt with the trace-context fields and attaches
     TraceContextFilter to every handler. Attaching at the handler level (rather
@@ -110,6 +117,22 @@ def extend_logging_config(logging_config: dict) -> None:
     """
     if not (is_otel_enabled() and has_otel_endpoint()):
         return
+    if is_log_export_active():
+        logging_config["handlers"]["otlp"] = {
+            "()": "opentelemetry.instrumentation.logging.handler.LoggingHandler",
+            "level": "INFO",
+        }
+        for config in logging_config["loggers"].values():
+            # First, so TraceContextFilter (which edits the shared record on its way
+            # to the console) has not yet duplicated the trace ids as attributes.
+            config["handlers"] = ["otlp", *config["handlers"]]
+        # The rest of plane.*, e.g. getLogger(__name__), which has no entry of its own.
+        logging_config["loggers"]["plane"] = {
+            "level": "INFO",
+            "handlers": ["otlp", "console"],
+            "propagate": False,
+        }
+    # Added after the loop: exporting an export failure would feed back on itself.
     logging_config["loggers"]["plane.observability"] = {
         "level": "INFO",
         "handlers": ["console"],
@@ -129,7 +152,9 @@ def extend_logging_config(logging_config: dict) -> None:
     logging_config.setdefault("filters", {})["trace_context"] = {
         "()": "plane.observability.logging.TraceContextFilter",
     }
-    for handler in logging_config["handlers"].values():
+    for name, handler in logging_config["handlers"].items():
+        if name == "otlp":
+            continue  # reads the active span itself
         existing = list(handler.get("filters", []))
         if "trace_context" not in existing:
             existing.append("trace_context")

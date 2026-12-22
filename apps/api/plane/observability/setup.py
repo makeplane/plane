@@ -25,7 +25,7 @@ import uuid
 from importlib import import_module
 from urllib.parse import urlsplit, urlunsplit
 
-from opentelemetry import metrics, trace
+from opentelemetry import baggage, context, metrics, trace
 
 from plane.observability.logging import has_otel_endpoint, has_signal_endpoint, is_otel_enabled
 
@@ -41,6 +41,7 @@ _PROVIDERS_READY = False
 # (prefork children exit via os._exit and skip atexit).
 _TRACER_PROVIDER = None
 _METER_PROVIDER = None
+_LOGGER_PROVIDER = None
 
 _NOISY_OTEL_LOGGERS = (
     "opentelemetry",
@@ -53,6 +54,31 @@ _NOISY_OTEL_LOGGERS = (
 
 _HTTP_PROTOCOLS = ("http/protobuf", "http")
 
+# (module, class) under opentelemetry.exporter.otlp.proto.{grpc,http}
+_EXPORTERS = {
+    "TRACES": ("trace_exporter", "OTLPSpanExporter"),
+    "METRICS": ("metric_exporter", "OTLPMetricExporter"),
+    "LOGS": ("_log_exporter", "OTLPLogExporter"),
+}
+
+# The only labels kept on http.server.* metrics. The rest of what the
+# instrumentor adds comes from the Host header, which the client controls, so
+# every made-up value would start another series.
+_SERVER_METRIC_LABELS = {
+    "http.method",
+    "http.scheme",
+    "http.flavor",
+    "http.status_code",
+    "http.target",  # the route template, see _redact_request_span
+    # Their names under OTEL_SEMCONV_STABILITY_OPT_IN=http
+    "http.request.method",
+    "http.response.status_code",
+    "http.route",
+    "url.scheme",
+    "network.protocol.version",
+    "error.type",
+}
+
 # Masked outright if redaction itself fails, so a hook error never ships a raw URL.
 _URL_ATTRIBUTES = ("http.url", "url.full", "http.target", "url.path", "url.query")
 
@@ -60,23 +86,23 @@ _URL_ATTRIBUTES = ("http.url", "url.full", "http.target", "url.path", "url.query
 def _redact_request_span(span, request) -> None:
     """DjangoInstrumentor request_hook: mask URL credentials before they are exported.
 
-    A request_hook rather than a response_hook: it runs once every URL attribute
-    is set on the span and in the http.server.duration attributes, while the
-    instrumentor pops the latter out of request.META before calling the
-    response_hook. The duration attributes matter when the view never runs
-    (e.g. an APPEND_SLASH redirect), since only then is http.target left raw.
-
     Each URL attribute is rebuilt from the masked request path and query, not
     searched for secret values: WSGI, gunicorn's RAW_URI and ASGI each encode the
     URL differently, and only URL attributes are touched.
+
+    Also drops the raw path from the http.server.duration labels. The
+    instrumentor sets that label to the route template once a view matches, so
+    only a request that never reaches one (a 404, an APPEND_SLASH redirect)
+    would keep it: credentials included, and one series per path.
     """
-    duration_attrs = {}
     try:
         from opentelemetry.instrumentation.django.middleware.otel_middleware import _DjangoMiddleware
 
         from plane.utils.url_redaction import redacted_url
 
-        duration_attrs = request.META.get(_DjangoMiddleware._environ_duration_attr_key) or {}
+        request.META.get(_DjangoMiddleware._environ_duration_attr_key, {}).pop("http.target", None)
+        if not span.is_recording():
+            return
         redacted = redacted_url(request)
         if redacted is None:
             return
@@ -88,17 +114,37 @@ def _redact_request_span(span, request) -> None:
                 return rebuilt[key]
             return urlunsplit(urlsplit(value)[:2] + (path, query, ""))  # http.url / url.full: keep scheme + host
 
-        if span.is_recording():
-            span.set_attributes({k: masked(k, v) for k, v in span.attributes.items() if k in _URL_ATTRIBUTES})
-        for key in duration_attrs.keys() & _URL_ATTRIBUTES:
-            duration_attrs[key] = masked(key, duration_attrs[key])
+        span.set_attributes({k: masked(k, v) for k, v in span.attributes.items() if k in _URL_ATTRIBUTES})
     except Exception as exc:
         logger.warning("URL redaction failed, masking URL attributes: %s", exc)
         if span.is_recording():
             span.set_attributes({k: "REDACTED" for k in _URL_ATTRIBUTES if k in span.attributes})
-        for key in _URL_ATTRIBUTES:
-            if key in duration_attrs:
-                duration_attrs[key] = "REDACTED"
+
+
+def _isolate_outbound_request(span, request) -> None:
+    """requests / httpx request_hook: keep URL secrets and trace context inside Plane.
+
+    Webhook and API-key URLs carry credentials in their path and query, so the
+    span keeps only the origin.
+
+    The instrumentor injects traceparent and baggage from the current context
+    right after this hook, so clearing them here stops a third party from
+    receiving them. Nothing needs detaching: the instrumentor restores the
+    caller's context when its span ends. Only the live server, which is part of
+    Plane, gets them and continues the trace.
+    """
+    from django.conf import settings
+
+    if span.is_recording():
+        for key in ("http.url", "url.full"):
+            if key in span.attributes:
+                span.set_attribute(key, urlunsplit(urlsplit(span.attributes[key])[:2] + ("", "", "")))
+    if not settings.LIVE_URL or urlsplit(str(request.url))[:2] != urlsplit(settings.LIVE_URL)[:2]:
+        context.attach(baggage.clear(trace.set_span_in_context(trace.INVALID_SPAN)))
+
+
+async def _isolate_async_outbound_request(span, request) -> None:
+    _isolate_outbound_request(span, request)
 
 
 # (module path, class name, instrument() kwargs). Resolved lazily so an import
@@ -108,39 +154,56 @@ _INSTRUMENTORS = (
     ("opentelemetry.instrumentation.celery", "CeleryInstrumentor", {}),
     ("opentelemetry.instrumentation.psycopg", "PsycopgInstrumentor", {"enable_commenter": False}),
     ("opentelemetry.instrumentation.redis", "RedisInstrumentor", {}),
-    ("opentelemetry.instrumentation.requests", "RequestsInstrumentor", {}),
-    ("opentelemetry.instrumentation.httpx", "HTTPXClientInstrumentor", {}),
+    (
+        "opentelemetry.instrumentation.requests",
+        "RequestsInstrumentor",
+        {"request_hook": _isolate_outbound_request},
+    ),
+    (
+        "opentelemetry.instrumentation.httpx",
+        "HTTPXClientInstrumentor",
+        {"request_hook": _isolate_outbound_request, "async_request_hook": _isolate_async_outbound_request},
+    ),
 )
 
 
-def _protocol() -> str:
-    """Return the normalized OTEL_EXPORTER_OTLP_PROTOCOL value.
+def _protocol(signal: str) -> str:
+    """Return the normalized OTLP protocol for `signal`: its own setting, else the shared one.
 
     Stripped as well as lowercased: env-file values are taken literally, so a
     stray trailing space would otherwise fail the _HTTP_PROTOCOLS membership
     test and silently pick the gRPC exporter for an HTTP endpoint.
     """
-    return os.environ.get("OTEL_EXPORTER_OTLP_PROTOCOL", "grpc").strip().lower()
+    value = (
+        os.environ.get(f"OTEL_EXPORTER_OTLP_{signal}_PROTOCOL")
+        or os.environ.get("OTEL_EXPORTER_OTLP_PROTOCOL")
+        or "grpc"
+    )
+    protocol = value.strip().lower()
+    if protocol == "grpc" or protocol in _HTTP_PROTOCOLS:
+        return protocol
+    fallback = "http/protobuf" if protocol.startswith("http") else "grpc"
+    logger.warning("Unsupported OTLP protocol %r for %s, using %s", value, signal.lower(), fallback)
+    return fallback
 
 
-def _setenv_default(key: str, value: str) -> None:
-    """os.environ.setdefault that also replaces a blank value.
+def _drop_blank_settings() -> None:
+    """Unset every blank OTEL_* var, which is how the OTel spec says to read one.
 
     Compose interpolation like ``${OTEL_TRACES_SAMPLER:-}`` injects an *empty
-    string* rather than leaving the var unset, which makes plain setdefault a
-    no-op and hands the SDK a value it rejects — silently falling back to 100%
-    sampling, or raising on ``float("")`` for the sampler arg.
+    string* rather than leaving the var unset, and the SDK does not treat them
+    alike: a blank sampler means 100% sampling, a blank timeout raises.
     """
-    if not os.environ.get(key, "").strip():
-        os.environ[key] = value
+    for key in [k for k, v in os.environ.items() if k.startswith("OTEL_") and not v.strip()]:
+        del os.environ[key]
 
 
 def _apply_defaults() -> None:
     """Set defaults for standard OTEL env vars. Operator overrides win."""
-    _setenv_default("OTEL_SERVICE_NAME", "plane-api")
-    _setenv_default("OTEL_TRACES_SAMPLER", "parentbased_traceidratio")
-    _setenv_default("OTEL_TRACES_SAMPLER_ARG", "0.1")
-    _setenv_default("OTEL_EXPORTER_OTLP_PROTOCOL", "grpc")
+    os.environ.setdefault("OTEL_SERVICE_NAME", "plane-api")
+    os.environ.setdefault("OTEL_TRACES_SAMPLER", "parentbased_traceidratio")
+    os.environ.setdefault("OTEL_TRACES_SAMPLER_ARG", "0.1")
+    os.environ.setdefault("OTEL_EXPORTER_OTLP_PROTOCOL", "grpc")
 
 
 def _build_resource():
@@ -167,34 +230,11 @@ def _build_resource():
     return Resource.create(attributes)
 
 
-def _create_span_exporter():
-    """Return the OTLP span exporter that matches OTEL_EXPORTER_OTLP_PROTOCOL."""
-    if _protocol() in _HTTP_PROTOCOLS:
-        from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
-            OTLPSpanExporter as HttpSpanExporter,
-        )
-
-        return HttpSpanExporter()
-    from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
-        OTLPSpanExporter as GrpcSpanExporter,
-    )
-
-    return GrpcSpanExporter()
-
-
-def _create_metric_exporter():
-    """Return the OTLP metric exporter that matches OTEL_EXPORTER_OTLP_PROTOCOL."""
-    if _protocol() in _HTTP_PROTOCOLS:
-        from opentelemetry.exporter.otlp.proto.http.metric_exporter import (
-            OTLPMetricExporter as HttpMetricExporter,
-        )
-
-        return HttpMetricExporter()
-    from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import (
-        OTLPMetricExporter as GrpcMetricExporter,
-    )
-
-    return GrpcMetricExporter()
+def _create_exporter(signal: str):
+    """Return the OTLP exporter for `signal`, over the transport its protocol selects."""
+    transport = "http" if _protocol(signal) in _HTTP_PROTOCOLS else "grpc"
+    module, class_name = _EXPORTERS[signal]
+    return getattr(import_module(f"opentelemetry.exporter.otlp.proto.{transport}.{module}"), class_name)()
 
 
 def _setup_tracing(resource) -> None:
@@ -202,15 +242,23 @@ def _setup_tracing(resource) -> None:
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
+    from plane.observability.redaction import RedactingSpanExporter
+
     # shutdown_on_exit=False: the SDK's atexit hook joins the batch worker
     # thread *unbounded*, and the OTLP exporter retries an unreachable collector
     # with backoff summing to ~1 minute per batch. That would stall every
     # short-lived manage.py command at boot and every recycled gunicorn worker.
     # _init_providers() registers the bounded flush_otel() instead.
     provider = TracerProvider(resource=resource, shutdown_on_exit=False)
-    provider.add_span_processor(BatchSpanProcessor(_create_span_exporter()))
+    provider.add_span_processor(BatchSpanProcessor(RedactingSpanExporter(_create_exporter("TRACES"))))
     trace.set_tracer_provider(provider)
     _TRACER_PROVIDER = provider
+
+
+def _metric_views():
+    from opentelemetry.sdk.metrics.view import View
+
+    return [View(instrument_name="http.server.*", attribute_keys=_SERVER_METRIC_LABELS)]
 
 
 def _setup_metrics(resource) -> None:
@@ -218,11 +266,34 @@ def _setup_metrics(resource) -> None:
     from opentelemetry.sdk.metrics import MeterProvider
     from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 
-    reader = PeriodicExportingMetricReader(_create_metric_exporter())
+    reader = PeriodicExportingMetricReader(_create_exporter("METRICS"))
     # shutdown_on_exit=False for the same reason as the tracer provider above.
-    provider = MeterProvider(resource=resource, metric_readers=[reader], shutdown_on_exit=False)
+    provider = MeterProvider(resource=resource, metric_readers=[reader], views=_metric_views(), shutdown_on_exit=False)
     metrics.set_meter_provider(provider)
     _METER_PROVIDER = provider
+
+
+def _setup_logs(resource) -> None:
+    """Export the records that reach the OTLP log handler.
+
+    The handler itself is attached through Django's LOGGING dict and
+    plane/celery.py; it looks this provider up on each record, so a prefork
+    child uses its own even though the handler was created before the fork.
+    """
+    global _LOGGER_PROVIDER
+    from opentelemetry._logs import set_logger_provider
+    from opentelemetry.sdk._logs import LoggerProvider
+    from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+
+    from plane.observability.redaction import RedactingLogProcessor
+
+    exporter = _create_exporter("LOGS")
+    # shutdown_on_exit=False for the same reason as the tracer provider above.
+    provider = LoggerProvider(resource=resource, shutdown_on_exit=False)
+    provider.add_log_record_processor(RedactingLogProcessor())
+    provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
+    set_logger_provider(provider)
+    _LOGGER_PROVIDER = provider
 
 
 def _init_providers() -> None:
@@ -230,15 +301,21 @@ def _init_providers() -> None:
 
     A signal gets an exporter only when its shared or signal-specific endpoint
     is set; otherwise the SDK would export it to its localhost default.
+
+    A setting the exporter rejects costs that signal, not the process: every
+    entrypoint runs this at import, so raising would keep Plane from starting.
     """
     global _PROVIDERS_READY
     if _PROVIDERS_READY:
         return
     resource = _build_resource()
-    if has_signal_endpoint("TRACES"):
-        _setup_tracing(resource)
-    if has_signal_endpoint("METRICS"):
-        _setup_metrics(resource)
+    for signal, setup in (("TRACES", _setup_tracing), ("METRICS", _setup_metrics), ("LOGS", _setup_logs)):
+        if not has_signal_endpoint(signal):
+            continue
+        try:
+            setup(resource)
+        except Exception as exc:
+            logger.warning("OpenTelemetry %s export is off, its settings were rejected: %s", signal.lower(), exc)
     atexit.register(flush_otel)
     _PROVIDERS_READY = True
 
@@ -310,7 +387,7 @@ def _log_boot_banner(message: str, *args) -> None:
 
 
 def configure_otel(*, defer_providers: bool = False) -> None:
-    """Configure OpenTelemetry tracing + metrics.
+    """Configure OpenTelemetry tracing, metrics and log export.
 
     No-op unless OTEL_ENABLED is truthy and an OTLP endpoint is configured.
     Idempotent — safe to call from wsgi.py, asgi.py, manage.py, and celery.py.
@@ -320,7 +397,7 @@ def configure_otel(*, defer_providers: bool = False) -> None:
     are applied here, but the exporters — whose gRPC channel is not fork-safe —
     are left to init_process_providers() in each child.
 
-    Log correlation is wired separately via Django's LOGGING dict (see
+    Log handlers are wired separately via Django's LOGGING dict (see
     plane.observability.logging.extend_logging_config) and, for Celery, via the
     after_setup_logger handlers in plane/celery.py.
     """
@@ -332,11 +409,12 @@ def configure_otel(*, defer_providers: bool = False) -> None:
     if not has_otel_endpoint():
         logger.warning(
             "OTEL_ENABLED=1 but OTEL_EXPORTER_OTLP_ENDPOINT is not set "
-            "(nor OTEL_EXPORTER_OTLP_TRACES_ENDPOINT / OTEL_EXPORTER_OTLP_METRICS_ENDPOINT); "
+            "(nor a signal-specific OTEL_EXPORTER_OTLP_{TRACES,METRICS,LOGS}_ENDPOINT); "
             "OpenTelemetry bootstrap skipped"
         )
         return
 
+    _drop_blank_settings()
     _apply_defaults()
     if not defer_providers:
         _init_providers()
@@ -356,14 +434,16 @@ def configure_otel(*, defer_providers: bool = False) -> None:
 
 
 def flush_otel(timeout_millis: int = 3000) -> None:
-    """Best-effort flush of buffered spans + metrics, bounded by one deadline.
+    """Best-effort flush of buffered spans, metrics and logs, bounded by one deadline.
 
-    Used in two places, both of which must not stall:
+    Used in three places, none of which may stall:
 
     - Celery prefork children exit via os._exit and never run atexit hooks, so
       the worker_process_shutdown signal calls this to keep the tail of each
-      child's spans/metrics from being dropped on --max-tasks-per-child
+      child's telemetry from being dropped on --max-tasks-per-child
       recycling and warm shutdown.
+    - The ASGI lifespan shutdown in plane/asgi.py, because gunicorn's uvicorn
+      worker is killed by the SIGTERM it re-raises and skips atexit too.
     - Registered as this process's atexit hook in place of the SDK's own
       unbounded provider shutdown (see _setup_tracing).
 
@@ -371,7 +451,7 @@ def flush_otel(timeout_millis: int = 3000) -> None:
     synchronously, so both flushes run on a daemon thread that is abandoned
     once the deadline passes. Never raises.
     """
-    providers = [p for p in (_TRACER_PROVIDER, _METER_PROVIDER) if p is not None]
+    providers = [p for p in (_TRACER_PROVIDER, _METER_PROVIDER, _LOGGER_PROVIDER) if p is not None]
     if not providers:
         return
     deadline = time.monotonic() + timeout_millis / 1000

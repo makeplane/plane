@@ -33,6 +33,7 @@ def isolate_otel_state(monkeypatch):
     monkeypatch.setattr(otel_setup, "_PROVIDERS_READY", False, raising=False)
     monkeypatch.setattr(otel_setup, "_TRACER_PROVIDER", None, raising=False)
     monkeypatch.setattr(otel_setup, "_METER_PROVIDER", None, raising=False)
+    monkeypatch.setattr(otel_setup, "_LOGGER_PROVIDER", None, raising=False)
 
     for key in [k for k in os.environ if k.startswith("OTEL_")]:
         monkeypatch.delenv(key, raising=False)
@@ -41,7 +42,7 @@ def isolate_otel_state(monkeypatch):
 
     # Stop the batch-processor / metric-reader threads the providers started;
     # resetting the references alone would leave them running until exit.
-    for provider in (otel_setup._TRACER_PROVIDER, otel_setup._METER_PROVIDER):
+    for provider in (otel_setup._TRACER_PROVIDER, otel_setup._METER_PROVIDER, otel_setup._LOGGER_PROVIDER):
         if provider is not None:
             provider.shutdown()
 

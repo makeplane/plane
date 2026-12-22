@@ -81,6 +81,7 @@ dependencies = [
     # _is_asgi_supported=False and every ASGI request is skipped (no server span/metric).
     "opentelemetry-instrumentation-asgi==0.66b2",
     "opentelemetry-instrumentation-celery==0.66b2",
+    "opentelemetry-instrumentation-logging==0.66b2",
     "opentelemetry-instrumentation-psycopg==0.66b2",
     "opentelemetry-instrumentation-redis==0.66b2",
     "opentelemetry-instrumentation-requests==0.66b2",

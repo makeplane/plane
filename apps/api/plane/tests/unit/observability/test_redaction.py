@@ -45,7 +45,7 @@ def instrumented():
     django_kwargs = next(kwargs for _, name, kwargs in otel_setup._INSTRUMENTORS if name == "DjangoInstrumentor")
     DjangoInstrumentor().instrument(
         tracer_provider=tracer_provider,
-        meter_provider=MeterProvider(metric_readers=[metrics]),
+        meter_provider=MeterProvider(metric_readers=[metrics], views=otel_setup._metric_views()),
         **django_kwargs,
     )
     try:
@@ -138,3 +138,36 @@ def test_redaction_failure_masks_url_attributes(instrumented, monkeypatch):
     monkeypatch.setattr("plane.utils.url_redaction.redacted_url", boom)
     Client(raise_request_exception=False).get(URLS[3])
     _assert_no_secrets(_exported_values(spans, metrics))
+
+
+@pytest.mark.unit
+def test_unknown_paths_and_hosts_share_one_metric_series(instrumented):
+    # Both come from the client, so as labels a scanner could mint unlimited series.
+    import asyncio
+
+    _, metrics = instrumented
+
+    async def scan():
+        for i in range(5):
+            await AsyncClient(headers={"host": f"h{i}.example.com"}).get(f"/nope-{i}/")
+
+    asyncio.run(scan())
+    for i in range(5):
+        Client().get(f"/nope-{i}/", HTTP_HOST=f"h{i}.example.com")
+
+    series = {
+        metric.name: len(list(metric.data.data_points))
+        for resource_metrics in metrics.get_metrics_data().resource_metrics
+        for scope_metrics in resource_metrics.scope_metrics
+        for metric in scope_metrics.metrics
+    }
+    # One per serving path (ASGI and WSGI report a different http.flavor/scheme shape).
+    assert series["http.server.duration"] <= 2
+    assert series["http.server.active_requests"] <= 2
+
+
+@pytest.mark.unit
+def test_matched_route_is_still_a_metric_label(instrumented):
+    _, metrics = instrumented
+    Client(raise_request_exception=False).get("/auth/google/callback/")
+    assert "auth/google/callback/" in _exported_values(instrumented[0], metrics)
