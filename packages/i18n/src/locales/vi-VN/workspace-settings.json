@@ -537,7 +537,17 @@
           "project_create": "Tạo dự án",
           "workspace_invite": "Mời thành viên không gian làm việc",
           "workspace_theme_manage": "Quản lý giao diện không gian làm việc",
-          "page_delete": "Xóa trang"
+          "page_delete": "Xóa trang",
+          "cycle_delete": "Xóa chu kỳ",
+          "module_delete": "Xóa mô-đun",
+          "work_item_archive": "Lưu trữ và khôi phục công việc",
+          "page_create": "Tạo trang",
+          "label_manage": "Quản lý nhãn",
+          "state_manage": "Quản lý trạng thái",
+          "estimate_manage": "Quản lý hệ thống ước tính",
+          "project_members_manage": "Thêm và xóa thành viên dự án",
+          "team_manage": "Quản lý nhóm và chức danh",
+          "data_export": "Xuất dữ liệu"
         },
         "ceiling_locked": "Hệ thống đã tắt quyền này cho vai trò này.",
         "save": "Lưu",

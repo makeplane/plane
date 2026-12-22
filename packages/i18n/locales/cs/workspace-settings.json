@@ -537,7 +537,17 @@
           "project_create": "Vytváření projektů",
           "workspace_invite": "Zvání členů pracovního prostoru",
           "workspace_theme_manage": "Správa motivu pracovního prostoru",
-          "page_delete": "Mazání stránek"
+          "page_delete": "Mazání stránek",
+          "cycle_delete": "Mazání cyklů",
+          "module_delete": "Mazání modulů",
+          "work_item_archive": "Archivace a obnovení pracovních položek",
+          "page_create": "Vytváření stránek",
+          "label_manage": "Správa štítků",
+          "state_manage": "Správa stavů",
+          "estimate_manage": "Správa systémů odhadů",
+          "project_members_manage": "Přidávání a odebírání členů projektu",
+          "team_manage": "Správa týmů a pracovních pozic",
+          "data_export": "Export dat"
         },
         "ceiling_locked": "Instance tuto možnost pro tuto roli vypnula.",
         "save": "Uložit",

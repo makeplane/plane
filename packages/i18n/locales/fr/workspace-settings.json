@@ -537,7 +537,17 @@
           "project_create": "Créer des projets",
           "workspace_invite": "Inviter des membres de l'espace de travail",
           "workspace_theme_manage": "Gérer le thème de l'espace de travail",
-          "page_delete": "Supprimer des pages"
+          "page_delete": "Supprimer des pages",
+          "cycle_delete": "Supprimer des cycles",
+          "module_delete": "Supprimer des modules",
+          "work_item_archive": "Archiver et restaurer des éléments de travail",
+          "page_create": "Créer des pages",
+          "label_manage": "Gérer les étiquettes",
+          "state_manage": "Gérer les états",
+          "estimate_manage": "Gérer les systèmes d'estimation",
+          "project_members_manage": "Ajouter et retirer des membres du projet",
+          "team_manage": "Gérer les équipes et les fonctions",
+          "data_export": "Exporter des données"
         },
         "ceiling_locked": "L'instance a désactivé cette option pour ce rôle.",
         "save": "Enregistrer",

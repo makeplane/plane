@@ -537,7 +537,17 @@
           "project_create": "Create projects",
           "workspace_invite": "Invite workspace members",
           "workspace_theme_manage": "Manage workspace theme",
-          "page_delete": "Delete pages"
+          "page_delete": "Delete pages",
+          "cycle_delete": "Delete cycles",
+          "module_delete": "Delete modules",
+          "work_item_archive": "Archive and restore work items",
+          "page_create": "Create pages",
+          "label_manage": "Manage labels",
+          "state_manage": "Manage states",
+          "estimate_manage": "Manage estimate systems",
+          "project_members_manage": "Add and remove project members",
+          "team_manage": "Manage teams and job roles",
+          "data_export": "Export data"
         },
         "ceiling_locked": "The instance has closed this for this role.",
         "save": "Save",

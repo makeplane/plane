@@ -537,7 +537,17 @@
           "project_create": "Proje oluşturma",
           "workspace_invite": "Çalışma alanı üyelerini davet etme",
           "workspace_theme_manage": "Çalışma alanı temasını yönetme",
-          "page_delete": "Sayfaları silme"
+          "page_delete": "Sayfaları silme",
+          "cycle_delete": "Döngüleri silme",
+          "module_delete": "Modülleri silme",
+          "work_item_archive": "İş öğelerini arşivleme ve geri yükleme",
+          "page_create": "Sayfa oluşturma",
+          "label_manage": "Etiketleri yönetme",
+          "state_manage": "Durumları yönetme",
+          "estimate_manage": "Tahmin sistemlerini yönetme",
+          "project_members_manage": "Proje üyesi ekleme ve çıkarma",
+          "team_manage": "Ekipleri ve görevleri yönetme",
+          "data_export": "Veri dışa aktarma"
         },
         "ceiling_locked": "Örnek bu rol için bu yetkiyi kapatmış.",
         "save": "Kaydet",

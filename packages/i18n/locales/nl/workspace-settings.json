@@ -537,7 +537,17 @@
           "project_create": "Projecten maken",
           "workspace_invite": "Werkruimteleden uitnodigen",
           "workspace_theme_manage": "Werkruimtethema beheren",
-          "page_delete": "Pagina's verwijderen"
+          "page_delete": "Pagina's verwijderen",
+          "cycle_delete": "Cycli verwijderen",
+          "module_delete": "Modules verwijderen",
+          "work_item_archive": "Werkitems archiveren en herstellen",
+          "page_create": "Pagina's maken",
+          "label_manage": "Labels beheren",
+          "state_manage": "Statussen beheren",
+          "estimate_manage": "Inschattingssystemen beheren",
+          "project_members_manage": "Projectleden toevoegen en verwijderen",
+          "team_manage": "Teams en functies beheren",
+          "data_export": "Gegevens exporteren"
         },
         "ceiling_locked": "De instantie heeft deze optie voor deze rol uitgeschakeld.",
         "save": "Opslaan",

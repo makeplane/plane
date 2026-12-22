@@ -537,7 +537,17 @@
           "project_create": "Tworzenie projektów",
           "workspace_invite": "Zapraszanie członków obszaru roboczego",
           "workspace_theme_manage": "Zarządzanie motywem obszaru roboczego",
-          "page_delete": "Usuwanie stron"
+          "page_delete": "Usuwanie stron",
+          "cycle_delete": "Usuwanie cykli",
+          "module_delete": "Usuwanie modułów",
+          "work_item_archive": "Archiwizowanie i przywracanie elementów pracy",
+          "page_create": "Tworzenie stron",
+          "label_manage": "Zarządzanie etykietami",
+          "state_manage": "Zarządzanie stanami",
+          "estimate_manage": "Zarządzanie systemami szacowania",
+          "project_members_manage": "Dodawanie i usuwanie członków projektu",
+          "team_manage": "Zarządzanie zespołami i stanowiskami",
+          "data_export": "Eksportowanie danych"
         },
         "ceiling_locked": "Instancja wyłączyła tę opcję dla tej roli.",
         "save": "Zapisz",

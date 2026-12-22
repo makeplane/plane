@@ -537,7 +537,17 @@
           "project_create": "Creare progetti",
           "workspace_invite": "Invitare membri del workspace",
           "workspace_theme_manage": "Gestire il tema del workspace",
-          "page_delete": "Eliminare pagine"
+          "page_delete": "Eliminare pagine",
+          "cycle_delete": "Eliminare cicli",
+          "module_delete": "Eliminare moduli",
+          "work_item_archive": "Archiviare e ripristinare elementi di lavoro",
+          "page_create": "Creare pagine",
+          "label_manage": "Gestire le etichette",
+          "state_manage": "Gestire gli stati",
+          "estimate_manage": "Gestire i sistemi di stima",
+          "project_members_manage": "Aggiungere e rimuovere membri del progetto",
+          "team_manage": "Gestire team e mansioni",
+          "data_export": "Esportare dati"
         },
         "ceiling_locked": "L'istanza ha disattivato questa opzione per questo ruolo.",
         "save": "Salva",

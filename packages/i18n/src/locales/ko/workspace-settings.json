@@ -537,7 +537,17 @@
           "project_create": "프로젝트 생성",
           "workspace_invite": "워크스페이스 멤버 초대",
           "workspace_theme_manage": "워크스페이스 테마 관리",
-          "page_delete": "페이지 삭제"
+          "page_delete": "페이지 삭제",
+          "cycle_delete": "사이클 삭제",
+          "module_delete": "모듈 삭제",
+          "work_item_archive": "작업 항목 보관 및 복원",
+          "page_create": "페이지 생성",
+          "label_manage": "라벨 관리",
+          "state_manage": "상태 관리",
+          "estimate_manage": "추정 체계 관리",
+          "project_members_manage": "프로젝트 멤버 추가 및 제거",
+          "team_manage": "팀 및 직무 관리",
+          "data_export": "데이터 내보내기"
         },
         "ceiling_locked": "인스턴스에서 이 역할에 대해 이 권한을 막아 두었습니다.",
         "save": "저장",

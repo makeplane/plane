@@ -537,7 +537,17 @@
           "project_create": "创建项目",
           "workspace_invite": "邀请工作区成员",
           "workspace_theme_manage": "管理工作区主题",
-          "page_delete": "删除页面"
+          "page_delete": "删除页面",
+          "cycle_delete": "删除周期",
+          "module_delete": "删除模块",
+          "work_item_archive": "归档和恢复工作项",
+          "page_create": "创建页面",
+          "label_manage": "管理标签",
+          "state_manage": "管理状态",
+          "estimate_manage": "管理估算体系",
+          "project_members_manage": "添加和移除项目成员",
+          "team_manage": "管理团队和职务",
+          "data_export": "导出数据"
         },
         "ceiling_locked": "实例已为此角色关闭此权限。",
         "save": "保存",

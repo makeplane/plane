@@ -537,7 +537,17 @@
           "project_create": "プロジェクトの作成",
           "workspace_invite": "ワークスペースメンバーの招待",
           "workspace_theme_manage": "ワークスペースのテーマの管理",
-          "page_delete": "ページの削除"
+          "page_delete": "ページの削除",
+          "cycle_delete": "サイクルの削除",
+          "module_delete": "モジュールの削除",
+          "work_item_archive": "作業項目のアーカイブと復元",
+          "page_create": "ページの作成",
+          "label_manage": "ラベルの管理",
+          "state_manage": "ステータスの管理",
+          "estimate_manage": "見積もり方式の管理",
+          "project_members_manage": "プロジェクトメンバーの追加と削除",
+          "team_manage": "チームと役職の管理",
+          "data_export": "データのエクスポート"
         },
         "ceiling_locked": "インスタンスがこのロールに対してこの権限を無効にしています。",
         "save": "保存",

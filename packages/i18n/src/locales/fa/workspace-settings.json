@@ -555,7 +555,17 @@
           "project_create": "ساختن پروژه",
           "workspace_invite": "دعوت اعضای فضای کاری",
           "workspace_theme_manage": "مدیریت تم فضای کاری",
-          "page_delete": "حذف صفحه‌ها"
+          "page_delete": "حذف صفحه‌ها",
+          "cycle_delete": "حذف چرخه‌ها",
+          "module_delete": "حذف ماژول‌ها",
+          "work_item_archive": "بایگانی و بازگرداندن آیتم‌های کاری",
+          "page_create": "ساختن صفحه",
+          "label_manage": "مدیریت برچسب‌ها",
+          "state_manage": "مدیریت وضعیت‌ها",
+          "estimate_manage": "مدیریت نظام‌های تخمین",
+          "project_members_manage": "افزودن و حذف اعضای پروژه",
+          "team_manage": "مدیریت تیم‌ها و سمت‌ها",
+          "data_export": "خروجی‌گرفتن از داده‌ها"
         },
         "ceiling_locked": "نمونه این قابلیت را برای این نقش بسته است.",
         "save": "ذخیره",

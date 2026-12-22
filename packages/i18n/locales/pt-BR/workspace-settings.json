@@ -537,7 +537,17 @@
           "project_create": "Criar projetos",
           "workspace_invite": "Convidar membros do workspace",
           "workspace_theme_manage": "Gerenciar o tema do workspace",
-          "page_delete": "Excluir páginas"
+          "page_delete": "Excluir páginas",
+          "cycle_delete": "Excluir ciclos",
+          "module_delete": "Excluir módulos",
+          "work_item_archive": "Arquivar e restaurar itens de trabalho",
+          "page_create": "Criar páginas",
+          "label_manage": "Gerenciar etiquetas",
+          "state_manage": "Gerenciar estados",
+          "estimate_manage": "Gerenciar sistemas de estimativa",
+          "project_members_manage": "Adicionar e remover membros do projeto",
+          "team_manage": "Gerenciar equipes e cargos",
+          "data_export": "Exportar dados"
         },
         "ceiling_locked": "A instância desativou esta opção para esta função.",
         "save": "Salvar",

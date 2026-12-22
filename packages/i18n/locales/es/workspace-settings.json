@@ -537,7 +537,17 @@
           "project_create": "Crear proyectos",
           "workspace_invite": "Invitar a miembros del espacio de trabajo",
           "workspace_theme_manage": "Gestionar el tema del espacio de trabajo",
-          "page_delete": "Eliminar páginas"
+          "page_delete": "Eliminar páginas",
+          "cycle_delete": "Eliminar ciclos",
+          "module_delete": "Eliminar módulos",
+          "work_item_archive": "Archivar y restaurar elementos de trabajo",
+          "page_create": "Crear páginas",
+          "label_manage": "Gestionar etiquetas",
+          "state_manage": "Gestionar estados",
+          "estimate_manage": "Gestionar sistemas de estimación",
+          "project_members_manage": "Añadir y quitar miembros del proyecto",
+          "team_manage": "Gestionar equipos y puestos",
+          "data_export": "Exportar datos"
         },
         "ceiling_locked": "La instancia ha desactivado esta opción para este rol.",
         "save": "Guardar",

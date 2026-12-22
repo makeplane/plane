@@ -537,7 +537,17 @@
           "project_create": "Crearea proiectelor",
           "workspace_invite": "Invitarea membrilor spațiului de lucru",
           "workspace_theme_manage": "Gestionarea temei spațiului de lucru",
-          "page_delete": "Ștergerea paginilor"
+          "page_delete": "Ștergerea paginilor",
+          "cycle_delete": "Ștergerea ciclurilor",
+          "module_delete": "Ștergerea modulelor",
+          "work_item_archive": "Arhivarea și restaurarea elementelor de lucru",
+          "page_create": "Crearea paginilor",
+          "label_manage": "Gestionarea etichetelor",
+          "state_manage": "Gestionarea stărilor",
+          "estimate_manage": "Gestionarea sistemelor de estimare",
+          "project_members_manage": "Adăugarea și eliminarea membrilor proiectului",
+          "team_manage": "Gestionarea echipelor și a funcțiilor",
+          "data_export": "Exportarea datelor"
         },
         "ceiling_locked": "Instanța a dezactivat această opțiune pentru acest rol.",
         "save": "Salvează",

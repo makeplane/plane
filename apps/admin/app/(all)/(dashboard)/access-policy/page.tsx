@@ -27,6 +27,16 @@ const CAPABILITY_LABEL_KEYS: Record<TAccessCapability, TAdminMessageKey> = {
   "workspace.invite": "access.cap.workspace_invite",
   "workspace.theme.manage": "access.cap.workspace_theme_manage",
   "page.delete": "access.cap.page_delete",
+  "cycle.delete": "access.cap.cycle_delete",
+  "module.delete": "access.cap.module_delete",
+  "work_item.archive": "access.cap.work_item_archive",
+  "page.create": "access.cap.page_create",
+  "label.manage": "access.cap.label_manage",
+  "state.manage": "access.cap.state_manage",
+  "estimate.manage": "access.cap.estimate_manage",
+  "project.members.manage": "access.cap.project_members_manage",
+  "team.manage": "access.cap.team_manage",
+  "data.export": "access.cap.data_export",
 };
 
 /** Column order follows the matrix in the design: admin, manager, member, guest. */

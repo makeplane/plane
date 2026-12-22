@@ -537,7 +537,17 @@
           "project_create": "Projekte erstellen",
           "workspace_invite": "Workspace-Mitglieder einladen",
           "workspace_theme_manage": "Workspace-Design verwalten",
-          "page_delete": "Seiten löschen"
+          "page_delete": "Seiten löschen",
+          "cycle_delete": "Zyklen löschen",
+          "module_delete": "Module löschen",
+          "work_item_archive": "Arbeitselemente archivieren und wiederherstellen",
+          "page_create": "Seiten erstellen",
+          "label_manage": "Labels verwalten",
+          "state_manage": "Status verwalten",
+          "estimate_manage": "Schätzsysteme verwalten",
+          "project_members_manage": "Projektmitglieder hinzufügen und entfernen",
+          "team_manage": "Teams und Funktionen verwalten",
+          "data_export": "Daten exportieren"
         },
         "ceiling_locked": "Die Instanz hat diese Option für diese Rolle gesperrt.",
         "save": "Speichern",

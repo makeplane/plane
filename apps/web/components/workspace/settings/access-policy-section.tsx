@@ -47,6 +47,19 @@ const CAPABILITY_ROWS: { capability: TAccessCapability; labelKey: string }[] = [
     labelKey: "workspace_settings.settings.access.capabilities.workspace_theme_manage",
   },
   { capability: "page.delete", labelKey: "workspace_settings.settings.access.capabilities.page_delete" },
+  { capability: "cycle.delete", labelKey: "workspace_settings.settings.access.capabilities.cycle_delete" },
+  { capability: "module.delete", labelKey: "workspace_settings.settings.access.capabilities.module_delete" },
+  { capability: "work_item.archive", labelKey: "workspace_settings.settings.access.capabilities.work_item_archive" },
+  { capability: "page.create", labelKey: "workspace_settings.settings.access.capabilities.page_create" },
+  { capability: "label.manage", labelKey: "workspace_settings.settings.access.capabilities.label_manage" },
+  { capability: "state.manage", labelKey: "workspace_settings.settings.access.capabilities.state_manage" },
+  { capability: "estimate.manage", labelKey: "workspace_settings.settings.access.capabilities.estimate_manage" },
+  {
+    capability: "project.members.manage",
+    labelKey: "workspace_settings.settings.access.capabilities.project_members_manage",
+  },
+  { capability: "team.manage", labelKey: "workspace_settings.settings.access.capabilities.team_manage" },
+  { capability: "data.export", labelKey: "workspace_settings.settings.access.capabilities.data_export" },
 ];
 
 type TProps = { workspaceSlug: string };
