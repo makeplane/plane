@@ -9,6 +9,8 @@ from typing import Dict, Any, Tuple, Optional, List, Union
 from django.db.models import (
     Count,
     F,
+    FilteredRelation,
+    Q,
     QuerySet,
     Aggregate,
 )
@@ -41,30 +43,41 @@ def get_y_axis_filter(y_axis: str) -> Dict[str, Any]:
     return filter_mapping.get(y_axis, {})
 
 
-def get_x_axis_field() -> Dict[str, Tuple[str, str, Optional[Dict[str, Any]]]]:
+def _live(alias: str, relation: str) -> Tuple[str, FilteredRelation]:
+    """Join `relation` (a soft-deletable through table) on its live rows only.
+
+    The condition belongs on the join, not on the queryset: filtering the queryset on
+    `<relation>__deleted_at__isnull=True` drops a work item whose only row is soft-deleted
+    (an assignee or label removed, a cycle or module left) from the whole chart, instead of
+    counting it under "None".
+    """
+    return alias, FilteredRelation(relation, condition=Q(**{f"{relation}__deleted_at__isnull": True}))
+
+
+def get_x_axis_field() -> Dict[str, Tuple[str, str, Optional[Tuple[str, FilteredRelation]]]]:
     return {
         "STATES": ("state__id", "state__name", None),
         "STATE_GROUPS": ("state__group", "state__group", None),
         "LABELS": (
-            "labels__id",
-            "labels__name",
-            {"label_issue__deleted_at__isnull": True},
+            "live_label__label_id",
+            "live_label__label__name",
+            _live("live_label", "label_issue"),
         ),
         "ASSIGNEES": (
-            "assignees__id",
-            "assignees__display_name",
-            {"issue_assignee__deleted_at__isnull": True},
+            "live_assignee__assignee_id",
+            "live_assignee__assignee__display_name",
+            _live("live_assignee", "issue_assignee"),
         ),
         "ESTIMATE_POINTS": ("estimate_point__key", "estimate_point__value", None),
         "CYCLES": (
-            "issue_cycle__cycle_id",
-            "issue_cycle__cycle__name",
-            {"issue_cycle__deleted_at__isnull": True},
+            "live_cycle__cycle_id",
+            "live_cycle__cycle__name",
+            _live("live_cycle", "issue_cycle"),
         ),
         "MODULES": (
-            "issue_module__module_id",
-            "issue_module__module__name",
-            {"issue_module__deleted_at__isnull": True},
+            "live_module__module_id",
+            "live_module__module__name",
+            _live("live_module", "issue_module"),
         ),
         "PRIORITY": ("priority", "priority", None),
         "START_DATE": ("start_date", "start_date", None),
@@ -166,15 +179,13 @@ def build_analytics_chart(
 
     field_mapping = get_x_axis_field()
 
-    id_field, name_field, additional_filter = field_mapping.get(x_axis, (None, None, {}))
-    group_field, group_name_field, group_additional_filter = field_mapping.get(group_by, (None, None, {}))
+    id_field, name_field, relation = field_mapping.get(x_axis, (None, None, None))
+    group_field, group_name_field, group_relation = field_mapping.get(group_by, (None, None, None))
 
-    # Apply additional filters if they exist
-    if additional_filter or {}:
-        queryset = queryset.filter(**additional_filter)
-
-    if group_additional_filter or {}:
-        queryset = queryset.filter(**group_additional_filter)
+    # Join soft-deletable relations on their live rows (once, if x_axis and group_by share one)
+    relations = dict(r for r in (relation, group_relation) if r)
+    if relations:
+        queryset = queryset.annotate(**relations)
 
     aggregate_func = Count("id", distinct=True)
 
