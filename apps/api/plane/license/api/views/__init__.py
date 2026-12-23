@@ -27,3 +27,10 @@ from .workspace import (
     InstanceWorkSpaceAvailabilityCheckEndpoint,
     InstanceWorkSpaceEndpoint,
 )
+
+
+from .workflow_rule import (
+    WorkflowRuleDetailEndpoint,
+    WorkflowRuleEndpoint,
+    WorkflowRunEndpoint,
+)

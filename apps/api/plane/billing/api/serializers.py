@@ -681,11 +681,17 @@ class RenewalNoticeScheduleSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RenewalNoticeSchedule
-        fields = ["days_before", "updated_at"]
+        fields = ["days_before", "is_enabled", "channels", "updated_at"]
         read_only_fields = ["updated_at"]
 
     def validate_days_before(self, value):
         try:
             return renewal_service.validate_days(value)
+        except renewal_service.InvalidSchedule as exc:
+            raise serializers.ValidationError(str(exc))
+
+    def validate_channels(self, value):
+        try:
+            return renewal_service.validate_channels(value)
         except renewal_service.InvalidSchedule as exc:
             raise serializers.ValidationError(str(exc))
