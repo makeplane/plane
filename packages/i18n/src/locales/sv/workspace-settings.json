@@ -1,6 +1,5 @@
 {
   "workspace_settings": {
-    "label": "Arbetsyteinställningar",
     "page_label": "{workspace} - Allmänna inställningar",
     "key_created": "Nyckel skapad",
     "copy_key": "Kopiera och spara den här hemliga nyckeln i Sidor i Plane. Du kan inte se nyckeln igen efter att du klickar på Stäng. En CSV-fil med nyckeln har laddats ner.",
@@ -17,12 +16,8 @@
         "update_workspace": "Uppdatera arbetsyta",
         "delete_workspace": "Ta bort den här arbetsytan",
         "delete_workspace_description": "När en arbetsyta tas bort raderas all data och alla resurser i den permanent och kan inte återställas.",
-        "delete_btn": "Ta bort den här arbetsytan",
         "delete_modal": {
           "title": "Vill du verkligen ta bort den här arbetsytan?",
-          "description": "Du har en aktiv provperiod på en av våra betalda planer. Avbryt den först för att fortsätta.",
-          "dismiss": "Stäng",
-          "cancel": "Avbryt provperiod",
           "success_title": "Arbetsytan har tagits bort.",
           "success_message": "Du skickas snart vidare till din profilsida.",
           "error_title": "Det fungerade inte.",
@@ -30,12 +25,7 @@
           "confirm_description": "Du håller på att ta bort arbetsytan {workspaceName}. Du förlorar åtkomsten till all arbetsdata i den här arbetsytan och den kan inte återställas."
         },
         "errors": {
-          "name": {
-            "required": "Namn krävs",
-            "max_length": "Arbetsytans namn får inte överstiga 80 tecken"
-          },
           "company_size": {
-            "required": "Företagsstorlek krävs",
             "select_a_range": "Välj organisationsstorlek"
           }
         }
@@ -45,7 +35,7 @@
         "add_member": "Lägg till medlem",
         "pending_invites": "Väntande inbjudningar",
         "invitations_sent_successfully": "Inbjudningarna har skickats",
-        "leave_confirmation": "Vill du verkligen lämna arbetsytan? Du kommer inte längre att ha åtkomst till den här arbetsytan. Den här åtgärden kan inte ångras.",
+        "leave_confirmation": "Vill du verkligen lämna arbetsytan {workspaceName}? Du kommer inte längre att ha åtkomst till den här arbetsytan. Den här åtgärden kan inte ångras.",
         "details": {
           "full_name": "Fullständigt namn",
           "display_name": "Visningsnamn",
@@ -72,10 +62,7 @@
       "billing_and_plans": {
         "heading": "Fakturering och planer",
         "description": "Välj din plan, hantera prenumerationer och uppgradera enkelt i takt med att dina behov växer.",
-        "title": "Fakturering och planer",
-        "current_plan": "Nuvarande plan",
-        "free_plan": "Du använder för närvarande gratisplanen",
-        "view_plans": "Visa planer"
+        "title": "Fakturering och planer"
       },
       "exports": {
         "heading": "Exporter",
@@ -95,14 +82,12 @@
               "message": "Du kommer att kunna ladda ner din exporterade {entity}-fil under Tidigare exporter."
             },
             "error": {
-              "title": "Exporten misslyckades",
               "message": "Exporten kunde inte slutföras. Försök igen."
             }
           }
         }
       },
       "webhooks": {
-        "heading": "Webhooks",
         "description": "Automatisera aviseringar till externa tjänster när projekthändelser inträffar.",
         "title": "Webhooks",
         "add_webhook": "Lägg till webhook",
@@ -130,21 +115,9 @@
             "title": "Webhook skapades inte",
             "message": "Det gick inte att skapa webhooken"
           },
-          "updated": {
-            "title": "Webhook uppdaterad",
-            "message": "Webhooken har uppdaterats"
-          },
           "not_updated": {
             "title": "Webhook uppdaterades inte",
             "message": "Det gick inte att uppdatera webhooken"
-          },
-          "removed": {
-            "title": "Webhook borttagen",
-            "message": "Webhooken har tagits bort"
-          },
-          "not_removed": {
-            "title": "Webhook togs inte bort",
-            "message": "Det gick inte att ta bort webhooken"
           },
           "secret_key_copied": {
             "message": "Den hemliga nyckeln har kopierats till urklipp."
@@ -155,8 +128,6 @@
         }
       },
       "api_tokens": {
-        "heading": "Åtkomsttoken",
-        "description": "Generera säkra API-token för att integrera din data med externa system och applikationer.",
         "title": "Åtkomsttoken",
         "add_token": "Lägg till åtkomsttoken",
         "create_token": "Skapa token",
@@ -181,337 +152,6 @@
         },
         "expired": "Utgången",
         "not_used_yet": "Inte använd ännu"
-      },
-      "integrations": {
-        "title": "Integrationer",
-        "heading": "Integrationer",
-        "description": "Anslut till populära verktyg och tjänster för att synkronisera ditt arbete i hela ditt arbetsflöde.",
-        "page_title": "Arbeta med din data i Plane i tillgängliga appar eller i dina egna.",
-        "page_description": "Visa alla integrationer som används av den här arbetsytan eller av dig."
-      },
-      "imports": {
-        "title": "Importer",
-        "heading": "Importer",
-        "description": "Anslut och importera data från dina befintliga projekthanteringsverktyg för en smidig övergång."
-      },
-      "worklogs": {
-        "title": "Tidsloggar",
-        "heading": "Tidsloggar",
-        "description": "Ladda ner tidsloggar (tidrapporter) för valfri person i valfritt projekt."
-      },
-      "group_syncing": {
-        "title": "Gruppsynkronisering",
-        "heading": "Gruppsynkronisering",
-        "description": "Koppla grupper från identitetsleverantören till projekt och roller. Användaråtkomst uppdateras automatiskt när gruppmedlemskap ändras i din IdP, vilket förenklar onboarding och offboarding.",
-        "enable": {
-          "title": "Aktivera gruppsynkronisering",
-          "description": "Lägg automatiskt till användare i projekt utifrån grupper hos identitetsleverantören."
-        },
-        "config": {
-          "title": "Konfigurera gruppsynkronisering",
-          "description": "Ställ in hur grupper från identitetsleverantören mappas till projekt och roller.",
-          "sync_on_login": {
-            "title": "Synkronisera vid inloggning",
-            "description": "Uppdatera gruppmedlemskap och projektåtkomst när en användare loggar in."
-          },
-          "sync_offline": {
-            "title": "Offlinesynkronisering",
-            "description": "Kör synkronisering automatiskt var sjätte timme, utan att vänta på att användare loggar in."
-          },
-          "auto_remove": {
-            "title": "Ta bort automatiskt",
-            "description": "Ta automatiskt bort användare från projekt när de inte längre matchar gruppen."
-          },
-          "group_attribute_key": {
-            "title": "Attributnyckel för grupp",
-            "description": "Det attribut hos identitetsleverantören som används för att identifiera och synkronisera användargrupper.",
-            "placeholder": "Grupper"
-          }
-        },
-        "group_mapping": {
-          "title": "Gruppmappning",
-          "description": "Koppla grupper från identitetsleverantören till projekt och roller.",
-          "button_text": "Lägg till ny gruppsynkronisering"
-        },
-        "toast": {
-          "updating": "Uppdaterar gruppsynkronisering",
-          "success": "Gruppsynkroniseringen har uppdaterats.",
-          "error": "Det gick inte att uppdatera gruppsynkroniseringen."
-        },
-        "delete_modal": {
-          "title": "Ta bort gruppsynkronisering",
-          "content": "Nya användare från den här identitetsgruppen kommer inte längre att läggas till i projektet. Användare som redan har lagts till behåller sin nuvarande roll."
-        },
-        "modal": {
-          "idp_group_name": {
-            "text": "Användargrupp",
-            "required": "Användargrupp krävs",
-            "placeholder": "Ange IdP-gruppnamn"
-          },
-          "project": {
-            "text": "Projekt",
-            "required": "Projekt krävs",
-            "placeholder": "Välj ett projekt"
-          },
-          "default_role": {
-            "text": "Projektroll",
-            "required": "Projektroll krävs",
-            "placeholder": "Välj en projektroll"
-          }
-        }
-      },
-      "identity": {
-        "title": "Identitet",
-        "heading": "Identitet",
-        "description": "Konfigurera din domän och aktivera enkel inloggning (SSO)"
-      },
-      "project_states": {
-        "title": "Projektstatusar",
-        "heading": "Se förloppsöversikt för alla projekt.",
-        "description": "Projektstatusar är en funktion exklusiv för Plane för att följa förloppet i alla dina projekt utifrån valfri projektegenskap.",
-        "go_to_settings": "Gå till inställningar"
-      },
-      "projects": {
-        "title": "Projekt",
-        "description": "Hantera projektstatusar, aktivera projektetiketter och andra inställningar.",
-        "tabs": {
-          "states": "Projektstatusar",
-          "labels": "Projektetiketter"
-        }
-      },
-      "templates": {
-        "title": "Mallar",
-        "heading": "Mallar",
-        "description": "Spara 80 % av tiden det tar att skapa projekt, arbetsuppgifter och sidor genom att använda mallar."
-      },
-      "relations": {
-        "title": "Relationer",
-        "heading": "Relationer",
-        "description": "Skapa och hantera relationstyper som kopplar samman arbetsuppgifter i din arbetsyta."
-      },
-      "cancel_trial": {
-        "title": "Avbryt din provperiod först.",
-        "description": "Du har en aktiv provperiod på en av våra betalda planer. Avbryt den först för att fortsätta.",
-        "dismiss": "Stäng",
-        "cancel": "Avbryt provperiod",
-        "cancel_success_title": "Provperioden har avbrutits.",
-        "cancel_success_message": "Du kan nu ta bort arbetsytan.",
-        "cancel_error_title": "Det fungerade inte.",
-        "cancel_error_message": "Försök igen."
-      },
-      "applications": {
-        "internal": "Intern",
-        "title": "Applikationer",
-        "applicationId_copied": "Applikations-ID har kopierats till urklipp",
-        "clientId_copied": "Klient-ID har kopierats till urklipp",
-        "clientSecret_copied": "Klienthemlighet har kopierats till urklipp",
-        "third_party_apps": "Tredjepartsappar",
-        "your_apps": "Dina appar",
-        "connect": "Anslut",
-        "connected": "Ansluten",
-        "disconnect": "Koppla från",
-        "install": "Installera",
-        "installed": "Installerad",
-        "configure": "Konfigurera",
-        "app_available": "Du har gjort den här appen tillgänglig för användning med en arbetsyta i Plane",
-        "app_credentials_regenrated": {
-          "title": "Appens autentiseringsuppgifter har genererats på nytt",
-          "description": "Byt ut klienthemligheten överallt där den används. Den tidigare hemligheten är inte längre giltig."
-        },
-        "app_created": {
-          "title": "Appen har skapats",
-          "description": "Använd autentiseringsuppgifterna för att installera appen i en arbetsyta i Plane"
-        },
-        "installed_apps": "Installerade appar",
-        "all_apps": "Alla appar",
-        "internal_apps": "Interna appar",
-        "app_name_title": "Appnamn",
-        "app_description_title": {
-          "label": "Lång beskrivning",
-          "placeholder": "Skriv en lång beskrivning för marknadsplatsen. Tryck på ’/’ för kommandon."
-        },
-        "authorization_grant_type": {
-          "title": "Anslutningstyp",
-          "description": "Välj om din app ska installeras en gång för arbetsytan eller om varje användare ska ansluta sitt eget konto"
-        },
-        "website": {
-          "title": "Webbplats",
-          "description": "Länk till din apps webbplats.",
-          "placeholder": "https://example.com"
-        },
-        "app_maker": {
-          "title": "Apputvecklare",
-          "description": "Personen eller organisationen som skapar appen."
-        },
-        "app_maker_error": "Utvecklarnamn krävs",
-        "setup_url": {
-          "label": "Installations-URL",
-          "description": "Användare omdirigeras till den här URL:en när de installerar appen.",
-          "placeholder": "https://example.com/setup"
-        },
-        "webhook_url": {
-          "label": "Webhook-URL",
-          "description": "Hit skickar vi webhook-händelser och uppdateringar från de arbetsytor där din app är installerad.",
-          "placeholder": "https://example.com/webhook"
-        },
-        "webhook_secret": {
-          "label": "Webhook-hemlighet",
-          "description": "Hemlighet som används för att verifiera inkommande webhook-förfrågningar.",
-          "placeholder": "Ange en slumpmässig hemlig nyckel"
-        },
-        "redirect_uris": {
-          "label": "Omdirigerings-URI:er (mellanslagsseparerade)",
-          "description": "Användare omdirigeras till den här sökvägen efter att de har autentiserats med Plane.",
-          "placeholder": "https://example.com https://example.com/"
-        },
-        "app_available_description": "Anslut en arbetsyta i Plane för att börja använda den",
-        "client_id_and_secret": "Klient-ID och hemlighet",
-        "client_id_and_secret_description": "Kopiera och spara den här hemliga nyckeln i Sidor. Du kan inte se nyckeln igen efter att du klickar på Stäng.",
-        "client_id_and_secret_download": "Du kan ladda ner en CSV-fil med nyckeln härifrån.",
-        "application_id": "Applikations-ID",
-        "client_id": "Klient-ID",
-        "client_secret": "Klienthemlighet",
-        "export_as_csv": "Exportera som CSV",
-        "slug_already_exists": "Sluggen finns redan",
-        "failed_to_create_application": "Det gick inte att skapa applikationen",
-        "upload_logo": "Ladda upp logotyp",
-        "app_name_error": "Appnamn krävs",
-        "app_short_description_title": "Kort beskrivning",
-        "app_short_description_error": "Kort beskrivning av appen krävs",
-        "app_description_error": "Beskrivning av appen krävs",
-        "app_slug_title": "App-slug",
-        "app_slug_error": "App-slug krävs",
-        "invalid_website_error": "Ogiltig webbplats",
-        "webhook_url_title": "Webhook-URL",
-        "webhook_url_error": "Webhook-URL krävs",
-        "invalid_webhook_url_error": "Ogiltig webhook-URL",
-        "redirect_uris_title": "Omdirigerings-URI:er",
-        "redirect_uris_error": "Omdirigerings-URI:er krävs",
-        "invalid_redirect_uris_error": "Ogiltiga omdirigerings-URI:er",
-        "redirect_uris_description": "Ange mellanslagsseparerade URI:er som appen ska omdirigera till efter användaren, t.ex. https://example.com https://example.com/",
-        "authorized_javascript_origins_title": "Behöriga JavaScript-ursprung",
-        "authorized_javascript_origins_error": "Behöriga JavaScript-ursprung krävs",
-        "invalid_authorized_javascript_origins_error": "Ogiltiga behöriga JavaScript-ursprung",
-        "authorized_javascript_origins_description": "Ange mellanslagsseparerade ursprung som appen får skicka förfrågningar från, t.ex. app.com example.com",
-        "create_app": "Skapa app",
-        "update_app": "Uppdatera app",
-        "build_your_own_app": "Bygg din egen app",
-        "edit_app_details": "Redigera appdetaljer",
-        "regenerate_client_secret_description": "Generera klienthemligheten på nytt. Om du genererar en ny hemlighet kan du kopiera nyckeln eller ladda ner den som CSV-fil direkt efteråt.",
-        "regenerate_client_secret": "Generera ny klienthemlighet",
-        "regenerate_client_secret_confirm_title": "Vill du verkligen generera en ny klienthemlighet?",
-        "regenerate_client_secret_confirm_description": "Appar som använder den här hemligheten slutar fungera. Du måste uppdatera hemligheten i appen.",
-        "regenerate_client_secret_confirm_cancel": "Avbryt",
-        "regenerate_client_secret_confirm_regenerate": "Generera på nytt",
-        "read_only_access_to_workspace": "Skrivskyddad åtkomst till din arbetsyta",
-        "write_access_to_workspace": "Skrivåtkomst till din arbetsyta",
-        "read_only_access_to_user_profile": "Skrivskyddad åtkomst till din användarprofil",
-        "write_access_to_user_profile": "Skrivåtkomst till din användarprofil",
-        "connect_app_to_workspace": "Anslut {app} till din arbetsyta {workspace}",
-        "user_permissions": "Användarbehörigheter",
-        "user_permissions_description": "Användarbehörigheter används för att ge åtkomst till användarens profil.",
-        "workspace_permissions": "Arbetsytebehörigheter",
-        "workspace_permissions_description": "Arbetsytebehörigheter används för att ge åtkomst till arbetsytan.",
-        "with_the_permissions": "med behörigheterna",
-        "app_consent_title": "{app} begär åtkomst till din arbetsyta och profil i Plane.",
-        "choose_workspace_to_connect_app_with": "Välj en arbetsyta att ansluta appen till",
-        "app_consent_workspace_permissions_title": "{app} vill ha",
-        "app_consent_user_permissions_title": "{app} kan också begära en användares tillstånd för följande resurser. Dessa behörigheter begärs och godkänns endast av en användare.",
-        "app_consent_accept_title": "Genom att godkänna",
-        "app_consent_accept_1": "Ger du appen åtkomst till din data i Plane överallt där du kan använda appen i eller utanför Plane",
-        "app_consent_accept_2": "Godkänner du integritetspolicyn och användarvillkoren för {app}",
-        "accepting": "Godkänner...",
-        "accept": "Godkänn",
-        "categories": "Kategorier",
-        "select_app_categories": "Välj appkategorier",
-        "categories_title": "Kategorier",
-        "categories_error": "Kategorier krävs",
-        "invalid_categories_error": "Ogiltiga kategorier",
-        "categories_description": "Välj de kategorier som bäst beskriver appen",
-        "supported_plans": "Planer som stöds",
-        "supported_plans_description": "Välj vilka arbetsyteplaner som kan installera den här applikationen. Lämna tomt för att tillåta alla planer.",
-        "select_plans": "Välj planer",
-        "privacy_policy_url_title": "URL till integritetspolicy",
-        "privacy_policy_url_error": "URL till integritetspolicy krävs",
-        "invalid_privacy_policy_url_error": "Ogiltig URL till integritetspolicy",
-        "terms_of_service_url_title": "URL till användarvillkor",
-        "terms_of_service_url_error": "URL till användarvillkor krävs",
-        "invalid_terms_of_service_url_error": "Ogiltig URL till användarvillkor",
-        "support_url_title": "Support-URL",
-        "support_url_error": "Support-URL krävs",
-        "invalid_support_url_error": "Ogiltig support-URL",
-        "video_url_title": "Video-URL",
-        "video_url_error": "Video-URL krävs",
-        "invalid_video_url_error": "Ogiltig video-URL",
-        "setup_url_error": "Installations-URL krävs",
-        "invalid_setup_url_error": "Ogiltig installations-URL",
-        "configuration_url_title": "Konfigurations-URL",
-        "configuration_url_error": "Konfigurations-URL krävs",
-        "invalid_configuration_url_error": "Ogiltig konfigurations-URL",
-        "contact_email_title": "Kontakt-e-post",
-        "contact_email_error": "Kontakt-e-post krävs",
-        "invalid_contact_email_error": "Ogiltig kontakt-e-post",
-        "upload_attachments": "Ladda upp bilagor",
-        "uploading_images": "Laddar upp {count} {count, plural, one {bild} other {bilder}}",
-        "drop_images_here": "Släpp bilder här",
-        "click_to_upload_images": "Klicka för att ladda upp bilder",
-        "invalid_file_or_exceeds_size_limit": "Ogiltig fil eller överstiger storleksgränsen ({size} MB)",
-        "uploading": "Laddar upp...",
-        "upload_and_save": "Ladda upp och spara",
-        "app_consent_no_access_title": "Begär installation",
-        "app_consent_no_access_description": "Den här appen kan bara installeras efter att en arbetsyteadministratör har installerat den. Kontakta din arbetsyteadministratör för att fortsätta.",
-        "app_consent_unapproved_title": "Den här appen har ännu inte granskats eller godkänts av Plane.",
-        "app_consent_unapproved_description": "Kontrollera att du litar på den här appen innan du ansluter den till din arbetsyta.",
-        "go_to_app": "Gå till appen",
-        "enable_app_mentions": "Aktivera appomnämnanden",
-        "enable_app_mentions_tooltip": "När detta är aktiverat kan användare omnämna eller tilldela arbetsuppgifter till den här applikationen.",
-        "scopes": "Omfång",
-        "select_scopes": "Välj omfång",
-        "read_access_to": "Läsåtkomst till",
-        "write_access_to": "Skrivåtkomst till",
-        "global_permission_expiration": "Globala behörighetsomfång löper snart ut. Använd finkorniga behörighetsomfång i stället, till exempel project:read i stället för global read.",
-        "selected_scopes": "Valda: {count}",
-        "scopes_and_permissions": "Omfång och behörigheter",
-        "read": "Läs",
-        "write": "Skriv",
-        "scope_description": {
-          "projects": "Åtkomst till projekt och alla projektrelaterade objekt",
-          "wiki": "Åtkomst till wiki och alla wikirelaterade objekt",
-          "workspaces": "Åtkomst till arbetsytor och alla arbetsyterelaterade objekt",
-          "stickies": "Åtkomst till Stickies och alla Sticky-relaterade objekt",
-          "profile": "Åtkomst till användarprofilinformation",
-          "agents": "Åtkomst till agenter och alla agentrelaterade objekt",
-          "assets": "Åtkomst till resurser och alla resursrelaterade objekt"
-        }
-      },
-      "plane-intelligence": {
-        "title": "Plane AI",
-        "heading": "Plane AI",
-        "description": "Se ditt arbete bli smartare och snabbare med AI som är direkt kopplad till ditt arbete och din kunskapsbas."
-      },
-      "runners": {
-        "title": "Plane Runner",
-        "heading": "Skript",
-        "new_script": "Nytt skript",
-        "description": "Automatisera dina arbetsflöden med anpassade skript och automatiseringsregler."
-      }
-    },
-    "empty_state": {
-      "api_tokens": {
-        "title": "Inga åtkomsttoken skapade",
-        "description": "API:er i Plane kan användas för att integrera din data i Plane med valfritt externt system. Skapa en token för att komma igång."
-      },
-      "webhooks": {
-        "title": "Inga webhooks tillagda",
-        "description": "Skapa webhooks för att få uppdateringar i realtid och automatisera åtgärder."
-      },
-      "exports": {
-        "title": "Inga exporter ännu",
-        "description": "Varje gång du exporterar sparas även en kopia här som referens."
-      },
-      "imports": {
-        "title": "Inga importer ännu",
-        "description": "Hitta alla dina tidigare importer här och ladda ner dem."
       }
     }
   }

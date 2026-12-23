@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "Avvisa arbetsuppgift",
-        "content": "Vill du verkligen avvisa arbetsuppgiften {value}?"
+        "title": "Avvisa arbetsuppgift"
       },
       "delete": {
         "title": "Ta bort arbetsuppgift",
-        "content": "Vill du verkligen ta bort arbetsuppgiften {value}?",
-        "success": "Arbetsuppgiften har tagits bort"
+        "success": "Arbetsuppgiften har tagits bort",
+        "removed_from_intake": "Arbetsuppgiften har tagits bort från Intake",
+        "confirm": {
+          "prefix": "Vill du verkligen ta bort arbetsuppgiften ",
+          "suffix": "?",
+          "deletes_work_item": "Arbetsuppgiften tas bort permanent. Den här åtgärden kan inte ångras.",
+          "removes_from_intake": "Den tas bort från Intake men finns kvar i projektet. Den här åtgärden kan inte ångras."
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "Markera som dubblett",
       "move": "Flytta {value} till projektets arbetsuppgifter"
     },
-    "source": {
-      "in-app": "i appen"
-    },
     "order_by": {
       "created_at": "Skapad",
       "updated_at": "Uppdaterad",
       "id": "ID"
     },
-    "label": "Intake",
     "page_label": "{workspace} - Intake",
     "modal": {
       "title": "Skapa arbetsuppgift i Intake"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "Öppna",
       "closed": "Stängda"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "Inga öppna arbetsuppgifter",
-        "description": "Här hittar du öppna arbetsuppgifter. Skapa en ny arbetsuppgift."
-      },
-      "sidebar_closed_tab": {
-        "title": "Inga stängda arbetsuppgifter",
-        "description": "Alla arbetsuppgifter, både godkända och avvisade, visas här."
-      },
-      "sidebar_filter": {
-        "title": "Inga matchande arbetsuppgifter",
-        "description": "Ingen arbetsuppgift matchar det tillämpade filtret i Intake. Skapa en ny arbetsuppgift."
-      },
-      "detail": {
-        "title": "Välj en arbetsuppgift för att visa detaljer."
-      }
     }
   }
 }

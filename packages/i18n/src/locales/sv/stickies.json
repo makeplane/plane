@@ -1,9 +1,6 @@
 {
   "stickies": {
     "title": "Dina Stickies",
-    "placeholder": "klicka för att skriva här",
-    "all": "Alla Stickies",
-    "no-data": "Skriv ner en idé, fånga en snilleblixt eller notera en tanke. Lägg till en Sticky för att komma igång.",
     "add": "Lägg till Sticky",
     "search_placeholder": "Sök efter titel",
     "delete": "Ta bort Sticky",
@@ -19,10 +16,7 @@
       },
       "search": {
         "title": "Det matchar ingen av dina Stickies.",
-        "description": "Prova ett annat sökord eller hör av dig till oss\nom du är säker på att din sökning stämmer. ",
-        "primary_button": {
-          "text": "Lägg till Sticky"
-        }
+        "description": "Prova ett annat sökord eller hör av dig till oss\nom du är säker på att din sökning stämmer. "
       }
     },
     "toasts": {
@@ -37,10 +31,6 @@
       "not_created": {
         "title": "Sticky kunde inte skapas",
         "message": "Det gick inte att skapa Sticky"
-      },
-      "updated": {
-        "title": "Sticky uppdaterad",
-        "message": "Sticky har uppdaterats"
       },
       "not_updated": {
         "title": "Sticky kunde inte uppdateras",

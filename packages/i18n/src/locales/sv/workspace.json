@@ -24,7 +24,6 @@
         "request_button": "Kontakta instansadministratör"
       },
       "validation": {
-        "name_alphanumeric": "Namn på arbetsytor får bara innehålla (' '), ('-'), ('_') och alfanumeriska tecken.",
         "name_length": "Begränsa namnet till 80 tecken.",
         "url_alphanumeric": "URL:er får bara innehålla ('-') och alfanumeriska tecken.",
         "url_length": "Begränsa URL:en till 48 tecken.",
@@ -50,51 +49,9 @@
       }
     }
   },
-  "workspace_dashboard": {
-    "empty_state": {
-      "general": {
-        "title": "Översikt över dina projekt, din aktivitet och dina mätvärden",
-        "description": "Välkommen till Plane, vad kul att du är här. Skapa ditt första projekt och följ dina arbetsuppgifter så förvandlas den här sidan till en översikt som hjälper dig framåt. Administratörer ser dessutom sådant som hjälper teamet framåt.",
-        "primary_button": {
-          "text": "Bygg ditt första projekt",
-          "comic": {
-            "title": "Allt börjar med ett projekt i Plane",
-            "description": "Ett projekt kan vara en produktplan, en marknadsföringskampanj eller lanseringen av en ny bil."
-          }
-        }
-      }
-    }
-  },
   "workspace_analytics": {
     "label": "Analys",
     "page_label": "{workspace} - Analys",
-    "open_tasks": "Totalt antal öppna uppgifter",
-    "error": "Ett fel uppstod när datan skulle hämtas.",
-    "work_items_closed_in": "Arbetsuppgifter stängda under",
-    "selected_projects": "Valda projekt",
-    "total_members": "Totalt antal medlemmar",
-    "total_cycles": "Totalt antal cykler",
-    "total_modules": "Totalt antal moduler",
-    "pending_work_items": {
-      "title": "Väntande arbetsuppgifter",
-      "empty_state": "Analys av väntande arbetsuppgifter per kollega visas här."
-    },
-    "work_items_closed_in_a_year": {
-      "title": "Arbetsuppgifter stängda under ett år",
-      "empty_state": "Stäng arbetsuppgifter för att se en analys av dem i diagramform."
-    },
-    "most_work_items_created": {
-      "title": "Flest skapade arbetsuppgifter",
-      "empty_state": "Kollegor och antalet arbetsuppgifter de har skapat visas här."
-    },
-    "most_work_items_closed": {
-      "title": "Flest stängda arbetsuppgifter",
-      "empty_state": "Kollegor och antalet arbetsuppgifter de har stängt visas här."
-    },
-    "tabs": {
-      "scope_and_demand": "Omfattning och efterfrågan",
-      "custom": "Anpassad analys"
-    },
     "total": "Totalt: {entity}",
     "started_work_items": "Påbörjade: {entity}",
     "backlog_work_items": "Backlog: {entity}",
@@ -106,49 +63,7 @@
     "trend_on_charts": "Trend i diagram",
     "active_projects": "Aktiva projekt",
     "customized_insights": "Anpassade insikter",
-    "created_vs_resolved": "Skapade jämfört med lösta",
-    "empty_state": {
-      "project_insights": {
-        "title": "Ingen data ännu",
-        "description": "Arbetsuppgifter som tilldelats dig, uppdelade efter status, visas här."
-      },
-      "created_vs_resolved": {
-        "title": "Ingen data ännu",
-        "description": "Arbetsuppgifter som skapats och lösts över tid visas här."
-      },
-      "customized_insights": {
-        "title": "Ingen data ännu",
-        "description": "Arbetsuppgifter som tilldelats dig, uppdelade efter status, visas här."
-      },
-      "general": {
-        "title": "Följ förlopp, arbetsbelastning och fördelning. Upptäck trender, undanröj hinder och leverera snabbare",
-        "description": "Se omfattning jämfört med efterfrågan, estimat och omfattningsglidning. Följ resultat per teammedlem och team och se till att projektet håller tidsplanen.",
-        "primary_button": {
-          "text": "Starta ditt första projekt",
-          "comic": {
-            "title": "Analys fungerar bäst med cykler och moduler",
-            "description": "Tidsbegränsa först dina arbetsuppgifter i cykler och gruppera gärna arbetsuppgifter som sträcker sig över mer än en cykel i moduler. Utforska båda i vänstermenyn."
-          }
-        }
-      },
-      "cycle_progress": {
-        "title": "Ingen data ännu",
-        "description": "Analys av cykelförlopp visas här. Lägg till arbetsuppgifter i cykler för att börja följa förloppet."
-      },
-      "module_progress": {
-        "title": "Ingen data ännu",
-        "description": "Analys av modulförlopp visas här. Lägg till arbetsuppgifter i moduler för att börja följa förloppet."
-      },
-      "intake_trends": {
-        "title": "Ingen data ännu",
-        "description": "Analys av Intake-trender visas här. Lägg till arbetsuppgifter i Intake för att börja följa trender."
-      }
-    },
-    "upgrade_to_plan": "Uppgradera till {plan} för att låsa upp {tab}",
-    "workitem_resolved_vs_pending": "Lösta jämfört med väntande arbetsuppgifter",
-    "projects_by_status": "Projekt efter status",
-    "active_users": "Aktiva användare",
-    "intake_trends": "Intake-trender"
+    "created_vs_resolved": "Skapade jämfört med lösta"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Projekt} other {Projekt}}",
@@ -190,38 +105,26 @@
       "archived_projects": "Arkiverade"
     },
     "common": {
-      "months_count": "{months, plural, one{# månad} other{# månader}}",
-      "days_count": "{days, plural, one{# dag} other{# dagar}}"
+      "months_count": "{months, plural, one{# månad} other{# månader}}"
     },
     "empty_state": {
       "general": {
         "title": "Inga aktiva projekt",
         "description": "Tänk på varje projekt som samlingsplatsen för målinriktat arbete. I projekten finns arbetsuppgifter, cykler och moduler som tillsammans med dina kollegor hjälper dig att nå målet. Skapa ett nytt projekt eller filtrera fram arkiverade projekt.",
         "primary_button": {
-          "text": "Starta ditt första projekt",
-          "comic": {
-            "title": "Allt börjar med ett projekt i Plane",
-            "description": "Ett projekt kan vara en produktplan, en marknadsföringskampanj eller lanseringen av en ny bil."
-          }
+          "text": "Starta ditt första projekt"
         }
       },
       "no_projects": {
         "title": "Inget projekt",
         "description": "För att skapa arbetsuppgifter eller hantera ditt arbete behöver du skapa ett projekt eller vara medlem i ett.",
         "primary_button": {
-          "text": "Starta ditt första projekt",
-          "comic": {
-            "title": "Allt börjar med ett projekt i Plane",
-            "description": "Ett projekt kan vara en produktplan, en marknadsföringskampanj eller lanseringen av en ny bil."
-          }
+          "text": "Starta ditt första projekt"
         }
       },
       "filter": {
         "title": "Inga matchande projekt",
         "description": "Inga projekt hittades som matchar kriterierna.\n Skapa ett nytt projekt i stället."
-      },
-      "search": {
-        "description": "Inga projekt hittades som matchar kriterierna.\nSkapa ett nytt projekt i stället"
       }
     },
     "card": {
@@ -232,37 +135,6 @@
   },
   "workspace_views": {
     "add_view": "Lägg till vy",
-    "empty_state": {
-      "all-issues": {
-        "title": "Inga arbetsuppgifter i projektet",
-        "description": "Första projektet klart! Dela nu upp ditt arbete i spårbara delar med arbetsuppgifter. Nu kör vi!",
-        "primary_button": {
-          "text": "Skapa ny arbetsuppgift"
-        }
-      },
-      "assigned": {
-        "title": "Inga arbetsuppgifter ännu",
-        "description": "Arbetsuppgifter som tilldelats dig kan följas härifrån.",
-        "primary_button": {
-          "text": "Skapa ny arbetsuppgift"
-        }
-      },
-      "created": {
-        "title": "Inga arbetsuppgifter ännu",
-        "description": "Alla arbetsuppgifter du skapar samlas här så att du kan följa dem direkt.",
-        "primary_button": {
-          "text": "Skapa ny arbetsuppgift"
-        }
-      },
-      "subscribed": {
-        "title": "Inga arbetsuppgifter ännu",
-        "description": "Prenumerera på arbetsuppgifter du är intresserad av och följ alla här."
-      },
-      "custom-view": {
-        "title": "Inga arbetsuppgifter ännu",
-        "description": "Arbetsuppgifter som matchar filtren samlas här så att du kan följa dem."
-      }
-    },
     "delete_view": {
       "title": "Vill du verkligen ta bort den här vyn?",
       "content": "Om du bekräftar tas alla sorterings-, filter- och visningsalternativ samt layouten du har valt för den här vyn bort permanent och kan inte återställas."
@@ -270,13 +142,6 @@
   },
   "workspace_draft_issues": {
     "draft_an_issue": "Skapa utkast till arbetsuppgift",
-    "empty_state": {
-      "title": "Halvskrivna arbetsuppgifter – och snart även kommentarer – visas här.",
-      "description": "Om du vill testa kan du börja lägga till en arbetsuppgift och lämna den halvvägs, eller skapa ditt första utkast nedan.",
-      "primary_button": {
-        "text": "Skapa ditt första utkast"
-      }
-    },
     "delete_modal": {
       "title": "Ta bort utkast",
       "description": "Vill du verkligen ta bort det här utkastet? Den här åtgärden kan inte ångras."
@@ -288,95 +153,6 @@
       },
       "deleted": {
         "success": "Utkast borttaget"
-      }
-    }
-  },
-  "workspace_pages": {
-    "empty_state": {
-      "general": {
-        "title": "Skriv en anteckning, ett dokument eller en hel kunskapsbas. Ta hjälp av Galileo, AI-assistenten i Plane, för att komma igång",
-        "description": "Sidor är platsen där tankar tar form i Plane. För mötesanteckningar, formatera dem enkelt, bädda in arbetsuppgifter, bygg upp dem med ett bibliotek av komponenter och håll allt samlat i ditt projekts sammanhang. För att snabbt komma framåt med vilket dokument som helst kan du anropa Galileo, AI i Plane, med ett kortkommando eller ett knapptryck.",
-        "primary_button": {
-          "text": "Skapa din första sida"
-        }
-      },
-      "private": {
-        "title": "Inga privata sidor ännu",
-        "description": "Samla dina privata anteckningar här. När du är redo att dela är teamet bara ett klick bort.",
-        "primary_button": {
-          "text": "Skapa din första sida"
-        }
-      },
-      "public": {
-        "title": "Inga arbetsytesidor ännu",
-        "description": "Här ser du sidor som delas med alla i din arbetsyta.",
-        "primary_button": {
-          "text": "Skapa din första sida"
-        }
-      },
-      "archived": {
-        "title": "Inga arkiverade sidor ännu",
-        "description": "Arkivera sidor som inte är aktuella just nu. Kom åt dem här när du behöver."
-      },
-      "shared": {
-        "title": "Inga delade sidor ännu",
-        "description": "Sidor som andra har delat med dig visas här."
-      }
-    }
-  },
-  "workspace_cycles": {
-    "empty_state": {
-      "active": {
-        "title": "Inga aktiva cykler",
-        "description": "Cykler i dina projekt som omfattar en period där dagens datum ingår. Här ser du förlopp och detaljer för alla dina aktiva cykler."
-      }
-    }
-  },
-  "workspace": {
-    "members_import": {
-      "title": "Importera medlemmar från CSV",
-      "description": "Ladda upp en CSV-fil med kolumnerna: Email, Display Name, First Name, Last Name, Role (5, 15 eller 20)",
-      "dropzone": {
-        "active": "Släpp CSV-filen här",
-        "inactive": "Dra och släpp eller klicka för att ladda upp",
-        "file_type": "Endast .csv-filer stöds"
-      },
-      "buttons": {
-        "cancel": "Avbryt",
-        "import": "Importera",
-        "try_again": "Försök igen",
-        "close": "Stäng",
-        "done": "Klar"
-      },
-      "progress": {
-        "uploading": "Laddar upp...",
-        "importing": "Importerar..."
-      },
-      "summary": {
-        "title": {
-          "failed": "Importen misslyckades",
-          "complete": "Importen är klar"
-        },
-        "message": {
-          "seat_limit": "Det gick inte att importera medlemmar på grund av begränsningen för antal användarplatser.",
-          "success": "{count} {plural, select, s {medlemmar} other {medlem}} lades till i arbetsytan.",
-          "no_imports": "Inga medlemmar importerades från CSV-filen."
-        },
-        "stats": {
-          "successful": "Lyckades",
-          "failed": "Misslyckades"
-        },
-        "download_errors": "Ladda ner felrapport"
-      },
-      "toast": {
-        "invalid_file": {
-          "title": "Ogiltig fil",
-          "message": "Endast CSV-filer stöds."
-        },
-        "import_failed": {
-          "title": "Importen misslyckades",
-          "message": "Något gick fel."
-        }
       }
     }
   },

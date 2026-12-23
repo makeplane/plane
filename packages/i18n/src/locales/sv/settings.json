@@ -40,31 +40,20 @@
       }
     },
     "preferences": {
-      "heading": "Inställningar",
-      "description": "Anpassa appupplevelsen efter hur du arbetar"
+      "heading": "Preferenser",
+      "description": "Anpassa appupplevelsen efter hur du arbetar",
+      "comment_submit_shortcut": {
+        "label": "Kortkommando för att skicka kommentarer",
+        "description": "Välj kortkommandot för att skicka kommentarer."
+      }
     },
     "notifications": {
       "heading": "E-postaviseringar",
-      "description": "Håll dig uppdaterad om arbetsuppgifter som du prenumererar på. Aktivera detta för att få aviseringar.",
-      "select_default_view": "Välj standardvy",
-      "compact": "Kompakt",
-      "full": "Helskärm"
-    },
-    "security": {
-      "heading": "Säkerhet"
+      "description": "Håll dig uppdaterad om arbetsuppgifter som du prenumererar på. Aktivera detta för att få aviseringar."
     },
     "api_tokens": {
       "title": "Personliga åtkomsttoken",
       "description": "Generera säkra API-token för att integrera din data med externa system och applikationer."
-    },
-    "activity": {
-      "heading": "Aktivitet",
-      "description": "Följ dina senaste åtgärder och ändringar i alla projekt och arbetsuppgifter."
-    },
-    "connections": {
-      "title": "Anslutningar",
-      "heading": "Anslutningar",
-      "description": "Hantera anslutningsinställningarna för din arbetsyta."
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "Tilldelade arbetsuppgifter",
       "subscribed": "Prenumererade arbetsuppgifter",
       "state_distribution": {
-        "title": "Arbetsuppgifter efter status",
-        "empty": "Skapa arbetsuppgifter för att visa dem efter status i diagrammet för bättre analys."
+        "title": "Arbetsuppgifter efter status"
       },
       "priority_distribution": {
-        "title": "Arbetsuppgifter efter prioritet",
-        "empty": "Skapa arbetsuppgifter för att visa dem efter prioritet i diagrammet för bättre analys."
+        "title": "Arbetsuppgifter efter prioritet"
       },
       "recent_activity": {
         "title": "Senaste aktivitet",
-        "empty": "Vi hittade ingen data. Kontrollera dina urval.",
         "button": "Ladda ner dagens aktivitet",
         "button_loading": "Laddar ner"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "Profil",
       "security": "Säkerhet",
-      "activity": "Aktivitet",
-      "preferences": "Inställningar",
+      "preferences": "Preferenser",
       "notifications": "Aviseringar",
-      "api-tokens": "Personliga åtkomsttoken",
-      "connections": "Anslutningar"
+      "api-tokens": "Personliga åtkomsttoken"
     },
     "tabs": {
       "summary": "Sammanfattning",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "Inga arbetsuppgifter ännu",
         "description": "Prenumerera på arbetsuppgifter du är intresserad av och följ alla här."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Systeminställning"
-      },
-      "light": {
-        "label": "Ljust"
-      },
-      "dark": {
-        "label": "Mörkt"
-      },
-      "light_contrast": {
-        "label": "Ljust med hög kontrast"
-      },
-      "dark_contrast": {
-        "label": "Mörkt med hög kontrast"
-      },
-      "custom": {
-        "label": "Anpassat tema"
       }
     }
   }

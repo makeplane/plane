@@ -28,14 +28,6 @@
       "detail": {
         "title": "Ingen avisering vald",
         "description": "Välj en avisering för att visa detaljer."
-      },
-      "all": {
-        "title": "Inga tilldelade arbetsuppgifter",
-        "description": "Uppdateringar för arbetsuppgifter som tilldelats dig\n visas här"
-      },
-      "mentions": {
-        "title": "Inga tilldelade arbetsuppgifter",
-        "description": "Uppdateringar för arbetsuppgifter som tilldelats dig\n visas här"
       }
     },
     "tabs": {

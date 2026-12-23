@@ -1,8 +1,6 @@
 {
   "module": {
-    "label": "{count, plural, one {Modul} other {Moduler}}",
     "no_module": "Ingen modul",
-    "select": "Lägg till moduler",
     "details_drawer": {
       "progress": {
         "done": "Klart: {completed} av {scope, plural, one {# arbetsuppgift} other {# arbetsuppgifter}}",

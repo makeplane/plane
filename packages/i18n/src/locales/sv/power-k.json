@@ -72,8 +72,7 @@
       "create_cycle": "Ny cykel",
       "create_module": "Ny modul",
       "create_project": "Nytt projekt",
-      "create_workspace": "Ny arbetsyta",
-      "create_project_automation": "Ny automatisering"
+      "create_workspace": "Ny arbetsyta"
     },
     "navigation_actions": {
       "open_workspace": "Öppna en arbetsyta",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Gå till Intake",
       "nav_project_archives": "Gå till projektarkiv",
       "open_project_setting": "Öppna en projektinställning",
-      "nav_project_settings": "Gå till projektinställningar",
-      "nav_workspace_active_cycle": "Gå till Active Cycles",
-      "nav_project_overview": "Gå till projektöversikt"
+      "nav_project_settings": "Gå till projektinställningar"
     },
     "account_actions": {
       "sign_out": "Logga ut",
@@ -125,7 +122,6 @@
       "update_language": "Ändra gränssnittsspråk",
       "toast": {
         "theme": {
-          "success": "Temat har uppdaterats.",
           "error": "Det gick inte att uppdatera temat. Försök igen."
         },
         "timezone": {
@@ -133,8 +129,8 @@
           "error": "Det gick inte att uppdatera tidszonen. Försök igen."
         },
         "generic": {
-          "success": "Inställningarna har uppdaterats.",
-          "error": "Det gick inte att uppdatera inställningarna. Försök igen."
+          "success": "Preferenserna har uppdaterats.",
+          "error": "Det gick inte att uppdatera preferenserna. Försök igen."
         }
       }
     },
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Öppna kortkommandon",
       "open_plane_documentation": "Öppna dokumentationen för Plane",
       "join_forum": "Gå med i vårt forum",
-      "report_bug": "Rapportera en bugg",
-      "chat_with_us": "Chatta med oss"
+      "report_bug": "Rapportera en bugg"
     },
     "page_placeholders": {
       "default": "Skriv ett kommando eller sök",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Inga resultat hittades",
       "clear_search": "Rensa sökning",
-      "go_to_advanced_search": "Gå till avancerad sökning",
       "search_commands": "Sök kommandon..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "sedan"
     },
     "group_titles": {
-      "actions": "Åtgärder",
       "contextual": "Kontextuella",
       "navigation": "Navigera",
       "create": "Skapa",

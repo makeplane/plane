@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Välkommen till Plane",
+      "welcome_with_name": "Välkommen till Plane, {name}",
+      "intro": "Vad kul att du vill testa Plane. Nu kan du enkelt hantera dina projekt. Skapa ett projekt för att komma igång.",
+      "start": "Ta en produktrundtur",
+      "skip": "Nej tack, jag utforskar på egen hand",
+      "sidebar_title": "Nu sätter vi igång",
+      "sidebar_subtitle": "Få ut mer av Plane.",
+      "work_items": {
+        "title": "Planera med arbetsuppgifter",
+        "description": "Arbetsuppgiften är byggstenen i Plane. De flesta begrepp i Plane är kopplade till arbetsuppgifter eller deras egenskaper."
+      },
+      "cycles": {
+        "title": "Kom framåt med cykler",
+        "description": "Cykler hjälper dig och ditt team att göra framsteg snabbare, ungefär som sprintar i agil utveckling."
+      },
+      "modules": {
+        "title": "Dela upp arbetet i moduler",
+        "description": "Dela upp ett stort projekt i mindre moduler genom att gruppera relaterade arbetsuppgifter."
+      },
+      "views": {
+        "description": "Skapa anpassade filter som bara visar de arbetsuppgifter som är viktiga för dig. Spara och dela dina filter med några få klick."
+      },
+      "pages": {
+        "title": "Dokumentera med sidor",
+        "description": "Använd sidor för att snabbt skriva ner arbetsuppgifter under ett möte eller i början av dagen."
+      },
+      "create_project": "Skapa ditt första projekt"
+    },
     "empty": {
       "quickstart_guide": "Din snabbstartsguide",
       "not_right_now": "Inte just nu",
@@ -25,14 +54,10 @@
       },
       "widgets": {
         "title": "Det är tomt utan widgetar – slå på dem",
-        "description": "Det ser ut som att alla dina widgetar är avstängda. Aktivera dem\nnu för en bättre upplevelse.",
-        "primary_button": {
-          "text": "Hantera widgetar"
-        }
+        "description": "Det ser ut som att alla dina widgetar är avstängda. Aktivera dem\nnu för en bättre upplevelse."
       }
     },
     "quick_links": {
-      "empty": "Spara länkar till sådant i arbetet som du vill ha nära till hands.",
       "add": "Lägg till snabblänk",
       "title": "Snabblänk",
       "title_plural": "Snabblänkar"
@@ -64,14 +89,6 @@
     },
     "manage_widgets": "Hantera widgetar",
     "title": "Start",
-    "star_us_on_github": "Ge oss en stjärna på GitHub",
-    "business_trial_banner": {
-      "title": "Din 14-dagars provperiod för planen Business är igång!",
-      "description": "Utforska alla Business-funktioner. När du är redo väljer du att prenumerera. Du debiteras inte automatiskt.",
-      "trial_ends_today": "Provperioden slutar idag",
-      "trial_ends_in_days": "Provperioden slutar om {days, plural, one {# dag} other {# dagar}}",
-      "start_subscription": "Starta prenumeration",
-      "explore_business_features": "Utforska Business-funktioner"
-    }
+    "star_us_on_github": "Ge oss en stjärna på GitHub"
   }
 }
