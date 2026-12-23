@@ -14,6 +14,8 @@ import pytest
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from plane.billing.models import FeatureFlag
+from plane.billing.services.entitlements import TIME_TRACKING_FLAG_CODE
 from plane.db.models import (
     Issue,
     IssueWorklog,
@@ -160,6 +162,16 @@ class TestProjectReport:
 
         assert response.data["summary"]["total_duration_seconds"] == 900
         assert len(response.data["results"]) == 1
+
+    def test_report_is_refused_when_the_plan_lacks_time_tracking(self, api_key_client, workspace, project):
+        # an active flag that no plan of this workspace grants
+        FeatureFlag.objects.update_or_create(
+            code=TIME_TRACKING_FLAG_CODE, defaults={"name": "Time tracking", "is_active": True}
+        )
+
+        response = api_key_client.get(f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/time-logs/")
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN, response.data
 
     def test_report_rejects_bad_date(self, api_key_client, workspace, project):
         url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/time-logs/"

@@ -27,6 +27,7 @@ from plane.app.views.time_tracking import (
     IssueWorklogEndpoint,
     WorkspaceActiveTimerEndpoint,
 )
+from plane.billing.services.entitlements import time_tracking_rejection
 from plane.db.models import IssueWorklog, Project
 
 # The public endpoints reuse the handlers of the internal time-tracking views. The
@@ -105,9 +106,19 @@ class ProjectTimeLogReportAPIEndpoint(BaseAPIView):
         if not project:
             return Response({"error": "Project not found"}, status=status.HTTP_404_NOT_FOUND)
 
+        rejection = time_tracking_rejection(project.workspace)
+        if rejection is not None:
+            return Response(rejection, status=status.HTTP_403_FORBIDDEN)
+
         try:
-            start_date = date.fromisoformat(request.query_params["start_date"]) if request.query_params.get("start_date") else None
-            end_date = date.fromisoformat(request.query_params["end_date"]) if request.query_params.get("end_date") else None
+            start_date = (
+                date.fromisoformat(request.query_params["start_date"])
+                if request.query_params.get("start_date")
+                else None
+            )
+            end_date = (
+                date.fromisoformat(request.query_params["end_date"]) if request.query_params.get("end_date") else None
+            )
         except ValueError:
             return Response(
                 {"error": "start_date and end_date must be in YYYY-MM-DD format."},
