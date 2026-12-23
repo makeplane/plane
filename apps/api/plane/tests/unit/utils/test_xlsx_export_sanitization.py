@@ -69,6 +69,25 @@ class TestPorterXLSXFormatterSanitization:
         assert header.data_type != "f"
         assert header.value == "'=Evil Header"
 
+    def test_control_characters_are_removed(self):
+        # \x0b is the line break Word inserts for Shift+Enter; openpyxl refuses it
+        content = PorterXLSXFormatter().encode([{"name": "Fix login\x0bon Safari", "notes": "Ping\x07"}])
+        ws = _load_cells(content)
+        assert ws.cell(row=2, column=1).value == "Fix loginon Safari"
+        assert ws.cell(row=2, column=2).value == "Ping"
+
+    def test_formula_behind_a_control_character_is_escaped(self):
+        content = PorterXLSXFormatter().encode([{"name": "\x0b" + HYPERLINK_PAYLOAD}])
+        ws = _load_cells(content)
+        cell = ws.cell(row=2, column=1)
+        assert cell.data_type != "f"
+        assert cell.value == "'" + HYPERLINK_PAYLOAD
+
+    def test_tab_and_newline_inside_text_are_kept(self):
+        content = PorterXLSXFormatter().encode([{"name": "Fix\tlogin\nbug"}])
+        ws = _load_cells(content)
+        assert ws.cell(row=2, column=1).value == "Fix\tlogin\nbug"
+
 
 class _FakeField:
     def __init__(self, label=None):
@@ -113,3 +132,19 @@ class TestSchemaXLSXFormatterSanitization:
         header = ws.cell(row=1, column=2)
         assert header.data_type != "f"
         assert header.value == "'=Estimate"
+
+    def test_control_characters_are_removed(self):
+        _, content = SchemaXLSXFormatter().format(
+            "export", [{"name": "Fix login\x0bon Safari", "estimate": 5}], _FakeSchema
+        )
+        ws = _load_cells(content)
+        assert ws.cell(row=2, column=1).value == "Fix loginon Safari"
+
+    def test_formula_behind_a_control_character_is_escaped(self):
+        _, content = SchemaXLSXFormatter().format(
+            "export", [{"name": "\x0b" + HYPERLINK_PAYLOAD, "estimate": 5}], _FakeSchema
+        )
+        ws = _load_cells(content)
+        cell = ws.cell(row=2, column=1)
+        assert cell.data_type != "f"
+        assert cell.value == "'" + HYPERLINK_PAYLOAD
