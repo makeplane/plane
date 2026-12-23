@@ -167,6 +167,29 @@ def test_a_partner_project_without_a_done_state_is_reported(project, rule, works
 
 
 @pytest.mark.unit
+def test_a_partner_with_open_sub_items_is_left_alone(project, rule):
+    done, open_ = _pair(project)
+    make_issue(project, "started", parent=open_)
+
+    engine.run_state_changed(done.pk, 1)
+
+    # completing it by hand is refused, so the engine does not do it either
+    assert _group(open_) == "started"
+    assert WorkflowRun.objects.get().status == "skipped"
+
+
+@pytest.mark.unit
+def test_the_parent_of_the_partner_follows(project, rule):
+    done, open_ = _pair(project)
+    parent = make_issue(project, "started")
+    Issue.objects.filter(pk=open_.pk).update(parent=parent)
+
+    engine.run_state_changed(done.pk, 1)
+
+    assert _group(parent) == "completed"
+
+
+@pytest.mark.unit
 def test_one_change_runs_a_rule_once(project, rule):
     done, _ = _pair(project)
 

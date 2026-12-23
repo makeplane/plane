@@ -31,6 +31,7 @@ from plane.db.models import (
 from plane.utils.issue_blocking import blocked_from_group
 from plane.utils.notifications import get_provider
 from plane.utils.project_roles import MANAGING_ROLES
+from plane.utils.state_rollup import open_children_rejection_for_issue
 
 from .catalog import ACTION_COMPLETE_DUPLICATE, ACTION_NOTIFY, TRIGGER_OVERDUE
 
@@ -106,6 +107,8 @@ def complete_duplicate(rule, issue, config) -> str:
         raise Skip(f"پروژهٔ {label} وضعیت «انجام‌شده» ندارد")
     if str(partner.pk) in blocked_from_group([partner.pk], target.group, partner.workspace):
         raise Skip(f"{label} هنوز مسدود است")
+    if open_children_rejection_for_issue(partner, target) is not None:
+        raise Skip(f"{label} زیرکارِ باز دارد")
 
     old_state_id = partner.state_id
     partner.state = target
