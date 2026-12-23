@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Permissions for financial data."""
+"""Permissions for financial data and for the workspace's plan."""
 
 # Python imports
 
@@ -13,7 +13,31 @@ from rest_framework.permissions import BasePermission
 
 # Module imports
 from plane.app.permissions.base import ROLE
-from plane.db.models.workspace import WorkspaceMember
+from plane.db.models.workspace import Workspace, WorkspaceMember
+from plane.utils.project_roles import MANAGING_ROLES, default_project_role
+
+PLAN_CHANGE_REFUSED = "فقط مدیر ورک‌اسپیس یا مدیر پروژه می‌تواند پلن ورک‌اسپیس را تغییر دهد."
+
+
+def can_change_workspace_plan(user, workspace) -> bool:
+    """Who may change a workspace's plan: its admins, and its managers.
+
+    A manager is a member who starts as project manager, and only while the plan has that role.
+    """
+    if workspace is None or user is None or user.is_anonymous:
+        return False
+    membership = WorkspaceMember.objects.filter(workspace=workspace, member=user, is_active=True).first()
+    return membership is not None and default_project_role(membership) in MANAGING_ROLES
+
+
+class WorkspacePlanChangePermission(BasePermission):
+    """Gate for endpoints that change the plan of the workspace named by ``view.workspace_slug``."""
+
+    message = PLAN_CHANGE_REFUSED
+
+    def has_permission(self, request, view) -> bool:
+        workspace = Workspace.objects.filter(slug=view.workspace_slug).first()
+        return can_change_workspace_plan(request.user, workspace)
 
 
 class WorkspaceBillingLedgerPermission(BasePermission):

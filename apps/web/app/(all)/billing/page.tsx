@@ -92,7 +92,11 @@ export default function BillingPage() {
   const minSeats = selectedPlan?.min_seats ?? 1;
   const maxSeats = selectedPlan?.max_seats ?? 9999;
   const isSeatsValid = seatsCount >= minSeats && seatsCount <= maxSeats;
-  const canCheckout = Boolean(selectedPlan) && isSeatsValid && !isSubmitting;
+  // Changing a workspace's plan is for its admins and managers, and the server decides who that is. Until
+  // it answers, checkout stays closed. A purchase without a workspace only concerns the buyer.
+  const mayChangePlan = !workspaceSlug || entitlement?.can_change_plan === true;
+  const isChangeRefused = entitlement?.can_change_plan === false;
+  const canCheckout = Boolean(selectedPlan) && isSeatsValid && !isSubmitting && mayChangePlan;
 
   const handleSeatChange = (delta: number) => {
     setSeatsCount((prev) => {
@@ -429,6 +433,12 @@ export default function BillingPage() {
                 </div>
               )}
 
+              {isChangeRefused && (
+                <p className="rounded-md bg-layer-2 p-3 text-caption-md-medium text-secondary">
+                  فقط مدیر ورک‌اسپیس یا مدیر پروژه می‌تواند پلن این ورک‌اسپیس را تغییر دهد.
+                </p>
+              )}
+
               {isFreeSelection ? (
                 <div className="flex flex-col gap-3">
                   {freeResult && (
@@ -449,7 +459,7 @@ export default function BillingPage() {
                       stretch="full"
                       type="button"
                       loading={isSubmitting}
-                      disabled={isSubmitting || isSelectedCurrent}
+                      disabled={isSubmitting || isSelectedCurrent || !mayChangePlan}
                       onClick={handleApplyFree}
                       label={isSelectedCurrent ? "این پلن هم‌اکنون فعال است" : "اعمال پلن رایگان"}
                     />

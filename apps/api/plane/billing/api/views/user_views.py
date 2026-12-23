@@ -10,6 +10,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 # Module imports
+from plane.billing.api.permissions import PLAN_CHANGE_REFUSED, can_change_workspace_plan
 from plane.billing.api.serializers import (
     PaymentOrderCreateSerializer,
     PublicPlanSerializer,
@@ -134,8 +135,8 @@ class PaymentOrderCreateEndpoint(BaseAPIView):
         data = serializer.validated_data
         workspace_slug = (data.get("workspace_slug") or "").strip()
         if workspace_slug:
-            # buying a plan for a workspace requires being a live member of that same
-            # workspace, otherwise the payer could fund an entitlement they cannot read
+            # paying replaces the workspace's plan, so it takes a live member of that
+            # same workspace who is allowed to change it
             workspace = Workspace.objects.filter(slug=workspace_slug).first()
             if workspace is None:
                 return Response({"error": WORKSPACE_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
@@ -147,6 +148,8 @@ class PaymentOrderCreateEndpoint(BaseAPIView):
                     {"error": WORKSPACE_MEMBERSHIP_REQUIRED},
                     status=status.HTTP_403_FORBIDDEN,
                 )
+            if not can_change_workspace_plan(request.user, workspace):
+                return Response({"error": PLAN_CHANGE_REFUSED}, status=status.HTTP_403_FORBIDDEN)
         try:
             result = create_payment_order(
                 user=request.user,
