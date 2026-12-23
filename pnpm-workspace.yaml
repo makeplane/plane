@@ -335,6 +335,10 @@ overrides:
   # EXACT pin, bump the number. CVE-2026-133245 (surrogate crash) has no 7.x fix; 8.x is
   # ESM-only, so jsdom loads it through require(esm), like css-what above.
   parse5: 8.1.1
+  # EXACT pin, bump the number. CVE-2026-145164/145165 fixed in 4.1.0, no 3.x fix. 4.x is ESM-only
+  # and drops isTag, which css-select 5's default adapter needs; its only consumer,
+  # node-html-parser 6, always passes its own adapter.
+  domutils: 4.1.2
   # vite's optional peer, no longer installed (nothing sets minify: "terser"). Floor in case
   # it returns: CVE-2026-140012 (sourcesContent leak) fixed in 5.51.3.
   terser: ">=5.51.3 <6"
