@@ -11,6 +11,7 @@ from django.utils import timezone
 # Module imports
 from plane.billing.models import (
     BillingAccessLog,
+    BillingCycle,
     FeatureFlag,
     GatewayRoutingConfig,
     Invoice,
@@ -136,6 +137,11 @@ class PlanSerializer(serializers.ModelSerializer):
 
 
 class PublicPlanSerializer(serializers.ModelSerializer):
+    per_seat_price_yearly_toman = serializers.SerializerMethodField()
+
+    def get_per_seat_price_yearly_toman(self, plan) -> int:
+        return plan.seat_price(BillingCycle.YEARLY)
+
     class Meta:
         model = Plan
         fields = [
@@ -146,6 +152,7 @@ class PublicPlanSerializer(serializers.ModelSerializer):
             "monthly_price_toman",
             "yearly_price_toman",
             "per_seat_price_toman",
+            "per_seat_price_yearly_toman",
             "included_seats",
             "min_seats",
             "max_seats",

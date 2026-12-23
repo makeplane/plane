@@ -101,6 +101,9 @@ PRORATION_MODE_CHOICES = (
     (PRORATION_NO_EXTENSION, "بدون تمدید دوره"),
 )
 
+# A year of one extra seat is twelve monthly seats less this much.
+YEARLY_SEAT_DISCOUNT_PERCENT = 20
+
 # A flag is either a switch, a number with a unit, or explicitly unlimited.
 LIMIT_TYPE_BOOLEAN = "boolean"
 LIMIT_TYPE_NUMBER = "number"
@@ -261,12 +264,21 @@ class Plan(BaseModel):
         """Yearly is sold only when it has a price: zero means not offered, not free."""
         return cycle != BillingCycle.YEARLY or self.yearly_price_toman > 0
 
+    def seat_price(self, cycle: str) -> int:
+        """One extra seat for one ``cycle``, derived from the monthly seat price."""
+        monthly = int(self.per_seat_price_toman)
+        if cycle != BillingCycle.YEARLY:
+            return monthly
+        return monthly * 12 * (100 - YEARLY_SEAT_DISCOUNT_PERCENT) // 100
+
+    def extra_seats_cost(self, seats: int, cycle: str) -> int:
+        """What the seats beyond the included ones cost for one ``cycle``."""
+        seats = max(self.min_seats, min(int(seats or 0), self.max_seats))
+        return self.seat_price(cycle) * max(0, seats - self.included_seats)
+
     def calculate_subtotal(self, seats: int, cycle: str) -> int:
         """Return the subtotal in toman. Discounts and taxes are zero for now."""
-        seats = max(self.min_seats, min(int(seats or 0), self.max_seats))
-        base = self.price_for(cycle)
-        extra_seats = max(0, seats - self.included_seats)
-        return int(base) + (int(self.per_seat_price_toman) * extra_seats)
+        return int(self.price_for(cycle)) + self.extra_seats_cost(seats, cycle)
 
 
 class Invoice(BaseModel):

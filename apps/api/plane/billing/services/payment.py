@@ -34,9 +34,11 @@ from plane.billing.services import hold as hold_service
 from plane.billing.services.router import GatewayRouter
 from plane.billing.services.tasks import max_verify_attempts, schedule_verification_retry
 from plane.billing.services.upgrade import (
+    PURCHASE_SEAT_ADDON,
     RenewalLockedError,
     UpgradeQuote,
     carry_over,
+    current_period,
     cycle_length,
     quote_for_workspace,
 )
@@ -116,7 +118,8 @@ def issue_invoice(
     due_at: Optional[datetime] = None,
 ) -> Invoice:
     seats = max(plan.min_seats, min(int(seats or 0), plan.max_seats))
-    subtotal = plan.calculate_subtotal(seats, cycle)
+    # a quote can price something other than one whole period, such as seats added to it
+    subtotal = quote.full_price_toman if quote is not None else plan.calculate_subtotal(seats, cycle)
     credit = quote.credit_applied_toman if quote is not None else 0
     now = timezone.now()
     due = due_at or (now + timezone.timedelta(days=365 if cycle == BillingCycle.YEARLY else 31))
@@ -126,9 +129,12 @@ def issue_invoice(
     if quote is not None:
         # the callback rebuilds the period from this, it must not re-price the order
         metadata["proration"] = {
+            "kind": quote.kind,
             "credit_applied_toman": credit,
             "new_ends_at": quote.new_ends_at.isoformat() if quote.new_ends_at else None,
         }
+        if quote.kind == PURCHASE_SEAT_ADDON:
+            metadata["proration"]["from_seats"] = quote.from_seats
     if extra_metadata:
         metadata.update(extra_metadata)
     return Invoice.objects.create(
@@ -304,15 +310,59 @@ def resolve_invoice_workspace(invoice: Invoice) -> Optional[Workspace]:
     return Workspace.objects.filter(slug=slug).first()
 
 
+def _proration(invoice: Invoice) -> dict:
+    """What the order was quoted as, empty for an order placed without a quote."""
+    metadata = invoice.metadata if isinstance(invoice.metadata, dict) else {}
+    return metadata.get("proration") or {}
+
+
 def _renewal_now_locked(invoice: Invoice) -> bool:
+    if _proration(invoice).get("kind") == PURCHASE_SEAT_ADDON:
+        return False
     workspace = resolve_invoice_workspace(invoice)
     if workspace is None or invoice.plan is None:
         return False
-    try:
-        quote_for_workspace(workspace=workspace, plan=invoice.plan, seats=invoice.seats, cycle=invoice.cycle)
-    except RenewalLockedError:
-        return True
-    return False
+    now = timezone.now()
+    found = current_period(workspace, now)
+    if found is None:
+        return False
+    current = found[0]
+    return current.plan_code == invoice.plan.code and (current.ends_at - now).days <= invoice.plan.renew_lock_days
+
+
+def _add_seats(invoice: Invoice, transaction: PaymentTransaction) -> bool:
+    """Raise the seats of the period the order was priced for, without moving its end date.
+
+    False when that period is no longer the running one (it ended, was renewed or
+    replaced), or its seats changed so the price no longer matches them.
+    """
+    now = timezone.now()
+    order = _proration(invoice)
+    workspace = resolve_invoice_workspace(invoice)
+    if workspace is None:
+        return False
+    subscription = (
+        Subscription.objects.select_for_update()
+        .filter(workspace=workspace, plan=invoice.plan, status=SubscriptionStatus.ACTIVE, ends_at__gt=now)
+        .order_by("-ends_at")
+        .first()
+    )
+    if (
+        subscription is None
+        or subscription.ends_at != datetime.fromisoformat(order["new_ends_at"])
+        or not order["from_seats"] <= subscription.seats < invoice.seats
+    ):
+        return False
+    # The period now spans only the time that is left, so a later upgrade credits
+    # both what was still unused and what these seats cost.
+    carried = carry_over(now, subscription)
+    carried["carried_seconds"] -= int(cycle_length(subscription.cycle).total_seconds())
+    transaction.meta = {**(transaction.meta or {}), **carried}
+    transaction.save(update_fields=["meta", "updated_at"])
+    subscription.seats = invoice.seats
+    subscription.source_transaction = transaction
+    subscription.save()
+    return True
 
 
 def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) -> None:
@@ -322,8 +372,8 @@ def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) ->
     # An order that kept the existing end date (a downgrade or sideways move) records
     # new_ends_at as None, and the subscription must not be extended by paying for it.
     keeps_end_date = False
-    proration = (invoice.metadata or {}).get("proration") if isinstance(invoice.metadata, dict) else None
-    if proration is not None and proration.get("new_ends_at") is None:
+    proration = _proration(invoice)
+    if proration and proration.get("new_ends_at") is None:
         keeps_end_date = True
     # A plan is a workspace entitlement, so the subscription is bound to the workspace the
     # order was raised for. An order without one keeps the older owner level behaviour.
@@ -382,6 +432,15 @@ def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) ->
                 feature_flag=grant.feature_flag,
                 defaults={"is_enabled": True},
             )
+
+
+def _block_activation(transaction: PaymentTransaction, reason: str, message: str) -> dict:
+    """The money is in but must not change the plan: record why, for support to reconcile."""
+    invoice = transaction.invoice
+    invoice.metadata = {**(invoice.metadata or {}), "activation_blocked": reason}
+    invoice.save(update_fields=["metadata", "updated_at"])
+    logger.warning("billing: invoice %s paid but not activated: %s", invoice.number, reason)
+    return _serialize(transaction, message=f"{message} Support will reconcile.")
 
 
 def _settle_hold(transaction: PaymentTransaction, description: str) -> None:
@@ -497,13 +556,13 @@ def process_callback(
                 if _renewal_now_locked(invoice):
                     # The window closed between the order and the payment. The money
                     # is real and stays recorded, but it must not silently renew the plan.
-                    invoice.metadata = {**(invoice.metadata or {}), "activation_blocked": "renewal_locked"}
-                    invoice.save(update_fields=["metadata", "updated_at"])
-                    logger.warning("billing: invoice %s paid inside the renewal lock, not activated", invoice.number)
-                    return _serialize(
-                        transaction, message="Paid, but the plan cannot be renewed yet. Support will reconcile."
+                    return _block_activation(transaction, "renewal_locked", "Paid, but the plan cannot be renewed yet.")
+                if _proration(invoice).get("kind") != PURCHASE_SEAT_ADDON:
+                    _activate_subscription(invoice, transaction)
+                elif not _add_seats(invoice, transaction):
+                    return _block_activation(
+                        transaction, "seat_addon_stale", "Paid, but the subscription changed since the order."
                     )
-                _activate_subscription(invoice, transaction)
             return _serialize(transaction, message=result.message or "Paid")
         if result.status == GatewayStatus.PROCESSING:
             return _leave_ambiguous(

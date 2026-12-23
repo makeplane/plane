@@ -31,7 +31,12 @@ import type { TBillingCycle, TBillingFreePlanResult, TPublicPlan } from "@plane/
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // helpers
-import { anyPlanOffersYearly, effectiveCycle } from "@/helpers/billing-pricing";
+import {
+  anyPlanOffersYearly,
+  effectiveCycle,
+  maxYearlyDiscountPercent,
+  yearlyDiscountPercent,
+} from "@/helpers/billing-pricing";
 // local imports
 import { formatNumber, formatToman, getErrorMessage } from "./constants";
 
@@ -176,6 +181,8 @@ export default function BillingPage() {
   }
 
   const currentPlanCode = entitlement?.plan?.code;
+  const bestYearlyDiscount = maxYearlyDiscountPercent(plans);
+  const selectedYearlyDiscount = selectedPlan ? yearlyDiscountPercent(selectedPlan, seatsCount) : 0;
 
   return (
     <div dir="rtl" className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-8 text-start sm:px-6 lg:px-8">
@@ -240,9 +247,11 @@ export default function BillingPage() {
               }`}
             >
               <span>پرداخت سالانه</span>
-              <span className="rounded-full bg-success-subtle px-2 py-0.5 text-caption-sm-medium text-success-primary">
-                ۲۰٪ تخفیف
-              </span>
+              {bestYearlyDiscount > 0 && (
+                <span className="rounded-full bg-success-subtle px-2 py-0.5 text-caption-sm-medium text-success-primary">
+                  تا {formatNumber(bestYearlyDiscount)}٪ تخفیف
+                </span>
+              )}
             </button>
           </div>
         )}
@@ -302,7 +311,11 @@ export default function BillingPage() {
 
                   <div className="mt-2 text-caption-md-regular text-tertiary">
                     {plan.per_seat_price_toman > 0 ? (
-                      <span>{formatToman(plan.per_seat_price_toman)} به ازای هر صندلی اضافه</span>
+                      <span>
+                        {planCycle === "yearly"
+                          ? `${formatToman(plan.per_seat_price_yearly_toman)} سالانه به ازای هر صندلی اضافه`
+                          : `${formatToman(plan.per_seat_price_toman)} ماهانه به ازای هر صندلی اضافه`}
+                      </span>
                     ) : (
                       <span>شامل {formatNumber(plan.included_seats)} صندلی</span>
                     )}
@@ -364,7 +377,11 @@ export default function BillingPage() {
             <div className="flex items-center gap-2">
               <span className="text-caption-md-regular text-tertiary">دوره پرداخت:</span>
               <span className="rounded-full border border-subtle bg-layer-1 px-3 py-1 text-caption-md-medium text-secondary">
-                {checkoutCycle === "yearly" ? "سالانه (۲۰٪ تخفیف)" : "ماهانه"}
+                {checkoutCycle !== "yearly"
+                  ? "ماهانه"
+                  : selectedYearlyDiscount > 0
+                    ? `سالانه (${formatNumber(selectedYearlyDiscount)}٪ تخفیف)`
+                    : "سالانه"}
               </span>
             </div>
           </div>
@@ -436,7 +453,7 @@ export default function BillingPage() {
 
             {/* Quote & checkout */}
             <div className="flex flex-col justify-between gap-4 rounded-lg border border-subtle bg-layer-1 p-5 lg:col-span-6">
-              <OrderQuote plan={selectedPlan} seats={seatsCount} cycle={checkoutCycle} />
+              <OrderQuote plan={selectedPlan} seats={seatsCount} cycle={checkoutCycle} workspaceSlug={workspaceSlug} />
 
               {submitError && (
                 <div className="rounded-md bg-danger-subtle p-3 text-caption-md-medium text-danger-primary">
@@ -505,9 +522,19 @@ export default function BillingPage() {
 }
 
 /** Real-time server quote breakdown */
-function OrderQuote({ plan, seats, cycle }: { plan: TPublicPlan; seats: number; cycle: TBillingCycle }) {
-  const { data, error, isLoading } = useSWR(BILLING_PLAN_QUOTE(plan.code, seats, cycle), () =>
-    BillingService.planQuote(plan.code, { cycle, seats })
+function OrderQuote({
+  plan,
+  seats,
+  cycle,
+  workspaceSlug,
+}: {
+  plan: TPublicPlan;
+  seats: number;
+  cycle: TBillingCycle;
+  workspaceSlug?: string;
+}) {
+  const { data, error, isLoading } = useSWR(BILLING_PLAN_QUOTE(plan.code, seats, cycle, workspaceSlug), () =>
+    BillingService.planQuote(plan.code, { cycle, seats, workspace_slug: workspaceSlug })
   );
 
   if (isLoading) {
@@ -527,27 +554,62 @@ function OrderQuote({ plan, seats, cycle }: { plan: TPublicPlan; seats: number; 
     );
   }
 
+  const isSeatAddon = data.purchase_kind === "seat_addon";
+  const endsAt = data.new_ends_at
+    ? new Date(data.new_ends_at).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" })
+    : null;
+
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-body-sm-medium text-primary">خلاصه فاکتور پرداخت</h3>
 
       <div className="flex flex-col gap-2 border-t border-subtle pt-3 text-caption-md-regular">
-        <div className="flex items-center justify-between">
-          <span className="text-tertiary">قیمت پایه پلن ({cycle === "yearly" ? "سالانه" : "ماهانه"}):</span>
-          <span className="text-secondary">{formatToman(data.base_price_toman)}</span>
-        </div>
-
-        {data.extra_seats > 0 && (
+        {isSeatAddon ? (
           <div className="flex items-center justify-between">
-            <span className="text-tertiary">هزینه صندلی‌های اضافه ({formatNumber(data.extra_seats)} صندلی):</span>
-            <span className="text-secondary">{formatToman(data.extra_seats_total_toman)}</span>
+            <span className="text-tertiary">
+              افزودن {formatNumber(data.added_seats)} صندلی برای روزهای باقیمانده اشتراک:
+            </span>
+            <span className="text-secondary">{formatToman(data.seat_topup_toman)}</span>
           </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between">
+              <span className="text-tertiary">قیمت پایه پلن ({cycle === "yearly" ? "سالانه" : "ماهانه"}):</span>
+              <span className="text-secondary">{formatToman(data.base_price_toman)}</span>
+            </div>
+
+            {data.extra_seats > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-tertiary">هزینه صندلی‌های اضافه ({formatNumber(data.extra_seats)} صندلی):</span>
+                <span className="text-secondary">{formatToman(data.extra_seats_total_toman)}</span>
+              </div>
+            )}
+
+            {data.seat_topup_toman > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-tertiary">صندلی‌های تازه برای روزهای باقیمانده دوره فعلی:</span>
+                <span className="text-secondary">{formatToman(data.seat_topup_toman)}</span>
+              </div>
+            )}
+
+            {data.credit_applied_toman > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-tertiary">کسر اعتبار روزهای باقیمانده:</span>
+                <span className="text-success-primary">{formatToman(data.credit_applied_toman)}</span>
+              </div>
+            )}
+          </>
         )}
 
         <div className="mt-2 flex items-center justify-between border-t border-subtle pt-3">
           <span className="text-body-xs-medium text-secondary">مبلغ کل قابل پرداخت:</span>
           <span className="text-body-md-medium text-accent-primary">{formatToman(data.total_toman)}</span>
         </div>
+
+        {isSeatAddon && endsAt && <p className="text-tertiary">تاریخ پایان اشتراک ({endsAt}) تغییر نمی‌کند.</p>}
+        {data.purchase_kind === "renewal" && endsAt && (
+          <p className="text-tertiary">دوره تازه به پایان دوره فعلی اضافه می‌شود و اشتراک تا {endsAt} ادامه دارد.</p>
+        )}
       </div>
     </div>
   );
@@ -632,7 +694,7 @@ function BillingFAQSection() {
     },
     {
       q: "آیا امکان تغییر پلن یا خرید صندلی بیشتر در میانه دوره وجود دارد؟",
-      a: "بله، سیستم به صورت هوشمند مابه‌التفاوت روزهای باقیمانده از اشتراک فعلی شما را کسر می‌کند تا فقط مبلغ اضافی را برای روزهای باقیمانده پرداخت نمایید.",
+      a: "بله. افزودن صندلی در همان پلن و همان دوره پرداخت، فقط به اندازه قیمت صندلی‌های تازه برای روزهای باقیمانده هزینه دارد و تاریخ پایان تغییر نمی‌کند. ارتقا به پلن بالاتر ارزش روزهای باقیمانده را از مبلغ کم می‌کند، و خرید دوباره همان پلن دوره تازه را به پایان دوره فعلی اضافه می‌کند.",
     },
     {
       q: "پرداخت از طریق چه درگاه‌هایی انجام می‌شود؟",

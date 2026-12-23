@@ -103,7 +103,6 @@ class PlanQuoteEndpoint(BaseAPIView):
 
         base = plan.price_for(cycle)
         extra_seats = max(0, seats - plan.included_seats)
-        subtotal = plan.calculate_subtotal(seats, cycle)
         return Response(
             {
                 "plan_code": plan.code,
@@ -115,9 +114,13 @@ class PlanQuoteEndpoint(BaseAPIView):
                 "min_seats": plan.min_seats,
                 "max_seats": plan.max_seats,
                 "base_price_toman": int(base),
-                "per_seat_price_toman": int(plan.per_seat_price_toman),
-                "extra_seats_total_toman": int(plan.per_seat_price_toman) * extra_seats,
-                "subtotal_toman": int(subtotal),
+                "per_seat_price_toman": plan.seat_price(cycle),
+                "extra_seats_total_toman": plan.seat_price(cycle) * extra_seats,
+                # what is being bought: a period, or only seats for the time left
+                "purchase_kind": quote.kind,
+                "added_seats": quote.added_seats,
+                "seat_topup_toman": quote.seat_topup_toman,
+                "subtotal_toman": quote.full_price_toman,
                 "total_toman": quote.payable_toman,
                 "credit_applied_toman": quote.credit_applied_toman,
                 "new_ends_at": quote.new_ends_at.isoformat() if quote.new_ends_at else None,

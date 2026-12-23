@@ -25,6 +25,12 @@ from plane.billing.models import PRORATION_NO_EXTENSION, BillingCycle, Subscript
 # Amounts shown to the customer are whole thousands of toman, so an invoice reads cleanly.
 ROUNDING_STEP_TOMAN = 1000
 
+# What a purchase does to the paid period.
+PURCHASE_NEW = "new"
+PURCHASE_RENEWAL = "renewal"
+PURCHASE_SEAT_ADDON = "seat_addon"
+PURCHASE_PLAN_CHANGE = "plan_change"
+
 
 class RenewalLockedError(Exception):
     """A renewal of the same plan was asked for inside its lock window."""
@@ -44,6 +50,9 @@ class CurrentPeriod:
     charge_toman: int
     plan_code: str
     tier_rank: int
+    seats: int = 1
+    # The billing cycle that was bought; ``cycle_length`` can be longer after a renewal.
+    cycle: str = BillingCycle.MONTHLY
 
 
 @dataclass(frozen=True)
@@ -53,6 +62,11 @@ class UpgradeQuote:
     payable_toman: int
     # None means the current end date is kept (no extension).
     new_ends_at: Optional[datetime]
+    kind: str = PURCHASE_NEW
+    # Set when the price holds seats added to the running period.
+    added_seats: int = 0
+    seat_topup_toman: int = 0
+    from_seats: int = 0
 
 
 def _round_to_step(value: Decimal) -> int:
@@ -78,11 +92,16 @@ def quote_upgrade(
     target_cycle_length: timedelta,
     target_renew_lock_days: int,
     proration_mode: str,
+    target_added_seats: int = 0,
+    added_seat_price_toman: int = 0,
 ) -> UpgradeQuote:
     """Quote what a purchase costs and when the paid period ends.
 
     A purchase is an upgrade only when the target's ``tier_rank`` is strictly
     above the current plan's. Equal ranks are sideways moves and get no credit.
+
+    ``added_seat_price_toman`` is what the added seats of the running plan cost
+    for one whole current cycle; they are charged for the time that is left.
     """
     full = int(target_full_price_toman)
     if current is None or current.ends_at <= now:
@@ -95,15 +114,33 @@ def quote_upgrade(
         )
 
     if target_plan_code == current.plan_code:
+        topup = _time_left_price(now, current, added_seat_price_toman)
+        if topup and target_cycle_length == cycle_length(current.cycle):
+            # More seats on the running period: only they are paid for and no date moves,
+            # so the renewal lock has nothing to guard.
+            return UpgradeQuote(
+                full_price_toman=topup,
+                credit_applied_toman=0,
+                payable_toman=topup,
+                new_ends_at=current.ends_at,
+                kind=PURCHASE_SEAT_ADDON,
+                added_seats=target_added_seats,
+                seat_topup_toman=topup,
+                from_seats=current.seats,
+            )
         days_left = (current.ends_at - now).days
         if days_left <= target_renew_lock_days:
             raise RenewalLockedError(target_renew_lock_days, days_left)
         # A renewal buys one more period after the paid one, whatever the proration mode.
+        # Moving to another cycle with more seats also pays for them until the new period starts.
         return UpgradeQuote(
-            full_price_toman=full,
+            full_price_toman=full + topup,
             credit_applied_toman=0,
-            payable_toman=full,
+            payable_toman=full + topup,
             new_ends_at=current.ends_at + target_cycle_length,
+            kind=PURCHASE_RENEWAL,
+            added_seats=target_added_seats if topup else 0,
+            seat_topup_toman=topup,
         )
 
     # Only a real upgrade is credited, and only when the plan allows proration.
@@ -115,6 +152,7 @@ def quote_upgrade(
             credit_applied_toman=0,
             payable_toman=full,
             new_ends_at=None,
+            kind=PURCHASE_PLAN_CHANGE,
         )
 
     payable = max(0, _round_to_step(Decimal(full) - unused_value(now, current)))
@@ -123,7 +161,18 @@ def quote_upgrade(
         credit_applied_toman=full - payable,
         payable_toman=payable,
         new_ends_at=now + target_cycle_length,
+        kind=PURCHASE_PLAN_CHANGE,
     )
+
+
+def _time_left_price(now: datetime, current: CurrentPeriod, price_per_cycle: int) -> int:
+    """A per-cycle price applied to all the paid time that is left, however many cycles it spans."""
+    if price_per_cycle <= 0:
+        return 0
+    remaining = Decimal(str((current.ends_at - now).total_seconds()))
+    share = remaining / Decimal(str(cycle_length(current.cycle).total_seconds()))
+    # A few minutes left would round to nothing, and a gateway cannot charge zero.
+    return max(ROUNDING_STEP_TOMAN, _round_to_step(Decimal(price_per_cycle) * share))
 
 
 def cycle_length(cycle: str) -> timedelta:
@@ -158,11 +207,13 @@ def period_of(subscription: Subscription) -> CurrentPeriod:
         charge_toman=charge + int(meta.get("carried_value_toman", 0)),
         plan_code=subscription.plan.code,
         tier_rank=subscription.plan.tier_rank,
+        seats=subscription.seats,
+        cycle=subscription.cycle,
     )
 
 
 def carry_over(now: datetime, subscription: Subscription) -> dict:
-    """The unused part of a running subscription, to be stored on the renewing transaction."""
+    """The unused part of a running subscription, to be stored on the transaction that adds to it."""
     current = period_of(subscription)
     return {
         "carried_seconds": int((current.ends_at - now).total_seconds()),
@@ -175,6 +226,10 @@ def quote_for_workspace(*, workspace, plan, seats: int, cycle: str, now: Optiona
     now = now or timezone.now()
     found = current_period(workspace, now) if workspace is not None else None
     current, proration_mode = found if found is not None else (None, PRORATION_NO_EXTENSION)
+    added_seats, added_price = 0, 0
+    if current is not None and current.plan_code == plan.code:
+        added_seats = max(0, seats - current.seats)
+        added_price = plan.extra_seats_cost(seats, current.cycle) - plan.extra_seats_cost(current.seats, current.cycle)
     return quote_upgrade(
         now=now,
         current=current,
@@ -184,4 +239,6 @@ def quote_for_workspace(*, workspace, plan, seats: int, cycle: str, now: Optiona
         target_cycle_length=cycle_length(cycle),
         target_renew_lock_days=plan.renew_lock_days,
         proration_mode=proration_mode,
+        target_added_seats=added_seats,
+        added_seat_price_toman=added_price,
     )

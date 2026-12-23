@@ -162,6 +162,8 @@ export type TPublicPlan = {
   monthly_price_toman: number;
   name: string;
   per_seat_price_toman: number;
+  /** One extra seat for a year, worked out by the server from the monthly seat price. */
+  per_seat_price_yearly_toman: number;
   yearly_price_toman: number;
 };
 
@@ -173,7 +175,12 @@ export type TPublicPlanListResponse = {
 export type TPlanQuoteParams = {
   cycle: TBillingCycle;
   seats: number;
+  /** Prices the order against what the workspace has already paid for. */
+  workspace_slug?: string;
 };
+
+/** What a purchase does to the paid period. */
+export type TBillingPurchaseKind = "new" | "renewal" | "seat_addon" | "plan_change";
 
 /**
  * Server side pricing of a plan. The checkout displays these numbers verbatim: the same
@@ -181,7 +188,10 @@ export type TPlanQuoteParams = {
  * charged total cannot drift apart.
  */
 export type TPlanQuote = {
+  /** Seats this price adds to the running period. */
+  added_seats: number;
   base_price_toman: number;
+  credit_applied_toman: number;
   currency: string;
   cycle: TBillingCycle;
   extra_seats: number;
@@ -189,9 +199,14 @@ export type TPlanQuote = {
   included_seats: number;
   max_seats: number;
   min_seats: number;
+  /** Null when the current end date is kept. */
+  new_ends_at: string | null;
   per_seat_price_toman: number;
   plan_code: string;
   plan_name: string;
+  purchase_kind: TBillingPurchaseKind;
+  /** What the added seats cost for the time left in the running period. */
+  seat_topup_toman: number;
   seats: number;
   subtotal_toman: number;
   total_toman: number;

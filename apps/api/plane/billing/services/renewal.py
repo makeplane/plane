@@ -133,6 +133,8 @@ def get_or_create_renewal_invoice(subscription: Subscription) -> Optional[Invoic
         Invoice.objects.filter(
             metadata__renewal_subscription_id=str(subscription.pk),
             metadata__period_ends_at=period_str,
+            # seats added during the period call for a new proforma
+            seats=subscription.seats,
         )
         .order_by("-created_at")
         .first()

@@ -88,9 +88,9 @@ def paid(amount_toman, ref_id="R1"):
 def test_calculate_subtotal_uses_the_cycle_price_and_per_seat(plan):
     plan.per_seat_price_toman = 200_000
 
-    # two seats are included in the yearly price, three cost the per seat rate
+    # two seats are included in the yearly price, a third costs twelve months of it less 20%
     assert plan.calculate_subtotal(2, BillingCycle.YEARLY) == 10_000_000
-    assert plan.calculate_subtotal(3, BillingCycle.YEARLY) == 10_200_000
+    assert plan.calculate_subtotal(3, BillingCycle.YEARLY) == 11_920_000
     assert plan.calculate_subtotal(3, BillingCycle.MONTHLY) == 1_200_000
 
 
@@ -100,7 +100,7 @@ def test_issue_invoice_uses_the_plan_subtotal(user, plan):
     assert invoice.status == InvoiceStatus.ISSUED
     assert invoice.subtotal_toman == invoice.total_toman
     assert invoice.discount_toman == 0
-    assert invoice.total_toman == 10_200_000
+    assert invoice.total_toman == 11_920_000
     assert invoice.number
     assert invoice.paid_at is None
 

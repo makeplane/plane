@@ -17,3 +17,33 @@ export const effectiveCycle = (plan: TPricedPlan | null, cycle: TBillingCycle): 
   plan && !offersCycle(plan, cycle) ? "monthly" : cycle;
 
 export const anyPlanOffersYearly = (plans: TPricedPlan[]): boolean => plans.some((plan) => offersCycle(plan, "yearly"));
+
+type TSeatedPlan = Pick<
+  TPublicPlan,
+  | "monthly_price_toman"
+  | "yearly_price_toman"
+  | "per_seat_price_toman"
+  | "per_seat_price_yearly_toman"
+  | "included_seats"
+  | "max_seats"
+>;
+
+/** Whole percent saved by paying a year at once rather than twelve months, for this many seats. */
+export const yearlyDiscountPercent = (plan: TSeatedPlan, seats: number): number => {
+  if (!offersCycle(plan, "yearly")) return 0;
+  const extraSeats = Math.max(0, seats - plan.included_seats);
+  const twelveMonths = 12 * (plan.monthly_price_toman + plan.per_seat_price_toman * extraSeats);
+  if (twelveMonths <= 0) return 0;
+  const year = plan.yearly_price_toman + plan.per_seat_price_yearly_toman * extraSeats;
+  return Math.max(0, Math.round((1 - year / twelveMonths) * 100));
+};
+
+/** The discount moves one way as seats grow, so the best one is at an end of the seat range. */
+export const maxYearlyDiscountPercent = (plans: TSeatedPlan[]): number =>
+  Math.max(
+    0,
+    ...plans.flatMap((plan) => [
+      yearlyDiscountPercent(plan, plan.included_seats),
+      yearlyDiscountPercent(plan, plan.max_seats),
+    ])
+  );

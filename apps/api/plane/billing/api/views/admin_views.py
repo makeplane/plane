@@ -791,7 +791,7 @@ class AdminBillingAnalyticsEndpoint(BillingAdminAPIView):
                 continue
             extra_seats = max(0, (sub.seats or 1) - plan.included_seats)
             if sub.cycle == "yearly":
-                yearly_amount = plan.yearly_price_toman + (extra_seats * plan.per_seat_price_toman * 12)
+                yearly_amount = plan.yearly_price_toman + (extra_seats * plan.seat_price(sub.cycle))
                 mrr_toman += yearly_amount // 12
             else:
                 monthly_amount = plan.monthly_price_toman + (extra_seats * plan.per_seat_price_toman)
