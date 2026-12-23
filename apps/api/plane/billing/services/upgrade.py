@@ -12,7 +12,7 @@ gateway callback all price a purchase the same way.
 """
 
 # Python imports
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Optional
@@ -29,7 +29,9 @@ from plane.billing.models import (
     Subscription,
     SubscriptionStatus,
     started_q,
+    term_discount_toman,
 )
+from plane.billing.services import terms as term_service
 
 # Amounts shown to the customer are whole thousands of toman, so an invoice reads cleanly.
 ROUNDING_STEP_TOMAN = 1000
@@ -64,6 +66,9 @@ class CurrentPeriod:
     seats: int = 1
     # The billing cycle that was bought; ``cycle_length`` can be longer after a renewal.
     cycle: str = BillingCycle.MONTHLY
+    # How many months that cycle spans, and the discount it was bought with.
+    months: int = 1
+    discount_percent: int = 0
 
 
 @dataclass(frozen=True)
@@ -84,6 +89,9 @@ class UpgradeQuote:
     added_seats: int = 0
     seat_topup_toman: int = 0
     from_seats: int = 0
+    # The term the order is billed for and the discount in its price.
+    months: int = 1
+    discount_percent: int = 0
 
 
 def _round_to_step(value: Decimal) -> int:
@@ -150,7 +158,7 @@ def quote_upgrade(
 
     if target_plan_code == current.plan_code:
         topup = _time_left_price(now, current, added_seat_price_toman)
-        if topup and target_cycle_length == cycle_length(current.cycle):
+        if topup and target_cycle_length == cycle_length(current.cycle, current.months):
             # More seats on the running period: only they are paid for and no date moves,
             # so the renewal lock has nothing to guard.
             return UpgradeQuote(
@@ -214,13 +222,16 @@ def _time_left_price(now: datetime, current: CurrentPeriod, price_per_cycle: int
     if price_per_cycle <= 0:
         return 0
     remaining = Decimal(str((current.ends_at - now).total_seconds()))
-    share = remaining / Decimal(str(cycle_length(current.cycle).total_seconds()))
+    share = remaining / Decimal(str(cycle_length(current.cycle, current.months).total_seconds()))
     # A few minutes left would round to nothing, and a gateway cannot charge zero.
     return max(ROUNDING_STEP_TOMAN, _round_to_step(Decimal(price_per_cycle) * share))
 
 
-def cycle_length(cycle: str) -> timedelta:
-    return timedelta(days=365 if cycle == BillingCycle.YEARLY else 31)
+def cycle_length(cycle: str, months: int = 1) -> timedelta:
+    """How long one period lasts. A month is 31 days and twelve of them are a year."""
+    if cycle == BillingCycle.YEARLY or months == 12:
+        return timedelta(days=365)
+    return timedelta(days=31 * months)
 
 
 def current_period(workspace, now: datetime) -> Optional[tuple]:
@@ -249,12 +260,15 @@ def period_of(subscription: Subscription) -> CurrentPeriod:
     charge = int(transaction.amount_toman) if transaction is not None else 0
     return CurrentPeriod(
         ends_at=subscription.ends_at,
-        cycle_length=cycle_length(subscription.cycle) + timedelta(seconds=int(meta.get("carried_seconds", 0))),
+        cycle_length=cycle_length(subscription.cycle, subscription.months)
+        + timedelta(seconds=int(meta.get("carried_seconds", 0))),
         charge_toman=charge + int(meta.get("carried_value_toman", 0)),
         plan_code=subscription.plan.code,
         tier_rank=subscription.plan.tier_rank,
         seats=subscription.seats,
         cycle=subscription.cycle,
+        months=subscription.months,
+        discount_percent=subscription.term_discount_percent,
     )
 
 
@@ -267,9 +281,16 @@ def carry_over(now: datetime, subscription: Subscription) -> dict:
     }
 
 
-def quote_for_workspace(*, workspace, plan, seats: int, cycle: str, now: Optional[datetime] = None) -> UpgradeQuote:
+def quote_for_workspace(
+    *, workspace, plan, seats: int, cycle: str, months: int = 1, now: Optional[datetime] = None
+) -> UpgradeQuote:
     """Quote buying ``plan`` for ``workspace``; raises ``RenewalLockedError`` inside the lock window."""
     now = now or timezone.now()
+    # a yearly period is a whole year at its own price, with no term discount on top
+    if cycle == BillingCycle.YEARLY:
+        months = 1
+    discounts = term_service.term_discounts()
+    percent = 0 if cycle == BillingCycle.YEARLY else discounts.get(months, 0)
     found = current_period(workspace, now) if workspace is not None else None
     current, proration_mode = found if found is not None else (None, PRORATION_NO_EXTENSION)
     added_seats, added_price = 0, 0
@@ -278,7 +299,11 @@ def quote_for_workspace(*, workspace, plan, seats: int, cycle: str, now: Optiona
         paid_until = Subscription.objects.filter(
             workspace=workspace, status=SubscriptionStatus.ACTIVE, ends_at__gt=now
         ).aggregate(latest=Max("ends_at"))["latest"]
-        if plan.offers_cycle(current.cycle):
+        if current.cycle != BillingCycle.YEARLY:
+            current_cycle_price = int(
+                plan.calculate_subtotal(seats, current.cycle, current.months, discounts.get(current.months, 0))
+            )
+        elif plan.offers_cycle(current.cycle):
             current_cycle_price = int(plan.calculate_subtotal(seats, current.cycle))
         else:
             # the running cycle is yearly and the target is only sold by the month
@@ -286,13 +311,17 @@ def quote_for_workspace(*, workspace, plan, seats: int, cycle: str, now: Optiona
     if current is not None and current.plan_code == plan.code:
         added_seats = max(0, seats - current.seats)
         added_price = plan.extra_seats_cost(seats, current.cycle) - plan.extra_seats_cost(current.seats, current.cycle)
-    return quote_upgrade(
+        if current.cycle != BillingCycle.YEARLY:
+            added_price *= current.months
+        # seats added to a period are sold at the discount that period was bought with
+        added_price -= term_discount_toman(added_price, current.discount_percent)
+    quote = quote_upgrade(
         now=now,
         current=current,
         target_plan_code=plan.code,
         target_tier_rank=plan.tier_rank,
-        target_full_price_toman=int(plan.calculate_subtotal(seats, cycle)),
-        target_cycle_length=cycle_length(cycle),
+        target_full_price_toman=int(plan.calculate_subtotal(seats, cycle, months, percent)),
+        target_cycle_length=cycle_length(cycle, months),
         target_renew_lock_days=plan.renew_lock_days,
         proration_mode=proration_mode,
         target_added_seats=added_seats,
@@ -301,3 +330,8 @@ def quote_for_workspace(*, workspace, plan, seats: int, cycle: str, now: Optiona
         paid_until=paid_until,
         target_current_cycle_price_toman=current_cycle_price,
     )
+    if quote.kind == PURCHASE_SEAT_ADDON:
+        return replace(quote, cycle=current.cycle, months=current.months, discount_percent=current.discount_percent)
+    if quote.keeps_end_date:
+        return replace(quote, months=current.months, discount_percent=discounts.get(current.months, 0))
+    return replace(quote, months=months, discount_percent=percent)

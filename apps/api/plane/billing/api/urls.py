@@ -6,6 +6,7 @@ from django.urls import path
 
 from plane.billing.api.views.access_policy import InstanceAccessPolicyEndpoint
 from plane.billing.api.views.admin_views import (
+    BillingTermsEndpoint,
     AdminAccessLogEndpoint,
     AdminBillingAnalyticsEndpoint,
     AdminSmsReportEndpoint,
@@ -35,6 +36,7 @@ from plane.billing.api.views.callback_views import (
     PaymentCallbackEndpoint,
     ZibalStartEndpoint,
 )
+from plane.billing.api.views.public_views import PublicPricingEndpoint, PublicPricingQuoteEndpoint
 from plane.billing.api.views.user_views import (
     PaymentOrderCreateEndpoint,
     PaymentOrderStatusEndpoint,
@@ -65,6 +67,7 @@ urlpatterns = [
     path("admin/gateways/", GatewayListCreateEndpoint.as_view(), name="billing-gateways"),
     path("admin/gateways/<uuid:pk>/", GatewayDetailEndpoint.as_view(), name="billing-gateway-detail"),
     path("admin/routing/", GatewayRoutingConfigEndpoint.as_view(), name="billing-routing"),
+    path("admin/terms/", BillingTermsEndpoint.as_view(), name="billing-admin-terms"),
     path("admin/plans/", PlanListCreateEndpoint.as_view(), name="billing-plans"),
     path("admin/plans/<uuid:pk>/", PlanDetailEndpoint.as_view(), name="billing-plan-detail"),
     path(
@@ -131,6 +134,12 @@ urlpatterns = [
         name="billing-transaction-reject-hold",
     ),
     # user facing
+    path("public/pricing/", PublicPricingEndpoint.as_view(), name="billing-public-pricing"),
+    path(
+        "public/pricing/<str:code>/quote/",
+        PublicPricingQuoteEndpoint.as_view(),
+        name="billing-public-pricing-quote",
+    ),
     path("plans/", PlanListEndpoint.as_view(), name="billing-public-plans"),
     path("plans/<str:code>/quote/", PlanQuoteEndpoint.as_view(), name="billing-plan-quote"),
     path("orders/", PaymentOrderCreateEndpoint.as_view(), name="billing-create-order"),

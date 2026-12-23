@@ -82,17 +82,16 @@ def test_a_yearly_seat_costs_twelve_months_less_twenty_percent():
     assert plan.calculate_subtotal(10, BillingCycle.MONTHLY) == 10_000_000
 
 
-def test_the_yearly_quote_and_plan_list_show_the_yearly_seat_price(client, member):  # noqa: F811
+def test_a_yearly_period_is_no_longer_quoted_but_still_listed_at_its_seat_price(client, member):  # noqa: F811
     _, user = member
     plan = seat_plan()
     client.force_login(user)
 
-    body = client.get(f"/api/billing/plans/{plan.code}/quote/?cycle=yearly&seats=3").json()
+    response = client.get(f"/api/billing/plans/{plan.code}/quote/?cycle=yearly&seats=3")
     listed = client.get("/api/billing/plans/").json()["results"][0]
 
-    assert body["per_seat_price_toman"] == 9_600_000
-    assert body["extra_seats_total_toman"] == 19_200_000
-    assert body["total_toman"] == 29_200_000
+    # a year is bought as the 12 month term now; the yearly price serves older subscriptions
+    assert response.status_code == 400
     assert listed["per_seat_price_yearly_toman"] == 9_600_000
 
 

@@ -27,17 +27,13 @@ import {
   BILLING_WORKSPACE_ENTITLEMENT,
   BillingService,
 } from "@plane/services";
-import type { TBillingCycle, TBillingFreePlanResult, TPublicPlan } from "@plane/types";
+import type { TBillingFreePlanResult, TPublicPlan } from "@plane/types";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
+import { TermSelector } from "@/components/pricing/term-selector";
 // helpers
-import {
-  anyPlanOffersYearly,
-  defaultSeats,
-  effectiveCycle,
-  maxYearlyDiscountPercent,
-  yearlyDiscountPercent,
-} from "@/helpers/billing-pricing";
+import { defaultSeats, effectiveTerm, termLabel } from "@/helpers/billing-pricing";
+import { clearCart, fitCart, readCart } from "@/helpers/pricing-cart";
 // local imports
 import { formatNumber, formatToman, getErrorMessage } from "./constants";
 
@@ -46,7 +42,8 @@ export default function BillingPage() {
   const workspaceSlug = searchParams.get("workspace") ?? undefined;
 
   const [selectedPlanCode, setSelectedPlanCode] = useState<string | null>(null);
-  const [cycle, setCycle] = useState<TBillingCycle>("monthly");
+  // null until a term is picked here or carried over from the cart
+  const [pickedMonths, setPickedMonths] = useState<number | null>(null);
   const [seatsCount, setSeatsCount] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -72,6 +69,14 @@ export default function BillingPage() {
   // Set default selected plan once plans load if none is selected
   useEffect(() => {
     if (!selectedPlanCode && plans.length > 0) {
+      // what was put in the cart before signing in comes first
+      const cart = fitCart(readCart(), plans);
+      if (cart) {
+        setSelectedPlanCode(cart.planCode);
+        setSeatsCount(cart.seats);
+        setPickedMonths(cart.months);
+        return;
+      }
       // Prefer the first non-free plan or first available
       const candidate = plans.find((p) => p.access_level !== "free" && p.access_level !== "0") ?? plans[0];
       setSelectedPlanCode(candidate.code);
@@ -96,8 +101,11 @@ export default function BillingPage() {
     }
   };
 
-  // A plan without a yearly price stays monthly whatever the switch says.
-  const checkoutCycle = effectiveCycle(selectedPlan, cycle);
+  // with nothing picked, the term the workspace already holds on this plan is offered again
+  const heldMonths =
+    selectedPlan && entitlement?.plan?.code === selectedPlan.code ? entitlement?.subscription_months : null;
+  const checkoutMonths = effectiveTerm(selectedPlan, pickedMonths ?? heldMonths ?? 1);
+  const checkoutDiscount = selectedPlan?.terms.find((term) => term.months === checkoutMonths)?.discount_percent ?? 0;
 
   const minSeats = selectedPlan?.min_seats ?? 1;
   const maxSeats = selectedPlan?.max_seats ?? 9999;
@@ -121,12 +129,13 @@ export default function BillingPage() {
     setSubmitError(null);
     try {
       const order = await BillingService.createPaymentOrder({
-        cycle: checkoutCycle,
+        months: checkoutMonths,
         plan_code: selectedPlan.code,
         seats: seatsCount,
         workspace_slug: workspaceSlug,
       });
       if (!order?.redirect_url) throw new Error("آدرس درگاه پرداخت دریافت نشد.");
+      clearCart();
       window.location.href = order.redirect_url;
     } catch (checkoutError) {
       setIsSubmitting(false);
@@ -134,14 +143,8 @@ export default function BillingPage() {
     }
   };
 
-  // A plan with no price for the chosen cycle is free: nothing to pay, only a change to record.
-  const selectedPrice = selectedPlan
-    ? checkoutCycle === "yearly"
-      ? selectedPlan.yearly_price_toman
-      : selectedPlan.monthly_price_toman
-    : null;
   // a plan with no base price can still charge for its seats
-  const isFreeSelection = selectedPrice === 0 && selectedPlan?.per_seat_price_toman === 0;
+  const isFreeSelection = selectedPlan?.monthly_price_toman === 0 && selectedPlan.per_seat_price_toman === 0;
   const isSelectedCurrent = Boolean(selectedPlan && entitlement?.plan?.code === selectedPlan.code);
 
   const handleApplyFree = async () => {
@@ -152,6 +155,7 @@ export default function BillingPage() {
     try {
       const result = await BillingService.applyFreePlan(workspaceSlug);
       setFreeResult(result);
+      clearCart();
       await mutateEntitlement();
     } catch (applyError) {
       setSubmitError(getErrorMessage(applyError, "ثبت پلن رایگان ناموفق بود. لطفاً دوباره تلاش کنید."));
@@ -182,8 +186,6 @@ export default function BillingPage() {
   }
 
   const currentPlanCode = entitlement?.plan?.code;
-  const bestYearlyDiscount = maxYearlyDiscountPercent(plans);
-  const selectedYearlyDiscount = selectedPlan ? yearlyDiscountPercent(selectedPlan, seatsCount) : 0;
 
   return (
     <div dir="rtl" className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-8 text-start sm:px-6 lg:px-8">
@@ -227,35 +229,6 @@ export default function BillingPage() {
         <p className="mt-3 max-w-2xl text-body-sm-regular text-tertiary">
           امکانات حرفه‌ای مدیریت پروژه، وابستگی تسک‌ها، هوش مصنوعی، و ظرفیت صندلی مورد نیاز تیم خود را به سادگی فعال کنید.
         </p>
-
-        {/* Billing cycle switcher */}
-        {anyPlanOffersYearly(plans) && (
-          <div className="mt-8 inline-flex items-center gap-1 rounded-full border border-subtle bg-layer-2 p-1">
-            <button
-              type="button"
-              onClick={() => setCycle("monthly")}
-              className={`rounded-full px-5 py-1.5 text-body-xs-medium transition-colors ${
-                cycle === "monthly" ? "bg-layer-1 text-primary shadow-raised-100" : "text-tertiary hover:text-secondary"
-              }`}
-            >
-              پرداخت ماهانه
-            </button>
-            <button
-              type="button"
-              onClick={() => setCycle("yearly")}
-              className={`flex items-center gap-1.5 rounded-full px-5 py-1.5 text-body-xs-medium transition-colors ${
-                cycle === "yearly" ? "bg-layer-1 text-primary shadow-raised-100" : "text-tertiary hover:text-secondary"
-              }`}
-            >
-              <span>پرداخت سالانه</span>
-              {bestYearlyDiscount > 0 && (
-                <span className="rounded-full bg-success-subtle px-2 py-0.5 text-caption-sm-medium text-success-primary">
-                  تا {formatNumber(bestYearlyDiscount)}٪ تخفیف
-                </span>
-              )}
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Plans grid */}
@@ -265,8 +238,7 @@ export default function BillingPage() {
           const isCurrent = currentPlanCode === plan.code;
           const isPopular = plan.access_level === "pro" || plan.access_level === "business";
 
-          const planCycle = effectiveCycle(plan, cycle);
-          const price = planCycle === "yearly" ? plan.yearly_price_toman : plan.monthly_price_toman;
+          const price = plan.monthly_price_toman;
           const isFreePlan = price === 0 && plan.per_seat_price_toman === 0;
 
           return (
@@ -301,24 +273,12 @@ export default function BillingPage() {
                 <div className="mt-5 border-t border-subtle pt-4">
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-h3-medium text-primary">{isFreePlan ? "رایگان" : formatNumber(price)}</span>
-                    {!isFreePlan && (
-                      <span className="text-caption-md-regular text-tertiary">
-                        تومان / {planCycle === "yearly" ? "سالانه" : "ماهانه"}
-                      </span>
-                    )}
+                    {!isFreePlan && <span className="text-caption-md-regular text-tertiary">تومان / ماهانه</span>}
                   </div>
-                  {planCycle !== cycle && (
-                    <p className="mt-1 text-caption-md-regular text-tertiary">این پلن فقط ماهانه فروخته می‌شود.</p>
-                  )}
-
                   <div className="mt-2 text-caption-md-regular text-tertiary">
                     {plan.per_seat_price_toman > 0 && (
                       <span>
-                        {`${plan.included_seats > 0 ? "" : "+ "}${
-                          planCycle === "yearly"
-                            ? `${formatToman(plan.per_seat_price_yearly_toman)} سالانه`
-                            : `${formatToman(plan.per_seat_price_toman)} ماهانه`
-                        } به ازای هر صندلی${plan.included_seats > 0 ? " اضافه" : ""}`}
+                        {`${plan.included_seats > 0 ? "" : "+ "}${formatToman(plan.per_seat_price_toman)} ماهانه به ازای هر صندلی${plan.included_seats > 0 ? " اضافه" : ""}`}
                       </span>
                     )}
                   </div>
@@ -385,11 +345,9 @@ export default function BillingPage() {
             <div className="flex items-center gap-2">
               <span className="text-caption-md-regular text-tertiary">دوره پرداخت:</span>
               <span className="rounded-full border border-subtle bg-layer-1 px-3 py-1 text-caption-md-medium text-secondary">
-                {checkoutCycle !== "yearly"
-                  ? "ماهانه"
-                  : selectedYearlyDiscount > 0
-                    ? `سالانه (${formatNumber(selectedYearlyDiscount)}٪ تخفیف)`
-                    : "سالانه"}
+                {checkoutDiscount > 0
+                  ? `${termLabel(checkoutMonths)} (${formatNumber(checkoutDiscount)}٪ تخفیف)`
+                  : termLabel(checkoutMonths)}
               </span>
             </div>
           </div>
@@ -449,6 +407,8 @@ export default function BillingPage() {
                 )}
               </div>
 
+              <TermSelector terms={selectedPlan.terms} value={checkoutMonths} onChange={setPickedMonths} />
+
               <div className="grid grid-cols-1 gap-3 text-caption-md-regular text-tertiary sm:grid-cols-2">
                 <div className="flex items-center gap-2 rounded-md border border-subtle bg-layer-1 p-3">
                   <ShieldCheck className="size-4 shrink-0 text-success-primary" />
@@ -463,7 +423,12 @@ export default function BillingPage() {
 
             {/* Quote & checkout */}
             <div className="flex flex-col justify-between gap-4 rounded-lg border border-subtle bg-layer-1 p-5 lg:col-span-6">
-              <OrderQuote plan={selectedPlan} seats={seatsCount} cycle={checkoutCycle} workspaceSlug={workspaceSlug} />
+              <OrderQuote
+                plan={selectedPlan}
+                seats={seatsCount}
+                months={checkoutMonths}
+                workspaceSlug={workspaceSlug}
+              />
 
               {submitError && (
                 <div className="rounded-md bg-danger-subtle p-3 text-caption-md-medium text-danger-primary">
@@ -538,16 +503,16 @@ const toDay = (value: string | null) =>
 function OrderQuote({
   plan,
   seats,
-  cycle,
+  months,
   workspaceSlug,
 }: {
   plan: TPublicPlan;
   seats: number;
-  cycle: TBillingCycle;
+  months: number;
   workspaceSlug?: string;
 }) {
-  const { data, error, isLoading } = useSWR(BILLING_PLAN_QUOTE(plan.code, seats, cycle, workspaceSlug), () =>
-    BillingService.planQuote(plan.code, { cycle, seats, workspace_slug: workspaceSlug })
+  const { data, error, isLoading } = useSWR(BILLING_PLAN_QUOTE(plan.code, seats, months, workspaceSlug), () =>
+    BillingService.planQuote(plan.code, { months, seats, workspace_slug: workspaceSlug })
   );
 
   if (isLoading) {
@@ -600,7 +565,7 @@ function OrderQuote({
         ) : (
           <>
             <div className="flex items-center justify-between">
-              <span className="text-tertiary">قیمت پایه پلن ({cycle === "yearly" ? "سالانه" : "ماهانه"}):</span>
+              <span className="text-tertiary">قیمت پایه پلن ({termLabel(months)}):</span>
               <span className="text-secondary">{formatToman(data.base_price_toman)}</span>
             </div>
 
@@ -610,6 +575,15 @@ function OrderQuote({
                   هزینه صندلی‌ها{data.included_seats > 0 ? " (اضافه)" : ""} ({formatNumber(data.extra_seats)} صندلی):
                 </span>
                 <span className="text-secondary">{formatToman(data.extra_seats_total_toman)}</span>
+              </div>
+            )}
+
+            {data.term_discount_toman > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-tertiary">
+                  تخفیف خرید {termLabel(data.months)} ({formatNumber(data.discount_percent)}٪):
+                </span>
+                <span className="text-success-primary">{formatToman(data.term_discount_toman)}</span>
               </div>
             )}
 

@@ -164,15 +164,17 @@ function InvoiceDetails({ invoiceId }: { invoiceId: string }) {
   if (error || !data) return <BillingEmptyState message={getErrorMessage(error, t("invoices.detail.load_failed"))} />;
 
   const transactions = data.transactions ?? [];
-  const cycleName = (cycle: TBillingCycle) =>
-    BILLING_CYCLE_LABEL_KEYS[cycle] ? t(BILLING_CYCLE_LABEL_KEYS[cycle]) : cycle;
+  const cycleName = (cycle: TBillingCycle, months = 1) => {
+    if (months > 1) return t("billing.cycle.months", { count: formatNumber(months) });
+    return BILLING_CYCLE_LABEL_KEYS[cycle] ? t(BILLING_CYCLE_LABEL_KEYS[cycle]) : cycle;
+  };
 
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2 text-12 text-secondary md:grid-cols-3">
         <span>{t("invoices.detail.number", { value: data.number })}</span>
         <span>{t("invoices.detail.plan", { value: data.plan_code || data.plan })}</span>
-        <span>{t("invoices.detail.cycle", { value: cycleName(data.cycle) })}</span>
+        <span>{t("invoices.detail.cycle", { value: cycleName(data.cycle, data.months) })}</span>
         <span>{t("invoices.detail.seats", { value: formatNumber(data.seats) })}</span>
         <span>{t("invoices.detail.subtotal", { value: formatToman(data.subtotal_toman) })}</span>
         <span>{t("invoices.detail.discount", { value: formatToman(data.discount_toman) })}</span>
@@ -217,8 +219,10 @@ export default function BillingTransactionsPage() {
 
   const gatewayName = (code: string) =>
     code in GATEWAY_LABEL_KEYS ? t(GATEWAY_LABEL_KEYS[code as TPaymentGatewayCode]) : code;
-  const cycleName = (cycle: TBillingCycle) =>
-    BILLING_CYCLE_LABEL_KEYS[cycle] ? t(BILLING_CYCLE_LABEL_KEYS[cycle]) : cycle;
+  const cycleName = (cycle: TBillingCycle, months = 1) => {
+    if (months > 1) return t("billing.cycle.months", { count: formatNumber(months) });
+    return BILLING_CYCLE_LABEL_KEYS[cycle] ? t(BILLING_CYCLE_LABEL_KEYS[cycle]) : cycle;
+  };
   const transactionStatusName = (status: TPaymentTransactionStatus) => t(TRANSACTION_STATUS_LABEL_KEYS[status]);
   const invoiceStatusName = (status: TInvoiceStatus) => t(INVOICE_STATUS_LABEL_KEYS[status]);
 
@@ -328,7 +332,7 @@ export default function BillingTransactionsPage() {
     { label: t("invoices.csv.id"), value: (row) => row.id },
     { label: t("invoices.csv.number"), value: (row) => row.number },
     { label: t("invoices.csv.plan"), value: (row) => row.plan_code || row.plan },
-    { label: t("invoices.csv.cycle"), value: (row) => cycleName(row.cycle) },
+    { label: t("invoices.csv.cycle"), value: (row) => cycleName(row.cycle, row.months) },
     { label: t("invoices.csv.seats"), value: (row) => row.seats },
     { label: t("invoices.csv.subtotal"), value: (row) => row.subtotal_toman },
     { label: t("invoices.csv.discount"), value: (row) => row.discount_toman },
@@ -646,7 +650,7 @@ export default function BillingTransactionsPage() {
                     <span className="text-11 text-tertiary">
                       {t("invoices.row.summary", {
                         plan: invoice.plan_code || invoice.plan,
-                        cycle: cycleName(invoice.cycle),
+                        cycle: cycleName(invoice.cycle, invoice.months),
                         seats: formatNumber(invoice.seats),
                       })}
                     </span>

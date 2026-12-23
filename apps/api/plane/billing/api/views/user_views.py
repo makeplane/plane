@@ -17,6 +17,7 @@ from plane.billing.api.serializers import (
     UserPaymentTransactionSerializer,
 )
 from plane.billing.models import BillingCycle, PaymentTransaction, Plan, Subscription
+from plane.billing.services import terms as term_service
 from plane.billing.services.payment import BillingError, create_payment_order
 from plane.billing.services.upgrade import RenewalLockedError, quote_for_workspace
 from plane.db.models import Workspace, WorkspaceMember
@@ -41,6 +42,76 @@ class PlanListEndpoint(BaseAPIView):
         )
 
 
+def read_quote_choice(request, code: str):
+    """The plan, term and seats a quote asks for, or the answer that refuses them."""
+    plan = Plan.objects.filter(code=code, is_active=True).first()
+    if plan is None:
+        return refused("The requested plan is not available.", status.HTTP_404_NOT_FOUND)
+
+    # a year is bought as the 12 month term
+    if request.query_params.get("cycle", BillingCycle.MONTHLY) != BillingCycle.MONTHLY:
+        return refused("Invalid billing cycle.")
+
+    try:
+        months = int(request.query_params.get("months", 1))
+    except (TypeError, ValueError):
+        return refused("Invalid number of months.")
+    if months not in term_service.offered_months(plan):
+        return refused(f"This plan is not sold for {months} month(s) at once.")
+
+    try:
+        seats = int(request.query_params.get("seats", max(plan.min_seats, plan.included_seats)))
+    except (TypeError, ValueError):
+        return refused("Invalid seat count.")
+
+    if seats < plan.min_seats:
+        return refused(f"The plan requires at least {plan.min_seats} seat(s).")
+    if seats > plan.max_seats:
+        return refused(f"The plan allows at most {plan.max_seats} seat(s).")
+    return plan, months, seats, None
+
+
+def refused(message: str, status_code: int = status.HTTP_400_BAD_REQUEST):
+    return None, None, None, Response({"error": message}, status=status_code)
+
+
+def quote_payload(plan, months: int, seats: int, quote) -> dict:
+    cycle = BillingCycle.MONTHLY
+    extra_seats = max(0, seats - plan.included_seats)
+    percent = term_service.discount_for(months)
+    gross = plan.gross_subtotal(seats, cycle, months)
+    return {
+        "plan_code": plan.code,
+        "plan_name": plan.name,
+        "cycle": cycle,
+        "seats": seats,
+        "included_seats": plan.included_seats,
+        "extra_seats": extra_seats,
+        "min_seats": plan.min_seats,
+        "max_seats": plan.max_seats,
+        # the lines of the whole term: the seat price is for one month
+        "months": months,
+        "discount_percent": percent,
+        "gross_total_toman": gross,
+        "term_discount_toman": gross - plan.calculate_subtotal(seats, cycle, months, percent),
+        "base_price_toman": plan.price_for(cycle) * months,
+        "per_seat_price_toman": plan.seat_price(cycle),
+        "extra_seats_total_toman": plan.seat_price(cycle) * extra_seats * months,
+        # what is being bought: a period, or only seats for the time left
+        "purchase_kind": quote.kind,
+        "added_seats": quote.added_seats,
+        "seat_topup_toman": quote.seat_topup_toman,
+        "subtotal_toman": quote.full_price_toman,
+        "total_toman": quote.payable_toman,
+        "credit_applied_toman": quote.credit_applied_toman,
+        "new_ends_at": quote.new_ends_at.isoformat() if quote.new_ends_at else None,
+        # set when the purchase waits for the paid period to end
+        "starts_at": quote.starts_at.isoformat() if quote.starts_at else None,
+        "keeps_end_date": quote.keeps_end_date,
+        "currency": plan.currency,
+    }
+
+
 class PlanQuoteEndpoint(BaseAPIView):
     """Server side pricing of a plan for a seat count and a billing cycle.
 
@@ -52,31 +123,9 @@ class PlanQuoteEndpoint(BaseAPIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, code: str):
-        plan = Plan.objects.filter(code=code, is_active=True).first()
-        if plan is None:
-            return Response({"error": "The requested plan is not available."}, status=status.HTTP_404_NOT_FOUND)
-
-        cycle = request.query_params.get("cycle", "monthly")
-        if cycle not in (BillingCycle.MONTHLY, BillingCycle.YEARLY):
-            return Response({"error": "Invalid billing cycle."}, status=status.HTTP_400_BAD_REQUEST)
-        if not plan.offers_cycle(cycle):
-            return Response({"error": "This plan is not sold on a yearly basis."}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            seats = int(request.query_params.get("seats", max(plan.min_seats, plan.included_seats)))
-        except (TypeError, ValueError):
-            return Response({"error": "Invalid seat count."}, status=status.HTTP_400_BAD_REQUEST)
-
-        if seats < plan.min_seats:
-            return Response(
-                {"error": f"The plan requires at least {plan.min_seats} seat(s)."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        if seats > plan.max_seats:
-            return Response(
-                {"error": f"The plan allows at most {plan.max_seats} seat(s)."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        plan, months, seats, refusal = read_quote_choice(request, code)
+        if refusal is not None:
+            return refusal
 
         # With a workspace the payable amount accounts for what is left of its current
         # period; without one the quote is the plain catalogue price, as before.
@@ -89,7 +138,9 @@ class PlanQuoteEndpoint(BaseAPIView):
             if not WorkspaceMember.objects.filter(workspace=workspace, member=request.user, is_active=True).exists():
                 return Response({"error": WORKSPACE_MEMBERSHIP_REQUIRED}, status=status.HTTP_403_FORBIDDEN)
         try:
-            quote = quote_for_workspace(workspace=workspace, plan=plan, seats=seats, cycle=cycle)
+            quote = quote_for_workspace(
+                workspace=workspace, plan=plan, seats=seats, cycle=BillingCycle.MONTHLY, months=months
+            )
         except RenewalLockedError as exc:
             return Response(
                 {
@@ -101,36 +152,7 @@ class PlanQuoteEndpoint(BaseAPIView):
                 status=status.HTTP_409_CONFLICT,
             )
 
-        base = plan.price_for(cycle)
-        extra_seats = max(0, seats - plan.included_seats)
-        return Response(
-            {
-                "plan_code": plan.code,
-                "plan_name": plan.name,
-                "cycle": cycle,
-                "seats": seats,
-                "included_seats": plan.included_seats,
-                "extra_seats": extra_seats,
-                "min_seats": plan.min_seats,
-                "max_seats": plan.max_seats,
-                "base_price_toman": int(base),
-                "per_seat_price_toman": plan.seat_price(cycle),
-                "extra_seats_total_toman": plan.seat_price(cycle) * extra_seats,
-                # what is being bought: a period, or only seats for the time left
-                "purchase_kind": quote.kind,
-                "added_seats": quote.added_seats,
-                "seat_topup_toman": quote.seat_topup_toman,
-                "subtotal_toman": quote.full_price_toman,
-                "total_toman": quote.payable_toman,
-                "credit_applied_toman": quote.credit_applied_toman,
-                "new_ends_at": quote.new_ends_at.isoformat() if quote.new_ends_at else None,
-                # set when the purchase waits for the paid period to end
-                "starts_at": quote.starts_at.isoformat() if quote.starts_at else None,
-                "keeps_end_date": quote.keeps_end_date,
-                "currency": plan.currency,
-            },
-            status=status.HTTP_200_OK,
-        )
+        return Response(quote_payload(plan, months, seats, quote), status=status.HTTP_200_OK)
 
 
 class PaymentOrderCreateEndpoint(BaseAPIView):
@@ -164,6 +186,7 @@ class PaymentOrderCreateEndpoint(BaseAPIView):
                 plan_code=data["plan_code"],
                 seats=data["seats"],
                 cycle=data["cycle"],
+                months=data["months"],
                 mobile=data.get("mobile") or "",
                 workspace_slug=workspace_slug,
             )

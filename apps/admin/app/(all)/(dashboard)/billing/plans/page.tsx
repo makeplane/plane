@@ -50,6 +50,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
 import { BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { TermDiscounts } from "../components/term-discounts";
 import { SMS_EVENT_LABEL_KEYS } from "../constants";
 import { useBillingFormat } from "../use-billing-format";
 import { isOnByDefault, planFlagState } from "@/lib/feature-flags";
@@ -791,6 +792,8 @@ export default function BillingPlansPage() {
           />
         </div>
       )}
+
+      <TermDiscounts />
 
       {!isLoading && !error && plans.length > 0 && (
         <>

@@ -5,72 +5,27 @@
  */
 
 import { describe, expect, it } from "vitest";
-import {
-  anyPlanOffersYearly,
-  defaultSeats,
-  effectiveCycle,
-  maxYearlyDiscountPercent,
-  offersCycle,
-  yearlyDiscountPercent,
-} from "./billing-pricing";
+import { defaultSeats, effectiveTerm, offersTerm, termLabel } from "./billing-pricing";
 
-const monthlyOnly = { yearly_price_toman: 0 };
-const both = { yearly_price_toman: 10_000_000 };
+const terms = [
+  { months: 1, discount_percent: 0 },
+  { months: 6, discount_percent: 10 },
+];
 
-describe("billing cycles a plan sells", () => {
-  it("always sells monthly", () => {
-    expect(offersCycle(monthlyOnly, "monthly")).toBe(true);
+describe("the terms a plan is sold for", () => {
+  it("are the ones the server lists for it", () => {
+    expect(offersTerm({ terms }, 6)).toBe(true);
+    expect(offersTerm({ terms }, 3)).toBe(false);
   });
 
-  it("does not sell yearly without a yearly price", () => {
-    expect(offersCycle(monthlyOnly, "yearly")).toBe(false);
-    expect(offersCycle(both, "yearly")).toBe(true);
+  it("fall back to one month for a plan that does not sell the chosen one", () => {
+    expect(effectiveTerm({ terms }, 6)).toBe(6);
+    expect(effectiveTerm({ terms: [terms[0]] }, 6)).toBe(1);
+    expect(effectiveTerm(null, 6)).toBe(6);
   });
 
-  it("falls back to monthly for a plan that has no yearly price", () => {
-    expect(effectiveCycle(monthlyOnly, "yearly")).toBe("monthly");
-    expect(effectiveCycle(both, "yearly")).toBe("yearly");
-    expect(effectiveCycle(null, "yearly")).toBe("yearly");
-  });
-
-  it("shows the yearly switch only when some plan sells it", () => {
-    expect(anyPlanOffersYearly([monthlyOnly])).toBe(false);
-    expect(anyPlanOffersYearly([monthlyOnly, both])).toBe(true);
-  });
-});
-
-describe("what paying by the year saves", () => {
-  // 1,000,000 a month against 10,000,000 a year, a yearly seat is twelve months less 20%
-  const plan = {
-    monthly_price_toman: 1_000_000,
-    yearly_price_toman: 10_000_000,
-    per_seat_price_toman: 1_000_000,
-    per_seat_price_yearly_toman: 9_600_000,
-    included_seats: 1,
-    min_seats: 1,
-    max_seats: 10,
-  };
-
-  it("is worked out from the prices and the seats bought", () => {
-    expect(yearlyDiscountPercent(plan, 1)).toBe(17);
-    expect(yearlyDiscountPercent(plan, 10)).toBe(20);
-  });
-
-  it("is nothing when yearly is not sold or costs more", () => {
-    expect(yearlyDiscountPercent({ ...plan, yearly_price_toman: 0 }, 1)).toBe(0);
-    expect(yearlyDiscountPercent({ ...plan, yearly_price_toman: 13_000_000 }, 1)).toBe(0);
-  });
-
-  it("is advertised as the best any plan reaches", () => {
-    expect(maxYearlyDiscountPercent([plan])).toBe(20);
-    expect(maxYearlyDiscountPercent([{ ...plan, yearly_price_toman: 0 }])).toBe(0);
-  });
-
-  it("never advertises a seat count nobody can buy when the base price covers none", () => {
-    // half price on the base alone, but at least one seat is always bought
-    const perSeat = { ...plan, included_seats: 0, yearly_price_toman: 6_000_000 };
-
-    expect(maxYearlyDiscountPercent([perSeat])).toBe(35);
+  it("are named in Persian", () => {
+    expect(termLabel(12)).toBe("۱۲ ماهه");
   });
 });
 

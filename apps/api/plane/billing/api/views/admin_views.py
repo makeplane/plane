@@ -17,6 +17,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.billing.api.views.base import WORKSPACE_NOT_FOUND, WorkspaceContextMixin
 from plane.billing.api.serializers import (
+    BillingTermsSerializer,
     AdminWorkspaceBillingSerializer,
     BillingAccessLogSerializer,
     FeatureFlagSerializer,
@@ -51,6 +52,7 @@ from plane.billing.services import ledger as ledger_service
 from plane.billing.services import money as money_service
 from plane.billing.services import renewal as renewal_service
 from plane.billing.services import sms as sms_service
+from plane.billing.services import terms as term_service
 from plane.billing.services.revenue_trend import TEHRAN, fill_trend, resolve_trend, window
 from plane.billing.services.wallet import WalletError
 from plane.db.models import NOTIFICATION_CHANNEL_SMS, Workspace, WorkspaceMember
@@ -145,6 +147,32 @@ class GatewayRoutingConfigEndpoint(BillingAdminAPIView):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class BillingTermsEndpoint(BillingAdminAPIView):
+    """The discount of each purchase term, one table for every plan."""
+
+    permission_classes = [InstanceAdminPermission]
+
+    def get(self, request):
+        return Response(self.payload(), status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        serializer = BillingTermsSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            term_service.set_discounts(
+                {term["months"]: term["discount_percent"] for term in serializer.validated_data["terms"]}
+            )
+        return Response(self.payload(), status=status.HTTP_200_OK)
+
+    @staticmethod
+    def payload() -> dict:
+        discounts = term_service.term_discounts()
+        return {
+            "terms": [{"months": months, "discount_percent": discounts[months]} for months in term_service.TERM_MONTHS]
+        }
 
 
 class PlanListCreateEndpoint(BillingAdminAPIView):
@@ -804,7 +832,7 @@ class AdminBillingAnalyticsEndpoint(BillingAdminAPIView):
                 mrr_toman += yearly_amount // 12
             else:
                 monthly_amount = plan.monthly_price_toman + (extra_seats * plan.per_seat_price_toman)
-                mrr_toman += monthly_amount
+                mrr_toman += monthly_amount * (100 - sub.term_discount_percent) // 100
 
         # 2. Revenue over the chosen range, by day or by Persian month
         try:

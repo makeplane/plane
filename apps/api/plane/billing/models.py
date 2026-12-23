@@ -202,6 +202,27 @@ class GatewayRoutingConfig(BaseModel):
         return instance
 
 
+def term_discount_toman(gross: int, percent: int) -> int:
+    """What a term discount takes off, in whole thousands of toman."""
+    return (gross * percent // 100 + 500) // 1000 * 1000 if percent else 0
+
+
+class BillingTerm(BaseModel):
+    """The discount of buying this many months at once, as the instance admin set it."""
+
+    months = models.PositiveSmallIntegerField(unique=True, verbose_name="Months")
+    discount_percent = models.PositiveSmallIntegerField(default=0, verbose_name="Discount Percent")
+
+    class Meta:
+        db_table = "billing_terms"
+        verbose_name = "Billing Term"
+        verbose_name_plural = "Billing Terms"
+        ordering = ("months",)
+
+    def __str__(self) -> str:
+        return f"{self.months}:{self.discount_percent}"
+
+
 class Plan(BaseModel):
     """A subscription plan."""
 
@@ -278,9 +299,15 @@ class Plan(BaseModel):
         seats = max(self.min_seats, min(int(seats or 0), self.max_seats))
         return self.seat_price(cycle) * max(0, seats - self.included_seats)
 
-    def calculate_subtotal(self, seats: int, cycle: str) -> int:
-        """Return the subtotal in toman. Discounts and taxes are zero for now."""
-        return int(self.price_for(cycle)) + self.extra_seats_cost(seats, cycle)
+    def gross_subtotal(self, seats: int, cycle: str, months: int = 1) -> int:
+        """The price of one period before the term discount. A yearly period is already a whole year."""
+        periods = 1 if cycle == BillingCycle.YEARLY else months
+        return (int(self.price_for(cycle)) + self.extra_seats_cost(seats, cycle)) * periods
+
+    def calculate_subtotal(self, seats: int, cycle: str, months: int = 1, discount_percent: int = 0) -> int:
+        """Return the subtotal in toman, after the term discount. Taxes are zero for now."""
+        gross = self.gross_subtotal(seats, cycle, months)
+        return gross - term_discount_toman(gross, discount_percent)
 
 
 class Invoice(BaseModel):
@@ -293,6 +320,9 @@ class Invoice(BaseModel):
     cycle = models.CharField(
         max_length=20, choices=BillingCycle.choices, default=BillingCycle.MONTHLY, verbose_name="Cycle"
     )
+    # how many months one monthly period spans, and the discount it was bought with
+    months = models.PositiveSmallIntegerField(default=1, verbose_name="Months")
+    term_discount_percent = models.PositiveSmallIntegerField(default=0, verbose_name="Term Discount Percent")
     subtotal_toman = models.BigIntegerField(default=0, verbose_name="Subtotal Toman")
     discount_toman = models.BigIntegerField(default=0, verbose_name="Discount Toman")
     total_toman = models.BigIntegerField(default=0, verbose_name="Total Toman")
@@ -435,6 +465,9 @@ class Subscription(BaseModel):
     cycle = models.CharField(
         max_length=20, choices=BillingCycle.choices, default=BillingCycle.MONTHLY, verbose_name="Cycle"
     )
+    # how many months one monthly period spans, and the discount it was bought with
+    months = models.PositiveSmallIntegerField(default=1, verbose_name="Months")
+    term_discount_percent = models.PositiveSmallIntegerField(default=0, verbose_name="Term Discount Percent")
     status = models.CharField(
         max_length=20,
         choices=SubscriptionStatus.choices,

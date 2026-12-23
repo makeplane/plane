@@ -26,6 +26,7 @@ from django.utils import timezone
 from plane.billing.models import (
     DEFAULT_RENEWAL_NOTICE_DAYS,
     RENEWAL_CHANNELS,
+    BillingCycle,
     Invoice,
     RenewalNotice,
     RenewalNoticeSchedule,
@@ -33,6 +34,7 @@ from plane.billing.models import (
     SubscriptionStatus,
     started_q,
 )
+from plane.billing.services import terms as term_service
 from plane.db.models import (
     Notification,
     NotificationChannelLog,
@@ -130,12 +132,19 @@ def get_or_create_renewal_invoice(subscription: Subscription) -> Optional[Invoic
         return None
 
     period_str = subscription.ends_at.isoformat()
+    # the term is repeated for as long as the plan still sells it, at today's discount
+    months = 1 if subscription.cycle == BillingCycle.YEARLY else subscription.months
+    if months not in term_service.offered_months(subscription.plan):
+        months = 1
+    percent = term_service.discount_for(months)
     existing = (
         Invoice.objects.filter(
             metadata__renewal_subscription_id=str(subscription.pk),
             metadata__period_ends_at=period_str,
             # seats added during the period call for a new proforma
             seats=subscription.seats,
+            months=months,
+            term_discount_percent=percent,
         )
         .order_by("-created_at")
         .first()
@@ -159,6 +168,7 @@ def get_or_create_renewal_invoice(subscription: Subscription) -> Optional[Invoic
         plan=subscription.plan,
         seats=subscription.seats,
         cycle=subscription.cycle,
+        months=months,
         workspace_slug=workspace.slug,
         notes=notes,
         extra_metadata={

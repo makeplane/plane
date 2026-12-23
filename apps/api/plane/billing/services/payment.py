@@ -34,6 +34,7 @@ from plane.billing.models import (
 from plane.billing.services import hold as hold_service
 from plane.billing.services.router import GatewayRouter
 from plane.billing.services.tasks import max_verify_attempts, schedule_verification_retry
+from plane.billing.services import terms as term_service
 from plane.billing.services.upgrade import (
     PURCHASE_SCHEDULED_CHANGE,
     PURCHASE_SEAT_ADDON,
@@ -113,6 +114,7 @@ def issue_invoice(
     plan: Plan,
     seats: int,
     cycle: str,
+    months: int = 1,
     notes: str = "",
     workspace_slug: str = "",
     quote: Optional[UpgradeQuote] = None,
@@ -122,8 +124,13 @@ def issue_invoice(
     seats = max(plan.min_seats, min(int(seats or 0), plan.max_seats))
     if quote is not None and quote.cycle:
         cycle = quote.cycle
+    if quote is not None:
+        months, percent = quote.months, quote.discount_percent
+    else:
+        months = 1 if cycle == BillingCycle.YEARLY else months
+        percent = 0 if cycle == BillingCycle.YEARLY else term_service.discount_for(months)
     # a quote can price something other than one whole period, such as seats added to it
-    subtotal = quote.full_price_toman if quote is not None else plan.calculate_subtotal(seats, cycle)
+    subtotal = quote.full_price_toman if quote is not None else plan.calculate_subtotal(seats, cycle, months, percent)
     credit = quote.credit_applied_toman if quote is not None else 0
     now = timezone.now()
     due = due_at or (now + timezone.timedelta(days=365 if cycle == BillingCycle.YEARLY else 31))
@@ -149,6 +156,8 @@ def issue_invoice(
         plan=plan,
         seats=seats,
         cycle=cycle,
+        months=months,
+        term_discount_percent=percent,
         subtotal_toman=subtotal,
         discount_toman=credit,
         total_toman=subtotal - credit,
@@ -166,6 +175,7 @@ def create_payment_order(
     plan_code: str,
     seats: int,
     cycle: str,
+    months: int = 1,
     mobile: str = "",
     notes: str = "",
     workspace_slug: str = "",
@@ -178,6 +188,14 @@ def create_payment_order(
         raise BillingError("Invalid billing cycle.")
     if not plan.offers_cycle(cycle):
         raise BillingError("This plan is not sold on a yearly basis.")
+    try:
+        months = int(months)
+    except (TypeError, ValueError) as exc:
+        raise BillingError("Invalid number of months.") from exc
+    if cycle == BillingCycle.YEARLY:
+        months = 1
+    elif months not in term_service.offered_months(plan):
+        raise BillingError(f"This plan is not sold for {months} month(s) at once.")
     try:
         seats = int(seats)
     except (TypeError, ValueError) as exc:
@@ -192,7 +210,7 @@ def create_payment_order(
     workspace = Workspace.objects.filter(slug=workspace_slug).first() if workspace_slug else None
     if workspace is not None:
         try:
-            quote = quote_for_workspace(workspace=workspace, plan=plan, seats=seats, cycle=cycle)
+            quote = quote_for_workspace(workspace=workspace, plan=plan, seats=seats, cycle=cycle, months=months)
         except RenewalLockedError as exc:
             raise BillingError(str(exc)) from exc
 
@@ -201,6 +219,7 @@ def create_payment_order(
         plan=plan,
         seats=seats,
         cycle=cycle,
+        months=months,
         notes=notes,
         workspace_slug=workspace_slug,
         quote=quote,
@@ -368,7 +387,7 @@ def _add_seats(invoice: Invoice, transaction: PaymentTransaction) -> bool:
     # The period now spans only the time that is left, so a later upgrade credits
     # both what was still unused and what these seats cost.
     carried = carry_over(now, subscription)
-    carried["carried_seconds"] -= int(cycle_length(subscription.cycle).total_seconds())
+    carried["carried_seconds"] -= int(cycle_length(subscription.cycle, subscription.months).total_seconds())
     transaction.meta = {**(transaction.meta or {}), **carried}
     transaction.save(update_fields=["meta", "updated_at"])
     subscription.seats = invoice.seats
@@ -410,9 +429,11 @@ def _queue_subscription(invoice: Invoice, transaction: PaymentTransaction, works
         plan=invoice.plan,
         seats=invoice.seats,
         cycle=invoice.cycle,
+        months=invoice.months,
+        term_discount_percent=invoice.term_discount_percent,
         status=SubscriptionStatus.ACTIVE,
         starts_at=starts_at,
-        ends_at=starts_at + cycle_length(invoice.cycle),
+        ends_at=starts_at + cycle_length(invoice.cycle, invoice.months),
         source_transaction=transaction,
         workspace=workspace,
     )
@@ -429,7 +450,7 @@ def _requeue(live, after: datetime) -> None:
 
 def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) -> None:
     now = timezone.now()
-    period = cycle_length(invoice.cycle)
+    period = cycle_length(invoice.cycle, invoice.months)
     ends_at = now + period
     proration = _proration(invoice)
     # a plan change that was priced for the days left in the running period
@@ -485,6 +506,8 @@ def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) ->
             plan=invoice.plan,
             seats=invoice.seats,
             cycle=invoice.cycle,
+            months=invoice.months,
+            term_discount_percent=invoice.term_discount_percent,
             status=SubscriptionStatus.ACTIVE,
             starts_at=now,
             ends_at=ends_at,
@@ -494,6 +517,8 @@ def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) ->
     else:
         subscription.seats = invoice.seats
         subscription.cycle = invoice.cycle
+        subscription.months = invoice.months
+        subscription.term_discount_percent = invoice.term_discount_percent
         if renewed is None:
             subscription.starts_at = now
         subscription.ends_at = ends_at

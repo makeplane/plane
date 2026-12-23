@@ -150,6 +150,17 @@ export type TBillingPlanPayload = Omit<
  * The instance admin owns every value, so the checkout renders whatever is configured and never
  * falls back to a plan that is hardcoded in the browser.
  */
+/** One number of months a plan can be bought for, and what it takes off the price. */
+export type TPlanTerm = {
+  discount_percent: number;
+  months: number;
+};
+
+/** The percentages the instance admin sets; the list of terms itself is fixed. */
+export type TBillingTerms = {
+  terms: TPlanTerm[];
+};
+
 export type TPublicPlan = {
   access_level: string;
   code: string;
@@ -164,6 +175,8 @@ export type TPublicPlan = {
   per_seat_price_toman: number;
   /** One extra seat for a year, worked out by the server from the monthly seat price. */
   per_seat_price_yearly_toman: number;
+  /** The terms this plan is sold for, shortest first. */
+  terms: TPlanTerm[];
   yearly_price_toman: number;
 };
 
@@ -172,8 +185,25 @@ export type TPublicPlanListResponse = {
   total_results: number;
 };
 
+/** One feature flag as each plan on sale grants it. */
+export type TPlanComparisonRow = {
+  category: string;
+  code: string;
+  description: string;
+  name: string;
+  unit_label: string;
+  /** Keyed by plan code. A null limit on an enabled feature means there is none. */
+  values: Record<string, { enabled: boolean; limit: number | null }>;
+};
+
+/** What a visitor who has not signed in may see: the plans on sale and how they differ. */
+export type TPublicPricing = {
+  comparison: TPlanComparisonRow[];
+  plans: TPublicPlan[];
+};
+
 export type TPlanQuoteParams = {
-  cycle: TBillingCycle;
+  months: number;
   seats: number;
   /** Prices the order against what the workspace has already paid for. */
   workspace_slug?: string;
@@ -196,6 +226,11 @@ export type TPlanQuote = {
   cycle: TBillingCycle;
   extra_seats: number;
   extra_seats_total_toman: number;
+  /** The term's price before its discount, and what that discount takes off. */
+  gross_total_toman: number;
+  term_discount_toman: number;
+  discount_percent: number;
+  months: number;
   included_seats: number;
   /** The running period changes plan now and keeps its end date; only the difference is charged. */
   keeps_end_date: boolean;
@@ -217,7 +252,7 @@ export type TPlanQuote = {
 };
 
 export type TPaymentOrderCreatePayload = {
-  cycle: TBillingCycle;
+  months: number;
   mobile?: string;
   plan_code: string;
   seats: number;
@@ -281,6 +316,8 @@ export type TBillingWorkspaceEntitlement = {
   seats_used: number;
   /** End of the paid period that sets the plan, or null when there is none to end. */
   subscription_ends_at: string | null;
+  /** The term the running period was bought for, or null without one. */
+  subscription_months: number | null;
   workspace: TBillingWorkspaceRef;
 };
 
@@ -316,6 +353,7 @@ export type TUserPaymentTransaction = {
   created_at: string;
   cycle: TBillingCycle | null;
   failure_reason: string;
+  months: number | null;
   gateway_code: TPaymentGatewayCode;
   id: string;
   invoice_number: string;
@@ -345,6 +383,8 @@ export type TBillingUserDetail = {
 export type TInvoice = {
   created_at: string;
   cycle: TBillingCycle;
+  months: number;
+  term_discount_percent: number;
   discount_toman: number;
   due_at: string | null;
   id: string;

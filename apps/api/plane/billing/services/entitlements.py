@@ -409,6 +409,15 @@ def _resolve_active_grant(workspace, code: str) -> Tuple[Optional[FeatureFlag], 
     return feature_flag, grant
 
 
+def plan_has_feature(plan, code: str) -> bool:
+    """Whether a plan on sale gives the flag, for questions asked before anyone holds that plan."""
+    feature_flag = FeatureFlag.objects.filter(code=code).first()
+    if feature_flag is None:
+        return False
+    grant = PlanFeatureFlag.objects.filter(plan=plan, feature_flag=feature_flag).first()
+    return grant.is_enabled if grant is not None else feature_flag.on_by_default
+
+
 def has_feature(workspace, code: str) -> bool:
     """True when the plan, or else the system default, gives the flag and it is not switched off here.
 
@@ -808,6 +817,7 @@ def get_workspace_entitlement(workspace) -> Dict[str, Any]:
     seat_limit = get_seat_limit(workspace)
     seats_used = get_seat_usage(workspace)
     queued = queued_workspace_subscription(workspace)
+    current = current_workspace_subscription(workspace)
 
     return {
         "scheduled_plan": (
@@ -834,10 +844,8 @@ def get_workspace_entitlement(workspace) -> Dict[str, Any]:
         "seat_limit": seat_limit,
         "seats_used": seats_used,
         "seats_remaining": None if seat_limit is None else max(0, seat_limit - seats_used),
-        "subscription_ends_at": (
-            current.ends_at.isoformat()
-            if (current := current_workspace_subscription(workspace)) is not None and current.ends_at
-            else None
-        ),
+        "subscription_ends_at": current.ends_at.isoformat() if current is not None and current.ends_at else None,
+        # the term the running period was bought for, so checkout can start from it
+        "subscription_months": current.months if current is not None else None,
         "feature_flags": get_feature_flag_rows(workspace),
     }

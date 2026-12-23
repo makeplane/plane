@@ -17,6 +17,7 @@ const plan = vi.hoisted(() => ({
   features: [],
   monthly_price_toman: 1000,
   yearly_price_toman: 10000,
+  terms: [{ months: 1, discount_percent: 0 }],
   per_seat_price_toman: 0,
   included_seats: 1,
   min_seats: 1,
