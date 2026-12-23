@@ -234,7 +234,11 @@ def buy(monkeypatch, user, workspace, plan, token, seats=1, cycle=BillingCycle.M
     stub = StubAdapter("zarinpal", redirect_url="https://pay/1", token=token)
     install_adapters(monkeypatch, zarinpal=stub)
     order = payment_service.create_payment_order(
-        user=user, plan_code=plan.code, seats=seats, cycle=cycle, workspace_slug=workspace.slug
+        user=user,
+        plan_code=plan.code,
+        seats=seats,
+        cycle=cycle,
+        workspace_slug=workspace.slug if workspace else "",
     )
     pay(monkeypatch, order, token)
     return order
@@ -317,3 +321,27 @@ def test_an_upgrade_after_a_renewal_credits_all_the_unused_paid_time(member, mon
 
     # 20 of the first 31 days (645,161) and the whole renewed month (1,000,000)
     assert quoted.credit_applied_toman == 1_645_000
+
+
+def test_a_purchase_without_a_workspace_leaves_the_workspace_subscription_alone(member, monkeypatch, no_retry):
+    workspace, user = member
+    plan = make_plan("pro", 1, 1_000_000)
+    existing = subscribe(workspace, user, plan, days_left=20, charge=1_000_000)
+    before = (existing.workspace_id, existing.ends_at, existing.source_transaction_id)
+
+    buy(monkeypatch, user, None, plan, "NO-WS")
+
+    existing.refresh_from_db()
+    assert (existing.workspace_id, existing.ends_at, existing.source_transaction_id) == before
+    assert existing.status == SubscriptionStatus.ACTIVE
+    assert Subscription.objects.get(workspace__isnull=True).user == user
+
+
+def test_buying_again_without_a_workspace_keeps_the_remaining_days(member, monkeypatch, no_retry):
+    _, user = member
+    plan = make_plan("pro", 1, 1_000_000)
+    existing = subscribe(None, user, plan, days_left=20, charge=1_000_000)
+
+    buy(monkeypatch, user, None, plan, "NO-WS-AGAIN")
+
+    assert Subscription.objects.get().ends_at == existing.ends_at + timezone.timedelta(days=31)

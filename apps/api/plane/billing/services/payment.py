@@ -378,27 +378,26 @@ def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) ->
     # A plan is a workspace entitlement, so the subscription is bound to the workspace the
     # order was raised for. An order without one keeps the older owner level behaviour.
     workspace = resolve_invoice_workspace(invoice)
-    renewed = None
+    active = Subscription.objects.filter(status=SubscriptionStatus.ACTIVE)
+    # The subscriptions this order may touch. An order without a workspace stays among the
+    # payer's own workspace-less ones: it must never take over a workspace's subscription.
     if workspace is not None:
-        live = Subscription.objects.filter(workspace=workspace, status=SubscriptionStatus.ACTIVE)
-        # Buying the plan that is still running adds a period after the paid one. This is worked
-        # out now and not taken from the quote, so two orders priced against the same end date
-        # still buy two periods.
-        renewed = live.filter(plan=invoice.plan, ends_at__gt=now).order_by("-ends_at").first()
-        if renewed is not None:
-            ends_at = renewed.ends_at + period
-            transaction.meta = {**(transaction.meta or {}), **carry_over(now, renewed)}
-            transaction.save(update_fields=["meta", "updated_at"])
-        elif keeps_end_date:
-            latest = live.exclude(plan=invoice.plan).order_by("-ends_at").first()
-            if latest is not None and latest.ends_at:
-                ends_at = latest.ends_at
-    # only the subscription of that same workspace is renewed, and an order without one only its
-    # buyer's own, so that it can never take a plan away from a workspace
-    queryset = Subscription.objects.filter(
-        user=invoice.user, plan=invoice.plan, status=SubscriptionStatus.ACTIVE, workspace=workspace
-    )
-    subscription = queryset.order_by("-created_at").first()
+        live = active.filter(workspace=workspace)
+    else:
+        live = active.filter(user=invoice.user, workspace__isnull=True)
+    # Buying the plan that is still running adds a period after the paid one. This is worked
+    # out now and not taken from the quote, so two orders priced against the same end date
+    # still buy two periods.
+    renewed = live.filter(plan=invoice.plan, ends_at__gt=now).order_by("-ends_at").first()
+    if renewed is not None:
+        ends_at = renewed.ends_at + period
+        transaction.meta = {**(transaction.meta or {}), **carry_over(now, renewed)}
+        transaction.save(update_fields=["meta", "updated_at"])
+    elif keeps_end_date:
+        latest = live.exclude(plan=invoice.plan).order_by("-ends_at").first()
+        if latest is not None and latest.ends_at:
+            ends_at = latest.ends_at
+    subscription = live.filter(user=invoice.user, plan=invoice.plan).order_by("-created_at").first()
     if workspace is not None:
         # a workspace has one live subscription: whatever this purchase does not reuse is replaced
         live.exclude(pk=subscription.pk if subscription is not None else None).update(status=SubscriptionStatus.EXPIRED)
