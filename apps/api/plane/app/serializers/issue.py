@@ -3,7 +3,6 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.utils import timezone
 from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
@@ -49,6 +48,7 @@ from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
 )
+from plane.utils.serializers import save_validated_fields
 
 
 class IssueFlatSerializer(BaseSerializer):
@@ -341,9 +341,7 @@ class IssueCreateSerializer(BaseSerializer):
             except IntegrityError:
                 pass
 
-        # Time updation occurs even when other related models are updated
-        instance.updated_at = timezone.now()
-        return super().update(instance, validated_data)
+        return save_validated_fields(instance, validated_data)
 
 
 class IssueActivitySerializer(BaseSerializer):
