@@ -22,6 +22,7 @@ type Props = {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: () => Promise<void>;
+  isAccepted: boolean;
 };
 
 export const DeleteInboxIssueModal = observer(function DeleteInboxIssueModal({
@@ -29,6 +30,7 @@ export const DeleteInboxIssueModal = observer(function DeleteInboxIssueModal({
   onClose,
   onSubmit,
   data,
+  isAccepted,
 }: Props) {
   // states
   const [isDeleting, setIsDeleting] = useState(false);
@@ -50,7 +52,9 @@ export const DeleteInboxIssueModal = observer(function DeleteInboxIssueModal({
         setToast({
           type: "success",
           title: `${t("success")}`,
-          message: `${t("inbox_issue.modals.delete.success")}`,
+          message: t(
+            isAccepted ? "inbox_issue.modals.delete.removed_from_intake" : "inbox_issue.modals.delete.success"
+          ),
         });
       })
       .catch((errors) => {
@@ -74,14 +78,18 @@ export const DeleteInboxIssueModal = observer(function DeleteInboxIssueModal({
       isSubmitting={isDeleting}
       isOpen={isOpen}
       title={t("inbox_issue.modals.delete.title")}
-      // TODO: Need to translate the confirmation message
       content={
         <>
-          Are you sure you want to delete work item{" "}
+          {t("inbox_issue.modals.delete.confirm.prefix")}
           <span className="font-medium break-words text-primary">
             {projectDetails?.identifier}-{data?.sequence_id}
           </span>
-          {""}? The work item will only be deleted from the intake and this action cannot be undone.
+          {t("inbox_issue.modals.delete.confirm.suffix")}{" "}
+          {t(
+            isAccepted
+              ? "inbox_issue.modals.delete.confirm.removes_from_intake"
+              : "inbox_issue.modals.delete.confirm.deletes_work_item"
+          )}
         </>
       }
     />

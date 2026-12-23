@@ -22,7 +22,8 @@ export type DateRangeSelectProps = DateSelectCommonProps & {
   /**
    * Emits the completed range — both ends at once, on the second click. The first click only opens
    * the range (it is held internally and shown in the calendar, but not emitted), so a caller never
-   * has to persist a half-picked range. A one-day range comes through as `from === to`. Clearing
+   * has to persist a half-picked range. With a range already set, the first click starts a new range
+   * from the clicked day. A one-day range comes through as `from === to`. Clearing
    * emits `{ from: null, to: null }`.
    */
   onChange: (range: DateRangeValue) => void;
@@ -108,7 +109,14 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
   // indistinguishable from a finished one-day range. The half-picked range is held here — shown in
   // the calendar, withheld from `onChange` — until the second click completes it, so a caller never
   // sees a range it did not ask for.
-  const [draft, setDraft] = useState<DateRangeValue | null>(null);
+  // The draft is tied to the dates it started from, so a change to `value` from outside discards it
+  // for good instead of letting the next click overwrite the new dates. Compared by time, not Date
+  // identity.
+  const valueKey = `${value.from?.getTime() ?? ""}|${value.to?.getTime() ?? ""}`;
+  const [draftState, setDraftState] = useState<{ range: DateRangeValue; valueKey: string } | null>(null);
+  if (draftState && draftState.valueKey !== valueKey) setDraftState(null);
+  const draft = draftState?.valueKey === valueKey ? draftState.range : null;
+  const setDraft = (range: DateRangeValue | null) => setDraftState(range ? { range, valueKey } : null);
   // derived values
   const from = value.from ? format(value.from, formatToken) : "";
   const to = value.to ? format(value.to, formatToken) : "";
@@ -149,7 +157,11 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
         defaultMonth={value.from ?? defaultMonth}
         disabled={disabledMatchers}
         weekStartsOn={weekStartsOn}
-        onSelect={(range) => {
+        onSelect={(range, clicked) => {
+          if (!draft && value.from && value.to) {
+            setDraft({ from: clicked, to: null });
+            return;
+          }
           const next = { from: range?.from ?? null, to: range?.to ?? null };
           // Deselecting the open end restarts the range without emitting.
           if (!next.from) {

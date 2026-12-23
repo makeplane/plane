@@ -72,8 +72,7 @@
       "create_cycle": "Новый цикл",
       "create_module": "Новый модуль",
       "create_project": "Новый проект",
-      "create_workspace": "Новое рабочее пространство",
-      "create_project_automation": "Новая автоматизация"
+      "create_workspace": "Новое рабочее пространство"
     },
     "navigation_actions": {
       "open_workspace": "Открыть рабочее пространство",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Перейти к предложениям",
       "nav_project_archives": "Перейти в архивы проекта",
       "open_project_setting": "Открыть настройку проекта",
-      "nav_project_settings": "Перейти в настройки проекта",
-      "nav_workspace_active_cycle": "Перейти ко всем активным циклам",
-      "nav_project_overview": "Перейти к обзору проекта"
+      "nav_project_settings": "Перейти в настройки проекта"
     },
     "account_actions": {
       "sign_out": "Выйти",
@@ -125,7 +122,6 @@
       "update_language": "Изменить язык интерфейса",
       "toast": {
         "theme": {
-          "success": "Тема успешно обновлена.",
           "error": "Не удалось обновить тему. Пожалуйста, попробуйте снова."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Открыть горячие клавиши",
       "open_plane_documentation": "Открыть документацию Plane",
       "join_forum": "Присоединиться к нашему форуму",
-      "report_bug": "Сообщить об ошибке",
-      "chat_with_us": "Чат с нами"
+      "report_bug": "Сообщить об ошибке"
     },
     "page_placeholders": {
       "default": "Введите команду или выполните поиск",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Ничего не найдено",
       "clear_search": "Очистить поиск",
-      "go_to_advanced_search": "Перейти к расширенному поиску",
       "search_commands": "Поиск команд..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "затем"
     },
     "group_titles": {
-      "actions": "Действия",
       "contextual": "Контекстные",
       "navigation": "Навигация",
       "create": "Создать",

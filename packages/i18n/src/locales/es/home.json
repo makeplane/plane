@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Le damos la bienvenida a Plane",
+      "welcome_with_name": "Le damos la bienvenida a Plane, {name}",
+      "intro": "Nos alegra que haya decidido probar Plane. Ahora puede gestionar sus proyectos con facilidad. Cree un proyecto para empezar.",
+      "start": "Iniciar visita guiada",
+      "skip": "No, gracias. Prefiero explorar por mi cuenta",
+      "sidebar_title": "Empecemos",
+      "sidebar_subtitle": "Saque más partido a Plane.",
+      "work_items": {
+        "title": "Planifique con elementos de trabajo",
+        "description": "Los elementos de trabajo son la base de Plane. La mayoría de los conceptos de Plane se relacionan con los elementos de trabajo o sus propiedades."
+      },
+      "cycles": {
+        "title": "Avance con los ciclos",
+        "description": "Al igual que los sprints en el desarrollo ágil, los ciclos le ayudan a usted y a su equipo a avanzar más rápido."
+      },
+      "modules": {
+        "title": "Divida el trabajo en módulos",
+        "description": "Agrupe los elementos de trabajo relacionados para dividir un proyecto grande en módulos más pequeños."
+      },
+      "views": {
+        "description": "Cree filtros personalizados para ver solo los elementos de trabajo que le interesan. Guarde y comparta sus filtros con unos pocos clics."
+      },
+      "pages": {
+        "title": "Documente su trabajo en páginas",
+        "description": "Use las páginas para anotar rápidamente elementos de trabajo durante una reunión o al comenzar el día."
+      },
+      "create_project": "Crear su primer proyecto"
+    },
     "empty": {
       "quickstart_guide": "Guía de inicio rápido",
       "not_right_now": "Ahora no",
@@ -25,14 +54,10 @@
       },
       "widgets": {
         "title": "Está Silencioso Sin Widgets, Actívalos",
-        "description": "Parece que todos tus widgets están desactivados. ¡Actívalos\nahora para mejorar tu experiencia!",
-        "primary_button": {
-          "text": "Gestionar widgets"
-        }
+        "description": "Parece que todos tus widgets están desactivados. ¡Actívalos\nahora para mejorar tu experiencia!"
       }
     },
     "quick_links": {
-      "empty": "Guarda enlaces a cosas de trabajo que te gustaría tener a mano.",
       "add": "Agregar enlace rápido",
       "title": "Enlace rápido",
       "title_plural": "Enlaces rápidos"
@@ -64,14 +89,6 @@
     },
     "manage_widgets": "Gestionar widgets",
     "title": "Inicio",
-    "star_us_on_github": "Danos una estrella en GitHub",
-    "business_trial_banner": {
-      "title": "¡Tu prueba de 14 días del plan Business está activa!",
-      "description": "Explora todas las funciones Business. Cuando estés listo, elige suscribirte. No se te cobrará automáticamente.",
-      "trial_ends_today": "La prueba termina hoy",
-      "trial_ends_in_days": "La prueba termina en {days, plural, one {# día} other {# días}}",
-      "start_subscription": "Iniciar suscripción",
-      "explore_business_features": "Explorar funciones Business"
-    }
+    "star_us_on_github": "Danos una estrella en GitHub"
   }
 }

@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Welcome to Plane",
+      "welcome_with_name": "Welcome to Plane, {name}",
+      "intro": "We're glad you decided to try Plane. You can now manage your projects with ease. Create a project to get started.",
+      "start": "Take a product tour",
+      "skip": "No thanks, I'll explore on my own",
+      "sidebar_title": "Let's get started",
+      "sidebar_subtitle": "Get more out of Plane.",
+      "work_items": {
+        "title": "Plan with work items",
+        "description": "The work item is the building block of Plane. Most concepts in Plane are associated with work items or their properties."
+      },
+      "cycles": {
+        "title": "Move with cycles",
+        "description": "Cycles help you and your team make progress faster, much like sprints in agile development."
+      },
+      "modules": {
+        "title": "Break work into modules",
+        "description": "Break a large project into smaller modules by grouping related work items."
+      },
+      "views": {
+        "description": "Create custom filters to display only the work items that matter to you. Save and share your filters in just a few clicks."
+      },
+      "pages": {
+        "title": "Document with pages",
+        "description": "Use pages to quickly jot down work items during a meeting or at the start of your day."
+      },
+      "create_project": "Create your first project"
+    },
     "empty": {
       "quickstart_guide": "Your quickstart guide",
       "not_right_now": "Not right now",
@@ -25,14 +54,10 @@
       },
       "widgets": {
         "title": "It's Quiet Without Widgets, Turn Them On",
-        "description": "It looks like all your widgets are turned off. Enable them\nnow to enhance your experience!",
-        "primary_button": {
-          "text": "Manage widgets"
-        }
+        "description": "It looks like all your widgets are turned off. Enable them\nnow to enhance your experience!"
       }
     },
     "quick_links": {
-      "empty": "Save links to work things that you'd like handy.",
       "add": "Add quick link",
       "title": "Quicklink",
       "title_plural": "Quicklinks"
@@ -64,14 +89,6 @@
     },
     "manage_widgets": "Manage widgets",
     "title": "Home",
-    "star_us_on_github": "Star us on GitHub",
-    "business_trial_banner": {
-      "title": "Your 14-day Business plan trial is live!",
-      "description": "Explore all Business features. When you're ready, choose to subscribe. You'll not be billed automatically.",
-      "trial_ends_today": "Trial ends today",
-      "trial_ends_in_days": "Trial ends in {days, plural, one {# day} other {# days}}",
-      "start_subscription": "Start subscription",
-      "explore_business_features": "Explore Business features"
-    }
+    "star_us_on_github": "Star us on GitHub"
   }
 }

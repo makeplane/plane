@@ -77,6 +77,14 @@ def can_modify_asset(user, asset):
     ):
         return asset.created_by_id == user.id
 
+    # A private page's files are its owner's alone, as on the page routes.
+    # all_objects, so the rule also holds for the file of a deleted page, which restore reaches.
+    if (
+        asset.page_id
+        and Page.all_objects.filter(pk=asset.page_id, access=Page.PRIVATE_ACCESS).exclude(owned_by=user).exists()
+    ):
+        return False
+
     # Legacy rows have no project_id; the project of the issue, comment or page they are bound to owns them
     project_ids = [asset.project_id] if asset.project_id else get_owning_project_ids(asset)
     role = workspace_role
@@ -225,9 +233,10 @@ class UserAssetsV2Endpoint(BaseAPIView):
     def entity_asset_delete(self, entity_type, asset, request):
         # User Avatar
         if entity_type == FileAsset.EntityTypeContext.USER_AVATAR:
-            user = User.objects.get(id=asset.user_id)
-            user.avatar_asset_id = None
-            user.save()
+            # Matches only the current avatar, so deleting an unlinked upload leaves the picture alone
+            User.objects.filter(id=asset.user_id, avatar_asset_id=asset.id).update(
+                avatar="", avatar_asset_id=None, updated_at=timezone.now()
+            )
             invalidate_cache_directly(path="/api/users/me/", url_params=False, user=True, request=request)
             invalidate_cache_directly(
                 path="/api/users/me/settings/",

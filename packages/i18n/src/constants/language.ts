@@ -34,4 +34,9 @@ export const SUPPORTED_LANGUAGES: ILanguageOption[] = [
   { label: "Svenska", value: "sv" },
 ];
 
+// i18next canonicalizes tags (ka-GE), but profiles and locale directories use Plane's codes (ka-ge).
+export const LANGUAGE_BY_TAG = new Map(
+  SUPPORTED_LANGUAGES.map(({ value }) => [Intl.getCanonicalLocales(value)[0], value])
+);
+
 export const LANGUAGE_STORAGE_KEY = "userLanguage";

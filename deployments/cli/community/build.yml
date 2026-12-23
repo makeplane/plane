@@ -28,6 +28,8 @@ services:
     build:
       context: ../../apps/api
       dockerfile: Dockerfile.api
+      args:
+        APP_VERSION: ${APP_RELEASE:-latest}
 
   proxy:
     image: ${DOCKERHUB_USER:-local}/plane-proxy:${APP_RELEASE:-latest}

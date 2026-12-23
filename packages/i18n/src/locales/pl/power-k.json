@@ -72,8 +72,7 @@
       "create_cycle": "Nowy cykl",
       "create_module": "Nowy moduł",
       "create_project": "Nowy projekt",
-      "create_workspace": "Nowa przestrzeń robocza",
-      "create_project_automation": "Nowa automatyzacja"
+      "create_workspace": "Nowa przestrzeń robocza"
     },
     "navigation_actions": {
       "open_workspace": "Otwórz przestrzeń roboczą",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Przejdź do zgłoszeń",
       "nav_project_archives": "Przejdź do archiwów projektu",
       "open_project_setting": "Otwórz ustawienie projektu",
-      "nav_project_settings": "Przejdź do ustawień projektu",
-      "nav_workspace_active_cycle": "Przejdź do wszystkich aktywnych cykli",
-      "nav_project_overview": "Przejdź do przeglądu projektu"
+      "nav_project_settings": "Przejdź do ustawień projektu"
     },
     "account_actions": {
       "sign_out": "Wyloguj się",
@@ -125,7 +122,6 @@
       "update_language": "Zmień język interfejsu",
       "toast": {
         "theme": {
-          "success": "Motyw zaktualizowano pomyślnie.",
           "error": "Nie udało się zaktualizować motywu. Spróbuj ponownie."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Otwórz skróty klawiszowe",
       "open_plane_documentation": "Otwórz dokumentację Plane",
       "join_forum": "Dołącz do naszego forum",
-      "report_bug": "Zgłoś błąd",
-      "chat_with_us": "Napisz do nas"
+      "report_bug": "Zgłoś błąd"
     },
     "page_placeholders": {
       "default": "Wpisz polecenie lub szukaj",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Nie znaleziono wyników",
       "clear_search": "Wyczyść wyszukiwanie",
-      "go_to_advanced_search": "Przejdź do wyszukiwania zaawansowanego",
       "search_commands": "Wyszukiwanie poleceń..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "potem"
     },
     "group_titles": {
-      "actions": "Akcje",
       "contextual": "Kontekstowe",
       "navigation": "Nawiguj",
       "create": "Utwórz",

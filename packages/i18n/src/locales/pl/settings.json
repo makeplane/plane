@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "Preferencje",
-      "description": "Dostosuj sposób korzystania z aplikacji do swojego stylu pracy"
+      "description": "Dostosuj sposób korzystania z aplikacji do swojego stylu pracy",
+      "comment_submit_shortcut": {
+        "label": "Skrót klawiszowy do wysyłania komentarzy",
+        "description": "Wybór skrótu klawiszowego do wysyłania komentarzy."
+      }
     },
     "notifications": {
       "heading": "Powiadomienia e-mail",
-      "description": "Bądź na bieżąco z subskrybowanymi elementami pracy. Włącz, aby otrzymywać powiadomienia.",
-      "select_default_view": "Wybierz widok domyślny",
-      "compact": "Kompaktowy",
-      "full": "Pełny ekran"
-    },
-    "security": {
-      "heading": "Bezpieczeństwo"
+      "description": "Bądź na bieżąco z subskrybowanymi elementami pracy. Włącz, aby otrzymywać powiadomienia."
     },
     "api_tokens": {
       "title": "Osobiste tokeny dostępu",
       "description": "Generuj bezpieczne tokeny API, aby integrować swoje dane z zewnętrznymi systemami i aplikacjami."
-    },
-    "activity": {
-      "heading": "Aktywność",
-      "description": "Śledź swoje ostatnie działania i zmiany we wszystkich projektach i elementach pracy."
-    },
-    "connections": {
-      "title": "Połączenia",
-      "heading": "Połączenia",
-      "description": "Zarządzaj ustawieniami połączeń przestrzeni roboczej."
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "Przypisane elementy",
       "subscribed": "Subskrybowane elementy",
       "state_distribution": {
-        "title": "Elementy według stanu",
-        "empty": "Twórz elementy, aby móc analizować stany."
+        "title": "Elementy według stanu"
       },
       "priority_distribution": {
-        "title": "Elementy według priorytetu",
-        "empty": "Twórz elementy, aby móc analizować priorytety."
+        "title": "Elementy według priorytetu"
       },
       "recent_activity": {
         "title": "Ostatnia aktywność",
-        "empty": "Brak aktywności.",
         "button": "Pobierz dzisiejszą aktywność",
         "button_loading": "Pobieranie"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "Profil",
       "security": "Bezpieczeństwo",
-      "activity": "Aktywność",
       "preferences": "Preferencje",
       "notifications": "Powiadomienia",
-      "api-tokens": "Osobiste tokeny dostępu",
-      "connections": "Połączenia"
+      "api-tokens": "Osobiste tokeny dostępu"
     },
     "tabs": {
       "summary": "Podsumowanie",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "Brak subskrybowanych elementów pracy",
         "description": "Subskrybuj interesujące Cię elementy pracy, a pojawią się tutaj."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Preferencje systemowe"
-      },
-      "light": {
-        "label": "Jasny"
-      },
-      "dark": {
-        "label": "Ciemny"
-      },
-      "light_contrast": {
-        "label": "Jasny wysoki kontrast"
-      },
-      "dark_contrast": {
-        "label": "Ciemny wysoki kontrast"
-      },
-      "custom": {
-        "label": "Motyw niestandardowy"
       }
     }
   }
