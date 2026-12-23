@@ -12,6 +12,7 @@ from plane.app.permissions.workspace import (
     WorkSpaceAdminPermission,
     WorkspaceOwnerPermission,
 )
+from plane.billing.api.permissions import WorkspacePlanChangePermission, can_change_workspace_plan
 from plane.billing.models import FeatureFlag, WorkspaceFeatureFlag
 from plane.billing.services.entitlements import (
     FEATURE_NOT_IN_PLAN_CODE,
@@ -63,6 +64,7 @@ class WorkspaceEntitlementEndpoint(WorkspaceEntitlementBaseView):
             "name": workspace.name,
             "slug": workspace.slug,
         }
+        entitlement["can_change_plan"] = can_change_workspace_plan(request.user, workspace)
         return Response(entitlement, status=status.HTTP_200_OK)
 
 
@@ -144,12 +146,12 @@ class WorkspaceFeatureFlagDisableEndpoint(WorkspaceEntitlementBaseView):
 class WorkspaceFreePlanEndpoint(WorkspaceEntitlementBaseView):
     """Move the workspace to the free plan once its paid period ends.
 
-    Admin only. No payment is involved, so the paid period is simply not renewed.
+    Admins and managers only. No payment is involved, so the paid period is simply not renewed.
     """
 
     workspace_access_exempt = True
 
-    permission_classes = [WorkSpaceAdminPermission]
+    permission_classes = [WorkspacePlanChangePermission]
 
     def post(self, request, slug):
         workspace = self.workspace

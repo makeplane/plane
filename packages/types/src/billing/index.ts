@@ -249,6 +249,8 @@ export type TBillingWorkspaceRef = {
 };
 
 export type TBillingWorkspaceEntitlement = {
+  /** Whether the signed in user may change the plan: a workspace admin or a project manager. */
+  can_change_plan: boolean;
   feature_flags: TBillingWorkspaceFeatureFlag[];
   /** Null when no plan could be resolved at all, which also means an unlimited seat budget. */
   plan: TBillingWorkspacePlan | null;
