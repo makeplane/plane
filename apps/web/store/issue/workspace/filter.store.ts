@@ -180,8 +180,8 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
       const isViewCached = !!globalView.getViewDetailsById(viewId);
       const viewDetails = await this.issueFilterService.getViewDetails(workspaceSlug, viewId);
       if (!isViewCached) uncachedView = viewDetails;
-      richFilters = viewDetails?.richviewDetails;
-      displayFilters = this.computedDisplayFilters(viewDetails?.displayviewDetails, {
+      richFilters = viewDetails?.rich_filters;
+      displayFilters = this.computedDisplayFilters(viewDetails?.display_filters, {
         layout: EIssueLayoutTypes.SPREADSHEET,
         order_by: "-created_at",
       });
