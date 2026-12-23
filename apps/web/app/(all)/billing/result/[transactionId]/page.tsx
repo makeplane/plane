@@ -153,6 +153,8 @@ export default function BillingResultPage(props: Route.ComponentProps) {
 
   const copy = getResultCopy(data.status);
   const isTerminal = TERMINAL_TRANSACTION_STATUSES.includes(data.status);
+  // the plans page needs the workspace of the order, or the next purchase would not be for it
+  const plansUrl = data.workspace_slug ? `/billing?workspace=${encodeURIComponent(data.workspace_slug)}` : "/billing";
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
@@ -182,7 +184,7 @@ export default function BillingResultPage(props: Route.ComponentProps) {
           variant="primary"
           size="md"
           stretch="auto"
-          onClick={() => (window.location.href = "/billing")}
+          onClick={() => (window.location.href = plansUrl)}
           label={isTerminal && data.status !== "paid" ? "تلاش دوباره" : "بازگشت به پلن‌ها"}
         />
         {!isTerminal && (
