@@ -96,11 +96,14 @@ def test_counts_match_the_overview_cards(session_client, workspace, project, sta
     _issue(project, states["triage"], create_user, [create_user])
     _issue(project, states["unstarted"], create_user, [create_user], is_draft=True)
     _issue(project, states["completed"], create_user, [create_user], archived_at=timezone.now().date())
+    # Auto-close moves work items with bulk_update, which leaves completed_at empty
+    closed = _issue(project, states["completed"], create_user, [create_user])
+    Issue.objects.filter(pk=closed.pk).update(completed_at=None)
     # The assignee row outlives the work item until the background task removes it
     _issue(project, states["unstarted"], create_user, [create_user], deleted_at=timezone.now())
 
     counts = _counts(session_client, workspace, create_user)
     stats = session_client.get(f"/api/workspaces/{workspace.slug}/user-stats/{create_user.id}/").data
 
-    assert counts == {"created": 1, "assigned": 1, "completed": 0, "pending": 1}
+    assert counts == {"created": 2, "assigned": 2, "completed": 1, "pending": 1}
     assert counts == {key: stats[f"{key}_issues"] for key in counts}

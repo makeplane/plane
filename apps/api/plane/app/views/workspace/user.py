@@ -355,7 +355,7 @@ class WorkspaceUserProfileEndpoint(BaseAPIView):
                     assigned_issues=Count("project_issue", filter=assigned, distinct=True),
                     completed_issues=Count(
                         "project_issue",
-                        filter=assigned & Q(project_issue__completed_at__isnull=False),
+                        filter=assigned & Q(project_issue__state__group=StateGroup.COMPLETED.value),
                         distinct=True,
                     ),
                     pending_issues=Count(
