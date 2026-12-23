@@ -513,3 +513,15 @@ def test_admin_billing_analytics_endpoint(client, instance_admin, db):
     statuses = {s["status"]: s["count"] for s in data["status_distribution"]}
     assert statuses.get(TransactionStatus.PAID) == 1
     assert statuses.get(TransactionStatus.FAILED) == 1
+
+
+def test_admin_billing_analytics_shows_the_chosen_range(client, instance_admin, db):
+    force_instance_admin_login(client, instance_admin)
+
+    week = client.get("/api/billing/admin/analytics/?range=week")
+    refused = client.get("/api/billing/admin/analytics/?range=year")
+
+    assert week.status_code == 200, week.content
+    assert week.json()["trend_unit"] == "day"
+    assert len(week.json()["monthly_trend"]) == 7
+    assert refused.status_code == 400, refused.content

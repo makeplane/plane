@@ -434,12 +434,11 @@ class Subscription(BaseModel):
 
 
 class FeatureFlag(BaseModel):
-    """A capability that a plan can grant and a workspace can turn on.
+    """A capability, its system default, and what plans say about it.
 
-    The row is the catalogue only. A feature needs three layers before it is
-    actually usable: this row has to be globally active, the workspace plan has
-    to grant it through ``PlanFeatureFlag``, and the workspace itself has to
-    switch it on through ``WorkspaceFeatureFlag``.
+    A workspace has a feature when its plan says so through ``PlanFeatureFlag``; a plan that says
+    nothing, and a workspace with no plan, follow the system default (``on_by_default``). The
+    workspace can still switch a feature off through ``WorkspaceFeatureFlag``.
     """
 
     code = models.CharField(max_length=100, unique=True, db_index=True, verbose_name="Feature Flag Code")
@@ -477,6 +476,15 @@ class FeatureFlag(BaseModel):
 
     def __str__(self) -> str:
         return self.code
+
+    @property
+    def on_by_default(self) -> bool:
+        """Whether every workspace has it unless its plan says otherwise.
+
+        Stored as ``is_active`` False: such a flag was never enforced, so it was already open to
+        all. The column keeps its name and needs no migration.
+        """
+        return not self.is_active
 
 
 class PlanFeatureFlag(BaseModel):

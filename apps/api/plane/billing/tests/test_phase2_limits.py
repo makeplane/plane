@@ -522,13 +522,13 @@ def test_a_zero_limit_is_returned_as_zero_not_as_none(limited_workspace):
     assert limit == 0
 
 
-def test_an_inactive_flag_has_no_limit(limited_workspace):
+def test_a_default_on_flag_keeps_the_plan_limit(limited_workspace):
     from plane.billing.services.entitlements import feature_limit
 
     workspace, flag, _grant = limited_workspace
     FeatureFlag.objects.filter(code=flag.code).update(is_active=False)
 
-    assert feature_limit(workspace, "projects") is None
+    assert feature_limit(workspace, "projects") == _grant.limit_value
 
 
 def test_a_workspace_with_no_plan_has_no_limit(workspace_factory):

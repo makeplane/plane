@@ -21,7 +21,7 @@ import { Input } from "@makeplane/propel/components/input";
 import { Pagination } from "@makeplane/propel/components/pagination";
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame } from "../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame } from "../components/billing-layout";
 import { useDebouncedValue } from "../hooks";
 import { useBillingFormat } from "../use-billing-format";
 import {
@@ -406,8 +406,6 @@ export default function BillingTransactionsPage() {
 
   return (
     <BillingRTLFrame title={t("transactions.title")} description={t("transactions.description")} actions={exportAction}>
-      <BillingNav />
-
       <div className="flex items-center gap-1">
         <Button
           variant={activeTab === "transactions" ? "primary" : "secondary"}

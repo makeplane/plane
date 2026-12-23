@@ -12,8 +12,9 @@ import { Badge } from "@makeplane/propel/components/badge";
 import { Switch } from "@makeplane/propel/components/switch";
 import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../components/billing-layout";
 import { useBillingFormat } from "../use-billing-format";
+import { isOnByDefault } from "@/lib/feature-flags";
 import { getErrorMessage } from "../utils";
 
 const LIMIT_TYPE_LABEL_KEYS: Record<TBillingLimitType, TAdminMessageKey> = {
@@ -62,7 +63,6 @@ export default function BillingFeatureFlagsPage() {
   if (isLoading) {
     return (
       <BillingRTLFrame title={pageTitle} description={pageDescription}>
-        <BillingNav />
         <BillingEmptyState message={t("featureflags.loading")} />
       </BillingRTLFrame>
     );
@@ -71,7 +71,6 @@ export default function BillingFeatureFlagsPage() {
   if (error) {
     return (
       <BillingRTLFrame title={pageTitle} description={pageDescription}>
-        <BillingNav />
         <BillingEmptyState message={getErrorMessage(error, t("featureflags.load_failed"))} />
       </BillingRTLFrame>
     );
@@ -80,7 +79,6 @@ export default function BillingFeatureFlagsPage() {
   if (flags.length === 0) {
     return (
       <BillingRTLFrame title={pageTitle} description={pageDescription}>
-        <BillingNav />
         <BillingEmptyState message={t("featureflags.empty")} />
       </BillingRTLFrame>
     );
@@ -88,8 +86,6 @@ export default function BillingFeatureFlagsPage() {
 
   return (
     <BillingRTLFrame title={pageTitle} description={pageDescription}>
-      <BillingNav />
-
       {Array.from(categories.entries()).map(([category, categoryFlags]) => (
         <BillingSection key={category} title={category}>
           <ul className="flex flex-col gap-2" role="list">
@@ -97,7 +93,8 @@ export default function BillingFeatureFlagsPage() {
               <li
                 key={flag.id}
                 className={
-                  "rounded-custom flex flex-col gap-2 border border-subtle p-3 " + (flag.is_active ? "" : "opacity-50")
+                  "rounded-custom flex flex-col gap-2 border border-subtle p-3 " +
+                  (isOnByDefault(flag) ? "" : "opacity-50")
                 }
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -115,11 +112,11 @@ export default function BillingFeatureFlagsPage() {
                     )}
                     <div className="flex items-center gap-1.5 border-r border-subtle pr-3">
                       <span className="text-12 text-tertiary">
-                        {flag.is_active ? t("featureflags.active") : t("featureflags.inactive")}
+                        {isOnByDefault(flag) ? t("featureflags.default_on") : t("featureflags.default_off")}
                       </span>
                       <Switch
                         size="sm"
-                        checked={flag.is_active}
+                        checked={isOnByDefault(flag)}
                         disabled={updatingId === flag.id}
                         onCheckedChange={() => handleToggleActive(flag)}
                         aria-label={t("featureflags.aria", { name: flag.name })}

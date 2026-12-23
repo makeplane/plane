@@ -13,7 +13,7 @@ import { Badge } from "@makeplane/propel/components/badge";
 import { Input } from "@makeplane/propel/components/input";
 import { Pagination } from "@makeplane/propel/components/pagination";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../components/billing-layout";
 import { BILLING_PAGE_SIZE_OPTIONS, SMS_EVENT_LABEL_KEYS } from "../constants";
 import { useDebouncedValue } from "../hooks";
 import { useBillingFormat } from "../use-billing-format";
@@ -55,7 +55,7 @@ function SmsReportRow({ row }: { row: TBillingSmsReportRow }) {
         {/* Linking to the detail page rather than showing the wallet here: that
             page is the audited read of one tenant's money. */}
         <Link
-          to={`/billing/workspaces/${row.workspace_slug}/`}
+          to={`/plans-access/workspaces/${row.workspace_slug}/`}
           className="text-13 text-primary underline-offset-2 hover:underline"
         >
           {row.workspace_name}
@@ -152,7 +152,6 @@ export default function BillingSmsReportPage() {
   if (isLoading) {
     return (
       <BillingRTLFrame title={heading} description={description}>
-        <BillingNav />
         <BillingEmptyState message={t("sms.loading")} />
       </BillingRTLFrame>
     );
@@ -161,7 +160,6 @@ export default function BillingSmsReportPage() {
   if (error) {
     return (
       <BillingRTLFrame title={heading} description={description}>
-        <BillingNav />
         <BillingEmptyState message={getErrorMessage(error, t("sms.load_failed"))} />
       </BillingRTLFrame>
     );
@@ -169,8 +167,6 @@ export default function BillingSmsReportPage() {
 
   return (
     <BillingRTLFrame title={heading} description={description}>
-      <BillingNav />
-
       <BillingSection title={t("sms.filters")}>
         <div className="flex min-w-56 flex-col gap-1">
           <label className="text-13 text-tertiary" htmlFor="sms-report-workspace">

@@ -31,8 +31,8 @@ def test_register_flag_creates_inactive_row_granted_to_every_plan():
 
 @pytest.mark.unit
 @pytest.mark.django_db
-def test_has_feature_refuses_while_catalogue_row_is_inactive():
+def test_has_feature_follows_the_default_while_the_plan_says_nothing():
     owner = User.objects.create(email="owner-flag@example.com", first_name="Owner", last_name="Flag")
     workspace = Workspace.objects.create(name="Flag WS", slug="flag-ws", owner=owner)
     importlib.import_module(MIGRATION).register_flag(global_apps, None)
-    assert has_feature(workspace, ROLE_ACCESS_MATRIX_FLAG_CODE) is False
+    assert has_feature(workspace, ROLE_ACCESS_MATRIX_FLAG_CODE) is True

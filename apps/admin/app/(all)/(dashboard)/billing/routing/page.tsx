@@ -21,7 +21,7 @@ import { RadioGroupField, RadioGroupFieldOption } from "@makeplane/propel/compon
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
 import { setToast } from "@plane/blocks/toast";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../components/billing-layout";
 import { GATEWAY_LABEL_KEYS, ROUTING_STRATEGIES } from "../constants";
 import { useBillingFormat } from "../use-billing-format";
 import { getErrorMessage, toSafeNumber } from "../utils";
@@ -112,8 +112,6 @@ export default function BillingRoutingPage() {
 
   return (
     <BillingRTLFrame title={t("routing.title")} description={t("routing.description")}>
-      <BillingNav />
-
       {isLoading && <BillingEmptyState message={t("routing.loading")} />}
       {!isLoading && error && <BillingEmptyState message={getErrorMessage(error, t("routing.load_failed"))} />}
 

@@ -70,8 +70,13 @@ export const PANEL_MESSAGES = {
   ],
   "menu.billing": ["صورتحساب و پرداخت", "Billing & payments"],
   "menu.billing_hint": [
-    "درگاه‌های پرداخت ایرانی، مسیریابی، پلن‌ها و فاکتورها را پیکربندی کنید.",
-    "Configure Iranian payment gateways, routing, plans and invoices.",
+    "درگاه‌های پرداخت ایرانی، مسیریابی و فاکتورها را پیکربندی کنید.",
+    "Configure Iranian payment gateways, routing and invoices.",
+  ],
+  "menu.plans_access": ["پلن و دسترسی", "Plans & access"],
+  "menu.plans_access_hint": [
+    "پلن‌های مالی، پلن هر ورک‌اسپیس و قابلیت‌های پیش‌فرض را مدیریت کنید.",
+    "Manage financial plans, each workspace's plan and feature flags.",
   ],
   "menu.workflow": ["گردش کار", "Workflow"],
   "menu.workflow_hint": [
@@ -110,9 +115,10 @@ export const PANEL_MESSAGES = {
   "header.sms_report": ["گزارش پیامک", "SMS report"],
   "header.plans": ["پلن‌ها", "Plans"],
   "header.workspaces": ["ورک‌اسپیس‌ها", "Workspaces"],
-  "header.feature_flags": ["پرچم‌های قابلیت", "Feature flags"],
+  "header.feature_flags": ["پرچم‌های قابلیت پیش‌فرض", "Default feature flags"],
   "header.gateways": ["درگاه‌ها", "Gateways"],
   "header.routing": ["انتخاب درگاه", "Routing"],
+  "header.plans_access": ["پلن و دسترسی", "Plans & access"],
   "header.workflow": ["گردش کار", "Workflow"],
 
   // welcome popup

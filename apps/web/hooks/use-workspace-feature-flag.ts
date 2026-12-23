@@ -9,8 +9,8 @@ import useSWR from "swr";
 import { BILLING_WORKSPACE_FEATURE_FLAGS, BillingService } from "@plane/services";
 
 /**
- * Whether a capability is open to the workspace. Mirrors the server gate: only active flags are
- * listed, so a missing row means the capability is not gated. False until the answer is in.
+ * Whether a capability is open to the workspace. Mirrors the server gate: the plan first, else the
+ * system default; a flag the server does not list is not gated. False until the answer is in.
  */
 export const useWorkspaceFeatureFlag = (workspaceSlug: string | undefined) => {
   const { data } = useSWR(workspaceSlug ? BILLING_WORKSPACE_FEATURE_FLAGS(workspaceSlug) : null, () =>

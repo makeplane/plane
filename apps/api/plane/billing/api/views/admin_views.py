@@ -4,14 +4,12 @@
 
 """God mode (instance admin) endpoints for gateways, routing, plans and billing records."""
 
-# Python imports
-from datetime import datetime, timezone as dt_timezone
-
 # Django imports
 
 # Third party imports
 from django.db import transaction
 from django.db.models import Count, Q, Sum
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
@@ -51,6 +49,7 @@ from plane.billing.services import ledger as ledger_service
 from plane.billing.services import money as money_service
 from plane.billing.services import renewal as renewal_service
 from plane.billing.services import sms as sms_service
+from plane.billing.services.revenue_trend import TEHRAN, fill_trend, resolve_trend, window
 from plane.billing.services.wallet import WalletError
 from plane.db.models import NOTIFICATION_CHANNEL_SMS, Workspace, WorkspaceMember
 from plane.license.api.permissions import InstanceAdminPermission
@@ -798,66 +797,18 @@ class AdminBillingAnalyticsEndpoint(BillingAdminAPIView):
                 monthly_amount = plan.monthly_price_toman + (extra_seats * plan.per_seat_price_toman)
                 mrr_toman += monthly_amount
 
-        # 2. Revenue time series (last N months, default 6)
+        # 2. Revenue over the chosen range, by day or by Persian month
         try:
-            months_count = int(request.GET.get("months", 6))
-            months_count = max(1, min(months_count, 24))
-        except (ValueError, TypeError):
-            months_count = 6
-
-        import jdatetime
-
-        PERSIAN_MONTH_NAMES = [
-            "فروردین",
-            "اردیبهشت",
-            "خرداد",
-            "تیر",
-            "مرداد",
-            "شهریور",
-            "مهر",
-            "آبان",
-            "آذر",
-            "دی",
-            "بهمن",
-            "اسفند",
-        ]
-
-        monthly_trend = []
-        current_year = now.year
-        current_month = now.month
-
-        for i in range(months_count - 1, -1, -1):
-            m = current_month - i
-            y = current_year
-            while m <= 0:
-                m += 12
-                y -= 1
-
-            start_dt = datetime(y, m, 1, tzinfo=dt_timezone.utc)
-            if m == 12:
-                next_start_dt = datetime(y + 1, 1, 1, tzinfo=dt_timezone.utc)
-            else:
-                next_start_dt = datetime(y, m + 1, 1, tzinfo=dt_timezone.utc)
-
-            month_paid = paid_transactions.filter(
-                Q(paid_at__gte=start_dt, paid_at__lt=next_start_dt)
-                | Q(paid_at__isnull=True, created_at__gte=start_dt, created_at__lt=next_start_dt)
-            )
-            agg = month_paid.aggregate(total=Sum("amount_toman"), count=Count("id"))
-            month_revenue = agg["total"] or 0
-            month_count = agg["count"] or 0
-
-            jdt = jdatetime.datetime.fromgregorian(datetime=start_dt)
-            fa_label = f"{PERSIAN_MONTH_NAMES[jdt.month - 1]} {jdt.year}"
-
-            monthly_trend.append(
-                {
-                    "date": f"{y:04d}-{m:02d}",
-                    "label": fa_label,
-                    "revenue": month_revenue,
-                    "count": month_count,
-                }
-            )
+            trend = resolve_trend(request.GET, now.astimezone(TEHRAN).date())
+        except ValueError as error:
+            return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        since, until = window(trend)
+        payments = (
+            paid_transactions.annotate(at=Coalesce("paid_at", "created_at"))
+            .filter(at__gte=since, at__lt=until)
+            .values_list("at", "amount_toman")
+        )
+        monthly_trend = fill_trend(trend, payments)
 
         # 3. Plan distribution
         plan_distribution = []
@@ -922,6 +873,7 @@ class AdminBillingAnalyticsEndpoint(BillingAdminAPIView):
                     "success_rate": success_rate,
                 },
                 "monthly_trend": monthly_trend,
+                "trend_unit": trend.unit,
                 "plan_distribution": plan_distribution,
                 "gateway_distribution": gateway_distribution,
                 "status_distribution": status_distribution,

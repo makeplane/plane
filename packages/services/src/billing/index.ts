@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { TBillingAnalyticsParams } from "@plane/types";
 import { BillingService as BillingServiceClass } from "./billing.service";
 
 export * from "./billing.service";
@@ -21,8 +22,8 @@ export const BillingService = new BillingServiceClass();
 export const BILLING_GATEWAYS = "billing-gateways";
 export const BILLING_ROUTING = "billing-routing";
 export const BILLING_PLANS = "billing-plans";
-export const BILLING_ANALYTICS = (months?: number) =>
-  months ? `billing-analytics?months=${months}` : "billing-analytics";
+export const BILLING_ANALYTICS = (params: TBillingAnalyticsParams = {}) =>
+  `billing-analytics?${new URLSearchParams({ ...params }).toString()}`;
 
 /**
  * Transactions and invoices are server side filtered and paginated, so their cache key has to

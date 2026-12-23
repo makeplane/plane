@@ -13,19 +13,23 @@ import { Button } from "@makeplane/propel/components/button";
 import { BILLING_ANALYTICS, BillingService } from "@plane/services";
 import type { TPaymentGatewayCode, TPaymentTransactionStatus } from "@plane/types";
 import { CreditCard, RefreshCw, TrendingUp, Users, Wallet, Activity } from "lucide-react";
+import { analyticsParams, type TRevenueSelection } from "@/lib/analytics-range";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../components/billing-layout";
 import { GATEWAY_LABEL_KEYS, TRANSACTION_STATUS_LABEL_KEYS, TRANSACTION_STATUS_VARIANTS } from "../constants";
+import { RevenueRangeSelect } from "../components/revenue-range-select";
 import { useBillingFormat } from "../use-billing-format";
 import { getErrorMessage } from "../utils";
 
 export default function BillingAnalyticsPage() {
   const { t, formatNumber, formatToman } = useBillingFormat();
-  const [months, setMonths] = useState<number>(6);
+  const [selection, setSelection] = useState<TRevenueSelection>({ range: "6m" });
+  const params = analyticsParams(selection);
 
-  const { data, error, isLoading, mutate } = useSWR(BILLING_ANALYTICS(months), () =>
-    BillingService.analytics({ months })
-  );
+  const { data, error, isLoading, mutate } = useSWR(BILLING_ANALYTICS(params), () => BillingService.analytics(params), {
+    keepPreviousData: true,
+  });
+  const isDaily = data?.trend_unit === "day";
 
   const trendChartData = useMemo(() => {
     if (!data?.monthly_trend) return [];
@@ -83,30 +87,7 @@ export default function BillingAnalyticsPage() {
       description={t("analytics.description")}
       actions={
         <div className="flex items-center gap-2">
-          <div className="rounded-custom flex items-center border border-subtle bg-layer-1 p-0.5">
-            <button
-              type="button"
-              onClick={() => setMonths(6)}
-              className={`text-caption rounded-xs px-3 py-1 font-medium transition-colors ${
-                months === 6
-                  ? "bg-accent-subtle text-accent-primary"
-                  : "text-secondary hover:bg-layer-2 hover:text-primary"
-              }`}
-            >
-              {t("analytics.range_6")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMonths(12)}
-              className={`text-caption rounded-xs px-3 py-1 font-medium transition-colors ${
-                months === 12
-                  ? "bg-accent-subtle text-accent-primary"
-                  : "text-secondary hover:bg-layer-2 hover:text-primary"
-              }`}
-            >
-              {t("analytics.range_12")}
-            </button>
-          </div>
+          <RevenueRangeSelect value={selection} onChange={setSelection} />
           <Button
             variant="secondary"
             size="sm"
@@ -119,8 +100,6 @@ export default function BillingAnalyticsPage() {
         </div>
       }
     >
-      <BillingNav />
-
       {error ? (
         <div className="rounded-custom border-danger/30 bg-danger/10 text-danger border p-4 text-13">
           {t("analytics.error", { message: getErrorMessage(error, t("analytics.error_fallback")) })}
@@ -205,7 +184,7 @@ export default function BillingAnalyticsPage() {
       </div>
 
       {/* Main Area Chart: Monthly Revenue Trend */}
-      <BillingSection title={t("analytics.trend.title", { count: formatNumber(months) })}>
+      <BillingSection title={t(isDaily ? "analytics.trend.title_day" : "analytics.trend.title_month")}>
         {isLoading ? (
           <div className="flex h-64 items-center justify-center text-body-sm-regular text-secondary">
             {t("analytics.trend.loading")}
@@ -218,7 +197,7 @@ export default function BillingAnalyticsPage() {
               areas={areas}
               xAxis={{
                 key: "date",
-                label: t("analytics.axis.month"),
+                label: t(isDaily ? "analytics.axis.day" : "analytics.axis.month"),
               }}
               yAxis={{
                 key: "revenue",

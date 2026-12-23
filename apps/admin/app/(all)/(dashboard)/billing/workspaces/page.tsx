@@ -13,7 +13,7 @@ import { Badge } from "@makeplane/propel/components/badge";
 import { Input } from "@makeplane/propel/components/input";
 import { Pagination } from "@makeplane/propel/components/pagination";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../components/billing-layout";
 import { useBillingFormat } from "../use-billing-format";
 import { DEFAULT_BILLING_PER_PAGE, getErrorMessage, pageToCursor } from "../utils";
 
@@ -45,8 +45,6 @@ export default function BillingWorkspacesPage() {
 
   return (
     <BillingRTLFrame title={t("workspaces.title")} description={t("workspaces.description")}>
-      <BillingNav />
-
       <BillingSection title={t("workspaces.filters")}>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex min-w-56 flex-col gap-1">
@@ -78,7 +76,10 @@ export default function BillingWorkspacesPage() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-5 md:grid-cols-6">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-12 text-tertiary">{t("workspaces.col.name")}</span>
-                  <Link to={`/billing/workspaces/${workspace.slug}/`} className="text-13 text-primary hover:underline">
+                  <Link
+                    to={`/plans-access/workspaces/${workspace.slug}/`}
+                    className="text-13 text-primary hover:underline"
+                  >
                     {workspace.name}
                   </Link>
                 </div>
@@ -105,7 +106,7 @@ export default function BillingWorkspacesPage() {
                 <div className="flex flex-col gap-0.5 sm:col-span-2 md:col-span-1">
                   <span className="text-12 text-tertiary">{t("workspaces.col.actions")}</span>
                   <Link
-                    to={`/billing/workspaces/${workspace.slug}/`}
+                    to={`/plans-access/workspaces/${workspace.slug}/`}
                     className="text-13 text-accent-primary hover:underline"
                   >
                     {t("workspaces.view_details")}

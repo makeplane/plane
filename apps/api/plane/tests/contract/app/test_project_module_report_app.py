@@ -109,6 +109,8 @@ def test_report_is_refused_when_the_plan_does_not_grant_the_flag(session_client,
 def test_report_is_refused_when_the_workspace_switched_the_flag_off(session_client, project, points, report_flag):
     PlanFeatureFlag.objects.create(plan=Plan.objects.get(code="free"), feature_flag=report_flag, is_enabled=True)
 
+    WorkspaceFeatureFlag.objects.create(workspace=project.workspace, feature_flag=report_flag, is_enabled=False)
+
     response = session_client.get(_url(project), {"estimate_id": str(points.id)})
 
     assert response.status_code == status.HTTP_403_FORBIDDEN

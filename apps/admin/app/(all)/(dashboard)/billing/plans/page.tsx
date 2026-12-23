@@ -49,9 +49,10 @@ import { setToast } from "@plane/blocks/toast";
 
 import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
-import { BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { BillingRTLFrame, BillingSection } from "../components/billing-layout";
 import { SMS_EVENT_LABEL_KEYS } from "../constants";
 import { useBillingFormat } from "../use-billing-format";
+import { isOnByDefault, planFlagState } from "@/lib/feature-flags";
 import { getErrorMessage, toSafeNumber } from "../utils";
 
 type TPlanForm = {
@@ -351,13 +352,10 @@ function FeatureFlagsSection({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {categoryFlags.map((flag) => {
               const grant = grantMap.get(flag.code);
-              const isDisabled = !flag.is_active;
+              const { enabled, fromDefault } = planFlagState(flag, grant);
 
               return (
-                <div
-                  key={flag.id}
-                  className={`rounded-custom flex flex-col gap-1.5 border border-subtle p-3 ${isDisabled ? "opacity-50" : ""}`}
-                >
+                <div key={flag.id} className="rounded-custom flex flex-col gap-1.5 border border-subtle p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="truncate text-13 text-primary">{flag.name}</span>
@@ -376,17 +374,17 @@ function FeatureFlagsSection({
                     />
                   </div>
 
-                  {isDisabled ? (
-                    <span className="text-12 text-tertiary">{t("plans.flags.disabled")}</span>
-                  ) : flag.limit_type === "boolean" ? (
+                  {fromDefault && <span className="text-11 text-tertiary">{t("plans.flags.from_default")}</span>}
+
+                  {flag.limit_type !== "number" ? (
                     <Switch
                       size="sm"
-                      checked={grant?.is_enabled ?? false}
+                      checked={enabled}
                       onCheckedChange={(checked) => onUpdateGrant(flag, { is_enabled: checked })}
                       disabled={isPending}
                       aria-label={flag.name}
                     />
-                  ) : flag.limit_type === "number" ? (
+                  ) : (
                     <div className="flex items-center gap-2">
                       <Input
                         type="number"
@@ -413,13 +411,11 @@ function FeatureFlagsSection({
                         aria-label={t("plans.flags.limit_aria", { name: flag.name })}
                       />
                       {flag.unit_label && <span className="text-13 text-tertiary">{flag.unit_label}</span>}
-                      {(grant?.limit_value === null || grant?.limit_value === undefined) && (
+                      {(grant?.limit_value === null || grant?.limit_value === undefined) && !isOnByDefault(flag) && (
                         <span className="text-12 text-danger-primary">{t("plans.flags.limit_required")}</span>
                       )}
                     </div>
-                  ) : flag.limit_type === "unlimited" ? (
-                    <span className="text-13 text-tertiary">{t("plans.flags.type.unlimited")}</span>
-                  ) : null}
+                  )}
                 </div>
               );
             })}
@@ -770,8 +766,6 @@ export default function BillingPlansPage() {
         />
       }
     >
-      <BillingNav />
-
       {isLoading && <PlansPlaceholder label={t("plans.loading")} />}
 
       {!isLoading && error && (

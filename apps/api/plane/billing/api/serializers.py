@@ -427,7 +427,11 @@ class PlanFeatureFlagSerializer(serializers.ModelSerializer):
             # A countable bound with no bound stored is a lie, so a full write
             # without one is refused. A partial update that simply omits the
             # field is not: the stored value still stands.
-            if limit_value is None and (supplied or not self.partial):
+            # a plan that switches the feature off needs no number
+            enabled = attrs.get("is_enabled", getattr(self.instance, "is_enabled", True))
+            # nor does a default-on one: blank means the plan sets no bound
+            required = enabled and not flag.on_by_default
+            if required and limit_value is None and (supplied or not self.partial):
                 raise serializers.ValidationError({"limit_value": "برای پرچم عددی، مقدار محدودیت الزامی است."})
             return attrs
 

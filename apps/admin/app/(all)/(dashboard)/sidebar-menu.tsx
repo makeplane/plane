@@ -19,6 +19,7 @@ import { useTheme } from "@/hooks/store";
 import { useSidebarMenu } from "@/hooks/use-sidebar-menu";
 import type { TSidebarMenuItem } from "@/hooks/use-sidebar-menu/types";
 import { useAdminLanguage } from "@/hooks/use-admin-language";
+import { isSectionActive } from "@/lib/admin-nav";
 
 type TAdminSidebarMenuItemProps = {
   item: TSidebarMenuItem;
@@ -89,7 +90,7 @@ export const AdminSidebarMenu = observer(function AdminSidebarMenu() {
             <AdminSidebarMenuItem
               key={item.href}
               item={item}
-              isActive={item.href === pathName || !!pathName?.startsWith(item.href)}
+              isActive={isSectionActive(item.href, pathName ?? "")}
               isCollapsed={!!isSidebarCollapsed}
               onNavigate={handleItemNavigate}
             />

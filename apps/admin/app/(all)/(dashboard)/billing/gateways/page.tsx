@@ -26,7 +26,7 @@ import {
   GATEWAY_LABEL_KEYS,
   type TGatewayCredentialField,
 } from "../constants";
-import { BillingEmptyState, BillingNav, BillingRTLFrame } from "../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame } from "../components/billing-layout";
 import { useBillingFormat } from "../use-billing-format";
 import { getErrorMessage, toSafeNumber } from "../utils";
 
@@ -312,8 +312,6 @@ export default function BillingGatewaysPage() {
 
   return (
     <BillingRTLFrame title={t("gateways.title")} description={t("gateways.description")}>
-      <BillingNav />
-
       {isLoading && <BillingEmptyState message={t("gateways.loading")} />}
       {!isLoading && error && <BillingEmptyState message={getErrorMessage(error, t("gateways.load_failed"))} />}
       {!isLoading && !error && gateways.length === 0 && <BillingEmptyState message={t("gateways.empty")} />}

@@ -54,10 +54,10 @@ def test_state_rollup_is_off_when_flag_is_disabled_for_the_plan(workspace_factor
 
 
 @pytest.mark.django_db
-def test_state_rollup_is_allowed_while_catalogue_row_is_inactive(workspace_factory):
+def test_state_rollup_plan_off_beats_the_default_on(workspace_factory):
     workspace = _granted_workspace(workspace_factory, plan_enabled=False)
     FeatureFlag.objects.filter(code=STATE_ROLLUP_FLAG_CODE).update(is_active=False)
-    assert state_rollup_enabled(workspace) is True
+    assert state_rollup_enabled(workspace) is False
 
 
 @pytest.mark.django_db

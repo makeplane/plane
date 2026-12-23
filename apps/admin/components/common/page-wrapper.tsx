@@ -18,11 +18,13 @@ type TPageWrapperProps = {
     actions?: ReactNode;
   };
   customHeader?: ReactNode;
+  /** Section tabs: the first row of the page, above the title. */
+  topNav?: ReactNode;
   size?: "lg" | "md";
 };
 
 export const PageWrapper = (props: TPageWrapperProps) => {
-  const { children, header, customHeader, size = "md" } = props;
+  const { children, header, customHeader, topNav, size = "md" } = props;
   const viewportRef = useRef<HTMLDivElement>(null);
   const [isViewportFocusVisible, setIsViewportFocusVisible] = useState(false);
   const updateViewportFocusVisible = (target: EventTarget) =>
@@ -35,6 +37,7 @@ export const PageWrapper = (props: TPageWrapperProps) => {
         "px-4": size === "lg",
       })}
     >
+      {topNav && <div className="mx-4 shrink-0">{topNav}</div>}
       {customHeader ? (
         <div className="mx-4 shrink-0 space-y-1 border-b border-subtle py-4">{customHeader}</div>
       ) : (

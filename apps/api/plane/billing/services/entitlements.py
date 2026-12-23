@@ -123,7 +123,6 @@ FEATURE_LIMIT_REACHED_NO_UNIT_TEMPLATE = (
     "سقف این قابلیت در پلن فعلی تکمیل است ({used} از {limit}). برای افزودن مورد بیشتر باید پلن ورک‌اسپیس را ارتقا دهید."
 )
 FEATURE_UNKNOWN_MESSAGE = "قابلیت درخواستی وجود ندارد."
-FEATURE_UNAVAILABLE_MESSAGE = "این قابلیت در حال حاضر روی این نمونه فعال نیست."
 
 
 def _active_subscriptions():
@@ -331,53 +330,44 @@ def check_seat_availability(workspace, additional: int = 1) -> Tuple[bool, Optio
 
 
 def _resolve_active_grant(workspace, code: str) -> Tuple[Optional[FeatureFlag], Optional[PlanFeatureFlag]]:
-    """The active flag and the plan's grant of it, or ``(None, None)``.
+    """The flag and the plan's grant of it, or ``(None, None)`` when the workspace does not have it.
 
-    This is the ONE implementation of the three layers a feature needs before it
-    is usable: the catalogue row is active, the workspace's plan grants it, and
-    the workspace itself has switched it on. ``has_feature`` and
-    ``feature_limit`` both delegate here rather than restating the sequence.
+    This is the ONE implementation of the rule: what the workspace's plan says about a flag wins; a
+    plan that says nothing (and a workspace with no plan) falls back to the system default; and a
+    feature the workspace admin switched off stays off. ``has_feature`` and ``feature_limit`` both
+    delegate here rather than restating it, so they cannot disagree about the same switch.
 
-    Why a shared helper rather than two parallel implementations: the two
-    functions answer different questions about the same switch, and a pair of
-    hand-written copies drifts the moment one of them is fixed. A feature that
-    ``has_feature`` calls off but that still reports a limit is one a caller
-    starts trusting. Returning the grant (not just a bool) saves
-    ``feature_limit`` a second query for the same row.
-
-    The order of the checks is also the order of the cheapest first: a missing
-    flag costs one query, and only an existing flag reaches plan resolution.
+    A returned flag with no grant means the default (or the trial) gave it, with no numeric bound.
     """
     if workspace is None or not code:
         return None, None
 
-    feature_flag = FeatureFlag.objects.filter(code=code, is_active=True).first()
+    feature_flag = FeatureFlag.objects.filter(code=code).first()
     if feature_flag is None:
         return None, None
 
-    # Trial: every active flag is on, with no plan grant and no numeric bound (grant None).
+    # Trial: every feature is on, with no plan grant and no numeric bound.
     if gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL:
         return feature_flag, None
 
     plan = resolve_workspace_plan(workspace)
-    if plan is None:
+    grant = PlanFeatureFlag.objects.filter(plan=plan, feature_flag=feature_flag).first() if plan is not None else None
+
+    allowed = grant.is_enabled if grant is not None else feature_flag.on_by_default
+    if not allowed:
         return None, None
 
-    grant = PlanFeatureFlag.objects.filter(plan=plan, feature_flag=feature_flag, is_enabled=True).first()
-    if grant is None:
-        return None, None
-
-    switched_on = WorkspaceFeatureFlag.objects.filter(
-        workspace=workspace, feature_flag=feature_flag, is_enabled=True
+    switched_off = WorkspaceFeatureFlag.objects.filter(
+        workspace=workspace, feature_flag=feature_flag, is_enabled=False
     ).exists()
-    if not switched_on:
+    if switched_off:
         return None, None
 
     return feature_flag, grant
 
 
 def has_feature(workspace, code: str) -> bool:
-    """True only when the flag is on, granted by the plan, and switched on here.
+    """True when the plan, or else the system default, gives the flag and it is not switched off here.
 
     Delegates to ``_resolve_active_grant`` so it cannot come to disagree with
     ``feature_limit`` about the same switch.
@@ -467,7 +457,7 @@ def feature_limit_rejection(workspace, code: str, used: int, additional: int = 1
     if workspace is None:
         return None
 
-    feature_flag = FeatureFlag.objects.filter(code=code, is_active=True).first()
+    feature_flag = FeatureFlag.objects.filter(code=code).first()
     if feature_flag is None:
         return None
 
@@ -488,6 +478,11 @@ def feature_limit_rejection(workspace, code: str, used: int, additional: int = 1
     limit = feature_limit(workspace, code)
     requested = max(int(additional or 0), 0)
     counted = max(int(used or 0), 0)
+
+    # on by default and no number in the plan: nothing to hold the workspace to
+    if limit is None and feature_flag.on_by_default:
+        return None
+
     if limit is None:
         return {
             "error": FEATURE_LIMIT_UNSET_MESSAGE,
@@ -524,16 +519,16 @@ def project_limit_rejection(workspace, additional: int = 1) -> Optional[Dict[str
 
 
 def feature_gate_rejection(workspace, code: str, message: Optional[str] = None) -> Optional[Dict[str, Any]]:
-    """Error body for a refused boolean capability, or None when it may proceed.
+    """403 body when the workspace does not have this feature, or None when it does.
 
-    If the catalogue row is missing or inactive, it returns None (allowed),
-    preserving upgrade safety and backwards compatibility. If active, and not
-    granted by the plan or switched off by the workspace, it refuses with 403.
+    A missing catalogue row returns None (allowed), so an installation that never registered the
+    flag keeps behaving as it did before the gate existed. Otherwise ``has_feature`` decides:
+    the plan first, then the system default, then the workspace's own switch.
     """
     if workspace is None:
         return None
 
-    feature_flag = FeatureFlag.objects.filter(code=code, is_active=True).first()
+    feature_flag = FeatureFlag.objects.filter(code=code).first()
     if feature_flag is None:
         return None
 
@@ -727,28 +722,27 @@ def time_tracking_rejection(workspace) -> Optional[Dict[str, Any]]:
 
 
 def grantable_feature_codes(workspace) -> List[str]:
-    """Feature codes the current plan allows the workspace to switch on."""
+    """Feature codes this workspace may use: the plan's answer, else the system default."""
     plan = resolve_workspace_plan(workspace)
-    if plan is None:
-        return []
-
-    return list(
-        FeatureFlag.objects.filter(is_active=True, plan_grants__plan=plan, plan_grants__is_enabled=True)
-        .order_by("category", "code")
-        .distinct()
-        .values_list("code", flat=True)
+    said = (
+        dict(PlanFeatureFlag.objects.filter(plan=plan).values_list("feature_flag_id", "is_enabled"))
+        if plan is not None
+        else {}
     )
+    return [
+        flag.code for flag in FeatureFlag.objects.order_by("category", "code") if said.get(flag.id, flag.on_by_default)
+    ]
 
 
 def get_feature_flag_rows(workspace) -> List[Dict[str, Any]]:
-    """Every active feature flag with this workspace's access state."""
-    # During trial every active feature is on, so the rows must say so too, or the UI hides what the API allows.
+    """Every feature flag with this workspace's access state."""
+    # During trial every feature is on, so the rows must say so too, or the UI hides what the API allows.
     in_trial = gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL
     grantable = set(grantable_feature_codes(workspace))
-    enabled_codes = set(
-        WorkspaceFeatureFlag.objects.filter(
-            workspace=workspace, is_enabled=True, feature_flag__is_active=True
-        ).values_list("feature_flag__code", flat=True)
+    switched_off = set(
+        WorkspaceFeatureFlag.objects.filter(workspace=workspace, is_enabled=False).values_list(
+            "feature_flag__code", flat=True
+        )
     )
 
     return [
@@ -759,9 +753,9 @@ def get_feature_flag_rows(workspace) -> List[Dict[str, Any]]:
             "category": feature_flag.category,
             "is_public": feature_flag.is_public,
             "has_access": in_trial or feature_flag.code in grantable,
-            "is_enabled": in_trial or feature_flag.code in enabled_codes,
+            "is_enabled": in_trial or (feature_flag.code in grantable and feature_flag.code not in switched_off),
         }
-        for feature_flag in FeatureFlag.objects.filter(is_active=True).order_by("category", "code")
+        for feature_flag in FeatureFlag.objects.order_by("category", "code")
     ]
 
 

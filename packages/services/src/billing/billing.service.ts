@@ -8,6 +8,7 @@
 import { API_BASE_URL } from "@plane/constants";
 import type {
   TAccessPolicyRowPayload,
+  TBillingAnalyticsParams,
   TBillingAnalyticsResponse,
   TInstanceAccessPolicyResponse,
   TBillingFreePlanResult,
@@ -569,7 +570,7 @@ export class BillingService extends APIService {
   /**
    * Aggregated financial analytics and revenue time series for the admin dashboard.
    */
-  async analytics(params: { months?: number } = {}): Promise<TBillingAnalyticsResponse> {
+  async analytics(params: TBillingAnalyticsParams = {}): Promise<TBillingAnalyticsResponse> {
     return this.get("/api/billing/admin/analytics/", { params })
       .then((response) => response.data)
       .catch((error) => {

@@ -608,9 +608,21 @@ export type TBillingStatusDistribution = {
   count: number;
 };
 
+/** The fixed ranges of the revenue chart. */
+export type TBillingRevenueRange = "week" | "month" | "3m" | "6m";
+
+/** Either a fixed range or a `from`/`to` pair of `YYYY-MM-DD` days. */
+export type TBillingAnalyticsParams = {
+  range?: TBillingRevenueRange;
+  from?: string;
+  to?: string;
+};
+
 export type TBillingAnalyticsResponse = {
   summary: TBillingAnalyticsSummary;
+  /** One point per day or per Persian month, as `trend_unit` says. */
   monthly_trend: TBillingMonthlyTrend[];
+  trend_unit: "day" | "month";
   plan_distribution: TBillingPlanDistribution[];
   gateway_distribution: TBillingGatewayDistribution[];
   status_distribution: TBillingStatusDistribution[];

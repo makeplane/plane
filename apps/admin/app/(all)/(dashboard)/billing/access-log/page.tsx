@@ -15,7 +15,7 @@ import { Input } from "@makeplane/propel/components/input";
 import { Pagination } from "@makeplane/propel/components/pagination";
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../components/billing-layout";
 import { BILLING_PAGE_SIZE_OPTIONS } from "../constants";
 import { useDebouncedValue } from "../hooks";
 import { useBillingFormat } from "../use-billing-format";
@@ -95,7 +95,6 @@ export default function BillingAccessLogPage() {
   if (isLoading) {
     return (
       <BillingRTLFrame title={heading} description={description}>
-        <BillingNav />
         <BillingEmptyState message={t("accesslog.loading")} />
       </BillingRTLFrame>
     );
@@ -104,7 +103,6 @@ export default function BillingAccessLogPage() {
   if (error) {
     return (
       <BillingRTLFrame title={heading} description={description}>
-        <BillingNav />
         <BillingEmptyState message={getErrorMessage(error, t("accesslog.load_failed"))} />
       </BillingRTLFrame>
     );
@@ -167,8 +165,6 @@ export default function BillingAccessLogPage() {
 
   return (
     <BillingRTLFrame title={heading} description={description} actions={exportAction}>
-      <BillingNav />
-
       <BillingSection title={t("accesslog.filters")}>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex min-w-48 flex-col gap-1">
