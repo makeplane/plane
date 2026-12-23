@@ -15,8 +15,11 @@ import { setPromiseToast, setToast } from "@plane/blocks/toast";
 import type { IWorkItemPeekOverview, TIssue } from "@plane/types";
 import { EIssueServiceType, EIssuesStoreType } from "@plane/types";
 // hooks
+import { useCycle } from "@/hooks/store/use-cycle";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
+import { useLabel } from "@/hooks/store/use-label";
+import { useModule } from "@/hooks/store/use-module";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { useWorkItemProperties } from "@/hooks/use-issue-properties";
@@ -36,6 +39,9 @@ export const IssuePeekOverview = observer(function IssuePeekOverview(props: IWor
   const pathname = usePathname();
   // store hook
   const { allowPermissions } = useUserPermissions();
+  const { fetchAllCycles, getProjectCycleIds } = useCycle();
+  const { fetchModules, getProjectModuleIds } = useModule();
+  const { fetchProjectLabels, getProjectLabelIds } = useLabel();
 
   const {
     issues: { restoreIssue },
@@ -57,7 +63,7 @@ export const IssuePeekOverview = observer(function IssuePeekOverview(props: IWor
     storeType === EIssuesStoreType.EPIC ? EIssueServiceType.EPICS : EIssueServiceType.ISSUES
   );
   // state
-  const [error, setError] = useState(false);
+  const [isError, setIsError] = useState(false);
 
   const removeRoutePeekId = useCallback(() => {
     setPeekIssue(undefined);
@@ -68,10 +74,10 @@ export const IssuePeekOverview = observer(function IssuePeekOverview(props: IWor
     () => ({
       fetch: async (workspaceSlug: string, projectId: string, issueId: string) => {
         try {
-          setError(false);
+          setIsError(false);
           await fetchIssue(workspaceSlug, projectId, issueId);
         } catch (error) {
-          setError(true);
+          setIsError(true);
           console.error("Error fetching the parent issue", error);
         }
       },
@@ -225,6 +231,19 @@ export const IssuePeekOverview = observer(function IssuePeekOverview(props: IWor
     }
   );
 
+  // The peek overview can open outside the project layout (e.g. from Home), where the project's labels, cycles and
+  // modules are not loaded, so fetch whichever are missing.
+  useSWR(
+    peekIssue ? (["peek-project-data", peekIssue.workspaceSlug, peekIssue.projectId] as const) : null,
+    async ([, workspaceSlug, projectId]) => {
+      await Promise.all([
+        !getProjectLabelIds(projectId) && fetchProjectLabels(workspaceSlug, projectId),
+        !getProjectCycleIds(projectId) && fetchAllCycles(workspaceSlug, projectId),
+        !getProjectModuleIds(projectId) && fetchModules(workspaceSlug, projectId),
+      ]);
+    }
+  );
+
   if (!peekIssue?.workspaceSlug || !peekIssue?.projectId || !peekIssue?.issueId) return <></>;
 
   // Check if issue is editable, based on user role
@@ -241,7 +260,7 @@ export const IssuePeekOverview = observer(function IssuePeekOverview(props: IWor
       projectId={peekIssue.projectId}
       issueId={peekIssue.issueId}
       isLoading={isLoading}
-      isError={error}
+      isError={isError}
       is_archived={!!peekIssue.isArchived}
       disabled={!isEditable}
       embedIssue={embedIssue}
