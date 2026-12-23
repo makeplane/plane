@@ -25,8 +25,13 @@ type TSeatedPlan = Pick<
   | "per_seat_price_toman"
   | "per_seat_price_yearly_toman"
   | "included_seats"
+  | "min_seats"
   | "max_seats"
 >;
+
+/** The seat count a checkout starts with: what the base price covers, within what the plan sells. */
+export const defaultSeats = (plan: Pick<TPublicPlan, "included_seats" | "min_seats" | "max_seats">): number =>
+  Math.max(plan.min_seats, Math.min(plan.max_seats, plan.included_seats));
 
 /** Whole percent saved by paying a year at once rather than twelve months, for this many seats. */
 export const yearlyDiscountPercent = (plan: TSeatedPlan, seats: number): number => {
@@ -43,7 +48,7 @@ export const maxYearlyDiscountPercent = (plans: TSeatedPlan[]): number =>
   Math.max(
     0,
     ...plans.flatMap((plan) => [
-      yearlyDiscountPercent(plan, plan.included_seats),
+      yearlyDiscountPercent(plan, defaultSeats(plan)),
       yearlyDiscountPercent(plan, plan.max_seats),
     ])
   );

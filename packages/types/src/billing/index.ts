@@ -180,7 +180,7 @@ export type TPlanQuoteParams = {
 };
 
 /** What a purchase does to the paid period. */
-export type TBillingPurchaseKind = "new" | "renewal" | "seat_addon" | "plan_change";
+export type TBillingPurchaseKind = "new" | "renewal" | "seat_addon" | "plan_change" | "scheduled_change";
 
 /**
  * Server side pricing of a plan. The checkout displays these numbers verbatim: the same
@@ -197,9 +197,11 @@ export type TPlanQuote = {
   extra_seats: number;
   extra_seats_total_toman: number;
   included_seats: number;
+  /** The running period changes plan now and keeps its end date; only the difference is charged. */
+  keeps_end_date: boolean;
   max_seats: number;
   min_seats: number;
-  /** Null when the current end date is kept. */
+  /** When the paid period ends after this purchase. */
   new_ends_at: string | null;
   per_seat_price_toman: number;
   plan_code: string;
@@ -208,6 +210,8 @@ export type TPlanQuote = {
   /** What the added seats cost for the time left in the running period. */
   seat_topup_toman: number;
   seats: number;
+  /** Set when the purchase waits for the paid period to end. */
+  starts_at: string | null;
   subtotal_toman: number;
   total_toman: number;
 };
@@ -269,6 +273,8 @@ export type TBillingWorkspaceEntitlement = {
   feature_flags: TBillingWorkspaceFeatureFlag[];
   /** Null when no plan could be resolved at all, which also means an unlimited seat budget. */
   plan: TBillingWorkspacePlan | null;
+  /** A plan already paid for that begins when the running period ends. */
+  scheduled_plan: { code: string; name: string; seats: number; starts_at: string } | null;
   /** Null means unlimited, never zero. */
   seat_limit: number | null;
   seats_remaining: number | null;

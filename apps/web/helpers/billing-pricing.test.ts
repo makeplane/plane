@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   anyPlanOffersYearly,
+  defaultSeats,
   effectiveCycle,
   maxYearlyDiscountPercent,
   offersCycle,
@@ -46,6 +47,7 @@ describe("what paying by the year saves", () => {
     per_seat_price_toman: 1_000_000,
     per_seat_price_yearly_toman: 9_600_000,
     included_seats: 1,
+    min_seats: 1,
     max_seats: 10,
   };
 
@@ -62,5 +64,20 @@ describe("what paying by the year saves", () => {
   it("is advertised as the best any plan reaches", () => {
     expect(maxYearlyDiscountPercent([plan])).toBe(20);
     expect(maxYearlyDiscountPercent([{ ...plan, yearly_price_toman: 0 }])).toBe(0);
+  });
+
+  it("never advertises a seat count nobody can buy when the base price covers none", () => {
+    // half price on the base alone, but at least one seat is always bought
+    const perSeat = { ...plan, included_seats: 0, yearly_price_toman: 6_000_000 };
+
+    expect(maxYearlyDiscountPercent([perSeat])).toBe(35);
+  });
+});
+
+describe("the seat count a checkout starts with", () => {
+  it("is what the base price covers, within what the plan sells", () => {
+    expect(defaultSeats({ included_seats: 3, min_seats: 1, max_seats: 10 })).toBe(3);
+    expect(defaultSeats({ included_seats: 0, min_seats: 1, max_seats: 10 })).toBe(1);
+    expect(defaultSeats({ included_seats: 0, min_seats: 4, max_seats: 10 })).toBe(4);
   });
 });

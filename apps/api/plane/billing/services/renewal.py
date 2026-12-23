@@ -31,6 +31,7 @@ from plane.billing.models import (
     RenewalNoticeSchedule,
     Subscription,
     SubscriptionStatus,
+    started_q,
 )
 from plane.db.models import (
     Notification,
@@ -408,6 +409,7 @@ def send_due_renewal_notices(today=None) -> int:
     # window can have a mark today, so the query is bounded by it.
     day_start = _start_of_day(today)
     candidates = Subscription.objects.select_related("plan", "workspace").filter(
+        started_q(),
         status=SubscriptionStatus.ACTIVE,
         workspace__isnull=False,
         ends_at__gte=day_start + timedelta(days=min(days)),
@@ -416,6 +418,13 @@ def send_due_renewal_notices(today=None) -> int:
 
     sent = 0
     for subscription in candidates:
+        # the period after this one is already paid for, there is nothing to remind about
+        if Subscription.objects.filter(
+            workspace_id=subscription.workspace_id,
+            status=SubscriptionStatus.ACTIVE,
+            starts_at__gte=subscription.ends_at,
+        ).exists():
+            continue
         ends_on = subscription.ends_at.astimezone(dt_timezone.utc).date()
         for days_before in days:
             if ends_on != today + timedelta(days=days_before):

@@ -75,7 +75,7 @@ def subscribe(workspace, user, plan, days_left, charge):
         seats=1,
         cycle=BillingCycle.MONTHLY,
         status=SubscriptionStatus.ACTIVE,
-        starts_at=timezone.now() - timezone.timedelta(days=31 - days_left),
+        starts_at=timezone.now() - timezone.timedelta(days=max(0, 31 - days_left)),
         ends_at=timezone.now() + timezone.timedelta(days=days_left),
         source_transaction=transaction,
     )
@@ -108,7 +108,9 @@ def test_quote_for_a_lower_tier_takes_no_credit(client, member):
 
     assert body["credit_applied_toman"] == 0
     assert body["total_toman"] == 1_000_000
-    assert body["new_ends_at"] is None
+    # the cheaper plan is bought for the period after the running one
+    assert body["purchase_kind"] == "scheduled_change"
+    assert body["starts_at"] and body["new_ends_at"] > body["starts_at"]
 
 
 def test_quote_refuses_a_renewal_inside_the_lock_window(client, member):

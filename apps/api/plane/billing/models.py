@@ -7,6 +7,7 @@ import uuid
 
 # Django imports
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 # Module imports
@@ -217,7 +218,8 @@ class Plan(BaseModel):
     monthly_price_toman = models.BigIntegerField(default=0, verbose_name="Monthly Price Toman")
     yearly_price_toman = models.BigIntegerField(default=0, verbose_name="Yearly Price Toman")
     per_seat_price_toman = models.BigIntegerField(default=0, verbose_name="Per Seat Price Toman")
-    included_seats = models.PositiveIntegerField(default=1, verbose_name="Included Seats")
+    # Seats the base price covers. Zero means every seat is charged; an admin may give some away.
+    included_seats = models.PositiveIntegerField(default=0, verbose_name="Included Seats")
     min_seats = models.PositiveIntegerField(default=1, verbose_name="Minimum Seats")
     max_seats = models.PositiveIntegerField(default=100, verbose_name="Maximum Seats")
     features = models.JSONField(default=list, blank=True, verbose_name="Features")
@@ -396,6 +398,17 @@ class PaymentTransaction(BaseModel):
         self.failure_reason = (reason or "")[:2000]
         if status in (TransactionStatus.PAID, TransactionStatus.PROCESSING, TransactionStatus.FAILED):
             self.verified_at = self.verified_at or timezone.now()
+
+
+def started_q(now=None) -> Q:
+    """Subscriptions whose period has begun. A queued plan change starts later."""
+    return Q(starts_at__isnull=True) | Q(starts_at__lte=now or timezone.now())
+
+
+def live_q(now=None) -> Q:
+    """Subscriptions whose period is running: begun and not over."""
+    now = now or timezone.now()
+    return started_q(now) & (Q(ends_at__isnull=True) | Q(ends_at__gt=now))
 
 
 class Subscription(BaseModel):

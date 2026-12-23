@@ -28,10 +28,10 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional
 
 # Django imports
-from django.db.models import Count, Sum
+from django.db.models import Count, F, Sum
 
 # Module imports
-from plane.billing.models import LedgerAccount, LedgerEntry, LedgerSource, Subscription, SubscriptionStatus
+from plane.billing.models import LedgerAccount, LedgerEntry, LedgerSource, Subscription, SubscriptionStatus, started_q
 from plane.billing.services import wallet
 from plane.billing.services.entitlements import resolve_workspace_plan
 from plane.billing.services.money import WalletAccountCode
@@ -218,9 +218,10 @@ def workspace_cost_rows(workspaces) -> List[Dict]:
 
     plan_by_workspace = {
         row["workspace_id"]: row
-        for row in Subscription.objects.filter(workspace_id__in=ids, status=SubscriptionStatus.ACTIVE).values(
-            "workspace_id", "plan__code", "plan__sms_prices"
-        )
+        # the latest begun period wins the row
+        for row in Subscription.objects.filter(started_q(), workspace_id__in=ids, status=SubscriptionStatus.ACTIVE)
+        .order_by(F("ends_at").asc(nulls_last=True))
+        .values("workspace_id", "plan__code", "plan__sms_prices")
     }
 
     rows = []

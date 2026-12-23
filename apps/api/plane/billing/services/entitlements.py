@@ -25,6 +25,7 @@ from plane.billing.models import (
     Subscription,
     SubscriptionStatus,
     WorkspaceFeatureFlag,
+    started_q,
 )
 from plane.db.models import Project, WorkspaceMember, WorkspaceMemberInvite
 from plane.license.utils.instance_value import get_workspace_free_seat_limit
@@ -125,12 +126,17 @@ FEATURE_LIMIT_REACHED_NO_UNIT_TEMPLATE = (
 FEATURE_UNKNOWN_MESSAGE = "قابلیت درخواستی وجود ندارد."
 
 
-def _active_subscriptions():
-    """Subscriptions that are active right now, never expired."""
+def _unexpired_subscriptions():
+    """Subscriptions that still have time to run, including queued ones that have not begun."""
     now = timezone.now()
     return Subscription.objects.filter(status=SubscriptionStatus.ACTIVE).filter(
         Q(ends_at__isnull=True) | Q(ends_at__gt=now)
     )
+
+
+def _active_subscriptions():
+    """Subscriptions that are active right now, never expired."""
+    return _unexpired_subscriptions().filter(started_q())
 
 
 def _most_recent(subscriptions):
@@ -145,33 +151,42 @@ def _most_recent(subscriptions):
     )
 
 
-def resolve_workspace_plan(workspace) -> Optional[Plan]:
-    """Return the plan that currently entitles ``workspace``, or None.
+def resolve_workspace_subscription(workspace) -> Optional[Subscription]:
+    """Return the running subscription that entitles ``workspace``, or None.
 
     The order is a fixed priority list: a subscription bought for this very
     workspace wins, then the owner's own paid subscription, then the same for a
-    workspace admin, then the free plan row, and finally nothing at all so that
-    an instance without plans is never locked down.
+    workspace admin.
     """
     if workspace is None:
         return None
 
     subscription = _most_recent(_active_subscriptions().filter(workspace=workspace))
     if subscription is not None:
-        return subscription.plan
+        return subscription
 
     subscription = _most_recent(
         _active_subscriptions().filter(user_id=workspace.owner_id).exclude(plan__code=FREE_PLAN_CODE)
     )
     if subscription is not None:
-        return subscription.plan
+        return subscription
 
     admin_ids = WorkspaceMember.objects.filter(
         workspace=workspace, role__gte=WORKSPACE_ADMIN_ROLE, is_active=True
     ).values_list("member_id", flat=True)
-    subscription = _most_recent(
-        _active_subscriptions().filter(user_id__in=list(admin_ids)).exclude(plan__code=FREE_PLAN_CODE)
-    )
+    return _most_recent(_active_subscriptions().filter(user_id__in=list(admin_ids)).exclude(plan__code=FREE_PLAN_CODE))
+
+
+def resolve_workspace_plan(workspace) -> Optional[Plan]:
+    """Return the plan that currently entitles ``workspace``, or None.
+
+    The plan of ``resolve_workspace_subscription``, then the free plan row, and
+    finally nothing at all so that an instance without plans is never locked down.
+    """
+    if workspace is None:
+        return None
+
+    subscription = resolve_workspace_subscription(workspace)
     if subscription is not None:
         return subscription.plan
 
@@ -238,17 +253,28 @@ def schedule_free_plan(workspace) -> Dict[str, Any]:
     if plan is None or plan.code == FREE_PLAN_CODE:
         return {"status": "already_free", "effective_at": None}
 
-    live = _active_subscriptions().filter(workspace=workspace)
-    if not live.exists():
+    if not _active_subscriptions().filter(workspace=workspace).exists():
         # the paid plan comes from the owner's own subscription, which this route does not touch
         return {"status": "not_workspace_subscription", "effective_at": None}
 
-    live.update(auto_renew=False)
-    latest = current_workspace_subscription(workspace)
+    # a queued plan change is paid time too, so the free plan starts after it
+    paid = _unexpired_subscriptions().filter(workspace=workspace)
+    paid.update(auto_renew=False)
+    latest = _most_recent(paid)
     return {
         "status": "scheduled",
         "effective_at": latest.ends_at if latest is not None else None,
     }
+
+
+def queued_workspace_subscription(workspace):
+    """The next plan already paid for that has not begun, or None."""
+    return (
+        Subscription.objects.filter(workspace=workspace, status=SubscriptionStatus.ACTIVE, starts_at__gt=timezone.now())
+        .select_related("plan")
+        .order_by("starts_at")
+        .first()
+    )
 
 
 def get_seat_usage(workspace) -> int:
@@ -288,7 +314,15 @@ def _instance_free_seat_limit() -> Optional[int]:
 
 
 def get_seat_limit(workspace) -> Optional[int]:
-    """Maximum seats for the workspace, or None when unlimited."""
+    """Maximum seats for the workspace, or None when unlimited.
+
+    A paid workspace can fill what it bought, or what its plan gives away when
+    that is more. The free plan sells no seats, so its own cap applies.
+    """
+    subscription = resolve_workspace_subscription(workspace)
+    if subscription is not None and subscription.plan.code != FREE_PLAN_CODE:
+        return max(subscription.seats, subscription.plan.included_seats)
+
     plan = resolve_workspace_plan(workspace)
     if plan is None:
         return _instance_free_seat_limit()
@@ -319,6 +353,15 @@ def seat_limit_rejection(
         "seat_limit": limit,
         "seats_used": seats_used,
     }
+
+
+def invitation_join_rejection(invitation, user) -> Optional[Dict[str, Any]]:
+    """Refusal for turning ``invitation`` into a membership of ``user``, or None when it may proceed."""
+    if WorkspaceMember.objects.filter(workspace_id=invitation.workspace_id, member=user, is_active=True).exists():
+        return None
+    # a pending workspace invitation already holds its seat, any other invitation does not
+    holds_a_seat = isinstance(invitation, WorkspaceMemberInvite) and invitation.responded_at is None
+    return seat_limit_rejection(invitation.workspace, additional=0 if holds_a_seat else 1)
 
 
 def check_seat_availability(workspace, additional: int = 1) -> Tuple[bool, Optional[str]]:
@@ -764,8 +807,19 @@ def get_workspace_entitlement(workspace) -> Dict[str, Any]:
     plan = resolve_workspace_plan(workspace)
     seat_limit = get_seat_limit(workspace)
     seats_used = get_seat_usage(workspace)
+    queued = queued_workspace_subscription(workspace)
 
     return {
+        "scheduled_plan": (
+            {
+                "code": queued.plan.code,
+                "name": queued.plan.name,
+                "seats": queued.seats,
+                "starts_at": queued.starts_at.isoformat(),
+            }
+            if queued is not None
+            else None
+        ),
         "plan": (
             {
                 "code": plan.code,

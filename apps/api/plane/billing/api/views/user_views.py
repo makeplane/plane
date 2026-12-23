@@ -63,7 +63,7 @@ class PlanQuoteEndpoint(BaseAPIView):
             return Response({"error": "This plan is not sold on a yearly basis."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            seats = int(request.query_params.get("seats", plan.included_seats))
+            seats = int(request.query_params.get("seats", max(plan.min_seats, plan.included_seats)))
         except (TypeError, ValueError):
             return Response({"error": "Invalid seat count."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -124,6 +124,9 @@ class PlanQuoteEndpoint(BaseAPIView):
                 "total_toman": quote.payable_toman,
                 "credit_applied_toman": quote.credit_applied_toman,
                 "new_ends_at": quote.new_ends_at.isoformat() if quote.new_ends_at else None,
+                # set when the purchase waits for the paid period to end
+                "starts_at": quote.starts_at.isoformat() if quote.starts_at else None,
+                "keeps_end_date": quote.keeps_end_date,
                 "currency": plan.currency,
             },
             status=status.HTTP_200_OK,

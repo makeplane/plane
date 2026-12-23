@@ -179,7 +179,7 @@ def test_seats_can_be_added_inside_the_renewal_lock(member, monkeypatch, no_retr
         )
 
 
-def test_fewer_seats_is_a_renewal(member, monkeypatch, no_retry):  # noqa: F811
+def test_fewer_seats_start_after_the_running_period(member, monkeypatch, no_retry):  # noqa: F811
     workspace, user = member
     plan = seat_plan()
     existing = seated(workspace, user, plan, days_left=20, seats=3)
@@ -187,7 +187,11 @@ def test_fewer_seats_is_a_renewal(member, monkeypatch, no_retry):  # noqa: F811
     order = buy(monkeypatch, user, workspace, plan, "LESS", seats=2)
 
     assert order["invoice"].total_toman == 2_000_000
-    assert live_subscription(workspace).ends_at == existing.ends_at + timezone.timedelta(days=31)
+    existing.refresh_from_db()
+    assert existing.seats == 3
+    queued = Subscription.objects.exclude(pk=existing.pk).get()
+    assert (queued.seats, queued.starts_at) == (2, existing.ends_at)
+    assert queued.ends_at == existing.ends_at + timezone.timedelta(days=31)
 
 
 def test_more_seats_with_another_cycle_renews_and_pays_for_the_time_left(member, monkeypatch, no_retry):  # noqa: F811

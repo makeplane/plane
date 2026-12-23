@@ -33,6 +33,7 @@ import { LogoSpinner } from "@/components/common/logo-spinner";
 // helpers
 import {
   anyPlanOffersYearly,
+  defaultSeats,
   effectiveCycle,
   maxYearlyDiscountPercent,
   yearlyDiscountPercent,
@@ -74,7 +75,7 @@ export default function BillingPage() {
       // Prefer the first non-free plan or first available
       const candidate = plans.find((p) => p.access_level !== "free" && p.access_level !== "0") ?? plans[0];
       setSelectedPlanCode(candidate.code);
-      setSeatsCount(candidate.included_seats || 1);
+      setSeatsCount(defaultSeats(candidate));
     }
   }, [plans, selectedPlanCode]);
 
@@ -86,8 +87,7 @@ export default function BillingPage() {
   // Keep seat count within current plan bounds when plan changes
   const handleSelectPlan = (plan: TPublicPlan) => {
     setSelectedPlanCode(plan.code);
-    const initialSeats = Math.max(plan.min_seats, Math.min(plan.max_seats, plan.included_seats || 1));
-    setSeatsCount(initialSeats);
+    setSeatsCount(defaultSeats(plan));
     setSubmitError(null);
 
     // Smooth scroll to checkout if on mobile or if needed
@@ -140,7 +140,8 @@ export default function BillingPage() {
       ? selectedPlan.yearly_price_toman
       : selectedPlan.monthly_price_toman
     : null;
-  const isFreeSelection = selectedPrice === 0;
+  // a plan with no base price can still charge for its seats
+  const isFreeSelection = selectedPrice === 0 && selectedPlan?.per_seat_price_toman === 0;
   const isSelectedCurrent = Boolean(selectedPlan && entitlement?.plan?.code === selectedPlan.code);
 
   const handleApplyFree = async () => {
@@ -266,6 +267,7 @@ export default function BillingPage() {
 
           const planCycle = effectiveCycle(plan, cycle);
           const price = planCycle === "yearly" ? plan.yearly_price_toman : plan.monthly_price_toman;
+          const isFreePlan = price === 0 && plan.per_seat_price_toman === 0;
 
           return (
             <div
@@ -298,8 +300,8 @@ export default function BillingPage() {
                 {/* Pricing */}
                 <div className="mt-5 border-t border-subtle pt-4">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-h3-medium text-primary">{price === 0 ? "رایگان" : formatNumber(price)}</span>
-                    {price > 0 && (
+                    <span className="text-h3-medium text-primary">{isFreePlan ? "رایگان" : formatNumber(price)}</span>
+                    {!isFreePlan && (
                       <span className="text-caption-md-regular text-tertiary">
                         تومان / {planCycle === "yearly" ? "سالانه" : "ماهانه"}
                       </span>
@@ -310,14 +312,14 @@ export default function BillingPage() {
                   )}
 
                   <div className="mt-2 text-caption-md-regular text-tertiary">
-                    {plan.per_seat_price_toman > 0 ? (
+                    {plan.per_seat_price_toman > 0 && (
                       <span>
-                        {planCycle === "yearly"
-                          ? `${formatToman(plan.per_seat_price_yearly_toman)} سالانه به ازای هر صندلی اضافه`
-                          : `${formatToman(plan.per_seat_price_toman)} ماهانه به ازای هر صندلی اضافه`}
+                        {`${plan.included_seats > 0 ? "" : "+ "}${
+                          planCycle === "yearly"
+                            ? `${formatToman(plan.per_seat_price_yearly_toman)} سالانه`
+                            : `${formatToman(plan.per_seat_price_toman)} ماهانه`
+                        } به ازای هر صندلی${plan.included_seats > 0 ? " اضافه" : ""}`}
                       </span>
-                    ) : (
-                      <span>شامل {formatNumber(plan.included_seats)} صندلی</span>
                     )}
                   </div>
                 </div>
@@ -328,10 +330,16 @@ export default function BillingPage() {
                   <ul className="mt-3 flex flex-col gap-2.5 text-body-xs-regular text-tertiary">
                     <li className="flex items-center gap-2">
                       <Check className="size-4 shrink-0 text-success-primary" />
-                      <span>
-                        شامل <strong className="text-secondary">{formatNumber(plan.included_seats)} صندلی</strong> اولیه
-                        (حداکثر {formatNumber(plan.max_seats)})
-                      </span>
+                      {plan.included_seats > 0 ? (
+                        <span>
+                          شامل <strong className="text-secondary">{formatNumber(plan.included_seats)} صندلی</strong>{" "}
+                          رایگان (حداکثر {formatNumber(plan.max_seats)})
+                        </span>
+                      ) : (
+                        <span>
+                          تا <strong className="text-secondary">{formatNumber(plan.max_seats)} صندلی</strong>
+                        </span>
+                      )}
                     </li>
                     {plan.features.map((feature) => (
                       <li key={feature} className="flex items-center gap-2">
@@ -394,8 +402,10 @@ export default function BillingPage() {
                   تعداد صندلی‌های مورد نیاز (کاربران تیم)
                 </label>
                 <p className="mt-1 text-caption-md-regular text-tertiary">
-                  شامل {formatNumber(selectedPlan.included_seats)} صندلی پایه. حداقل {formatNumber(minSeats)} و حداکثر{" "}
-                  {formatNumber(maxSeats)} صندلی مجاز است.
+                  {selectedPlan.included_seats > 0
+                    ? `${formatNumber(selectedPlan.included_seats)} صندلی در قیمت پایه است.`
+                    : "هزینه هر صندلی جدا به قیمت پایه اضافه می‌شود."}{" "}
+                  حداقل {formatNumber(minSeats)} و حداکثر {formatNumber(maxSeats)} صندلی مجاز است.
                 </p>
 
                 <div className="mt-4 flex items-center gap-3">
@@ -521,6 +531,9 @@ export default function BillingPage() {
   );
 }
 
+const toDay = (value: string | null) =>
+  value ? new Date(value).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" }) : null;
+
 /** Real-time server quote breakdown */
 function OrderQuote({
   plan,
@@ -555,9 +568,8 @@ function OrderQuote({
   }
 
   const isSeatAddon = data.purchase_kind === "seat_addon";
-  const endsAt = data.new_ends_at
-    ? new Date(data.new_ends_at).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" })
-    : null;
+  const startsAt = toDay(data.starts_at);
+  const endsAt = toDay(data.new_ends_at);
 
   return (
     <div className="flex flex-col gap-3">
@@ -571,6 +583,20 @@ function OrderQuote({
             </span>
             <span className="text-secondary">{formatToman(data.seat_topup_toman)}</span>
           </div>
+        ) : data.keeps_end_date ? (
+          <>
+            <div className="flex items-center justify-between">
+              <span className="text-tertiary">پلن {data.plan_name} برای روزهای باقیمانده:</span>
+              <span className="text-secondary">{formatToman(data.subtotal_toman)}</span>
+            </div>
+
+            {data.credit_applied_toman > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-tertiary">کسر اعتبار روزهای باقیمانده:</span>
+                <span className="text-success-primary">{formatToman(data.credit_applied_toman)}</span>
+              </div>
+            )}
+          </>
         ) : (
           <>
             <div className="flex items-center justify-between">
@@ -580,7 +606,9 @@ function OrderQuote({
 
             {data.extra_seats > 0 && (
               <div className="flex items-center justify-between">
-                <span className="text-tertiary">هزینه صندلی‌های اضافه ({formatNumber(data.extra_seats)} صندلی):</span>
+                <span className="text-tertiary">
+                  هزینه صندلی‌ها{data.included_seats > 0 ? " (اضافه)" : ""} ({formatNumber(data.extra_seats)} صندلی):
+                </span>
                 <span className="text-secondary">{formatToman(data.extra_seats_total_toman)}</span>
               </div>
             )}
@@ -607,6 +635,18 @@ function OrderQuote({
         </div>
 
         {isSeatAddon && endsAt && <p className="text-tertiary">تاریخ پایان اشتراک ({endsAt}) تغییر نمی‌کند.</p>}
+        {data.keeps_end_date && endsAt && (
+          <p className="text-tertiary">
+            پلن جدید از همین حالا فعال می‌شود. تاریخ پایان اشتراک ({endsAt}) تغییر نمی‌کند و فقط مابه‌التفاوت روزهای
+            باقیمانده پرداخت می‌شود.
+          </p>
+        )}
+        {data.purchase_kind === "scheduled_change" && startsAt && endsAt && (
+          <p className="text-tertiary">
+            اشتراک پرداخت‌شدهٔ شما تا {startsAt} بدون تغییر می‌ماند. این خرید از آن تاریخ فعال می‌شود و تا {endsAt} ادامه
+            دارد.
+          </p>
+        )}
         {data.purchase_kind === "renewal" && endsAt && (
           <p className="text-tertiary">دوره تازه به پایان دوره فعلی اضافه می‌شود و اشتراک تا {endsAt} ادامه دارد.</p>
         )}
@@ -690,11 +730,11 @@ function BillingFAQSection() {
   const faqs = [
     {
       q: "تعداد صندلی‌ها در هر پلن چگونه محاسبه می‌شود؟",
-      a: "هر کاربر فعال یا دعوتنامه ارسال‌شده معلق در ورک‌اسپیس به عنوان یک صندلی در نظر گرفته می‌شود. با ارتقای تعداد صندلی‌ها در هر زمان، اعضای جدید می‌توانند بدون محدودیت به تیم اضافه شوند.",
+      a: "هر کاربر فعال یا دعوتنامه ارسال‌شده معلق در ورک‌اسپیس یک صندلی است. سقف اعضا همان تعداد صندلی خریداری‌شده است و برای دعوت بیشتر باید صندلی اضافه بخرید. اگر تعداد اعضا بیش از صندلی‌ها باشد، کسی حذف نمی‌شود اما دعوت و پیوستن عضو تازه بسته می‌شود.",
     },
     {
       q: "آیا امکان تغییر پلن یا خرید صندلی بیشتر در میانه دوره وجود دارد؟",
-      a: "بله. افزودن صندلی در همان پلن و همان دوره پرداخت، فقط به اندازه قیمت صندلی‌های تازه برای روزهای باقیمانده هزینه دارد و تاریخ پایان تغییر نمی‌کند. ارتقا به پلن بالاتر ارزش روزهای باقیمانده را از مبلغ کم می‌کند، و خرید دوباره همان پلن دوره تازه را به پایان دوره فعلی اضافه می‌کند.",
+      a: "بله. افزودن صندلی در همان پلن و همان دوره پرداخت، فقط به اندازه قیمت صندلی‌های تازه برای روزهای باقیمانده هزینه دارد و تاریخ پایان تغییر نمی‌کند. ارتقا به پلن بالاتر ارزش روزهای باقیمانده را از مبلغ کم می‌کند، و خرید دوباره همان پلن دوره تازه را به پایان دوره فعلی اضافه می‌کند. پلن ارزان‌تر یا هم‌سطح، و تعداد صندلی کمتر، پس از پایان دوره فعلی شروع می‌شود.",
     },
     {
       q: "پرداخت از طریق چه درگاه‌هایی انجام می‌شود؟",
