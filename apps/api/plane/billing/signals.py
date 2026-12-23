@@ -37,6 +37,7 @@ DEFAULT_ON_FOR_NEW_PLANS = (
     "team_dashboard",
     "project_currency",
     "project_manager_role",
+    "subtask_card_hierarchy",
 )
 
 

@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "Подэлемент",
+      "level": "Уровень {level}",
+      "children": "{count, plural, one {# подэлемент} few {# подэлемента} many {# подэлементов} other {# подэлемента}}"
+    },
     "history_log": {
       "viewed": "открыл(а) этот рабочий элемент",
       "timer_started": "запустил(а) таймер",

@@ -64,6 +64,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { SUBTASK_CARD_HIERARCHY_FLAG_CODE } from "@/helpers/subtask-card-hierarchy";
 import { WORK_ITEM_PROGRESS_FLAG_CODE } from "@/helpers/work-item-progress";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { usePlatformOS } from "@/hooks/use-platform-os";
@@ -136,6 +137,13 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
     workspaceSlug?.toString(),
     WORK_ITEM_PROGRESS_FLAG_CODE
   );
+
+  // a board card counts its sub-items in its own badge, under the hierarchy flag
+  const { allowed: cardHierarchyAllowed } = useWorkspaceFeatureAccess(
+    workspaceSlug?.toString(),
+    SUBTASK_CARD_HIERARCHY_FLAG_CODE
+  );
+  const hasChildrenBadge = activeLayout === "Kanban" && cardHierarchyAllowed === true;
 
   // derived values
   const stateDetails = getStateById(issue.state_id);
@@ -554,7 +562,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
 
   // extra render properties
   // sub-issues
-  if (!isEpic && isShown("sub_issue_count") && !!subIssueCount) {
+  if (!isEpic && !hasChildrenBadge && isShown("sub_issue_count") && !!subIssueCount) {
     entries.push({
       key: "sub_issue_count",
       hidePriority: getWorkItemPropertyHidePriority("sub_issue_count"),

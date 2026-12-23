@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "Подчинен елемент",
+      "level": "Ниво {level}",
+      "children": "{count, plural, one {# подчинен елемент} other {# подчинени елемента}}"
+    },
     "history_log": {
       "viewed": "отвори този работен елемент",
       "timer_started": "стартира таймер",

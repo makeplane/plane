@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "عنصر فرعي",
+      "level": "المستوى {level}",
+      "children": "{count, plural, zero {لا عناصر فرعية} one {عنصر فرعي واحد} two {عنصران فرعيان} few {# عناصر فرعية} many {# عنصرًا فرعيًا} other {# عنصر فرعي}}"
+    },
     "history_log": {
       "viewed": "فتح عنصر العمل هذا",
       "timer_started": "بدأ مؤقتًا",

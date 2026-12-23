@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "زیرآیتم",
+      "level": "سطح {level}",
+      "children": "{count, plural, one {# زیرآیتم} other {# زیرآیتم}}"
+    },
     "history_log": {
       "viewed": "این آیتم کاری را باز کرد",
       "timer_started": "تایمری را شروع کرد",

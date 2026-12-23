@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "ქვეელემენტი",
+      "level": "დონე {level}",
+      "children": "{count, plural, one {# ქვეელემენტი} other {# ქვეელემენტი}}"
+    },
     "history_log": {
       "viewed": "გახსნა ეს სამუშაო ელემენტი",
       "timer_started": "ჩართო ტაიმერი",

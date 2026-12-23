@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "Alt öğe",
+      "level": "Seviye {level}",
+      "children": "{count, plural, one {# alt öğe} other {# alt öğe}}"
+    },
     "history_log": {
       "viewed": "bu iş öğesini açtı",
       "timer_started": "bir zamanlayıcı başlattı",

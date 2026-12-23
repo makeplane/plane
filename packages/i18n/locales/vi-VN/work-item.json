@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "Mục con",
+      "level": "Cấp {level}",
+      "children": "{count, plural, one {# mục con} other {# mục con}}"
+    },
     "history_log": {
       "viewed": "đã mở hạng mục công việc này",
       "timer_started": "đã bắt đầu bộ đếm giờ",

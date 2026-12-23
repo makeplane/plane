@@ -52,6 +52,8 @@ export class IssueStore implements IIssueStore {
   epicService;
   issueArchiveService;
   draftWorkItemService;
+  // parents being loaded, or that failed to load
+  private ancestorRequests = new Map<string, Promise<void>>();
 
   constructor(rootStore: IIssueDetail, serviceType: TIssueServiceType) {
     makeObservable(this, {
@@ -142,10 +144,21 @@ export class IssueStore implements IIssueStore {
     return issue;
   };
 
-  /** Loads a parent higher up the path, keeping only the work item itself. */
-  fetchAncestor = async (workspaceSlug: string, projectId: string, issueId: string) => {
-    const issue = await this.issueService.retrieve(workspaceSlug, projectId, issueId);
-    if (issue) this.rootIssueDetailStore.rootIssueStore.issues.addIssue([issue]);
+  /**
+   * Loads a parent higher up the path, keeping only the work item itself. Board cards with the same
+   * parent share one request, and a parent that could not be opened is not asked for again.
+   */
+  fetchAncestor = (workspaceSlug: string, projectId: string, issueId: string) => {
+    let request = this.ancestorRequests.get(issueId);
+    if (!request) {
+      request = this.issueService.retrieve(workspaceSlug, projectId, issueId).then((issue) => {
+        if (issue) this.rootIssueDetailStore.rootIssueStore.issues.addIssue([issue]);
+        this.ancestorRequests.delete(issueId);
+        return undefined;
+      });
+      this.ancestorRequests.set(issueId, request);
+    }
+    return request;
   };
 
   addIssueToStore = (issue: TIssue) => {

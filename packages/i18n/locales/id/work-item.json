@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "Sub-item",
+      "level": "Tingkat {level}",
+      "children": "{count, plural, one {# sub-item} other {# sub-item}}"
+    },
     "history_log": {
       "viewed": "membuka item kerja ini",
       "timer_started": "memulai timer",
