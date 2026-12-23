@@ -6,6 +6,13 @@
     "copy_key": "複製並儲存此金鑰到 Projia Pages。關閉後您將無法看到此金鑰。已下載包含金鑰的 CSV 檔案。",
     "token_copied": "權杖已複製到剪貼簿。",
     "settings": {
+      "workflow": {
+        "rules_heading": "自動化規則",
+        "rules_description": "以下規則由您的 Projia 管理員啟用。請關閉本工作區不需要的規則。",
+        "rules_empty": "沒有啟用的自動化規則。",
+        "rules_not_in_plan": "本工作區的方案不包含工作流程引擎。",
+        "rules_load_error": "無法載入規則"
+      },
       "general": {
         "title": "一般",
         "upload_logo": "上傳標誌",

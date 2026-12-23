@@ -6,6 +6,13 @@
     "copy_key": "Skopiuj i zapisz ten klucz w Projia Pages. Po zamknięciu nie będzie widoczny ponownie. Plik CSV z kluczem został pobrany.",
     "token_copied": "Token skopiowano do schowka.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Reguły automatyzacji",
+        "rules_description": "Reguły włączone przez administratora Projia. Można wyłączyć te, których ta przestrzeń robocza nie chce.",
+        "rules_empty": "Brak aktywnych reguł automatyzacji.",
+        "rules_not_in_plan": "Silnik przepływów pracy nie jest częścią planu tej przestrzeni roboczej.",
+        "rules_load_error": "Nie udało się wczytać reguł"
+      },
       "general": {
         "title": "Ogólne",
         "upload_logo": "Prześlij logo",

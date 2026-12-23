@@ -6,6 +6,13 @@
     "copy_key": "Bu gizli anahtarı Projia Pages'e kopyalayıp kaydedin. Kapat düğmesine bastıktan sonra bu anahtarı göremezsiniz. Anahtar içeren bir CSV dosyası indirildi.",
     "token_copied": "Token panoya kopyalandı.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Otomasyon kuralları",
+        "rules_description": "Projia yöneticinizin açtığı kurallar. Bu çalışma alanının istemediklerini kapatın.",
+        "rules_empty": "Etkin otomasyon kuralı yok.",
+        "rules_not_in_plan": "İş akışı motoru bu çalışma alanının planına dahil değil.",
+        "rules_load_error": "Kurallar yüklenemedi"
+      },
       "general": {
         "title": "Genel",
         "upload_logo": "Logo yükle",

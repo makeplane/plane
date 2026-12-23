@@ -6,6 +6,13 @@
     "copy_key": "Zkopírujte a uložte tento klíč do Projia Pages. Po zavření jej neuvidíte. CSV soubor s klíčem byl stažen.",
     "token_copied": "Token zkopírován do schránky.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Automatizační pravidla",
+        "rules_description": "Pravidla zapnutá správcem Projia. Vypněte ta, která tento pracovní prostor nechce.",
+        "rules_empty": "Žádná automatizační pravidla nejsou aktivní.",
+        "rules_not_in_plan": "Modul pracovních postupů není součástí tarifu tohoto pracovního prostoru.",
+        "rules_load_error": "Pravidla se nepodařilo načíst"
+      },
       "general": {
         "title": "Obecné",
         "upload_logo": "Nahrát logo",

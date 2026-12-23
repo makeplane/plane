@@ -6,6 +6,13 @@
     "copy_key": "このシークレットキーをコピーしてProjiaページに保存してください。閉じた後はこのキーを見ることができません。キーを含むCSVファイルがダウンロードされました。",
     "token_copied": "トークンがクリップボードにコピーされました。",
     "settings": {
+      "workflow": {
+        "rules_heading": "自動化ルール",
+        "rules_description": "Projia の管理者が有効にしたルールです。このワークスペースで不要なものはオフにしてください。",
+        "rules_empty": "有効な自動化ルールはありません。",
+        "rules_not_in_plan": "ワークフローエンジンはこのワークスペースのプランに含まれていません。",
+        "rules_load_error": "ルールを読み込めませんでした"
+      },
       "general": {
         "title": "一般",
         "upload_logo": "ロゴをアップロード",

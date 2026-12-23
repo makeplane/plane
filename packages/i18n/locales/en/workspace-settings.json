@@ -112,7 +112,12 @@
         "source_default": "Built-in default",
         "saved": "Saved",
         "save_error": "The change could not be saved",
-        "not_in_plan": "Workflow settings are not included in this workspace's plan."
+        "not_in_plan": "Workflow settings are not included in this workspace's plan.",
+        "rules_heading": "Automation rules",
+        "rules_description": "Rules your Projia administrator has turned on. Switch off the ones this workspace does not want.",
+        "rules_empty": "No automation rules are active.",
+        "rules_not_in_plan": "The workflow engine is not included in this workspace's plan.",
+        "rules_load_error": "The rules could not be loaded"
       },
       "exports": {
         "heading": "Exports",

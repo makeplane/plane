@@ -6,6 +6,13 @@
     "copy_key": "Copiază și salvează această cheie secretă în Projia Documentație. Nu vei mai putea vedea această cheie după ce închizi. Un fișier CSV care conține cheia a fost descărcat.",
     "token_copied": "Token-ul a fost copiat în memoria temporară.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Reguli de automatizare",
+        "rules_description": "Reguli activate de administratorul Projia. Dezactivați-le pe cele pe care acest spațiu de lucru nu le dorește.",
+        "rules_empty": "Nu există reguli de automatizare active.",
+        "rules_not_in_plan": "Motorul de fluxuri de lucru nu este inclus în planul acestui spațiu de lucru.",
+        "rules_load_error": "Regulile nu au putut fi încărcate"
+      },
       "general": {
         "title": "General",
         "upload_logo": "Încarcă siglă",

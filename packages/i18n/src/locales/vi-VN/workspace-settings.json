@@ -6,6 +6,13 @@
     "copy_key": "Sao chép và lưu khóa này trong Projia Pages. Bạn sẽ không thể thấy khóa này sau khi đóng. Tệp CSV chứa khóa đã được tải xuống.",
     "token_copied": "Đã sao chép token vào bảng tạm.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Quy tắc tự động hóa",
+        "rules_description": "Các quy tắc do quản trị viên Projia của bạn bật. Hãy tắt những quy tắc mà không gian làm việc này không cần.",
+        "rules_empty": "Không có quy tắc tự động hóa nào đang bật.",
+        "rules_not_in_plan": "Gói của không gian làm việc này không bao gồm công cụ quy trình.",
+        "rules_load_error": "Không thể tải các quy tắc"
+      },
       "general": {
         "title": "Chung",
         "upload_logo": "Tải lên logo",

@@ -6,6 +6,13 @@
     "copy_key": "Copiez et sauvegardez cette clé secrète dans Projia Pages. Vous ne pourrez plus voir cette clé après avoir cliqué sur Fermer. Un fichier CSV contenant la clé a été téléchargé.",
     "token_copied": "Jeton copié dans le presse-papiers.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Règles d'automatisation",
+        "rules_description": "Règles activées par votre administrateur Projia. Désactivez celles dont cet espace de travail ne veut pas.",
+        "rules_empty": "Aucune règle d'automatisation n'est active.",
+        "rules_not_in_plan": "Le moteur de workflow n'est pas inclus dans l'offre de cet espace de travail.",
+        "rules_load_error": "Impossible de charger les règles"
+      },
       "general": {
         "title": "Général",
         "upload_logo": "Télécharger le logo",
