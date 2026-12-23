@@ -120,13 +120,19 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
         }
       }
     },
-    { revalidateIfStale: false, revalidateOnFocus: false }
+    {
+      revalidateIfStale: false,
+      revalidateOnFocus: false,
+      // A confirmed missing view stays missing; a retry would only bring the loader back
+      shouldRetryOnError: (error: unknown) => !isViewUnavailableError(error),
+    }
   );
 
   // Empty state
-  // Only when the API confirmed it (404/403 for its details, which load on every visit): a cached, stale or failed
-  // view list says nothing about whether this view exists. SWR keeps the error per view, also across remounts.
-  const isViewUnavailable = isViewUnavailableError(issuesError);
+  // Either the API confirmed it (404/403 for the view details), or the view was deleted here: `fetchFilters` stores the
+  // view along with its filters, so filters without a view mean it was removed since. A missing view alone is not
+  // enough, as the details may have failed to load. SWR keeps the error per view, also across remounts.
+  const isViewUnavailable = isViewUnavailableError(issuesError) || (!!workItemFilters && !viewDetails);
   if (!isLoading && !globalViewsLoading && !issuesLoading && isViewUnavailable && !isDefaultView) {
     return (
       <EmptyStateDetailed
