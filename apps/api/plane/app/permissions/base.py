@@ -28,7 +28,9 @@ def _capability_allowed(request, kwargs, level, capability) -> bool:
         return workspace is not None and has_workspace_capability(request.user, workspace, capability)
 
     project = (
-        Project.objects.select_related("workspace").filter(pk=kwargs["project_id"], workspace__slug=kwargs["slug"]).first()
+        Project.objects.select_related("workspace")
+        .filter(pk=kwargs["project_id"], workspace__slug=kwargs["slug"])
+        .first()
     )
     return project is not None and has_project_capability(request.user, project, capability)
 

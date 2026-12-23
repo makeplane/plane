@@ -338,7 +338,8 @@ class WorkspaceThemeViewSet(BaseViewSet):
         if request.method in SAFE_METHODS:
             return
         workspace = Workspace.objects.filter(slug=self.kwargs.get("slug")).first()
-        if workspace is None or not has_workspace_capability(request.user, workspace, Capability.WORKSPACE_THEME_MANAGE):
+        capability = Capability.WORKSPACE_THEME_MANAGE
+        if workspace is None or not has_workspace_capability(request.user, workspace, capability):
             raise PermissionDenied("You don't have the required permissions.")
 
     def create(self, request, slug):

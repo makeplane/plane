@@ -18,7 +18,9 @@ from plane.utils.access_policy import Capability
 def test_instance_policy_rejects_duplicate_capability_and_role():
     InstanceAccessPolicy.objects.create(capability=Capability.WORK_ITEM_DELETE, role=ROLE.MEMBER.value, allowed=False)
     with pytest.raises(IntegrityError), transaction.atomic():
-        InstanceAccessPolicy.objects.create(capability=Capability.WORK_ITEM_DELETE, role=ROLE.MEMBER.value, allowed=True)
+        InstanceAccessPolicy.objects.create(
+            capability=Capability.WORK_ITEM_DELETE, role=ROLE.MEMBER.value, allowed=True
+        )
 
 
 @pytest.mark.unit
