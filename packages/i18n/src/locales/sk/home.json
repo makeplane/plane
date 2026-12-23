@@ -18,7 +18,7 @@
       },
       "modules": {
         "title": "Rozdelenie práce do modulov",
-        "description": "Pomocou modulov rozdelíte veľký projekt na menšie projekty alebo jednotlivé funkcie."
+        "description": "Zoskupením súvisiacich pracovných položiek rozdelíte veľký projekt na menšie moduly."
       },
       "views": {
         "description": "Vytvorte si vlastné filtre, aby ste videli len pracovné položky, ktoré sú pre Vás dôležité. Filtre môžete uložiť a zdieľať niekoľkými kliknutiami."

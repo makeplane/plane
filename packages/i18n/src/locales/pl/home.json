@@ -18,7 +18,7 @@
       },
       "modules": {
         "title": "Podział pracy na moduły",
-        "description": "Moduły pozwalają podzielić duży projekt na mniejsze projekty lub poszczególne funkcje."
+        "description": "Grupowanie powiązanych elementów pracy pozwala podzielić duży projekt na mniejsze moduły."
       },
       "views": {
         "description": "Własne filtry pozwalają wyświetlać tylko istotne elementy pracy. Wystarczy kilka kliknięć, aby zapisać filtry i je udostępnić."

@@ -18,7 +18,7 @@
       },
       "modules": {
         "title": "Divida o trabalho em módulos",
-        "description": "Use módulos para dividir um projeto grande em projetos menores ou em funcionalidades."
+        "description": "Agrupe itens de trabalho relacionados para dividir um projeto grande em módulos menores."
       },
       "views": {
         "description": "Crie filtros personalizados para exibir apenas os itens de trabalho que importam para você. Salve e compartilhe seus filtros com poucos cliques."

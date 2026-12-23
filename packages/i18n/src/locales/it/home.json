@@ -18,7 +18,7 @@
       },
       "modules": {
         "title": "Suddividere il lavoro in moduli",
-        "description": "Usi i moduli per suddividere un grande progetto in progetti più piccoli o in singole funzionalità."
+        "description": "Raggruppi gli elementi di lavoro correlati per suddividere un progetto di grandi dimensioni in moduli più piccoli."
       },
       "views": {
         "description": "Crei filtri personalizzati per visualizzare solo gli elementi di lavoro che le interessano. Può salvare e condividere i filtri in pochi clic."

@@ -24,7 +24,7 @@ const sidebarOptions: {
   },
   {
     key: "cycles",
-    labelKey: "cycles",
+    labelKey: "project_settings.features.cycles.short_title",
     Icon: CyclesOutline,
   },
   {
@@ -39,7 +39,7 @@ const sidebarOptions: {
   },
   {
     key: "pages",
-    labelKey: "pages",
+    labelKey: "project_settings.features.pages.short_title",
     Icon: PagesOutline,
   },
 ];

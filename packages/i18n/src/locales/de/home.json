@@ -18,7 +18,7 @@
       },
       "modules": {
         "title": "Arbeit in Module aufteilen",
-        "description": "Mit Modulen können Sie ein großes Projekt in kleinere Projekte oder einzelne Funktionen aufteilen."
+        "description": "Gruppieren Sie zusammengehörige Arbeitselemente, um ein großes Projekt in kleinere Module aufzuteilen."
       },
       "views": {
         "description": "Erstellen Sie eigene Filter, um nur die für Sie wichtigen Arbeitselemente anzuzeigen. Mit wenigen Klicks können Sie Ihre Filter speichern und teilen."

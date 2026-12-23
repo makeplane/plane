@@ -18,7 +18,7 @@
       },
       "modules": {
         "title": "Bagi pekerjaan menjadi modul",
-        "description": "Gunakan modul untuk membagi proyek besar menjadi beberapa proyek atau fitur yang lebih kecil."
+        "description": "Kelompokkan item kerja yang saling berkaitan untuk membagi proyek besar menjadi modul yang lebih kecil."
       },
       "views": {
         "description": "Buat filter khusus untuk menampilkan hanya item kerja yang penting bagi Anda. Simpan dan bagikan filter hanya dengan beberapa klik."

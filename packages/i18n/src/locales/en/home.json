@@ -18,7 +18,7 @@
       },
       "modules": {
         "title": "Break work into modules",
-        "description": "Use modules to organize a large project into smaller projects or features."
+        "description": "Break a large project into smaller modules by grouping related work items."
       },
       "views": {
         "description": "Create custom filters to display only the work items that matter to you. Save and share your filters in just a few clicks."

@@ -18,7 +18,7 @@
       },
       "modules": {
         "title": "Répartissez le travail en modules",
-        "description": "Utilisez les modules pour diviser un grand projet en projets plus petits ou en fonctionnalités."
+        "description": "Regroupez les éléments de travail liés pour diviser un grand projet en modules plus petits."
       },
       "views": {
         "description": "Créez des filtres personnalisés pour afficher uniquement les éléments de travail qui vous intéressent. Enregistrez et partagez vos filtres en quelques clics."

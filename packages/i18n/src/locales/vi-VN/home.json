@@ -18,7 +18,7 @@
       },
       "modules": {
         "title": "Chia công việc thành các mô-đun",
-        "description": "Dùng mô-đun để chia một dự án lớn thành các dự án nhỏ hơn hoặc các tính năng."
+        "description": "Nhóm các mục công việc liên quan để chia một dự án lớn thành các mô-đun nhỏ hơn."
       },
       "views": {
         "description": "Tạo bộ lọc tùy chỉnh để chỉ hiển thị những mục công việc bạn quan tâm. Bạn có thể lưu và chia sẻ bộ lọc chỉ với vài cú nhấp chuột."

@@ -18,7 +18,7 @@
       },
       "modules": {
         "title": "İşleri modüllere ayırın",
-        "description": "Modülleri kullanarak büyük bir projeyi daha küçük projelere veya özelliklere ayırabilirsiniz."
+        "description": "İlgili iş öğelerini gruplandırarak büyük bir projeyi daha küçük modüllere ayırabilirsiniz."
       },
       "views": {
         "description": "Yalnızca önemsediğiniz iş öğelerini gösteren özel filtreler oluşturun. Filtrelerinizi birkaç tıklamayla kaydedip paylaşabilirsiniz."
