@@ -40,7 +40,9 @@ def test_new_capability_baseline(code, admin, manager, member, guest):
 @pytest.mark.django_db
 def test_delete_split_copies_stored_rows(workspace):
     InstanceAccessPolicy.objects.create(capability="work_item.delete", role=MANAGER, allowed=False)
-    WorkspaceAccessPolicy.objects.create(workspace=workspace, capability="work_item.delete", role=MANAGER, allowed=False)
+    WorkspaceAccessPolicy.objects.create(
+        workspace=workspace, capability="work_item.delete", role=MANAGER, allowed=False
+    )
     migration = importlib.import_module("plane.db.migrations.0161_split_delete_capability")
 
     migration.copy_delete_rows(django_apps, None)
