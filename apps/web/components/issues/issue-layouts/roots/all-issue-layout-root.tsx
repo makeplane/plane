@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo } from "react";
 import { observer } from "mobx-react";
 import { useParams, useSearchParams } from "next/navigation";
 import useSWR from "swr";
@@ -27,6 +27,7 @@ import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
 import { useWorkspaceIssueProperties } from "@/hooks/use-workspace-issue-properties";
 
 // The API answers 404 for a view that does not exist or that the user may not see; 403 covers a permission check.
+// Only view details errors carry a status: a failed work items request throws the response body.
 const isViewUnavailableError = (error: unknown): boolean => {
   const status = (error as { status?: number } | undefined)?.status;
   return status === 404 || status === 403;
@@ -47,10 +48,6 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   const globalViewId = routerGlobalViewId ? routerGlobalViewId.toString() : undefined;
   // search params
   const searchParams = useSearchParams();
-  // states
-  // Saved views the API reported as missing or not shared with the user. Tracked per view because a view deleted
-  // elsewhere can still be cached in the global view store, which would otherwise hide the empty state.
-  const [unavailableViewIds, setUnavailableViewIds] = useState<Record<string, true>>({});
   // store hooks
   const {
     issuesFilter: { filters, fetchFilters, updateFilterExpression },
@@ -104,7 +101,7 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   );
 
   // Fetch issues
-  const { isLoading: issuesLoading } = useSWR(
+  const { isLoading: issuesLoading, error: issuesError } = useSWR(
     workspaceSlug && globalViewId ? `WORKSPACE_GLOBAL_VIEW_ISSUES_${workspaceSlug}_${globalViewId}` : null,
     async () => {
       if (workspaceSlug && globalViewId) {
@@ -113,15 +110,7 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
         // `fetchFilters` throws for a view that does not exist; reset the loader either way so the
         // "View does not exist" empty state can render instead of an endless loader.
         try {
-          try {
-            await fetchFilters(workspaceSlug, globalViewId);
-            setUnavailableViewIds(({ [globalViewId]: _loaded, ...rest }) => rest);
-          } catch (error) {
-            // Only a confirmed missing view; a network or server failure keeps the cached view and its layout.
-            if (isViewUnavailableError(error))
-              setUnavailableViewIds((current) => ({ ...current, [globalViewId]: true }));
-            throw error;
-          }
+          await fetchFilters(workspaceSlug, globalViewId);
           await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
             canGroup: false,
             perPageCount: 100,
@@ -136,8 +125,8 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
 
   // Empty state
   // Only when the API confirmed it (404/403 for its details, which load on every visit): a cached, stale or failed
-  // view list says nothing about whether this view exists.
-  const isViewUnavailable = !!globalViewId && !!unavailableViewIds[globalViewId];
+  // view list says nothing about whether this view exists. SWR keeps the error per view, also across remounts.
+  const isViewUnavailable = isViewUnavailableError(issuesError);
   if (!isLoading && !globalViewsLoading && !issuesLoading && isViewUnavailable && !isDefaultView) {
     return (
       <EmptyStateDetailed
