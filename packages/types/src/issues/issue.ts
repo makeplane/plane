@@ -150,9 +150,23 @@ export type TBulkIssueProperties = Pick<
   | "estimate_point"
 >;
 
+export type TBulkArrayMode = "add" | "replace" | "remove";
+
 export type TBulkOperationsPayload = {
   issue_ids: string[];
   properties: Partial<TBulkIssueProperties>;
+  modes?: Partial<Record<"assignee_ids" | "label_ids" | "module_ids", TBulkArrayMode>>;
+};
+
+export type TBulkMoveIssuesPayload = {
+  issue_ids: string[];
+  target_project_id: string;
+  target_state_id?: string;
+};
+
+export type TBulkSubscribeIssuesPayload = {
+  issue_ids: string[];
+  action?: "subscribe" | "unsubscribe";
 };
 
 export type TWorkItemWidgets = "sub-work-items" | "relations" | "links" | "attachments";

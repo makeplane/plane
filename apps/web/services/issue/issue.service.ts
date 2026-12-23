@@ -10,7 +10,9 @@ import { EIssueServiceType } from "@plane/types";
 import type {
   TIssueParams,
   IIssueDisplayProperties,
+  TBulkMoveIssuesPayload,
   TBulkOperationsPayload,
+  TBulkSubscribeIssuesPayload,
   TIssue,
   TIssueActivity,
   TIssueLink,
@@ -344,6 +346,23 @@ export class IssueService extends APIService {
       });
   }
 
+  async bulkMoveIssues(
+    workspaceSlug: string,
+    projectId: string,
+    data: TBulkMoveIssuesPayload
+  ): Promise<{
+    moved_count: number;
+    target_project_id: string;
+    target_state_id: string;
+    moved_issue_ids: string[];
+  }> {
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bulk-move-issues/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
   async bulkDeleteIssues(
     workspaceSlug: string,
     projectId: string,
@@ -410,10 +429,8 @@ export class IssueService extends APIService {
   async bulkSubscribeIssues(
     workspaceSlug: string,
     projectId: string,
-    data: {
-      issue_ids: string[];
-    }
-  ): Promise<any> {
+    data: TBulkSubscribeIssuesPayload
+  ): Promise<{ action: "subscribe" | "unsubscribe"; count: number; issue_ids: string[] }> {
     return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bulk-subscribe-issues/`, data)
       .then((response) => response?.data)
       .catch((error) => {
