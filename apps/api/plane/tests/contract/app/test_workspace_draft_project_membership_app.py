@@ -52,6 +52,8 @@ def draft_to_issue_url(slug, draft_id):
 def _no_activity(db):
     with (
         mock.patch("plane.app.views.workspace.draft.issue_activity"),
+        mock.patch("plane.app.views.workspace.draft.issue_description_version_task"),
+        mock.patch("plane.app.views.workspace.draft.model_activity"),
         mock.patch("plane.app.views.workspace.draft.base_host", return_value="http://testserver"),
         mock.patch("plane.db.mixins.soft_delete_related_objects"),
     ):
