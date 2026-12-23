@@ -53,6 +53,8 @@ export const IssueAttachmentsListItem = observer(function IssueAttachmentsListIt
 
   if (!attachment) return <></>;
 
+  const uploadedAt = renderFormattedDate(new Date(attachment.created_at), "MMM dd, yyyy, HH:mm");
+
   return (
     <>
       <button
@@ -66,9 +68,14 @@ export const IssueAttachmentsListItem = observer(function IssueAttachmentsListIt
         <div className="group flex h-11 items-center justify-between gap-3 pr-2 pl-3 hover:bg-surface-2">
           <div className="flex items-center gap-3 truncate text-body-xs-regular">
             <div className="flex items-center gap-3">{fileIcon}</div>
-            <Tooltip label={fileName} layout="stacked" disabled={isMobile}>
-              <p className="truncate font-medium text-secondary">{fileName}</p>
-            </Tooltip>
+            <div className="flex min-w-0 flex-col items-start">
+              <Tooltip label={fileName} layout="stacked" disabled={isMobile}>
+                <p className="max-w-full truncate font-medium text-secondary">{fileName}</p>
+              </Tooltip>
+              <time dateTime={attachment.created_at} className="text-caption-sm-regular text-tertiary">
+                {uploadedAt}
+              </time>
+            </div>
             <span className="flex size-1.5 rounded-full bg-layer-1" />
             <span className="shrink-0 text-placeholder">{convertBytesToSize(attachment.attributes.size)}</span>
           </div>
@@ -77,9 +84,7 @@ export const IssueAttachmentsListItem = observer(function IssueAttachmentsListIt
             {attachment?.created_by && (
               <>
                 <Tooltip
-                  label={`${
-                    getUserDetails(attachment?.created_by)?.display_name ?? ""
-                  } uploaded on ${renderFormattedDate(attachment.updated_at)}`}
+                  label={`${getUserDetails(attachment?.created_by)?.display_name ?? ""} uploaded on ${uploadedAt}`}
                   layout="stacked"
                   disabled={isMobile}
                 >

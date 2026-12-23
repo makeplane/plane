@@ -5,6 +5,7 @@
  */
 
 import { useEffect } from "react";
+import { getAttachmentUploadMessage } from "@/helpers/attachment-activity";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // store hooks
@@ -204,7 +205,7 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            uploaded a new attachment
+            {getAttachmentUploadMessage(activity.new_value)}
             {showIssue && (
               <>
                 {" "}
