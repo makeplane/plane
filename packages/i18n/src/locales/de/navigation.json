@@ -1,11 +1,4 @@
 {
-  "command_k": {
-    "empty_state": {
-      "search": {
-        "title": "Keine Ergebnisse gefunden"
-      }
-    }
-  },
   "sidebar": {
     "more": "Mehr",
     "hide": "Ausblenden",
@@ -16,7 +9,6 @@
     "new_work_item": "Neues Arbeitselement",
     "home": "Startseite",
     "inbox": "Posteingang",
-    "workspace": "Arbeitsbereich",
     "views": "Ansichten",
     "analytics": "Analysen",
     "work_items": "Arbeitselemente",
@@ -24,13 +16,6 @@
     "modules": "Module",
     "intake": "Eingang",
     "drafts": "Entwürfe",
-    "favorites": "Favoriten",
-    "pro": "Pro",
-    "upgrade": "Upgrade",
-    "pi_chat": "Plane AI",
-    "epics": "Epics",
-    "upgrade_plan": "Plan upgraden",
-    "plane_pro": "Plane Pro",
-    "business": "Business"
+    "pro": "Pro"
   }
 }

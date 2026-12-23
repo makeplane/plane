@@ -4,18 +4,23 @@
  * See the LICENSE file for details.
  */
 
+import { useRef } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
+import { validate as uuidValidate } from "uuid";
 // plane imports
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { Button } from "@makeplane/propel/components/button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // constants
 import { WORKSPACE_INVITATION } from "@plane/constants";
+import { SLUG_REGEX } from "@plane/utils";
 // helpers
 import { EPageTypes } from "@/helpers/authentication.helper";
 // hooks
@@ -34,11 +39,15 @@ function WorkspaceInvitationPage() {
   const router = useAppRouter();
   // query params
   const searchParams = useSearchParams();
-  const invitation_id = searchParams.get("invitation_id");
-  const slug = searchParams.get("slug");
+  // Both go into API request paths, so accept only a UUID and a workspace slug.
+  const rawInvitationId = searchParams.get("invitation_id");
+  const rawSlug = searchParams.get("slug");
+  const invitation_id = rawInvitationId && uuidValidate(rawInvitationId) ? rawInvitationId : null;
+  const slug = rawSlug && SLUG_REGEX.test(rawSlug) ? rawSlug : null;
   const token = searchParams.get("token");
   // store hooks
   const { data: currentUser } = useUser();
+  const { t } = useTranslation();
 
   const { data: invitationDetail, error } = useSWR(
     invitation_id && slug && WORKSPACE_INVITATION(invitation_id.toString()),
@@ -47,34 +56,51 @@ function WorkspaceInvitationPage() {
       : null
   );
 
+  const isRespondingRef = useRef(false);
+
+  const showError = (err: unknown) => {
+    const apiMessage = (err as { error?: unknown } | undefined)?.error;
+    setToast({
+      type: "error",
+      title: t("error"),
+      message: typeof apiMessage === "string" && apiMessage ? apiMessage : t("something_went_wrong_please_try_again"),
+    });
+  };
+
   const handleAccept = () => {
-    if (!invitationDetail) return;
+    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    isRespondingRef.current = true;
     workspaceService
-      .joinWorkspace(invitationDetail.workspace.slug, invitationDetail.id, {
+      .joinWorkspace(slug, invitation_id, {
         accepted: true,
         token: token,
       })
-      .then(() => {
-        if (invitationDetail.email === currentUser?.email) {
-          router.push(`/${invitationDetail.workspace.slug}`);
-        } else {
-          router.push("/");
-        }
-      })
-      .catch((err: unknown) => console.error(err));
+      .then(() => router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/"))
+      .catch((err: unknown) => {
+        isRespondingRef.current = false;
+        console.error(err);
+        showError(err);
+      });
   };
 
   const handleReject = () => {
-    if (!invitationDetail || !token) return;
+    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    if (!token) {
+      showError(undefined);
+      return;
+    }
+    isRespondingRef.current = true;
     void workspaceService
-      .joinWorkspace(invitationDetail.workspace.slug, invitationDetail.id, {
+      .joinWorkspace(slug, invitation_id, {
         accepted: false,
         token: token,
       })
-      .then(() => {
-        router.push("/");
-      })
-      .catch((err: unknown) => console.error(err));
+      .then(() => router.push("/"))
+      .catch((err: unknown) => {
+        isRespondingRef.current = false;
+        console.error(err);
+        showError(err);
+      });
   };
 
   return (
@@ -100,7 +126,7 @@ function WorkspaceInvitationPage() {
               ]}
             />
           )
-        ) : error || invitationDetail?.responded_at ? (
+        ) : error || invitationDetail?.responded_at || !invitation_id || !slug ? (
           invitationDetail?.accepted ? (
             <EmptyStateDetailed
               align="center"

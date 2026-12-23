@@ -72,8 +72,7 @@
       "create_cycle": "Нов цикъл",
       "create_module": "Нов модул",
       "create_project": "Нов проект",
-      "create_workspace": "Ново работно пространство",
-      "create_project_automation": "Нова автоматизация"
+      "create_workspace": "Ново работно пространство"
     },
     "navigation_actions": {
       "open_workspace": "Отвори работно пространство",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Към Intake",
       "nav_project_archives": "Към архивите на проекта",
       "open_project_setting": "Отвори настройка на проекта",
-      "nav_project_settings": "Към настройките на проекта",
-      "nav_workspace_active_cycle": "Към всички активни цикли",
-      "nav_project_overview": "Към прегледа на проекта"
+      "nav_project_settings": "Към настройките на проекта"
     },
     "account_actions": {
       "sign_out": "Изход",
@@ -125,7 +122,6 @@
       "update_language": "Промени езика на интерфейса",
       "toast": {
         "theme": {
-          "success": "Темата е обновена успешно.",
           "error": "Темата не можа да бъде обновена. Опитайте отново."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Отвори клавишните комбинации",
       "open_plane_documentation": "Отвори документацията на Plane",
       "join_forum": "Присъединете се към форума ни",
-      "report_bug": "Докладвай грешка",
-      "chat_with_us": "Пишете ни в чата"
+      "report_bug": "Докладвай грешка"
     },
     "page_placeholders": {
       "default": "Въведете команда или търсете",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Няма намерени резултати",
       "clear_search": "Изчисти търсенето",
-      "go_to_advanced_search": "Към разширеното търсене",
       "search_commands": "Търсете команди..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "след това"
     },
     "group_titles": {
-      "actions": "Действия",
       "contextual": "Контекстни",
       "navigation": "Навигация",
       "create": "Създаване",

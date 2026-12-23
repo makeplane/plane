@@ -66,7 +66,13 @@ export class ProfileStore implements IUserProfileStore {
     updated_at: "",
     language: "",
     start_of_the_week: EStartOfTheWeek.SUNDAY,
+    comment_submit_shortcut: "enter",
   };
+
+  // fields being saved: the value to go back to, and the latest update with its request because updates can overlap
+  private unsavedFields: {
+    [K in keyof TUserProfile]?: { savedValue: unknown; update: Partial<TUserProfile>; request: Promise<TUserProfile> };
+  } = {};
 
   // services
   userService: UserService;
@@ -110,6 +116,10 @@ export class ProfileStore implements IUserProfileStore {
       runInAction(() => {
         this.isLoading = false;
         this.data = userProfile;
+        // keep the values that are still being saved
+        (Object.keys(this.unsavedFields) as (keyof TUserProfile)[]).forEach((key) =>
+          set(this.data, key, this.unsavedFields[key]?.update[key])
+        );
       });
       if (userProfile.language) {
         void setLanguage(userProfile.language as TLanguage);
@@ -133,26 +143,44 @@ export class ProfileStore implements IUserProfileStore {
    * @returns {Promise<TUserProfile | undefined>}
    */
   updateUserProfile = async (data: Partial<TUserProfile>): Promise<TUserProfile | undefined> => {
-    const currentUserProfileData = this.data;
+    const keys = Object.keys(data) as (keyof TUserProfile)[];
+    // requests for the same field run one after another, so the latest update is also the last one saved
+    const earlierRequests = keys.map((key) => this.unsavedFields[key]?.request);
+    const request: Promise<TUserProfile> = Promise.allSettled(earlierRequests).then(() =>
+      this.userService.updateCurrentUserProfile(data)
+    );
+    keys.forEach((key) => {
+      const pending = this.unsavedFields[key];
+      this.unsavedFields[key] = { savedValue: pending ? pending.savedValue : this.data[key], update: data, request };
+    });
     try {
-      if (currentUserProfileData) {
-        this.mutateUserProfile(data);
-      }
-      if (data.language) {
-        void setLanguage(data.language as TLanguage);
-      }
-      const userProfile = await this.userService.updateCurrentUserProfile(data);
+      this.mutateUserProfile(data);
+      const userProfile = await request;
+      keys.forEach((key) => {
+        const pending = this.unsavedFields[key];
+        if (pending?.update === data) delete this.unsavedFields[key];
+        else if (pending) pending.savedValue = data[key];
+      });
       return userProfile;
     } catch {
-      if (currentUserProfileData) {
-        this.mutateUserProfile(currentUserProfileData);
-      }
       runInAction(() => {
+        keys.forEach((key) => {
+          const pending = this.unsavedFields[key];
+          // a newer update owns this field
+          if (pending?.update !== data) return;
+          set(this.data, key, pending.savedValue);
+          delete this.unsavedFields[key];
+        });
         this.error = {
           status: "user-profile-update-error",
           message: "Failed to update user profile",
         };
       });
+    } finally {
+      // once no language update is pending, the UI follows the saved language
+      if (data.language && this.data.language && !this.unsavedFields.language) {
+        void setLanguage(this.data.language as TLanguage);
+      }
     }
   };
 
@@ -172,6 +200,9 @@ export class ProfileStore implements IUserProfileStore {
         },
         last_workspace_id: firstWorkspace?.id,
       };
+
+      // a step save that is still pending must not overwrite the final steps
+      await Promise.allSettled([this.unsavedFields.onboarding_step?.request]);
 
       // update user onboarding steps
       await this.userService.updateCurrentUserProfile(dataToUpdate);

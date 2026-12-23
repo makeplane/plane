@@ -6,7 +6,8 @@
 
 import { useEffect, useState } from "react";
 import { mutate } from "swr";
-// types
+// plane imports
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { CycleDateCheckData, ICycle, TCycleTabOptions } from "@plane/types";
 // ui
@@ -35,6 +36,7 @@ const cycleService = new CycleService();
 
 export function CycleCreateUpdateModal(props: CycleModalProps) {
   const { isOpen, handleClose, data, workspaceSlug, projectId } = props;
+  const { t } = useTranslation();
   // states
   const [activeProject, setActiveProject] = useState<string | null>(null);
   // store hooks
@@ -60,7 +62,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
           }
         }
 
-        setToast({
+        return setToast({
           type: "success",
           title: "Success!",
           message: "Cycle created successfully.",
@@ -81,29 +83,24 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
     const selectedProjectId = payload.project_id ?? projectId.toString();
     await updateCycleDetails(workspaceSlug, selectedProjectId, cycleId, payload)
       .then((_res) => {
-        setToast({
+        return setToast({
           type: "success",
-          title: "Success!",
-          message: "Cycle updated successfully.",
+          title: t("project_cycles.action.update.success.title"),
+          message: t("project_cycles.action.update.success.description"),
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? "Error in updating cycle. Please try again.",
+          title: t("project_cycles.action.update.failed.title"),
+          message: err?.detail ?? t("project_cycles.action.update.failed.description"),
         });
       });
   };
 
-  const dateChecker = async (projectId: string, payload: CycleDateCheckData) => {
-    let status = false;
-
-    await cycleService.cycleDateCheck(workspaceSlug, projectId, payload).then((res) => {
-      status = res.status;
-    });
-
-    return status;
+  const dateChecker = async (selectedProjectId: string, payload: CycleDateCheckData) => {
+    const result = await cycleService.cycleDateCheck(workspaceSlug, selectedProjectId, payload);
+    return result.status;
   };
 
   const handleFormSubmit = async (formData: Partial<ICycle>) => {
@@ -143,16 +140,15 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
     if (isDateValid) {
       if (data?.id) await handleUpdateCycle(data.id, payload);
       else {
-        await handleCreateCycle(payload).then(() => {
-          setCycleTab("all");
-        });
+        await handleCreateCycle(payload);
+        setCycleTab("all");
       }
       handleClose();
     } else
       setToast({
         type: "error",
-        title: "Error!",
-        message: "You already have a cycle on the given dates, if you want to create a draft cycle, remove the dates.",
+        title: t("project_cycles.action.update.failed.title"),
+        message: t("project_cycles.action.update.error.already_exists"),
       });
   };
 

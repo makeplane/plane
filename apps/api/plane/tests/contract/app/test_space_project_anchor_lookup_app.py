@@ -4,10 +4,10 @@
 
 """Contract tests for looking up a published project's anchor by project id.
 
-``/api/public/workspaces/<slug>/projects/<project_id>/anchor/`` turns a project id
-into the board's share link, so only active project members may use it. Anyone
-else is refused, and a signed-in non-member gets the same 404 as for a project
-that was never published.
+Space's public project link (``/<workspace>/<project>``) calls
+``/api/public/workspaces/<slug>/projects/<project_id>/anchor/`` without a session
+to find the published board. It answers only for a project with a published
+board in that workspace, and 404s otherwise.
 """
 
 from uuid import uuid4
@@ -16,67 +16,57 @@ import pytest
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from plane.db.models import DeployBoard, Project, ProjectMember, User, WorkspaceMember
+from plane.db.models import DeployBoard, Project, User, Workspace
 
 
 def _anchor_url(slug, project_id):
     return f"/api/public/workspaces/{slug}/projects/{project_id}/anchor/"
 
 
-@pytest.fixture
-def project(db, workspace):
-    return Project.objects.create(name="Secret Project", identifier="SEC", workspace=workspace, network=0)
-
-
-@pytest.fixture
-def board(db, workspace, project):
+def _publish(workspace, project):
     return DeployBoard.objects.create(
         workspace=workspace, project=project, entity_name="project", entity_identifier=project.id
     )
 
 
-def _workspace_member_client(workspace, project=None, is_active=True):
-    unique_id = uuid4().hex[:8]
-    user = User.objects.create(email=f"user-{unique_id}@plane.so", username=f"user_{unique_id}")
-    WorkspaceMember.objects.create(workspace=workspace, member=user, role=15)
-    if project:
-        ProjectMember.objects.create(project=project, member=user, workspace=workspace, role=15, is_active=is_active)
-    client = APIClient()
-    client.force_authenticate(user=user)
-    return client, user
+@pytest.fixture
+def project(db, workspace):
+    return Project.objects.create(name="Published", identifier="PUB", workspace=workspace)
+
+
+@pytest.fixture
+def board(db, workspace, project):
+    return _publish(workspace, project)
 
 
 @pytest.mark.contract
 @pytest.mark.django_db
 class TestProjectAnchorLookup:
-    def test_project_member_gets_anchor(self, workspace, project, board):
-        client, _ = _workspace_member_client(workspace, project)
-
-        response = client.get(_anchor_url(workspace.slug, project.id))
+    def test_anonymous_gets_published_board_anchor(self, workspace, project, board):
+        response = APIClient().get(_anchor_url(workspace.slug, project.id))
 
         assert response.status_code == status.HTTP_200_OK
         assert response.data["anchor"] == board.anchor
 
-    def test_anonymous_user_is_refused(self, workspace, project, board):
-        response = APIClient().get(_anchor_url(workspace.slug, project.id))
-
-        assert response.status_code == status.HTTP_401_UNAUTHORIZED
-        assert "anchor" not in response.data
-
-    def test_non_member_gets_unpublished_response(self, workspace, project, board):
-        client, user = _workspace_member_client(workspace)
+    def test_unpublished_project_is_not_found(self, workspace, project, board):
+        client = APIClient()
         unpublished = Project.objects.create(name="Unpublished", identifier="UNP", workspace=workspace)
-        ProjectMember.objects.create(project=unpublished, member=user, workspace=workspace)
 
-        published_response = client.get(_anchor_url(workspace.slug, project.id))
-        unpublished_response = client.get(_anchor_url(workspace.slug, unpublished.id))
+        assert client.get(_anchor_url(workspace.slug, unpublished.id)).status_code == status.HTTP_404_NOT_FOUND
+        assert client.get(_anchor_url(workspace.slug, uuid4())).status_code == status.HTTP_404_NOT_FOUND
 
-        assert published_response.status_code == status.HTTP_404_NOT_FOUND
-        assert published_response.data == unpublished_response.data
+        board.delete()
+        assert client.get(_anchor_url(workspace.slug, project.id)).status_code == status.HTTP_404_NOT_FOUND
 
-    def test_inactive_member_is_refused(self, workspace, project, board):
-        client, _ = _workspace_member_client(workspace, project, is_active=False)
+    def test_project_from_another_workspace_is_not_found(self, workspace, board):
+        unique = uuid4().hex[:8]
+        owner = User.objects.create(email=f"other-{unique}@plane.so", username=f"other_{unique}")
+        other_workspace = Workspace.objects.create(name="Other", slug=f"other-{unique}", owner=owner)
+        other_project = Project.objects.create(name="Other", identifier="OTH", workspace=other_workspace)
+        other_board = _publish(other_workspace, other_project)
+        client = APIClient()
 
-        response = client.get(_anchor_url(workspace.slug, project.id))
-
-        assert response.status_code == status.HTTP_404_NOT_FOUND
+        own_slug_response = client.get(_anchor_url(other_workspace.slug, other_project.id))
+        assert own_slug_response.status_code == status.HTTP_200_OK
+        assert own_slug_response.data["anchor"] == other_board.anchor
+        assert client.get(_anchor_url(workspace.slug, other_project.id)).status_code == status.HTTP_404_NOT_FOUND

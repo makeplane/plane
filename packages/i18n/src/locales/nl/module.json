@@ -1,8 +1,6 @@
 {
   "module": {
-    "label": "{count, plural, one {Module} other {Modules}}",
     "no_module": "Geen module",
-    "select": "Modules toevoegen",
     "details_drawer": {
       "progress": {
         "done": "{completed} van {scope, plural, one {# werkitem} other {# werkitems}} voltooid",

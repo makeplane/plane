@@ -1,8 +1,6 @@
 {
   "module": {
-    "label": "{count, plural, one {モジュール} other {モジュール}}",
     "no_module": "モジュールなし",
-    "select": "モジュールを追加",
     "details_drawer": {
       "progress": {
         "done": "{scope, plural, one {# 件の作業項目} other {# 件の作業項目}}中 {completed} 件完了",

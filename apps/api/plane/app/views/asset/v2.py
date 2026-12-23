@@ -34,10 +34,11 @@ from plane.db.models import (
 )
 from plane.settings.storage import S3Storage
 from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions.base import issue_hidden_from_guest_user
 from plane.utils.cache import invalidate_cache_directly
 from plane.utils.path_validator import sanitize_filename
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
-from plane.throttles.asset import AssetRateThrottle
+from plane.throttles.asset import AssetRateThrottle, AssetUserRateThrottle
 
 
 def get_owning_project_ids(asset):
@@ -75,6 +76,14 @@ def can_modify_asset(user, asset):
         FileAsset.EntityTypeContext.DRAFT_ISSUE_DESCRIPTION,
     ):
         return asset.created_by_id == user.id
+
+    # A private page's files are its owner's alone, as on the page routes.
+    # all_objects, so the rule also holds for the file of a deleted page, which restore reaches.
+    if (
+        asset.page_id
+        and Page.all_objects.filter(pk=asset.page_id, access=Page.PRIVATE_ACCESS).exclude(owned_by=user).exists()
+    ):
+        return False
 
     # Legacy rows have no project_id; the project of the issue, comment or page they are bound to owns them
     project_ids = [asset.project_id] if asset.project_id else get_owning_project_ids(asset)
@@ -128,7 +137,17 @@ def can_bind_asset(user, workspace_id, entity_id_field, project_id=None):
     )
     if field == "page_id":
         scope["project_pages__deleted_at__isnull"] = True
-    return model.objects.filter(pk=entity_id, workspace_id=workspace_id, **scope).exists()
+    if not model.objects.filter(pk=entity_id, workspace_id=workspace_id, **scope).exists():
+        return False
+    # A restricted guest may only bind to issues they created, as on the attachment endpoints
+    if field in ("issue_id", "comment_id"):
+        issue_ref = "id" if field == "issue_id" else "issue_id"
+        row = model.objects.filter(pk=entity_id).values_list(issue_ref, "project_id").first()
+        if row is None:
+            # removed between the two lookups
+            return False
+        return not issue_hidden_from_guest_user(user.id, row[1], row[0])
+    return True
 
 
 def get_entity_project_id(user, entity_id_field):
@@ -159,6 +178,8 @@ def get_entity_project_id(user, entity_id_field):
 
 class UserAssetsV2Endpoint(BaseAPIView):
     """This endpoint is used to upload user profile images."""
+
+    throttle_classes = [AssetUserRateThrottle]
 
     def asset_delete(self, asset_id, user_id):
         # Only delete an asset owned by the user it is unlinked from
@@ -212,9 +233,10 @@ class UserAssetsV2Endpoint(BaseAPIView):
     def entity_asset_delete(self, entity_type, asset, request):
         # User Avatar
         if entity_type == FileAsset.EntityTypeContext.USER_AVATAR:
-            user = User.objects.get(id=asset.user_id)
-            user.avatar_asset_id = None
-            user.save()
+            # Matches only the current avatar, so deleting an unlinked upload leaves the picture alone
+            User.objects.filter(id=asset.user_id, avatar_asset_id=asset.id).update(
+                avatar="", avatar_asset_id=None, updated_at=timezone.now()
+            )
             invalidate_cache_directly(path="/api/users/me/", url_params=False, user=True, request=request)
             invalidate_cache_directly(
                 path="/api/users/me/settings/",
@@ -332,6 +354,8 @@ class UserAssetsV2Endpoint(BaseAPIView):
 
 class WorkspaceFileAssetEndpoint(BaseAPIView):
     """This endpoint is used to upload cover images/logos etc for workspace, projects and users."""
+
+    throttle_classes = [AssetUserRateThrottle]
 
     def get_entity_id_field(self, entity_type, entity_id):
         # A workspace logo has no entity field: its workspace is always the URL workspace
@@ -683,6 +707,8 @@ class AssetRestoreEndpoint(BaseAPIView):
 class ProjectAssetEndpoint(BaseAPIView):
     """This endpoint is used to upload cover images/logos etc for workspace, projects and users."""
 
+    throttle_classes = [AssetUserRateThrottle]
+
     def get_entity_id_field(self, entity_type, entity_id):
         # A workspace logo has no entity field: its workspace is always the URL workspace
         if entity_type == FileAsset.EntityTypeContext.PROJECT_COVER:
@@ -962,7 +988,7 @@ class AssetCheckEndpoint(BaseAPIView):
 
 
 class DuplicateAssetEndpoint(BaseAPIView):
-    throttle_classes = [AssetRateThrottle]
+    throttle_classes = [AssetRateThrottle, AssetUserRateThrottle]
 
     def get_entity_id_field(self, entity_type, entity_id):
         # A workspace logo has no entity field: its workspace is always the URL workspace

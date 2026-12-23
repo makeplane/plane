@@ -1,9 +1,6 @@
 {
   "stickies": {
     "title": "Notițele tale",
-    "placeholder": "click pentru a scrie aici",
-    "all": "Toate notițele",
-    "no-data": "Notează o idee, surprinde un moment de inspirație sau înregistrează o idee. Adaugă o notiță pentru a începe.",
     "add": "Adaugă notiță",
     "search_placeholder": "Caută după titlu",
     "delete": "Șterge notița",
@@ -19,10 +16,7 @@
       },
       "search": {
         "title": "Nu se potrivește cu nicio notiță existentă.",
-        "description": "Încearcă un alt termen sau anunță-ne\n dacă ești sigur că ai căutat corect.",
-        "primary_button": {
-          "text": "Adaugă notiță"
-        }
+        "description": "Încearcă un alt termen sau anunță-ne\n dacă ești sigur că ai căutat corect."
       }
     },
     "toasts": {
@@ -37,10 +31,6 @@
       "not_created": {
         "title": "Notiță necreată",
         "message": "Notița nu a putut fi creată"
-      },
-      "updated": {
-        "title": "Notiță actualizată",
-        "message": "Notița a fost actualizată cu succes"
       },
       "not_updated": {
         "title": "Notiță neactualizată",

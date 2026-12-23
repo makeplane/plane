@@ -28,14 +28,6 @@
       "detail": {
         "title": "Nessuna notifica selezionata",
         "description": "Seleziona una notifica per visualizzarne i dettagli."
-      },
-      "all": {
-        "title": "Nessun elemento di lavoro assegnato",
-        "description": "Qui puoi vedere gli aggiornamenti degli elementi di lavoro assegnati a te"
-      },
-      "mentions": {
-        "title": "Nessun elemento di lavoro assegnato",
-        "description": "Qui puoi vedere gli aggiornamenti degli elementi di lavoro assegnati a te"
       }
     },
     "tabs": {

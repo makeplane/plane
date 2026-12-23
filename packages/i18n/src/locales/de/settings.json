@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "Einstellungen",
-      "description": "Passen Sie Ihre App-Erfahrung an Ihre Arbeitsweise an"
+      "description": "Passen Sie Ihre App-Erfahrung an Ihre Arbeitsweise an",
+      "comment_submit_shortcut": {
+        "label": "Tastenkürzel zum Senden von Kommentaren",
+        "description": "Tastenkombination zum Absenden von Kommentaren auswählen."
+      }
     },
     "notifications": {
       "heading": "E-Mail-Benachrichtigungen",
-      "description": "Bleiben Sie bei Arbeitselementen auf dem Laufenden, die Sie abonniert haben. Aktivieren Sie dies, um benachrichtigt zu werden.",
-      "select_default_view": "Standardansicht auswählen",
-      "compact": "Kompakt",
-      "full": "Vollbild"
-    },
-    "security": {
-      "heading": "Sicherheit"
+      "description": "Bleiben Sie bei Arbeitselementen auf dem Laufenden, die Sie abonniert haben. Aktivieren Sie dies, um benachrichtigt zu werden."
     },
     "api_tokens": {
       "title": "Persönliche Zugriffstoken",
       "description": "Generieren Sie sichere API-Token, um Ihre Daten mit externen Systemen und Anwendungen zu integrieren."
-    },
-    "activity": {
-      "heading": "Aktivität",
-      "description": "Verfolgen Sie Ihre letzten Aktionen und Änderungen über alle Projekte und Arbeitselemente hinweg."
-    },
-    "connections": {
-      "title": "Verbindungen",
-      "heading": "Verbindungen",
-      "description": "Verwalten Sie Ihre Arbeitsbereich-Verbindungseinstellungen."
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "Zugewiesene Elemente",
       "subscribed": "Abonnierte Elemente",
       "state_distribution": {
-        "title": "Elemente nach Status",
-        "empty": "Erstellen Sie Arbeitselemente, um eine Statusanalyse zu sehen."
+        "title": "Elemente nach Status"
       },
       "priority_distribution": {
-        "title": "Elemente nach Priorität",
-        "empty": "Erstellen Sie Arbeitselemente, um eine Prioritätsanalyse zu sehen."
+        "title": "Elemente nach Priorität"
       },
       "recent_activity": {
         "title": "Letzte Aktivität",
-        "empty": "Keine Aktivität gefunden.",
         "button": "Heutige Aktivität herunterladen",
         "button_loading": "Wird heruntergeladen"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "Profil",
       "security": "Sicherheit",
-      "activity": "Aktivität",
       "preferences": "Einstellungen",
       "notifications": "Benachrichtigungen",
-      "api-tokens": "Persönliche Zugriffstoken",
-      "connections": "Verbindungen"
+      "api-tokens": "Persönliche Zugriffstoken"
     },
     "tabs": {
       "summary": "Zusammenfassung",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "Keine abonnierten Arbeitselemente",
         "description": "Abonnieren Sie die Arbeitselemente, die Sie interessieren, und verfolgen Sie sie hier."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Systemeinstellungen"
-      },
-      "light": {
-        "label": "Hell"
-      },
-      "dark": {
-        "label": "Dunkel"
-      },
-      "light_contrast": {
-        "label": "Heller hoher Kontrast"
-      },
-      "dark_contrast": {
-        "label": "Dunkler hoher Kontrast"
-      },
-      "custom": {
-        "label": "Benutzerdefiniertes Theme"
       }
     }
   }
