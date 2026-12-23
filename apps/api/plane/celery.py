@@ -64,6 +64,11 @@ app.conf.beat_schedule = {
         "task": "plane.billing.services.tasks.send_renewal_notices",
         "schedule": crontab(hour=2, minute=0),  # UTC 02:00, daily
     },
+    # Workflow rules about late work items. Hourly; each rule acts once per item and due date.
+    "run-overdue-workflow-rules": {
+        "task": "plane.bgtasks.workflow_rule_task.run_overdue_rules",
+        "schedule": crontab(minute=15),
+    },
     # Occurs once every day
     "check-every-day-to-delete-hard-delete": {
         "task": "plane.bgtasks.deletion_task.hard_delete",

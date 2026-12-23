@@ -4,8 +4,13 @@
 
 """When a rule runs, and the record of each time it did."""
 
+# Python imports
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
 # Django imports
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 # Module imports
 from plane.billing.services.entitlements import (
@@ -18,7 +23,16 @@ from plane.db.models import Issue, WorkflowRule, WorkflowRuleOptOut, WorkflowRun
 from plane.utils.exception_logger import log_exception
 
 from . import actions
-from .catalog import ACTION_COMPLETE_DUPLICATE, CONDITION_PRIORITY, CONDITION_SINGLE_DUPLICATE, TRIGGER_STATE_CHANGED
+from .catalog import (
+    ACTION_COMPLETE_DUPLICATE,
+    CONDITION_PRIORITY,
+    CONDITION_SINGLE_DUPLICATE,
+    TRIGGER_OVERDUE,
+    TRIGGER_STATE_CHANGED,
+)
+
+# a work item in one of these can still be late
+OPEN_GROUPS = ("backlog", "unstarted", "started")
 
 
 def _issues():
@@ -92,4 +106,52 @@ def run_state_changed(issue_id, epoch: int) -> int:
         if rule.trigger_config.get("state_group") != issue.state.group:
             continue
         started += _attempt(rule, issue, f"{issue.state_id}:{epoch}")
+    return started
+
+
+def deadline(issue) -> datetime:
+    """A due date is a day: it is missed when that day ends in the project's timezone."""
+    zone = ZoneInfo(issue.project.timezone or "UTC")
+    return datetime.combine(issue.target_date + timedelta(days=1), time.min, tzinfo=zone)
+
+
+def _run_overdue_rule(rule, now) -> int:
+    after = timedelta(hours=rule.trigger_config["from_hours"])
+    to_hours = rule.trigger_config.get("to_hours")
+    until = timedelta(hours=to_hours) if to_hours else None
+
+    # A rough window on the date, a day or two wider than needed for any timezone. The lower
+    # bound keeps the hourly run from reading every old work item again.
+    earliest = (rule.enabled_at - after).date()
+    if until is not None:
+        earliest = max(earliest, (now - until).date())
+    issues = _issues().filter(
+        state__group__in=OPEN_GROUPS,
+        target_date__gte=earliest - timedelta(days=2),
+        target_date__lte=(now - after).date() + timedelta(days=1),
+    )
+    already = set(WorkflowRun.objects.filter(rule=rule, issue__in=issues).values_list("issue_id", "dedupe_key"))
+
+    started = 0
+    for issue in issues.iterator(chunk_size=500):
+        missed = deadline(issue)
+        mark = missed + after
+        # switching a rule on does not reach back to marks that had already passed
+        if now < mark or mark < rule.enabled_at or (until is not None and now >= missed + until):
+            continue
+        key = issue.target_date.isoformat()
+        if (issue.pk, key) not in already:
+            started += _attempt(rule, issue, key)
+    return started
+
+
+def run_overdue(now: datetime | None = None) -> int:
+    """Run the rules about late work. Returns how many ran."""
+    now = now or timezone.now()
+    started = 0
+    for rule in WorkflowRule.objects.filter(is_enabled=True, trigger=TRIGGER_OVERDUE, enabled_at__isnull=False):
+        try:
+            started += _run_overdue_rule(rule, now)
+        except Exception as error:
+            log_exception(error)
     return started

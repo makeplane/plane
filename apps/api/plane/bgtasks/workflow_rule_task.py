@@ -14,3 +14,8 @@ from plane.utils.workflow_rules import engine
 @shared_task
 def run_state_changed_rules(issue_id, epoch):
     return engine.run_state_changed(issue_id, epoch)
+
+
+@shared_task
+def run_overdue_rules():
+    return engine.run_overdue()
