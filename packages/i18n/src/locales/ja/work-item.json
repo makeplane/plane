@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "サブアイテム",
+      "level": "レベル {level}",
+      "children": "{count, plural, one {サブアイテム # 件} other {サブアイテム # 件}}"
+    },
     "history_log": {
       "viewed": "この作業項目を開きました",
       "timer_started": "タイマーを開始しました",

@@ -34,6 +34,7 @@ import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-red
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
 import type { TRenderQuickActions } from "../list/list-view-types";
+import { WorkItemCardChildrenBadge, WorkItemCardHierarchy } from "./card-hierarchy";
 import { WorkItemCardSignals } from "./card-signals";
 import { IssueProperties } from "../properties/all-properties";
 
@@ -98,6 +99,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 
   return (
     <>
+      {!isEpic && <WorkItemCardHierarchy issue={issue} />}
       <div className="relative flex items-center gap-2">
         {issue.project_id && (
           <IssueIdentifier
@@ -134,6 +136,8 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
           <span>{issue.name}</span>
         </div>
       </Tooltip>
+
+      {!isEpic && <WorkItemCardChildrenBadge issue={issue} />}
 
       <IssueProperties
         className="flex flex-wrap items-center gap-2 whitespace-nowrap text-tertiary"

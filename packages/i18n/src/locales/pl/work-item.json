@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "Element podrzędny",
+      "level": "Poziom {level}",
+      "children": "{count, plural, one {# element podrzędny} few {# elementy podrzędne} many {# elementów podrzędnych} other {# elementu podrzędnego}}"
+    },
     "history_log": {
       "viewed": "otworzył(a) ten element pracy",
       "timer_started": "uruchomił(a) licznik czasu",

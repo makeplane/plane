@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "子项",
+      "level": "第 {level} 级",
+      "children": "{count, plural, one {# 个子项} other {# 个子项}}"
+    },
     "history_log": {
       "viewed": "打开了此工作项",
       "timer_started": "启动了计时器",

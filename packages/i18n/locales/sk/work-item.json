@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "Podpoložka",
+      "level": "Úroveň {level}",
+      "children": "{count, plural, one {# podpoložka} few {# podpoložky} many {# podpoložky} other {# podpoložiek}}"
+    },
     "history_log": {
       "viewed": "otvoril(a) túto pracovnú položku",
       "timer_started": "spustil(a) časovač",

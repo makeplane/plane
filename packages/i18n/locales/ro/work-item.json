@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "Subelement",
+      "level": "Nivelul {level}",
+      "children": "{count, plural, one {# subelement} few {# subelemente} other {# de subelemente}}"
+    },
     "history_log": {
       "viewed": "a deschis acest element de lucru",
       "timer_started": "a pornit un cronometru",

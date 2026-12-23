@@ -1,5 +1,10 @@
 {
   "issue": {
+    "card_hierarchy": {
+      "sub_item": "Sottoelemento",
+      "level": "Livello {level}",
+      "children": "{count, plural, one {# sottoelemento} many {# sottoelementi} other {# sottoelementi}}"
+    },
     "history_log": {
       "viewed": "ha aperto questo elemento di lavoro",
       "timer_started": "ha avviato un timer",
