@@ -107,6 +107,7 @@
   "something_went_wrong": "Algo salió mal",
   "failed_to_reorder_favorite": "Error al reordenar favorito",
   "favorite_removed_successfully": "Favorito eliminado exitosamente",
+  "favorite_unavailable": "No disponible",
   "project_link_copied_to_clipboard": "Enlace del proyecto copiado al portapapeles",
   "link_copied": "Enlace copiado",
   "add_project": "Agregar proyecto",

@@ -107,6 +107,7 @@
   "something_went_wrong": "რაღაც შეცდომა მოხდა",
   "failed_to_reorder_favorite": "ფავორიტის ხელახალი დალაგება ვერ მოხერხდა",
   "favorite_removed_successfully": "ფავორიტი წარმატებით ამოიღეს",
+  "favorite_unavailable": "მიუწვდომელია",
   "project_link_copied_to_clipboard": "პროექტის ბმული კოპირებულია ბუფერში",
   "link_copied": "ბმული კოპირებულია",
   "add_project": "პროექტის დამატება",

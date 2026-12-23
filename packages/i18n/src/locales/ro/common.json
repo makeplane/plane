@@ -107,6 +107,7 @@
   "something_went_wrong": "Ceva nu a funcționat",
   "failed_to_reorder_favorite": "Nu s-a putut reordona favorita",
   "favorite_removed_successfully": "Favorita a fost eliminată cu succes",
+  "favorite_unavailable": "Indisponibil",
   "project_link_copied_to_clipboard": "Link-ul proiectului a fost copiat în memoria temporară",
   "link_copied": "Link copiat",
   "add_project": "Adaugă proiect",

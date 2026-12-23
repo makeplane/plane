@@ -107,6 +107,7 @@
   "something_went_wrong": "Bir şeyler yanlış gitti",
   "failed_to_reorder_favorite": "Favori sıralaması değiştirilemedi",
   "favorite_removed_successfully": "Favori başarıyla kaldırıldı",
+  "favorite_unavailable": "Kullanılamıyor",
   "project_link_copied_to_clipboard": "Proje bağlantısı panoya kopyalandı",
   "link_copied": "Bağlantı kopyalandı",
   "add_project": "Proje ekle",
