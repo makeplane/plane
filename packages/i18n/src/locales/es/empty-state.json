@@ -1,26 +1,8 @@
 {
   "common_empty_state": {
-    "progress": {
-      "title": "Todavía no hay métricas de progreso para mostrar.",
-      "description": "Comienza a establecer valores de propiedades en los elementos de trabajo para ver las métricas de progreso aquí."
-    },
-    "updates": {
-      "title": "Aún no hay actualizaciones.",
-      "description": "Una vez que los miembros del proyecto agreguen actualizaciones, aparecerán aquí"
-    },
     "search": {
       "title": "No se encontraron resultados coincidentes.",
       "description": "No se encontraron resultados. Intenta ajustar tus términos de búsqueda."
-    },
-    "not_found": {
-      "title": "¡Ups! Algo parece estar mal",
-      "description": "No podemos obtener tu cuenta de Plane actualmente. Esto podría ser un error de red.",
-      "cta_primary": "Intentar recargar"
-    },
-    "server_error": {
-      "title": "Error del servidor",
-      "description": "No podemos conectarnos y obtener datos de nuestro servidor. No te preocupes, estamos trabajando en ello.",
-      "cta_primary": "Intentar recargar"
     }
   },
   "project_empty_state": {
@@ -67,15 +49,8 @@
       "description": "Las vistas son filtros guardados que te ayudan a acceder rápidamente a la información que más usas. Colabora sin esfuerzo mientras los compañeros de equipo comparten y adaptan las vistas a sus necesidades específicas.",
       "cta_primary": "Crear vista"
     },
-    "no_work_items_in_project": {
-      "title": "Aún no hay elementos de trabajo en el proyecto",
-      "description": "Agrega elementos de trabajo a tu proyecto y divide tu trabajo en piezas rastreables con vistas.",
-      "cta_primary": "Agregar elemento de trabajo"
-    },
     "work_item_filter": {
-      "title": "No se encontraron elementos de trabajo",
-      "description": "Tu filtro actual no devolvió ningún resultado. Intenta cambiar los filtros.",
-      "cta_primary": "Agregar elemento de trabajo"
+      "title": "No se encontraron elementos de trabajo"
     },
     "pages": {
       "title": "Documenta todo — desde notas hasta PRDs",
@@ -93,24 +68,9 @@
     },
     "intake_main": {
       "title": "Selecciona un elemento de trabajo de Entrada para ver sus detalles"
-    },
-    "epics": {
-      "title": "Convierte proyectos complejos en épicas estructuradas.",
-      "description": "Una épica te ayuda a organizar grandes objetivos en tareas más pequeñas y rastreables.",
-      "cta_primary": "Crear una Épica",
-      "cta_secondary": "Documentación"
-    },
-    "epic_work_items": {
-      "title": "Aún no has agregado elementos de trabajo a esta épica.",
-      "description": "Comienza agregando algunos elementos de trabajo a esta épica y rastréalos aquí.",
-      "cta_secondary": "Agregar elementos de trabajo"
     }
   },
   "workspace_empty_state": {
-    "archive_epics": {
-      "title": "Aún no hay épicas archivadas",
-      "description": "Puedes archivar épicas completadas o canceladas. Encuéntralas aquí una vez archivadas."
-    },
     "archive_work_items": {
       "title": "Aún no hay elementos de trabajo archivados",
       "description": "Manualmente o mediante automatización, puedes archivar elementos de trabajo que estén completados o cancelados. Encuéntralos aquí una vez archivados.",
@@ -136,9 +96,6 @@
     "your_work_by_priority": {
       "title": "Aún no hay elementos de trabajo asignados"
     },
-    "your_work_by_state": {
-      "title": "Aún no hay elementos de trabajo asignados"
-    },
     "views": {
       "title": "Aún no hay Vistas",
       "description": "Agrega elementos de trabajo a tu proyecto y usa vistas para filtrar, ordenar y monitorear el progreso sin esfuerzo.",
@@ -153,47 +110,8 @@
       "title": "No hay proyectos archivados",
       "description": "Parece que todos tus proyectos siguen activos — ¡buen trabajo!"
     },
-    "analytics_projects": {
-      "title": "Crea proyectos para visualizar las métricas del proyecto aquí."
-    },
     "analytics_work_items": {
       "title": "Crea proyectos con elementos de trabajo y responsables para comenzar a rastrear el rendimiento, progreso e impacto del equipo aquí."
-    },
-    "analytics_no_cycle": {
-      "title": "Crea ciclos para organizar el trabajo en fases con límite de tiempo y rastrear el progreso en los sprints."
-    },
-    "analytics_no_module": {
-      "title": "Crea módulos para organizar tu trabajo y rastrear el progreso en diferentes etapas."
-    },
-    "analytics_no_intake": {
-      "title": "Configura la entrada para gestionar las solicitudes entrantes y rastrear cómo se aceptan y rechazan"
-    },
-    "home_widget_stickies": {
-      "title": "Anota una idea, captura un descubrimiento o registra una lluvia de ideas. Agrega una nota adhesiva para comenzar."
-    },
-    "stickies": {
-      "title": "Captura ideas al instante",
-      "description": "Crea notas adhesivas para notas rápidas y tareas pendientes, y mantenlas contigo dondequiera que vayas.",
-      "cta_primary": "Crear primera nota adhesiva",
-      "cta_secondary": "Documentación"
-    },
-    "active_cycles": {
-      "title": "No hay ciclos activos",
-      "description": "No tienes ningún ciclo en curso en este momento. Los ciclos activos aparecen aquí cuando incluyen la fecha de hoy."
-    },
-    "dashboard": {
-      "title": "Visualiza tu progreso con paneles de control",
-      "description": "Crea paneles personalizables para rastrear métricas, medir resultados y presentar insights de manera efectiva.",
-      "cta_primary": "Crear nuevo panel"
-    },
-    "wiki": {
-      "title": "Escribe una nota, un documento o una base de conocimientos completa.",
-      "description": "Las páginas son un espacio para capturar ideas en Plane. Toma notas de reuniones, dales formato fácilmente, incrusta elementos de trabajo, organízalas usando una biblioteca de componentes y mantenlas todas en el contexto de tu proyecto.",
-      "cta_primary": "Crea tu página"
-    },
-    "project_overview_state_sidebar": {
-      "title": "Habilitar estados del proyecto",
-      "description": "Habilita los estados del proyecto para ver y gestionar propiedades como estado, prioridad, fechas de vencimiento y más."
     }
   },
   "settings_empty_state": {
@@ -216,55 +134,10 @@
       "description": "Genera tokens API seguros para conectar tu espacio de trabajo con sistemas y aplicaciones externos.",
       "cta_primary": "Agregar token API"
     },
-    "workspace_tokens": {
-      "title": "Aún no hay tokens API",
-      "description": "Genera tokens API seguros para conectar tu espacio de trabajo con sistemas y aplicaciones externos.",
-      "cta_primary": "Agregar token API"
-    },
     "webhooks": {
       "title": "Aún no se ha agregado ningún Webhook",
       "description": "Automatiza las notificaciones a servicios externos cuando ocurran eventos del proyecto.",
       "cta_primary": "Agregar webhook"
-    },
-    "work_item_types": {
-      "title": "Crea y personaliza tipos de elementos de trabajo",
-      "description": "Define tipos únicos de elementos de trabajo para tu proyecto. Cada tipo puede tener sus propias propiedades, flujos de trabajo y campos — adaptados a las necesidades de tu proyecto y equipo.",
-      "cta_primary": "Habilitar"
-    },
-    "work_item_type_properties": {
-      "title": "Define la propiedad y los detalles que deseas capturar para este tipo de elemento de trabajo. Personalízalo para que coincida con el flujo de trabajo de tu proyecto.",
-      "cta_secondary": "Agregar propiedad"
-    },
-    "templates": {
-      "title": "Aún no hay plantillas",
-      "description": "Reduce el tiempo de configuración creando plantillas para elementos de trabajo y páginas — y comienza un nuevo trabajo en segundos.",
-      "cta_primary": "Crea tu primera plantilla"
-    },
-    "recurring_work_items": {
-      "title": "Aún no hay elementos de trabajo recurrentes",
-      "description": "Configura elementos de trabajo recurrentes para automatizar tareas repetidas y mantenerte en el horario sin esfuerzo.",
-      "cta_primary": "Crear elemento de trabajo recurrente"
-    },
-    "worklogs": {
-      "title": "Rastrea hojas de tiempo para todos los miembros",
-      "description": "Registra el tiempo en los elementos de trabajo para ver hojas de tiempo detalladas de cualquier miembro del equipo en todos los proyectos."
-    },
-    "group_syncing": {
-      "title": "Aún no hay asignaciones de grupos"
-    },
-    "template_setting": {
-      "title": "Aún no hay plantillas",
-      "description": "Reduce el tiempo de configuración creando plantillas para proyectos, elementos de trabajo y páginas — y comienza un nuevo trabajo en segundos.",
-      "cta_primary": "Crear plantilla"
-    },
-    "workflows": {
-      "title": "Aún no hay flujos de trabajo",
-      "description": "Crea flujos de trabajo para gestionar el progreso de tus elementos de trabajo.",
-      "cta_primary": "Agregar nuevo flujo de trabajo",
-      "states": {
-        "title": "Agregar estados",
-        "description": "Selecciona los estados por los que avanza el elemento de trabajo."
-      }
     }
   }
 }

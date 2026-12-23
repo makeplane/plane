@@ -14,4 +14,6 @@ export const loggerMiddleware: RequestHandler = expressWinston.logger({
   transports: [new transports.Console()],
   msg: "{{req.method}} {{req.url}} {{res.statusCode}} {{res.responseTime}}ms",
   expressFormat: true,
+  // never write credentials into the logs
+  headerBlacklist: ["cookie", "authorization", "x-api-key", "live-server-secret-key"],
 });

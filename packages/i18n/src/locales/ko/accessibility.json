@@ -7,18 +7,13 @@
       "workspace_logo": "워크스페이스 로고",
       "open_workspace_switcher": "워크스페이스 전환기 열기",
       "open_user_menu": "사용자 메뉴 열기",
-      "open_command_palette": "명령 팔레트 열기",
       "open_extended_sidebar": "확장된 사이드바 열기",
       "close_extended_sidebar": "확장된 사이드바 닫기",
       "create_favorites_folder": "즐겨찾기 폴더 생성",
       "open_folder": "폴더 열기",
       "close_folder": "폴더 닫기",
-      "open_favorites_menu": "즐겨찾기 메뉴 열기",
-      "close_favorites_menu": "즐겨찾기 메뉴 닫기",
       "enter_folder_name": "폴더 이름 입력",
       "create_new_project": "새 프로젝트 생성",
-      "open_projects_menu": "프로젝트 메뉴 열기",
-      "close_projects_menu": "프로젝트 메뉴 닫기",
       "toggle_quick_actions_menu": "빠른 작업 메뉴 토글",
       "open_project_menu": "프로젝트 메뉴 열기",
       "close_project_menu": "프로젝트 메뉴 닫기",
@@ -29,9 +24,7 @@
     "auth_forms": {
       "clear_email": "이메일 지우기",
       "show_password": "비밀번호 표시",
-      "hide_password": "비밀번호 숨기기",
-      "close_alert": "알림 닫기",
-      "close_popover": "팝오버 닫기"
+      "hide_password": "비밀번호 숨기기"
     },
     "breadcrumb": {
       "trail": "탐색 경로",

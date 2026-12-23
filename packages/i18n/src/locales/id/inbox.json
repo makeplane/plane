@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "Tolak item kerja",
-        "content": "Apakah Anda yakin ingin menolak item kerja {value}?"
+        "title": "Tolak item kerja"
       },
       "delete": {
         "title": "Hapus item kerja",
-        "content": "Apakah Anda yakin ingin menghapus item kerja {value}?",
-        "success": "Item kerja berhasil dihapus"
+        "success": "Item kerja berhasil dihapus",
+        "removed_from_intake": "Item kerja dihapus dari Intake",
+        "confirm": {
+          "prefix": "Apakah Anda yakin ingin menghapus item kerja ",
+          "suffix": "?",
+          "deletes_work_item": "Item kerja akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
+          "removes_from_intake": "Item kerja akan dihapus dari Intake tetapi tetap ada di proyek. Tindakan ini tidak dapat dibatalkan."
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "Tandai sebagai duplikat",
       "move": "Pindahkan {value} ke item kerja proyek"
     },
-    "source": {
-      "in-app": "dalam aplikasi"
-    },
     "order_by": {
       "created_at": "Dibuat pada",
       "updated_at": "Diperbarui pada",
       "id": "ID"
     },
-    "label": "Pendapat",
     "page_label": "{workspace} - Pendapat",
     "modal": {
       "title": "Buat item kerja pendapat"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "Terbuka",
       "closed": "Tutup"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "Tidak ada item kerja terbuka",
-        "description": "Temukan item kerja terbuka di sini. Buat item kerja baru."
-      },
-      "sidebar_closed_tab": {
-        "title": "Tidak ada item kerja tertutup",
-        "description": "Semua item kerja yang diterima atau ditolak dapat ditemukan di sini."
-      },
-      "sidebar_filter": {
-        "title": "Tidak ada item kerja yang cocok",
-        "description": "Tidak ada item kerja yang cocok dengan filter yang diterapkan dalam pendapat. Buat item kerja baru."
-      },
-      "detail": {
-        "title": "Pilih item kerja untuk melihat detailnya."
-      }
     }
   }
 }

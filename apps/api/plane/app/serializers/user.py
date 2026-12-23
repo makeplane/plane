@@ -67,6 +67,8 @@ class UserSerializer(BaseSerializer):
             "is_email_verified",
             "is_active",
             "token_updated_at",
+            # Set by the server from the sign-in provider; uploaded avatars use avatar_asset
+            "avatar",
         ]
 
         # If the user has already filled first name or last name then he is onboarded
@@ -222,5 +224,6 @@ class ProfileSerializer(BaseSerializer):
 class AccountSerializer(BaseSerializer):
     class Meta:
         model = Account
-        fields = "__all__"
+        # Provider tokens stay server side
+        exclude = ("access_token", "refresh_token", "id_token")
         read_only_fields = ["user"]

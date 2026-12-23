@@ -1,26 +1,8 @@
 {
   "common_empty_state": {
-    "progress": {
-      "title": "Nu există încă metrici de progres de afișat.",
-      "description": "Începeți să setați valori de proprietăți în elementele de lucru pentru a vedea metricile de progres aici."
-    },
-    "updates": {
-      "title": "Încă nu există actualizări.",
-      "description": "Odată ce membrii proiectului adaugă actualizări, acestea vor apărea aici"
-    },
     "search": {
       "title": "Niciun rezultat corespunzător.",
       "description": "Nu s-au găsit rezultate. Încercați să ajustați termenii de căutare."
-    },
-    "not_found": {
-      "title": "Hopa! Se pare că ceva nu este în regulă",
-      "description": "Nu putem accesa contul dvs. Plane în prezent. Aceasta ar putea fi o eroare de rețea.",
-      "cta_primary": "Încercați reîncărcarea"
-    },
-    "server_error": {
-      "title": "Eroare de server",
-      "description": "Nu ne putem conecta și accesa datele de pe serverul nostru. Nu vă faceți griji, lucrăm la asta.",
-      "cta_primary": "Încercați reîncărcarea"
     }
   },
   "project_empty_state": {
@@ -67,15 +49,8 @@
       "description": "Vizualizările sunt filtre salvate care vă ajută să accesați rapid informațiile pe care le utilizați cel mai mult. Colaborați fără efort pe măsură ce colegii de echipă partajează și personalizează vizualizările conform nevoilor lor specifice.",
       "cta_primary": "Creați vizualizare"
     },
-    "no_work_items_in_project": {
-      "title": "Încă nu există elemente de lucru în proiect",
-      "description": "Adăugați elemente de lucru la proiectul dvs. și împărțiți munca în bucăți urmăribile cu vizualizări.",
-      "cta_primary": "Adăugați element de lucru"
-    },
     "work_item_filter": {
-      "title": "Nu s-au găsit elemente de lucru",
-      "description": "Filtrul dvs. curent nu a returnat niciun rezultat. Încercați să modificați filtrele.",
-      "cta_primary": "Adăugați element de lucru"
+      "title": "Nu s-au găsit elemente de lucru"
     },
     "pages": {
       "title": "Documentați totul — de la notițe la PRD-uri",
@@ -93,24 +68,9 @@
     },
     "intake_main": {
       "title": "Selectați un element de lucru de Admitere pentru a vedea detaliile"
-    },
-    "epics": {
-      "title": "Transformați proiecte complexe în epopei structurate.",
-      "description": "O epopeie vă ajută să organizați obiective mari în sarcini mai mici, urmăribile.",
-      "cta_primary": "Creați o Epopeie",
-      "cta_secondary": "Documentație"
-    },
-    "epic_work_items": {
-      "title": "Nu ați adăugat încă elemente de lucru la această epopeie.",
-      "description": "Începeți prin a adăuga câteva elemente de lucru la această epopeie și urmăriți-le aici.",
-      "cta_secondary": "Adăugați elemente de lucru"
     }
   },
   "workspace_empty_state": {
-    "archive_epics": {
-      "title": "Încă nu există epici arhivate",
-      "description": "Puteți arhiva epici finalizate sau anulate. Găsiți-le aici după arhivare."
-    },
     "archive_work_items": {
       "title": "Încă nu există elemente de lucru arhivate",
       "description": "Manual sau prin automatizare, puteți arhiva elemente de lucru finalizate sau anulate. Găsiți-le aici odată arhivate.",
@@ -136,9 +96,6 @@
     "your_work_by_priority": {
       "title": "Încă nu există elemente de lucru atribuite"
     },
-    "your_work_by_state": {
-      "title": "Încă nu există elemente de lucru atribuite"
-    },
     "views": {
       "title": "Încă nu există Vizualizări",
       "description": "Adăugați elemente de lucru la proiectul dvs. și utilizați vizualizări pentru a filtra, sorta și monitoriza progresul fără efort.",
@@ -153,47 +110,8 @@
       "title": "Niciun proiect arhivat",
       "description": "Se pare că toate proiectele dvs. sunt încă active — bună treabă!"
     },
-    "analytics_projects": {
-      "title": "Creați proiecte pentru a vizualiza metricile proiectului aici."
-    },
     "analytics_work_items": {
       "title": "Creați proiecte cu elemente de lucru și responsabili pentru a începe urmărirea performanței, progresului și impactului echipei aici."
-    },
-    "analytics_no_cycle": {
-      "title": "Creați cicluri pentru a organiza munca în faze limitate în timp și a urmări progresul în sprint-uri."
-    },
-    "analytics_no_module": {
-      "title": "Creați module pentru a vă organiza munca și a urmări progresul în diferite etape."
-    },
-    "analytics_no_intake": {
-      "title": "Configurați admiterea pentru a gestiona solicitările primite și a urmări cum sunt acceptate și respinse"
-    },
-    "home_widget_stickies": {
-      "title": "Notați o idee, capturați un moment de inspirație sau înregistrați o idee genială. Adăugați un notă pentru a începe."
-    },
-    "stickies": {
-      "title": "Capturați idei instantaneu",
-      "description": "Creați note pentru notițe rapide și sarcini, și păstrați-le cu dvs. oriunde mergeți.",
-      "cta_primary": "Creați prima notă",
-      "cta_secondary": "Documentație"
-    },
-    "active_cycles": {
-      "title": "Niciun ciclu activ",
-      "description": "Nu aveți cicluri în desfășurare în acest moment. Ciclurile active apar aici când includ data de azi."
-    },
-    "dashboard": {
-      "title": "Vizualizați progresul dvs. cu tablouri de bord",
-      "description": "Construiți tablouri de bord personalizabile pentru a urmări metricile, a măsura rezultatele și a prezenta informații eficient.",
-      "cta_primary": "Creați tablou de bord nou"
-    },
-    "wiki": {
-      "title": "Scrieți o notă, un document sau o bază de cunoștințe completă.",
-      "description": "Paginile sunt spațiu de captare a gândurilor în Plane. Notați note de întâlnire, formatați-le cu ușurință, încorporați elemente de lucru, aranjați-le folosind o bibliotecă de componente și păstrați-le toate în contextul proiectului dvs.",
-      "cta_primary": "Creați pagina dvs."
-    },
-    "project_overview_state_sidebar": {
-      "title": "Activați stările proiectului",
-      "description": "Activați stările proiectului pentru a vizualiza și gestiona proprietăți precum starea, prioritatea, datele scadente și altele."
     }
   },
   "settings_empty_state": {
@@ -216,55 +134,10 @@
       "description": "Generați token-uri API sigure pentru a conecta spațiul dvs. de lucru cu sisteme și aplicații externe.",
       "cta_primary": "Adăugați token API"
     },
-    "workspace_tokens": {
-      "title": "Încă nu există token-uri API",
-      "description": "Generați token-uri API sigure pentru a conecta spațiul dvs. de lucru cu sisteme și aplicații externe.",
-      "cta_primary": "Adăugați token API"
-    },
     "webhooks": {
       "title": "Încă nu s-a adăugat niciun Webhook",
       "description": "Automatizați notificările către servicii externe când apar evenimente ale proiectului.",
       "cta_primary": "Adăugați webhook"
-    },
-    "work_item_types": {
-      "title": "Creați și personalizați tipuri de elemente de lucru",
-      "description": "Definiți tipuri unice de elemente de lucru pentru proiectul dvs. Fiecare tip poate avea propriile proprietăți, fluxuri de lucru și câmpuri - adaptate la nevoile proiectului și echipei dvs.",
-      "cta_primary": "Activați"
-    },
-    "work_item_type_properties": {
-      "title": "Definiți proprietatea și detaliile pe care doriți să le capturați pentru acest tip de element de lucru. Personalizați-l pentru a se potrivi fluxului de lucru al proiectului dvs.",
-      "cta_secondary": "Adăugați proprietate"
-    },
-    "templates": {
-      "title": "Încă nu există șabloane",
-      "description": "Reduceți timpul de configurare prin crearea de șabloane pentru elemente de lucru și pagini — și începeți munca nouă în câteva secunde.",
-      "cta_primary": "Creați primul dvs. șablon"
-    },
-    "recurring_work_items": {
-      "title": "Încă nu există elemente de lucru recurente",
-      "description": "Configurați elemente de lucru recurente pentru a automatiza sarcinile repetitive și a rămâne la timp fără efort.",
-      "cta_primary": "Creați element de lucru recurent"
-    },
-    "worklogs": {
-      "title": "Urmăriți foile de pontaj pentru toți membrii",
-      "description": "Înregistrați timpul pe elemente de lucru pentru a vedea foi de pontaj detaliate pentru orice membru al echipei din proiecte."
-    },
-    "group_syncing": {
-      "title": "Încă nu există mapări de grup"
-    },
-    "template_setting": {
-      "title": "Încă nu există șabloane",
-      "description": "Reduceți timpul de configurare prin crearea de șabloane pentru proiecte, elemente de lucru și pagini — și începeți munca nouă în câteva secunde.",
-      "cta_primary": "Creați șablon"
-    },
-    "workflows": {
-      "title": "Încă nu există fluxuri de lucru",
-      "description": "Creați fluxuri de lucru pentru a gestiona progresul elementelor de lucru.",
-      "cta_primary": "Adaugă flux de lucru nou",
-      "states": {
-        "title": "Adaugă stări",
-        "description": "Selectează stările prin care progresează elementul de lucru."
-      }
     }
   }
 }

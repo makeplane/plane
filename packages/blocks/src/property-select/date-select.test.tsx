@@ -131,8 +131,14 @@ describe("DateSelect", () => {
 });
 
 /** The range picker only advances to its second end when the caller feeds the first one back. */
-function ControlledRange({ onChange }: { onChange: (range: DateRangeValue) => void }) {
-  const [value, setValue] = useState<DateRangeValue>({ from: null, to: null });
+function ControlledRange({
+  onChange,
+  initialValue = { from: null, to: null },
+}: {
+  onChange: (range: DateRangeValue) => void;
+  initialValue?: DateRangeValue;
+}) {
+  const [value, setValue] = useState<DateRangeValue>(initialValue);
   return (
     <DateRangeSelect
       value={value}
@@ -352,5 +358,107 @@ describe("DateRangeSelect", () => {
     const last = onChange.mock.calls.at(-1)?.[0] as { from: Date | null; to: Date | null };
     expect(last.from?.getDate()).toBe(12);
     expect(last.to?.getDate()).toBe(15);
+  });
+
+  it("starts a new range from a day inside a set range", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <ControlledRange onChange={onChange} initialValue={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) }} />
+    );
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 12th, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
+
+    await user.click(day("June 14th, 2025"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
+    expect(range.from?.getDate()).toBe(12);
+    expect(range.to?.getDate()).toBe(14);
+  });
+
+  it("drops a half-picked range when the dates change from outside", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const props = { onChange, variant: "select-md", placeholder: "Set dates", defaultMonth: JUNE_2025 } as const;
+    const { rerender } = render(
+      <DateRangeSelect {...props} value={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) }} />
+    );
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 12th, 2025"));
+    rerender(<DateRangeSelect {...props} value={{ from: new Date(2025, 5, 20), to: new Date(2025, 5, 25) }} />);
+    await user.click(day("June 14th, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps a dropped half-picked range dropped when the dates change back", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const props = { onChange, variant: "select-md", placeholder: "Set dates", defaultMonth: JUNE_2025 } as const;
+    const original = { from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) };
+    const { rerender } = render(<DateRangeSelect {...props} value={original} />);
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 12th, 2025"));
+    rerender(<DateRangeSelect {...props} value={{ from: new Date(2025, 5, 20), to: new Date(2025, 5, 25) }} />);
+    rerender(<DateRangeSelect {...props} value={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) }} />);
+    await user.click(day("June 14th, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("starts a new range from the day of a one-day range", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <ControlledRange onChange={onChange} initialValue={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 10) }} />
+    );
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 10th, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
+
+    await user.click(day("June 12th, 2025"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
+    expect(range.from?.getDate()).toBe(10);
+    expect(range.to?.getDate()).toBe(12);
+  });
+
+  it("starts a new range from a day outside a set range", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <ControlledRange onChange={onChange} initialValue={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) }} />
+    );
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 20th, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
+
+    await user.click(day("June 25th, 2025"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
+    expect(range.from?.getDate()).toBe(20);
+    expect(range.to?.getDate()).toBe(25);
+  });
+
+  it("starts a new range from a day before a set range", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <ControlledRange onChange={onChange} initialValue={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 15) }} />
+    );
+
+    await user.click(screen.getByRole("button", { name: /jun/i }));
+    await user.click(day("June 2nd, 2025"));
+    expect(onChange).not.toHaveBeenCalled();
+
+    await user.click(day("June 4th, 2025"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
+    expect(range.from?.getDate()).toBe(2);
+    expect(range.to?.getDate()).toBe(4);
   });
 });

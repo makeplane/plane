@@ -142,6 +142,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "30/minute",
         "asset_id": "5/minute",
+        "asset_user": "60/minute",
     },
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     "DEFAULT_RENDERER_CLASSES": ("rest_framework.renderers.JSONRenderer",),
@@ -152,8 +153,10 @@ REST_FRAMEWORK = {
 }
 
 # Number of reverse proxies in front of the API. DRF throttles use it to pick the
-# client IP from X-Forwarded-For. Unset keeps DRF's default (None).
+# client IP from X-Forwarded-For. It defaults to 1 (the bundled proxy): DRF's own
+# default (None) keys on the whole header, which the client controls.
 _num_proxies_raw = os.environ.get("NUM_PROXIES", "").strip()
+REST_FRAMEWORK["NUM_PROXIES"] = 1
 if _num_proxies_raw.isdecimal() and len(_num_proxies_raw) <= 3:
     REST_FRAMEWORK["NUM_PROXIES"] = int(_num_proxies_raw)
 elif _num_proxies_raw:
@@ -186,15 +189,36 @@ TEMPLATES = [
 ]
 
 
+def _cors_settings(cors_allowed_origins, base_urls):
+    """
+    Returns (CORS_ALLOWED_ORIGINS, CORS_ALLOW_ALL_ORIGINS, CORS_ALLOW_CREDENTIALS).
+
+    The configured CORS origins are used as they are. Without any, the allowed
+    origins are those of the instance's own base URLs that are set and valid.
+    Only when there are none of those either is every origin allowed, and then
+    without credentials.
+    """
+    origins = list(cors_allowed_origins)
+    if not origins:
+        for base_url in base_urls:
+            try:
+                parsed_url = urlparse((base_url or "").strip())
+            except ValueError:
+                continue
+            origin = f"{parsed_url.scheme}://{parsed_url.netloc}".lower()
+            if parsed_url.scheme and parsed_url.netloc and origin not in origins:
+                origins.append(origin)
+    return origins, not origins, bool(origins)
+
+
 # CORS Settings
-CORS_ALLOW_CREDENTIALS = True
 cors_origins_raw = os.environ.get("CORS_ALLOWED_ORIGINS", "")
 # filter out empty strings
 cors_allowed_origins = [origin.strip() for origin in cors_origins_raw.split(",") if origin.strip()]
-if cors_allowed_origins:
-    CORS_ALLOWED_ORIGINS = cors_allowed_origins
-else:
-    CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOWED_ORIGINS, CORS_ALLOW_ALL_ORIGINS, CORS_ALLOW_CREDENTIALS = _cors_settings(
+    cors_allowed_origins,
+    [os.environ.get(name) for name in ("WEB_URL", "APP_BASE_URL", "ADMIN_BASE_URL", "SPACE_BASE_URL", "LIVE_BASE_URL")],
+)
 
 CORS_ALLOW_HEADERS = [*default_headers, "X-API-Key"]
 
@@ -349,7 +373,11 @@ AWS_S3_ENDPOINT_URL = os.environ.get("AWS_S3_ENDPOINT_URL", None) or os.environ.
 if AWS_S3_ENDPOINT_URL and USE_MINIO:
     parsed_url = urlparse(os.environ.get("WEB_URL", "http://localhost"))
     AWS_S3_CUSTOM_DOMAIN = f"{parsed_url.netloc}/{AWS_STORAGE_BUCKET_NAME}"
-    AWS_S3_URL_PROTOCOL = f"{parsed_url.scheme}:"
+    # Mirror the MINIO_ENDPOINT_SSL check that S3Storage already makes, so presigned URLs
+    # built from these settings agree with the ones S3Storage generates. Without this,
+    # deployments that terminate TLS at a proxy and leave WEB_URL on http get http://
+    # download links on an https site.
+    AWS_S3_URL_PROTOCOL = "https:" if os.environ.get("MINIO_ENDPOINT_SSL") == "1" else f"{parsed_url.scheme}:"
 
 # RabbitMQ connection settings
 RABBITMQ_HOST = os.environ.get("RABBITMQ_HOST", "localhost")
@@ -384,6 +412,9 @@ CELERY_IMPORTS = (
     # issue version tasks
     "plane.bgtasks.issue_version_sync",
     "plane.bgtasks.issue_description_version_sync",
+    # background tasks
+    "plane.bgtasks.logger_task",
+    "plane.bgtasks.webhook_task",
 )
 
 FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))
@@ -465,6 +496,8 @@ if LIVE_BASE_URL and not is_valid_url(LIVE_BASE_URL):
 LIVE_BASE_PATH = os.environ.get("LIVE_BASE_PATH", "/live/")
 
 LIVE_URL = urljoin(LIVE_BASE_URL, LIVE_BASE_PATH) if LIVE_BASE_URL else None
+# Shared secret for server-to-server calls to the live server
+LIVE_SERVER_SECRET_KEY = os.environ.get("LIVE_SERVER_SECRET_KEY")
 
 # WEB URL
 WEB_URL = os.environ.get("WEB_URL")
@@ -507,7 +540,6 @@ ATTACHMENT_MIME_TYPES = [
     "image/jpeg",
     "image/png",
     "image/gif",
-    "image/svg+xml",
     "image/webp",
     "image/tiff",
     "image/bmp",
@@ -578,12 +610,8 @@ ATTACHMENT_MIME_TYPES = [
     "font/woff",
     "font/woff2",
     # Other
-    "text/css",
-    "text/javascript",
     "application/json",
-    "text/xml",
     "text/csv",
-    "application/xml",
     # SQL
     "application/x-sql",
     # Gzip

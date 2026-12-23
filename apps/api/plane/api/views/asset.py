@@ -21,6 +21,7 @@ from plane.utils.path_validator import sanitize_filename
 from plane.db.models import FileAsset, Project, ProjectMember, User, Workspace
 from plane.app.permissions import WorkspaceUserPermission
 from plane.api.views.base import BaseAPIView
+from plane.app.views.asset.v2 import can_modify_asset
 from plane.api.serializers import (
     UserAssetUploadSerializer,
     AssetUpdateSerializer,
@@ -62,9 +63,10 @@ class UserAssetEndpoint(BaseAPIView):
     def entity_asset_delete(self, entity_type, asset, request):
         # User Avatar
         if entity_type == FileAsset.EntityTypeContext.USER_AVATAR:
-            user = User.objects.get(id=asset.user_id)
-            user.avatar_asset_id = None
-            user.save()
+            # Matches only the current avatar, so deleting an unlinked upload leaves the picture alone
+            User.objects.filter(id=asset.user_id, avatar_asset_id=asset.id).update(
+                avatar="", avatar_asset_id=None, updated_at=timezone.now()
+            )
             return
         # User Cover
         if entity_type == FileAsset.EntityTypeContext.USER_COVER:
@@ -260,9 +262,10 @@ class UserServerAssetEndpoint(BaseAPIView):
     def entity_asset_delete(self, entity_type, asset, request):
         # User Avatar
         if entity_type == FileAsset.EntityTypeContext.USER_AVATAR:
-            user = User.objects.get(id=asset.user_id)
-            user.avatar_asset_id = None
-            user.save()
+            # Matches only the current avatar, so deleting an unlinked upload leaves the picture alone
+            User.objects.filter(id=asset.user_id, avatar_asset_id=asset.id).update(
+                avatar="", avatar_asset_id=None, updated_at=timezone.now()
+            )
             return
         # User Cover
         if entity_type == FileAsset.EntityTypeContext.USER_COVER:
@@ -653,9 +656,14 @@ class GenericAssetEndpoint(BaseAPIView):
                     {"error": "You don't have access to this asset."},
                     status=status.HTTP_403_FORBIDDEN,
                 )
+            if not can_modify_asset(request.user, asset):
+                return Response(
+                    {"error": "You don't have the required permissions."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
 
-            # Update is_uploaded status
-            asset.is_uploaded = request.data.get("is_uploaded", asset.is_uploaded)
+            # Confirming an upload only ever marks the asset as uploaded
+            asset.is_uploaded = True
 
             # Update storage metadata if not present
             if not asset.storage_metadata:

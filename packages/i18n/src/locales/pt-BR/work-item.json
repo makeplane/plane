@@ -1,7 +1,6 @@
 {
   "issue": {
     "label": "{count, plural, one {Item de trabalho} other {Itens de trabalho}}",
-    "all": "Todos os Itens de trabalho",
     "edit": "Editar item de trabalho",
     "properties_overflow": {
       "trigger_aria_label": "{count, plural, one {mais # propriedade} many {mais # propriedades} other {mais # propriedades}}",
@@ -15,16 +14,11 @@
       "press_enter": "Pressione 'Enter' para adicionar outro item de trabalho",
       "label": "Adicionar item de trabalho",
       "cycle": {
-        "failed": "Não foi possível adicionar o item de trabalho ao ciclo. Por favor, tente novamente.",
-        "success": "{count, plural, one {Item de trabalho} other {Itens de trabalho}} adicionado(s) ao ciclo com sucesso.",
-        "loading": "Adicionando {count, plural, one {item de trabalho} other {itens de trabalho}} ao ciclo"
+        "failed": "Não foi possível adicionar o item de trabalho ao ciclo. Por favor, tente novamente."
       },
       "assignee": "Adicionar responsáveis",
-      "start_date": "Adicionar data de início",
-      "due_date": "Adicionar data de vencimento",
       "parent": "Adicionar item de trabalho pai",
       "sub_issue": "Adicionar sub-item de trabalho",
-      "dependency": "Adicionar dependência",
       "relation": "Adicionar relação",
       "link": "Adicionar link",
       "existing": "Adicionar item de trabalho existente"
@@ -60,10 +54,8 @@
       "properties": {
         "label": "Exibir Propriedades",
         "id": "ID",
-        "issue_type": "Tipo de Item de Trabalho",
         "sub_issue_count": "Contagem de sub-itens de trabalho",
         "attachment_count": "Contagem de anexos",
-        "created_on": "Criado em",
         "sub_issue": "Sub-item de trabalho",
         "work_item_count": "Contagem de itens de trabalho"
       },
@@ -86,10 +78,6 @@
         "spreadsheet": "Layout de Tabela",
         "gantt": "Layout de Cronograma"
       }
-    },
-    "states": {
-      "active": "Ativo",
-      "backlog": "Backlog"
     },
     "comments": {
       "placeholder": "Adicionar comentário",
@@ -115,43 +103,6 @@
       "copy_link": {
         "success": "Link do comentário copiado para a área de transferência",
         "error": "Erro ao copiar o link do comentário. Tente novamente mais tarde."
-      },
-      "replies": {
-        "create": {
-          "submit_button": "Adicionar resposta",
-          "placeholder": "Adicionar resposta"
-        },
-        "toast": {
-          "fetch": {
-            "error": {
-              "message": "Falha ao buscar as respostas"
-            }
-          },
-          "create": {
-            "success": {
-              "message": "Resposta criada com sucesso"
-            },
-            "error": {
-              "message": "Falha ao criar a resposta"
-            }
-          },
-          "update": {
-            "success": {
-              "message": "Resposta atualizada com sucesso"
-            },
-            "error": {
-              "message": "Falha ao atualizar a resposta"
-            }
-          },
-          "delete": {
-            "success": {
-              "message": "Resposta excluída com sucesso"
-            },
-            "error": {
-              "message": "Falha ao excluir a resposta"
-            }
-          }
-        }
       }
     },
     "empty_state": {
@@ -201,18 +152,23 @@
       "relates_to": "Relacionado a",
       "duplicate": "Duplicado de",
       "blocked_by": "Bloqueado por",
-      "blocking": "Bloqueando",
-      "start_before": "Inicia antes",
-      "start_after": "Inicia depois",
-      "finish_before": "Termina antes",
-      "finish_after": "Termina depois",
-      "implements": "Implementa",
-      "implemented_by": "Implementado por"
+      "blocking": "Bloqueando"
     },
     "copy_link": "Copiar link do item de trabalho",
     "delete": {
       "label": "Excluir item de trabalho",
-      "error": "Erro ao excluir item de trabalho"
+      "confirm": {
+        "work_item": {
+          "prefix": "Tem certeza de que deseja excluir o item de trabalho ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Tem certeza de que deseja excluir a Epic ",
+          "suffix": "?"
+        },
+        "removes_all": "Os comentários, anexos e sub-itens de trabalho também serão excluídos permanentemente. Esta ação não pode ser desfeita.",
+        "removes_own": "Os comentários, anexos e os sub-itens de trabalho que você criou também serão excluídos permanentemente. Os sub-itens de trabalho criados por outras pessoas, e tudo o que estiver abaixo deles, serão mantidos. Esta ação não pode ser desfeita."
+      }
     },
     "subscription": {
       "actions": {
@@ -228,53 +184,6 @@
       "deselect_all": "Desmarcar tudo"
     },
     "open_in_full_screen": "Abrir item de trabalho em tela cheia",
-    "duplicate": {
-      "modal": {
-        "title": "Fazer uma cópia para outro projeto",
-        "description1": "Isto cria uma cópia do item de trabalho.",
-        "description2": "Todos os dados de propriedades serão removidos ao duplicar.",
-        "placeholder": "Selecionar um projeto"
-      }
-    },
-    "toast": {
-      "duplicate": {
-        "success": {
-          "message": "Item de trabalho duplicado com sucesso"
-        },
-        "error": {
-          "message": "Falha ao duplicar o item de trabalho"
-        }
-      }
-    },
-    "pages": {
-      "link_pages": "Conectar páginas",
-      "show_wiki_pages": "Mostrar páginas Wiki",
-      "link_pages_to": "Conectar páginas a",
-      "linked_pages": "Páginas vinculadas",
-      "no_description": "Esta página está vazia. Por que você não escreve algo dentro dela e vê isso aparecer aqui como este espaço reservado",
-      "toasts": {
-        "link": {
-          "success": {
-            "title": "Páginas atualizadas",
-            "message": "Páginas atualizadas com sucesso"
-          },
-          "error": {
-            "title": "Falha ao atualizar páginas",
-            "message": "Falha ao atualizar páginas"
-          }
-        },
-        "remove": {
-          "success": {
-            "title": "Página removida",
-            "message": "Página removida com sucesso"
-          },
-          "error": {
-            "title": "Falha ao remover página",
-            "message": "Falha ao remover página"
-          }
-        }
-      }
-    },
     "vote": {
       "click_to_upvote": "Clique para votar a favor",
       "click_to_downvote": "Clique para votar contra",
@@ -292,15 +201,10 @@
       "success": "Sub-item de trabalho atualizado com sucesso",
       "error": "Erro ao atualizar sub-item de trabalho"
     },
-    "remove": {
-      "success": "Sub-item de trabalho removido com sucesso",
-      "error": "Erro ao remover sub-item de trabalho"
-    },
     "empty_state": {
       "sub_list_filters": {
         "title": "Você não tem sub-itens de trabalho que correspondem aos filtros que você aplicou.",
-        "description": "Para ver todos os sub-itens de trabalho, limpe todos os filtros aplicados.",
-        "action": "Limpar filtros"
+        "description": "Para ver todos os sub-itens de trabalho, limpe todos os filtros aplicados."
       },
       "list_filters": {
         "title": "Você não tem itens de trabalho que correspondem aos filtros que você aplicou.",
@@ -319,115 +223,10 @@
       }
     }
   },
-  "issue_comment": {
-    "empty_state": {
-      "general": {
-        "title": "Nenhum comentário ainda",
-        "description": "Os comentários podem ser usados como um espaço de discussão e acompanhamento para os itens de trabalho"
-      }
-    }
-  },
   "bulk_operations": {
-    "error_details": {
-      "invalid_archive_state_group": {
-        "title": "Não é possível arquivar itens de trabalho",
-        "message": "Apenas itens de trabalho pertencentes aos grupos de estado Concluído ou Cancelado podem ser arquivados."
-      },
-      "invalid_issue_start_date": {
-        "title": "Não é possível atualizar itens de trabalho",
-        "message": "A data de início selecionada sucede a data de vencimento para alguns itens de trabalho. Certifique-se de que a data de início seja anterior à data de vencimento."
-      },
-      "invalid_issue_target_date": {
-        "title": "Não é possível atualizar itens de trabalho",
-        "message": "A data de vencimento selecionada precede a data de início para alguns itens de trabalho. Certifique-se de que a data de vencimento seja posterior à data de início."
-      },
-      "invalid_state_transition": {
-        "title": "Não é possível atualizar itens de trabalho",
-        "message": "A mudança de estado não é permitida para alguns itens de trabalho. Certifique-se de que a mudança de estado seja permitida."
-      }
-    },
     "upgrade_banner": {
       "message": "Altere o estado, a prioridade e muito mais para vários itens de trabalho de uma vez. Economize em média três minutos por operação.",
       "cta": "Upgrade para One"
-    }
-  },
-  "recurring_work_items": {
-    "settings": {
-      "heading": "Itens de trabalho recorrentes",
-      "description": "Configure seu trabalho recorrente uma vez e nós cuidaremos das repetições. Você verá tudo aqui quando for necessário.",
-      "new_recurring_work_item": "Novo item de trabalho recorrente",
-      "update_recurring_work_item": "Atualizar item de trabalho recorrente",
-      "form": {
-        "interval": {
-          "title": "Agendamento",
-          "start_date": {
-            "validation": {
-              "required": "A data de início é obrigatória"
-            }
-          },
-          "interval_type": {
-            "validation": {
-              "required": "O tipo de intervalo é obrigatório"
-            }
-          }
-        },
-        "button": {
-          "create": "Criar item de trabalho recorrente",
-          "update": "Atualizar item de trabalho recorrente"
-        }
-      },
-      "create_button": {
-        "label": "Criar item de trabalho recorrente",
-        "no_permission": "Entre em contato com o administrador do projeto para criar itens de trabalho recorrentes"
-      }
-    },
-    "empty_state": {
-      "upgrade": {
-        "title": "Seu trabalho no piloto automático",
-        "description": "Configure uma vez. Nós o traremos de volta quando chegar a hora. Faça upgrade para o Business para tornar o trabalho recorrente mais fácil."
-      },
-      "no_templates": {
-        "button": "Crie seu primeiro item de trabalho recorrente"
-      }
-    },
-    "toasts": {
-      "create": {
-        "success": {
-          "title": "Item de trabalho recorrente criado",
-          "message": "{name}, o item de trabalho recorrente, agora está disponível no seu espaço de trabalho."
-        },
-        "error": {
-          "title": "Não foi possível criar o item de trabalho recorrente desta vez.",
-          "message": "Tente salvar seus dados novamente ou copie-os para um novo item de trabalho recorrente, de preferência em outra aba."
-        }
-      },
-      "update": {
-        "success": {
-          "title": "Item de trabalho recorrente alterado",
-          "message": "{name}, o item de trabalho recorrente, foi alterado."
-        },
-        "error": {
-          "title": "Não foi possível salvar as alterações neste item de trabalho recorrente.",
-          "message": "Tente salvar seus dados novamente ou volte a este item de trabalho recorrente mais tarde. Se o problema persistir, entre em contato conosco."
-        }
-      },
-      "delete": {
-        "success": {
-          "title": "Item de trabalho recorrente excluído",
-          "message": "{name}, o item de trabalho recorrente, foi excluído do seu espaço de trabalho."
-        },
-        "error": {
-          "title": "Não foi possível excluir o item de trabalho recorrente.",
-          "message": "Tente excluir novamente ou volte mais tarde. Se não conseguir excluir, entre em contato conosco."
-        }
-      }
-    },
-    "delete_confirmation": {
-      "title": "Excluir item de trabalho recorrente",
-      "description": {
-        "prefix": "Tem certeza que deseja excluir o item de trabalho recorrente-",
-        "suffix": "? Todos os dados relacionados ao item de trabalho recorrente serão removidos permanentemente. Esta ação não pode ser desfeita."
-      }
     }
   },
   "epic": {

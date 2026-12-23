@@ -99,6 +99,45 @@ describe("Select on Propel combobox", () => {
     expect(popup().getAllByRole("option").length).toBeLessThan(60);
   });
 
+  it("sizes the panel for the longest label before its row is rendered", async () => {
+    const user = userEvent.setup();
+    const longLabel = "An option label long enough to widen the panel";
+    const withLongLabel = options.map((o, i) => (i === 150 ? { ...o, name: longLabel } : o));
+    renderSelect({ getValues: () => withLongLabel });
+
+    await openSelect(user);
+    await waitFor(() => expect(popup().getAllByRole("option").length).toBeGreaterThan(0));
+    expect(popup().queryByRole("option", { name: longLabel })).toBeNull();
+    expect(popup().getByText(longLabel).closest("[aria-hidden]")).not.toBeNull();
+  });
+
+  it("picks the label that renders widest, not the one with the most characters", async () => {
+    const user = userEvent.setup();
+    const wideLabel = "日本語の名前";
+    const longLabel = "A longer English name";
+    class FakeOffscreenCanvas {
+      getContext() {
+        return {
+          font: "",
+          // Wide glyphs count five times, so the six-character Japanese label measures widest.
+          measureText: (text: string) => ({ width: [...text].reduce((w, c) => w + (c > "\u3000" ? 5 : 1), 0) }),
+        };
+      }
+    }
+    vi.stubGlobal("OffscreenCanvas", FakeOffscreenCanvas);
+    try {
+      const labels = options.map((o, i) =>
+        i === 60 ? { ...o, name: wideLabel } : i === 10 ? { ...o, name: longLabel } : o
+      );
+      renderSelect({ getValues: () => labels });
+
+      await openSelect(user);
+      await waitFor(() => expect(popup().getByText(wideLabel).closest("[aria-hidden]")).not.toBeNull());
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("shows the empty message when nothing matches", async () => {
     const user = userEvent.setup();
     renderSelect({ emptyMessage: "Nothing here" });
