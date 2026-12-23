@@ -43,10 +43,6 @@ const BILLING_TAB_GROUPS: TBillingTabGroup[] = [
       { href: "/billing/routing/", labelKey: "billing.tab.routing" },
     ],
   },
-  {
-    labelKey: "billing.group.config",
-    tabs: [{ href: "/billing/workflow/", labelKey: "billing.tab.workflow" }],
-  },
 ];
 
 /** Billing routes are registered with a trailing slash, so compare both sides without one. */

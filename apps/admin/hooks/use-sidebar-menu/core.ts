@@ -15,7 +15,7 @@ import {
   ShieldOutline,
   WorkspaceOutline,
 } from "@makeplane/propel/icons";
-import { CreditCard } from "lucide-react";
+import { CreditCard, Workflow } from "lucide-react";
 // types
 import type { TSidebarMenuItem } from "./types";
 
@@ -24,6 +24,7 @@ export type TCoreSidebarMenuKey =
   | "email"
   | "notification-channels"
   | "billing"
+  | "workflow"
   | "workspace"
   | "authentication"
   | "access-policy"
@@ -54,6 +55,12 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
     nameKey: "menu.billing",
     descriptionKey: "menu.billing_hint",
     href: `/billing/analytics/`,
+  },
+  workflow: {
+    Icon: Workflow,
+    nameKey: "menu.workflow",
+    descriptionKey: "menu.workflow_hint",
+    href: `/workflow/`,
   },
   workspace: {
     Icon: WorkspaceOutline,

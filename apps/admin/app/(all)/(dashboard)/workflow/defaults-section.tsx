@@ -11,9 +11,9 @@ import type { TWorkflowSettingDefault } from "@plane/types";
 import { Switch } from "@makeplane/propel/components/switch";
 import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
-import { useBillingFormat } from "../use-billing-format";
-import { getErrorMessage } from "../utils";
+import { BillingEmptyState, BillingSection } from "../billing/components/billing-layout";
+import { useBillingFormat } from "../billing/use-billing-format";
+import { getErrorMessage } from "../billing/utils";
 
 const AUTO_CLOSE_MAX_MONTHS = 12;
 
@@ -22,7 +22,8 @@ const SOURCE_LABEL_KEYS: Record<TWorkflowSettingDefault["source"], TAdminMessage
   default: "workflow.source.default",
 };
 
-export default function BillingWorkflowPage() {
+/** The instance defaults of the automations each project already has. */
+export function DefaultsSection() {
   const { t } = useBillingFormat();
   const { data, error, isLoading, mutate } = useSWR(BILLING_WORKFLOW_SETTINGS, () =>
     BillingService.workflowSettingDefaults()
@@ -43,8 +44,7 @@ export default function BillingWorkflowPage() {
   };
 
   return (
-    <BillingRTLFrame title={t("workflow.title")} description={t("workflow.description")}>
-      <BillingNav />
+    <>
       {error ? (
         <BillingEmptyState message={getErrorMessage(error, t("workflow.load_failed"))} />
       ) : isLoading ? (
@@ -114,6 +114,6 @@ export default function BillingWorkflowPage() {
           {message && <p className="text-body-xs-regular text-secondary">{message}</p>}
         </BillingSection>
       )}
-    </BillingRTLFrame>
+    </>
   );
 }

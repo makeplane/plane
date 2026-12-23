@@ -73,6 +73,11 @@ export const PANEL_MESSAGES = {
     "درگاه‌های پرداخت ایرانی، مسیریابی، پلن‌ها و فاکتورها را پیکربندی کنید.",
     "Configure Iranian payment gateways, routing, plans and invoices.",
   ],
+  "menu.workflow": ["گردش کار", "Workflow"],
+  "menu.workflow_hint": [
+    "کارهای تکراری را با محرک و اقدام خودکار کنید.",
+    "Automate routine work with triggers and actions.",
+  ],
   "menu.authentication": ["احراز هویت", "Authentication"],
   "menu.authentication_hint": ["روش‌های ورود را پیکربندی کنید.", "Configure authentication modes."],
   "menu.access": ["دسترسی نقش‌ها", "Role access"],
