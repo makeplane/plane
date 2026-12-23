@@ -9,7 +9,6 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions.workspace import (
     WorkspaceMemberPermission,
-    WorkSpaceAdminPermission,
     WorkspaceOwnerPermission,
 )
 from plane.billing.api.permissions import WorkspacePlanChangePermission, can_change_workspace_plan
@@ -35,7 +34,7 @@ class WorkspaceEntitlementBaseView(BaseAPIView):
 
     @property
     def workspace_slug(self):
-        # WorkSpaceAdminPermission resolves the workspace from this property
+        # the permission classes resolve the workspace from this property
         return self.kwargs.get("slug")
 
     @property

@@ -80,9 +80,7 @@ def set_manager_role(workspace, plan, enabled):
         PlanFeatureFlag.objects.filter(feature_flag=flag).delete()
         return
     PlanFeatureFlag.objects.update_or_create(plan=plan, feature_flag=flag, defaults={"is_enabled": True})
-    WorkspaceFeatureFlag.objects.update_or_create(
-        workspace=workspace, feature_flag=flag, defaults={"is_enabled": True}
-    )
+    WorkspaceFeatureFlag.objects.update_or_create(workspace=workspace, feature_flag=flag, defaults={"is_enabled": True})
 
 
 def sign_in(client, workspace, role, is_manager=False):
