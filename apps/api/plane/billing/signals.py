@@ -30,6 +30,7 @@ DEFAULT_ON_FOR_NEW_PLANS = (
     "project_report",
     "project_report_work_items",
     "workflow_settings",
+    "workflow_engine",
     "work_item_progress",
     "teams",
     "project_dashboard",

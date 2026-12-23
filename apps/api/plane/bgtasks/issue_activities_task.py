@@ -1601,6 +1601,7 @@ def issue_activity(
     notification=False,
     origin=None,
     intake=None,
+    run_rules=True,
 ):
     try:
         issue_activities = []
@@ -1685,6 +1686,13 @@ def issue_activity(
                 requested_data=requested_data,
                 current_instance=current_instance,
             )
+
+        # the workflow engine listens for state changes; run_rules is off for its own
+        if run_rules and issue_id is not None and any(a.field == "state" for a in issue_activities_created):
+            # imported here: the engine's actions log through this module
+            from plane.bgtasks.workflow_rule_task import run_state_changed_rules
+
+            run_state_changed_rules.delay(str(issue_id), epoch)
 
         return
     except Exception as e:

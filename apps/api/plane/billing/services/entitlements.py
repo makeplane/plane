@@ -104,6 +104,7 @@ INTAKE_FLAG_CODE = "intake"
 WEBHOOKS_FLAG_CODE = "webhooks"
 TIME_TRACKING_FLAG_CODE = "time_tracking"
 EXTERNAL_NOTIFICATION_CHANNELS_FLAG_CODE = "external_notification_channels"
+WORKFLOW_ENGINE_FLAG_CODE = "workflow_engine"
 
 SEAT_LIMIT_REACHED_MESSAGE = "سقف صندلی این پلن تکمیل است. برای افزودن عضو بیشتر باید پلن ورک‌اسپیس را ارتقا دهید."
 SEAT_LIMIT_REACHED_PROJECT_MESSAGE = (
