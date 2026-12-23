@@ -15,6 +15,7 @@ import { ProjectStateLoader, GroupList } from "@/components/project-states";
 // hooks
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 type TProjectState = {
   workspaceSlug: string;
@@ -35,12 +36,14 @@ export const ProjectStateRoot = observer(function ProjectStateRoot(props: TProje
   } = useProjectState();
   const { allowPermissions } = useUserPermissions();
   // derived values
-  const isEditable = allowPermissions(
+  const { hasCapability } = useProjectCapabilities(workspaceSlug, projectId);
+  const isProjectAdmin = allowPermissions(
     [EUserProjectRoles.ADMIN],
     EUserPermissionsLevel.PROJECT,
     workspaceSlug,
     projectId
   );
+  const isEditable = hasCapability("state.manage", isProjectAdmin);
 
   // Fetching all project states
   useSWR(

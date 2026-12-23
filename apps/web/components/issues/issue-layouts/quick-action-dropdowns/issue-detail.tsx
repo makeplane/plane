@@ -40,6 +40,7 @@ import type { IQuickActionProps } from "../list/list-view-types";
 import type { MenuItemFactoryProps } from "./helper";
 import { useWorkItemDetailMenuItems, quickActionTriggerGuard, stopQuickActionPropagation } from "./helper";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 type TWorkItemDetailQuickActionProps = IQuickActionProps & {
   toggleEditIssueModal?: (value: boolean) => void;
@@ -87,6 +88,7 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
   const projectIdentifier = getProjectIdentifierById(issue?.project_id);
   // auth
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), issue.project_id);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), issue.project_id);
   const isEditingAllowed =
     allowPermissions(
       [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -95,11 +97,11 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
       issue.project_id ?? undefined
     ) && !readOnly;
 
-  const isArchivingAllowed = !issue.archived_at && isEditingAllowed;
+  const isArchivingAllowed = !issue.archived_at && !readOnly && hasCapability("work_item.archive", isEditingAllowed);
   const isInArchivableGroup = !!stateDetails && ARCHIVABLE_STATE_GROUPS.includes(stateDetails?.group);
-  const isRestoringAllowed = !!issue.archived_at && isEditingAllowed;
+  const isRestoringAllowed = !!issue.archived_at && !readOnly && hasCapability("work_item.archive", isEditingAllowed);
 
-  const isDeletingAllowed = isEditingAllowed && canManage;
+  const isDeletingAllowed = !readOnly && hasCapability("work_item.delete", isEditingAllowed && canManage);
 
   const duplicateIssuePayload = omit(
     {

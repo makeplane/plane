@@ -25,9 +25,12 @@ import {
 // components
 import { describeTeamsError } from "@/components/teams/team-errors";
 import { toRoleChoice } from "@/components/workspace/role-choice";
+// helpers
+import { isAssignableProjectRole, maxAssignableProjectRole } from "@/helpers/capability-rules";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 // services
 import { teamService, type TWorkspaceTeam } from "@/services/team.service";
 // local imports
@@ -70,6 +73,7 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
   const { getProjectRoleByWorkspaceSlugAndProjectId } = useUserPermissions();
   const { data: currentUser } = useUser();
   const { isRoleEnabled } = useProjectManagerAccess(workspaceSlug, projectId);
+  const { accessAnswer } = useProjectCapabilities(workspaceSlug, projectId);
   // teams, fetched only while the dialog is open
   const {
     data: teams,
@@ -85,28 +89,48 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
     const details = getProjectMemberDetails(memberId, projectId);
     return !!(details?.member.id && details?.original_role);
   };
+  // someone managing members without being admin hands out and removes only roles below their own
+  const isBelowOwnOnly = !!accessAnswer?.enabled && Number(currentProjectRole) !== EUserPermissions.ADMIN;
+  const ceiling = isBelowOwnOnly
+    ? maxAssignableProjectRole(Number(currentProjectRole), isRoleEnabled)
+    : currentProjectRole;
+  // a workspace admin takes no role lower than admin, so only a project admin can add one
+  const isOutOfReach = (memberId: string) =>
+    isBelowOwnOnly &&
+    !isProjectMember(memberId) &&
+    Number(getWorkspaceMemberDetails(memberId)?.role) === EUserPermissions.ADMIN;
   const roleOf = (memberId: string) =>
     projectRoleForWorkspaceMember(
       toRoleChoice(getWorkspaceMemberDetails(memberId) ?? { role: EUserPermissions.MEMBER }, isRoleEnabled),
-      currentProjectRole ?? EUserPermissions.GUEST
+      Number(ceiling ?? EUserPermissions.GUEST)
     );
   const nameOf = (memberId: string) => getWorkspaceMemberDetails(memberId)?.member.display_name ?? memberId;
 
   const memberIds = [...new Set(selectedTeam?.members.map((member) => member.member_id) ?? [])];
-  const { toAdd, toRemove } = teamChanges(memberIds, isProjectMember, unticked);
+  const { toAdd, toRemove } = teamChanges(
+    memberIds.filter((memberId) => !isOutOfReach(memberId)),
+    isProjectMember,
+    unticked
+  );
   // the server refuses removing yourself or someone with a higher role than yours
   const myRole =
     (currentUser && getProjectMemberDetails(currentUser.id, projectId)?.original_role) ?? currentProjectRole;
   const isLocked = (memberId: string) =>
     isProjectMember(memberId) &&
     (memberId === currentUser?.id ||
-      Number(getProjectMemberDetails(memberId, projectId)?.original_role) > Number(myRole));
+      Number(getProjectMemberDetails(memberId, projectId)?.original_role) > Number(myRole) ||
+      (isBelowOwnOnly &&
+        !isAssignableProjectRole(
+          Number(getProjectMemberDetails(memberId, projectId)?.original_role),
+          Number(myRole),
+          isRoleEnabled
+        )));
   const statusOf = (memberId: string) => {
     if (isProjectMember(memberId)) {
       if (isLocked(memberId)) return "In project, cannot be removed here";
       return unticked.has(memberId) ? "Will be removed" : "In project";
     }
-    return unticked.has(memberId)
+    return unticked.has(memberId) || isOutOfReach(memberId)
       ? "Not added"
       : `Will be added as ${PROJECT_ROLE[roleOf(memberId) as keyof typeof PROJECT_ROLE]}`;
   };
@@ -190,7 +214,7 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
               <DialogTitle>Add or manage a team</DialogTitle>
               <DialogDescription>
                 Pick a team, then tick who should be in this project and untick who should not. New members get their
-                workspace role, up to your own project role.
+                workspace role{isBelowOwnOnly ? "." : ", up to your own project role."}
               </DialogDescription>
             </DialogHeading>
           </DialogHeader>
@@ -227,8 +251,8 @@ export const AddTeamToProjectModal = observer(function AddTeamToProjectModal(pro
                           <label className="flex min-w-0 items-center gap-2 text-primary">
                             <input
                               type="checkbox"
-                              checked={isLocked(memberId) || !unticked.has(memberId)}
-                              disabled={isLocked(memberId) || isSubmitting}
+                              checked={isLocked(memberId) || !(unticked.has(memberId) || isOutOfReach(memberId))}
+                              disabled={isLocked(memberId) || isOutOfReach(memberId) || isSubmitting}
                               onChange={() => toggle(memberId)}
                             />
                             <span className="truncate">{nameOf(memberId)}</span>

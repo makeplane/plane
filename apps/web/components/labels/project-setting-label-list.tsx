@@ -27,6 +27,7 @@ import {
 // hooks
 import { useLabel } from "@/hooks/store/use-label";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 // local imports
 import { SettingsHeading } from "../settings/heading";
 
@@ -46,7 +47,11 @@ export const ProjectSettingsLabelList = observer(function ProjectSettingsLabelLi
   const { projectLabels, updateLabelPosition, projectLabelsTree, createLabel, updateLabel } = useLabel();
   const { allowPermissions } = useUserPermissions();
   // derived values
-  const isEditable = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), projectId?.toString());
+  const isEditable = hasCapability(
+    "label.manage",
+    allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT)
+  );
   const labelOperationsCallbacks: TLabelOperationsCallbacks = {
     createLabel: (data: Partial<IIssueLabel>) => createLabel(workspaceSlug?.toString(), projectId?.toString(), data),
     updateLabel: (labelId: string, data: Partial<IIssueLabel>) =>
@@ -185,7 +190,7 @@ export const ProjectSettingsLabelList = observer(function ProjectSettingsLabelLi
                       key={label.id}
                       label={label}
                       labelChildren={label.children || []}
-                      handleLabelDelete={(label: IIssueLabel) => setSelectDeleteLabel(label)}
+                      handleLabelDelete={(target: IIssueLabel) => setSelectDeleteLabel(target)}
                       isUpdating={isUpdating}
                       setIsUpdating={setIsUpdating}
                       isLastChild={index === projectLabelsTree.length - 1}
@@ -200,7 +205,7 @@ export const ProjectSettingsLabelList = observer(function ProjectSettingsLabelLi
                     label={label}
                     key={label.id}
                     setIsUpdating={setIsUpdating}
-                    handleLabelDelete={(label) => setSelectDeleteLabel(label)}
+                    handleLabelDelete={(target) => setSelectDeleteLabel(target)}
                     isChild={false}
                     isLastChild={index === projectLabelsTree.length - 1}
                     onDrop={onDrop}

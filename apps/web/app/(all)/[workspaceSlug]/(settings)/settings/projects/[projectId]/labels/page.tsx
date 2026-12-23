@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 // components
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
@@ -17,10 +18,13 @@ import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 // local imports
 import { LabelsProjectSettingsHeader } from "./header";
 
 function LabelsSettingsPage() {
+  // router
+  const { workspaceSlug, projectId } = useParams();
   // store hooks
   const { currentProjectDetails } = useProject();
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
@@ -34,6 +38,9 @@ function LabelsSettingsPage() {
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     EUserPermissionsLevel.PROJECT
   );
+  // the matrix can also grant labels to someone the role alone keeps out
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), projectId?.toString());
+  const canView = canPerformProjectMemberActions || hasCapability("label.manage", false);
 
   // Enable Auto Scroll for Labels list
   useEffect(() => {
@@ -48,7 +55,7 @@ function LabelsSettingsPage() {
     );
   }, []);
 
-  if (workspaceUserInfo && !canPerformProjectMemberActions) {
+  if (workspaceUserInfo && !canView) {
     return <NotAuthorizedView section="settings" isProjectView className="h-auto" />;
   }
 

@@ -31,7 +31,8 @@ export interface RowData extends Pick<TProjectMembership, "original_role"> {
 type NameProps = {
   rowData: RowData;
   workspaceSlug: string;
-  isAdmin: boolean;
+  /** Whether the viewer may remove this member; leaving is always offered. */
+  canRemove: boolean;
   currentUser: IUser | undefined;
   setRemoveMemberModal: (rowData: RowData) => void;
 };
@@ -49,7 +50,7 @@ type AccountTypeProps = {
 };
 
 export function NameColumn(props: NameProps) {
-  const { rowData, workspaceSlug, isAdmin, currentUser, setRemoveMemberModal } = props;
+  const { rowData, workspaceSlug, canRemove, currentUser, setRemoveMemberModal } = props;
   // plane hooks
   const { t } = useTranslation();
   // derived values
@@ -66,7 +67,7 @@ export function NameColumn(props: NameProps) {
             {first_name} {last_name}
           </span>
         </div>
-        {(isAdmin || id === currentUser?.id) && (
+        {(canRemove || id === currentUser?.id) && (
           <Menu>
             <div className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-[[data-popup-open]]:opacity-100">
               <MenuTrigger

@@ -24,6 +24,7 @@ import { useWorkspaceIssueProperties } from "@/hooks/use-workspace-issue-propert
 import { DraftIssueBlock } from "./draft-issue-block";
 import { WorkspaceDraftEmptyState } from "./empty-state";
 import { WorkspaceDraftIssuesLoader } from "./loader";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
 
 type TWorkspaceDraftIssuesRoot = {
   workspaceSlug: string;
@@ -39,9 +40,10 @@ export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRo
   const { toggleCreateProjectModal } = useCommandPalette();
   const { allowPermissions } = useUserPermissions();
   // derived values
-  const hasMemberLevelPermission = allowPermissions(
-    [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
+  const { hasCapability } = useEffectiveCapabilities(workspaceSlug);
+  const canCreateProject = hasCapability(
+    "project.create",
+    allowPermissions([EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER], EUserPermissionsLevel.WORKSPACE)
   );
 
   //swr hook for fetching issue properties
@@ -77,7 +79,7 @@ export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRo
             onClick: () => {
               toggleCreateProjectModal(true);
             },
-            disabled: !hasMemberLevelPermission,
+            disabled: !canCreateProject,
             variant: "primary",
           },
         ]}

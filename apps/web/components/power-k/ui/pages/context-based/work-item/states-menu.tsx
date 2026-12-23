@@ -16,6 +16,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { PowerKProjectStatesMenuItems } from "./state-menu-item";
 import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 type Props = {
   handleSelect: (stateId: string) => void;
@@ -30,6 +31,8 @@ export const PowerKProjectStatesMenu = observer(function PowerKProjectStatesMenu
   const { getProjectStateIds, getStateById } = useProjectState();
   // derived values
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), workItemDetails.project_id);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), workItemDetails.project_id);
+  const canCancel = hasCapability("work_item.cancel_estimate", canManage);
   const projectStateIds = workItemDetails.project_id ? getProjectStateIds(workItemDetails.project_id) : undefined;
   const projectStates = projectStateIds ? projectStateIds.map((stateId) => getStateById(stateId)) : undefined;
   const knownStates = projectStates ? projectStates.filter((state) => !!state) : undefined;
@@ -38,7 +41,7 @@ export const PowerKProjectStatesMenu = observer(function PowerKProjectStatesMenu
         knownStates,
         (state) => state.group === "cancelled",
         knownStates.find((state) => state.id === workItemDetails.state_id),
-        canManage
+        canCancel
       )
     : undefined;
 

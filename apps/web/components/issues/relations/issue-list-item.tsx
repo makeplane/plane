@@ -31,6 +31,7 @@ import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifi
 import { useRelationOperations } from "../issue-detail-widgets/relations/helper";
 import { RelationIssueProperty } from "./properties";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 type Props = {
   workspaceSlug: string;
@@ -78,6 +79,7 @@ export const RelationIssueListItem = observer(function RelationIssueListItem(pro
   const projectId = issue?.project_id;
 
   const { canManage } = useProjectManagerAccess(workspaceSlug, issue?.project_id);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug, issue?.project_id);
   if (!issue || !projectId) return <></>;
 
   const workItemLink = generateWorkItemLink({
@@ -221,7 +223,7 @@ export const RelationIssueListItem = observer(function RelationIssueListItem(pro
                       onClick={handleRemoveRelation}
                     />
                   )}
-                  {!disabled && canManage && (
+                  {!disabled && hasCapability("work_item.delete", canManage) && (
                     <MenuItem
                       icon={<Icon icon={DeleteOutline} />}
                       label={t("common.actions.delete")}

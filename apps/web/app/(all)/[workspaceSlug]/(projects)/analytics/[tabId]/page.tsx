@@ -21,6 +21,7 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAnalyticsTabs } from "@/components/analytics/use-analytics-tabs";
 import type { Route } from "./+types/page";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
 
 function AnalyticsPage({ params }: Route.ComponentProps) {
   const { tabId } = params;
@@ -39,9 +40,10 @@ function AnalyticsPage({ params }: Route.ComponentProps) {
     : undefined;
 
   // permissions
-  const canPerformEmptyStateActions = allowPermissions(
-    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
+  const { hasCapability } = useEffectiveCapabilities(params.workspaceSlug?.toString());
+  const canPerformEmptyStateActions = hasCapability(
+    "project.create",
+    allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE)
   );
 
   const workspaceSlug = params.workspaceSlug;

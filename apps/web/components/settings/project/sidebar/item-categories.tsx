@@ -17,10 +17,12 @@ import {
 } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // components
+import { isProjectSettingOpen } from "@/helpers/settings-access";
 import { SettingsSidebarItem } from "@/components/settings/sidebar/item";
 import { SettingsSidebarSectionHeading } from "@/components/settings/sidebar/section-heading";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 // local imports
 import { PROJECT_SETTINGS_ICONS } from "./item-icon";
 
@@ -37,6 +39,7 @@ export const ProjectSettingsSidebarItemCategories = observer(function ProjectSet
   const pathname = usePathname();
   // store hooks
   const { allowPermissions } = useUserPermissions();
+  const { accessAnswer } = useProjectCapabilities(workspaceSlug?.toString(), projectId);
   // translation
   const { t } = useTranslation();
 
@@ -45,7 +48,11 @@ export const ProjectSettingsSidebarItemCategories = observer(function ProjectSet
       {PROJECT_SETTINGS_CATEGORIES.map((category) => {
         const categoryItems = GROUPED_PROJECT_SETTINGS[category];
         const accessibleItems = categoryItems.filter((item) =>
-          allowPermissions(item.access, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId)
+          isProjectSettingOpen(
+            accessAnswer,
+            item.key,
+            allowPermissions(item.access, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId)
+          )
         );
 
         if (accessibleItems.length === 0) return null;

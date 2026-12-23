@@ -33,6 +33,8 @@ import type { TNameDescriptionLoader } from "@plane/types";
 import { EInboxIssueStatus } from "@plane/types";
 import { Row } from "@plane/blocks/layout";
 import { copyUrlToClipboard, findHowManyDaysLeft, generateWorkItemLink } from "@plane/utils";
+// helpers
+import { canDeleteIntakeItem, intakeDecision } from "@/helpers/capability-rules";
 // components
 import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
 import { NameDescriptionUpdateStatus } from "@/components/issues/issue-update-status";
@@ -40,6 +42,7 @@ import { NameDescriptionUpdateStatus } from "@/components/issues/issue-update-st
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 import { useAppRouter } from "@/hooks/use-app-router";
 // store
 import type { IInboxIssueStore } from "@/store/inbox/inbox-issue.store";
@@ -99,13 +102,16 @@ export const InboxIssueActionsHeader = observer(function InboxIssueActionsHeader
     workspaceSlug,
     projectId
   );
-  const canMarkAsDuplicate = isAllowed && (inboxIssue?.status === 0 || inboxIssue?.status === -2);
-  const canMarkAsAccepted = isAllowed && (inboxIssue?.status === 0 || inboxIssue?.status === -2);
-  const canMarkAsDeclined = isAllowed && (inboxIssue?.status === 0 || inboxIssue?.status === -2);
-  // triage is open to admins and, when the plan has the role, project managers
-  const { isManager: isProjectAdmin } = useProjectManagerAccess(workspaceSlug, projectId);
-  // can delete only if admin, manager or creator of the issue
-  const canDelete = isProjectAdmin || issue?.created_by === currentUser?.id;
+  // triage is open to admins and, when the plan has the role, project managers; the access matrix narrows it
+  const { isManager } = useProjectManagerAccess(workspaceSlug, projectId);
+  const { accessAnswer } = useProjectCapabilities(workspaceSlug, projectId);
+  const viewer = { isManager, isCreator: issue?.created_by === currentUser?.id };
+  const { isShown: isTriageShown, isPermitted: isProjectAdmin } = intakeDecision(accessAnswer, viewer);
+  const isPending = inboxIssue?.status === 0 || inboxIssue?.status === -2;
+  const canMarkAsDuplicate = isAllowed && isTriageShown && isPending;
+  const canMarkAsAccepted = isAllowed && isTriageShown && isPending;
+  const canMarkAsDeclined = isAllowed && isTriageShown && isPending;
+  const canDelete = canDeleteIntakeItem(accessAnswer, viewer);
   const isAcceptedOrDeclined = inboxIssue?.status ? [-1, 1, 2].includes(inboxIssue.status) : undefined;
   // days left for snooze
   const numberOfDaysLeft = findHowManyDaysLeft(inboxIssue?.snoozed_till);

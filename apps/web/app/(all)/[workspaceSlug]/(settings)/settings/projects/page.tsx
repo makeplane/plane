@@ -13,11 +13,17 @@ import ProjectDarkEmptyState from "@/app/assets/empty-state/project-settings/no-
 import ProjectLightEmptyState from "@/app/assets/empty-state/project-settings/no-projects-light.png?url";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
+import { useParams } from "next/navigation";
 
 function ProjectSettingsPage() {
   // store hooks
   const { resolvedTheme } = useTheme();
   const { toggleCreateProjectModal } = useCommandPalette();
+  const { workspaceSlug } = useParams();
+  const { hasCapability } = useEffectiveCapabilities(workspaceSlug?.toString());
+  // the button is there for everyone until the matrix says otherwise
+  const canCreateProject = hasCapability("project.create", true);
   // derived values
   const resolvedPath = resolvedTheme === "dark" ? ProjectDarkEmptyState : ProjectLightEmptyState;
   return (
@@ -29,13 +35,15 @@ function ProjectSettingsPage() {
         need to get things done.
       </div>
       <div className="flex gap-2">
-        <Button
-          variant="primary"
-          size="sm"
-          stretch="auto"
-          label="Start your first project"
-          onClick={() => toggleCreateProjectModal(true)}
-        />
+        {canCreateProject && (
+          <Button
+            variant="primary"
+            size="sm"
+            stretch="auto"
+            label="Start your first project"
+            onClick={() => toggleCreateProjectModal(true)}
+          />
+        )}
       </div>
     </div>
   );

@@ -18,10 +18,12 @@ import {
 import { useTranslation } from "@plane/i18n";
 import { joinUrlPath } from "@plane/utils";
 // components
+import { isWorkspaceSettingOpen } from "@/helpers/settings-access";
 import { SettingsSidebarItem } from "@/components/settings/sidebar/item";
 import { SettingsSidebarSectionHeading } from "@/components/settings/sidebar/section-heading";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
 // local imports
 import { WORKSPACE_SETTINGS_ICONS } from "./item-icon";
 
@@ -31,6 +33,7 @@ export const WorkspaceSettingsSidebarItemCategories = observer(function Workspac
   const pathname = usePathname();
   // store hooks
   const { allowPermissions } = useUserPermissions();
+  const { accessAnswer } = useEffectiveCapabilities(workspaceSlug);
   // translation
   const { t } = useTranslation();
 
@@ -39,7 +42,11 @@ export const WorkspaceSettingsSidebarItemCategories = observer(function Workspac
       {WORKSPACE_SETTINGS_CATEGORIES.map((category) => {
         const categoryItems = GROUPED_WORKSPACE_SETTINGS[category];
         const accessibleItems = categoryItems.filter((item) =>
-          allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, workspaceSlug)
+          isWorkspaceSettingOpen(
+            accessAnswer,
+            item.key,
+            allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, workspaceSlug)
+          )
         );
 
         if (accessibleItems.length === 0) return null;

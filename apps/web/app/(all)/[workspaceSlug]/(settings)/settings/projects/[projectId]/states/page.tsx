@@ -16,6 +16,7 @@ import { SettingsHeading } from "@/components/settings/heading";
 // hook
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 // local imports
 import type { Route } from "./+types/page";
 import { StatesProjectSettingsHeader } from "./header";
@@ -36,7 +37,11 @@ function StatesSettingsPage({ params }: Route.ComponentProps) {
     EUserPermissionsLevel.PROJECT
   );
 
-  if (workspaceUserInfo && !canPerformProjectMemberActions) {
+  // the matrix can also grant states to someone the role alone keeps out
+  const { hasCapability } = useProjectCapabilities(workspaceSlug, projectId);
+  const canView = canPerformProjectMemberActions || hasCapability("state.manage", false);
+
+  if (workspaceUserInfo && !canView) {
     return <NotAuthorizedView section="settings" isProjectView className="h-auto" />;
   }
 
