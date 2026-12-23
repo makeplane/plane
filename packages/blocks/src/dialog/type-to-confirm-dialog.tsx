@@ -35,7 +35,7 @@ export type TTypeToConfirmField = {
   label: string;
   /** The exact text (surrounding whitespace ignored) that unlocks confirm. */
   expectedValue: string;
-  /** Placeholder; defaults to the expected value so the user can see what to type. */
+  /** Placeholder; none by default, so the input reads as empty. Show the value in the description instead. */
   placeholder?: string;
 };
 
@@ -65,6 +65,8 @@ export type TypeToConfirmDialogProps = {
  * A destructive alert that stays locked until the user types the resource's name (and any extra
  * phrase) exactly: danger badge, corner close, labelled inputs, and a danger confirm.
  */
+const normalizeWhitespace = (value: string) => value.trim().replace(/\s+/g, " ");
+
 export function TypeToConfirmDialog(props: TypeToConfirmDialogProps) {
   const { isOpen, onClose, onConfirm, title, description, fields, confirmLabel, loadingLabel } = props;
   // plane hooks
@@ -74,7 +76,9 @@ export function TypeToConfirmDialog(props: TypeToConfirmDialogProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   // derived values
   const canConfirm = fields.every(
-    (field) => field.expectedValue.length > 0 && (values[field.name] ?? "").trim() === field.expectedValue
+    (field) =>
+      field.expectedValue.length > 0 &&
+      normalizeWhitespace(values[field.name] ?? "") === normalizeWhitespace(field.expectedValue)
   );
 
   const handleConfirm = async () => {
@@ -138,7 +142,7 @@ export function TypeToConfirmDialog(props: TypeToConfirmDialogProps) {
                   orientation="vertical"
                   required
                   label={field.label}
-                  placeholder={field.placeholder ?? field.expectedValue}
+                  placeholder={field.placeholder}
                   value={values[field.name] ?? ""}
                   onChange={(e) => {
                     const { value } = e.target;

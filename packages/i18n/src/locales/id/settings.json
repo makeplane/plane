@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "Preferensi",
-      "description": "Sesuaikan pengalaman aplikasi Anda dengan cara kerja Anda"
+      "description": "Sesuaikan pengalaman aplikasi Anda dengan cara kerja Anda",
+      "comment_submit_shortcut": {
+        "label": "Pintasan keyboard untuk mengirim komentar",
+        "description": "Pilih pintasan keyboard untuk mengirim komentar."
+      }
     },
     "notifications": {
       "heading": "Notifikasi email",
-      "description": "Tetap terupdate tentang item kerja yang Anda langgani. Aktifkan ini untuk mendapatkan notifikasi.",
-      "select_default_view": "Pilih tampilan default",
-      "compact": "Ringkas",
-      "full": "Layar penuh"
-    },
-    "security": {
-      "heading": "Keamanan"
+      "description": "Tetap terupdate tentang item kerja yang Anda langgani. Aktifkan ini untuk mendapatkan notifikasi."
     },
     "api_tokens": {
       "title": "Token Akses Personal",
       "description": "Hasilkan token API yang aman untuk mengintegrasikan data Anda dengan sistem dan aplikasi eksternal."
-    },
-    "activity": {
-      "heading": "Aktivitas",
-      "description": "Lacak tindakan dan perubahan terkini Anda di semua proyek dan item kerja."
-    },
-    "connections": {
-      "title": "Koneksi",
-      "heading": "Koneksi",
-      "description": "Kelola pengaturan koneksi ruang kerja Anda."
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "Item kerja yang ditugaskan",
       "subscribed": "Item kerja yang disubscribe",
       "state_distribution": {
-        "title": "Item kerja berdasarkan status",
-        "empty": "Buat item kerja untuk melihatnya berdasarkan status dalam grafik untuk analisis yang lebih baik."
+        "title": "Item kerja berdasarkan status"
       },
       "priority_distribution": {
-        "title": "Item kerja berdasarkan Prioritas",
-        "empty": "Buat item kerja untuk melihatnya berdasarkan prioritas dalam grafik untuk analisis yang lebih baik."
+        "title": "Item kerja berdasarkan Prioritas"
       },
       "recent_activity": {
         "title": "Aktivitas terkini",
-        "empty": "Kami tidak dapat menemukan data. Silakan lihat input Anda",
         "button": "Unduh aktivitas hari ini",
         "button_loading": "Mengunduh"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "Profil",
       "security": "Keamanan",
-      "activity": "Aktivitas",
       "preferences": "Preferensi",
       "notifications": "Notifikasi",
-      "api-tokens": "Token Akses Personal",
-      "connections": "Koneksi"
+      "api-tokens": "Token Akses Personal"
     },
     "tabs": {
       "summary": "Ringkasan",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "Belum ada item kerja",
         "description": "Langganan item kerja yang Anda minati, lacak semuanya di sini."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Preferensi sistem"
-      },
-      "light": {
-        "label": "Cerah"
-      },
-      "dark": {
-        "label": "Gelap"
-      },
-      "light_contrast": {
-        "label": "Cerah kontras tinggi"
-      },
-      "dark_contrast": {
-        "label": "Gelap kontras tinggi"
-      },
-      "custom": {
-        "label": "Tema kustom"
       }
     }
   }

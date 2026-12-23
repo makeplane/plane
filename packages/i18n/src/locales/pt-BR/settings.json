@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "Preferências",
-      "description": "Personalize sua experiência no aplicativo do jeito que você trabalha"
+      "description": "Personalize sua experiência no aplicativo do jeito que você trabalha",
+      "comment_submit_shortcut": {
+        "label": "Atalho para enviar comentários",
+        "description": "Escolha o atalho de teclado para enviar comentários."
+      }
     },
     "notifications": {
       "heading": "Notificações por e-mail",
-      "description": "Mantenha-se informado sobre os itens de trabalho aos quais você está inscrito. Ative isso para ser notificado.",
-      "select_default_view": "Selecionar visualização padrão",
-      "compact": "Compacto",
-      "full": "Tela cheia"
-    },
-    "security": {
-      "heading": "Segurança"
+      "description": "Mantenha-se informado sobre os itens de trabalho aos quais você está inscrito. Ative isso para ser notificado."
     },
     "api_tokens": {
       "title": "Tokens de Acesso Pessoal",
       "description": "Gere tokens de API seguros para integrar seus dados com sistemas e aplicativos externos."
-    },
-    "activity": {
-      "heading": "Atividade",
-      "description": "Acompanhe suas ações e alterações recentes em todos os projetos e itens de trabalho."
-    },
-    "connections": {
-      "title": "Conexões",
-      "heading": "Conexões",
-      "description": "Gerencie as configurações de conexões do seu espaço de trabalho."
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "Itens de trabalho atribuídos",
       "subscribed": "Itens de trabalho inscritos",
       "state_distribution": {
-        "title": "Itens de trabalho por estado",
-        "empty": "Crie itens de trabalho para visualizá-los por estado no gráfico para uma melhor análise."
+        "title": "Itens de trabalho por estado"
       },
       "priority_distribution": {
-        "title": "Itens de trabalho por prioridade",
-        "empty": "Crie itens de trabalho para visualizá-los por prioridade no gráfico para uma melhor análise."
+        "title": "Itens de trabalho por prioridade"
       },
       "recent_activity": {
         "title": "Atividade recente",
-        "empty": "Não foi possível encontrar dados. Por favor, verifique suas entradas",
         "button": "Baixar atividade de hoje",
         "button_loading": "Baixando"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "Perfil",
       "security": "Segurança",
-      "activity": "Atividade",
       "preferences": "Preferências",
       "notifications": "Notificações",
-      "api-tokens": "Tokens de Acesso Pessoal",
-      "connections": "Conexões"
+      "api-tokens": "Tokens de Acesso Pessoal"
     },
     "tabs": {
       "summary": "Resumo",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "Nenhum item de trabalho ainda",
         "description": "Inscreva-se nos itens de trabalho nos quais você está interessado, rastreie todos eles aqui."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Preferência do sistema"
-      },
-      "light": {
-        "label": "Claro"
-      },
-      "dark": {
-        "label": "Escuro"
-      },
-      "light_contrast": {
-        "label": "Alto contraste claro"
-      },
-      "dark_contrast": {
-        "label": "Alto contraste escuro"
-      },
-      "custom": {
-        "label": "Tema personalizado"
       }
     }
   }

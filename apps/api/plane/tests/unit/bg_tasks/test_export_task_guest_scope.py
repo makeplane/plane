@@ -12,7 +12,7 @@ from uuid import uuid4
 import pytest
 
 from plane.bgtasks.export_task import issue_export_task
-from plane.db.models import ExporterHistory, Issue, Project, ProjectMember, User, WorkspaceMember
+from plane.db.models import ExporterHistory, Issue, IssueRelation, Project, ProjectMember, User, WorkspaceMember
 
 pytestmark = pytest.mark.unit
 
@@ -42,7 +42,7 @@ def _make_issue(name, project, author):
     return issue
 
 
-def _exported_names(workspace, project, user):
+def _exported_rows(workspace, project, user):
     exporter = ExporterHistory.objects.create(
         workspace=workspace, project=[project.id], initiated_by=user, provider="json", type="issue_exports"
     )
@@ -57,7 +57,11 @@ def _exported_names(workspace, project, user):
         )
     assert upload.called, ExporterHistory.objects.get(pk=exporter.pk).reason
     with zipfile.ZipFile(upload.call_args.args[0]) as zf:
-        return {row["name"] for f in zf.namelist() for row in json.loads(zf.read(f))}
+        return [row for f in zf.namelist() for row in json.loads(zf.read(f))]
+
+
+def _exported_names(workspace, project, user):
+    return {row["name"] for row in _exported_rows(workspace, project, user)}
 
 
 @pytest.mark.django_db
@@ -78,3 +82,30 @@ def test_export_respects_guest_scope(
     _make_issue("other", project, create_user)
 
     assert _exported_names(workspace, project, user) == expected
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("in_secret_project, expected", [(False, {"EXP-1"}), (True, {"EXP-1", "SEC-1"})])
+def test_export_relations_only_list_visible_work_items(
+    workspace, project, create_user, make_member, in_secret_project, expected
+):
+    user = make_member(15)
+    secret = Project.objects.create(
+        name="Secret", identifier="SEC", workspace=workspace, created_by=create_user, network=0
+    )
+    ProjectMember.objects.create(project=secret, member=create_user, workspace=workspace, role=20)
+    if in_secret_project:
+        ProjectMember.objects.create(project=secret, member=user, workspace=workspace, role=15)
+    visible = _make_issue("visible", project, create_user)
+    hidden = _make_issue("hidden", secret, create_user)
+    exported = _make_issue("exported", project, create_user)
+    IssueRelation.objects.create(
+        issue=exported, related_issue=visible, relation_type="relates_to", project=project, workspace=workspace
+    )
+    IssueRelation.objects.create(
+        issue=hidden, related_issue=exported, relation_type="blocked_by", project=project, workspace=workspace
+    )
+
+    rows = _exported_rows(workspace, project, user)
+    (row,) = [row for row in rows if row["name"] == "exported"]
+    assert {relation["issue"] for relation in row["relations"]} == expected

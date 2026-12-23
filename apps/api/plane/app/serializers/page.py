@@ -42,7 +42,6 @@ class PageSerializer(BaseSerializer):
             "access",
             "color",
             "labels",
-            "parent",
             "is_favorite",
             "is_locked",
             "archived_at",

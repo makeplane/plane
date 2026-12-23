@@ -72,8 +72,7 @@
       "create_cycle": "Nuovo ciclo",
       "create_module": "Nuovo modulo",
       "create_project": "Nuovo progetto",
-      "create_workspace": "Nuovo spazio di lavoro",
-      "create_project_automation": "Nuova automazione"
+      "create_workspace": "Nuovo spazio di lavoro"
     },
     "navigation_actions": {
       "open_workspace": "Apri uno spazio di lavoro",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Vai all'intake",
       "nav_project_archives": "Vai agli archivi del progetto",
       "open_project_setting": "Apri un'impostazione del progetto",
-      "nav_project_settings": "Vai alle impostazioni del progetto",
-      "nav_workspace_active_cycle": "Vai a tutti i cicli attivi",
-      "nav_project_overview": "Vai alla panoramica del progetto"
+      "nav_project_settings": "Vai alle impostazioni del progetto"
     },
     "account_actions": {
       "sign_out": "Esci",
@@ -125,7 +122,6 @@
       "update_language": "Cambia lingua dell'interfaccia",
       "toast": {
         "theme": {
-          "success": "Tema aggiornato con successo.",
           "error": "Impossibile aggiornare il tema. Riprova."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Apri scorciatoie da tastiera",
       "open_plane_documentation": "Apri la documentazione di Plane",
       "join_forum": "Unisciti al nostro forum",
-      "report_bug": "Segnala un bug",
-      "chat_with_us": "Chatta con noi"
+      "report_bug": "Segnala un bug"
     },
     "page_placeholders": {
       "default": "Digita un comando o cerca",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Nessun risultato trovato",
       "clear_search": "Cancella ricerca",
-      "go_to_advanced_search": "Vai alla ricerca avanzata",
       "search_commands": "Cerca comandi..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "poi"
     },
     "group_titles": {
-      "actions": "Azioni",
       "contextual": "Contestuale",
       "navigation": "Naviga",
       "create": "Crea",

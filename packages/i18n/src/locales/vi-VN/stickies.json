@@ -1,9 +1,6 @@
 {
   "stickies": {
     "title": "Ghi chú của bạn",
-    "placeholder": "Nhấp vào đây để nhập",
-    "all": "Tất cả ghi chú",
-    "no-data": "Ghi lại một ý tưởng, nắm bắt một cảm hứng, hoặc ghi lại một suy nghĩ chợt nảy ra. Thêm ghi chú để bắt đầu.",
     "add": "Thêm ghi chú",
     "search_placeholder": "Tìm kiếm theo tiêu đề",
     "delete": "Xóa ghi chú",
@@ -19,10 +16,7 @@
       },
       "search": {
         "title": "Điều này không khớp với bất kỳ ghi chú nào của bạn.",
-        "description": "Thử sử dụng các thuật ngữ khác, hoặc nếu bạn chắc chắn\ntìm kiếm là chính xác, hãy cho chúng tôi biết.",
-        "primary_button": {
-          "text": "Thêm ghi chú"
-        }
+        "description": "Thử sử dụng các thuật ngữ khác, hoặc nếu bạn chắc chắn\ntìm kiếm là chính xác, hãy cho chúng tôi biết."
       }
     },
     "toasts": {
@@ -37,10 +31,6 @@
       "not_created": {
         "title": "Chưa tạo ghi chú",
         "message": "Không thể tạo ghi chú"
-      },
-      "updated": {
-        "title": "Đã cập nhật ghi chú",
-        "message": "Ghi chú đã được cập nhật thành công"
       },
       "not_updated": {
         "title": "Chưa cập nhật ghi chú",

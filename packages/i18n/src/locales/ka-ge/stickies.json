@@ -1,9 +1,6 @@
 {
   "stickies": {
     "title": "თქვენი Stickies",
-    "placeholder": "დააწკაპუნეთ აქ ჩასაწერად",
-    "all": "ყველა Sticky",
-    "no-data": "ჩაწერეთ იდეა, დაიჭირეთ ა-ჰა, ან ჩაიწერეთ ტვინის ტალღა. დაამატეთ Sticky დასაწყებად.",
     "add": "Sticky-ის დამატება",
     "search_placeholder": "ძიება სათაურით",
     "delete": "Sticky-ის წაშლა",
@@ -19,10 +16,7 @@
       },
       "search": {
         "title": "ეს არ შეესაბამება თქვენს არცერთ Sticky-ს.",
-        "description": "სცადეთ სხვა ტერმინი ან შეგვატყობინეთ\nთუ დარწმუნებული ხართ, რომ თქვენი ძიება სწორია. ",
-        "primary_button": {
-          "text": "Sticky-ის დამატება"
-        }
+        "description": "სცადეთ სხვა ტერმინი ან შეგვატყობინეთ\nთუ დარწმუნებული ხართ, რომ თქვენი ძიება სწორია. "
       }
     },
     "toasts": {
@@ -37,10 +31,6 @@
       "not_created": {
         "title": "Sticky არ შეიქმნა",
         "message": "Sticky-ის შექმნა ვერ მოხერხდა"
-      },
-      "updated": {
-        "title": "Sticky განახლდა",
-        "message": "Sticky წარმატებით განახლდა"
       },
       "not_updated": {
         "title": "Sticky არ განახლდა",

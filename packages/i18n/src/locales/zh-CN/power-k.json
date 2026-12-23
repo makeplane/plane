@@ -72,8 +72,7 @@
       "create_cycle": "新建周期",
       "create_module": "新建模块",
       "create_project": "新建项目",
-      "create_workspace": "新建工作区",
-      "create_project_automation": "新建自动化"
+      "create_workspace": "新建工作区"
     },
     "navigation_actions": {
       "open_workspace": "打开工作区",
@@ -103,9 +102,7 @@
       "nav_project_intake": "转到收集",
       "nav_project_archives": "转到项目归档",
       "open_project_setting": "打开项目设置",
-      "nav_project_settings": "转到项目设置",
-      "nav_workspace_active_cycle": "转到所有活动周期",
-      "nav_project_overview": "转到项目概览"
+      "nav_project_settings": "转到项目设置"
     },
     "account_actions": {
       "sign_out": "退出登录",
@@ -125,7 +122,6 @@
       "update_language": "更改界面语言",
       "toast": {
         "theme": {
-          "success": "主题更新成功。",
           "error": "主题更新失败。请重试。"
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "打开键盘快捷键",
       "open_plane_documentation": "打开 Plane 文档",
       "join_forum": "加入我们的论坛",
-      "report_bug": "报告 Bug",
-      "chat_with_us": "与我们聊天"
+      "report_bug": "报告 Bug"
     },
     "page_placeholders": {
       "default": "输入命令或搜索",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "未找到结果",
       "clear_search": "清除搜索",
-      "go_to_advanced_search": "转到高级搜索",
       "search_commands": "搜索命令…"
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "然后"
     },
     "group_titles": {
-      "actions": "操作",
       "contextual": "上下文",
       "navigation": "导航",
       "create": "创建",

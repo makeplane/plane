@@ -148,3 +148,13 @@ class TestReadCappedBody:
         assert truncated is True
         assert len(content) == response.bytes_read < len(response.body)
         assert response.closed
+
+
+class TestOutboundTaskTimeLimits:
+    """requests only times out each socket read, so the tasks that fetch user-supplied URLs need a hard limit."""
+
+    def test_link_crawl_has_a_hard_time_limit(self):
+        assert work_item_link_task.crawl_work_item_link_title.time_limit == 30
+
+    def test_webhook_delivery_has_a_hard_time_limit(self):
+        assert webhook_task.webhook_send_task.time_limit == 120

@@ -25,14 +25,10 @@
       },
       "widgets": {
         "title": "没有小部件看起来很安静，开启它们吧",
-        "description": "看起来您的所有小部件都已关闭。现在启用它们\n来提升您的体验！",
-        "primary_button": {
-          "text": "管理小部件"
-        }
+        "description": "看起来您的所有小部件都已关闭。现在启用它们\n来提升您的体验！"
       }
     },
     "quick_links": {
-      "empty": "保存您想要方便访问的工作相关链接。",
       "add": "添加快速链接",
       "title": "快速链接",
       "title_plural": "快速链接"
@@ -64,14 +60,6 @@
     },
     "manage_widgets": "管理小部件",
     "title": "首页",
-    "star_us_on_github": "在GitHub上为我们加星",
-    "business_trial_banner": {
-      "title": "您的14天Business计划试用已开始！",
-      "description": "探索所有Business功能。准备好后，选择订阅。不会自动收费。",
-      "trial_ends_today": "试用今天结束",
-      "trial_ends_in_days": "试用将在{days}天后结束",
-      "start_subscription": "开始订阅",
-      "explore_business_features": "探索Business功能"
-    }
+    "star_us_on_github": "在GitHub上为我们加星"
   }
 }

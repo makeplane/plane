@@ -5,7 +5,7 @@
  */
 
 import type { ReactElement, Ref, ReactNode } from "react";
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { TickOutline } from "@makeplane/propel/icons";
 import { ComboboxItem, ComboboxItemIndicator, ComboboxList } from "@makeplane/propel/components/combobox";
@@ -14,6 +14,7 @@ import {
   ComboboxItem as ComboboxItemRow,
   ComboboxItemContent,
   ComboboxItemControl,
+  ComboboxItemIndicator as ComboboxItemIndicatorSlot,
   ComboboxItemTitle,
   ComboboxItemTrailing,
 } from "@makeplane/propel/elements/combobox";
@@ -32,7 +33,7 @@ export type SelectVirtualizer = {
 /**
  * One rendered row: an option, or the non-interactive heading that opens a section. The heading is
  * Plane-owned chrome rather than propel's `ComboboxGroupLabel`, which needs a `Combobox.Group`
- * ancestor — impossible here, since virtualized rows are absolutely-positioned siblings. It is
+ * ancestor — impossible here, since virtualized rows are flat siblings in one grid cell. It is
  * therefore `role="presentation"`: it labels the section visually, but assistive tech announces
  * each option on its own, as the legacy grouped `CustomSearchSelect` sections also did.
  */
@@ -42,8 +43,11 @@ type SelectListRow<T> =
 
 const GROUP_HEADING_CLASSNAME = "px-2 py-1.5 text-caption-md-medium text-tertiary";
 
-/** Wraps rather than truncating: descriptions run longer than the labels they sit under. */
-const DESCRIPTION_CLASSNAME = "text-caption-md-regular whitespace-normal text-tertiary";
+/**
+ * Wraps rather than truncating: descriptions run longer than the labels they sit under. `w-0 min-w-full`
+ * keeps a long description from setting the panel's width, so it wraps at the width the labels set.
+ */
+const DESCRIPTION_CLASSNAME = "w-0 min-w-full text-caption-md-regular whitespace-normal text-tertiary";
 
 /**
  * Propel's row is a fixed single-line `h-7`, which clips a description. A height utility would not
@@ -281,12 +285,63 @@ export function VirtualListBody<T>(props: VirtualListBodyProps<T>) {
     // still intersecting, fire nothing, and strand paging with `hasMore` still true.
   }, [hasMore, requestNextPage, items.length]);
 
+  // Rows outside the window are not rendered, so they cannot widen the panel as it opens. A hidden,
+  // zero-height copy of the row with the longest label holds that width from the start.
+  const sizingLabelRef = useRef<HTMLSpanElement>(null);
+  const [labelFont, setLabelFont] = useState<string>();
+  const widestOption = useMemo(() => {
+    if (renderOption) return undefined;
+    const context =
+      labelFont && typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(0, 0).getContext("2d") : null;
+    if (context && labelFont) context.font = labelFont;
+    const widthOf = (item: T) =>
+      context ? context.measureText(getOptionLabel(item)).width : getOptionLabel(item).length;
+    let widest: T | undefined;
+    let widestWidth = -1;
+    for (const item of items) {
+      const width = widthOf(item);
+      if (width > widestWidth) {
+        widest = item;
+        widestWidth = width;
+      }
+    }
+    return widest;
+  }, [items, getOptionLabel, renderOption, labelFont]);
+  const hasSizingRow = widestOption !== undefined;
+  useLayoutEffect(() => {
+    const label = sizingLabelRef.current;
+    if (!label) return;
+    const style = getComputedStyle(label);
+    setLabelFont(`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`);
+  }, [hasSizingRow]);
+
   return (
     // Bounded below the panel's own `max-h-72` cap so this scroller — not the panel's ScrollArea —
     // is the one the virtualizer measures.
     <div ref={scrollRef} role="presentation" className="vertical-scrollbar scrollbar-sm max-h-60 overflow-y-auto">
       <ComboboxList aria-label={listLabel}>
-        <div role="presentation" className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
+        <div role="presentation" className="grid w-full" style={{ height: virtualizer.getTotalSize() }}>
+          {widestOption === undefined ? null : (
+            <div aria-hidden className="invisible col-start-1 row-start-1 h-0 overflow-hidden">
+              <ComboboxItemRow variant="neutral">
+                {multiple ? (
+                  <ComboboxItemControl>
+                    <ComboboxCheckboxItemIndicator />
+                  </ComboboxItemControl>
+                ) : null}
+                {getOptionIcon?.(widestOption)}
+                <ComboboxItemContent>
+                  <ComboboxItemTitle>
+                    <span ref={sizingLabelRef}>{getOptionLabel(widestOption)}</span>
+                  </ComboboxItemTitle>
+                </ComboboxItemContent>
+                {multiple ? null : <ComboboxItemIndicatorSlot />}
+                {getOptionTrailing?.(widestOption) === undefined ? null : (
+                  <ComboboxItemTrailing>{getOptionTrailing?.(widestOption)}</ComboboxItemTrailing>
+                )}
+              </ComboboxItemRow>
+            </div>
+          )}
           {virtualizer.getVirtualItems().map((virtualRow) => {
             const row = rows[virtualRow.index];
             if (row === undefined) return null;
@@ -294,7 +349,7 @@ export function VirtualListBody<T>(props: VirtualListBodyProps<T>) {
               role: "presentation" as const,
               "data-index": virtualRow.index,
               ref: virtualizer.measureElement,
-              className: "absolute top-0 left-0 w-full",
+              className: "col-start-1 row-start-1 min-w-0 self-start",
               style: { transform: `translateY(${virtualRow.start}px)` },
             };
             if (row.kind === "group") {
