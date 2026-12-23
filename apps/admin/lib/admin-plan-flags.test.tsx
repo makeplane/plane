@@ -58,7 +58,15 @@ const flag = (code: string, limit_type = "boolean", is_active = true) => ({
   unit_label: null,
 });
 
-const flags = [flag("granted"), flag("untouched"), flag("by_default", "boolean", false), flag("projects", "number")];
+const flags = [
+  flag("granted"),
+  flag("untouched"),
+  flag("by_default", "boolean", false),
+  flag("projects", "number"),
+  flag("cycles"),
+  flag("views"),
+  flag("home_tabs"),
+];
 
 const grant = (code: string, is_enabled: boolean, limit_value: number | null = null) => ({
   feature_flag_code: code,
@@ -81,9 +89,10 @@ const openPlan = async () => {
   return dialog;
 };
 
+const PLANNING = /^(برنامه‌ریزی|Planning)$/;
 type TDialog = ReturnType<typeof within>;
-const toggle = (dialog: TDialog, name: string) => dialog.getByRole("switch", { name });
-const isOn = (dialog: TDialog, name: string) => toggle(dialog, name).getAttribute("aria-checked");
+const toggle = (dialog: TDialog, name: string | RegExp) => dialog.getByRole("switch", { name });
+const isOn = (dialog: TDialog, name: string | RegExp) => toggle(dialog, name).getAttribute("aria-checked");
 const limitField = (dialog: TDialog) => dialog.getByRole("spinbutton", { name: /^projects / });
 const save = (dialog: TDialog) => fireEvent.click(dialog.getByRole("button", { name: /^(ذخیره|Save)$/ }));
 
@@ -172,6 +181,44 @@ describe("feature flags in the plan settings", () => {
 
     await waitFor(() => expect(updatePlan).toHaveBeenCalled());
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("switches a whole package and saves each of its flags", async () => {
+    const dialog = await openPlan();
+    const planning = toggle(dialog, PLANNING);
+    fireEvent.click(planning);
+
+    expect(toggle(dialog, PLANNING).getAttribute("aria-checked")).toBe("true");
+    save(dialog);
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith("plan-1", [
+        { feature_flag_code: "cycles", is_enabled: true },
+        { feature_flag_code: "views", is_enabled: true },
+      ])
+    );
+  });
+
+  it("says how much of a package is on, and turns on the rest", async () => {
+    vi.spyOn(BillingService, "planFeatureFlags").mockResolvedValue({
+      results: [grant("granted", true), grant("cycles", true)],
+    } as never);
+    const dialog = await openPlan();
+
+    expect(isOn(dialog, PLANNING)).toBe("false");
+    expect(dialog.getByText(/۱ از ۲|1 of 2/)).toBeTruthy();
+    fireEvent.click(toggle(dialog, PLANNING));
+    save(dialog);
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith("plan-1", [{ feature_flag_code: "views", is_enabled: true }])
+    );
+  });
+
+  it("shows a package's features by name, and no switch for them or for system flags", async () => {
+    const dialog = await openPlan();
+
+    expect(dialog.getByText(/cycles.*views/)).toBeTruthy();
+    expect(dialog.queryByRole("switch", { name: "cycles" })).toBeNull();
+    expect(dialog.queryByText(/home_tabs/)).toBeNull();
   });
 
   it("forgets changes that were not saved", async () => {

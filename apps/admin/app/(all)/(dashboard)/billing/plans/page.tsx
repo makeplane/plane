@@ -42,6 +42,7 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Input } from "@makeplane/propel/components/input";
+import { InputField } from "@makeplane/propel/components/input-field";
 import { Switch } from "@makeplane/propel/components/switch";
 import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area";
 import { AddOutline } from "@makeplane/propel/icons";
@@ -54,6 +55,7 @@ import { TermDiscounts } from "../components/term-discounts";
 import { SMS_EVENT_LABEL_KEYS } from "../constants";
 import { useBillingFormat } from "../use-billing-format";
 import { isOnByDefault, planFlagState } from "@/lib/feature-flags";
+import { groupFlags } from "@/lib/feature-packages";
 import { getErrorMessage, toSafeNumber } from "../utils";
 
 type TPlanForm = {
@@ -327,103 +329,141 @@ function FeatureFlagsSection({
   onUpdateGrant: (flag: TFeatureFlag, grant: Partial<TFeatureFlagGrant>) => void;
   isPending: boolean;
 }) {
-  const { t } = useBillingFormat();
-  // Group by category preserving backend order
-  const categories = useMemo(() => {
-    const map = new Map<string, TFeatureFlag[]>();
-    for (const flag of flags) {
-      if (!map.has(flag.category)) {
-        map.set(flag.category, []);
-      }
-      map.get(flag.category)!.push(flag);
-    }
-    return map;
-  }, [flags]);
-
+  const { t, formatNumber } = useBillingFormat();
+  const { sections, others } = useMemo(() => groupFlags(flags), [flags]);
   const grantMap = useMemo(() => new Map(grants.map((g) => [g.feature_flag_code, g])), [grants]);
+
+  const renderFlag = (flag: TFeatureFlag) => {
+    const grant = grantMap.get(flag.code);
+    const { enabled, fromDefault } = planFlagState(flag, grant);
+
+    return (
+      <div key={flag.id} className="rounded-custom flex flex-col gap-1.5 border border-subtle p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate text-13 text-primary">{flag.name}</span>
+            <span className="font-mono text-11 text-tertiary">{flag.code}</span>
+          </div>
+          <Badge
+            size="xs"
+            variant="info"
+            label={
+              flag.limit_type === "boolean"
+                ? t("plans.flags.type.boolean")
+                : flag.limit_type === "number"
+                  ? t("plans.flags.type.number")
+                  : t("plans.flags.type.unlimited")
+            }
+          />
+        </div>
+
+        {fromDefault && <span className="text-11 text-tertiary">{t("plans.flags.from_default")}</span>}
+
+        <div className="flex items-center gap-2">
+          <Switch
+            size="sm"
+            checked={enabled}
+            onCheckedChange={(checked) => onUpdateGrant(flag, { is_enabled: checked })}
+            disabled={isPending}
+            aria-label={flag.name}
+          />
+          {flag.limit_type === "number" && (
+            <>
+              <InputField
+                type="number"
+                min={0}
+                size="lg"
+                orientation="vertical"
+                value={
+                  grant?.limit_value !== null && grant?.limit_value !== undefined ? grant.limit_value.toString() : ""
+                }
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value === "") {
+                    onUpdateGrant(flag, { limit_value: null });
+                  } else {
+                    const num = Number(value);
+                    if (!Number.isNaN(num)) {
+                      onUpdateGrant(flag, { limit_value: num });
+                    }
+                  }
+                }}
+                disabled={isPending}
+                placeholder={t("plans.flags.limit_placeholder")}
+                aria-label={t("plans.flags.limit_aria", { name: flag.name })}
+              />
+              {flag.unit_label && <span className="text-13 text-tertiary">{flag.unit_label}</span>}
+              {enabled && (grant?.limit_value ?? null) === null && !isOnByDefault(flag) && (
+                <span className="text-12 text-danger-primary">{t("plans.flags.limit_required")}</span>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderPackage = (key: string, label: string, members: TFeatureFlag[]) => {
+    const states = members.map((flag) => ({ flag, ...planFlagState(flag, grantMap.get(flag.code)) }));
+    const on = states.filter((state) => state.enabled).length;
+    const off = states.filter((state) => !state.enabled).map((state) => state.flag.name);
+
+    return (
+      <div key={key} className="rounded-custom flex flex-col gap-1.5 border border-subtle p-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-13 text-primary">{label}</span>
+          <Switch
+            size="sm"
+            checked={on === members.length}
+            onCheckedChange={(checked) => members.forEach((flag) => onUpdateGrant(flag, { is_enabled: checked }))}
+            disabled={isPending}
+            aria-label={label}
+          />
+        </div>
+        {/* the names are stored in one language, so the line takes its direction from them */}
+        <span dir="auto" className="text-11 text-tertiary">
+          {members.map((flag) => flag.name).join(" · ")}
+        </span>
+        {on > 0 && off.length > 0 && (
+          <span className="text-11 text-warning-primary">
+            {t("plans.packages.partly", {
+              on: formatNumber(on),
+              total: formatNumber(members.length),
+              off: off.join(" · "),
+            })}
+          </span>
+        )}
+        {states.every((state) => state.fromDefault) && (
+          <span className="text-11 text-tertiary">{t("plans.flags.from_default")}</span>
+        )}
+      </div>
+    );
+  };
 
   return (
     <BillingSection title={t("plans.flags.title")}>
       <div className="rounded-custom mb-4 border border-warning-subtle bg-warning-subtle px-4 py-3 text-13 text-warning-primary">
         {t("plans.flags.warning")}
       </div>
-      {Array.from(categories.entries()).map(([category, categoryFlags]) => (
-        <div key={category} className="mb-4">
-          <h3 className="mb-2 text-12 text-tertiary">{category}</h3>
+      {sections.map((section) => (
+        <div key={section.key} className="mb-4">
+          <h3 className="mb-2 text-12 text-tertiary">{t(section.labelKey)}</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {categoryFlags.map((flag) => {
-              const grant = grantMap.get(flag.code);
-              const { enabled, fromDefault } = planFlagState(flag, grant);
-
-              return (
-                <div key={flag.id} className="rounded-custom flex flex-col gap-1.5 border border-subtle p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-13 text-primary">{flag.name}</span>
-                      <span className="font-mono text-11 text-tertiary">{flag.code}</span>
-                    </div>
-                    <Badge
-                      size="xs"
-                      variant="info"
-                      label={
-                        flag.limit_type === "boolean"
-                          ? t("plans.flags.type.boolean")
-                          : flag.limit_type === "number"
-                            ? t("plans.flags.type.number")
-                            : t("plans.flags.type.unlimited")
-                      }
-                    />
-                  </div>
-
-                  {fromDefault && <span className="text-11 text-tertiary">{t("plans.flags.from_default")}</span>}
-
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      size="sm"
-                      checked={enabled}
-                      onCheckedChange={(checked) => onUpdateGrant(flag, { is_enabled: checked })}
-                      disabled={isPending}
-                      aria-label={flag.name}
-                    />
-                    {flag.limit_type === "number" && (
-                      <>
-                        <Input
-                          type="number"
-                          min={0}
-                          size="lg"
-                          value={
-                            grant?.limit_value !== null && grant?.limit_value !== undefined
-                              ? grant.limit_value.toString()
-                              : ""
-                          }
-                          onChange={(event) => {
-                            const value = event.target.value;
-                            if (value === "") {
-                              onUpdateGrant(flag, { limit_value: null });
-                            } else {
-                              const num = Number(value);
-                              if (!Number.isNaN(num)) {
-                                onUpdateGrant(flag, { limit_value: num });
-                              }
-                            }
-                          }}
-                          disabled={isPending}
-                          placeholder={t("plans.flags.limit_placeholder")}
-                          aria-label={t("plans.flags.limit_aria", { name: flag.name })}
-                        />
-                        {flag.unit_label && <span className="text-13 text-tertiary">{flag.unit_label}</span>}
-                        {enabled && (grant?.limit_value ?? null) === null && !isOnByDefault(flag) && (
-                          <span className="text-12 text-danger-primary">{t("plans.flags.limit_required")}</span>
-                        )}
-                      </>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+            {section.packages.map((item) =>
+              // a countable limit needs its own field, so such a flag keeps its own row
+              item.members.some((flag) => flag.limit_type === "number")
+                ? item.members.map(renderFlag)
+                : renderPackage(item.key, t(item.labelKey), item.members)
+            )}
           </div>
         </div>
       ))}
+      {others.length > 0 && (
+        <div className="mb-4">
+          <h3 className="mb-2 text-12 text-tertiary">{t("plans.packages.section.other")}</h3>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{others.map(renderFlag)}</div>
+        </div>
+      )}
     </BillingSection>
   );
 }
