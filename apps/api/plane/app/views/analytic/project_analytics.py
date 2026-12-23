@@ -197,7 +197,7 @@ class ProjectAdvanceAnalyticsChartEndpoint(ProjectAdvanceAnalyticsBaseView):
             cycle = Cycle.objects.filter(
                 id=cycle_id, project_id=project_id, workspace__slug=self._workspace_slug
             ).first()
-            if cycle and cycle.start_date:
+            if cycle and cycle.start_date and cycle.end_date:
                 start_date = cycle.start_date.date()
                 end_date = clamp_end(start_date, cycle.end_date)
             else:
@@ -211,7 +211,7 @@ class ProjectAdvanceAnalyticsChartEndpoint(ProjectAdvanceAnalyticsBaseView):
             module = Module.objects.filter(
                 id=module_id, project_id=project_id, workspace__slug=self._workspace_slug
             ).first()
-            if module and module.start_date:
+            if module and module.start_date and module.target_date:
                 start_date = module.start_date
                 end_date = clamp_end(start_date, module.target_date)
             else:
