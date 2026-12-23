@@ -178,7 +178,7 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
         ordering = ("-created_at",)
 
     def save(self, *args, **kwargs):
-        kwargs = self._ensure_default_state(kwargs)
+        self._ensure_default_state()
         kwargs = self._sync_completed_at(kwargs)
 
         if self._state.adding:
@@ -228,10 +228,10 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
         """Return name of the issue"""
         return f"{self.name} <{self.project.name}>"
 
-    def _ensure_default_state(self, kwargs):
-        """Assign a default state when none is set. Returns kwargs."""
+    def _ensure_default_state(self):
+        """Assign a default state when none is set."""
         if self.state is not None:
-            return kwargs
+            return
         try:
             from plane.db.models import State
 
@@ -240,24 +240,17 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
         except ImportError as e:
             log_exception(e)
 
-        update_fields = kwargs.get("update_fields")
-        if update_fields is not None:
-            kwargs["update_fields"] = {*update_fields, "state"}
-        return kwargs
-
     def _sync_completed_at(self, kwargs):
         """Update completed_at when state changes. Returns kwargs."""
         if not self.state:
             return kwargs
-        if not self._state.adding and not self.has_changed("state_id"):
+        update_fields = kwargs.get("update_fields")
+        if self._state.adding or self.has_changed("state_id"):
+            self.completed_at = timezone.now() if self.state.group == StateGroup.COMPLETED.value else None
+        elif not {"state", "state_id"} & set(update_fields or ()):
             return kwargs
 
-        if self.state.group == StateGroup.COMPLETED.value:
-            self.completed_at = timezone.now()
-        else:
-            self.completed_at = None
-
-        update_fields = kwargs.get("update_fields")
+        # An unchanged state that is written again keeps the completed_at it was read with
         if update_fields is not None:
             kwargs["update_fields"] = list(set(update_fields) | {"completed_at"})
         return kwargs

@@ -79,6 +79,19 @@ class TestIssueUpdateConcurrentChanges:
         reopened = update(serializer_class, completed, {state_field: str(todo.id)})
         assert reopened.completed_at is None
 
+    def test_resending_the_same_state_keeps_completed_at_in_step(self, serializer_class, issue, todo, done):
+        state_field = "state_id" if serializer_class is IssueCreateSerializer else "state"
+
+        stale = Issue.objects.get(pk=issue.pk)
+        completed = update(serializer_class, Issue.objects.get(pk=issue.pk), {state_field: str(done.id)})
+        reopened = update(serializer_class, stale, {state_field: str(todo.id)})
+        assert reopened.state_id == todo.id
+        assert reopened.completed_at is None
+
+        saved = update(serializer_class, completed, {state_field: str(done.id)})
+        assert saved.state_id == done.id
+        assert saved.completed_at == completed.completed_at
+
     def test_update_records_when_it_happened(self, serializer_class, issue):
         before = issue.updated_at
 
@@ -88,3 +101,15 @@ class TestIssueUpdateConcurrentChanges:
         Issue.objects.filter(pk=issue.pk).update(state=None)
 
         assert update(serializer_class, Issue.objects.get(pk=issue.pk), {"name": "New name"}).state_id == todo.id
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+def test_timestamp_only_save_keeps_a_state_assigned_meanwhile(issue, done):
+    Issue.objects.filter(pk=issue.pk).update(state=None)
+    stale = Issue.objects.get(pk=issue.pk)
+    Issue.objects.filter(pk=issue.pk).update(state=done)
+
+    stale.save(update_fields=["updated_at"])
+
+    assert Issue.objects.get(pk=issue.pk).state_id == done.id

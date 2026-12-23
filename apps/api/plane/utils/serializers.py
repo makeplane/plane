@@ -20,5 +20,9 @@ def save_validated_fields(instance, validated_data):
     """
     for field, value in validated_data.items():
         setattr(instance, field, value)
-    instance.save(update_fields=[*validated_data, "updated_at", "updated_by"])
+    update_fields = {*validated_data, "updated_at", "updated_by"}
+    if instance.state_id is None:
+        # Issue.save assigns the default state
+        update_fields.add("state")
+    instance.save(update_fields=update_fields)
     return instance
