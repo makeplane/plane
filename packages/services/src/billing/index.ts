@@ -69,12 +69,12 @@ export const BILLING_QUEUED_TRANSACTIONS = (params: Record<string, string | numb
 export const BILLING_PUBLIC_PLANS = "billing-public-plans";
 
 /**
- * A quote is priced per plan, seat count and cycle, so the cache key carries all three. The
+ * A quote is priced per plan, seat count, cycle and workspace, so the cache key carries all four. The
  * backend rejects an out of range seat count with a 400, so seats is part of the key rather than
  * being folded into the fetch body.
  */
-export const BILLING_PLAN_QUOTE = (planCode: string, seats: number, cycle: string) =>
-  buildBillingListKey("billing-plan-quote", { cycle, planCode, seats });
+export const BILLING_PLAN_QUOTE = (planCode: string, seats: number, cycle: string, workspaceSlug?: string) =>
+  buildBillingListKey("billing-plan-quote", { cycle, planCode, seats, workspaceSlug });
 
 /** One cache key per order, used by the result screen while it polls the verification state. */
 export const BILLING_ORDER_STATUS = (transactionId: string) => `billing-order-status-${transactionId}`;

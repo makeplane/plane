@@ -80,6 +80,7 @@ def make_workspace(slug, owner=None, seats=5):
         user=owner,
         plan=Plan.objects.get(code=f"{slug}-plan"),
         workspace=workspace,
+        seats=seats,
         status=SubscriptionStatus.ACTIVE,
         starts_at=timezone.now(),
     )

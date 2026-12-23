@@ -7,6 +7,7 @@ import uuid
 
 # Django imports
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 # Module imports
@@ -100,6 +101,9 @@ PRORATION_MODE_CHOICES = (
     (PRORATION_CREDIT_REMAINING, "اعتبار باقیمانده"),
     (PRORATION_NO_EXTENSION, "بدون تمدید دوره"),
 )
+
+# A year of one extra seat is twelve monthly seats less this much.
+YEARLY_SEAT_DISCOUNT_PERCENT = 20
 
 # A flag is either a switch, a number with a unit, or explicitly unlimited.
 LIMIT_TYPE_BOOLEAN = "boolean"
@@ -214,7 +218,8 @@ class Plan(BaseModel):
     monthly_price_toman = models.BigIntegerField(default=0, verbose_name="Monthly Price Toman")
     yearly_price_toman = models.BigIntegerField(default=0, verbose_name="Yearly Price Toman")
     per_seat_price_toman = models.BigIntegerField(default=0, verbose_name="Per Seat Price Toman")
-    included_seats = models.PositiveIntegerField(default=1, verbose_name="Included Seats")
+    # Seats the base price covers. Zero means every seat is charged; an admin may give some away.
+    included_seats = models.PositiveIntegerField(default=0, verbose_name="Included Seats")
     min_seats = models.PositiveIntegerField(default=1, verbose_name="Minimum Seats")
     max_seats = models.PositiveIntegerField(default=100, verbose_name="Maximum Seats")
     features = models.JSONField(default=list, blank=True, verbose_name="Features")
@@ -257,12 +262,25 @@ class Plan(BaseModel):
     def price_for(self, cycle: str) -> int:
         return self.yearly_price_toman if cycle == BillingCycle.YEARLY else self.monthly_price_toman
 
+    def offers_cycle(self, cycle: str) -> bool:
+        """Yearly is sold only when it has a price: zero means not offered, not free."""
+        return cycle != BillingCycle.YEARLY or self.yearly_price_toman > 0
+
+    def seat_price(self, cycle: str) -> int:
+        """One extra seat for one ``cycle``, derived from the monthly seat price."""
+        monthly = int(self.per_seat_price_toman)
+        if cycle != BillingCycle.YEARLY:
+            return monthly
+        return monthly * 12 * (100 - YEARLY_SEAT_DISCOUNT_PERCENT) // 100
+
+    def extra_seats_cost(self, seats: int, cycle: str) -> int:
+        """What the seats beyond the included ones cost for one ``cycle``."""
+        seats = max(self.min_seats, min(int(seats or 0), self.max_seats))
+        return self.seat_price(cycle) * max(0, seats - self.included_seats)
+
     def calculate_subtotal(self, seats: int, cycle: str) -> int:
         """Return the subtotal in toman. Discounts and taxes are zero for now."""
-        seats = max(self.min_seats, min(int(seats or 0), self.max_seats))
-        base = self.price_for(cycle)
-        extra_seats = max(0, seats - self.included_seats)
-        return int(base) + (int(self.per_seat_price_toman) * extra_seats)
+        return int(self.price_for(cycle)) + self.extra_seats_cost(seats, cycle)
 
 
 class Invoice(BaseModel):
@@ -380,6 +398,17 @@ class PaymentTransaction(BaseModel):
         self.failure_reason = (reason or "")[:2000]
         if status in (TransactionStatus.PAID, TransactionStatus.PROCESSING, TransactionStatus.FAILED):
             self.verified_at = self.verified_at or timezone.now()
+
+
+def started_q(now=None) -> Q:
+    """Subscriptions whose period has begun. A queued plan change starts later."""
+    return Q(starts_at__isnull=True) | Q(starts_at__lte=now or timezone.now())
+
+
+def live_q(now=None) -> Q:
+    """Subscriptions whose period is running: begun and not over."""
+    now = now or timezone.now()
+    return started_q(now) & (Q(ends_at__isnull=True) | Q(ends_at__gt=now))
 
 
 class Subscription(BaseModel):

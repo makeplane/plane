@@ -15,6 +15,7 @@ from drf_spectacular.utils import (
 
 # Module imports
 from plane.api.views.base import BaseViewSet
+from plane.billing.services.entitlements import seat_limit_rejection
 from plane.db.models import WorkspaceMemberInvite, Workspace
 from plane.api.serializers import WorkspaceInviteSerializer
 from plane.utils.permissions import WorkspaceOwnerPermission
@@ -90,6 +91,9 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         workspace = Workspace.objects.get(slug=slug)
         serializer = WorkspaceInviteSerializer(data=request.data, context={"slug": slug})
         serializer.is_valid(raise_exception=True)
+        rejection = seat_limit_rejection(workspace)
+        if rejection is not None:
+            return Response(rejection, status=status.HTTP_403_FORBIDDEN)
         serializer.save(workspace=workspace, created_by=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 

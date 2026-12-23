@@ -59,9 +59,11 @@ class PlanQuoteEndpoint(BaseAPIView):
         cycle = request.query_params.get("cycle", "monthly")
         if cycle not in (BillingCycle.MONTHLY, BillingCycle.YEARLY):
             return Response({"error": "Invalid billing cycle."}, status=status.HTTP_400_BAD_REQUEST)
+        if not plan.offers_cycle(cycle):
+            return Response({"error": "This plan is not sold on a yearly basis."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            seats = int(request.query_params.get("seats", plan.included_seats))
+            seats = int(request.query_params.get("seats", max(plan.min_seats, plan.included_seats)))
         except (TypeError, ValueError):
             return Response({"error": "Invalid seat count."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -101,7 +103,6 @@ class PlanQuoteEndpoint(BaseAPIView):
 
         base = plan.price_for(cycle)
         extra_seats = max(0, seats - plan.included_seats)
-        subtotal = plan.calculate_subtotal(seats, cycle)
         return Response(
             {
                 "plan_code": plan.code,
@@ -113,12 +114,19 @@ class PlanQuoteEndpoint(BaseAPIView):
                 "min_seats": plan.min_seats,
                 "max_seats": plan.max_seats,
                 "base_price_toman": int(base),
-                "per_seat_price_toman": int(plan.per_seat_price_toman),
-                "extra_seats_total_toman": int(plan.per_seat_price_toman) * extra_seats,
-                "subtotal_toman": int(subtotal),
+                "per_seat_price_toman": plan.seat_price(cycle),
+                "extra_seats_total_toman": plan.seat_price(cycle) * extra_seats,
+                # what is being bought: a period, or only seats for the time left
+                "purchase_kind": quote.kind,
+                "added_seats": quote.added_seats,
+                "seat_topup_toman": quote.seat_topup_toman,
+                "subtotal_toman": quote.full_price_toman,
                 "total_toman": quote.payable_toman,
                 "credit_applied_toman": quote.credit_applied_toman,
                 "new_ends_at": quote.new_ends_at.isoformat() if quote.new_ends_at else None,
+                # set when the purchase waits for the paid period to end
+                "starts_at": quote.starts_at.isoformat() if quote.starts_at else None,
+                "keeps_end_date": quote.keeps_end_date,
                 "currency": plan.currency,
             },
             status=status.HTTP_200_OK,

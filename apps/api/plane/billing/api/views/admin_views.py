@@ -8,7 +8,7 @@
 
 # Third party imports
 from django.db import transaction
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from rest_framework import status
@@ -43,6 +43,8 @@ from plane.billing.models import (
     Subscription,
     SubscriptionStatus,
     TransactionStatus,
+    live_q,
+    started_q,
 )
 from plane.billing.services import hold as hold_service
 from plane.billing.services import ledger as ledger_service
@@ -606,9 +608,12 @@ class AdminWorkspaceListEndpoint(BillingAdminAPIView):
 
             plan_by_workspace = {
                 row["workspace_id"]: row
-                for row in Subscription.objects.filter(workspace_id__in=ids, status=SubscriptionStatus.ACTIVE).values(
-                    "workspace_id", "plan__code", "seats"
+                # the latest begun period wins the row
+                for row in Subscription.objects.filter(
+                    started_q(), workspace_id__in=ids, status=SubscriptionStatus.ACTIVE
                 )
+                .order_by(F("ends_at").asc(nulls_last=True))
+                .values("workspace_id", "plan__code", "seats")
             }
             # Read-only by construction: ``wallet_balances`` never creates the
             # ledger account, so paging this list leaves no rows behind it.
@@ -657,8 +662,9 @@ class AdminWorkspaceBillingEndpoint(WorkspaceContextMixin, BillingAdminAPIView):
         ledger_service.record_admin_read(workspace=workspace, view=BillingAccessLog.VIEW_WALLET, request=request)
 
         subscription = (
-            Subscription.objects.filter(workspace=workspace, status=SubscriptionStatus.ACTIVE)
+            Subscription.objects.filter(started_q(), workspace=workspace, status=SubscriptionStatus.ACTIVE)
             .select_related("plan")
+            .order_by(F("ends_at").desc(nulls_first=True))
             .first()
         )
         plan = subscription.plan if subscription else None
@@ -782,7 +788,10 @@ class AdminBillingAnalyticsEndpoint(BillingAdminAPIView):
         )
 
         # MRR from active subscriptions
-        active_subscriptions = Subscription.objects.filter(status=SubscriptionStatus.ACTIVE).select_related("plan")
+        # a queued period earns nothing yet, and the one it replaces earns nothing any more
+        active_subscriptions = Subscription.objects.filter(live_q(), status=SubscriptionStatus.ACTIVE).select_related(
+            "plan"
+        )
         active_subscriptions_count = active_subscriptions.count()
         mrr_toman = 0
         for sub in active_subscriptions:
@@ -791,7 +800,7 @@ class AdminBillingAnalyticsEndpoint(BillingAdminAPIView):
                 continue
             extra_seats = max(0, (sub.seats or 1) - plan.included_seats)
             if sub.cycle == "yearly":
-                yearly_amount = plan.yearly_price_toman + (extra_seats * plan.per_seat_price_toman * 12)
+                yearly_amount = plan.yearly_price_toman + (extra_seats * plan.seat_price(sub.cycle))
                 mrr_toman += yearly_amount // 12
             else:
                 monthly_amount = plan.monthly_price_toman + (extra_seats * plan.per_seat_price_toman)

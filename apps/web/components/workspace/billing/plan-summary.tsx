@@ -44,6 +44,7 @@ function PlanSummaryContent({
 }) {
   const { plan, seat_limit: seatLimit, seats_used: seatsUsed, seats_remaining: seatsRemaining } = entitlement;
   const isUnlimited = seatLimit === null;
+  const scheduledPlan = entitlement.scheduled_plan;
   // The seat label reads differently when there is no ceiling, because "0 of unlimited" is a lie.
   const seatsUsedLabel = isUnlimited
     ? `${formatPersianNumber(seatsUsed)} از ${UNLIMITED_SEATS_LABEL}`
@@ -70,6 +71,17 @@ function PlanSummaryContent({
           <p className="text-body-xs-regular text-tertiary">
             {plan?.description ?? "برای این ورک‌اسپیس پلنی ثبت نشده است؛ سقف صندلی اعمال نمی‌شود."}
           </p>
+          {scheduledPlan && (
+            <p className="text-body-xs-regular text-secondary">
+              پلن {scheduledPlan.name} با {formatPersianNumber(scheduledPlan.seats)} صندلی از{" "}
+              {new Date(scheduledPlan.starts_at).toLocaleDateString("fa-IR", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}{" "}
+              فعال می‌شود.
+            </p>
+          )}
         </div>
 
         <Link to={`/billing?workspace=${encodeURIComponent(workspaceSlug)}`}>
@@ -98,7 +110,7 @@ function PlanSummaryContent({
           <span className="text-body-sm-medium text-primary">{seatsUsedLabel}</span>
         </div>
         <div className="flex flex-col gap-1 rounded-md border border-subtle bg-layer-1 p-3.5">
-          <span className="text-caption-md-regular text-tertiary">سقف صندلی پلن</span>
+          <span className="text-caption-md-regular text-tertiary">سقف صندلی</span>
           <span className="text-body-sm-medium text-primary">
             {isUnlimited ? UNLIMITED_SEATS_LABEL : formatPersianNumber(seatLimit)}
           </span>
