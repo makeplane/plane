@@ -118,7 +118,7 @@
   "project_identifier_already_taken": "Der Projekt-Identifier ist bereits vergeben.",
   "project_cover_image_alt": "Titelbild des Projekts",
   "name_is_required": "Name ist erforderlich",
-  "title_should_be_less_than_255_characters": "Der Titel sollte weniger als 255 Zeichen enthalten",
+  "title_should_be_less_than_255_characters": "Der Titel darf höchstens 255 Zeichen lang sein",
   "project_name": "Projektname",
   "project_id": "Projekt-ID",
   "project_id_tooltip_content": "Hilft, Arbeitselemente im Projekt eindeutig zu identifizieren. Max. 50 Zeichen.",

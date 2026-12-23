@@ -118,7 +118,7 @@
   "project_identifier_already_taken": "The project identifier is already taken.",
   "project_cover_image_alt": "Project cover image",
   "name_is_required": "Name is required",
-  "title_should_be_less_than_255_characters": "Title should be less than 255 characters",
+  "title_should_be_less_than_255_characters": "Title can be at most 255 characters",
   "project_name": "Project name",
   "project_id": "Project ID",
   "project_id_tooltip_content": "Helps you identify work items in the project uniquely. Max 50 characters.",

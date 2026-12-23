@@ -118,7 +118,7 @@
   "project_identifier_already_taken": "De projectidentificatie is al in gebruik.",
   "project_cover_image_alt": "Omslagafbeelding project",
   "name_is_required": "Naam is verplicht",
-  "title_should_be_less_than_255_characters": "Titel moet minder dan 255 tekens bevatten",
+  "title_should_be_less_than_255_characters": "Titel mag maximaal 255 tekens bevatten",
   "project_name": "Projectnaam",
   "project_id": "Project-ID",
   "project_id_tooltip_content": "Helpt je werkitems in het project uniek te identificeren. Max 10 tekens.",

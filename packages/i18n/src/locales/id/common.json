@@ -118,7 +118,7 @@
   "project_identifier_already_taken": "ID proyek sudah digunakan",
   "project_cover_image_alt": "Gambar sampul proyek",
   "name_is_required": "Nama diperlukan",
-  "title_should_be_less_than_255_characters": "Judul harus kurang dari 255 karakter",
+  "title_should_be_less_than_255_characters": "Judul maksimal 255 karakter",
   "project_name": "Nama proyek",
   "project_id": "ID proyek",
   "project_id_tooltip_content": "Membantu Anda mengidentifikasi item kerja dalam proyek secara unik. Maksimal 50 karakter.",

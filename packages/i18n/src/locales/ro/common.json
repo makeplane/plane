@@ -118,7 +118,7 @@
   "project_identifier_already_taken": "Identificatorul proiectului este deja folosit.",
   "project_cover_image_alt": "Coperta proiectului",
   "name_is_required": "Numele este obligatoriu",
-  "title_should_be_less_than_255_characters": "Titlul trebuie să conțină mai puțin de 255 de caractere",
+  "title_should_be_less_than_255_characters": "Titlul poate conține cel mult 255 de caractere",
   "project_name": "Numele proiectului",
   "project_id": "ID-ul Proiectului",
   "project_id_tooltip_content": "Te ajută să identifici unic activitățile din proiect. Maxim 50 caractere.",
