@@ -8,7 +8,7 @@
 import { MAX_FILE_SIZE } from "@plane/constants";
 import type { TFileHandler } from "@plane/editor";
 import { SitesFileService } from "@plane/services";
-import { getFileURL, isValidAssetId } from "@plane/utils";
+import { getFileURL, getAssetIdFromEditorV2AssetUrl, isValidAssetId } from "@plane/utils";
 // services
 const sitesFileService = new SitesFileService();
 
@@ -60,7 +60,10 @@ export const getEditorFileHandlers = (args: TArgs): TFileHandler => {
     },
     cancel: sitesFileService.cancelUpload,
     restore: async (src: string) => {
-      if (src?.startsWith("http")) {
+      const v2AssetId = getAssetIdFromEditorV2AssetUrl(src);
+      if (v2AssetId) {
+        await sitesFileService.restoreNewAsset(anchor, v2AssetId);
+      } else if (src?.startsWith("http")) {
         await sitesFileService.restoreOldEditorAsset(workspaceId, src);
       } else if (isValidAssetId(src)) {
         await sitesFileService.restoreNewAsset(anchor, src);
