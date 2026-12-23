@@ -19,7 +19,6 @@ from plane.app.permissions import allow_permission, ProjectBasePermission, Proje
 from plane.db.models import Project, Label
 from plane.utils.cache import invalidate_cache
 from plane.utils.access_policy import Capability
-from rest_framework.permissions import SAFE_METHODS
 
 
 class LabelViewSet(BaseViewSet):
@@ -28,10 +27,11 @@ class LabelViewSet(BaseViewSet):
     permission_classes = [ProjectBasePermission]
 
     def get_permissions(self):
-        # who may write is the label.manage capability on each method; here only membership is asked
-        if self.request.method in SAFE_METHODS:
-            return super().get_permissions()
-        return [ProjectLitePermission()]
+        # These ask for label.manage themselves, so only membership is asked here. Every other
+        # action, PUT among them, is served by the DRF mixin and keeps the class above.
+        if getattr(self, "action", None) in ("create", "partial_update", "destroy"):
+            return [ProjectLitePermission()]
+        return super().get_permissions()
 
     def get_queryset(self):
         return self.filter_queryset(

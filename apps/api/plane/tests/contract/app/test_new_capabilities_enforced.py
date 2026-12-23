@@ -203,7 +203,8 @@ def export_items(client, project, name):
 
 
 def export_analytics(client, project, name):
-    return client.post(f"{_ws(project)}/export-analytics/", {"x_axis": "priority", "y_axis": "issue_count"}, format="json")
+    body = {"x_axis": "priority", "y_axis": "issue_count"}
+    return client.post(f"{_ws(project)}/export-analytics/", body, format="json")
 
 
 def export_activity(client, project, name):
@@ -296,7 +297,9 @@ def test_duplicating_a_page_needs_page_create(acting, project, people, workspace
 
 def _add(client, project, user, role):
     return client.post(
-        f"{_base(project)}/members/", {"members": [{"member_id": str(user.id), "role": role, "rate_exempt": True}]}, format="json"
+        f"{_base(project)}/members/",
+        {"members": [{"member_id": str(user.id), "role": role, "rate_exempt": True}]},
+        format="json",
     )
 
 
@@ -419,3 +422,15 @@ def test_external_cycle_delete_follows_the_matrix(external, project, matrix_on):
     response = external("member").delete(f"{_v1(project)}/cycles/{cycle.id}/")
 
     assert response.status_code == status.HTTP_204_NO_CONTENT, (response.status_code, response.data)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("name", ["member", "guest"])
+def test_replacing_a_label_stays_with_admins(acting, project, people, matrix_off, name):
+    """PUT is served by the DRF mixin with no check of its own, so the permission class must hold it."""
+    label = Label.objects.create(name=_tag(), project=project, workspace=project.workspace)
+
+    response = acting(name).put(f"{_base(project)}/issue-labels/{label.id}/", {"name": "taken"}, format="json")
+
+    assert _refused(response), (response.status_code, response.data)
+    assert Label.objects.get(pk=label.pk).name == label.name
