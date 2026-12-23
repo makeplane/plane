@@ -257,6 +257,10 @@ class Plan(BaseModel):
     def price_for(self, cycle: str) -> int:
         return self.yearly_price_toman if cycle == BillingCycle.YEARLY else self.monthly_price_toman
 
+    def offers_cycle(self, cycle: str) -> bool:
+        """Yearly is sold only when it has a price: zero means not offered, not free."""
+        return cycle != BillingCycle.YEARLY or self.yearly_price_toman > 0
+
     def calculate_subtotal(self, seats: int, cycle: str) -> int:
         """Return the subtotal in toman. Discounts and taxes are zero for now."""
         seats = max(self.min_seats, min(int(seats or 0), self.max_seats))

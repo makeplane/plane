@@ -59,6 +59,8 @@ class PlanQuoteEndpoint(BaseAPIView):
         cycle = request.query_params.get("cycle", "monthly")
         if cycle not in (BillingCycle.MONTHLY, BillingCycle.YEARLY):
             return Response({"error": "Invalid billing cycle."}, status=status.HTTP_400_BAD_REQUEST)
+        if not plan.offers_cycle(cycle):
+            return Response({"error": "This plan is not sold on a yearly basis."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             seats = int(request.query_params.get("seats", plan.included_seats))

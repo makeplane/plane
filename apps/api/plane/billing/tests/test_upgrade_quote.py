@@ -144,3 +144,23 @@ def test_the_lock_does_not_apply_to_a_different_plan():
     result = quote(period(days_left=2, plan_code="pro"), target_plan_code="team", target_renew_lock_days=7)
 
     assert result.payable_toman > 0
+
+
+@pytest.mark.unit
+def test_renewing_the_same_plan_adds_the_new_period_to_the_current_end():
+    result = quote(period(days_left=20, plan_code="pro"), target_plan_code="pro", target_tier_rank=1)
+
+    assert result.payable_toman == 2_000_000
+    assert result.new_ends_at == NOW + timedelta(days=20) + MONTH
+
+
+@pytest.mark.unit
+def test_renewal_extends_even_when_the_plan_does_not_prorate_upgrades():
+    result = quote(
+        period(days_left=20, plan_code="pro"),
+        target_plan_code="pro",
+        target_tier_rank=1,
+        proration_mode=PRORATION_NO_EXTENSION,
+    )
+
+    assert result.new_ends_at == NOW + timedelta(days=20) + MONTH

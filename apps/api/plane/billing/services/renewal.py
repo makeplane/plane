@@ -124,6 +124,9 @@ def get_or_create_renewal_invoice(subscription: Subscription) -> Optional[Invoic
     workspace = subscription.workspace
     if not workspace:
         return None
+    # The yearly price may have been withdrawn since the period was bought.
+    if not subscription.plan.offers_cycle(subscription.cycle):
+        return None
 
     period_str = subscription.ends_at.isoformat()
     existing = (

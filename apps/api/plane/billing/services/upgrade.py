@@ -60,6 +60,14 @@ def _round_to_step(value: Decimal) -> int:
     return int((value / step).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * step)
 
 
+def unused_value(now: datetime, current: CurrentPeriod) -> Decimal:
+    """What is left of the money paid for the running period."""
+    remaining_seconds = max(0.0, (current.ends_at - now).total_seconds())
+    cycle_seconds = Decimal(str(current.cycle_length.total_seconds()))
+    ratio = min(Decimal("1"), Decimal(str(remaining_seconds)) / cycle_seconds)
+    return Decimal(int(current.charge_toman)) * ratio
+
+
 def quote_upgrade(
     *,
     now: datetime,
@@ -86,9 +94,17 @@ def quote_upgrade(
             new_ends_at=now + target_cycle_length,
         )
 
-    days_left = (current.ends_at - now).days
-    if target_plan_code == current.plan_code and days_left <= target_renew_lock_days:
-        raise RenewalLockedError(target_renew_lock_days, days_left)
+    if target_plan_code == current.plan_code:
+        days_left = (current.ends_at - now).days
+        if days_left <= target_renew_lock_days:
+            raise RenewalLockedError(target_renew_lock_days, days_left)
+        # A renewal buys one more period after the paid one, whatever the proration mode.
+        return UpgradeQuote(
+            full_price_toman=full,
+            credit_applied_toman=0,
+            payable_toman=full,
+            new_ends_at=current.ends_at + target_cycle_length,
+        )
 
     # Only a real upgrade is credited, and only when the plan allows proration.
     # A downgrade or sideways move pays full price and keeps the existing end date.
@@ -101,11 +117,7 @@ def quote_upgrade(
             new_ends_at=None,
         )
 
-    remaining_seconds = max(0.0, (current.ends_at - now).total_seconds())
-    cycle_seconds = Decimal(str(current.cycle_length.total_seconds()))
-    ratio = min(Decimal("1"), Decimal(str(remaining_seconds)) / cycle_seconds)
-    credit_exact = Decimal(int(current.charge_toman)) * ratio
-    payable = max(0, _round_to_step(Decimal(full) - credit_exact))
+    payable = max(0, _round_to_step(Decimal(full) - unused_value(now, current)))
     return UpgradeQuote(
         full_price_toman=full,
         credit_applied_toman=full - payable,
@@ -128,15 +140,34 @@ def current_period(workspace, now: datetime) -> Optional[tuple]:
     )
     if subscription is None:
         return None
+    return period_of(subscription), subscription.plan.proration_mode
+
+
+def period_of(subscription: Subscription) -> CurrentPeriod:
+    """The running period of a subscription and what was paid for it.
+
+    A renewal stretches the period over the time that was still unused, so the
+    transaction records that time and its value (see ``carry_over``).
+    """
     transaction = subscription.source_transaction
-    period = CurrentPeriod(
+    meta = (transaction.meta or {}) if transaction is not None else {}
+    charge = int(transaction.amount_toman) if transaction is not None else 0
+    return CurrentPeriod(
         ends_at=subscription.ends_at,
-        cycle_length=cycle_length(subscription.cycle),
-        charge_toman=int(transaction.amount_toman) if transaction is not None else 0,
+        cycle_length=cycle_length(subscription.cycle) + timedelta(seconds=int(meta.get("carried_seconds", 0))),
+        charge_toman=charge + int(meta.get("carried_value_toman", 0)),
         plan_code=subscription.plan.code,
         tier_rank=subscription.plan.tier_rank,
     )
-    return period, subscription.plan.proration_mode
+
+
+def carry_over(now: datetime, subscription: Subscription) -> dict:
+    """The unused part of a running subscription, to be stored on the renewing transaction."""
+    current = period_of(subscription)
+    return {
+        "carried_seconds": int((current.ends_at - now).total_seconds()),
+        "carried_value_toman": int(unused_value(now, current).to_integral_value(rounding=ROUND_HALF_UP)),
+    }
 
 
 def quote_for_workspace(*, workspace, plan, seats: int, cycle: str, now: Optional[datetime] = None) -> UpgradeQuote:

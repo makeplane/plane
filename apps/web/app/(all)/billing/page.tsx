@@ -30,6 +30,8 @@ import {
 import type { TBillingCycle, TBillingFreePlanResult, TPublicPlan } from "@plane/types";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
+// helpers
+import { anyPlanOffersYearly, effectiveCycle } from "@/helpers/billing-pricing";
 // local imports
 import { formatNumber, formatToman, getErrorMessage } from "./constants";
 
@@ -89,6 +91,9 @@ export default function BillingPage() {
     }
   };
 
+  // A plan without a yearly price stays monthly whatever the switch says.
+  const checkoutCycle = effectiveCycle(selectedPlan, cycle);
+
   const minSeats = selectedPlan?.min_seats ?? 1;
   const maxSeats = selectedPlan?.max_seats ?? 9999;
   const isSeatsValid = seatsCount >= minSeats && seatsCount <= maxSeats;
@@ -111,7 +116,7 @@ export default function BillingPage() {
     setSubmitError(null);
     try {
       const order = await BillingService.createPaymentOrder({
-        cycle,
+        cycle: checkoutCycle,
         plan_code: selectedPlan.code,
         seats: seatsCount,
         workspace_slug: workspaceSlug,
@@ -126,7 +131,7 @@ export default function BillingPage() {
 
   // A plan with no price for the chosen cycle is free: nothing to pay, only a change to record.
   const selectedPrice = selectedPlan
-    ? cycle === "yearly"
+    ? checkoutCycle === "yearly"
       ? selectedPlan.yearly_price_toman
       : selectedPlan.monthly_price_toman
     : null;
@@ -216,29 +221,31 @@ export default function BillingPage() {
         </p>
 
         {/* Billing cycle switcher */}
-        <div className="mt-8 inline-flex items-center gap-1 rounded-full border border-subtle bg-layer-2 p-1">
-          <button
-            type="button"
-            onClick={() => setCycle("monthly")}
-            className={`rounded-full px-5 py-1.5 text-body-xs-medium transition-colors ${
-              cycle === "monthly" ? "bg-layer-1 text-primary shadow-raised-100" : "text-tertiary hover:text-secondary"
-            }`}
-          >
-            پرداخت ماهانه
-          </button>
-          <button
-            type="button"
-            onClick={() => setCycle("yearly")}
-            className={`flex items-center gap-1.5 rounded-full px-5 py-1.5 text-body-xs-medium transition-colors ${
-              cycle === "yearly" ? "bg-layer-1 text-primary shadow-raised-100" : "text-tertiary hover:text-secondary"
-            }`}
-          >
-            <span>پرداخت سالانه</span>
-            <span className="rounded-full bg-success-subtle px-2 py-0.5 text-caption-sm-medium text-success-primary">
-              ۲۰٪ تخفیف
-            </span>
-          </button>
-        </div>
+        {anyPlanOffersYearly(plans) && (
+          <div className="mt-8 inline-flex items-center gap-1 rounded-full border border-subtle bg-layer-2 p-1">
+            <button
+              type="button"
+              onClick={() => setCycle("monthly")}
+              className={`rounded-full px-5 py-1.5 text-body-xs-medium transition-colors ${
+                cycle === "monthly" ? "bg-layer-1 text-primary shadow-raised-100" : "text-tertiary hover:text-secondary"
+              }`}
+            >
+              پرداخت ماهانه
+            </button>
+            <button
+              type="button"
+              onClick={() => setCycle("yearly")}
+              className={`flex items-center gap-1.5 rounded-full px-5 py-1.5 text-body-xs-medium transition-colors ${
+                cycle === "yearly" ? "bg-layer-1 text-primary shadow-raised-100" : "text-tertiary hover:text-secondary"
+              }`}
+            >
+              <span>پرداخت سالانه</span>
+              <span className="rounded-full bg-success-subtle px-2 py-0.5 text-caption-sm-medium text-success-primary">
+                ۲۰٪ تخفیف
+              </span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Plans grid */}
@@ -248,7 +255,8 @@ export default function BillingPage() {
           const isCurrent = currentPlanCode === plan.code;
           const isPopular = plan.access_level === "pro" || plan.access_level === "business";
 
-          const price = cycle === "yearly" ? plan.yearly_price_toman : plan.monthly_price_toman;
+          const planCycle = effectiveCycle(plan, cycle);
+          const price = planCycle === "yearly" ? plan.yearly_price_toman : plan.monthly_price_toman;
 
           return (
             <div
@@ -284,10 +292,13 @@ export default function BillingPage() {
                     <span className="text-h3-medium text-primary">{price === 0 ? "رایگان" : formatNumber(price)}</span>
                     {price > 0 && (
                       <span className="text-caption-md-regular text-tertiary">
-                        تومان / {cycle === "yearly" ? "سالانه" : "ماهانه"}
+                        تومان / {planCycle === "yearly" ? "سالانه" : "ماهانه"}
                       </span>
                     )}
                   </div>
+                  {planCycle !== cycle && (
+                    <p className="mt-1 text-caption-md-regular text-tertiary">این پلن فقط ماهانه فروخته می‌شود.</p>
+                  )}
 
                   <div className="mt-2 text-caption-md-regular text-tertiary">
                     {plan.per_seat_price_toman > 0 ? (
@@ -353,7 +364,7 @@ export default function BillingPage() {
             <div className="flex items-center gap-2">
               <span className="text-caption-md-regular text-tertiary">دوره پرداخت:</span>
               <span className="rounded-full border border-subtle bg-layer-1 px-3 py-1 text-caption-md-medium text-secondary">
-                {cycle === "yearly" ? "سالانه (۲۰٪ تخفیف)" : "ماهانه"}
+                {checkoutCycle === "yearly" ? "سالانه (۲۰٪ تخفیف)" : "ماهانه"}
               </span>
             </div>
           </div>
@@ -425,7 +436,7 @@ export default function BillingPage() {
 
             {/* Quote & checkout */}
             <div className="flex flex-col justify-between gap-4 rounded-lg border border-subtle bg-layer-1 p-5 lg:col-span-6">
-              <OrderQuote plan={selectedPlan} seats={seatsCount} cycle={cycle} />
+              <OrderQuote plan={selectedPlan} seats={seatsCount} cycle={checkoutCycle} />
 
               {submitError && (
                 <div className="rounded-md bg-danger-subtle p-3 text-caption-md-medium text-danger-primary">

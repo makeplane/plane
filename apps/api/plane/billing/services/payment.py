@@ -33,7 +33,13 @@ from plane.billing.models import (
 from plane.billing.services import hold as hold_service
 from plane.billing.services.router import GatewayRouter
 from plane.billing.services.tasks import max_verify_attempts, schedule_verification_retry
-from plane.billing.services.upgrade import RenewalLockedError, UpgradeQuote, quote_for_workspace
+from plane.billing.services.upgrade import (
+    RenewalLockedError,
+    UpgradeQuote,
+    carry_over,
+    cycle_length,
+    quote_for_workspace,
+)
 from plane.db.models import Workspace
 
 logger = logging.getLogger("plane.billing")
@@ -158,6 +164,8 @@ def create_payment_order(
         raise BillingError("The requested plan is not available.")
     if cycle not in (BillingCycle.MONTHLY, BillingCycle.YEARLY):
         raise BillingError("Invalid billing cycle.")
+    if not plan.offers_cycle(cycle):
+        raise BillingError("This plan is not sold on a yearly basis.")
     try:
         seats = int(seats)
     except (TypeError, ValueError) as exc:
@@ -309,7 +317,7 @@ def _renewal_now_locked(invoice: Invoice) -> bool:
 
 def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) -> None:
     now = timezone.now()
-    period = timezone.timedelta(days=365 if invoice.cycle == BillingCycle.YEARLY else 31)
+    period = cycle_length(invoice.cycle)
     ends_at = now + period
     # An order that kept the existing end date (a downgrade or sideways move) records
     # new_ends_at as None, and the subscription must not be extended by paying for it.
@@ -320,22 +328,30 @@ def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) ->
     # A plan is a workspace entitlement, so the subscription is bound to the workspace the
     # order was raised for. An order without one keeps the older owner level behaviour.
     workspace = resolve_invoice_workspace(invoice)
+    renewed = None
     if workspace is not None:
-        # a purchase for another plan replaces the workspace's live subscription
-        previous = Subscription.objects.filter(workspace=workspace, status=SubscriptionStatus.ACTIVE).exclude(
-            plan=invoice.plan
-        )
-        if keeps_end_date:
-            latest = previous.order_by("-ends_at").first()
+        live = Subscription.objects.filter(workspace=workspace, status=SubscriptionStatus.ACTIVE)
+        # Buying the plan that is still running adds a period after the paid one. This is worked
+        # out now and not taken from the quote, so two orders priced against the same end date
+        # still buy two periods.
+        renewed = live.filter(plan=invoice.plan, ends_at__gt=now).order_by("-ends_at").first()
+        if renewed is not None:
+            ends_at = renewed.ends_at + period
+            transaction.meta = {**(transaction.meta or {}), **carry_over(now, renewed)}
+            transaction.save(update_fields=["meta", "updated_at"])
+        elif keeps_end_date:
+            latest = live.exclude(plan=invoice.plan).order_by("-ends_at").first()
             if latest is not None and latest.ends_at:
                 ends_at = latest.ends_at
-        previous.update(status=SubscriptionStatus.EXPIRED)
     # only the subscription of that same workspace is renewed, and an order without one only its
     # buyer's own, so that it can never take a plan away from a workspace
     queryset = Subscription.objects.filter(
         user=invoice.user, plan=invoice.plan, status=SubscriptionStatus.ACTIVE, workspace=workspace
     )
     subscription = queryset.order_by("-created_at").first()
+    if workspace is not None:
+        # a workspace has one live subscription: whatever this purchase does not reuse is replaced
+        live.exclude(pk=subscription.pk if subscription is not None else None).update(status=SubscriptionStatus.EXPIRED)
     if subscription is None:
         Subscription.objects.create(
             user=invoice.user,
@@ -351,7 +367,8 @@ def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) ->
     else:
         subscription.seats = invoice.seats
         subscription.cycle = invoice.cycle
-        subscription.starts_at = now
+        if renewed is None:
+            subscription.starts_at = now
         subscription.ends_at = ends_at
         subscription.source_transaction = transaction
         subscription.workspace = workspace

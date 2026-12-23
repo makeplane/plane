@@ -15,17 +15,20 @@ from plane.billing.models import (
     BillingCycle,
     Invoice,
     InvoiceStatus,
+    PaymentGateway,
     PaymentTransaction,
     Plan,
+    RoutingStrategy,
     Subscription,
     SubscriptionStatus,
     TransactionStatus,
 )
 from plane.billing.services import payment as payment_service
 from plane.billing.services.payment import BillingError
+from plane.billing.services.upgrade import quote_for_workspace
 from plane.billing.tests.conftest import make_gateway
 from plane.billing.tests.gateways_stub import StubAdapter
-from plane.billing.tests.test_payment_service import install_adapters, paid
+from plane.billing.tests.test_payment_service import configuring, install_adapters, paid
 from plane.db.models import WorkspaceMember
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -129,9 +132,6 @@ def test_quote_for_a_workspace_requires_membership(client, member, workspace_fac
 
 
 def test_order_creation_charges_the_prorated_amount(member, monkeypatch, no_retry):
-    from plane.billing.tests.test_payment_service import configuring
-    from plane.billing.models import RoutingStrategy
-
     workspace, user = member
     low = make_plan("low", 1, 1_000_000)
     make_plan("high", 2, 2_000_000)
@@ -200,8 +200,6 @@ def test_upgrade_callback_replaces_the_old_subscription(member, monkeypatch, no_
     workspace, user = member
     low, high = make_plan("low", 1, 1_000_000), make_plan("high", 2, 2_000_000)
     old = subscribe(workspace, user, low, days_left=15, charge=1_000_000)
-    from plane.billing.services.upgrade import quote_for_workspace
-
     quoted = quote_for_workspace(workspace=workspace, plan=high, seats=1, cycle=BillingCycle.MONTHLY)
     invoice = payment_service.issue_invoice(
         user=user, plan=high, seats=1, cycle=BillingCycle.MONTHLY, workspace_slug=workspace.slug, quote=quoted
@@ -226,3 +224,96 @@ def test_upgrade_callback_replaces_the_old_subscription(member, monkeypatch, no_
     new = Subscription.objects.get(workspace=workspace, status=SubscriptionStatus.ACTIVE)
     assert new.plan == high
     assert new.ends_at > timezone.now() + timezone.timedelta(days=30)
+
+
+def buy(monkeypatch, user, workspace, plan, token, seats=1, cycle=BillingCycle.MONTHLY):
+    """Order ``plan`` and let the gateway confirm the payment."""
+    if not PaymentGateway.objects.filter(code="zarinpal").exists():
+        make_gateway("zarinpal")
+        configuring(monkeypatch, RoutingStrategy.PRIORITY, ["zarinpal"])
+    stub = StubAdapter("zarinpal", redirect_url="https://pay/1", token=token)
+    install_adapters(monkeypatch, zarinpal=stub)
+    order = payment_service.create_payment_order(
+        user=user, plan_code=plan.code, seats=seats, cycle=cycle, workspace_slug=workspace.slug
+    )
+    pay(monkeypatch, order, token)
+    return order
+
+
+def pay(monkeypatch, order, token):
+    stub = StubAdapter("zarinpal", verify_result=paid(order["invoice"].total_toman), token=token)
+    install_adapters(monkeypatch, zarinpal=stub)
+    payment_service.process_callback("zarinpal", {"Authority": token, "Status": "OK"}, transaction=order["transaction"])
+
+
+def live_subscription(workspace):
+    return Subscription.objects.get(workspace=workspace, status=SubscriptionStatus.ACTIVE)
+
+
+def test_buying_the_same_plan_again_keeps_the_remaining_days(member, monkeypatch, no_retry):
+    workspace, user = member
+    plan = make_plan("pro", 1, 1_000_000)
+    existing = subscribe(workspace, user, plan, days_left=20, charge=1_000_000)
+
+    buy(monkeypatch, user, workspace, plan, "RENEW1")
+
+    assert live_subscription(workspace).ends_at == existing.ends_at + timezone.timedelta(days=31)
+
+
+def test_two_renewals_paid_one_after_the_other_each_add_a_period(member, monkeypatch, no_retry):
+    workspace, user = member
+    plan = make_plan("pro", 1, 1_000_000)
+    existing = subscribe(workspace, user, plan, days_left=20, charge=1_000_000)
+    make_gateway("zarinpal")
+    configuring(monkeypatch, RoutingStrategy.PRIORITY, ["zarinpal"])
+    orders = []
+    for token in ("A", "B"):
+        install_adapters(monkeypatch, zarinpal=StubAdapter("zarinpal", redirect_url="https://pay/1", token=token))
+        orders.append(
+            payment_service.create_payment_order(
+                user=user, plan_code="pro", seats=1, cycle=BillingCycle.MONTHLY, workspace_slug=workspace.slug
+            )
+        )
+
+    # both were quoted against the same end date, yet each payment buys its own period
+    pay(monkeypatch, orders[0], "A")
+    pay(monkeypatch, orders[1], "B")
+
+    assert live_subscription(workspace).ends_at == existing.ends_at + timezone.timedelta(days=62)
+
+
+def test_a_renewal_by_another_admin_leaves_one_live_subscription(member, monkeypatch, no_retry, django_user_model):
+    workspace, user = member
+    other = django_user_model.objects.create_user(email="two@example.com", username="two", password="password1234")
+    WorkspaceMember.objects.create(workspace=workspace, member=other, role=20, is_active=True)
+    plan = make_plan("pro", 1, 1_000_000)
+    existing = subscribe(workspace, user, plan, days_left=20, charge=1_000_000)
+
+    buy(monkeypatch, other, workspace, plan, "OTHER")
+
+    renewed = live_subscription(workspace)
+    assert renewed.user == other
+    assert renewed.ends_at == existing.ends_at + timezone.timedelta(days=31)
+
+
+def test_buying_the_same_plan_after_it_ran_out_starts_from_now(member, monkeypatch, no_retry):
+    workspace, user = member
+    plan = make_plan("pro", 1, 1_000_000)
+    subscribe(workspace, user, plan, days_left=-3, charge=1_000_000)
+
+    buy(monkeypatch, user, workspace, plan, "LATE")
+
+    ends_at = live_subscription(workspace).ends_at
+    assert timezone.now() + timezone.timedelta(days=30) < ends_at <= timezone.now() + timezone.timedelta(days=31)
+
+
+def test_an_upgrade_after_a_renewal_credits_all_the_unused_paid_time(member, monkeypatch, no_retry):
+    workspace, user = member
+    low, high = make_plan("low", 1, 1_000_000), make_plan("high", 2, 3_000_000)
+    subscribe(workspace, user, low, days_left=20, charge=1_000_000)
+    buy(monkeypatch, user, workspace, low, "BEFORE-UP")
+
+    quoted = quote_for_workspace(workspace=workspace, plan=high, seats=1, cycle=BillingCycle.MONTHLY)
+
+    # 20 of the first 31 days (645,161) and the whole renewed month (1,000,000)
+    assert quoted.credit_applied_toman == 1_645_000
