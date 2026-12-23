@@ -56,7 +56,7 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
     issuesFilter: { filters, fetchFilters, updateFilterExpression },
     issues: { clear, groupedIssueIds, fetchIssues, fetchNextIssues },
   } = useIssues(EIssuesStoreType.GLOBAL);
-  const { fetchAllGlobalViews, fetchGlobalViewDetails, getViewDetailsById } = useGlobalView();
+  const { fetchAllGlobalViews, getViewDetailsById } = useGlobalView();
   // Derived values
   const viewDetails = globalViewId ? getViewDetailsById(globalViewId) : undefined;
   const workItemFilters = globalViewId ? filters?.[globalViewId] : undefined;
@@ -122,11 +122,6 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
               setUnavailableViewIds((current) => ({ ...current, [globalViewId]: true }));
             throw error;
           }
-          // The view exists but may be newer than the cached list (created elsewhere). Cache just this view, in the
-          // background: waiting would delay the work-item request, and a whole-list refresh could overwrite newer
-          // edits to other views. A failure only leaves the header without the view's name.
-          if (!isDefaultView && !getViewDetailsById(globalViewId))
-            void fetchGlobalViewDetails(workspaceSlug, globalViewId).catch(() => undefined);
           await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
             canGroup: false,
             perPageCount: 100,
