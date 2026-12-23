@@ -340,7 +340,8 @@ class FeatureFlagListCreateEndpoint(BillingAdminAPIView):
 
     def get(self, request):
         queryset = FeatureFlag.objects.all().order_by("category", "code")
-        return self.paginated(request, queryset, FeatureFlagSerializer)
+        # The panel shows the whole catalogue on one page; it is a short, code-defined list.
+        return self.paginated(request, queryset, FeatureFlagSerializer, default_per_page=1000)
 
     def post(self, request):
         serializer = FeatureFlagSerializer(data=request.data)
@@ -642,6 +643,8 @@ class AdminWorkspaceBillingEndpoint(WorkspaceContextMixin, BillingAdminAPIView):
     workspace, a slug or a scope out of the query string, so a forged
     ``?slug=other`` has nowhere to land.
     """
+
+    workspace_access_exempt = True
 
     permission_classes = [InstanceAdminPermission]
 

@@ -8,6 +8,10 @@
 import type { AxiosInstance, AxiosRequestConfig } from "axios";
 import { create } from "axios";
 import { normalizeAPIRequestURL } from "@plane/services";
+// helpers
+import { announceWorkspaceLocked, isWorkspaceLockedError } from "@/helpers/workspace-access";
+import { featureRefusalMessage } from "@/helpers/feature-refusal";
+import { setToast } from "@plane/blocks/toast";
 
 export abstract class APIService {
   protected baseURL: string;
@@ -40,6 +44,11 @@ export abstract class APIService {
     this.axiosInstance.interceptors.response.use(
       (response) => response,
       (error) => {
+        if (isWorkspaceLockedError(error)) {
+          announceWorkspaceLocked();
+        }
+        const refusal = featureRefusalMessage(error);
+        if (refusal) setToast({ type: "error", title: refusal });
         if (error.response && error.response.status === 401) {
           const currentPath = window.location.pathname;
           // The entry page ("/") runs its own current-user request on mount;

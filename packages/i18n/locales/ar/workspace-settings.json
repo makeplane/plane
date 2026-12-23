@@ -6,6 +6,13 @@
     "copy_key": "انسخ هذا المفتاح السري واحفظه في صفحات Projia. لن تتمكن من رؤية هذا المفتاح بعد النقر على «إغلاق». تم تنزيل ملف CSV يحتوي على المفتاح.",
     "token_copied": "تم نسخ الرمز إلى الحافظة.",
     "settings": {
+      "workflow": {
+        "rules_heading": "قواعد الأتمتة",
+        "rules_description": "قواعد فعّلها مسؤول Projia لديكم. أوقف منها ما لا تحتاجه مساحة العمل هذه.",
+        "rules_empty": "لا توجد قواعد أتمتة مفعّلة.",
+        "rules_not_in_plan": "محرك سير العمل غير مشمول في خطة مساحة العمل هذه.",
+        "rules_load_error": "تعذّر تحميل القواعد"
+      },
       "general": {
         "title": "عام",
         "upload_logo": "رفع الشعار",
@@ -537,7 +544,17 @@
           "project_create": "إنشاء المشاريع",
           "workspace_invite": "دعوة أعضاء مساحة العمل",
           "workspace_theme_manage": "إدارة سمة مساحة العمل",
-          "page_delete": "حذف الصفحات"
+          "page_delete": "حذف الصفحات",
+          "cycle_delete": "حذف الدورات",
+          "module_delete": "حذف الوحدات",
+          "work_item_archive": "أرشفة عناصر العمل واستعادتها",
+          "page_create": "إنشاء الصفحات",
+          "label_manage": "إدارة التسميات",
+          "state_manage": "إدارة الحالات",
+          "estimate_manage": "إدارة أنظمة التقدير",
+          "project_members_manage": "إضافة أعضاء المشروع وإزالتهم",
+          "team_manage": "إدارة الفرق والمسميات الوظيفية",
+          "data_export": "تصدير البيانات"
         },
         "ceiling_locked": "أوقفت النسخة هذه الصلاحية لهذا الدور.",
         "save": "حفظ",

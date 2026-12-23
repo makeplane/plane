@@ -8,6 +8,9 @@ import Link from "next/link";
 // plane packages
 import type { TAdminAuthErrorInfo } from "@plane/constants";
 import { SUPPORT_EMAIL, EAdminAuthErrorCodes } from "@plane/constants";
+import { RichMessage } from "@/components/common/rich-message";
+import type { useAdminLanguage } from "@/hooks/use-admin-language";
+import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
 export enum EErrorAlertType {
   BANNER_ALERT = "BANNER_ALERT",
@@ -17,65 +20,65 @@ export enum EErrorAlertType {
   INLINE_EMAIL_CODE = "INLINE_EMAIL_CODE",
 }
 
+type TTranslate = ReturnType<typeof useAdminLanguage>["t"];
+
+/** A sentence that ends in a link back to the sign-in page. */
+const withSignInLink = (t: TTranslate, key: TAdminMessageKey) => (
+  <RichMessage
+    template={t(key)}
+    parts={{
+      link: (
+        <Link className="font-medium underline underline-offset-4 transition-all hover:font-bold" href={`/admin`}>
+          {t("admin_error.sign_in_link")}
+        </Link>
+      ),
+    }}
+  />
+);
+
 const errorCodeMessages: {
-  [key in EAdminAuthErrorCodes]: { title: string; message: (email?: string) => React.ReactNode };
+  [key in EAdminAuthErrorCodes]: { title: TAdminMessageKey; message: (t: TTranslate) => React.ReactNode };
 } = {
   // admin
   [EAdminAuthErrorCodes.ADMIN_ALREADY_EXIST]: {
-    title: `Admin already exists`,
-    message: () => `Admin already exists. Please try again.`,
+    title: "admin_error.exists_title",
+    message: (t) => t("admin_error.exists"),
   },
   [EAdminAuthErrorCodes.REQUIRED_ADMIN_EMAIL_PASSWORD_FIRST_NAME]: {
-    title: `Email, password and first name required`,
-    message: () => `Email, password and first name required. Please try again.`,
+    title: "admin_error.name_required_title",
+    message: (t) => t("admin_error.name_required"),
   },
   [EAdminAuthErrorCodes.INVALID_ADMIN_EMAIL]: {
-    title: `Invalid admin email`,
-    message: () => `Invalid admin email. Please try again.`,
+    title: "admin_error.invalid_email_title",
+    message: (t) => t("admin_error.invalid_email"),
   },
   [EAdminAuthErrorCodes.INVALID_ADMIN_PASSWORD]: {
-    title: `Invalid admin password`,
-    message: () => `Invalid admin password. Please try again.`,
+    title: "admin_error.invalid_password_title",
+    message: (t) => t("admin_error.invalid_password"),
   },
   [EAdminAuthErrorCodes.REQUIRED_ADMIN_EMAIL_PASSWORD]: {
-    title: `Email and password required`,
-    message: () => `Email and password required. Please try again.`,
+    title: "admin_error.credentials_required_title",
+    message: (t) => t("admin_error.credentials_required"),
   },
   [EAdminAuthErrorCodes.ADMIN_AUTHENTICATION_FAILED]: {
-    title: `Authentication failed`,
-    message: () => `Authentication failed. Please try again.`,
+    title: "admin_error.auth_failed_title",
+    message: (t) => t("admin_error.auth_failed"),
   },
   [EAdminAuthErrorCodes.ADMIN_USER_ALREADY_EXIST]: {
-    title: `Admin user already exists`,
-    message: () => (
-      <div>
-        Admin user already exists.&nbsp;
-        <Link className="font-medium underline underline-offset-4 transition-all hover:font-bold" href={`/admin`}>
-          Sign In
-        </Link>
-        &nbsp;now.
-      </div>
-    ),
+    title: "admin_error.user_exists_title",
+    message: (t) => <div>{withSignInLink(t, "admin_error.user_exists")}</div>,
   },
   [EAdminAuthErrorCodes.ADMIN_USER_DOES_NOT_EXIST]: {
-    title: `Admin user does not exist`,
-    message: () => (
-      <div>
-        Admin user does not exist.&nbsp;
-        <Link className="font-medium underline underline-offset-4 transition-all hover:font-bold" href={`/admin`}>
-          Sign In
-        </Link>
-        &nbsp;now.
-      </div>
-    ),
+    title: "admin_error.user_missing_title",
+    message: (t) => <div>{withSignInLink(t, "admin_error.user_missing")}</div>,
   },
   [EAdminAuthErrorCodes.ADMIN_USER_DEACTIVATED]: {
-    title: `User account deactivated`,
-    message: () => `User account deactivated. Please contact ${SUPPORT_EMAIL ? SUPPORT_EMAIL : "administrator"}.`,
+    title: "admin_error.deactivated_title",
+    message: (t) => t("admin_error.deactivated", { contact: SUPPORT_EMAIL || t("admin_error.administrator") }),
   },
 };
 
-export const authErrorHandler = (errorCode: EAdminAuthErrorCodes, email?: string): TAdminAuthErrorInfo | undefined => {
+export const authErrorHandler = (errorCode: EAdminAuthErrorCodes, t: TTranslate): TAdminAuthErrorInfo | undefined => {
   const bannerAlertErrorCodes = [
     EAdminAuthErrorCodes.ADMIN_ALREADY_EXIST,
     EAdminAuthErrorCodes.REQUIRED_ADMIN_EMAIL_PASSWORD_FIRST_NAME,
@@ -92,8 +95,8 @@ export const authErrorHandler = (errorCode: EAdminAuthErrorCodes, email?: string
     return {
       type: EErrorAlertType.BANNER_ALERT,
       code: errorCode,
-      title: errorCodeMessages[errorCode]?.title || "Error",
-      message: errorCodeMessages[errorCode]?.message(email) || "Something went wrong. Please try again.",
+      title: t(errorCodeMessages[errorCode]?.title ?? "admin_error.fallback_title"),
+      message: errorCodeMessages[errorCode]?.message(t) || t("admin_error.fallback"),
     };
 
   return undefined;

@@ -11,14 +11,16 @@ import { PieChart } from "@plane/blocks/charts/pie-chart";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
 import { BILLING_ANALYTICS, BillingService } from "@plane/services";
-import type { TPaymentTransactionStatus } from "@plane/types";
+import type { TPaymentGatewayCode, TPaymentTransactionStatus } from "@plane/types";
 import { CreditCard, RefreshCw, TrendingUp, Users, Wallet, Activity } from "lucide-react";
 
 import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
-import { GATEWAY_LABELS, TRANSACTION_STATUS_LABELS, TRANSACTION_STATUS_VARIANTS } from "../constants";
-import { formatNumber, formatToman, getErrorMessage } from "../utils";
+import { GATEWAY_LABEL_KEYS, TRANSACTION_STATUS_LABEL_KEYS, TRANSACTION_STATUS_VARIANTS } from "../constants";
+import { useBillingFormat } from "../use-billing-format";
+import { getErrorMessage } from "../utils";
 
 export default function BillingAnalyticsPage() {
+  const { t, formatNumber, formatToman } = useBillingFormat();
   const [months, setMonths] = useState<number>(6);
 
   const { data, error, isLoading, mutate } = useSWR(BILLING_ANALYTICS(months), () =>
@@ -38,7 +40,7 @@ export default function BillingAnalyticsPage() {
     () => [
       {
         key: "revenue" as const,
-        label: "درآمد (تومان)",
+        label: t("analytics.legend.revenue"),
         fill: "rgba(62, 99, 221, 0.2)",
         fillOpacity: 1,
         stackId: "revenue-stack",
@@ -48,7 +50,7 @@ export default function BillingAnalyticsPage() {
         strokeOpacity: 1,
       },
     ],
-    []
+    [t]
   );
 
   const pieData = useMemo(() => {
@@ -77,8 +79,8 @@ export default function BillingAnalyticsPage() {
 
   return (
     <BillingRTLFrame
-      title="آمار و تحلیل درآمد"
-      description="شاخص‌های کلیدی مالی، روند درآمد ماهیانه، سهم پلن‌ها و توزیع درگاه‌های پرداخت"
+      title={t("analytics.title")}
+      description={t("analytics.description")}
       actions={
         <div className="flex items-center gap-2">
           <div className="rounded-custom flex items-center border border-subtle bg-layer-1 p-0.5">
@@ -91,7 +93,7 @@ export default function BillingAnalyticsPage() {
                   : "text-secondary hover:bg-layer-2 hover:text-primary"
               }`}
             >
-              ۶ ماه اخیر
+              {t("analytics.range_6")}
             </button>
             <button
               type="button"
@@ -102,7 +104,7 @@ export default function BillingAnalyticsPage() {
                   : "text-secondary hover:bg-layer-2 hover:text-primary"
               }`}
             >
-              ۱۲ ماه اخیر
+              {t("analytics.range_12")}
             </button>
           </div>
           <Button
@@ -112,7 +114,7 @@ export default function BillingAnalyticsPage() {
             onClick={() => mutate()}
             disabled={isLoading}
             icon={<RefreshCw className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />}
-            label="بروزرسانی"
+            label={t("analytics.refresh")}
           />
         </div>
       }
@@ -121,7 +123,7 @@ export default function BillingAnalyticsPage() {
 
       {error ? (
         <div className="rounded-custom border-danger/30 bg-danger/10 text-danger border p-4 text-13">
-          خطا در دریافت آمار مالی: {getErrorMessage(error, "لطفاً مجدداً تلاش کنید")}
+          {t("analytics.error", { message: getErrorMessage(error, t("analytics.error_fallback")) })}
         </div>
       ) : null}
 
@@ -130,7 +132,7 @@ export default function BillingAnalyticsPage() {
         {/* Card 1: Total Revenue */}
         <div className="rounded-custom shadow-xs flex flex-col justify-between border border-subtle bg-layer-1 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-body-sm-medium text-secondary">درآمد کل وصول‌شده</span>
+            <span className="text-body-sm-medium text-secondary">{t("analytics.kpi.revenue")}</span>
             <div className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex size-8 items-center justify-center rounded-xs">
               <Wallet className="size-4" />
             </div>
@@ -140,7 +142,9 @@ export default function BillingAnalyticsPage() {
               {isLoading ? "..." : formatToman(data?.summary.total_revenue_toman)}
             </div>
             <div className="text-caption mt-1 text-tertiary">
-              {isLoading ? "..." : `${formatNumber(data?.summary.paid_transactions)} تراکنش موفق پرداخت`}
+              {isLoading
+                ? "..."
+                : t("analytics.kpi.paid_transactions", { count: formatNumber(data?.summary.paid_transactions) })}
             </div>
           </div>
         </div>
@@ -148,7 +152,7 @@ export default function BillingAnalyticsPage() {
         {/* Card 2: MRR */}
         <div className="rounded-custom shadow-xs flex flex-col justify-between border border-subtle bg-layer-1 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-body-sm-medium text-secondary">درآمد تکرارشونده ماهیانه (MRR)</span>
+            <span className="text-body-sm-medium text-secondary">{t("analytics.kpi.mrr")}</span>
             <div className="flex size-8 items-center justify-center rounded-xs bg-accent-subtle text-accent-primary">
               <TrendingUp className="size-4" />
             </div>
@@ -157,50 +161,54 @@ export default function BillingAnalyticsPage() {
             <div className="text-heading-md font-bold text-primary">
               {isLoading ? "..." : formatToman(data?.summary.mrr_toman)}
             </div>
-            <div className="text-caption mt-1 text-tertiary">بر مبنای اشتراک‌های دوره‌ای فعال</div>
+            <div className="text-caption mt-1 text-tertiary">{t("analytics.kpi.mrr_hint")}</div>
           </div>
         </div>
 
         {/* Card 3: Active Subscriptions */}
         <div className="rounded-custom shadow-xs flex flex-col justify-between border border-subtle bg-layer-1 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-body-sm-medium text-secondary">اشتراک‌های فعال</span>
+            <span className="text-body-sm-medium text-secondary">{t("analytics.kpi.active_subs")}</span>
             <div className="bg-sky-500/10 text-sky-600 dark:text-sky-400 flex size-8 items-center justify-center rounded-xs">
               <Users className="size-4" />
             </div>
           </div>
           <div className="mt-3">
             <div className="text-heading-md font-bold text-primary">
-              {isLoading ? "..." : `${formatNumber(data?.summary.active_subscriptions)} اشتراک`}
+              {isLoading
+                ? "..."
+                : t("analytics.kpi.active_subs_value", { count: formatNumber(data?.summary.active_subscriptions) })}
             </div>
-            <div className="text-caption mt-1 text-tertiary">ورک‌اسپیس‌های دارای پلن خریداری‌شده</div>
+            <div className="text-caption mt-1 text-tertiary">{t("analytics.kpi.active_subs_hint")}</div>
           </div>
         </div>
 
         {/* Card 4: Success Rate */}
         <div className="rounded-custom shadow-xs flex flex-col justify-between border border-subtle bg-layer-1 p-4">
           <div className="flex items-center justify-between">
-            <span className="text-body-sm-medium text-secondary">نرخ موفقیت پرداخت</span>
+            <span className="text-body-sm-medium text-secondary">{t("analytics.kpi.success_rate")}</span>
             <div className="bg-amber-500/10 text-amber-600 dark:text-amber-400 flex size-8 items-center justify-center rounded-xs">
               <Activity className="size-4" />
             </div>
           </div>
           <div className="mt-3">
             <div className="text-heading-md font-bold text-primary">
-              {isLoading ? "..." : `${formatNumber(data?.summary.success_rate)}٪`}
+              {isLoading ? "..." : t("analytics.kpi.rate_value", { value: formatNumber(data?.summary.success_rate) })}
             </div>
             <div className="text-caption mt-1 text-tertiary">
-              {isLoading ? "..." : `از مجموع ${formatNumber(data?.summary.total_transactions)} تراکنش ثبت‌شده`}
+              {isLoading
+                ? "..."
+                : t("analytics.kpi.success_hint", { count: formatNumber(data?.summary.total_transactions) })}
             </div>
           </div>
         </div>
       </div>
 
       {/* Main Area Chart: Monthly Revenue Trend */}
-      <BillingSection title={`روند درآمد ماهیانه (${formatNumber(months)} ماه اخیر)`}>
+      <BillingSection title={t("analytics.trend.title", { count: formatNumber(months) })}>
         {isLoading ? (
           <div className="flex h-64 items-center justify-center text-body-sm-regular text-secondary">
-            در حال بارگذاری نمودار...
+            {t("analytics.trend.loading")}
           </div>
         ) : trendChartData.length > 0 ? (
           <div className="h-72 w-full pt-4">
@@ -210,28 +218,28 @@ export default function BillingAnalyticsPage() {
               areas={areas}
               xAxis={{
                 key: "date",
-                label: "ماه",
+                label: t("analytics.axis.month"),
               }}
               yAxis={{
                 key: "revenue",
-                label: "تومان",
+                label: t("analytics.axis.toman"),
                 allowDecimals: false,
               }}
               showTooltip
             />
           </div>
         ) : (
-          <BillingEmptyState message="داده‌ای برای نمایش در این بازه زمانی وجود ندارد" />
+          <BillingEmptyState message={t("analytics.trend.empty")} />
         )}
       </BillingSection>
 
       {/* Two Column Grid: Plan Distribution and Gateway Breakdown */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Left Column: Plan Distribution */}
-        <BillingSection title="توزیع اشتراک‌ها بر اساس پلن">
+        <BillingSection title={t("analytics.plan.title")}>
           {isLoading ? (
             <div className="flex h-56 items-center justify-center text-body-sm-regular text-secondary">
-              در حال بارگذاری...
+              {t("analytics.loading")}
             </div>
           ) : pieData.length > 0 && totalActivePlanSubs > 0 ? (
             <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
@@ -242,7 +250,7 @@ export default function BillingAnalyticsPage() {
                   data={pieData}
                   cells={pieCells}
                   showTooltip
-                  tooltipLabel="تعداد اشتراک"
+                  tooltipLabel={t("analytics.plan.tooltip")}
                   innerRadius="50%"
                   cornerRadius={4}
                   paddingAngle={4}
@@ -257,7 +265,9 @@ export default function BillingAnalyticsPage() {
                       <span className="font-medium text-primary">{item.name}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-secondary">{formatNumber(item.count)} اشتراک</span>
+                      <span className="text-secondary">
+                        {t("analytics.plan.count", { count: formatNumber(item.count) })}
+                      </span>
                       <span className="text-caption font-mono text-tertiary">({formatToman(item.revenue_toman)})</span>
                     </div>
                   </div>
@@ -265,24 +275,27 @@ export default function BillingAnalyticsPage() {
               </div>
             </div>
           ) : (
-            <BillingEmptyState message="هیچ اشتراک فعالی در سیستم ثبت نشده است" />
+            <BillingEmptyState message={t("analytics.plan.empty")} />
           )}
         </BillingSection>
 
         {/* Right Column: Gateway & Transaction Status Distribution */}
-        <BillingSection title="عملکرد درگاه‌های پرداخت و وضعیت تراکنش‌ها">
+        <BillingSection title={t("analytics.gateway.title")}>
           {isLoading ? (
             <div className="flex h-56 items-center justify-center text-body-sm-regular text-secondary">
-              در حال بارگذاری...
+              {t("analytics.loading")}
             </div>
           ) : (
             <div className="flex flex-col gap-4">
               {/* Gateways Breakdown */}
               <div className="flex flex-col gap-2">
-                <span className="text-caption font-semibold text-secondary">آمار درگاه‌ها</span>
+                <span className="text-caption font-semibold text-secondary">{t("analytics.gateway.section")}</span>
                 {data?.gateway_distribution && data.gateway_distribution.length > 0 ? (
                   data.gateway_distribution.map((gw) => {
-                    const gwLabel = GATEWAY_LABELS[gw.key as keyof typeof GATEWAY_LABELS] || gw.name || gw.key;
+                    const gwLabel =
+                      gw.key in GATEWAY_LABEL_KEYS
+                        ? t(GATEWAY_LABEL_KEYS[gw.key as TPaymentGatewayCode])
+                        : gw.name || gw.key;
                     const successPct = gw.count > 0 ? Math.round((gw.paid_count / gw.count) * 100) : 0;
                     return (
                       <div
@@ -293,7 +306,10 @@ export default function BillingAnalyticsPage() {
                           <CreditCard className="size-4 text-tertiary" />
                           <span className="font-medium text-primary">{gwLabel}</span>
                           <span className="text-caption font-mono text-tertiary">
-                            ({formatNumber(gw.paid_count)} از {formatNumber(gw.count)} موفق)
+                            {t("analytics.gateway.paid_of", {
+                              paid: formatNumber(gw.paid_count),
+                              count: formatNumber(gw.count),
+                            })}
                           </span>
                         </div>
                         <div className="flex items-center gap-3">
@@ -303,25 +319,28 @@ export default function BillingAnalyticsPage() {
                           <Badge
                             variant={successPct >= 50 ? "success" : "neutral"}
                             size="xs"
-                            label={`${formatNumber(successPct)}٪ موفق`}
+                            label={t("analytics.gateway.success_badge", { pct: formatNumber(successPct) })}
                           />
                         </div>
                       </div>
                     );
                   })
                 ) : (
-                  <span className="text-caption text-tertiary">درگاهی ثبت نشده است</span>
+                  <span className="text-caption text-tertiary">{t("analytics.gateway.empty")}</span>
                 )}
               </div>
 
               {/* Status Distribution */}
               <div className="flex flex-col gap-2 border-t border-subtle pt-2">
-                <span className="text-caption font-semibold text-secondary">توزیع وضعیت تراکنش‌ها</span>
+                <span className="text-caption font-semibold text-secondary">{t("analytics.status.section")}</span>
                 <div className="flex flex-wrap gap-2">
                   {data?.status_distribution && data.status_distribution.length > 0 ? (
                     data.status_distribution.map((s) => {
                       const statusKey = s.status as TPaymentTransactionStatus;
-                      const label = TRANSACTION_STATUS_LABELS[statusKey] || s.label || s.status;
+                      const label =
+                        statusKey in TRANSACTION_STATUS_LABEL_KEYS
+                          ? t(TRANSACTION_STATUS_LABEL_KEYS[statusKey])
+                          : s.label || s.status;
                       const variant = TRANSACTION_STATUS_VARIANTS[statusKey] || "neutral";
                       return (
                         <div
@@ -334,7 +353,7 @@ export default function BillingAnalyticsPage() {
                       );
                     })
                   ) : (
-                    <span className="text-caption text-tertiary">تراکنشی ثبت نشده است</span>
+                    <span className="text-caption text-tertiary">{t("analytics.status.empty")}</span>
                   )}
                 </div>
               </div>

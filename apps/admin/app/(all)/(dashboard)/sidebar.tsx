@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { observer } from "mobx-react";
 // plane internal packages
 import { TooltipProvider } from "@makeplane/propel/components/tooltip";
-import { useTranslation } from "@plane/i18n";
+
 import { cn } from "@plane/utils";
 // hooks
 import { useTheme } from "@/hooks/store";
@@ -16,13 +16,14 @@ import { useTheme } from "@/hooks/store";
 import { AdminSidebarDropdown } from "./sidebar-dropdown";
 import { AdminSidebarHelpSection } from "./sidebar-help-section";
 import { AdminSidebarMenu } from "./sidebar-menu";
+import { AdminLanguageSwitch } from "./sidebar-language-switch";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 // Below the `md` breakpoint the sidebar overlays the page instead of sitting beside it.
 const isMobileViewport = () => window.innerWidth < 768;
 
 export const AdminSidebar = observer(function AdminSidebar() {
-  // plane hooks
-  const { t } = useTranslation();
+  const { t } = useAdminLanguage();
   // store
   const { isSidebarCollapsed, toggleSidebar } = useTheme();
 
@@ -54,18 +55,18 @@ export const AdminSidebar = observer(function AdminSidebar() {
         <button
           type="button"
           tabIndex={-1}
-          aria-label={t("aria_labels.projects_sidebar.collapse_sidebar")}
+          aria-label={t("shell.collapse_sidebar")}
           className="fixed inset-0 z-20 bg-backdrop md:hidden"
           onClick={() => toggleSidebar(true)}
         />
       )}
       <aside
         id="admin-sidebar"
-        aria-label="Instance admin"
+        aria-label={t("shell.instance_admin")}
         className={cn(
-          "fixed inset-y-0 left-0 z-30 flex h-full w-72 shrink-0 flex-col border-r border-subtle bg-surface-1 transition-[width,transform] duration-300 motion-reduce:transition-none md:relative md:translate-x-0",
+          "fixed inset-y-0 start-0 z-30 flex h-full w-72 shrink-0 flex-col border-e border-subtle bg-surface-1 transition-[width,transform] duration-300 motion-reduce:transition-none md:relative md:translate-x-0 md:rtl:translate-x-0",
           {
-            "-translate-x-full max-md:invisible md:w-17.5": isSidebarCollapsed,
+            "-translate-x-full max-md:invisible md:w-17.5 rtl:translate-x-full": isSidebarCollapsed,
             "translate-x-0": !isSidebarCollapsed,
           }
         )}
@@ -74,6 +75,7 @@ export const AdminSidebar = observer(function AdminSidebar() {
           <div className="flex h-full min-h-0 w-full flex-col">
             <AdminSidebarDropdown />
             <AdminSidebarMenu />
+            <AdminLanguageSwitch />
             <AdminSidebarHelpSection />
           </div>
         </TooltipProvider>

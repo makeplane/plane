@@ -12,6 +12,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { IFormattedInstanceConfiguration } from "@plane/types";
 // hooks
 import { useInstance } from "@/hooks/store";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 /**
  * Form state and save handler shared by the OAuth provider config forms.
@@ -23,6 +24,7 @@ export function useOAuthProviderConfigForm<T extends Partial<IFormattedInstanceC
 ): UseFormReturn<T> & { onSave: (e?: BaseSyntheticEvent) => Promise<void> } {
   // store hooks
   const { updateInstanceConfigurations } = useInstance();
+  const { t } = useAdminLanguage();
   // form data
   const form = useForm<T>({ defaultValues });
 
@@ -31,8 +33,8 @@ export function useOAuthProviderConfigForm<T extends Partial<IFormattedInstanceC
       const response = await updateInstanceConfigurations(formData);
       setToast({
         type: "success",
-        title: "Done!",
-        message: `Your ${providerName} authentication is configured. You should test it now.`,
+        title: t("common.done"),
+        message: t("auth.provider_configured", { provider: providerName }),
       });
       const savedValues = Object.fromEntries(
         Object.keys(formData).map((key) => [key, response.find((item) => item.key === key)?.value])

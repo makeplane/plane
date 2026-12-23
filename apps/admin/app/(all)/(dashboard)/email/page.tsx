@@ -18,10 +18,12 @@ import { useInstance } from "@/hooks/store";
 import type { Route } from "./+types/page";
 // local
 import { InstanceEmailForm } from "./email-config-form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const InstanceEmailPage = observer(function InstanceEmailPage(_props: Route.ComponentProps) {
   // store
   const { fetchInstanceConfigurations, formattedConfig, disableEmail } = useInstance();
+  const { t } = useAdminLanguage();
 
   const { isLoading } = useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
 
@@ -35,14 +37,14 @@ const InstanceEmailPage = observer(function InstanceEmailPage(_props: Route.Comp
         await disableEmail();
         setIsSMTPEnabled(false);
         setToast({
-          title: "Email feature disabled",
-          message: "Email feature has been disabled",
+          title: t("email.disabled_title"),
+          message: t("email.disabled_body"),
           type: "success",
         });
       } catch (_error) {
         setToast({
-          title: "Error disabling email",
-          message: "Failed to disable email feature. Please try again.",
+          title: t("email.disable_failed_title"),
+          message: t("email.disable_failed_body"),
           type: "error",
         });
       } finally {
@@ -61,13 +63,13 @@ const InstanceEmailPage = observer(function InstanceEmailPage(_props: Route.Comp
   return (
     <PageWrapper
       header={{
-        title: "Secure emails from your own instance",
+        title: t("email.title"),
         description: (
           <>
-            Projia can send useful emails to you and your users from your own instance without talking to the Internet.
+            {t("email.description")}
             <div className="text-body-xs-regular text-tertiary">
-              Set it up below and please test your settings before you save them.&nbsp;
-              <span className="text-danger-primary">Misconfigs can lead to email bounces and errors.</span>
+              {t("email.description_setup")}&nbsp;
+              <span className="text-danger-primary">{t("email.description_warning")}</span>
             </div>
           </>
         ),
@@ -77,7 +79,7 @@ const InstanceEmailPage = observer(function InstanceEmailPage(_props: Route.Comp
           </Skeleton>
         ) : (
           <Switch
-            aria-label="Enable SMTP email"
+            aria-label={t("email.enable")}
             checked={isSMTPEnabled}
             onCheckedChange={handleToggle}
             size="sm"

@@ -35,9 +35,12 @@ from plane.app.permissions import allow_permission, ROLE
 from plane.utils.host import base_host
 from plane.utils.filters import ComplexFilterBackend
 from plane.utils.filters import IssueFilterSet
+from plane.billing.services.entitlements import CYCLES_FLAG_CODE
 
 
 class CycleIssueViewSet(BaseViewSet):
+    feature_flag = CYCLES_FLAG_CODE
+
     serializer_class = CycleIssueSerializer
     model = CycleIssue
     filter_backends = (ComplexFilterBackend,)

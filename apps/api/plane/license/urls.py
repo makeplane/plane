@@ -19,6 +19,9 @@ from plane.license.api.views import (
     InstanceAdminUserSessionEndpoint,
     InstanceWorkSpaceAvailabilityCheckEndpoint,
     InstanceWorkSpaceEndpoint,
+    WorkflowRuleDetailEndpoint,
+    WorkflowRuleEndpoint,
+    WorkflowRunEndpoint,
 )
 
 # Imported directly so the shared views __init__ stays untouched
@@ -99,4 +102,7 @@ urlpatterns = [
         name="instance-workspace-availability",
     ),
     path("workspaces/", InstanceWorkSpaceEndpoint.as_view(), name="instance-workspace"),
+    path("workflow-rules/", WorkflowRuleEndpoint.as_view(), name="instance-workflow-rules"),
+    path("workflow-rules/runs/", WorkflowRunEndpoint.as_view(), name="instance-workflow-runs"),
+    path("workflow-rules/<uuid:pk>/", WorkflowRuleDetailEndpoint.as_view(), name="instance-workflow-rule"),
 ]

@@ -6,6 +6,13 @@
     "copy_key": "Zkopírujte a uložte tento klíč do Projia Pages. Po zavření jej neuvidíte. CSV soubor s klíčem byl stažen.",
     "token_copied": "Token zkopírován do schránky.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Automatizační pravidla",
+        "rules_description": "Pravidla zapnutá správcem Projia. Vypněte ta, která tento pracovní prostor nechce.",
+        "rules_empty": "Žádná automatizační pravidla nejsou aktivní.",
+        "rules_not_in_plan": "Modul pracovních postupů není součástí tarifu tohoto pracovního prostoru.",
+        "rules_load_error": "Pravidla se nepodařilo načíst"
+      },
       "general": {
         "title": "Obecné",
         "upload_logo": "Nahrát logo",
@@ -537,7 +544,17 @@
           "project_create": "Vytváření projektů",
           "workspace_invite": "Zvání členů pracovního prostoru",
           "workspace_theme_manage": "Správa motivu pracovního prostoru",
-          "page_delete": "Mazání stránek"
+          "page_delete": "Mazání stránek",
+          "cycle_delete": "Mazání cyklů",
+          "module_delete": "Mazání modulů",
+          "work_item_archive": "Archivace a obnovení pracovních položek",
+          "page_create": "Vytváření stránek",
+          "label_manage": "Správa štítků",
+          "state_manage": "Správa stavů",
+          "estimate_manage": "Správa systémů odhadů",
+          "project_members_manage": "Přidávání a odebírání členů projektu",
+          "team_manage": "Správa týmů a pracovních pozic",
+          "data_export": "Export dat"
         },
         "ceiling_locked": "Instance tuto možnost pro tuto roli vypnula.",
         "save": "Uložit",

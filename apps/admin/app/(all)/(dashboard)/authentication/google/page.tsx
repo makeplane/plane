@@ -21,12 +21,14 @@ import { useInstance } from "@/hooks/store";
 import type { Route } from "./+types/page";
 // local
 import { InstanceGoogleConfigForm } from "./form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const InstanceGoogleAuthenticationPage = observer(function InstanceGoogleAuthenticationPage(
   _props: Route.ComponentProps
 ) {
   // store
   const { fetchInstanceConfigurations, formattedConfig, updateInstanceConfigurations } = useInstance();
+  const { t } = useAdminLanguage();
   // state
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   // config
@@ -44,20 +46,21 @@ const InstanceGoogleAuthenticationPage = observer(function InstanceGoogleAuthent
     const updateConfigPromise = updateInstanceConfigurations(payload);
 
     setPromiseToast(updateConfigPromise, {
-      loading: "Saving Configuration",
+      loading: t("common.saving_config"),
       success: {
-        title: "Configuration saved",
-        message: () => `Google authentication is now ${value === "1" ? "active" : "disabled"}.`,
+        title: t("auth.provider_saved"),
+        message: () => t(value === "1" ? "auth.provider_now_on" : "auth.provider_now_off", { provider: "Google" }),
       },
       error: {
-        title: "Error",
-        message: () => "Failed to save configuration",
+        title: t("common.error"),
+        message: () => t("common.config_save_failed"),
       },
     });
 
     await updateConfigPromise
       .then(() => {
         setIsSubmitting(false);
+        return undefined;
       })
       .catch((err) => {
         console.error(err);
@@ -69,12 +72,11 @@ const InstanceGoogleAuthenticationPage = observer(function InstanceGoogleAuthent
       customHeader={
         <AuthenticationMethodCard
           name="Google"
-          description="Allow members to login or sign up to plane with their Google
-            accounts."
-          icon={<img src={GoogleLogo} height={24} width={24} alt="Google Logo" />}
+          description={t("auth.provider_hint", { provider: "Google" })}
+          icon={<img src={GoogleLogo} height={24} width={24} alt={t("auth.logo_alt", { provider: "Google" })} />}
           config={
             <Switch
-              aria-label="Enable Google authentication"
+              aria-label={t("auth.enable_provider_auth", { provider: "Google" })}
               checked={Boolean(parseInt(enableGoogleConfig))}
               onCheckedChange={() => {
                 if (Boolean(parseInt(enableGoogleConfig)) === true) {

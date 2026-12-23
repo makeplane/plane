@@ -9,9 +9,11 @@ import { Link, useLocation } from "react-router";
 // plane imports
 import { cn } from "@plane/utils";
 import { PageWrapper } from "@/components/common/page-wrapper";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
+import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
-type TBillingTab = { href: string; label: string };
-type TBillingTabGroup = { label: string; tabs: TBillingTab[] };
+type TBillingTab = { href: string; labelKey: TAdminMessageKey };
+type TBillingTabGroup = { labelKey: TAdminMessageKey; tabs: TBillingTab[] };
 
 /**
  * Billing tabs grouped by what the operator is doing: read reports, handle money operations,
@@ -19,31 +21,27 @@ type TBillingTabGroup = { label: string; tabs: TBillingTab[] };
  */
 const BILLING_TAB_GROUPS: TBillingTabGroup[] = [
   {
-    label: "گزارش",
-    tabs: [{ href: "/billing/analytics/", label: "آمار و تحلیل درآمد" }],
+    labelKey: "billing.group.reports",
+    tabs: [{ href: "/billing/analytics/", labelKey: "billing.tab.analytics" }],
   },
   {
-    label: "عملیات مالی",
+    labelKey: "billing.group.money",
     tabs: [
-      { href: "/billing/transactions/", label: "تراکنش‌ها و فاکتورها" },
-      { href: "/billing/payment-queue/", label: "صف پرداخت‌های مبهم" },
-      { href: "/billing/access-log/", label: "رد دسترسی‌ها" },
-      { href: "/billing/sms-report/", label: "گزارش هزینهٔ پیامک" },
+      { href: "/billing/transactions/", labelKey: "billing.tab.transactions" },
+      { href: "/billing/payment-queue/", labelKey: "billing.tab.payment_queue" },
+      { href: "/billing/access-log/", labelKey: "billing.tab.access_log" },
+      { href: "/billing/sms-report/", labelKey: "billing.tab.sms_report" },
     ],
   },
   {
-    label: "پلن و دسترسی",
+    labelKey: "billing.group.plans",
     tabs: [
-      { href: "/billing/plans/", label: "پلن‌های مالی" },
-      { href: "/billing/workspaces/", label: "ورک‌اسپیس‌ها" },
-      { href: "/billing/feature-flags/", label: "پرچم‌های قابلیت" },
-      { href: "/billing/gateways/", label: "درگاه‌های پرداخت" },
-      { href: "/billing/routing/", label: "انتخاب درگاه" },
+      { href: "/billing/plans/", labelKey: "billing.tab.plans" },
+      { href: "/billing/workspaces/", labelKey: "billing.tab.workspaces" },
+      { href: "/billing/feature-flags/", labelKey: "billing.tab.feature_flags" },
+      { href: "/billing/gateways/", labelKey: "billing.tab.gateways" },
+      { href: "/billing/routing/", labelKey: "billing.tab.routing" },
     ],
-  },
-  {
-    label: "پیکربندی محصول",
-    tabs: [{ href: "/billing/workflow/", label: "گردش کار" }],
   },
 ];
 
@@ -56,16 +54,17 @@ const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
  */
 export function BillingNav() {
   const { pathname } = useLocation();
+  const { t } = useAdminLanguage();
   const currentPath = normalizePath(pathname);
 
   return (
     <nav
-      aria-label="ناوبری درگاه پرداخت"
+      aria-label={t("billing.nav.aria")}
       className="flex flex-wrap items-start gap-x-6 gap-y-3 border-b border-subtle pb-3"
     >
       {BILLING_TAB_GROUPS.map((group) => (
-        <div key={group.label} className="flex flex-col gap-1">
-          <span className="px-3 text-13 text-tertiary">{group.label}</span>
+        <div key={group.labelKey} className="flex flex-col gap-1">
+          <span className="px-3 text-13 text-tertiary">{t(group.labelKey)}</span>
           <div className="flex flex-wrap items-center gap-1">
             {group.tabs.map((tab) => {
               // The detail route lives underneath the list route, so the workspaces tab
@@ -84,7 +83,7 @@ export function BillingNav() {
                     "text-secondary hover:bg-layer-2 hover:text-primary": !isActive,
                   })}
                 >
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </Link>
               );
             })}
@@ -104,12 +103,13 @@ type TBillingRTLFrameProps = {
 
 /**
  * Renders a billing page through the shared admin page wrapper so width, spacing, header box and
- * scroll area match the rest of the panel. The right to left cover stays outside the wrapper
- * because the shared wrapper never changes document direction.
+ * scroll area match the rest of the panel. The direction follows the admin language: right to
+ * left for Persian, left to right for English. The shared wrapper never changes direction itself.
  */
 export function BillingRTLFrame({ actions, children, description, title }: TBillingRTLFrameProps) {
+  const { dir, language } = useAdminLanguage();
   return (
-    <div dir="rtl" className="h-full w-full">
+    <div dir={dir} lang={language} className="h-full w-full">
       <PageWrapper header={{ title, description, actions }}>
         <div className="flex flex-col gap-6">{children}</div>
       </PageWrapper>

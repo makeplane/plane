@@ -6,6 +6,13 @@
     "copy_key": "Copia y guarda esta clave secreta en Projia Pages. No podrás ver esta clave después de hacer clic en Cerrar. Se ha descargado un archivo CSV que contiene la clave.",
     "token_copied": "Token copiado al portapapeles.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Reglas de automatización",
+        "rules_description": "Reglas activadas por el administrador de Projia. Desactive las que este espacio de trabajo no quiera.",
+        "rules_empty": "No hay reglas de automatización activas.",
+        "rules_not_in_plan": "El motor de flujos de trabajo no está incluido en el plan de este espacio de trabajo.",
+        "rules_load_error": "No se pudieron cargar las reglas"
+      },
       "general": {
         "title": "General",
         "upload_logo": "Subir logo",
@@ -537,7 +544,17 @@
           "project_create": "Crear proyectos",
           "workspace_invite": "Invitar a miembros del espacio de trabajo",
           "workspace_theme_manage": "Gestionar el tema del espacio de trabajo",
-          "page_delete": "Eliminar páginas"
+          "page_delete": "Eliminar páginas",
+          "cycle_delete": "Eliminar ciclos",
+          "module_delete": "Eliminar módulos",
+          "work_item_archive": "Archivar y restaurar elementos de trabajo",
+          "page_create": "Crear páginas",
+          "label_manage": "Gestionar etiquetas",
+          "state_manage": "Gestionar estados",
+          "estimate_manage": "Gestionar sistemas de estimación",
+          "project_members_manage": "Añadir y quitar miembros del proyecto",
+          "team_manage": "Gestionar equipos y puestos",
+          "data_export": "Exportar datos"
         },
         "ceiling_locked": "La instancia ha desactivado esta opción para este rol.",
         "save": "Guardar",

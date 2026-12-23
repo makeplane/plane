@@ -23,6 +23,8 @@ from rest_framework.generics import GenericAPIView
 
 # Module imports
 from plane.api.middleware.api_authentication import APIKeyAuthentication
+from plane.app.permissions.feature_gate import FeatureNotInPlan, feature_gate_refusal
+from plane.app.permissions.workspace_access import WorkspaceLocked, workspace_access_refusal
 from plane.api.rate_limit import ApiKeyRateThrottle
 from plane.utils.exception_logger import log_exception
 from plane.utils.paginator import BasePaginator
@@ -56,8 +58,17 @@ class BaseAPIView(TimezoneMixin, GenericAPIView, ReadReplicaControlMixin, BasePa
 
     use_read_replica = False
 
+    workspace_access_exempt = False
+
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
+        refusal = workspace_access_refusal(self, request, kwargs)
+        if refusal is not None:
+            raise WorkspaceLocked(refusal)
+
+        feature_refusal = feature_gate_refusal(self, request, kwargs)
+        if feature_refusal is not None:
+            raise FeatureNotInPlan(feature_refusal)
         if request.method in ("POST", "PUT", "PATCH") and not isinstance(request.data, (dict, list)):
             raise ParseError(_NON_CONTAINER_BODY_ERROR)
 
@@ -168,8 +179,17 @@ class BaseViewSet(TimezoneMixin, ReadReplicaControlMixin, ModelViewSet, BasePagi
     ]
     use_read_replica = False
 
+    workspace_access_exempt = False
+
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
+        refusal = workspace_access_refusal(self, request, kwargs)
+        if refusal is not None:
+            raise WorkspaceLocked(refusal)
+
+        feature_refusal = feature_gate_refusal(self, request, kwargs)
+        if feature_refusal is not None:
+            raise FeatureNotInPlan(feature_refusal)
         if request.method in ("POST", "PUT", "PATCH") and not isinstance(request.data, (dict, list)):
             raise ParseError(_NON_CONTAINER_BODY_ERROR)
 

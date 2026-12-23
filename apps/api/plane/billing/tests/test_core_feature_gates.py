@@ -107,9 +107,9 @@ def test_active_flag_granted_and_enabled_is_allowed(workspace_factory):
     ai_flag = FeatureFlag.objects.create(code=AI_FEATURES_FLAG_CODE, name="هوش مصنوعی", is_active=True)
 
     pro_plan = Plan.objects.create(code="pro", name="پلن حرفه‌ای")
-    PlanFeatureFlag.objects.create(plan=pro_plan, feature_flag=task_flag, is_enabled=True)
-    PlanFeatureFlag.objects.create(plan=pro_plan, feature_flag=pages_flag, is_enabled=True)
-    PlanFeatureFlag.objects.create(plan=pro_plan, feature_flag=ai_flag, is_enabled=True)
+    PlanFeatureFlag.objects.update_or_create(plan=pro_plan, feature_flag=task_flag, defaults={"is_enabled": True})
+    PlanFeatureFlag.objects.update_or_create(plan=pro_plan, feature_flag=pages_flag, defaults={"is_enabled": True})
+    PlanFeatureFlag.objects.update_or_create(plan=pro_plan, feature_flag=ai_flag, defaults={"is_enabled": True})
 
     _subscribe(workspace, pro_plan)
 
@@ -132,7 +132,7 @@ def test_workspace_switched_off_feature_is_refused(workspace_factory):
     workspace = workspace_factory(name="تیم غیرفعال‌کننده")
     task_flag = FeatureFlag.objects.create(code=TASK_BLOCKING_FLAG_CODE, name="قفل تسک", is_active=True)
     pro_plan = Plan.objects.create(code="pro", name="پلن حرفه‌ای")
-    PlanFeatureFlag.objects.create(plan=pro_plan, feature_flag=task_flag, is_enabled=True)
+    PlanFeatureFlag.objects.update_or_create(plan=pro_plan, feature_flag=task_flag, defaults={"is_enabled": True})
     _subscribe(workspace, pro_plan)
 
     WorkspaceFeatureFlag.objects.create(workspace=workspace, feature_flag=task_flag, is_enabled=False)
@@ -159,7 +159,7 @@ def test_time_tracking_feature_gate(workspace_factory):
 
     # With plan grant and workspace flag enabled, allowed
     plan = Plan.objects.create(code="business", name="پلن شرکتی")
-    PlanFeatureFlag.objects.create(plan=plan, feature_flag=time_flag, is_enabled=True)
+    PlanFeatureFlag.objects.update_or_create(plan=plan, feature_flag=time_flag, defaults={"is_enabled": True})
     _subscribe(workspace, plan)
     WorkspaceFeatureFlag.objects.create(workspace=workspace, feature_flag=time_flag, is_enabled=True)
 

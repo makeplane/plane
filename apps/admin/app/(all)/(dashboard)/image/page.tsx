@@ -15,18 +15,20 @@ import { useInstance } from "@/hooks/store";
 import type { Route } from "./+types/page";
 // local
 import { InstanceImageConfigForm } from "./form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const InstanceImagePage = observer(function InstanceImagePage(_props: Route.ComponentProps) {
   // store
   const { formattedConfig, fetchInstanceConfigurations } = useInstance();
+  const { t } = useAdminLanguage();
 
   useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
 
   return (
     <PageWrapper
       header={{
-        title: "Third-party image libraries",
-        description: "Let your users search and choose images from third-party libraries",
+        title: t("image.title"),
+        description: t("image.description"),
       }}
     >
       {formattedConfig ? (

@@ -20,8 +20,14 @@ import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@m
 import { Switch } from "@makeplane/propel/components/switch";
 import { setToast } from "@plane/blocks/toast";
 
-import { AMOUNT_UNIT_OPTIONS, GATEWAY_CREDENTIAL_FIELDS, GATEWAY_LABELS } from "../constants";
+import {
+  AMOUNT_UNIT_OPTIONS,
+  GATEWAY_CREDENTIAL_FIELDS,
+  GATEWAY_LABEL_KEYS,
+  type TGatewayCredentialField,
+} from "../constants";
 import { BillingEmptyState, BillingNav, BillingRTLFrame } from "../components/billing-layout";
+import { useBillingFormat } from "../use-billing-format";
 import { getErrorMessage, toSafeNumber } from "../utils";
 
 type TCredentialDraft = Record<string, string>;
@@ -45,7 +51,9 @@ const emptyExtraConfig = (gateway?: TPaymentGateway): TExtraConfigDraft => ({
 });
 
 function GatewayCard({ gateway, onSaved }: { gateway: TPaymentGateway; onSaved: () => void }) {
-  const credentialFields = GATEWAY_CREDENTIAL_FIELDS[gateway.code] ?? [];
+  const { t } = useBillingFormat();
+  const credentialFields: TGatewayCredentialField[] = GATEWAY_CREDENTIAL_FIELDS[gateway.code] ?? [];
+  const gatewayName = t(GATEWAY_LABEL_KEYS[gateway.code]);
   const [isEnabled, setIsEnabled] = useState(gateway.is_enabled);
   const [isSandbox, setIsSandbox] = useState(gateway.is_sandbox);
   const [priority, setPriority] = useState(gateway.priority.toString());
@@ -98,61 +106,69 @@ function GatewayCard({ gateway, onSaved }: { gateway: TPaymentGateway; onSaved: 
     try {
       await BillingService.updateGateway(gateway.id, payload);
       setCredentials({});
-      setToast({ type: "success", title: "ذخیره شد", message: `درگاه ${GATEWAY_LABELS[gateway.code]} ذخیره شد.` });
+      setToast({
+        type: "success",
+        title: t("gateways.saved_title"),
+        message: t("gateways.saved_message", { name: gatewayName }),
+      });
       onSaved();
     } catch (error) {
       setToast({
         type: "error",
-        title: "ذخیره نشد",
-        message: getErrorMessage(error, "ذخیره تنظیمات درگاه ناموفق بود."),
+        title: t("gateways.save_failed_title"),
+        message: getErrorMessage(error, t("gateways.save_failed")),
       });
     } finally {
       setIsSaving(false);
     }
-  }, [credentials, extraConfig, gateway, isEnabled, isSandbox, onSaved, priority]);
+  }, [credentials, extraConfig, gateway, gatewayName, isEnabled, isSandbox, onSaved, priority, t]);
 
   const handleDelete = useCallback(async () => {
     setIsDeleting(true);
     try {
       await BillingService.deleteGateway(gateway.id);
-      setToast({ type: "success", title: "حذف شد", message: `درگاه ${GATEWAY_LABELS[gateway.code]} حذف شد.` });
+      setToast({
+        type: "success",
+        title: t("gateways.deleted_title"),
+        message: t("gateways.deleted_message", { name: gatewayName }),
+      });
       onSaved();
     } catch (error) {
       setToast({
         type: "error",
-        title: "حذف نشد",
-        message: getErrorMessage(error, "حذف درگاه ناموفق بود."),
+        title: t("gateways.delete_failed_title"),
+        message: getErrorMessage(error, t("gateways.delete_failed")),
       });
     } finally {
       setIsDeleting(false);
     }
-  }, [gateway.code, gateway.id, onSaved]);
+  }, [gateway.id, gatewayName, onSaved, t]);
 
   return (
     <section className="rounded-custom flex flex-col gap-4 border border-subtle p-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h3 className="text-body-md-semibold text-primary">{GATEWAY_LABELS[gateway.code]}</h3>
+          <h3 className="text-body-md-semibold text-primary">{gatewayName}</h3>
           <Badge size="xs" variant="neutral" label={gateway.code} />
-          {gateway.is_sandbox && <Badge size="xs" variant="warning" label="حالت تست" />}
+          {gateway.is_sandbox && <Badge size="xs" variant="warning" label={t("gateways.test_mode")} />}
         </div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2 text-13 text-secondary">
-            فعال
+            {t("gateways.active")}
             <Switch
               size="sm"
               checked={isEnabled}
               onCheckedChange={(checked: boolean) => setIsEnabled(checked)}
-              aria-label={`فعال بودن درگاه ${GATEWAY_LABELS[gateway.code]}`}
+              aria-label={t("gateways.aria_active", { name: gatewayName })}
             />
           </div>
           <div className="flex items-center gap-2 text-13 text-secondary">
-            حالت تست
+            {t("gateways.test_mode")}
             <Switch
               size="sm"
               checked={isSandbox}
               onCheckedChange={(checked: boolean) => setIsSandbox(checked)}
-              aria-label={`حالت تست درگاه ${GATEWAY_LABELS[gateway.code]}`}
+              aria-label={t("gateways.aria_test", { name: gatewayName })}
             />
           </div>
         </div>
@@ -160,14 +176,14 @@ function GatewayCard({ gateway, onSaved }: { gateway: TPaymentGateway; onSaved: 
 
       {gateway.last_error_message && (
         <p className="rounded-custom bg-warning-subtle px-3 py-2 text-12 text-warning-primary">
-          آخرین خطا: {gateway.last_error_message}
+          {t("gateways.last_error", { message: gateway.last_error_message })}
         </p>
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label className="text-13 text-tertiary" htmlFor={`${gateway.id}-priority`}>
-            اولویت
+            {t("gateways.priority")}
           </label>
           <Input
             size="lg"
@@ -179,7 +195,7 @@ function GatewayCard({ gateway, onSaved }: { gateway: TPaymentGateway; onSaved: 
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-13 text-tertiary" htmlFor={`${gateway.id}-amount-unit`}>
-            واحد پول ورودی
+            {t("billing.config.amount_unit")}
           </label>
           <Select
             value={extraConfig.amount_unit}
@@ -188,11 +204,15 @@ function GatewayCard({ gateway, onSaved }: { gateway: TPaymentGateway; onSaved: 
               setExtraConfig((prev) => ({ ...prev, amount_unit: value as TPaymentGatewayAmountUnit }));
             }}
           >
-            <SelectTrigger id={`${gateway.id}-amount-unit`} size="lg" placeholder="واحد پول" />
+            <SelectTrigger
+              id={`${gateway.id}-amount-unit`}
+              size="lg"
+              placeholder={t("gateways.amount_unit_placeholder")}
+            />
             <SelectContent>
               <SelectList>
                 {AMOUNT_UNIT_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} size="lg" value={option.value} label={option.label} />
+                  <SelectItem key={option.value} size="lg" value={option.value} label={t(option.labelKey)} />
                 ))}
               </SelectList>
             </SelectContent>
@@ -201,41 +221,42 @@ function GatewayCard({ gateway, onSaved }: { gateway: TPaymentGateway; onSaved: 
       </div>
 
       <div className="flex flex-col gap-3">
-        <h4 className="text-13 text-secondary">اطلاعات محرمانه درگاه</h4>
-        {credentialFields.map((field) => (
-          <div key={field.key} className="flex flex-col gap-1">
-            <label className="text-13 text-tertiary" htmlFor={`${gateway.id}-${field.key}`}>
-              {field.label}
-              {gateway.credentials?.[field.key] ? ` (ذخیره شده: ${gateway.credentials[field.key]})` : ""}
-            </label>
-            <Input
-              size="lg"
-              id={`${gateway.id}-${field.key}`}
-              name={field.key}
-              type="password"
-              autoComplete="off"
-              placeholder={field.placeholder}
-              value={credentials[field.key] ?? ""}
-              onChange={(event) => setCredentials((prev) => ({ ...prev, [field.key]: event.target.value }))}
-            />
-          </div>
-        ))}
-        <p className="text-11 text-tertiary">
-          مقادیر ذخیره‌شده رمزنگاری می‌شوند و هرگز به‌صورت کامل نمایش داده نمی‌شوند. برای تغییر، مقدار جدید را وارد کنید؛
-          خالی گذاشتن یعنی مقدار قبلی دست‌نخورده بماند.
-        </p>
+        <h4 className="text-13 text-secondary">{t("gateways.secrets_title")}</h4>
+        {credentialFields.map((field) => {
+          const placeholder = field.placeholderKey ? t(field.placeholderKey) : field.placeholder;
+          const savedValue = gateway.credentials?.[field.key];
+          return (
+            <div key={field.key} className="flex flex-col gap-1">
+              <label className="text-13 text-tertiary" htmlFor={`${gateway.id}-${field.key}`}>
+                {t(field.labelKey)}
+                {savedValue ? t("gateways.saved_value", { value: savedValue }) : ""}
+              </label>
+              <Input
+                size="lg"
+                id={`${gateway.id}-${field.key}`}
+                name={field.key}
+                type="password"
+                autoComplete="off"
+                placeholder={placeholder}
+                value={credentials[field.key] ?? ""}
+                onChange={(event) => setCredentials((prev) => ({ ...prev, [field.key]: event.target.value }))}
+              />
+            </div>
+          );
+        })}
+        <p className="text-11 text-tertiary">{t("gateways.secrets_note")}</p>
       </div>
 
       <div className="flex flex-col gap-3">
-        <h4 className="text-13 text-secondary">تنظیمات اختصاصی درگاه</h4>
+        <h4 className="text-13 text-secondary">{t("gateways.extra_title")}</h4>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(
             [
-              { key: "base_url", label: "آدرس پایه درگاه" },
-              { key: "callback_url", label: "آدرس بازگشت" },
-              { key: "timeout", label: "مهلت پاسخ (ثانیه)" },
-              { key: "min_amount_toman", label: "حداقل مبلغ (تومان)" },
-              { key: "max_amount_toman", label: "حداکثر مبلغ (تومان)" },
+              { key: "base_url", label: t("billing.config.base_url") },
+              { key: "callback_url", label: t("billing.config.callback_url") },
+              { key: "timeout", label: t("gateways.extra.timeout") },
+              { key: "min_amount_toman", label: t("billing.config.min_amount") },
+              { key: "max_amount_toman", label: t("billing.config.max_amount") },
             ] as const
           ).map((field) => (
             <div key={field.key} className="flex flex-col gap-1">
@@ -249,9 +270,9 @@ function GatewayCard({ gateway, onSaved }: { gateway: TPaymentGateway; onSaved: 
                 value={extraConfig[field.key]}
                 placeholder={
                   field.key === "base_url"
-                    ? "پیش‌فرض آدرس رسمی درگاه"
+                    ? t("gateways.placeholder.base_url")
                     : field.key === "callback_url"
-                      ? "پیش‌فرض آدرس کال‌بک همین نصب"
+                      ? t("gateways.placeholder.callback_url")
                       : ""
                 }
                 onChange={(event) => setExtraConfig((prev) => ({ ...prev, [field.key]: event.target.value }))}
@@ -268,7 +289,7 @@ function GatewayCard({ gateway, onSaved }: { gateway: TPaymentGateway; onSaved: 
           stretch="auto"
           loading={isSaving}
           onClick={handleSave}
-          label="ذخیره تنظیمات"
+          label={t("gateways.save")}
         />
         <Button
           variant="secondary"
@@ -276,7 +297,7 @@ function GatewayCard({ gateway, onSaved }: { gateway: TPaymentGateway; onSaved: 
           stretch="auto"
           loading={isDeleting}
           onClick={handleDelete}
-          label="حذف درگاه"
+          label={t("gateways.delete")}
         />
       </div>
     </section>
@@ -284,24 +305,18 @@ function GatewayCard({ gateway, onSaved }: { gateway: TPaymentGateway; onSaved: 
 }
 
 export default function BillingGatewaysPage() {
+  const { t } = useBillingFormat();
   const { data, error, isLoading, mutate } = useSWR(BILLING_GATEWAYS, () => BillingService.gateways({}));
 
   const gateways = useMemo<TPaymentGateway[]>(() => data?.results ?? [], [data]);
 
   return (
-    <BillingRTLFrame
-      title="درگاه‌های پرداخت"
-      description="فعال‌سازی درگاه، انتخاب حالت تست و ثبت اطلاعات محرمانه هر درگاه. اطلاعات محرمانه سمت سرور رمزنگاری می‌شود."
-    >
+    <BillingRTLFrame title={t("gateways.title")} description={t("gateways.description")}>
       <BillingNav />
 
-      {isLoading && <BillingEmptyState message="در حال بارگذاری درگاه‌ها…" />}
-      {!isLoading && error && (
-        <BillingEmptyState message={getErrorMessage(error, "بارگذاری فهرست درگاه‌ها ناموفق بود.")} />
-      )}
-      {!isLoading && !error && gateways.length === 0 && (
-        <BillingEmptyState message="هیچ درگاهی برای این نصب ساخته نشده است." />
-      )}
+      {isLoading && <BillingEmptyState message={t("gateways.loading")} />}
+      {!isLoading && error && <BillingEmptyState message={getErrorMessage(error, t("gateways.load_failed"))} />}
+      {!isLoading && !error && gateways.length === 0 && <BillingEmptyState message={t("gateways.empty")} />}
 
       {gateways.map((gateway) => (
         <GatewayCard key={gateway.id} gateway={gateway} onSaved={() => mutate()} />

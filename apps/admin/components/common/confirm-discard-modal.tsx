@@ -7,6 +7,7 @@
 import { useRouter } from "next/navigation";
 // plane imports
 import { ConfirmDialog } from "@plane/blocks/dialog";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type Props = {
   isOpen: boolean;
@@ -18,6 +19,7 @@ export function ConfirmDiscardModal(props: Props) {
   const { isOpen, handleClose, onDiscardHref } = props;
   // router
   const router = useRouter();
+  const { t } = useAdminLanguage();
 
   // The confirm used to be a `<Link href={onDiscardHref}>`; ConfirmDialog's confirm is a button, so
   // it navigates through the router instead.
@@ -37,10 +39,10 @@ export function ConfirmDiscardModal(props: Props) {
       isSubmitting={false}
       variant="primary"
       hideIcon
-      title="You have unsaved changes"
-      content="Changes you made will be lost if you go back. Do you wish to go back?"
-      primaryButtonText={{ default: "Go back" }}
-      secondaryButtonText="Keep editing"
+      title={t("discard.title")}
+      content={t("discard.body")}
+      primaryButtonText={{ default: t("common.go_back") }}
+      secondaryButtonText={t("discard.keep")}
     />
   );
 }

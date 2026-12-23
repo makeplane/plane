@@ -76,10 +76,14 @@ from plane.utils.openapi import (
 )
 from plane.utils.project_roles import require_delete_rights
 from plane.utils.state_rollup import propagate_for_changed_modules
+from plane.billing.services.entitlements import MODULES_FLAG_CODE
+from plane.utils.access_policy import Capability
 
 
 class ModuleListCreateAPIEndpoint(BaseAPIView):
     """Module List and Create Endpoint"""
+
+    feature_flag = MODULES_FLAG_CODE
 
     serializer_class = ModuleSerializer
     model = Module
@@ -332,6 +336,8 @@ class ModuleListLiteAPIEndpoint(BaseAPIView):
 class ModuleDetailAPIEndpoint(BaseAPIView):
     """Module Detail Endpoint"""
 
+    feature_flag = MODULES_FLAG_CODE
+
     model = Module
     permission_classes = [ProjectEntityPermission]
     serializer_class = ModuleSerializer
@@ -547,7 +553,7 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
         Only admins or the module creator can perform this action.
         """
         module = Module.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
-        require_delete_rights(request.user, module.project, module)
+        require_delete_rights(request.user, module.project, module, Capability.MODULE_DELETE)
 
         module_issues = list(ModuleIssue.objects.filter(module_id=pk).values_list("issue", flat=True))
         issue_activity.delay(
@@ -581,6 +587,8 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
 
 class ModuleIssueListCreateAPIEndpoint(BaseAPIView):
     """Module Work Item List and Create Endpoint"""
+
+    feature_flag = MODULES_FLAG_CODE
 
     serializer_class = ModuleIssueSerializer
     model = ModuleIssue
@@ -795,6 +803,8 @@ class ModuleIssueDetailAPIEndpoint(BaseAPIView):
 
     """
 
+    feature_flag = MODULES_FLAG_CODE
+
     serializer_class = ModuleIssueSerializer
     model = ModuleIssue
     webhook_event = "module_issue"
@@ -950,6 +960,8 @@ class ModuleIssueDetailAPIEndpoint(BaseAPIView):
 
 
 class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
+    feature_flag = MODULES_FLAG_CODE
+
     permission_classes = [ProjectEntityPermission]
     use_read_replica = True
 

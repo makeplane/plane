@@ -6,12 +6,18 @@
 
 import { useMemo } from "react";
 import { useTranslation } from "@plane/i18n";
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { ANALYTICS_FLAG_CODE, analyticsTabKeys } from "./analytics-access";
 import { getAnalyticsTabs } from "./tabs";
 
-export const useAnalyticsTabs = (_workspaceSlug: string) => {
+export const useAnalyticsTabs = (workspaceSlug: string) => {
   const { t } = useTranslation();
+  const { allowed: chartsAllowed } = useWorkspaceFeatureAccess(workspaceSlug, ANALYTICS_FLAG_CODE);
 
-  const analyticsTabs = useMemo(() => getAnalyticsTabs(t), [t]);
+  const analyticsTabs = useMemo(() => {
+    const keys = analyticsTabKeys(chartsAllowed !== false);
+    return getAnalyticsTabs(t).filter((tab) => keys.includes(tab.key));
+  }, [t, chartsAllowed]);
 
   return analyticsTabs;
 };

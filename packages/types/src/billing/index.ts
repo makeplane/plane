@@ -632,7 +632,17 @@ export type TAccessCapability =
   | "project.create"
   | "workspace.invite"
   | "workspace.theme.manage"
-  | "page.delete";
+  | "page.delete"
+  | "cycle.delete"
+  | "module.delete"
+  | "work_item.archive"
+  | "page.create"
+  | "label.manage"
+  | "state.manage"
+  | "estimate.manage"
+  | "project.members.manage"
+  | "team.manage"
+  | "data.export";
 
 /** One cell of the instance ceiling (god mode). `allowed` is the value in effect. */
 export type TInstanceAccessPolicyRow = {

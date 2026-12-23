@@ -18,6 +18,7 @@ import type { TBaleWebhookAction } from "./bale-webhook-modal";
 import { ChannelConfiguredStatus } from "./channel-configured-status";
 import { CheckChannelCredentialsModal } from "./check-channel-credentials-modal";
 import { generateWebhookSecret, WebhookSecretField } from "./webhook-secret-field";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type Props = {
   config: IFormattedInstanceConfiguration;
@@ -29,9 +30,6 @@ type BaleFormValues = Record<
   string
 >;
 
-const MISSING_BOT_TOKEN_WARNING =
-  "The Bale bot token is not saved on this instance yet. Save the bot token before registering the webhook.";
-
 /**
  * Instance level Bale bot settings.
  * One bot is shared by every member of the instance: members link their own Bale chat from their
@@ -39,6 +37,7 @@ const MISSING_BOT_TOKEN_WARNING =
  */
 export function InstanceBaleConfigForm(props: Props) {
   const { config, isConfigured } = props;
+  const { t } = useAdminLanguage();
 
   const { updateInstanceConfigurations, fetchInstanceInfo } = useInstance();
   const [isCheckModalOpen, setIsCheckModalOpen] = useState(false);
@@ -73,17 +72,16 @@ export function InstanceBaleConfigForm(props: Props) {
       .then(() =>
         setToast({
           type: "success",
-          title: "Success",
-          message: "Bale bot settings updated successfully",
+          title: t("common.success"),
+          message: t("bale.saved"),
         })
       )
       .catch((err) => {
         console.error(err);
         setToast({
           type: "error",
-          title: "Bale bot settings not updated",
-          message:
-            typeof err?.error === "string" ? err.error : "Failed to update the Bale bot settings. Please try again.",
+          title: t("bale.not_saved"),
+          message: typeof err?.error === "string" ? err.error : t("bale.save_failed"),
         });
       });
   };
@@ -92,8 +90,8 @@ export function InstanceBaleConfigForm(props: Props) {
     setValue("BALE_WEBHOOK_SECRET", generateWebhookSecret());
     setToast({
       type: "info",
-      title: "Secret generated",
-      message: "Save the changes to store this webhook secret on the instance.",
+      title: t("bale.secret_generated"),
+      message: t("bale.secret_generated_body"),
     });
   };
 
@@ -105,17 +103,17 @@ export function InstanceBaleConfigForm(props: Props) {
       setValue("BALE_BOT_USERNAME", state.bot_username, { shouldDirty: true });
       setToast({
         type: "info",
-        title: "Bot username filled",
-        message: "The bot username returned by Bale was written into the form. Save the changes to store it.",
+        title: t("bale.username_filled"),
+        message: t("bale.username_filled_body"),
       });
     },
-    [getValues, setValue]
+    [getValues, setValue, t]
   );
 
   // register needs a bot token, warn instead of sending a request the API is bound to reject
   const openWebhookModal = (action: TBaleWebhookAction) => {
     if (action === "REGISTER" && !isConfigured) {
-      setToast({ type: "warning", title: "Bot token missing", message: MISSING_BOT_TOKEN_WARNING });
+      setToast({ type: "warning", title: t("bale.token_missing"), message: t("bale.token_missing_body") });
       return;
     }
     setWebhookAction(action);
@@ -125,17 +123,16 @@ export function InstanceBaleConfigForm(props: Props) {
     <div className="border-b border-subtle pb-8">
       <div className="flex items-start justify-between gap-4 pb-6">
         <div className="space-y-1">
-          <h3 className="text-13 font-medium text-primary">Bale bot</h3>
+          <h3 className="text-13 font-medium text-primary">{t("bale.name")}</h3>
           <p className="text-11 font-regular text-tertiary">
-            Sends notifications in Bale through a single bot that this instance owns. Members open that bot in Bale and
-            link their own chat with a one time pairing code from their profile notification settings.
+            {t("bale.description")}
             <a
               href="https://docs.bale.ai/"
               target="_blank"
               rel="noreferrer"
               className="ml-1 text-accent-primary hover:underline"
             >
-              Docs
+              {t("common.docs")}
             </a>
           </p>
         </div>
@@ -148,9 +145,9 @@ export function InstanceBaleConfigForm(props: Props) {
             name="BALE_BOT_TOKEN"
             control={control}
             type="password"
-            label="Bot token"
+            label={t("bale.token")}
             placeholder="1234567890:AAExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-            description="The token that @BotFather hands out when the bot is created"
+            description={t("bale.token_hint")}
             error={Boolean(errors.BALE_BOT_TOKEN)}
             required
           />
@@ -158,9 +155,9 @@ export function InstanceBaleConfigForm(props: Props) {
             name="BALE_BOT_USERNAME"
             control={control}
             type="text"
-            label="Bot username"
+            label={t("bale.username")}
             placeholder="@my_plane_bot"
-            description="The bot every member is told to open in Bale. Registering the webhook fills this in when it is empty."
+            description={t("bale.username_hint")}
             error={Boolean(errors.BALE_BOT_USERNAME)}
             required={false}
           />
@@ -171,9 +168,9 @@ export function InstanceBaleConfigForm(props: Props) {
             name="BALE_WEBHOOK_BASE_URL"
             control={control}
             type="text"
-            label="Webhook base URL"
+            label={t("bale.base_url")}
             placeholder="https://plane.example.com"
-            description="Public and https, so Bale can reach it. Leave it empty to use the web URL of the application. On a local install Bale cannot reach localhost, so a publicly reachable address is required."
+            description={t("bale.base_url_hint")}
             error={Boolean(errors.BALE_WEBHOOK_BASE_URL)}
             required={false}
           />
@@ -183,9 +180,9 @@ export function InstanceBaleConfigForm(props: Props) {
           <WebhookSecretField<BaleFormValues>
             control={control}
             name="BALE_WEBHOOK_SECRET"
-            label="Webhook secret"
-            placeholder="A strong random string"
-            description="Only this instance and Bale know the webhook URL. Generate one, or leave it empty and the API creates and stores one when the webhook is registered."
+            label={t("bale.secret")}
+            placeholder={t("bale.secret_placeholder")}
+            description={t("bale.secret_hint")}
             error={Boolean(errors.BALE_WEBHOOK_SECRET)}
             isSecretConfigured={Boolean(config.BALE_WEBHOOK_SECRET)}
             isGenerateDisabled={isBusy}
@@ -202,7 +199,7 @@ export function InstanceBaleConfigForm(props: Props) {
             loading={isSubmitting}
             disabled={isBusy}
             tabIndex={0}
-            label="Save changes"
+            label={t("common.save_changes")}
           />
           <Button
             variant="tertiary"
@@ -212,7 +209,7 @@ export function InstanceBaleConfigForm(props: Props) {
             onClick={() => setIsCheckModalOpen(true)}
             disabled={isBusy}
             tabIndex={0}
-            label="Check credentials"
+            label={t("notify.check")}
           />
           <Button
             variant="secondary"
@@ -222,7 +219,7 @@ export function InstanceBaleConfigForm(props: Props) {
             onClick={() => openWebhookModal("REGISTER")}
             disabled={isBusy}
             tabIndex={0}
-            label="Register webhook"
+            label={t("bale.register_webhook")}
           />
           <Button
             variant="secondary"
@@ -232,7 +229,7 @@ export function InstanceBaleConfigForm(props: Props) {
             onClick={() => openWebhookModal("STATUS")}
             disabled={isBusy}
             tabIndex={0}
-            label="Webhook status"
+            label={t("bale.webhook_status")}
           />
           <Button
             variant="danger-outline"
@@ -242,14 +239,14 @@ export function InstanceBaleConfigForm(props: Props) {
             onClick={() => openWebhookModal("UNREGISTER")}
             disabled={isBusy}
             tabIndex={0}
-            label="Delete webhook"
+            label={t("bale.delete_webhook")}
           />
         </div>
       </form>
 
       <CheckChannelCredentialsModal
         channel="BALE"
-        channelName="Bale bot"
+        channelName={t("bale.name")}
         isOpen={isCheckModalOpen}
         handleClose={() => setIsCheckModalOpen(false)}
       />

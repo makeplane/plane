@@ -27,9 +27,12 @@ from plane.utils.content_validator import validate_html_content
 from plane.utils.issue_filters import issue_filters
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models.intake import SourceType
+from plane.billing.services.entitlements import INTAKE_FLAG_CODE
 
 
 class IntakeIssuePublicViewSet(BaseViewSet):
+    feature_flag = INTAKE_FLAG_CODE
+
     serializer_class = IntakeIssueSerializer
     model = IntakeIssue
 

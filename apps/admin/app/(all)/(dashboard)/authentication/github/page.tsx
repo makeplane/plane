@@ -25,6 +25,7 @@ import { useInstance } from "@/hooks/store";
 import type { Route } from "./+types/page";
 // local
 import { InstanceGithubConfigForm } from "./form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const InstanceGithubAuthenticationPage = observer(function InstanceGithubAuthenticationPage(
   _props: Route.ComponentProps
@@ -35,6 +36,7 @@ const InstanceGithubAuthenticationPage = observer(function InstanceGithubAuthent
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   // theme
   const { resolvedTheme } = useTheme();
+  const { t } = useAdminLanguage();
   // config
   const enableGithubConfig = formattedConfig?.IS_GITHUB_ENABLED ?? "";
 
@@ -50,20 +52,21 @@ const InstanceGithubAuthenticationPage = observer(function InstanceGithubAuthent
     const updateConfigPromise = updateInstanceConfigurations(payload);
 
     setPromiseToast(updateConfigPromise, {
-      loading: "Saving Configuration",
+      loading: t("common.saving_config"),
       success: {
-        title: "Configuration saved",
-        message: () => `GitHub authentication is now ${value === "1" ? "active" : "disabled"}.`,
+        title: t("auth.provider_saved"),
+        message: () => t(value === "1" ? "auth.provider_now_on" : "auth.provider_now_off", { provider: "GitHub" }),
       },
       error: {
-        title: "Error",
-        message: () => "Failed to save configuration",
+        title: t("common.error"),
+        message: () => t("common.config_save_failed"),
       },
     });
 
     await updateConfigPromise
       .then(() => {
         setIsSubmitting(false);
+        return undefined;
       })
       .catch((err) => {
         console.error(err);
@@ -78,18 +81,18 @@ const InstanceGithubAuthenticationPage = observer(function InstanceGithubAuthent
       customHeader={
         <AuthenticationMethodCard
           name="GitHub"
-          description="Allow members to login or sign up to plane with their GitHub accounts."
+          description={t("auth.provider_hint", { provider: "GitHub" })}
           icon={
             <img
               src={resolveGeneralTheme(resolvedTheme) === "dark" ? githubDarkModeImage : githubLightModeImage}
               height={24}
               width={24}
-              alt="GitHub Logo"
+              alt={t("auth.logo_alt", { provider: "GitHub" })}
             />
           }
           config={
             <Switch
-              aria-label="Enable GitHub authentication"
+              aria-label={t("auth.enable_provider_auth", { provider: "GitHub" })}
               checked={isGithubEnabled}
               onCheckedChange={() => {
                 updateConfig("IS_GITHUB_ENABLED", isGithubEnabled ? "0" : "1");

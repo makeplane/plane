@@ -48,9 +48,12 @@ from .. import BaseViewSet
 from plane.db.models import UserFavorite
 from plane.utils.filters import ComplexFilterBackend
 from plane.utils.filters import IssueFilterSet
+from plane.billing.services.entitlements import VIEWS_FLAG_CODE
 
 
 class WorkspaceViewViewSet(BaseViewSet):
+    feature_flag = VIEWS_FLAG_CODE
+
     serializer_class = IssueViewSerializer
     model = IssueView
 
@@ -289,6 +292,8 @@ class WorkspaceViewIssuesViewSet(BaseViewSet):
 
 
 class IssueViewViewSet(BaseViewSet):
+    feature_flag = VIEWS_FLAG_CODE
+
     serializer_class = IssueViewSerializer
     model = IssueView
 

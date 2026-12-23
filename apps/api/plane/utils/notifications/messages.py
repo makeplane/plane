@@ -18,6 +18,7 @@ from plane.db.models.notification import (
     NOTIFICATION_EVENT_MENTION,
     NOTIFICATION_EVENT_PROPERTY_CHANGE,
     NOTIFICATION_EVENT_STATE_CHANGE,
+    NOTIFICATION_EVENT_WORKFLOW,
 )
 from .base import ChannelMessage
 
@@ -94,6 +95,7 @@ def build_channel_message(event: str, data: Dict[str, Any]) -> ChannelMessage:
     identifier = get_issue_identifier(issue_data)
     name = issue_data.get("name") or identifier or "An issue"
     title = f"{identifier}: {name}" if identifier and identifier != name else name
-    sentence = build_activity_sentence(event, data)
+    # the workflow engine writes its own sentence
+    sentence = data.get("text") if event == NOTIFICATION_EVENT_WORKFLOW else build_activity_sentence(event, data)
     text = f"{title}\n{sentence}"
     return ChannelMessage(text=text, url=build_issue_url(issue_data), title=title, metadata={"event": event})

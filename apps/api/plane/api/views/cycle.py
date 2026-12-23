@@ -78,10 +78,14 @@ from plane.utils.openapi import (
     REQUIRED_FIELDS_RESPONSE,
 )
 from plane.utils.project_roles import require_delete_rights
+from plane.billing.services.entitlements import CYCLES_FLAG_CODE
+from plane.utils.access_policy import Capability
 
 
 class CycleListCreateAPIEndpoint(BaseAPIView):
     """Cycle List and Create Endpoint"""
+
+    feature_flag = CYCLES_FLAG_CODE
 
     serializer_class = CycleSerializer
     model = Cycle
@@ -411,6 +415,8 @@ class CycleDetailAPIEndpoint(BaseAPIView):
     This viewset automatically provides `retrieve`, `update` and `destroy` actions related to cycle.
     """
 
+    feature_flag = CYCLES_FLAG_CODE
+
     serializer_class = CycleSerializer
     model = Cycle
     webhook_event = "cycle"
@@ -622,7 +628,7 @@ class CycleDetailAPIEndpoint(BaseAPIView):
         Only admins or the cycle creator can perform this action.
         """
         cycle = Cycle.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
-        require_delete_rights(request.user, cycle.project, cycle)
+        require_delete_rights(request.user, cycle.project, cycle, Capability.CYCLE_DELETE)
 
         cycle_issues = list(CycleIssue.objects.filter(cycle_id=self.kwargs.get("pk")).values_list("issue", flat=True))
 
@@ -650,6 +656,8 @@ class CycleDetailAPIEndpoint(BaseAPIView):
 
 class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
     """Cycle Archive and Unarchive Endpoint"""
+
+    feature_flag = CYCLES_FLAG_CODE
 
     permission_classes = [ProjectEntityPermission]
     use_read_replica = True
@@ -840,6 +848,8 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
 
 class CycleIssueListCreateAPIEndpoint(BaseAPIView):
     """Cycle Issue List and Create Endpoint"""
+
+    feature_flag = CYCLES_FLAG_CODE
 
     serializer_class = CycleIssueSerializer
     model = CycleIssue
@@ -1074,6 +1084,8 @@ class CycleIssueDetailAPIEndpoint(BaseAPIView):
 
     """
 
+    feature_flag = CYCLES_FLAG_CODE
+
     serializer_class = CycleIssueSerializer
     model = CycleIssue
     webhook_event = "cycle_issue"
@@ -1180,6 +1192,8 @@ class TransferCycleIssueAPIEndpoint(BaseAPIView):
     This viewset provides `create` actions for transferring the issues into a particular cycle.
 
     """
+
+    feature_flag = CYCLES_FLAG_CODE
 
     permission_classes = [ProjectEntityPermission]
 

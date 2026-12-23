@@ -7,6 +7,7 @@
 // plane constants
 import type { TAdminAuthErrorInfo } from "@plane/constants";
 import { Banner } from "@makeplane/propel/components/banner";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type TAuthBanner = {
   bannerData: TAdminAuthErrorInfo | undefined;
@@ -15,6 +16,7 @@ type TAuthBanner = {
 
 export function AuthBanner(props: TAuthBanner) {
   const { bannerData, handleBannerData } = props;
+  const { t } = useAdminLanguage();
 
   if (!bannerData) return <></>;
   return (
@@ -22,7 +24,7 @@ export function AuthBanner(props: TAuthBanner) {
       placement="inline"
       variant="info"
       description={<>{bannerData.message}</>}
-      dismissLabel="Dismiss banner"
+      dismissLabel={t("signin.dismiss")}
       onDismiss={() => handleBannerData && handleBannerData(undefined)}
     />
   );

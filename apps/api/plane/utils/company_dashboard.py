@@ -22,8 +22,10 @@ from plane.billing.services.entitlements import (
     estimate_accuracy_rejection,
     estimate_spend_rejection,
     multi_currency_rate_rejection,
+    WORKSPACE_STATE_LOCKED,
     time_allocation_rejection,
     time_tracking_rejection,
+    workspace_access_state,
 )
 from plane.db.models import (
     Issue,
@@ -54,6 +56,7 @@ def company_dashboard_scope(user) -> tuple:
     """The workspaces the user administers: those covered, and those their plan leaves out.
 
     This is the access rule of the dashboard: nothing outside the first list is ever read.
+    A locked workspace is in neither list: it is not read, and it is not named here either.
     """
     memberships = (
         WorkspaceMember.objects.filter(
@@ -64,8 +67,11 @@ def company_dashboard_scope(user) -> tuple:
     )
     covered, excluded = [], []
     for membership in memberships:
-        target = excluded if company_dashboard_rejection(membership.workspace) else covered
-        target.append(membership.workspace)
+        workspace = membership.workspace
+        if workspace_access_state(workspace) == WORKSPACE_STATE_LOCKED:
+            continue
+        target = excluded if company_dashboard_rejection(workspace) else covered
+        target.append(workspace)
     return covered, excluded
 
 

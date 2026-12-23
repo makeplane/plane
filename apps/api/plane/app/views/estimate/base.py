@@ -27,7 +27,8 @@ from plane.utils.estimate_types import validate_estimate_type, validate_time_uni
 from plane.utils.project_currency import record_attribute_currency
 from plane.utils.project_estimates import check_can_activate, estimate_added, remove_estimate
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.utils.project_roles import require_project_admin
+from plane.utils.project_roles import require_estimate_admin
+from plane.billing.services.entitlements import ESTIMATES_FLAG_CODE
 
 
 def generate_random_name(length=10):
@@ -51,6 +52,8 @@ class ProjectEstimatePointEndpoint(BaseAPIView):
 
 
 class BulkEstimatePointEndpoint(BaseViewSet):
+    feature_flag = ESTIMATES_FLAG_CODE
+
     permission_classes = [ProjectEntityPermission]
     model = Estimate
     serializer_class = EstimateSerializer
@@ -66,7 +69,7 @@ class BulkEstimatePointEndpoint(BaseViewSet):
 
     @invalidate_cache(path="/api/workspaces/:slug/estimates/", url_params=True, user=False)
     def create(self, request, slug, project_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         estimate = request.data.get("estimate")
         estimate_name = estimate.get("name", generate_random_name())
         estimate_type = estimate.get("type", "categories")
@@ -123,7 +126,7 @@ class BulkEstimatePointEndpoint(BaseViewSet):
 
     @invalidate_cache(path="/api/workspaces/:slug/estimates/", url_params=True, user=False)
     def partial_update(self, request, slug, project_id, estimate_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         if not len(request.data.get("estimate_points", [])):
             return Response(
                 {"error": "Estimate points are required"},
@@ -171,16 +174,18 @@ class BulkEstimatePointEndpoint(BaseViewSet):
 
     @invalidate_cache(path="/api/workspaces/:slug/estimates/", url_params=True, user=False)
     def destroy(self, request, slug, project_id, estimate_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         estimate = Estimate.objects.get(pk=estimate_id, workspace__slug=slug, project_id=project_id)
         remove_estimate(estimate)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class EstimatePointEndpoint(BaseViewSet):
+    feature_flag = ESTIMATES_FLAG_CODE
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def create(self, request, slug, project_id, estimate_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         #  TODO: add a key validation if the same key already exists
         if not request.data.get("key") or not request.data.get("value"):
             return Response(
@@ -208,7 +213,7 @@ class EstimatePointEndpoint(BaseViewSet):
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def partial_update(self, request, slug, project_id, estimate_id, estimate_point_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         #  TODO: add a key validation if the same key already exists
         estimate_point = EstimatePoint.objects.get(
             pk=estimate_point_id,
@@ -224,7 +229,7 @@ class EstimatePointEndpoint(BaseViewSet):
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def destroy(self, request, slug, project_id, estimate_id, estimate_point_id):
-        require_project_admin(request.user, project_id)
+        require_estimate_admin(request.user, project_id)
         new_estimate_id = request.data.get("new_estimate_id", None)
         estimate_points = EstimatePoint.objects.filter(
             estimate_id=estimate_id, project_id=project_id, workspace__slug=slug

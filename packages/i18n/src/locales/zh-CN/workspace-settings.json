@@ -6,6 +6,13 @@
     "copy_key": "复制并将此密钥保存在 Projia Pages 中。关闭后您将无法看到此密钥。包含密钥的 CSV 文件已下载。",
     "token_copied": "令牌已复制到剪贴板。",
     "settings": {
+      "workflow": {
+        "rules_heading": "自动化规则",
+        "rules_description": "以下规则由您的 Projia 管理员启用。请关闭本工作区不需要的规则。",
+        "rules_empty": "没有启用的自动化规则。",
+        "rules_not_in_plan": "本工作区的套餐不包含工作流引擎。",
+        "rules_load_error": "无法加载规则"
+      },
       "general": {
         "title": "常规",
         "upload_logo": "上传标志",
@@ -537,7 +544,17 @@
           "project_create": "创建项目",
           "workspace_invite": "邀请工作区成员",
           "workspace_theme_manage": "管理工作区主题",
-          "page_delete": "删除页面"
+          "page_delete": "删除页面",
+          "cycle_delete": "删除周期",
+          "module_delete": "删除模块",
+          "work_item_archive": "归档和恢复工作项",
+          "page_create": "创建页面",
+          "label_manage": "管理标签",
+          "state_manage": "管理状态",
+          "estimate_manage": "管理估算体系",
+          "project_members_manage": "添加和移除项目成员",
+          "team_manage": "管理团队和职务",
+          "data_export": "导出数据"
         },
         "ceiling_locked": "实例已为此角色关闭此权限。",
         "save": "保存",

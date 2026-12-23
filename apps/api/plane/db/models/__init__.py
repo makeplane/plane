@@ -17,6 +17,7 @@ from .draft import (
 )
 from .estimate import Estimate, EstimatePoint, IssueEstimateValue, IssueSpendValue
 from .access_policy import InstanceAccessPolicy, WorkspaceAccessPolicy
+from .workflow_rule import WorkflowRule, WorkflowRuleOptOut, WorkflowRun
 from .workflow_setting import WorkflowSetting
 from .member_rate import MemberHourlyRate
 from .exporter import ExporterHistory
@@ -73,6 +74,7 @@ from .notification import (
     NOTIFICATION_EVENT_MENTION,
     NOTIFICATION_EVENT_PROPERTY_CHANGE,
     NOTIFICATION_EVENT_STATE_CHANGE,
+    NOTIFICATION_EVENT_WORKFLOW,
     NOTIFICATION_EVENTS,
     EmailNotificationLog,
     Notification,

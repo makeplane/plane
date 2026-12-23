@@ -179,6 +179,11 @@ NOTIFICATION_EVENT_CHOICES = (
 
 NOTIFICATION_EVENTS = [event[0] for event in NOTIFICATION_EVENT_CHOICES]
 
+# A message of the workflow engine. It follows the channel switch alone, so it is not one of the
+# events a user turns on one by one; only the delivery log may carry it.
+NOTIFICATION_EVENT_WORKFLOW = "workflow_rule"
+NOTIFICATION_LOG_EVENT_CHOICES = NOTIFICATION_EVENT_CHOICES + ((NOTIFICATION_EVENT_WORKFLOW, "Workflow rule"),)
+
 NOTIFICATION_CHANNEL_STATUS_PENDING = "pending"
 NOTIFICATION_CHANNEL_STATUS_SENT = "sent"
 NOTIFICATION_CHANNEL_STATUS_FAILED = "failed"
@@ -282,7 +287,7 @@ class NotificationChannelLog(BaseModel):
         related_name="triggered_channel_notifications",
     )
     channel = models.CharField(max_length=20, choices=NOTIFICATION_CHANNEL_CHOICES)
-    event = models.CharField(max_length=30, choices=NOTIFICATION_EVENT_CHOICES)
+    event = models.CharField(max_length=30, choices=NOTIFICATION_LOG_EVENT_CHOICES)
     # entity - can be issues, pages, etc.
     entity_identifier = models.UUIDField(null=True)
     entity_name = models.CharField(max_length=255)

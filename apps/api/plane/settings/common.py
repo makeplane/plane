@@ -119,6 +119,10 @@ INSTALLED_APPS = [
     "django_celery_beat",
 ]
 
+# Workspace access gate: after the 14-day trial, a workspace that never paid is locked.
+# Set to "0" to turn the gate off (state reports "paid" and nothing is refused).
+WORKSPACE_ACCESS_GATE_ENABLED = os.environ.get("WORKSPACE_ACCESS_GATE_ENABLED", "1") == "1"
+
 # Middlewares
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
@@ -379,6 +383,7 @@ CELERY_IMPORTS = (
     "plane.bgtasks.file_asset_task",
     "plane.bgtasks.email_notification_task",
     "plane.bgtasks.cleanup_task",
+    "plane.bgtasks.workflow_rule_task",
     "plane.license.bgtasks.telemetry_metrics",
     # management tasks
     "plane.bgtasks.dummy_data_task",

@@ -14,6 +14,7 @@ import { WEB_BASE_URL } from "@plane/constants";
 import { getFileURL } from "@plane/utils";
 // hooks
 import { useWorkspace } from "@/hooks/store";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type TWorkspaceListItemProps = {
   workspaceId: string;
@@ -22,6 +23,7 @@ type TWorkspaceListItemProps = {
 export const WorkspaceListItem = observer(function WorkspaceListItem({ workspaceId }: TWorkspaceListItemProps) {
   // store hooks
   const { getWorkspaceById } = useWorkspace();
+  const { t } = useAdminLanguage();
   // derived values
   const workspace = getWorkspaceById(workspaceId);
 
@@ -49,7 +51,7 @@ export const WorkspaceListItem = observer(function WorkspaceListItem({ workspace
             </h3>
             <div className="flex max-w-full min-w-0 items-center gap-2.5">
               <span className="shrink-0">/</span>
-              <Tooltip label="The unique URL of your workspace">
+              <Tooltip label={t("space.url_hint")}>
                 <h4 className="min-w-0 truncate text-body-xs-regular text-tertiary" title={workspace.slug}>
                   [{workspace.slug}]
                 </h4>
@@ -58,7 +60,7 @@ export const WorkspaceListItem = observer(function WorkspaceListItem({ workspace
           </div>
           {workspace.owner.email && (
             <div className="flex w-full min-w-0 items-center gap-1 text-caption-sm-regular">
-              <h3 className="shrink-0 font-medium text-secondary">Owned by:</h3>
+              <h3 className="shrink-0 font-medium text-secondary">{t("space.owner")}</h3>
               <h4 className="truncate text-tertiary" title={workspace.owner.email}>
                 {workspace.owner.email}
               </h4>
@@ -67,7 +69,7 @@ export const WorkspaceListItem = observer(function WorkspaceListItem({ workspace
           <div className="flex flex-wrap items-center gap-2.5 gap-y-1 text-caption-sm-regular">
             {workspace.total_projects !== null && (
               <span className="flex items-center gap-1">
-                <h3 className="font-medium text-secondary">Total projects:</h3>
+                <h3 className="font-medium text-secondary">{t("space.total_projects")}</h3>
                 <h4 className="text-tertiary">{workspace.total_projects}</h4>
               </span>
             )}
@@ -75,7 +77,7 @@ export const WorkspaceListItem = observer(function WorkspaceListItem({ workspace
               <span className="flex items-center gap-2.5">
                 •
                 <span className="flex items-center gap-1">
-                  <h3 className="font-medium text-secondary">Total members:</h3>
+                  <h3 className="font-medium text-secondary">{t("space.total_members")}</h3>
                   <h4 className="text-tertiary">{workspace.total_members}</h4>
                 </span>
               </span>

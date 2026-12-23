@@ -17,9 +17,9 @@ from ..base import BaseAPIView
 from plane.app.permissions import ROLE, allow_permission
 from plane.billing.services.entitlements import teams_rejection
 from plane.db.models import Team, TeamMember, Workspace, WorkspaceMember, WorkspaceRole
+from plane.utils.access_policy import Capability
 
 READ_ROLES = [ROLE.ADMIN, ROLE.MEMBER]
-WRITE_ROLES = [ROLE.ADMIN]
 TITLE_MAX_LENGTH = 255
 
 
@@ -124,7 +124,7 @@ class WorkspaceRoleEndpoint(BaseAPIView):
         roles = WorkspaceRole.objects.filter(workspace=workspace).order_by("created_at")
         return Response([_role_row(role) for role in roles], status=status.HTTP_200_OK)
 
-    @allow_permission(WRITE_ROLES, level="WORKSPACE")
+    @allow_permission(capability=Capability.TEAM_MANAGE, level="WORKSPACE")
     def post(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)
         rejection = teams_rejection(workspace)
@@ -145,7 +145,7 @@ class WorkspaceRoleEndpoint(BaseAPIView):
 
 
 class WorkspaceRoleDetailEndpoint(BaseAPIView):
-    @allow_permission(WRITE_ROLES, level="WORKSPACE")
+    @allow_permission(capability=Capability.TEAM_MANAGE, level="WORKSPACE")
     def patch(self, request, slug, role_id):
         workspace = Workspace.objects.get(slug=slug)
         rejection = teams_rejection(workspace)
@@ -167,7 +167,7 @@ class WorkspaceRoleDetailEndpoint(BaseAPIView):
             return Response({"error": "A role with this title already exists"}, status=status.HTTP_400_BAD_REQUEST)
         return Response(_role_row(role), status=status.HTTP_200_OK)
 
-    @allow_permission(WRITE_ROLES, level="WORKSPACE")
+    @allow_permission(capability=Capability.TEAM_MANAGE, level="WORKSPACE")
     def delete(self, request, slug, role_id):
         workspace = Workspace.objects.get(slug=slug)
         rejection = teams_rejection(workspace)
@@ -194,7 +194,7 @@ class WorkspaceTeamEndpoint(BaseAPIView):
         teams = Team.objects.filter(workspace=workspace).order_by("created_at")
         return Response([_team_row(team) for team in teams], status=status.HTTP_200_OK)
 
-    @allow_permission(WRITE_ROLES, level="WORKSPACE")
+    @allow_permission(capability=Capability.TEAM_MANAGE, level="WORKSPACE")
     def post(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)
         rejection = teams_rejection(workspace)
@@ -219,7 +219,7 @@ class WorkspaceTeamEndpoint(BaseAPIView):
 
 
 class WorkspaceTeamDetailEndpoint(BaseAPIView):
-    @allow_permission(WRITE_ROLES, level="WORKSPACE")
+    @allow_permission(capability=Capability.TEAM_MANAGE, level="WORKSPACE")
     def patch(self, request, slug, team_id):
         workspace = Workspace.objects.get(slug=slug)
         rejection = teams_rejection(workspace)
@@ -241,7 +241,7 @@ class WorkspaceTeamDetailEndpoint(BaseAPIView):
             return Response({"error": "A team with this name already exists"}, status=status.HTTP_400_BAD_REQUEST)
         return Response(_team_row(team), status=status.HTTP_200_OK)
 
-    @allow_permission(WRITE_ROLES, level="WORKSPACE")
+    @allow_permission(capability=Capability.TEAM_MANAGE, level="WORKSPACE")
     def delete(self, request, slug, team_id):
         workspace = Workspace.objects.get(slug=slug)
         rejection = teams_rejection(workspace)
@@ -257,7 +257,7 @@ class WorkspaceTeamDetailEndpoint(BaseAPIView):
 class WorkspaceTeamMembersEndpoint(BaseAPIView):
     """Add members to a team, or change their role. Members not listed are left as they are."""
 
-    @allow_permission(WRITE_ROLES, level="WORKSPACE")
+    @allow_permission(capability=Capability.TEAM_MANAGE, level="WORKSPACE")
     def post(self, request, slug, team_id):
         workspace = Workspace.objects.get(slug=slug)
         rejection = teams_rejection(workspace)
@@ -275,7 +275,7 @@ class WorkspaceTeamMembersEndpoint(BaseAPIView):
 
 
 class WorkspaceTeamMemberDetailEndpoint(BaseAPIView):
-    @allow_permission(WRITE_ROLES, level="WORKSPACE")
+    @allow_permission(capability=Capability.TEAM_MANAGE, level="WORKSPACE")
     def delete(self, request, slug, team_id, member_id):
         workspace = Workspace.objects.get(slug=slug)
         rejection = teams_rejection(workspace)

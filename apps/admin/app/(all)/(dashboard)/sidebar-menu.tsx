@@ -18,6 +18,7 @@ import { cn } from "@plane/utils";
 import { useTheme } from "@/hooks/store";
 import { useSidebarMenu } from "@/hooks/use-sidebar-menu";
 import type { TSidebarMenuItem } from "@/hooks/use-sidebar-menu/types";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type TAdminSidebarMenuItemProps = {
   item: TSidebarMenuItem;
@@ -28,6 +29,10 @@ type TAdminSidebarMenuItemProps = {
 
 function AdminSidebarMenuItem(props: TAdminSidebarMenuItemProps) {
   const { item, isActive, isCollapsed, onNavigate } = props;
+  const { t, dir } = useAdminLanguage();
+  const name = t(item.nameKey);
+  // the tooltip opens away from the sidebar, which sits on the right in Persian
+  const tooltipSide = dir === "rtl" ? "left" : "right";
   // router: the row is a plain anchor, so client-side navigation is wired up by hand
   const href = useHref(item.href);
   const handleLinkClick = useLinkClickHandler<HTMLAnchorElement>(item.href);
@@ -45,12 +50,12 @@ function AdminSidebarMenuItem(props: TAdminSidebarMenuItemProps) {
         />
       }
     >
-      <Tooltip label={isCollapsed ? item.name : item.description} side="right">
+      <Tooltip label={isCollapsed ? name : t(item.descriptionKey)} side={tooltipSide}>
         <ListItemLink
           href={href}
-          label={isCollapsed ? "" : item.name}
+          label={isCollapsed ? "" : name}
           startIcon={<Icon icon={item.Icon} />}
-          aria-label={item.name}
+          aria-label={name}
           aria-current={isActive ? "page" : undefined}
           onClick={(event) => {
             handleLinkClick(event as MouseEvent<HTMLAnchorElement>);
@@ -69,6 +74,7 @@ export const AdminSidebarMenu = observer(function AdminSidebarMenu() {
   const { isSidebarCollapsed, toggleSidebar } = useTheme();
   // derived values
   const sidebarMenu = useSidebarMenu();
+  const { t } = useAdminLanguage();
 
   // close the overlay sidebar after navigating on mobile
   const handleItemNavigate = () => {
@@ -77,7 +83,7 @@ export const AdminSidebarMenu = observer(function AdminSidebarMenu() {
 
   return (
     <ScrollArea orientation="vertical" size="sm">
-      <nav aria-label="Instance settings" className="px-3 py-4">
+      <nav aria-label={t("shell.instance_settings")} className="px-3 py-4">
         <List>
           {sidebarMenu.map((item) => (
             <AdminSidebarMenuItem

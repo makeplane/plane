@@ -15,7 +15,9 @@ from celery import shared_task
 
 # Module imports
 from plane.billing.services import sms as sms_service
+from plane.billing.services.entitlements import external_notification_channels_rejection
 from plane.db.models import (
+    Workspace,
     NOTIFICATION_CHANNEL_BALE,
     NOTIFICATION_CHANNEL_SMS,
     NOTIFICATION_EVENT_COMMENT,
@@ -120,10 +122,19 @@ def queue_notification_channel_logs(notifications):
         )
     }
 
+    # SMS and Bale are a feature of the plan of the workspace that raised the notification
+    refused_workspaces = {
+        workspace.id
+        for workspace in Workspace.objects.filter(
+            id__in={notification.workspace_id for notification in notifications if notification.workspace_id}
+        )
+        if external_notification_channels_rejection(workspace) is not None
+    }
+
     bulk_logs = []
     for notification in notifications:
         event = resolve_channel_event(notification)
-        if event is None:
+        if event is None or notification.workspace_id in refused_workspaces:
             continue
         channels = channels_by_user.get(str(notification.receiver_id), set())
         for channel in channels:

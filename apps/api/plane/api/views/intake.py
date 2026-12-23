@@ -54,10 +54,13 @@ from plane.utils.openapi import (
 )
 from plane.utils.access_policy import Capability
 from plane.utils.project_roles import has_project_capability
+from plane.billing.services.entitlements import INTAKE_FLAG_CODE
 
 
 class IntakeIssueListCreateAPIEndpoint(BaseAPIView):
     """Intake Work Item List and Create Endpoint"""
+
+    feature_flag = INTAKE_FLAG_CODE
 
     serializer_class = IntakeIssueSerializer
 
@@ -234,6 +237,8 @@ class IntakeIssueListCreateAPIEndpoint(BaseAPIView):
 
 class IntakeIssueDetailAPIEndpoint(BaseAPIView):
     """Intake Issue API Endpoint"""
+
+    feature_flag = INTAKE_FLAG_CODE
 
     permission_classes = [ProjectLitePermission]
 

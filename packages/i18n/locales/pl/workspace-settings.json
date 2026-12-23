@@ -6,6 +6,13 @@
     "copy_key": "Skopiuj i zapisz ten klucz w Projia Pages. Po zamknięciu nie będzie widoczny ponownie. Plik CSV z kluczem został pobrany.",
     "token_copied": "Token skopiowano do schowka.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Reguły automatyzacji",
+        "rules_description": "Reguły włączone przez administratora Projia. Można wyłączyć te, których ta przestrzeń robocza nie chce.",
+        "rules_empty": "Brak aktywnych reguł automatyzacji.",
+        "rules_not_in_plan": "Silnik przepływów pracy nie jest częścią planu tej przestrzeni roboczej.",
+        "rules_load_error": "Nie udało się wczytać reguł"
+      },
       "general": {
         "title": "Ogólne",
         "upload_logo": "Prześlij logo",
@@ -537,7 +544,17 @@
           "project_create": "Tworzenie projektów",
           "workspace_invite": "Zapraszanie członków obszaru roboczego",
           "workspace_theme_manage": "Zarządzanie motywem obszaru roboczego",
-          "page_delete": "Usuwanie stron"
+          "page_delete": "Usuwanie stron",
+          "cycle_delete": "Usuwanie cykli",
+          "module_delete": "Usuwanie modułów",
+          "work_item_archive": "Archiwizowanie i przywracanie elementów pracy",
+          "page_create": "Tworzenie stron",
+          "label_manage": "Zarządzanie etykietami",
+          "state_manage": "Zarządzanie stanami",
+          "estimate_manage": "Zarządzanie systemami szacowania",
+          "project_members_manage": "Dodawanie i usuwanie członków projektu",
+          "team_manage": "Zarządzanie zespołami i stanowiskami",
+          "data_export": "Eksportowanie danych"
         },
         "ceiling_locked": "Instancja wyłączyła tę opcję dla tej roli.",
         "save": "Zapisz",

@@ -6,6 +6,13 @@
     "copy_key": "Kopieer en bewaar deze geheime sleutel in Projia Pages. Je kunt deze sleutel niet meer zien nadat je op Sluiten klikt. Er is een CSV-bestand met de sleutel gedownload.",
     "token_copied": "Token gekopieerd naar klembord.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Automatiseringsregels",
+        "rules_description": "Regels die uw Projia-beheerder heeft ingeschakeld. Schakel de regels uit die deze werkruimte niet wil.",
+        "rules_empty": "Er zijn geen automatiseringsregels actief.",
+        "rules_not_in_plan": "De workflow-engine is niet inbegrepen in het abonnement van deze werkruimte.",
+        "rules_load_error": "De regels konden niet worden geladen"
+      },
       "general": {
         "title": "Algemeen",
         "upload_logo": "Logo uploaden",
@@ -537,7 +544,17 @@
           "project_create": "Projecten maken",
           "workspace_invite": "Werkruimteleden uitnodigen",
           "workspace_theme_manage": "Werkruimtethema beheren",
-          "page_delete": "Pagina's verwijderen"
+          "page_delete": "Pagina's verwijderen",
+          "cycle_delete": "Cycli verwijderen",
+          "module_delete": "Modules verwijderen",
+          "work_item_archive": "Werkitems archiveren en herstellen",
+          "page_create": "Pagina's maken",
+          "label_manage": "Labels beheren",
+          "state_manage": "Statussen beheren",
+          "estimate_manage": "Inschattingssystemen beheren",
+          "project_members_manage": "Projectleden toevoegen en verwijderen",
+          "team_manage": "Teams en functies beheren",
+          "data_export": "Gegevens exporteren"
         },
         "ceiling_locked": "De instantie heeft deze optie voor deze rol uitgeschakeld.",
         "save": "Opslaan",

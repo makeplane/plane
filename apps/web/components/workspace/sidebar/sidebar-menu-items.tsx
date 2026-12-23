@@ -25,6 +25,8 @@ import { useTranslation } from "@plane/i18n";
 // components
 import { COMPANY_DASHBOARD_FLAG_CODE } from "@/components/company-dashboard/access";
 import { hasYourWorkMenuItem, useHomeTabsAccess, useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { ANALYTICS_FLAG_CODE, isAnalyticsEntryShown } from "@/components/analytics/analytics-access";
+import { ANALYTIC_FLAG_CODE } from "@/components/analytics/overview/task-report/use-analytic-access";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
@@ -122,6 +124,10 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
     COMPANY_DASHBOARD_FLAG_CODE
   );
 
+  const { allowed: isChartsAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), ANALYTICS_FLAG_CODE);
+  const { allowed: isTaskReportAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), ANALYTIC_FLAG_CODE);
+  const showAnalytics = isAnalyticsEntryShown(isChartsAllowed, isTaskReportAllowed);
+
   const toggleListDisclosure = (isOpen: boolean) => {
     toggleWorkspaceMenu(isOpen);
   };
@@ -186,15 +192,17 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
 
   const sortedNavigationItems = useMemo(
     () =>
-      // oxlint-disable-next-line oxc/no-map-spread
-      WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS.map((item) => {
-        const preference = workspacePreferences.items[item.key];
-        return {
-          ...item,
-          sort_order: preference ? preference.sort_order : 0,
-        };
-      }).sort((a, b) => a.sort_order - b.sort_order),
-    [workspacePreferences]
+      WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS.filter((item) => item.key !== "analytics" || showAnalytics)
+        // oxlint-disable-next-line oxc/no-map-spread
+        .map((item) => {
+          const preference = workspacePreferences.items[item.key];
+          return {
+            ...item,
+            sort_order: preference ? preference.sort_order : 0,
+          };
+        })
+        .sort((a, b) => a.sort_order - b.sort_order),
+    [workspacePreferences, showAnalytics]
   );
 
   return (

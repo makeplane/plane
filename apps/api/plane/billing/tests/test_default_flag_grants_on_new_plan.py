@@ -11,6 +11,7 @@ unless a test creates it. Each test creates the rows it needs.
 import pytest
 
 from plane.billing.models import FeatureFlag, Plan, PlanFeatureFlag
+from plane.billing.services import entitlements
 from plane.billing.signals import DEFAULT_ON_FOR_NEW_PLANS
 
 
@@ -116,3 +117,14 @@ def test_new_plan_gets_workflow_settings_flag_enabled():
     grant = PlanFeatureFlag.objects.get(plan=plan, feature_flag__code="workflow_settings")
     assert grant.is_enabled is True
     assert "workflow_settings" in DEFAULT_ON_FOR_NEW_PLANS
+
+
+@pytest.mark.unit
+def test_every_catalogue_flag_is_granted_to_new_plans():
+    """A new plan must not silently lack a feature once an operator activates its flag."""
+    codes = {getattr(entitlements, name) for name in dir(entitlements) if name.endswith("_FLAG_CODE")}
+    codes |= {"design_system", "design_system_template", "analytic", "home_tabs", "workflow_settings"}
+    # A number limit cannot be defaulted: a grant without a number is refused anyway.
+    codes.discard(entitlements.PROJECT_LIMIT_FLAG_CODE)
+
+    assert codes - set(DEFAULT_ON_FOR_NEW_PLANS) == set()

@@ -10,38 +10,47 @@ import { ACCESS_ADMIN_ROLE, BILLING_ACCESS_POLICY, BillingService, changedAccess
 import type { TAccessCapability, TAccessRole, TInstanceAccessPolicyRow } from "@plane/types";
 import { Button } from "@makeplane/propel/components/button";
 import { Switch } from "@makeplane/propel/components/switch";
+import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
 import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../billing/components/billing-layout";
+import { useBillingFormat } from "../billing/use-billing-format";
 import { getErrorMessage } from "../billing/utils";
 
-const PAGE_TITLE = "ماتریس دسترسی نقش‌ها";
-const PAGE_DESCRIPTION =
-  "سقف دسترسی هر نقش روی کل نمونه. ورک‌اسپیس‌ها فقط می‌توانند کمتر از این سقف محدود کنند. نقش ادمین همیشه فعال است.";
-
-const CAPABILITY_LABELS: Record<TAccessCapability, string> = {
-  "work_item.delete": "حذف کار",
-  "work_item.cancel_estimate": "لغو یا تغییر تخمین کار",
-  "work_item.rename": "تغییر عنوان کار",
-  "intake.decide": "تصمیم‌گیری روی ورودی‌ها",
-  "intake.withdraw_own": "پس‌گرفتن ورودی خود",
-  "time_log.edit_others": "ویرایش ثبت زمان دیگران",
-  "project.create": "ساخت پروژه",
-  "workspace.invite": "دعوت عضو به ورک‌اسپیس",
-  "workspace.theme.manage": "مدیریت تم ورک‌اسپیس",
-  "page.delete": "حذف صفحه",
+const CAPABILITY_LABEL_KEYS: Record<TAccessCapability, TAdminMessageKey> = {
+  "work_item.delete": "access.cap.work_item_delete",
+  "work_item.cancel_estimate": "access.cap.work_item_cancel_estimate",
+  "work_item.rename": "access.cap.work_item_rename",
+  "intake.decide": "access.cap.intake_decide",
+  "intake.withdraw_own": "access.cap.intake_withdraw_own",
+  "time_log.edit_others": "access.cap.time_log_edit_others",
+  "project.create": "access.cap.project_create",
+  "workspace.invite": "access.cap.workspace_invite",
+  "workspace.theme.manage": "access.cap.workspace_theme_manage",
+  "page.delete": "access.cap.page_delete",
+  "cycle.delete": "access.cap.cycle_delete",
+  "module.delete": "access.cap.module_delete",
+  "work_item.archive": "access.cap.work_item_archive",
+  "page.create": "access.cap.page_create",
+  "label.manage": "access.cap.label_manage",
+  "state.manage": "access.cap.state_manage",
+  "estimate.manage": "access.cap.estimate_manage",
+  "project.members.manage": "access.cap.project_members_manage",
+  "team.manage": "access.cap.team_manage",
+  "data.export": "access.cap.data_export",
 };
 
 /** Column order follows the matrix in the design: admin, manager, member, guest. */
-const ROLE_COLUMNS: { role: TAccessRole; label: string }[] = [
-  { role: 20, label: "ادمین" },
-  { role: 18, label: "مدیر پروژه" },
-  { role: 15, label: "عضو" },
-  { role: 5, label: "مهمان" },
+const ROLE_COLUMNS: { role: TAccessRole; labelKey: TAdminMessageKey }[] = [
+  { role: 20, labelKey: "access.role.admin" },
+  { role: 18, labelKey: "access.role.manager" },
+  { role: 15, labelKey: "access.role.member" },
+  { role: 5, labelKey: "access.role.guest" },
 ];
 
-const CAPABILITY_ORDER = Object.keys(CAPABILITY_LABELS) as TAccessCapability[];
+const CAPABILITY_ORDER = Object.keys(CAPABILITY_LABEL_KEYS) as TAccessCapability[];
 
 export default function AccessPolicyPage() {
+  const { t } = useBillingFormat();
   const { data, error, isLoading, mutate } = useSWR(BILLING_ACCESS_POLICY, () => BillingService.getAccessPolicy());
   // Local edits stay in `draft` until the user saves; `null` means nothing is pending.
   const [draft, setDraft] = useState<TInstanceAccessPolicyRow[] | null>(null);
@@ -74,11 +83,14 @@ export default function AccessPolicyPage() {
       setDraft(null);
       await mutate();
     } catch (err) {
-      setSaveError(getErrorMessage(err, "ذخیرهٔ ماتریس دسترسی ناموفق بود."));
+      setSaveError(getErrorMessage(err, t("access.save_failed")));
     } finally {
       setSaving(false);
     }
   };
+
+  const pageTitle = t("access.title");
+  const pageDescription = t("access.description");
 
   const actions = (
     <div className="flex items-center gap-2">
@@ -88,7 +100,7 @@ export default function AccessPolicyPage() {
           size="sm"
           onClick={() => setDraft(null)}
           disabled={saving}
-          label="لغو تغییرات"
+          label={t("access.discard")}
           stretch="auto"
         />
       )}
@@ -97,7 +109,7 @@ export default function AccessPolicyPage() {
         size="sm"
         onClick={handleSave}
         disabled={changed.length === 0 || saving}
-        label={saving ? "در حال ذخیره…" : "ذخیره"}
+        label={saving ? t("access.saving") : t("access.save")}
         stretch="auto"
       />
     </div>
@@ -105,39 +117,39 @@ export default function AccessPolicyPage() {
 
   if (isLoading) {
     return (
-      <BillingRTLFrame title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
-        <BillingEmptyState message="در حال بارگذاری ماتریس دسترسی…" />
+      <BillingRTLFrame title={pageTitle} description={pageDescription}>
+        <BillingEmptyState message={t("access.loading")} />
       </BillingRTLFrame>
     );
   }
 
   if (error) {
     return (
-      <BillingRTLFrame title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
-        <BillingEmptyState message={getErrorMessage(error, "بارگذاری ماتریس دسترسی ناموفق بود.")} />
+      <BillingRTLFrame title={pageTitle} description={pageDescription}>
+        <BillingEmptyState message={getErrorMessage(error, t("access.load_failed"))} />
       </BillingRTLFrame>
     );
   }
 
   return (
-    <BillingRTLFrame title={PAGE_TITLE} description={PAGE_DESCRIPTION} actions={actions}>
+    <BillingRTLFrame title={pageTitle} description={pageDescription} actions={actions}>
       {saveError && (
         <p role="alert" className="text-13 text-danger-primary">
           {saveError}
         </p>
       )}
 
-      <BillingSection title="سقف دسترسی بر اساس نقش">
+      <BillingSection title={t("access.section")}>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-13">
             <thead>
               <tr className="border-b border-subtle text-tertiary">
                 <th scope="col" className="px-3 py-2 text-start font-medium">
-                  قابلیت
+                  {t("access.col.capability")}
                 </th>
                 {ROLE_COLUMNS.map((column) => (
                   <th key={column.role} scope="col" className="px-3 py-2 text-center font-medium">
-                    {column.label}
+                    {t(column.labelKey)}
                   </th>
                 ))}
               </tr>
@@ -146,7 +158,7 @@ export default function AccessPolicyPage() {
               {CAPABILITY_ORDER.map((capability) => (
                 <tr key={capability} className="border-b border-subtle">
                   <th scope="row" className="font-normal px-3 py-2 text-start text-primary">
-                    <span className="block">{CAPABILITY_LABELS[capability]}</span>
+                    <span className="block">{t(CAPABILITY_LABEL_KEYS[capability])}</span>
                     <span className="font-mono text-11 text-tertiary">{capability}</span>
                   </th>
                   {ROLE_COLUMNS.map((column) => {
@@ -158,7 +170,10 @@ export default function AccessPolicyPage() {
                           checked={isAdmin ? true : valueOf(capability, column.role)}
                           disabled={isAdmin || saving}
                           onCheckedChange={() => toggle(capability, column.role)}
-                          aria-label={`${CAPABILITY_LABELS[capability]} برای ${column.label}`}
+                          aria-label={t("access.aria", {
+                            capability: t(CAPABILITY_LABEL_KEYS[capability]),
+                            role: t(column.labelKey),
+                          })}
                         />
                       </td>
                     );

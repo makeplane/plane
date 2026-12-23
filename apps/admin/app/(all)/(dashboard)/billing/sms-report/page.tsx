@@ -14,9 +14,10 @@ import { Input } from "@makeplane/propel/components/input";
 import { Pagination } from "@makeplane/propel/components/pagination";
 
 import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
-import { BILLING_PAGE_SIZE_OPTIONS, PAGINATION_LABELS, SMS_EVENT_LABELS } from "../constants";
+import { BILLING_PAGE_SIZE_OPTIONS, SMS_EVENT_LABEL_KEYS } from "../constants";
 import { useDebouncedValue } from "../hooks";
-import { DEFAULT_BILLING_PER_PAGE, formatNumber, formatToman, getErrorMessage, pageToCursor } from "../utils";
+import { useBillingFormat } from "../use-billing-format";
+import { DEFAULT_BILLING_PER_PAGE, getErrorMessage, pageToCursor } from "../utils";
 
 /** One figure of the row, with the tone that marks a figure worth looking at. */
 function CostFigure({ label, tone, value }: { label: string; tone?: "danger" | "warning"; value: string }) {
@@ -45,6 +46,9 @@ function CostFigure({ label, tone, value }: { label: string; tone?: "danger" | "
  * explain it. Only the last one is a discrepancy, so only it is alarmed on.
  */
 function SmsReportRow({ row }: { row: TBillingSmsReportRow }) {
+  const { t, formatNumber, formatToman } = useBillingFormat();
+  const eventName = (code: string) => (SMS_EVENT_LABEL_KEYS[code] ? t(SMS_EVENT_LABEL_KEYS[code]) : code);
+
   return (
     <li className="rounded-custom flex flex-col gap-3 border border-subtle p-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -61,52 +65,52 @@ function SmsReportRow({ row }: { row: TBillingSmsReportRow }) {
       </div>
 
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <CostFigure label="کسر شده از کیف پول" value={formatToman(row.charged_toman)} />
-        <CostFigure label="تحویل‌شده" value={formatToman(row.delivered_toman)} />
+        <CostFigure label={t("sms.fig.charged")} value={formatToman(row.charged_toman)} />
+        <CostFigure label={t("sms.fig.delivered")} value={formatToman(row.delivered_toman)} />
         <CostFigure
-          label="کسر شده، تحویل نشده"
+          label={t("sms.fig.lost")}
           tone={row.lost_toman > 0 ? "warning" : undefined}
           value={formatToman(row.lost_toman)}
         />
-        <CostFigure label="ردشده (بدون موجودی)" value={formatToman(row.refused_toman)} />
+        <CostFigure label={t("sms.fig.refused")} value={formatToman(row.refused_toman)} />
         <CostFigure
-          label="بی‌حساب"
+          label={t("sms.fig.unexplained")}
           tone={row.unexplained_toman === 0 ? undefined : "danger"}
           value={formatToman(row.unexplained_toman)}
         />
       </dl>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Badge size="xs" variant="success" label={`ارسال‌شده: ${formatNumber(row.sent_count)}`} />
+        <Badge size="xs" variant="success" label={t("sms.badge.sent", { count: formatNumber(row.sent_count) })} />
         <Badge
           size="xs"
           variant={row.failed_count > 0 ? "danger" : "neutral"}
-          label={`ناموفق: ${formatNumber(row.failed_count)}`}
+          label={t("sms.badge.failed", { count: formatNumber(row.failed_count) })}
         />
         <Badge
           size="xs"
           variant={row.skipped_count > 0 ? "warning" : "neutral"}
-          label={`ردشده: ${formatNumber(row.skipped_count)}`}
+          label={t("sms.badge.skipped", { count: formatNumber(row.skipped_count) })}
         />
-        <Badge size="xs" variant="neutral" label={`در جریان: ${formatNumber(row.pending_count)}`} />
+        <Badge size="xs" variant="neutral" label={t("sms.badge.pending", { count: formatNumber(row.pending_count) })} />
       </div>
 
       {row.events.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-12 text-tertiary">هزینه به تفکیک رویداد</span>
+          <span className="text-12 text-tertiary">{t("sms.events.title")}</span>
           <ul className="flex flex-col gap-1" role="list">
             {row.events.map((event) => (
               <li key={event.event} className="flex flex-wrap items-center gap-2 text-12 text-secondary">
-                <span className="text-primary">{SMS_EVENT_LABELS[event.event] ?? event.event}</span>
-                <span>{formatNumber(event.count)} پیام</span>
-                <span>هزینهٔ ثبت‌شده: {formatToman(event.snapshotted_toman)}</span>
-                <span>نرخ امروز پلن: {formatToman(event.current_rate_toman)}</span>
+                <span className="text-primary">{eventName(event.event)}</span>
+                <span>{t("sms.events.count", { count: formatNumber(event.count) })}</span>
+                <span>{t("sms.events.snapshot", { value: formatToman(event.snapshotted_toman) })}</span>
+                <span>{t("sms.events.current_rate", { value: formatToman(event.current_rate_toman) })}</span>
                 {/* The snapshot is the sum of what each message was priced at when
                     it went out, so it stops matching count times today's rate the
                     moment the plan's price changes. Saying so is the point of
                     showing both numbers. */}
                 {event.snapshotted_toman !== event.count * event.current_rate_toman && (
-                  <Badge size="xs" variant="warning" label="نرخ پلن از زمان ارسال تغییر کرده" />
+                  <Badge size="xs" variant="warning" label={t("sms.events.rate_changed")} />
                 )}
               </li>
             ))}
@@ -118,6 +122,7 @@ function SmsReportRow({ row }: { row: TBillingSmsReportRow }) {
 }
 
 export default function BillingSmsReportPage() {
+  const { t, formatNumber, paginationLabels } = useBillingFormat();
   const [workspaceSlug, setWorkspaceSlug] = useState("");
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(DEFAULT_BILLING_PER_PAGE);
@@ -141,15 +146,14 @@ export default function BillingSmsReportPage() {
   const rangeStart = (page - 1) * perPage + 1;
   const rangeEnd = rangeStart + rows.length - 1;
 
-  const heading = "گزارش هزینهٔ پیامک";
-  const description =
-    "برای هر ورک‌اسپیس: آنچه از کیف پول کسر شده، آنچه تحویل داده شده، و آنچه کسر شده ولی پیامکی برایش نیست. «بی‌حساب» تفاضل این دو است و هر مقدار غیر از صفر یعنی لازم است دفتر کل باز شود. خواندن این صفحه برای هر ورک‌اسپیس نمایش‌داده‌شده یک سطر در رد دسترسی‌ها ثبت می‌کند.";
+  const heading = t("sms.title");
+  const description = t("sms.description");
 
   if (isLoading) {
     return (
       <BillingRTLFrame title={heading} description={description}>
         <BillingNav />
-        <BillingEmptyState message="در حال بارگذاری گزارش هزینهٔ پیامک…" />
+        <BillingEmptyState message={t("sms.loading")} />
       </BillingRTLFrame>
     );
   }
@@ -158,7 +162,7 @@ export default function BillingSmsReportPage() {
     return (
       <BillingRTLFrame title={heading} description={description}>
         <BillingNav />
-        <BillingEmptyState message={getErrorMessage(error, "بارگذاری گزارش هزینهٔ پیامک ناموفق بود.")} />
+        <BillingEmptyState message={getErrorMessage(error, t("sms.load_failed"))} />
       </BillingRTLFrame>
     );
   }
@@ -167,10 +171,10 @@ export default function BillingSmsReportPage() {
     <BillingRTLFrame title={heading} description={description}>
       <BillingNav />
 
-      <BillingSection title="صافی‌ها">
+      <BillingSection title={t("sms.filters")}>
         <div className="flex min-w-56 flex-col gap-1">
           <label className="text-13 text-tertiary" htmlFor="sms-report-workspace">
-            شناسه ورک‌اسپیس (slug)
+            {t("sms.workspace_label")}
           </label>
           <Input
             id="sms-report-workspace"
@@ -186,9 +190,9 @@ export default function BillingSmsReportPage() {
       </BillingSection>
 
       {rows.length === 0 ? (
-        <BillingEmptyState message="برای این صافی‌ها پیامکی ثبت نشده است." />
+        <BillingEmptyState message={t("sms.empty")} />
       ) : (
-        <BillingSection title="هزینه به تفکیک ورک‌اسپیس">
+        <BillingSection title={t("sms.section")}>
           <ul className="flex flex-col gap-3" role="list">
             {rows.map((row) => (
               <SmsReportRow key={row.workspace_id} row={row} />
@@ -197,13 +201,17 @@ export default function BillingSmsReportPage() {
 
           <div className="flex flex-col gap-2">
             <p className="text-body-sm-regular text-secondary">
-              نمایش {formatNumber(rangeStart)} تا {formatNumber(rangeEnd)} از {formatNumber(total)} ورک‌اسپیس
+              {t("sms.range", {
+                start: formatNumber(rangeStart),
+                end: formatNumber(rangeEnd),
+                total: formatNumber(total),
+              })}
             </p>
             <Pagination
               page={page}
               pageCount={pageCount}
               onPageChange={setPage}
-              labels={PAGINATION_LABELS}
+              labels={paginationLabels}
               pageSize={{
                 value: perPage,
                 options: BILLING_PAGE_SIZE_OPTIONS,

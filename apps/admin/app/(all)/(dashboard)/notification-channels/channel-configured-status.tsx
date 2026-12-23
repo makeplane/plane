@@ -5,15 +5,11 @@
  */
 
 import { cn } from "@plane/utils";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type Props = {
   isConfigured: boolean;
 };
-
-const CONFIGURED_TEXT = {
-  true: "Configured",
-  false: "Not configured",
-} as const;
 
 /**
  * Renders whether the provider credentials of a notification channel are set on this instance.
@@ -21,6 +17,7 @@ const CONFIGURED_TEXT = {
  */
 export function ChannelConfiguredStatus(props: Props) {
   const { isConfigured } = props;
+  const { t } = useAdminLanguage();
 
   return (
     <span
@@ -28,9 +25,9 @@ export function ChannelConfiguredStatus(props: Props) {
         "rounded-full border border-subtle px-2 py-0.5 text-11 font-medium whitespace-nowrap",
         isConfigured ? "text-success-primary" : "text-tertiary"
       )}
-      title="This only shows whether the provider credentials are set, never their value"
+      title={t("notify.status_hint")}
     >
-      {isConfigured ? CONFIGURED_TEXT.true : CONFIGURED_TEXT.false}
+      {t(isConfigured ? "notify.configured" : "notify.not_configured")}
     </span>
   );
 }

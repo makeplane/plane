@@ -16,6 +16,8 @@ import type { TCopyField } from "@/components/common/copy-field";
 import { OAuthProviderForm } from "@/components/authentication/oauth-provider-form";
 // hooks
 import { useOAuthProviderConfigForm } from "@/hooks/use-oauth-provider-config-form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
+import { RichMessage } from "@/components/common/rich-message";
 
 type Props = {
   config: IFormattedInstanceConfiguration;
@@ -30,6 +32,7 @@ const GOOGLE_FORM_SWITCH_FIELD: TControllerSwitchFormField<GoogleConfigFormValue
 
 export function InstanceGoogleConfigForm(props: Props) {
   const { config } = props;
+  const { t } = useAdminLanguage();
   // form data
   const {
     control,
@@ -47,20 +50,24 @@ export function InstanceGoogleConfigForm(props: Props) {
     {
       key: "GOOGLE_CLIENT_ID",
       type: "text",
-      label: "Client ID",
+      label: t("auth.client_id"),
       description: (
-        <>
-          Your client ID lives in your Google API Console.{" "}
-          <a
-            href="https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow#creatingcred"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-            aria-label="Google OAuth client ID documentation"
-          >
-            Learn more
-          </a>
-        </>
+        <RichMessage
+          template={t("auth.google_id_hint")}
+          parts={{
+            link: (
+              <a
+                href="https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow#creatingcred"
+                target="_blank"
+                className="text-accent-primary hover:underline"
+                rel="noreferrer"
+                aria-label={t("auth.google_id_aria")}
+              >
+                {t("common.learn_more")}
+              </a>
+            ),
+          }}
+        />
       ),
       placeholder: "840195096245-0p2tstej9j5nc4l8o1ah2dqondscqc1g.apps.googleusercontent.com",
       error: Boolean(errors.GOOGLE_CLIENT_ID),
@@ -69,20 +76,24 @@ export function InstanceGoogleConfigForm(props: Props) {
     {
       key: "GOOGLE_CLIENT_SECRET",
       type: "password",
-      label: "Client secret",
+      label: t("auth.client_secret"),
       description: (
-        <>
-          Your client secret should also be in your Google API Console.{" "}
-          <a
-            href="https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-            aria-label="Google OAuth client secret documentation"
-          >
-            Learn more
-          </a>
-        </>
+        <RichMessage
+          template={t("auth.google_secret_hint")}
+          parts={{
+            link: (
+              <a
+                href="https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid"
+                target="_blank"
+                className="text-accent-primary hover:underline"
+                rel="noreferrer"
+                aria-label={t("auth.google_secret_aria")}
+              >
+                {t("common.learn_more")}
+              </a>
+            ),
+          }}
+        />
       ),
       placeholder: "GOCShX-ADp4cI0kPqav1gGCBg5bE02E",
       error: Boolean(errors.GOOGLE_CLIENT_SECRET),
@@ -93,21 +104,27 @@ export function InstanceGoogleConfigForm(props: Props) {
   const GOOGLE_COMMON_SERVICE_DETAILS: TCopyField[] = [
     {
       key: "Origin_URL",
-      label: "Origin URL",
+      label: t("auth.origin_url"),
       url: originURL,
       description: (
         <p>
-          We will auto-generate this. Paste this into your{" "}
-          <CodeBlock darkerShade>Authorized JavaScript origins</CodeBlock> field. For this OAuth client{" "}
-          <a
-            href="https://console.cloud.google.com/apis/credentials/oauthclient"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-            aria-label="Google Cloud Console OAuth client credentials"
-          >
-            here.
-          </a>
+          <RichMessage
+            template={t("auth.paste_google")}
+            parts={{
+              field: <CodeBlock darkerShade>Authorized JavaScript origins</CodeBlock>,
+              link: (
+                <a
+                  href="https://console.cloud.google.com/apis/credentials/oauthclient"
+                  target="_blank"
+                  className="text-accent-primary hover:underline"
+                  rel="noreferrer"
+                  aria-label={t("auth.google_console_aria")}
+                >
+                  {t("common.here")}
+                </a>
+              ),
+            }}
+          />
         </p>
       ),
     },
@@ -116,21 +133,27 @@ export function InstanceGoogleConfigForm(props: Props) {
   const GOOGLE_SERVICE_DETAILS: TCopyField[] = [
     {
       key: "Callback_URI",
-      label: "Callback URI",
+      label: t("auth.callback_uri"),
       url: `${originURL}/auth/google/callback/`,
       description: (
         <p>
-          We will auto-generate this. Paste this into your <CodeBlock darkerShade>Authorized Redirect URI</CodeBlock>{" "}
-          field. For this OAuth client{" "}
-          <a
-            href="https://console.cloud.google.com/apis/credentials/oauthclient"
-            target="_blank"
-            className="text-accent-primary hover:underline"
-            rel="noreferrer"
-            aria-label="Google Cloud Console OAuth client credentials"
-          >
-            here.
-          </a>
+          <RichMessage
+            template={t("auth.paste_google")}
+            parts={{
+              field: <CodeBlock darkerShade>Authorized Redirect URI</CodeBlock>,
+              link: (
+                <a
+                  href="https://console.cloud.google.com/apis/credentials/oauthclient"
+                  target="_blank"
+                  className="text-accent-primary hover:underline"
+                  rel="noreferrer"
+                  aria-label={t("auth.google_console_aria")}
+                >
+                  {t("common.here")}
+                </a>
+              ),
+            }}
+          />
         </p>
       ),
     },

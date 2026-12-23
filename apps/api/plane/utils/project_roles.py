@@ -147,10 +147,10 @@ def require_manager(user, project, capability: str = Capability.WORK_ITEM_CANCEL
         raise ProjectManagerRequired()
 
 
-def require_delete_rights(user, project, obj) -> None:
+def require_delete_rights(user, project, obj, capability: str = Capability.WORK_ITEM_DELETE) -> None:
     """Managers and admins delete. Without the role in the plan, whoever created it may too."""
     if manager_role_enabled(project.workspace):
-        if not has_project_capability(user, project, Capability.WORK_ITEM_DELETE):
+        if not has_project_capability(user, project, capability):
             raise ProjectManagerRequired()
     elif project_role(user, project.pk) != ROLE.ADMIN.value and obj.created_by_id != user.pk:
         raise PermissionDenied("Only admin or creator can delete this")
@@ -172,6 +172,26 @@ def require_project_admin(user, project_id) -> None:
         return
     if project_role(user, project.pk) != ROLE.ADMIN.value:
         raise PermissionDenied("Only a project admin can do this")
+
+
+def require_estimate_admin(user, project_id) -> None:
+    """Estimate systems are the admin's while the plan has the manager role, unless the matrix says more."""
+    project = _project(project_id)
+    if project is None or not manager_role_enabled(project.workspace):
+        return
+    if not has_project_capability(user, project, Capability.ESTIMATE_MANAGE):
+        raise PermissionDenied("Only a project admin can do this")
+
+
+def require_lower_roles(user, project, roles) -> None:
+    """Someone managing members without being admin hands out and removes only roles below their own."""
+    own = project_role(user, project.pk)
+    if own == ROLE.ADMIN.value:
+        return
+    if own == ROLE.MANAGER.value and not manager_role_enabled(project.workspace):
+        own = ROLE.MEMBER.value
+    if own is None or any(role is None or int(role) >= own for role in roles):
+        raise PermissionDenied("You can only manage members with a role below your own")
 
 
 def require_creator_or_manager(user, project, obj) -> None:
@@ -242,6 +262,8 @@ __all__ = [
     "project_role",
     "require_creator_or_manager",
     "require_delete_rights",
+    "require_estimate_admin",
+    "require_lower_roles",
     "require_manager",
     "require_project_admin",
 ]

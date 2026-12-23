@@ -6,6 +6,13 @@
     "copy_key": "このシークレットキーをコピーしてProjiaページに保存してください。閉じた後はこのキーを見ることができません。キーを含むCSVファイルがダウンロードされました。",
     "token_copied": "トークンがクリップボードにコピーされました。",
     "settings": {
+      "workflow": {
+        "rules_heading": "自動化ルール",
+        "rules_description": "Projia の管理者が有効にしたルールです。このワークスペースで不要なものはオフにしてください。",
+        "rules_empty": "有効な自動化ルールはありません。",
+        "rules_not_in_plan": "ワークフローエンジンはこのワークスペースのプランに含まれていません。",
+        "rules_load_error": "ルールを読み込めませんでした"
+      },
       "general": {
         "title": "一般",
         "upload_logo": "ロゴをアップロード",
@@ -537,7 +544,17 @@
           "project_create": "プロジェクトの作成",
           "workspace_invite": "ワークスペースメンバーの招待",
           "workspace_theme_manage": "ワークスペースのテーマの管理",
-          "page_delete": "ページの削除"
+          "page_delete": "ページの削除",
+          "cycle_delete": "サイクルの削除",
+          "module_delete": "モジュールの削除",
+          "work_item_archive": "作業項目のアーカイブと復元",
+          "page_create": "ページの作成",
+          "label_manage": "ラベルの管理",
+          "state_manage": "ステータスの管理",
+          "estimate_manage": "見積もり方式の管理",
+          "project_members_manage": "プロジェクトメンバーの追加と削除",
+          "team_manage": "チームと役職の管理",
+          "data_export": "データのエクスポート"
         },
         "ceiling_locked": "インスタンスがこのロールに対してこの権限を無効にしています。",
         "save": "保存",

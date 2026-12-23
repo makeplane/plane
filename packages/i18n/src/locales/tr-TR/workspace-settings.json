@@ -6,6 +6,13 @@
     "copy_key": "Bu gizli anahtarı Projia Pages'e kopyalayıp kaydedin. Kapat düğmesine bastıktan sonra bu anahtarı göremezsiniz. Anahtar içeren bir CSV dosyası indirildi.",
     "token_copied": "Token panoya kopyalandı.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Otomasyon kuralları",
+        "rules_description": "Projia yöneticinizin açtığı kurallar. Bu çalışma alanının istemediklerini kapatın.",
+        "rules_empty": "Etkin otomasyon kuralı yok.",
+        "rules_not_in_plan": "İş akışı motoru bu çalışma alanının planına dahil değil.",
+        "rules_load_error": "Kurallar yüklenemedi"
+      },
       "general": {
         "title": "Genel",
         "upload_logo": "Logo yükle",
@@ -537,7 +544,17 @@
           "project_create": "Proje oluşturma",
           "workspace_invite": "Çalışma alanı üyelerini davet etme",
           "workspace_theme_manage": "Çalışma alanı temasını yönetme",
-          "page_delete": "Sayfaları silme"
+          "page_delete": "Sayfaları silme",
+          "cycle_delete": "Döngüleri silme",
+          "module_delete": "Modülleri silme",
+          "work_item_archive": "İş öğelerini arşivleme ve geri yükleme",
+          "page_create": "Sayfa oluşturma",
+          "label_manage": "Etiketleri yönetme",
+          "state_manage": "Durumları yönetme",
+          "estimate_manage": "Tahmin sistemlerini yönetme",
+          "project_members_manage": "Proje üyesi ekleme ve çıkarma",
+          "team_manage": "Ekipleri ve görevleri yönetme",
+          "data_export": "Veri dışa aktarma"
         },
         "ceiling_locked": "Örnek bu rol için bu yetkiyi kapatmış.",
         "save": "Kaydet",

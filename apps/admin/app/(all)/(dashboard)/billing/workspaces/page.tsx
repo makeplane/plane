@@ -14,9 +14,11 @@ import { Input } from "@makeplane/propel/components/input";
 import { Pagination } from "@makeplane/propel/components/pagination";
 
 import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
-import { DEFAULT_BILLING_PER_PAGE, formatNumber, formatToman, getErrorMessage, pageToCursor } from "../utils";
+import { useBillingFormat } from "../use-billing-format";
+import { DEFAULT_BILLING_PER_PAGE, getErrorMessage, pageToCursor } from "../utils";
 
 export default function BillingWorkspacesPage() {
+  const { t, formatNumber, formatToman, paginationLabels } = useBillingFormat();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(DEFAULT_BILLING_PER_PAGE);
@@ -42,19 +44,19 @@ export default function BillingWorkspacesPage() {
   const rangeEnd = rangeStart + workspaces.length - 1;
 
   return (
-    <BillingRTLFrame title="ورک‌اسپیس‌ها" description="لیست تمام ورک‌اسپیس‌ها با پلن، صندلی و موجودی کیف پول.">
+    <BillingRTLFrame title={t("workspaces.title")} description={t("workspaces.description")}>
       <BillingNav />
 
-      <BillingSection title="فیلترها">
+      <BillingSection title={t("workspaces.filters")}>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex min-w-56 flex-col gap-1">
             <label className="text-13 text-tertiary" htmlFor="workspace-search">
-              جست‌وجو
+              {t("workspaces.search")}
             </label>
             <Input
               id="workspace-search"
               size="lg"
-              placeholder="نام یا شناسه ورک‌اسپیس"
+              placeholder={t("workspaces.search_placeholder")}
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value);
@@ -65,29 +67,27 @@ export default function BillingWorkspacesPage() {
         </div>
       </BillingSection>
 
-      {isLoading && <BillingEmptyState message="در حال بارگذاری ورک‌اسپیس‌ها…" />}
-      {!isLoading && error && <BillingEmptyState message={getErrorMessage(error, "بارگذاری ورک‌اسپیس‌ها ناموفق بود.")} />}
-      {!isLoading && !error && workspaces.length === 0 && (
-        <BillingEmptyState message="ورک‌اسپیسی با این فیلترها یافت نشد." />
-      )}
+      {isLoading && <BillingEmptyState message={t("workspaces.loading")} />}
+      {!isLoading && error && <BillingEmptyState message={getErrorMessage(error, t("workspaces.load_failed"))} />}
+      {!isLoading && !error && workspaces.length === 0 && <BillingEmptyState message={t("workspaces.empty")} />}
 
-      <BillingSection title="ورک‌اسپیس‌ها">
+      <BillingSection title={t("workspaces.list_title")}>
         <ul className="flex flex-col gap-2" role="list">
           {workspaces.map((workspace) => (
             <li key={workspace.id} className="rounded-custom flex flex-col gap-2 border border-subtle p-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-5 md:grid-cols-6">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-12 text-tertiary">نام</span>
+                  <span className="text-12 text-tertiary">{t("workspaces.col.name")}</span>
                   <Link to={`/billing/workspaces/${workspace.slug}/`} className="text-13 text-primary hover:underline">
                     {workspace.name}
                   </Link>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-12 text-tertiary">شناسه</span>
+                  <span className="text-12 text-tertiary">{t("workspaces.col.slug")}</span>
                   <span className="font-mono text-13 text-secondary">{workspace.slug}</span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-12 text-tertiary">پلن</span>
+                  <span className="text-12 text-tertiary">{t("workspaces.col.plan")}</span>
                   {workspace.plan_code ? (
                     <Badge size="xs" variant="neutral" label={workspace.plan_code} />
                   ) : (
@@ -95,20 +95,20 @@ export default function BillingWorkspacesPage() {
                   )}
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-12 text-tertiary">صندلی</span>
+                  <span className="text-12 text-tertiary">{t("workspaces.col.seats")}</span>
                   <span className="text-13 text-secondary">{formatNumber(workspace.seats)}</span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-12 text-tertiary">موجودی کیف پول</span>
+                  <span className="text-12 text-tertiary">{t("workspaces.col.balance")}</span>
                   <span className="text-13 text-secondary">{formatToman(workspace.balance_toman)}</span>
                 </div>
                 <div className="flex flex-col gap-0.5 sm:col-span-2 md:col-span-1">
-                  <span className="text-12 text-tertiary">عملیات</span>
+                  <span className="text-12 text-tertiary">{t("workspaces.col.actions")}</span>
                   <Link
                     to={`/billing/workspaces/${workspace.slug}/`}
                     className="text-13 text-accent-primary hover:underline"
                   >
-                    مشاهده جزئیات
+                    {t("workspaces.view_details")}
                   </Link>
                 </div>
               </div>
@@ -120,20 +120,17 @@ export default function BillingWorkspacesPage() {
       {totalResults > 0 && (
         <div className="flex flex-col gap-2">
           <p className="text-body-sm-regular text-secondary">
-            نمایش {formatNumber(rangeStart)} تا {formatNumber(rangeEnd)} از {formatNumber(totalResults)} مورد
+            {t("workspaces.range", {
+              start: formatNumber(rangeStart),
+              end: formatNumber(rangeEnd),
+              total: formatNumber(totalResults),
+            })}
           </p>
           <Pagination
             page={page}
             pageCount={totalPages}
             onPageChange={setPage}
-            labels={{
-              root: "صفحه‌بندی",
-              previous: "صفحه قبل",
-              next: "صفحه بعد",
-              page: (p: number) => `رفتن به صفحه ${formatNumber(p)}`,
-              perPageValue: (pageSize: number) => formatNumber(pageSize),
-              perPage: "در هر صفحه",
-            }}
+            labels={paginationLabels}
             pageSize={{
               value: perPage,
               options: [10, 20, 50, 100],

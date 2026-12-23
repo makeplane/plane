@@ -231,7 +231,8 @@
         "title": "Auto-close work items",
         "description": "Projia will automatically close work items that haven't been completed or canceled.",
         "duration": "Auto-close work items that are inactive for",
-        "auto_close_status": "Auto-close status"
+        "auto_close_status": "Auto-close status",
+        "inherit_workspace": "Workspace setting"
       },
       "auto-remind": {
         "title": "Auto-reminders",

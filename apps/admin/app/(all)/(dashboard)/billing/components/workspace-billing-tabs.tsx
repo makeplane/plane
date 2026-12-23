@@ -5,6 +5,9 @@
  */
 
 import type { ReactNode } from "react";
+import type { TAdminMessageKey } from "@/i18n/admin-messages";
+
+import { useBillingFormat } from "../use-billing-format";
 
 type TWorkspaceBillingTab = "plan" | "subscription" | "seats" | "wallet";
 
@@ -14,14 +17,15 @@ type TWorkspaceBillingTabsProps = {
   children?: ReactNode;
 };
 
-const TABS: { id: TWorkspaceBillingTab; label: string }[] = [
-  { id: "plan", label: "پلن فعال" },
-  { id: "subscription", label: "اشتراک و انقضا" },
-  { id: "seats", label: "صندلی و اعضا" },
-  { id: "wallet", label: "کیف پول و دفتر کل" },
+const TABS: { id: TWorkspaceBillingTab; labelKey: TAdminMessageKey }[] = [
+  { id: "plan", labelKey: "ws.plan.title" },
+  { id: "subscription", labelKey: "ws.subscription.title" },
+  { id: "seats", labelKey: "ws.seats.title" },
+  { id: "wallet", labelKey: "ws.wallet.title" },
 ];
 
 export function WorkspaceBillingTabs({ activeTab, onChange, children }: TWorkspaceBillingTabsProps) {
+  const { t } = useBillingFormat();
   return (
     <div className="flex flex-wrap items-center gap-1 border-b border-subtle pb-3">
       {TABS.map((tab) => (
@@ -37,7 +41,7 @@ export function WorkspaceBillingTabs({ activeTab, onChange, children }: TWorkspa
               : "text-secondary hover:bg-layer-2 hover:text-primary")
           }
         >
-          {tab.label}
+          {t(tab.labelKey)}
         </button>
       ))}
       {children}

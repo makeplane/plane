@@ -24,6 +24,8 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
 # Module imports
+from plane.app.permissions.feature_gate import FeatureNotInPlan, feature_gate_refusal
+from plane.app.permissions.workspace_access import WorkspaceLocked, workspace_access_refusal
 from plane.db.models import DeployBoard
 from plane.utils.exception_logger import log_exception
 from plane.utils.paginator import BasePaginator
@@ -62,7 +64,20 @@ class DeployBoardAnchorMixin:
 class BaseViewSet(DeployBoardAnchorMixin, TimezoneMixin, ModelViewSet, BasePaginator):
     model = None
 
+    workspace_access_exempt = False
+
     permission_classes = [IsAuthenticated]
+
+    def initial(self, request, *args, **kwargs):
+        # Anchored board routes (anonymous or signed in) are refused for a locked workspace.
+        super().initial(request, *args, **kwargs)
+        refusal = workspace_access_refusal(self, request, kwargs)
+        if refusal is not None:
+            raise WorkspaceLocked(refusal)
+
+        feature_refusal = feature_gate_refusal(self, request, kwargs)
+        if feature_refusal is not None:
+            raise FeatureNotInPlan(feature_refusal)
 
     filter_backends = (DjangoFilterBackend, SearchFilter)
 
@@ -157,6 +172,19 @@ class BaseAPIView(DeployBoardAnchorMixin, TimezoneMixin, APIView, BasePaginator)
     search_fields = []
 
     authentication_classes = [BaseSessionAuthentication]
+
+    workspace_access_exempt = False
+
+    def initial(self, request, *args, **kwargs):
+        # Public deploy boards are anonymous, so a locked workspace's boards go dark here too.
+        super().initial(request, *args, **kwargs)
+        refusal = workspace_access_refusal(self, request, kwargs)
+        if refusal is not None:
+            raise WorkspaceLocked(refusal)
+
+        feature_refusal = feature_gate_refusal(self, request, kwargs)
+        if feature_refusal is not None:
+            raise FeatureNotInPlan(feature_refusal)
 
     def filter_queryset(self, queryset):
         for backend in list(self.filter_backends):

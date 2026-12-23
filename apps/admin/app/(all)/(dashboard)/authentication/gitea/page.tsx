@@ -22,10 +22,12 @@ import { useInstance } from "@/hooks/store";
 import type { Route } from "./+types/page";
 // local
 import { InstanceGiteaConfigForm } from "./form";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const InstanceGiteaAuthenticationPage = observer(function InstanceGiteaAuthenticationPage() {
   // store
   const { fetchInstanceConfigurations, formattedConfig, updateInstanceConfigurations } = useInstance();
+  const { t } = useAdminLanguage();
   // state
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   // config
@@ -42,20 +44,21 @@ const InstanceGiteaAuthenticationPage = observer(function InstanceGiteaAuthentic
     const updateConfigPromise = updateInstanceConfigurations(payload);
 
     setPromiseToast(updateConfigPromise, {
-      loading: "Saving Configuration",
+      loading: t("common.saving_config"),
       success: {
-        title: "Configuration saved",
-        message: () => `Gitea authentication is now ${value === "1" ? "active" : "disabled"}.`,
+        title: t("auth.provider_saved"),
+        message: () => t(value === "1" ? "auth.provider_now_on" : "auth.provider_now_off", { provider: "Gitea" }),
       },
       error: {
-        title: "Error",
-        message: () => "Failed to save configuration",
+        title: t("common.error"),
+        message: () => t("common.config_save_failed"),
       },
     });
 
     await updateConfigPromise
       .then(() => {
         setIsSubmitting(false);
+        return undefined;
       })
       .catch((err) => {
         console.error(err);
@@ -70,11 +73,11 @@ const InstanceGiteaAuthenticationPage = observer(function InstanceGiteaAuthentic
       customHeader={
         <AuthenticationMethodCard
           name="Gitea"
-          description="Allow members to login or sign up to plane with their Gitea accounts."
-          icon={<img src={giteaLogo} height={24} width={24} alt="Gitea Logo" />}
+          description={t("auth.provider_hint", { provider: "Gitea" })}
+          icon={<img src={giteaLogo} height={24} width={24} alt={t("auth.logo_alt", { provider: "Gitea" })} />}
           config={
             <Switch
-              aria-label="Enable Gitea authentication"
+              aria-label={t("auth.enable_provider_auth", { provider: "Gitea" })}
               checked={isGiteaEnabled}
               onCheckedChange={() => {
                 updateConfig("IS_GITEA_ENABLED", isGiteaEnabled ? "0" : "1");

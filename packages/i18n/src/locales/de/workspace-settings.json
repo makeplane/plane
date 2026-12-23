@@ -6,6 +6,13 @@
     "copy_key": "Kopieren Sie diesen Schlüssel und fügen Sie ihn in Projia Pages ein. Nach dem Schließen können Sie ihn nicht mehr sehen. Eine CSV-Datei mit dem Schlüssel wurde heruntergeladen.",
     "token_copied": "Token in die Zwischenablage kopiert.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Automatisierungsregeln",
+        "rules_description": "Von Ihrer Projia-Administration aktivierte Regeln. Schalten Sie die Regeln aus, die dieser Arbeitsbereich nicht nutzen möchte.",
+        "rules_empty": "Es sind keine Automatisierungsregeln aktiv.",
+        "rules_not_in_plan": "Die Workflow-Engine ist im Tarif dieses Arbeitsbereichs nicht enthalten.",
+        "rules_load_error": "Die Regeln konnten nicht geladen werden"
+      },
       "general": {
         "title": "Allgemein",
         "upload_logo": "Logo hochladen",
@@ -537,7 +544,17 @@
           "project_create": "Projekte erstellen",
           "workspace_invite": "Workspace-Mitglieder einladen",
           "workspace_theme_manage": "Workspace-Design verwalten",
-          "page_delete": "Seiten löschen"
+          "page_delete": "Seiten löschen",
+          "cycle_delete": "Zyklen löschen",
+          "module_delete": "Module löschen",
+          "work_item_archive": "Arbeitselemente archivieren und wiederherstellen",
+          "page_create": "Seiten erstellen",
+          "label_manage": "Labels verwalten",
+          "state_manage": "Status verwalten",
+          "estimate_manage": "Schätzsysteme verwalten",
+          "project_members_manage": "Projektmitglieder hinzufügen und entfernen",
+          "team_manage": "Teams und Funktionen verwalten",
+          "data_export": "Daten exportieren"
         },
         "ceiling_locked": "Die Instanz hat diese Option für diese Rolle gesperrt.",
         "save": "Speichern",

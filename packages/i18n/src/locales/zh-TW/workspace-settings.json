@@ -6,6 +6,13 @@
     "copy_key": "複製並儲存此金鑰到 Projia Pages。關閉後您將無法看到此金鑰。已下載包含金鑰的 CSV 檔案。",
     "token_copied": "權杖已複製到剪貼簿。",
     "settings": {
+      "workflow": {
+        "rules_heading": "自動化規則",
+        "rules_description": "以下規則由您的 Projia 管理員啟用。請關閉本工作區不需要的規則。",
+        "rules_empty": "沒有啟用的自動化規則。",
+        "rules_not_in_plan": "本工作區的方案不包含工作流程引擎。",
+        "rules_load_error": "無法載入規則"
+      },
       "general": {
         "title": "一般",
         "upload_logo": "上傳標誌",
@@ -537,7 +544,17 @@
           "project_create": "建立專案",
           "workspace_invite": "邀請工作區成員",
           "workspace_theme_manage": "管理工作區主題",
-          "page_delete": "刪除頁面"
+          "page_delete": "刪除頁面",
+          "cycle_delete": "刪除週期",
+          "module_delete": "刪除模組",
+          "work_item_archive": "封存與還原工作項目",
+          "page_create": "建立頁面",
+          "label_manage": "管理標籤",
+          "state_manage": "管理狀態",
+          "estimate_manage": "管理估算系統",
+          "project_members_manage": "新增與移除專案成員",
+          "team_manage": "管理團隊與職務",
+          "data_export": "匯出資料"
         },
         "ceiling_locked": "執行個體已為此角色關閉此權限。",
         "save": "儲存",

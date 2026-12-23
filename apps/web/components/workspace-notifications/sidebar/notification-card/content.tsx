@@ -109,6 +109,12 @@ export const BASE_NOTIFICATION_CONTENT_MAP: TNotificationContentMap = {
     value: "the work item and assigned it to you.",
     showConnector: false,
   }),
+  // the workflow engine writes the whole sentence itself
+  workflow: ({ newValue }) => ({
+    action: null,
+    value: newValue,
+    showConnector: false,
+  }),
   // Fields below only define value - action falls through to default handler
   attachment: () => ({
     action: null,

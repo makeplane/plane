@@ -6,6 +6,13 @@
     "copy_key": "이 비밀 키를 Projia Pages에 복사하고 저장하세요. 닫기 버튼을 누른 후에는 이 키를 볼 수 없습니다. 키가 포함된 CSV 파일이 다운로드되었습니다.",
     "token_copied": "토큰이 클립보드에 복사되었습니다.",
     "settings": {
+      "workflow": {
+        "rules_heading": "자동화 규칙",
+        "rules_description": "Projia 관리자가 켠 규칙입니다. 이 워크스페이스에서 원하지 않는 규칙은 끄세요.",
+        "rules_empty": "활성화된 자동화 규칙이 없습니다.",
+        "rules_not_in_plan": "이 워크스페이스의 요금제에는 워크플로 엔진이 포함되어 있지 않습니다.",
+        "rules_load_error": "규칙을 불러오지 못했습니다"
+      },
       "general": {
         "title": "일반",
         "upload_logo": "로고 업로드",
@@ -537,7 +544,17 @@
           "project_create": "프로젝트 생성",
           "workspace_invite": "워크스페이스 멤버 초대",
           "workspace_theme_manage": "워크스페이스 테마 관리",
-          "page_delete": "페이지 삭제"
+          "page_delete": "페이지 삭제",
+          "cycle_delete": "사이클 삭제",
+          "module_delete": "모듈 삭제",
+          "work_item_archive": "작업 항목 보관 및 복원",
+          "page_create": "페이지 생성",
+          "label_manage": "라벨 관리",
+          "state_manage": "상태 관리",
+          "estimate_manage": "추정 체계 관리",
+          "project_members_manage": "프로젝트 멤버 추가 및 제거",
+          "team_manage": "팀 및 직무 관리",
+          "data_export": "데이터 내보내기"
         },
         "ceiling_locked": "인스턴스에서 이 역할에 대해 이 권한을 막아 두었습니다.",
         "save": "저장",

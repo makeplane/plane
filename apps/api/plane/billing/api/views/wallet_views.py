@@ -212,6 +212,8 @@ class AdminWorkspaceWalletView(WorkspaceContextMixin, BillingAdminAPIView):
     family and why it is not reachable by a workspace role at all.
     """
 
+    workspace_access_exempt = True
+
     permission_classes = [InstanceAdminPermission]
 
     def get(self, request, slug):
@@ -237,6 +239,8 @@ class AdminWorkspaceLedgerView(WorkspaceContextMixin, BillingAdminAPIView):
     contain, never in which rows each is allowed to see.
     """
 
+    workspace_access_exempt = True
+
     permission_classes = [InstanceAdminPermission]
 
     def get(self, request, slug):
@@ -255,6 +259,8 @@ class WorkspaceLedgerView(WorkspaceContextMixin, BillingAdminAPIView):
     one shape; only the projection differs.
     """
 
+    workspace_access_exempt = True
+
     permission_classes = [WorkspaceBillingLedgerPermission]
 
     def get(self, request, slug):
@@ -267,6 +273,8 @@ class WorkspaceLedgerView(WorkspaceContextMixin, BillingAdminAPIView):
 
 class WorkspaceWalletView(WorkspaceContextMixin, BillingAdminAPIView):
     """A workspace admin reading their own balance and held amount."""
+
+    workspace_access_exempt = True
 
     permission_classes = [WorkspaceBillingLedgerPermission]
 
@@ -298,6 +306,8 @@ class AdminWorkspaceGrantView(WorkspaceContextMixin, BillingAdminAPIView):
     drift -- which is exactly what went wrong in an earlier task, where a
     completed reversal raised ``InsufficientBalance`` on its own retry.
     """
+
+    workspace_access_exempt = True
 
     permission_classes = [InstanceAdminPermission]
 
@@ -387,6 +397,8 @@ class AdminWorkspaceRevokeView(WorkspaceContextMixin, BillingAdminAPIView):
     belonging to another tenant simply does not resolve -- a 404, with the
     service never being handed a foreign row at all.
     """
+
+    workspace_access_exempt = True
 
     permission_classes = [InstanceAdminPermission]
 

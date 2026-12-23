@@ -28,7 +28,7 @@ from rest_framework.response import Response
 from plane.app.permissions import (
     WorkSpaceAdminPermission,
     WorkSpaceBasePermission,
-    WorkspaceEntityPermission,
+    WorkspaceViewerPermission,
 )
 
 # Module imports
@@ -351,7 +351,8 @@ class WorkspaceThemeViewSet(BaseViewSet):
 
 
 class ExportWorkspaceUserActivityEndpoint(BaseAPIView):
-    permission_classes = [WorkspaceEntityPermission]
+    # any member may ask; data.export on the method decides
+    permission_classes = [WorkspaceViewerPermission]
 
     def generate_csv_from_rows(self, rows):
         """Generate CSV buffer from rows."""
@@ -361,6 +362,7 @@ class ExportWorkspaceUserActivityEndpoint(BaseAPIView):
         csv_buffer.seek(0)
         return csv_buffer
 
+    @allow_permission(capability=Capability.DATA_EXPORT, level="WORKSPACE")
     def post(self, request, slug, user_id):
         if not request.data.get("date"):
             return Response({"error": "Date is required"}, status=status.HTTP_400_BAD_REQUEST)

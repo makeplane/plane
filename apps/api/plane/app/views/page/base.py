@@ -581,6 +581,7 @@ class PagesDescriptionViewSet(BaseViewSet):
 
 class PageDuplicateEndpoint(BaseAPIView):
     permission_classes = [ProjectPagePermission]
+    creates_page = True
 
     def post(self, request, slug, project_id, page_id):
         page = Page.objects.get(

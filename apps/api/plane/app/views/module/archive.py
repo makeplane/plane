@@ -37,9 +37,12 @@ from plane.utils.timezone_converter import user_timezone_converter
 
 # Module imports
 from .. import BaseAPIView
+from plane.billing.services.entitlements import MODULES_FLAG_CODE
 
 
 class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
+    feature_flag = MODULES_FLAG_CODE
+
     permission_classes = [ProjectEntityPermission]
 
     def get_queryset(self):

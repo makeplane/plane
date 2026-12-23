@@ -35,6 +35,8 @@ from plane.utils.openapi import (
     STATE_CANNOT_DELETE_RESPONSE,
     EXTERNAL_ID_EXISTS_RESPONSE,
 )
+from plane.utils.access_policy import Capability
+from plane.app.permissions.capability import capability_permission
 
 
 class StateListCreateAPIEndpoint(BaseAPIView):
@@ -48,7 +50,7 @@ class StateListCreateAPIEndpoint(BaseAPIView):
     def get_permissions(self):
         if self.request.method in SAFE_METHODS:
             return [ProjectEntityPermission()]
-        return [ProjectAdminPermission()]
+        return [capability_permission(Capability.STATE_MANAGE, ProjectAdminPermission)()]
 
     def get_queryset(self):
         return (
@@ -176,7 +178,7 @@ class StateDetailAPIEndpoint(BaseAPIView):
     def get_permissions(self):
         if self.request.method in SAFE_METHODS:
             return [ProjectEntityPermission()]
-        return [ProjectAdminPermission()]
+        return [capability_permission(Capability.STATE_MANAGE, ProjectAdminPermission)()]
 
     def get_queryset(self):
         return (

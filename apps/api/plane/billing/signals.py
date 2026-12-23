@@ -18,7 +18,8 @@ from django.dispatch import receiver
 from plane.billing.models import FeatureFlag, Plan, PlanFeatureFlag
 
 # Flag codes that every new plan is granted, enabled. Add a code here together
-# with the migration that registers it.
+# with the migration that registers it. Number limits ("projects") are left out:
+# a grant without a number is refused anyway, so an operator sets it per plan.
 DEFAULT_ON_FOR_NEW_PLANS = (
     "multi_currency_hourly_rate",
     "member_rate_required",
@@ -29,6 +30,7 @@ DEFAULT_ON_FOR_NEW_PLANS = (
     "project_report",
     "project_report_work_items",
     "workflow_settings",
+    "workflow_engine",
     "work_item_progress",
     "teams",
     "project_dashboard",
@@ -38,6 +40,35 @@ DEFAULT_ON_FOR_NEW_PLANS = (
     "project_currency",
     "project_manager_role",
     "subtask_card_hierarchy",
+    "ai_features",
+    "analytics",
+    "auto_state_rollup",
+    "company_dashboard_capacity",
+    "company_dashboard_cost",
+    "cycles",
+    "editor_references",
+    "estimate_cost",
+    "estimate_rollup",
+    "estimate_spend",
+    "estimate_time",
+    "estimates",
+    "external_notification_channels",
+    "intake",
+    "member_hourly_rate",
+    "module_hierarchy",
+    "modules",
+    "multiple_estimates",
+    "pages",
+    "project_mindmap",
+    "role_access_matrix",
+    "running_timer_indicator",
+    "task_blocking",
+    "time_allocation",
+    "time_tracking",
+    "views",
+    "webhooks",
+    "work_item_extra_sections",
+    "work_item_log",
 )
 
 

@@ -34,6 +34,10 @@ from plane.utils.openapi import (
     PROJECT_MEMBER_EXAMPLE,
     create_paginated_response,
 )
+from plane.utils.access_policy import Capability
+from plane.app.permissions.capability import capability_permission
+from plane.utils.project_roles import require_lower_roles
+from plane.db.models.project import ROLE
 
 
 class WorkspaceMemberAPIEndpoint(BaseAPIView):
@@ -106,7 +110,10 @@ class ProjectMemberListCreateAPIEndpoint(BaseAPIView):
     def get_permissions(self):
         if self.request.method == "GET":
             return [ProjectMemberPermission()]
-        return [ProjectAdminPermission()]
+        # changing a role stays with admins; adding and removing follow project.members.manage
+        if self.request.method == "PATCH":
+            return [ProjectAdminPermission()]
+        return [capability_permission(Capability.PROJECT_MEMBERS_MANAGE, ProjectAdminPermission)()]
 
     @extend_schema(
         operation_id="get_project_members",
@@ -160,6 +167,8 @@ class ProjectMemberListCreateAPIEndpoint(BaseAPIView):
     def post(self, request, slug, project_id):
         serializer = ProjectMemberSerializer(data=request.data, context={"slug": slug})
         serializer.is_valid(raise_exception=True)
+        project = Project.objects.select_related("workspace").get(pk=project_id, workspace__slug=slug)
+        require_lower_roles(request.user, project, [serializer.validated_data.get("role", ROLE.GUEST.value)])
         serializer.save(project_id=project_id)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
@@ -230,6 +239,7 @@ class ProjectMemberDetailAPIEndpoint(ProjectMemberListCreateAPIEndpoint):
     )
     def delete(self, request, slug, project_id, pk):
         project_member = ProjectMember.objects.get(project_id=project_id, workspace__slug=slug, pk=pk)
+        require_lower_roles(request.user, project_member.project, [project_member.role])
         project_member.is_active = False
         project_member.save()
         return Response(status=status.HTTP_204_NO_CONTENT)

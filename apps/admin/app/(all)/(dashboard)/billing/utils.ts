@@ -30,19 +30,25 @@ export const parseBillingCursor = (
 
 export const pageToCursor = (page: number, perPage: number) => makeBillingCursor(perPage, (page - 1) * perPage);
 
-export const formatNumber = (value: number | null | undefined): string =>
+/** Persian is the default; the billing screens pass the admin language's locale when it differs. */
+export const BILLING_DEFAULT_LOCALE = "fa-IR";
+
+export const formatNumber = (value: number | null | undefined, locale: string = BILLING_DEFAULT_LOCALE): string =>
   value === null || value === undefined || Number.isNaN(Number(value))
     ? "—"
-    : new Intl.NumberFormat("fa-IR").format(Number(value));
+    : new Intl.NumberFormat(locale).format(Number(value));
 
-export const formatToman = (value: number | null | undefined): string =>
-  value === null || value === undefined ? "—" : `${formatNumber(value)} تومان`;
+export const formatToman = (value: number | null | undefined, locale: string = BILLING_DEFAULT_LOCALE): string => {
+  if (value === null || value === undefined) return "—";
+  const unit = locale.startsWith("fa") ? "تومان" : "Toman";
+  return `${formatNumber(value, locale)} ${unit}`;
+};
 
-export const formatDateTime = (value: string | null | undefined): string => {
+export const formatDateTime = (value: string | null | undefined, locale: string = BILLING_DEFAULT_LOCALE): string => {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("fa-IR", {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);
@@ -70,11 +76,15 @@ export const getErrorMessage = (error: unknown, fallback: string): string => {
 };
 
 /** Formats a schedule entry as a human readable range, marking ranges that wrap past midnight. */
-export const formatHourRange = (startHour: number, endHour: number): string => {
+export const formatHourRange = (
+  startHour: number,
+  endHour: number,
+  copy: { to: string; overnight: string } = { to: "تا", overnight: " (فراتر از نیمه‌شب)" }
+): string => {
   const start = `${String(startHour).padStart(2, "0")}:00`;
   const end = `${String(endHour).padStart(2, "0")}:00`;
   const wraps = endHour <= startHour;
-  return `${start} تا ${end}${wraps ? " (فراتر از نیمه‌شب)" : ""}`;
+  return `${start} ${copy.to} ${end}${wraps ? copy.overnight : ""}`;
 };
 
 export const formatJsonValue = (value: unknown): string => {

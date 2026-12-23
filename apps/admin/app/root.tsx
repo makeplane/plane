@@ -22,6 +22,7 @@ import type { Route } from "./+types/root";
 import "@fontsource-variable/inter";
 import "@fontsource/material-symbols-rounded";
 import "@fontsource/ibm-plex-mono";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const APP_TITLE = "Projia | Simple, extensible, open-source project management tool.";
 const APP_DESCRIPTION =
@@ -99,9 +100,11 @@ export function HydrateFallback() {
 }
 
 export function ErrorBoundary({ error: _error }: Route.ErrorBoundaryProps) {
+  const { t } = useAdminLanguage();
+
   return (
     <div>
-      <p>Something went wrong.</p>
+      <p>{t("error.generic")}</p>
     </div>
   );
 }

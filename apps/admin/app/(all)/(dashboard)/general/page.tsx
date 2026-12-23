@@ -13,16 +13,17 @@ import { useInstance } from "@/hooks/store";
 import { GeneralConfigurationForm } from "./form";
 // types
 import type { Route } from "./+types/page";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 function GeneralPage() {
   const { instance, instanceAdmins } = useInstance();
+  const { t } = useAdminLanguage();
 
   return (
     <PageWrapper
       header={{
-        title: "General settings",
-        description:
-          "Change the name of your instance and instance admin e-mail addresses. Enable or disable telemetry in your instance.",
+        title: t("general.title"),
+        description: t("general.description"),
       }}
     >
       {instance && instanceAdmins && <GeneralConfigurationForm instance={instance} instanceAdmins={instanceAdmins} />}

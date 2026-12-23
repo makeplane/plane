@@ -733,6 +733,14 @@ class BillingAccessLog(BaseModel):
 DEFAULT_RENEWAL_NOTICE_DAYS = [7, 3, 1]
 
 
+# where a renewal reminder can be sent
+RENEWAL_CHANNELS = ("in_app", "sms", "bale", "email")
+
+
+def default_renewal_channels():
+    return list(RENEWAL_CHANNELS)
+
+
 def default_renewal_notice_days():
     return list(DEFAULT_RENEWAL_NOTICE_DAYS)
 
@@ -746,6 +754,8 @@ class RenewalNoticeSchedule(BaseModel):
     """
 
     days_before = models.JSONField(default=default_renewal_notice_days, verbose_name="Days Before Expiry")
+    is_enabled = models.BooleanField(default=True)
+    channels = models.JSONField(default=default_renewal_channels, verbose_name="Channels")
 
     class Meta:
         verbose_name = "Renewal Notice Schedule"

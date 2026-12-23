@@ -6,6 +6,13 @@
     "copy_key": "Salin dan simpan kunci rahasia ini di Halaman Projia. Anda tidak dapat melihat kunci ini setelah Anda menekan Tutup. File CSV yang berisi kunci telah diunduh.",
     "token_copied": "Token disalin ke clipboard.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Aturan otomatisasi",
+        "rules_description": "Aturan yang diaktifkan oleh administrator Projia Anda. Matikan aturan yang tidak diinginkan ruang kerja ini.",
+        "rules_empty": "Tidak ada aturan otomatisasi yang aktif.",
+        "rules_not_in_plan": "Mesin alur kerja tidak termasuk dalam paket ruang kerja ini.",
+        "rules_load_error": "Aturan tidak dapat dimuat"
+      },
       "general": {
         "title": "Umum",
         "upload_logo": "Unggah logo",
@@ -537,7 +544,17 @@
           "project_create": "Buat proyek",
           "workspace_invite": "Undang anggota ruang kerja",
           "workspace_theme_manage": "Kelola tema ruang kerja",
-          "page_delete": "Hapus halaman"
+          "page_delete": "Hapus halaman",
+          "cycle_delete": "Hapus siklus",
+          "module_delete": "Hapus modul",
+          "work_item_archive": "Arsipkan dan pulihkan item kerja",
+          "page_create": "Buat halaman",
+          "label_manage": "Kelola label",
+          "state_manage": "Kelola status",
+          "estimate_manage": "Kelola sistem estimasi",
+          "project_members_manage": "Tambah dan hapus anggota proyek",
+          "team_manage": "Kelola tim dan jabatan",
+          "data_export": "Ekspor data"
         },
         "ceiling_locked": "Instans telah menonaktifkan ini untuk peran ini.",
         "save": "Simpan",

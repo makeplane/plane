@@ -15,6 +15,8 @@ import { useInstance } from "@/hooks/store";
 // local imports
 import { ChannelConfiguredStatus } from "./channel-configured-status";
 import { CheckChannelCredentialsModal } from "./check-channel-credentials-modal";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
+import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
 type Props = {
   config: IFormattedInstanceConfiguration;
@@ -25,26 +27,27 @@ type KavenegarFormValues = Record<"KAVENEGAR_API_KEY" | "KAVENEGAR_SENDER_LINE",
 
 const kavenegarFields: {
   name: keyof KavenegarFormValues;
-  label: string;
-  placeholder: string;
+  labelKey: TAdminMessageKey;
+  /** A dictionary key, or a literal example value. */
+  placeholder: TAdminMessageKey | (string & {});
   type: "text" | "password";
-  description: string;
+  descriptionKey: TAdminMessageKey;
   required: boolean;
 }[] = [
   {
     name: "KAVENEGAR_API_KEY",
-    label: "API key",
-    placeholder: "Your Kavenegar API key",
+    labelKey: "sms_provider.api_key",
+    placeholder: "sms_provider.api_key_placeholder",
     type: "password",
-    description: "Found in your Kavenegar panel under Account > API",
+    descriptionKey: "sms_provider.api_key_hint",
     required: true,
   },
   {
     name: "KAVENEGAR_SENDER_LINE",
-    label: "Sender line",
+    labelKey: "sms_provider.sender",
     placeholder: "20006535",
     type: "text",
-    description: "The dedicated line that sends the messages, for example 20006535",
+    descriptionKey: "sms_provider.sender_hint",
     required: true,
   },
 ];
@@ -54,6 +57,7 @@ const kavenegarFields: {
  */
 export function InstanceKavenegarConfigForm(props: Props) {
   const { config, isConfigured } = props;
+  const { t } = useAdminLanguage();
 
   const { updateInstanceConfigurations, fetchInstanceInfo } = useInstance();
   const [isCheckModalOpen, setIsCheckModalOpen] = useState(false);
@@ -78,19 +82,16 @@ export function InstanceKavenegarConfigForm(props: Props) {
       .then(() =>
         setToast({
           type: "success",
-          title: "Success",
-          message: "Kavenegar SMS settings updated successfully",
+          title: t("common.success"),
+          message: t("sms_provider.saved"),
         })
       )
       .catch((err) => {
         console.error(err);
         setToast({
           type: "error",
-          title: "Kavenegar SMS settings not updated",
-          message:
-            typeof err?.error === "string"
-              ? err.error
-              : "Failed to update the Kavenegar SMS settings. Please try again.",
+          title: t("sms_provider.not_saved"),
+          message: typeof err?.error === "string" ? err.error : t("sms_provider.save_failed"),
         });
       });
   };
@@ -99,17 +100,16 @@ export function InstanceKavenegarConfigForm(props: Props) {
     <div className="border-b border-subtle pb-8">
       <div className="flex items-start justify-between gap-4 pb-6">
         <div className="space-y-1">
-          <h3 className="text-13 font-medium text-primary">Kavenegar SMS</h3>
+          <h3 className="text-13 font-medium text-primary">{t("sms_provider.name")}</h3>
           <p className="text-11 font-regular text-tertiary">
-            Sends notifications as an SMS through Kavenegar. Members subscribe to the events they care about in their
-            profile notification settings and need a verified mobile number.
+            {t("sms_provider.description")}
             <a
               href="https://kavenegar.com/docs"
               target="_blank"
               rel="noreferrer"
               className="ml-1 text-accent-primary hover:underline"
             >
-              Docs
+              {t("common.docs")}
             </a>
           </p>
         </div>
@@ -124,9 +124,13 @@ export function InstanceKavenegarConfigForm(props: Props) {
               name={field.name}
               control={control}
               type={field.type}
-              label={field.label}
-              placeholder={field.placeholder}
-              description={field.description}
+              label={t(field.labelKey)}
+              placeholder={
+                field.placeholder.startsWith("sms_provider.")
+                  ? t(field.placeholder as TAdminMessageKey)
+                  : field.placeholder
+              }
+              description={t(field.descriptionKey)}
               error={Boolean(errors[field.name])}
               required={field.required}
             />
@@ -142,7 +146,7 @@ export function InstanceKavenegarConfigForm(props: Props) {
             loading={isSubmitting}
             disabled={isSubmitting}
             tabIndex={0}
-            label="Save changes"
+            label={t("common.save_changes")}
           />
           <Button
             variant="tertiary"
@@ -150,14 +154,14 @@ export function InstanceKavenegarConfigForm(props: Props) {
             stretch="auto"
             onClick={() => setIsCheckModalOpen(true)}
             tabIndex={0}
-            label="Check credentials"
+            label={t("notify.check")}
           />
         </div>
       </form>
 
       <CheckChannelCredentialsModal
         channel="SMS"
-        channelName="Kavenegar SMS"
+        channelName={t("sms_provider.name")}
         isOpen={isCheckModalOpen}
         handleClose={() => setIsCheckModalOpen(false)}
       />

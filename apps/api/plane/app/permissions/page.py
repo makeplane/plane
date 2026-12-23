@@ -35,6 +35,14 @@ class ProjectPagePermission(BasePermission):
         project_id = view.kwargs.get("project_id")
         # The delete rule is a configurable capability, so it needs the URL's project.
         self._scope = (slug, project_id)
+        # making a page (new or a copy) is its own capability; other POSTs change an existing one
+        self._creates_page = request.method == "POST" and (
+            getattr(view, "action", None) == "create" or getattr(view, "creates_page", False)
+        )
+        if self._creates_page:
+            role = self._check_project_member_access(request, slug, project_id)
+            if not role or not self._page_create_allowed(role):
+                return False
 
         # Hook for extended validation
         extended_access, role = self._check_access_and_get_role(request, slug, project_id)
@@ -108,9 +116,9 @@ class ProjectPagePermission(BasePermission):
     def _check_project_action_access(self, request, role):
         method = request.method
 
-        # Only admins can create (POST) pages
+        # Making a page follows page.create; the other POSTs need a role that may edit
         if method == "POST":
-            if role in [ADMIN, MANAGER, MEMBER]:
+            if self._creates_page or role in [ADMIN, MANAGER, MEMBER]:
                 return True
             return False
 
@@ -133,18 +141,26 @@ class ProjectPagePermission(BasePermission):
         # Deny by default
         return False
 
+    def _page_create_allowed(self, role):
+        """Whether the project role may make pages (the configurable page.create capability)."""
+        return self._page_capability_allowed("page.create", role)
+
     def _page_delete_allowed(self, role):
         """Whether the project role may delete pages (the configurable page.delete capability)."""
         # Imported here: the project roles module imports the billing services, which import this package.
+        return self._page_capability_allowed("page.delete", role)
+
+    def _page_capability_allowed(self, capability, role):
+        # Imported here: the project roles module imports the billing services, which import this package.
         from plane.db.models import Project
-        from plane.utils.access_policy import Capability, effective_allowed
+        from plane.utils.access_policy import effective_allowed
         from plane.utils.project_roles import manager_role_enabled
 
         slug, project_id = self._scope
         project = Project.objects.select_related("workspace").filter(pk=project_id, workspace__slug=slug).first()
         if project is None:
             return False
-        return effective_allowed(project.workspace, Capability.PAGE_DELETE, role, manager_role_enabled(project.workspace))
+        return effective_allowed(project.workspace, capability, role, manager_role_enabled(project.workspace))
 
     def _has_public_page_action_access(self, request, role):
         """

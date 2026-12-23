@@ -13,6 +13,7 @@ import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view
 import { PageHead } from "@/components/core/page-title";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 import { SettingsHeading } from "@/components/settings/heading";
+import { WorkflowRulesList } from "@/components/settings/workflow/workflow-rules-list";
 import { WorkflowSettingsList } from "@/components/settings/workflow/workflow-settings-list";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -48,6 +49,7 @@ function WorkflowPage() {
           description={t("workspace_settings.settings.workflow.description")}
         />
         {workspaceSlug && <WorkflowSettingsList workspaceSlug={workspaceSlug} />}
+        {workspaceSlug && <WorkflowRulesList workspaceSlug={workspaceSlug} />}
       </div>
     </SettingsContentWrapper>
   );

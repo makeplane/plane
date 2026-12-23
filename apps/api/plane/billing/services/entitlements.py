@@ -28,6 +28,7 @@ from plane.billing.models import (
 )
 from plane.db.models import Project, WorkspaceMember, WorkspaceMemberInvite
 from plane.license.utils.instance_value import get_workspace_free_seat_limit
+from plane.billing.services.access import gate_enabled, is_in_trial
 
 FREE_PLAN_CODE = "free"
 WORKSPACE_ADMIN_ROLE = 20
@@ -102,6 +103,8 @@ ESTIMATES_FLAG_CODE = "estimates"
 INTAKE_FLAG_CODE = "intake"
 WEBHOOKS_FLAG_CODE = "webhooks"
 TIME_TRACKING_FLAG_CODE = "time_tracking"
+EXTERNAL_NOTIFICATION_CHANNELS_FLAG_CODE = "external_notification_channels"
+WORKFLOW_ENGINE_FLAG_CODE = "workflow_engine"
 
 SEAT_LIMIT_REACHED_MESSAGE = "سقف صندلی این پلن تکمیل است. برای افزودن عضو بیشتر باید پلن ورک‌اسپیس را ارتقا دهید."
 SEAT_LIMIT_REACHED_PROJECT_MESSAGE = (
@@ -179,6 +182,50 @@ def resolve_workspace_plan(workspace) -> Optional[Plan]:
 def current_workspace_subscription(workspace):
     """The live subscription bound to ``workspace`` that sets its plan, or None."""
     return _most_recent(_active_subscriptions().filter(workspace=workspace))
+
+
+WORKSPACE_STATE_TRIAL = "trial"
+WORKSPACE_STATE_PAID = "paid"
+WORKSPACE_STATE_FREE = "free"
+WORKSPACE_STATE_LOCKED = "locked"
+
+
+def has_ever_paid(workspace) -> bool:
+    """True when the workspace, its owner, or one of its admins has any paid (non-free) subscription.
+
+    Admins are counted the same way ``resolve_workspace_plan`` counts them, so a subscription that
+    made the workspace paid can never leave it ``locked`` instead of ``free`` when it ends.
+    """
+    admin_ids = WorkspaceMember.objects.filter(
+        workspace=workspace, role__gte=WORKSPACE_ADMIN_ROLE, is_active=True
+    ).values_list("member_id", flat=True)
+    return (
+        Subscription.objects.filter(
+            Q(workspace=workspace) | Q(user_id=workspace.owner_id) | Q(user_id__in=list(admin_ids))
+        )
+        .exclude(plan__code=FREE_PLAN_CODE)
+        .exists()
+    )
+
+
+def workspace_access_state(workspace) -> str:
+    """trial, paid, free or locked. Checked in this order, see the access gate design.
+
+    With the gate off every workspace reports paid, so nothing is refused.
+    """
+    if not gate_enabled():
+        return WORKSPACE_STATE_PAID
+    if is_in_trial(workspace):
+        return WORKSPACE_STATE_TRIAL
+    plan = resolve_workspace_plan(workspace)
+    if plan is not None and plan.code != FREE_PLAN_CODE:
+        return WORKSPACE_STATE_PAID
+    if has_ever_paid(workspace):
+        return WORKSPACE_STATE_FREE
+    # An instance with no active plans has nothing to buy; locking it would block every workspace.
+    if not Plan.objects.filter(is_active=True).exists():
+        return WORKSPACE_STATE_PAID
+    return WORKSPACE_STATE_LOCKED
 
 
 def schedule_free_plan(workspace) -> Dict[str, Any]:
@@ -308,6 +355,10 @@ def _resolve_active_grant(workspace, code: str) -> Tuple[Optional[FeatureFlag], 
     if feature_flag is None:
         return None, None
 
+    # Trial: every active flag is on, with no plan grant and no numeric bound (grant None).
+    if gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL:
+        return feature_flag, None
+
     plan = resolve_workspace_plan(workspace)
     if plan is None:
         return None, None
@@ -359,6 +410,9 @@ def feature_limit(workspace, code: str) -> Optional[int]:
     """
     feature_flag, grant = _resolve_active_grant(workspace, code)
     if feature_flag is None or feature_flag.limit_type != LIMIT_TYPE_NUMBER:
+        return None
+    # No grant while the flag is on means the trial: every feature is on with no bound.
+    if grant is None:
         return None
 
     # A granted number flag with no stored limit cannot be gated on, so it grants
@@ -423,10 +477,15 @@ def feature_limit_rejection(workspace, code: str, used: int, additional: int = 1
             "code": FEATURE_NOT_IN_PLAN_CODE,
         }
 
-    limit = feature_limit(workspace, code)
     if feature_flag.limit_type != LIMIT_TYPE_NUMBER:
         return None
 
+    # Trial: the feature is on with no bound. feature_limit returns None here, which
+    # means "no bound" during trial, so it must not be read as an unset limit.
+    if gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL:
+        return None
+
+    limit = feature_limit(workspace, code)
     requested = max(int(additional or 0), 0)
     counted = max(int(used or 0), 0)
     if limit is None:
@@ -485,6 +544,10 @@ def feature_gate_rejection(workspace, code: str, message: Optional[str] = None) 
         }
 
     return None
+
+
+def external_notification_channels_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, EXTERNAL_NOTIFICATION_CHANNELS_FLAG_CODE)
 
 
 def project_manager_role_rejection(workspace) -> Optional[Dict[str, Any]]:
@@ -679,6 +742,8 @@ def grantable_feature_codes(workspace) -> List[str]:
 
 def get_feature_flag_rows(workspace) -> List[Dict[str, Any]]:
     """Every active feature flag with this workspace's access state."""
+    # During trial every active feature is on, so the rows must say so too, or the UI hides what the API allows.
+    in_trial = gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL
     grantable = set(grantable_feature_codes(workspace))
     enabled_codes = set(
         WorkspaceFeatureFlag.objects.filter(
@@ -693,8 +758,8 @@ def get_feature_flag_rows(workspace) -> List[Dict[str, Any]]:
             "description": feature_flag.description,
             "category": feature_flag.category,
             "is_public": feature_flag.is_public,
-            "has_access": feature_flag.code in grantable,
-            "is_enabled": feature_flag.code in enabled_codes,
+            "has_access": in_trial or feature_flag.code in grantable,
+            "is_enabled": in_trial or feature_flag.code in enabled_codes,
         }
         for feature_flag in FeatureFlag.objects.filter(is_active=True).order_by("category", "code")
     ]

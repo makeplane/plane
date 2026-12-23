@@ -25,6 +25,7 @@ from django.utils import timezone
 # Module imports
 from plane.billing.models import (
     DEFAULT_RENEWAL_NOTICE_DAYS,
+    RENEWAL_CHANNELS,
     Invoice,
     RenewalNotice,
     RenewalNoticeSchedule,
@@ -82,6 +83,13 @@ def validate_days(days) -> List[int]:
     if len(set(cleaned)) != len(cleaned):
         raise InvalidSchedule("days_before must not repeat a day")
     return sorted(cleaned, reverse=True)
+
+
+def validate_channels(channels) -> List[str]:
+    """Return the chosen channels in their usual order, or raise ``InvalidSchedule``."""
+    if not isinstance(channels, list) or not channels or any(channel not in RENEWAL_CHANNELS for channel in channels):
+        raise InvalidSchedule(f"channels must be a non-empty list of: {', '.join(RENEWAL_CHANNELS)}")
+    return [channel for channel in RENEWAL_CHANNELS if channel in channels]
 
 
 def get_schedule() -> RenewalNoticeSchedule:
@@ -232,15 +240,10 @@ def _send_bale_reminder(
         return
 
     text = (
-        f"🔔 یادآوری سررسید اشتراک پلن «{plan_name}»\n"
-        f"فضای کاری: {workspace_name}\n"
-        f"مهلت باقی‌مانده: {days_before} روز\n"
+        f"🔔 یادآوری سررسید اشتراک پلن «{plan_name}»\nفضای کاری: {workspace_name}\nمهلت باقی‌مانده: {days_before} روز\n"
     )
     if invoice:
-        text += (
-            f"شماره پیش‌فاکتور تمدید: {invoice.number}\n"
-            f"مبلغ قابل پرداخت: {invoice.total_toman:,} تومان\n"
-        )
+        text += f"شماره پیش‌فاکتور تمدید: {invoice.number}\nمبلغ قابل پرداخت: {invoice.total_toman:,} تومان\n"
 
     message = ChannelMessage(text=text, title=f"یادآوری تمدید {plan_name}")
     try:
@@ -300,9 +303,7 @@ def _send_email_reminder(
             f"اشتراک پلن «{plan_name}» برای فضای کاری «{workspace_name}» تا {days_before} روز دیگر به پایان می‌رسد.\n"
         )
         if invoice:
-            body += (
-                f"پیش‌فاکتور تمدید با شماره {invoice.number} به مبلغ {invoice.total_toman:,} تومان صادر شده است.\n"
-            )
+            body += f"پیش‌فاکتور تمدید با شماره {invoice.number} به مبلغ {invoice.total_toman:,} تومان صادر شده است.\n"
         body += "\nجهت بررسی و تمدید اشتراک به پنل مدیریت مالی فضای کاری خود مراجعه نمایید.\n\nبا احترام،\nتیم پشتیبانی"
 
         connection = get_connection(
@@ -340,11 +341,19 @@ def _dispatch_channel_notifications(
     workspace_name = workspace.name if workspace else "Projia"
     plan_name = subscription.plan.name
 
+    channels = get_schedule().channels
     users = list(User.objects.filter(id__in=recipients))
     for user in users:
-        _send_sms_reminder(workspace, user, subscription, plan_name, workspace_name, days_before, invoice, notif_data)
-        _send_bale_reminder(workspace, user, subscription, plan_name, workspace_name, days_before, invoice, notif_data)
-        _send_email_reminder(workspace, user, subscription, plan_name, workspace_name, days_before, invoice)
+        if "sms" in channels:
+            _send_sms_reminder(
+                workspace, user, subscription, plan_name, workspace_name, days_before, invoice, notif_data
+            )
+        if "bale" in channels:
+            _send_bale_reminder(
+                workspace, user, subscription, plan_name, workspace_name, days_before, invoice, notif_data
+            )
+        if "email" in channels:
+            _send_email_reminder(workspace, user, subscription, plan_name, workspace_name, days_before, invoice)
 
 
 def _notify(
@@ -357,12 +366,15 @@ def _notify(
     title = f"اشتراک پلن «{plan_name}» {days_before} روز دیگر به پایان می‌رسد"
     notif_data = {"subscription_id": str(subscription.pk), "days_before": days_before}
     if invoice:
-        notif_data.update({
-            "invoice_id": str(invoice.pk),
-            "invoice_number": invoice.number,
-            "total_toman": invoice.total_toman,
-        })
-    for user_id in recipients:
+        notif_data.update(
+            {
+                "invoice_id": str(invoice.pk),
+                "invoice_number": invoice.number,
+                "total_toman": invoice.total_toman,
+            }
+        )
+    in_app = recipients if "in_app" in get_schedule().channels else []
+    for user_id in in_app:
         Notification.objects.create(
             workspace=subscription.workspace,
             receiver_id=user_id,
@@ -381,8 +393,9 @@ def send_due_renewal_notices(today=None) -> int:
     ``today`` exists so tests can pick the day; beat leaves it unset.
     """
     today = today or timezone.now().astimezone(dt_timezone.utc).date()
-    days = sorted(set(get_schedule().days_before or []))
-    if not days:
+    schedule = get_schedule()
+    days = sorted(set(schedule.days_before or []))
+    if not schedule.is_enabled or not days:
         return 0
 
     # A subscription ending on day D has its mark for day ``D - n`` on today

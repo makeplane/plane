@@ -6,6 +6,13 @@
     "copy_key": "Copia e salva questa chiave segreta in Projia Pages. Non potrai vederla dopo aver cliccato Chiudi. È stato scaricato un file CSV contenente la chiave.",
     "token_copied": "Token copiato negli appunti.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Regole di automazione",
+        "rules_description": "Regole attivate dall'amministratore di Projia. Disattivi quelle che questo spazio di lavoro non vuole.",
+        "rules_empty": "Nessuna regola di automazione è attiva.",
+        "rules_not_in_plan": "Il motore dei flussi di lavoro non è incluso nel piano di questo spazio di lavoro.",
+        "rules_load_error": "Impossibile caricare le regole"
+      },
       "general": {
         "title": "Generale",
         "upload_logo": "Carica logo",
@@ -537,7 +544,17 @@
           "project_create": "Creare progetti",
           "workspace_invite": "Invitare membri del workspace",
           "workspace_theme_manage": "Gestire il tema del workspace",
-          "page_delete": "Eliminare pagine"
+          "page_delete": "Eliminare pagine",
+          "cycle_delete": "Eliminare cicli",
+          "module_delete": "Eliminare moduli",
+          "work_item_archive": "Archiviare e ripristinare elementi di lavoro",
+          "page_create": "Creare pagine",
+          "label_manage": "Gestire le etichette",
+          "state_manage": "Gestire gli stati",
+          "estimate_manage": "Gestire i sistemi di stima",
+          "project_members_manage": "Aggiungere e rimuovere membri del progetto",
+          "team_manage": "Gestire team e mansioni",
+          "data_export": "Esportare dati"
         },
         "ceiling_locked": "L'istanza ha disattivato questa opzione per questo ruolo.",
         "save": "Salva",

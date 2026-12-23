@@ -47,9 +47,12 @@ import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area"
 import { AddOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 
+import type { TAdminMessageKey } from "@/i18n/admin-messages";
+
 import { BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
-import { SMS_EVENT_LABELS } from "../constants";
-import { formatNumber, formatToman, getErrorMessage, toSafeNumber } from "../utils";
+import { SMS_EVENT_LABEL_KEYS } from "../constants";
+import { useBillingFormat } from "../use-billing-format";
+import { getErrorMessage, toSafeNumber } from "../utils";
 
 type TPlanForm = {
   access_level: string;
@@ -77,7 +80,7 @@ type TPlanForm = {
 type TFeatureFlagGrant = TPlanFeatureFlagGrantInput;
 
 /** The events the SMS price fields cover, in the order they are rendered. */
-const SMS_PRICE_EVENTS = Object.keys(SMS_EVENT_LABELS);
+const SMS_PRICE_EVENTS = Object.keys(SMS_EVENT_LABEL_KEYS);
 
 /** One empty field per known event: an absent key and a blank input mean the same thing here. */
 const emptySmsPrices = (): Record<string, string> => Object.fromEntries(SMS_PRICE_EVENTS.map((event) => [event, ""]));
@@ -178,19 +181,20 @@ const toPayload = (form: TPlanForm): TBillingPlanPayload => ({
 // make ``form[field.key]`` a string or a map in every one of them.
 const TEXT_FIELDS: ReadonlyArray<{
   key: keyof Omit<TPlanForm, "is_active" | "sms_prices">;
-  label: string;
-  placeholder: string;
+  labelKey: TAdminMessageKey;
+  placeholderKey?: TAdminMessageKey;
+  placeholder?: string;
   type?: "number";
 }> = [
-  { key: "name", label: "نام پلن", placeholder: "پلن حرفه‌ای" },
-  { key: "access_level", label: "سطح دسترسی", placeholder: "pro" },
-  { key: "monthly_price_toman", label: "قیمت ماهانه (تومان)", placeholder: "0", type: "number" },
-  { key: "yearly_price_toman", label: "قیمت سالانه (تومان)", placeholder: "0", type: "number" },
-  { key: "per_seat_price_toman", label: "قیمت هر صندلی (تومان)", placeholder: "0", type: "number" },
-  { key: "included_seats", label: "صندلی شامل‌شده", placeholder: "1", type: "number" },
-  { key: "min_seats", label: "حداقل صندلی", placeholder: "1", type: "number" },
-  { key: "max_seats", label: "حداکثر صندلی", placeholder: "100", type: "number" },
-  { key: "sort_order", label: "ترتیب نمایش", placeholder: "0", type: "number" },
+  { key: "name", labelKey: "plans.field.name", placeholderKey: "plans.placeholder.name" },
+  { key: "access_level", labelKey: "plans.field.access_level", placeholder: "pro" },
+  { key: "monthly_price_toman", labelKey: "plans.field.monthly_price", placeholder: "0", type: "number" },
+  { key: "yearly_price_toman", labelKey: "plans.field.yearly_price", placeholder: "0", type: "number" },
+  { key: "per_seat_price_toman", labelKey: "plans.field.per_seat_price", placeholder: "0", type: "number" },
+  { key: "included_seats", labelKey: "plans.field.included_seats", placeholder: "1", type: "number" },
+  { key: "min_seats", labelKey: "plans.field.min_seats", placeholder: "1", type: "number" },
+  { key: "max_seats", labelKey: "plans.field.max_seats", placeholder: "100", type: "number" },
+  { key: "sort_order", labelKey: "plans.field.sort_order", placeholder: "0", type: "number" },
 ];
 
 /**
@@ -206,21 +210,23 @@ function PlanFormFields({
   idPrefix: string;
   onChange: (next: TPlanForm) => void;
 }) {
+  const { t } = useBillingFormat();
   const fieldId = (key: string) => `${idPrefix}-plan-${key}`;
+  const smsName = (code: string) => (SMS_EVENT_LABEL_KEYS[code] ? t(SMS_EVENT_LABEL_KEYS[code]) : code);
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {TEXT_FIELDS.map((field) => (
         <div key={field.key} className="flex flex-col gap-1">
           <label className="text-13 text-tertiary" htmlFor={fieldId(field.key)}>
-            {field.label}
+            {t(field.labelKey)}
           </label>
           <Input
             id={fieldId(field.key)}
             name={field.key}
             size="lg"
             type={field.type}
-            placeholder={field.placeholder}
+            placeholder={field.placeholderKey ? t(field.placeholderKey) : field.placeholder}
             value={form[field.key]}
             onChange={(event) => onChange({ ...form, [field.key]: event.target.value })}
           />
@@ -229,7 +235,7 @@ function PlanFormFields({
 
       <div className="flex flex-col gap-1 sm:col-span-2">
         <label className="text-13 text-tertiary" htmlFor={fieldId("description")}>
-          توضیح
+          {t("plans.field.description")}
         </label>
         <TextAreaGroup resize="none">
           <TextArea
@@ -239,7 +245,7 @@ function PlanFormFields({
             surface="field"
             autoResize
             maxRows={4}
-            placeholder="توضیح کوتاه برای کاربر"
+            placeholder={t("plans.placeholder.description")}
             value={form.description}
             onChange={(event) => onChange({ ...form, description: event.target.value })}
           />
@@ -248,7 +254,7 @@ function PlanFormFields({
 
       <div className="flex flex-col gap-1 sm:col-span-2">
         <label className="text-13 text-tertiary" htmlFor={fieldId("features")}>
-          قابلیت‌ها (هر قابلیت را با ویرگول یا خط جدید جدا کنید)
+          {t("plans.field.features")}
         </label>
         <TextAreaGroup resize="none">
           <TextArea
@@ -258,7 +264,7 @@ function PlanFormFields({
             surface="field"
             autoResize
             maxRows={5}
-            placeholder="گزارش پیشرفته، دسترسی API"
+            placeholder={t("plans.placeholder.features")}
             value={form.features}
             onChange={(event) => onChange({ ...form, features: event.target.value })}
           />
@@ -267,24 +273,21 @@ function PlanFormFields({
 
       <div className="flex flex-col gap-3 sm:col-span-2">
         <div className="flex flex-col gap-1">
-          <span className="text-13 text-tertiary">قیمت پیامک به تفکیک رویداد (تومان)</span>
-          <span className="text-12 text-tertiary">
-            خالی گذاشتن هر رویداد یعنی پیامک آن رویداد رایگان است و هیچ مبلغی از کیف پول ورک‌اسپیس کسر نمی‌شود. تغییر این
-            قیمت‌ها فقط روی پیامک‌های بعدی اثر دارد؛ نرخ هر پیامک در لحظهٔ ارسال ثبت می‌شود و گزارش گذشته تغییر نمی‌کند.
-          </span>
+          <span className="text-13 text-tertiary">{t("plans.sms.title")}</span>
+          <span className="text-12 text-tertiary">{t("plans.sms.note")}</span>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {SMS_PRICE_EVENTS.map((code) => (
             <div key={code} className="flex flex-col gap-1">
               <label className="text-13 text-tertiary" htmlFor={fieldId(`sms-${code}`)}>
-                {SMS_EVENT_LABELS[code] ?? code}
+                {smsName(code)}
               </label>
               <Input
                 id={fieldId(`sms-${code}`)}
                 name={`sms_prices.${code}`}
                 type="number"
                 size="lg"
-                placeholder="رایگان"
+                placeholder={t("plans.sms.free")}
                 value={form.sms_prices[code] ?? ""}
                 onChange={(event) =>
                   onChange({ ...form, sms_prices: { ...form.sms_prices, [code]: event.target.value } })
@@ -301,10 +304,10 @@ function PlanFormFields({
           size="sm"
           checked={form.is_active}
           onCheckedChange={(checked: boolean) => onChange({ ...form, is_active: checked })}
-          aria-label="فعال بودن پلن"
+          aria-label={t("plans.aria.active")}
         />
         <label className="cursor-pointer" htmlFor={fieldId("is-active")}>
-          پلن فعال باشد
+          {t("plans.field.is_active")}
         </label>
       </div>
     </div>
@@ -322,6 +325,7 @@ function FeatureFlagsSection({
   onUpdateGrant: (flag: TFeatureFlag, grant: Partial<TFeatureFlagGrant>) => void;
   isPending: boolean;
 }) {
+  const { t } = useBillingFormat();
   // Group by category preserving backend order
   const categories = useMemo(() => {
     const map = new Map<string, TFeatureFlag[]>();
@@ -337,9 +341,9 @@ function FeatureFlagsSection({
   const grantMap = useMemo(() => new Map(grants.map((g) => [g.feature_flag_code, g])), [grants]);
 
   return (
-    <BillingSection title="پرچم‌های قابلیت">
+    <BillingSection title={t("plans.flags.title")}>
       <div className="rounded-custom mb-4 border border-warning-subtle bg-warning-subtle px-4 py-3 text-13 text-warning-primary">
-        تغییر پرچم‌ها روی اشتراک‌های فعال بلافاصله اعمال می‌شود.
+        {t("plans.flags.warning")}
       </div>
       {Array.from(categories.entries()).map(([category, categoryFlags]) => (
         <div key={category} className="mb-4">
@@ -363,13 +367,17 @@ function FeatureFlagsSection({
                       size="xs"
                       variant="info"
                       label={
-                        flag.limit_type === "boolean" ? "روشن/خاموش" : flag.limit_type === "number" ? "عددی" : "نامحدود"
+                        flag.limit_type === "boolean"
+                          ? t("plans.flags.type.boolean")
+                          : flag.limit_type === "number"
+                            ? t("plans.flags.type.number")
+                            : t("plans.flags.type.unlimited")
                       }
                     />
                   </div>
 
                   {isDisabled ? (
-                    <span className="text-12 text-tertiary">این پرچم غیرفعال است و قابل تغییر نیست.</span>
+                    <span className="text-12 text-tertiary">{t("plans.flags.disabled")}</span>
                   ) : flag.limit_type === "boolean" ? (
                     <Switch
                       size="sm"
@@ -401,16 +409,16 @@ function FeatureFlagsSection({
                           }
                         }}
                         disabled={isPending}
-                        placeholder="مقدار محدودیت"
-                        aria-label={`${flag.name} - مقدار محدودیت`}
+                        placeholder={t("plans.flags.limit_placeholder")}
+                        aria-label={t("plans.flags.limit_aria", { name: flag.name })}
                       />
                       {flag.unit_label && <span className="text-13 text-tertiary">{flag.unit_label}</span>}
                       {(grant?.limit_value === null || grant?.limit_value === undefined) && (
-                        <span className="text-12 text-danger-primary">برای پرچم عددی، مقدار محدودیت الزامی است.</span>
+                        <span className="text-12 text-danger-primary">{t("plans.flags.limit_required")}</span>
                       )}
                     </div>
                   ) : flag.limit_type === "unlimited" ? (
-                    <span className="text-13 text-tertiary">نامحدود</span>
+                    <span className="text-13 text-tertiary">{t("plans.flags.type.unlimited")}</span>
                   ) : null}
                 </div>
               );
@@ -444,6 +452,8 @@ function PlanCard({
   onEdit: (plan: TBillingPlan) => void;
   onToggleActive: (plan: TBillingPlan) => void;
 }) {
+  const { t, formatNumber, formatToman } = useBillingFormat();
+  const smsName = (code: string) => (SMS_EVENT_LABEL_KEYS[code] ? t(SMS_EVENT_LABEL_KEYS[code]) : code);
   // De-duplicated so each chip keeps a stable, data-derived key even when a feature was entered twice.
   const features = Array.from(new Set(plan.features ?? []));
   // What this plan charges per SMS event. An empty map is the honest thing to
@@ -458,30 +468,36 @@ function PlanCard({
           <Badge
             size="xs"
             variant={plan.is_active ? "success" : "neutral"}
-            label={plan.is_active ? "فعال" : "غیرفعال"}
+            label={plan.is_active ? t("plans.status.active") : t("plans.status.inactive")}
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge size="xs" variant="neutral" label={`سطح دسترسی: ${plan.access_level || "—"}`} />
+          <Badge size="xs" variant="neutral" label={t("plans.access_badge", { level: plan.access_level || "—" })} />
           <Badge size="xs" variant="neutral" label={plan.currency} />
         </div>
         {plan.description && <p className="text-body-sm-regular text-secondary">{plan.description}</p>}
       </div>
 
       <dl className="grid grid-cols-2 gap-3 rounded-md bg-layer-2 p-3">
-        <PlanStat label="قیمت ماهانه" value={formatToman(plan.monthly_price_toman)} />
-        <PlanStat label="قیمت سالانه" value={formatToman(plan.yearly_price_toman)} />
-        <PlanStat label="قیمت هر صندلی" value={formatToman(plan.per_seat_price_toman)} />
-        <PlanStat label="بازه صندلی" value={`${formatNumber(plan.min_seats)} تا ${formatNumber(plan.max_seats)}`} />
+        <PlanStat label={t("plans.stat.monthly")} value={formatToman(plan.monthly_price_toman)} />
+        <PlanStat label={t("plans.stat.yearly")} value={formatToman(plan.yearly_price_toman)} />
+        <PlanStat label={t("plans.stat.per_seat")} value={formatToman(plan.per_seat_price_toman)} />
+        <PlanStat
+          label={t("plans.stat.seat_range")}
+          value={t("plans.stat.seat_range_value", {
+            min: formatNumber(plan.min_seats),
+            max: formatNumber(plan.max_seats),
+          })}
+        />
         <div className="col-span-2 flex flex-col gap-0.5 border-t border-subtle pt-2">
-          <dt className="text-12 text-tertiary">صندلی شامل‌شده</dt>
+          <dt className="text-12 text-tertiary">{t("plans.stat.included")}</dt>
           <dd className="text-body-sm-semibold text-primary">{formatNumber(plan.included_seats)}</dd>
         </div>
       </dl>
 
       {features.length > 0 ? (
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-12 text-tertiary">قابلیت‌ها</h3>
+          <h3 className="text-12 text-tertiary">{t("plans.features_title")}</h3>
           <ul className="flex flex-wrap gap-1.5">
             {features.map((feature) => (
               <li key={feature} className="rounded-full bg-layer-2 px-2 py-1 text-12 text-secondary">
@@ -494,11 +510,11 @@ function PlanCard({
 
       {smsPrices.length > 0 ? (
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-12 text-tertiary">قیمت پیامک</h3>
+          <h3 className="text-12 text-tertiary">{t("plans.sms.card_title")}</h3>
           <ul className="flex flex-wrap gap-1.5">
             {smsPrices.map(([code, price]) => (
               <li key={code} className="rounded-full bg-layer-2 px-2 py-1 text-12 text-secondary">
-                {SMS_EVENT_LABELS[code] ?? code}: {formatToman(price)}
+                {smsName(code)}: {formatToman(price)}
               </li>
             ))}
           </ul>
@@ -506,31 +522,44 @@ function PlanCard({
       ) : null}
 
       <div className="mt-auto grid grid-cols-3 gap-2">
-        <Button variant="primary" size="sm" stretch="full" label="ویرایش" onClick={() => onEdit(plan)} />
+        <Button
+          variant="primary"
+          size="sm"
+          stretch="full"
+          label={t("plans.action.edit")}
+          onClick={() => onEdit(plan)}
+        />
         <Button
           variant="secondary"
           size="sm"
           stretch="full"
-          label={plan.is_active ? "غیرفعال" : "فعال"}
+          label={plan.is_active ? t("plans.action.deactivate") : t("plans.action.activate")}
           loading={isPending}
           onClick={() => onToggleActive(plan)}
         />
-        <Button variant="danger-outline" size="sm" stretch="full" label="حذف" onClick={() => onDelete(plan)} />
+        <Button
+          variant="danger-outline"
+          size="sm"
+          stretch="full"
+          label={t("plans.action.delete")}
+          onClick={() => onDelete(plan)}
+        />
       </div>
     </article>
   );
 }
 
 function PlansSummary({ activeCount, total }: { activeCount: number; total: number }) {
+  const { t, formatNumber } = useBillingFormat();
   const stats = [
-    { label: "کل پلن‌ها", value: formatNumber(total) },
-    { label: "پلن‌های فعال", value: formatNumber(activeCount) },
-    { label: "پلن‌های غیرفعال", value: formatNumber(Math.max(total - activeCount, 0)) },
+    { label: t("plans.summary.total"), value: formatNumber(total) },
+    { label: t("plans.summary.active"), value: formatNumber(activeCount) },
+    { label: t("plans.summary.inactive"), value: formatNumber(Math.max(total - activeCount, 0)) },
   ];
 
   return (
     <section
-      aria-label="خلاصه پلن‌ها"
+      aria-label={t("plans.summary.aria")}
       aria-live="polite"
       role="status"
       className="grid grid-cols-1 gap-3 rounded-lg border border-subtle bg-layer-1 p-4 sm:grid-cols-3"
@@ -561,6 +590,7 @@ function PlansPlaceholder({ label }: { label: string }) {
 }
 
 export default function BillingPlansPage() {
+  const { t } = useBillingFormat();
   const { data, error, isLoading, mutate } = useSWR(BILLING_PLANS, () => BillingService.plans({}));
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState<TPlanForm>(emptyForm);
@@ -637,17 +667,21 @@ export default function BillingPlansPage() {
   const handleCreate = useCallback(async () => {
     try {
       await BillingService.createPlan(toPayload(createForm));
-      setToast({ type: "success", title: "ایجاد شد", message: `پلن ${createForm.name} ساخته شد.` });
+      setToast({
+        type: "success",
+        title: t("plans.created_title"),
+        message: t("plans.created_message", { name: createForm.name }),
+      });
       closeCreateDialog();
       mutate();
     } catch (err) {
       setToast({
         type: "error",
-        title: "ایجاد نشد",
-        message: getErrorMessage(err, "ایجاد پلن ناموفق بود."),
+        title: t("plans.create_failed_title"),
+        message: getErrorMessage(err, t("plans.create_failed")),
       });
     }
-  }, [closeCreateDialog, createForm, mutate]);
+  }, [closeCreateDialog, createForm, mutate, t]);
 
   const handleUpdate = useCallback(async () => {
     if (!editPlan) return;
@@ -661,38 +695,46 @@ export default function BillingPlansPage() {
         await BillingService.updatePlanFeatureFlags(editPlan.id, grants);
         await mutateGrants();
       }
-      setToast({ type: "success", title: "ذخیره شد", message: `پلن ${editPlan.name} ذخیره شد.` });
+      setToast({
+        type: "success",
+        title: t("plans.saved_title"),
+        message: t("plans.saved_message", { name: editPlan.name }),
+      });
       setEditPlan(null);
       mutate();
     } catch (err) {
       setToast({
         type: "error",
-        title: "ذخیره نشد",
-        message: getErrorMessage(err, "ذخیره پلن ناموفق بود."),
+        title: t("plans.save_failed_title"),
+        message: getErrorMessage(err, t("plans.save_failed")),
       });
     } finally {
       setIsPending(false);
     }
-  }, [editForm, editPlan, grants, mutate, mutateGrants]);
+  }, [editForm, editPlan, grants, mutate, mutateGrants, t]);
 
   const handleDelete = useCallback(async () => {
     if (!deletePlan) return;
     setIsDeleting(true);
     try {
       await BillingService.deletePlan(deletePlan.id);
-      setToast({ type: "success", title: "حذف شد", message: `پلن ${deletePlan.name} حذف شد.` });
+      setToast({
+        type: "success",
+        title: t("plans.deleted_title"),
+        message: t("plans.deleted_message", { name: deletePlan.name }),
+      });
       setDeletePlan(null);
       mutate();
     } catch (err) {
       setToast({
         type: "error",
-        title: "حذف نشد",
-        message: getErrorMessage(err, "حذف پلن ناموفق بود."),
+        title: t("plans.delete_failed_title"),
+        message: getErrorMessage(err, t("plans.delete_failed")),
       });
     } finally {
       setIsDeleting(false);
     }
-  }, [deletePlan, mutate]);
+  }, [deletePlan, mutate, t]);
 
   const handleToggleActive = useCallback(
     async (plan: TBillingPlan) => {
@@ -703,26 +745,26 @@ export default function BillingPlansPage() {
       } catch (err) {
         setToast({
           type: "error",
-          title: "تغییر وضعیت ناموفق",
-          message: getErrorMessage(err, "تغییر وضعیت پلن ناموفق بود."),
+          title: t("plans.toggle_failed_title"),
+          message: getErrorMessage(err, t("plans.toggle_failed")),
         });
       } finally {
         setIsPending(false);
       }
     },
-    [mutate]
+    [mutate, t]
   );
 
   return (
     <BillingRTLFrame
-      title="پلن‌های مالی"
-      description="پلن‌هایی که در اپ وب به کاربر نمایش داده می‌شوند و پرداخت per-seat بر اساس آن‌ها محاسبه می‌شود."
+      title={t("plans.title")}
+      description={t("plans.description")}
       actions={
         <Button
           variant="primary"
           size="md"
           stretch="auto"
-          label="افزودن پلن"
+          label={t("plans.add")}
           icon={<Icon icon={AddOutline} />}
           onClick={() => setIsCreateOpen(true)}
         />
@@ -730,28 +772,26 @@ export default function BillingPlansPage() {
     >
       <BillingNav />
 
-      {isLoading && <PlansPlaceholder label="در حال بارگذاری پلن‌ها…" />}
+      {isLoading && <PlansPlaceholder label={t("plans.loading")} />}
 
       {!isLoading && error && (
         <div
           role="alert"
           className="rounded-lg border border-subtle bg-layer-1 p-4 text-body-sm-regular text-secondary"
         >
-          {getErrorMessage(error, "بارگذاری پلن‌ها ناموفق بود.")}
+          {getErrorMessage(error, t("plans.load_failed"))}
         </div>
       )}
 
       {!isLoading && !error && plans.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-subtle px-4 py-10 text-center">
-          <h2 className="text-body-sm-semibold text-primary">هنوز پلنی ساخته نشده است</h2>
-          <p className="max-w-md text-body-sm-regular text-tertiary">
-            برای نمایش پلن‌ها در اپ وب و محاسبه پرداخت per-seat، حداقل یک پلن بسازید. کد پلن پس از ایجاد قابل تغییر نیست.
-          </p>
+          <h2 className="text-body-sm-semibold text-primary">{t("plans.empty.title")}</h2>
+          <p className="max-w-md text-body-sm-regular text-tertiary">{t("plans.empty.description")}</p>
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label="ساخت اولین پلن"
+            label={t("plans.empty.create")}
             icon={<Icon icon={AddOutline} />}
             onClick={() => setIsCreateOpen(true)}
           />
@@ -784,17 +824,15 @@ export default function BillingPlansPage() {
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>پلن جدید</DialogTitle>
-                <DialogDescription>
-                  کد پلن پس از ایجاد قابل تغییر نیست؛ آن را کوتاه و یکتا انتخاب کنید.
-                </DialogDescription>
+                <DialogTitle>{t("plans.create.title")}</DialogTitle>
+                <DialogDescription>{t("plans.create.description")}</DialogDescription>
               </DialogHeading>
             </DialogHeader>
             <DialogBody tabIndex={0}>
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <label className="text-13 text-tertiary" htmlFor="create-plan-code">
-                    کد پلن
+                    {t("plans.field.code")}
                   </label>
                   <Input
                     id="create-plan-code"
@@ -814,7 +852,7 @@ export default function BillingPlansPage() {
               variant="primary"
               size="sm"
               stretch="auto"
-              label="ایجاد پلن"
+              label={t("plans.create.submit")}
               disabled={!createValid}
               onClick={handleCreate}
             />
@@ -822,7 +860,7 @@ export default function BillingPlansPage() {
               variant="secondary"
               size="sm"
               stretch="auto"
-              label="انصراف"
+              label={t("plans.cancel")}
               render={<DialogClose />}
               onClick={closeCreateDialog}
             />
@@ -840,18 +878,18 @@ export default function BillingPlansPage() {
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>ویرایش پلن</DialogTitle>
-                <DialogDescription>تغییرات پس از ذخیره بلافاصله در اپ وب اعمال می‌شود.</DialogDescription>
+                <DialogTitle>{t("plans.edit.title")}</DialogTitle>
+                <DialogDescription>{t("plans.edit.description")}</DialogDescription>
               </DialogHeading>
             </DialogHeader>
             <DialogBody tabIndex={0}>
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
                   <label className="text-13 text-tertiary" htmlFor="edit-plan-code">
-                    کد پلن
+                    {t("plans.field.code")}
                   </label>
                   <Input id="edit-plan-code" size="lg" value={editPlan?.code ?? ""} readOnly disabled />
-                  <span className="text-12 text-tertiary">کد پلن پس از ایجاد قابل تغییر نیست.</span>
+                  <span className="text-12 text-tertiary">{t("plans.code_locked")}</span>
                 </div>
                 <PlanFormFields form={editForm} idPrefix="edit" onChange={setEditForm} />
                 {editPlan && (
@@ -870,7 +908,7 @@ export default function BillingPlansPage() {
               variant="primary"
               size="sm"
               stretch="auto"
-              label="ذخیره"
+              label={t("plans.edit.save")}
               loading={isPending}
               onClick={handleUpdate}
             />
@@ -878,7 +916,7 @@ export default function BillingPlansPage() {
               variant="secondary"
               size="sm"
               stretch="auto"
-              label="انصراف"
+              label={t("plans.cancel")}
               render={<DialogClose />}
               onClick={() => setEditPlan(null)}
             />
@@ -897,10 +935,9 @@ export default function BillingPlansPage() {
             <AlertDialogHeader>
               <AlertDialogIcon variant="danger" />
               <AlertDialogIntro>
-                <AlertDialogTitle>حذف پلن</AlertDialogTitle>
+                <AlertDialogTitle>{t("plans.delete.title")}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  پلن «{deletePlan?.name}» برای همیشه حذف می‌شود. اگر در فاکتور یا اشتراکی در حال استفاده باشد، حذف رد
-                  می‌شود و در آن حالت باید پلن را غیرفعال کنید.
+                  {t("plans.delete.description", { name: deletePlan?.name ?? "" })}
                 </AlertDialogDescription>
               </AlertDialogIntro>
             </AlertDialogHeader>
@@ -910,7 +947,7 @@ export default function BillingPlansPage() {
               variant="secondary"
               size="sm"
               stretch="auto"
-              label="انصراف"
+              label={t("plans.cancel")}
               disabled={isDeleting}
               render={<AlertDialogClose />}
               onClick={() => setDeletePlan(null)}
@@ -919,7 +956,7 @@ export default function BillingPlansPage() {
               variant="danger"
               size="sm"
               stretch="auto"
-              label="حذف پلن"
+              label={t("plans.delete.submit")}
               loading={isDeleting}
               onClick={handleDelete}
             />

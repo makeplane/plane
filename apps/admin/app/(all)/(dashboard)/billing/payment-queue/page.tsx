@@ -14,24 +14,12 @@ import { Input } from "@makeplane/propel/components/input";
 import { Pagination } from "@makeplane/propel/components/pagination";
 
 import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
-import { BILLING_PAGE_SIZE_OPTIONS, GATEWAY_LABELS, PAGINATION_LABELS } from "../constants";
+import { BILLING_PAGE_SIZE_OPTIONS, GATEWAY_LABEL_KEYS } from "../constants";
 import { useDebouncedValue } from "../hooks";
-import {
-  DEFAULT_BILLING_PER_PAGE,
-  formatDateTime,
-  formatNumber,
-  formatToman,
-  getErrorMessage,
-  pageToCursor,
-} from "../utils";
+import { useBillingFormat } from "../use-billing-format";
+import { DEFAULT_BILLING_PER_PAGE, getErrorMessage, pageToCursor } from "../utils";
 
 type TDecision = "release" | "reject" | "retry";
-
-const DECISION_LABELS: Record<TDecision, string> = {
-  release: "نهایی کردن برگشت",
-  reject: "رد قفل (پرداخت نشده)",
-  retry: "تلاش مجدد وریفای",
-};
 
 /** The two decisions that move or write off money need a written reason. */
 const DECISION_NEEDS_REASON: Record<TDecision, boolean> = { release: true, reject: true, retry: false };
@@ -42,14 +30,23 @@ const DECISION_NEEDS_REASON: Record<TDecision, boolean> = { release: true, rejec
  * ledger keep as the explanation.
  */
 function QueuedRow({ row, onDone }: { row: TQueuedTransaction; onDone: () => void }) {
+  const { t, formatNumber, formatToman, formatDateTime } = useBillingFormat();
   const [decision, setDecision] = useState<TDecision | null>(null);
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const decisionLabels: Record<TDecision, string> = {
+    release: t("queue.decision.release"),
+    reject: t("queue.decision.reject"),
+    retry: t("queue.decision.retry"),
+  };
+  const gatewayName =
+    row.gateway_code in GATEWAY_LABEL_KEYS ? t(GATEWAY_LABEL_KEYS[row.gateway_code]) : row.gateway_code;
+
   const submit = async (action: TDecision) => {
     if (DECISION_NEEDS_REASON[action] && !reason.trim()) {
-      setError("نوشتن توضیح برای این تصمیم الزامی است.");
+      setError(t("queue.reason_required"));
       return;
     }
     setSubmitting(true);
@@ -62,7 +59,7 @@ function QueuedRow({ row, onDone }: { row: TQueuedTransaction; onDone: () => voi
       setReason("");
       onDone();
     } catch (err) {
-      setError(getErrorMessage(err, "ثبت تصمیم ناموفق بود. دوباره تلاش کنید."));
+      setError(getErrorMessage(err, t("queue.decision_failed")));
     } finally {
       setSubmitting(false);
     }
@@ -71,36 +68,38 @@ function QueuedRow({ row, onDone }: { row: TQueuedTransaction; onDone: () => voi
   return (
     <li className="rounded-custom flex flex-col gap-3 border border-subtle p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge size="xs" variant="warning" label={`${formatNumber(row.age_days ?? 0)} روز در صف`} />
-        <span className="text-13 text-primary">{row.workspace_name || "بدون ورک‌اسپیس"}</span>
+        <Badge size="xs" variant="warning" label={t("queue.age", { count: formatNumber(row.age_days ?? 0) })} />
+        <span className="text-13 text-primary">{row.workspace_name || t("queue.no_workspace")}</span>
         {row.workspace_slug && <span className="font-mono text-12 text-tertiary">{row.workspace_slug}</span>}
         <span className="text-12 text-secondary">
-          {GATEWAY_LABELS[row.gateway_code] ?? row.gateway_code} • {formatToman(row.amount_toman)}
+          {gatewayName} • {formatToman(row.amount_toman)}
         </span>
       </div>
 
       <dl className="grid grid-cols-2 gap-3 text-12 text-secondary md:grid-cols-4">
         <div>
-          <dt className="text-tertiary">فاکتور</dt>
+          <dt className="text-tertiary">{t("queue.invoice")}</dt>
           <dd>{row.invoice_number || "—"}</dd>
         </div>
         <div>
-          <dt className="text-tertiary">شناسه تراکنش</dt>
+          <dt className="text-tertiary">{t("queue.transaction_id")}</dt>
           <dd className="font-mono" dir="ltr">
             {row.gateway_token || "—"}
           </dd>
         </div>
         <div>
-          <dt className="text-tertiary">تلاش‌ها</dt>
+          <dt className="text-tertiary">{t("queue.attempts")}</dt>
           <dd>{formatNumber(row.attempts)}</dd>
         </div>
         <div>
-          <dt className="text-tertiary">آزادسازی خودکار</dt>
+          <dt className="text-tertiary">{t("queue.auto_release")}</dt>
           <dd>{formatDateTime(row.auto_release_at)}</dd>
         </div>
       </dl>
 
-      {row.failure_reason && <p className="text-12 text-danger-primary">آخرین پاسخ درگاه: {row.failure_reason}</p>}
+      {row.failure_reason && (
+        <p className="text-12 text-danger-primary">{t("queue.last_response", { reason: row.failure_reason })}</p>
+      )}
 
       {decision === null ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -108,34 +107,34 @@ function QueuedRow({ row, onDone }: { row: TQueuedTransaction; onDone: () => voi
             size="sm"
             stretch="auto"
             variant="secondary"
-            label={DECISION_LABELS.retry}
+            label={decisionLabels.retry}
             onClick={() => setDecision("retry")}
           />
           <Button
             size="sm"
             stretch="auto"
             variant="secondary"
-            label={DECISION_LABELS.reject}
+            label={decisionLabels.reject}
             onClick={() => setDecision("reject")}
           />
           <Button
             size="sm"
             stretch="auto"
             variant="primary"
-            label={DECISION_LABELS.release}
+            label={decisionLabels.release}
             onClick={() => setDecision("release")}
           />
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <span className="text-12 text-secondary">{DECISION_LABELS[decision]}</span>
+          <span className="text-12 text-secondary">{decisionLabels[decision]}</span>
           {DECISION_NEEDS_REASON[decision] && (
             <Input
               size="lg"
-              placeholder="توضیح این تصمیم (الزامی)"
+              placeholder={t("queue.reason_placeholder")}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              aria-label="توضیح تصمیم"
+              aria-label={t("queue.reason_label")}
             />
           )}
           {error && <p className="text-12 text-danger-primary">{error}</p>}
@@ -144,7 +143,7 @@ function QueuedRow({ row, onDone }: { row: TQueuedTransaction; onDone: () => voi
               size="sm"
               stretch="auto"
               variant="primary"
-              label="ثبت تصمیم"
+              label={t("queue.submit")}
               disabled={submitting}
               onClick={() => submit(decision)}
             />
@@ -152,7 +151,7 @@ function QueuedRow({ row, onDone }: { row: TQueuedTransaction; onDone: () => voi
               size="sm"
               stretch="auto"
               variant="secondary"
-              label="انصراف"
+              label={t("queue.cancel")}
               disabled={submitting}
               onClick={() => {
                 setDecision(null);
@@ -168,6 +167,7 @@ function QueuedRow({ row, onDone }: { row: TQueuedTransaction; onDone: () => voi
 }
 
 export default function BillingPaymentQueuePage() {
+  const { t, formatNumber, paginationLabels } = useBillingFormat();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(DEFAULT_BILLING_PER_PAGE);
@@ -191,22 +191,19 @@ export default function BillingPaymentQueuePage() {
   const pageCount = Math.max(1, data?.total_pages ?? 1);
 
   return (
-    <BillingRTLFrame
-      title="صف پرداخت‌های مبهم"
-      description="پرداخت‌هایی که درگاه پس از آخرین تلاش هنوز تأیید یا رد نکرده است. مبلغ این پرداخت‌ها تا تصمیم شما از کیف پول ورک‌اسپیس جدا است."
-    >
+    <BillingRTLFrame title={t("queue.title")} description={t("queue.description")}>
       <BillingNav />
 
-      <BillingSection title="پرداخت‌های در صف">
+      <BillingSection title={t("queue.list_title")}>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex min-w-56 flex-col gap-1">
             <label className="text-13 text-tertiary" htmlFor="queue-search">
-              جستجو
+              {t("queue.search")}
             </label>
             <Input
               id="queue-search"
               size="lg"
-              placeholder="شناسه تراکنش، شماره فاکتور"
+              placeholder={t("queue.search_placeholder")}
               value={search}
               onChange={(event) => {
                 setPage(1);
@@ -214,12 +211,12 @@ export default function BillingPaymentQueuePage() {
               }}
             />
           </div>
-          <span className="text-12 text-tertiary">{formatNumber(total)} پرداخت در صف</span>
+          <span className="text-12 text-tertiary">{t("queue.count", { count: formatNumber(total) })}</span>
         </div>
 
-        {isLoading && <BillingEmptyState message="در حال بارگذاری صف…" />}
-        {!isLoading && error && <BillingEmptyState message={getErrorMessage(error, "بارگذاری صف ناموفق بود.")} />}
-        {!isLoading && !error && rows.length === 0 && <BillingEmptyState message="هیچ پرداخت مبهمی در صف نیست." />}
+        {isLoading && <BillingEmptyState message={t("queue.loading")} />}
+        {!isLoading && error && <BillingEmptyState message={getErrorMessage(error, t("queue.load_failed"))} />}
+        {!isLoading && !error && rows.length === 0 && <BillingEmptyState message={t("queue.empty")} />}
 
         {rows.length > 0 && (
           <ul className="flex flex-col gap-3" role="list">
@@ -234,7 +231,7 @@ export default function BillingPaymentQueuePage() {
             page={page}
             pageCount={pageCount}
             onPageChange={setPage}
-            labels={PAGINATION_LABELS}
+            labels={paginationLabels}
             pageSize={{
               value: perPage,
               options: BILLING_PAGE_SIZE_OPTIONS,

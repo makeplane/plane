@@ -6,6 +6,13 @@
     "copy_key": "Copiază și salvează această cheie secretă în Projia Documentație. Nu vei mai putea vedea această cheie după ce închizi. Un fișier CSV care conține cheia a fost descărcat.",
     "token_copied": "Token-ul a fost copiat în memoria temporară.",
     "settings": {
+      "workflow": {
+        "rules_heading": "Reguli de automatizare",
+        "rules_description": "Reguli activate de administratorul Projia. Dezactivați-le pe cele pe care acest spațiu de lucru nu le dorește.",
+        "rules_empty": "Nu există reguli de automatizare active.",
+        "rules_not_in_plan": "Motorul de fluxuri de lucru nu este inclus în planul acestui spațiu de lucru.",
+        "rules_load_error": "Regulile nu au putut fi încărcate"
+      },
       "general": {
         "title": "General",
         "upload_logo": "Încarcă siglă",
@@ -537,7 +544,17 @@
           "project_create": "Crearea proiectelor",
           "workspace_invite": "Invitarea membrilor spațiului de lucru",
           "workspace_theme_manage": "Gestionarea temei spațiului de lucru",
-          "page_delete": "Ștergerea paginilor"
+          "page_delete": "Ștergerea paginilor",
+          "cycle_delete": "Ștergerea ciclurilor",
+          "module_delete": "Ștergerea modulelor",
+          "work_item_archive": "Arhivarea și restaurarea elementelor de lucru",
+          "page_create": "Crearea paginilor",
+          "label_manage": "Gestionarea etichetelor",
+          "state_manage": "Gestionarea stărilor",
+          "estimate_manage": "Gestionarea sistemelor de estimare",
+          "project_members_manage": "Adăugarea și eliminarea membrilor proiectului",
+          "team_manage": "Gestionarea echipelor și a funcțiilor",
+          "data_export": "Exportarea datelor"
         },
         "ceiling_locked": "Instanța a dezactivat această opțiune pentru acest rol.",
         "save": "Salvează",

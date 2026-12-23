@@ -7,10 +7,12 @@
 import type { TInstanceAuthenticationModes } from "@plane/types";
 import { getCoreAuthenticationModesMap } from "./core";
 import type { TGetAuthenticationModeProps } from "./types";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 export const useAuthenticationModes = (props: TGetAuthenticationModeProps): TInstanceAuthenticationModes[] => {
+  const { t } = useAdminLanguage();
   // derived values
-  const authenticationModes = getCoreAuthenticationModesMap(props);
+  const authenticationModes = getCoreAuthenticationModesMap({ ...props, t });
 
   const availableAuthenticationModes: TInstanceAuthenticationModes[] = [
     authenticationModes["unique-codes"],

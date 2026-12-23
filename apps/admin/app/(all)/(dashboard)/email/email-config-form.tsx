@@ -18,6 +18,7 @@ import { setToast } from "@plane/blocks/toast";
 import { useInstance } from "@/hooks/store";
 // local components
 import { SendTestEmailModal } from "./test-email-modal";
+import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 type IInstanceEmailForm = {
   config: IFormattedInstanceConfiguration;
@@ -27,15 +28,15 @@ type EmailFormValues = Record<TInstanceEmailConfigurationKeys, string>;
 
 type TEmailSecurityKeys = "EMAIL_USE_TLS" | "EMAIL_USE_SSL" | "NONE";
 
-const EMAIL_SECURITY_OPTIONS: { [key in TEmailSecurityKeys]: string } = {
-  EMAIL_USE_TLS: "TLS",
-  EMAIL_USE_SSL: "SSL",
-  NONE: "No email security",
-};
-
 export function InstanceEmailForm(props: IInstanceEmailForm) {
   const { config } = props;
   const emailSecurityLabelId = useId();
+  const { t } = useAdminLanguage();
+  const emailSecurityOptions: { [key in TEmailSecurityKeys]: string } = {
+    EMAIL_USE_TLS: "TLS",
+    EMAIL_USE_SSL: "SSL",
+    NONE: t("email.security_none"),
+  };
   // states
   const [isSendTestEmailModalOpen, setIsSendTestEmailModalOpen] = useState(false);
   // store hooks
@@ -64,7 +65,7 @@ export function InstanceEmailForm(props: IInstanceEmailForm) {
     {
       key: "EMAIL_HOST",
       type: "text",
-      label: "Host",
+      label: t("email.host"),
       placeholder: "email.google.com",
       error: Boolean(errors.EMAIL_HOST),
       required: true,
@@ -72,7 +73,7 @@ export function InstanceEmailForm(props: IInstanceEmailForm) {
     {
       key: "EMAIL_PORT",
       type: "text",
-      label: "Port",
+      label: t("email.port"),
       placeholder: "8080",
       error: Boolean(errors.EMAIL_PORT),
       required: true,
@@ -80,9 +81,8 @@ export function InstanceEmailForm(props: IInstanceEmailForm) {
     {
       key: "EMAIL_FROM",
       type: "text",
-      label: "Sender's email address",
-      description:
-        "This is the email address your users will see when getting emails from this instance. You will need to verify this address.",
+      label: t("email.from"),
+      description: t("email.from_hint"),
       placeholder: "no-reply@projectplane.so",
       error: Boolean(errors.EMAIL_FROM),
       required: true,
@@ -93,7 +93,7 @@ export function InstanceEmailForm(props: IInstanceEmailForm) {
     {
       key: "EMAIL_HOST_USER",
       type: "text",
-      label: "Username",
+      label: t("email.username"),
       placeholder: "getitdone@projectplane.so",
       error: Boolean(errors.EMAIL_HOST_USER),
       required: false,
@@ -101,8 +101,8 @@ export function InstanceEmailForm(props: IInstanceEmailForm) {
     {
       key: "EMAIL_HOST_PASSWORD",
       type: "password",
-      label: "Password",
-      placeholder: "Password",
+      label: t("email.password"),
+      placeholder: t("email.password"),
       error: Boolean(errors.EMAIL_HOST_PASSWORD),
       required: false,
     },
@@ -117,8 +117,8 @@ export function InstanceEmailForm(props: IInstanceEmailForm) {
       reset(payload);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Email Settings updated successfully",
+        title: t("common.success"),
+        message: t("email.saved"),
       });
     } catch (err) {
       console.error(err);
@@ -168,22 +168,22 @@ export function InstanceEmailForm(props: IInstanceEmailForm) {
           ))}
           <div className="flex flex-col gap-1">
             <span id={emailSecurityLabelId} className="text-body-xs-medium text-primary">
-              Email security
+              {t("email.security")}
             </span>
             <Select
-              items={EMAIL_SECURITY_OPTIONS}
+              items={emailSecurityOptions}
               value={emailSecurityKey}
               onValueChange={(value) => handleEmailSecurityChange(value as TEmailSecurityKeys)}
             >
               <SelectTrigger
                 variant="secondary"
                 size="lg"
-                placeholder="Select email security"
+                placeholder={t("email.security_placeholder")}
                 aria-labelledby={emailSecurityLabelId}
               />
               <SelectContent>
                 <SelectList>
-                  {Object.entries(EMAIL_SECURITY_OPTIONS).map(([key, value]) => (
+                  {Object.entries(emailSecurityOptions).map(([key, value]) => (
                     <SelectItem key={key} value={key} label={value} size="lg" />
                   ))}
                 </SelectList>
@@ -195,10 +195,8 @@ export function InstanceEmailForm(props: IInstanceEmailForm) {
           <div className="flex w-full max-w-xl flex-col gap-y-10 px-1">
             <div className="mr-8 flex items-center gap-10 pt-4">
               <div className="grow">
-                <div className="text-body-xs-medium text-primary">Authentication</div>
-                <div className="text-caption-sm-regular text-tertiary">
-                  This is optional, but we recommend setting up a username and a password for your SMTP server.
-                </div>
+                <div className="text-body-xs-medium text-primary">{t("email.auth")}</div>
+                <div className="text-caption-sm-regular text-tertiary">{t("email.auth_hint")}</div>
               </div>
             </div>
           </div>
@@ -227,7 +225,7 @@ export function InstanceEmailForm(props: IInstanceEmailForm) {
           onClick={handleSubmit(onSubmit)}
           loading={isSubmitting}
           disabled={!isValid || !isDirty}
-          label={isSubmitting ? "Saving" : "Save changes"}
+          label={t(isSubmitting ? "common.saving" : "common.save_changes")}
         />
         <Button
           variant="secondary"
@@ -236,7 +234,7 @@ export function InstanceEmailForm(props: IInstanceEmailForm) {
           onClick={() => setIsSendTestEmailModalOpen(true)}
           loading={isSubmitting}
           disabled={!isValid}
-          label="Send test email"
+          label={t("email.send_test")}
         />
       </div>
     </div>

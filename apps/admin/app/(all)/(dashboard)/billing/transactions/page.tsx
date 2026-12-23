@@ -23,24 +23,21 @@ import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@m
 
 import { BillingEmptyState, BillingNav, BillingRTLFrame } from "../components/billing-layout";
 import { useDebouncedValue } from "../hooks";
+import { useBillingFormat } from "../use-billing-format";
 import {
-  BILLING_CYCLE_LABELS,
+  BILLING_CYCLE_LABEL_KEYS,
   BILLING_PAGE_SIZE_OPTIONS,
-  GATEWAY_LABELS,
-  INVOICE_STATUS_LABELS,
+  GATEWAY_LABEL_KEYS,
+  INVOICE_STATUS_LABEL_KEYS,
   INVOICE_STATUS_VARIANTS,
-  PAGINATION_LABELS,
   SUPPORTED_GATEWAY_CODES,
-  TRANSACTION_STATUS_LABELS,
+  TRANSACTION_STATUS_LABEL_KEYS,
   TRANSACTION_STATUS_VARIANTS,
 } from "../constants";
 import { Download } from "lucide-react";
 import {
   DEFAULT_BILLING_PER_PAGE,
   downloadCsv,
-  formatDateTime,
-  formatNumber,
-  formatToman,
   getErrorMessage,
   makeBillingCursor,
   pageToCursor,
@@ -96,6 +93,9 @@ function JsonBlock({ label, payload }: { label: string; payload: Record<string, 
 }
 
 function TransactionDetails({ transaction }: { transaction: TPaymentTransaction }) {
+  const { t, formatNumber, formatToman, formatDateTime } = useBillingFormat();
+  const gatewayName = (code: string) =>
+    code in GATEWAY_LABEL_KEYS ? t(GATEWAY_LABEL_KEYS[code as TPaymentGatewayCode]) : code;
   const codes = useMemo(
     () =>
       Array.from(
@@ -111,27 +111,29 @@ function TransactionDetails({ transaction }: { transaction: TPaymentTransaction 
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2 text-12 text-secondary md:grid-cols-3">
-        <span>درگاه: {GATEWAY_LABELS[transaction.gateway_code] ?? transaction.gateway_code}</span>
-        <span>شناسه تراکش: {transaction.gateway_token || "—"}</span>
-        <span>شناسه مرجع درگاه: {transaction.gateway_ref_id || "—"}</span>
-        <span>مبلغ: {formatToman(transaction.amount_toman)}</span>
-        <span>مبلغ درگاه: {formatToman(transaction.gateway_amount)}</span>
-        <span>کارمزد: {formatToman(transaction.gateway_fee)}</span>
-        <span>فاکتور: {transaction.invoice_number || "—"}</span>
-        <span>پرداخت‌کننده: {transaction.user_detail?.display_name || "—"}</span>
-        <span>ایمیل پرداخت‌کننده: {transaction.user_detail?.email || "—"}</span>
-        <span>تعداد تلاش: {formatNumber(transaction.attempts)}</span>
-        <span>ایجاد: {formatDateTime(transaction.created_at)}</span>
-        <span>تایید: {formatDateTime(transaction.verified_at)}</span>
-        <span>پرداخت: {formatDateTime(transaction.paid_at)}</span>
+        <span>{t("transactions.detail.gateway", { value: gatewayName(transaction.gateway_code) })}</span>
+        <span>{t("transactions.detail.token", { value: transaction.gateway_token || "—" })}</span>
+        <span>{t("transactions.detail.ref_id", { value: transaction.gateway_ref_id || "—" })}</span>
+        <span>{t("transactions.detail.amount", { value: formatToman(transaction.amount_toman) })}</span>
+        <span>{t("transactions.detail.gateway_amount", { value: formatToman(transaction.gateway_amount) })}</span>
+        <span>{t("transactions.detail.fee", { value: formatToman(transaction.gateway_fee) })}</span>
+        <span>{t("transactions.detail.invoice", { value: transaction.invoice_number || "—" })}</span>
+        <span>{t("transactions.detail.payer", { value: transaction.user_detail?.display_name || "—" })}</span>
+        <span>{t("transactions.detail.payer_email", { value: transaction.user_detail?.email || "—" })}</span>
+        <span>{t("transactions.detail.attempts", { value: formatNumber(transaction.attempts) })}</span>
+        <span>{t("transactions.detail.created", { value: formatDateTime(transaction.created_at) })}</span>
+        <span>{t("transactions.detail.verified", { value: formatDateTime(transaction.verified_at) })}</span>
+        <span>{t("transactions.detail.paid", { value: formatDateTime(transaction.paid_at) })}</span>
       </div>
 
       {transaction.failure_reason && (
-        <p className="text-12 text-danger-primary">علت ناموفقی: {transaction.failure_reason}</p>
+        <p className="text-12 text-danger-primary">
+          {t("transactions.detail.failure", { reason: transaction.failure_reason })}
+        </p>
       )}
 
       <div className="flex flex-col gap-1">
-        <span className="text-11 text-tertiary">کدهای خطای برگشتی از درگاه</span>
+        <span className="text-11 text-tertiary">{t("transactions.detail.codes_title")}</span>
         {codes.length ? (
           <div className="flex flex-wrap gap-1">
             {codes.map((code) => (
@@ -139,48 +141,52 @@ function TransactionDetails({ transaction }: { transaction: TPaymentTransaction 
             ))}
           </div>
         ) : (
-          <span className="text-12 text-tertiary">کد خطایی ثبت نشده است.</span>
+          <span className="text-12 text-tertiary">{t("transactions.detail.codes_empty")}</span>
         )}
       </div>
 
-      <JsonBlock label="داده‌های کال‌بک" payload={transaction.callback_payload} />
-      <JsonBlock label="پاسخ وریفای" payload={transaction.verify_payload} />
-      <JsonBlock label="متای تراکنش" payload={transaction.meta} />
+      <JsonBlock label={t("transactions.payload.callback")} payload={transaction.callback_payload} />
+      <JsonBlock label={t("transactions.payload.verify")} payload={transaction.verify_payload} />
+      <JsonBlock label={t("transactions.payload.meta")} payload={transaction.meta} />
     </div>
   );
 }
 
 function InvoiceDetails({ invoiceId }: { invoiceId: string }) {
+  const { t, formatNumber, formatToman, formatDateTime } = useBillingFormat();
   const { data, error, isLoading } = useSWR(`billing-invoice-detail-${invoiceId}`, () =>
     BillingService.invoice(invoiceId)
   );
+  const gatewayName = (code: string) =>
+    code in GATEWAY_LABEL_KEYS ? t(GATEWAY_LABEL_KEYS[code as TPaymentGatewayCode]) : code;
 
-  if (isLoading) return <BillingEmptyState message="در حال بارگذاری جزئیات فاکتور…" />;
-  if (error || !data)
-    return <BillingEmptyState message={getErrorMessage(error, "بارگذاری جزئیات فاکتور ناموفق بود.")} />;
+  if (isLoading) return <BillingEmptyState message={t("invoices.detail.loading")} />;
+  if (error || !data) return <BillingEmptyState message={getErrorMessage(error, t("invoices.detail.load_failed"))} />;
 
   const transactions = data.transactions ?? [];
+  const cycleName = (cycle: TBillingCycle) =>
+    BILLING_CYCLE_LABEL_KEYS[cycle] ? t(BILLING_CYCLE_LABEL_KEYS[cycle]) : cycle;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2 text-12 text-secondary md:grid-cols-3">
-        <span>شماره فاکتور: {data.number}</span>
-        <span>پلن: {data.plan_code || data.plan}</span>
-        <span>دوره: {BILLING_CYCLE_LABELS[data.cycle]}</span>
-        <span>تعداد صندلی: {formatNumber(data.seats)}</span>
-        <span>جمع جزء: {formatToman(data.subtotal_toman)}</span>
-        <span>تخفیف: {formatToman(data.discount_toman)}</span>
-        <span>مبلغ نهایی: {formatToman(data.total_toman)}</span>
-        <span>صدور: {formatDateTime(data.issued_at)}</span>
-        <span>سررسید: {formatDateTime(data.due_at)}</span>
+        <span>{t("invoices.detail.number", { value: data.number })}</span>
+        <span>{t("invoices.detail.plan", { value: data.plan_code || data.plan })}</span>
+        <span>{t("invoices.detail.cycle", { value: cycleName(data.cycle) })}</span>
+        <span>{t("invoices.detail.seats", { value: formatNumber(data.seats) })}</span>
+        <span>{t("invoices.detail.subtotal", { value: formatToman(data.subtotal_toman) })}</span>
+        <span>{t("invoices.detail.discount", { value: formatToman(data.discount_toman) })}</span>
+        <span>{t("invoices.detail.total", { value: formatToman(data.total_toman) })}</span>
+        <span>{t("invoices.detail.issued", { value: formatDateTime(data.issued_at) })}</span>
+        <span>{t("invoices.detail.due", { value: formatDateTime(data.due_at) })}</span>
       </div>
 
-      {data.notes && <p className="text-12 text-tertiary">توضیحات: {data.notes}</p>}
+      {data.notes && <p className="text-12 text-tertiary">{t("invoices.detail.notes", { value: data.notes })}</p>}
 
       <div className="flex flex-col gap-2">
-        <span className="text-11 text-tertiary">تراکنش‌های این فاکتور</span>
+        <span className="text-11 text-tertiary">{t("invoices.detail.transactions_title")}</span>
         {transactions.length === 0 ? (
-          <span className="text-12 text-tertiary">تراکنشی برای این فاکتور ثبت نشده است.</span>
+          <span className="text-12 text-tertiary">{t("invoices.detail.transactions_empty")}</span>
         ) : (
           transactions.map((transaction) => (
             <div key={transaction.id} className="rounded-custom flex flex-col gap-2 border border-subtle p-3">
@@ -188,11 +194,10 @@ function InvoiceDetails({ invoiceId }: { invoiceId: string }) {
                 <Badge
                   size="xs"
                   variant={TRANSACTION_STATUS_VARIANTS[transaction.status]}
-                  label={TRANSACTION_STATUS_LABELS[transaction.status]}
+                  label={t(TRANSACTION_STATUS_LABEL_KEYS[transaction.status])}
                 />
                 <span className="text-12 text-secondary">
-                  {GATEWAY_LABELS[transaction.gateway_code] ?? transaction.gateway_code} •{" "}
-                  {formatToman(transaction.amount_toman)}
+                  {gatewayName(transaction.gateway_code)} • {formatToman(transaction.amount_toman)}
                 </span>
               </div>
               <TransactionDetails transaction={transaction} />
@@ -201,13 +206,21 @@ function InvoiceDetails({ invoiceId }: { invoiceId: string }) {
         )}
       </div>
 
-      <JsonBlock label="متای فاکتور" payload={data.metadata} />
+      <JsonBlock label={t("invoices.payload.meta")} payload={data.metadata} />
     </div>
   );
 }
 
 export default function BillingTransactionsPage() {
+  const { t, formatNumber, formatToman, formatDateTime, paginationLabels } = useBillingFormat();
   const [activeTab, setActiveTab] = useState<TTab>("transactions");
+
+  const gatewayName = (code: string) =>
+    code in GATEWAY_LABEL_KEYS ? t(GATEWAY_LABEL_KEYS[code as TPaymentGatewayCode]) : code;
+  const cycleName = (cycle: TBillingCycle) =>
+    BILLING_CYCLE_LABEL_KEYS[cycle] ? t(BILLING_CYCLE_LABEL_KEYS[cycle]) : cycle;
+  const transactionStatusName = (status: TPaymentTransactionStatus) => t(TRANSACTION_STATUS_LABEL_KEYS[status]);
+  const invoiceStatusName = (status: TInvoiceStatus) => t(INVOICE_STATUS_LABEL_KEYS[status]);
 
   /* transactions */
   const [transactionStatus, setTransactionStatus] = useState<TPaymentTransactionStatus | "all">("all");
@@ -292,6 +305,44 @@ export default function BillingTransactionsPage() {
 
   const [isExporting, setIsExporting] = useState(false);
 
+  // Built once per export so the success and fallback paths write the same columns.
+  const transactionColumns = (): TCsvColumn<TPaymentTransaction>[] => [
+    { label: t("transactions.csv.id"), value: (row) => row.id },
+    { label: t("transactions.csv.invoice_number"), value: (row) => row.invoice_number ?? "" },
+    { label: t("transactions.csv.amount"), value: (row) => row.amount_toman },
+    { label: t("transactions.csv.gateway"), value: (row) => gatewayName(row.gateway_code) },
+    { label: t("transactions.csv.status"), value: (row) => transactionStatusName(row.status) },
+    { label: t("transactions.csv.gateway_ref"), value: (row) => row.gateway_ref_id ?? "" },
+    { label: t("transactions.csv.gateway_token"), value: (row) => row.gateway_token ?? "" },
+    { label: t("transactions.csv.user_name"), value: (row) => row.user_detail?.display_name ?? "" },
+    { label: t("transactions.csv.user_email"), value: (row) => row.user_detail?.email ?? "" },
+    { label: t("transactions.csv.attempts"), value: (row) => row.attempts },
+    { label: t("transactions.csv.failure"), value: (row) => row.failure_reason ?? "" },
+    { label: t("transactions.csv.created"), value: (row) => formatDateTime(row.created_at) },
+    { label: t("transactions.csv.paid"), value: (row) => formatDateTime(row.paid_at) },
+    { label: t("transactions.csv.verified"), value: (row) => formatDateTime(row.verified_at) },
+    { label: t("transactions.csv.iso"), value: (row) => row.created_at },
+  ];
+
+  const invoiceColumns = (): TCsvColumn<TInvoice>[] => [
+    { label: t("invoices.csv.id"), value: (row) => row.id },
+    { label: t("invoices.csv.number"), value: (row) => row.number },
+    { label: t("invoices.csv.plan"), value: (row) => row.plan_code || row.plan },
+    { label: t("invoices.csv.cycle"), value: (row) => cycleName(row.cycle) },
+    { label: t("invoices.csv.seats"), value: (row) => row.seats },
+    { label: t("invoices.csv.subtotal"), value: (row) => row.subtotal_toman },
+    { label: t("invoices.csv.discount"), value: (row) => row.discount_toman },
+    { label: t("invoices.csv.total"), value: (row) => row.total_toman },
+    { label: t("invoices.csv.status"), value: (row) => invoiceStatusName(row.status) },
+    { label: t("invoices.csv.user_name"), value: (row) => row.user_detail?.display_name ?? "" },
+    { label: t("invoices.csv.user_email"), value: (row) => row.user_detail?.email ?? "" },
+    { label: t("invoices.csv.issued"), value: (row) => formatDateTime(row.issued_at || row.created_at) },
+    { label: t("invoices.csv.paid"), value: (row) => formatDateTime(row.paid_at) },
+    { label: t("invoices.csv.due"), value: (row) => formatDateTime(row.due_at) },
+    { label: t("invoices.csv.notes"), value: (row) => row.notes ?? "" },
+    { label: t("invoices.csv.iso"), value: (row) => row.created_at },
+  ];
+
   const handleExportCsv = async () => {
     try {
       setIsExporting(true);
@@ -310,25 +361,7 @@ export default function BillingTransactionsPage() {
           }
         }
 
-        const columns: TCsvColumn<TPaymentTransaction>[] = [
-          { label: "شناسه تراکنش", value: (t) => t.id },
-          { label: "شماره فاکتور", value: (t) => t.invoice_number ?? "" },
-          { label: "مبلغ (تومان)", value: (t) => t.amount_toman },
-          { label: "درگاه پرداخت", value: (t) => GATEWAY_LABELS[t.gateway_code] ?? t.gateway_code },
-          { label: "وضعیت", value: (t) => TRANSACTION_STATUS_LABELS[t.status] ?? t.status },
-          { label: "شناسه مرجع درگاه", value: (t) => t.gateway_ref_id ?? "" },
-          { label: "توکن درگاه", value: (t) => t.gateway_token ?? "" },
-          { label: "نام کاربر", value: (t) => t.user_detail?.display_name ?? "" },
-          { label: "ایمیل کاربر", value: (t) => t.user_detail?.email ?? "" },
-          { label: "تعداد تلاش", value: (t) => t.attempts },
-          { label: "علت ناموفق بودن", value: (t) => t.failure_reason ?? "" },
-          { label: "تاریخ ایجاد", value: (t) => formatDateTime(t.created_at) },
-          { label: "تاریخ پرداخت", value: (t) => formatDateTime(t.paid_at) },
-          { label: "تاریخ تایید", value: (t) => formatDateTime(t.verified_at) },
-          { label: "تاریخ (ISO)", value: (t) => t.created_at },
-        ];
-
-        downloadCsv(`billing-transactions-${timestamp}`, columns, exportRows);
+        downloadCsv(`billing-transactions-${timestamp}`, transactionColumns(), exportRows);
       } else {
         let exportRows = invoices;
         if (invoiceTotal > invoices.length) {
@@ -342,68 +375,14 @@ export default function BillingTransactionsPage() {
           }
         }
 
-        const columns: TCsvColumn<TInvoice>[] = [
-          { label: "شناسه فاکتور", value: (i) => i.id },
-          { label: "شماره فاکتور", value: (i) => i.number },
-          { label: "کد پلن", value: (i) => i.plan_code || i.plan },
-          { label: "دوره پرداخت", value: (i) => BILLING_CYCLE_LABELS[i.cycle] ?? i.cycle },
-          { label: "تعداد صندلی", value: (i) => i.seats },
-          { label: "مبلغ خام (تومان)", value: (i) => i.subtotal_toman },
-          { label: "تخفیف (تومان)", value: (i) => i.discount_toman },
-          { label: "مبلغ کل (تومان)", value: (i) => i.total_toman },
-          { label: "وضعیت", value: (i) => INVOICE_STATUS_LABELS[i.status] ?? i.status },
-          { label: "نام کاربر", value: (i) => i.user_detail?.display_name ?? "" },
-          { label: "ایمیل کاربر", value: (i) => i.user_detail?.email ?? "" },
-          { label: "تاریخ صدور", value: (i) => formatDateTime(i.issued_at || i.created_at) },
-          { label: "تاریخ پرداخت", value: (i) => formatDateTime(i.paid_at) },
-          { label: "تاریخ سررسید", value: (i) => formatDateTime(i.due_at) },
-          { label: "یادداشت‌ها", value: (i) => i.notes ?? "" },
-          { label: "تاریخ (ISO)", value: (i) => i.created_at },
-        ];
-
-        downloadCsv(`billing-invoices-${timestamp}`, columns, exportRows);
+        downloadCsv(`billing-invoices-${timestamp}`, invoiceColumns(), exportRows);
       }
     } catch {
       const timestamp = new Date().toISOString().slice(0, 10);
       if (activeTab === "transactions") {
-        const columns: TCsvColumn<TPaymentTransaction>[] = [
-          { label: "شناسه تراکنش", value: (t) => t.id },
-          { label: "شماره فاکتور", value: (t) => t.invoice_number ?? "" },
-          { label: "مبلغ (تومان)", value: (t) => t.amount_toman },
-          { label: "درگاه پرداخت", value: (t) => GATEWAY_LABELS[t.gateway_code] ?? t.gateway_code },
-          { label: "وضعیت", value: (t) => TRANSACTION_STATUS_LABELS[t.status] ?? t.status },
-          { label: "شناسه مرجع درگاه", value: (t) => t.gateway_ref_id ?? "" },
-          { label: "توکن درگاه", value: (t) => t.gateway_token ?? "" },
-          { label: "نام کاربر", value: (t) => t.user_detail?.display_name ?? "" },
-          { label: "ایمیل کاربر", value: (t) => t.user_detail?.email ?? "" },
-          { label: "تعداد تلاش", value: (t) => t.attempts },
-          { label: "علت ناموفق بودن", value: (t) => t.failure_reason ?? "" },
-          { label: "تاریخ ایجاد", value: (t) => formatDateTime(t.created_at) },
-          { label: "تاریخ پرداخت", value: (t) => formatDateTime(t.paid_at) },
-          { label: "تاریخ تایید", value: (t) => formatDateTime(t.verified_at) },
-          { label: "تاریخ (ISO)", value: (t) => t.created_at },
-        ];
-        downloadCsv(`billing-transactions-${timestamp}`, columns, transactions);
+        downloadCsv(`billing-transactions-${timestamp}`, transactionColumns(), transactions);
       } else {
-        const columns: TCsvColumn<TInvoice>[] = [
-          { label: "شناسه فاکتور", value: (i) => i.id },
-          { label: "شماره فاکتور", value: (i) => i.number },
-          { label: "کد پلن", value: (i) => i.plan_code || i.plan },
-          { label: "دوره پرداخت", value: (i) => BILLING_CYCLE_LABELS[i.cycle] ?? i.cycle },
-          { label: "تعداد صندلی", value: (i) => i.seats },
-          { label: "مبلغ خام (تومان)", value: (i) => i.subtotal_toman },
-          { label: "تخفیف (تومان)", value: (i) => i.discount_toman },
-          { label: "مبلغ کل (تومان)", value: (i) => i.total_toman },
-          { label: "وضعیت", value: (i) => INVOICE_STATUS_LABELS[i.status] ?? i.status },
-          { label: "نام کاربر", value: (i) => i.user_detail?.display_name ?? "" },
-          { label: "ایمیل کاربر", value: (i) => i.user_detail?.email ?? "" },
-          { label: "تاریخ صدور", value: (i) => formatDateTime(i.issued_at || i.created_at) },
-          { label: "تاریخ پرداخت", value: (i) => formatDateTime(i.paid_at) },
-          { label: "تاریخ سررسید", value: (i) => formatDateTime(i.due_at) },
-          { label: "یادداشت‌ها", value: (i) => i.notes ?? "" },
-          { label: "تاریخ (ISO)", value: (i) => i.created_at },
-        ];
-        downloadCsv(`billing-invoices-${timestamp}`, columns, invoices);
+        downloadCsv(`billing-invoices-${timestamp}`, invoiceColumns(), invoices);
       }
     } finally {
       setIsExporting(false);
@@ -417,7 +396,7 @@ export default function BillingTransactionsPage() {
       variant="secondary"
       size="sm"
       stretch="auto"
-      label={activeTab === "transactions" ? "خروجی CSV تراکنش‌ها" : "خروجی CSV فاکتورها"}
+      label={activeTab === "transactions" ? t("transactions.export") : t("invoices.export")}
       icon={<Download className="h-3.5 w-3.5" />}
       disabled={!hasItemsToExport || isExporting}
       loading={isExporting}
@@ -426,11 +405,7 @@ export default function BillingTransactionsPage() {
   );
 
   return (
-    <BillingRTLFrame
-      title="تراکنش‌ها و فاکتورها"
-      description="تراکنش‌های ثبت‌شده روی درگاه‌های پرداخت و فاکتورهای صادرشده، همراه با وضعیت و کدهای برگشتی درگاه."
-      actions={exportAction}
-    >
+    <BillingRTLFrame title={t("transactions.title")} description={t("transactions.description")} actions={exportAction}>
       <BillingNav />
 
       <div className="flex items-center gap-1">
@@ -438,7 +413,7 @@ export default function BillingTransactionsPage() {
           variant={activeTab === "transactions" ? "primary" : "secondary"}
           size="sm"
           stretch="auto"
-          label="تراکنش‌ها"
+          label={t("transactions.tab")}
           aria-pressed={activeTab === "transactions"}
           onClick={() => setActiveTab("transactions")}
         />
@@ -446,7 +421,7 @@ export default function BillingTransactionsPage() {
           variant={activeTab === "invoices" ? "primary" : "secondary"}
           size="sm"
           stretch="auto"
-          label="فاکتورها"
+          label={t("invoices.tab")}
           aria-pressed={activeTab === "invoices"}
           onClick={() => setActiveTab("invoices")}
         />
@@ -457,12 +432,12 @@ export default function BillingTransactionsPage() {
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex min-w-56 flex-col gap-1">
               <label className="text-13 text-tertiary" htmlFor="transaction-search">
-                جست‌وجو
+                {t("transactions.search")}
               </label>
               <Input
                 id="transaction-search"
                 size="lg"
-                placeholder="شماره فاکتور، شناسه تراکش یا شناسه مرجع"
+                placeholder={t("transactions.search_placeholder")}
                 value={transactionSearch}
                 onChange={(event) => {
                   setTransactionSearch(event.target.value);
@@ -472,47 +447,47 @@ export default function BillingTransactionsPage() {
             </div>
 
             <div className="flex min-w-48 flex-col gap-1">
-              <span className="text-13 text-tertiary">وضعیت</span>
+              <span className="text-13 text-tertiary">{t("transactions.status")}</span>
               <Select
                 value={transactionStatus}
                 onValueChange={(value) => {
                   if (!value) return;
-                  setTransactionStatus(value as TPaymentTransactionStatus);
+                  setTransactionStatus(value as TPaymentTransactionStatus | "all");
                   setTransactionPage(1);
                 }}
               >
-                <SelectTrigger size="lg" placeholder="همه وضعیت‌ها" />
+                <SelectTrigger size="lg" placeholder={t("transactions.all_statuses")} />
                 <SelectContent>
                   <SelectList>
-                    <SelectItem size="lg" value="all" label="همه وضعیت‌ها" />
-                    <SelectItem size="lg" value="paid" label={TRANSACTION_STATUS_LABELS.paid} />
-                    <SelectItem size="lg" value="pending" label={TRANSACTION_STATUS_LABELS.pending} />
-                    <SelectItem size="lg" value="redirected" label={TRANSACTION_STATUS_LABELS.redirected} />
-                    <SelectItem size="lg" value="processing" label={TRANSACTION_STATUS_LABELS.processing} />
-                    <SelectItem size="lg" value="failed" label={TRANSACTION_STATUS_LABELS.failed} />
-                    <SelectItem size="lg" value="unavailable" label={TRANSACTION_STATUS_LABELS.unavailable} />
-                    <SelectItem size="lg" value="reversed" label={TRANSACTION_STATUS_LABELS.reversed} />
+                    <SelectItem size="lg" value="all" label={t("transactions.all_statuses")} />
+                    <SelectItem size="lg" value="paid" label={transactionStatusName("paid")} />
+                    <SelectItem size="lg" value="pending" label={transactionStatusName("pending")} />
+                    <SelectItem size="lg" value="redirected" label={transactionStatusName("redirected")} />
+                    <SelectItem size="lg" value="processing" label={transactionStatusName("processing")} />
+                    <SelectItem size="lg" value="failed" label={transactionStatusName("failed")} />
+                    <SelectItem size="lg" value="unavailable" label={transactionStatusName("unavailable")} />
+                    <SelectItem size="lg" value="reversed" label={transactionStatusName("reversed")} />
                   </SelectList>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="flex min-w-48 flex-col gap-1">
-              <span className="text-13 text-tertiary">درگاه</span>
+              <span className="text-13 text-tertiary">{t("transactions.gateway")}</span>
               <Select
                 value={transactionGateway}
                 onValueChange={(value) => {
                   if (!value) return;
-                  setTransactionGateway(value as TPaymentGatewayCode);
+                  setTransactionGateway(value as TPaymentGatewayCode | "all");
                   setTransactionPage(1);
                 }}
               >
-                <SelectTrigger size="lg" placeholder="همه درگاه‌ها" />
+                <SelectTrigger size="lg" placeholder={t("transactions.all_gateways")} />
                 <SelectContent>
                   <SelectList>
-                    <SelectItem size="lg" value="all" label="همه درگاه‌ها" />
+                    <SelectItem size="lg" value="all" label={t("transactions.all_gateways")} />
                     {SUPPORTED_GATEWAY_CODES.map((code) => (
-                      <SelectItem key={code} size="lg" value={code} label={GATEWAY_LABELS[code]} />
+                      <SelectItem key={code} size="lg" value={code} label={gatewayName(code)} />
                     ))}
                   </SelectList>
                 </SelectContent>
@@ -520,12 +495,12 @@ export default function BillingTransactionsPage() {
             </div>
           </div>
 
-          {isTransactionLoading && <BillingEmptyState message="در حال بارگذاری تراکنش‌ها…" />}
+          {isTransactionLoading && <BillingEmptyState message={t("transactions.loading")} />}
           {!isTransactionLoading && transactionError && (
-            <BillingEmptyState message={getErrorMessage(transactionError, "بارگذاری تراکنش‌ها ناموفق بود.")} />
+            <BillingEmptyState message={getErrorMessage(transactionError, t("transactions.load_failed"))} />
           )}
           {!isTransactionLoading && !transactionError && transactions.length === 0 && (
-            <BillingEmptyState message="تراکنشی با این فیلترها یافت نشد." />
+            <BillingEmptyState message={t("transactions.empty")} />
           )}
 
           <ul className="flex flex-col gap-2">
@@ -537,24 +512,26 @@ export default function BillingTransactionsPage() {
                     <Badge
                       size="xs"
                       variant={TRANSACTION_STATUS_VARIANTS[transaction.status]}
-                      label={TRANSACTION_STATUS_LABELS[transaction.status]}
+                      label={transactionStatusName(transaction.status)}
                     />
-                    <span className="text-13 text-primary">
-                      {GATEWAY_LABELS[transaction.gateway_code] ?? transaction.gateway_code}
-                    </span>
+                    <span className="text-13 text-primary">{gatewayName(transaction.gateway_code)}</span>
                     <span className="text-12 text-secondary">{formatToman(transaction.amount_toman)}</span>
                     {transaction.user_detail?.email && (
-                      <span className="text-11 text-tertiary">پرداخت‌کننده: {transaction.user_detail.email}</span>
+                      <span className="text-11 text-tertiary">
+                        {t("transactions.row.payer", { email: transaction.user_detail.email })}
+                      </span>
                     )}
                     {transaction.invoice_number && (
-                      <span className="text-11 text-tertiary">فاکتور: {transaction.invoice_number}</span>
+                      <span className="text-11 text-tertiary">
+                        {t("transactions.row.invoice", { number: transaction.invoice_number })}
+                      </span>
                     )}
                     <span className="text-11 text-tertiary">{formatDateTime(transaction.created_at)}</span>
                     <Button
                       variant="secondary"
                       size="sm"
                       stretch="auto"
-                      label={isExpanded ? "بستن جزئیات" : "نمایش جزئیات"}
+                      label={isExpanded ? t("transactions.close_details") : t("transactions.open_details")}
                       aria-expanded={isExpanded}
                       onClick={() => toggleExpandedTransaction(transaction.id)}
                     />
@@ -568,14 +545,17 @@ export default function BillingTransactionsPage() {
           {transactionTotal > 0 && (
             <div className="flex flex-col gap-2">
               <p className="text-body-sm-regular text-secondary">
-                نمایش {formatNumber(transactionRangeStart)} تا {formatNumber(transactionRangeEnd)} از{" "}
-                {formatNumber(transactionTotal)} مورد
+                {t("transactions.range", {
+                  start: formatNumber(transactionRangeStart),
+                  end: formatNumber(transactionRangeEnd),
+                  total: formatNumber(transactionTotal),
+                })}
               </p>
               <Pagination
                 page={transactionPage}
                 pageCount={transactionPageCount}
                 onPageChange={setTransactionPage}
-                labels={PAGINATION_LABELS}
+                labels={paginationLabels}
                 pageSize={{
                   value: transactionPerPage,
                   options: BILLING_PAGE_SIZE_OPTIONS,
@@ -593,12 +573,12 @@ export default function BillingTransactionsPage() {
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex min-w-56 flex-col gap-1">
               <label className="text-13 text-tertiary" htmlFor="invoice-search">
-                جست‌وجو
+                {t("transactions.search")}
               </label>
               <Input
                 id="invoice-search"
                 size="lg"
-                placeholder="شماره فاکتور یا ایمیل کاربر"
+                placeholder={t("invoices.search_placeholder")}
                 value={invoiceSearch}
                 onChange={(event) => {
                   setInvoiceSearch(event.target.value);
@@ -608,21 +588,21 @@ export default function BillingTransactionsPage() {
             </div>
 
             <div className="flex min-w-48 flex-col gap-1">
-              <span className="text-13 text-tertiary">دوره</span>
+              <span className="text-13 text-tertiary">{t("invoices.cycle")}</span>
               <Select
                 value={invoiceCycle}
                 onValueChange={(value) => {
                   if (!value) return;
-                  setInvoiceCycle(value as TBillingCycle);
+                  setInvoiceCycle(value as TBillingCycle | "all");
                   setInvoicePage(1);
                 }}
               >
-                <SelectTrigger size="lg" placeholder="همه دوره‌ها" />
+                <SelectTrigger size="lg" placeholder={t("invoices.all_cycles")} />
                 <SelectContent>
                   <SelectList>
-                    <SelectItem size="lg" value="all" label="همه دوره‌ها" />
-                    <SelectItem size="lg" value="monthly" label={BILLING_CYCLE_LABELS.monthly} />
-                    <SelectItem size="lg" value="yearly" label={BILLING_CYCLE_LABELS.yearly} />
+                    <SelectItem size="lg" value="all" label={t("invoices.all_cycles")} />
+                    <SelectItem size="lg" value="monthly" label={cycleName("monthly")} />
+                    <SelectItem size="lg" value="yearly" label={cycleName("yearly")} />
                   </SelectList>
                 </SelectContent>
               </Select>
@@ -630,26 +610,26 @@ export default function BillingTransactionsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-1">
-            <span className="text-13 text-tertiary">وضعیت:</span>
-            {(Object.keys(INVOICE_STATUS_LABELS) as TInvoiceStatus[]).map((status) => (
+            <span className="text-13 text-tertiary">{t("invoices.status_label")}</span>
+            {(Object.keys(INVOICE_STATUS_LABEL_KEYS) as TInvoiceStatus[]).map((status) => (
               <Button
                 key={status}
                 variant={invoiceStatuses.includes(status) ? "primary" : "secondary"}
                 size="xs"
                 stretch="auto"
-                label={INVOICE_STATUS_LABELS[status]}
+                label={invoiceStatusName(status)}
                 aria-pressed={invoiceStatuses.includes(status)}
                 onClick={() => toggleInvoiceStatus(status)}
               />
             ))}
           </div>
 
-          {isInvoiceLoading && <BillingEmptyState message="در حال بارگذاری فاکتورها…" />}
+          {isInvoiceLoading && <BillingEmptyState message={t("invoices.loading")} />}
           {!isInvoiceLoading && invoiceError && (
-            <BillingEmptyState message={getErrorMessage(invoiceError, "بارگذاری فاکتورها ناموفق بود.")} />
+            <BillingEmptyState message={getErrorMessage(invoiceError, t("invoices.load_failed"))} />
           )}
           {!isInvoiceLoading && !invoiceError && invoices.length === 0 && (
-            <BillingEmptyState message="فاکتوری با این فیلترها یافت نشد." />
+            <BillingEmptyState message={t("invoices.empty")} />
           )}
 
           <ul className="flex flex-col gap-2">
@@ -661,13 +641,16 @@ export default function BillingTransactionsPage() {
                     <Badge
                       size="xs"
                       variant={INVOICE_STATUS_VARIANTS[invoice.status]}
-                      label={INVOICE_STATUS_LABELS[invoice.status]}
+                      label={invoiceStatusName(invoice.status)}
                     />
                     <span className="text-13 text-primary">{invoice.number}</span>
                     <span className="text-12 text-secondary">{formatToman(invoice.total_toman)}</span>
                     <span className="text-11 text-tertiary">
-                      {invoice.plan_code || invoice.plan} • {BILLING_CYCLE_LABELS[invoice.cycle]} •{" "}
-                      {formatNumber(invoice.seats)} صندلی
+                      {t("invoices.row.summary", {
+                        plan: invoice.plan_code || invoice.plan,
+                        cycle: cycleName(invoice.cycle),
+                        seats: formatNumber(invoice.seats),
+                      })}
                     </span>
                     <span className="text-11 text-tertiary">{invoice.user_detail?.email}</span>
                     <span className="text-11 text-tertiary">{formatDateTime(invoice.created_at)}</span>
@@ -675,7 +658,7 @@ export default function BillingTransactionsPage() {
                       variant="secondary"
                       size="sm"
                       stretch="auto"
-                      label={isExpanded ? "بستن جزئیات" : "نمایش جزئیات"}
+                      label={isExpanded ? t("transactions.close_details") : t("transactions.open_details")}
                       aria-expanded={isExpanded}
                       onClick={() => toggleExpandedInvoice(invoice.id)}
                     />
@@ -689,14 +672,17 @@ export default function BillingTransactionsPage() {
           {invoiceTotal > 0 && (
             <div className="flex flex-col gap-2">
               <p className="text-body-sm-regular text-secondary">
-                نمایش {formatNumber(invoiceRangeStart)} تا {formatNumber(invoiceRangeEnd)} از{" "}
-                {formatNumber(invoiceTotal)} فاکتور
+                {t("invoices.range", {
+                  start: formatNumber(invoiceRangeStart),
+                  end: formatNumber(invoiceRangeEnd),
+                  total: formatNumber(invoiceTotal),
+                })}
               </p>
               <Pagination
                 page={invoicePage}
                 pageCount={invoicePageCount}
                 onPageChange={setInvoicePage}
-                labels={PAGINATION_LABELS}
+                labels={paginationLabels}
                 pageSize={{
                   value: invoicePerPage,
                   options: BILLING_PAGE_SIZE_OPTIONS,

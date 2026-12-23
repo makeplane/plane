@@ -9,18 +9,22 @@ import useSWR from "swr";
 import { BillingService, BILLING_WORKFLOW_SETTINGS } from "@plane/services";
 import type { TWorkflowSettingDefault } from "@plane/types";
 import { Switch } from "@makeplane/propel/components/switch";
+import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
-import { getErrorMessage } from "../utils";
+import { BillingEmptyState, BillingSection } from "../billing/components/billing-layout";
+import { useBillingFormat } from "../billing/use-billing-format";
+import { getErrorMessage } from "../billing/utils";
 
 const AUTO_CLOSE_MAX_MONTHS = 12;
 
-const SOURCE_LABELS: Record<TWorkflowSettingDefault["source"], string> = {
-  instance: "تنظیم‌شده برای نمونه",
-  default: "پیش‌فرض داخلی",
+const SOURCE_LABEL_KEYS: Record<TWorkflowSettingDefault["source"], TAdminMessageKey> = {
+  instance: "workflow.source.instance",
+  default: "workflow.source.default",
 };
 
-export default function BillingWorkflowPage() {
+/** The instance defaults of the automations each project already has. */
+export function DefaultsSection() {
+  const { t } = useBillingFormat();
   const { data, error, isLoading, mutate } = useSWR(BILLING_WORKFLOW_SETTINGS, () =>
     BillingService.workflowSettingDefaults()
   );
@@ -33,24 +37,20 @@ export default function BillingWorkflowPage() {
     try {
       await BillingService.updateWorkflowSettingDefault(key, value);
       await mutate();
-      setMessage("ذخیره شد");
+      setMessage(t("workflow.saved"));
     } catch (err) {
-      setMessage(getErrorMessage(err, "تغییر ذخیره نشد"));
+      setMessage(getErrorMessage(err, t("workflow.save_failed")));
     }
   };
 
   return (
-    <BillingRTLFrame
-      title="گردش کار"
-      description="پیش‌فرض اتوماسیون‌های گردش کار برای نمونه. هر ورک‌اسپیس می‌تواند در محدودهٔ مجاز خودش را تغییر دهد."
-    >
-      <BillingNav />
+    <>
       {error ? (
-        <BillingEmptyState message={getErrorMessage(error, "بارگذاری تنظیمات گردش کار ناموفق بود")} />
+        <BillingEmptyState message={getErrorMessage(error, t("workflow.load_failed"))} />
       ) : isLoading ? (
-        <BillingEmptyState message="در حال بارگذاری تنظیمات گردش کار…" />
+        <BillingEmptyState message={t("workflow.loading")} />
       ) : (
-        <BillingSection title="پیش‌فرض‌های نمونه">
+        <BillingSection title={t("workflow.section")}>
           <div className="flex flex-col divide-y divide-subtle">
             {items.map((item) => {
               if (item.key === "state_rollup") {
@@ -58,14 +58,14 @@ export default function BillingWorkflowPage() {
                 return (
                   <div key={item.key} className="flex items-start justify-between gap-4 py-3">
                     <div className="flex flex-col gap-1">
-                      <span className="text-body-sm-medium text-primary">جابه‌جایی آیتم والد با زیرآیتم‌ها</span>
-                      <span className="text-body-xs-regular text-tertiary">{SOURCE_LABELS[item.source]}</span>
+                      <span className="text-body-sm-medium text-primary">{t("workflow.rollup.label")}</span>
+                      <span className="text-body-xs-regular text-tertiary">{t(SOURCE_LABEL_KEYS[item.source])}</span>
                     </div>
                     <Switch
                       size="sm"
                       checked={enabled}
                       onCheckedChange={(checked) => save("state_rollup", { enabled: checked })}
-                      aria-label="جابه‌جایی آیتم والد با زیرآیتم‌ها"
+                      aria-label={t("workflow.rollup.label")}
                     />
                   </div>
                 );
@@ -75,15 +75,13 @@ export default function BillingWorkflowPage() {
                 return (
                   <div key={item.key} className="flex items-start justify-between gap-4 py-3">
                     <div className="flex flex-col gap-1">
-                      <span className="text-body-sm-medium text-primary">بستن خودکار پس از (ماه)</span>
-                      <span className="text-body-xs-regular text-tertiary">
-                        صفر یعنی خاموش. پروژه‌ای که دورهٔ خودش را دارد، همان را نگه می‌دارد.
-                      </span>
-                      <span className="text-body-xs-regular text-tertiary">{SOURCE_LABELS[item.source]}</span>
+                      <span className="text-body-sm-medium text-primary">{t("workflow.auto_close.label")}</span>
+                      <span className="text-body-xs-regular text-tertiary">{t("workflow.auto_close.hint")}</span>
+                      <span className="text-body-xs-regular text-tertiary">{t(SOURCE_LABEL_KEYS[item.source])}</span>
                     </div>
                     <input
                       type="number"
-                      aria-label="بستن خودکار پس از (ماه)"
+                      aria-label={t("workflow.auto_close.label")}
                       min={0}
                       max={AUTO_CLOSE_MAX_MONTHS}
                       defaultValue={item.value as number}
@@ -92,7 +90,7 @@ export default function BillingWorkflowPage() {
                         const months = Number(event.target.value);
                         if (!Number.isInteger(months) || months < 0 || months > AUTO_CLOSE_MAX_MONTHS) {
                           event.target.value = String(item.value);
-                          setMessage(`عدد باید از ۰ تا ${AUTO_CLOSE_MAX_MONTHS} باشد`);
+                          setMessage(t("workflow.auto_close.range", { max: AUTO_CLOSE_MAX_MONTHS }));
                           return;
                         }
                         if (months !== item.value) save("auto_close", months);
@@ -105,12 +103,10 @@ export default function BillingWorkflowPage() {
               return (
                 <div key={item.key} className="flex items-start justify-between gap-4 py-3">
                   <div className="flex flex-col gap-1">
-                    <span className="text-body-sm-medium text-primary">آیتم‌های مسدود شروع یا تکمیل نمی‌شوند</span>
-                    <span className="text-body-xs-regular text-tertiary">
-                      این قاعده توسط محصول تعیین شده و قابل تغییر نیست.
-                    </span>
+                    <span className="text-body-sm-medium text-primary">{t("workflow.blocked.label")}</span>
+                    <span className="text-body-xs-regular text-tertiary">{t("workflow.blocked.hint")}</span>
                   </div>
-                  <span className="text-body-xs-medium text-secondary">همیشه فعال</span>
+                  <span className="text-body-xs-medium text-secondary">{t("workflow.always_on")}</span>
                 </div>
               );
             })}
@@ -118,6 +114,6 @@ export default function BillingWorkflowPage() {
           {message && <p className="text-body-xs-regular text-secondary">{message}</p>}
         </BillingSection>
       )}
-    </BillingRTLFrame>
+    </>
   );
 }

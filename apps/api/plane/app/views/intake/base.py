@@ -59,9 +59,12 @@ from plane.utils.project_roles import (
     require_creator_or_manager,
     require_intake_withdraw_rights,
 )
+from plane.billing.services.entitlements import INTAKE_FLAG_CODE
 
 
 class IntakeViewSet(BaseViewSet):
+    feature_flag = INTAKE_FLAG_CODE
+
     serializer_class = IntakeSerializer
     model = Intake
 
@@ -100,6 +103,8 @@ class IntakeViewSet(BaseViewSet):
 
 
 class IntakeIssueViewSet(BaseViewSet):
+    feature_flag = INTAKE_FLAG_CODE
+
     serializer_class = IntakeIssueSerializer
     model = IntakeIssue
 
