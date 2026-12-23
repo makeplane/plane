@@ -286,6 +286,7 @@ class UserPaymentTransactionSerializer(serializers.ModelSerializer):
     plan_code = serializers.SerializerMethodField()
     seats = serializers.SerializerMethodField()
     cycle = serializers.SerializerMethodField()
+    workspace_slug = serializers.SerializerMethodField()
 
     class Meta:
         model = PaymentTransaction
@@ -296,6 +297,7 @@ class UserPaymentTransactionSerializer(serializers.ModelSerializer):
             "plan_code",
             "seats",
             "cycle",
+            "workspace_slug",
             "gateway_code",
             "amount_toman",
             "status",
@@ -331,6 +333,10 @@ class UserPaymentTransactionSerializer(serializers.ModelSerializer):
     def get_cycle(self, instance):
         invoice = self._invoice(instance)
         return invoice.cycle if invoice else None
+
+    def get_workspace_slug(self, instance):
+        workspace = hold_service.workspace_of(instance)
+        return workspace.slug if workspace is not None else None
 
 
 class SubscriptionSerializer(serializers.ModelSerializer):

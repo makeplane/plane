@@ -330,9 +330,11 @@ def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) ->
             if latest is not None and latest.ends_at:
                 ends_at = latest.ends_at
         previous.update(status=SubscriptionStatus.EXPIRED)
-    queryset = Subscription.objects.filter(user=invoice.user, plan=invoice.plan, status=SubscriptionStatus.ACTIVE)
-    if workspace is not None:
-        queryset = queryset.filter(workspace=workspace)
+    # only the subscription of that same workspace is renewed, and an order without one only its
+    # buyer's own, so that it can never take a plan away from a workspace
+    queryset = Subscription.objects.filter(
+        user=invoice.user, plan=invoice.plan, status=SubscriptionStatus.ACTIVE, workspace=workspace
+    )
     subscription = queryset.order_by("-created_at").first()
     if subscription is None:
         Subscription.objects.create(

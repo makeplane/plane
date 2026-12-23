@@ -305,6 +305,8 @@ export type TUserPaymentTransaction = {
   status: TPaymentTransactionStatus;
   updated_at: string;
   verified_at: string | null;
+  /** The workspace the order was raised for, or null for an order without one. */
+  workspace_slug: string | null;
 };
 
 /* invoices */
