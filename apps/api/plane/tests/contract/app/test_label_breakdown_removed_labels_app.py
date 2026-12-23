@@ -101,8 +101,7 @@ def test_cycle_analytics(session_client, project, project_url, work_items, creat
     issues = session_client.get(url, {"type": "issues"})
     points = session_client.get(url, {"type": "points"})
 
-    # This endpoint counts label ids, so the group without a label stays at zero work items
-    assert _totals(issues.data["labels"], "issues") == {"bug": (1, 1), None: (0, 0)}
+    assert _totals(issues.data["labels"], "issues") == {"bug": (1, 1), None: (1, 1)}
     assert _totals(points.data["labels"], "estimates") == {"bug": (3, 3), None: (3, 3)}
 
 

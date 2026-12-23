@@ -1060,10 +1060,10 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                 )
                 .annotate(**current_label_fields())
                 .values("label_name", "color", "label_id")
-                .annotate(total_issues=Count("label_id", filter=Q(archived_at__isnull=True, is_draft=False)))
+                .annotate(total_issues=Count("id", filter=Q(archived_at__isnull=True, is_draft=False)))
                 .annotate(
                     completed_issues=Count(
-                        "label_id",
+                        "id",
                         filter=Q(
                             completed_at__isnull=False,
                             archived_at__isnull=True,
@@ -1073,7 +1073,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                 )
                 .annotate(
                     pending_issues=Count(
-                        "label_id",
+                        "id",
                         filter=Q(
                             completed_at__isnull=True,
                             archived_at__isnull=True,
