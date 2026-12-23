@@ -34,7 +34,8 @@ class MLStripper(HTMLParser):
         self.convert_charrefs = True
         self.text = StringIO()
         self.has_text = False
-        self.trailing_whitespace = ""
+        self.has_whitespace = False
+        self.has_line_break = False
         self.pending = 0
 
     def handle_starttag(self, tag, attrs):
@@ -46,9 +47,8 @@ class MLStripper(HTMLParser):
             self._mark(_BLOCK)
 
     def handle_endtag(self, tag):
-        if tag in ROW_TAGS:
-            self._mark(_ROW)
-        elif tag in BLOCK_TAGS:
+        # Closing a row only ends a line, so the next cell of an enclosing table can still replace it with a space.
+        if tag in ROW_TAGS or tag in BLOCK_TAGS:
             self._mark(_BLOCK)
 
     def _mark(self, boundary):
@@ -61,21 +61,28 @@ class MLStripper(HTMLParser):
     def handle_data(self, d):
         if not d.strip():
             self.text.write(d)
-            self.trailing_whitespace += d
+            self._track_whitespace(d)
             return
 
         # The separator goes between two pieces of text only, never at the start or the end,
         # and only where the whitespace already there does not do its job.
         if self.pending and self.has_text:
             separator = _SEPARATORS[self.pending]
-            whitespace = self.trailing_whitespace + d[: len(d) - len(d.lstrip())]
-            if (separator == "\n" and "\n" not in whitespace) or (separator == " " and not whitespace):
+            self._track_whitespace(d[: len(d) - len(d.lstrip())])
+            if (separator == "\n" and not self.has_line_break) or (separator == " " and not self.has_whitespace):
                 self.text.write(separator)
 
         self.text.write(d)
         self.has_text = True
         self.pending = 0
-        self.trailing_whitespace = d[len(d.rstrip()) :]
+        self.has_whitespace = self.has_line_break = False
+        self._track_whitespace(d[len(d.rstrip()) :])
+
+    def _track_whitespace(self, whitespace):
+        # Only whether the whitespace since the last text has a space or a line break matters, not what it is.
+        if whitespace:
+            self.has_whitespace = True
+            self.has_line_break = self.has_line_break or "\n" in whitespace or "\r" in whitespace
 
     def get_data(self):
         return self.text.getvalue()

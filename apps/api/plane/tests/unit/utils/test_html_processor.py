@@ -26,11 +26,22 @@ class TestStripTags:
                 "H1 H2\na\na2 b",
             ),
             ("<p>Fix login </p><p>Add tests</p>", "Fix login \nAdd tests"),
+            (
+                "<table><tr><td>A<table><tr><td>x</td></tr></table></td><td>B</td></tr></table>",
+                "A\nx B",
+            ),
+            ("<table><tr><td>A</td></tr></table><p>after</p>", "A\nafter"),
+            ("<p>a</p>\r<p>b</p>", "a\rb"),
+            ("<p>a</p>\r\n<p>b</p>", "a\r\nb"),
         ],
     )
     def test_keeps_blocks_apart(self, html, expected):
         """Adjacent paragraphs, list items, headings and cells must not run into one word."""
         assert strip_tags(html) == expected
+
+    def test_handles_many_whitespace_only_blocks(self):
+        """A long run of empty paragraphs must not slow the stripper down."""
+        assert strip_tags("<p>a</p>" + "<p> </p>" * 50000 + "<p>b</p>").strip().startswith("a")
 
     def test_keeps_inline_tags_inline(self):
         """Formatting and mentions inside a paragraph add no separator."""
