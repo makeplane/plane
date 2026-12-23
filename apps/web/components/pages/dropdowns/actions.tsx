@@ -37,6 +37,7 @@ import { usePageOperations } from "@/hooks/use-page-operations";
 // plane web hooks
 import type { EPageStoreType } from "@/hooks/store";
 import { usePageFlag } from "@/hooks/use-page-flag";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 // store types
 import type { TPageInstance } from "@/store/pages/base-page";
 
@@ -69,9 +70,9 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { t } = useTranslation();
   // states
   const [deletePageModal, setDeletePageModal] = useState(false);
-  const [movePageModal, setMovePageModal] = useState(false);
+  const [, setMovePageModal] = useState(false);
   // params
-  const { workspaceSlug } = useParams();
+  const { workspaceSlug, projectId } = useParams();
   // page flag
   const { isMovePageEnabled } = usePageFlag({
     workspaceSlug: workspaceSlug?.toString() ?? "",
@@ -92,6 +93,15 @@ export const PageActions = observer(function PageActions(props: Props) {
     canCurrentUserLockPage,
     canCurrentUserMovePage,
   } = page;
+  // copying a page creates one; someone else's private page stays with its owner either way
+  const { accessAnswer, hasCapability } = useProjectCapabilities(
+    workspaceSlug?.toString(),
+    projectId?.toString() ?? page.project_ids?.[0]
+  );
+  const canDuplicate = accessAnswer?.enabled
+    ? hasCapability("page.create", canCurrentUserDuplicatePage) &&
+      (access === EPageAccess.PUBLIC || page.isCurrentUserOwner)
+    : canCurrentUserDuplicatePage;
   // menu items
   const MENU_ITEMS = useMemo(
     function MENU_ITEMS() {
@@ -135,7 +145,7 @@ export const PageActions = observer(function PageActions(props: Props) {
           },
           title: "Make a copy",
           icon: CopyOutline,
-          shouldRender: canCurrentUserDuplicatePage,
+          shouldRender: canDuplicate,
         },
         {
           key: "archive-restore",
@@ -175,7 +185,7 @@ export const PageActions = observer(function PageActions(props: Props) {
       access,
       canCurrentUserChangeAccess,
       archived_at,
-      canCurrentUserDuplicatePage,
+      canDuplicate,
       canCurrentUserArchivePage,
       canCurrentUserDeletePage,
       canCurrentUserMovePage,

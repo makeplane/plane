@@ -12,6 +12,7 @@ import { pointerOutsideOfPreview } from "@atlaskit/pragmatic-drag-and-drop/eleme
 import { setCustomNativeDragPreview } from "@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview";
 import { attachInstruction } from "@atlaskit/pragmatic-drag-and-drop-hitbox/tree-item";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import { createRoot } from "react-dom/client";
 // types
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
@@ -20,6 +21,7 @@ import type { IIssueLabel, InstructionType } from "@plane/types";
 import { DropIndicator } from "@plane/blocks/common";
 // components
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 import { LabelName } from "./label-block/label-name";
 import type { TargetData } from "./label-utils";
 import { getCanDrop, getInstructionFromPayload } from "./label-utils";
@@ -67,7 +69,12 @@ export const LabelDndHOC = observer(function LabelDndHOC(props: Props) {
   const dragHandleRef = useRef<HTMLButtonElement | null>(null);
 
   const { allowPermissions } = useUserPermissions();
-  const isEditable = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT);
+  const { workspaceSlug, projectId } = useParams();
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), projectId?.toString());
+  const isEditable = hasCapability(
+    "label.manage",
+    allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT)
+  );
 
   useEffect(() => {
     const element = labelRef.current;

@@ -120,8 +120,8 @@ class TestBlockedWorkItemsList:
         items,
         session_client,
         workspace,
-        project,
-        create_user,  # noqa: F811
+        project,  # noqa: F811
+        create_user,
     ):
         a = items[0]
         other = Project.objects.create(name="Secret", identifier="SEC", workspace=workspace, created_by=create_user)

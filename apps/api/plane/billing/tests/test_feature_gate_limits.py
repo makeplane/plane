@@ -101,13 +101,13 @@ def test_a_missing_flag_row_leaves_creation_open(workspace_factory):
     assert project_limit_rejection(workspace) is None
 
 
-def test_an_inactive_flag_row_leaves_creation_open(workspace_factory):
-    """Deactivating a catalogue row is how an operator takes a gate back out."""
+def test_a_default_on_flag_still_keeps_the_plan_number(workspace_factory):
+    """The system default never lifts what the plan says."""
     workspace, flag = granted_workspace(workspace_factory)
     FeatureFlag.objects.filter(code=flag.code).update(is_active=False)
     make_projects(workspace, 10)
 
-    assert project_limit_rejection(workspace) is None
+    assert project_limit_rejection(workspace) is not None
 
 
 def test_a_flag_the_plan_does_not_grant_refuses_the_creation(workspace_factory):

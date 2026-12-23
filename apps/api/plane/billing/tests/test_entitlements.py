@@ -80,6 +80,7 @@ def make_workspace(slug, owner=None, seats=5):
         user=owner,
         plan=Plan.objects.get(code=f"{slug}-plan"),
         workspace=workspace,
+        seats=seats,
         status=SubscriptionStatus.ACTIVE,
         starts_at=timezone.now(),
     )
@@ -412,7 +413,7 @@ def test_feature_not_granted_by_the_plan_is_refused(client):
     assert not WorkspaceFeatureFlag.objects.filter(workspace=workspace).exists()
 
 
-def test_global_flag_switch_invalidates_an_active_workspace():
+def test_the_system_default_does_not_override_the_plan():
     workspace = make_workspace("feature-global-off", seats=5)
     plan = Plan.objects.get(code=f"{workspace.slug}-plan")
     feature_flag = make_feature("automations")
@@ -420,9 +421,9 @@ def test_global_flag_switch_invalidates_an_active_workspace():
     WorkspaceFeatureFlag.objects.create(workspace=workspace, feature_flag=feature_flag, is_enabled=True)
     assert has_feature(workspace, "automations") is True
 
-    # the instance admin turns the capability off everywhere, the grant and the
-    # workspace row stay untouched
-    feature_flag.is_active = False
-    feature_flag.save()
-    assert has_feature(workspace, "automations") is False
+    # the instance admin changes the default both ways; the plan's grant still decides
+    for is_active in (False, True):
+        feature_flag.is_active = is_active
+        feature_flag.save()
+        assert has_feature(workspace, "automations") is True
     assert WorkspaceFeatureFlag.objects.filter(workspace=workspace, feature_flag=feature_flag, is_enabled=True).exists()

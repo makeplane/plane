@@ -13,6 +13,10 @@ const spies = vi.hoisted(() => ({ add: vi.fn(), remove: vi.fn(), toast: vi.fn(),
 // me and the owner are admins, sara is a member; ali and neda are not in the project
 const PROJECT_ROLES: Record<string, number> = { me: 15, owner: 20, sara: 15 };
 
+// the matrix is off here; the granted and refused cases are in project-members-capabilities.test.tsx
+vi.mock("@/hooks/use-effective-capabilities", () => ({
+  useProjectCapabilities: () => ({ isLoading: false, hasCapability: (_code: string, fallback: boolean) => fallback }),
+}));
 vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@plane/blocks/toast", () => ({ setToast: spies.toast }));
 vi.mock("@/services/team.service", () => ({ teamService: { listTeams: spies.listTeams } }));

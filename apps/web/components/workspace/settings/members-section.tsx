@@ -22,6 +22,7 @@ import { WorkspaceMembersList } from "@/components/workspace/settings/members-li
 import { MemberListFiltersDropdown } from "@/components/project/dropdowns/filters/member-list";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
+import { useCanInviteToWorkspace } from "@/hooks/use-can-invite-to-workspace";
 import { useWorkspaceMembersAccess } from "@/hooks/use-workspace-members-access";
 
 type Props = {
@@ -50,6 +51,7 @@ export const WorkspaceMembersSection = observer(function WorkspaceMembersSection
   } = useMember();
   const { t } = useTranslation();
   const { canPerformWorkspaceMemberActions, canPerformWorkspaceAdminActions } = useWorkspaceMembersAccess();
+  const canInvite = useCanInviteToWorkspace(workspaceSlug);
 
   const handleWorkspaceInvite = async (data: IWorkspaceBulkInviteFormData) => {
     try {
@@ -142,7 +144,7 @@ export const WorkspaceMembersSection = observer(function WorkspaceMembersSection
                 handleUpdate={handleRoleFilterUpdate}
                 memberType="workspace"
               />
-              {canPerformWorkspaceAdminActions && (
+              {canInvite && (
                 <Button
                   variant="primary"
                   size="md"

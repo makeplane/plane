@@ -27,9 +27,13 @@ import {
   BILLING_WORKSPACE_ENTITLEMENT,
   BillingService,
 } from "@plane/services";
-import type { TBillingCycle, TBillingFreePlanResult, TPublicPlan } from "@plane/types";
+import type { TBillingFreePlanResult, TPublicPlan } from "@plane/types";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
+import { TermSelector } from "@/components/pricing/term-selector";
+// helpers
+import { defaultSeats, effectiveTerm, termLabel } from "@/helpers/billing-pricing";
+import { clearCart, fitCart, readCart } from "@/helpers/pricing-cart";
 // local imports
 import { formatNumber, formatToman, getErrorMessage } from "./constants";
 
@@ -38,7 +42,8 @@ export default function BillingPage() {
   const workspaceSlug = searchParams.get("workspace") ?? undefined;
 
   const [selectedPlanCode, setSelectedPlanCode] = useState<string | null>(null);
-  const [cycle, setCycle] = useState<TBillingCycle>("monthly");
+  // null until a term is picked here or carried over from the cart
+  const [pickedMonths, setPickedMonths] = useState<number | null>(null);
   const [seatsCount, setSeatsCount] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -64,10 +69,18 @@ export default function BillingPage() {
   // Set default selected plan once plans load if none is selected
   useEffect(() => {
     if (!selectedPlanCode && plans.length > 0) {
+      // what was put in the cart before signing in comes first
+      const cart = fitCart(readCart(), plans);
+      if (cart) {
+        setSelectedPlanCode(cart.planCode);
+        setSeatsCount(cart.seats);
+        setPickedMonths(cart.months);
+        return;
+      }
       // Prefer the first non-free plan or first available
       const candidate = plans.find((p) => p.access_level !== "free" && p.access_level !== "0") ?? plans[0];
       setSelectedPlanCode(candidate.code);
-      setSeatsCount(candidate.included_seats || 1);
+      setSeatsCount(defaultSeats(candidate));
     }
   }, [plans, selectedPlanCode]);
 
@@ -79,8 +92,7 @@ export default function BillingPage() {
   // Keep seat count within current plan bounds when plan changes
   const handleSelectPlan = (plan: TPublicPlan) => {
     setSelectedPlanCode(plan.code);
-    const initialSeats = Math.max(plan.min_seats, Math.min(plan.max_seats, plan.included_seats || 1));
-    setSeatsCount(initialSeats);
+    setSeatsCount(defaultSeats(plan));
     setSubmitError(null);
 
     // Smooth scroll to checkout if on mobile or if needed
@@ -89,10 +101,20 @@ export default function BillingPage() {
     }
   };
 
+  // with nothing picked, the term the workspace already holds on this plan is offered again
+  const heldMonths =
+    selectedPlan && entitlement?.plan?.code === selectedPlan.code ? entitlement?.subscription_months : null;
+  const checkoutMonths = effectiveTerm(selectedPlan, pickedMonths ?? heldMonths ?? 1);
+  const checkoutDiscount = selectedPlan?.terms.find((term) => term.months === checkoutMonths)?.discount_percent ?? 0;
+
   const minSeats = selectedPlan?.min_seats ?? 1;
   const maxSeats = selectedPlan?.max_seats ?? 9999;
   const isSeatsValid = seatsCount >= minSeats && seatsCount <= maxSeats;
-  const canCheckout = Boolean(selectedPlan) && isSeatsValid && !isSubmitting;
+  // Changing a workspace's plan is for its admins and managers, and the server decides who that is. Until
+  // it answers, checkout stays closed. A purchase without a workspace only concerns the buyer.
+  const mayChangePlan = !workspaceSlug || entitlement?.can_change_plan === true;
+  const isChangeRefused = entitlement?.can_change_plan === false;
+  const canCheckout = Boolean(selectedPlan) && isSeatsValid && !isSubmitting && mayChangePlan;
 
   const handleSeatChange = (delta: number) => {
     setSeatsCount((prev) => {
@@ -107,12 +129,13 @@ export default function BillingPage() {
     setSubmitError(null);
     try {
       const order = await BillingService.createPaymentOrder({
-        cycle,
+        months: checkoutMonths,
         plan_code: selectedPlan.code,
         seats: seatsCount,
         workspace_slug: workspaceSlug,
       });
       if (!order?.redirect_url) throw new Error("آدرس درگاه پرداخت دریافت نشد.");
+      clearCart();
       window.location.href = order.redirect_url;
     } catch (checkoutError) {
       setIsSubmitting(false);
@@ -120,13 +143,8 @@ export default function BillingPage() {
     }
   };
 
-  // A plan with no price for the chosen cycle is free: nothing to pay, only a change to record.
-  const selectedPrice = selectedPlan
-    ? cycle === "yearly"
-      ? selectedPlan.yearly_price_toman
-      : selectedPlan.monthly_price_toman
-    : null;
-  const isFreeSelection = selectedPrice === 0;
+  // a plan with no base price can still charge for its seats
+  const isFreeSelection = selectedPlan?.monthly_price_toman === 0 && selectedPlan.per_seat_price_toman === 0;
   const isSelectedCurrent = Boolean(selectedPlan && entitlement?.plan?.code === selectedPlan.code);
 
   const handleApplyFree = async () => {
@@ -137,6 +155,7 @@ export default function BillingPage() {
     try {
       const result = await BillingService.applyFreePlan(workspaceSlug);
       setFreeResult(result);
+      clearCart();
       await mutateEntitlement();
     } catch (applyError) {
       setSubmitError(getErrorMessage(applyError, "ثبت پلن رایگان ناموفق بود. لطفاً دوباره تلاش کنید."));
@@ -210,31 +229,6 @@ export default function BillingPage() {
         <p className="mt-3 max-w-2xl text-body-sm-regular text-tertiary">
           امکانات حرفه‌ای مدیریت پروژه، وابستگی تسک‌ها، هوش مصنوعی، و ظرفیت صندلی مورد نیاز تیم خود را به سادگی فعال کنید.
         </p>
-
-        {/* Billing cycle switcher */}
-        <div className="mt-8 inline-flex items-center gap-1 rounded-full border border-subtle bg-layer-2 p-1">
-          <button
-            type="button"
-            onClick={() => setCycle("monthly")}
-            className={`rounded-full px-5 py-1.5 text-body-xs-medium transition-colors ${
-              cycle === "monthly" ? "bg-layer-1 text-primary shadow-raised-100" : "text-tertiary hover:text-secondary"
-            }`}
-          >
-            پرداخت ماهانه
-          </button>
-          <button
-            type="button"
-            onClick={() => setCycle("yearly")}
-            className={`flex items-center gap-1.5 rounded-full px-5 py-1.5 text-body-xs-medium transition-colors ${
-              cycle === "yearly" ? "bg-layer-1 text-primary shadow-raised-100" : "text-tertiary hover:text-secondary"
-            }`}
-          >
-            <span>پرداخت سالانه</span>
-            <span className="rounded-full bg-success-subtle px-2 py-0.5 text-caption-sm-medium text-success-primary">
-              ۲۰٪ تخفیف
-            </span>
-          </button>
-        </div>
       </div>
 
       {/* Plans grid */}
@@ -244,7 +238,8 @@ export default function BillingPage() {
           const isCurrent = currentPlanCode === plan.code;
           const isPopular = plan.access_level === "pro" || plan.access_level === "business";
 
-          const price = cycle === "yearly" ? plan.yearly_price_toman : plan.monthly_price_toman;
+          const price = plan.monthly_price_toman;
+          const isFreePlan = price === 0 && plan.per_seat_price_toman === 0;
 
           return (
             <div
@@ -277,19 +272,14 @@ export default function BillingPage() {
                 {/* Pricing */}
                 <div className="mt-5 border-t border-subtle pt-4">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-h3-medium text-primary">{price === 0 ? "رایگان" : formatNumber(price)}</span>
-                    {price > 0 && (
-                      <span className="text-caption-md-regular text-tertiary">
-                        تومان / {cycle === "yearly" ? "سالانه" : "ماهانه"}
-                      </span>
-                    )}
+                    <span className="text-h3-medium text-primary">{isFreePlan ? "رایگان" : formatNumber(price)}</span>
+                    {!isFreePlan && <span className="text-caption-md-regular text-tertiary">تومان / ماهانه</span>}
                   </div>
-
                   <div className="mt-2 text-caption-md-regular text-tertiary">
-                    {plan.per_seat_price_toman > 0 ? (
-                      <span>{formatToman(plan.per_seat_price_toman)} به ازای هر صندلی اضافه</span>
-                    ) : (
-                      <span>شامل {formatNumber(plan.included_seats)} صندلی</span>
+                    {plan.per_seat_price_toman > 0 && (
+                      <span>
+                        {`${plan.included_seats > 0 ? "" : "+ "}${formatToman(plan.per_seat_price_toman)} ماهانه به ازای هر صندلی${plan.included_seats > 0 ? " اضافه" : ""}`}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -300,10 +290,16 @@ export default function BillingPage() {
                   <ul className="mt-3 flex flex-col gap-2.5 text-body-xs-regular text-tertiary">
                     <li className="flex items-center gap-2">
                       <Check className="size-4 shrink-0 text-success-primary" />
-                      <span>
-                        شامل <strong className="text-secondary">{formatNumber(plan.included_seats)} صندلی</strong> اولیه
-                        (حداکثر {formatNumber(plan.max_seats)})
-                      </span>
+                      {plan.included_seats > 0 ? (
+                        <span>
+                          شامل <strong className="text-secondary">{formatNumber(plan.included_seats)} صندلی</strong>{" "}
+                          رایگان (حداکثر {formatNumber(plan.max_seats)})
+                        </span>
+                      ) : (
+                        <span>
+                          تا <strong className="text-secondary">{formatNumber(plan.max_seats)} صندلی</strong>
+                        </span>
+                      )}
                     </li>
                     {plan.features.map((feature) => (
                       <li key={feature} className="flex items-center gap-2">
@@ -349,7 +345,9 @@ export default function BillingPage() {
             <div className="flex items-center gap-2">
               <span className="text-caption-md-regular text-tertiary">دوره پرداخت:</span>
               <span className="rounded-full border border-subtle bg-layer-1 px-3 py-1 text-caption-md-medium text-secondary">
-                {cycle === "yearly" ? "سالانه (۲۰٪ تخفیف)" : "ماهانه"}
+                {checkoutDiscount > 0
+                  ? `${termLabel(checkoutMonths)} (${formatNumber(checkoutDiscount)}٪ تخفیف)`
+                  : termLabel(checkoutMonths)}
               </span>
             </div>
           </div>
@@ -362,8 +360,10 @@ export default function BillingPage() {
                   تعداد صندلی‌های مورد نیاز (کاربران تیم)
                 </label>
                 <p className="mt-1 text-caption-md-regular text-tertiary">
-                  شامل {formatNumber(selectedPlan.included_seats)} صندلی پایه. حداقل {formatNumber(minSeats)} و حداکثر{" "}
-                  {formatNumber(maxSeats)} صندلی مجاز است.
+                  {selectedPlan.included_seats > 0
+                    ? `${formatNumber(selectedPlan.included_seats)} صندلی در قیمت پایه است.`
+                    : "هزینه هر صندلی جدا به قیمت پایه اضافه می‌شود."}{" "}
+                  حداقل {formatNumber(minSeats)} و حداکثر {formatNumber(maxSeats)} صندلی مجاز است.
                 </p>
 
                 <div className="mt-4 flex items-center gap-3">
@@ -407,6 +407,8 @@ export default function BillingPage() {
                 )}
               </div>
 
+              <TermSelector terms={selectedPlan.terms} value={checkoutMonths} onChange={setPickedMonths} />
+
               <div className="grid grid-cols-1 gap-3 text-caption-md-regular text-tertiary sm:grid-cols-2">
                 <div className="flex items-center gap-2 rounded-md border border-subtle bg-layer-1 p-3">
                   <ShieldCheck className="size-4 shrink-0 text-success-primary" />
@@ -421,12 +423,23 @@ export default function BillingPage() {
 
             {/* Quote & checkout */}
             <div className="flex flex-col justify-between gap-4 rounded-lg border border-subtle bg-layer-1 p-5 lg:col-span-6">
-              <OrderQuote plan={selectedPlan} seats={seatsCount} cycle={cycle} />
+              <OrderQuote
+                plan={selectedPlan}
+                seats={seatsCount}
+                months={checkoutMonths}
+                workspaceSlug={workspaceSlug}
+              />
 
               {submitError && (
                 <div className="rounded-md bg-danger-subtle p-3 text-caption-md-medium text-danger-primary">
                   {submitError}
                 </div>
+              )}
+
+              {isChangeRefused && (
+                <p className="rounded-md bg-layer-2 p-3 text-caption-md-medium text-secondary">
+                  فقط مدیر ورک‌اسپیس یا مدیر پروژه می‌تواند پلن این ورک‌اسپیس را تغییر دهد.
+                </p>
               )}
 
               {isFreeSelection ? (
@@ -449,7 +462,7 @@ export default function BillingPage() {
                       stretch="full"
                       type="button"
                       loading={isSubmitting}
-                      disabled={isSubmitting || isSelectedCurrent}
+                      disabled={isSubmitting || isSelectedCurrent || !mayChangePlan}
                       onClick={handleApplyFree}
                       label={isSelectedCurrent ? "این پلن هم‌اکنون فعال است" : "اعمال پلن رایگان"}
                     />
@@ -483,10 +496,23 @@ export default function BillingPage() {
   );
 }
 
+const toDay = (value: string | null) =>
+  value ? new Date(value).toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" }) : null;
+
 /** Real-time server quote breakdown */
-function OrderQuote({ plan, seats, cycle }: { plan: TPublicPlan; seats: number; cycle: TBillingCycle }) {
-  const { data, error, isLoading } = useSWR(BILLING_PLAN_QUOTE(plan.code, seats, cycle), () =>
-    BillingService.planQuote(plan.code, { cycle, seats })
+function OrderQuote({
+  plan,
+  seats,
+  months,
+  workspaceSlug,
+}: {
+  plan: TPublicPlan;
+  seats: number;
+  months: number;
+  workspaceSlug?: string;
+}) {
+  const { data, error, isLoading } = useSWR(BILLING_PLAN_QUOTE(plan.code, seats, months, workspaceSlug), () =>
+    BillingService.planQuote(plan.code, { months, seats, workspace_slug: workspaceSlug })
   );
 
   if (isLoading) {
@@ -506,27 +532,98 @@ function OrderQuote({ plan, seats, cycle }: { plan: TPublicPlan; seats: number; 
     );
   }
 
+  const isSeatAddon = data.purchase_kind === "seat_addon";
+  const startsAt = toDay(data.starts_at);
+  const endsAt = toDay(data.new_ends_at);
+
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-body-sm-medium text-primary">خلاصه فاکتور پرداخت</h3>
 
       <div className="flex flex-col gap-2 border-t border-subtle pt-3 text-caption-md-regular">
-        <div className="flex items-center justify-between">
-          <span className="text-tertiary">قیمت پایه پلن ({cycle === "yearly" ? "سالانه" : "ماهانه"}):</span>
-          <span className="text-secondary">{formatToman(data.base_price_toman)}</span>
-        </div>
-
-        {data.extra_seats > 0 && (
+        {isSeatAddon ? (
           <div className="flex items-center justify-between">
-            <span className="text-tertiary">هزینه صندلی‌های اضافه ({formatNumber(data.extra_seats)} صندلی):</span>
-            <span className="text-secondary">{formatToman(data.extra_seats_total_toman)}</span>
+            <span className="text-tertiary">
+              افزودن {formatNumber(data.added_seats)} صندلی برای روزهای باقیمانده اشتراک:
+            </span>
+            <span className="text-secondary">{formatToman(data.seat_topup_toman)}</span>
           </div>
+        ) : data.keeps_end_date ? (
+          <>
+            <div className="flex items-center justify-between">
+              <span className="text-tertiary">پلن {data.plan_name} برای روزهای باقیمانده:</span>
+              <span className="text-secondary">{formatToman(data.subtotal_toman)}</span>
+            </div>
+
+            {data.credit_applied_toman > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-tertiary">کسر اعتبار روزهای باقیمانده:</span>
+                <span className="text-success-primary">{formatToman(data.credit_applied_toman)}</span>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="flex items-center justify-between">
+              <span className="text-tertiary">قیمت پایه پلن ({termLabel(months)}):</span>
+              <span className="text-secondary">{formatToman(data.base_price_toman)}</span>
+            </div>
+
+            {data.extra_seats > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-tertiary">
+                  هزینه صندلی‌ها{data.included_seats > 0 ? " (اضافه)" : ""} ({formatNumber(data.extra_seats)} صندلی):
+                </span>
+                <span className="text-secondary">{formatToman(data.extra_seats_total_toman)}</span>
+              </div>
+            )}
+
+            {data.term_discount_toman > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-tertiary">
+                  تخفیف خرید {termLabel(data.months)} ({formatNumber(data.discount_percent)}٪):
+                </span>
+                <span className="text-success-primary">{formatToman(data.term_discount_toman)}</span>
+              </div>
+            )}
+
+            {data.seat_topup_toman > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-tertiary">صندلی‌های تازه برای روزهای باقیمانده دوره فعلی:</span>
+                <span className="text-secondary">{formatToman(data.seat_topup_toman)}</span>
+              </div>
+            )}
+
+            {data.credit_applied_toman > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-tertiary">کسر اعتبار روزهای باقیمانده:</span>
+                <span className="text-success-primary">{formatToman(data.credit_applied_toman)}</span>
+              </div>
+            )}
+          </>
         )}
 
         <div className="mt-2 flex items-center justify-between border-t border-subtle pt-3">
           <span className="text-body-xs-medium text-secondary">مبلغ کل قابل پرداخت:</span>
           <span className="text-body-md-medium text-accent-primary">{formatToman(data.total_toman)}</span>
         </div>
+
+        {isSeatAddon && endsAt && <p className="text-tertiary">تاریخ پایان اشتراک ({endsAt}) تغییر نمی‌کند.</p>}
+        {data.keeps_end_date && endsAt && (
+          <p className="text-tertiary">
+            پلن جدید از همین حالا فعال می‌شود. تاریخ پایان اشتراک ({endsAt}) تغییر نمی‌کند و فقط مابه‌التفاوت روزهای
+            باقیمانده پرداخت می‌شود.
+          </p>
+        )}
+        {data.purchase_kind === "scheduled_change" && startsAt && endsAt && (
+          <p className="text-tertiary">
+            اشتراک پرداخت‌شدهٔ شما تا {startsAt} بدون تغییر می‌ماند. این خرید از آن تاریخ فعال می‌شود و تا {endsAt} ادامه
+            دارد.
+          </p>
+        )}
+        {data.purchase_kind === "renewal" && endsAt && (
+          <p className="text-tertiary">دوره تازه به پایان دوره فعلی اضافه می‌شود و اشتراک تا {endsAt} ادامه دارد.</p>
+        )}
       </div>
     </div>
   );
@@ -607,11 +704,11 @@ function BillingFAQSection() {
   const faqs = [
     {
       q: "تعداد صندلی‌ها در هر پلن چگونه محاسبه می‌شود؟",
-      a: "هر کاربر فعال یا دعوتنامه ارسال‌شده معلق در ورک‌اسپیس به عنوان یک صندلی در نظر گرفته می‌شود. با ارتقای تعداد صندلی‌ها در هر زمان، اعضای جدید می‌توانند بدون محدودیت به تیم اضافه شوند.",
+      a: "هر کاربر فعال یا دعوتنامه ارسال‌شده معلق در ورک‌اسپیس یک صندلی است. سقف اعضا همان تعداد صندلی خریداری‌شده است و برای دعوت بیشتر باید صندلی اضافه بخرید. اگر تعداد اعضا بیش از صندلی‌ها باشد، کسی حذف نمی‌شود اما دعوت و پیوستن عضو تازه بسته می‌شود.",
     },
     {
       q: "آیا امکان تغییر پلن یا خرید صندلی بیشتر در میانه دوره وجود دارد؟",
-      a: "بله، سیستم به صورت هوشمند مابه‌التفاوت روزهای باقیمانده از اشتراک فعلی شما را کسر می‌کند تا فقط مبلغ اضافی را برای روزهای باقیمانده پرداخت نمایید.",
+      a: "بله. افزودن صندلی در همان پلن و همان دوره پرداخت، فقط به اندازه قیمت صندلی‌های تازه برای روزهای باقیمانده هزینه دارد و تاریخ پایان تغییر نمی‌کند. ارتقا به پلن بالاتر ارزش روزهای باقیمانده را از مبلغ کم می‌کند، و خرید دوباره همان پلن دوره تازه را به پایان دوره فعلی اضافه می‌کند. پلن ارزان‌تر یا هم‌سطح، و تعداد صندلی کمتر، پس از پایان دوره فعلی شروع می‌شود.",
     },
     {
       q: "پرداخت از طریق چه درگاه‌هایی انجام می‌شود؟",

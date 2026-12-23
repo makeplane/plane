@@ -214,7 +214,9 @@ class WorkspaceTeamEndpoint(BaseAPIView):
             )
         except IntegrityError:
             return Response({"error": "A team with this name already exists"}, status=status.HTTP_400_BAD_REQUEST)
-        TeamMember.objects.bulk_create([TeamMember(team=team, member_id=member_id, role=role) for member_id, role in pairs])
+        TeamMember.objects.bulk_create(
+            [TeamMember(team=team, member_id=member_id, role=role) for member_id, role in pairs]
+        )
         return Response(_team_row(team), status=status.HTTP_201_CREATED)
 
 

@@ -11,6 +11,7 @@ from django.utils import timezone
 # Module imports
 from plane.billing.models import (
     BillingAccessLog,
+    BillingCycle,
     FeatureFlag,
     GatewayRoutingConfig,
     Invoice,
@@ -27,6 +28,7 @@ from plane.billing.services import hold as hold_service
 from plane.billing.services import ledger as ledger_service
 from plane.billing.services import money as money_service
 from plane.billing.services import renewal as renewal_service
+from plane.billing.services import terms as term_service
 from plane.billing.services.credentials import (
     CredentialEncryptionError,
     decrypt_credentials,
@@ -136,6 +138,15 @@ class PlanSerializer(serializers.ModelSerializer):
 
 
 class PublicPlanSerializer(serializers.ModelSerializer):
+    per_seat_price_yearly_toman = serializers.SerializerMethodField()
+    terms = serializers.SerializerMethodField()
+
+    def get_per_seat_price_yearly_toman(self, plan) -> int:
+        return plan.seat_price(BillingCycle.YEARLY)
+
+    def get_terms(self, plan) -> list:
+        return term_service.terms_for_plan(plan)
+
     class Meta:
         model = Plan
         fields = [
@@ -146,6 +157,8 @@ class PublicPlanSerializer(serializers.ModelSerializer):
             "monthly_price_toman",
             "yearly_price_toman",
             "per_seat_price_toman",
+            "per_seat_price_yearly_toman",
+            "terms",
             "included_seats",
             "min_seats",
             "max_seats",
@@ -168,6 +181,8 @@ class InvoiceSerializer(serializers.ModelSerializer):
             "plan_code",
             "seats",
             "cycle",
+            "months",
+            "term_discount_percent",
             "subtotal_toman",
             "discount_toman",
             "total_toman",
@@ -286,6 +301,8 @@ class UserPaymentTransactionSerializer(serializers.ModelSerializer):
     plan_code = serializers.SerializerMethodField()
     seats = serializers.SerializerMethodField()
     cycle = serializers.SerializerMethodField()
+    months = serializers.SerializerMethodField()
+    workspace_slug = serializers.SerializerMethodField()
 
     class Meta:
         model = PaymentTransaction
@@ -296,6 +313,8 @@ class UserPaymentTransactionSerializer(serializers.ModelSerializer):
             "plan_code",
             "seats",
             "cycle",
+            "months",
+            "workspace_slug",
             "gateway_code",
             "amount_toman",
             "status",
@@ -332,6 +351,14 @@ class UserPaymentTransactionSerializer(serializers.ModelSerializer):
         invoice = self._invoice(instance)
         return invoice.cycle if invoice else None
 
+    def get_months(self, instance):
+        invoice = self._invoice(instance)
+        return invoice.months if invoice else None
+
+    def get_workspace_slug(self, instance):
+        workspace = hold_service.workspace_of(instance)
+        return workspace.slug if workspace is not None else None
+
 
 class SubscriptionSerializer(serializers.ModelSerializer):
     class Meta:
@@ -343,12 +370,29 @@ class SubscriptionSerializer(serializers.ModelSerializer):
 class PaymentOrderCreateSerializer(serializers.Serializer):
     plan_code = serializers.CharField(max_length=50)
     seats = serializers.IntegerField(min_value=1, default=1)
-    cycle = serializers.ChoiceField(choices=["monthly", "yearly"], default="monthly")
+    # a year is bought as the 12 month term
+    cycle = serializers.ChoiceField(choices=["monthly"], default="monthly")
+    months = serializers.IntegerField(min_value=1, default=1)
     mobile = serializers.CharField(max_length=20, required=False, allow_blank=True, default="")
     # A plan is a workspace entitlement, so an order raised from a workspace settings screen
     # names the workspace it is bought for. It stays optional: a purchase that is not tied to
     # one workspace keeps working exactly as before and lands on the owner level subscription.
     workspace_slug = serializers.CharField(max_length=80, required=False, allow_blank=True, default="")
+
+
+class BillingTermSerializer(serializers.Serializer):
+    # the terms themselves are fixed; only what each takes off is editable
+    months = serializers.ChoiceField(choices=term_service.TERM_MONTHS)
+    discount_percent = serializers.IntegerField(min_value=0, max_value=term_service.MAX_DISCOUNT_PERCENT)
+
+    def validate(self, attrs):
+        if attrs["months"] == 1 and attrs["discount_percent"]:
+            raise serializers.ValidationError("One month is the full price and takes no discount.")
+        return attrs
+
+
+class BillingTermsSerializer(serializers.Serializer):
+    terms = BillingTermSerializer(many=True, allow_empty=False)
 
 
 class FeatureFlagSerializer(serializers.ModelSerializer):
@@ -427,7 +471,11 @@ class PlanFeatureFlagSerializer(serializers.ModelSerializer):
             # A countable bound with no bound stored is a lie, so a full write
             # without one is refused. A partial update that simply omits the
             # field is not: the stored value still stands.
-            if limit_value is None and (supplied or not self.partial):
+            # a plan that switches the feature off needs no number
+            enabled = attrs.get("is_enabled", getattr(self.instance, "is_enabled", True))
+            # nor does a default-on one: blank means the plan sets no bound
+            required = enabled and not flag.on_by_default
+            if required and limit_value is None and (supplied or not self.partial):
                 raise serializers.ValidationError({"limit_value": "برای پرچم عددی، مقدار محدودیت الزامی است."})
             return attrs
 

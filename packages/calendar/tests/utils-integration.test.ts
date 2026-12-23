@@ -11,9 +11,16 @@ import {
   renderFormattedDateWithoutYear,
   renderFormattedPayloadDate,
 } from "@plane/utils";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const g = (year: number, monthIndex: number, day: number) => new Date(year, monthIndex, day);
+
+// Relative times are written in the language of the page, whatever the calendar.
+const setPageLanguage = (lang: string) => vi.stubGlobal("document", { documentElement: { lang } });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("renderFormattedDate with a calendar system", () => {
   it("is unchanged when no system is passed", () => {
@@ -198,7 +205,8 @@ describe("calculateTimeAgo with a calendar system", () => {
     expect(calculateTimeAgo(threeDaysAgo)).toMatch(/3 days ago/);
   });
 
-  it("renders Persian when asked", () => {
+  it("renders Persian words on a Persian page", () => {
+    setPageLanguage("fa");
     const threeDaysAgo = new Date(Date.now() - 3 * 24 * 3_600_000);
     const formatted = calculateTimeAgo(threeDaysAgo, "persian");
     expect(formatted).toContain("روز");
@@ -231,7 +239,8 @@ describe("the Hijri calendar through the date helpers", () => {
     expect(formatDateRange(g(2024, 7, 22), null, "hijri")).toContain("صفر");
   });
 
-  it("says how long ago in Arabic words", () => {
+  it("says how long ago in Arabic words on an Arabic page", () => {
+    setPageLanguage("ar");
     expect(calculateTimeAgo(new Date(Date.now() - 3 * 86_400_000), "hijri")).toContain("قبل");
   });
 });

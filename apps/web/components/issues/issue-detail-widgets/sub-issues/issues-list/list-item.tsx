@@ -39,6 +39,7 @@ import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifi
 import { SubIssuesListItemProperties } from "./properties";
 import { SubIssuesListRoot } from "./root";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 type Props = {
   workspaceSlug: string;
@@ -103,6 +104,7 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
   const handleIssuePeekOverview = (issue: TIssue) => handleRedirection(workspaceSlug, issue, isMobile);
 
   const { canManage } = useProjectManagerAccess(workspaceSlug, issue?.project_id);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug, issue?.project_id);
   if (!issue) return <></>;
 
   // check if current issue is the root issue
@@ -256,7 +258,7 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
                       }}
                     />
                   )}
-                  {canEdit && canManage && (
+                  {canEdit && hasCapability("work_item.delete", canManage) && (
                     <MenuItem
                       icon={<Icon icon={DeleteOutline} />}
                       label={t("issue.delete.label")}

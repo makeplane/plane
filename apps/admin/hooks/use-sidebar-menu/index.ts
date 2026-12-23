@@ -14,6 +14,7 @@ export function useSidebarMenu(): TSidebarMenuItem[] {
     coreSidebarMenuLinks.email,
     coreSidebarMenuLinks["notification-channels"],
     coreSidebarMenuLinks.billing,
+    coreSidebarMenuLinks["plans-access"],
     coreSidebarMenuLinks.workflow,
     coreSidebarMenuLinks.authentication,
     coreSidebarMenuLinks["access-policy"],

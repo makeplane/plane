@@ -29,11 +29,22 @@ from plane.billing.models import (
     SubscriptionStatus,
     TransactionStatus,
     WorkspaceFeatureFlag,
+    started_q,
 )
 from plane.billing.services import hold as hold_service
 from plane.billing.services.router import GatewayRouter
 from plane.billing.services.tasks import max_verify_attempts, schedule_verification_retry
-from plane.billing.services.upgrade import RenewalLockedError, UpgradeQuote, quote_for_workspace
+from plane.billing.services import terms as term_service
+from plane.billing.services.upgrade import (
+    PURCHASE_SCHEDULED_CHANGE,
+    PURCHASE_SEAT_ADDON,
+    RenewalLockedError,
+    UpgradeQuote,
+    carry_over,
+    current_period,
+    cycle_length,
+    quote_for_workspace,
+)
 from plane.db.models import Workspace
 
 logger = logging.getLogger("plane.billing")
@@ -103,6 +114,7 @@ def issue_invoice(
     plan: Plan,
     seats: int,
     cycle: str,
+    months: int = 1,
     notes: str = "",
     workspace_slug: str = "",
     quote: Optional[UpgradeQuote] = None,
@@ -110,7 +122,15 @@ def issue_invoice(
     due_at: Optional[datetime] = None,
 ) -> Invoice:
     seats = max(plan.min_seats, min(int(seats or 0), plan.max_seats))
-    subtotal = plan.calculate_subtotal(seats, cycle)
+    if quote is not None and quote.cycle:
+        cycle = quote.cycle
+    if quote is not None:
+        months, percent = quote.months, quote.discount_percent
+    else:
+        months = 1 if cycle == BillingCycle.YEARLY else months
+        percent = 0 if cycle == BillingCycle.YEARLY else term_service.discount_for(months)
+    # a quote can price something other than one whole period, such as seats added to it
+    subtotal = quote.full_price_toman if quote is not None else plan.calculate_subtotal(seats, cycle, months, percent)
     credit = quote.credit_applied_toman if quote is not None else 0
     now = timezone.now()
     due = due_at or (now + timezone.timedelta(days=365 if cycle == BillingCycle.YEARLY else 31))
@@ -120,9 +140,14 @@ def issue_invoice(
     if quote is not None:
         # the callback rebuilds the period from this, it must not re-price the order
         metadata["proration"] = {
+            "kind": quote.kind,
             "credit_applied_toman": credit,
             "new_ends_at": quote.new_ends_at.isoformat() if quote.new_ends_at else None,
         }
+        if quote.kind == PURCHASE_SEAT_ADDON:
+            metadata["proration"]["from_seats"] = quote.from_seats
+        if quote.keeps_end_date:
+            metadata["proration"]["keeps_end_date"] = True
     if extra_metadata:
         metadata.update(extra_metadata)
     return Invoice.objects.create(
@@ -131,6 +156,8 @@ def issue_invoice(
         plan=plan,
         seats=seats,
         cycle=cycle,
+        months=months,
+        term_discount_percent=percent,
         subtotal_toman=subtotal,
         discount_toman=credit,
         total_toman=subtotal - credit,
@@ -148,6 +175,7 @@ def create_payment_order(
     plan_code: str,
     seats: int,
     cycle: str,
+    months: int = 1,
     mobile: str = "",
     notes: str = "",
     workspace_slug: str = "",
@@ -158,6 +186,16 @@ def create_payment_order(
         raise BillingError("The requested plan is not available.")
     if cycle not in (BillingCycle.MONTHLY, BillingCycle.YEARLY):
         raise BillingError("Invalid billing cycle.")
+    if not plan.offers_cycle(cycle):
+        raise BillingError("This plan is not sold on a yearly basis.")
+    try:
+        months = int(months)
+    except (TypeError, ValueError) as exc:
+        raise BillingError("Invalid number of months.") from exc
+    if cycle == BillingCycle.YEARLY:
+        months = 1
+    elif months not in term_service.offered_months(plan):
+        raise BillingError(f"This plan is not sold for {months} month(s) at once.")
     try:
         seats = int(seats)
     except (TypeError, ValueError) as exc:
@@ -172,7 +210,7 @@ def create_payment_order(
     workspace = Workspace.objects.filter(slug=workspace_slug).first() if workspace_slug else None
     if workspace is not None:
         try:
-            quote = quote_for_workspace(workspace=workspace, plan=plan, seats=seats, cycle=cycle)
+            quote = quote_for_workspace(workspace=workspace, plan=plan, seats=seats, cycle=cycle, months=months)
         except RenewalLockedError as exc:
             raise BillingError(str(exc)) from exc
 
@@ -181,6 +219,7 @@ def create_payment_order(
         plan=plan,
         seats=seats,
         cycle=cycle,
+        months=months,
         notes=notes,
         workspace_slug=workspace_slug,
         quote=quote,
@@ -296,50 +335,179 @@ def resolve_invoice_workspace(invoice: Invoice) -> Optional[Workspace]:
     return Workspace.objects.filter(slug=slug).first()
 
 
+def _proration(invoice: Invoice) -> dict:
+    """What the order was quoted as, empty for an order placed without a quote."""
+    metadata = invoice.metadata if isinstance(invoice.metadata, dict) else {}
+    return metadata.get("proration") or {}
+
+
 def _renewal_now_locked(invoice: Invoice) -> bool:
+    if _proration(invoice).get("kind") == PURCHASE_SEAT_ADDON:
+        return False
     workspace = resolve_invoice_workspace(invoice)
     if workspace is None or invoice.plan is None:
         return False
-    try:
-        quote_for_workspace(workspace=workspace, plan=invoice.plan, seats=invoice.seats, cycle=invoice.cycle)
-    except RenewalLockedError:
-        return True
-    return False
+    now = timezone.now()
+    found = current_period(workspace, now)
+    if found is None:
+        return False
+    current = found[0]
+    return current.plan_code == invoice.plan.code and (current.ends_at - now).days <= invoice.plan.renew_lock_days
+
+
+def _add_seats(invoice: Invoice, transaction: PaymentTransaction) -> bool:
+    """Raise the seats of the period the order was priced for, without moving its end date.
+
+    False when that period is no longer the running one (it ended, was renewed or
+    replaced), or its seats changed so the price no longer matches them.
+    """
+    now = timezone.now()
+    order = _proration(invoice)
+    workspace = resolve_invoice_workspace(invoice)
+    if workspace is None:
+        return False
+    subscription = (
+        Subscription.objects.select_for_update()
+        .filter(
+            started_q(now),
+            workspace=workspace,
+            plan=invoice.plan,
+            status=SubscriptionStatus.ACTIVE,
+            ends_at__gt=now,
+        )
+        .order_by("-ends_at")
+        .first()
+    )
+    if (
+        subscription is None
+        or subscription.ends_at != datetime.fromisoformat(order["new_ends_at"])
+        or not order["from_seats"] <= subscription.seats < invoice.seats
+    ):
+        return False
+    # The period now spans only the time that is left, so a later upgrade credits
+    # both what was still unused and what these seats cost.
+    carried = carry_over(now, subscription)
+    carried["carried_seconds"] -= int(cycle_length(subscription.cycle, subscription.months).total_seconds())
+    transaction.meta = {**(transaction.meta or {}), **carried}
+    transaction.save(update_fields=["meta", "updated_at"])
+    subscription.seats = invoice.seats
+    subscription.source_transaction = transaction
+    subscription.save()
+    return True
+
+
+def _in_place_change_stale(invoice: Invoice) -> bool:
+    """True when an order that keeps the end date no longer matches the running period.
+
+    It was priced for the days left in that period, so it must not buy a whole one.
+    """
+    order = _proration(invoice)
+    if not order.get("keeps_end_date"):
+        return False
+    now = timezone.now()
+    workspace = resolve_invoice_workspace(invoice)
+    running = (
+        Subscription.objects.filter(
+            started_q(now), workspace=workspace, status=SubscriptionStatus.ACTIVE, ends_at__gt=now
+        )
+        .order_by("-ends_at")
+        .first()
+    )
+    return (
+        workspace is None
+        or running is None
+        or running.plan_id == invoice.plan_id
+        or running.ends_at != datetime.fromisoformat(order["new_ends_at"])
+    )
+
+
+def _queue_subscription(invoice: Invoice, transaction: PaymentTransaction, workspace, live, now) -> None:
+    """Add a period that begins when everything already paid for ends."""
+    starts_at = max(row.ends_at for row in live.filter(ends_at__gt=now))
+    Subscription.objects.create(
+        user=invoice.user,
+        plan=invoice.plan,
+        seats=invoice.seats,
+        cycle=invoice.cycle,
+        months=invoice.months,
+        term_discount_percent=invoice.term_discount_percent,
+        status=SubscriptionStatus.ACTIVE,
+        starts_at=starts_at,
+        ends_at=starts_at + cycle_length(invoice.cycle, invoice.months),
+        source_transaction=transaction,
+        workspace=workspace,
+    )
+
+
+def _requeue(live, after: datetime) -> None:
+    """Move queued periods so they follow the running one, whose end may have moved."""
+    for queued in live.filter(starts_at__gt=timezone.now()).order_by("starts_at"):
+        length = queued.ends_at - queued.starts_at
+        queued.starts_at, queued.ends_at = after, after + length
+        queued.save(update_fields=["starts_at", "ends_at", "updated_at"])
+        after = queued.ends_at
 
 
 def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) -> None:
     now = timezone.now()
-    period = timezone.timedelta(days=365 if invoice.cycle == BillingCycle.YEARLY else 31)
+    period = cycle_length(invoice.cycle, invoice.months)
     ends_at = now + period
-    # An order that kept the existing end date (a downgrade or sideways move) records
-    # new_ends_at as None, and the subscription must not be extended by paying for it.
-    keeps_end_date = False
-    proration = (invoice.metadata or {}).get("proration") if isinstance(invoice.metadata, dict) else None
-    if proration is not None and proration.get("new_ends_at") is None:
-        keeps_end_date = True
+    proration = _proration(invoice)
+    # a plan change that was priced for the days left in the running period
+    in_place = bool(proration.get("keeps_end_date"))
+    # orders placed before plan changes were queued recorded no new end date
+    legacy_keeps_end_date = bool(proration) and proration.get("new_ends_at") is None
     # A plan is a workspace entitlement, so the subscription is bound to the workspace the
     # order was raised for. An order without one keeps the older owner level behaviour.
     workspace = resolve_invoice_workspace(invoice)
+    active = Subscription.objects.filter(status=SubscriptionStatus.ACTIVE)
+    # The subscriptions this order may touch. An order without a workspace stays among the
+    # payer's own workspace-less ones: it must never take over a workspace's subscription.
     if workspace is not None:
-        # a purchase for another plan replaces the workspace's live subscription
-        previous = Subscription.objects.filter(workspace=workspace, status=SubscriptionStatus.ACTIVE).exclude(
-            plan=invoice.plan
+        live = active.filter(workspace=workspace)
+    else:
+        live = active.filter(user=invoice.user, workspace__isnull=True)
+    # queued periods are paid for and not running yet, so nothing below may replace them
+    running = live.filter(started_q(now))
+    # Buying the plan that is still running adds a period after the paid one. This is worked
+    # out now and not taken from the quote, so two orders priced against the same end date
+    # still buy two periods.
+    renewed = running.filter(plan=invoice.plan, ends_at__gt=now).order_by("-ends_at").first()
+    # A paid period is never cut short or shrunk: a queued plan change, and any order with
+    # fewer seats than the running period, waits for it to end.
+    fewer_seats = renewed is not None and invoice.seats < renewed.seats
+    queued_change = proration.get("kind") == PURCHASE_SCHEDULED_CHANGE and running.filter(ends_at__gt=now).exists()
+    if fewer_seats or queued_change:
+        _queue_subscription(invoice, transaction, workspace, live, now)
+        return
+    if renewed is not None:
+        ends_at = renewed.ends_at + period
+        transaction.meta = {**(transaction.meta or {}), **carry_over(now, renewed)}
+        transaction.save(update_fields=["meta", "updated_at"])
+    elif in_place or legacy_keeps_end_date:
+        latest = running.exclude(plan=invoice.plan).order_by("-ends_at").first()
+        if latest is not None and latest.ends_at:
+            ends_at = latest.ends_at
+            if in_place:
+                # the period spans only the time left, a later upgrade credits all of it
+                carried = carry_over(now, latest)
+                carried["carried_seconds"] -= int(period.total_seconds())
+                transaction.meta = {**(transaction.meta or {}), **carried}
+                transaction.save(update_fields=["meta", "updated_at"])
+    subscription = running.filter(user=invoice.user, plan=invoice.plan).order_by("-created_at").first()
+    if workspace is not None:
+        # a workspace has one live subscription: whatever this purchase does not reuse is replaced
+        running.exclude(pk=subscription.pk if subscription is not None else None).update(
+            status=SubscriptionStatus.EXPIRED
         )
-        if keeps_end_date:
-            latest = previous.order_by("-ends_at").first()
-            if latest is not None and latest.ends_at:
-                ends_at = latest.ends_at
-        previous.update(status=SubscriptionStatus.EXPIRED)
-    queryset = Subscription.objects.filter(user=invoice.user, plan=invoice.plan, status=SubscriptionStatus.ACTIVE)
-    if workspace is not None:
-        queryset = queryset.filter(workspace=workspace)
-    subscription = queryset.order_by("-created_at").first()
     if subscription is None:
         Subscription.objects.create(
             user=invoice.user,
             plan=invoice.plan,
             seats=invoice.seats,
             cycle=invoice.cycle,
+            months=invoice.months,
+            term_discount_percent=invoice.term_discount_percent,
             status=SubscriptionStatus.ACTIVE,
             starts_at=now,
             ends_at=ends_at,
@@ -349,11 +517,15 @@ def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) ->
     else:
         subscription.seats = invoice.seats
         subscription.cycle = invoice.cycle
-        subscription.starts_at = now
+        subscription.months = invoice.months
+        subscription.term_discount_percent = invoice.term_discount_percent
+        if renewed is None:
+            subscription.starts_at = now
         subscription.ends_at = ends_at
         subscription.source_transaction = transaction
         subscription.workspace = workspace
         subscription.save()
+    _requeue(live, ends_at)
 
     # Automatically activate the plan's granted feature flags for the workspace
     if workspace is not None and invoice.plan is not None:
@@ -363,6 +535,15 @@ def _activate_subscription(invoice: Invoice, transaction: PaymentTransaction) ->
                 feature_flag=grant.feature_flag,
                 defaults={"is_enabled": True},
             )
+
+
+def _block_activation(transaction: PaymentTransaction, reason: str, message: str) -> dict:
+    """The money is in but must not change the plan: record why, for support to reconcile."""
+    invoice = transaction.invoice
+    invoice.metadata = {**(invoice.metadata or {}), "activation_blocked": reason}
+    invoice.save(update_fields=["metadata", "updated_at"])
+    logger.warning("billing: invoice %s paid but not activated: %s", invoice.number, reason)
+    return _serialize(transaction, message=f"{message} Support will reconcile.")
 
 
 def _settle_hold(transaction: PaymentTransaction, description: str) -> None:
@@ -478,13 +659,15 @@ def process_callback(
                 if _renewal_now_locked(invoice):
                     # The window closed between the order and the payment. The money
                     # is real and stays recorded, but it must not silently renew the plan.
-                    invoice.metadata = {**(invoice.metadata or {}), "activation_blocked": "renewal_locked"}
-                    invoice.save(update_fields=["metadata", "updated_at"])
-                    logger.warning("billing: invoice %s paid inside the renewal lock, not activated", invoice.number)
-                    return _serialize(
-                        transaction, message="Paid, but the plan cannot be renewed yet. Support will reconcile."
-                    )
-                _activate_subscription(invoice, transaction)
+                    return _block_activation(transaction, "renewal_locked", "Paid, but the plan cannot be renewed yet.")
+                stale = "Paid, but the subscription changed since the order."
+                if _proration(invoice).get("kind") == PURCHASE_SEAT_ADDON:
+                    if not _add_seats(invoice, transaction):
+                        return _block_activation(transaction, "seat_addon_stale", stale)
+                elif _in_place_change_stale(invoice):
+                    return _block_activation(transaction, "plan_change_stale", stale)
+                else:
+                    _activate_subscription(invoice, transaction)
             return _serialize(transaction, message=result.message or "Paid")
         if result.status == GatewayStatus.PROCESSING:
             return _leave_ambiguous(

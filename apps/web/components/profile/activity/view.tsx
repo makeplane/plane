@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -16,6 +17,7 @@ import { DownloadActivityButton } from "@/components/profile/activity/download-b
 import { WorkspaceActivityListPage } from "@/components/profile/activity/workspace-activity-list";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
 
 const PER_PAGE = 100;
 
@@ -25,7 +27,10 @@ export const ProfileActivityView = observer(function ProfileActivityView() {
   const [totalPages, setTotalPages] = useState(0);
   const [resultsCount, setResultsCount] = useState(0);
   // router
+  const { workspaceSlug } = useParams();
+  // store hooks
   const { allowPermissions } = useUserPermissions();
+  const { hasCapability } = useEffectiveCapabilities(workspaceSlug?.toString());
   //hooks
   const { t } = useTranslation();
 
@@ -48,9 +53,9 @@ export const ProfileActivityView = observer(function ProfileActivityView() {
       />
     );
 
-  const canDownloadActivity = allowPermissions(
-    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
+  const canDownloadActivity = hasCapability(
+    "data.export",
+    allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE)
   );
 
   return (

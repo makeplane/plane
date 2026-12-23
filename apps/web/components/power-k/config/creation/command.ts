@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useParams } from "next/navigation";
 import {
   CreateFolderOutline,
   CyclesOutline,
@@ -22,6 +23,7 @@ import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user";
 import { useInstance } from "@/hooks/store/use-instance";
+import { useEffectiveCapabilities, useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 export type TPowerKCreationCommandKeys =
   | "create_work_item"
@@ -36,6 +38,8 @@ export type TPowerKCreationCommandKeys =
  * Creation commands - Create any entity in the app
  */
 export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommandKeys, TPowerKCommandConfig> => {
+  // router
+  const { workspaceSlug, projectId } = useParams();
   // store
   const { config } = useInstance();
   const {
@@ -51,11 +55,17 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
     toggleCreateViewModal,
     toggleCreatePageModal,
   } = useCommandPalette();
+  // permissions
+  const { hasCapability: hasWorkspaceCapability } = useEffectiveCapabilities(workspaceSlug?.toString());
+  const { hasCapability: hasProjectCapability } = useProjectCapabilities(
+    workspaceSlug?.toString(),
+    projectId?.toString()
+  );
   // derived values
   const canCreateWorkItem = canPerformAnyCreateAction && workspaceProjectIds && workspaceProjectIds.length > 0;
-  const canCreateProject = allowPermissions(
-    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
+  const canCreateProject = hasWorkspaceCapability(
+    "project.create",
+    allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE)
   );
   const hasProjectMemberLevelPermissions = (ctx: TPowerKContext) =>
     allowPermissions(
@@ -64,6 +74,8 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
       ctx.params.workspaceSlug?.toString(),
       ctx.params.projectId?.toString()
     );
+  const canCreatePage = (ctx: TPowerKContext) =>
+    hasProjectCapability("page.create", hasProjectMemberLevelPermissions(ctx));
   const isWorkspaceCreationDisabled = config?.is_workspace_creation_disabled ?? false;
 
   const getProjectDetails = (ctx: TPowerKContext) =>
@@ -90,9 +102,8 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
       icon: DocumentationOutline,
       keySequence: "nd",
       action: () => toggleCreatePageModal({ isOpen: true }),
-      isEnabled: (ctx) => Boolean(getProjectDetails(ctx)?.page_view && hasProjectMemberLevelPermissions(ctx)),
-      isVisible: (ctx) =>
-        Boolean(ctx.params.projectId && getProjectDetails(ctx)?.page_view && hasProjectMemberLevelPermissions(ctx)),
+      isEnabled: (ctx) => Boolean(getProjectDetails(ctx)?.page_view && canCreatePage(ctx)),
+      isVisible: (ctx) => Boolean(ctx.params.projectId && getProjectDetails(ctx)?.page_view && canCreatePage(ctx)),
       closeOnSelect: true,
     },
     create_view: {

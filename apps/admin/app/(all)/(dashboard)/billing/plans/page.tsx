@@ -42,6 +42,7 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Input } from "@makeplane/propel/components/input";
+import { InputField } from "@makeplane/propel/components/input-field";
 import { Switch } from "@makeplane/propel/components/switch";
 import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area";
 import { AddOutline } from "@makeplane/propel/icons";
@@ -49,9 +50,12 @@ import { setToast } from "@plane/blocks/toast";
 
 import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
-import { BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { TermDiscounts } from "../components/term-discounts";
 import { SMS_EVENT_LABEL_KEYS } from "../constants";
 import { useBillingFormat } from "../use-billing-format";
+import { isOnByDefault, planFlagState } from "@/lib/feature-flags";
+import { groupFlags } from "@/lib/feature-packages";
 import { getErrorMessage, toSafeNumber } from "../utils";
 
 type TPlanForm = {
@@ -90,7 +94,7 @@ const emptyForm = (): TPlanForm => ({
   code: "",
   description: "",
   features: "",
-  included_seats: "1",
+  included_seats: "0",
   is_active: true,
   max_seats: "100",
   min_seats: "1",
@@ -191,7 +195,7 @@ const TEXT_FIELDS: ReadonlyArray<{
   { key: "monthly_price_toman", labelKey: "plans.field.monthly_price", placeholder: "0", type: "number" },
   { key: "yearly_price_toman", labelKey: "plans.field.yearly_price", placeholder: "0", type: "number" },
   { key: "per_seat_price_toman", labelKey: "plans.field.per_seat_price", placeholder: "0", type: "number" },
-  { key: "included_seats", labelKey: "plans.field.included_seats", placeholder: "1", type: "number" },
+  { key: "included_seats", labelKey: "plans.field.included_seats", placeholder: "0", type: "number" },
   { key: "min_seats", labelKey: "plans.field.min_seats", placeholder: "1", type: "number" },
   { key: "max_seats", labelKey: "plans.field.max_seats", placeholder: "100", type: "number" },
   { key: "sort_order", labelKey: "plans.field.sort_order", placeholder: "0", type: "number" },
@@ -325,107 +329,141 @@ function FeatureFlagsSection({
   onUpdateGrant: (flag: TFeatureFlag, grant: Partial<TFeatureFlagGrant>) => void;
   isPending: boolean;
 }) {
-  const { t } = useBillingFormat();
-  // Group by category preserving backend order
-  const categories = useMemo(() => {
-    const map = new Map<string, TFeatureFlag[]>();
-    for (const flag of flags) {
-      if (!map.has(flag.category)) {
-        map.set(flag.category, []);
-      }
-      map.get(flag.category)!.push(flag);
-    }
-    return map;
-  }, [flags]);
-
+  const { t, formatNumber } = useBillingFormat();
+  const { sections, others } = useMemo(() => groupFlags(flags), [flags]);
   const grantMap = useMemo(() => new Map(grants.map((g) => [g.feature_flag_code, g])), [grants]);
+
+  const renderFlag = (flag: TFeatureFlag) => {
+    const grant = grantMap.get(flag.code);
+    const { enabled, fromDefault } = planFlagState(flag, grant);
+
+    return (
+      <div key={flag.id} className="rounded-custom flex flex-col gap-1.5 border border-subtle p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate text-13 text-primary">{flag.name}</span>
+            <span className="font-mono text-11 text-tertiary">{flag.code}</span>
+          </div>
+          <Badge
+            size="xs"
+            variant="info"
+            label={
+              flag.limit_type === "boolean"
+                ? t("plans.flags.type.boolean")
+                : flag.limit_type === "number"
+                  ? t("plans.flags.type.number")
+                  : t("plans.flags.type.unlimited")
+            }
+          />
+        </div>
+
+        {fromDefault && <span className="text-11 text-tertiary">{t("plans.flags.from_default")}</span>}
+
+        <div className="flex items-center gap-2">
+          <Switch
+            size="sm"
+            checked={enabled}
+            onCheckedChange={(checked) => onUpdateGrant(flag, { is_enabled: checked })}
+            disabled={isPending}
+            aria-label={flag.name}
+          />
+          {flag.limit_type === "number" && (
+            <>
+              <InputField
+                type="number"
+                min={0}
+                size="lg"
+                orientation="vertical"
+                value={
+                  grant?.limit_value !== null && grant?.limit_value !== undefined ? grant.limit_value.toString() : ""
+                }
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value === "") {
+                    onUpdateGrant(flag, { limit_value: null });
+                  } else {
+                    const num = Number(value);
+                    if (!Number.isNaN(num)) {
+                      onUpdateGrant(flag, { limit_value: num });
+                    }
+                  }
+                }}
+                disabled={isPending}
+                placeholder={t("plans.flags.limit_placeholder")}
+                aria-label={t("plans.flags.limit_aria", { name: flag.name })}
+              />
+              {flag.unit_label && <span className="text-13 text-tertiary">{flag.unit_label}</span>}
+              {enabled && (grant?.limit_value ?? null) === null && !isOnByDefault(flag) && (
+                <span className="text-12 text-danger-primary">{t("plans.flags.limit_required")}</span>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderPackage = (key: string, label: string, members: TFeatureFlag[]) => {
+    const states = members.map((flag) => ({ flag, ...planFlagState(flag, grantMap.get(flag.code)) }));
+    const on = states.filter((state) => state.enabled).length;
+    const off = states.filter((state) => !state.enabled).map((state) => state.flag.name);
+
+    return (
+      <div key={key} className="rounded-custom flex flex-col gap-1.5 border border-subtle p-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-13 text-primary">{label}</span>
+          <Switch
+            size="sm"
+            checked={on === members.length}
+            onCheckedChange={(checked) => members.forEach((flag) => onUpdateGrant(flag, { is_enabled: checked }))}
+            disabled={isPending}
+            aria-label={label}
+          />
+        </div>
+        {/* the names are stored in one language, so the line takes its direction from them */}
+        <span dir="auto" className="text-11 text-tertiary">
+          {members.map((flag) => flag.name).join(" · ")}
+        </span>
+        {on > 0 && off.length > 0 && (
+          <span className="text-11 text-warning-primary">
+            {t("plans.packages.partly", {
+              on: formatNumber(on),
+              total: formatNumber(members.length),
+              off: off.join(" · "),
+            })}
+          </span>
+        )}
+        {states.every((state) => state.fromDefault) && (
+          <span className="text-11 text-tertiary">{t("plans.flags.from_default")}</span>
+        )}
+      </div>
+    );
+  };
 
   return (
     <BillingSection title={t("plans.flags.title")}>
       <div className="rounded-custom mb-4 border border-warning-subtle bg-warning-subtle px-4 py-3 text-13 text-warning-primary">
         {t("plans.flags.warning")}
       </div>
-      {Array.from(categories.entries()).map(([category, categoryFlags]) => (
-        <div key={category} className="mb-4">
-          <h3 className="mb-2 text-12 text-tertiary">{category}</h3>
+      {sections.map((section) => (
+        <div key={section.key} className="mb-4">
+          <h3 className="mb-2 text-12 text-tertiary">{t(section.labelKey)}</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {categoryFlags.map((flag) => {
-              const grant = grantMap.get(flag.code);
-              const isDisabled = !flag.is_active;
-
-              return (
-                <div
-                  key={flag.id}
-                  className={`rounded-custom flex flex-col gap-1.5 border border-subtle p-3 ${isDisabled ? "opacity-50" : ""}`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate text-13 text-primary">{flag.name}</span>
-                      <span className="font-mono text-11 text-tertiary">{flag.code}</span>
-                    </div>
-                    <Badge
-                      size="xs"
-                      variant="info"
-                      label={
-                        flag.limit_type === "boolean"
-                          ? t("plans.flags.type.boolean")
-                          : flag.limit_type === "number"
-                            ? t("plans.flags.type.number")
-                            : t("plans.flags.type.unlimited")
-                      }
-                    />
-                  </div>
-
-                  {isDisabled ? (
-                    <span className="text-12 text-tertiary">{t("plans.flags.disabled")}</span>
-                  ) : flag.limit_type === "boolean" ? (
-                    <Switch
-                      size="sm"
-                      checked={grant?.is_enabled ?? false}
-                      onCheckedChange={(checked) => onUpdateGrant(flag, { is_enabled: checked })}
-                      disabled={isPending}
-                      aria-label={flag.name}
-                    />
-                  ) : flag.limit_type === "number" ? (
-                    <div className="flex items-center gap-2">
-                      <Input
-                        type="number"
-                        min={0}
-                        size="lg"
-                        value={
-                          grant?.limit_value !== null && grant?.limit_value !== undefined
-                            ? grant.limit_value.toString()
-                            : ""
-                        }
-                        onChange={(event) => {
-                          const value = event.target.value;
-                          if (value === "") {
-                            onUpdateGrant(flag, { limit_value: null });
-                          } else {
-                            const num = Number(value);
-                            if (!Number.isNaN(num)) {
-                              onUpdateGrant(flag, { limit_value: num });
-                            }
-                          }
-                        }}
-                        disabled={isPending}
-                        placeholder={t("plans.flags.limit_placeholder")}
-                        aria-label={t("plans.flags.limit_aria", { name: flag.name })}
-                      />
-                      {flag.unit_label && <span className="text-13 text-tertiary">{flag.unit_label}</span>}
-                      {(grant?.limit_value === null || grant?.limit_value === undefined) && (
-                        <span className="text-12 text-danger-primary">{t("plans.flags.limit_required")}</span>
-                      )}
-                    </div>
-                  ) : flag.limit_type === "unlimited" ? (
-                    <span className="text-13 text-tertiary">{t("plans.flags.type.unlimited")}</span>
-                  ) : null}
-                </div>
-              );
-            })}
+            {section.packages.map((item) =>
+              // a countable limit needs its own field, so such a flag keeps its own row
+              item.members.some((flag) => flag.limit_type === "number")
+                ? item.members.map(renderFlag)
+                : renderPackage(item.key, t(item.labelKey), item.members)
+            )}
           </div>
         </div>
       ))}
+      {others.length > 0 && (
+        <div className="mb-4">
+          <h3 className="mb-2 text-12 text-tertiary">{t("plans.packages.section.other")}</h3>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{others.map(renderFlag)}</div>
+        </div>
+      )}
     </BillingSection>
   );
 }
@@ -596,7 +634,8 @@ export default function BillingPlansPage() {
   const [createForm, setCreateForm] = useState<TPlanForm>(emptyForm);
   const [editPlan, setEditPlan] = useState<TBillingPlan | null>(null);
   const [editForm, setEditForm] = useState<TPlanForm>(emptyForm);
-  const [_editGrants, setEditGrants] = useState<TFeatureFlagGrant[]>([]);
+  // the flags changed in the open dialog and not saved yet, by code
+  const [grantEdits, setGrantEdits] = useState<Record<string, TFeatureFlagGrant>>({});
   const [deletePlan, setDeletePlan] = useState<TBillingPlan | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -625,34 +664,42 @@ export default function BillingPlansPage() {
     );
   }, [grantsData]);
 
-  // Sync editGrants with grants from server when they load
-  useMemo(() => {
-    if (grants.length > 0) {
-      setEditGrants(grants);
-    } else if (!editPlan) {
-      setEditGrants([]);
-    }
-  }, [grants, editPlan]);
+  // what the dialog shows: the stored grants with the unsaved changes on top
+  const draftGrants = useMemo<TFeatureFlagGrant[]>(
+    () =>
+      Object.values({ ...Object.fromEntries(grants.map((grant) => [grant.feature_flag_code, grant])), ...grantEdits }),
+    [grants, grantEdits]
+  );
 
-  const updateGrant = useCallback((flag: TFeatureFlag, patch: Partial<TFeatureFlagGrant>) => {
-    setEditGrants((prev) => {
-      const existingIndex = prev.findIndex((g) => g.feature_flag_code === flag.code);
-      const merged = { ...prev[existingIndex], ...patch, feature_flag_code: flag.code };
-      // Never send limit_value for boolean or unlimited
-      if (flag.limit_type === "boolean" || flag.limit_type === "unlimited") {
-        const { limit_value, ...rest } = merged;
-        return existingIndex >= 0
-          ? [...prev.slice(0, existingIndex), rest, ...prev.slice(existingIndex + 1)]
-          : [...prev, rest];
-      }
-      if (existingIndex >= 0) {
-        const next = [...prev];
-        next[existingIndex] = merged;
-        return next;
-      }
-      return [...prev, merged];
-    });
-  }, []);
+  const updateGrant = useCallback(
+    (flag: TFeatureFlag, patch: Partial<TFeatureFlagGrant>) => {
+      setGrantEdits((prev) => {
+        const stored = grants.find((grant) => grant.feature_flag_code === flag.code);
+        const current = prev[flag.code] ?? stored;
+        // with no answer of its own a plan starts from the system default,
+        // and typing a limit for it switches the feature on
+        const isEnabled =
+          patch.is_enabled ?? current?.is_enabled ?? (typeof patch.limit_value === "number" || isOnByDefault(flag));
+        const next: TFeatureFlagGrant = {
+          ...current,
+          ...patch,
+          feature_flag_code: flag.code,
+          is_enabled: isEnabled,
+        };
+        // the server refuses a limit on a flag that is not numeric
+        if (flag.limit_type !== "number") delete next.limit_value;
+
+        const edits = { ...prev, [flag.code]: next };
+        const isUnchanged =
+          next.is_enabled === (stored?.is_enabled ?? isOnByDefault(flag)) &&
+          (next.limit_value ?? null) === (stored?.limit_value ?? null);
+        // a change taken back must not pin the plan to today's system default
+        if (isUnchanged) delete edits[flag.code];
+        return edits;
+      });
+    },
+    [grants]
+  );
 
   const createValid = useMemo(
     () => createForm.name.trim().length > 0 && createForm.code.trim().length > 0 && createForm.is_active !== null,
@@ -689,10 +736,11 @@ export default function BillingPlansPage() {
     // The code is immutable after creation, so it is always taken from the stored plan.
     try {
       await BillingService.updatePlan(editPlan.id, { ...toPayload(editForm), code: editPlan.code });
-      // The grants are saved in one request: the backend applies all of them or
-      // none, so this cannot leave a plan whose catalogue half-matches the form.
-      if (grants.length > 0) {
-        await BillingService.updatePlanFeatureFlags(editPlan.id, grants);
+      // Only the changed flags are sent, in one request: the backend applies all
+      // of them or none, and leaves the ones it was not sent as they are.
+      const changed = Object.values(grantEdits);
+      if (changed.length > 0) {
+        await BillingService.updatePlanFeatureFlags(editPlan.id, changed);
         await mutateGrants();
       }
       setToast({
@@ -711,7 +759,7 @@ export default function BillingPlansPage() {
     } finally {
       setIsPending(false);
     }
-  }, [editForm, editPlan, grants, mutate, mutateGrants, t]);
+  }, [editForm, editPlan, grantEdits, mutate, mutateGrants, t]);
 
   const handleDelete = useCallback(async () => {
     if (!deletePlan) return;
@@ -770,8 +818,6 @@ export default function BillingPlansPage() {
         />
       }
     >
-      <BillingNav />
-
       {isLoading && <PlansPlaceholder label={t("plans.loading")} />}
 
       {!isLoading && error && (
@@ -798,6 +844,8 @@ export default function BillingPlansPage() {
         </div>
       )}
 
+      <TermDiscounts />
+
       {!isLoading && !error && plans.length > 0 && (
         <>
           <PlansSummary activeCount={activeCount} total={plans.length} />
@@ -811,6 +859,7 @@ export default function BillingPlansPage() {
                 onEdit={(target) => {
                   setEditPlan(target);
                   setEditForm(toForm(target));
+                  setGrantEdits({});
                 }}
                 onToggleActive={handleToggleActive}
               />
@@ -895,7 +944,7 @@ export default function BillingPlansPage() {
                 {editPlan && (
                   <FeatureFlagsSection
                     flags={allFlags}
-                    grants={grants}
+                    grants={draftGrants}
                     onUpdateGrant={updateGrant}
                     isPending={isPending}
                   />

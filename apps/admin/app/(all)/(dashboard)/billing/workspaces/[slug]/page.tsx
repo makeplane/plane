@@ -12,7 +12,7 @@ import { Badge } from "@makeplane/propel/components/badge";
 import { getErrorMessage } from "../../utils";
 import { useBillingFormat } from "../../use-billing-format";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../../components/billing-layout";
 import { WorkspaceBillingTabs } from "../../components/workspace-billing-tabs";
 
 type TWorkspaceBillingTab = "plan" | "subscription" | "seats" | "wallet";
@@ -60,7 +60,6 @@ export default function BillingWorkspaceDetailPage() {
   if (isWorkspaceLoading) {
     return (
       <BillingRTLFrame title={t("ws.loading_title")} description={t("ws.loading_description")}>
-        <BillingNav />
         <BillingEmptyState message={t("ws.loading")} />
       </BillingRTLFrame>
     );
@@ -69,7 +68,6 @@ export default function BillingWorkspaceDetailPage() {
   if (workspaceError || !workspace) {
     return (
       <BillingRTLFrame title={t("ws.error_title")} description={t("ws.error_description")}>
-        <BillingNav />
         <BillingEmptyState message={getErrorMessage(workspaceError, t("ws.not_found"))} />
       </BillingRTLFrame>
     );
@@ -77,8 +75,6 @@ export default function BillingWorkspaceDetailPage() {
 
   return (
     <BillingRTLFrame title={workspace.name} description={workspace.slug}>
-      <BillingNav />
-
       <WorkspaceBillingTabs activeTab={activeTab} onChange={setActiveTab} />
 
       {activeTab === "plan" && (

@@ -16,6 +16,7 @@ import { PowerKModalCommandItem } from "../../../modal/command-item";
 import { useParams } from "next/navigation";
 import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 type Props = {
   handleSelect: (data: TModuleStatus) => void;
@@ -28,11 +29,13 @@ export const PowerKModuleStatusMenu = observer(function PowerKModuleStatusMenu(p
   const { t } = useTranslation();
   const { workspaceSlug, projectId } = useParams();
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), projectId?.toString());
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), projectId?.toString());
+  const canCancel = hasCapability("work_item.cancel_estimate", canManage);
   const statuses = restrictCancelled(
     MODULE_STATUS,
     (status) => status.value === "cancelled",
     MODULE_STATUS.find((status) => status.value === value),
-    canManage
+    canCancel
   );
 
   return (

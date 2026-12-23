@@ -14,7 +14,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Workspace, WorkspaceAccessPolicy, WorkspaceMember
+from plane.db.models import Project, Workspace, WorkspaceAccessPolicy, WorkspaceMember
 from plane.utils.access_policy import (
     CAPABILITIES,
     ROLES,
@@ -23,6 +23,7 @@ from plane.utils.access_policy import (
     parse_rows,
     role_access_matrix_enabled,
 )
+from plane.utils.project_roles import manager_role_enabled, project_capability_map
 
 FLAG_OFF_MESSAGE = "The role access matrix is not included in this workspace's plan."
 
@@ -30,8 +31,7 @@ FLAG_OFF_MESSAGE = "The role access matrix is not included in this workspace's p
 def _matrix(workspace):
     """Every capability x role: the workspace's value (default allowed) and the instance ceiling."""
     stored = {
-        (row.capability, row.role): row.allowed
-        for row in WorkspaceAccessPolicy.objects.filter(workspace=workspace)
+        (row.capability, row.role): row.allowed for row in WorkspaceAccessPolicy.objects.filter(workspace=workspace)
     }
     return [
         {
@@ -106,4 +106,25 @@ class WorkspaceEffectiveAccessEndpoint(BaseAPIView):
         if role is None:
             return Response({"error": "Not a workspace member."}, status=status.HTTP_403_FORBIDDEN)
         capabilities = effective_map(workspace, role, manager_enabled=False)
-        return Response({"capabilities": capabilities}, status=status.HTTP_200_OK)
+        return Response(
+            # while the matrix is off the web keeps its own role checks
+            {"enabled": role_access_matrix_enabled(workspace), "capabilities": capabilities},
+            status=status.HTTP_200_OK,
+        )
+
+
+class ProjectEffectiveAccessEndpoint(BaseAPIView):
+    """The caller's capabilities in one project, from their project role."""
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
+    def get(self, request, slug, project_id):
+        project = Project.objects.select_related("workspace").get(pk=project_id, workspace__slug=slug)
+        return Response(
+            {
+                "enabled": role_access_matrix_enabled(project.workspace),
+                # some rules are only read while the plan has the manager role
+                "manager_role_enabled": manager_role_enabled(project.workspace),
+                "capabilities": project_capability_map(request.user, project),
+            },
+            status=status.HTTP_200_OK,
+        )

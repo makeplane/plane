@@ -38,6 +38,7 @@ export const RESTRICTED_URLS: string[] = [
   "channels",
   "upgrade",
   "billing",
+  "pricing",
   "sign-in",
   "sign-up",
   "signin",

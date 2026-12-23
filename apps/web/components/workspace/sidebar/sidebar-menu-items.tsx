@@ -35,6 +35,7 @@ import {
   useWorkspaceNavigationPreferences,
 } from "@/hooks/use-navigation-preferences";
 import { SidebarItemBase } from "./sidebar-item";
+import { useCanInviteToWorkspace } from "@/hooks/use-can-invite-to-workspace";
 
 type TSidebarMenuItemsProps = {
   // Static links (Home, Inbox, Your work, ...). The Modern Home hub shows these without the Workspace group.
@@ -58,6 +59,7 @@ const WorkspaceActionItems = observer(function WorkspaceActionItems() {
   const { allowPermissions } = useUserPermissions();
   // derived values
   const slug = workspaceSlug?.toString() || "";
+  const canInvite = useCanInviteToWorkspace(slug || undefined);
   const isMembersPath = pathname.startsWith(`/${slug}/settings/members`);
   const isSettingsPath = pathname.startsWith(`/${slug}/settings`) && !isMembersPath;
   const actions = [
@@ -78,7 +80,7 @@ const WorkspaceActionItems = observer(function WorkspaceActionItems() {
       label: t("project_settings.members.invite_members.title"),
       href: `/${slug}/settings/members/`,
       icon: <UserPlusOutline className="size-4 flex-shrink-0" />,
-      canShow: allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, slug),
+      canShow: canInvite,
       isActive: isMembersPath,
     },
   ];

@@ -21,6 +21,7 @@ import { useEstimate } from "@/hooks/store/estimates/use-estimate";
 // store
 import type { IEstimate } from "@/store/estimates/estimate";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 type Props = {
   value: string | undefined | null;
@@ -100,6 +101,8 @@ export const EstimateSelect = observer(function EstimateSelect(props: Props) {
     useProjectEstimates();
 
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), projectId);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), projectId);
+  const canEstimate = hasCapability("work_item.cancel_estimate", canManage);
   const currentActiveEstimateId = estimateId ?? (projectId ? currentActiveEstimateIdByProjectId(projectId) : undefined);
   const estimate = useEstimate(currentActiveEstimateId);
   const canSum = useCanSumEstimates(workspaceSlug?.toString());
@@ -146,7 +149,7 @@ export const EstimateSelect = observer(function EstimateSelect(props: Props) {
       // so the server would otherwise keep the old estimate.
       onChange={(id) => onChange(id || null)}
       variant={variant}
-      disabled={disabled || isSummed || !canManage}
+      disabled={disabled || isSummed || !canEstimate}
       placeholder={isSummed ? "Σ" : placeholder}
       onClose={onClose}
       className={className}

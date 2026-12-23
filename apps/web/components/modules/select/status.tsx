@@ -22,6 +22,7 @@ import { cn } from "@plane/utils";
 // components
 import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 type ModuleStatusOption = (typeof MODULE_STATUS)[number];
 
@@ -35,6 +36,8 @@ export const ModuleStatusSelect = observer(function ModuleStatusSelect({ control
   const { t } = useTranslation();
   const { workspaceSlug, projectId } = useParams();
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), projectId?.toString());
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), projectId?.toString());
+  const canCancel = hasCapability("work_item.cancel_estimate", canManage);
   return (
     <Controller
       control={control}
@@ -49,7 +52,7 @@ export const ModuleStatusSelect = observer(function ModuleStatusSelect({ control
                 MODULE_STATUS,
                 (status) => status.value === "cancelled",
                 selectedValue ?? undefined,
-                canManage
+                canCancel
               )
             }
             value={selectedValue}

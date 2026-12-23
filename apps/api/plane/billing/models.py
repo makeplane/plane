@@ -7,6 +7,7 @@ import uuid
 
 # Django imports
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 # Module imports
@@ -100,6 +101,9 @@ PRORATION_MODE_CHOICES = (
     (PRORATION_CREDIT_REMAINING, "اعتبار باقیمانده"),
     (PRORATION_NO_EXTENSION, "بدون تمدید دوره"),
 )
+
+# A year of one extra seat is twelve monthly seats less this much.
+YEARLY_SEAT_DISCOUNT_PERCENT = 20
 
 # A flag is either a switch, a number with a unit, or explicitly unlimited.
 LIMIT_TYPE_BOOLEAN = "boolean"
@@ -198,6 +202,27 @@ class GatewayRoutingConfig(BaseModel):
         return instance
 
 
+def term_discount_toman(gross: int, percent: int) -> int:
+    """What a term discount takes off, in whole thousands of toman."""
+    return (gross * percent // 100 + 500) // 1000 * 1000 if percent else 0
+
+
+class BillingTerm(BaseModel):
+    """The discount of buying this many months at once, as the instance admin set it."""
+
+    months = models.PositiveSmallIntegerField(unique=True, verbose_name="Months")
+    discount_percent = models.PositiveSmallIntegerField(default=0, verbose_name="Discount Percent")
+
+    class Meta:
+        db_table = "billing_terms"
+        verbose_name = "Billing Term"
+        verbose_name_plural = "Billing Terms"
+        ordering = ("months",)
+
+    def __str__(self) -> str:
+        return f"{self.months}:{self.discount_percent}"
+
+
 class Plan(BaseModel):
     """A subscription plan."""
 
@@ -214,7 +239,8 @@ class Plan(BaseModel):
     monthly_price_toman = models.BigIntegerField(default=0, verbose_name="Monthly Price Toman")
     yearly_price_toman = models.BigIntegerField(default=0, verbose_name="Yearly Price Toman")
     per_seat_price_toman = models.BigIntegerField(default=0, verbose_name="Per Seat Price Toman")
-    included_seats = models.PositiveIntegerField(default=1, verbose_name="Included Seats")
+    # Seats the base price covers. Zero means every seat is charged; an admin may give some away.
+    included_seats = models.PositiveIntegerField(default=0, verbose_name="Included Seats")
     min_seats = models.PositiveIntegerField(default=1, verbose_name="Minimum Seats")
     max_seats = models.PositiveIntegerField(default=100, verbose_name="Maximum Seats")
     features = models.JSONField(default=list, blank=True, verbose_name="Features")
@@ -257,12 +283,31 @@ class Plan(BaseModel):
     def price_for(self, cycle: str) -> int:
         return self.yearly_price_toman if cycle == BillingCycle.YEARLY else self.monthly_price_toman
 
-    def calculate_subtotal(self, seats: int, cycle: str) -> int:
-        """Return the subtotal in toman. Discounts and taxes are zero for now."""
+    def offers_cycle(self, cycle: str) -> bool:
+        """Yearly is sold only when it has a price: zero means not offered, not free."""
+        return cycle != BillingCycle.YEARLY or self.yearly_price_toman > 0
+
+    def seat_price(self, cycle: str) -> int:
+        """One extra seat for one ``cycle``, derived from the monthly seat price."""
+        monthly = int(self.per_seat_price_toman)
+        if cycle != BillingCycle.YEARLY:
+            return monthly
+        return monthly * 12 * (100 - YEARLY_SEAT_DISCOUNT_PERCENT) // 100
+
+    def extra_seats_cost(self, seats: int, cycle: str) -> int:
+        """What the seats beyond the included ones cost for one ``cycle``."""
         seats = max(self.min_seats, min(int(seats or 0), self.max_seats))
-        base = self.price_for(cycle)
-        extra_seats = max(0, seats - self.included_seats)
-        return int(base) + (int(self.per_seat_price_toman) * extra_seats)
+        return self.seat_price(cycle) * max(0, seats - self.included_seats)
+
+    def gross_subtotal(self, seats: int, cycle: str, months: int = 1) -> int:
+        """The price of one period before the term discount. A yearly period is already a whole year."""
+        periods = 1 if cycle == BillingCycle.YEARLY else months
+        return (int(self.price_for(cycle)) + self.extra_seats_cost(seats, cycle)) * periods
+
+    def calculate_subtotal(self, seats: int, cycle: str, months: int = 1, discount_percent: int = 0) -> int:
+        """Return the subtotal in toman, after the term discount. Taxes are zero for now."""
+        gross = self.gross_subtotal(seats, cycle, months)
+        return gross - term_discount_toman(gross, discount_percent)
 
 
 class Invoice(BaseModel):
@@ -275,6 +320,9 @@ class Invoice(BaseModel):
     cycle = models.CharField(
         max_length=20, choices=BillingCycle.choices, default=BillingCycle.MONTHLY, verbose_name="Cycle"
     )
+    # how many months one monthly period spans, and the discount it was bought with
+    months = models.PositiveSmallIntegerField(default=1, verbose_name="Months")
+    term_discount_percent = models.PositiveSmallIntegerField(default=0, verbose_name="Term Discount Percent")
     subtotal_toman = models.BigIntegerField(default=0, verbose_name="Subtotal Toman")
     discount_toman = models.BigIntegerField(default=0, verbose_name="Discount Toman")
     total_toman = models.BigIntegerField(default=0, verbose_name="Total Toman")
@@ -382,6 +430,17 @@ class PaymentTransaction(BaseModel):
             self.verified_at = self.verified_at or timezone.now()
 
 
+def started_q(now=None) -> Q:
+    """Subscriptions whose period has begun. A queued plan change starts later."""
+    return Q(starts_at__isnull=True) | Q(starts_at__lte=now or timezone.now())
+
+
+def live_q(now=None) -> Q:
+    """Subscriptions whose period is running: begun and not over."""
+    now = now or timezone.now()
+    return started_q(now) & (Q(ends_at__isnull=True) | Q(ends_at__gt=now))
+
+
 class Subscription(BaseModel):
     """An active (or historic) subscription bound to a paid invoice."""
 
@@ -406,6 +465,9 @@ class Subscription(BaseModel):
     cycle = models.CharField(
         max_length=20, choices=BillingCycle.choices, default=BillingCycle.MONTHLY, verbose_name="Cycle"
     )
+    # how many months one monthly period spans, and the discount it was bought with
+    months = models.PositiveSmallIntegerField(default=1, verbose_name="Months")
+    term_discount_percent = models.PositiveSmallIntegerField(default=0, verbose_name="Term Discount Percent")
     status = models.CharField(
         max_length=20,
         choices=SubscriptionStatus.choices,
@@ -434,12 +496,11 @@ class Subscription(BaseModel):
 
 
 class FeatureFlag(BaseModel):
-    """A capability that a plan can grant and a workspace can turn on.
+    """A capability, its system default, and what plans say about it.
 
-    The row is the catalogue only. A feature needs three layers before it is
-    actually usable: this row has to be globally active, the workspace plan has
-    to grant it through ``PlanFeatureFlag``, and the workspace itself has to
-    switch it on through ``WorkspaceFeatureFlag``.
+    A workspace has a feature when its plan says so through ``PlanFeatureFlag``; a plan that says
+    nothing, and a workspace with no plan, follow the system default (``on_by_default``). The
+    workspace can still switch a feature off through ``WorkspaceFeatureFlag``.
     """
 
     code = models.CharField(max_length=100, unique=True, db_index=True, verbose_name="Feature Flag Code")
@@ -477,6 +538,15 @@ class FeatureFlag(BaseModel):
 
     def __str__(self) -> str:
         return self.code
+
+    @property
+    def on_by_default(self) -> bool:
+        """Whether every workspace has it unless its plan says otherwise.
+
+        Stored as ``is_active`` False: such a flag was never enforced, so it was already open to
+        all. The column keeps its name and needs no migration.
+        """
+        return not self.is_active
 
 
 class PlanFeatureFlag(BaseModel):

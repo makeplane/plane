@@ -20,6 +20,8 @@ import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
+import { useCanInviteToWorkspace } from "@/hooks/use-can-invite-to-workspace";
 // plane web constants
 
 export const NoProjectsEmptyState = observer(function NoProjectsEmptyState() {
@@ -40,9 +42,11 @@ export const NoProjectsEmptyState = observer(function NoProjectsEmptyState() {
   });
   const { t } = useTranslation();
   // derived values
-  const canCreateProject = allowPermissions(
-    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
+  const { hasCapability } = useEffectiveCapabilities(workspaceSlug?.toString());
+  const canInvite = useCanInviteToWorkspace(workspaceSlug?.toString());
+  const canCreateProject = hasCapability(
+    "project.create",
+    allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE)
   );
   const isWorkspaceAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
 
@@ -73,7 +77,7 @@ export const NoProjectsEmptyState = observer(function NoProjectsEmptyState() {
       cta: {
         text: "home.empty.invite_team.cta",
         link: `/${workspaceSlug}/settings/members`,
-        disabled: !isWorkspaceAdmin,
+        disabled: !canInvite,
       },
     },
     {

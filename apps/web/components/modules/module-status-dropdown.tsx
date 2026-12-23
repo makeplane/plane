@@ -16,6 +16,7 @@ import type { IModule } from "@plane/types";
 import { useParams } from "next/navigation";
 import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 type ModuleStatusOption = (typeof MODULE_STATUS)[number];
 
@@ -31,6 +32,8 @@ export const ModuleStatusDropdown = observer(function ModuleStatusDropdown(props
   const { t } = useTranslation();
   const { workspaceSlug } = useParams();
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), moduleDetails.project_id);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), moduleDetails.project_id);
+  const canCancel = hasCapability("work_item.cancel_estimate", canManage);
   // fall back to backlog so a module without a status can still have one set
   const moduleStatus =
     MODULE_STATUS.find((status) => status.value === moduleDetails.status) ??
@@ -41,7 +44,7 @@ export const ModuleStatusDropdown = observer(function ModuleStatusDropdown(props
   return (
     <Select<ModuleStatusOption>
       getValues={() =>
-        restrictCancelled(MODULE_STATUS, (status) => status.value === "cancelled", moduleStatus, canManage)
+        restrictCancelled(MODULE_STATUS, (status) => status.value === "cancelled", moduleStatus, canCancel)
       }
       value={moduleStatus}
       onChange={(val) => {

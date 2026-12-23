@@ -19,8 +19,7 @@ import { AddOutline, CloseCircleOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
-import type { EUserPermissions } from "@plane/constants";
-import { ROLE_DETAILS } from "@plane/constants";
+import { EUserPermissions, PROJECT_ROLE_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -28,11 +27,14 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { setToast } from "@plane/blocks/toast";
 import { EOnboardingSteps } from "@plane/types";
 import { cn } from "@plane/utils";
+// components
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { PROJECT_MANAGER_ROLE_FLAG_CODE } from "@/components/project/project-manager-access.helpers";
+import { fromRoleChoice, workspaceRoleChoices } from "@/components/workspace/role-choice";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 // services
 import { WorkspaceService } from "@/services/workspace.service";
-// components
 import { CommonOnboardingHeader } from "../common";
 
 type Props = {
@@ -61,17 +63,13 @@ type InviteMemberFormProps = {
   errors: any;
   isInvitationDisabled: boolean;
   setIsInvitationDisabled: (value: boolean) => void;
+  roleOptions: TRoleOption[];
 };
 
 type TRoleOption = { key: EUserPermissions; i18n_title: string; i18n_description: string };
 
 // services
 const workspaceService = new WorkspaceService();
-const roleOptions: TRoleOption[] = Object.entries(ROLE_DETAILS).map(([key, details]) => ({
-  key: parseInt(key) as EUserPermissions,
-  i18n_title: details.i18n_title,
-  i18n_description: details.i18n_description,
-}));
 const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 
 const placeholderEmails = [
@@ -98,6 +96,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
     setValue,
     getValues,
     watch,
+    roleOptions,
   } = props;
 
   const { t } = useTranslation();
@@ -230,6 +229,11 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
   const { workspaces } = useWorkspace();
   const workspacesList = Object.values(workspaces ?? {});
   const workspace = workspacesList[0];
+  const { allowed: isManagerEnabled } = useWorkspaceFeatureAccess(workspace?.slug, PROJECT_MANAGER_ROLE_FLAG_CODE);
+  // this step follows creating the workspace, so the inviter is its admin
+  const roleOptions: TRoleOption[] = workspaceRoleChoices(EUserPermissions.ADMIN, isManagerEnabled === true).map(
+    ({ key }) => Object.assign({ key }, PROJECT_ROLE_DETAILS[key])
+  );
 
   const {
     control,
@@ -257,10 +261,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
 
     await workspaceService
       .inviteWorkspace(workspace.slug, {
-        emails: payload.emails.map((email) => ({
-          email: email.email,
-          role: email.role,
-        })),
+        emails: payload.emails.map((email) => Object.assign({ email: email.email }, fromRoleChoice(email.role))),
       })
       .then(async () => {
         setToast({
@@ -337,6 +338,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
                   fields={fields}
                   index={index}
                   remove={remove}
+                  roleOptions={roleOptions}
                   key={field.id}
                 />
               ))}

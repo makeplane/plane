@@ -7,7 +7,9 @@
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
 import type {
+  TBillingTerms,
   TAccessPolicyRowPayload,
+  TBillingAnalyticsParams,
   TBillingAnalyticsResponse,
   TInstanceAccessPolicyResponse,
   TBillingFreePlanResult,
@@ -42,6 +44,7 @@ import type {
   TPlanFeatureFlagListResponse,
   TPlanFeatureFlagSaveResponse,
   TPublicPlanListResponse,
+  TPublicPricing,
   TUserPaymentTransaction,
 } from "@plane/types";
 // api service
@@ -116,6 +119,30 @@ export class BillingService extends APIService {
    */
   async deleteGateway(gatewayId: string): Promise<void> {
     return this.delete(`/api/billing/admin/gateways/${gatewayId}/`)
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /* purchase terms */
+
+  /**
+   * The discount of each purchase term, shared by every plan
+   */
+  async terms(): Promise<TBillingTerms> {
+    return this.get("/api/billing/admin/terms/")
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /**
+   * Saves the percentages of the terms that are sent; the others keep theirs
+   */
+  async updateTerms(data: TBillingTerms): Promise<TBillingTerms> {
+    return this.patch("/api/billing/admin/terms/", data)
       .then((response) => response.data)
       .catch((error) => {
         throw error?.response?.data;
@@ -317,6 +344,24 @@ export class BillingService extends APIService {
    */
   async planQuote(planCode: string, params: TPlanQuoteParams): Promise<TPlanQuote> {
     return this.get(`/api/billing/plans/${planCode}/quote/`, { params })
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** Plans and their comparison for a visitor who has not signed in. */
+  async publicPricing(): Promise<TPublicPricing> {
+    return this.get("/api/billing/public/pricing/")
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /** The catalogue price of a plan, for a visitor: it never depends on a workspace. */
+  async publicPlanQuote(planCode: string, params: Omit<TPlanQuoteParams, "workspace_slug">): Promise<TPlanQuote> {
+    return this.get(`/api/billing/public/pricing/${planCode}/quote/`, { params })
       .then((response) => response.data)
       .catch((error) => {
         throw error?.response?.data;
@@ -569,7 +614,7 @@ export class BillingService extends APIService {
   /**
    * Aggregated financial analytics and revenue time series for the admin dashboard.
    */
-  async analytics(params: { months?: number } = {}): Promise<TBillingAnalyticsResponse> {
+  async analytics(params: TBillingAnalyticsParams = {}): Promise<TBillingAnalyticsResponse> {
     return this.get("/api/billing/admin/analytics/", { params })
       .then((response) => response.data)
       .catch((error) => {

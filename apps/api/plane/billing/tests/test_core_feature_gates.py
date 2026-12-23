@@ -77,6 +77,8 @@ def test_active_flag_not_in_plan_is_refused(workspace_factory):
     FeatureFlag.objects.create(code=AI_FEATURES_FLAG_CODE, name="هوش مصنوعی", is_active=True)
 
     plan = Plan.objects.create(code="basic", name="پلن پایه")
+    # a new plan is granted every default flag; this one says no to them
+    PlanFeatureFlag.objects.filter(plan=plan).update(is_enabled=False)
     _subscribe(workspace, plan)
 
     # Task blocking off case
@@ -165,4 +167,3 @@ def test_time_tracking_feature_gate(workspace_factory):
 
     assert has_feature(workspace, TIME_TRACKING_FLAG_CODE) is True
     assert time_tracking_rejection(workspace) is None
-

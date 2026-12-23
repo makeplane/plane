@@ -21,6 +21,8 @@ import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useUser } from "@/hooks/store/user";
 // local imports
 import { TourSidebar } from "./sidebar";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
+import { useParams } from "next/navigation";
 
 export type TOnboardingTourProps = {
   onComplete: () => void;
@@ -86,6 +88,9 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
   // store hooks
   const { toggleCreateProjectModal } = useCommandPalette();
   const { data: currentUser } = useUser();
+  const { workspaceSlug } = useParams();
+  const { hasCapability } = useEffectiveCapabilities(workspaceSlug?.toString());
+  const canCreateProject = hasCapability("project.create", true);
 
   const currentStepIndex = TOUR_STEPS.findIndex((tourStep) => tourStep.key === step);
   const currentStep = TOUR_STEPS[currentStepIndex];
@@ -173,7 +178,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                     />
                   )}
                 </div>
-                {currentStepIndex === TOUR_STEPS.length - 1 && (
+                {currentStepIndex === TOUR_STEPS.length - 1 && canCreateProject && (
                   <Button
                     variant="primary"
                     size="sm"

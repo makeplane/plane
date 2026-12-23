@@ -4,14 +4,12 @@
 
 """God mode (instance admin) endpoints for gateways, routing, plans and billing records."""
 
-# Python imports
-from datetime import datetime, timezone as dt_timezone
-
 # Django imports
 
 # Third party imports
 from django.db import transaction
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, F, Q, Sum
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
@@ -19,6 +17,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.billing.api.views.base import WORKSPACE_NOT_FOUND, WorkspaceContextMixin
 from plane.billing.api.serializers import (
+    BillingTermsSerializer,
     AdminWorkspaceBillingSerializer,
     BillingAccessLogSerializer,
     FeatureFlagSerializer,
@@ -45,12 +44,16 @@ from plane.billing.models import (
     Subscription,
     SubscriptionStatus,
     TransactionStatus,
+    live_q,
+    started_q,
 )
 from plane.billing.services import hold as hold_service
 from plane.billing.services import ledger as ledger_service
 from plane.billing.services import money as money_service
 from plane.billing.services import renewal as renewal_service
 from plane.billing.services import sms as sms_service
+from plane.billing.services import terms as term_service
+from plane.billing.services.revenue_trend import TEHRAN, fill_trend, resolve_trend, window
 from plane.billing.services.wallet import WalletError
 from plane.db.models import NOTIFICATION_CHANNEL_SMS, Workspace, WorkspaceMember
 from plane.license.api.permissions import InstanceAdminPermission
@@ -144,6 +147,32 @@ class GatewayRoutingConfigEndpoint(BillingAdminAPIView):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class BillingTermsEndpoint(BillingAdminAPIView):
+    """The discount of each purchase term, one table for every plan."""
+
+    permission_classes = [InstanceAdminPermission]
+
+    def get(self, request):
+        return Response(self.payload(), status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        serializer = BillingTermsSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            term_service.set_discounts(
+                {term["months"]: term["discount_percent"] for term in serializer.validated_data["terms"]}
+            )
+        return Response(self.payload(), status=status.HTTP_200_OK)
+
+    @staticmethod
+    def payload() -> dict:
+        discounts = term_service.term_discounts()
+        return {
+            "terms": [{"months": months, "discount_percent": discounts[months]} for months in term_service.TERM_MONTHS]
+        }
 
 
 class PlanListCreateEndpoint(BillingAdminAPIView):
@@ -607,9 +636,12 @@ class AdminWorkspaceListEndpoint(BillingAdminAPIView):
 
             plan_by_workspace = {
                 row["workspace_id"]: row
-                for row in Subscription.objects.filter(workspace_id__in=ids, status=SubscriptionStatus.ACTIVE).values(
-                    "workspace_id", "plan__code", "seats"
+                # the latest begun period wins the row
+                for row in Subscription.objects.filter(
+                    started_q(), workspace_id__in=ids, status=SubscriptionStatus.ACTIVE
                 )
+                .order_by(F("ends_at").asc(nulls_last=True))
+                .values("workspace_id", "plan__code", "seats")
             }
             # Read-only by construction: ``wallet_balances`` never creates the
             # ledger account, so paging this list leaves no rows behind it.
@@ -658,8 +690,9 @@ class AdminWorkspaceBillingEndpoint(WorkspaceContextMixin, BillingAdminAPIView):
         ledger_service.record_admin_read(workspace=workspace, view=BillingAccessLog.VIEW_WALLET, request=request)
 
         subscription = (
-            Subscription.objects.filter(workspace=workspace, status=SubscriptionStatus.ACTIVE)
+            Subscription.objects.filter(started_q(), workspace=workspace, status=SubscriptionStatus.ACTIVE)
             .select_related("plan")
+            .order_by(F("ends_at").desc(nulls_first=True))
             .first()
         )
         plan = subscription.plan if subscription else None
@@ -783,7 +816,10 @@ class AdminBillingAnalyticsEndpoint(BillingAdminAPIView):
         )
 
         # MRR from active subscriptions
-        active_subscriptions = Subscription.objects.filter(status=SubscriptionStatus.ACTIVE).select_related("plan")
+        # a queued period earns nothing yet, and the one it replaces earns nothing any more
+        active_subscriptions = Subscription.objects.filter(live_q(), status=SubscriptionStatus.ACTIVE).select_related(
+            "plan"
+        )
         active_subscriptions_count = active_subscriptions.count()
         mrr_toman = 0
         for sub in active_subscriptions:
@@ -792,72 +828,24 @@ class AdminBillingAnalyticsEndpoint(BillingAdminAPIView):
                 continue
             extra_seats = max(0, (sub.seats or 1) - plan.included_seats)
             if sub.cycle == "yearly":
-                yearly_amount = plan.yearly_price_toman + (extra_seats * plan.per_seat_price_toman * 12)
+                yearly_amount = plan.yearly_price_toman + (extra_seats * plan.seat_price(sub.cycle))
                 mrr_toman += yearly_amount // 12
             else:
                 monthly_amount = plan.monthly_price_toman + (extra_seats * plan.per_seat_price_toman)
-                mrr_toman += monthly_amount
+                mrr_toman += monthly_amount * (100 - sub.term_discount_percent) // 100
 
-        # 2. Revenue time series (last N months, default 6)
+        # 2. Revenue over the chosen range, by day or by Persian month
         try:
-            months_count = int(request.GET.get("months", 6))
-            months_count = max(1, min(months_count, 24))
-        except (ValueError, TypeError):
-            months_count = 6
-
-        import jdatetime
-
-        PERSIAN_MONTH_NAMES = [
-            "فروردین",
-            "اردیبهشت",
-            "خرداد",
-            "تیر",
-            "مرداد",
-            "شهریور",
-            "مهر",
-            "آبان",
-            "آذر",
-            "دی",
-            "بهمن",
-            "اسفند",
-        ]
-
-        monthly_trend = []
-        current_year = now.year
-        current_month = now.month
-
-        for i in range(months_count - 1, -1, -1):
-            m = current_month - i
-            y = current_year
-            while m <= 0:
-                m += 12
-                y -= 1
-
-            start_dt = datetime(y, m, 1, tzinfo=dt_timezone.utc)
-            if m == 12:
-                next_start_dt = datetime(y + 1, 1, 1, tzinfo=dt_timezone.utc)
-            else:
-                next_start_dt = datetime(y, m + 1, 1, tzinfo=dt_timezone.utc)
-
-            month_paid = paid_transactions.filter(
-                Q(paid_at__gte=start_dt, paid_at__lt=next_start_dt)
-                | Q(paid_at__isnull=True, created_at__gte=start_dt, created_at__lt=next_start_dt)
-            )
-            agg = month_paid.aggregate(total=Sum("amount_toman"), count=Count("id"))
-            month_revenue = agg["total"] or 0
-            month_count = agg["count"] or 0
-
-            jdt = jdatetime.datetime.fromgregorian(datetime=start_dt)
-            fa_label = f"{PERSIAN_MONTH_NAMES[jdt.month - 1]} {jdt.year}"
-
-            monthly_trend.append(
-                {
-                    "date": f"{y:04d}-{m:02d}",
-                    "label": fa_label,
-                    "revenue": month_revenue,
-                    "count": month_count,
-                }
-            )
+            trend = resolve_trend(request.GET, now.astimezone(TEHRAN).date())
+        except ValueError as error:
+            return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        since, until = window(trend)
+        payments = (
+            paid_transactions.annotate(at=Coalesce("paid_at", "created_at"))
+            .filter(at__gte=since, at__lt=until)
+            .values_list("at", "amount_toman")
+        )
+        monthly_trend = fill_trend(trend, payments)
 
         # 3. Plan distribution
         plan_distribution = []
@@ -922,6 +910,7 @@ class AdminBillingAnalyticsEndpoint(BillingAdminAPIView):
                     "success_rate": success_rate,
                 },
                 "monthly_trend": monthly_trend,
+                "trend_unit": trend.unit,
                 "plan_distribution": plan_distribution,
                 "gateway_distribution": gateway_distribution,
                 "status_distribution": status_distribution,

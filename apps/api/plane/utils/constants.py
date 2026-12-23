@@ -31,6 +31,7 @@ RESTRICTED_WORKSPACE_SLUGS = [
     "channels",
     "upgrade",
     "billing",
+    "pricing",
     "sign-in",
     "sign-up",
     "signin",

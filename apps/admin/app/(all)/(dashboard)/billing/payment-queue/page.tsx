@@ -13,7 +13,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { Input } from "@makeplane/propel/components/input";
 import { Pagination } from "@makeplane/propel/components/pagination";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../components/billing-layout";
 import { BILLING_PAGE_SIZE_OPTIONS, GATEWAY_LABEL_KEYS } from "../constants";
 import { useDebouncedValue } from "../hooks";
 import { useBillingFormat } from "../use-billing-format";
@@ -192,8 +192,6 @@ export default function BillingPaymentQueuePage() {
 
   return (
     <BillingRTLFrame title={t("queue.title")} description={t("queue.description")}>
-      <BillingNav />
-
       <BillingSection title={t("queue.list_title")}>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex min-w-56 flex-col gap-1">

@@ -159,7 +159,8 @@ def instance_ceiling(capability: str, role: int) -> bool:
     """The instance value for one role: the stored row, or the baseline when none is stored."""
     from plane.db.models import InstanceAccessPolicy
 
-    stored = InstanceAccessPolicy.objects.filter(capability=capability, role=role).values_list("allowed", flat=True).first()
+    policies = InstanceAccessPolicy.objects.filter(capability=capability, role=role)
+    stored = policies.values_list("allowed", flat=True).first()
     if stored is None:
         return baseline_allowed(capability, role)
     return bool(stored)

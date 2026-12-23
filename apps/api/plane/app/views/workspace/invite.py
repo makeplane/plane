@@ -30,7 +30,7 @@ from plane.app.serializers import (
 )
 from plane.app.views.base import BaseAPIView
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
-from plane.billing.services.entitlements import seat_limit_rejection
+from plane.billing.services.entitlements import invitation_join_rejection, seat_limit_rejection
 from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite, WorkspaceRole
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
 from plane.utils.host import base_host
@@ -361,6 +361,12 @@ class UserWorkspaceInvitationsViewSet(BaseViewSet):
         workspace_invitations = WorkspaceMemberInvite.objects.filter(
             pk__in=invitations, email=request.user.email
         ).order_by("-created_at")
+
+        # the whole selection is refused when any of its workspaces has no seat left
+        for invitation in workspace_invitations:
+            rejection = invitation_join_rejection(invitation, request.user)
+            if rejection is not None:
+                return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
         # If the user is already a member of workspace and was deactivated then activate the user
         for invitation in workspace_invitations:

@@ -21,6 +21,8 @@ from plane.billing.models import FeatureFlag, Plan, PlanFeatureFlag
 # with the migration that registers it. Number limits ("projects") are left out:
 # a grant without a number is refused anyway, so an operator sets it per plan.
 DEFAULT_ON_FOR_NEW_PLANS = (
+    "public_pricing",
+    "multi_month_billing",
     "multi_currency_hourly_rate",
     "member_rate_required",
     "design_system",

@@ -62,12 +62,12 @@ class TestTrialFeatures:
 
         assert feature_limit(workspace, number_flag.code) is None
 
-    def test_inactive_flag_stays_off_during_trial(self, gate_on, boolean_flag):
+    def test_default_on_flag_is_on_during_trial(self, gate_on, boolean_flag):
         boolean_flag.is_active = False
         boolean_flag.save(update_fields=["is_active"])
         workspace = _workspace("trial-inactive")
 
-        assert has_feature(workspace, boolean_flag.code) is False
+        assert has_feature(workspace, boolean_flag.code) is True
 
     def test_after_trial_a_never_paid_workspace_gets_no_feature(self, gate_on, boolean_flag):
         workspace = _end_trial(_workspace("after-trial"))

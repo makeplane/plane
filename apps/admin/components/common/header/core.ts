@@ -22,6 +22,7 @@ export const CORE_HEADER_SEGMENT_KEYS: Record<string, TAdminMessageKey> = {
   workspace: "header.workspace",
   create: "header.create",
   billing: "header.billing",
+  "plans-access": "header.plans_access",
   "notification-channels": "header.notifications",
   "access-policy": "header.access",
   analytics: "header.analytics",

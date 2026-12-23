@@ -49,6 +49,7 @@ import { useIssueModal } from "@/hooks/context/use-issue-modal";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
+import { useCanRenameWorkItem } from "@/hooks/use-can-rename-work-item";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
@@ -154,6 +155,12 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   } = methods;
 
   const projectId = watch("project_id");
+  // only an existing work item has a name the matrix protects; a draft is still the author's own
+  const canRename = useCanRenameWorkItem(
+    workspaceSlug?.toString(),
+    data?.id && !isDraft ? data.project_id : undefined,
+    true
+  );
 
   const isDisabled = isSubmitting || isApplyingTemplate;
 
@@ -391,6 +398,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
               issueTitleRef={issueTitleRef}
               formState={formState}
               handleFormChange={handleFormChange}
+              disabled={!canRename}
             />
             {/* `-mr-1.5` lets the body reach the title's end edge: the scrollport's x-clip otherwise leaves it a few px short. */}
             <DialogBody tabIndex={0} render={<div className="vertical-scrollbar -mr-1.5 scrollbar-sm" />}>

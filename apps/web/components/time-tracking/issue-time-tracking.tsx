@@ -19,8 +19,12 @@ import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TIssueWorklogItem, TIssueWorklogsResponse, TTimeTrackingDefaultView } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
+// helpers
+import { canDeleteTimeLog } from "@/helpers/capability-rules";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useUser } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 import { useTimeTracking } from "@/hooks/use-time-tracking";
 // components
 import { formatTimerClock, TimeDialog } from "./time-dialog";
@@ -153,6 +157,9 @@ function IssueTimeTrackingSection(props: Props) {
   // timers
   const { getRunningTimer, pauseTimer, stopTimer } = useTimeTracking(workspaceSlug);
   const { startTimer, switchTimerDialog } = useStartTimer(workspaceSlug);
+  // permissions
+  const { data: currentUser } = useUser();
+  const { accessAnswer } = useProjectCapabilities(workspaceSlug, projectId);
   // derived values
   const runningTimer = getRunningTimer(issueId);
   const isRunning = Boolean(runningTimer?.is_running && !runningTimer.is_paused);
@@ -227,7 +234,10 @@ function IssueTimeTrackingSection(props: Props) {
     if (succeeded) setEntryToDelete(null);
   };
 
-  const deleteHandler = (log: TIssueWorklogItem) => (disabled ? undefined : () => setEntryToDelete(log.id));
+  const deleteHandler = (log: TIssueWorklogItem) =>
+    disabled || !canDeleteTimeLog(accessAnswer, log.user.id === currentUser?.id)
+      ? undefined
+      : () => setEntryToDelete(log.id);
   const isEmpty = !data?.intervals?.length;
 
   const noteField = (

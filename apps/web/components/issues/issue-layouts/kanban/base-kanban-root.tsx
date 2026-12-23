@@ -31,6 +31,7 @@ import { KanBan } from "./default";
 import { KanbanDeleteDropZone } from "./kanban-delete-drop-zone";
 import { KanBanSwimLanes } from "./swimlanes";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 export type KanbanStoreType =
   | EIssuesStoreType.PROJECT
@@ -68,6 +69,7 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
   // store hooks
   const storeType = useIssueStoreType() as KanbanStoreType;
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), projectId?.toString());
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), projectId?.toString());
   const { allowPermissions } = useUserPermissions();
   const { issueMap, issuesFilter, issues } = useIssues(storeType);
   const {
@@ -218,7 +220,9 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
         onSubmit={handleDeleteIssue}
         isEpic={isEpic}
       />
-      {(!projectId || canManage) && <KanbanDeleteDropZone onRequestDelete={handleRequestDelete} />}
+      {(!projectId || hasCapability("work_item.delete", canManage)) && (
+        <KanbanDeleteDropZone onRequestDelete={handleRequestDelete} />
+      )}
       <IssueLayoutHOC layout={EIssueLayoutTypes.KANBAN}>
         <div
           className={`horizontal-scrollbar relative scrollbar-sm flex h-full w-full ${sub_group_by ? "vertical-scrollbar overflow-y-auto" : "overflow-x-auto overflow-y-hidden"}`}

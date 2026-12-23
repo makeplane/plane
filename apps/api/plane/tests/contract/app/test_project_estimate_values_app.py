@@ -57,7 +57,9 @@ def test_lists_values_beside_the_primary_estimate(session_client, project, syste
 
 @pytest.mark.django_db
 def test_guest_sees_only_work_items_they_created(session_client, create_user, project, systems):
-    other = User.objects.create(username="other-member", email="other@example.com", first_name="Other", last_name="Member")
+    other = User.objects.create(
+        username="other-member", email="other@example.com", first_name="Other", last_name="Member"
+    )
     mine = _issue_by(project, "mine", create_user)
     theirs = _issue_by(project, "theirs", other)
     for issue in (mine, theirs):

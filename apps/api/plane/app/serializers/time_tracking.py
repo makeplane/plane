@@ -2,9 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-# Third party imports
-from rest_framework import serializers
-
 # Module imports
 from .base import BaseSerializer
 from .user import UserLiteSerializer

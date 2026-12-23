@@ -150,6 +150,17 @@ export type TBillingPlanPayload = Omit<
  * The instance admin owns every value, so the checkout renders whatever is configured and never
  * falls back to a plan that is hardcoded in the browser.
  */
+/** One number of months a plan can be bought for, and what it takes off the price. */
+export type TPlanTerm = {
+  discount_percent: number;
+  months: number;
+};
+
+/** The percentages the instance admin sets; the list of terms itself is fixed. */
+export type TBillingTerms = {
+  terms: TPlanTerm[];
+};
+
 export type TPublicPlan = {
   access_level: string;
   code: string;
@@ -162,6 +173,10 @@ export type TPublicPlan = {
   monthly_price_toman: number;
   name: string;
   per_seat_price_toman: number;
+  /** One extra seat for a year, worked out by the server from the monthly seat price. */
+  per_seat_price_yearly_toman: number;
+  /** The terms this plan is sold for, shortest first. */
+  terms: TPlanTerm[];
   yearly_price_toman: number;
 };
 
@@ -170,10 +185,32 @@ export type TPublicPlanListResponse = {
   total_results: number;
 };
 
-export type TPlanQuoteParams = {
-  cycle: TBillingCycle;
-  seats: number;
+/** One feature flag as each plan on sale grants it. */
+export type TPlanComparisonRow = {
+  category: string;
+  code: string;
+  description: string;
+  name: string;
+  unit_label: string;
+  /** Keyed by plan code. A null limit on an enabled feature means there is none. */
+  values: Record<string, { enabled: boolean; limit: number | null }>;
 };
+
+/** What a visitor who has not signed in may see: the plans on sale and how they differ. */
+export type TPublicPricing = {
+  comparison: TPlanComparisonRow[];
+  plans: TPublicPlan[];
+};
+
+export type TPlanQuoteParams = {
+  months: number;
+  seats: number;
+  /** Prices the order against what the workspace has already paid for. */
+  workspace_slug?: string;
+};
+
+/** What a purchase does to the paid period. */
+export type TBillingPurchaseKind = "new" | "renewal" | "seat_addon" | "plan_change" | "scheduled_change";
 
 /**
  * Server side pricing of a plan. The checkout displays these numbers verbatim: the same
@@ -181,24 +218,41 @@ export type TPlanQuoteParams = {
  * charged total cannot drift apart.
  */
 export type TPlanQuote = {
+  /** Seats this price adds to the running period. */
+  added_seats: number;
   base_price_toman: number;
+  credit_applied_toman: number;
   currency: string;
   cycle: TBillingCycle;
   extra_seats: number;
   extra_seats_total_toman: number;
+  /** The term's price before its discount, and what that discount takes off. */
+  gross_total_toman: number;
+  term_discount_toman: number;
+  discount_percent: number;
+  months: number;
   included_seats: number;
+  /** The running period changes plan now and keeps its end date; only the difference is charged. */
+  keeps_end_date: boolean;
   max_seats: number;
   min_seats: number;
+  /** When the paid period ends after this purchase. */
+  new_ends_at: string | null;
   per_seat_price_toman: number;
   plan_code: string;
   plan_name: string;
+  purchase_kind: TBillingPurchaseKind;
+  /** What the added seats cost for the time left in the running period. */
+  seat_topup_toman: number;
   seats: number;
+  /** Set when the purchase waits for the paid period to end. */
+  starts_at: string | null;
   subtotal_toman: number;
   total_toman: number;
 };
 
 export type TPaymentOrderCreatePayload = {
-  cycle: TBillingCycle;
+  months: number;
   mobile?: string;
   plan_code: string;
   seats: number;
@@ -249,15 +303,21 @@ export type TBillingWorkspaceRef = {
 };
 
 export type TBillingWorkspaceEntitlement = {
+  /** Whether the signed in user may change the plan: a workspace admin or a project manager. */
+  can_change_plan: boolean;
   feature_flags: TBillingWorkspaceFeatureFlag[];
   /** Null when no plan could be resolved at all, which also means an unlimited seat budget. */
   plan: TBillingWorkspacePlan | null;
+  /** A plan already paid for that begins when the running period ends. */
+  scheduled_plan: { code: string; name: string; seats: number; starts_at: string } | null;
   /** Null means unlimited, never zero. */
   seat_limit: number | null;
   seats_remaining: number | null;
   seats_used: number;
   /** End of the paid period that sets the plan, or null when there is none to end. */
   subscription_ends_at: string | null;
+  /** The term the running period was bought for, or null without one. */
+  subscription_months: number | null;
   workspace: TBillingWorkspaceRef;
 };
 
@@ -293,6 +353,7 @@ export type TUserPaymentTransaction = {
   created_at: string;
   cycle: TBillingCycle | null;
   failure_reason: string;
+  months: number | null;
   gateway_code: TPaymentGatewayCode;
   id: string;
   invoice_number: string;
@@ -303,6 +364,8 @@ export type TUserPaymentTransaction = {
   status: TPaymentTransactionStatus;
   updated_at: string;
   verified_at: string | null;
+  /** The workspace the order was raised for, or null for an order without one. */
+  workspace_slug: string | null;
 };
 
 /* invoices */
@@ -320,6 +383,8 @@ export type TBillingUserDetail = {
 export type TInvoice = {
   created_at: string;
   cycle: TBillingCycle;
+  months: number;
+  term_discount_percent: number;
   discount_toman: number;
   due_at: string | null;
   id: string;
@@ -608,9 +673,21 @@ export type TBillingStatusDistribution = {
   count: number;
 };
 
+/** The fixed ranges of the revenue chart. */
+export type TBillingRevenueRange = "week" | "month" | "3m" | "6m";
+
+/** Either a fixed range or a `from`/`to` pair of `YYYY-MM-DD` days. */
+export type TBillingAnalyticsParams = {
+  range?: TBillingRevenueRange;
+  from?: string;
+  to?: string;
+};
+
 export type TBillingAnalyticsResponse = {
   summary: TBillingAnalyticsSummary;
+  /** One point per day or per Persian month, as `trend_unit` says. */
   monthly_trend: TBillingMonthlyTrend[];
+  trend_unit: "day" | "month";
   plan_distribution: TBillingPlanDistribution[];
   gateway_distribution: TBillingGatewayDistribution[];
   status_distribution: TBillingStatusDistribution[];
@@ -675,6 +752,10 @@ export type TWorkspaceAccessPolicyResponse = {
 
 /** The caller's workspace-level capabilities after the ceiling and the restriction. */
 export type TEffectiveAccessResponse = {
+  /** False while the role access matrix is off: the app then keeps its own role checks. */
+  enabled: boolean;
+  /** Only on a project answer: some rules are read only while the plan has the manager role. */
+  manager_role_enabled?: boolean;
   capabilities: Record<TAccessCapability, boolean>;
 };
 

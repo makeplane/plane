@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { TBillingAnalyticsParams } from "@plane/types";
 import { BillingService as BillingServiceClass } from "./billing.service";
 
 export * from "./billing.service";
@@ -21,8 +22,9 @@ export const BillingService = new BillingServiceClass();
 export const BILLING_GATEWAYS = "billing-gateways";
 export const BILLING_ROUTING = "billing-routing";
 export const BILLING_PLANS = "billing-plans";
-export const BILLING_ANALYTICS = (months?: number) =>
-  months ? `billing-analytics?months=${months}` : "billing-analytics";
+export const BILLING_TERMS = "billing-terms";
+export const BILLING_ANALYTICS = (params: TBillingAnalyticsParams = {}) =>
+  `billing-analytics?${new URLSearchParams({ ...params }).toString()}`;
 
 /**
  * Transactions and invoices are server side filtered and paginated, so their cache key has to
@@ -66,14 +68,17 @@ export const BILLING_QUEUED_TRANSACTIONS = (params: Record<string, string | numb
 
 /** The active plan list is a plain, unfiltered read. */
 export const BILLING_PUBLIC_PLANS = "billing-public-plans";
+export const BILLING_PUBLIC_PRICING = "billing-public-pricing";
+export const BILLING_PUBLIC_QUOTE = (planCode: string, seats: number, months: number) =>
+  `billing-public-quote?planCode=${planCode}&seats=${seats}&months=${months}`;
 
 /**
- * A quote is priced per plan, seat count and cycle, so the cache key carries all three. The
+ * A quote is priced per plan, seat count, cycle and workspace, so the cache key carries all four. The
  * backend rejects an out of range seat count with a 400, so seats is part of the key rather than
  * being folded into the fetch body.
  */
-export const BILLING_PLAN_QUOTE = (planCode: string, seats: number, cycle: string) =>
-  buildBillingListKey("billing-plan-quote", { cycle, planCode, seats });
+export const BILLING_PLAN_QUOTE = (planCode: string, seats: number, months: number, workspaceSlug?: string) =>
+  buildBillingListKey("billing-plan-quote", { months, planCode, seats, workspaceSlug });
 
 /** One cache key per order, used by the result screen while it polls the verification state. */
 export const BILLING_ORDER_STATUS = (transactionId: string) => `billing-order-status-${transactionId}`;

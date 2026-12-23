@@ -15,6 +15,7 @@ import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 // local imports
 import type { Route } from "./+types/page";
 import { EstimatesProjectSettingsHeader } from "./header";
@@ -30,17 +31,24 @@ function EstimatesSettingsPage({ params }: Route.ComponentProps) {
   const pageTitle = currentProjectDetails?.name
     ? `${currentProjectDetails?.name} - ${t("project_settings.estimates.heading")}`
     : undefined;
-  const canPerformProjectAdminActions = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT);
+  const isProjectAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug, projectId);
+  const canManageEstimates = hasCapability("estimate.manage", isProjectAdmin);
 
-  if (workspaceUserInfo && !canPerformProjectAdminActions) {
+  if (workspaceUserInfo && !canManageEstimates) {
     return <NotAuthorizedView section="settings" isProjectView className="h-auto" />;
   }
 
   return (
     <SettingsContentWrapper header={<EstimatesProjectSettingsHeader />}>
       <PageHead title={pageTitle} />
-      <div className={`w-full ${canPerformProjectAdminActions ? "" : "pointer-events-none opacity-60"}`}>
-        <EstimateRoot workspaceSlug={workspaceSlug} projectId={projectId} isAdmin={canPerformProjectAdminActions} />
+      <div className={`w-full ${canManageEstimates ? "" : "pointer-events-none opacity-60"}`}>
+        <EstimateRoot
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          isAdmin={canManageEstimates}
+          canToggleEstimates={isProjectAdmin}
+        />
       </div>
     </SettingsContentWrapper>
   );
