@@ -39,6 +39,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] => {
   // params
@@ -83,6 +84,7 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
   const removeEntitySubscription = isEpic ? removeEpicSubscription : removeSubscription;
   // permission
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), entityDetails?.project_id);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), entityDetails?.project_id);
   const isEditingAllowed =
     allowPermissions(
       [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -90,6 +92,8 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
       workspaceSlug?.toString(),
       entityDetails?.project_id ?? undefined
     ) && !entityDetails?.archived_at;
+  const canEstimate = isEditingAllowed && hasCapability("work_item.cancel_estimate", canManage);
+  const canDelete = !entityDetails?.archived_at && hasCapability("work_item.delete", isEditingAllowed && canManage);
 
   const handleUpdateEntity = useCallback(
     async (formData: Partial<TIssue>) => {
@@ -296,8 +300,8 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
         });
       },
       modifierShortcut: "shift+e",
-      isEnabled: () => isEstimateEnabled && isEditingAllowed && canManage,
-      isVisible: () => isEstimateEnabled && isEditingAllowed && canManage,
+      isEnabled: () => isEstimateEnabled && canEstimate,
+      isVisible: () => isEstimateEnabled && canEstimate,
       closeOnSelect: true,
     },
     {
@@ -419,8 +423,8 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
       type: "action",
       action: handleDeleteWorkItem,
       modifierShortcut: "cmd+backspace",
-      isEnabled: () => isEditingAllowed && canManage,
-      isVisible: () => isEditingAllowed && canManage,
+      isEnabled: () => canDelete,
+      isVisible: () => canDelete,
       closeOnSelect: true,
     },
     {

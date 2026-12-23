@@ -224,7 +224,11 @@ from .estimate.base import (
 from .estimate.module_report import ProjectModuleReportEndpoint
 from .workspace.company_dashboard import CompanyDashboardEndpoint
 from .workspace.team_dashboard import WorkspaceTeamDashboardEndpoint
-from .workspace.access_policy import WorkspaceAccessPolicyEndpoint, WorkspaceEffectiveAccessEndpoint
+from .workspace.access_policy import (
+    ProjectEffectiveAccessEndpoint,
+    WorkspaceAccessPolicyEndpoint,
+    WorkspaceEffectiveAccessEndpoint,
+)
 from .estimate.accuracy import ProjectEstimateAccuracyEndpoint
 from .project.dashboard import ProjectDashboardEndpoint
 

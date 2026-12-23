@@ -21,6 +21,7 @@ import { Header } from "@plane/blocks/layout";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
@@ -38,6 +39,8 @@ export const PagesListHeader = observer(function PagesListHeader() {
   // store hooks
   const { currentProjectDetails, loader } = useProject();
   const { canCurrentUserCreatePage, createPage } = usePageStore(EPageStoreType.PROJECT);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), projectId?.toString());
+  const canCreatePage = hasCapability("page.create", canCurrentUserCreatePage);
   // handle page create
   const handleCreatePage = async () => {
     setIsCreatingPage(true);
@@ -84,7 +87,7 @@ export const PagesListHeader = observer(function PagesListHeader() {
           />
         </Breadcrumbs>
       </Header.LeftItem>
-      {canCurrentUserCreatePage && (
+      {canCreatePage && (
         <Header.RightItem>
           <Button
             variant="primary"

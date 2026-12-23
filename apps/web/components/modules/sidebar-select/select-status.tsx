@@ -18,6 +18,7 @@ import { Select } from "@plane/blocks/select";
 import { useParams } from "next/navigation";
 import { restrictCancelled } from "@/components/project/project-manager-access.helpers";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 // types
 // common
 // constants
@@ -34,6 +35,8 @@ export function SidebarStatusSelect({ control, submitChanges, watch }: Props) {
   const { t } = useTranslation();
   const { workspaceSlug, projectId } = useParams();
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), projectId?.toString());
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), projectId?.toString());
+  const canCancel = hasCapability("work_item.cancel_estimate", canManage);
   return (
     <div className="flex flex-wrap items-center py-2">
       <div className="flex items-center gap-x-2 text-body-xs-regular sm:basis-1/2">
@@ -51,7 +54,7 @@ export function SidebarStatusSelect({ control, submitChanges, watch }: Props) {
                   MODULE_STATUS,
                   (status) => status.value === "cancelled",
                   MODULE_STATUS.find((option) => option.value === value),
-                  canManage
+                  canCancel
                 )
               }
               value={MODULE_STATUS.find((option) => option.value === value) ?? null}

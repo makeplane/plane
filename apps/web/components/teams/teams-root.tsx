@@ -22,6 +22,7 @@ import { MemberListFiltersDropdown } from "@/components/project/dropdowns/filter
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
 // services
 import { teamService, type TTeamMemberInput, type TWorkspaceRole, type TWorkspaceTeam } from "@/services/team.service";
 // local imports
@@ -49,7 +50,11 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
     getMemberIds,
     getUserDetails,
   } = useMember();
-  const canManage = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
+  const { hasCapability } = useEffectiveCapabilities(workspaceSlug);
+  const canManage = hasCapability(
+    "team.manage",
+    allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE)
+  );
   const memberIds = getMemberIds();
   const {
     data: teams,

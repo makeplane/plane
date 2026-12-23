@@ -675,6 +675,10 @@ export type TWorkspaceAccessPolicyResponse = {
 
 /** The caller's workspace-level capabilities after the ceiling and the restriction. */
 export type TEffectiveAccessResponse = {
+  /** False while the role access matrix is off: the app then keeps its own role checks. */
+  enabled: boolean;
+  /** Only on a project answer: some rules are read only while the plan has the manager role. */
+  manager_role_enabled?: boolean;
   capabilities: Record<TAccessCapability, boolean>;
 };
 

@@ -20,6 +20,7 @@ import type { IWorkspace } from "@plane/types";
 import { cn, getFileURL, getUserRole } from "@plane/utils";
 // hooks
 import { usePlatformTemplate } from "@/hooks/use-platform-template";
+import { useCanInviteToWorkspace } from "@/hooks/use-can-invite-to-workspace";
 
 type TProps = {
   workspace: IWorkspace;
@@ -34,6 +35,8 @@ const SidebarDropdownItem = observer(function SidebarDropdownItem(props: TProps)
   const { t } = useTranslation();
   // derived values
   const isActiveWorkspace = workspace.id === activeWorkspace?.id;
+  // only the active workspace offers these actions
+  const canInvite = useCanInviteToWorkspace(isActiveWorkspace ? workspace.slug : undefined);
   // The Modern template lists Settings and Invite members in the Work Spaces menu instead.
   const isModernTemplate = usePlatformTemplate() === "modern";
 
@@ -94,7 +97,7 @@ const SidebarDropdownItem = observer(function SidebarDropdownItem(props: TProps)
               {t("settings")}
             </Menu.Item>
           )}
-          {[EUserPermissions.ADMIN].includes(workspace?.role) && (
+          {canInvite && (
             <Menu.Item
               render={
                 <Button

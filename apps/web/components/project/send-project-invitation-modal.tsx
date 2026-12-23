@@ -30,8 +30,11 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
 import { toRoleChoice } from "@/components/workspace/role-choice";
+// helpers
+import { isAssignableProjectRole, maxAssignableProjectRole } from "@/helpers/capability-rules";
 // local imports
 import { isRateRefusal, withRateAnswers, type TRateAnswers, type TRateRefusal } from "./rate-required/helper";
 import { RateRequiredList } from "./rate-required/list";
@@ -100,9 +103,19 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
   // derived values
   const { isRoleEnabled } = useProjectManagerAccess(workspaceSlug, projectId);
   const currentProjectRole = getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug, projectId);
+  const { accessAnswer } = useProjectCapabilities(workspaceSlug, projectId);
+  // someone managing members without being admin hands out only roles below their own
+  const isBelowOwnOnly = !!accessAnswer?.enabled && Number(currentProjectRole) !== EUserPermissions.ADMIN;
+  const canGive = (role: number) =>
+    isBelowOwnOnly
+      ? isAssignableProjectRole(role, Number(currentProjectRole), isRoleEnabled)
+      : role <= Number(currentProjectRole ?? EUserPermissions.GUEST);
   const uninvitedPeople =
     workspaceMemberIds?.filter((userId) => {
-      if (!getWorkspaceMemberDetails(userId)?.member) return false;
+      const workspaceMember = getWorkspaceMemberDetails(userId);
+      if (!workspaceMember?.member) return false;
+      // a workspace admin takes no role lower than admin, so only a project admin can add one
+      if (isBelowOwnOnly && Number(workspaceMember.role) === EUserPermissions.ADMIN) return false;
       const projectMemberDetails = getProjectMemberDetails(userId, projectId);
       const isInvited = projectMemberDetails?.member.id && projectMemberDetails?.original_role;
       return !isInvited;
@@ -182,7 +195,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
 
   const getRoleOptions = (memberId: string): TRoleOption[] =>
     Object.entries(checkCurrentOptionWorkspaceRole(memberId))
-      .filter(([key]) => parseInt(key) <= (currentProjectRole ?? EUserPermissions.GUEST))
+      .filter(([key]) => canGive(parseInt(key)))
       .filter(([key]) => isRoleEnabled || parseInt(key) !== EUserPermissions.MANAGER)
       .map(([key, label]) => ({ key: parseInt(key) as EUserPermissions, label }));
 
@@ -191,7 +204,8 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
     // Update the role to the workspace role, or Manager for a default manager, when member ID changes
     const workspaceMemberDetails = getWorkspaceMemberDetails(memberId);
     const choice = toRoleChoice(workspaceMemberDetails ?? { role: EUserPermissions.GUEST }, isRoleEnabled);
-    setValue(`members.${index}.role`, choice);
+    const ceiling = maxAssignableProjectRole(Number(currentProjectRole), isRoleEnabled) ?? EUserPermissions.GUEST;
+    setValue(`members.${index}.role`, isBelowOwnOnly && !canGive(choice) ? ceiling : choice);
   };
 
   return (

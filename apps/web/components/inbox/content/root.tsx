@@ -18,7 +18,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 // local imports
 import { InboxIssueActionsHeader } from "./inbox-issue-header";
 import { InboxIssueMainContent } from "./issue-root";
-import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useCanRenameWorkItem } from "@/hooks/use-can-rename-work-item";
 
 type TInboxContentRoot = {
   workspaceSlug: string;
@@ -77,7 +77,7 @@ export const InboxContentRoot = observer(function InboxContentRoot(props: TInbox
     allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT, workspaceSlug, projectId) ||
     inboxIssue?.issue.created_by === currentUser?.id;
   // renaming an existing work item is restricted to project admins
-  const { isManager: isTitleEditable } = useProjectManagerAccess(workspaceSlug, projectId);
+  const isTitleEditable = useCanRenameWorkItem(workspaceSlug, projectId);
 
   const isGuest = getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug, projectId) === EUserPermissions.GUEST;
   const isOwner = inboxIssue?.issue.created_by === currentUser?.id;

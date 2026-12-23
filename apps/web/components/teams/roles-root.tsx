@@ -18,6 +18,7 @@ import { Input } from "@makeplane/propel/components/input";
 import { TextArea } from "@makeplane/propel/components/text-area";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
 // services
 import { teamService, type TWorkspaceRole } from "@/services/team.service";
 // local imports
@@ -32,7 +33,11 @@ export const TeamRolesRoot = observer(function TeamRolesRoot({ workspaceSlug }: 
   const { t } = useTranslation();
   // the words of the Teams errors, in the language of the page
   const errorCopy = { planRestricted: t("team_hub.plan_restricted"), generic: t("team_hub.generic_error") };
-  const canManage = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
+  const { hasCapability } = useEffectiveCapabilities(workspaceSlug);
+  const canManage = hasCapability(
+    "team.manage",
+    allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE)
+  );
   const {
     data: roles,
     error,

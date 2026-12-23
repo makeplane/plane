@@ -20,6 +20,7 @@ from plane.app.views import (
     WorkspaceTeamDashboardEndpoint,
     WorkspaceAccessPolicyEndpoint,
     WorkspaceEffectiveAccessEndpoint,
+    ProjectEffectiveAccessEndpoint,
     WorkspaceTeamDetailEndpoint,
     WorkspaceTeamMembersEndpoint,
     WorkspaceTeamMemberDetailEndpoint,
@@ -310,6 +311,11 @@ urlpatterns = [
         "workspaces/<str:slug>/access/effective/",
         WorkspaceEffectiveAccessEndpoint.as_view(),
         name="workspace-effective-access",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/access/effective/",
+        ProjectEffectiveAccessEndpoint.as_view(),
+        name="project-effective-access",
     ),
     # Teams: roles and teams (gated by the "teams" feature flag)
     path("workspaces/<str:slug>/roles/", WorkspaceRoleEndpoint.as_view(), name="workspace-roles"),

@@ -17,6 +17,7 @@ import { MembersSettingsLoader } from "@/components/ui/loader/settings/members";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 // local imports
 import { MemberListFiltersDropdown } from "./dropdowns/filters/member-list";
 import { ProjectMemberListItem } from "./member-list-item";
@@ -37,7 +38,8 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
   const {
     project: { projectMemberIds, getFilteredProjectMemberDetails, filters },
   } = useMember();
-  const { allowPermissions } = useUserPermissions();
+  const { allowPermissions, getProjectRoleByWorkspaceSlugAndProjectId } = useUserPermissions();
+  const { hasCapability } = useProjectCapabilities(workspaceSlug, projectId);
 
   const { t } = useTranslation();
 
@@ -57,6 +59,11 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
   );
 
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT);
+  // a guest has no role below their own to hand out
+  const ownRole = getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug, projectId);
+  const canAddMembers =
+    hasCapability("project.members.manage", isAdmin) &&
+    Number(ownRole ?? EUserPermissions.GUEST) > EUserPermissions.GUEST;
 
   // Handler for role filter updates
   const handleRoleFilterUpdate = (role: string) => {
@@ -106,7 +113,7 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
             handleUpdate={handleRoleFilterUpdate}
             memberType="project"
           />
-          {isAdmin && (
+          {canAddMembers && (
             <Button
               variant="secondary"
               size="md"
@@ -117,7 +124,7 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
               }}
             />
           )}
-          {isAdmin && (
+          {canAddMembers && (
             <Button
               variant="primary"
               size="md"

@@ -25,7 +25,7 @@ import { useWorkItemProperties } from "@/hooks/use-issue-properties";
 // local imports
 import type { TIssueOperations } from "../issue-detail";
 import { IssueView } from "./view";
-import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useCanRenameWorkItem } from "@/hooks/use-can-rename-work-item";
 
 export const IssuePeekOverview = observer(function IssuePeekOverview(props: IWorkItemPeekOverview) {
   const {
@@ -228,7 +228,7 @@ export const IssuePeekOverview = observer(function IssuePeekOverview(props: IWor
     }
   );
 
-  const { isManager: isTitleEditable } = useProjectManagerAccess(peekIssue?.workspaceSlug, peekIssue?.projectId);
+  const isTitleEditable = useCanRenameWorkItem(peekIssue?.workspaceSlug, peekIssue?.projectId);
   if (!peekIssue?.workspaceSlug || !peekIssue?.projectId || !peekIssue?.issueId) return <></>;
 
   // Check if issue is editable, based on user role

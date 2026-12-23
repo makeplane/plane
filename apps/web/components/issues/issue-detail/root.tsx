@@ -29,7 +29,7 @@ import { getStateRollupErrorMessage } from "@/helpers/state-rollup.helper";
 import { IssuePeekOverview } from "../peek-overview";
 import { IssueMainContent } from "./main-content";
 import { IssueDetailsSidebar } from "./sidebar";
-import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useCanRenameWorkItem } from "@/hooks/use-can-rename-work-item";
 
 // The API answers rule violations with a field-keyed body such as {"state": ["..."]}.
 // Show that message instead of the generic failure when the server sent one.
@@ -246,7 +246,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
     projectId
   );
   // renaming a work item is restricted to project admins
-  const { isManager: isTitleEditable } = useProjectManagerAccess(workspaceSlug, projectId);
+  const isTitleEditable = useCanRenameWorkItem(workspaceSlug, projectId);
 
   return (
     <>

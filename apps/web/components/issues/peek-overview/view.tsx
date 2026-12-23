@@ -19,6 +19,7 @@ import { EIssueServiceType } from "@plane/types";
 import { cn } from "@plane/utils";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 import useKeypress from "@/hooks/use-keypress";
 import usePeekOverviewOutsideClickDetector from "@/hooks/use-peek-overview-outside-click";
 // local imports
@@ -80,6 +81,9 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
   } = useIssueDetail();
   const { isAnyModalOpen: isAnyEpicModalOpen } = useIssueDetail(EIssueServiceType.EPICS);
   const issue = getIssueById(issueId);
+  // permissions: restoring is part of the archive capability
+  const { hasCapability } = useProjectCapabilities(workspaceSlug, projectId);
+  const canRestore = hasCapability("work_item.archive", !disabled);
   // remove peek id
   const removeRoutePeekId = () => {
     setPeekIssue(undefined);
@@ -191,7 +195,7 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
                   icon={<Icon icon={ArchiveOutline} />}
                   title={t("issue.archived_banner")}
                   actions={
-                    !disabled && issueOperations.restore ? (
+                    canRestore && issueOperations.restore ? (
                       <Button
                         type="button"
                         variant="secondary"

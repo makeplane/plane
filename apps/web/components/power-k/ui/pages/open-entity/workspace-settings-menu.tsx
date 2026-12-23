@@ -14,6 +14,8 @@ import { PowerKSettingsMenu } from "@/components/power-k/menus/settings";
 import { WORKSPACE_SETTINGS_ICONS } from "@/components/settings/workspace/sidebar/item-icon";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { isWorkspaceSettingOpen } from "@/helpers/settings-access";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
 
 type Props = {
   context: TPowerKContext;
@@ -26,17 +28,23 @@ export const PowerKOpenWorkspaceSettingsMenu = observer(function PowerKOpenWorks
   const { t } = useTranslation();
   // store hooks
   const { allowPermissions } = useUserPermissions();
+  const { accessAnswer } = useEffectiveCapabilities(context.params.workspaceSlug?.toString());
   // derived values
   const settingsList = Object.values(WORKSPACE_SETTINGS).filter(
     (setting) =>
       context.params.workspaceSlug &&
-      allowPermissions(setting.access, EUserPermissionsLevel.WORKSPACE, context.params.workspaceSlug?.toString())
+      isWorkspaceSettingOpen(
+        accessAnswer,
+        setting.key,
+        allowPermissions(setting.access, EUserPermissionsLevel.WORKSPACE, context.params.workspaceSlug?.toString())
+      )
   );
-  const settingsListWithIcons = settingsList.map((setting) => ({
-    ...setting,
-    label: t(setting.i18n_label),
-    icon: WORKSPACE_SETTINGS_ICONS[setting.key],
-  }));
+  const settingsListWithIcons = settingsList.map((setting) =>
+    Object.assign({}, setting, {
+      label: t(setting.i18n_label),
+      icon: WORKSPACE_SETTINGS_ICONS[setting.key],
+    })
+  );
 
   return <PowerKSettingsMenu settings={settingsListWithIcons} onSelect={(setting) => handleSelect(setting.href)} />;
 });

@@ -16,9 +16,13 @@ import { MemberHeaderColumn } from "@/components/project/member-header-column";
 import { AccountTypeColumn, NameColumn } from "@/components/project/settings/member-columns";
 import { TIME_ALLOCATION_FLAG_CODE } from "@/components/project/settings/time-allocation";
 import { TimeAllocationColumn } from "@/components/project/settings/time-allocation-column";
+import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+// helpers
+import { canRemoveProjectMember } from "@/helpers/capability-rules";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions, useUserProfile } from "@/hooks/store/user";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 import type { IMemberFilters } from "@/store/member/utils";
 
 export interface RowData extends Pick<TProjectMembership, "original_role" | "time_allocation_percent"> {
@@ -58,6 +62,9 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
   const currentProjectRole =
     getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug.toString(), projectId.toString()) ?? EUserPermissions.GUEST;
 
+  const { hasCapability } = useProjectCapabilities(workspaceSlug, projectId);
+  const { isRoleEnabled } = useProjectManagerAccess(workspaceSlug, projectId);
+  const canManageMembers = hasCapability("project.members.manage", isAdmin);
   const displayFilters = getFilters(projectId);
   // the time allocation column is shown only where the plan grants the feature
   const { allowed: timeAllocationAllowed } = useWorkspaceFeatureAccess(workspaceSlug, TIME_ALLOCATION_FLAG_CODE);
@@ -83,7 +90,11 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
         <NameColumn
           rowData={rowData}
           workspaceSlug={workspaceSlug}
-          isAdmin={isAdmin}
+          canRemove={canRemoveProjectMember(canManageMembers, {
+            ownRole: Number(currentProjectRole),
+            targetRole: Number(rowData.original_role ?? EUserPermissions.GUEST),
+            isManagerRoleEnabled: isRoleEnabled,
+          })}
           currentUser={currentUser}
           setRemoveMemberModal={setRemoveMemberModal}
         />

@@ -45,6 +45,7 @@ import {
   stopQuickActionPropagation,
 } from "./helper";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 export const ProjectIssueQuickActions = observer(function ProjectIssueQuickActions(props: IQuickActionProps) {
   const {
@@ -77,6 +78,7 @@ export const ProjectIssueQuickActions = observer(function ProjectIssueQuickActio
   const projectIdentifier = getProjectIdentifierById(issue?.project_id);
   // auth
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), issue.project_id);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), issue.project_id);
   const isEditingAllowed =
     allowPermissions(
       [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -84,9 +86,9 @@ export const ProjectIssueQuickActions = observer(function ProjectIssueQuickActio
       workspaceSlug?.toString(),
       issue.project_id ?? undefined
     ) && !readOnly;
-  const isArchivingAllowed = handleArchive && isEditingAllowed;
+  const isArchivingAllowed = handleArchive && !readOnly && hasCapability("work_item.archive", isEditingAllowed);
   const isInArchivableGroup = !!stateDetails && ARCHIVABLE_STATE_GROUPS.includes(stateDetails?.group);
-  const isDeletingAllowed = isEditingAllowed && canManage;
+  const isDeletingAllowed = !readOnly && hasCapability("work_item.delete", isEditingAllowed && canManage);
 
   const duplicateIssuePayload = omit(
     {

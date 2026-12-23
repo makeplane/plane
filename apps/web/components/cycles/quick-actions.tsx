@@ -28,6 +28,7 @@ import { ArchiveCycleModal } from "./archived-cycles/modal";
 import { CycleDeleteModal } from "./delete-modal";
 import { CycleCreateUpdateModal } from "./modal";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 type Props = {
   parentRef: React.RefObject<HTMLElement | null>;
@@ -54,6 +55,7 @@ export const CycleQuickActions = observer(function CycleQuickActions(props: Prop
   const cycleDetails = getCycleById(cycleId);
   // auth
   const { canManage } = useProjectManagerAccess(workspaceSlug, projectId);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug, projectId);
   const isEditingAllowed = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     EUserPermissionsLevel.PROJECT,
@@ -98,7 +100,7 @@ export const CycleQuickActions = observer(function CycleQuickActions(props: Prop
     projectId,
     cycleId,
     isEditingAllowed,
-    isDeletingAllowed: isEditingAllowed && canManage,
+    isDeletingAllowed: hasCapability("cycle.delete", isEditingAllowed && canManage),
     handleEdit: () => setUpdateModal(true),
     handleArchive: () => setArchiveCycleModal(true),
     handleRestore: handleRestoreCycle,

@@ -34,6 +34,7 @@ import { useProjectNavigationPreferences } from "@/hooks/use-navigation-preferen
 import type { TProject } from "@plane/types";
 // local imports
 import { SidebarProjectsListItem } from "./projects-list-item";
+import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
 
 export const SidebarProjectsList = observer(function SidebarProjectsList() {
   // states
@@ -53,11 +54,12 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
   // router params
   const { workspaceSlug } = useParams();
   const pathname = usePathname();
+  const { hasCapability } = useEffectiveCapabilities(workspaceSlug?.toString());
 
   // auth
-  const isAuthorizedUser = allowPermissions(
-    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
+  const isAuthorizedUser = hasCapability(
+    "project.create",
+    allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.WORKSPACE)
   );
 
   // Compute limited projects for main sidebar
@@ -69,13 +71,12 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
   const hasMoreProjects =
     projectPreferences.showLimitedProjects && joinedProjects.length > projectPreferences.limitedProjectsCount;
 
-  const handleCopyText = (projectId: string) => {
-    copyUrlToClipboard(`${workspaceSlug}/projects/${projectId}/issues`).then(() => {
-      setToast({
-        type: "success",
-        title: t("link_copied"),
-        message: t("project_link_copied_to_clipboard"),
-      });
+  const handleCopyText = async (projectId: string) => {
+    await copyUrlToClipboard(`${workspaceSlug}/projects/${projectId}/issues`);
+    setToast({
+      type: "success",
+      title: t("link_copied"),
+      message: t("project_link_copied_to_clipboard"),
     });
   };
 

@@ -39,6 +39,7 @@ import {
   stopQuickActionPropagation,
 } from "./helper";
 import { useProjectManagerAccess } from "@/components/project/use-project-manager-access";
+import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 
 export const ArchivedIssueQuickActions = observer(function ArchivedIssueQuickActions(props: IQuickActionProps) {
   const {
@@ -63,6 +64,7 @@ export const ArchivedIssueQuickActions = observer(function ArchivedIssueQuickAct
   const activeLayout = `${issuesFilter.issueFilters?.displayFilters?.layout} layout`;
   // auth
   const { canManage } = useProjectManagerAccess(workspaceSlug?.toString(), issue.project_id);
+  const { hasCapability } = useProjectCapabilities(workspaceSlug?.toString(), issue.project_id);
   const isEditingAllowed =
     allowPermissions([EUserPermissions.ADMIN, EUserPermissions.MEMBER], EUserPermissionsLevel.PROJECT) && !readOnly;
   const isRestoringAllowed =
@@ -74,8 +76,8 @@ export const ArchivedIssueQuickActions = observer(function ArchivedIssueQuickAct
     workspaceSlug: workspaceSlug?.toString(),
     activeLayout,
     isEditingAllowed,
-    isDeletingAllowed: isEditingAllowed && canManage,
-    isRestoringAllowed: !!isRestoringAllowed,
+    isDeletingAllowed: !readOnly && hasCapability("work_item.delete", isEditingAllowed && canManage),
+    isRestoringAllowed: !!handleRestore && !readOnly && hasCapability("work_item.archive", !!isRestoringAllowed),
     setIssueToEdit: () => {},
     setCreateUpdateIssueModal: () => {},
     setDeleteIssueModal,

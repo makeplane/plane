@@ -188,4 +188,18 @@ export class WorkspaceService extends APIService {
         throw error?.response?.data;
       });
   }
+
+  /**
+   * Retrieves the caller's capabilities in one project, from their project role
+   * @param {string} workspaceSlug - The slug of the workspace
+   * @param {string} projectId - The project
+   * @returns {Promise<TEffectiveAccessResponse>} The capability map for the caller's project role
+   */
+  async getProjectEffectiveAccess(workspaceSlug: string, projectId: string): Promise<TEffectiveAccessResponse> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/access/effective/`)
+      .then((response) => response.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
 }

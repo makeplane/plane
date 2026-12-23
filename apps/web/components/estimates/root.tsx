@@ -30,10 +30,12 @@ type TEstimateRoot = {
   workspaceSlug: string;
   projectId: string;
   isAdmin: boolean;
+  /** Turning estimates off is a project setting, which stays with project admins. */
+  canToggleEstimates?: boolean;
 };
 
 export const EstimateRoot = observer(function EstimateRoot(props: TEstimateRoot) {
-  const { workspaceSlug, projectId, isAdmin } = props;
+  const { workspaceSlug, projectId, isAdmin, canToggleEstimates = isAdmin } = props;
   // hooks
   const { currentProjectDetails } = useProject();
   const { loader, currentActiveEstimateId, activeEstimateIdsByProjectId, archivedEstimateIds, getProjectEstimates } =
@@ -76,7 +78,11 @@ export const EstimateRoot = observer(function EstimateRoot(props: TEstimateRoot)
                 title={t("project_settings.estimates.title")}
                 description={t("project_settings.estimates.enable_description")}
                 control={
-                  <EstimateDisableSwitch workspaceSlug={workspaceSlug} projectId={projectId} isAdmin={isAdmin} />
+                  <EstimateDisableSwitch
+                    workspaceSlug={workspaceSlug}
+                    projectId={projectId}
+                    isAdmin={canToggleEstimates}
+                  />
                 }
               />
               {/* active estimates section */}
