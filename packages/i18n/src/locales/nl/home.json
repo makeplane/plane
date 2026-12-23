@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Welkom bij Plane",
+      "welcome_with_name": "Welkom bij Plane, {name}",
+      "intro": "Fijn dat u Plane uitprobeert. U kunt uw projecten nu eenvoudig beheren. Maak een project aan om te beginnen.",
+      "start": "Rondleiding starten",
+      "skip": "Nee bedankt, ik kijk zelf rond",
+      "sidebar_title": "Aan de slag",
+      "sidebar_subtitle": "Haal meer uit Plane.",
+      "work_items": {
+        "title": "Plannen met werkitems",
+        "description": "Werkitems vormen de basis van Plane. De meeste begrippen in Plane hebben te maken met werkitems of hun eigenschappen."
+      },
+      "cycles": {
+        "title": "Vooruitgang boeken met cycli",
+        "description": "Net als sprints bij agile ontwikkeling helpen cycli u en uw team om sneller vooruitgang te boeken."
+      },
+      "modules": {
+        "title": "Werk opdelen in modules",
+        "description": "Met modules kunt u een groot project opdelen in kleinere projecten of afzonderlijke functies."
+      },
+      "views": {
+        "description": "Maak eigen filters om alleen de werkitems te zien die voor u belangrijk zijn. Met een paar klikken kunt u uw filters opslaan en delen."
+      },
+      "pages": {
+        "title": "Werk vastleggen op pagina’s",
+        "description": "Gebruik pagina’s om tijdens een vergadering of aan het begin van de dag snel werkitems te noteren."
+      },
+      "create_project": "Uw eerste project aanmaken"
+    },
     "empty": {
       "quickstart_guide": "Jouw snelstartgids",
       "not_right_now": "Nu even niet",
