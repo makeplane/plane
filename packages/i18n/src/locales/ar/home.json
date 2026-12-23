@@ -25,14 +25,10 @@
       },
       "widgets": {
         "title": "الهدوء يسود بلا أدوات، فعّلها",
-        "description": "يبدو أن جميع أدواتك معطّلة. فعّلها\nالآن لتحسين تجربتك!",
-        "primary_button": {
-          "text": "إدارة الأدوات"
-        }
+        "description": "يبدو أن جميع أدواتك معطّلة. فعّلها\nالآن لتحسين تجربتك!"
       }
     },
     "quick_links": {
-      "empty": "احفظ روابط لعناصر العمل التي تريدها في متناول يدك.",
       "add": "إضافة رابط سريع",
       "title": "رابط سريع",
       "title_plural": "روابط سريعة"
@@ -64,14 +60,6 @@
     },
     "manage_widgets": "إدارة الأدوات",
     "title": "الرئيسية",
-    "star_us_on_github": "ضع نجمة لنا على GitHub",
-    "business_trial_banner": {
-      "title": "بدأت تجربتك لخطة Business لمدة 14 يومًا!",
-      "description": "استكشف جميع ميزات Business. وعندما تكون مستعدًا، اختر الاشتراك. لن يتم تحصيل أي رسوم منك تلقائيًا.",
-      "trial_ends_today": "تنتهي الفترة التجريبية اليوم",
-      "trial_ends_in_days": "تنتهي الفترة التجريبية خلال {days, plural, zero {أقل من يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
-      "start_subscription": "بدء الاشتراك",
-      "explore_business_features": "استكشف ميزات Business"
-    }
+    "star_us_on_github": "ضع نجمة لنا على GitHub"
   }
 }

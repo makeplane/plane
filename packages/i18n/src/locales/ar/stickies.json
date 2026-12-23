@@ -1,9 +1,6 @@
 {
   "stickies": {
     "title": "Stickies الخاصة بك",
-    "placeholder": "انقر للكتابة هنا",
-    "all": "كل Stickies",
-    "no-data": "دوّن فكرة، أو التقط لحظة إلهام، أو سجّل خاطرة. أضف Sticky للبدء.",
     "add": "إضافة Sticky",
     "search_placeholder": "البحث حسب العنوان",
     "delete": "حذف Sticky",
@@ -19,10 +16,7 @@
       },
       "search": {
         "title": "لا يطابق هذا أيًّا من Stickies الخاصة بك.",
-        "description": "جرّب مصطلحًا مختلفًا أو أخبرنا\nإذا كنت متأكدًا من صحة بحثك. ",
-        "primary_button": {
-          "text": "إضافة Sticky"
-        }
+        "description": "جرّب مصطلحًا مختلفًا أو أخبرنا\nإذا كنت متأكدًا من صحة بحثك. "
       }
     },
     "toasts": {
@@ -37,10 +31,6 @@
       "not_created": {
         "title": "لم يتم إنشاء Sticky",
         "message": "تعذّر إنشاء Sticky"
-      },
-      "updated": {
-        "title": "تم تحديث Sticky",
-        "message": "تم تحديث Sticky بنجاح"
       },
       "not_updated": {
         "title": "لم يتم تحديث Sticky",

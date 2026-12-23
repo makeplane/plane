@@ -72,8 +72,7 @@
       "create_cycle": "دورة جديدة",
       "create_module": "وحدة جديدة",
       "create_project": "مشروع جديد",
-      "create_workspace": "مساحة عمل جديدة",
-      "create_project_automation": "أتمتة جديدة"
+      "create_workspace": "مساحة عمل جديدة"
     },
     "navigation_actions": {
       "open_workspace": "فتح مساحة عمل",
@@ -97,15 +96,13 @@
       "nav_project_cycles": "الانتقال إلى الدورات",
       "open_project_module": "فتح وحدة",
       "nav_project_modules": "الانتقال إلى الوحدات",
-      "open_project_view": "فتح عرض مشروع",
-      "nav_project_views": "الانتقال إلى عروض المشروع",
+      "open_project_view": "فتح طريقة عرض في المشروع",
+      "nav_project_views": "الانتقال إلى طرق عرض المشروع",
       "nav_project_pages": "الانتقال إلى الصفحات",
       "nav_project_intake": "الانتقال إلى Intake",
       "nav_project_archives": "الانتقال إلى أرشيف المشروع",
       "open_project_setting": "فتح أحد إعدادات المشروع",
-      "nav_project_settings": "الانتقال إلى إعدادات المشروع",
-      "nav_workspace_active_cycle": "الانتقال إلى جميع الدورات النشطة",
-      "nav_project_overview": "الانتقال إلى نظرة عامة على المشروع"
+      "nav_project_settings": "الانتقال إلى إعدادات المشروع"
     },
     "account_actions": {
       "sign_out": "تسجيل الخروج",
@@ -125,7 +122,6 @@
       "update_language": "تغيير لغة الواجهة",
       "toast": {
         "theme": {
-          "success": "تم تحديث السمة بنجاح.",
           "error": "فشل تحديث السمة. يُرجى المحاولة مرة أخرى."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "فتح اختصارات لوحة المفاتيح",
       "open_plane_documentation": "فتح توثيق Plane",
       "join_forum": "انضم إلى منتدانا",
-      "report_bug": "الإبلاغ عن خطأ",
-      "chat_with_us": "تحدّث معنا"
+      "report_bug": "الإبلاغ عن خطأ"
     },
     "page_placeholders": {
       "default": "اكتب أمرًا أو ابحث",
@@ -152,7 +147,7 @@
       "open_workspace_setting": "فتح أحد إعدادات مساحة العمل",
       "open_project_cycle": "فتح دورة",
       "open_project_module": "فتح وحدة",
-      "open_project_view": "فتح عرض مشروع",
+      "open_project_view": "فتح طريقة عرض في المشروع",
       "open_project_setting": "فتح أحد إعدادات المشروع",
       "update_work_item_state": "تغيير الحالة",
       "update_work_item_priority": "تغيير الأولوية",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "لم يتم العثور على نتائج",
       "clear_search": "مسح البحث",
-      "go_to_advanced_search": "الانتقال إلى البحث المتقدم",
       "search_commands": "ابحث في الأوامر..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "ثم"
     },
     "group_titles": {
-      "actions": "الإجراءات",
       "contextual": "سياقية",
       "navigation": "التنقل",
       "create": "إنشاء",

@@ -7,18 +7,13 @@
       "workspace_logo": "شعار مساحة العمل",
       "open_workspace_switcher": "فتح مبدّل مساحات العمل",
       "open_user_menu": "فتح قائمة المستخدم",
-      "open_command_palette": "فتح لوحة الأوامر",
       "open_extended_sidebar": "فتح الشريط الجانبي الموسّع",
       "close_extended_sidebar": "إغلاق الشريط الجانبي الموسّع",
       "create_favorites_folder": "إنشاء مجلد في المفضلة",
       "open_folder": "فتح المجلد",
       "close_folder": "إغلاق المجلد",
-      "open_favorites_menu": "فتح قائمة المفضلة",
-      "close_favorites_menu": "إغلاق قائمة المفضلة",
       "enter_folder_name": "أدخل اسم المجلد",
       "create_new_project": "إنشاء مشروع جديد",
-      "open_projects_menu": "فتح قائمة المشاريع",
-      "close_projects_menu": "إغلاق قائمة المشاريع",
       "toggle_quick_actions_menu": "تبديل قائمة الإجراءات السريعة",
       "open_project_menu": "فتح قائمة المشروع",
       "close_project_menu": "إغلاق قائمة المشروع",
@@ -29,9 +24,7 @@
     "auth_forms": {
       "clear_email": "مسح البريد الإلكتروني",
       "show_password": "إظهار كلمة المرور",
-      "hide_password": "إخفاء كلمة المرور",
-      "close_alert": "إغلاق التنبيه",
-      "close_popover": "إغلاق النافذة المنبثقة"
+      "hide_password": "إخفاء كلمة المرور"
     },
     "breadcrumb": {
       "trail": "مسار التنقل",
