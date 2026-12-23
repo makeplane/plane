@@ -148,8 +148,8 @@
     },
     "features": {
       "cycles": {
-        "title": "Cycles",
-        "short_title": "Cycles",
+        "title": "ციკლები",
+        "short_title": "ციკლები",
         "description": "Schedule work in flexible periods that adapt to this project's unique rhythm and pace.",
         "toggle_title": "Enable cycles",
         "toggle_description": "Plan work in focused timeframes."
@@ -169,8 +169,8 @@
         "toggle_description": "Project members will be able to create and edit views."
       },
       "pages": {
-        "title": "Pages",
-        "short_title": "Pages",
+        "title": "გვერდები",
+        "short_title": "გვერდები",
         "description": "Create and edit free-form content; notes, docs, anything.",
         "toggle_title": "Enable pages",
         "toggle_description": "Project members will be able to create and edit pages."

@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "欢迎使用 Plane",
+      "welcome_with_name": "{name}，欢迎使用 Plane",
+      "intro": "很高兴您选择试用 Plane。现在，您可以轻松管理项目了。先创建一个项目吧。",
+      "start": "查看产品导览",
+      "skip": "不用了，我想自己探索",
+      "sidebar_title": "开始使用",
+      "sidebar_subtitle": "更好地使用 Plane。",
+      "work_items": {
+        "title": "用工作项制定计划",
+        "description": "工作项是 Plane 的基本单元。Plane 中的大多数概念都与工作项或其属性有关。"
+      },
+      "cycles": {
+        "title": "用周期推进工作",
+        "description": "周期类似于敏捷开发中的冲刺，能帮助您和团队更快地推进工作。"
+      },
+      "modules": {
+        "title": "将工作拆分为模块",
+        "description": "将相关工作项分组，把大型项目拆分成更小的模块。"
+      },
+      "views": {
+        "description": "创建自定义筛选器，只显示您关心的工作项。只需点击几次，即可保存和分享筛选器。"
+      },
+      "pages": {
+        "title": "用页面记录工作",
+        "description": "开会时或每天开始工作时，您可以用页面快速记下工作项。"
+      },
+      "create_project": "创建您的第一个项目"
+    },
     "empty": {
       "quickstart_guide": "快速入门指南",
       "not_right_now": "暂时不要",

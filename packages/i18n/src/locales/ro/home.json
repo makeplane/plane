@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Bun venit în Plane",
+      "welcome_with_name": "Bun venit în Plane, {name}",
+      "intro": "Mulțumim pentru interesul acordat aplicației Plane. Gestionarea proiectelor este acum mai simplă. Primul pas este crearea unui proiect.",
+      "start": "Încep turul ghidat",
+      "skip": "Nu, mulțumesc. Prefer să explorez pe cont propriu",
+      "sidebar_title": "Să începem",
+      "sidebar_subtitle": "Cum să folosim Plane la maximum.",
+      "work_items": {
+        "title": "Planificarea cu ajutorul activităților",
+        "description": "Activitățile stau la baza aplicației Plane. Majoritatea conceptelor din Plane au legătură cu activitățile sau cu proprietățile acestora."
+      },
+      "cycles": {
+        "title": "Progresul în cicluri",
+        "description": "La fel ca sprinturile din dezvoltarea agilă, ciclurile ajută echipa să progreseze mai repede."
+      },
+      "modules": {
+        "title": "Împărțirea muncii în module",
+        "description": "Prin gruparea activităților conexe, un proiect mare poate fi împărțit în module mai mici."
+      },
+      "views": {
+        "description": "Filtrele personalizate afișează doar activitățile relevante. Pot fi salvate și partajate cu doar câteva clicuri."
+      },
+      "pages": {
+        "title": "Documentarea muncii în pagini",
+        "description": "Paginile permit notarea rapidă a activităților în timpul unei ședințe sau la începutul zilei."
+      },
+      "create_project": "Creez primul proiect"
+    },
     "empty": {
       "quickstart_guide": "Ghid de pornire rapidă",
       "not_right_now": "Nu acum",
