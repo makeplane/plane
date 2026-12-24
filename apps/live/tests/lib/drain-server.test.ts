@@ -78,6 +78,21 @@ describe("collaboration shutdown persistence", () => {
     expect(server.hooks).not.toHaveBeenCalled();
   });
 
+  it("waits longer between unload attempts while a document stays loaded", async () => {
+    const { server, instance } = serverWithDocument();
+    const attempts: number[] = [];
+    server.unloadDocument.mockImplementation(() => {
+      attempts.push(Date.now());
+      if (attempts.length === 3) server.documents.clear();
+      return Promise.resolve();
+    });
+    await drainCollaborationServer(instance);
+    expect(attempts).toHaveLength(3);
+    expect(attempts[1] - attempts[0]).toBeGreaterThanOrEqual(100);
+    expect(attempts[2] - attempts[1]).toBeGreaterThanOrEqual(200);
+    expect(server.hooks).toHaveBeenCalledOnce();
+  });
+
   it("times out even when a save never settles", async () => {
     const { server, instance } = serverWithDocument();
     server.debouncer.executeNow.mockImplementation(() => new Promise<void>(() => {}));
