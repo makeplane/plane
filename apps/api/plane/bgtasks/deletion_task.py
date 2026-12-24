@@ -9,7 +9,7 @@ import logging
 from django.utils import timezone
 from django.apps import apps
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.db.models.fields.related import OneToOneRel
 
 
@@ -17,6 +17,9 @@ from django.db.models.fields.related import OneToOneRel
 from celery import shared_task
 
 logger = logging.getLogger("plane.worker")
+
+# Work items the purge removes in one transaction
+PURGE_BATCH_SIZE = 500
 
 
 @shared_task
@@ -115,6 +118,32 @@ def restore_related_objects(app_label, model_name, instance_pk, using=None):
     pass
 
 
+def _purge_with_work_items(model, cutoff, *lookups, batch_size=1):
+    """Permanently delete the expired rows of ``model`` and the work items that go with them.
+
+    ``lookups`` lead from a work item to the ``model`` row it goes with. Deleting a work item row also deletes
+    the work items and drafts under it, so those that do not go themselves are detached first.
+    """
+    from plane.db.models import DraftIssue, Issue
+
+    expired = list(model.all_objects.filter(deleted_at__lt=cutoff).values_list("pk", flat=True))
+    for start in range(0, len(expired), batch_size):
+        # A save that puts a work item under a locked row waits for this transaction, then fails its foreign key check
+        with transaction.atomic():
+            batch = list(
+                model.all_objects.select_for_update()
+                .filter(pk__in=expired[start : start + batch_size])
+                .values_list("pk", flat=True)
+            )
+            for lookup in lookups:
+                parents = Issue.all_objects.filter(**{f"{lookup}__in": batch})
+                list(parents.select_for_update().values_list("pk"))
+                for child_model in (Issue, DraftIssue):
+                    children = child_model.all_objects.filter(parent__in=parents)
+                    children.exclude(**{f"{lookups[0]}__in": batch}).update(parent=None, updated_at=timezone.now())
+            model.all_objects.filter(pk__in=batch).delete()
+
+
 @shared_task
 def hard_delete():
     from plane.db.models import (
@@ -138,51 +167,53 @@ def hard_delete():
         EstimatePoint,
     )
 
-    days = settings.HARD_DELETE_AFTER_DAYS
+    # One cutoff for the whole run, so nothing becomes due between two of the deletes
+    cutoff = timezone.now() - timezone.timedelta(days=settings.HARD_DELETE_AFTER_DAYS)
+
     # check delete workspace
-    _ = Workspace.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _purge_with_work_items(Workspace, cutoff, "workspace", "state__workspace")
 
     # check delete project
-    _ = Project.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _purge_with_work_items(Project, cutoff, "project", "state__project")
 
     # check delete cycle
-    _ = Cycle.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Cycle.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete module
-    _ = Module.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Module.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete issue
-    _ = Issue.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _purge_with_work_items(Issue, cutoff, "pk", batch_size=PURGE_BATCH_SIZE)
 
     # check delete page
-    _ = Page.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Page.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete view
-    _ = IssueView.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = IssueView.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete label
-    _ = Label.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Label.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # check delete state
-    _ = State.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _purge_with_work_items(State, cutoff, "state")
 
-    _ = IssueActivity.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = IssueActivity.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = IssueComment.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = IssueComment.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = IssueLink.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = IssueLink.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = IssueReaction.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = IssueReaction.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = UserFavorite.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = UserFavorite.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = ModuleIssue.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = ModuleIssue.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = CycleIssue.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = CycleIssue.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = Estimate.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = Estimate.all_objects.filter(deleted_at__lt=cutoff).delete()
 
-    _ = EstimatePoint.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+    _ = EstimatePoint.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     # at last, check for every thing which ever is left and delete it
     # Get all Django models
@@ -193,6 +224,6 @@ def hard_delete():
         # Check if the model has a 'deleted_at' field
         if hasattr(model, "deleted_at"):
             # Get all instances where 'deleted_at' is greater than 30 days ago
-            _ = model.all_objects.filter(deleted_at__lt=timezone.now() - timezone.timedelta(days=days)).delete()
+            _ = model.all_objects.filter(deleted_at__lt=cutoff).delete()
 
     return
