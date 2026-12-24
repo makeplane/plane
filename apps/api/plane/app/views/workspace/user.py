@@ -527,7 +527,8 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
                 _visible_issues_q(request.user, prefix="issue__"),
                 workspace__slug=slug,
                 subscriber_id=user_id,
-                project__archived_at__isnull=True,
+                # Count the same work items as the Subscribed tab: no archived, draft or triage items.
+                issue_id__in=Issue.issue_objects.filter(workspace__slug=slug).values("id"),
             )
             .filter(**subscriber_filters)
             .distinct()
