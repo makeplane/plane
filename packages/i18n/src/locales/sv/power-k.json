@@ -1,0 +1,191 @@
+{
+  "power_k": {
+    "actions_commands": {
+      "bulk_delete_work_items": "Massradera arbetsuppgifter"
+    },
+    "contextual_actions": {
+      "work_item": {
+        "title": "Åtgärder för arbetsuppgift",
+        "indicator": "Arbetsuppgift",
+        "change_state": "Ändra status",
+        "change_priority": "Ändra prioritet",
+        "change_assignees": "Tilldela till",
+        "assign_to_me": "Tilldela till mig",
+        "unassign_from_me": "Ta bort min tilldelning",
+        "change_estimate": "Ändra estimat",
+        "add_to_cycle": "Lägg till i cykel",
+        "add_to_modules": "Lägg till i moduler",
+        "add_labels": "Lägg till etiketter",
+        "subscribe": "Prenumerera på aviseringar",
+        "unsubscribe": "Avsluta prenumeration på aviseringar",
+        "delete": "Ta bort",
+        "copy_id": "Kopiera ID",
+        "copy_id_toast_success": "Arbetsuppgiftens ID har kopierats till urklipp.",
+        "copy_id_toast_error": "Ett fel uppstod när arbetsuppgiftens ID skulle kopieras till urklipp.",
+        "copy_title": "Kopiera titel",
+        "copy_title_toast_success": "Arbetsuppgiftens titel har kopierats till urklipp.",
+        "copy_title_toast_error": "Ett fel uppstod när arbetsuppgiftens titel skulle kopieras till urklipp.",
+        "copy_url": "Kopiera URL",
+        "copy_url_toast_success": "Arbetsuppgiftens URL har kopierats till urklipp.",
+        "copy_url_toast_error": "Ett fel uppstod när arbetsuppgiftens URL skulle kopieras till urklipp."
+      },
+      "cycle": {
+        "title": "Cykelåtgärder",
+        "indicator": "Cykel",
+        "add_to_favorites": "Lägg till i favoriter",
+        "remove_from_favorites": "Ta bort från favoriter",
+        "copy_url": "Kopiera URL",
+        "copy_url_toast_success": "Cykelns URL har kopierats till urklipp.",
+        "copy_url_toast_error": "Ett fel uppstod när cykelns URL skulle kopieras till urklipp."
+      },
+      "module": {
+        "title": "Modulåtgärder",
+        "indicator": "Modul",
+        "add_remove_members": "Lägg till/ta bort medlemmar",
+        "change_status": "Ändra status",
+        "add_to_favorites": "Lägg till i favoriter",
+        "remove_from_favorites": "Ta bort från favoriter",
+        "copy_url": "Kopiera URL",
+        "copy_url_toast_success": "Modulens URL har kopierats till urklipp.",
+        "copy_url_toast_error": "Ett fel uppstod när modulens URL skulle kopieras till urklipp."
+      },
+      "page": {
+        "title": "Sidåtgärder",
+        "indicator": "Sida",
+        "lock": "Lås",
+        "unlock": "Lås upp",
+        "make_private": "Gör privat",
+        "make_public": "Gör offentlig",
+        "archive": "Arkivera",
+        "restore": "Återställ",
+        "add_to_favorites": "Lägg till i favoriter",
+        "remove_from_favorites": "Ta bort från favoriter",
+        "copy_url": "Kopiera URL",
+        "copy_url_toast_success": "Sidans URL har kopierats till urklipp.",
+        "copy_url_toast_error": "Ett fel uppstod när sidans URL skulle kopieras till urklipp."
+      }
+    },
+    "creation_actions": {
+      "create_work_item": "Ny arbetsuppgift",
+      "create_page": "Ny sida",
+      "create_view": "Ny vy",
+      "create_cycle": "Ny cykel",
+      "create_module": "Ny modul",
+      "create_project": "Nytt projekt",
+      "create_workspace": "Ny arbetsyta"
+    },
+    "navigation_actions": {
+      "open_workspace": "Öppna en arbetsyta",
+      "nav_home": "Gå till start",
+      "nav_inbox": "Gå till inkorgen",
+      "nav_your_work": "Gå till ditt arbete",
+      "nav_account_settings": "Gå till kontoinställningar",
+      "open_project": "Öppna ett projekt",
+      "nav_projects_list": "Gå till projektlistan",
+      "nav_all_workspace_work_items": "Gå till alla arbetsuppgifter",
+      "nav_assigned_workspace_work_items": "Gå till tilldelade arbetsuppgifter",
+      "nav_created_workspace_work_items": "Gå till skapade arbetsuppgifter",
+      "nav_subscribed_workspace_work_items": "Gå till prenumererade arbetsuppgifter",
+      "nav_workspace_analytics": "Gå till arbetsytans analys",
+      "nav_workspace_drafts": "Gå till arbetsytans utkast",
+      "nav_workspace_archives": "Gå till arbetsytans arkiv",
+      "open_workspace_setting": "Öppna en inställning för arbetsytan",
+      "nav_workspace_settings": "Gå till arbetsyteinställningar",
+      "nav_project_work_items": "Gå till arbetsuppgifter",
+      "open_project_cycle": "Öppna en cykel",
+      "nav_project_cycles": "Gå till cykler",
+      "open_project_module": "Öppna en modul",
+      "nav_project_modules": "Gå till moduler",
+      "open_project_view": "Öppna en projektvy",
+      "nav_project_views": "Gå till projektvyer",
+      "nav_project_pages": "Gå till sidor",
+      "nav_project_intake": "Gå till Intake",
+      "nav_project_archives": "Gå till projektarkiv",
+      "open_project_setting": "Öppna en projektinställning",
+      "nav_project_settings": "Gå till projektinställningar"
+    },
+    "account_actions": {
+      "sign_out": "Logga ut",
+      "workspace_invites": "Inbjudningar till arbetsytor"
+    },
+    "miscellaneous_actions": {
+      "toggle_app_sidebar": "Visa eller dölj sidopanelen",
+      "copy_current_page_url": "Kopiera aktuell sid-URL",
+      "copy_current_page_url_toast_success": "Aktuell sid-URL har kopierats till urklipp.",
+      "copy_current_page_url_toast_error": "Ett fel uppstod när aktuell sid-URL skulle kopieras till urklipp.",
+      "focus_top_nav_search": "Fokusera sökfältet"
+    },
+    "preferences_actions": {
+      "update_theme": "Ändra gränssnittstema",
+      "update_timezone": "Ändra tidszon",
+      "update_start_of_week": "Ändra veckans första dag",
+      "update_language": "Ändra gränssnittsspråk",
+      "toast": {
+        "theme": {
+          "error": "Det gick inte att uppdatera temat. Försök igen."
+        },
+        "timezone": {
+          "success": "Tidszonen har uppdaterats.",
+          "error": "Det gick inte att uppdatera tidszonen. Försök igen."
+        },
+        "generic": {
+          "success": "Preferenserna har uppdaterats.",
+          "error": "Det gick inte att uppdatera preferenserna. Försök igen."
+        }
+      }
+    },
+    "help_actions": {
+      "open_keyboard_shortcuts": "Öppna kortkommandon",
+      "open_plane_documentation": "Öppna dokumentationen för Plane",
+      "join_forum": "Gå med i vårt forum",
+      "report_bug": "Rapportera en bugg"
+    },
+    "page_placeholders": {
+      "default": "Skriv ett kommando eller sök",
+      "open_workspace": "Öppna en arbetsyta",
+      "open_project": "Öppna ett projekt",
+      "open_workspace_setting": "Öppna en inställning för arbetsytan",
+      "open_project_cycle": "Öppna en cykel",
+      "open_project_module": "Öppna en modul",
+      "open_project_view": "Öppna en projektvy",
+      "open_project_setting": "Öppna en projektinställning",
+      "update_work_item_state": "Ändra status",
+      "update_work_item_priority": "Ändra prioritet",
+      "update_work_item_assignee": "Tilldela till",
+      "update_work_item_estimate": "Ändra estimat",
+      "update_work_item_cycle": "Lägg till i cykel",
+      "update_work_item_module": "Lägg till i moduler",
+      "update_work_item_labels": "Lägg till etiketter",
+      "update_module_member": "Ändra medlemmar",
+      "update_module_status": "Ändra status",
+      "update_theme": "Ändra tema",
+      "update_timezone": "Ändra tidszon",
+      "update_start_of_week": "Ändra veckans första dag",
+      "update_language": "Ändra språk"
+    },
+    "search_menu": {
+      "no_results": "Inga resultat hittades",
+      "clear_search": "Rensa sökning",
+      "search_commands": "Sök kommandon..."
+    },
+    "footer": {
+      "workspace_level": "Arbetsytenivå"
+    },
+    "shortcuts_modal": {
+      "search_placeholder": "Sök efter kortkommandon",
+      "no_results": "Inga kortkommandon hittades för \"{query}\"",
+      "sequence_separator": "sedan"
+    },
+    "group_titles": {
+      "contextual": "Kontextuella",
+      "navigation": "Navigera",
+      "create": "Skapa",
+      "general": "Allmänt",
+      "settings": "Inställningar",
+      "account": "Konto",
+      "miscellaneous": "Övrigt",
+      "preferences": "Preferenser",
+      "help": "Hjälp"
+    }
+  }
+}
