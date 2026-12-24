@@ -9,6 +9,7 @@ workspace in `X-Workspace-Slug`. The key is checked against the Plane instance
 itself, so this server stores no credentials and has nothing to keep in sync.
 """
 
+import asyncio
 import hashlib
 import json
 import re
@@ -23,7 +24,7 @@ from fastmcp.utilities.logging import get_logger
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from plane_mcp.config import plane_base_url
+from plane_mcp.config import plane_base_url, sendable_api_key
 
 logger = get_logger(__name__)
 
@@ -62,29 +63,58 @@ class PlaneHeaderAuthProvider(TokenVerifier):
         self.timeout_seconds = timeout_seconds
         # sha256(key) -> (answer, monotonic time it stops being reused)
         self._checked: dict[str, tuple[KeyCheck, float]] = {}
+        # sha256(key) -> the question to Plane that is still open for it
+        self._asking: dict[str, asyncio.Future[KeyCheck]] = {}
 
     async def check_api_key(self, token: str) -> KeyCheck:
         """Whether Plane accepts this key, asking it at most once per window.
 
         Without the cache every MCP request would spend one of the key's API
-        requests (60 a minute by default) on validation alone.
+        requests (60 a minute by default) on validation alone. Requests that
+        arrive together for one key share a single question to Plane.
+
+        The key is taken without surrounding whitespace, and one that could not
+        be sent as a header is rejected here: Plane cannot have issued it.
         """
-        digest = hashlib.sha256(token.encode()).hexdigest()
+        key = sendable_api_key(token)
+        if key is None:
+            return KeyCheck.INVALID
+        digest = hashlib.sha256(key.encode()).hexdigest()
         now = time.monotonic()
         remembered = self._checked.get(digest)
         if remembered and remembered[1] > now:
             return remembered[0]
 
-        answer = await self._ask_plane(token)
+        asking = self._asking.get(digest)
+        if asking is None:
+            asking = asyncio.ensure_future(self._ask_plane(key))
+            self._asking[digest] = asking
+            asking.add_done_callback(lambda _: self._asking.pop(digest, None))
+        # Shielded: one caller going away must not cancel the answer the others wait for.
+        answer = await asyncio.shield(asking)
         if answer is KeyCheck.UNAVAILABLE:
             return answer
-        if len(self._checked) >= MAX_REMEMBERED_KEYS:
-            self._checked = {key: entry for key, entry in self._checked.items() if entry[1] > now}
-            if len(self._checked) >= MAX_REMEMBERED_KEYS:
-                self._checked.clear()
+        if digest not in self._checked and len(self._checked) >= MAX_REMEMBERED_KEYS:
+            self._make_room(now)
         lifetime = VALID_FOR_SECONDS if answer is KeyCheck.VALID else INVALID_FOR_SECONDS
         self._checked[digest] = (answer, now + lifetime)
         return answer
+
+    def _make_room(self, now: float) -> None:
+        """Forget answers, the least useful first, when no more can be remembered.
+
+        Lapsed answers go, then rejected keys: remembering those only saves a
+        request, and a flood of made-up keys must not push out the working ones.
+        Only then the accepted keys nearest to lapsing.
+        """
+        self._checked = {key: entry for key, entry in self._checked.items() if entry[1] > now}
+        if len(self._checked) < MAX_REMEMBERED_KEYS:
+            return
+        self._checked = {key: entry for key, entry in self._checked.items() if entry[0] is KeyCheck.VALID}
+        if len(self._checked) < MAX_REMEMBERED_KEYS:
+            return
+        longest_lived = sorted(self._checked.items(), key=lambda item: item[1][1], reverse=True)
+        self._checked = dict(longest_lived[: MAX_REMEMBERED_KEYS // 2])
 
     async def _ask_plane(self, token: str) -> KeyCheck:
         user_url = f"{plane_base_url()}/api/v1/users/me/"
@@ -98,12 +128,13 @@ class PlaneHeaderAuthProvider(TokenVerifier):
                     },
                 )
         except httpx.HTTPError as e:
+            # The kind of failure, not its text: the text can quote what was sent.
             logger.warning(
-                "Could not reach Plane at %s to check an API key: %s. If that address is not reachable "
+                "Could not reach Plane at %s to check an API key (%s). If that address is not reachable "
                 "from where this server runs (a container cannot reach the host's localhost), set "
                 "PLANE_INTERNAL_BASE_URL.",
                 plane_base_url(),
-                e,
+                type(e).__name__,
             )
             return KeyCheck.UNAVAILABLE
         if response.status_code == 200:
@@ -138,7 +169,8 @@ class PlaneHeaderAuthProvider(TokenVerifier):
             return None
 
         return AccessToken(
-            token=token,
+            # As it was checked, so a tool sends Plane the same key.
+            token=token.strip(),
             client_id="api_key_header_user",
             scopes=["read", "write"],
             expires_at=int(time.time() + 3600),
@@ -190,7 +222,7 @@ class RefuseWhatIsNotACredentialError:
                     await _refuse(send, 400, "invalid_request", "X-Workspace-Slug is not a workspace slug.")
                     return
                 # The verifier asks again and finds this answer remembered.
-                verdict = await self.provider.check_api_key(token.strip())
+                verdict = await self.provider.check_api_key(token)
                 if verdict is KeyCheck.INVALID:
                     await _refuse(send, 401, "invalid_token", REJECTED_KEY, challenge=True)
                     return

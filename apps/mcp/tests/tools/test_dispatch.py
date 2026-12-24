@@ -170,11 +170,12 @@ def test_expand_outside_the_supported_set_is_refused(action, registered, spy):
 
 
 def test_expand_inside_the_supported_set_reaches_the_api(registered, spy):
+    """Sent without the spaces: Plane matches each name exactly, so " labels" would expand nothing."""
     registered["workitem"].fn(action="list", project_id="p", expand="assignees, labels,state,project")
 
     call = spy.only()
     assert str(call) == f"GET {WORKITEMS}"
-    assert call.params == {"expand": "assignees, labels,state,project"}
+    assert call.params == {"expand": "assignees,labels,state,project", "per_page": 100}
 
 
 @pytest.mark.parametrize(
@@ -387,14 +388,21 @@ def test_the_member_listings_default_to_a_full_page(registered, spy):
     from plane_mcp.tools.member import DEFAULT_PER_PAGE
 
     registered["member"].fn(action="list_workspace")
-    registered["member"].fn(action="list_project", project_id="p-1", cursor="c-1")
+    registered["member"].fn(action="list_project", project_id="p-1")
 
     first, second = spy.calls
     assert (str(first), first.params) == ("GET workspaces/acme/members-lite/", {"per_page": DEFAULT_PER_PAGE})
     assert (str(second), second.params) == (
         "GET workspaces/acme/projects/p-1/project-members-lite/",
-        {"per_page": DEFAULT_PER_PAGE, "cursor": "c-1"},
+        {"per_page": DEFAULT_PER_PAGE},
     )
+
+
+def test_a_member_page_followed_by_its_cursor_keeps_the_size_it_started_with(registered, spy):
+    """Not the default: Plane finds the page from this request's per_page, so 100 here would skip members."""
+    registered["member"].fn(action="list_project", project_id="p-1", cursor="50:1:0")
+
+    assert spy.only().params == {"cursor": "50:1:0", "per_page": 50}
 
 
 def test_a_project_summary_reads_the_summary_route(registered, spy):
@@ -411,7 +419,7 @@ def test_a_project_summary_reads_the_summary_route(registered, spy):
 def test_a_project_summary_can_ask_for_some_counts(registered, spy):
     registered["project"].fn(action="summary", project_id="p-1", fields="members, states")
 
-    assert spy.only().params == {"fields": "members, states"}
+    assert spy.only().params == {"fields": "members,states"}
 
 
 def test_a_project_summary_refuses_a_count_it_does_not_have(registered, spy):
@@ -436,7 +444,6 @@ def test_an_unrecognised_timezone_is_refused(registered, spy):
     [
         ("2099-01-01T00:00:00+05:30", True),  # still running -- end it first
         ("2000-01-01T00:00:00+05:30", False),  # long over
-        (None, True),  # open-ended
     ],
 )
 def test_archive_only_ends_a_cycle_that_is_still_running(end_date, edits, registered, spy):
@@ -445,7 +452,7 @@ def test_archive_only_ends_a_cycle_that_is_still_running(end_date, edits, regist
     `end_date` carries a time, so comparing it to a bare `YYYY-MM-DD` read every
     same-day cycle as ending in the future and always attempted the edit.
     """
-    spy.on("GET", r"cycles/c/$", {"id": "c", "end_date": end_date})
+    spy.on("GET", r"cycles/c/$", {"id": "c", "start_date": "1999-01-01T00:00:00+05:30", "end_date": end_date})
     registered["cycle"].fn(action="archive", project_id="p", cycle_id="c")
 
     assert (f"PATCH {CYCLE}" in spy.sent) is edits, spy.sent
@@ -469,19 +476,45 @@ def _sent_instant(call) -> datetime.datetime:
     return instant
 
 
+RUNNING_CYCLE = {"id": "c", "start_date": "2020-01-01T00:00:00+00:00", "end_date": "2099-01-01T00:00:00+00:00"}
+
+# A cycle that has not begun: one that starts later, and a draft, which has no dates at all.
+NOT_STARTED = [
+    {"id": "c", "start_date": "2098-01-01T00:00:00+00:00", "end_date": "2099-01-01T00:00:00+00:00"},
+    {"id": "c", "start_date": None, "end_date": None},
+]
+
+
 def test_completing_a_cycle_ends_it_at_the_current_instant(registered, spy):
+    spy.on("GET", r"cycles/c/$", RUNNING_CYCLE)
     before = datetime.datetime.now(datetime.UTC).replace(microsecond=0)
     registered["cycle"].fn(action="complete", project_id="p", cycle_id="c")
     after = datetime.datetime.now(datetime.UTC)
 
-    call = spy.only()
-    assert str(call) == f"PATCH {CYCLE}"
+    assert spy.sent == [f"GET {CYCLE}", f"PATCH {CYCLE}"]
+    call = spy.calls[1]
     assert before <= _sent_instant(call) <= after
     assert call.data.keys() == {"end_date"}
 
 
+@pytest.mark.parametrize("cycle", NOT_STARTED, ids=["starts-later", "no-dates"])
+@pytest.mark.parametrize("action", ["complete", "archive"])
+def test_a_cycle_that_has_not_started_is_not_ended(action, cycle, registered, spy):
+    """Plane would accept the end date, and then refuse every later edit to the cycle.
+
+    A cycle ended before it starts counts as completed, so its dates could never
+    be put right again.
+    """
+    spy.on("GET", r"cycles/c/$", cycle)
+
+    result = registered["cycle"].fn(action=action, project_id="p", cycle_id="c")
+
+    assert spy.sent == [f"GET {CYCLE}"], "the cycle was changed"
+    assert result.startswith("Error: this cycle has ") and "update" in result and "delete" in result
+
+
 def test_archiving_a_running_cycle_ends_it_now_and_then_archives_it(registered, spy):
-    spy.on("GET", r"cycles/c/$", {"id": "c", "end_date": "2099-01-01T00:00:00+00:00"})
+    spy.on("GET", r"cycles/c/$", RUNNING_CYCLE)
     before = datetime.datetime.now(datetime.UTC).replace(microsecond=0)
     registered["cycle"].fn(action="archive", project_id="p", cycle_id="c")
     after = datetime.datetime.now(datetime.UTC)
@@ -547,7 +580,7 @@ def test_the_current_cycle_view_may_answer_a_bare_list(registered, spy):
 
     call = spy.only()
     assert str(call) == "GET workspaces/acme/projects/p/cycles/"
-    assert call.params == {"cycle_view": "current"}
+    assert call.params == {"cycle_view": "current", "per_page": 100}
     assert result == {"results": [{"id": "c-1"}]}
 
 
@@ -849,6 +882,17 @@ def test_the_largest_page_the_api_allows_is_sent(tool_name, args, registered, sp
     assert call.params["per_page"] == 100
 
 
+@pytest.mark.parametrize(("tool_name", "args"), PAGE_CAPPED, ids=lambda v: v if isinstance(v, str) else v["action"])
+def test_a_capped_list_never_gets_a_cursor_it_would_refuse(tool_name, args, registered, spy):
+    """Left to Plane, a first page is 1000 and its cursor says so; following that cursor would then be refused."""
+    registered[tool_name].fn(**args)
+    registered[tool_name].fn(**args, cursor="100:1:0")
+
+    first, following = spy.calls
+    assert first.params["per_page"] == 100
+    assert (following.params["cursor"], following.params["per_page"]) == ("100:1:0", 100)
+
+
 def test_an_external_id_lookup_carries_expand_and_fields(registered, spy):
     spy.on("GET", r"projects/p-1/work-items/$", {"id": "w-1"})
 
@@ -888,6 +932,25 @@ def test_a_work_item_asked_for_by_field_claims_nothing_about_the_rest(args, path
     assert str(asked_with_fields) == str(asked_plain) == f"GET {path}"
     assert asked_with_fields.params == {"fields": "id,name"}
     assert asked_plain.params is None
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {"action": "retrieve", "project_id": "p", "workitem_id": "w"},
+        {"action": "retrieve_by_identifier", "workitem_identifier": "ENG-12"},
+        {"action": "list", "project_id": "p", "external_id": "ext-1", "external_source": "github"},
+    ],
+    ids=["retrieve", "by-identifier", "by-external-id"],
+)
+def test_one_work_item_is_asked_for_without_the_spaces_in_expand_and_fields(args, registered, spy):
+    """Plane splits on "," and matches each piece exactly: " project" expands nothing, " name" selects nothing."""
+    spy.on("GET", r"work-items/", {"id": "w", "name": "Fix login"})
+
+    registered["workitem"].fn(**args, expand="state, project", fields="id, name")
+
+    params = spy.only().params
+    assert (params["expand"], params["fields"]) == ("state,project", "id,name")
 
 
 @pytest.mark.parametrize("identifier", ["../x-1", "a/b-2", "a?b-3", "EN G-4", "a%2fb-5"])

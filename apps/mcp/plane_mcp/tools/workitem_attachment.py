@@ -124,14 +124,15 @@ def _upload(client, workspace_slug: str, project_id: str, workitem_id: str, url:
         response = fetch_validated_get(url, max_bytes=UPLOAD_SIZE_LIMIT)
         response.raise_for_status()
     except ValueError as exc:
-        raise ValueError(f"Failed to fetch file from {url!r}: {exc}") from exc
+        # Without the URL: it can be a presigned link, and this text is logged.
+        raise ValueError(f"Failed to fetch the file from the URL: {exc}") from None
 
     declared = response.headers.get("Content-Length")
     payload = response.content
     size = max(int(declared) if declared else 0, len(payload))
     if size > UPLOAD_SIZE_LIMIT:
         raise ValueError(
-            f"File at {url!r} is too large ({size // 1024 // 1024} MB). Maximum allowed "
+            f"The file at the URL is too large ({size // 1024 // 1024} MB). Maximum allowed "
             f"size is {UPLOAD_SIZE_LIMIT // 1024 // 1024} MB."
         )
 
@@ -147,6 +148,8 @@ def _upload(client, workspace_slug: str, project_id: str, workitem_id: str, url:
         )
     except HttpError as exc:
         raise ValueError(f"Failed to upload attachment: HTTP {exc.status_code} - {exc.response}") from exc
+    except ValueError as exc:
+        raise ValueError(f"Failed to upload attachment: {exc}") from None
     # The API answers the record as it was before the upload was confirmed.
     return attachment_to_dict({**attachment, "is_uploaded": True}, workspace_slug)
 
