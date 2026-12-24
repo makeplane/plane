@@ -164,14 +164,18 @@ export const CustomLinkExtension = Mark.create<LinkOptions, CustomLinkStorage>({
       href: {
         default: null,
       },
+      // these come from stored content, so they are not rendered: renderHTML writes the configured values
       target: {
         default: this.options.HTMLAttributes.target,
+        rendered: false,
       },
       rel: {
         default: this.options.HTMLAttributes.rel,
+        rendered: false,
       },
       class: {
         default: this.options.HTMLAttributes.class,
+        rendered: false,
       },
     };
   },

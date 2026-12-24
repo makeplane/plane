@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Unit tests for inline style filtering in validate_html_content."""
+"""Unit tests for attribute filtering in validate_html_content."""
+
+from unittest.mock import patch
 
 import pytest
+from bs4 import BeautifulSoup
 
 from plane.utils.content_validator import validate_html_content
 
@@ -43,3 +46,35 @@ class TestInlineStyleFiltering:
         assert "color:red" in clean_html
         for dropped in ("position", "inset", "z-index", "url(", "evil.example"):
             assert dropped not in clean_html
+
+
+@pytest.mark.unit
+class TestLinkAttributeFiltering:
+    # what the editor writes for a link (packages/editor custom-link extension)
+    EDITOR_LINK = (
+        '<p class="editor-paragraph-block"><a target="_blank" rel="noopener noreferrer nofollow" '
+        'class="text-accent-secondary underline underline-offset-[3px] hover:text-accent-primary '
+        'transition-colors cursor-pointer" href="https://example.com/page">x</a></p>'
+    )
+
+    def test_editor_link_is_kept_without_a_removal_warning(self):
+        with patch("plane.utils.content_validator.logger") as mock_logger:
+            clean_link = BeautifulSoup(_clean(self.EDITOR_LINK), "html.parser").a
+        source_link = BeautifulSoup(self.EDITOR_LINK, "html.parser").a
+        assert clean_link["class"] == source_link["class"]
+        assert clean_link["target"] == "_blank"
+        assert clean_link["href"] == "https://example.com/page"
+        mock_logger.warning.assert_not_called()
+
+    def test_other_link_classes_are_dropped(self):
+        link = BeautifulSoup(_clean('<a class="custom underline" href="https://example.com">x</a>'), "html.parser").a
+        assert link["class"] == ["underline"]
+
+    @pytest.mark.parametrize("target", ["_self", "_top", "named-window", ""])
+    def test_link_target_is_always_a_new_tab(self, target):
+        link = BeautifulSoup(_clean(f'<a target="{target}" href="https://example.com">x</a>'), "html.parser").a
+        assert link["target"] == "_blank"
+
+    def test_classes_on_other_tags_are_kept(self):
+        html = '<pre class="x"><code class="language-python">x</code></pre>'
+        assert _clean(html) == html
