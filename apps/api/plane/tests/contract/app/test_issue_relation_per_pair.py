@@ -167,6 +167,7 @@ class TestIssueRelationPerPair:
         assert _saved() == {(other_issue.id, issue.id, "blocked_by"), (issue.id, third_issue.id, "relates_to")}
         assert _logged_issues(activity) == [str(other_issue.id), str(third_issue.id)]
 
+    @pytest.mark.usefixtures("mock_celery")
     def test_a_removed_relation_can_be_replaced(self, api, issue, other_issue):
         post, _ = api
         post(issue, "blocking", other_issue)
