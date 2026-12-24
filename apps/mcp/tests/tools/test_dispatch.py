@@ -144,11 +144,12 @@ def test_expand_outside_the_supported_set_is_refused(action, registered, spy):
 
 
 def test_expand_inside_the_supported_set_reaches_the_api(registered, spy):
+    """Sent without the spaces: Plane matches each name exactly, so " labels" would expand nothing."""
     registered["workitem"].fn(action="list", project_id="p", expand="assignees, labels,state,project")
 
     call = spy.only()
     assert str(call) == f"GET {WORKITEMS}"
-    assert call.params == {"expand": "assignees, labels,state,project"}
+    assert call.params == {"expand": "assignees,labels,state,project", "per_page": 100}
 
 
 @pytest.mark.parametrize(
@@ -254,14 +255,21 @@ def test_the_member_listings_default_to_a_full_page(registered, spy):
     from plane_mcp.tools.member import DEFAULT_PER_PAGE
 
     registered["member"].fn(action="list_workspace")
-    registered["member"].fn(action="list_project", project_id="p-1", cursor="c-1")
+    registered["member"].fn(action="list_project", project_id="p-1")
 
     first, second = spy.calls
     assert (str(first), first.params) == ("GET workspaces/acme/members-lite/", {"per_page": DEFAULT_PER_PAGE})
     assert (str(second), second.params) == (
         "GET workspaces/acme/projects/p-1/project-members-lite/",
-        {"per_page": DEFAULT_PER_PAGE, "cursor": "c-1"},
+        {"per_page": DEFAULT_PER_PAGE},
     )
+
+
+def test_a_member_page_followed_by_its_cursor_keeps_the_size_it_started_with(registered, spy):
+    """Not the default: Plane finds the page from this request's per_page, so 100 here would skip members."""
+    registered["member"].fn(action="list_project", project_id="p-1", cursor="50:1:0")
+
+    assert spy.only().params == {"cursor": "50:1:0", "per_page": 50}
 
 
 def test_a_project_summary_reads_the_summary_route(registered, spy):
@@ -278,7 +286,7 @@ def test_a_project_summary_reads_the_summary_route(registered, spy):
 def test_a_project_summary_can_ask_for_some_counts(registered, spy):
     registered["project"].fn(action="summary", project_id="p-1", fields="members, states")
 
-    assert spy.only().params == {"fields": "members, states"}
+    assert spy.only().params == {"fields": "members,states"}
 
 
 def test_a_project_summary_refuses_a_count_it_does_not_have(registered, spy):
@@ -528,6 +536,17 @@ def test_the_largest_page_the_api_allows_is_sent(tool_name, args, registered, sp
     assert call.params["per_page"] == 100
 
 
+@pytest.mark.parametrize(("tool_name", "args"), PAGE_CAPPED, ids=lambda v: v if isinstance(v, str) else v["action"])
+def test_a_capped_list_never_gets_a_cursor_it_would_refuse(tool_name, args, registered, spy):
+    """Left to Plane, a first page is 1000 and its cursor says so; following that cursor would then be refused."""
+    registered[tool_name].fn(**args)
+    registered[tool_name].fn(**args, cursor="100:1:0")
+
+    first, following = spy.calls
+    assert first.params["per_page"] == 100
+    assert (following.params["cursor"], following.params["per_page"]) == ("100:1:0", 100)
+
+
 def test_an_external_id_lookup_carries_expand_and_fields(registered, spy):
     spy.on("GET", r"projects/p-1/work-items/$", {"id": "w-1"})
 
@@ -567,6 +586,25 @@ def test_a_work_item_asked_for_by_field_claims_nothing_about_the_rest(args, path
     assert str(asked_with_fields) == str(asked_plain) == f"GET {path}"
     assert asked_with_fields.params == {"fields": "id,name"}
     assert asked_plain.params is None
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {"action": "retrieve", "project_id": "p", "workitem_id": "w"},
+        {"action": "retrieve_by_identifier", "workitem_identifier": "ENG-12"},
+        {"action": "list", "project_id": "p", "external_id": "ext-1", "external_source": "github"},
+    ],
+    ids=["retrieve", "by-identifier", "by-external-id"],
+)
+def test_one_work_item_is_asked_for_without_the_spaces_in_expand_and_fields(args, registered, spy):
+    """Plane splits on "," and matches each piece exactly: " project" expands nothing, " name" selects nothing."""
+    spy.on("GET", r"work-items/", {"id": "w", "name": "Fix login"})
+
+    registered["workitem"].fn(**args, expand="state, project", fields="id, name")
+
+    params = spy.only().params
+    assert (params["expand"], params["fields"]) == ("state,project", "id,name")
 
 
 @pytest.mark.parametrize("identifier", ["../x-1", "a/b-2", "a?b-3", "EN G-4", "a%2fb-5"])

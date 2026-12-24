@@ -19,7 +19,7 @@ import requests
 from fastmcp.server.auth.auth import AccessToken
 from fastmcp.server.dependencies import get_access_token
 
-from plane_mcp.config import ConfigurationError, plane_base_url
+from plane_mcp.config import ConfigurationError, plane_base_url, sendable_api_key
 
 API_PREFIX = "/api/v1"
 
@@ -114,20 +114,19 @@ class PlaneAPI:
     """
 
     def __init__(self, base_url: str, api_key: str, timeout: float = REQUEST_TIMEOUT) -> None:
-        api_key = (api_key or "").strip()
-        if not api_key:
+        if not (api_key or "").strip():
             raise ConfigurationError(
                 "No Plane API key: send one as 'Authorization: Bearer <key>', or set PLANE_API_KEY for stdio."
             )
-        if not api_key.isascii() or not api_key.isprintable() or " " in api_key:
-            # Refused here, without the value: the HTTP library's own complaint about a
-            # header it cannot send quotes the header, and that complaint is logged.
+        sendable = sendable_api_key(api_key)
+        if sendable is None:
+            # Refused without the value: see sendable_api_key.
             raise ConfigurationError(
                 "The Plane API key contains a space, a line break or another character that cannot be "
                 "sent in a header. Copy the key again."
             )
         self.base_url = base_url.rstrip("/") + API_PREFIX
-        self.api_key = api_key
+        self.api_key = sendable
         self.timeout = timeout
         self.session = _NoRedirects()
 

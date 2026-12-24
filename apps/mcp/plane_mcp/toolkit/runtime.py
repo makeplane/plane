@@ -114,16 +114,45 @@ def _comma_parts(text: str) -> list[str]:
     return [part.strip() for part in text.split(",") if part.strip()]
 
 
+def page_size(cursor: str = "", per_page: int = 0, default: int = 0) -> int:
+    """The page size to send with a list request; 0 leaves it to the API.
+
+    Plane finds a page by multiplying the page number in the cursor by the
+    per_page of the request that carries it, and takes 1000 when per_page is
+    left out. A cursor ("<page size>:<page>:<is previous>") followed without
+    the size it was issued for therefore lands on other records: the second
+    page of a walk in fifties would start at record 1000. So a cursor brings its
+    own size unless the caller names one, and `default` applies only to a first
+    page.
+    """
+    if per_page:
+        return per_page
+    size = cursor.partition(":")[0]
+    if size.isascii() and size.isdecimal() and int(size) > 0:
+        return int(size)
+    return default
+
+
+def csv(value: str = "") -> str:
+    """A comma-separated list as Plane reads one: names only, nothing around the commas.
+
+    Plane splits `expand` and `fields` on "," and matches each piece exactly, so
+    "state, project" expands state alone and "id, name" returns ids alone.
+    """
+    return ",".join(_comma_parts(value))
+
+
 def page_params(cursor: str = "", per_page: int = 0, **extra: Any) -> dict[str, Any] | None:
     """Query parameters for a list: the cursor and page size, plus any filters.
 
     Unset values ("" / 0 / None / False) are dropped, so a flag is sent only when
-    it is on. None when nothing is set.
+    it is on. None when nothing is set. A cursor sent alone carries the page size
+    it was issued for (see page_size).
     """
     params: dict[str, Any] = {}
     if cursor:
         params["cursor"] = cursor
-    if per_page:
+    if per_page := page_size(cursor, per_page):
         params["per_page"] = per_page
     params.update({k: v for k, v in extra.items() if v not in ("", 0, None, False)})
     return params or None
