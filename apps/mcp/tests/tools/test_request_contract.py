@@ -33,6 +33,8 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 import requests
 
+from plane_mcp.attachments import FetchedResponse
+from plane_mcp.tools import workitem_attachment
 from plane_mcp.tools.registry import RESOURCES
 
 from ._samples import ATTACHMENT_ID, BODY, IMAGE_ASSET_ID, STORAGE_URL, call_args, cases, sample_uuid
@@ -237,6 +239,15 @@ def _environment(monkeypatch):
     monkeypatch.setenv("PLANE_WORKSPACE_SLUG", "acme")
     for var in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
         monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr(
+        workitem_attachment,
+        "fetch_validated_get",
+        lambda url, max_bytes: FetchedResponse(
+            status_code=200,
+            headers=requests.structures.CaseInsensitiveDict({"Content-Type": "image/png"}),
+            content=b"\x89PNG\r\n\x1a\n",
+        ),
+    )
 
 
 def pytest_generate_tests(metafunc):

@@ -258,6 +258,10 @@
   "all": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/"}, {"json": {"labels": ["<add-label>"]}, "request": "PATCH workspaces/acme/projects/<project_id>/work-items/<workitem_id>/"}]},
   "required": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/"}, {"json": {"labels": ["<add_label_id>"]}, "request": "PATCH workspaces/acme/projects/<project_id>/work-items/<workitem_id>/"}]}
  },
+ "workitem.read_description_image": {
+  "all": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/"}, {"request": "GET workspaces/acme/assets/<asset_id>/"}, {"follows_redirects": false, "request": "GET http://storage.invalid/files/diagram.png"}]},
+  "required": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/"}, {"request": "GET workspaces/acme/assets/<asset_id>/"}, {"follows_redirects": false, "request": "GET http://storage.invalid/files/diagram.png"}]}
+ },
  "workitem.retrieve": {
   "+expand": {"requests": [{"query": {"expand": "assignees,labels"}, "request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/"}]},
   "+fields": {"requests": [{"query": {"fields": "id,name"}, "request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/"}]},
@@ -317,6 +321,27 @@
  "workitem_activity.retrieve": {
   "all": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/activities/<activity_id>/"}]},
   "required": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/activities/<activity_id>/"}]}
+ },
+ "workitem_attachment.delete": {
+  "all": {"requests": [{"request": "DELETE workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/<attachment_id>/"}]},
+  "required": {"requests": [{"request": "DELETE workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/<attachment_id>/"}]}
+ },
+ "workitem_attachment.download_url": {
+  "all": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/"}, {"follows_redirects": false, "request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/<attachment_id>/"}]},
+  "required": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/"}, {"follows_redirects": false, "request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/<attachment_id>/"}]}
+ },
+ "workitem_attachment.list": {
+  "all": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/"}]},
+  "required": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/"}]}
+ },
+ "workitem_attachment.read": {
+  "all": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/"}, {"follows_redirects": false, "request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/<attachment_id>/"}, {"follows_redirects": false, "request": "GET http://storage.invalid/files/diagram.png"}]},
+  "required": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/"}, {"follows_redirects": false, "request": "GET workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/<attachment_id>/"}, {"follows_redirects": false, "request": "GET http://storage.invalid/files/diagram.png"}]}
+ },
+ "workitem_attachment.upload_from_url": {
+  "+name": {"requests": [{"json": {"name": "A name", "size": 8, "type": "image/png"}, "request": "POST workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/"}, {"files": ["file"], "form": ["key", "policy"], "request": "POST http://storage.invalid/files/diagram.png"}, {"json": {"is_uploaded": true}, "request": "PATCH workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/<attachment_id>/"}]},
+  "all": {"requests": [{"json": {"name": "A name", "size": 8, "type": "image/png"}, "request": "POST workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/"}, {"files": ["file"], "form": ["key", "policy"], "request": "POST http://storage.invalid/files/diagram.png"}, {"json": {"is_uploaded": true}, "request": "PATCH workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/<attachment_id>/"}]},
+  "required": {"requests": [{"json": {"name": "spec", "size": 8, "type": "image/png"}, "request": "POST workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/"}, {"files": ["file"], "form": ["key", "policy"], "request": "POST http://storage.invalid/files/diagram.png"}, {"json": {"is_uploaded": true}, "request": "PATCH workspaces/acme/projects/<project_id>/work-items/<workitem_id>/attachments/<attachment_id>/"}]}
  },
  "workitem_comment.create": {
   "+access": {"requests": [{"json": {"access": "INTERNAL", "comment_html": "comment_html-value"}, "request": "POST workspaces/acme/projects/<project_id>/work-items/<workitem_id>/comments/"}]},
