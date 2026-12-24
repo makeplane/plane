@@ -71,7 +71,7 @@
       "label": "Lägg till projekt"
     },
     "network": {
-      "label": "Nätverk",
+      "label": "Synlighet",
       "private": {
         "title": "Privat",
         "description": "Endast åtkomligt via inbjudan"

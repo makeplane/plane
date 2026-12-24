@@ -20,11 +20,11 @@
             }
           },
           "code": {
-            "label": "Unik kod",
+            "label": "Engångskod",
             "placeholder": "123456",
             "helper_text": "Verifieringskoden har skickats till din nya e-postadress.",
             "errors": {
-              "required": "Unik kod krävs",
+              "required": "Engångskod krävs",
               "invalid": "Ogiltig verifieringskod. Försök igen."
             }
           }
@@ -44,7 +44,7 @@
       "description": "Anpassa appupplevelsen efter hur du arbetar",
       "comment_submit_shortcut": {
         "label": "Kortkommando för att skicka kommentarer",
-        "description": "Välj kortkommandot för att skicka kommentarer."
+        "description": "Välj kortkommando för att skicka kommentarer."
       }
     },
     "notifications": {
