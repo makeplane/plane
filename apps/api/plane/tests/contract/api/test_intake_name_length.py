@@ -18,7 +18,9 @@ from plane.db.models import Intake, Issue, Project, ProjectMember
 
 @pytest.fixture
 def project(db, workspace, create_user):
-    project = Project.objects.create(name="P", identifier="P", workspace=workspace, created_by=create_user)
+    project = Project.objects.create(
+        name="P", identifier="P", workspace=workspace, created_by=create_user, intake_view=True
+    )
     ProjectMember.objects.create(project=project, member=create_user, role=20, is_active=True)
     Intake.objects.create(name="Intake", project=project, workspace=workspace)
     return project
