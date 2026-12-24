@@ -13,6 +13,7 @@ from fastmcp import FastMCP
 
 from plane_mcp.client import get_plane_client_context
 from plane_mcp.toolkit import (
+    DEFAULT_PER_PAGE,
     WORKITEM_EXPAND_HINT,
     Action,
     body,
@@ -26,6 +27,7 @@ from plane_mcp.toolkit import (
     one_of,
     opt,
     page_params,
+    page_size,
     per_page_error,
     query,
     workitem_page,
@@ -82,12 +84,16 @@ ACTIONS = (
         ),
     ),
     Action(
-        "complete", ("project_id", "cycle_id"), note="sets end_date to now; a cycle that has already ended is rejected"
+        "complete",
+        ("project_id", "cycle_id"),
+        note="sets end_date to now; only a running cycle can be completed: one that has not started, has no "
+        "dates or has already ended is refused",
     ),
     Action(
         "archive",
         ("project_id", "cycle_id"),
-        note="only a cycle whose end_date has passed can be archived, so a running cycle is ended first",
+        note="only a cycle whose end_date has passed can be archived, so a running cycle is ended first; one "
+        "that has not started or has no dates is refused",
     ),
     Action("unarchive", ("project_id", "cycle_id")),
 )
@@ -115,6 +121,38 @@ def _still_running(end_date: str | None) -> bool:
     if end.tzinfo is None:
         end = end.replace(tzinfo=UTC)
     return end > datetime.now(UTC)
+
+
+def _instant(value: str) -> datetime | None:
+    """A date or date-time Plane sent, as an instant. A value without an offset is read as UTC."""
+    try:
+        instant = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return instant if instant.tzinfo else instant.replace(tzinfo=UTC)
+
+
+def _not_started(cycle: dict[str, Any]) -> str | None:
+    """Why this cycle cannot be ended now, or None when it has started.
+
+    Ending a cycle means setting its end_date to now. Plane accepts that for a
+    cycle that has no start or starts later, and the cycle then ends before it
+    begins: Plane counts it as completed and refuses every edit from then on,
+    its dates included.
+    """
+    start_date = cycle.get("start_date")
+    if not start_date:
+        return (
+            "Error: this cycle has no dates, so it has not started and cannot be ended. "
+            "Give it dates with update, or delete it."
+        )
+    start = _instant(start_date)
+    if start is None or start > datetime.now(UTC):
+        return (
+            f"Error: this cycle has not started (start_date {start_date}), so it cannot be ended. "
+            "Move its dates with update, or delete it."
+        )
+    return None
 
 
 def _now() -> str:
@@ -181,6 +219,7 @@ def register(mcp: FastMCP) -> None:
             if error := one_of("cycle_view", cycle_view, CYCLE_VIEWS):
                 return error
             if cycle_view:
+                per_page = page_size(cursor, per_page, DEFAULT_PER_PAGE)
                 if error := per_page_error(per_page):
                     return error
                 listed = client.get(
@@ -191,7 +230,8 @@ def register(mcp: FastMCP) -> None:
                     return {"results": dump_results(listed, None)}
                 return envelope(listed)
             return client.get(
-                f"{project}/cycles-lite", params=query(cursor=cursor, per_page=per_page, order_by=order_by)
+                f"{project}/cycles-lite",
+                params=query(cursor=cursor, per_page=page_size(cursor, per_page), order_by=order_by),
             )
 
         if action == "create":
@@ -275,12 +315,16 @@ def register(mcp: FastMCP) -> None:
             return None
 
         if action == "complete":
+            if error := _not_started(client.get(cycle_path)):
+                return error
             # A cycle is complete once its end_date has passed.
             return client.patch(cycle_path, {"end_date": _now()})
 
         if action == "archive":
             current = client.get(cycle_path)
             if _still_running(current.get("end_date")):
+                if error := _not_started(current):
+                    return error
                 client.patch(cycle_path, {"end_date": _now()})
             client.post(f"{cycle_path}/archive", {})
             return True

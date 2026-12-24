@@ -190,12 +190,48 @@ def test_the_request_goes_to_the_endpoint_with_the_query_it_was_given():
     assert result["next_cursor"] == "NEXT"
 
 
-def test_arguments_left_at_their_defaults_send_no_query():
+def test_a_page_asked_for_without_a_size_is_bounded():
+    """Plane's own default is 1000 whole work items, ten times the largest size a caller may name."""
     client = Client()
 
     workitem_page(client, ENDPOINT)
 
-    assert client.gets == [(ENDPOINT, None)]
+    assert client.gets == [(ENDPOINT, {"per_page": 100})]
+
+
+def test_a_cursor_sent_alone_brings_the_page_size_it_was_issued_for():
+    """Plane multiplies the cursor's page number by this request's per_page, and by 1000 when there is none."""
+    client = Client()
+
+    workitem_page(client, ENDPOINT, cursor="50:1:0")
+
+    assert client.gets == [(ENDPOINT, {"per_page": 50, "cursor": "50:1:0"})]
+
+
+def test_a_page_size_the_caller_names_is_the_one_sent():
+    client = Client()
+
+    workitem_page(client, ENDPOINT, cursor="50:1:0", per_page=25)
+
+    assert client.gets == [(ENDPOINT, {"per_page": 25, "cursor": "50:1:0"})]
+
+
+def test_a_cursor_cannot_carry_a_page_larger_than_the_limit():
+    client = Client()
+
+    result = workitem_page(client, ENDPOINT, cursor="1000:1:0")
+
+    assert result.startswith("Error: per_page is between 1 and 100")
+    assert client.gets == []
+
+
+def test_expand_and_fields_are_sent_without_the_spaces_around_their_commas():
+    """Plane splits on "," and matches each piece exactly: " labels" expands nothing, " name" selects nothing."""
+    client = Client({**PAGE_DICT, "results": [ITEM]})
+
+    workitem_page(client, ENDPOINT, expand="assignees, labels", fields=" id , name ")
+
+    assert client.gets[0][1] == {"per_page": 100, "expand": "assignees,labels", "fields": "id,name"}
 
 
 def test_fields_trim_the_results_of_the_page():

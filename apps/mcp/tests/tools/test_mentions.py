@@ -281,3 +281,24 @@ def test_listing_comments_tokenizes_every_row(registered, spy):
 
     assert spy.only().path == COMMENTS
     assert [comment["comment_html"] for comment in page["results"]] == [f"<p>@[{ALICE}]</p>", "<p>plain</p>"]
+
+
+@pytest.mark.parametrize(
+    "separator",
+    ["\u2028", "\u2029", "\r", "\x0c", "\x0b", "\x1c", "\x85", "\r\n", "\n"],
+    ids=["U+2028", "U+2029", "CR", "FF", "VT", "FS", "NEL", "CRLF", "LF"],
+)
+def test_a_line_separator_before_a_mention_does_not_move_it(separator):
+    """Only "\\n" ends a line for the parser's positions; text pasted from elsewhere carries the others.
+
+    The separator sits on an earlier line than the mention: positions on the
+    first line are right either way, and wrong from the next "\\n" on.
+    """
+    html = f"<p>first{separator}line</p>\n<p>Hey @[{ALICE}] please review</p>"
+
+    rendered = render_mentions(html)
+
+    ((_, user_id),) = TAG.findall(rendered)
+    assert user_id == ALICE
+    assert rendered.startswith(f"<p>first{separator}line</p>\n<p>Hey ") and rendered.endswith(" please review</p>")
+    assert tokenize_mentions(rendered) == html
