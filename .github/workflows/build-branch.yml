@@ -65,6 +65,7 @@ jobs:
       dh_img_live: ${{ steps.set_env_variables.outputs.DH_IMG_LIVE }}
       dh_img_backend: ${{ steps.set_env_variables.outputs.DH_IMG_BACKEND }}
       dh_img_proxy: ${{ steps.set_env_variables.outputs.DH_IMG_PROXY }}
+      dh_img_mcp: ${{ steps.set_env_variables.outputs.DH_IMG_MCP }}
       dh_img_aio: ${{ steps.set_env_variables.outputs.DH_IMG_AIO }}
 
       build_type: ${{steps.set_env_variables.outputs.BUILD_TYPE}}
@@ -104,6 +105,7 @@ jobs:
           echo "DH_IMG_LIVE=plane-live" >> $GITHUB_OUTPUT
           echo "DH_IMG_BACKEND=plane-backend" >> $GITHUB_OUTPUT
           echo "DH_IMG_PROXY=plane-proxy" >> $GITHUB_OUTPUT
+          echo "DH_IMG_MCP=plane-mcp-community" >> $GITHUB_OUTPUT
           echo "DH_IMG_AIO=plane-aio-community" >> $GITHUB_OUTPUT
 
           echo "BUILD_TYPE=$BUILD_TYPE" >> $GITHUB_OUTPUT
@@ -477,6 +479,57 @@ jobs:
           digest-artifact-pattern: digest-proxy-*
           expected-platforms: ${{ needs.branch_build_setup.outputs.gh_expected_platforms }}
 
+  branch_build_push_mcp:
+    name: Build-Push MCP Docker Image (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    needs: [branch_build_setup]
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.branch_build_setup.outputs.gh_build_matrix) }}
+    steps:
+      - name: MCP Build and Push
+        uses: makeplane/actions/build-push@v1.6.0
+        with:
+          build-release: ${{ needs.branch_build_setup.outputs.build_release }}
+          build-prerelease: ${{ needs.branch_build_setup.outputs.build_prerelease }}
+          release-version: ${{ needs.branch_build_setup.outputs.release_version }}
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
+          docker-image-owner: makeplane
+          docker-image-name: ${{ needs.branch_build_setup.outputs.dh_img_mcp }}
+          build-context: ./apps/mcp
+          dockerfile-path: ./apps/mcp/Dockerfile
+          buildx-driver: docker-container
+          buildx-version: latest
+          buildx-platforms: ${{ matrix.platform }}
+          buildx-endpoint: ""
+          push-by-digest: "true"
+          # Without a per-arch cache ref the two legs overwrite each other's
+          # buildcache tag, since it is not platform-indexed.
+          cache-scope-suffix: -${{ matrix.arch }}
+          digest-artifact-name: digest-mcp-${{ matrix.arch }}
+
+  branch_merge_mcp:
+    name: Merge MCP Manifest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [branch_build_setup, branch_build_push_mcp]
+    steps:
+      - name: Merge MCP Manifest
+        uses: makeplane/actions/merge-manifest@v1.6.0
+        with:
+          build-release: ${{ needs.branch_build_setup.outputs.build_release }}
+          build-prerelease: ${{ needs.branch_build_setup.outputs.build_prerelease }}
+          release-version: ${{ needs.branch_build_setup.outputs.release_version }}
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
+          docker-image-owner: makeplane
+          docker-image-name: ${{ needs.branch_build_setup.outputs.dh_img_mcp }}
+          digest-artifact-pattern: digest-mcp-*
+          expected-platforms: ${{ needs.branch_build_setup.outputs.gh_expected_platforms }}
+
   # Split out of branch_build_push_aio: build.sh generates the dist/ assets and
   # uploads them as one artifact. Run inside a matrix, both legs would collide on
   # that artifact name and could embed different generated content under a single
@@ -536,6 +589,7 @@ jobs:
       - branch_merge_live
       - branch_merge_api
       - branch_merge_proxy
+      - branch_merge_mcp
     steps:
       - name: AIO Build and Push
         uses: makeplane/actions/build-push@v1.6.0
@@ -591,6 +645,7 @@ jobs:
       - branch_merge_live
       - branch_merge_api
       - branch_merge_proxy
+      - branch_merge_mcp
     steps:
       - name: Checkout Files
         uses: actions/checkout@v6
@@ -643,6 +698,7 @@ jobs:
         branch_merge_live,
         branch_merge_api,
         branch_merge_proxy,
+        branch_merge_mcp,
       ]
     env:
       REL_VERSION: ${{ needs.branch_build_setup.outputs.release_version }}
