@@ -12,6 +12,26 @@ FROM makeplane/plane-space:${PLANE_VERSION} AS space-img
 FROM makeplane/plane-admin:${PLANE_VERSION} AS admin-img
 FROM makeplane/plane-live:${PLANE_VERSION} AS live-img
 FROM makeplane/plane-proxy:${PLANE_VERSION} AS proxy-img
+FROM makeplane/plane-mcp-community:${PLANE_VERSION} AS mcp-img
+
+# **************************************************
+#  STAGE 0.5: MCP server virtualenv
+# **************************************************
+# The MCP server's dependencies must stay out of the API's site-packages, and the
+# ones in its own image are built for another Python and libc, so they are
+# installed again here, from its lockfile, into a virtualenv of their own. The
+# base must match the runner's, since the virtualenv points at its interpreter.
+FROM python:3.12.12-alpine AS mcp-build
+
+WORKDIR /app/mcp
+
+COPY --from=mcp-img /app/pyproject.toml /app/uv.lock /app/README.md /app/UPSTREAM-LICENSE ./
+COPY --from=mcp-img /app/plane_mcp ./plane_mcp
+
+RUN --mount=from=ghcr.io/astral-sh/uv:0.13.5,source=/uv,target=/usr/local/bin/uv \
+    UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy \
+    uv sync --locked --no-dev --no-install-project --no-cache --python /usr/local/bin/python \
+    && /app/mcp/.venv/bin/python -c "import plane_mcp.server"
 
 # **************************************************
 #  STAGE 1: Runner
@@ -73,6 +93,9 @@ COPY dist/Caddyfile /app/proxy/Caddyfile
 COPY --from=backend-img /code /app/backend
 COPY --from=backend-img /usr/local/lib/python3.12/site-packages/ /usr/local/lib/python3.12/site-packages/
 COPY --from=backend-img /usr/local/bin/ /usr/local/bin/
+
+# Run from /app/mcp with its own interpreter: see the mcp-build stage.
+COPY --from=mcp-build /app/mcp /app/mcp
 
 RUN pip install supervisor
 

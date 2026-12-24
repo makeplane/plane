@@ -19,6 +19,12 @@
         reverse_proxy localhost:3004
     }
 
+	# MCP server, running only when MCP_ENABLED=1. Only /mcp/http/* is taken, so a
+	# workspace whose slug is "mcp" keeps its pages.
+	handle /mcp/http/* {
+        reverse_proxy localhost:8211
+    }
+
 	redir /god-mode /god-mode/ permanent
 	handle_path /god-mode* {
         root * /app/admin
