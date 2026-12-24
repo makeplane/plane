@@ -18,6 +18,7 @@ export type { TNamespace } from "./constants/namespaces";
 
 // Utilities
 export { setLanguage } from "./core/set-language";
+export { applyDefaultLanguage, resetLanguage } from "./core/default-language";
 export { isRtlLanguage } from "./core/document-language";
 // i18nInstance lets non-React callers (stores, services) translate without the hook.
 export { i18nInstance, initPromise } from "./core";

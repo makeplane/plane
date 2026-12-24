@@ -121,7 +121,7 @@ export const CreateWorkspaceForm = observer(function CreateWorkspaceForm(props: 
         <div className="flex flex-col gap-2 text-body-xs-regular">
           <label htmlFor="workspaceName">
             {t("workspace_creation.form.name.label")}
-            <span className="ml-0.5 text-danger-primary">*</span>
+            <span className="ms-0.5 text-danger-primary">*</span>
           </label>
           <div className="flex flex-col gap-1">
             <Controller
@@ -129,7 +129,8 @@ export const CreateWorkspaceForm = observer(function CreateWorkspaceForm(props: 
               name="name"
               rules={{
                 required: t("common.errors.required"),
-                validate: (value) => validateWorkspaceName(value, true),
+                validate: (value) =>
+                  validateWorkspaceName(value, true) === true || t("onboarding.workspace.name_invalid"),
                 maxLength: {
                   value: 80,
                   message: t("workspace_creation.errors.validation.name_length"),
@@ -163,7 +164,7 @@ export const CreateWorkspaceForm = observer(function CreateWorkspaceForm(props: 
         <div className="flex flex-col gap-2 text-body-xs-regular">
           <label htmlFor="workspaceUrl">
             {t("workspace_creation.form.url.label")}
-            <span className="ml-0.5 text-danger-primary">*</span>
+            <span className="ms-0.5 text-danger-primary">*</span>
           </label>
           <Controller
             control={control}
@@ -214,7 +215,7 @@ export const CreateWorkspaceForm = observer(function CreateWorkspaceForm(props: 
         <div className="flex flex-col gap-2 text-body-xs-regular">
           <span>
             {t("workspace_creation.form.organization_size.label")}
-            <span className="ml-0.5 text-danger-primary">*</span>
+            <span className="ms-0.5 text-danger-primary">*</span>
           </span>
           <div className="w-full">
             <Controller
@@ -227,15 +228,17 @@ export const CreateWorkspaceForm = observer(function CreateWorkspaceForm(props: 
                   onChange={onChange}
                   getValues={() => ORGANIZATION_SIZE}
                   getOptionValue={(item) => item}
-                  getOptionLabel={(item) => item}
+                  getOptionLabel={(item) => (item === "Just myself" ? t("onboarding.workspace.only_me") : item)}
                   showSearch={false}
                   pinSelected={false}
                   placeholder={t("workspace_creation.form.organization_size.placeholder")}
                 >
                   <Select.Trigger<string> variant="select-2xl">
                     {(selected) => (
-                      <span className="grow truncate text-left">
-                        {selected[0] ?? t("workspace_creation.form.organization_size.placeholder")}
+                      <span className="grow truncate text-start">
+                        {selected[0] === "Just myself"
+                          ? t("onboarding.workspace.only_me")
+                          : (selected[0] ?? t("workspace_creation.form.organization_size.placeholder"))}
                       </span>
                     )}
                   </Select.Trigger>

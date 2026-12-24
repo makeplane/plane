@@ -5,6 +5,8 @@
  */
 
 import { observable, action, makeObservable, runInAction } from "mobx";
+// plane imports
+import { applyDefaultLanguage } from "@plane/i18n";
 // types
 import type { IInstance, IInstanceConfig } from "@plane/types";
 // services
@@ -59,6 +61,8 @@ export class InstanceStore implements IInstanceStore {
       this.isLoading = true;
       this.error = undefined;
       const instanceInfo = await this.instanceService.getInstanceInfo();
+      // before the app renders, so a first visit never flashes the fallback language
+      await applyDefaultLanguage(instanceInfo.config?.default_language);
       runInAction(() => {
         this.isLoading = false;
         this.instance = instanceInfo.instance;

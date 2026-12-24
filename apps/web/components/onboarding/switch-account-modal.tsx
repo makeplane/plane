@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useState } from "react";
 
 import { useTheme } from "next-themes";
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function SwitchAccountModal(props: Props) {
+  const { t } = useTranslation();
   const { isOpen, onClose } = props;
   // states
   const [switchingAccount, setSwitchingAccount] = useState(false);
@@ -46,8 +48,8 @@ export function SwitchAccountModal(props: Props) {
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Failed to sign out. Please try again.",
+        title: t("onboarding.common.error"),
+        message: t("onboarding.account.sign_out_failed"),
       });
     } finally {
       setSwitchingAccount(false);
@@ -61,16 +63,12 @@ export function SwitchAccountModal(props: Props) {
       handleSubmit={handleSwitchAccount}
       isSubmitting={switchingAccount}
       variant="primary"
-      title="Switch account"
-      content={
-        userData?.email ? (
-          <>
-            If you have signed up via <span className="text-accent-primary">{userData.email}</span> un-intentionally,
-            you can switch your account to a different one from here.
-          </>
-        ) : null
-      }
-      primaryButtonText={{ loading: "Switching...", default: "Switch account" }}
+      title={t("onboarding.account.switch_title")}
+      content={userData?.email ? t("onboarding.account.switch_body", { email: userData.email }) : null}
+      primaryButtonText={{
+        loading: t("onboarding.account.switching"),
+        default: t("onboarding.account.switch_title"),
+      }}
     />
   );
 }

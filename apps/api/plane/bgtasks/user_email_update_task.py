@@ -15,6 +15,7 @@ from django.template.loader import render_to_string
 # Module imports
 from plane.license.utils.instance_value import get_email_configuration
 from plane.utils.email import generate_plain_text_from_html
+from plane.utils.email_language import localize_email
 from plane.utils.exception_logger import log_exception
 
 
@@ -32,10 +33,12 @@ def send_email_update_magic_code(email, token):
         ) = get_email_configuration()
 
         # Send the mail
-        subject = "Verify your new email address"
+        subject, template = localize_email(
+            email, "emails/auth/magic_signin.html", "Verify your new email address", key="email_verification"
+        )
         context = {"code": token, "email": email}
 
-        html_content = render_to_string("emails/auth/magic_signin.html", context)
+        html_content = render_to_string(template, context)
         text_content = generate_plain_text_from_html(html_content)
 
         connection = get_connection(
@@ -83,10 +86,12 @@ def send_email_update_confirmation(email):
         ) = get_email_configuration()
 
         # Send the confirmation email
-        subject = "Projia email address successfully updated"
+        subject, template = localize_email(
+            email, "emails/user/email_updated.html", "Projia email address successfully updated"
+        )
         context = {"email": email}
 
-        html_content = render_to_string("emails/user/email_updated.html", context)
+        html_content = render_to_string(template, context)
         text_content = generate_plain_text_from_html(html_content)
 
         connection = get_connection(

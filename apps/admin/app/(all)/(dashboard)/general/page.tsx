@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import useSWR from "swr";
 // components
 import { PageWrapper } from "@/components/common/page-wrapper";
 // hooks
@@ -16,8 +17,10 @@ import type { Route } from "./+types/page";
 import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 function GeneralPage() {
-  const { instance, instanceAdmins } = useInstance();
+  const { instance, instanceAdmins, formattedConfig, fetchInstanceConfigurations } = useInstance();
   const { t } = useAdminLanguage();
+
+  useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
 
   return (
     <PageWrapper
@@ -26,7 +29,13 @@ function GeneralPage() {
         description: t("general.description"),
       }}
     >
-      {instance && instanceAdmins && <GeneralConfigurationForm instance={instance} instanceAdmins={instanceAdmins} />}
+      {instance && instanceAdmins && formattedConfig && (
+        <GeneralConfigurationForm
+          instance={instance}
+          instanceAdmins={instanceAdmins}
+          defaultLanguage={formattedConfig.DEFAULT_LANGUAGE}
+        />
+      )}
     </PageWrapper>
   );
 }

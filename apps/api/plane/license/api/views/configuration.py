@@ -29,6 +29,7 @@ from plane.license.api.serializers import InstanceConfigurationSerializer
 from plane.license.utils.encryption import encrypt_data
 from plane.utils.cache import cache_response, invalidate_cache
 from plane.license.utils.instance_value import get_bale_bot_configuration, get_email_configuration
+from plane.license.utils.language import DEFAULT_LANGUAGE_KEY, SUPPORTED_LANGUAGES
 from plane.utils.notifications.bale import (
     build_webhook_url,
     delete_webhook,
@@ -51,6 +52,10 @@ class InstanceConfigurationEndpoint(BaseAPIView):
     @invalidate_cache(path="/api/instances/configurations/", user=False)
     @invalidate_cache(path="/api/instances/", user=False)
     def patch(self, request):
+        language = request.data.get(DEFAULT_LANGUAGE_KEY)
+        if language is not None and language not in SUPPORTED_LANGUAGES:
+            return Response({"error": "Unsupported language"}, status=status.HTTP_400_BAD_REQUEST)
+
         configurations = InstanceConfiguration.objects.filter(key__in=request.data.keys())
 
         bulk_configurations = []

@@ -28,7 +28,7 @@ export function PasswordInput({
   label,
   value,
   onChange,
-  placeholder = "Enter your password",
+  placeholder,
   className,
   showToggle = true,
   error = false,
@@ -44,14 +44,14 @@ export function PasswordInput({
         size="xl"
         orientation="vertical"
         label={label}
-        aria-label={label ? undefined : placeholder}
+        aria-label={label ? undefined : (placeholder ?? t("auth_flow.password_strength.placeholder"))}
         data-invalid={error || undefined}
         aria-invalid={error || undefined}
         id={id}
         type={showPassword ? "text" : "password"}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("auth_flow.password_strength.placeholder")}
         autoComplete={autoComplete}
         endIcon={
           showToggle && (

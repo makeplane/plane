@@ -56,7 +56,7 @@ const offered = () =>
 const inviteAs = async (roleKey: string) => {
   fireEvent.change(screen.getAllByRole("textbox", { name: "email" })[0], { target: { value: "lead@plane.so" } });
   fireEvent.click(within(firstSelect()).getByRole("button", { name: `role_details.${roleKey}.title` }));
-  const submit = screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement;
+  const submit = screen.getByRole("button", { name: "onboarding.common.continue" }) as HTMLButtonElement;
   await waitFor(() => expect(submit.disabled).toBe(false));
   fireEvent.click(submit);
   await waitFor(() => expect(spies.invite).toHaveBeenCalled());

@@ -7,10 +7,7 @@
 import { Outlet } from "react-router";
 import type { Route } from "./+types/layout";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Sign up - Projia" },
-  { name: "robots", content: "index, nofollow" },
-];
+export const meta: Route.MetaFunction = () => [{ name: "robots", content: "index, nofollow" }];
 
 export default function SignUpLayout() {
   return <Outlet />;

@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "name": "گردش کار اصلی (سیستم)",
+    "project_id": 1,
+    "sort_order": 1,
+    "status": "planned",
+    "description": "آیتم‌های کاری را در نماهای مختلف مدیریت و پیگیری کنید."
+  },
+  {
+    "id": 2,
+    "name": "شروع کار (قابلیت)",
+    "project_id": 1,
+    "sort_order": 2,
+    "status": "backlog",
+    "description": "هرچه برای شروع لازم است: ساخت پروژه و دعوت هم‌تیمی‌ها."
+  },
+  {
+    "id": 3,
+    "name": "راه‌اندازی فضای کاری (حوزه)",
+    "project_id": 1,
+    "sort_order": 3,
+    "status": "in-progress",
+    "description": "شخصی‌سازی: تنظیمات، برچسب‌ها و خودکارسازی‌ها."
+  }
+]

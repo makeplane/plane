@@ -1,17 +1,24 @@
-FROM node:22-alpine
-RUN apk add --no-cache libc6-compat
-# Set working directory
+# syntax=docker/dockerfile:1.7
+# Standalone dev image; build with the repo root as context. The compose stacks
+# use a plain node image with the source bind-mounted instead.
+FROM node:22-alpine AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PNPM_HOME/bin:$PATH"
+ENV TURBO_TELEMETRY_DISABLED=1
+# The store lives in a BuildKit cache mount, so it is not baked into the image.
+ENV pnpm_config_store_dir=/pnpm/store
+RUN apk add --no-cache libc6-compat && corepack enable pnpm
 WORKDIR /app
 
+# Fetch dependencies from the lockfile alone, so source edits keep this layer.
+FROM base AS deps
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm fetch
+
+FROM deps
 COPY . .
-
-RUN corepack enable pnpm && pnpm add -g turbo
-RUN pnpm install
-
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store CI=true pnpm install --offline --frozen-lockfile
 ENV VITE_ADMIN_BASE_PATH="/god-mode"
-
-EXPOSE 3000
-
-VOLUME [ "/app/node_modules", "/app/admin/node_modules" ]
-
-CMD ["pnpm", "dev", "--filter=admin"]
+EXPOSE 3001
+VOLUME ["/app/node_modules", "/app/apps/admin/node_modules"]
+CMD ["sh", "-c", "pnpm turbo run build --filter=admin^... && pnpm --filter=admin dev"]

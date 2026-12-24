@@ -3,7 +3,7 @@
 		trusted_proxies static private_ranges
 	}
 
-	order rate_limit before file_server
+	order rate_limit before basic_auth
 }
 
 :3000 {
@@ -12,6 +12,9 @@
 	# Per-client-IP rate limiting for static asset requests
 	rate_limit {
 		zone static {
+			match {
+				not path /assets/*
+			}
 			key {client_ip}
 			events 300
 			window 1m
@@ -25,9 +28,30 @@
 		X-XSS-Protection "1; mode=block"
 	}
 
+	# Vite names these files by content hash, so they can be cached forever. A
+	# missing one must stay a 404: falling back to index.html would cache HTML
+	# under a .js URL.
+	@assets path /assets/*
+	handle @assets {
+		# Only for files that exist, so a 404 during a rollout is never cached.
+		@built file
+		header @built Cache-Control "public, max-age=31536000, immutable"
+		file_server {
+			precompressed br gzip
+		}
+	}
+
 	# SPA fallback
-	try_files {path} /index.html
-	file_server
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server {
+			precompressed br gzip
+		}
+	}
+
+	# Compresses whatever has no precompressed sibling.
+	encode zstd gzip
 
 	# Access logs to stdout (default in Caddy)
 	log {

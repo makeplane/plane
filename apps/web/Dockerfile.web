@@ -97,7 +97,7 @@ RUN cd "$(find /tmp -maxdepth 1 -name 'buildenv_*' -type d | head -1)" && \
     go get go.opentelemetry.io/otel/sdk@v1.46.0 && \
     go get github.com/go-jose/go-jose/v4@v4.1.6 && \
     go mod tidy && \
-    go build -o /usr/bin/caddy -ldflags "-w -s" -trimpath .
+    go build -o /usr/bin/caddy -ldflags "-w -s" -trimpath -tags nobadger,nomysql,nopgx .
 
 # `go get` resolves a module backwards rather than failing when pins conflict,
 # so assert the binary really carries the pinned grpc: a silent downgrade must
@@ -105,14 +105,27 @@ RUN cd "$(find /tmp -maxdepth 1 -name 'buildenv_*' -type d | head -1)" && \
 RUN go version -m /usr/bin/caddy | grep -qE 'google\.golang\.org/grpc[[:space:]]v1\.83\.2[[:space:]]' \
     || { echo "caddy was not built against the pinned grpc -- check the go get floors" >&2; exit 1; }
 
-FROM caddy:2.11.4-alpine AS production
+# Precompress text assets once at build time; Caddy serves the .br/.gz sibling
+# as-is, so no CPU is spent compressing on each request.
+FROM alpine:3.22 AS assets
+RUN apk add --no-cache brotli
+COPY --from=installer /app/apps/web/build/client /site
+RUN find /site -type f -size +1k \( -name '*.js' -o -name '*.mjs' -o -name '*.css' -o -name '*.html' \
+      -o -name '*.json' -o -name '*.svg' -o -name '*.map' -o -name '*.wasm' -o -name '*.txt' -o -name '*.ttf' \) \
+      -exec brotli -q 11 -k {} + -exec gzip -9 -k {} +
+
+# Plain Alpine instead of the caddy image: the caddy image already carries a
+# Caddy binary, and copying our build over it kept both copies in the layers.
+FROM alpine:3.22 AS production
 
 # curl is required by the HEALTHCHECK below and is not present in the base image.
 # OS security updates too: --available forces reinstall from the current repos;
 # bump APK_SECURITY_PATCH to bust buildx's cached layer (keyed on this command
 # string), otherwise a rebuild silently re-ships the old packages.
 ARG APK_SECURITY_PATCH=2026-10-26
-RUN echo "apk-security-patch ${APK_SECURITY_PATCH}" && apk update && apk upgrade --no-cache --available && apk add --no-cache curl && rm -rf /var/cache/apk/*
+RUN echo "apk-security-patch ${APK_SECURITY_PATCH}" && apk update && apk upgrade --no-cache --available && apk add --no-cache ca-certificates mailcap curl && rm -rf /var/cache/apk/*
+
+ENV XDG_CONFIG_HOME=/config XDG_DATA_HOME=/data
 
 COPY --from=caddy-builder /usr/bin/caddy /usr/bin/caddy
 
@@ -121,7 +134,7 @@ COPY apps/web/caddy/Caddyfile /etc/caddy/Caddyfile
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD curl -fsS http://127.0.0.1:3000/ >/dev/null || exit 1
 
-COPY --from=installer /app/apps/web/build/client /usr/share/caddy/html
+COPY --from=assets /site /usr/share/caddy/html
 
 EXPOSE 3000
 
