@@ -183,15 +183,18 @@ function syncEnvFile(){
 }
 
 function generateSecretKeys(){
-    # Fresh installs only: SECRET_KEY keys the encryption of stored instance secrets, so
-    # rotating it on an existing install would make those values undecryptable.
-    if [ "$FRESH_ENV" != "true" ]; then
-        return 0
+    # SECRET_KEY keys the encryption of stored instance secrets, so rotating it on an
+    # existing install would make those values undecryptable: generate it on fresh installs
+    # only. LIVE_SERVER_SECRET_KEY encrypts nothing, so upgrades replace the placeholder too.
+    local keys="LIVE_SERVER_SECRET_KEY"
+    if [ "$FRESH_ENV" == "true" ]; then
+        keys="SECRET_KEY $keys"
     fi
     local key
-    for key in SECRET_KEY LIVE_SERVER_SECRET_KEY; do
+    for key in $keys; do
         if [ "$(getEnvValue "$key" "$DOCKER_ENV_PATH")" == "change-this-key-on-deployment" ]; then
             updateEnvFile "$key" "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 50)" "$DOCKER_ENV_PATH"
+            echo "Generated $key in plane.env" >&2
         fi
     done
 }

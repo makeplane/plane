@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Regression test: installers replace the placeholder SECRET_KEYs on a fresh install only.
+# Regression test: installers replace the placeholder keys on a fresh install. On an existing
+# install they replace LIVE_SERVER_SECRET_KEY only.
 # Run from the repo root: bash deployments/tests/test_generate_secret_keys.sh
 fail=0
 for script in deployments/cli/community/install.sh deployments/swarm/community/swarm.sh; do
@@ -23,8 +24,8 @@ for script in deployments/cli/community/install.sh deployments/swarm/community/s
             echo "FAIL $script: fresh install kept placeholder/weak keys"
             fail=1
         fi
-        if [ "$mode" == false ] && { [ $rc -ne 0 ] || [ "$s" != change-this-key-on-deployment ]; }; then
-            echo "FAIL $script: existing install was rotated or errored"
+        if [ "$mode" == false ] && { [ $rc -ne 0 ] || [ "$s" != change-this-key-on-deployment ] || [ "$l" == change-this-key-on-deployment ] || [ ${#l} -lt 32 ]; }; then
+            echo "FAIL $script: existing install rotated SECRET_KEY, kept the live placeholder, or errored"
             fail=1
         fi
         rm -rf "$dir"
