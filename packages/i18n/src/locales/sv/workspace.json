@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Hur många personer kommer att använda den här arbetsytan?",
-        "placeholder": "Välj ett intervall"
+        "placeholder": "Välj ett intervall",
+        "just_myself": "Bara jag"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Trend i diagram",
     "active_projects": "Aktiva projekt",
     "customized_insights": "Anpassade insikter",
-    "created_vs_resolved": "Skapade jämfört med lösta"
+    "created_vs_resolved": "Skapade jämfört med lösta",
+    "state_name": "Statusnamn",
+    "estimate_point": "Estimatpoäng",
+    "completed_date": "Slutförandedatum"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Projekt} other {Projekt}}",
