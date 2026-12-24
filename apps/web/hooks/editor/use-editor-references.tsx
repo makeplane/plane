@@ -24,6 +24,8 @@ const workspaceService = new WorkspaceService();
 type TArgs = {
   workspaceSlug: string;
   projectId?: string;
+  /** chat gates the search with its own flag, stays inside a project chat's project and offers no labels */
+  context?: "chat";
 };
 
 const labelDot = (color: string) => (
@@ -33,17 +35,17 @@ const labelDot = (color: string) => (
 const withItems = (sections: TReferenceSection[]) => sections.filter((section) => section.items.length > 0);
 
 /** What `!` (work items and modules) and `#` (labels) offer while writing a comment. */
-export function useEditorReferences({ workspaceSlug, projectId }: TArgs): TReferenceHandler {
+export function useEditorReferences({ workspaceSlug, projectId, context }: TArgs): TReferenceHandler {
   const { t } = useTranslation();
-  const isEnabled = useWorkspaceFeatureFlag(workspaceSlug)("editor_references");
+  const isEnabled = useWorkspaceFeatureFlag(workspaceSlug)(context === "chat" ? "chat" : "editor_references");
   const { createLabel } = useLabel();
   const { allowPermissions } = useUserPermissions();
   const canCreateLabel =
     !!projectId && allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
 
   // the editor keeps the handler it was created with, so the handler reads the latest values from here
-  const latest = useRef({ t, isEnabled, createLabel, canCreateLabel, workspaceSlug, projectId });
-  latest.current = { t, isEnabled, createLabel, canCreateLabel, workspaceSlug, projectId };
+  const latest = useRef({ t, isEnabled, createLabel, canCreateLabel, workspaceSlug, projectId, context });
+  latest.current = { t, isEnabled, createLabel, canCreateLabel, workspaceSlug, projectId, context };
 
   return useMemo<TReferenceHandler>(() => {
     const search = (type: "item" | "label", query: string) =>
@@ -51,6 +53,9 @@ export function useEditorReferences({ workspaceSlug, projectId }: TArgs): TRefer
         type,
         query,
         project_id: latest.current.projectId,
+        ...(latest.current.context === "chat"
+          ? { context: latest.current.context, project_only: latest.current.projectId ? "true" : undefined }
+          : {}),
       });
 
     const createSuggestion = (name: string, currentProjectId: string): TReferenceSuggestion => {
@@ -120,6 +125,7 @@ export function useEditorReferences({ workspaceSlug, projectId }: TArgs): TRefer
         ]);
       },
       searchTags: async (query) => {
+        if (latest.current.context === "chat") return [];
         const { workspaceSlug: slug, projectId: currentProjectId, canCreateLabel: canCreate } = latest.current;
         const response = await search("label", query);
         const labels = response.labels ?? [];

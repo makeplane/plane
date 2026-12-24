@@ -330,7 +330,7 @@ export class WorkspaceService extends APIService {
 
   async searchEditorReferences(
     workspaceSlug: string,
-    params: { type: "item" | "label"; query: string; project_id?: string }
+    params: { type: "item" | "label"; query: string; project_id?: string; context?: "chat"; project_only?: "true" }
   ): Promise<TEditorReferenceResponse> {
     return this.get(`/api/workspaces/${workspaceSlug}/editor-references/`, { params })
       .then((response) => response?.data)

@@ -9,7 +9,7 @@ import React, { useState } from "react";
 import type { EIssueCommentAccessSpecifier } from "@plane/constants";
 // plane imports
 import { LiteTextEditorWithRef } from "@plane/editor";
-import type { EditorRefApi, ILiteTextEditorProps, TFileHandler } from "@plane/editor";
+import type { EditorRefApi, ILiteTextEditorProps, TFileHandler, TMentionSection } from "@plane/editor";
 import { useTranslation } from "@plane/i18n";
 import type { MakeOptional } from "@plane/types";
 import { cn, isCommentEmpty } from "@plane/utils";
@@ -45,6 +45,9 @@ type LiteTextEditorWrapperProps = MakeOptional<
   parentClassName?: string;
   editorClassName?: string;
   submitButtonText?: string;
+  /** replaces who `@` offers */
+  mentionSearch?: (query: string) => Promise<TMentionSection[]>;
+  referenceContext?: "chat";
 } & (
     | {
         editable: false;
@@ -85,6 +88,8 @@ export const LiteTextEditor = React.forwardRef(function LiteTextEditor(
     editorClassName = "",
     showPlaceholderOnEmpty = true,
     submitButtonText = "common.comment",
+    mentionSearch,
+    referenceContext,
     ...rest
   } = props;
   // states
@@ -116,7 +121,7 @@ export const LiteTextEditor = React.forwardRef(function LiteTextEditor(
       }),
   });
   // `!` and `#`
-  const referenceHandler = useEditorReferences({ workspaceSlug, projectId });
+  const referenceHandler = useEditorReferences({ workspaceSlug, projectId, context: referenceContext });
   // editor config
   const { getEditorFileHandlers } = useEditorConfig();
   // derived values
@@ -159,7 +164,7 @@ export const LiteTextEditor = React.forwardRef(function LiteTextEditor(
             }}
             mentionHandler={{
               searchCallback: async (query) => {
-                const res = await fetchMentions(query);
+                const res = await (mentionSearch ?? fetchMentions)(query);
                 if (!res) throw new Error("Failed in fetching mentions");
                 return res;
               },
