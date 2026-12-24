@@ -561,10 +561,19 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   ) {
     // Store Before state of the issue
     const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(issueId));
+    const hasParentChange =
+      Object.prototype.hasOwnProperty.call(data, "parent_id") && data.parent_id !== issueBeforeUpdate?.parent_id;
     try {
       // Update the Respective Stores
       this.rootIssueStore.issues.updateIssue(issueId, data);
       this.updateIssueList({ ...issueBeforeUpdate, ...data } as TIssue, issueBeforeUpdate);
+      if (hasParentChange) {
+        this.rootIssueStore.issueDetail.subIssues.syncSubIssueParent(
+          issueId,
+          issueBeforeUpdate?.parent_id,
+          data.parent_id
+        );
+      }
 
       // Check if should Sync
       if (!shouldSync) return;
@@ -584,6 +593,13 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       // If errored out update store again to revert the change
       this.rootIssueStore.issues.updateIssue(issueId, issueBeforeUpdate ?? {});
       this.updateIssueList(issueBeforeUpdate, { ...issueBeforeUpdate, ...data } as TIssue);
+      if (hasParentChange) {
+        this.rootIssueStore.issueDetail.subIssues.syncSubIssueParent(
+          issueId,
+          data.parent_id,
+          issueBeforeUpdate?.parent_id
+        );
+      }
       throw error;
     }
   }
