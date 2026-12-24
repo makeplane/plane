@@ -61,6 +61,7 @@ export function ModuleForm(props: Props) {
     control,
   } = useForm<IModule>({
     defaultValues: {
+      project_id: projectId,
       ...defaultValues,
       ...data,
     },
