@@ -96,3 +96,16 @@ class TestProjectJoinCrossProjectActivation:
         removed.refresh_from_db()
         assert removed.is_active is True
         assert removed.role == GUEST
+
+    def test_accepting_invite_keeps_the_role_of_an_active_project_member(self, workspace, create_user):
+        """An active membership on the invited project is left as it is."""
+        invited_project = _make_project(workspace, "New Project", "NEW")
+        membership = ProjectMember.objects.create(project=invited_project, member=create_user, role=ADMIN)
+        invite = _make_invite(invited_project, create_user.email, GUEST)
+
+        response = _accept(create_user, invite)
+
+        assert response.status_code == status.HTTP_200_OK
+        membership.refresh_from_db()
+        assert membership.is_active is True
+        assert membership.role == ADMIN

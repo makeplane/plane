@@ -52,7 +52,11 @@
           "placeholder": "isim@firma.com",
           "errors": {
             "required": "Davet etmek için bir e-posta adresine ihtiyacımız var.",
-            "invalid": "E-posta geçersiz"
+            "invalid": "E-posta geçersiz",
+            "too_many_emails": "Tek seferde en fazla {limit} kişi davet edebilirsiniz. Bazı e-postaları kaldırın ve bu kişileri ayrıca davet edin.",
+            "too_many_requests": "Saatte en fazla {limit} kez davet gönderebilirsiniz. En fazla bir saat bekleyip tekrar deneyin.",
+            "role_too_high": "Kendi rolünüzden daha yüksek bir rolle kimseyi davet edemezsiniz. Daha düşük bir rol seçin.",
+            "already_member": "Davet ettiğiniz kişilerden biri zaten bu çalışma alanının üyesi. Bu kişinin e-postasını kaldırıp tekrar deneyin."
           }
         },
         "leave_input_label": "Devam etmek için bu çalışma alanının adını yazın.",

@@ -52,7 +52,11 @@
           "placeholder": "meno@spoločnosť.sk",
           "errors": {
             "required": "Vyžaduje sa e-mailová adresa.",
-            "invalid": "E-mail je neplatný"
+            "invalid": "E-mail je neplatný",
+            "too_many_emails": "Naraz môžete pozvať najviac {limit} ľudí. Odstráňte niektoré e-maily a pozvite týchto ľudí samostatne.",
+            "too_many_requests": "Pozvánky môžete odoslať najviac {limit}-krát za hodinu. Počkajte najviac hodinu a skúste to znova.",
+            "role_too_high": "Nemôžete pozvať niekoho s vyššou rolou, než máte vy. Vyberte nižšiu rolu.",
+            "already_member": "Pozývate niekoho, kto už je členom tohto pracovného priestoru. Odstráňte jeho e-mail a skúste to znova."
           }
         },
         "leave_input_label": "Ak chcete pokračovať, zadajte názov tohto pracovného priestoru.",

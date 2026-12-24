@@ -52,7 +52,11 @@
           "placeholder": "name@company.com",
           "errors": {
             "required": "Kami perlu alamat email untuk mengundang mereka.",
-            "invalid": "Email tidak valid"
+            "invalid": "Email tidak valid",
+            "too_many_emails": "Anda dapat mengundang hingga {limit} orang sekaligus. Hapus beberapa email, lalu undang orang-orang tersebut secara terpisah.",
+            "too_many_requests": "Anda dapat mengirim undangan hingga {limit} kali per jam. Tunggu paling lama satu jam, lalu coba lagi.",
+            "role_too_high": "Anda tidak dapat mengundang seseorang dengan peran yang lebih tinggi dari peran Anda. Pilih peran yang lebih rendah.",
+            "already_member": "Anda mengundang seseorang yang sudah menjadi anggota ruang kerja ini. Hapus emailnya, lalu coba lagi."
           }
         },
         "leave_input_label": "Ketik nama ruang kerja ini untuk melanjutkan.",
