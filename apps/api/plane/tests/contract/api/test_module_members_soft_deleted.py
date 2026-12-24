@@ -67,8 +67,9 @@ def _detail_members(client, module):
     return response.data["members"]
 
 
-def _list_members(client, module, lite=False):
-    response = client.get(_base(module).replace("/modules/", "/modules-lite/") if lite else _base(module))
+def _list_members(client, module, lite=False, expand=None):
+    url = _base(module).replace("/modules/", "/modules-lite/") if lite else _base(module)
+    response = client.get(url, {"expand": expand} if expand else None)
     assert response.status_code == status.HTTP_200_OK
     (item,) = [m for m in response.data["results"] if str(m["id"]) == str(module.id)]
     return item["members"]
@@ -114,13 +115,21 @@ class TestModuleMembersSoftDeleted:
         assert [str(member) for member in _list_members(api_key_client, module, lite=True)] == [user_b]
 
     @pytest.mark.django_db
-    @pytest.mark.parametrize("lite", [False, True])
-    def test_listing_more_modules_does_not_add_queries(self, api_key_client, module, users, lite):
+    def test_expanding_members_still_lists_ids_of_current_members(self, api_key_client, module, users):
+        user_a, user_b = users
+        _patch(api_key_client, module, [user_a])
+        _patch(api_key_client, module, [user_b])
+
+        assert _list_members(api_key_client, module, expand="members") == [user_b]
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize(("lite", "expand"), [(False, None), (True, None), (False, "members")])
+    def test_listing_more_modules_does_not_add_queries(self, api_key_client, module, users, lite, expand):
         """Members come from one prefetch for the page, not a query per module."""
 
         def queries_to_list():
             with CaptureQueriesContext(connection) as captured:
-                _list_members(api_key_client, module, lite=lite)
+                _list_members(api_key_client, module, lite=lite, expand=expand)
             return len(captured)
 
         _patch(api_key_client, module, users)

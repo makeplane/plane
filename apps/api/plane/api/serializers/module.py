@@ -214,6 +214,12 @@ class ModuleSerializer(BaseSerializer):
             "deleted_at",
         ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # ``members`` is always the list of ids set below, so expanding it would run a
+        # query for every module and then throw the result away.
+        self.expand = [name for name in self.expand if name != "members"]
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         data["members"] = live_member_ids(instance)
