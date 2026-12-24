@@ -206,7 +206,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     },
   ];
   const menuItems = getRenderableItems(MENU_ITEMS);
-  const showFavorite = !isArchived && shouldRenderFavorite;
+  // The API only keeps favorites for projects the user has joined
+  const showFavorite = !isArchived && isMemberOfProject && shouldRenderFavorite;
 
   return (
     <>
