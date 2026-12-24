@@ -22,6 +22,10 @@ from plane_mcp.tools.registry import action_arguments
 
 logger = get_logger(__name__)
 
+# Logged in place of a tool or action name the server does not have. The name is
+# whatever the caller sent, so it is not recorded as it came.
+UNKNOWN = "(unknown)"
+
 
 def missing_action_error(tool: str, actions: Collection[str]) -> str:
     """Error naming the actions `tool` offers, for a call that chose none."""
@@ -164,14 +168,27 @@ class PlaneLoggingMiddleware(StructuredLoggingMiddleware):
     so `action` is recorded beside it, on the start record as well as the end one.
     """
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._actions = {tool: frozenset(by_action) for tool, by_action in action_arguments().items()}
+
     def _operation(self, context: MiddlewareContext) -> dict[str, str]:
-        """What the caller called, and which operation that is."""
+        """What the caller called, and which operation that is.
+
+        This runs before the call is validated, so only a name the server has is
+        recorded: anything else is the caller's text, logged even with payloads off.
+        """
         if context.method != "tools/call":
             return {}
-        fields = {"tool": getattr(context.message, "name", "unknown")}
-        action = (getattr(context.message, "arguments", None) or {}).get("action")
-        if action:
-            fields["action"] = action
+        tool = getattr(context.message, "name", None)
+        actions = self._actions.get(tool) if isinstance(tool, str) else None
+        if actions is None:
+            return {"tool": UNKNOWN}
+        fields = {"tool": tool}
+        arguments = getattr(context.message, "arguments", None)
+        action = arguments.get("action") if isinstance(arguments, dict) else None
+        if action is not None:
+            fields["action"] = action if isinstance(action, str) and action in actions else UNKNOWN
         return fields
 
     def _create_before_message(self, context: MiddlewareContext, *args: Any, **kwargs: Any) -> dict:
