@@ -4,7 +4,6 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
 import {
@@ -60,15 +59,10 @@ export function ModuleForm(props: Props) {
     formState: { errors, isSubmitting, dirtyFields },
     handleSubmit,
     control,
-    reset,
   } = useForm<IModule>({
     defaultValues: {
-      project_id: projectId,
-      name: data?.name || "",
-      description: data?.description || "",
-      status: data?.status || "backlog",
-      lead_id: data?.lead_id || null,
-      member_ids: data?.member_ids || [],
+      ...defaultValues,
+      ...data,
     },
   });
 
@@ -78,18 +72,7 @@ export function ModuleForm(props: Props) {
 
   const handleCreateUpdateModule = async (formData: Partial<IModule>) => {
     await handleFormSubmit(formData, dirtyFields);
-
-    reset({
-      ...defaultValues,
-    });
   };
-
-  useEffect(() => {
-    reset({
-      ...defaultValues,
-      ...data,
-    });
-  }, [data, reset]);
 
   return (
     <form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit(handleCreateUpdateModule)}>
@@ -149,6 +132,7 @@ export function ModuleForm(props: Props) {
                     placeholder={t("title")}
                     aria-label={t("title")}
                     tabIndex={getIndex("name")}
+                    // oxlint-disable-next-line jsx-a11y/no-autofocus -- the dialog opens on the title field
                     autoFocus
                   />
                 )}

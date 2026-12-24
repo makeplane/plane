@@ -79,7 +79,6 @@ export const ProjectViewForm = observer(function ProjectViewForm(props: Props) {
     formState: { errors, isSubmitting },
     getValues,
     handleSubmit,
-    reset,
     setValue,
     watch,
   } = useForm<IProjectView>({
@@ -106,10 +105,6 @@ export const ProjectViewForm = observer(function ProjectViewForm(props: Props) {
       display_properties: formData.display_properties,
       access: formData.access,
     } as IProjectView);
-
-    reset({
-      ...defaultValues,
-    });
   };
 
   return (
