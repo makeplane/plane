@@ -9,6 +9,7 @@ from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 # Django imports
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -19,7 +20,7 @@ from plane.billing.services.entitlements import (
     feature_gate_rejection,
     workspace_access_state,
 )
-from plane.db.models import Issue, WorkflowRule, WorkflowRuleOptOut, WorkflowRun
+from plane.db.models import DomainEvent, Issue, WorkflowRule, WorkflowRuleOptOut, WorkflowRun
 from plane.events.context import event_context
 from plane.utils.exception_logger import log_exception
 
@@ -31,6 +32,9 @@ from .catalog import (
     TRIGGER_OVERDUE,
     TRIGGER_STATE_CHANGED,
 )
+
+# an older event is left alone: the path in use then has dealt with it, or nobody is waiting any more
+MAX_EVENT_AGE = timedelta(hours=24)
 
 # a work item in one of these can still be late
 OPEN_GROUPS = ("backlog", "unstarted", "started")
@@ -98,7 +102,7 @@ def _attempt(rule, issue, dedupe_key: str) -> bool:
         return False
 
 
-def run_state_changed(issue_id, epoch: int) -> int:
+def run_state_changed(issue_id, occasion: int) -> int:
     """Run the rules waiting for the state this work item just entered. Returns how many ran."""
     issue = _issues().filter(pk=issue_id).first()
     if issue is None or issue.state is None:
@@ -107,8 +111,24 @@ def run_state_changed(issue_id, epoch: int) -> int:
     for rule in WorkflowRule.objects.filter(is_enabled=True, trigger=TRIGGER_STATE_CHANGED):
         if rule.trigger_config.get("state_group") != issue.state.group:
             continue
-        started += _attempt(rule, issue, f"{issue.state_id}:{epoch}")
+        started += _attempt(rule, issue, f"{issue.state_id}:{occasion}")
     return started
+
+
+def run_event(event_id) -> int:
+    """Run the state-change rules for one event of the outbox. Returns how many ran."""
+    if settings.WORKFLOW_EVENT_SOURCE != "hub":
+        return 0
+    event = DomainEvent.objects.filter(
+        event_id=event_id,
+        type="work_item.updated",
+        changed_fields__contains=["state_id"],
+        occurred_at__gte=timezone.now() - MAX_EVENT_AGE,
+    ).first()
+    # what the engine changed itself starts no further rule
+    if event is None or event.origin == "automation":
+        return 0
+    return run_state_changed(event.entity_id, event.id)
 
 
 def deadline(issue) -> datetime:

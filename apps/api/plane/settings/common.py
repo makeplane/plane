@@ -374,6 +374,10 @@ if AMQP_URL:
 else:
     CELERY_BROKER_URL = f"amqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@{RABBITMQ_HOST}:{RABBITMQ_PORT}/{RABBITMQ_VHOST}"
 
+# Where the workflow engine hears of state changes: "direct" from the activity task, "hub" from
+# the event hub. Never both, so the api and the workers must hold the same value.
+WORKFLOW_EVENT_SOURCE = os.environ.get("WORKFLOW_EVENT_SOURCE", "direct")
+
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"

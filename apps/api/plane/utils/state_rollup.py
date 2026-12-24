@@ -7,6 +7,7 @@ from crum import get_current_user
 from django.utils import timezone
 
 from plane.billing.services.entitlements import state_rollup_enabled
+from plane.events.context import event_context
 from plane.db.models import Issue, Module, ModuleIssue, State
 from plane.utils.error_codes import ERROR_CODES
 from plane.utils.issue_blocking import blocked_from_group
@@ -78,11 +79,13 @@ def _recompute_issue(issue) -> bool:
 
     old_state_id = issue.state_id
     now = timezone.now()
-    Issue.objects.filter(pk=issue.pk).update(
-        state=target,
-        completed_at=now if target_group in DONE_GROUPS else None,
-        updated_at=now,
-    )
+    # labelled apart from the engine's own writes: rules do react to a parent moved this way
+    with event_context(origin="rollup"):
+        Issue.objects.filter(pk=issue.pk).update(
+            state=target,
+            completed_at=now if target_group in DONE_GROUPS else None,
+            updated_at=now,
+        )
     _record_activity(issue, old_state_id, target)
     return True
 
