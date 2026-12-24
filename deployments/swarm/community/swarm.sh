@@ -138,6 +138,23 @@ function generateStorageCredentials(){
     fi
 }
 
+function noticeOldTrustedProxies(){
+    # Only a notice: a 0.0.0.0/0 set on purpose looks the same as the old template default.
+    local value=$(getEnvValue "TRUSTED_PROXIES" "$DOCKER_ENV_PATH")
+    # An inline comment, spaces and quotes are not part of the value.
+    value=${value%%[[:space:]]#*}
+    if [ "$FRESH_ENV" == "false" ] && [ "${value//[\"\'[:space:]]/}" == "0.0.0.0/0" ]; then
+        cat >&2 <<EOF
+
+NOTICE: TRUSTED_PROXIES in $DOCKER_ENV_PATH is still 0.0.0.0/0, the default of earlier releases.
+The default is now private_ranges. Your value was not changed.
+To use the new default, set TRUSTED_PROXIES=private_ranges and redeploy the stack.
+Behind an external load balancer or CDN, list its ranges instead, e.g. TRUSTED_PROXIES="private_ranges 203.0.113.0/24"
+
+EOF
+    fi
+}
+
 function getEnvValue() {
     local key=$1
     local file=$2
@@ -260,7 +277,7 @@ function download() {
     generateSecretKeys
 
     updateEnvFile "APP_RELEASE" "$APP_RELEASE" "$DOCKER_ENV_PATH"
-
+    noticeOldTrustedProxies
 }
 function deployStack() {   
     # Check if docker compose file and env file exist
