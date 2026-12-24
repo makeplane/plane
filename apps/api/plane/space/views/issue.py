@@ -72,7 +72,7 @@ from plane.utils.issue_filters import issue_filters
 
 
 # Public Spaces board writes must bind caller-supplied object ids to the board's
-# project + workspace. Shared by every create() so the check can't drift between
+# project + workspace. Shared by every write so the check can't drift between
 # endpoints or be forgotten on a new one.
 def _issue_in_board_scope(issue_id, project_deploy_board):
     """A board-visible issue in the board's project + workspace.
@@ -89,12 +89,13 @@ def _issue_in_board_scope(issue_id, project_deploy_board):
 
 
 def _comment_in_board_scope(comment_id, project_deploy_board):
-    """A public (EXTERNAL) comment in the board's project + workspace."""
+    """A public (EXTERNAL) comment on a board-visible issue in the board's project + workspace."""
     return IssueComment.objects.filter(
         id=comment_id,
         project_id=project_deploy_board.project_id,
         workspace_id=project_deploy_board.workspace_id,
         access="EXTERNAL",
+        issue__in=Issue.issue_objects.filter(project_id=project_deploy_board.project_id),
     ).exists()
 
 
@@ -347,6 +348,8 @@ class IssueCommentPublicViewSet(BaseViewSet):
                 {"error": "Comments are not enabled for this project"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if not _issue_in_board_scope(issue_id, project_deploy_board):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
         # Bind the comment to this board + issue, matching create()/get_queryset().
         comment = IssueComment.objects.get(
             pk=pk,
@@ -381,6 +384,8 @@ class IssueCommentPublicViewSet(BaseViewSet):
                 {"error": "Comments are not enabled for this project"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if not _issue_in_board_scope(issue_id, project_deploy_board):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
         # Bind the comment to this board + issue, matching create()/get_queryset().
         comment = IssueComment.objects.get(
             pk=pk,
@@ -476,6 +481,8 @@ class IssueReactionPublicViewSet(BaseViewSet):
                 {"error": "Reactions are not enabled for this project board"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if not _issue_in_board_scope(issue_id, project_deploy_board):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
         # Bind the reaction to this board's project, not just its workspace,
         # matching create() - otherwise a reaction on an issue in a different
         # project of the same workspace could be reached through this board.
@@ -580,6 +587,8 @@ class CommentReactionPublicViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if not _comment_in_board_scope(comment_id, project_deploy_board):
+            return Response({"error": "Comment not found"}, status=status.HTTP_404_NOT_FOUND)
         # Only a reaction on a public (EXTERNAL) comment bound to this board
         # can be removed through it, matching create() and get_queryset().
         comment_reaction = CommentReaction.objects.get(
@@ -680,6 +689,8 @@ class IssueVotePublicViewSet(BaseViewSet):
 
     def destroy(self, request, anchor, issue_id):
         project_deploy_board = DeployBoard.objects.get(anchor=anchor, entity_name="project")
+        if not _issue_in_board_scope(issue_id, project_deploy_board):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
         issue_vote = IssueVote.objects.get(
             issue_id=issue_id,
             actor_id=request.user.id,
