@@ -269,7 +269,13 @@ class PageViewSet(BaseViewSet):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def list(self, request, slug, project_id):
-        queryset = self.get_queryset()
+        # PageSerializer uses foreign keys and annotated IDs, not the related objects or body.
+        queryset = (
+            self.get_queryset()
+            .select_related(None)
+            .prefetch_related(None)
+            .defer("description_html", "description_json", "description_binary", "description_stripped")
+        )
         project = Project.objects.get(pk=project_id)
         if (
             ProjectMember.objects.filter(
