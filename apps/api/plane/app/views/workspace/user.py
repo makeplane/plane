@@ -48,6 +48,7 @@ from plane.db.models import (
     IssueSubscriber,
     Project,
     ProjectMember,
+    StateGroup,
     User,
     Workspace,
     WorkspaceMember,
@@ -322,6 +323,21 @@ class WorkspaceUserProfileEndpoint(BaseAPIView):
                 | Q(guest_view_all_features=True)
                 | Q(project_issue__created_by=request.user)
             )
+            # Count the same work items as WorkspaceUserProfileStatsEndpoint (Issue.issue_objects).
+            # The joins repeat a work item once per assignee, hence distinct.
+            counted = (
+                visible
+                & Q(
+                    project_issue__deleted_at__isnull=True,
+                    project_issue__archived_at__isnull=True,
+                    project_issue__is_draft=False,
+                )
+                & ~Q(project_issue__state__group=StateGroup.TRIAGE.value)
+            )
+            assigned = counted & Q(
+                project_issue__issue_assignee__assignee_id=user_id,
+                project_issue__issue_assignee__deleted_at__isnull=True,
+            )
             projects = (
                 Project.objects.filter(
                     workspace__slug=slug,
@@ -333,52 +349,20 @@ class WorkspaceUserProfileEndpoint(BaseAPIView):
                 .annotate(
                     created_issues=Count(
                         "project_issue",
-                        filter=Q(
-                            project_issue__created_by_id=user_id,
-                            project_issue__archived_at__isnull=True,
-                            project_issue__is_draft=False,
-                        )
-                        & visible,
-                    )
-                )
-                .annotate(
-                    assigned_issues=Count(
-                        "project_issue",
-                        filter=Q(
-                            project_issue__assignees__in=[user_id],
-                            project_issue__archived_at__isnull=True,
-                            project_issue__is_draft=False,
-                        )
-                        & visible,
-                    )
-                )
-                .annotate(
+                        filter=counted & Q(project_issue__created_by_id=user_id),
+                        distinct=True,
+                    ),
+                    assigned_issues=Count("project_issue", filter=assigned, distinct=True),
                     completed_issues=Count(
                         "project_issue",
-                        filter=Q(
-                            project_issue__completed_at__isnull=False,
-                            project_issue__assignees__in=[user_id],
-                            project_issue__archived_at__isnull=True,
-                            project_issue__is_draft=False,
-                        )
-                        & visible,
-                    )
-                )
-                .annotate(
+                        filter=assigned & Q(project_issue__state__group=StateGroup.COMPLETED.value),
+                        distinct=True,
+                    ),
                     pending_issues=Count(
                         "project_issue",
-                        filter=Q(
-                            project_issue__state__group__in=[
-                                "backlog",
-                                "unstarted",
-                                "started",
-                            ],
-                            project_issue__assignees__in=[user_id],
-                            project_issue__archived_at__isnull=True,
-                            project_issue__is_draft=False,
-                        )
-                        & visible,
-                    )
+                        filter=assigned & Q(project_issue__state__group__in=["backlog", "unstarted", "started"]),
+                        distinct=True,
+                    ),
                 )
                 .values(
                     "id",
