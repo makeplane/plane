@@ -105,7 +105,7 @@ jobs:
           echo "DH_IMG_LIVE=plane-live" >> $GITHUB_OUTPUT
           echo "DH_IMG_BACKEND=plane-backend" >> $GITHUB_OUTPUT
           echo "DH_IMG_PROXY=plane-proxy" >> $GITHUB_OUTPUT
-          echo "DH_IMG_MCP=plane-ce-mcp-server" >> $GITHUB_OUTPUT
+          echo "DH_IMG_MCP=plane-mcp-community" >> $GITHUB_OUTPUT
           echo "DH_IMG_AIO=plane-aio-community" >> $GITHUB_OUTPUT
 
           echo "BUILD_TYPE=$BUILD_TYPE" >> $GITHUB_OUTPUT

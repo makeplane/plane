@@ -231,7 +231,7 @@ services:
   # Plane MCP server for AI clients. Off by default: set MCP_REPLICAS=1 to run it.
   # Clients connect to <WEB_URL>/mcp/http/api-key/mcp with a Plane API key.
   mcp:
-    image: makeplane/plane-ce-mcp-server:${APP_RELEASE:-stable}
+    image: makeplane/plane-mcp-community:${APP_RELEASE:-stable}
     deploy:
       replicas: ${MCP_REPLICAS:-0}
       restart_policy:
