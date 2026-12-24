@@ -351,6 +351,18 @@ def test_the_api_key_does_not_follow_a_redirect(method):
     assert [request.url for request in adapter.seen] == [f"{BASE}/api/v1/workspaces/acme/projects/"]
 
 
+def test_a_file_route_redirect_is_read_from_a_real_session_without_being_followed():
+    """The wire fixture replaces Session.request, so it cannot show what the session does with a redirect."""
+    plane = PlaneAPI(BASE, "the-key")
+    adapter = _Redirecting()
+    plane.session.mount("http://", adapter)
+
+    target = plane.redirect_target("workspaces/acme/projects/p1/work-items/w1/attachments/a1")
+
+    assert target == "http://other.invalid/api/v1/elsewhere/"
+    assert len(adapter.seen) == 1
+
+
 @pytest.mark.parametrize("key", ["the-key\n", "  the-key  "])
 def test_whitespace_around_the_api_key_is_dropped(key):
     assert PlaneAPI(BASE, key).api_key == "the-key"
