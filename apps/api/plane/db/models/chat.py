@@ -125,3 +125,22 @@ class ChatNotification(BaseModel):
         db_table = "chat_notifications"
         ordering = ("-happened_at",)
         indexes = [models.Index(fields=["receiver", "conversation", "read_at"], name="chat_notif_unread_idx")]
+
+
+class ChatAttachment(BaseModel):
+    """A file of a conversation. Not a ``FileAsset``: those are readable by the whole workspace."""
+
+    conversation = models.ForeignKey(ChatConversation, related_name="attachments", on_delete=models.CASCADE)
+    # empty until the message that carries it is sent
+    message = models.ForeignKey(
+        ChatMessage, related_name="attachments", on_delete=models.CASCADE, null=True, blank=True
+    )
+    uploader = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="chat_files", on_delete=models.CASCADE)
+    file_key = models.CharField(max_length=200)
+    name = models.CharField(max_length=200)
+    size = models.PositiveIntegerField()
+    content_type = models.CharField(max_length=100)
+
+    class Meta:
+        db_table = "chat_attachments"
+        ordering = ("created_at", "id")

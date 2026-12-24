@@ -10,7 +10,7 @@ from django.utils import timezone
 
 # Third party imports
 from rest_framework import status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 # Module imports
@@ -22,8 +22,8 @@ from plane.app.serializers.chat import (
     announce_notifications,
     message_payload,
 )
-from plane.db.models import ChatMessage, ChatNotification, ChatParticipant
-from plane.utils.chat import access
+from plane.db.models import ChatAttachment, ChatMessage, ChatNotification, ChatParticipant
+from plane.utils.chat import access, files
 from plane.utils.chat.content import clean_body, mentioned_user_ids
 from plane.utils.chat.notify import notify_message
 
@@ -56,7 +56,7 @@ class ChatMessageBaseView(ChatBaseView):
 
 class ChatMessageListEndpoint(ChatMessageBaseView):
     def get(self, request, slug, conversation_id):
-        messages = ChatMessage.objects.filter(conversation=self.conversation())
+        messages = ChatMessage.objects.filter(conversation=self.conversation()).prefetch_related("attachments")
         newest_first = messages.order_by("-created_at", "-id")
         oldest_first = messages.order_by("created_at", "id")
         cursor = next((key for key in ("before", "after", "around") if request.query_params.get(key)), None)
@@ -99,7 +99,13 @@ class ChatMessageListEndpoint(ChatMessageBaseView):
         if existing:
             return Response(message_payload(existing), status=status.HTTP_200_OK)
 
-        body_html, body_stripped = clean_body(serializer.validated_data["body_html"])
+        file_ids = set(serializer.validated_data.get("attachment_ids", []))
+        unsent = ChatAttachment.objects.filter(
+            pk__in=file_ids, conversation=conversation, uploader=request.user, message__isnull=True
+        )
+        if unsent.count() != len(file_ids):
+            raise ValidationError({"attachment_ids": "Upload the file again"})
+        body_html, body_stripped = clean_body(serializer.validated_data["body_html"], has_files=bool(file_ids))
         try:
             with transaction.atomic():
                 message = ChatMessage.objects.create(
@@ -109,6 +115,7 @@ class ChatMessageListEndpoint(ChatMessageBaseView):
                     body_stripped=body_stripped,
                     client_id=client_id,
                 )
+                unsent.update(message=message)
         except IntegrityError:
             return Response(message_payload(sent.get()), status=status.HTTP_200_OK)
         announce_message("message.created", message)
@@ -129,7 +136,9 @@ class ChatMessageDetailEndpoint(ChatMessageBaseView):
             return Response({"error": "This message was deleted"}, status=status.HTTP_400_BAD_REQUEST)
 
         mentioned_before = mentioned_user_ids(message.body_html)
-        message.body_html, message.body_stripped = clean_body(request.data.get("body_html", ""))
+        message.body_html, message.body_stripped = clean_body(
+            request.data.get("body_html", ""), has_files=message.attachments.exists()
+        )
         message.edited_at = timezone.now()
         message.save(update_fields=["body_html", "body_stripped", "edited_at", "updated_at", "updated_by"])
         announce_message("message.updated", message)
@@ -147,6 +156,10 @@ class ChatMessageDetailEndpoint(ChatMessageBaseView):
             message.removed_at = timezone.now()
             message.save(update_fields=["body_html", "body_stripped", "removed_at", "updated_at", "updated_by"])
             ChatNotification.objects.filter(message=message).delete(soft=False)
+            attachments = ChatAttachment.objects.filter(message=message)
+            keys = list(attachments.values_list("file_key", flat=True))
+            attachments.delete(soft=False)
+            files.remove(request, keys)
             announce_message("message.removed", message)
         return Response(status=status.HTTP_204_NO_CONTENT)
 

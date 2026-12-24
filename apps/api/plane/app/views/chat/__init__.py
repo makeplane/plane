@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 from .conversation import ChatConversationDetailEndpoint, ChatConversationListEndpoint
+from .file import ChatFileDetailEndpoint, ChatFileListEndpoint
 from .member import ChatMemberDetailEndpoint, ChatMemberListEndpoint
 from .notification import ChatNotificationListEndpoint, ChatNotificationReadEndpoint
 from .message import (

@@ -52,7 +52,7 @@ def _is_uuid(value) -> bool:
     return True
 
 
-def clean_body(body_html: str) -> tuple[str, str]:
+def clean_body(body_html: str, has_files: bool = False) -> tuple[str, str]:
     """(sanitised html, plain text) of a message, or a ``ValidationError``."""
     if len(body_html or "") > MAX_HTML_LENGTH:
         raise serializers.ValidationError({"body_html": "The message is too long"})
@@ -60,7 +60,7 @@ def clean_body(body_html: str) -> tuple[str, str]:
     if not valid:
         raise serializers.ValidationError({"body_html": "The message could not be read"})
     text = _plain_text(clean_html or "")
-    if not text:
+    if not text and not has_files:
         raise serializers.ValidationError({"body_html": "The message is empty"})
     if len(text) > MAX_TEXT_LENGTH:
         raise serializers.ValidationError({"body_html": "The message is too long"})

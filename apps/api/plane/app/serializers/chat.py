@@ -15,6 +15,7 @@ from rest_framework import serializers
 from plane.db.models import ChatConversation, ChatMessage, ChatParticipant
 from plane.utils.chat import access
 from plane.utils.chat.events import publish, publish_to_members
+from plane.utils.chat.files import MAX_FILES_PER_MESSAGE
 
 
 class ConversationCreateSerializer(serializers.Serializer):
@@ -26,6 +27,11 @@ class NotificationReadSerializer(serializers.Serializer):
     ids = serializers.ListField(child=serializers.UUIDField(), required=False)
 
 
+def _preview(message):
+    """The text of a message, or the names of its files when it has none."""
+    return (message.body_stripped or ", ".join(row.name for row in message.attachments.all()))[:140]
+
+
 def notification_payload(row):
     return {
         "id": str(row.id),
@@ -33,7 +39,7 @@ def notification_payload(row):
         "conversation_id": str(row.conversation_id),
         "message_id": str(row.message_id) if row.message_id else None,
         "actor_id": str(row.actor_id) if row.actor_id else None,
-        "preview": row.message.body_stripped[:140] if row.message else "",
+        "preview": _preview(row.message) if row.message else "",
         "read_at": row.read_at.isoformat() if row.read_at else None,
         "created_at": row.happened_at.isoformat(),
     }
@@ -56,10 +62,22 @@ class MessageSerializer(serializers.Serializer):
 class MessageWriteSerializer(serializers.Serializer):
     body_html = serializers.CharField(allow_blank=True, trim_whitespace=False)
     client_id = serializers.UUIDField()
+    attachment_ids = serializers.ListField(
+        child=serializers.UUIDField(), required=False, max_length=MAX_FILES_PER_MESSAGE
+    )
 
 
 class StateSerializer(serializers.Serializer):
     muted = serializers.BooleanField()
+
+
+def attachment_payload(attachment):
+    return {
+        "id": str(attachment.id),
+        "name": attachment.name,
+        "size": attachment.size,
+        "content_type": attachment.content_type,
+    }
 
 
 def message_payload(message):
@@ -72,6 +90,7 @@ def message_payload(message):
         "created_at": message.created_at.isoformat(),
         "edited_at": message.edited_at.isoformat() if message.edited_at else None,
         "is_removed": message.removed_at is not None,
+        "attachments": [attachment_payload(row) for row in message.attachments.all()],
     }
 
 
