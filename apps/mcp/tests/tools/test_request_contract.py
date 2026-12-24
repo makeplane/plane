@@ -115,7 +115,9 @@ OPTIONAL: dict[str, object] = {
     "workitem_identifier": "ENG-42",
 }
 # Where one parameter name means different things per tool.
-OPTIONAL_PER_TOOL: dict[tuple[str, str], object] = {}
+OPTIONAL_PER_TOOL: dict[tuple[str, str], object] = {
+    ("module", "status"): "in-progress",
+}
 
 # The value that clears a nullable parameter of each kind; None is tried as well.
 CLEARING = {"str": "", "bool": False, "int": 0, "float": 0.0, "list[str]": []}

@@ -130,6 +130,78 @@
   "all": {"requests": [{"request": "GET users/me/"}]},
   "required": {"requests": [{"request": "GET users/me/"}]}
  },
+ "module.archive": {
+  "all": {"requests": [{"json": {}, "request": "POST workspaces/acme/projects/<project_id>/modules/<module_id>/archive/"}]},
+  "required": {"requests": [{"json": {}, "request": "POST workspaces/acme/projects/<project_id>/modules/<module_id>/archive/"}]}
+ },
+ "module.create": {
+  "+description": {"requests": [{"json": {"description": "A description", "name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "+external_id": {"requests": [{"json": {"external_id": "ext-1", "name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "+external_source": {"requests": [{"json": {"external_source": "github", "name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "+lead": {"requests": [{"json": {"lead": "<lead>", "name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "+members": {"requests": [{"json": {"members": ["<member-1>"], "name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "+members=None": {"requests": [{"json": {"name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "+members=[]": {"requests": [{"json": {"members": [], "name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "+start_date": {"requests": [{"json": {"name": "name-value", "start_date": "2099-01-01"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "+status": {"requests": [{"json": {"name": "name-value", "status": "in-progress"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "+target_date": {"requests": [{"json": {"name": "name-value", "target_date": "2099-04-01"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "all": {"requests": [{"json": {"description": "A description", "external_id": "ext-1", "external_source": "github", "lead": "<lead>", "members": ["<member-1>"], "name": "name-value", "start_date": "2099-01-01", "status": "in-progress", "target_date": "2099-04-01"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]},
+  "required": {"requests": [{"json": {"name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/modules/"}]}
+ },
+ "module.delete": {
+  "all": {"requests": [{"request": "DELETE workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "required": {"requests": [{"request": "DELETE workspaces/acme/projects/<project_id>/modules/<module_id>/"}]}
+ },
+ "module.list": {
+  "+archived": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/archived-modules/"}]},
+  "+cursor": {"requests": [{"query": {"cursor": "20:1:0", "per_page": "20"}, "request": "GET workspaces/acme/projects/<project_id>/modules-lite/"}]},
+  "+order_by": {"requests": [{"query": {"order_by": "-created_at"}, "request": "GET workspaces/acme/projects/<project_id>/modules-lite/"}]},
+  "+per_page": {"requests": [{"query": {"per_page": "25"}, "request": "GET workspaces/acme/projects/<project_id>/modules-lite/"}]},
+  "all": {"requests": [{"query": {"cursor": "20:1:0", "per_page": "25"}, "request": "GET workspaces/acme/projects/<project_id>/archived-modules/"}]},
+  "required": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/modules-lite/"}]}
+ },
+ "module.list_workitems": {
+  "+cursor": {"requests": [{"query": {"cursor": "20:1:0", "per_page": "20"}, "request": "GET workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]},
+  "+expand": {"requests": [{"query": {"expand": "assignees,labels", "per_page": "100"}, "request": "GET workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]},
+  "+fields": {"requests": [{"query": {"fields": "id,name", "per_page": "100"}, "request": "GET workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]},
+  "+order_by": {"requests": [{"query": {"order_by": "-created_at", "per_page": "100"}, "request": "GET workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]},
+  "+per_page": {"requests": [{"query": {"per_page": "25"}, "request": "GET workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]},
+  "all": {"requests": [{"query": {"cursor": "20:1:0", "expand": "assignees,labels", "fields": "id,name", "order_by": "-created_at", "per_page": "25"}, "request": "GET workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]},
+  "required": {"requests": [{"query": {"per_page": "100"}, "request": "GET workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]}
+ },
+ "module.manage_workitems": {
+  "+add_ids": {"requests": [{"json": {"issues": ["<add-1>", "<add-2>"]}, "request": "POST workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]},
+  "+add_ids=None": {"error": "Error: action 'manage_workitems' requires: add_ids or remove_ids.", "requests": []},
+  "+add_ids=[]": {"error": "Error: action 'manage_workitems' requires: add_ids or remove_ids.", "requests": []},
+  "+remove_ids": {"requests": [{"json": {"issues": ["<add_ids>"]}, "request": "POST workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}, {"request": "DELETE workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/<rm-1>/"}]},
+  "+remove_ids=None": {"requests": [{"json": {"issues": ["<add_ids>"]}, "request": "POST workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]},
+  "+remove_ids=[]": {"requests": [{"json": {"issues": ["<add_ids>"]}, "request": "POST workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]},
+  "all": {"requests": [{"json": {"issues": ["<add-1>", "<add-2>"]}, "request": "POST workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}, {"request": "DELETE workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/<rm-1>/"}]},
+  "required": {"requests": [{"json": {"issues": ["<add_ids>"]}, "request": "POST workspaces/acme/projects/<project_id>/modules/<module_id>/module-issues/"}]}
+ },
+ "module.retrieve": {
+  "all": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "required": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/modules/<module_id>/"}]}
+ },
+ "module.unarchive": {
+  "all": {"requests": [{"request": "DELETE workspaces/acme/projects/<project_id>/archived-modules/<module_id>/unarchive/"}]},
+  "required": {"requests": [{"request": "DELETE workspaces/acme/projects/<project_id>/archived-modules/<module_id>/unarchive/"}]}
+ },
+ "module.update": {
+  "+description": {"requests": [{"json": {"description": "A description"}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "+external_id": {"requests": [{"json": {"external_id": "ext-1"}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "+external_source": {"requests": [{"json": {"external_source": "github"}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "+lead": {"requests": [{"json": {"lead": "<lead>"}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "+members": {"requests": [{"json": {"members": ["<member-1>"]}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "+members=None": {"requests": [{"json": {}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "+members=[]": {"requests": [{"json": {"members": []}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "+name": {"requests": [{"json": {"name": "A name"}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "+start_date": {"requests": [{"json": {"start_date": "2099-01-01"}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "+status": {"requests": [{"json": {"status": "in-progress"}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "+target_date": {"requests": [{"json": {"target_date": "2099-04-01"}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "all": {"requests": [{"json": {"description": "A description", "external_id": "ext-1", "external_source": "github", "lead": "<lead>", "members": ["<member-1>"], "name": "A name", "start_date": "2099-01-01", "status": "in-progress", "target_date": "2099-04-01"}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]},
+  "required": {"requests": [{"json": {}, "request": "PATCH workspaces/acme/projects/<project_id>/modules/<module_id>/"}]}
+ },
  "project.archive": {
   "all": {"requests": [{"json": {}, "request": "POST workspaces/acme/projects/<project_id>/archive/"}]},
   "required": {"requests": [{"json": {}, "request": "POST workspaces/acme/projects/<project_id>/archive/"}]}

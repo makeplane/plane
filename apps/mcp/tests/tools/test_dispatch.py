@@ -94,6 +94,7 @@ def test_a_zero_that_means_something_reaches_the_api(tool_name, args, field, reg
 
 MEMBERSHIP_MUTATIONS = {
     ("cycle", "manage_workitems"),
+    ("module", "manage_workitems"),
 }
 
 
@@ -862,6 +863,7 @@ PAGE_CAPPED = [
     ("workitem", dict(action="list", project_id="p")),
     ("cycle", dict(action="list_workitems", project_id="p", cycle_id="c")),
     ("cycle", dict(action="list", project_id="p", cycle_view="upcoming")),
+    ("module", dict(action="list_workitems", project_id="p", module_id="m")),
 ]
 
 
