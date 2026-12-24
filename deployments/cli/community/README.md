@@ -489,7 +489,7 @@ Select a Action you want to perform:
 Action [2]: 7
 ```
 
-In response, you can find the backup folder. It holds `pgdata.tar.gz`, `uploads.tar.gz`, `rabbitmq_data.tar.gz` and `redisdata.tar.gz`.
+In response, you can find the backup folder. It holds `pgdata.tar.gz`, `uploads.tar.gz`, `rabbitmq_data.tar.gz` and `redisdata.tar.gz`. Only the user who ran the backup can read them.
 
 ```bash
 Backing up plane-db data...
