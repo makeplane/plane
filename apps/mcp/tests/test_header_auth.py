@@ -307,7 +307,8 @@ async def test_a_failure_to_reach_plane_is_logged_by_kind_not_by_text(provider, 
     assert await provider.check_api_key("key-s3cret") is KeyCheck.UNAVAILABLE
 
     assert "key-s3cret" not in caplog.text
-    assert "LocalProtocolError" in caplog.text and "http://plane.invalid" in caplog.text
+    (warning,) = [record for record in caplog.records if record.levelname == "WARNING"]
+    assert warning.args == ("http://plane.invalid", "LocalProtocolError")
 
 
 @pytest.mark.anyio
