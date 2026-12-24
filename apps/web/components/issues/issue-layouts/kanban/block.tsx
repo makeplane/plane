@@ -89,8 +89,10 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 
   // oxlint-disable-next-line unicorn/consistent-function-scoping
   const handleEventPropagation = (e: React.MouseEvent) => {
+    if (e.target instanceof Node && e.currentTarget.contains(e.target)) {
+      e.preventDefault();
+    }
     e.stopPropagation();
-    e.preventDefault();
   };
 
   useOutsideClickDetector(menuActionRef, () => setIsMenuActive(false));
