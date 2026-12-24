@@ -7,7 +7,7 @@ items, cycles, modules, intake and more, through Plane's public REST API (`/api/
 Built on [FastMCP](https://github.com/jlowin/fastmcp). It calls the REST API directly, with
 no SDK in between, so it depends only on the routes your Plane serves.
 
-- **10 tools**, one per Plane resource, covering 46 operations
+- **11 tools**, one per Plane resource, covering 52 operations
 - **Local or remote**: stdio, or streamable HTTP
 - **API key** authentication, the same key Plane's REST API takes
 
@@ -108,18 +108,19 @@ Requires Python 3.11+.
 
 Each tool covers one kind of record and takes an `action`.
 
-| Tool                | What it covers                                                  | Actions                                                                                                                 |
-| ------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `label`             | Labels in a project                                             | `list`, `retrieve`, `create`, `update`, `delete`                                                                        |
-| `member`            | The current user, workspace members, project members            | `me`, `list_workspace`, `list_project`, `add_to_project`                                                                |
-| `project`           | Projects, and a count of what each holds                        | `list`, `retrieve`, `create`, `update`, `delete`, `archive`, `unarchive`, `summary`                                     |
-| `state`             | Workflow states in a project                                    | `list`, `retrieve`, `create`, `update`, `delete`                                                                        |
-| `workitem`          | Work items: create, read, update, search                        | `list`, `retrieve`, `retrieve_by_identifier`, `search`, `create`, `update`, `delete`, `manage_assignee`, `manage_label` |
-| `workitem_activity` | The change history of a work item                               | `list`, `retrieve`                                                                                                      |
-| `workitem_comment`  | Comments on a work item                                         | `list`, `retrieve`, `create`, `update`, `delete`                                                                        |
-| `workitem_link`     | Links on a work item                                            | `list`, `retrieve`, `create`, `update`, `delete`                                                                        |
-| `workitem_relation` | Relations between work items (blocking, duplicate, ...)         | `list`, `create`                                                                                                        |
-| `workspace`         | Which workspace this connection is bound to, checked with Plane | `retrieve`                                                                                                              |
+| Tool                  | What it covers                                                  | Actions                                                                                                                                           |
+| --------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`               | Labels in a project                                             | `list`, `retrieve`, `create`, `update`, `delete`                                                                                                  |
+| `member`              | The current user, workspace members, project members            | `me`, `list_workspace`, `list_project`, `add_to_project`                                                                                          |
+| `project`             | Projects, and a count of what each holds                        | `list`, `retrieve`, `create`, `update`, `delete`, `archive`, `unarchive`, `summary`                                                               |
+| `state`               | Workflow states in a project                                    | `list`, `retrieve`, `create`, `update`, `delete`                                                                                                  |
+| `workitem`            | Work items: create, read, update, search                        | `list`, `retrieve`, `retrieve_by_identifier`, `search`, `create`, `update`, `delete`, `manage_assignee`, `manage_label`, `read_description_image` |
+| `workitem_activity`   | The change history of a work item                               | `list`, `retrieve`                                                                                                                                |
+| `workitem_attachment` | Files attached to a work item                                   | `list`, `read`, `download_url`, `upload_from_url`, `delete`                                                                                       |
+| `workitem_comment`    | Comments on a work item                                         | `list`, `retrieve`, `create`, `update`, `delete`                                                                                                  |
+| `workitem_link`       | Links on a work item                                            | `list`, `retrieve`, `create`, `update`, `delete`                                                                                                  |
+| `workitem_relation`   | Relations between work items (blocking, duplicate, ...)         | `list`, `create`                                                                                                                                  |
+| `workspace`           | Which workspace this connection is bound to, checked with Plane | `retrieve`                                                                                                                                        |
 
 ### Finding work items
 
@@ -166,6 +167,14 @@ Plane limits each API key to 60 requests a minute by default (`API_KEY_RATE_LIMI
 the Plane API, not on this server). Most actions make one request and a few make several;
 over HTTP the server also spends one a minute confirming the key. An agent working through
 a list can pass the limit: raise it if tool calls start failing with HTTP 429.
+
+### Fetching URLs for attachments
+
+`workitem_attachment upload_from_url` downloads a URL the caller supplies and attaches the
+file, up to 5 MB. The server refuses addresses on private and loopback networks, so a caller cannot use
+it to read services on the server's own network. If `HTTPS_PROXY` or `HTTP_PROXY` is set,
+the download goes through that proxy and the proxy becomes the only such control: restrict
+what it may reach.
 
 ## Development
 
