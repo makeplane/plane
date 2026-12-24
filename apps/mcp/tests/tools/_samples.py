@@ -35,6 +35,7 @@ CONDITIONAL: dict[tuple[str, str], dict[str, object]] = {
     ("module", "manage_workitems"): {"add_ids": "id-1"},
     ("workitem", "manage_assignee"): {"add_user_id": "id-1"},
     ("workitem", "manage_label"): {"add_label_id": "id-1"},
+    ("intake", "update"): {"status": 1},
 }
 
 # Actions that need populated remote state or an outbound HTTP fetch to get past
