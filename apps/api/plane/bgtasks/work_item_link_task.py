@@ -8,6 +8,7 @@ import socket
 
 # Third party imports
 from celery import shared_task
+from celery.exceptions import SoftTimeLimitExceeded
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse, urljoin
@@ -73,7 +74,7 @@ MAX_REDIRECTS = 5
 # Limits on what is read from a crawled page and its favicon
 MAX_TITLE_HTML_BYTES = 1024 * 1024
 MAX_FAVICON_BYTES = 100 * 1024
-MAX_BODY_READ_SECONDS = 10
+MAX_BODY_READ_SECONDS = 5
 
 
 def safe_get(
@@ -157,6 +158,15 @@ def crawl_work_item_link_title_and_favicon(url: str) -> Dict[str, Any]:
 
         return result
 
+    except SoftTimeLimitExceeded:
+        # The time for the whole crawl is up, so the favicon is not fetched either
+        logger.warning("Work item link crawl stopped at its time limit")
+        return {
+            "title": None,
+            "favicon": f"data:image/svg+xml;base64,{DEFAULT_FAVICON}",
+            "url": url,
+            "favicon_url": None,
+        }
     except Exception as e:
         log_exception(e)
         return {
@@ -259,12 +269,14 @@ def fetch_and_encode_favicon(
         }
 
 
-# Hard limit: the requests timeout only bounds each socket read, so a server dripping bytes could hold a worker
-# for hours. The limit kills the child process, so the whole crawl is bounded.
-CRAWL_TIME_LIMIT_SECONDS = 30
+# The requests timeout only bounds each socket read, so the whole crawl gets its own limits. The soft limit raises
+# SoftTimeLimitExceeded inside the crawl, so the task still saves its result. The hard limit kills the child process:
+# it covers what the soft limit cannot interrupt, such as a DNS lookup.
+CRAWL_SOFT_TIME_LIMIT_SECONDS = 10
+CRAWL_TIME_LIMIT_SECONDS = 15
 
 
-@shared_task(time_limit=CRAWL_TIME_LIMIT_SECONDS)
+@shared_task(soft_time_limit=CRAWL_SOFT_TIME_LIMIT_SECONDS, time_limit=CRAWL_TIME_LIMIT_SECONDS)
 def crawl_work_item_link_title(id: str, url: str) -> None:
     meta_data = crawl_work_item_link_title_and_favicon(url)
 
