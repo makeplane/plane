@@ -14,9 +14,11 @@ used to keep listing them (and list a re-added user twice).
 """
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from rest_framework import status
 
-from plane.db.models import Module, Project, ProjectMember, User
+from plane.db.models import Module, ModuleMember, Project, ProjectMember, User
 
 
 @pytest.fixture
@@ -110,3 +112,25 @@ class TestModuleMembersSoftDeleted:
         _patch(api_key_client, module, [user_b])
 
         assert [str(member) for member in _list_members(api_key_client, module, lite=True)] == [user_b]
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("lite", [False, True])
+    def test_listing_more_modules_does_not_add_queries(self, api_key_client, module, users, lite):
+        """Members come from one prefetch for the page, not a query per module."""
+
+        def queries_to_list():
+            with CaptureQueriesContext(connection) as captured:
+                _list_members(api_key_client, module, lite=lite)
+            return len(captured)
+
+        _patch(api_key_client, module, users)
+        with_one_module = queries_to_list()
+
+        for name in ("Second", "Third"):
+            other = Module.objects.create(name=name, project=module.project, workspace=module.workspace)
+            for user_id in users:
+                ModuleMember.objects.create(
+                    module=other, member_id=user_id, project=module.project, workspace=module.workspace
+                )
+
+        assert queries_to_list() == with_one_module

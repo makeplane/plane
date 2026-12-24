@@ -280,14 +280,16 @@ class ModuleLiteSerializer(BaseSerializer):
     optimized for list views and reference lookups.
     """
 
+    # Declared so the automatic many-to-many field is never built: it would read
+    # ``module.members`` (removed members included) with a query for every module.
+    members = serializers.SerializerMethodField()
+
     class Meta:
         model = Module
         fields = "__all__"
 
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        data["members"] = live_member_ids(instance)
-        return data
+    def get_members(self, obj) -> list[str]:
+        return live_member_ids(obj)
 
 
 class ModuleIssueRequestSerializer(serializers.Serializer):
