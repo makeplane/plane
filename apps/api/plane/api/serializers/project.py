@@ -11,11 +11,12 @@ from rest_framework import serializers
 import re
 
 # Module imports
-from plane.db.models import Project, ProjectIdentifier, WorkspaceMember, State, Estimate
+from plane.db.models import Project, ProjectIdentifier, WorkspaceMember, Estimate
 
 from plane.utils.content_validator import (
     validate_html_content,
 )
+from plane.utils.serializers import validate_auto_close_state
 from .base import BaseSerializer
 
 
@@ -180,6 +181,17 @@ class ProjectUpdateSerializer(ProjectCreateSerializer):
 
         read_only_fields = ProjectCreateSerializer.Meta.read_only_fields
 
+    def validate_default_state(self, value):
+        # Only this project's own state (or null) can be linked
+        if value is not None and value.project_id != self.instance.id:
+            raise serializers.ValidationError("Default state should be a state in the project")
+        return value
+
+    def validate(self, data):
+        data = super().validate(data)
+        validate_auto_close_state(self.instance, data)
+        return data
+
     def update(self, instance, validated_data):
         project_name = validated_data.get("name", None)
         project_identifier = validated_data.get("identifier", None)
@@ -191,13 +203,6 @@ class ProjectUpdateSerializer(ProjectCreateSerializer):
             raise serializers.ValidationError("Project identifier cannot contain special characters.")
 
         """Update a project"""
-        if (
-            validated_data.get("default_state", None) is not None
-            and not State.objects.filter(project=instance, id=validated_data.get("default_state")).exists()
-        ):
-            # Check if the default state is a state in the project
-            raise serializers.ValidationError("Default state should be a state in the project")
-
         if (
             validated_data.get("estimate", None) is not None
             and not Estimate.objects.filter(project=instance, id=validated_data.get("estimate").id).exists()
