@@ -6,6 +6,7 @@
 
 import { escapeForRegEx } from "@tiptap/core";
 import type { Trigger, SuggestionMatch } from "@tiptap/suggestion";
+import { CORE_EXTENSIONS } from "@/constants/extension";
 
 export function customFindSuggestionMatch(config: Trigger): SuggestionMatch | null {
   const { char, allowSpaces: allowSpacesOption, allowToIncludeChar, allowedPrefixes, startOfLine, $position } = config;
@@ -29,8 +30,10 @@ export function customFindSuggestionMatch(config: Trigger): SuggestionMatch | nu
 
   // Get the start position of the current paragraph
   const paragraphStart = $position.start();
-  // Extract text content using textBetween which handles text across different nodes/marks
-  const text = $position.doc.textBetween(paragraphStart, $position.pos, "\0", "\0");
+  // Preserve hard breaks as line boundaries and keep other leaf nodes one character wide.
+  const text = $position.doc.textBetween(paragraphStart, $position.pos, "\0", (node) =>
+    node.type.name === CORE_EXTENSIONS.HARD_BREAK ? "\n" : "\0"
+  );
 
   if (!text) {
     return null;
@@ -46,7 +49,8 @@ export function customFindSuggestionMatch(config: Trigger): SuggestionMatch | nu
   // JavaScript doesn't have lookbehinds. This hacks a check that first character
   // is a space or the start of the line
   const matchPrefix = match.input.slice(Math.max(0, match.index - 1), match.index);
-  const matchPrefixIsAllowed = new RegExp(`^[${allowedPrefixes?.join("")}]?$`).test(matchPrefix);
+  const matchPrefixIsAllowed =
+    matchPrefix === "\n" || new RegExp(`^[${allowedPrefixes?.join("")}]?$`).test(matchPrefix);
 
   if (allowedPrefixes && allowedPrefixes.length > 0 && !matchPrefixIsAllowed) {
     return null;
