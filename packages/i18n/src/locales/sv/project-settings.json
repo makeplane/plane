@@ -1,0 +1,187 @@
+{
+  "project_settings": {
+    "general": {
+      "enter_project_id": "Ange projekt-ID",
+      "please_select_a_timezone": "Välj en tidszon",
+      "delete_project": {
+        "title": "Ta bort projekt",
+        "confirm_description": "Vill du verkligen ta bort projektet {projectName}? All data i det här projektet tas bort permanent. Den här åtgärden kan inte ångras.",
+        "success_message": "Projektet har tagits bort."
+      },
+      "toast": {
+        "success": "Projektet har uppdaterats"
+      },
+      "confirm_project_name_label": "Skriv projektnamnet för att fortsätta.",
+      "leave_project": {
+        "confirm_description": "Vill du verkligen lämna projektet {projectName}? Arbetsuppgifter kopplade till dig blir oåtkomliga."
+      }
+    },
+    "members": {
+      "invite_members": {
+        "title": "Bjud in medlemmar",
+        "sub_heading": "Bjud in medlemmar att arbeta i ditt projekt."
+      }
+    },
+    "states": {
+      "heading": "Statusar",
+      "description": "Definiera och anpassa arbetsflödesstatusar för att följa förloppet för dina arbetsuppgifter.",
+      "empty_state": {
+        "title": "Inga statusar tillgängliga för gruppen {groupKey}",
+        "description": "Skapa en ny status"
+      }
+    },
+    "labels": {
+      "heading": "Etiketter",
+      "description": "Skapa anpassade etiketter för att kategorisera och organisera dina arbetsuppgifter",
+      "label_title": "Etikettnamn",
+      "label_title_is_required": "Etikettnamn krävs",
+      "label_max_char": "Etikettnamnet får inte överstiga 255 tecken",
+      "toast": {
+        "error": "Ett fel uppstod vid uppdatering av etiketten"
+      }
+    },
+    "estimates": {
+      "heading": "Estimat",
+      "description": "Konfigurera estimeringssystem för att spåra och kommunicera den arbetsinsats som krävs för varje arbetsuppgift.",
+      "label": "Estimat",
+      "title": "Aktivera estimat för mitt projekt",
+      "enable_description": "De hjälper dig att kommunicera komplexitet och arbetsbelastning i teamet.",
+      "no_estimate": "Inget estimat",
+      "new": "Nytt estimeringssystem",
+      "create": {
+        "custom": "Anpassat",
+        "start_from_scratch": "Börja från grunden",
+        "choose_template": "Välj en mall",
+        "choose_estimate_system": "Välj ett estimeringssystem",
+        "enter_estimate_point": "Ange estimat",
+        "step": "Steg {step} av {total}",
+        "label": "Skapa estimat"
+      },
+      "toasts": {
+        "created": {
+          "success": {
+            "title": "Estimat skapat",
+            "message": "Estimatet har skapats"
+          },
+          "error": {
+            "title": "Det gick inte att skapa estimat",
+            "message": "Vi kunde inte skapa det nya estimatet. Försök igen."
+          }
+        },
+        "updated": {
+          "success": {
+            "title": "Estimat uppdaterat",
+            "message": "Estimatet har uppdaterats i ditt projekt."
+          },
+          "error": {
+            "title": "Det gick inte att ändra estimatet",
+            "message": "Vi kunde inte ändra estimatet. Försök igen"
+          }
+        },
+        "enabled": {
+          "success": {
+            "title": "Klart",
+            "message": "Estimat har aktiverats."
+          }
+        },
+        "disabled": {
+          "success": {
+            "title": "Klart",
+            "message": "Estimat har inaktiverats."
+          },
+          "error": {
+            "title": "Fel",
+            "message": "Det gick inte att inaktivera estimat. Försök igen"
+          }
+        }
+      },
+      "validation": {
+        "min_length": "Estimatet måste vara större än 0.",
+        "unable_to_process": "Vi kan inte behandla din begäran just nu. Försök igen.",
+        "numeric": "Estimatet måste vara ett numeriskt värde.",
+        "character": "Estimatet måste vara ett textvärde.",
+        "empty": "Estimatvärdet får inte vara tomt.",
+        "already_exists": "Estimatvärdet finns redan.",
+        "unsaved_changes": "Du har osparade ändringar. Spara dem innan du klickar på Klar",
+        "remove_empty": "Estimatet får inte vara tomt. Ange ett värde i varje fält eller ta bort de fält som saknar värde."
+      },
+      "systems": {
+        "points": {
+          "label": "Poäng",
+          "fibonacci": "Fibonacci",
+          "linear": "Linjär",
+          "squares": "Kvadrater",
+          "custom": "Anpassat"
+        },
+        "categories": {
+          "label": "Kategorier",
+          "t_shirt_sizes": "T-shirtstorlekar",
+          "easy_to_hard": "Lätt till svår",
+          "custom": "Anpassat"
+        },
+        "time": {
+          "label": "Tid",
+          "hours": "Timmar"
+        }
+      }
+    },
+    "automations": {
+      "label": "Automatiseringar",
+      "heading": "Automatiseringar",
+      "description": "Konfigurera automatiserade åtgärder för att effektivisera ditt projektarbetsflöde och minska manuellt arbete.",
+      "auto-archive": {
+        "title": "Arkivera stängda arbetsuppgifter automatiskt",
+        "description": "Plane arkiverar automatiskt arbetsuppgifter som har slutförts eller avbrutits.",
+        "duration": "Arkivera automatiskt arbetsuppgifter som har varit stängda i"
+      },
+      "auto-close": {
+        "title": "Stäng arbetsuppgifter automatiskt",
+        "description": "Plane stänger automatiskt arbetsuppgifter som inte har slutförts eller avbrutits.",
+        "duration": "Stäng automatiskt arbetsuppgifter som har varit inaktiva i",
+        "auto_close_status": "Status för automatisk stängning"
+      }
+    },
+    "empty_state": {
+      "estimates": {
+        "primary_button": "Lägg till estimeringssystem"
+      }
+    },
+    "features": {
+      "cycles": {
+        "title": "Cykler",
+        "short_title": "Cykler",
+        "description": "Schemalägg arbetet i flexibla perioder som anpassas efter projektets egen rytm och takt.",
+        "toggle_title": "Aktivera cykler",
+        "toggle_description": "Planera arbetet i fokuserade tidsramar."
+      },
+      "modules": {
+        "title": "Moduler",
+        "short_title": "Moduler",
+        "description": "Organisera arbetet i delprojekt med utsedda ansvariga och tilldelade.",
+        "toggle_title": "Aktivera moduler",
+        "toggle_description": "Projektmedlemmar kan skapa och redigera moduler."
+      },
+      "views": {
+        "title": "Vyer",
+        "short_title": "Vyer",
+        "description": "Spara anpassade sorterings-, filter- och visningsalternativ eller dela dem med ditt team.",
+        "toggle_title": "Aktivera vyer",
+        "toggle_description": "Projektmedlemmar kan skapa och redigera vyer."
+      },
+      "pages": {
+        "title": "Sidor",
+        "short_title": "Sidor",
+        "description": "Skapa och redigera fritt innehåll – anteckningar, dokument och mycket mer.",
+        "toggle_title": "Aktivera sidor",
+        "toggle_description": "Projektmedlemmar kan skapa och redigera sidor."
+      },
+      "intake": {
+        "title": "Intake",
+        "short_title": "Intake",
+        "description": "Låt personer utanför projektet skicka in buggar, feedback och förslag utan att störa ditt arbetsflöde.",
+        "toggle_title": "Aktivera Intake",
+        "toggle_description": "Låt projektmedlemmar skapa Intake-förfrågningar i appen."
+      }
+    }
+  }
+}

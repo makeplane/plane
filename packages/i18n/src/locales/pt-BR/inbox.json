@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "Recusar item de trabalho",
-        "content": "Tem certeza de que deseja recusar o item de trabalho {value}?"
+        "title": "Recusar item de trabalho"
       },
       "delete": {
         "title": "Excluir item de trabalho",
-        "content": "Tem certeza de que deseja excluir o item de trabalho {value}?",
-        "success": "Item de trabalho excluído com sucesso"
+        "success": "Item de trabalho excluído com sucesso",
+        "removed_from_intake": "Item de trabalho removido do Intake",
+        "confirm": {
+          "prefix": "Tem certeza de que deseja excluir o item de trabalho ",
+          "suffix": "?",
+          "deletes_work_item": "O item de trabalho será excluído permanentemente. Esta ação não pode ser desfeita.",
+          "removes_from_intake": "Ele será removido do Intake, mas continuará no projeto. Esta ação não pode ser desfeita."
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "Marcar como duplicado",
       "move": "Mover {value} para os itens de trabalho do projeto"
     },
-    "source": {
-      "in-app": "no aplicativo"
-    },
     "order_by": {
       "created_at": "Criado em",
       "updated_at": "Atualizado em",
       "id": "ID"
     },
-    "label": "Admissão",
     "page_label": "{workspace} - Admissão",
     "modal": {
       "title": "Criar item de trabalho de admissão"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "Aberto",
       "closed": "Fechado"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "Nenhum item de trabalho aberto",
-        "description": "Encontre itens de trabalho abertos aqui. Crie um novo item de trabalho."
-      },
-      "sidebar_closed_tab": {
-        "title": "Nenhum item de trabalho fechado",
-        "description": "Todos os itens de trabalho, sejam aceitos ou recusados, podem ser encontrados aqui."
-      },
-      "sidebar_filter": {
-        "title": "Nenhum item de trabalho correspondente",
-        "description": "Nenhum item de trabalho corresponde ao filtro aplicado na admissão. Crie um novo item de trabalho."
-      },
-      "detail": {
-        "title": "Selecione um item de trabalho para visualizar seus detalhes."
-      }
     }
   }
 }

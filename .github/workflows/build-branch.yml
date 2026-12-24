@@ -71,6 +71,7 @@ jobs:
       build_release: ${{ steps.set_env_variables.outputs.BUILD_RELEASE }}
       build_prerelease: ${{ steps.set_env_variables.outputs.BUILD_PRERELEASE }}
       release_version: ${{ steps.set_env_variables.outputs.RELEASE_VERSION }}
+      app_version: ${{ steps.set_env_variables.outputs.APP_VERSION }}
       aio_build: ${{ steps.set_env_variables.outputs.AIO_BUILD }}
 
     steps:
@@ -137,6 +138,18 @@ jobs:
           echo "BUILD_RELEASE=${BUILD_RELEASE}" >> $GITHUB_OUTPUT
           echo "BUILD_PRERELEASE=${BUILD_PRERELEASE}" >> $GITHUB_OUTPUT
           echo "RELEASE_VERSION=${RELVERSION}" >> $GITHUB_OUTPUT
+
+          # The tag the images are published under, baked into the backend as
+          # APP_VERSION so the UI shows it. Mirrors makeplane/actions
+          # scripts/compute-tags.sh: keep the two in step.
+          if [ "$BUILD_RELEASE" == "true" ]; then
+            APP_VERSION=$RELVERSION
+          elif [ "$TARGET_BRANCH" == "master" ]; then
+            APP_VERSION=latest
+          else
+            APP_VERSION=$BR_NAME
+          fi
+          echo "APP_VERSION=${APP_VERSION}" >> $GITHUB_OUTPUT
           echo "AIO_BUILD=${BUILD_AIO}" >> $GITHUB_OUTPUT
 
       - id: checkout_files
@@ -391,6 +404,8 @@ jobs:
           # buildcache tag, since it is not platform-indexed.
           cache-scope-suffix: -${{ matrix.arch }}
           digest-artifact-name: digest-api-${{ matrix.arch }}
+          build-args: |
+            APP_VERSION=${{ needs.branch_build_setup.outputs.app_version }}
 
   branch_merge_api:
     name: Merge API Server Manifest

@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "작업 항목 거절",
-        "content": "작업 항목 {value}을(를) 거절하시겠습니까?"
+        "title": "작업 항목 거절"
       },
       "delete": {
         "title": "작업 항목 삭제",
-        "content": "작업 항목 {value}을(를) 삭제하시겠습니까?",
-        "success": "작업 항목이 성공적으로 삭제되었습니다"
+        "success": "작업 항목이 성공적으로 삭제되었습니다",
+        "removed_from_intake": "작업 항목이 Intake에서 제거되었습니다",
+        "confirm": {
+          "prefix": "정말 ",
+          "suffix": " 작업 항목을 삭제하시겠습니까?",
+          "deletes_work_item": "작업 항목이 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.",
+          "removes_from_intake": "Intake에서는 제거되지만 프로젝트에는 남아 있습니다. 이 작업은 취소할 수 없습니다."
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "중복으로 표시",
       "move": "{value}을(를) 프로젝트 작업 항목으로 이동"
     },
-    "source": {
-      "in-app": "앱 내"
-    },
     "order_by": {
       "created_at": "생성일",
       "updated_at": "업데이트일",
       "id": "ID"
     },
-    "label": "접수",
     "page_label": "{workspace} - 접수",
     "modal": {
       "title": "접수 작업 항목 생성"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "열기",
       "closed": "닫기"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "열린 작업 항목 없음",
-        "description": "여기에서 열린 작업 항목을 찾을 수 있습니다. 새 작업 항목을 생성하세요."
-      },
-      "sidebar_closed_tab": {
-        "title": "닫힌 작업 항목 없음",
-        "description": "수락되거나 거절된 모든 작업 항목을 여기에서 찾을 수 있습니다."
-      },
-      "sidebar_filter": {
-        "title": "일치하는 작업 항목 없음",
-        "description": "적용된 필터와 일치하는 작업 항목이 없습니다. 새 작업 항목을 생성하세요."
-      },
-      "detail": {
-        "title": "작업 항목의 세부 정보를 보려면 선택하세요."
-      }
     }
   }
 }

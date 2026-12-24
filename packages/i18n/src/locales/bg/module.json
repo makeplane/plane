@@ -1,8 +1,6 @@
 {
   "module": {
-    "label": "{count, plural, one {Модул} other {Модули}}",
     "no_module": "Без модул",
-    "select": "Добави модули",
     "details_drawer": {
       "progress": {
         "done": "Завършени {completed} от {scope, plural, one {# работен елемент} other {# работни елемента}}",

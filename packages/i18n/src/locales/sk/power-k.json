@@ -72,8 +72,7 @@
       "create_cycle": "Nový cyklus",
       "create_module": "Nový modul",
       "create_project": "Nový projekt",
-      "create_workspace": "Nový pracovný priestor",
-      "create_project_automation": "Nová automatizácia"
+      "create_workspace": "Nový pracovný priestor"
     },
     "navigation_actions": {
       "open_workspace": "Otvoriť pracovný priestor",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Prejsť na príjem",
       "nav_project_archives": "Prejsť na archívy projektu",
       "open_project_setting": "Otvoriť nastavenie projektu",
-      "nav_project_settings": "Prejsť na nastavenia projektu",
-      "nav_workspace_active_cycle": "Prejsť na všetky aktívne cykly",
-      "nav_project_overview": "Prejsť na prehľad projektu"
+      "nav_project_settings": "Prejsť na nastavenia projektu"
     },
     "account_actions": {
       "sign_out": "Odhlásiť sa",
@@ -125,7 +122,6 @@
       "update_language": "Zmeniť jazyk rozhrania",
       "toast": {
         "theme": {
-          "success": "Téma bola úspešne aktualizovaná.",
           "error": "Aktualizácia témy zlyhala. Skúste to prosím znova."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Otvoriť klávesové skratky",
       "open_plane_documentation": "Otvoriť dokumentáciu Plane",
       "join_forum": "Pripojiť sa na naše fórum",
-      "report_bug": "Nahlásiť chybu",
-      "chat_with_us": "Chatovať s nami"
+      "report_bug": "Nahlásiť chybu"
     },
     "page_placeholders": {
       "default": "Zadajte príkaz alebo vyhľadajte",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Nenašli sa žiadne výsledky",
       "clear_search": "Vymazať vyhľadávanie",
-      "go_to_advanced_search": "Prejsť na pokročilé vyhľadávanie",
       "search_commands": "Hľadať príkazy..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "potom"
     },
     "group_titles": {
-      "actions": "Akcie",
       "contextual": "Kontextové",
       "navigation": "Navigácia",
       "create": "Vytvoriť",

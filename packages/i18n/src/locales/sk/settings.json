@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "Predvoľby",
-      "description": "Prispôsobte si aplikáciu spôsobu, akým pracujete"
+      "description": "Prispôsobte si aplikáciu spôsobu, akým pracujete",
+      "comment_submit_shortcut": {
+        "label": "Klávesová skratka na odoslanie komentára",
+        "description": "Vyberte klávesovú skratku na odosielanie komentárov."
+      }
     },
     "notifications": {
       "heading": "E-mailové oznámenia",
-      "description": "Majte prehľad o pracovných položkách, ktoré odoberáte. Aktivujte toto pre zasielanie oznámení.",
-      "select_default_view": "Vybrať predvolené zobrazenie",
-      "compact": "Kompaktné",
-      "full": "Celá obrazovka"
-    },
-    "security": {
-      "heading": "Zabezpečenie"
+      "description": "Majte prehľad o pracovných položkách, ktoré odoberáte. Aktivujte toto pre zasielanie oznámení."
     },
     "api_tokens": {
       "title": "Osobné prístupové tokeny",
       "description": "Generujte bezpečné API tokeny na integráciu vašich údajov s externými systémami a aplikáciami."
-    },
-    "activity": {
-      "heading": "Aktivita",
-      "description": "Sledujte svoje nedávne akcie a zmeny naprieč všetkými projektmi a pracovnými položkami."
-    },
-    "connections": {
-      "title": "Prepojenia",
-      "heading": "Prepojenia",
-      "description": "Spravujte nastavenia prepojení svojho pracovného priestoru."
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "Priradené položky",
       "subscribed": "Odobierané položky",
       "state_distribution": {
-        "title": "Položky podľa stavu",
-        "empty": "Vytvárajte položky pre analýzu stavov."
+        "title": "Položky podľa stavu"
       },
       "priority_distribution": {
-        "title": "Položky podľa priority",
-        "empty": "Vytvárajte položky pre analýzu priorít."
+        "title": "Položky podľa priority"
       },
       "recent_activity": {
         "title": "Nedávna aktivita",
-        "empty": "Nebola nájdená žiadna aktivita.",
         "button": "Stiahnuť dnešnú aktivitu",
         "button_loading": "Sťahovanie"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "Profil",
       "security": "Zabezpečenie",
-      "activity": "Aktivita",
       "preferences": "Predvoľby",
       "notifications": "Oznámenia",
-      "api-tokens": "Osobné prístupové tokeny",
-      "connections": "Pripojenia"
+      "api-tokens": "Osobné prístupové tokeny"
     },
     "tabs": {
       "summary": "Zhrnutie",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "Žiadne odoberané pracovné položky",
         "description": "Odobierajte pracovné položky, ktoré vás zaujímajú, a sledujte ich tu."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Systémové predvoľby"
-      },
-      "light": {
-        "label": "Svetlé"
-      },
-      "dark": {
-        "label": "Tmavé"
-      },
-      "light_contrast": {
-        "label": "Svetlý vysoký kontrast"
-      },
-      "dark_contrast": {
-        "label": "Tmavý vysoký kontrast"
-      },
-      "custom": {
-        "label": "Vlastná téma"
       }
     }
   }

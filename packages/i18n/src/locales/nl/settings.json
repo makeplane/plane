@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "Voorkeuren",
-      "description": "Pas je app-ervaring aan zoals jij werkt"
+      "description": "Pas je app-ervaring aan zoals jij werkt",
+      "comment_submit_shortcut": {
+        "label": "Sneltoets voor het versturen van reacties",
+        "description": "Kies de sneltoets om reacties te versturen."
+      }
     },
     "notifications": {
       "heading": "E-mailmeldingen",
-      "description": "Blijf op de hoogte van werkitems waarop je bent geabonneerd. Schakel dit in om meldingen te ontvangen.",
-      "select_default_view": "Selecteer standaardweergave",
-      "compact": "Compact",
-      "full": "Volledig scherm"
-    },
-    "security": {
-      "heading": "Beveiliging"
+      "description": "Blijf op de hoogte van werkitems waarop je bent geabonneerd. Schakel dit in om meldingen te ontvangen."
     },
     "api_tokens": {
       "title": "Persoonlijke toegangstokens",
       "description": "Genereer veilige API-tokens om je gegevens te integreren met externe systemen en applicaties."
-    },
-    "activity": {
-      "heading": "Activiteit",
-      "description": "Volg je recente acties en wijzigingen in alle projecten en werkitems."
-    },
-    "connections": {
-      "title": "Verbindingen",
-      "heading": "Verbindingen",
-      "description": "Beheer de verbindingsinstellingen van je werkruimte."
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "Toegewezen werkitems",
       "subscribed": "Geabonneerde werkitems",
       "state_distribution": {
-        "title": "Werkitems per status",
-        "empty": "Maak werkitems aan om ze per status in de grafiek te bekijken voor een betere analyse."
+        "title": "Werkitems per status"
       },
       "priority_distribution": {
-        "title": "Werkitems per prioriteit",
-        "empty": "Maak werkitems aan om ze per prioriteit in de grafiek te bekijken voor een betere analyse."
+        "title": "Werkitems per prioriteit"
       },
       "recent_activity": {
         "title": "Recente activiteit",
-        "empty": "We konden geen gegevens vinden. Bekijk je invoer",
         "button": "Activiteit van vandaag downloaden",
         "button_loading": "Downloaden"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "Profiel",
       "security": "Beveiliging",
-      "activity": "Activiteit",
       "preferences": "Voorkeuren",
       "notifications": "Meldingen",
-      "api-tokens": "Persoonlijke toegangstokens",
-      "connections": "Verbindingen"
+      "api-tokens": "Persoonlijke toegangstokens"
     },
     "tabs": {
       "summary": "Samenvatting",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "Nog geen werkitems",
         "description": "Abonneer je op werkitems die je interesseren en volg ze hier allemaal."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Systeemvoorkeur"
-      },
-      "light": {
-        "label": "Licht"
-      },
-      "dark": {
-        "label": "Donker"
-      },
-      "light_contrast": {
-        "label": "Licht hoog contrast"
-      },
-      "dark_contrast": {
-        "label": "Donker hoog contrast"
-      },
-      "custom": {
-        "label": "Aangepast thema"
       }
     }
   }

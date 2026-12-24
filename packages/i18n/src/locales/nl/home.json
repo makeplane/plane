@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Welkom bij Plane",
+      "welcome_with_name": "Welkom bij Plane, {name}",
+      "intro": "Bedankt voor het uitproberen van Plane. Projecten beheren is nu eenvoudig. Maak een project aan om te beginnen.",
+      "start": "Rondleiding starten",
+      "skip": "Nee bedankt, ik kijk zelf rond",
+      "sidebar_title": "Aan de slag",
+      "sidebar_subtitle": "Haal meer uit Plane.",
+      "work_items": {
+        "title": "Plannen met werkitems",
+        "description": "Werkitems vormen de basis van Plane. De meeste begrippen in Plane hebben te maken met werkitems of hun eigenschappen."
+      },
+      "cycles": {
+        "title": "Vooruitgang boeken met cycli",
+        "description": "Net als sprints bij agile ontwikkeling helpen cycli het team om sneller vooruitgang te boeken."
+      },
+      "modules": {
+        "title": "Werk opdelen in modules",
+        "description": "Groepeer gerelateerde werkitems om een groot project op te delen in kleinere modules."
+      },
+      "views": {
+        "description": "Maak eigen filters om alleen de relevante werkitems te zien. Sla de filters op en deel ze met een paar klikken."
+      },
+      "pages": {
+        "title": "Werk vastleggen op pagina’s",
+        "description": "Gebruik pagina’s om tijdens een vergadering of aan het begin van de dag snel werkitems te noteren."
+      },
+      "create_project": "Eerste project aanmaken"
+    },
     "empty": {
       "quickstart_guide": "Jouw snelstartgids",
       "not_right_now": "Nu even niet",
@@ -25,14 +54,10 @@
       },
       "widgets": {
         "title": "Het is stil zonder widgets, zet ze aan",
-        "description": "Het lijkt erop dat al je widgets uitstaan. Zet ze nu\naan om je ervaring te verbeteren!",
-        "primary_button": {
-          "text": "Widgets beheren"
-        }
+        "description": "Het lijkt erop dat al je widgets uitstaan. Zet ze nu\naan om je ervaring te verbeteren!"
       }
     },
     "quick_links": {
-      "empty": "Bewaar koppelingen naar werkzaken die je graag bij de hand hebt.",
       "add": "Snelle link toevoegen",
       "title": "Snelle link",
       "title_plural": "Snelle links"
@@ -64,14 +89,6 @@
     },
     "manage_widgets": "Widgets beheren",
     "title": "Home",
-    "star_us_on_github": "Geef ons een ster op GitHub",
-    "business_trial_banner": {
-      "title": "Je proefperiode van 14 dagen voor het Business-plan is actief!",
-      "description": "Ontdek alle Business-functies. Wanneer je er klaar voor bent, kun je ervoor kiezen om een abonnement te nemen. Er wordt niet automatisch afgerekend.",
-      "trial_ends_today": "Proefperiode eindigt vandaag",
-      "trial_ends_in_days": "Proefperiode eindigt over {days, plural, one {# dag} other {# dagen}}",
-      "start_subscription": "Abonnement starten",
-      "explore_business_features": "Business-functies ontdekken"
-    }
+    "star_us_on_github": "Geef ons een ster op GitHub"
   }
 }

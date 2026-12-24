@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "Arbeitselement ablehnen",
-        "content": "Möchten Sie das Arbeitselement {value} wirklich ablehnen?"
+        "title": "Arbeitselement ablehnen"
       },
       "delete": {
         "title": "Arbeitselement löschen",
-        "content": "Möchten Sie das Arbeitselement {value} wirklich löschen?",
-        "success": "Arbeitselement erfolgreich gelöscht"
+        "success": "Arbeitselement erfolgreich gelöscht",
+        "removed_from_intake": "Arbeitselement aus Intake entfernt",
+        "confirm": {
+          "prefix": "Möchten Sie das Arbeitselement ",
+          "suffix": " wirklich löschen?",
+          "deletes_work_item": "Das Arbeitselement wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
+          "removes_from_intake": "Es wird aus Intake entfernt, bleibt aber im Projekt. Dies kann nicht rückgängig gemacht werden."
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "Als Duplikat markieren",
       "move": "{value} in die Arbeitselemente des Projekts verschieben"
     },
-    "source": {
-      "in-app": "in der App"
-    },
     "order_by": {
       "created_at": "Erstellt am",
       "updated_at": "Aktualisiert am",
       "id": "ID"
     },
-    "label": "Eingang",
     "page_label": "{workspace} - Eingang",
     "modal": {
       "title": "Angenommenes Arbeitselement erstellen"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "Offen",
       "closed": "Geschlossen"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "Keine offenen Arbeitselemente",
-        "description": "Offene Arbeitselemente werden hier angezeigt. Erstellen Sie ein neues."
-      },
-      "sidebar_closed_tab": {
-        "title": "Keine geschlossenen Arbeitselemente",
-        "description": "Alle angenommenen oder abgelehnten Arbeitselemente erscheinen hier."
-      },
-      "sidebar_filter": {
-        "title": "Keine passenden Arbeitselemente",
-        "description": "Kein Element passt zum Eingang-Filter. Erstellen Sie ein neues."
-      },
-      "detail": {
-        "title": "Wählen Sie ein Arbeitselement, um Details anzuzeigen."
-      }
     }
   }
 }

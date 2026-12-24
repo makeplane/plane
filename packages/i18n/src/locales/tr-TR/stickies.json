@@ -1,9 +1,6 @@
 {
   "stickies": {
     "title": "Yapışkan Notlarınız",
-    "placeholder": "buraya yazmak için tıkla",
-    "all": "Tüm yapışkan notlar",
-    "no-data": "Bir fikir yazın, bir aydınlanma anını yakalayın veya bir beyin fırtınasını kaydedin. Başlamak için bir yapışkan not ekleyin.",
     "add": "Yapışkan not ekle",
     "search_placeholder": "Başlığa göre ara",
     "delete": "Yapışkan notu sil",
@@ -19,10 +16,7 @@
       },
       "search": {
         "title": "Hiçbir yapışkan not eşleşmiyor.",
-        "description": "Farklı bir terim deneyin veya aramanızın doğru olduğundan eminseniz bize bildirin. ",
-        "primary_button": {
-          "text": "Yapışkan not ekle"
-        }
+        "description": "Farklı bir terim deneyin veya aramanızın doğru olduğundan eminseniz bize bildirin. "
       }
     },
     "toasts": {
@@ -37,10 +31,6 @@
       "not_created": {
         "title": "Yapışkan not oluşturulamadı",
         "message": "Yapışkan not oluşturulamadı"
-      },
-      "updated": {
-        "title": "Yapışkan not güncellendi",
-        "message": "Yapışkan not başarıyla güncellendi"
       },
       "not_updated": {
         "title": "Yapışkan not güncellenemedi",

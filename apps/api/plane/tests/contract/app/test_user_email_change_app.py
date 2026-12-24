@@ -29,9 +29,11 @@ def _clear_request_throttles():
 def _clear_throttle_state():
     _clear_request_throttles()
     cache.delete_pattern("email_update_issued:*")
+    cache.delete_pattern("email_update_guesses:*")
     yield
     _clear_request_throttles()
     cache.delete_pattern("email_update_issued:*")
+    cache.delete_pattern("email_update_guesses:*")
 
 
 @pytest.fixture
@@ -167,6 +169,34 @@ class TestUserEmailChangeVerification:
         response = request_from_new_account(CODES_PER_TARGET)
         assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
         assert mock_email_tasks.call_count == CODES_PER_TARGET
+
+
+@pytest.mark.contract
+class TestUserEmailChangeGuessBudget:
+    """Failed guesses for one target address are capped across codes; issuing a new code does not reset the cap."""
+
+    @pytest.mark.django_db
+    def test_code_is_eight_digits(self, session_client, create_user, mock_email_tasks):
+        code = _generate_code(session_client, mock_email_tasks)
+        assert len(code) == 8 and code.isdigit()
+
+    @pytest.mark.django_db
+    def test_new_codes_do_not_reset_guess_budget(self, session_client, create_user, mock_email_tasks):
+        url = reverse("user-email-update")
+        for _ in range(4):
+            _clear_request_throttles()
+            code = _generate_code(session_client, mock_email_tasks)
+            for _ in range(MagicCodeProvider.MAX_VERIFY_ATTEMPTS):
+                _clear_request_throttles()
+                session_client.patch(url, {"email": NEW_EMAIL, "code": _wrong_code(code)}, format="json")
+
+        _clear_request_throttles()
+        code = _generate_code(session_client, mock_email_tasks)
+        _clear_request_throttles()
+        response = session_client.patch(url, {"email": NEW_EMAIL, "code": code}, format="json")
+        assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+        create_user.refresh_from_db()
+        assert create_user.email != NEW_EMAIL
 
 
 @pytest.mark.contract

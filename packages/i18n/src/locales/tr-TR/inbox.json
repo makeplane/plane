@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "İş öğesini reddet",
-        "content": "{value} iş öğesini reddetmek istediğinizden emin misiniz?"
+        "title": "İş öğesini reddet"
       },
       "delete": {
         "title": "İş öğesini sil",
-        "content": "{value} iş öğesini silmek istediğinizden emin misiniz?",
-        "success": "İş öğesi başarıyla silindi"
+        "success": "İş öğesi başarıyla silindi",
+        "removed_from_intake": "İş öğesi Intake'ten kaldırıldı",
+        "confirm": {
+          "prefix": "İş öğesi ",
+          "suffix": " silinsin mi?",
+          "deletes_work_item": "İş öğesi kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+          "removes_from_intake": "Intake'ten kaldırılacak ancak projede kalacak. Bu işlem geri alınamaz."
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "Kopya olarak işaretle",
       "move": "{value} proje iş öğelerine taşı"
     },
-    "source": {
-      "in-app": "uygulama içi"
-    },
     "order_by": {
       "created_at": "Oluşturulma tarihi",
       "updated_at": "Güncelleme tarihi",
       "id": "ID"
     },
-    "label": "Talep",
     "page_label": "{workspace} - Talep",
     "modal": {
       "title": "Talep iş öğesi oluştur"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "Açık",
       "closed": "Kapalı"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "Açık iş öğesi yok",
-        "description": "Açık iş öğelerini burada bulabilirsiniz. Yeni iş öğesi oluşturun."
-      },
-      "sidebar_closed_tab": {
-        "title": "Kapalı iş öğesi yok",
-        "description": "Kabul edilen veya reddedilen tüm iş öğeleri burada bulunabilir."
-      },
-      "sidebar_filter": {
-        "title": "Eşleşen iş öğesi yok",
-        "description": "Talep bölümünde uygulanan filtreyle eşleşen iş öğesi yok. Yeni bir iş öğesi oluşturun."
-      },
-      "detail": {
-        "title": "Detaylarını görüntülemek için bir iş öğesi seçin."
-      }
     }
   }
 }

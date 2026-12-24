@@ -8,8 +8,10 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
-import { PlaneLockup } from "@plane/blocks/icons";
 import { CloseOutline } from "@makeplane/propel/icons";
+import { PlaneLockup } from "@plane/blocks/icons";
+import type { TTranslationKeys } from "@plane/i18n";
+import { useTranslation } from "@plane/i18n";
 // assets
 import CyclesTour from "@/app/assets/onboarding/cycles.webp?url";
 import IssuesTour from "@/app/assets/onboarding/issues.webp?url";
@@ -30,50 +32,47 @@ export type TTourSteps = "welcome" | "work-items" | "cycles" | "modules" | "view
 
 const TOUR_STEPS: {
   key: TTourSteps;
-  title: string;
-  description: string;
+  titleKey: TTranslationKeys;
+  descriptionKey: TTranslationKeys;
   image: string;
   prevStep?: TTourSteps;
   nextStep?: TTourSteps;
 }[] = [
   {
     key: "work-items",
-    title: "Plan with work items",
-    description:
-      "The work item is the building block of the Plane. Most concepts in Plane are either associated with work items and their properties.",
+    titleKey: "home.tour.work_items.title",
+    descriptionKey: "home.tour.work_items.description",
     image: IssuesTour,
     nextStep: "cycles",
   },
   {
     key: "cycles",
-    title: "Move with cycles",
-    description:
-      "Cycles help you and your team to progress faster, similar to the sprints commonly used in agile development.",
+    titleKey: "home.tour.cycles.title",
+    descriptionKey: "home.tour.cycles.description",
     image: CyclesTour,
     prevStep: "work-items",
     nextStep: "modules",
   },
   {
     key: "modules",
-    title: "Break into modules",
-    description: "Modules break your big thing into Projects or Features, to help you organize better.",
+    titleKey: "home.tour.modules.title",
+    descriptionKey: "home.tour.modules.description",
     image: ModulesTour,
     prevStep: "cycles",
     nextStep: "views",
   },
   {
     key: "views",
-    title: "Views",
-    description:
-      "Create custom filters to display only the work items that matter to you. Save and share your filters in just a few clicks.",
+    titleKey: "views",
+    descriptionKey: "home.tour.views.description",
     image: ViewsTour,
     prevStep: "modules",
     nextStep: "pages",
   },
   {
     key: "pages",
-    title: "Document with pages",
-    description: "Use Pages to quickly jot down work items when you're in a meeting or starting a day.",
+    titleKey: "home.tour.pages.title",
+    descriptionKey: "home.tour.pages.description",
     image: PagesTour,
     prevStep: "views",
   },
@@ -81,14 +80,17 @@ const TOUR_STEPS: {
 
 export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) {
   const { onComplete } = props;
+  const { t } = useTranslation();
   // states
   const [step, setStep] = useState<TTourSteps>("welcome");
   // store hooks
   const { toggleCreateProjectModal } = useCommandPalette();
   const { data: currentUser } = useUser();
 
+  const name = [currentUser?.first_name, currentUser?.last_name].join(" ").trim();
   const currentStepIndex = TOUR_STEPS.findIndex((tourStep) => tourStep.key === step);
   const currentStep = TOUR_STEPS[currentStepIndex];
+  const title = currentStep && t(currentStep.titleKey);
 
   return (
     <>
@@ -99,20 +101,17 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
               <PlaneLockup className="h-10 w-auto text-on-color" />
             </div>
             <div className="flex flex-col overflow-y-auto p-6">
-              <h3 className="font-semibold sm:text-h5-regular">
-                Welcome to Plane, {currentUser?.first_name} {currentUser?.last_name}
+              <h3 className="font-semibold wrap-anywhere sm:text-h5-regular">
+                {name ? t("home.tour.welcome_with_name", { name }) : t("home.tour.welcome")}
               </h3>
-              <p className="mt-3 text-body-xs-regular text-secondary">
-                We{"'"}re glad that you decided to try out Plane. You can now manage your projects with ease. Get
-                started by creating a project.
-              </p>
+              <p className="mt-3 text-body-xs-regular text-secondary">{t("home.tour.intro")}</p>
               <div className="flex h-full items-end">
-                <div className="mt-12 flex items-center gap-6">
+                <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3">
                   <Button
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label="Take a Product Tour"
+                    label={t("home.tour.start")}
                     onClick={() => {
                       setStep("work-items");
                     }}
@@ -124,7 +123,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       onComplete();
                     }}
                   >
-                    No thanks, I will explore it myself
+                    {t("home.tour.skip")}
                   </button>
                 </div>
               </div>
@@ -135,40 +134,41 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
         <div className="relative grid h-3/5 w-4/5 grid-cols-10 overflow-hidden rounded-[10px] bg-surface-1 sm:h-3/4 md:w-1/2 lg:w-3/5">
           <button
             type="button"
+            aria-label={t("close")}
             className="fixed top-[19%] right-[9%] z-10 translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-strong bg-surface-1 p-1 sm:top-[11.5%] md:right-[24%] lg:right-[19%]"
             onClick={onComplete}
           >
             <CloseOutline className="border-strong- h-3 w-3 text-primary" />
           </button>
           <TourSidebar step={step} setStep={setStep} />
-          <div className="col-span-10 h-full overflow-hidden lg:col-span-7">
+          <div className="col-span-10 flex h-full flex-col overflow-hidden lg:col-span-7">
             <div
-              className={`flex h-1/2 items-end overflow-hidden bg-accent-primary sm:h-3/5 ${
+              className={`flex min-h-1/4 flex-1 items-end overflow-hidden bg-accent-primary ${
                 currentStepIndex % 2 === 0 ? "justify-end" : "justify-start"
               }`}
             >
-              <img src={currentStep?.image} className="h-full w-full object-cover" alt={currentStep?.title} />
+              <img src={currentStep.image} className="h-full w-full object-cover" alt={title} />
             </div>
-            <div className="flex h-1/2 flex-col overflow-y-auto p-4 sm:h-2/5">
-              <h3 className="font-semibold sm:text-h5-regular">{currentStep?.title}</h3>
-              <p className="mt-3 text-body-xs-regular text-secondary">{currentStep?.description}</p>
-              <div className="mt-3 flex h-full items-end justify-between gap-4">
+            <div className="flex min-h-1/2 flex-col overflow-y-auto p-4 sm:min-h-2/5">
+              <h3 className="font-semibold sm:text-h5-regular">{title}</h3>
+              <p className="mt-3 text-body-xs-regular text-secondary">{t(currentStep.descriptionKey)}</p>
+              <div className="mt-3 flex grow flex-wrap items-end justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  {currentStep?.prevStep && (
+                  {currentStep.prevStep && (
                     <Button
                       variant="secondary"
                       size="sm"
                       stretch="auto"
-                      label="Back"
+                      label={t("common.go_back")}
                       onClick={() => setStep(currentStep.prevStep ?? "welcome")}
                     />
                   )}
-                  {currentStep?.nextStep && (
+                  {currentStep.nextStep && (
                     <Button
                       variant="primary"
                       size="sm"
                       stretch="auto"
-                      label="Next"
+                      label={t("next")}
                       onClick={() => setStep(currentStep.nextStep ?? "work-items")}
                     />
                   )}
@@ -178,7 +178,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label="Create your first project"
+                    label={t("home.tour.create_project")}
                     onClick={() => {
                       onComplete();
                       toggleCreateProjectModal(true);
