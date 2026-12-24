@@ -164,6 +164,20 @@ SAFE_PROTOCOLS = {"http", "https", "mailto", "tel"}
 # url(), etc.) could overlay the page or load remote content, so it is dropped.
 ALLOWED_STYLE_PROPERTIES = {"color", "background-color", "text-align", "width", "min-width"}
 
+# Most columns or rows one table cell can span, and how a span is read: like a browser, the whole number that the
+# text starts with. Keep both in sync with limit-cell-spans.ts in packages/editor.
+MAX_CELL_SPAN = 100
+CELL_SPAN_PATTERN = re.compile(r"[ \t\n\f\r]*([+-]?[0-9]+)")
+
+
+def _filter_attribute(tag, attribute, value):
+    """Limit table cell spans; keep every other attribute as it is."""
+    if tag in ("td", "th") and attribute in ("colspan", "rowspan"):
+        span = CELL_SPAN_PATTERN.match(value)
+        # float() reads any number of digits, int() raises above 4300
+        return str(int(min(max(float(span[1]), 1), MAX_CELL_SPAN))) if span else None
+    return value
+
 
 def _compute_html_sanitization_diff(before_html: str, after_html: str):
     """
@@ -231,6 +245,7 @@ def validate_html_content(html_content: str):
             html_content,
             tags=ALLOWED_TAGS,
             attributes=ATTRIBUTES,
+            attribute_filter=_filter_attribute,
             url_schemes=SAFE_PROTOCOLS,
             filter_style_properties=ALLOWED_STYLE_PROPERTIES,
         )
