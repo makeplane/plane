@@ -43,6 +43,13 @@ def test_an_empty_internal_url_falls_back_to_the_public_one(monkeypatch):
     assert plane_base_url() == "https://plane.example.com"
 
 
+def test_a_blank_internal_url_falls_back_to_the_public_one(monkeypatch):
+    monkeypatch.setenv("PLANE_BASE_URL", "https://plane.example.com")
+    monkeypatch.setenv("PLANE_INTERNAL_BASE_URL", "   ")
+
+    assert plane_base_url() == "https://plane.example.com"
+
+
 @pytest.mark.parametrize("raw", ["https://plane.example.com/", "https://plane.example.com///"])
 def test_trailing_slashes_are_stripped(monkeypatch, raw):
     monkeypatch.setenv("PLANE_BASE_URL", raw)
