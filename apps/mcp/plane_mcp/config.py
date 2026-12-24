@@ -27,7 +27,8 @@ def plane_base_url() -> str:
     the API is usually reachable at a private address (http://api:8000) that is
     faster, and sometimes the only one that resolves, from this container.
     """
-    name = "PLANE_INTERNAL_BASE_URL" if os.getenv("PLANE_INTERNAL_BASE_URL") else "PLANE_BASE_URL"
+    # A blank internal value counts as unset, as a blank public one does.
+    name = "PLANE_INTERNAL_BASE_URL" if (os.getenv("PLANE_INTERNAL_BASE_URL") or "").strip() else "PLANE_BASE_URL"
     base_url = (os.getenv(name) or "").strip().rstrip("/")
     if not base_url:
         raise ConfigurationError(
