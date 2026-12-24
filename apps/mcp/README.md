@@ -7,7 +7,7 @@ items, cycles, modules, intake and more, through Plane's public REST API (`/api/
 Built on [FastMCP](https://github.com/jlowin/fastmcp). It calls the REST API directly, with
 no SDK in between, so it depends only on the routes your Plane serves.
 
-- **11 tools**, one per Plane resource, covering 52 operations
+- **12 tools**, one per Plane resource, covering 63 operations
 - **Local or remote**: stdio, or streamable HTTP
 - **API key** authentication, the same key Plane's REST API takes
 
@@ -110,6 +110,7 @@ Each tool covers one kind of record and takes an `action`.
 
 | Tool                  | What it covers                                                  | Actions                                                                                                                                           |
 | --------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cycle`               | Cycles (time-boxed iterations) and the work items in them       | `list`, `retrieve`, `create`, `update`, `delete`, `list_workitems`, `manage_workitems`, `transfer_workitems`, `complete`, `archive`, `unarchive`  |
 | `label`               | Labels in a project                                             | `list`, `retrieve`, `create`, `update`, `delete`                                                                                                  |
 | `member`              | The current user, workspace members, project members            | `me`, `list_workspace`, `list_project`, `add_to_project`                                                                                          |
 | `project`             | Projects, and a count of what each holds                        | `list`, `retrieve`, `create`, `update`, `delete`, `archive`, `unarchive`, `summary`                                                               |

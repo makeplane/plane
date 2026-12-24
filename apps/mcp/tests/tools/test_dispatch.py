@@ -16,6 +16,7 @@ needs rather than reaching the network.
 
 from __future__ import annotations
 
+import datetime
 import inspect
 
 import pytest
@@ -30,6 +31,7 @@ from ._samples import NEEDS_FIXTURE, call_args, cases
 NAMES = [mod.NAME for mod in RESOURCES]
 
 WORKITEMS = "workspaces/acme/projects/p/work-items/"
+CYCLE = "workspaces/acme/projects/p/cycles/c/"
 
 
 def pytest_generate_tests(metafunc):
@@ -88,6 +90,30 @@ def test_a_zero_that_means_something_reaches_the_api(tool_name, args, field, reg
     assert call.method == "PATCH"
     assert field in call.data, f"{tool_name}.{args['action']} dropped {field}=0; it sent {call.data!r}"
     assert call.data[field] == 0, f"{tool_name}.{args['action']} sent {field}={call.data[field]!r}"
+
+
+MEMBERSHIP_MUTATIONS = {
+    ("cycle", "manage_workitems"),
+}
+
+
+@pytest.mark.parametrize(("tool_name", "action_name"), sorted(MEMBERSHIP_MUTATIONS))
+def test_a_membership_mutation_returns_nothing(tool_name, action_name, resource_modules, registered, spy):
+    """Same verb, same answer -- and the note has to admit it."""
+    mod = next(m for m in resource_modules if m.NAME == tool_name)
+    action = next(a for a in mod.ACTIONS if a.name == action_name)
+    tool = registered[tool_name]
+
+    result = tool.fn(**call_args(mod, action, tool))
+
+    assert result is None, (
+        f"{tool_name}.{action_name} returned {type(result).__name__}; a membership mutation answers "
+        "None so that one verb does not have three different shapes across the surface"
+    )
+    assert "returns nothing" in action.note, (
+        f"{tool_name}.{action_name} returns None but its note does not say so, which is the model's "
+        "only warning that it must call the list action to see the result"
+    )
 
 
 def test_action_literal_covers_every_declared_action(mod, action, registered):
@@ -402,6 +428,137 @@ def test_an_unrecognised_timezone_is_refused(registered, spy):
     assert not spy.calls
 
 
+# --- cycles ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("end_date", "edits"),
+    [
+        ("2099-01-01T00:00:00+05:30", True),  # still running -- end it first
+        ("2000-01-01T00:00:00+05:30", False),  # long over
+        (None, True),  # open-ended
+    ],
+)
+def test_archive_only_ends_a_cycle_that_is_still_running(end_date, edits, registered, spy):
+    """A cycle that has already ended cannot be edited, so archiving one must not try.
+
+    `end_date` carries a time, so comparing it to a bare `YYYY-MM-DD` read every
+    same-day cycle as ending in the future and always attempted the edit.
+    """
+    spy.on("GET", r"cycles/c/$", {"id": "c", "end_date": end_date})
+    registered["cycle"].fn(action="archive", project_id="p", cycle_id="c")
+
+    assert (f"PATCH {CYCLE}" in spy.sent) is edits, spy.sent
+    assert f"POST {CYCLE}archive/" in spy.sent
+
+
+def test_archive_does_not_edit_a_cycle_completed_today(registered, spy):
+    """The reported failure: complete then archive could never succeed."""
+    today = datetime.date.today().isoformat()
+    spy.on("GET", r"cycles/c/$", {"id": "c", "end_date": f"{today}T00:00:00+05:30"})
+    registered["cycle"].fn(action="archive", project_id="p", cycle_id="c")
+
+    assert f"PATCH {CYCLE}" not in spy.sent, "edited a cycle the API had already closed"
+    assert f"POST {CYCLE}archive/" in spy.sent
+
+
+def _sent_instant(call) -> datetime.datetime:
+    """The end_date an update carried, parsed back; it must be a timezone-aware instant."""
+    instant = datetime.datetime.fromisoformat(call.data["end_date"])
+    assert instant.tzinfo is not None, "a bare date reads as midnight in the project's timezone"
+    return instant
+
+
+def test_completing_a_cycle_ends_it_at_the_current_instant(registered, spy):
+    before = datetime.datetime.now(datetime.UTC).replace(microsecond=0)
+    registered["cycle"].fn(action="complete", project_id="p", cycle_id="c")
+    after = datetime.datetime.now(datetime.UTC)
+
+    call = spy.only()
+    assert str(call) == f"PATCH {CYCLE}"
+    assert before <= _sent_instant(call) <= after
+    assert call.data.keys() == {"end_date"}
+
+
+def test_archiving_a_running_cycle_ends_it_now_and_then_archives_it(registered, spy):
+    spy.on("GET", r"cycles/c/$", {"id": "c", "end_date": "2099-01-01T00:00:00+00:00"})
+    before = datetime.datetime.now(datetime.UTC).replace(microsecond=0)
+    registered["cycle"].fn(action="archive", project_id="p", cycle_id="c")
+    after = datetime.datetime.now(datetime.UTC)
+
+    assert spy.sent == [f"GET {CYCLE}", f"PATCH {CYCLE}", f"POST {CYCLE}archive/"]
+    assert spy.calls[1].data.keys() == {"end_date"}
+    assert before <= _sent_instant(spy.calls[1]) <= after
+
+
+def test_archiving_an_ended_cycle_makes_no_edit(registered, spy):
+    spy.on("GET", r"cycles/c/$", {"id": "c", "end_date": "2000-01-01T00:00:00+00:00"})
+    registered["cycle"].fn(action="archive", project_id="p", cycle_id="c")
+
+    assert spy.sent == [f"GET {CYCLE}", f"POST {CYCLE}archive/"]
+
+
+@pytest.mark.parametrize(
+    ("end_date", "running"),
+    [
+        ("2026-10-30T23:00:00+00:00", True),  # later today
+        ("2026-10-30T23:00:00-08:00", True),  # today locally, tomorrow in UTC
+        ("2026-10-30T01:00:00+00:00", False),  # earlier today
+        ("2026-10-30T07:00:00+05:30", False),  # earlier today, other offset
+        ("2026-10-31T00:00:00+00:00", True),  # tomorrow
+        ("2026-10-29T23:00:00+00:00", False),  # yesterday
+        ("2026-10-30", False),  # date only: midnight UTC, already past
+        ("2026-10-30T23:00:00", True),  # no offset: read as UTC
+        (None, True),  # open-ended
+    ],
+)
+def test_still_running_compares_instants_not_dates(end_date, running, monkeypatch):
+    """A cycle ending at 23:00 today is still running at 02:00; Plane will not archive it until it ends."""
+    from plane_mcp.tools import cycle
+
+    class FrozenDatetime(datetime.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.datetime(2026, 10, 30, 2, 0, tzinfo=datetime.UTC).astimezone(tz)
+
+    monkeypatch.setattr(cycle, "datetime", FrozenDatetime)
+
+    assert cycle._still_running(end_date) is running
+
+
+def test_a_cycle_needs_both_dates_or_neither(registered, spy):
+    result = registered["cycle"].fn(action="create", project_id="p", name="Sprint", start_date="2026-01-01")
+
+    assert result == "Error: action 'create' takes both start_date and end_date, or neither."
+    assert not spy.calls
+
+
+def test_an_unknown_cycle_view_is_refused(registered, spy):
+    result = registered["cycle"].fn(action="list", project_id="p", cycle_view="someday")
+
+    assert isinstance(result, str) and result.startswith("Error: cycle_view must be one of:")
+    assert not spy.calls
+
+
+def test_the_current_cycle_view_may_answer_a_bare_list(registered, spy):
+    spy.on("GET", r"projects/p/cycles/$", [{"id": "c-1"}])
+
+    result = registered["cycle"].fn(action="list", project_id="p", cycle_view="current")
+
+    call = spy.only()
+    assert str(call) == "GET workspaces/acme/projects/p/cycles/"
+    assert call.params == {"cycle_view": "current"}
+    assert result == {"results": [{"id": "c-1"}]}
+
+
+def test_archived_cycles_are_listed_from_their_own_route(registered, spy):
+    registered["cycle"].fn(action="list", project_id="p", archived=True, per_page=5)
+
+    call = spy.only()
+    assert str(call) == "GET workspaces/acme/projects/p/archived-cycles/"
+    assert call.params == {"per_page": 5}
+
+
 @pytest.mark.parametrize("field", ["assignee", "label"])
 def test_manage_accepts_several_ids_at_once(field, registered, spy):
     """Adding three assignees was one call per id, with no tool that took a list."""
@@ -632,6 +789,23 @@ def test_listing_projects_leaves_archived_ones_out_unless_asked(include_archived
     assert call.params["include_archived"] == ("true" if include_archived else "false")
 
 
+@pytest.mark.parametrize("given", [{"start_date": "2026-01-01"}, {"end_date": "2026-01-31"}])
+def test_moving_a_cycle_takes_both_dates(given, registered, spy):
+    """Plane reads a pair of dates as project-local days but a lone one as midnight UTC."""
+    result = registered["cycle"].fn(action="update", project_id="p", cycle_id="c", **given)
+
+    assert result == "Error: action 'update' takes both start_date and end_date, or neither."
+    assert not spy.calls
+
+
+def test_a_cycle_can_be_renamed_without_its_dates(registered, spy):
+    registered["cycle"].fn(action="update", project_id="p", cycle_id="c", name="Sprint 2")
+
+    call = spy.only()
+    assert str(call) == f"PATCH {CYCLE}"
+    assert call.data == {"name": "Sprint 2"}
+
+
 @pytest.mark.parametrize(
     ("tool_name", "args", "field"),
     [
@@ -653,6 +827,8 @@ def test_create_does_not_offer_a_position_plane_would_overwrite(tool_name, args,
 
 PAGE_CAPPED = [
     ("workitem", dict(action="list", project_id="p")),
+    ("cycle", dict(action="list_workitems", project_id="p", cycle_id="c")),
+    ("cycle", dict(action="list", project_id="p", cycle_view="upcoming")),
 ]
 
 

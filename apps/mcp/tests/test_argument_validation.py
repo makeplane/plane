@@ -239,6 +239,16 @@ def test_every_transport_gets_the_check():
         ("workitem", {"action": "retrieve", "project_id": "p-1", "workitem_id": "w?per_page=1000"}, "workitem_id"),
         ("label", {"action": "retrieve", "project_id": "p-1", "label_id": "a/b"}, "label_id"),
         (
+            "cycle",
+            {"action": "manage_workitems", "project_id": "p", "cycle_id": "c", "remove_ids": ["ok", "../x"]},
+            "remove_ids",
+        ),
+        (
+            "cycle",
+            {"action": "manage_workitems", "project_id": "p", "cycle_id": "c", "remove_ids": ["ok,../x"]},
+            "remove_ids",
+        ),
+        (
             "workitem",
             {"action": "manage_assignee", "project_id": "p", "workitem_id": "w", "add_user_id": ["%2e%2e"]},
             "add_user_id",
@@ -251,3 +261,50 @@ def test_an_id_that_reads_as_a_path_is_refused(tool, arguments, named, rejection
     message = rejection(tool, arguments)
 
     assert message is not None and message.startswith(f"Error: {named} is not an id")
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments"),
+    [
+        (
+            "workitem",
+            {"action": "retrieve", "project_id": "8ba939c2-6926-52f5-9c3b-930bd5c06762", "workitem_id": "w_1"},
+        ),
+        ("cycle", {"action": "manage_workitems", "project_id": "p", "cycle_id": "c", "add_ids": ["a", "b"]}),
+        ("cycle", {"action": "manage_workitems", "project_id": "p", "cycle_id": "c", "add_ids": ["a, b"]}),
+        # The caller's own key from another system: any text, and only ever a query value.
+        ("workitem", {"action": "list", "project_id": "p", "external_id": "JIRA/ENG-1?x", "external_source": "jira"}),
+    ],
+    ids=["uuid", "list", "commas", "external_id"],
+)
+def test_a_real_id_passes(tool, arguments, rejection):
+    assert rejection(tool, arguments) is None
+
+
+A = "11111111-1111-4111-8111-111111111111"
+B = "22222222-2222-4222-8222-222222222222"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("spelled", [f'["{A}","{B}"]', f"{A},{B}", [f"{A},{B}"], [A, B], A], ids=repr)
+async def test_an_id_list_passes_the_id_check_however_it_was_spelled(spelled, monkeypatch):
+    """Through the whole stack: the list is parsed before its ids are checked, not after."""
+    from fastmcp import Client
+
+    from plane_mcp.server import get_stdio_mcp
+
+    monkeypatch.setenv("PLANE_BASE_URL", "http://plane.invalid")
+    plane = FakeAPI()
+    with patch("plane_mcp.tools.cycle.get_plane_client_context", return_value=(plane, "acme")):
+        async with Client(get_stdio_mcp()) as client:
+            result = await client.call_tool(
+                "cycle",
+                {"action": "manage_workitems", "project_id": A, "cycle_id": B, "add_ids": spelled},
+                raise_on_error=False,
+            )
+
+    # The action answers nothing on success, so a refusal is the only text there could be.
+    assert not result.content, result.content
+    call = plane.only()
+    assert (call.method, call.path) == ("POST", f"workspaces/acme/projects/{A}/cycles/{B}/cycle-issues/")
+    assert call.data == {"issues": [A] if spelled == A else [A, B]}
