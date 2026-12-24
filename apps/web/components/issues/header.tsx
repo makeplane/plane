@@ -84,7 +84,7 @@ export const IssuesHeader = observer(function IssuesHeader() {
           </Breadcrumbs>
           {issuesCount && issuesCount > 0 ? (
             <Tooltip
-              label={`There are ${issuesCount} ${issuesCount > 1 ? "work items" : "work item"} in this project`}
+              label={t("common.project_work_item_count", { count: issuesCount })}
               layout="stacked"
               side="bottom"
               disabled={isMobile}
