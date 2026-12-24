@@ -80,7 +80,7 @@ class WebhookSerializer(DynamicBaseSerializer):
     class Meta:
         model = Webhook
         fields = "__all__"
-        read_only_fields = ["workspace", "secret_key", "deleted_at"]
+        read_only_fields = ["workspace", "secret_key", "deleted_at", "created_by", "updated_by", "is_internal"]
 
 
 class WebhookLogSerializer(DynamicBaseSerializer):
