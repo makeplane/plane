@@ -18,6 +18,8 @@ from plane.app.serializers.chat import (
     MessageSerializer,
     MessageWriteSerializer,
     StateSerializer,
+    announce_message,
+    announce_notifications,
     message_payload,
 )
 from plane.db.models import ChatMessage, ChatNotification, ChatParticipant
@@ -109,7 +111,8 @@ class ChatMessageListEndpoint(ChatMessageBaseView):
                 )
         except IntegrityError:
             return Response(message_payload(sent.get()), status=status.HTTP_200_OK)
-        notify_message(message, mentioned_user_ids(body_html))
+        announce_message("message.created", message)
+        announce_notifications(notify_message(message, mentioned_user_ids(body_html)))
         return Response(message_payload(message), status=status.HTTP_201_CREATED)
 
 
@@ -129,7 +132,9 @@ class ChatMessageDetailEndpoint(ChatMessageBaseView):
         message.body_html, message.body_stripped = clean_body(request.data.get("body_html", ""))
         message.edited_at = timezone.now()
         message.save(update_fields=["body_html", "body_stripped", "edited_at", "updated_at", "updated_by"])
-        notify_message(message, mentioned_user_ids(message.body_html) - mentioned_before, private_too=False)
+        announce_message("message.updated", message)
+        added = mentioned_user_ids(message.body_html) - mentioned_before
+        announce_notifications(notify_message(message, added, private_too=False))
         return Response(message_payload(message), status=status.HTTP_200_OK)
 
     def delete(self, request, slug, conversation_id, message_id):
@@ -142,6 +147,7 @@ class ChatMessageDetailEndpoint(ChatMessageBaseView):
             message.removed_at = timezone.now()
             message.save(update_fields=["body_html", "body_stripped", "removed_at", "updated_at", "updated_by"])
             ChatNotification.objects.filter(message=message).delete(soft=False)
+            announce_message("message.removed", message)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -152,9 +158,9 @@ class ChatReadEndpoint(ChatBaseView):
         ChatParticipant.objects.update_or_create(
             conversation=conversation, user=request.user, defaults={"last_read_at": now}
         )
-        ChatNotification.objects.filter(
-            receiver=request.user, conversation=conversation, read_at__isnull=True
-        ).update(read_at=now)
+        ChatNotification.objects.filter(receiver=request.user, conversation=conversation, read_at__isnull=True).update(
+            read_at=now
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

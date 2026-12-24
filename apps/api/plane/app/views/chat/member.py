@@ -13,7 +13,12 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.serializers.chat import MembersSerializer, conversation_payload
+from plane.app.serializers.chat import (
+    MembersSerializer,
+    announce_conversation,
+    announce_notifications,
+    conversation_payload,
+)
 from plane.db.models import ChatParticipant
 from plane.utils.chat import access
 from plane.utils.chat.notify import notify_invite
@@ -49,7 +54,8 @@ class ChatMemberListEndpoint(ChatPrivateBaseView):
             if newcomers and conversation.direct_key:
                 conversation.direct_key = None
                 conversation.save(update_fields=["direct_key", "updated_at", "updated_by"])
-        notify_invite(conversation, request.user, newcomers)
+        announce_conversation(conversation)
+        announce_notifications(notify_invite(conversation, request.user, newcomers))
         return Response(conversation_payload(conversation, request.user), status=status.HTTP_200_OK)
 
 
@@ -71,4 +77,5 @@ class ChatMemberDetailEndpoint(ChatPrivateBaseView):
                 else:
                     conversation.owner_id = successor.user_id
                     conversation.save(update_fields=["owner", "updated_at", "updated_by"])
+        announce_conversation(conversation, extra_ids=[user_id])
         return Response(status=status.HTTP_204_NO_CONTENT)

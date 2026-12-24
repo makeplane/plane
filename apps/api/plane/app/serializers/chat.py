@@ -14,6 +14,7 @@ from rest_framework import serializers
 # Module imports
 from plane.db.models import ChatConversation, ChatMessage, ChatParticipant
 from plane.utils.chat import access
+from plane.utils.chat.events import publish, publish_to_members
 
 
 class ConversationCreateSerializer(serializers.Serializer):
@@ -122,3 +123,17 @@ def conversation_payloads(queryset, user):
 def conversation_payload(conversation, user):
     """One conversation in the shape of the list."""
     return conversation_payloads(ChatConversation.objects.filter(pk=conversation.pk), user)[0]
+
+
+def announce_message(event_type, message):
+    publish_to_members(event_type, message.conversation, message_payload(message))
+
+
+def announce_conversation(conversation, extra_ids=()):
+    """The list changed for these people; each reads it again."""
+    publish("conversation.updated", conversation, {}, [*access.member_ids(conversation), *extra_ids])
+
+
+def announce_notifications(rows):
+    for row in rows:
+        publish("notification.created", row.conversation, notification_payload(row), [row.receiver_id])

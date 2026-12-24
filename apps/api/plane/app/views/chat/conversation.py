@@ -10,6 +10,8 @@ from rest_framework.response import Response
 from plane.app.serializers.chat import (
     ConversationCreateSerializer,
     RenameSerializer,
+    announce_conversation,
+    announce_notifications,
     conversation_payload,
     conversation_payloads,
 )
@@ -40,8 +42,10 @@ class ChatConversationListEndpoint(ChatBaseView):
         else:
             name = serializer.validated_data.get("name", "")
             conversation, created = access.create_private(workspace, request.user, others, name=name), True
-            notify_invite(conversation, request.user, others)
+            announce_notifications(notify_invite(conversation, request.user, others))
 
+        if created:
+            announce_conversation(conversation)
         payload = conversation_payload(conversation, request.user)
         return Response(payload, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
@@ -55,4 +59,5 @@ class ChatConversationDetailEndpoint(ChatBaseView):
         serializer.is_valid(raise_exception=True)
         conversation.name = serializer.validated_data["name"]
         conversation.save(update_fields=["name", "updated_at", "updated_by"])
+        announce_conversation(conversation)
         return Response(conversation_payload(conversation, request.user), status=status.HTTP_200_OK)

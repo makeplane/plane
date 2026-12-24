@@ -108,9 +108,7 @@ class ChatNotification(BaseModel):
         MESSAGE = "message"
         INVITE = "invite"
 
-    receiver = models.ForeignKey(
-        settings.AUTH_USER_MODEL, related_name="chat_notifications", on_delete=models.CASCADE
-    )
+    receiver = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="chat_notifications", on_delete=models.CASCADE)
     conversation = models.ForeignKey(ChatConversation, related_name="notifications", on_delete=models.CASCADE)
     message = models.ForeignKey(
         ChatMessage, related_name="notifications", on_delete=models.CASCADE, null=True, blank=True

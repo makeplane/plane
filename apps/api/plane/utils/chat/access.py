@@ -32,9 +32,7 @@ def conversations_for(user, workspace):
     mine = _project_members(workspace=workspace, member=user).values("project_id")
     private = ChatParticipant.objects.filter(user=user, conversation__workspace=workspace).values("conversation_id")
     return ChatConversation.objects.filter(
-        Q(kind=Kind.WORKSPACE)
-        | Q(kind=Kind.PROJECT, project_id__in=mine)
-        | Q(kind=Kind.PRIVATE, id__in=private),
+        Q(kind=Kind.WORKSPACE) | Q(kind=Kind.PROJECT, project_id__in=mine) | Q(kind=Kind.PRIVATE, id__in=private),
         workspace=workspace,
     )
 
@@ -42,7 +40,9 @@ def conversations_for(user, workspace):
 def member_ids(conversation, workspace_ids=None):
     """The ids of everyone in the conversation, as strings."""
     if workspace_ids is None:
-        workspace_ids = {str(i) for i in workspace_members(conversation.workspace_id).values_list("member_id", flat=True)}
+        workspace_ids = {
+            str(i) for i in workspace_members(conversation.workspace_id).values_list("member_id", flat=True)
+        }
     if conversation.kind == Kind.WORKSPACE:
         return sorted(workspace_ids)
     if conversation.kind == Kind.PROJECT:
