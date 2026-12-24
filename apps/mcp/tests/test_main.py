@@ -188,6 +188,31 @@ def test_http_mode_logs_as_json_on_the_uvicorn_loggers(launched):
     assert launched("http")["logging"] == ("uvicorn", "uvicorn.error")
 
 
+def test_uvicorn_is_not_left_to_replace_the_json_handlers(launched):
+    """Its default log config puts plain-text handlers on the same loggers when it starts."""
+    _, options = launched("http")["http"]
+
+    assert "log_config" in options and options["log_config"] is None
+
+
+def test_uvicorn_started_this_way_keeps_the_json_handlers(monkeypatch):
+    """The real `uvicorn.Config`, with the options main() passes: the handlers set first are still there."""
+    import logging
+
+    import uvicorn
+
+    monkeypatch.setattr(logging.getLogger("uvicorn"), "handlers", [])
+    monkeypatch.setattr(logging.getLogger("uvicorn.error"), "handlers", [])
+    entry.configure_json_logging("uvicorn", "uvicorn.error")
+    before = list(logging.getLogger("uvicorn").handlers)
+
+    uvicorn.Config(app=lambda *a: None, log_level="info", log_config=None, access_log=False)
+
+    handlers = logging.getLogger("uvicorn").handlers
+    assert handlers == before and handlers, "uvicorn replaced the handlers"
+    assert all(isinstance(handler.formatter, entry.JSONFormatter) for handler in handlers)
+
+
 # --- logging ------------------------------------------------------------------
 
 
