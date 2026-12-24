@@ -100,7 +100,7 @@ def _landing(response):
 def _magic_code(email):
     ri = redis_instance()
     # Redis outlives the test database: start from no code and no issue count
-    ri.delete(f"magic_{email}", f"magic_{email}:issued")
+    ri.delete(f"magic_{email}", *ri.scan_iter(f"*magic_{email}*"))
     with patch("plane.bgtasks.magic_link_code_task.magic_link.delay"):
         response = Client().post(reverse("magic-generate"), {"email": email}, content_type="application/json")
     assert response.status_code == 200

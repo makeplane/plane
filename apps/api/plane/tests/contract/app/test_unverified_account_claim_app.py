@@ -38,7 +38,7 @@ def browser():
 @pytest.fixture(autouse=True)
 def _clean_state():
     cache.delete_pattern("throttle_authentication_*")
-    redis_instance().delete(f"magic_{EMAIL}", f"magic_{EMAIL}:issued")
+    redis_instance().delete(f"magic_{EMAIL}", *redis_instance().scan_iter(f"*magic_{EMAIL}*"))
     yield
     cache.delete_pattern("throttle_authentication_*")
 
@@ -70,7 +70,7 @@ def signed_up(db, setup_instance):
 
 @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
 def magic_sign_in(_mock):
-    redis_instance().delete(f"magic_{EMAIL}", f"magic_{EMAIL}:issued")
+    redis_instance().delete(f"magic_{EMAIL}", *redis_instance().scan_iter(f"*magic_{EMAIL}*"))
     browser().post(reverse("magic-generate"), {"email": EMAIL}, content_type="application/json")
     code = json.loads(redis_instance().get(f"magic_{EMAIL}"))["token"]
     client = browser()
