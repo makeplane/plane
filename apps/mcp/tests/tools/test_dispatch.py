@@ -429,6 +429,87 @@ def test_an_unrecognised_timezone_is_refused(registered, spy):
     assert not spy.calls
 
 
+@pytest.mark.parametrize(
+    ("given", "stored"),
+    [
+        ({"description": "Line one\nLine two"}, "<p>Line one<br/>Line two</p>"),
+        ({"description": "a < b & c"}, "<p>a &lt; b &amp; c</p>"),
+        ({"description_html": "<h1>Hi</h1>", "description": "ignored"}, "<h1>Hi</h1>"),
+    ],
+    ids=["newline", "escaped", "html-wins"],
+)
+@pytest.mark.parametrize("action", ["create", "update"])
+def test_a_sticky_with_plain_text_is_stored_as_html(action, given, stored, registered, spy):
+    registered["sticky"].fn(action=action, sticky_id="s-1", **given)
+
+    call = spy.only()
+    expected = "POST workspaces/acme/stickies/" if action == "create" else "PATCH workspaces/acme/stickies/s-1/"
+    assert str(call) == expected
+    assert call.data == {"description_html": stored}
+
+
+def test_a_sticky_without_a_description_stores_none(registered, spy):
+    registered["sticky"].fn(action="create", name="Reminder")
+
+    assert spy.only().data == {"name": "Reminder"}
+
+
+def test_stickies_are_searched_by_query(registered, spy):
+    registered["sticky"].fn(action="list", query="standup", per_page=5)
+
+    call = spy.only()
+    assert str(call) == "GET workspaces/acme/stickies/"
+    assert call.params == {"per_page": 5, "query": "standup"}
+
+
+# --- intake ----------------------------------------------------------------------------
+
+
+def test_an_intake_update_always_goes_through_the_update_call(registered, spy):
+    registered["intake"].fn(action="update", project_id="p", workitem_id="w", status=1)
+
+    call = spy.only()
+    assert str(call) == "PATCH workspaces/acme/projects/p/intake-issues/w/"
+    assert call.data == {"status": 1}
+
+
+def test_an_intake_status_of_declined_is_sent_not_dropped(registered, spy):
+    """-2 and -1 are real statuses; only None means unset."""
+    registered["intake"].fn(action="update", project_id="p", workitem_id="w", status=-2)
+
+    assert spy.only().data == {"status": -2}
+
+
+def test_editing_an_intake_items_source_needs_no_status(registered, spy):
+    registered["intake"].fn(action="update", project_id="p", workitem_id="w", source="email", source_email="a@b.c")
+
+    assert spy.only().data == {"source": "email", "source_email": "a@b.c"}
+
+
+@pytest.mark.parametrize(
+    ("arguments", "error"),
+    [
+        ({"status": 0}, "Error: snoozed_till is required when status=0 (snoozed)."),
+        ({"status": 2}, "Error: duplicate_to is required when status=2 (duplicate)."),
+        ({}, "Error: action 'update' requires: status (or a source field to edit)."),
+    ],
+    ids=["snoozed", "duplicate", "nothing"],
+)
+def test_an_intake_update_names_what_its_status_needs(arguments, error, registered, spy):
+    result = registered["intake"].fn(action="update", project_id="p", workitem_id="w", **arguments)
+
+    assert result == error
+    assert not spy.calls
+
+
+def test_an_intake_item_is_created_with_the_work_item_nested(registered, spy):
+    registered["intake"].fn(action="create", project_id="p", name="Bug", priority="high")
+
+    call = spy.only()
+    assert str(call) == "POST workspaces/acme/projects/p/intake-issues/"
+    assert call.data == {"issue": {"name": "Bug", "priority": "high"}}
+
+
 # --- cycles ----------------------------------------------------------------------------
 
 
@@ -831,6 +912,7 @@ PAGE_CAPPED = [
     ("cycle", dict(action="list_workitems", project_id="p", cycle_id="c")),
     ("cycle", dict(action="list", project_id="p", cycle_view="upcoming")),
     ("module", dict(action="list_workitems", project_id="p", module_id="m")),
+    ("intake", dict(action="list", project_id="p")),
 ]
 
 

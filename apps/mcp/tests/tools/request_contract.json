@@ -74,6 +74,37 @@
   "all": {"requests": [{"json": {"description": "A description", "end_date": "2099-02-01", "external_id": "ext-1", "external_source": "github", "name": "A name", "owned_by": "<owned_by>", "start_date": "2099-01-01", "timezone": "UTC"}, "request": "PATCH workspaces/acme/projects/<project_id>/cycles/<cycle_id>/"}]},
   "required": {"requests": [{"json": {}, "request": "PATCH workspaces/acme/projects/<project_id>/cycles/<cycle_id>/"}]}
  },
+ "intake.create": {
+  "+description_html": {"requests": [{"json": {"issue": {"description_html": "<p>Body</p>", "name": "name-value"}}, "request": "POST workspaces/acme/projects/<project_id>/intake-issues/"}]},
+  "+priority": {"requests": [{"json": {"issue": {"name": "name-value", "priority": "high"}}, "request": "POST workspaces/acme/projects/<project_id>/intake-issues/"}]},
+  "all": {"requests": [{"json": {"issue": {"description_html": "<p>Body</p>", "name": "name-value", "priority": "high"}}, "request": "POST workspaces/acme/projects/<project_id>/intake-issues/"}]},
+  "required": {"requests": [{"json": {"issue": {"name": "name-value"}}, "request": "POST workspaces/acme/projects/<project_id>/intake-issues/"}]}
+ },
+ "intake.delete": {
+  "all": {"requests": [{"request": "DELETE workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]},
+  "required": {"requests": [{"request": "DELETE workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]}
+ },
+ "intake.list": {
+  "+cursor": {"requests": [{"query": {"cursor": "20:1:0"}, "request": "GET workspaces/acme/projects/<project_id>/intake-issues/"}]},
+  "+per_page": {"requests": [{"query": {"per_page": "25"}, "request": "GET workspaces/acme/projects/<project_id>/intake-issues/"}]},
+  "all": {"requests": [{"query": {"cursor": "20:1:0", "per_page": "25"}, "request": "GET workspaces/acme/projects/<project_id>/intake-issues/"}]},
+  "required": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/intake-issues/"}]}
+ },
+ "intake.retrieve": {
+  "all": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]},
+  "required": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]}
+ },
+ "intake.update": {
+  "+duplicate_to": {"requests": [{"json": {"duplicate_to": "<duplicate_to>", "status": 1}, "request": "PATCH workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]},
+  "+snoozed_till": {"requests": [{"json": {"snoozed_till": "<now>", "status": 1}, "request": "PATCH workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]},
+  "+source": {"requests": [{"json": {"source": "in-app", "status": 1}, "request": "PATCH workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]},
+  "+source_email": {"requests": [{"json": {"source_email": "reporter@example.com", "status": 1}, "request": "PATCH workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]},
+  "+status": {"requests": [{"json": {"status": 1}, "request": "PATCH workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]},
+  "+status=0": {"error": "Error: snoozed_till is required when status=0 (snoozed).", "requests": []},
+  "+status=None": {"error": "Error: action 'update' requires: status (or a source field to edit).", "requests": []},
+  "all": {"requests": [{"json": {"duplicate_to": "<duplicate_to>", "snoozed_till": "<now>", "source": "in-app", "source_email": "reporter@example.com", "status": 1}, "request": "PATCH workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]},
+  "required": {"requests": [{"json": {"status": 1}, "request": "PATCH workspaces/acme/projects/<project_id>/intake-issues/<workitem_id>/"}]}
+ },
  "label.create": {
   "+color": {"requests": [{"json": {"color": "#EF4444", "name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/labels/"}]},
   "+description": {"requests": [{"json": {"description": "A description", "name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/labels/"}]},
@@ -338,6 +369,39 @@
   "+sequence=None": {"requests": [{"json": {}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
   "all": {"requests": [{"json": {"color": "#EF4444", "default": false, "description": "A description", "group": "started", "name": "A name", "sequence": 0.0}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
   "required": {"requests": [{"json": {}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]}
+ },
+ "sticky.create": {
+  "+background_color": {"requests": [{"json": {"background_color": "#112233"}, "request": "POST workspaces/acme/stickies/"}]},
+  "+color": {"requests": [{"json": {"color": "#EF4444"}, "request": "POST workspaces/acme/stickies/"}]},
+  "+description": {"requests": [{"json": {"description_html": "<p>A description</p>"}, "request": "POST workspaces/acme/stickies/"}]},
+  "+description_html": {"requests": [{"json": {"description_html": "<p>Body</p>"}, "request": "POST workspaces/acme/stickies/"}]},
+  "+name": {"requests": [{"json": {"name": "A name"}, "request": "POST workspaces/acme/stickies/"}]},
+  "all": {"requests": [{"json": {"background_color": "#112233", "color": "#EF4444", "description_html": "<p>Body</p>", "name": "A name"}, "request": "POST workspaces/acme/stickies/"}]},
+  "required": {"requests": [{"json": {}, "request": "POST workspaces/acme/stickies/"}]}
+ },
+ "sticky.delete": {
+  "all": {"requests": [{"request": "DELETE workspaces/acme/stickies/<sticky_id>/"}]},
+  "required": {"requests": [{"request": "DELETE workspaces/acme/stickies/<sticky_id>/"}]}
+ },
+ "sticky.list": {
+  "+cursor": {"requests": [{"query": {"cursor": "20:1:0"}, "request": "GET workspaces/acme/stickies/"}]},
+  "+per_page": {"requests": [{"query": {"per_page": "25"}, "request": "GET workspaces/acme/stickies/"}]},
+  "+query": {"requests": [{"query": {"query": "login bug"}, "request": "GET workspaces/acme/stickies/"}]},
+  "all": {"requests": [{"query": {"cursor": "20:1:0", "per_page": "25", "query": "login bug"}, "request": "GET workspaces/acme/stickies/"}]},
+  "required": {"requests": [{"request": "GET workspaces/acme/stickies/"}]}
+ },
+ "sticky.retrieve": {
+  "all": {"requests": [{"request": "GET workspaces/acme/stickies/<sticky_id>/"}]},
+  "required": {"requests": [{"request": "GET workspaces/acme/stickies/<sticky_id>/"}]}
+ },
+ "sticky.update": {
+  "+background_color": {"requests": [{"json": {"background_color": "#112233"}, "request": "PATCH workspaces/acme/stickies/<sticky_id>/"}]},
+  "+color": {"requests": [{"json": {"color": "#EF4444"}, "request": "PATCH workspaces/acme/stickies/<sticky_id>/"}]},
+  "+description": {"requests": [{"json": {"description_html": "<p>A description</p>"}, "request": "PATCH workspaces/acme/stickies/<sticky_id>/"}]},
+  "+description_html": {"requests": [{"json": {"description_html": "<p>Body</p>"}, "request": "PATCH workspaces/acme/stickies/<sticky_id>/"}]},
+  "+name": {"requests": [{"json": {"name": "A name"}, "request": "PATCH workspaces/acme/stickies/<sticky_id>/"}]},
+  "all": {"requests": [{"json": {"background_color": "#112233", "color": "#EF4444", "description_html": "<p>Body</p>", "name": "A name"}, "request": "PATCH workspaces/acme/stickies/<sticky_id>/"}]},
+  "required": {"requests": [{"json": {}, "request": "PATCH workspaces/acme/stickies/<sticky_id>/"}]}
  },
  "workitem.create": {
   "+assignees": {"requests": [{"json": {"assignees": ["<assignee-1>", "<assignee-2>"], "name": "name-value"}, "request": "POST workspaces/acme/projects/<project_id>/work-items/"}]},
