@@ -30,6 +30,17 @@ from plane.app.permissions import allow_permission, ROLE
 from ..base import BaseAPIView, BaseViewSet
 
 
+def snoozed_filter(snoozed):
+    """
+    Q for notifications snoozed until a later time (snoozed=True) or not snoozed now (False).
+    A snooze whose time has passed counts as not snoozed, so the notification is back in the inbox.
+    """
+    now = timezone.now()
+    if snoozed:
+        return Q(snoozed_till__gt=now)
+    return Q(snoozed_till__isnull=True) | Q(snoozed_till__lte=now)
+
+
 class NotificationViewSet(BaseViewSet, BasePaginator):
     model = Notification
     serializer_class = NotificationSerializer
@@ -78,12 +89,7 @@ class NotificationViewSet(BaseViewSet, BasePaginator):
         )
 
         # Filters based on query parameters
-        snoozed_filters = {
-            "true": Q(snoozed_till__lt=timezone.now()) | Q(snoozed_till__isnull=False),
-            "false": Q(snoozed_till__gte=timezone.now()) | Q(snoozed_till__isnull=True),
-        }
-
-        notifications = notifications.filter(snoozed_filters[snoozed])
+        notifications = notifications.filter(snoozed_filter(snoozed == "true"))
 
         archived_filters = {
             "true": Q(archived_at__isnull=False),
@@ -210,20 +216,23 @@ class UnreadNotificationEndpoint(BaseAPIView):
                 receiver_id=request.user.id,
                 read_at__isnull=True,
                 archived_at__isnull=True,
-                snoozed_till__isnull=True,
             )
+            .filter(snoozed_filter(False))
             .exclude(sender__icontains="mentioned")
             .count()
         )
 
-        mention_notifications_count = Notification.objects.filter(
-            workspace__slug=slug,
-            receiver_id=request.user.id,
-            read_at__isnull=True,
-            archived_at__isnull=True,
-            snoozed_till__isnull=True,
-            sender__icontains="mentioned",
-        ).count()
+        mention_notifications_count = (
+            Notification.objects.filter(
+                workspace__slug=slug,
+                receiver_id=request.user.id,
+                read_at__isnull=True,
+                archived_at__isnull=True,
+                sender__icontains="mentioned",
+            )
+            .filter(snoozed_filter(False))
+            .count()
+        )
 
         return Response(
             {
@@ -248,10 +257,7 @@ class MarkAllReadNotificationViewSet(BaseViewSet):
         )
 
         # Filter for snoozed notifications
-        if snoozed:
-            notifications = notifications.filter(Q(snoozed_till__lt=timezone.now()) | Q(snoozed_till__isnull=False))
-        else:
-            notifications = notifications.filter(Q(snoozed_till__gte=timezone.now()) | Q(snoozed_till__isnull=True))
+        notifications = notifications.filter(snoozed_filter(snoozed))
 
         # Filter for archived or unarchive
         if archived:
