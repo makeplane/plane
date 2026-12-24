@@ -228,6 +228,28 @@ services:
     volumes:
       - uploads:/export
 
+  # Plane MCP server for AI clients. Off by default: set MCP_REPLICAS=1 to run it.
+  # Clients connect to <WEB_URL>/mcp/http/api-key/mcp with a Plane API key.
+  mcp:
+    image: makeplane/plane-mcp-community:${APP_RELEASE:-stable}
+    deploy:
+      replicas: ${MCP_REPLICAS:-0}
+      restart_policy:
+        condition: any
+    environment:
+      PLANE_BASE_URL: ${WEB_URL:-http://localhost}
+      PLANE_INTERNAL_BASE_URL: ${PLANE_INTERNAL_BASE_URL:-}
+      # Must match the proxy's /mcp/http/* route.
+      MCP_PATH_PREFIX: /mcp
+      LOG_PAYLOADS: ${MCP_LOG_PAYLOADS:-false}
+      # Believe the proxy's X-Forwarded-Proto, so a redirect keeps https. Only the
+      # compose network can reach this container.
+      FORWARDED_ALLOW_IPS: "*"
+    # Longer than the 35 seconds the server waits for running calls when stopped.
+    stop_grace_period: 40s
+    depends_on:
+      - api
+
   # Comment this if you already have a reverse proxy running
   proxy:
     image: makeplane/plane-proxy:${APP_RELEASE:-stable}
