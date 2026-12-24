@@ -20,6 +20,16 @@ from plane.db.models import (
 )
 
 
+def live_member_ids(module):
+    """The module's current members.
+
+    ``module.members`` joins through ``ModuleMember`` without looking at ``deleted_at``,
+    so it still returns members who were removed or replaced. The through rows come from
+    the soft-delete manager, which leaves those out.
+    """
+    return [str(module_member.member_id) for module_member in module.modulemember_set.all()]
+
+
 class ModuleCreateSerializer(BaseSerializer):
     """
     Serializer for creating modules with member validation and date checking.
@@ -206,7 +216,7 @@ class ModuleSerializer(BaseSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        data["members"] = [str(member.id) for member in instance.members.all()]
+        data["members"] = live_member_ids(instance)
         return data
 
 
@@ -273,6 +283,11 @@ class ModuleLiteSerializer(BaseSerializer):
     class Meta:
         model = Module
         fields = "__all__"
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["members"] = live_member_ids(instance)
+        return data
 
 
 class ModuleIssueRequestSerializer(serializers.Serializer):
