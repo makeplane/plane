@@ -28,7 +28,7 @@ export class SitesLabelService extends APIService {
    * @throws {Error} If the API request fails
    */
   async list(anchor: string): Promise<IIssueLabel[]> {
-    return this.get(`/api/public/anchor/${anchor}/labels/`)
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/labels/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;
