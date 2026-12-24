@@ -7,7 +7,10 @@
 import type { MutableRefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
+import type { ElementDropTargetEventBasePayload } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { draggable, dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
+import type { Edge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge";
+import { attachClosestEdge, extractClosestEdge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane helpers
@@ -43,6 +46,7 @@ interface IssueBlockProps {
   issuesMap: IIssueMap;
   displayProperties: IIssueDisplayProperties | undefined;
   draggableId: string;
+  isFirst: boolean;
   canDropOverIssue: boolean;
   canDragIssuesInCurrentGrouping: boolean;
   updateIssue: ((projectId: string | null, issueId: string, data: Partial<TIssue>) => Promise<void>) | undefined;
@@ -146,6 +150,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueBlockProps) {
   const {
     issueId,
+    isFirst,
     groupId,
     subGroupId,
     issuesMap,
@@ -160,6 +165,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
     isEpic = false,
   } = props;
 
+  const dropTargetRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLAnchorElement | null>(null);
   // router
   const { workspaceSlug: routerWorkspaceSlug } = useParams();
@@ -177,11 +183,12 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
 
   const { setIsDragging: setIsKanbanDragging } = useKanbanView();
 
-  const [isDraggingOverBlock, setIsDraggingOverBlock] = useState(false);
+  const [closestEdge, setClosestEdge] = useState<Edge | null>(null);
   const [isCurrentBlockDragging, setIsCurrentBlockDragging] = useState(false);
 
   const canEditIssueProperties = canEditProperties(issue?.project_id ?? undefined);
 
+  const isFirstInColumn = isFirst && subGroupId === "null";
   const isDragAllowed = canDragIssuesInCurrentGrouping && !issue?.tempId && canEditIssueProperties;
   const projectIdentifier = getProjectIdentifierById(issue?.project_id);
 
@@ -199,12 +206,18 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
     cardRef?.current?.classList?.remove(HIGHLIGHT_CLASS);
   });
 
-  // Make Issue block both as as Draggable and,
-  // as a DropTarget for other issues being dragged to get the location of drop
+  // Include the gap in the drop target, but measure the edge against the card itself.
   useEffect(() => {
     const element = cardRef.current;
+    const dropTarget = dropTargetRef.current;
+    if (!element || !dropTarget) return;
 
-    if (!element) return;
+    const updateIndicator = ({ self, source }: ElementDropTargetEventBasePayload) => {
+      const edge = extractClosestEdge(self.data);
+      const neighbor = edge === "top" ? dropTarget.previousElementSibling : dropTarget.nextElementSibling;
+      // A slot touching the source would leave the card in place.
+      setClosestEdge(neighbor?.contains(source.element) ? null : edge);
+    };
 
     return combine(
       draggable({
@@ -222,78 +235,81 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
         },
       }),
       dropTargetForElements({
-        element,
-        canDrop: ({ source }) => source?.data?.id !== issue?.id && canDropOverIssue,
-        getData: () => ({ id: issue?.id, type: "ISSUE" }),
-        onDragEnter: () => {
-          setIsDraggingOverBlock(true);
-        },
-        onDragLeave: () => {
-          setIsDraggingOverBlock(false);
-        },
-        onDrop: () => {
-          setIsDraggingOverBlock(false);
-        },
+        element: dropTarget,
+        canDrop: () => canDropOverIssue,
+        getData: ({ input }) =>
+          attachClosestEdge({ id: issue.id, type: "ISSUE" }, { input, element, allowedEdges: ["top", "bottom"] }),
+        onDragEnter: updateIndicator,
+        onDrag: updateIndicator,
+        onDragLeave: () => setClosestEdge(null),
+        onDrop: () => setClosestEdge(null),
       })
     );
-    // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
-  }, [cardRef?.current, issue?.id, isDragAllowed, canDropOverIssue, setIsCurrentBlockDragging, setIsDraggingOverBlock]);
+  }, [issue?.id, isDragAllowed, canDropOverIssue, setIsKanbanDragging]);
 
   if (!issue) return null;
 
   return (
-    <>
-      <DropIndicator isVisible={!isCurrentBlockDragging && isDraggingOverBlock} />
-      <div
-        id={`issue-${issueId}`}
-        // make Z-index higher at the beginning of drag, to have a issue drag image of issue block without any overlaps
-        className={cn("group/kanban-block relative mb-2", { "z-[1]": isCurrentBlockDragging })}
-        onDragStart={() => {
-          if (isDragAllowed) setIsCurrentBlockDragging(true);
-          else {
-            setToast({
-              type: "warning",
-              title: "Cannot move work item",
-              message: !canEditIssueProperties
-                ? "You are not allowed to move this work item"
-                : "Drag and drop is disabled for the current grouping",
-            });
-          }
-        }}
+    <div
+      ref={dropTargetRef}
+      id={`issue-${issueId}`}
+      // make Z-index higher at the beginning of drag, to have a issue drag image of issue block without any overlaps
+      className={cn("relative pt-1 pb-1.5", {
+        "pt-2.5": isFirstInColumn,
+        "pt-0.5": isFirst && !isFirstInColumn,
+        "z-[1]": isCurrentBlockDragging,
+      })}
+      onDragStart={() => {
+        if (isDragAllowed) setIsCurrentBlockDragging(true);
+        else {
+          setToast({
+            type: "warning",
+            title: "Cannot move work item",
+            message: !canEditIssueProperties
+              ? "You are not allowed to move this work item"
+              : "Drag and drop is disabled for the current grouping",
+          });
+        }
+      }}
+    >
+      <DropIndicator
+        isVisible={!isCurrentBlockDragging && !!closestEdge}
+        classNames={cn("pointer-events-none absolute", closestEdge === "bottom" ? "-bottom-0.5" : "top-0", {
+          "top-1": closestEdge === "top" && isFirstInColumn,
+        })}
+      />
+      <ControlLink
+        id={getIssueBlockId(issueId, groupId, subGroupId)}
+        href={workItemLink}
+        ref={cardRef}
+        className={cn(
+          "group/kanban-block block w-full rounded-lg border border-subtle-1 bg-layer-2 p-3 text-body-xs-regular outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
+          { "hover:cursor-pointer": isDragAllowed },
+          { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
+          { "z-[100] bg-layer-1": isCurrentBlockDragging }
+        )}
+        onClick={() => handleIssuePeekOverview(issue)}
+        disabled={!!issue?.tempId}
       >
-        <ControlLink
-          id={getIssueBlockId(issueId, groupId, subGroupId)}
-          href={workItemLink}
-          ref={cardRef}
-          className={cn(
-            "block w-full rounded-lg border border-subtle-1 bg-layer-2 p-3 text-body-xs-regular outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
-            { "hover:cursor-pointer": isDragAllowed },
-            { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
-            { "z-[100] bg-layer-1": isCurrentBlockDragging }
-          )}
-          onClick={() => handleIssuePeekOverview(issue)}
-          disabled={!!issue?.tempId}
+        <RenderIfVisible
+          classNames="flex flex-col gap-3"
+          root={scrollableContainerRef}
+          defaultHeight="100px"
+          horizontalOffset={100}
+          verticalOffset={200}
+          defaultValue={shouldRenderByDefault}
         >
-          <RenderIfVisible
-            classNames="flex flex-col gap-3"
-            root={scrollableContainerRef}
-            defaultHeight="100px"
-            horizontalOffset={100}
-            verticalOffset={200}
-            defaultValue={shouldRenderByDefault}
-          >
-            <KanbanIssueDetailsBlock
-              cardRef={cardRef}
-              issue={issue}
-              displayProperties={displayProperties}
-              updateIssue={updateIssue}
-              quickActions={quickActions}
-              isReadOnly={!canEditIssueProperties}
-              isEpic={isEpic}
-            />
-          </RenderIfVisible>
-        </ControlLink>
-      </div>
-    </>
+          <KanbanIssueDetailsBlock
+            cardRef={cardRef}
+            issue={issue}
+            displayProperties={displayProperties}
+            updateIssue={updateIssue}
+            quickActions={quickActions}
+            isReadOnly={!canEditIssueProperties}
+            isEpic={isEpic}
+          />
+        </RenderIfVisible>
+      </ControlLink>
+    </div>
   );
 });
