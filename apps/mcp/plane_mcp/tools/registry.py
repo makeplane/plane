@@ -19,6 +19,7 @@ from plane_mcp.tools import (
     project,
     state,
     workitem,
+    workitem_comment,
     workspace,
 )
 
@@ -28,6 +29,7 @@ RESOURCES: tuple[ModuleType, ...] = (
     project,
     state,
     workitem,
+    workitem_comment,
     workspace,
 )
 

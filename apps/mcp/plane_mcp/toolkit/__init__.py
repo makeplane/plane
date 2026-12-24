@@ -11,6 +11,7 @@ The modules split by *when* they act:
 
     spec        declaration time -- describe a resource's actions
     runtime     call time -- validate parameters, shape request payloads
+    mentions    call time -- render `@[uuid]` into Plane's mention markup, and back
     paging      response time -- Plane's pagination envelope
     transforms  listing time -- reshape the advertised catalogue
 
@@ -20,6 +21,14 @@ submodules stay importable for callers that want to be explicit.
 
 from __future__ import annotations
 
+from plane_mcp.toolkit.mentions import (
+    MENTION_TOKEN,
+    mention_user_ids,
+    project_mention_error,
+    render_mentions,
+    tokenize_mentions,
+    unmentionable,
+)
 from plane_mcp.toolkit.paging import (
     WORKITEM_EXPAND,
     WORKITEM_EXPAND_HINT,
@@ -51,6 +60,7 @@ from plane_mcp.toolkit.spec import (
 from plane_mcp.toolkit.transforms import StripOutputSchemas
 
 __all__ = [
+    "MENTION_TOKEN",
     "WORKITEM_EXPAND",
     "WORKITEM_EXPAND_HINT",
     "Action",
@@ -65,13 +75,18 @@ __all__ = [
     "expand_error",
     "per_page_error",
     "ids_of",
+    "mention_user_ids",
     "missing",
     "needs",
     "one_of",
     "opt",
     "page_params",
+    "project_mention_error",
     "query",
+    "render_mentions",
     "require",
     "rich_text",
+    "tokenize_mentions",
+    "unmentionable",
     "workitem_page",
 ]
