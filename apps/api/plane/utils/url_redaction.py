@@ -22,13 +22,15 @@ SECRET_PATH_PREFIX = "/reset-password/"
 # Query parameters that carry credentials (OAuth callbacks).
 SECRET_QUERY_PARAMS = frozenset({"code", "state"})
 
-# How requests / urllib3 quote a URL in an error: "... exceeded with url: /path", "... for url: https://...".
-_ERROR_URL = re.compile(r"(\burl: )\S+")
+# How an HTTP client quotes a URL in an error. requests / urllib3 leave it bare: "... exceeded with url: /path",
+# "... for url: https://...". httpx puts it in quotes at the end of a line: "... for url 'https://...'" and
+# "Redirect location: '...'", a raw Location header that can hold spaces, so the rest of the line goes.
+_ERROR_URL = re.compile(r"(\burl: )\S+|(\burl |\bRedirect location: )'.*")
 
 
 def redact_error_urls(text: str) -> str:
     """Mask the URLs quoted in an outbound HTTP error message or traceback."""
-    return _ERROR_URL.sub(rf"\1{REDACTED}", text)
+    return _ERROR_URL.sub(rf"\1\2{REDACTED}", text)
 
 
 def _resolve(path_info: str):

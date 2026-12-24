@@ -291,10 +291,50 @@ def test_exported_log_masks_urls_in_error_text(exported_logs):
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    "status,headers",
+    [(500, {}), (302, {"location": "http://127.0.0.1:9/next page?sig=LOCATIONSECRET"})],
+    ids=["server-error", "redirect"],
+)
+def test_exported_log_masks_urls_in_httpx_error_text(status, headers, exported_logs):
+    import httpx
+
+    log, records = exported_logs
+    url = "http://127.0.0.1:9/services/T/B/PATHSECRET?key=QUERYSECRET"
+    client = httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(status, headers=headers)))
+    try:
+        client.get(url).raise_for_status()  # the traceback quotes this line, so no secret on it
+    except httpx.HTTPStatusError as exc:
+        log.exception(f"AI request failed with error: {exc}")
+    (record,) = records()
+    assert f"'{status} " in record.body
+    exported = record.body + str(dict(record.attributes))
+    assert "Traceback" in exported
+    assert not any(secret in exported for secret in ("PATHSECRET", "QUERYSECRET", "LOCATIONSECRET"))
+
+
+@pytest.mark.unit
 def test_plane_loggers_without_their_own_config_are_exported_too(exported_logs):
     _, records = exported_logs
     logging.getLogger("plane.app.serializers.webhook").warning("from a module logger")
     assert [record.body for record in records()] == ["from a module logger"]
+
+
+@pytest.mark.unit
+def test_rejected_webhook_url_is_not_exported(exported_logs):
+    from rest_framework.exceptions import ValidationError
+
+    from plane.app.serializers.webhook import WebhookSerializer
+
+    _, records = exported_logs
+    # An IP literal, so the SSRF check rejects it without a DNS lookup.
+    url = "https://user:USERSECRET@10.0.0.1/services/T/B/PATHSECRET?key=QUERYSECRET"
+    with pytest.raises(ValidationError):
+        WebhookSerializer()._validate_webhook_url(url)
+    (record,) = records()
+    assert "10.0.0.1" in record.body
+    exported = record.body + str(dict(record.attributes))
+    assert not any(secret in exported for secret in ("USERSECRET", "PATHSECRET", "QUERYSECRET"))
 
 
 @pytest.mark.unit

@@ -3,11 +3,13 @@
 # See the LICENSE file for details.
 
 import ipaddress
+import logging
+import uuid
 
 import pytest
 import requests
 from unittest.mock import patch, MagicMock
-from plane.bgtasks.work_item_link_task import safe_get, validate_url_ip
+from plane.bgtasks.work_item_link_task import crawl_work_item_link_title, safe_get, validate_url_ip
 from plane.utils.ip_address import validate_url
 
 
@@ -228,3 +230,18 @@ class TestSafeGet:
         response, final_url = safe_get("https://example.com/start")
 
         assert response.status_code == 200
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+def test_missing_link_warning_leaves_out_the_url(caplog):
+    # plane.worker is exported over OTLP, and a user's link can carry a token.
+    link_id = str(uuid.uuid4())
+    with (
+        patch("plane.bgtasks.work_item_link_task.crawl_work_item_link_title_and_favicon", return_value={}),
+        caplog.at_level(logging.WARNING, logger="plane.worker"),
+    ):
+        crawl_work_item_link_title(link_id, "https://example.com/doc?token=QUERYSECRET")
+    (message,) = [r.getMessage() for r in caplog.records if r.name == "plane.worker"]
+    assert link_id in message
+    assert "QUERYSECRET" not in message
