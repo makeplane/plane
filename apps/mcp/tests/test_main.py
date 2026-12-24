@@ -227,6 +227,18 @@ def _format(record) -> dict:
     return json.loads(entry.JSONFormatter().format(record))
 
 
+def test_a_json_message_has_its_keys_promoted():
+    entry_ = _format(_record(json.dumps({"event": "request_end", "tool": "workitem", "action": "list"})))
+
+    assert entry_["event"] == "request_end"
+    assert entry_["tool"] == "workitem"
+    assert entry_["action"] == "list"
+    assert "message" not in entry_
+    assert entry_["level"] == "INFO"
+    assert entry_["logger"] == "fastmcp.test"
+    assert "timestamp" in entry_
+
+
 def test_a_plain_message_is_kept_as_message():
     assert _format(_record("hello"))["message"] == "hello"
 

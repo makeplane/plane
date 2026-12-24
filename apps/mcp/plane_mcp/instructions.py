@@ -17,6 +17,18 @@ SERVER_INSTRUCTIONS = """
 Every connection is bound to one workspace: `workspace retrieve` says which.
 Each tool covers one kind of record and takes an action.
 
+Work items always belong to a project; ask which if one is not named. Find a
+project's id with `project list`.
+
+## Finding work items
+
+There is no query language on this server. To find work items:
+1. By text, in any project: `workitem search` with query=...
+2. By their readable id (e.g. "PROJ-12"): `workitem retrieve_by_identifier`.
+3. Everything in a project: `workitem list` with project_id, paging with the
+   next_cursor it returns. Narrow the page by reading its fields: state,
+   priority, assignees, labels, dates.
+
 States, labels and members are referred to by id. Resolve a name to an id
 with `state list`, `label list` and `member list_project` before writing.
 """

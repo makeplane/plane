@@ -57,6 +57,14 @@ def test_initialize_hands_out_no_session(client):
     assert "mcp-session-id" not in response.headers
 
 
+def test_a_request_is_served_without_an_initialize_before_it(client):
+    """Any replica can answer any request."""
+    response = client.post("/mcp/http/api-key/mcp", json=LIST_TOOLS, headers=HEADERS)
+
+    assert response.status_code == 200
+    assert '"workitem"' in response.text
+
+
 def test_the_answer_is_json_not_an_event_stream(client):
     """An event stream is closed when the server is told to stop, cutting off a running call."""
     response = client.post("/mcp/http/api-key/mcp", json=LIST_TOOLS, headers=HEADERS)

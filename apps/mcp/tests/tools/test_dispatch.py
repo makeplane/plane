@@ -21,12 +21,15 @@ import inspect
 import pytest
 
 from plane_mcp.client import HttpError
+from plane_mcp.coercion import coerce_arguments
 from plane_mcp.toolkit.spec import action_names
 from plane_mcp.tools.registry import RESOURCES
 
 from ._samples import NEEDS_FIXTURE, call_args, cases
 
 NAMES = [mod.NAME for mod in RESOURCES]
+
+WORKITEMS = "workspaces/acme/projects/p/work-items/"
 
 
 def pytest_generate_tests(metafunc):
@@ -70,6 +73,8 @@ MEANINGFUL_ZEROS = [
     ("state", dict(action="update", project_id="p", state_id="s", sequence=0), "sequence"),
     ("project", dict(action="update", project_id="p", archive_in=0), "archive_in"),
     ("project", dict(action="update", project_id="p", close_in=0), "close_in"),
+    ("workitem", dict(action="update", project_id="p", workitem_id="w", point=0), "point"),
+    ("workitem", dict(action="update", project_id="p", workitem_id="w", sort_order=0), "sort_order"),
 ]
 
 
@@ -93,6 +98,138 @@ def test_action_literal_covers_every_declared_action(mod, action, registered):
         return
     assert action.name in enum
     assert tuple(enum) == action_names(mod.ACTIONS)
+
+
+def test_an_unrecognised_priority_is_refused_not_dropped(registered, spy):
+    """Dropping it created the item minus the field and reported success."""
+    result = registered["workitem"].fn(action="create", project_id="p", name="x", priority="sooner-than-urgent")
+
+    assert isinstance(result, str) and result.startswith("Error:"), result
+    assert "priority" in result, result
+    assert not spy.calls, "sent a request with an invalid priority"
+
+
+def test_a_valid_priority_still_reaches_the_api(registered, spy):
+    registered["workitem"].fn(action="create", project_id="p", name="x", priority="urgent")
+
+    call = spy.only()
+    assert str(call) == f"POST {WORKITEMS}"
+    assert call.data == {"name": "x", "priority": "urgent"}
+
+
+# --- work items: what this server's list does and does not do --------------------------
+
+
+def test_listing_work_items_needs_a_project(registered, spy):
+    result = registered["workitem"].fn(action="list")
+
+    assert result == "Error: action 'list' requires: project_id."
+    assert not spy.calls
+
+
+@pytest.mark.parametrize("action", ["list", "retrieve", "retrieve_by_identifier", "search"])
+def test_expand_outside_the_supported_set_is_refused(action, registered, spy):
+    """The API can expand more, but this server offers four; refuse rather than answer a shape it does not describe."""
+    result = registered["workitem"].fn(
+        action=action,
+        project_id="p",
+        workitem_id="w",
+        workitem_identifier="ENG-42",
+        query="q",
+        expand="assignees,parent,created_by",
+    )
+
+    assert result == "Error: expand does not take: parent, created_by. It takes: assignees, labels, state, project."
+    assert not spy.calls
+
+
+def test_expand_inside_the_supported_set_reaches_the_api(registered, spy):
+    """Sent without the spaces: Plane matches each name exactly, so " labels" would expand nothing."""
+    registered["workitem"].fn(action="list", project_id="p", expand="assignees, labels,state,project")
+
+    call = spy.only()
+    assert str(call) == f"GET {WORKITEMS}"
+    assert call.params == {"expand": "assignees,labels,state,project", "per_page": 100}
+
+
+@pytest.mark.parametrize(
+    "given", [{"external_id": "ext-1"}, {"external_source": "github"}], ids=["id-only", "source-only"]
+)
+def test_an_external_id_needs_its_source_and_the_reverse(given, registered, spy):
+    result = registered["workitem"].fn(action="list", project_id="p", **given)
+
+    assert result == "Error: external_id and external_source must be given together."
+    assert not spy.calls
+
+
+def test_an_external_id_lookup_answers_a_one_item_page(registered, spy):
+    """With both fields the API answers one work item, not a page."""
+    item = {"id": "w-1", "name": "Imported"}
+    spy.on("GET", r"projects/p-1/work-items/$", item)
+
+    result = registered["workitem"].fn(action="list", project_id="p-1", external_id="ext-1", external_source="github")
+
+    call = spy.only()
+    assert str(call) == "GET workspaces/acme/projects/p-1/work-items/"
+    assert call.params == {"external_id": "ext-1", "external_source": "github"}
+    assert result == {
+        "results": [item],
+        "total_count": 1,
+        "count": 1,
+        "next_cursor": None,
+        "prev_cursor": None,
+        "next_page_results": False,
+        "prev_page_results": False,
+    }
+
+
+def test_an_external_id_nothing_matches_is_an_empty_page(registered, spy):
+    spy.on("GET", r"projects/p-1/work-items/$", {"error": "not found"}, status=404)
+
+    result = registered["workitem"].fn(action="list", project_id="p-1", external_id="ext-1", external_source="github")
+
+    assert result == {
+        "results": [],
+        "total_count": 0,
+        "count": 0,
+        "next_cursor": None,
+        "prev_cursor": None,
+        "next_page_results": False,
+        "prev_page_results": False,
+    }
+
+
+def test_an_external_id_lookup_that_fails_for_another_reason_is_not_an_empty_page(registered, spy):
+    """A 500 reported as "no such work item" would send the caller off to create a duplicate."""
+    spy.on("GET", r"projects/p-1/work-items/$", {"error": "boom"}, status=500)
+
+    with pytest.raises(HttpError):
+        registered["workitem"].fn(action="list", project_id="p-1", external_id="ext-1", external_source="github")
+
+
+def test_a_list_without_an_external_id_pages_the_list_route(registered, spy):
+    registered["workitem"].fn(action="list", project_id="p-1", per_page=5, cursor="c-1", order_by="-created_at")
+
+    call = spy.only()
+    assert str(call) == "GET workspaces/acme/projects/p-1/work-items/"
+    assert call.params == {"per_page": 5, "cursor": "c-1", "order_by": "-created_at"}
+
+
+@pytest.mark.parametrize(
+    ("identifier", "head", "sequence"), [("ENG-42", "ENG", 42), ("MY-PROJ-7", "MY-PROJ", 7)], ids=["plain", "hyphen"]
+)
+def test_a_work_item_identifier_splits_on_its_last_hyphen(identifier, head, sequence, registered, spy):
+    registered["workitem"].fn(action="retrieve_by_identifier", workitem_identifier=identifier)
+
+    assert str(spy.only()) == f"GET workspaces/acme/work-items/{head}-{sequence}/"
+
+
+@pytest.mark.parametrize("identifier", ["ENG", "ENG-x", "-42"])
+def test_a_malformed_work_item_identifier_is_refused(identifier, registered, spy):
+    result = registered["workitem"].fn(action="retrieve_by_identifier", workitem_identifier=identifier)
+
+    assert isinstance(result, str) and result.startswith("Error: invalid work item identifier")
+    assert not spy.calls
 
 
 # --- members, projects, stickies: the CE-only corners --------------------------------------
@@ -166,6 +303,103 @@ def test_an_unrecognised_timezone_is_refused(registered, spy):
     assert not spy.calls
 
 
+@pytest.mark.parametrize("field", ["assignee", "label"])
+def test_manage_accepts_several_ids_at_once(field, registered, spy):
+    """Adding three assignees was one call per id, with no tool that took a list."""
+    spy.on("GET", r"work-items/w/$", {"id": "w", "assignees": ["existing"], "labels": ["existing"]})
+    key = "add_user_id" if field == "assignee" else "add_label_id"
+    registered["workitem"].fn(**{"action": f"manage_{field}", "project_id": "p", "workitem_id": "w", key: '["a", "b"]'})
+
+    column = "assignees" if field == "assignee" else "labels"
+    assert spy.sent == [f"GET {WORKITEMS}w/", f"PATCH {WORKITEMS}w/"]
+    assert spy.calls[-1].data == {column: ["existing", "a", "b"]}
+
+
+def test_manage_applies_removals_before_additions(registered, spy):
+    spy.on("GET", r"work-items/w/$", {"id": "w", "assignees": ["x", "y"]})
+
+    registered["workitem"].fn(
+        action="manage_assignee", project_id="p", workitem_id="w", add_user_id="z", remove_user_id="x"
+    )
+
+    assert str(spy.calls[-1]) == f"PATCH {WORKITEMS}w/"
+    assert spy.calls[-1].data == {"assignees": ["y", "z"]}
+
+
+def _update_sent(spy):
+    """The body of the one PATCH a work item update sent."""
+    call = spy.only()
+    assert str(call) == f"PATCH {WORKITEMS}w/"
+    return call.data
+
+
+@pytest.mark.parametrize("field", ["start_date", "target_date", "parent"])
+def test_a_field_set_to_null_is_cleared(field, registered, spy):
+    registered["workitem"].fn(action="update", project_id="p", workitem_id="w", **{field: None})
+
+    assert _update_sent(spy) == {field: None}
+
+
+@pytest.mark.parametrize("spelled", ["null", "NULL", "None", " null "])
+@pytest.mark.parametrize("field", ["start_date", "target_date", "parent"])
+def test_a_null_sent_as_text_is_cleared(field, spelled, registered, spy):
+    """A client that stringifies every argument sends "null". Forwarded as text it
+    fails Plane's UUID/date check and nothing is cleared."""
+    registered["workitem"].fn(action="update", project_id="p", workitem_id="w", **{field: spelled})
+
+    assert _update_sent(spy) == {field: None}
+
+
+def test_setting_a_parent_still_sends_its_id(registered, spy):
+    registered["workitem"].fn(action="update", project_id="p", workitem_id="w", parent="uuid-1")
+
+    assert _update_sent(spy) == {"parent": "uuid-1"}
+
+
+def test_an_update_sends_only_what_it_was_given(registered, spy):
+    """A rename must not carry the other fields as nulls: Plane would clear every
+    date and the priority."""
+    registered["workitem"].fn(action="update", project_id="p", workitem_id="w", name="Renamed")
+
+    assert _update_sent(spy) == {"name": "Renamed"}
+
+
+def test_clearing_one_date_leaves_the_other_alone(registered, spy):
+    registered["workitem"].fn(
+        action="update", project_id="p", workitem_id="w", start_date="2026-01-01", target_date=None
+    )
+
+    assert _update_sent(spy) == {"start_date": "2026-01-01", "target_date": None}
+
+
+def test_a_parent_left_at_its_default_is_not_sent(registered, spy):
+    registered["workitem"].fn(action="update", project_id="p", workitem_id="w", name="x", parent="")
+
+    assert "parent" not in _update_sent(spy)
+
+
+def test_a_date_left_at_its_default_is_not_sent(registered, spy):
+    """A client padding from the schema sends "" -- that chose nothing, so it clears nothing."""
+    registered["workitem"].fn(action="update", project_id="p", workitem_id="w", name="x", target_date="")
+
+    assert "target_date" not in _update_sent(spy)
+
+
+@pytest.mark.parametrize(
+    ("sent", "arrives"),
+    [("", ""), (None, None), ("2026-01-01", "2026-01-01")],
+    ids=["padded-default", "json-null", "date"],
+)
+def test_argument_repair_keeps_the_default_distinct_from_null(sent, arrives, registered):
+    """The repair middleware turns "" into None for a field that is not a string.
+    A date accepts strings, so "" must reach the tool as "" -- or a padded default
+    would arrive as null and clear the date."""
+    for field in ("target_date", "parent"):
+        repaired, _ = coerce_arguments({field: sent}, registered["workitem"].parameters)
+
+        assert repaired[field] == arrives
+
+
 @pytest.fixture
 def bound_workspace(monkeypatch):
     """The workspace the connection claims, without a request context to read it from."""
@@ -218,6 +452,40 @@ def test_no_description_warns_about_a_failure_the_caller_cannot_avoid(tool_name,
     )
 
 
+def test_a_search_reaches_the_search_route_with_its_query(registered, spy):
+    spy.on("GET", r"work-items/search/$", {"issues": [{"name": "Fix login"}]})
+
+    result = registered["workitem"].fn(action="search", query="login")
+
+    call = spy.only()
+    assert str(call) == "GET workspaces/acme/work-items/search/"
+    assert call.params == {"search": "login"}
+    assert result == {"issues": [{"name": "Fix login"}]}
+
+
+def test_a_search_can_be_kept_to_one_project_and_given_a_limit(registered, spy):
+    registered["workitem"].fn(action="search", query="login", project_id="p-1", limit=50)
+
+    assert spy.only().params == {"search": "login", "project_id": "p-1", "limit": 50}
+
+
+@pytest.mark.parametrize(
+    ("action", "named"),
+    [
+        ("manage_assignee", "add_user_id or remove_user_id"),
+        ("manage_label", "add_label_id or remove_label_id"),
+    ],
+)
+def test_managing_with_neither_side_names_the_parameters_that_exist(action, named, registered, spy):
+    """The message has to name parameters the tool takes, or the retry fails the same way."""
+    result = registered["workitem"].fn(action=action, project_id="p", workitem_id="w")
+
+    assert result == f"Error: action '{action}' requires: {named}."
+    assert not spy.calls
+    for name in named.split(" or "):
+        assert name in registered["workitem"].parameters["properties"]
+
+
 @pytest.mark.parametrize("include_archived", [False, True])
 def test_listing_projects_leaves_archived_ones_out_unless_asked(include_archived, registered, spy):
     registered["project"].fn(action="list", include_archived=include_archived)
@@ -225,3 +493,123 @@ def test_listing_projects_leaves_archived_ones_out_unless_asked(include_archived
     call = spy.only()
     assert str(call) == "GET workspaces/acme/projects-lite/"
     assert call.params["include_archived"] == ("true" if include_archived else "false")
+
+
+@pytest.mark.parametrize(
+    ("tool_name", "args", "field"),
+    [
+        ("label", dict(action="create", project_id="p", name="bug", sort_order=5), "sort_order"),
+        ("state", dict(action="create", project_id="p", name="Doing", color="#000000", sequence=5), "sequence"),
+        ("workitem", dict(action="create", project_id="p", name="Fix", sort_order=5), "sort_order"),
+    ],
+    ids=["label", "state", "workitem"],
+)
+def test_create_does_not_offer_a_position_plane_would_overwrite(tool_name, args, field, resource_modules):
+    """Plane places a new record after its siblings whatever position the request carries."""
+    module = next(mod for mod in resource_modules if mod.NAME == tool_name)
+    create = next(action for action in module.ACTIONS if action.name == "create")
+    update = next(action for action in module.ACTIONS if action.name == "update")
+
+    assert field not in create.optional
+    assert field in update.optional
+
+
+PAGE_CAPPED = [
+    ("workitem", dict(action="list", project_id="p")),
+]
+
+
+@pytest.mark.parametrize(("tool_name", "args"), PAGE_CAPPED, ids=lambda v: v if isinstance(v, str) else v["action"])
+def test_a_page_larger_than_the_api_allows_is_refused_in_words(tool_name, args, registered, spy):
+    result = registered[tool_name].fn(**args, per_page=101)
+
+    assert result == "Error: per_page is between 1 and 100 for this action; follow next_cursor for more."
+    assert not spy.calls
+
+
+@pytest.mark.parametrize(("tool_name", "args"), PAGE_CAPPED, ids=lambda v: v if isinstance(v, str) else v["action"])
+def test_the_largest_page_the_api_allows_is_sent(tool_name, args, registered, spy):
+    registered[tool_name].fn(**args, per_page=100)
+
+    call = spy.only()
+    assert call.method == "GET"
+    assert call.params["per_page"] == 100
+
+
+@pytest.mark.parametrize(("tool_name", "args"), PAGE_CAPPED, ids=lambda v: v if isinstance(v, str) else v["action"])
+def test_a_capped_list_never_gets_a_cursor_it_would_refuse(tool_name, args, registered, spy):
+    """Left to Plane, a first page is 1000 and its cursor says so; following that cursor would then be refused."""
+    registered[tool_name].fn(**args)
+    registered[tool_name].fn(**args, cursor="100:1:0")
+
+    first, following = spy.calls
+    assert first.params["per_page"] == 100
+    assert (following.params["cursor"], following.params["per_page"]) == ("100:1:0", 100)
+
+
+def test_an_external_id_lookup_carries_expand_and_fields(registered, spy):
+    spy.on("GET", r"projects/p-1/work-items/$", {"id": "w-1"})
+
+    registered["workitem"].fn(
+        action="list",
+        project_id="p-1",
+        external_id="ext-1",
+        external_source="github",
+        expand="assignees",
+        fields="id,assignees",
+    )
+
+    assert spy.only().params == {
+        "external_id": "ext-1",
+        "external_source": "github",
+        "expand": "assignees",
+        "fields": "id,assignees",
+    }
+
+
+@pytest.mark.parametrize(
+    ("args", "path"),
+    [
+        (dict(action="retrieve", project_id="p", workitem_id="w"), f"{WORKITEMS}w/"),
+        (dict(action="retrieve_by_identifier", workitem_identifier="ENG-1"), "workspaces/acme/work-items/ENG-1/"),
+    ],
+    ids=["retrieve", "retrieve_by_identifier"],
+)
+def test_a_work_item_asked_for_by_field_claims_nothing_about_the_rest(args, path, registered, spy):
+    """An answer without assignees or labels must not read as "has none"."""
+    spy.on("GET", r"work-items/", {"id": "w", "name": "Fix login"})
+
+    assert registered["workitem"].fn(**args, fields="id,name") == {"id": "w", "name": "Fix login"}
+    assert registered["workitem"].fn(**args) == {"id": "w", "name": "Fix login"}
+
+    asked_with_fields, asked_plain = spy.calls
+    assert str(asked_with_fields) == str(asked_plain) == f"GET {path}"
+    assert asked_with_fields.params == {"fields": "id,name"}
+    assert asked_plain.params is None
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {"action": "retrieve", "project_id": "p", "workitem_id": "w"},
+        {"action": "retrieve_by_identifier", "workitem_identifier": "ENG-12"},
+        {"action": "list", "project_id": "p", "external_id": "ext-1", "external_source": "github"},
+    ],
+    ids=["retrieve", "by-identifier", "by-external-id"],
+)
+def test_one_work_item_is_asked_for_without_the_spaces_in_expand_and_fields(args, registered, spy):
+    """Plane splits on "," and matches each piece exactly: " project" expands nothing, " name" selects nothing."""
+    spy.on("GET", r"work-items/", {"id": "w", "name": "Fix login"})
+
+    registered["workitem"].fn(**args, expand="state, project", fields="id, name")
+
+    params = spy.only().params
+    assert (params["expand"], params["fields"]) == ("state,project", "id,name")
+
+
+@pytest.mark.parametrize("identifier", ["../x-1", "a/b-2", "a?b-3", "EN G-4", "a%2fb-5"])
+def test_an_identifier_whose_project_reads_as_a_path_is_refused(identifier, registered, spy):
+    result = registered["workitem"].fn(action="retrieve_by_identifier", workitem_identifier=identifier)
+
+    assert result.startswith("Error: invalid work item identifier")
+    assert not spy.calls
