@@ -12,7 +12,7 @@ FROM makeplane/plane-space:${PLANE_VERSION} AS space-img
 FROM makeplane/plane-admin:${PLANE_VERSION} AS admin-img
 FROM makeplane/plane-live:${PLANE_VERSION} AS live-img
 FROM makeplane/plane-proxy:${PLANE_VERSION} AS proxy-img
-FROM makeplane/plane-ce-mcp-server:${PLANE_VERSION} AS mcp-img
+FROM makeplane/plane-mcp-community:${PLANE_VERSION} AS mcp-img
 
 # **************************************************
 #  STAGE 0.5: MCP server virtualenv
