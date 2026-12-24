@@ -84,3 +84,11 @@ def test_the_member_pages_are_bounded_too(registered, spy):
     call = spy.only()
     assert call.path == "workspaces/acme/members-lite/"
     assert call.params["per_page"] == DEFAULT_PER_PAGE
+
+
+def test_the_cursor_a_caller_sends_reaches_plane(registered, spy):
+    registered["workitem"].fn(action="list", project_id="p", cursor="c-1")
+
+    call = spy.only()
+    assert call.path == "workspaces/acme/projects/p/work-items/"
+    assert call.params["cursor"] == "c-1"

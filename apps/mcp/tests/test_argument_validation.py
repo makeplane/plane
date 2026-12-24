@@ -18,11 +18,13 @@ tested rather than assumed.
 from __future__ import annotations
 
 import asyncio
+from unittest.mock import patch
 
 import pytest
 
 from plane_mcp.middleware import ValidateActionArguments
 from plane_mcp.tools.registry import action_arguments
+from tests.tools._fakeapi import FakeAPI
 
 
 @pytest.fixture(scope="module")
@@ -45,6 +47,43 @@ def listed_tools():
 
 
 # --- the rule ----------------------------------------------------------------
+
+
+def test_an_argument_the_action_does_not_take_is_named(rejection):
+    message = rejection("workitem", {"action": "list", "query": "urgent"})
+    assert message and "does not take: query" in message
+
+
+def test_the_rejection_lists_what_the_action_does_take(rejection):
+    """A refusal that does not say what to send instead just costs another turn."""
+    message = rejection("workitem", {"action": "list", "query": "urgent"})
+    for accepted in action_arguments()["workitem"]["list"]:
+        assert accepted in message
+
+
+def test_every_stray_argument_is_named_at_once(rejection):
+    """Naming one at a time would cost a round trip per mistake."""
+    message = rejection("workitem", {"action": "list", "query": "x", "name": "y"})
+    assert message and "name, query" in message
+
+
+def test_an_accepted_argument_passes(rejection):
+    assert rejection("workitem", {"action": "search", "query": "urgent", "limit": 5}) is None
+
+
+def test_project_id_is_accepted_on_list(rejection):
+    """list scopes to a project, so the parameter that surfaced the bug is valid."""
+    assert rejection("workitem", {"action": "list", "project_id": "p"}) is None
+
+
+@pytest.mark.parametrize("value", ["", 0, None, [], {}, False], ids=["str", "int", "none", "list", "dict", "bool"])
+def test_an_argument_left_at_its_default_says_nothing_and_is_allowed(rejection, value):
+    """Some clients pad a request with every parameter; that is not an instruction."""
+    assert rejection("workitem", {"action": "list", "query": value}) is None
+
+
+def test_action_itself_is_never_stray(rejection):
+    assert rejection("workitem", {"action": "list"}) is None
 
 
 def test_a_call_that_chose_no_action_is_told_which_actions_exist(rejection):
@@ -81,6 +120,11 @@ def test_a_single_operation_tool_takes_no_action_parameter(rejection):
 def test_a_call_with_no_action_on_an_unknown_tool_is_left_to_the_server(rejection):
     """The missing-action check must not claim tools this server does not own."""
     assert rejection("not_a_tool", {}) is None
+
+
+def test_an_unknown_action_is_left_to_the_schema(rejection):
+    """The Literal reports the permitted set; a second opinion here would only muddle it."""
+    assert rejection("workitem", {"action": "lisst", "query": "x"}) is None
 
 
 def test_an_unknown_tool_is_left_to_the_server(rejection):
@@ -134,6 +178,51 @@ def test_no_advertised_parameter_defaults_to_a_value_only_one_action_takes(liste
 # --- the middleware, through a real server -----------------------------------
 
 
+def _call(tool: str, arguments: dict) -> tuple[str, FakeAPI]:
+    """Call `tool` on a real server with Plane's API replaced by a recording stand-in.
+
+    Returns the text the caller receives and the stand-in, so a test can tell
+    whether the call got as far as Plane.
+    """
+    from fastmcp import Client
+
+    import plane_mcp.server as server_module
+
+    plane = FakeAPI()
+
+    async def run():
+        async with Client(server_module.get_stdio_mcp()) as client:
+            result = await client.call_tool(tool, arguments, raise_on_error=False)
+            return str(result.content[0].text if result.content else "")
+
+    with patch("plane_mcp.tools.workitem.get_plane_client_context", return_value=(plane, "test-ws")):
+        try:
+            return asyncio.new_event_loop().run_until_complete(run()), plane
+        except Exception as exc:  # noqa: BLE001 - the error text is the assertion
+            return str(exc), plane
+
+
+def test_a_stray_argument_never_reaches_plane():
+    answer, plane = _call("workitem", {"action": "list", "project_id": "p", "query": "urgent"})
+    assert "does not take: query" in answer
+    assert plane.calls == []
+
+
+def test_a_call_with_no_action_never_reaches_plane():
+    """The refusal has to replace the schema error, not arrive after a wasted call."""
+    answer, plane = _call("workitem", {"project_id": "p"})
+    assert "requires an action" in answer
+    assert plane.calls == []
+
+
+def test_a_clean_call_is_not_blocked():
+    answer, plane = _call("workitem", {"action": "list", "project_id": "p", "fields": "id"})
+    assert "does not take" not in answer
+    call = plane.only()
+    assert (call.method, call.path) == ("GET", "workspaces/test-ws/projects/p/work-items/")
+    assert call.params == {"fields": "id"}
+
+
 def test_every_transport_gets_the_check():
     """A transport left behind would validate on stdio and silently drop on HTTP."""
     import plane_mcp.server as server_module
@@ -146,7 +235,14 @@ def test_every_transport_gets_the_check():
 @pytest.mark.parametrize(
     ("tool", "arguments", "named"),
     [
+        ("workitem", {"action": "retrieve", "project_id": "../../users/me", "workitem_id": "w-1"}, "project_id"),
+        ("workitem", {"action": "retrieve", "project_id": "p-1", "workitem_id": "w?per_page=1000"}, "workitem_id"),
         ("label", {"action": "retrieve", "project_id": "p-1", "label_id": "a/b"}, "label_id"),
+        (
+            "workitem",
+            {"action": "manage_assignee", "project_id": "p", "workitem_id": "w", "add_user_id": ["%2e%2e"]},
+            "add_user_id",
+        ),
     ],
     ids=lambda value: value if isinstance(value, str) else "",
 )
