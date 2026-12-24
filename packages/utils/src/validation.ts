@@ -10,7 +10,8 @@
  *
  * Security: Blocks injection-risk characters: < > ' " % # { } [ ] * ^ !
  * These patterns are designed to prevent XSS, SQL injection, template injection,
- * and other security vulnerabilities while maintaining good UX
+ * and other security vulnerabilities while maintaining good UX. Person names
+ * permit apostrophes, so that check is relaxed for person names only.
  */
 
 // =============================================================================
@@ -19,11 +20,11 @@
 
 /**
  * Person Name Pattern (for first_name, last_name)
- * Allows: Unicode letters (\p{L}), spaces, hyphens, apostrophes
+ * Allows: Unicode letters (\p{L}), spaces, hyphens, apostrophes (straight ' and typographic ’)
  * Use case: Accommodates international names like "José", "李明", "محمد", "Müller"
  * Blocks: Injection-risk characters and special symbols
  */
-export const PERSON_NAME_REGEX = /^[\p{L}\s'-]+$/u;
+export const PERSON_NAME_REGEX = /^[\p{L}\s'\u2019-]+$/u;
 
 /**
  * Display Name Pattern (for display_name, usernames)
@@ -66,6 +67,7 @@ export const SLUG_REGEX = /^[\p{L}\p{N}_-]+$/u;
  * @example
  * validatePersonName("John") // returns true
  * validatePersonName("O'Brien") // returns true
+ * validatePersonName("O’Brien") // returns true (typographic apostrophe)
  * validatePersonName("Jean-Paul") // returns true
  * validatePersonName("John<script>") // returns error message
  */
@@ -78,8 +80,8 @@ export const validatePersonName = (name: string): boolean | string => {
     return "Name must be 50 characters or less";
   }
 
-  if (hasInjectionRiskChars(name)) {
-    return "Names cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+  if (hasInjectionRiskChars(name, { allowApostrophe: true })) {
+    return 'Names cannot contain special characters like < > " { } [ ] * ^ ! # %';
   }
 
   if (!PERSON_NAME_REGEX.test(name)) {
@@ -242,7 +244,7 @@ export const validateSlug = (slug: string): boolean | string => {
  * hasInjectionRiskChars("Hello World") // returns false
  * hasInjectionRiskChars("Hello<script>") // returns true
  */
-export const hasInjectionRiskChars = (input: string): boolean => {
-  const injectionRiskPattern = /[<>'"{}[\]*^!#%]/;
+export const hasInjectionRiskChars = (input: string, options?: { allowApostrophe?: boolean }): boolean => {
+  const injectionRiskPattern = options?.allowApostrophe ? /[<>"{}[\]*^!#%]/ : /[<>'"{}[\]*^!#%]/;
   return injectionRiskPattern.test(input);
 };
