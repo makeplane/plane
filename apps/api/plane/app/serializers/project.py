@@ -36,8 +36,8 @@ class ProjectSerializer(BaseSerializer):
     class Meta:
         model = Project
         fields = "__all__"
-        # Audit fields are set server-side by BaseModel.save().
-        read_only_fields = ["workspace", "deleted_at", "created_by", "updated_by"]
+        # Audit fields are set server-side by BaseModel.save(); archived_at is set by the archive route.
+        read_only_fields = ["workspace", "archived_at", "deleted_at", "created_by", "updated_by"]
 
     def validate_estimate(self, value):
         # Only this project's own estimate (or null) can be linked
