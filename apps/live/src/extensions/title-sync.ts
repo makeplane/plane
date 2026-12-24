@@ -10,14 +10,9 @@ import type { Extension, Hocuspocus, Document } from "@hocuspocus/server";
 import { getSchema } from "@tiptap/core";
 import type { JSONContent } from "@tiptap/core";
 import { prosemirrorJSONToYDoc } from "@tiptap/y-tiptap";
-import type * as Y from "yjs";
+import { XmlFragment, XmlText, type YEvent } from "yjs";
 // editor extensions
-import {
-  TITLE_EDITOR_EXTENSIONS,
-  createRealtimeEvent,
-  extractTextFromHTML,
-  generateTitleProsemirrorJson,
-} from "@plane/editor/server";
+import { TITLE_EDITOR_EXTENSIONS, createRealtimeEvent, generateTitleProsemirrorJson } from "@plane/editor/server";
 import { logger } from "@plane/logger";
 import { AppError } from "@/lib/errors";
 import { REDIS_TRANSACTION_ORIGIN } from "@/lib/yjs/redis-origin";
@@ -34,7 +29,7 @@ const titleSchema = getSchema(TITLE_EDITOR_EXTENSIONS);
  */
 export class TitleSyncExtension implements Extension {
   // Maps document names to their observers and update managers
-  private titleObservers: Map<string, (events: Y.YEvent<any>[]) => void> = new Map();
+  private titleObservers: Map<string, (events: YEvent<any>[]) => void> = new Map();
   private titleUpdateManagers: Map<string, TitleUpdateManager> = new Map();
   // Store minimal data needed for each document's title observer (prevents closure memory leaks)
   private titleObserverData: Map<
@@ -109,11 +104,19 @@ export class TitleSyncExtension implements Extension {
    * Handle title changes for a document
    * This is a separate method to avoid closure memory leaks
    */
-  private handleTitleChange(documentName: string, events: Y.YEvent<any>[]) {
-    let title = "";
-    events.forEach((event) => {
-      title = extractTextFromHTML(event.currentTarget.toJSON() as string);
-    });
+  private handleTitleChange(documentName: string, events: YEvent<any>[]) {
+    const fragment = events[0]?.currentTarget;
+    if (!(fragment instanceof XmlFragment)) return;
+
+    let text = "";
+    for (const node of fragment.createTreeWalker(() => true)) {
+      if (node instanceof XmlText) {
+        for (const { insert } of node.toDelta()) {
+          if (typeof insert === "string") text += insert;
+        }
+      }
+    }
+    const title = text.trim();
 
     // Get the manager for this document
     const manager = this.titleUpdateManagers.get(documentName);
