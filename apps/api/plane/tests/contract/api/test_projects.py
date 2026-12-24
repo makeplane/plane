@@ -414,3 +414,49 @@ class TestProjectV1LeadAssigneeMembership:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         project.refresh_from_db()
         assert project.project_lead_id is None
+
+
+@pytest.mark.contract
+class TestProjectV1NetworkVisibility:
+    @pytest.mark.django_db
+    def test_create_honors_network(self, api_key_client, workspace):
+        response = api_key_client.post(
+            f"/api/v1/workspaces/{workspace.slug}/projects/",
+            {"name": "Secret Project", "identifier": "SEC", "network": 0},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_201_CREATED, response.data
+        project = Project.objects.get(id=response.data["id"])
+        assert project.network == 0
+        assert response.data["network"] == 0
+
+    @pytest.mark.django_db
+    def test_update_honors_network(self, api_key_client, workspace, create_user):
+        project = Project.objects.create(name="P", identifier="PP", workspace=workspace)
+        ProjectMember.objects.create(project=project, member=create_user, role=20)
+        assert project.network == 2
+
+        with (
+            mock.patch("plane.api.views.project.base_host", return_value="http://localhost"),
+            mock.patch("plane.api.views.project.model_activity") as mocked_activity,
+        ):
+            response = api_key_client.patch(
+                f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/",
+                {"network": 0},
+                format="json",
+            )
+        assert response.status_code == status.HTTP_200_OK, response.data
+        mocked_activity.delay.assert_called_once()
+        project.refresh_from_db()
+        assert project.network == 0
+
+    @pytest.mark.django_db
+    def test_rejects_invalid_network(self, api_key_client, workspace):
+        response = api_key_client.post(
+            f"/api/v1/workspaces/{workspace.slug}/projects/",
+            {"name": "Bad Network", "identifier": "BAD", "network": 1},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "network" in response.data
+        assert not Project.objects.filter(name="Bad Network").exists()
