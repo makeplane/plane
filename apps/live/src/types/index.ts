@@ -32,6 +32,11 @@ export type HocusPocusServerContext = {
   documentType: TDocumentTypes;
   workspaceSlug: string | null;
   userId: string;
+  // Set per socket when it authenticates: when page access was asked for, in epoch milliseconds.
+  accessCheckedAt?: number;
+  // Set per socket when it authenticates: whether the user's role lets them edit the page. Stays true while the page
+  // is locked or archived, when the connection itself is read-only.
+  canEdit?: boolean;
   // Set per socket by the collaboration controller; called once the socket has authenticated.
   markAuthenticated?: () => void;
 };

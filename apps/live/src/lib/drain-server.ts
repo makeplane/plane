@@ -5,6 +5,10 @@
  */
 
 import type { Hocuspocus } from "@hocuspocus/server";
+import { failedSaves, retrySave } from "@/lib/failed-saves";
+
+/** Longer than another server can keep this one from saving a page: its lock in Redis lasts a second. */
+const SKIPPED_SAVE_WAIT_MS = 2_000;
 
 /** Keep persistence and Redis available until body/title saves and unload hooks finish. */
 export async function drainCollaborationServer(instance: Hocuspocus, timeoutMs = 60_000): Promise<void> {
@@ -39,6 +43,16 @@ export async function drainCollaborationServer(instance: Hocuspocus, timeoutMs =
           // oxlint-disable-next-line no-await-in-loop -- polling until the running save finishes
           await beforeDeadline(new Promise((resolve) => setTimeout(resolve, 10)));
         }
+        await beforeDeadline(retrySave(document));
+        const skippedUntil = Date.now() + SKIPPED_SAVE_WAIT_MS;
+        while (failedSaves.get(document)?.skipped && Date.now() < skippedUntil) {
+          // oxlint-disable-next-line no-await-in-loop -- polling until the other server is done
+          await beforeDeadline(new Promise((resolve) => setTimeout(resolve, 100)));
+          // oxlint-disable-next-line no-await-in-loop -- as above
+          await beforeDeadline(retrySave(document));
+        }
+        const failed = failedSaves.get(document);
+        if (failed) throw failed.error ?? new Error("Another server kept saving the page");
         await beforeDeadline(instance.unloadDocument(document));
       })
     );
