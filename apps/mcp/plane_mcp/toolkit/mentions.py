@@ -44,9 +44,12 @@ class _Scan(HTMLParser):
     def __init__(self, html: str) -> None:
         super().__init__(convert_charrefs=False)
         self._html = html
+        # A line ends at "\n" and nowhere else, which is how getpos() counts. splitlines()
+        # also breaks on a lone "\r", form feed, U+2028 and others, and would put every
+        # span after one of those at the wrong offset.
         self._line_starts = [0]
-        for line in html.splitlines(keepends=True):
-            self._line_starts.append(self._line_starts[-1] + len(line))
+        for line in html.split("\n")[:-1]:
+            self._line_starts.append(self._line_starts[-1] + len(line) + 1)
         self.spans: list[tuple[int, int, Any]] = []
         self.feed(html)
         self.close()
