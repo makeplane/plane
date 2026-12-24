@@ -3,12 +3,13 @@
 # See the LICENSE file for details.
 
 # Third party imports
+from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework import status
 from drf_spectacular.utils import OpenApiRequest, OpenApiResponse
 
 # Module imports
-from plane.app.permissions.project import ProjectEntityPermission
+from plane.app.permissions import ProjectAdminPermission, ProjectEntityPermission
 from plane.api.views.base import BaseAPIView
 from plane.db.models import Estimate, EstimatePoint, Project, Workspace
 from plane.api.serializers import EstimateSerializer, EstimatePointSerializer
@@ -31,6 +32,11 @@ class ProjectEstimateAPIEndpoint(BaseAPIView):
     permission_classes = [ProjectEntityPermission]
     model = Estimate
     serializer_class = EstimateSerializer
+
+    def get_permissions(self):
+        if self.request.method in SAFE_METHODS:
+            return [ProjectEntityPermission()]
+        return [ProjectAdminPermission()]
 
     def get_queryset(self):
         return self.model.objects.filter(workspace__slug=self.workspace_slug, project_id=self.project_id)
@@ -141,6 +147,11 @@ class EstimatePointListCreateAPIEndpoint(BaseAPIView):
     model = EstimatePoint
     serializer_class = EstimatePointSerializer
 
+    def get_permissions(self):
+        if self.request.method in SAFE_METHODS:
+            return [ProjectEntityPermission()]
+        return [ProjectAdminPermission()]
+
     def get_queryset(self):
         return self.model.objects.filter(
             estimate_id=self.kwargs["estimate_id"],
@@ -236,7 +247,7 @@ class EstimatePointListCreateAPIEndpoint(BaseAPIView):
 class EstimatePointDetailAPIEndpoint(BaseAPIView):
     """Update and delete a single estimate point."""
 
-    permission_classes = [ProjectEntityPermission]
+    permission_classes = [ProjectAdminPermission]
     model = EstimatePoint
     serializer_class = EstimatePointSerializer
 
