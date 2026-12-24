@@ -21,6 +21,7 @@ import { CONTROLLERS } from "@/controllers";
 import { env } from "@/env";
 // hocuspocus server
 import { HocusPocusServerManager } from "@/hocuspocus";
+import { startChatSubscriber, stopChatSubscriber } from "@/lib/chat-subscriber";
 import { drainCollaborationServer, withinShutdownDeadline } from "@/lib/drain-server";
 // redis
 import { redisManager } from "@/redis";
@@ -47,6 +48,7 @@ export class Server {
     try {
       await redisManager.initialize();
       logger.info("SERVER: Redis setup completed");
+      await startChatSubscriber();
       const manager = HocusPocusServerManager.getInstance();
       this.hocuspocusServer = await manager.initialize();
       logger.info("SERVER: HocusPocus setup completed");
@@ -116,6 +118,7 @@ export class Server {
         })
       : Promise.resolve(undefined);
 
+    await stopChatSubscriber();
     if (this.hocuspocusServer) this.hocuspocusServer.closeConnections();
     try {
       // Redis stays up until pending saves finish: the Redis extension takes a lock for every store.
