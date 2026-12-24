@@ -47,6 +47,8 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
   // store hooks
   const { data: currentUser } = useUser();
   const { profileSidebarCollapsed, toggleProfileSidebar } = useAppTheme();
+  const profileSidebarCollapsedRef = useRef(profileSidebarCollapsed);
+  profileSidebarCollapsedRef.current = profileSidebarCollapsed;
   const { getProjectById } = useProject();
   const { toggleProfileSettingsModal } = useCommandPalette();
   const { isMobile } = usePlatformOS();
@@ -78,7 +80,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
       if (window && window.innerWidth < 768) {
         toggleProfileSidebar(true);
       }
-      if (window && profileSidebarCollapsed && window.innerWidth >= 768) {
+      if (window && profileSidebarCollapsedRef.current && window.innerWidth >= 768) {
         toggleProfileSidebar(false);
       }
     };
@@ -86,7 +88,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
     window.addEventListener("resize", handleToggleProfileSidebar);
     handleToggleProfileSidebar();
     return () => window.removeEventListener("resize", handleToggleProfileSidebar);
-  }, []);
+  }, [toggleProfileSidebar]);
 
   return (
     <div
@@ -140,8 +142,8 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
               <div className="mt-6 space-y-5">
                 {userDetails.map((detail) => (
                   <div key={detail.i18n_label} className="flex items-center gap-4 text-body-xs-regular">
-                    <div className="w-2/5 flex-shrink-0 text-secondary">{t(detail.i18n_label)}</div>
-                    <div className="w-3/5 font-medium break-words">{detail.value}</div>
+                    <div className="w-2/5 flex-shrink-0 break-words text-secondary">{t(detail.i18n_label)}</div>
+                    <div className="w-3/5 min-w-0 font-medium break-words">{detail.value}</div>
                   </div>
                 ))}
               </div>
