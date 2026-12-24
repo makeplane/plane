@@ -141,3 +141,17 @@ def test_every_transport_gets_the_check():
     for factory in (server_module.get_stdio_mcp, server_module.get_header_mcp):
         stack = [type(m).__name__ for m in factory().middleware]
         assert "ValidateActionArguments" in stack, f"{factory.__name__} is missing the check"
+
+
+@pytest.mark.parametrize(
+    ("tool", "arguments", "named"),
+    [
+        ("label", {"action": "retrieve", "project_id": "p-1", "label_id": "a/b"}, "label_id"),
+    ],
+    ids=lambda value: value if isinstance(value, str) else "",
+)
+def test_an_id_that_reads_as_a_path_is_refused(tool, arguments, named, rejection):
+    """Ids become URL path segments, so one holding a path would address another resource."""
+    message = rejection(tool, arguments)
+
+    assert message is not None and message.startswith(f"Error: {named} is not an id")
