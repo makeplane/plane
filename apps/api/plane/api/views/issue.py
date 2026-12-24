@@ -95,6 +95,7 @@ from .base import BaseAPIView
 from plane.utils.host import base_host
 from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
+from plane.utils.issue_relation import create_issue_relations
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.bgtasks.webhook_task import model_activity
 from plane.app.permissions import ROLE
@@ -2751,26 +2752,13 @@ class IssueRelationListCreateAPIEndpoint(BaseAPIView):
             .values_list("id", flat=True)
         )
 
-        IssueRelation.objects.bulk_create(
-            [
-                IssueRelation(
-                    issue_id=(issue if is_reverse else issue_id),
-                    related_issue_id=(issue_id if is_reverse else issue),
-                    relation_type=actual_relation,
-                    project_id=project_id,
-                    workspace_id=project.workspace_id,
-                    created_by=request.user,
-                    updated_by=request.user,
-                )
-                for issue in issues
-            ],
-            batch_size=10,
-            ignore_conflicts=True,
-        )
+        added_relations = create_issue_relations(issue_id, issues, relation_type, project, request.user)
+        # Only the relations that were added belong in the activity
+        added_issues = [relation.issue_id if is_reverse else relation.related_issue_id for relation in added_relations]
 
         issue_activity.delay(
             type="issue_relation.activity.created",
-            requested_data=json.dumps({"relation_type": relation_type, "issues": issues}, cls=DjangoJSONEncoder),
+            requested_data=json.dumps({"relation_type": relation_type, "issues": added_issues}, cls=DjangoJSONEncoder),
             actor_id=str(request.user.id),
             issue_id=str(issue_id),
             project_id=str(project_id),
