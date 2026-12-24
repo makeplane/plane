@@ -36,3 +36,9 @@ services:
     build:
       context: ../../apps/proxy
       dockerfile: Dockerfile.ce
+
+  mcp:
+    image: ${DOCKERHUB_USER:-local}/plane-ce-mcp-server:${APP_RELEASE:-latest}
+    build:
+      context: ../../apps/mcp
+      dockerfile: Dockerfile
