@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+import json
 from unittest.mock import patch
 
 import pytest
@@ -95,6 +96,22 @@ class TestIssueNotificationContract:
         kwargs = mock_issue_activity.delay.call_args.kwargs
         assert kwargs["type"] == "issue.activity.created"
         assert kwargs["notification"] is True
+
+    @pytest.mark.django_db
+    def test_create_issue_sends_saved_assignees_to_activity(
+        self, api_key_client, workspace, project, assignee_user, mock_celery
+    ):
+        """The activity task gets the saved assignees, not whatever ids were in the request."""
+        ProjectMember.objects.create(project=project, member=assignee_user, role=15, is_active=True)
+        url = self.get_list_url(workspace.slug, project.id)
+        payload = {"name": "Assigned Issue", "assignees": [str(assignee_user.id)], "assignee_ids": []}
+
+        with patch("plane.api.views.issue.issue_activity") as mock_issue_activity:
+            response = api_key_client.post(url, payload, format="json")
+
+        assert response.status_code == status.HTTP_201_CREATED
+        requested_data = json.loads(mock_issue_activity.delay.call_args.kwargs["requested_data"])
+        assert requested_data["assignee_ids"] == [str(assignee_user.id)]
 
     @pytest.mark.django_db
     def test_update_issue_triggers_notification(self, api_key_client, workspace, project, create_issue):

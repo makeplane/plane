@@ -547,10 +547,13 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
 
             serializer.save()
 
+            # Pass the saved assignees under the key the activity task reads
+            requested_data = {**request.data, "assignee_ids": serializer.data.get("assignees", [])}
+
             # Track the issue
             issue_activity.delay(
                 type="issue.activity.created",
-                requested_data=json.dumps(self.request.data, cls=DjangoJSONEncoder),
+                requested_data=json.dumps(requested_data, cls=DjangoJSONEncoder),
                 actor_id=str(request.user.id),
                 issue_id=str(serializer.data.get("id", None)),
                 project_id=str(project_id),
@@ -775,9 +778,10 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                 if serializer.is_valid():
                     serializer.save()
 
+                    requested_data = {**request.data, "assignee_ids": serializer.data.get("assignees", [])}
                     issue_activity.delay(
                         type="issue.activity.created",
-                        requested_data=json.dumps(self.request.data, cls=DjangoJSONEncoder),
+                        requested_data=json.dumps(requested_data, cls=DjangoJSONEncoder),
                         actor_id=str(request.user.id),
                         issue_id=str(serializer.data.get("id", None)),
                         project_id=str(project_id),
