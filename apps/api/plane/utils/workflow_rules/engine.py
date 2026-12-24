@@ -20,6 +20,7 @@ from plane.billing.services.entitlements import (
     workspace_access_state,
 )
 from plane.db.models import Issue, WorkflowRule, WorkflowRuleOptOut, WorkflowRun
+from plane.events.context import event_context
 from plane.utils.exception_logger import log_exception
 
 from . import actions
@@ -72,11 +73,12 @@ def run_rule(rule, issue, dedupe_key: str):
 
     done, skipped = [], []
     try:
-        for action in rule.actions:
-            try:
-                done.append(actions.execute(action, rule, issue))
-            except actions.Skip as reason:
-                skipped.append(str(reason))
+        with event_context(origin="automation", actor_type="AUTOMATION", chain_depth=1):
+            for action in rule.actions:
+                try:
+                    done.append(actions.execute(action, rule, issue))
+                except actions.Skip as reason:
+                    skipped.append(str(reason))
     except Exception as error:
         log_exception(error)
         run.status, run.detail = WorkflowRun.STATUS_FAILED, str(error)[:500]

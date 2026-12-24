@@ -72,7 +72,7 @@
 - UPDATE: `deleted_at` null→value: `deleted`; value→null: `restored`; still not null: nothing. Otherwise `changed_fields` = tracked and masked columns where `OLD.c IS DISTINCT FROM NEW.c`; empty: nothing; else `updated` with `previous`/`current` holding only the changed tracked columns.
 - DELETE: nothing if `OLD.deleted_at` is set, else `deleted` with `previous` = tracked.
 - `type` = `<entity>.<verb>`; context from `current_setting('plane.<name>', true)` for `actor_type` (default `SYSTEM`), `actor_id`, `origin` (default `system`), `correlation_id`, `causation_id`, `chain_depth` (default 0); empty string means null.
-- After the insert: `PERFORM pg_notify('domain_events', '')` (Postgres merges duplicates inside one transaction).
+- No `pg_notify`: it serialises commits under load; the hub polls.
 
 - [ ] **Step 1: failing tests** in `test_domain_events.py`, reusing `plane/tests/unit/utils/workflow_factories.py`:
   `test_create_emits_one_event`, `test_update_records_old_and_new` (`previous == {"priority": "none"}`, `current == {"priority": "high"}`, `changed_fields == ["priority"]`), `test_noop_save_emits_nothing`, `test_description_change_is_flag_only` (name in `changed_fields`, text absent from `previous`/`current`), `test_queryset_update_emits`, `test_bulk_create_emits`, `test_soft_delete_and_restore`, `test_hard_delete_after_soft_delete_is_silent`, `test_rollback_leaves_no_event`, `test_every_table_spec_matches_the_schema` (each column exists in its table), `test_drop_stops_events`.
