@@ -8,7 +8,7 @@ import pytest
 from rest_framework import status
 
 from plane.billing.models import FeatureFlag
-from plane.billing.services.entitlements import EDITOR_REFERENCES_FLAG_CODE
+from plane.billing.services.entitlements import CHAT_FLAG_CODE, EDITOR_REFERENCES_FLAG_CODE
 from plane.db.models import Issue, Label, Module, Project, ProjectMember
 from plane.utils.content_validator import validate_html_content
 
@@ -108,3 +108,44 @@ def test_inserted_links_survive_sanitising():
     assert is_valid, error
     for href in ("/acme/browse/AAA-1/", "/acme/projects/p/modules/m/", "/acme/projects/p/issues/?label=l"):
         assert f'href="{href}"' in clean
+
+
+def _switch_off(code):
+    FeatureFlag.objects.filter(code=code).delete()
+    FeatureFlag.objects.create(code=code, name=code, is_active=True)
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_chat_context_works_without_the_editor_references_flag(session_client, workspace, make_project):
+    make_project("AAA")
+    _switch_off(EDITOR_REFERENCES_FLAG_CODE)
+
+    response = _get(session_client, workspace, type="item", query="login", context="chat")
+
+    assert response.status_code == status.HTTP_200_OK, response.data
+    assert _identifiers(response.data["work_items"]) == ["AAA"]
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_chat_context_is_refused_without_the_chat_flag(session_client, workspace):
+    _switch_off(CHAT_FLAG_CODE)
+
+    response = _get(session_client, workspace, type="item", query="login", context="chat")
+
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_project_only_leaves_other_projects_out(session_client, workspace, make_project):
+    current = make_project("AAA")
+    make_project("BBB")
+
+    response = _get(
+        session_client, workspace, type="item", query="login", project_id=str(current.id), project_only="true"
+    )
+
+    assert _identifiers(response.data["work_items"]) == ["AAA"]
+    assert _identifiers(response.data["modules"]) == ["AAA"]

@@ -14,7 +14,11 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, WorkspaceUserPermission
-from plane.billing.services.entitlements import editor_references_rejection
+from plane.billing.services.entitlements import (
+    CHAT_FLAG_CODE,
+    editor_references_rejection,
+    feature_gate_rejection,
+)
 from plane.db.models import Issue, Label, Module, Workspace
 
 from ..base import BaseAPIView
@@ -34,21 +38,27 @@ class EditorReferenceSearchEndpoint(BaseAPIView):
     permission_classes = (WorkspaceUserPermission,)
 
     def get(self, request, slug):
-        rejection = editor_references_rejection(Workspace.objects.get(slug=slug))
+        workspace = Workspace.objects.get(slug=slug)
+        # chat is gated by its own flag, so references work there without the comment feature
+        if request.query_params.get("context") == "chat":
+            rejection = feature_gate_rejection(workspace, CHAT_FLAG_CODE)
+        else:
+            rejection = editor_references_rejection(workspace)
         if rejection is not None:
             return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
         kind = request.query_params.get("type", "item")
         query = request.query_params.get("query", "").strip()
         current = self._current_project(request)
+        only = current if request.query_params.get("project_only") == "true" else None
 
         if kind == "label":
             return Response({"labels": self._labels(slug, query, current)}, status=status.HTTP_200_OK)
         if kind == "item":
             return Response(
                 {
-                    "work_items": self._work_items(slug, query, current),
-                    "modules": self._modules(slug, query, current),
+                    "work_items": self._work_items(slug, query, current, only),
+                    "modules": self._modules(slug, query, current, only),
                 },
                 status=status.HTTP_200_OK,
             )
@@ -79,7 +89,7 @@ class EditorReferenceSearchEndpoint(BaseAPIView):
             .distinct()[:RESULT_LIMIT]
         )
 
-    def _work_items(self, slug, query, current):
+    def _work_items(self, slug, query, current, only):
         match = Q()
         if query:
             match = Q(name__icontains=query)
@@ -96,15 +106,19 @@ class EditorReferenceSearchEndpoint(BaseAPIView):
             workspace__slug=slug,
             **self._membership(),
         )
+        if only:
+            issues = issues.filter(project_id=only)
         return self._ordered(issues, current, ["id", "name", "sequence_id", "project_id", "project__identifier"])
 
-    def _modules(self, slug, query, current):
+    def _modules(self, slug, query, current, only):
         modules = Module.objects.filter(
             Q(name__icontains=query) if query else Q(),
             workspace__slug=slug,
             archived_at__isnull=True,
             **self._membership(),
         )
+        if only:
+            modules = modules.filter(project_id=only)
         return self._ordered(modules, current, ["id", "name", "project_id", "project__identifier"])
 
     def _labels(self, slug, query, current):
