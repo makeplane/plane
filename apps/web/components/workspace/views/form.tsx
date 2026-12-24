@@ -54,7 +54,6 @@ export const WorkspaceViewForm = observer(function WorkspaceViewForm(props: Prop
     formState: { errors, isSubmitting },
     handleSubmit,
     control,
-    reset,
     getValues,
   } = useForm<IWorkspaceView>({
     defaultValues,
@@ -69,9 +68,6 @@ export const WorkspaceViewForm = observer(function WorkspaceViewForm(props: Prop
 
   const handleCreateUpdateView = async (formData: Partial<IWorkspaceView>) => {
     await handleFormSubmit(formData);
-    reset({
-      ...defaultValues,
-    });
   };
 
   return (
