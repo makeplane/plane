@@ -22,7 +22,8 @@ from plane.app.serializers.chat import (
 )
 from plane.db.models import ChatMessage, ChatNotification, ChatParticipant
 from plane.utils.chat import access
-from plane.utils.chat.content import clean_body
+from plane.utils.chat.content import clean_body, mentioned_user_ids
+from plane.utils.chat.notify import notify_message
 
 from .base import ChatBaseView
 
@@ -108,6 +109,7 @@ class ChatMessageListEndpoint(ChatMessageBaseView):
                 )
         except IntegrityError:
             return Response(message_payload(sent.get()), status=status.HTTP_200_OK)
+        notify_message(message, mentioned_user_ids(body_html))
         return Response(message_payload(message), status=status.HTTP_201_CREATED)
 
 
@@ -123,9 +125,11 @@ class ChatMessageDetailEndpoint(ChatMessageBaseView):
         if message.removed_at:
             return Response({"error": "This message was deleted"}, status=status.HTTP_400_BAD_REQUEST)
 
+        mentioned_before = mentioned_user_ids(message.body_html)
         message.body_html, message.body_stripped = clean_body(request.data.get("body_html", ""))
         message.edited_at = timezone.now()
         message.save(update_fields=["body_html", "body_stripped", "edited_at", "updated_at", "updated_by"])
+        notify_message(message, mentioned_user_ids(message.body_html) - mentioned_before, private_too=False)
         return Response(message_payload(message), status=status.HTTP_200_OK)
 
     def delete(self, request, slug, conversation_id, message_id):
@@ -137,6 +141,7 @@ class ChatMessageDetailEndpoint(ChatMessageBaseView):
             message.body_html = message.body_stripped = ""
             message.removed_at = timezone.now()
             message.save(update_fields=["body_html", "body_stripped", "removed_at", "updated_at", "updated_by"])
+            ChatNotification.objects.filter(message=message).delete(soft=False)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

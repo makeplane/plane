@@ -16,6 +16,7 @@ from rest_framework.response import Response
 from plane.app.serializers.chat import MembersSerializer, conversation_payload
 from plane.db.models import ChatParticipant
 from plane.utils.chat import access
+from plane.utils.chat.notify import notify_invite
 
 from .base import ChatBaseView
 
@@ -48,6 +49,7 @@ class ChatMemberListEndpoint(ChatPrivateBaseView):
             if newcomers and conversation.direct_key:
                 conversation.direct_key = None
                 conversation.save(update_fields=["direct_key", "updated_at", "updated_by"])
+        notify_invite(conversation, request.user, newcomers)
         return Response(conversation_payload(conversation, request.user), status=status.HTTP_200_OK)
 
 

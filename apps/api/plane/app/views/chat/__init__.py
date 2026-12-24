@@ -4,6 +4,7 @@
 
 from .conversation import ChatConversationDetailEndpoint, ChatConversationListEndpoint
 from .member import ChatMemberDetailEndpoint, ChatMemberListEndpoint
+from .notification import ChatNotificationListEndpoint, ChatNotificationReadEndpoint
 from .message import (
     ChatMessageDetailEndpoint,
     ChatMessageListEndpoint,

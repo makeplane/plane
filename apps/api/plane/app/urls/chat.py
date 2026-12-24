@@ -11,6 +11,8 @@ from plane.app.views.chat import (
     ChatMemberListEndpoint,
     ChatMessageDetailEndpoint,
     ChatMessageListEndpoint,
+    ChatNotificationListEndpoint,
+    ChatNotificationReadEndpoint,
     ChatReadEndpoint,
     ChatStateEndpoint,
 )
@@ -20,6 +22,8 @@ CONVERSATION = BASE + "conversations/<uuid:conversation_id>/"
 
 urlpatterns = [
     path(BASE + "conversations/", ChatConversationListEndpoint.as_view(), name="chat-conversations"),
+    path(BASE + "notifications/", ChatNotificationListEndpoint.as_view(), name="chat-notifications"),
+    path(BASE + "notifications/read/", ChatNotificationReadEndpoint.as_view(), name="chat-notifications-read"),
     path(CONVERSATION, ChatConversationDetailEndpoint.as_view(), name="chat-conversation"),
     path(CONVERSATION + "members/", ChatMemberListEndpoint.as_view(), name="chat-members"),
     path(CONVERSATION + "members/<uuid:user_id>/", ChatMemberDetailEndpoint.as_view(), name="chat-member"),

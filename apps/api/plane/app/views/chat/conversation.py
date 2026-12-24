@@ -14,6 +14,7 @@ from plane.app.serializers.chat import (
     conversation_payloads,
 )
 from plane.utils.chat import access
+from plane.utils.chat.notify import notify_invite
 
 from .base import ChatBaseView
 
@@ -39,6 +40,7 @@ class ChatConversationListEndpoint(ChatBaseView):
         else:
             name = serializer.validated_data.get("name", "")
             conversation, created = access.create_private(workspace, request.user, others, name=name), True
+            notify_invite(conversation, request.user, others)
 
         payload = conversation_payload(conversation, request.user)
         return Response(payload, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)

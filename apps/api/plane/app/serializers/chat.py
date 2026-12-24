@@ -21,6 +21,23 @@ class ConversationCreateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=80, required=False, allow_blank=True)
 
 
+class NotificationReadSerializer(serializers.Serializer):
+    ids = serializers.ListField(child=serializers.UUIDField(), required=False)
+
+
+def notification_payload(row):
+    return {
+        "id": str(row.id),
+        "kind": row.kind,
+        "conversation_id": str(row.conversation_id),
+        "message_id": str(row.message_id) if row.message_id else None,
+        "actor_id": str(row.actor_id) if row.actor_id else None,
+        "preview": row.message.body_stripped[:140] if row.message else "",
+        "read_at": row.read_at.isoformat() if row.read_at else None,
+        "created_at": row.happened_at.isoformat(),
+    }
+
+
 class MembersSerializer(serializers.Serializer):
     member_ids = serializers.ListField(child=serializers.UUIDField(), allow_empty=False)
 
