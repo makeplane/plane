@@ -109,6 +109,12 @@ services:
     image: makeplane/plane-live:${APP_RELEASE:-stable}
     environment:
       <<: [*live-env, *redis-env]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/live/health/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     deploy:
       replicas: ${LIVE_REPLICAS:-1}
       restart_policy:
@@ -128,6 +134,16 @@ services:
       - logs_api:/code/plane/logs
     environment:
       <<: [*app-env, *db-env, *redis-env, *minio-env, *aws-s3-env, *proxy-env]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8000/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      # The API waits for the database and for migrations before it listens.
+      start_period: 120s
+    # Short-form depends_on only orders start-up. The long form with
+    # "condition: service_healthy" is rejected by "docker stack deploy", which
+    # swarm.sh uses with this file; the entrypoint scripts wait for the database.
     depends_on:
       - plane-db
       - plane-redis
@@ -192,6 +208,12 @@ services:
         condition: any
     environment:
       <<: *db-env
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -q -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -201,6 +223,12 @@ services:
       replicas: 1
       restart_policy:
         condition: any
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     volumes:
       - redisdata:/data
 
@@ -212,6 +240,12 @@ services:
         condition: any
     environment:
       <<: *mq-env
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
 
@@ -225,6 +259,12 @@ services:
         condition: any
     environment:
       <<: *minio-env
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     volumes:
       - uploads:/export
 
