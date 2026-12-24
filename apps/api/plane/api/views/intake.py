@@ -7,6 +7,7 @@ import json
 
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.utils import timezone
 from django.db.models import Q, Value, UUIDField
 from django.db.models.functions import Coalesce
@@ -27,13 +28,14 @@ from plane.api.serializers import (
 )
 from plane.app.permissions import ProjectLitePermission
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.intake_notification_task import send_intake_declined_email
 from plane.db.models import Intake, IntakeIssue, Issue, Project, ProjectMember, State, StateGroup, WorkspaceMember
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
 from plane.utils.content_validator import validate_html_content
 from .base import BaseAPIView
 from .issue import is_restricted_guest
-from plane.db.models.intake import SourceType
+from plane.db.models.intake import IntakeIssueStatus, SourceType
 from plane.utils.openapi import (
     intake_docs,
     WORKSPACE_SLUG_PARAMETER,
@@ -458,7 +460,23 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
         # Save intake issue (state transition happens in serializer's update method)
         if intake_serializer:
             current_instance = json.dumps(IntakeIssueSerializer(intake_issue).data, cls=DjangoJSONEncoder)
-            intake_serializer.save()
+            # Lock and reload the row, then validate again: a request that committed since the
+            # first read must not be overwritten or counted as this request's decline.
+            with transaction.atomic():
+                intake_issue.refresh_from_db(from_queryset=IntakeIssue.objects.select_for_update())
+                previous_intake_status = intake_issue.status
+                intake_serializer = IntakeIssueUpdateSerializer(intake_issue, data=request.data, partial=True)
+                intake_serializer.is_valid(raise_exception=True)
+                intake_serializer.save()
+            if (
+                intake_issue.status == IntakeIssueStatus.REJECTED
+                and previous_intake_status != IntakeIssueStatus.REJECTED
+            ):
+                send_intake_declined_email.delay(
+                    intake_issue_id=str(intake_issue.id),
+                    actor_id=str(request.user.id),
+                    current_site=base_host(request=request, is_app=True),
+                )
 
             # create a activity for status change
             issue_activity.delay(

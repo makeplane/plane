@@ -413,6 +413,7 @@ CELERY_IMPORTS = (
     "plane.bgtasks.issue_version_sync",
     "plane.bgtasks.issue_description_version_sync",
     # background tasks
+    "plane.bgtasks.intake_notification_task",
     "plane.bgtasks.logger_task",
     "plane.bgtasks.webhook_task",
 )
