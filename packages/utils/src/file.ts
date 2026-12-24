@@ -6,6 +6,7 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
+import { getCSVContent } from "./csv";
 
 /**
  * @description combine the file path with the base URL
@@ -54,6 +55,7 @@ export const getBase64Image = async (url: string): Promise<string> => {
 
   // Try to create a URL object to validate the URL
   try {
+    // oxlint-disable-next-line no-new -- constructed only to validate
     new URL(url);
   } catch {
     throw new Error("Invalid URL format");
@@ -77,9 +79,9 @@ export const getBase64Image = async (url: string): Promise<string> => {
       }
     };
 
-    reader.onerror = () => {
+    reader.addEventListener("error", () => {
       reject(new Error("Failed to read the image file."));
-    };
+    });
 
     reader.readAsDataURL(blob);
   });
@@ -91,10 +93,9 @@ export const getBase64Image = async (url: string): Promise<string> => {
  * @param {string} name - The name of the file to be downloaded
  */
 export const csvDownload = (data: Array<Array<string>> | { [key: string]: string }, name: string) => {
-  const rows = Array.isArray(data) ? [...data] : [Object.keys(data), Object.values(data)];
+  const rows = Array.isArray(data) ? data : [Object.keys(data), Object.values(data)];
 
-  const csvContent = "data:text/csv;charset=utf-8," + rows.map((e) => e.join(",")).join("\n");
-  const encodedUri = encodeURI(csvContent);
+  const encodedUri = "data:text/csv;charset=utf-8," + encodeURIComponent(getCSVContent(rows));
 
   const link = document.createElement("a");
   link.href = encodedUri;
