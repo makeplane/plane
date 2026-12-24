@@ -37,7 +37,8 @@ export const isCellEmpty = (cell: ProseMirrorNode | null): boolean => {
       if (node.content.size > 0) {
         hasContent = true;
       }
-    } else if (node.content.size > 0 || node.isText) {
+    } else if (node.content.size > 0 || node.isText || node.isLeaf) {
+      // A leaf block such as an image or a divider is content even though it has no children.
       hasContent = true;
     }
   });
