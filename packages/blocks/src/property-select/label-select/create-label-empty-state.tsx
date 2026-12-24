@@ -62,6 +62,8 @@ export function CreateLabelEmptyState({ query, canCreate, onCreateLabel, onCreat
     if (!canCreate || !onCreateLabel || isCreating) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Enter") return;
+      // This Enter confirms IME text. Safari ends the composition first, so there only the key code 229 tells
+      if (e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
       e.stopPropagation();
       onEnterKey();
