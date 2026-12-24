@@ -16,6 +16,7 @@ from django.template.loader import render_to_string
 from plane.db.models import User, Workspace, WorkspaceMemberInvite
 from plane.license.utils.instance_value import get_email_configuration
 from plane.utils.email import generate_plain_text_from_html
+from plane.utils.email_language import localize_email
 from plane.utils.exception_logger import log_exception
 
 
@@ -48,6 +49,14 @@ def workspace_invitation(email, workspace_id, token, current_site, inviter):
         # Subject of the email
         subject = f"{user.first_name or user.display_name or user.email} has invited you to join them in {workspace.name} on Projia"  # noqa: E501
 
+        subject, template = localize_email(
+            email,
+            "emails/invitations/workspace_invitation.html",
+            subject,
+            inviter=user.first_name or user.display_name or user.email,
+            workspace=workspace.name,
+        )
+
         context = {
             "email": email,
             "first_name": user.first_name or user.display_name or user.email,
@@ -55,7 +64,7 @@ def workspace_invitation(email, workspace_id, token, current_site, inviter):
             "abs_url": abs_url,
         }
 
-        html_content = render_to_string("emails/invitations/workspace_invitation.html", context)
+        html_content = render_to_string(template, context)
 
         text_content = generate_plain_text_from_html(html_content)
 

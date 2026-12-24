@@ -157,6 +157,11 @@ export const PANEL_MESSAGES = {
   "general.email_placeholder": ["ایمیل مدیر", "Admin email"],
   "general.instance_id": ["شناسهٔ نمونه", "Instance ID"],
   "general.saved": ["تنظیمات به‌روز شد", "Settings updated successfully"],
+  "general.default_language": ["زبان پیش‌فرض", "Default language"],
+  "general.default_language_hint": [
+    "برای بازدیدکننده‌ها و حساب‌های تازه. کاربران فعلی زبان خودشان را نگه می‌دارند.",
+    "For visitors and new accounts. Existing users keep their own language.",
+  ],
 
   // email
   "email.title": ["ایمیل امن از نمونهٔ خودتان", "Secure emails from your own instance"],

@@ -4,11 +4,14 @@
  * See the LICENSE file for details.
  */
 
+import { useId } from "react";
 import { observer } from "mobx-react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { InputField } from "@makeplane/propel/components/input-field";
+import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
+import { FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES } from "@plane/i18n";
 import type { IInstance, IInstanceAdmin } from "@plane/types";
 // components
 import { ControllerInput } from "@/components/common/controller-input";
@@ -20,12 +23,21 @@ import { useAdminLanguage } from "@/hooks/use-admin-language";
 export interface IGeneralConfigurationForm {
   instance: IInstance;
   instanceAdmins: IInstanceAdmin[];
+  defaultLanguage: string | undefined;
 }
 
+type TGeneralFormValues = {
+  instance_name: string | undefined;
+  DEFAULT_LANGUAGE: string;
+};
+
+const LANGUAGE_OPTIONS = Object.fromEntries(SUPPORTED_LANGUAGES.map(({ value, label }) => [value, label]));
+
 export const GeneralConfigurationForm = observer(function GeneralConfigurationForm(props: IGeneralConfigurationForm) {
-  const { instance, instanceAdmins } = props;
+  const { instance, instanceAdmins, defaultLanguage } = props;
+  const languageLabelId = useId();
   // hooks
-  const { updateInstanceInfo } = useInstance();
+  const { updateInstanceInfo, updateInstanceConfigurations } = useInstance();
   const { t } = useAdminLanguage();
 
   // form data
@@ -33,18 +45,21 @@ export const GeneralConfigurationForm = observer(function GeneralConfigurationFo
     handleSubmit,
     control,
     reset,
-    formState: { errors, isDirty, isSubmitting },
-  } = useForm<Partial<IInstance>>({
+    formState: { errors, isDirty, isSubmitting, dirtyFields },
+  } = useForm<TGeneralFormValues>({
     defaultValues: {
       instance_name: instance?.instance_name,
+      DEFAULT_LANGUAGE: defaultLanguage || FALLBACK_LANGUAGE,
     },
   });
 
-  const onSubmit = async (formData: Partial<IInstance>) => {
-    const payload: Partial<IInstance> = { ...formData };
+  const onSubmit = async (formData: TGeneralFormValues) => {
+    const payload: Partial<IInstance> = { instance_name: formData.instance_name };
 
     try {
-      await updateInstanceInfo(payload);
+      if (dirtyFields.instance_name) await updateInstanceInfo(payload);
+      if (dirtyFields.DEFAULT_LANGUAGE)
+        await updateInstanceConfigurations({ DEFAULT_LANGUAGE: formData.DEFAULT_LANGUAGE });
       // the saved values become the new baseline, so Save disables again until the next edit
       reset(formData);
       setToast({
@@ -96,6 +111,29 @@ export const GeneralConfigurationForm = observer(function GeneralConfigurationFo
             value={instance.instance_id}
             disabled
           />
+
+          <div className="flex flex-col gap-1">
+            <span id={languageLabelId} className="text-body-xs-medium text-primary">
+              {t("general.default_language")}
+            </span>
+            <Controller
+              control={control}
+              name="DEFAULT_LANGUAGE"
+              render={({ field: { value, onChange } }) => (
+                <Select items={LANGUAGE_OPTIONS} value={value} onValueChange={(next) => onChange(next)}>
+                  <SelectTrigger variant="secondary" size="lg" aria-labelledby={languageLabelId} />
+                  <SelectContent>
+                    <SelectList>
+                      {SUPPORTED_LANGUAGES.map((language) => (
+                        <SelectItem key={language.value} value={language.value} label={language.label} size="lg" />
+                      ))}
+                    </SelectList>
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            <span className="text-caption-sm-regular text-tertiary">{t("general.default_language_hint")}</span>
+          </div>
         </div>
       </div>
 

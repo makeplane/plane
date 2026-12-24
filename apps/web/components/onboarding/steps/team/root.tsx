@@ -141,7 +141,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
               rules={{
                 pattern: {
                   value: emailRegex,
-                  message: "Invalid Email ID",
+                  message: t("onboarding.team.invalid_email"),
                 },
               }}
               render={({ field: { value, onChange, ref } }) => (
@@ -214,7 +214,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
         />
       </div>
       {email && !emailRegex.test(email) && (
-        <p className="mt-1 text-caption-sm-regular text-danger-primary">That doesn{"'"}t look like an email address.</p>
+        <p className="mt-1 text-caption-sm-regular text-danger-primary">{t("onboarding.team.not_an_email")}</p>
       )}
     </div>
   );
@@ -266,8 +266,8 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
       .then(async () => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Invitations sent successfully.",
+          title: t("onboarding.team.sent_title"),
+          message: t("onboarding.team.sent"),
         });
         await nextStep();
         return null;
@@ -275,7 +275,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: t("onboarding.team.error_title"),
           message: err?.error,
         });
       });
@@ -308,10 +308,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
         if (e.code === "Enter") e.preventDefault();
       }}
     >
-      <CommonOnboardingHeader
-        title="Invite your teammates"
-        description="Work in Projia happens best with your team. Invite them now to use Projia to its potential."
-      />
+      <CommonOnboardingHeader title={t("onboarding.team.title")} description={t("onboarding.team.description")} />
       <div className="flex w-full flex-col gap-6">
         <div className="flex flex-col gap-3">
           <div className="space-y-2">
@@ -353,7 +350,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
               onClick={appendField}
               icon={<Icon icon={AddOutline} />}
               iconPosition="start"
-              label="Add another"
+              label={t("onboarding.team.add_another")}
             />
           </div>
         </div>
@@ -365,9 +362,9 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
             stretch="full"
             disabled={isInvitationDisabled || !isValid || isSubmitting}
             loading={isSubmitting}
-            label="Continue"
+            label={t("onboarding.common.continue")}
           />
-          <Button variant="ghost" size="lg" stretch="full" onClick={nextStep} label="I’ll do it later" />
+          <Button variant="ghost" size="lg" stretch="full" onClick={nextStep} label={t("onboarding.team.later")} />
         </div>
       </div>
     </form>

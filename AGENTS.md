@@ -22,6 +22,11 @@
 - **Testing**: All features require unit tests, use existing test framework per package
 - **Components**: Primitives come from the published `@makeplane/propel` npm package (`@makeplane/propel/components/*`, `elements/*`, `icons`); composite/Plane-specific components live in `@plane/blocks` (`packages/blocks`, subpath imports only, e.g. `@plane/blocks/toast`)
 
+## Testing rule (project-wide, mandatory)
+
+- **While developing**, run only the tests in the impact path of the change: the tests of the files you touched and of the code that uses them. Do not run the whole suite after every edit.
+- **Before every commit**, always run the final test again on the finished change.
+
 ## Product name
 
 The product is shown to users as **Projia**; the code base stays Plane's (AGPL-3.0, keep the license notices).

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import React, { useState, useCallback, useMemo } from "react";
 import { ChevronDownOutline, LockOutline } from "@makeplane/propel/icons";
 import { PasswordInput, PasswordStrengthIndicator } from "@plane/blocks/auth";
@@ -21,6 +22,7 @@ interface SetPasswordRootProps {
 }
 
 export function SetPasswordRoot({ onPasswordChange, onConfirmPasswordChange, disabled = false }: SetPasswordRootProps) {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const [passwordState, setPasswordState] = useState<PasswordState>({
     password: "",
@@ -90,8 +92,8 @@ export function SetPasswordRoot({ onPasswordChange, onConfirmPasswordChange, dis
       >
         <div className="flex items-center gap-1 text-tertiary">
           <LockOutline className="size-3" />
-          <span className="font-medium">Set a password</span>
-          <span>{`(Optional)`}</span>
+          <span className="font-medium">{t("onboarding.profile.set_password")}</span>
+          <span>{t("onboarding.profile.optional")}</span>
         </div>
         <div className="flex items-center gap-2 text-placeholder">
           <ChevronDownOutline className={chevronIconClasses} />
@@ -103,10 +105,10 @@ export function SetPasswordRoot({ onPasswordChange, onConfirmPasswordChange, dis
         <div className="flex transform flex-col gap-2 pt-1 transition-all duration-300 ease-in-out">
           <PasswordInput
             id="password"
-            label="Password"
+            label={t("onboarding.profile.password_label")}
             value={passwordState.password}
             onChange={(value) => handlePasswordChange("password", value)}
-            placeholder="Set a password"
+            placeholder={t("onboarding.profile.set_password")}
             className="transition-all duration-200"
           />
           {passwordState.password.length > 0 && <PasswordStrengthIndicator password={passwordState.password} />}
@@ -117,16 +119,22 @@ export function SetPasswordRoot({ onPasswordChange, onConfirmPasswordChange, dis
           <div className="transform transition-all delay-100 duration-300 ease-in-out">
             <PasswordInput
               id="confirm-password"
-              label="Confirm password"
+              label={t("onboarding.profile.confirm_password")}
               value={passwordState.confirmPassword}
               onChange={(value) => handlePasswordChange("confirmPassword", value)}
-              placeholder="Confirm password"
+              placeholder={t("onboarding.profile.confirm_password")}
               className="transition-all duration-200"
             />
             {hasPasswordMismatch && (
-              <p className="mt-1 text-caption-sm-regular text-danger-primary">Passwords do not match</p>
+              <p className="mt-1 text-caption-sm-regular text-danger-primary">
+                {t("onboarding.profile.passwords_mismatch")}
+              </p>
             )}
-            {isPasswordValid && <p className="mt-1 text-caption-sm-regular text-success-primary">✓ Passwords match</p>}
+            {isPasswordValid && (
+              <p className="mt-1 text-caption-sm-regular text-success-primary">
+                {t("onboarding.profile.passwords_match")}
+              </p>
+            )}
           </div>
         </div>
       </div>

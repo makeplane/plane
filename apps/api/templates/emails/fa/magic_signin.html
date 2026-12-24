@@ -1,0 +1,9 @@
+{% extends "emails/fa/base.html" %}
+
+{% block content %}
+  <p>کد یک‌بارمصرف شما برای Projia:</p>
+  <p dir="ltr" style="margin: 16px 0; padding: 12px; background-color: #f3f3f3; border-radius: 6px; font-family: 'Courier New', monospace; font-size: 22px; font-weight: bold; text-align: center">{{ code }}</p>
+  <p>این کد را در صفحهٔ ورود وارد کنید و آن را در اختیار کسی نگذارید.</p>
+{% endblock %}
+
+{% block footer %}اگر درخواست کد نداده‌اید، این پیام را نادیده بگیرید.{% endblock %}

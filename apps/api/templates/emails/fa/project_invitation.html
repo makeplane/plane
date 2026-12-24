@@ -1,0 +1,9 @@
+{% extends "emails/fa/base.html" %}
+
+{% block content %}
+  <p>{{ first_name }} شما را به پروژهٔ <strong>{{ project_name }}</strong> در Projia دعوت کرده است.</p>
+  <p style="margin: 24px 0">
+    <a href="{{ invitation_url }}" style="display: inline-block; padding: 8px 20px; background-color: #006399; color: #ffffff; border-radius: 6px; text-decoration: none">پیوستن به پروژه</a>
+  </p>
+  <p style="font-size: 12px; color: #979797">اگر دکمه کار نکرد، این نشانی را در مرورگر باز کنید:<br /><a dir="ltr" href="{{ invitation_url }}">{{ invitation_url }}</a></p>
+{% endblock %}

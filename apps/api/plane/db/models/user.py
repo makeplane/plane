@@ -303,6 +303,8 @@ class Profile(TimeAuditModel):
         # time, where the information is still available. Instances loaded from the database
         # (Model.from_db) never pass it, which is correct: they are not being created.
         self._calendar_system_is_explicit = "calendar_system" in kwargs
+        self._language_is_explicit = "language" in kwargs
+        self._start_of_the_week_is_explicit = "start_of_the_week" in kwargs
         super().__init__(*args, **kwargs)
 
     def save(self, *args, **kwargs):
@@ -318,6 +320,15 @@ class Profile(TimeAuditModel):
         #    today; a future profile-create API must pass the language-derived value itself.
         #  - `bulk_create` bypasses `save()` entirely, so rows inserted that way keep the field
         #    default. No call site does this.
+        if self._state.adding and not self._language_is_explicit:
+            # A new account starts in the language the instance admin chose.
+            from plane.license.utils.language import get_default_language
+
+            self.language = get_default_language()
+        if self._state.adding and not self._start_of_the_week_is_explicit:
+            if (self.language or "").lower().startswith("fa"):
+                self.start_of_the_week = self.SATURDAY
+
         if self._state.adding and not self._calendar_system_is_explicit:
             self.calendar_system = (
                 self.CalendarSystem.PERSIAN

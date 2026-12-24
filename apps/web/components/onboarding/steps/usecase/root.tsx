@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
@@ -24,11 +25,21 @@ type Props = {
   handleStepChange: (step: EOnboardingSteps, skipInvites?: boolean) => void;
 };
 
+// the stored answer stays the English constant; only the label is translated
+const USE_CASE_KEYS: Record<string, string> = {
+  "Plan and track product roadmaps": "onboarding.use_case.roadmaps",
+  "Manage engineering sprints": "onboarding.use_case.sprints",
+  "Coordinate cross-functional projects": "onboarding.use_case.cross_functional",
+  "Replace our current tool": "onboarding.use_case.replace_tool",
+  "Just exploring": "onboarding.use_case.exploring",
+};
+
 const defaultValues = {
   use_case: [] as string[],
 };
 
 export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepChange }: Props) {
+  const { t } = useTranslation();
   // store hooks
   const { data: profile, updateUserProfile } = useUserProfile();
   // form info
@@ -53,14 +64,14 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
       await updateUserProfile(profileUpdatePayload);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        title: t("onboarding.common.success"),
+        message: t("onboarding.common.setup_completed"),
       });
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "Profile setup failed. Please try again!",
+        title: t("onboarding.common.error"),
+        message: t("onboarding.common.setup_failed"),
       });
     }
   };
@@ -83,18 +94,21 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="What brings you to Projia?" description="Tell us your goals and team size." />
+      <CommonOnboardingHeader
+        title={t("onboarding.use_case.title")}
+        description={t("onboarding.use_case.description")}
+      />
 
       {/* Use Case Selection */}
       <fieldset className="flex min-w-0 flex-col gap-3">
-        <legend className="mb-3 text-body-sm-semibold text-placeholder">Select one or more</legend>
+        <legend className="mb-3 text-body-sm-semibold text-placeholder">{t("onboarding.use_case.select_many")}</legend>
 
         <Controller
           control={control}
           name="use_case"
           rules={{
-            required: "Please select at least one option",
-            validate: (value) => (value && value.length > 0) || "Please select at least one option",
+            required: t("onboarding.use_case.required"),
+            validate: (value) => (value && value.length > 0) || t("onboarding.use_case.required"),
           }}
           render={({ field: { value, onChange } }) => (
             <div className="flex flex-col gap-3">
@@ -102,7 +116,7 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
                 const isSelected = value?.includes(useCase) || false;
                 return (
                   <button
-                    key={useCase}
+                    key={USE_CASE_KEYS[useCase] ? t(USE_CASE_KEYS[useCase]) : useCase}
                     type="button"
                     aria-pressed={isSelected}
                     onClick={(e) => {
@@ -144,7 +158,7 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
                         "text-primary": !isSelected,
                       })}
                     >
-                      {useCase}
+                      {USE_CASE_KEYS[useCase] ? t(USE_CASE_KEYS[useCase]) : useCase}
                     </span>
                   </button>
                 );
@@ -157,8 +171,15 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
 
       {/* Action Buttons */}
       <div className="space-y-3">
-        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
-        <Button variant="ghost" onClick={handleSkip} stretch="full" size="lg" label="Skip" />
+        <Button
+          variant="primary"
+          type="submit"
+          stretch="full"
+          size="lg"
+          disabled={isButtonDisabled}
+          label={t("onboarding.common.continue")}
+        />
+        <Button variant="ghost" onClick={handleSkip} stretch="full" size="lg" label={t("onboarding.common.skip")} />
       </div>
     </form>
   );

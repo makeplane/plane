@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "name": "چرخهٔ ۱: شروع کار با Projia",
+    "project_id": 1,
+    "sort_order": 1,
+    "timezone": "UTC",
+    "type": "CURRENT"
+  },
+  {
+    "id": 2,
+    "name": "چرخهٔ ۲: همکاری و شخصی‌سازی",
+    "project_id": 1,
+    "sort_order": 2,
+    "timezone": "UTC",
+    "type": "UPCOMING"
+  }
+]

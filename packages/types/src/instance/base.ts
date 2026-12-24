@@ -54,6 +54,8 @@ export interface IInstanceConfig {
   is_gitea_enabled: boolean;
   is_magic_login_enabled: boolean;
   is_email_password_enabled: boolean;
+  /** language for people who have not chosen one: visitors and new accounts */
+  default_language?: string;
   github_app_name: string | undefined;
   slack_client_id: string | undefined;
   has_unsplash_configured: boolean;
@@ -81,7 +83,10 @@ export interface IInstanceAdmin {
   user_detail: IUserLite;
 }
 
+export type TInstanceGeneralConfigurationKeys = "DEFAULT_LANGUAGE";
+
 export type TInstanceConfigurationKeys =
+  | TInstanceGeneralConfigurationKeys
   | TInstanceAIConfigurationKeys
   | TInstanceEmailConfigurationKeys
   | TInstanceImageConfigurationKeys

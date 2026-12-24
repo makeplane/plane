@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "name": "پروژهٔ نمونهٔ Projia",
+    "identifier": "PDP",
+    "description": "به پروژهٔ نمونهٔ Projia خوش آمدید! با چند آیتم کاری آماده، قابلیت‌های اصلی و شیوه‌های خوب کار تیمی را امتحان کنید.",
+    "network": 2,
+    "cover_image": "https://images.unsplash.com/photo-1691230995681-480d86cbc135?auto=format&fit=crop&q=80&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&w=870&q=80",
+    "logo_props": {
+      "emoji": {
+        "url": "https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f447.png",
+        "value": "128071"
+      },
+      "in_use": "emoji"
+    }
+  }
+]

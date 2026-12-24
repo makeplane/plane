@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -30,6 +31,7 @@ import { WorkspaceService } from "@/services/workspace.service";
 const workspaceService = new WorkspaceService();
 
 function WorkspaceInvitationPage() {
+  const { t } = useTranslation();
   // router
   const router = useAppRouter();
   // query params
@@ -88,17 +90,17 @@ function WorkspaceInvitationPage() {
               align="center"
               assetKey="invalid-link"
               assetClassName="size-40"
-              title="INVITATION NOT FOUND"
+              title={t("auth_flow.invitation.not_found")}
             />
           ) : (
             <EmptyStateDetailed
               align="center"
               assetKey="inbox"
-              title={`You have been invited to ${invitationDetail.workspace.name}`}
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Projia account."
+              title={t("auth_flow.invitation.invited_to", { workspace: invitationDetail.workspace.name })}
+              description={t("auth_flow.invitation.description")}
               actions={[
-                { label: "Accept", variant: "primary", onClick: handleAccept },
-                { label: "Ignore", variant: "secondary", onClick: handleReject },
+                { label: t("auth_flow.invitation.accept"), variant: "primary", onClick: handleAccept },
+                { label: t("auth_flow.invitation.ignore"), variant: "secondary", onClick: handleReject },
               ]}
             />
           )
@@ -107,14 +109,14 @@ function WorkspaceInvitationPage() {
             <EmptyStateDetailed
               align="center"
               assetKey="project"
-              title={`You are already a member of ${invitationDetail.workspace.name}`}
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Projia account."
+              title={t("auth_flow.invitation.already_member", { workspace: invitationDetail.workspace.name })}
+              description={t("auth_flow.invitation.description")}
               customButton={
                 <Button
                   variant="primary"
                   size="lg"
                   stretch="auto"
-                  label="Continue to home"
+                  label={t("auth_flow.invitation.continue_home")}
                   nativeButton={false}
                   render={<Link href="/" />}
                 />
@@ -124,15 +126,17 @@ function WorkspaceInvitationPage() {
             <EmptyStateDetailed
               align="center"
               assetKey="invalid-link"
-              title="This invitation link is not active anymore."
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Projia account."
+              title={t("auth_flow.invitation.inactive")}
+              description={t("auth_flow.invitation.description")}
               customButton={
                 <div className="flex flex-col items-center gap-4">
                   <Button
                     variant="primary"
                     size="lg"
                     stretch="auto"
-                    label={!currentUser ? "Sign in to continue" : "Continue to home"}
+                    label={t(
+                      !currentUser ? "auth_flow.invitation.sign_in_to_continue" : "auth_flow.invitation.continue_home"
+                    )}
                     nativeButton={false}
                     render={<Link href="/" />}
                   />
@@ -141,7 +145,7 @@ function WorkspaceInvitationPage() {
                       variant="secondary"
                       size="md"
                       render={<Link href="/" />}
-                      label="Or start from an empty project"
+                      label={t("auth_flow.invitation.start_empty")}
                     />
                   </div>
                 </div>

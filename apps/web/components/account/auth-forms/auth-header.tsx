@@ -28,30 +28,30 @@ type TAuthHeader = {
 const Titles = {
   [EAuthModes.SIGN_IN]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Projia.",
+      header: "auth_flow.header.tagline",
+      subHeader: "auth_flow.header.welcome_back",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Projia.",
+      header: "auth_flow.header.tagline",
+      subHeader: "auth_flow.header.welcome_back",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Projia.",
+      header: "auth_flow.header.tagline",
+      subHeader: "auth_flow.header.welcome_back",
     },
   },
   [EAuthModes.SIGN_UP]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Projia account.",
+      header: "auth_flow.header.tagline",
+      subHeader: "auth_flow.header.create_account",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Projia account.",
+      header: "auth_flow.header.tagline",
+      subHeader: "auth_flow.header.create_account",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Projia account.",
+      header: "auth_flow.header.tagline",
+      subHeader: "auth_flow.header.create_account",
     },
   },
 };
@@ -89,13 +89,12 @@ export const AuthHeader = observer(function AuthHeader(props: TAuthHeader) {
           </div>
         ),
         subHeader:
-          mode == EAuthModes.SIGN_UP
-            ? "Create an account to start managing work with your team."
-            : "Log in to start managing work with your team.",
+          mode == EAuthModes.SIGN_UP ? t("auth_flow.header.sign_up_to_join") : t("auth_flow.header.sign_in_to_join"),
       };
     }
 
-    return Titles[mode][step];
+    const title = Titles[mode][step];
+    return { header: t(title.header), subHeader: t(title.subHeader) };
   };
 
   const { header, subHeader } = getHeaderSubHeader(currentAuthStep, authMode, invitation || undefined, invitationEmail);

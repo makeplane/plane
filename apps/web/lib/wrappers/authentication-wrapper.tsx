@@ -4,16 +4,19 @@
  * See the LICENSE file for details.
  */
 
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 import { useSearchParams, usePathname } from "next/navigation";
 import useSWR from "swr";
+import { applyDefaultLanguage } from "@plane/i18n";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // helpers
 import { isValidNextPath } from "@plane/utils";
 import { EPageTypes } from "@/helpers/authentication.helper";
 // hooks
+import { useInstance } from "@/hooks/store/use-instance";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserProfile, useUserSettings } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -56,6 +59,13 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
     revalidateOnFocus: false,
     shouldRetryOnError: false,
   });
+
+  // Someone without an account has chosen no language, so the instance default applies.
+  const { config } = useInstance();
+  const isSignedOut = !isUserSWRLoading && !isUserLoading && !currentUser?.id;
+  useEffect(() => {
+    if (isSignedOut) void applyDefaultLanguage(config?.default_language, { signedOut: true });
+  }, [isSignedOut, config?.default_language]);
 
   const isUserOnboard =
     currentUserProfile?.is_onboarded ||

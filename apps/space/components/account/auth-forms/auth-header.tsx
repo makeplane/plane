@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+// plane imports
+import { useTranslation } from "@plane/i18n";
 // helpers
 import { EAuthModes } from "@/types/auth";
 
@@ -11,47 +13,16 @@ type TAuthHeader = {
   authMode: EAuthModes;
 };
 
-type TAuthHeaderContent = {
-  header: string;
-  subHeader: string;
-};
-
-type TAuthHeaderDetails = {
-  [mode in EAuthModes]: TAuthHeaderContent;
-};
-
-const Titles: TAuthHeaderDetails = {
-  [EAuthModes.SIGN_IN]: {
-    header: "Sign in to upvote or comment",
-    subHeader: "Contribute in nudging the features you want to get built.",
-  },
-  [EAuthModes.SIGN_UP]: {
-    header: "View, comment, and do more",
-    subHeader: "Sign up or log in to work with Projia work items and Pages.",
-  },
-};
-
 export function AuthHeader(props: TAuthHeader) {
   const { authMode } = props;
-
-  const getHeaderSubHeader = (mode: EAuthModes | null): TAuthHeaderContent => {
-    if (mode) {
-      return Titles[mode];
-    }
-
-    return {
-      header: "Comment or react to work items",
-      subHeader: "Use plane to add your valuable inputs to features.",
-    };
-  };
-
-  const { header, subHeader } = getHeaderSubHeader(authMode);
+  const { t } = useTranslation();
+  const prefix = authMode === EAuthModes.SIGN_IN ? "sign_in" : authMode === EAuthModes.SIGN_UP ? "sign_up" : "default";
 
   return (
     <>
       <div className="flex flex-col gap-1">
-        <span className="text-h4-semibold text-primary">{header}</span>
-        <span className="text-h4-semibold text-placeholder">{subHeader}</span>
+        <span className="text-h4-semibold text-primary">{t(`auth_flow.space.${prefix}_title`)}</span>
+        <span className="text-h4-semibold text-placeholder">{t(`auth_flow.space.${prefix}_subtitle`)}</span>
       </div>
     </>
   );

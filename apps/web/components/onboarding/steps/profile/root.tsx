@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
@@ -57,6 +58,7 @@ const defaultValues: Partial<TProfileSetupFormValues> = {
 };
 
 export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepChange }: Props) {
+  const { t } = useTranslation();
   // states
   const [isImageUploadModalOpen, setIsImageUploadModalOpen] = useState(false);
   // store hooks
@@ -102,8 +104,8 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "User details update failed. Please try again!",
+        title: t("onboarding.common.error"),
+        message: t("onboarding.profile.update_failed"),
       });
     }
   };
@@ -149,7 +151,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="Create your profile." description="This is how you will appear in Projia." />
+      <CommonOnboardingHeader title={t("onboarding.profile.title")} description={t("onboarding.profile.description")} />
 
       {/* Profile Picture Section */}
       <Controller
@@ -174,7 +176,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             className="flex rounded-full"
             type="button"
             onClick={() => setIsImageUploadModalOpen(true)}
-            aria-label={userAvatar ? "Change image" : "Upload image"}
+            aria-label={userAvatar ? t("onboarding.profile.change_image") : t("onboarding.profile.upload_image")}
           >
             <Avatar
               size="2xl"
@@ -192,7 +194,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             onClick={() => setIsImageUploadModalOpen(true)}
             icon={<Icon icon={ImageOutline} />}
             iconPosition="start"
-            label={userAvatar ? "Change image" : "Upload image"}
+            label={userAvatar ? t("onboarding.profile.change_image") : t("onboarding.profile.upload_image")}
           />
         </div>
         <div className="flex w-full flex-col gap-6">
@@ -201,11 +203,11 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             control={control}
             name="first_name"
             rules={{
-              required: "Name is required",
-              validate: validatePersonName,
+              required: t("onboarding.profile.name_required"),
+              validate: (name) => validatePersonName(name) === true || t("onboarding.profile.name_invalid"),
               maxLength: {
                 value: 50,
-                message: "Name must be within 50 characters.",
+                message: t("onboarding.profile.name_length"),
               },
             }}
             render={({ field: { value, onChange, ref } }) => (
@@ -216,14 +218,14 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
                 size="xl"
                 orientation="vertical"
                 type="text"
-                label="Name"
+                label={t("onboarding.profile.name_label")}
                 required
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 // the first and only thing to do on this screen
                 // oxlint-disable-next-line jsx-a11y/no-autofocus
                 autoFocus
-                placeholder="Enter your full name"
+                placeholder={t("onboarding.profile.name_placeholder")}
                 autoComplete="on"
                 error={errors.first_name?.message}
               />
@@ -239,7 +241,14 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
           )}
         </div>
         {/* Continue Button */}
-        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
+        <Button
+          variant="primary"
+          type="submit"
+          stretch="full"
+          size="lg"
+          disabled={isButtonDisabled}
+          label={t("onboarding.common.continue")}
+        />
       </div>
 
       {/* Marketing Consent */}

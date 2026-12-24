@@ -5,10 +5,16 @@
  */
 
 import { Outlet } from "react-router";
-import type { Route } from "./+types/layout";
+import { useTranslation } from "@plane/i18n";
+import { PageHead } from "@/components/core/page-title";
 
 export default function ResetPasswordLayout() {
-  return <Outlet />;
-}
+  const { t } = useTranslation();
 
-export const meta: Route.MetaFunction = () => [{ title: "Reset Password - Projia" }];
+  return (
+    <>
+      <PageHead title={`${t("auth_flow.header.reset_page")} - Projia`} />
+      <Outlet />
+    </>
+  );
+}

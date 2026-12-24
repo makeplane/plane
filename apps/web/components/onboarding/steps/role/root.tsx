@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -32,13 +33,13 @@ type Props = {
 };
 
 const ROLES = [
-  { id: "product-manager", label: "Product Manager", icon: CubeOutline },
-  { id: "engineering-manager", label: "Engineering Manager", icon: ViewsOutline },
-  { id: "designer", label: "Designer", icon: PenToolOutline },
-  { id: "developer", label: "Developer", icon: MonitorOutline },
-  { id: "founder-executive", label: "Founder/Executive", icon: RocketOutline },
-  { id: "operations-manager", label: "Operations Manager", icon: RefreshOutline },
-  { id: "others", label: "Others", icon: CubeOutline },
+  { id: "product-manager", labelKey: "onboarding.role.product_manager", icon: CubeOutline },
+  { id: "engineering-manager", labelKey: "onboarding.role.engineering_manager", icon: ViewsOutline },
+  { id: "designer", labelKey: "onboarding.role.designer", icon: PenToolOutline },
+  { id: "developer", labelKey: "onboarding.role.developer", icon: MonitorOutline },
+  { id: "founder-executive", labelKey: "onboarding.role.founder_executive", icon: RocketOutline },
+  { id: "operations-manager", labelKey: "onboarding.role.operations_manager", icon: RefreshOutline },
+  { id: "others", labelKey: "onboarding.role.others", icon: CubeOutline },
 ];
 
 const defaultValues = {
@@ -46,6 +47,7 @@ const defaultValues = {
 };
 
 export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange }: Props) {
+  const { t } = useTranslation();
   // store hooks
   const { data: profile, updateUserProfile } = useUserProfile();
   // form info
@@ -70,14 +72,14 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
       await updateUserProfile(profileUpdatePayload);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        title: t("onboarding.common.success"),
+        message: t("onboarding.common.setup_completed"),
       });
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "Profile setup failed. Please try again!",
+        title: t("onboarding.common.error"),
+        message: t("onboarding.common.setup_failed"),
       });
     }
   };
@@ -97,15 +99,15 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="What's your role?" description="Let's set up Projia for how you work." />
+      <CommonOnboardingHeader title={t("onboarding.role.title")} description={t("onboarding.role.description")} />
       {/* Role Selection */}
       <fieldset className="flex min-w-0 flex-col gap-3">
-        <legend className="mb-3 text-body-sm-semibold text-placeholder">Select one</legend>
+        <legend className="mb-3 text-body-sm-semibold text-placeholder">{t("onboarding.role.select_one")}</legend>
         <Controller
           control={control}
           name="role"
           rules={{
-            required: "This field is required",
+            required: t("onboarding.role.required"),
           }}
           render={({ field: { value, onChange } }) => (
             <div className="flex flex-col gap-2">
@@ -151,7 +153,7 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
                         "text-primary": !isSelected,
                       })}
                     >
-                      {role.label}
+                      {t(role.labelKey)}
                     </span>
                   </button>
                 );
@@ -163,14 +165,21 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
       </fieldset>
       {/* Action Buttons */}
       <div className="space-y-3">
-        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
+        <Button
+          variant="primary"
+          type="submit"
+          stretch="full"
+          size="lg"
+          disabled={isButtonDisabled}
+          label={t("onboarding.common.continue")}
+        />
         <Button
           variant="ghost"
           onClick={handleSkip}
           stretch="full"
           size="lg"
           render={<button type="button" />}
-          label="Skip"
+          label={t("onboarding.common.skip")}
         />
       </div>
     </form>

@@ -7,6 +7,7 @@
 import { set } from "lodash-es";
 import { observable, action, makeObservable, runInAction } from "mobx";
 // plane imports
+import { applyDefaultLanguage } from "@plane/i18n";
 import { InstanceService } from "@plane/services";
 import type { IInstance, IInstanceConfig } from "@plane/types";
 // store
@@ -65,6 +66,8 @@ export class InstanceStore implements IInstanceStore {
       this.isLoading = true;
       this.error = undefined;
       const instanceInfo = await this.instanceService.info();
+      // before the app renders, so a first visit never flashes the fallback language
+      await applyDefaultLanguage(instanceInfo.config?.default_language);
       runInAction(() => {
         this.isLoading = false;
         this.instance = instanceInfo.instance;

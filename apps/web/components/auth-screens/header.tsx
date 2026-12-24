@@ -15,15 +15,15 @@ import { useInstance } from "@/hooks/store/use-instance";
 
 const authContentMap = {
   [EAuthModes.SIGN_IN]: {
-    pageTitle: "Sign up",
+    pageTitle: "auth_flow.header.sign_up",
     text: "auth.common.new_to_plane",
-    linkText: "Sign up",
+    linkText: "auth_flow.header.sign_up",
     linkHref: "/sign-up",
   },
   [EAuthModes.SIGN_UP]: {
-    pageTitle: "Sign in",
+    pageTitle: "auth_flow.header.sign_in",
     text: "auth.common.already_have_an_account",
-    linkText: "Sign in",
+    linkText: "auth_flow.header.sign_in",
     linkHref: "/sign-in",
   },
 };

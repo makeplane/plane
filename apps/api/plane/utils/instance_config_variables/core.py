@@ -35,6 +35,15 @@ workspace_management_config_variables = [
     },
 ]
 
+general_config_variables = [
+    {
+        "key": "DEFAULT_LANGUAGE",
+        "value": os.environ.get("DEFAULT_LANGUAGE", "en"),
+        "category": "GENERAL",
+        "is_encrypted": False,
+    },
+]
+
 google_config_variables = [
     {
         "key": "IS_GOOGLE_ENABLED",
@@ -253,6 +262,7 @@ unsplash_config_variables = [
 core_config_variables = [
     *authentication_config_variables,
     *workspace_management_config_variables,
+    *general_config_variables,
     *google_config_variables,
     *github_config_variables,
     *gitlab_config_variables,
