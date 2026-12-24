@@ -2,9 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-# Django imports
-from django.utils import timezone
-
 # Third Party imports
 from rest_framework import serializers
 from plane.utils.content_validator import validate_reaction_value
@@ -37,6 +34,7 @@ from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
 )
+from plane.utils.serializers import save_validated_fields
 
 
 class IssueStateFlatSerializer(BaseSerializer):
@@ -407,9 +405,7 @@ class IssueCreateSerializer(BaseSerializer):
                 batch_size=10,
             )
 
-        # Time updation occurs even when other related models are updated
-        instance.updated_at = timezone.now()
-        return super().update(instance, validated_data)
+        return save_validated_fields(instance, validated_data)
 
 
 class CommentReactionSerializer(BaseSerializer):

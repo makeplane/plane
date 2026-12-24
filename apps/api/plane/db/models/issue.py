@@ -219,6 +219,9 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
                 if (self.description_html == "" or self.description_html is None)
                 else strip_tags(self.description_html)
             )
+            update_fields = kwargs.get("update_fields")
+            if update_fields is not None and "description_html" in update_fields:
+                kwargs["update_fields"] = {*update_fields, "description_stripped"}
             super(Issue, self).save(*args, **kwargs)
 
     def __str__(self):
@@ -241,15 +244,13 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
         """Update completed_at when state changes. Returns kwargs."""
         if not self.state:
             return kwargs
-        if not self._state.adding and not self.has_changed("state_id"):
+        update_fields = kwargs.get("update_fields")
+        if self._state.adding or self.has_changed("state_id"):
+            self.completed_at = timezone.now() if self.state.group == StateGroup.COMPLETED.value else None
+        elif not {"state", "state_id"} & set(update_fields or ()):
             return kwargs
 
-        if self.state.group == StateGroup.COMPLETED.value:
-            self.completed_at = timezone.now()
-        else:
-            self.completed_at = None
-
-        update_fields = kwargs.get("update_fields")
+        # An unchanged state that is written again keeps the completed_at it was read with
         if update_fields is not None:
             kwargs["update_fields"] = list(set(update_fields) | {"completed_at"})
         return kwargs
