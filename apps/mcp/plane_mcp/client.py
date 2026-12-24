@@ -93,6 +93,18 @@ def _path(endpoint: str) -> str:
     return endpoint
 
 
+class _NoRedirects(requests.Session):
+    """A session that hands a redirect back as the answer and never follows it.
+
+    Following one would carry the API key to whatever address the answer named
+    (requests keeps a custom header across hosts), and would resend a redirected
+    write as a GET.
+    """
+
+    def get_redirect_target(self, resp: requests.Response) -> None:
+        return None
+
+
 class PlaneAPI:
     """Plane's public API for one API key.
 
@@ -117,10 +129,7 @@ class PlaneAPI:
         self.base_url = base_url.rstrip("/") + API_PREFIX
         self.api_key = api_key
         self.timeout = timeout
-        self.session = requests.Session()
-        # A redirect is never followed: the next request would carry the API key to
-        # whatever address the answer named, and a redirected write is resent as a GET.
-        self.session.max_redirects = 0
+        self.session = _NoRedirects()
 
     def get(self, endpoint: str, params: Mapping[str, Any] | None = None) -> Any:
         return self._handle(self._send("GET", endpoint, params=params))
@@ -151,11 +160,7 @@ class PlaneAPI:
 
     def _send(self, method: str, endpoint: str, **kwargs: Any) -> requests.Response:
         headers = {"Content-Type": "application/json", "X-Api-Key": self.api_key}
-        try:
-            return self.session.request(method, self.url(endpoint), headers=headers, timeout=self.timeout, **kwargs)
-        except requests.TooManyRedirects as error:
-            status = error.response.status_code if error.response is not None else 302
-            raise HttpError(f"HTTP {status}: {_REDIRECTED}", status) from None
+        return self.session.request(method, self.url(endpoint), headers=headers, timeout=self.timeout, **kwargs)
 
     @staticmethod
     def _handle(response: requests.Response) -> Any:
@@ -166,6 +171,8 @@ class PlaneAPI:
             if "application/json" in response.headers.get("content-type", "").lower():
                 return response.json()
             return response.text
+        if status in _REDIRECTS:
+            raise HttpError(f"HTTP {status}: {_REDIRECTED}", status)
         try:
             payload = response.json()
         except ValueError:
