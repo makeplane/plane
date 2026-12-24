@@ -27,6 +27,11 @@ API_PREFIX = "/api/v1"
 REQUEST_TIMEOUT = 30.0
 
 _REDIRECTS = (301, 302, 303, 307, 308)
+_REDIRECTED = (
+    "Plane answered with a redirect, which is not followed: the API key is only sent to the address the "
+    "server was configured with. PLANE_BASE_URL (or PLANE_INTERNAL_BASE_URL) must be the address Plane is "
+    "served at, with https if it uses it"
+)
 
 
 class HttpError(Exception):
@@ -97,14 +102,25 @@ class PlaneAPI:
     """
 
     def __init__(self, base_url: str, api_key: str, timeout: float = REQUEST_TIMEOUT) -> None:
+        api_key = (api_key or "").strip()
         if not api_key:
             raise ConfigurationError(
                 "No Plane API key: send one as 'Authorization: Bearer <key>', or set PLANE_API_KEY for stdio."
+            )
+        if not api_key.isascii() or not api_key.isprintable() or " " in api_key:
+            # Refused here, without the value: the HTTP library's own complaint about a
+            # header it cannot send quotes the header, and that complaint is logged.
+            raise ConfigurationError(
+                "The Plane API key contains a space, a line break or another character that cannot be "
+                "sent in a header. Copy the key again."
             )
         self.base_url = base_url.rstrip("/") + API_PREFIX
         self.api_key = api_key
         self.timeout = timeout
         self.session = requests.Session()
+        # A redirect is never followed: the next request would carry the API key to
+        # whatever address the answer named, and a redirected write is resent as a GET.
+        self.session.max_redirects = 0
 
     def get(self, endpoint: str, params: Mapping[str, Any] | None = None) -> Any:
         return self._handle(self._send("GET", endpoint, params=params))
@@ -135,7 +151,11 @@ class PlaneAPI:
 
     def _send(self, method: str, endpoint: str, **kwargs: Any) -> requests.Response:
         headers = {"Content-Type": "application/json", "X-Api-Key": self.api_key}
-        return self.session.request(method, self.url(endpoint), headers=headers, timeout=self.timeout, **kwargs)
+        try:
+            return self.session.request(method, self.url(endpoint), headers=headers, timeout=self.timeout, **kwargs)
+        except requests.TooManyRedirects as error:
+            status = error.response.status_code if error.response is not None else 302
+            raise HttpError(f"HTTP {status}: {_REDIRECTED}", status) from None
 
     @staticmethod
     def _handle(response: requests.Response) -> Any:
