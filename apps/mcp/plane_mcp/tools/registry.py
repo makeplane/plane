@@ -14,10 +14,16 @@ from __future__ import annotations
 from types import ModuleType
 
 from plane_mcp.tools import (
+    member,
+    project,
     workspace,
 )
 
-RESOURCES: tuple[ModuleType, ...] = (workspace,)
+RESOURCES: tuple[ModuleType, ...] = (
+    member,
+    project,
+    workspace,
+)
 
 
 def action_arguments() -> dict[str, dict[str, frozenset[str]]]:
