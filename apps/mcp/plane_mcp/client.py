@@ -19,7 +19,7 @@ import requests
 from fastmcp.server.auth.auth import AccessToken
 from fastmcp.server.dependencies import get_access_token
 
-from plane_mcp.config import ConfigurationError, plane_base_url, sendable_api_key
+from plane_mcp.config import ConfigurationError, header_safe, plane_base_url
 
 API_PREFIX = "/api/v1"
 
@@ -118,9 +118,9 @@ class PlaneAPI:
             raise ConfigurationError(
                 "No Plane API key: send one as 'Authorization: Bearer <key>', or set PLANE_API_KEY for stdio."
             )
-        sendable = sendable_api_key(api_key)
+        sendable = header_safe(api_key)
         if sendable is None:
-            # Refused without the value: see sendable_api_key.
+            # Refused without the value: see header_safe.
             raise ConfigurationError(
                 "The Plane API key contains a space, a line break or another character that cannot be "
                 "sent in a header. Copy the key again."

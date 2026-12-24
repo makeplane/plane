@@ -24,7 +24,7 @@ from fastmcp.utilities.logging import get_logger
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from plane_mcp.config import plane_base_url, sendable_api_key
+from plane_mcp.config import header_safe, plane_base_url
 
 logger = get_logger(__name__)
 
@@ -76,9 +76,11 @@ class PlaneHeaderAuthProvider(TokenVerifier):
         The key is taken without surrounding whitespace, and one that could not
         be sent as a header is rejected here: Plane cannot have issued it.
         """
-        key = sendable_api_key(token)
+        key = header_safe(token)
         if key is None:
             return KeyCheck.INVALID
+        # A name for this key in the two in-memory maps below, so they hold no keys.
+        # It is never stored or compared as a credential: Plane alone decides that.
         digest = hashlib.sha256(key.encode()).hexdigest()
         now = time.monotonic()
         remembered = self._checked.get(digest)
