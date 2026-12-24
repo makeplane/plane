@@ -26,6 +26,13 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
 import { useWorkspaceIssueProperties } from "@/hooks/use-workspace-issue-properties";
 
+// The API answers 404 for a view that does not exist or that the user may not see; 403 covers a permission check.
+// Only view details errors carry a status: a failed work items request throws the response body.
+const isViewUnavailableError = (error: unknown): boolean => {
+  const status = (error as { status?: number } | undefined)?.status;
+  return status === 404 || status === 403;
+};
+
 type Props = {
   isDefaultView: boolean;
   isLoading?: boolean;
@@ -94,25 +101,39 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   );
 
   // Fetch issues
-  const { isLoading: issuesLoading } = useSWR(
+  const { isLoading: issuesLoading, error: issuesError } = useSWR(
     workspaceSlug && globalViewId ? `WORKSPACE_GLOBAL_VIEW_ISSUES_${workspaceSlug}_${globalViewId}` : null,
     async () => {
       if (workspaceSlug && globalViewId) {
         clear();
         toggleLoading(true);
-        await fetchFilters(workspaceSlug, globalViewId);
-        await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
-          canGroup: false,
-          perPageCount: 100,
-        });
-        toggleLoading(false);
+        // `fetchFilters` throws for a view that does not exist; reset the loader either way so the
+        // "View does not exist" empty state can render instead of an endless loader.
+        try {
+          await fetchFilters(workspaceSlug, globalViewId);
+          await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
+            canGroup: false,
+            perPageCount: 100,
+          });
+        } finally {
+          toggleLoading(false);
+        }
       }
     },
-    { revalidateIfStale: false, revalidateOnFocus: false }
+    {
+      revalidateIfStale: false,
+      revalidateOnFocus: false,
+      // A confirmed missing view stays missing; a retry would only bring the loader back
+      shouldRetryOnError: (error: unknown) => !isViewUnavailableError(error),
+    }
   );
 
   // Empty state
-  if (!isLoading && !globalViewsLoading && !issuesLoading && !viewDetails && !isDefaultView) {
+  // Either the API confirmed it (404/403 for the view details), or the view was deleted here: `fetchFilters` stores the
+  // view along with its filters, so filters without a view mean it was removed since. A missing view alone is not
+  // enough, as the details may have failed to load. SWR keeps the error per view, also across remounts.
+  const isViewUnavailable = isViewUnavailableError(issuesError) || (!!workItemFilters && !viewDetails);
+  if (!isLoading && !globalViewsLoading && !issuesLoading && isViewUnavailable && !isDefaultView) {
     return (
       <EmptyStateDetailed
         title="View does not exist"
