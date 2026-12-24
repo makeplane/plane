@@ -214,10 +214,8 @@ def test_no_argument_can_redirect_a_request(mod, action, registered, requests_se
         requests_sent.clear()
         if rejection(mod.NAME, arguments) is None:
             try:
-                result = tool.fn(**arguments)
-            except Exception:  # noqa: BLE001 -- only where the requests went is checked here
-                result = None
-            if isinstance(result, str) and result.startswith("Error:"):
-                continue
+                tool.fn(**arguments)
+            except Exception:  # noqa: BLE001, S110 -- only where the requests went is checked here
+                pass
         reached = [url for _, url in requests_sent if "evil" in url]
         assert not reached, f"{mod.NAME}.{action.name}: {name} reached the request path: {reached}"
