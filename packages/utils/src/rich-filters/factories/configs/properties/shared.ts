@@ -94,7 +94,7 @@ export const getProjectMultiSelectConfig = (
 /**
  * Custom property filter specific params
  */
-export type TCustomPropertyFilterParams<T extends TFilterIconType> = TCreateFilterConfigParams &
+export type TCustomPropertyFilterParams<T extends TFilterIconType> = Omit<TCreateFilterConfigParams, "label"> &
   IFilterIconConfig<T> & {
     propertyDisplayName: string;
   };
