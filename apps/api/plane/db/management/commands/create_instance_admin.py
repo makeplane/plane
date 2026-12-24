@@ -16,6 +16,11 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         # Positional argument
         parser.add_argument("admin_email", type=str, help="Instance Admin Email")
+        parser.add_argument(
+            "--force",
+            action="store_true",
+            help="Add the admin even if their email is not verified, for instances that cannot send email",
+        )
 
     def handle(self, *args, **options):
         admin_email = options.get("admin_email", False)
@@ -27,16 +32,21 @@ class Command(BaseCommand):
         if user is None:
             raise CommandError("User with the provided email does not exist.")
 
+        # The newest one, as everywhere else
+        instance = Instance.objects.first()
+
+        if InstanceAdmin.objects.filter(user=user, instance=instance).exists():
+            raise CommandError("The provided email is already an instance admin.")
+
+        if not user.is_email_verified and not options["force"]:
+            raise CommandError(
+                "This account's email is not verified. Ask the user to sign in with an emailed code or an OAuth "
+                "provider, or to reset their password, then run this command again. "
+                "If this instance cannot send email, run it with --force."
+            )
+
         try:
-            # Get the instance
-            instance = Instance.objects.last()
-
-            # Get or create an instance admin
-            _, created = InstanceAdmin.objects.get_or_create(user=user, instance=instance, role=20)
-
-            if not created:
-                raise CommandError("The provided email is already an instance admin.")
-
+            InstanceAdmin.objects.create(user=user, instance=instance, role=20)
             self.stdout.write(self.style.SUCCESS("Successfully created the admin"))
         except Exception as e:
             self.stderr.write(str(e))
