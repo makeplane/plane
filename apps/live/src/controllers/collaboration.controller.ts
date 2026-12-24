@@ -25,7 +25,10 @@ export class CollaborationController {
   handleConnection(ws: WebSocket, req: Request) {
     try {
       // Initialize the connection with Hocuspocus
-      const markAuthenticated = guardUnauthenticatedSocket(ws);
+      const markAuthenticated = guardUnauthenticatedSocket(
+        ws,
+        (documentName) => this.hocusPocusServer.documents.get(documentName)?.connections.has(ws) ?? false
+      );
       this.hocusPocusServer.handleConnection(ws, req, { markAuthenticated });
 
       // Set up error handling for the connection
