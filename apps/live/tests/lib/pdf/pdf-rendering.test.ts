@@ -777,6 +777,17 @@ describe("PDF Rendering Integration", () => {
       expect(text).toContain("[Image");
     });
 
+    it.each(["image", "imageComponent"])("draws inline data on a %s node only once re-encoded", async (type) => {
+      const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#f00" } })
+        .png()
+        .toBuffer();
+      const src = `data:image/png;base64,${png.toString("base64")}`;
+
+      const { text } = await renderCountingRequests(() => ({ type: "doc", content: [{ type, attrs: { src } }] }));
+
+      expect(text).toContain("[Image");
+    });
+
     it("draws an image node from the data the export resolved for its source", async () => {
       const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#f00" } })
         .png()
