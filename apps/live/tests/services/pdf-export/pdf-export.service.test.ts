@@ -5,11 +5,14 @@
  */
 
 import { Effect } from "effect";
+import { PDFParse } from "pdf-parse";
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { getBinaryDataFromDocumentEditorHTMLString } from "@plane/editor/server";
+import type { getPageService } from "@/services/page/handler";
 import type { PdfExportService as TPdfExportService } from "@/services/pdf-export/pdf-export.service";
 
-const mocks = vi.hoisted(() => ({ fetchPublicImage: vi.fn() }));
+const mocks = vi.hoisted(() => ({ fetchPublicImage: vi.fn(), getPageService: vi.fn() }));
 // Buffers starting with this marker "re-encode" to a 12 MiB result, so the 30 MiB budget can be tested cheaply.
 const FAKE_IMAGE = Buffer.from("FAKE-IMAGE");
 vi.mock("sharp", async (importOriginal) => {
@@ -27,13 +30,14 @@ vi.mock("sharp", async (importOriginal) => {
 });
 vi.mock("@/env", () => ({ env: { API_BASE_URL: "http://api.test" } }));
 vi.mock("@/lib/public-image-fetch", () => ({ fetchPublicImage: mocks.fetchPublicImage }));
+vi.mock("@/services/page/handler", () => ({ getPageService: mocks.getPageService }));
 
-const { PdfExportService } = await import("@/services/pdf-export/pdf-export.service");
+const { exportToPdf, PdfExportService } = await import("@/services/pdf-export/pdf-export.service");
 
 const ASSET_ID = "22222222-2222-4222-8222-222222222222";
 const EXTERNAL = "https://images.example.com/a.png";
 
-const withService = <A>(use: (service: TPdfExportService) => Effect.Effect<A>) =>
+const withService = <A, E>(use: (service: TPdfExportService) => Effect.Effect<A, E>) =>
   Effect.runPromise(Effect.provide(Effect.flatMap(PdfExportService, use), PdfExportService.Default));
 
 const png = () =>
@@ -44,6 +48,49 @@ const png = () =>
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+});
+
+describe("PdfExportService page content", () => {
+  it("renders the body and literal stored name of an HTML-only page", async () => {
+    const pageService = {
+      fetchDescriptionBinary: vi.fn().mockResolvedValue(Buffer.alloc(0)),
+      fetchDetails: vi.fn().mockResolvedValue({ description_html: "<p>Legacy body</p>", name: "R&D <draft>" }),
+    } satisfies Partial<ReturnType<typeof getPageService>>;
+    mocks.getPageService.mockReturnValue(pageService);
+
+    const { pdfBuffer } = await Effect.runPromise(
+      exportToPdf({ pageId: "page-1", workspaceSlug: "ws", cookie: "", requestId: "req-1" }).pipe(
+        Effect.provide(PdfExportService.Default)
+      )
+    );
+
+    expect(pageService.fetchDetails).toHaveBeenCalledExactlyOnceWith("page-1");
+    const parser = new PDFParse(new Uint8Array(pdfBuffer));
+    try {
+      const { text } = await parser.getText();
+      expect(text).toContain("Legacy body");
+      expect(text).toContain("R&D <draft>");
+    } finally {
+      await parser.destroy();
+    }
+  });
+
+  it("decodes nonempty binary content without fetching page details", async () => {
+    const binary = Buffer.from(getBinaryDataFromDocumentEditorHTMLString("<p>Binary body</p>", "Binary title"));
+    const pageService = {
+      fetchDescriptionBinary: vi.fn().mockResolvedValue(binary),
+      fetchDetails: vi.fn(),
+    } satisfies Partial<ReturnType<typeof getPageService>>;
+
+    const content = await withService((service) => service.fetchPageContent(pageService as never, "page-1", "req-1"));
+
+    expect(pageService.fetchDetails).not.toHaveBeenCalled();
+    expect(content.contentJSON).toMatchObject({
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Binary body" }] }],
+    });
+    expect(content.titleHTML).toBe("Binary title");
+  });
 });
 
 describe("PdfExportService images", () => {

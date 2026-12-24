@@ -6,7 +6,10 @@
 
 import { Duration, Effect } from "effect";
 import sharp from "sharp";
-import { getAllDocumentFormatsFromDocumentEditorBinaryData } from "@plane/editor/server";
+import {
+  getAllDocumentFormatsFromDocumentEditorBinaryData,
+  getBinaryDataFromDocumentEditorHTMLString,
+} from "@plane/editor/server";
 import type { PDFExportMetadata, TipTapDocument } from "@/lib/pdf";
 import { renderPlaneDocToPdfBuffer } from "@/lib/pdf";
 import { fetchPublicImage } from "@/lib/public-image-fetch";
@@ -102,8 +105,17 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
       Effect.gen(function* () {
         yield* Effect.logDebug("PDF_EXPORT: Fetching page content", { requestId, pageId });
 
-        const descriptionBinary = yield* tryAsync(
-          () => pageService.fetchDescriptionBinary(pageId),
+        const { descriptionBinary, storedTitle } = yield* tryAsync(
+          async () => {
+            const binary = await pageService.fetchDescriptionBinary(pageId);
+            if (binary.length > 0) return { descriptionBinary: binary, storedTitle: undefined };
+
+            const { description_html, name } = await pageService.fetchDetails(pageId);
+            return {
+              descriptionBinary: Buffer.from(getBinaryDataFromDocumentEditorHTMLString(description_html ?? "<p></p>")),
+              storedTitle: name ?? null,
+            };
+          },
           (cause) =>
             new PdfContentFetchError({
               message: "Failed to fetch page content",
@@ -116,20 +128,15 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
           })
         );
 
-        if (!descriptionBinary) {
-          return yield* Effect.fail(
-            new PdfContentFetchError({
-              message: "Page content not found",
-            })
-          );
-        }
-
         const binaryData = new Uint8Array(descriptionBinary);
-        const { contentJSON, titleHTML } = getAllDocumentFormatsFromDocumentEditorBinaryData(binaryData, true);
+        const { contentJSON, titleHTML } = getAllDocumentFormatsFromDocumentEditorBinaryData(
+          binaryData,
+          storedTitle === undefined
+        );
 
         return {
           contentJSON: contentJSON as TipTapDocument,
-          titleHTML: titleHTML || null,
+          titleHTML: (storedTitle ?? titleHTML) || null,
           descriptionBinary,
         };
       }),
