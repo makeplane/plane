@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+from django.utils import timezone
+
 from plane.db.models import Issue
 
 
@@ -16,6 +18,16 @@ def detach_sub_issues_not_created_by(issue_id, user_id):
     frontier = [issue_id]
     while frontier:
         children = Issue.objects.filter(parent_id__in=frontier)
-        children.exclude(created_by_id=user_id).update(parent=None)
+        children.exclude(created_by_id=user_id).update(parent=None, updated_at=timezone.now())
         frontier = [i for i in children.values_list("id", flat=True) if i not in seen]
         seen.update(frontier)
+
+
+def delete_issue(issue, user_id, is_admin):
+    """Soft-delete ``issue`` and its sub-work items and drafts. Unless ``user_id`` is an admin, only
+    the ones they created go with it."""
+    if is_admin:
+        issue.delete()
+        return
+    detach_sub_issues_not_created_by(issue.id, user_id)
+    issue.delete(sub_issues_created_by=user_id)

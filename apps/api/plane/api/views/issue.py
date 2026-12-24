@@ -65,6 +65,7 @@ from plane.app.permissions import (
     ProjectEntityPermission,
     ProjectLitePermission,
     ProjectMemberPermission,
+    is_project_or_workspace_admin,
     is_restricted_guest,
     visible_issue_q,
 )
@@ -81,7 +82,6 @@ from plane.db.models import (
     ProjectMember,
     CycleIssue,
     Workspace,
-    WorkspaceMember,
 )
 from plane.settings.storage import S3Storage
 from plane.utils.path_validator import sanitize_filename
@@ -93,7 +93,7 @@ from plane.utils.order_queryset import (
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from .base import BaseAPIView
 from plane.utils.host import base_host
-from plane.utils.issue_delete import detach_sub_issues_not_created_by
+from plane.utils.issue_delete import delete_issue
 from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.bgtasks.webhook_task import model_activity
@@ -184,20 +184,6 @@ def user_has_issue_permission(user_id, project_id, allowed_roles=None):
 
 def is_active_project_member(user_id, project_id):
     return ProjectMember.objects.filter(project_id=project_id, member_id=user_id, is_active=True).exists()
-
-
-def is_project_or_workspace_admin(user_id, project_id, slug):
-    """An active project admin, or a workspace admin who is an active project
-    member (the admin rule of the app's `allow_permission`)."""
-    project_member = ProjectMember.objects.filter(
-        workspace__slug=slug, project_id=project_id, member_id=user_id, is_active=True
-    ).first()
-    return project_member is not None and (
-        project_member.role == ROLE.ADMIN.value
-        or WorkspaceMember.objects.filter(
-            workspace__slug=slug, member_id=user_id, role=ROLE.ADMIN.value, is_active=True
-        ).exists()
-    )
 
 
 def guest_cannot_view_issue(user_id, issue, slug):
@@ -917,11 +903,10 @@ class IssueDetailAPIEndpoint(BaseAPIView):
             )
         current_instance = json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder)
         # A creator who is not a project admin only deletes their own sub-work items with it
-        if not ProjectMember.objects.filter(
+        is_admin = ProjectMember.objects.filter(
             workspace__slug=slug, member=request.user, role=20, project_id=project_id, is_active=True
-        ).exists():
-            detach_sub_issues_not_created_by(issue.id, request.user.id)
-        issue.delete()
+        ).exists()
+        delete_issue(issue, request.user.id, is_admin=is_admin)
         issue_activity.delay(
             type="issue.activity.deleted",
             requested_data=json.dumps({"issue_id": str(pk)}),

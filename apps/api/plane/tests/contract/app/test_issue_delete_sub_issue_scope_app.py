@@ -13,11 +13,23 @@ from unittest import mock
 from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.celery import app as celery_app
-from plane.db.models import Issue, Project, ProjectMember, State, User, WorkspaceMember
+from plane.db.models import (
+    DraftIssue,
+    Intake,
+    IntakeIssue,
+    Issue,
+    Project,
+    ProjectMember,
+    State,
+    User,
+    WorkspaceMember,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -35,7 +47,7 @@ def _run_cascade_in_process():
 
 @pytest.fixture
 def project(db, workspace):
-    return Project.objects.create(name="Delete", identifier="DEL", workspace=workspace)
+    return Project.objects.create(name="Delete", identifier="DEL", workspace=workspace, intake_view=True)
 
 
 @pytest.fixture
@@ -60,6 +72,22 @@ def make_issue(project, state, creator, parent=None):
     return issue
 
 
+def make_draft(project, creator, parent):
+    draft = DraftIssue(name="Draft", project=project, workspace=project.workspace, parent=parent)
+    draft.save(created_by_id=creator.id)
+    return draft
+
+
+def make_intake_issue(project, creator):
+    triage, _ = State.all_state_objects.get_or_create(
+        name="Triage", group="triage", project=project, workspace=project.workspace
+    )
+    intake, _ = Intake.objects.get_or_create(name="Intake", project=project, workspace=project.workspace)
+    issue = make_issue(project, triage, creator)
+    IntakeIssue.objects.create(intake=intake, issue=issue, project=project, workspace=project.workspace, status=-2)
+    return issue
+
+
 def client_for(user):
     client = APIClient()
     client.force_authenticate(user=user)
@@ -68,6 +96,10 @@ def client_for(user):
 
 def delete_url(project, issue):
     return f"/api/workspaces/{project.workspace.slug}/projects/{project.id}/issues/{issue.id}/"
+
+
+def intake_delete_url(api, project, issue):
+    return f"{api}/workspaces/{project.workspace.slug}/projects/{project.id}/intake-issues/{issue.id}/"
 
 
 def alive(issue):
@@ -119,3 +151,108 @@ class TestIssueDeleteSubIssueScope:
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert not alive(mine) and alive(foreign)
+
+    @pytest.mark.parametrize("api", ["/api", "/api/v1"])
+    def test_member_intake_delete_keeps_other_peoples_sub_issues(self, api, workspace, project, state):
+        member = make_user(workspace, project, role=15)
+        other = make_user(workspace, project, role=15)
+        mine = make_intake_issue(project, member)
+        own_child = make_issue(project, state, member, parent=mine)
+        foreign = make_issue(project, state, other, parent=mine)
+        foreign_under_own = make_issue(project, state, other, parent=own_child)
+        foreign_child = make_issue(project, state, other, parent=foreign)
+
+        response = client_for(member).delete(intake_delete_url(api, project, mine))
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        assert not alive(mine) and not alive(own_child)
+        for kept in (foreign, foreign_under_own, foreign_child):
+            assert alive(kept)
+        assert Issue.objects.get(id=foreign.id).parent_id is None
+        assert Issue.objects.get(id=foreign_under_own.id).parent_id is None
+        assert Issue.objects.get(id=foreign_child.id).parent_id == foreign.id
+
+    @pytest.mark.parametrize("api", ["/api", "/api/v1"])
+    @pytest.mark.parametrize("project_role, workspace_role", [(20, 15), (15, 20)])
+    def test_admin_intake_delete_still_removes_the_sub_issues(
+        self, api, project_role, workspace_role, workspace, project, state
+    ):
+        admin = make_user(workspace, project, role=project_role)
+        WorkspaceMember.objects.filter(workspace=workspace, member=admin).update(role=workspace_role)
+        author = make_user(workspace, project, role=15)
+        parent = make_intake_issue(project, author)
+        child = make_issue(project, state, author, parent=parent)
+
+        response = client_for(admin).delete(intake_delete_url(api, project, parent))
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        assert not alive(parent) and not alive(child)
+
+    @pytest.mark.parametrize("intake", [False, True], ids=["work-item", "intake"])
+    @pytest.mark.parametrize("api", ["/api", "/api/v1"])
+    def test_background_cascade_only_takes_the_deleters_own_sub_issues(self, api, intake, workspace, project, state):
+        member = make_user(workspace, project, role=15)
+        other = make_user(workspace, project, role=15)
+        mine = make_intake_issue(project, member) if intake else make_issue(project, state, member)
+        own_child = make_issue(project, state, member, parent=mine)
+        own_grandchild = make_issue(project, state, member, parent=own_child)
+        foreign = make_issue(project, state, other)
+        url = intake_delete_url(api, project, mine) if intake else f"{api}{delete_url(project, mine)[len('/api') :]}"
+
+        with mock.patch("plane.db.mixins.soft_delete_related_objects.delay") as delay:
+            response = client_for(member).delete(url)
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+
+        # The cascade follows the tree as it is when the task runs
+        Issue.objects.filter(id=foreign.id).update(parent=own_child)
+        attached_at = timezone.now()
+        for call in delay.call_args_list:
+            soft_delete_related_objects(*call.args, **call.kwargs)
+
+        assert not alive(own_child) and not alive(own_grandchild)
+        assert alive(foreign)
+        foreign.refresh_from_db()
+        assert foreign.parent_id is None
+        assert foreign.updated_at > attached_at
+
+    @pytest.mark.parametrize("intake", [False, True], ids=["work-item", "intake"])
+    @pytest.mark.parametrize("api", ["/api", "/api/v1"])
+    def test_background_cascade_keeps_other_peoples_drafts(self, api, intake, workspace, project, state):
+        member = make_user(workspace, project, role=15)
+        other = make_user(workspace, project, role=15)
+        mine = make_intake_issue(project, member) if intake else make_issue(project, state, member)
+        own_child = make_issue(project, state, member, parent=mine)
+        foreign = make_issue(project, state, other, parent=mine)
+        own_drafts = [make_draft(project, member, parent) for parent in (mine, own_child)]
+        foreign_drafts = [make_draft(project, other, parent) for parent in (mine, own_child)]
+        draft_under_foreign = make_draft(project, other, foreign)
+        url = intake_delete_url(api, project, mine) if intake else f"{api}{delete_url(project, mine)[len('/api') :]}"
+        deleted_at = timezone.now()
+
+        with mock.patch("plane.db.mixins.soft_delete_related_objects.delay") as delay:
+            response = client_for(member).delete(url)
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        # Run outside the request, as the worker does
+        for call in delay.call_args_list:
+            soft_delete_related_objects(*call.args, **call.kwargs)
+
+        for kept in (foreign, *foreign_drafts):
+            kept.refresh_from_db()
+            assert kept.deleted_at is None
+            assert kept.parent_id is None
+            assert kept.updated_at > deleted_at
+        draft_under_foreign.refresh_from_db()
+        assert draft_under_foreign.deleted_at is None
+        assert draft_under_foreign.parent_id == foreign.id
+        assert not DraftIssue.objects.filter(id__in=[draft.id for draft in own_drafts]).exists()
+
+    def test_admin_delete_still_removes_the_drafts_under_it(self, workspace, project, state):
+        admin = make_user(workspace, project, role=20)
+        author = make_user(workspace, project, role=15)
+        parent = make_issue(project, state, author)
+        draft = make_draft(project, author, parent)
+
+        response = client_for(admin).delete(delete_url(project, parent))
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        assert not DraftIssue.objects.filter(id=draft.id).exists()
