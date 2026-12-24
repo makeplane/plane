@@ -47,6 +47,16 @@ def listed_tools():
 # --- the rule ----------------------------------------------------------------
 
 
+def test_a_call_that_chose_no_action_is_told_which_actions_exist(rejection):
+    """The observed failure: three of one weak model's six errored calls omitted
+    `action`, and Pydantic's missing_argument answer names the parameter without
+    naming a single permitted value -- so the turn buys nothing."""
+    message = rejection("project", {"project_id": "p"})
+    assert message and "requires an action" in message
+    for action in action_arguments()["project"]:
+        assert action in message, f"{action} missing from the refusal"
+
+
 def test_every_resource_names_its_actions_when_none_is_chosen(rejection):
     """A resource left out would answer the one question the caller has with silence."""
     for tool, actions in action_arguments().items():
