@@ -5,12 +5,20 @@
  */
 
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 // components
 import { ProjectChat } from "@/components/chat/project-chat";
+import { PageHead } from "@/components/core/page-title";
 import type { Route } from "./+types/page";
 
 function ProjectChatPage({ params }: Route.ComponentProps) {
-  return <ProjectChat workspaceSlug={params.workspaceSlug} projectId={params.projectId} />;
+  const { t } = useTranslation();
+  return (
+    <>
+      <PageHead title={t("chat.menu")} />
+      <ProjectChat workspaceSlug={params.workspaceSlug} projectId={params.projectId} />
+    </>
+  );
 }
 
 export default observer(ProjectChatPage);

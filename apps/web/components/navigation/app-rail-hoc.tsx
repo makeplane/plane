@@ -7,16 +7,18 @@
 // hoc/withDockItems.tsx
 import React from "react";
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { HomeOutline, Projects, TeamspacesOutline, WorkspaceOutline } from "@makeplane/propel/icons";
+import { ChatOutline, HomeOutline, Projects, TeamspacesOutline, WorkspaceOutline } from "@makeplane/propel/icons";
 import { COMPANY_DASHBOARD_FLAG_CODE } from "@/components/company-dashboard/access";
 import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
 import type { AppSidebarItemData } from "@/components/sidebar/sidebar-item";
 import { useTeamDashboardAccess } from "@/components/team-dashboard/access";
+import { useChat } from "@/hooks/store/use-chat";
 import { useUserPermissions } from "@/hooks/store/user";
 import { usePlatformTemplate } from "@/hooks/use-platform-template";
+import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 import { useWorkspacePaths } from "@/hooks/use-workspace-paths";
 
 type WithDockItemsProps = {
@@ -43,7 +45,19 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
         ? "/" + slug + "/dashboard/"
         : "/" + slug + "/workspace-views/";
 
-    const isInHubs = isProjectsPath && !isNotificationsPath;
+    const chat = useChat();
+    const isChatAllowed = useWorkspaceFeatureFlag(slug)("chat");
+    const isChatPath = usePathname().startsWith(`/${slug}/chat`);
+    const chatItem = {
+      label: t("chat.menu"),
+      icon: <ChatOutline className="size-5" />,
+      href: `/${workspaceSlug}/chat/`,
+      isActive: isChatPath,
+      badge: chat.totalUnread,
+      shouldRender: isChatAllowed,
+    };
+
+    const isInHubs = isProjectsPath && !isNotificationsPath && !isChatPath;
 
     // The Modern template splits the rail into hubs (Home, Work Spaces, Projects); each hub shows its own sidebar.
     // Every other template keeps the single Projects item.
@@ -78,6 +92,7 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
               isActive: isInHubs && isProjectsHubPath,
               shouldRender: true,
             },
+            chatItem,
           ]
         : [
             {
@@ -87,6 +102,7 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
               isActive: isInHubs,
               shouldRender: true,
             },
+            chatItem,
           ];
 
     return <WrappedComponent {...(props as P)} dockItems={dockItems} />;

@@ -15,7 +15,7 @@ const state = vi.hoisted(() => ({
   chat: {
     totalUnread: 0,
     workspaceConversation: undefined as { id: string } | undefined,
-    unreadOf: (_id?: string) => 0,
+    unreadOf: (_id?: string): number => 0,
   },
 }));
 

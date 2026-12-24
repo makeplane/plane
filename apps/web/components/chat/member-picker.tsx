@@ -45,6 +45,7 @@ export const ChatMemberPicker = observer(function ChatMemberPicker(props: Props)
         aria-label={t("chat.search_people")}
         className="w-full rounded-md border border-subtle bg-surface-1 px-2 py-1.5 text-body-xs-regular outline-none"
       />
+      {!people.length && !needle && <p className="text-body-xs-regular text-tertiary">{t("chat.nobody")}</p>}
       <ul className="max-h-56 overflow-y-auto">
         {people.map((user) => (
           <li key={user!.id}>

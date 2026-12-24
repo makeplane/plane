@@ -12,13 +12,24 @@ const state = vi.hoisted(() => ({
   role: 20,
   dashboardAllowed: true as boolean | undefined,
   teamDashboard: false,
+  chat: true,
+  unread: 0,
+  pathname: "/acme/",
 }));
-const captured = vi.hoisted(() => ({ labels: [] as string[], hrefs: {} as Record<string, string | undefined> }));
+const captured = vi.hoisted(() => ({
+  labels: [] as string[],
+  hrefs: {} as Record<string, string | undefined>,
+  active: [] as string[],
+  badges: {} as Record<string, number | undefined>,
+}));
 
 vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("next/navigation", () => ({
   useParams: () => ({ workspaceSlug: "acme" }),
+  usePathname: () => state.pathname,
 }));
+vi.mock("@/hooks/store/use-chat", () => ({ useChat: () => ({ totalUnread: state.unread }) }));
+vi.mock("@/hooks/use-workspace-feature-flag", () => ({ useWorkspaceFeatureFlag: () => () => state.chat }));
 vi.mock("@/hooks/use-platform-template", () => ({
   usePlatformTemplate: () => state.template,
 }));
@@ -41,10 +52,14 @@ vi.mock("@/hooks/use-workspace-paths", () => ({
 
 import { withDockItems } from "./app-rail-hoc";
 
-function Wrapped(props: { dockItems: { label: string; href?: string; shouldRender: boolean }[] }) {
+function Wrapped(props: {
+  dockItems: { label: string; href?: string; shouldRender: boolean; isActive?: boolean; badge?: number }[];
+}) {
   const rendered = props.dockItems.filter((item) => item.shouldRender);
   captured.labels = rendered.map((item) => item.label);
   captured.hrefs = Object.fromEntries(rendered.map((item) => [item.label, item.href]));
+  captured.active = rendered.filter((item) => item.isActive).map((item) => item.label);
+  captured.badges = Object.fromEntries(rendered.map((item) => [item.label, item.badge]));
   return null;
 }
 
@@ -56,6 +71,9 @@ describe("withDockItems", () => {
     state.role = 20;
     state.dashboardAllowed = true;
     state.teamDashboard = false;
+    state.chat = true;
+    state.unread = 0;
+    state.pathname = "/acme/";
     captured.labels = [];
     captured.hrefs = {};
   });
@@ -99,7 +117,13 @@ describe("withDockItems", () => {
   it("lists Teams above Projects in the modern rail", () => {
     render(<Rail />);
 
-    expect(captured.labels).toEqual(["sidebar.home", "sidebar.work_spaces", "sidebar.teams", "sidebar.projects"]);
+    expect(captured.labels).toEqual([
+      "sidebar.home",
+      "sidebar.work_spaces",
+      "sidebar.teams",
+      "sidebar.projects",
+      "chat.menu",
+    ]);
   });
 
   it("keeps the single Projects item on the other templates", () => {
@@ -107,6 +131,28 @@ describe("withDockItems", () => {
 
     render(<Rail />);
 
-    expect(captured.labels).toEqual(["sidebar.projects"]);
+    expect(captured.labels).toEqual(["sidebar.projects", "chat.menu"]);
+  });
+
+  it("opens Chat below Projects, with everything unread on it", () => {
+    state.unread = 3;
+    render(<Rail />);
+
+    expect(captured.hrefs["chat.menu"]).toBe("/acme/chat/");
+    expect(captured.badges["chat.menu"]).toBe(3);
+  });
+
+  it("marks Chat, not Home, on the chat screens", () => {
+    state.pathname = "/acme/chat/c1/";
+    render(<Rail />);
+
+    expect(captured.active).toEqual(["chat.menu"]);
+  });
+
+  it("has no Chat when the plan does not include it", () => {
+    state.chat = false;
+    render(<Rail />);
+
+    expect(captured.labels).not.toContain("chat.menu");
   });
 });

@@ -28,7 +28,7 @@
     "mute": "Mute",
     "unmute": "Unmute",
     "members": "Members",
-    "member_count": "{count} members",
+    "member_count": "{count, plural, one{# member} other{# members}}",
     "invite": "Invite",
     "history_warning": "People you invite can read all earlier messages.",
     "leave": "Leave chat",
@@ -42,6 +42,7 @@
     "mentioned": "{name} mentioned you",
     "messaged": "{name} sent you a message",
     "invited": "{name} added you to a chat",
-    "error": "Something went wrong. Try again."
+    "error": "Something went wrong. Try again.",
+    "nobody": "No one to add. Invite people to this workspace first."
   }
 }

@@ -19,6 +19,8 @@ interface AppSidebarItemData {
   onClick?: () => void;
   disabled?: boolean;
   showLabel?: boolean;
+  /** how many things wait there */
+  badge?: number;
 }
 
 interface AppSidebarItemProps {
@@ -34,6 +36,7 @@ interface AppSidebarItemLabelProps {
 interface AppSidebarItemIconProps {
   icon?: React.ReactNode;
   highlight?: boolean;
+  badge?: number;
 }
 
 interface AppSidebarLinkItemProps {
@@ -82,17 +85,22 @@ function AppSidebarItemLabel({ highlight = false, label }: AppSidebarItemLabelPr
   );
 }
 
-function AppSidebarItemIcon({ icon, highlight }: AppSidebarItemIconProps) {
+function AppSidebarItemIcon({ icon, highlight, badge }: AppSidebarItemIconProps) {
   if (!icon) return null;
 
   return (
     <div
-      className={cn(styles.icon, {
+      className={cn(styles.icon, "relative", {
         [styles.iconActive]: highlight,
         [styles.iconInactive]: !highlight,
       })}
     >
       {icon}
+      {!!badge && (
+        <span className="absolute -end-1 -top-1 min-w-4 rounded-full bg-accent-primary px-1 text-center text-caption-xs-medium text-on-color">
+          {badge > 99 ? "99+" : badge}
+        </span>
+      )}
     </div>
   );
 }
@@ -129,11 +137,11 @@ export type AppSidebarItemComponent = React.FC<AppSidebarItemProps> & {
 function AppSidebarItem({ variant = "link", item }: AppSidebarItemProps) {
   if (!item) return null;
 
-  const { icon, isActive, label, href, onClick, disabled, showLabel = true } = item;
+  const { icon, isActive, label, href, onClick, disabled, showLabel = true, badge } = item;
 
   const commonItems = (
     <>
-      <AppSidebarItemIcon icon={icon} highlight={isActive} />
+      <AppSidebarItemIcon icon={icon} highlight={isActive} badge={badge} />
       {showLabel && <AppSidebarItemLabel highlight={isActive} label={label} />}
     </>
   );
