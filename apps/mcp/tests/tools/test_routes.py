@@ -141,6 +141,7 @@ def test_every_request_an_action_sends_is_served(mod, action, registered, routes
 # quietly stop carrying them past their first call, which would leave later routes unchecked.
 API_REQUESTS_SENT: dict[tuple[str, str], int] = {
     ("cycle", "archive"): 3,  # read the cycle, end it, archive it
+    ("cycle", "complete"): 2,  # read the cycle, end it
     ("workitem", "manage_assignee"): 2,  # read the current set, write it back
     ("workitem", "manage_label"): 2,
     ("workitem", "read_description_image"): 2,  # the work item, then the asset

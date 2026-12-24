@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from plane_mcp.toolkit.runtime import query
+from plane_mcp.toolkit.runtime import csv, page_size, query
 
 
 def dump_results(items: Any, fields: str | None) -> list[Any]:
@@ -64,6 +64,11 @@ def envelope(response: Any, fields: str | None = None) -> dict[str, Any]:
 # The largest page a list action asks for; more is read by following next_cursor.
 MAX_PER_PAGE = 100
 
+# The first page when the caller names no size, on a list that caps per_page. Plane's
+# own default is 1000 records, ten times what an explicit per_page may ask for here,
+# and its cursor would then carry a size this server refuses to send back.
+DEFAULT_PER_PAGE = MAX_PER_PAGE
+
 
 def per_page_error(per_page: int) -> str | None:
     """Error for a page size outside 1..MAX_PER_PAGE, or None when it is in range."""
@@ -98,10 +103,11 @@ def workitem_page(
     fields: str = "",
 ) -> dict[str, Any] | str:
     """One page of the work items `endpoint` lists, such as a cycle's or a module's."""
+    per_page = page_size(cursor, per_page, DEFAULT_PER_PAGE)
     if error := expand_error(expand) or per_page_error(per_page):
         return error
     response = client.get(
         endpoint,
-        params=query(order_by=order_by, per_page=per_page, cursor=cursor, expand=expand, fields=fields),
+        params=query(order_by=order_by, per_page=per_page, cursor=cursor, expand=csv(expand), fields=csv(fields)),
     )
     return envelope(response, fields or None)

@@ -16,6 +16,7 @@ from fastmcp import FastMCP
 
 from plane_mcp.client import get_plane_client_context
 from plane_mcp.toolkit import (
+    DEFAULT_PER_PAGE,
     Action,
     body,
     build_annotations,
@@ -24,6 +25,7 @@ from plane_mcp.toolkit import (
     missing,
     one_of,
     opt,
+    page_size,
     per_page_error,
     query,
 )
@@ -92,6 +94,7 @@ def register(mcp: FastMCP) -> None:
         intake_issues = f"workspaces/{workspace_slug}/projects/{project_id}/intake-issues"
 
         if action == "list":
+            per_page = page_size(cursor, per_page, DEFAULT_PER_PAGE)
             if error := per_page_error(per_page):
                 return error
             return envelope(client.get(intake_issues, params=query(cursor=cursor, per_page=per_page)))

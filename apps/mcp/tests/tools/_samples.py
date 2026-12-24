@@ -83,7 +83,7 @@ BODY = {
     "asset_name": "diagram.png",
     "asset_type": "image/png",
     "end_date": "2099-01-01T00:00:00Z",
-    "start_date": "2098-01-01T00:00:00Z",
+    "start_date": "2020-01-01T00:00:00Z",
     "description_html": f'<p>Steps</p><image-component src="{IMAGE_ASSET_ID}"></image-component>',
     "attributes": {"name": "diagram.png", "type": "image/png", "size": 8},
     "upload_data": {"url": STORAGE_URL, "fields": {}},

@@ -22,6 +22,7 @@ from plane_mcp.toolkit import (
     one_of,
     opt,
     page_params,
+    page_size,
     query,
     workitem_page,
 )
@@ -143,7 +144,8 @@ def register(mcp: FastMCP) -> None:
             if archived:
                 return client.get(f"{project}/archived-modules", params=page_params(cursor, per_page))
             return client.get(
-                f"{project}/modules-lite", params=query(cursor=cursor, per_page=per_page, order_by=order_by)
+                f"{project}/modules-lite",
+                params=query(cursor=cursor, per_page=page_size(cursor, per_page), order_by=order_by),
             )
 
         if action == "create":
