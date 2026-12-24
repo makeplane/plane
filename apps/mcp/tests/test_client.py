@@ -22,7 +22,7 @@ import pytest
 import requests
 from fastmcp.server.auth.auth import AccessToken
 
-import plane_mcp.client as client_module
+from plane_mcp import client as client_module
 from plane_mcp.client import REQUEST_TIMEOUT, HttpError, PlaneAPI, current_workspace, get_plane_client_context
 from plane_mcp.config import ConfigurationError
 
@@ -213,8 +213,9 @@ def test_a_patch_sends_the_body(wire, plane):
 def test_a_delete_sends_a_delete_and_returns_nothing(wire, plane):
     wire.answers.append(_answer(204))
 
-    assert plane.delete("workspaces/acme/projects/p1/members/m1") is None
+    answer = plane.delete("workspaces/acme/projects/p1/members/m1")
 
+    assert answer is None
     (call,) = wire.sent
     assert call["method"] == "DELETE"
     assert call["url"] == f"{BASE}/api/v1/workspaces/acme/projects/p1/members/m1/"
@@ -316,6 +317,53 @@ def test_the_refusal_message_carries_the_reason_whatever_shape_it_came_in(body, 
         plane.get("workspaces/acme/projects/p1")
 
     assert str(refused.value) == said
+
+
+class _Redirecting(requests.adapters.BaseAdapter):
+    """Answers every request with a redirect to another host, and keeps what it was sent."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.seen: list[requests.PreparedRequest] = []
+
+    def send(self, request, **kwargs):
+        self.seen.append(request)
+        response = _answer(302, headers={"Location": "http://other.invalid/api/v1/elsewhere/"})
+        response.url = request.url
+        response.request = request
+        return response
+
+    def close(self) -> None:
+        pass
+
+
+@pytest.mark.parametrize("method", ["get", "post", "patch", "delete"])
+def test_the_api_key_does_not_follow_a_redirect(method):
+    """requests keeps a custom header across hosts, so a followed redirect would hand the key over."""
+    plane = PlaneAPI(BASE, "the-key")
+    adapter = _Redirecting()
+    plane.session.mount("http://", adapter)
+
+    with pytest.raises(HttpError, match="redirect, which is not followed") as refused:
+        getattr(plane, method)("workspaces/acme/projects")
+
+    assert refused.value.status_code == 302
+    assert [request.url for request in adapter.seen] == [f"{BASE}/api/v1/workspaces/acme/projects/"]
+
+
+@pytest.mark.parametrize("key", ["the-key\n", "  the-key  "])
+def test_whitespace_around_the_api_key_is_dropped(key):
+    assert PlaneAPI(BASE, key).api_key == "the-key"
+
+
+@pytest.mark.parametrize("key", ["zq\nxv", "zq xv", "zq\txv", "zq\u00e9xv", "zq\x00xv"])
+def test_an_api_key_that_cannot_be_a_header_is_refused_without_quoting_it(key):
+    """The HTTP library's own refusal quotes the header value, and that text is logged."""
+    with pytest.raises(ConfigurationError) as refused:
+        PlaneAPI(BASE, key)
+
+    assert "zq" not in str(refused.value)
+    assert "xv" not in str(refused.value)
 
 
 def test_a_redirect_is_reported_and_not_followed(wire, plane):
