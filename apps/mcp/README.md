@@ -18,12 +18,16 @@ your workspace slug (the first path segment of your workspace URL).
 
 ### Remote, alongside Plane (streamable HTTP)
 
-The repository's `docker-compose.yml` includes an `mcp` service that is off by default.
-Turn it on:
+The repository's `docker-compose.yml` includes an `mcp` service in a compose profile of the
+same name, so it is neither built nor started until the profile is on. Set
+`COMPOSE_PROFILES=mcp` in `.env`, then:
 
 ```bash
-MCP_REPLICAS=1 docker compose up -d --build mcp proxy
+docker compose up -d --build mcp proxy
 ```
+
+Leave it set while the server runs: `docker compose down` only stops a service whose profile
+is on.
 
 The bundled proxy routes `/mcp/http/*` to it, so the endpoint is:
 

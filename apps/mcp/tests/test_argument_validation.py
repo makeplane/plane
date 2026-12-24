@@ -220,7 +220,7 @@ def test_a_clean_call_is_not_blocked():
     assert "does not take" not in answer
     call = plane.only()
     assert (call.method, call.path) == ("GET", "workspaces/test-ws/projects/p/work-items/")
-    assert call.params == {"fields": "id"}
+    assert call.params == {"fields": "id", "per_page": 100}
 
 
 def test_every_transport_gets_the_check():

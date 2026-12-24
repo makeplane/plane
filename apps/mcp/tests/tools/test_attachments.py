@@ -407,10 +407,51 @@ def test_a_storage_error_stops_the_upload_before_it_is_confirmed(attachment_tool
 
     monkeypatch.setattr(requests, "post", refuse)
 
-    with pytest.raises(requests.HTTPError):
+    # Storage's own answer, by status: raised as an HTTP error it would be reported as Plane being unreachable.
+    with pytest.raises(ValueError, match="Failed to upload attachment: file storage refused the upload with HTTP 403"):
         tool(action="upload_from_url", project_id=PROJECT, workitem_id=WORK_ITEM, url="https://example.com/d.png")
 
     assert spy.sent == [f"POST {ATTACHMENTS}"]
+
+
+def test_storage_that_cannot_be_reached_stops_the_upload_and_keeps_the_signed_address_out(
+    attachment_tool, storage_posts, monkeypatch, caplog
+):
+    tool, spy, _ = attachment_tool
+    _serves_png(monkeypatch)
+
+    def unreachable(url, **kwargs):
+        raise requests.ConnectionError(
+            "HTTPSConnectionPool(host='storage.example.com', port=443): refused /uploads?X-Amz-Signature=s3cret"
+        )
+
+    monkeypatch.setattr(requests, "post", unreachable)
+
+    with pytest.raises(ValueError, match="file storage could not be reached") as raised:
+        tool(action="upload_from_url", project_id=PROJECT, workitem_id=WORK_ITEM, url="https://example.com/d.png")
+
+    assert spy.sent == [f"POST {ATTACHMENTS}"], "the record must not be marked uploaded"
+    assert "s3cret" not in str(raised.value) and "s3cret" not in caplog.text
+    assert "storage.example.com" in caplog.text, "the operator still needs to see where it failed"
+
+
+def test_a_url_that_cannot_be_fetched_is_not_repeated_in_the_error(attachment_tool, monkeypatch):
+    """The URL can be a presigned link, and a tool's error text is logged whatever LOG_PAYLOADS says."""
+    tool, spy, _ = attachment_tool
+    _resolves_publicly(monkeypatch)
+    monkeypatch.setattr(urllib3.HTTPSConnectionPool, "urlopen", _fake_urlopen(404, {}, b""))
+
+    with pytest.raises(ValueError) as raised:
+        tool(
+            action="upload_from_url",
+            project_id=PROJECT,
+            workitem_id=WORK_ITEM,
+            url="https://files.example.com/report.pdf?X-Amz-Signature=s3cret",
+        )
+
+    assert "HTTP 404" in str(raised.value)
+    assert "s3cret" not in str(raised.value) and "files.example.com" not in str(raised.value)
+    assert not spy.calls
 
 
 def test_a_refused_create_is_reported_with_its_status(attachment_tool, storage_posts, monkeypatch):
@@ -823,7 +864,8 @@ def test_a_storage_failure_names_neither_the_url_nor_its_host(attachment_tool, m
 
     assert "could not be reached" in str(raised.value)
     assert "plane-minio" not in str(raised.value) and "s3cret" not in str(raised.value)
-    assert "plane-minio" in caplog.text, "the operator still needs to see where it failed"
+    assert "storage.invalid" in caplog.text, "the operator still needs to see where it failed"
+    assert "s3cret" not in caplog.text, "the rest of a signed address is a credential"
 
 
 def test_a_storage_read_stops_at_the_deadline(attachment_tool, monkeypatch):
