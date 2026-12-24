@@ -6,6 +6,13 @@
 
 import type { TIssue } from "@plane/types";
 
+// Intl knows Ukrainian as "uk"; the app stores it as "ua"
+export const getIntlLocale = (locale: string) => (locale === "ua" ? "uk" : locale);
+
+// Chrome has no Georgian date data, and Intl silently formats in English when a locale is missing
+export const isIntlLocaleSupported = (intlLocale: string) =>
+  Intl.DateTimeFormat.supportedLocalesOf(intlLocale).length > 0;
+
 export const handleDragDrop = async (
   issueId: string,
   sourceDate: string,

@@ -39,6 +39,7 @@ import { IssueLayoutHOC } from "../issue-layout-HOC";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { CalendarHeader } from "./header";
 import { CalendarIssueBlocks } from "./issue-blocks";
+import { getIntlLocale } from "./utils";
 import { CalendarWeekDays } from "./week-days";
 import { CalendarWeekHeader } from "./week-header";
 
@@ -111,9 +112,11 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
 
   const formattedDatePayload = renderFormattedPayloadDate(selectedDate) ?? undefined;
   const selectedDateLabel = useMemo(() => {
-    // Intl knows Ukrainian as "uk"; the app stores it as "ua"
-    const intlLocale = currentLocale === "ua" ? "uk" : currentLocale;
-    return new Intl.DateTimeFormat(intlLocale, { day: "numeric", month: "long", year: "numeric" }).format(selectedDate);
+    return new Intl.DateTimeFormat(getIntlLocale(currentLocale), {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(selectedDate);
   }, [currentLocale, selectedDate]);
 
   // Enable Auto Scroll for calendar
