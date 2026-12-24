@@ -57,7 +57,9 @@ export class ProjectPage extends BasePage implements TProjectPage {
       },
       duplicate: async () => {
         if (!workspaceSlug || !projectId || !page.id) throw new Error("Missing required fields.");
-        return await projectPageService.duplicate(workspaceSlug, projectId, page.id);
+        const duplicatedPage = await projectPageService.duplicate(workspaceSlug, projectId, page.id);
+        store.projectPages.addPageToStore(duplicatedPage);
+        return duplicatedPage;
       },
     });
     makeObservable(this, {
