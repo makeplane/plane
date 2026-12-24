@@ -10,6 +10,8 @@ here touches the network.
 
 from __future__ import annotations
 
+import asyncio
+
 import httpx
 import pytest
 
@@ -269,3 +271,109 @@ async def test_a_slug_that_is_not_a_slug_is_refused_without_asking_plane(provide
 @pytest.mark.parametrize("slug", ["acme", "my-team", "team_2", "A1", "a" * 48])
 def test_what_plane_accepts_as_a_slug_is_accepted(slug):
     assert is_workspace_slug(slug)
+
+
+# --- the key as it arrives ---------------------------------------------------
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("sent", [" key-1", "key-1 ", "\tkey-1\r\n"])
+async def test_a_key_with_stray_whitespace_is_the_same_key(provider, plane, headers, sent):
+    """`Bearer  key` leaves a space on the token: it must not become a second, unsendable key."""
+    token = await provider.verify_token(sent)
+
+    assert token is not None and token.token == "key-1", "a tool must send Plane the key that was checked"
+    assert [request.headers["x-api-key"] for request in plane.requests] == ["key-1"]
+    assert await provider.check_api_key("key-1") is KeyCheck.VALID
+    assert len(plane.requests) == 1, "the padded key and the bare one are remembered as one"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("sent", ["k\u00e9y-1", "key 1", "key\n1", "key\x001", "   "])
+async def test_a_key_that_cannot_be_a_header_is_rejected_without_asking_plane(provider, plane, headers, sent, caplog):
+    """Not a 500, and never handed to the HTTP library: its complaint quotes the header it was given."""
+    assert await provider.check_api_key(sent) is KeyCheck.INVALID
+    assert await provider.verify_token(sent) is None
+
+    assert plane.requests == []
+    assert sent.strip() == "" or sent not in caplog.text
+
+
+@pytest.mark.anyio
+async def test_a_failure_to_reach_plane_is_logged_by_kind_not_by_text(provider, plane, caplog):
+    """An HTTP library's error text can quote the request, and the request carries the key."""
+    plane.error = httpx.LocalProtocolError("Illegal header value b'key-s3cret'")
+
+    assert await provider.check_api_key("key-s3cret") is KeyCheck.UNAVAILABLE
+
+    assert "key-s3cret" not in caplog.text
+    assert "LocalProtocolError" in caplog.text and "http://plane.invalid" in caplog.text
+
+
+@pytest.mark.anyio
+async def test_requests_arriving_together_share_one_question_to_plane(provider, monkeypatch):
+    """A client opening several connections at once must not spend one API request on each."""
+    asked = []
+    release = asyncio.Event()
+
+    async def ask(key):
+        asked.append(key)
+        await release.wait()
+        return KeyCheck.VALID
+
+    monkeypatch.setattr(provider, "_ask_plane", ask)
+    waiting = [asyncio.ensure_future(provider.check_api_key("key-1")) for _ in range(5)]
+    await asyncio.sleep(0)
+    release.set()
+
+    assert await asyncio.gather(*waiting) == [KeyCheck.VALID] * 5
+    assert asked == ["key-1"]
+    assert provider._asking == {}
+
+
+@pytest.mark.anyio
+async def test_one_caller_going_away_does_not_cancel_the_answer_for_the_rest(provider, monkeypatch):
+    release = asyncio.Event()
+
+    async def ask(key):
+        await release.wait()
+        return KeyCheck.VALID
+
+    monkeypatch.setattr(provider, "_ask_plane", ask)
+    first = asyncio.ensure_future(provider.check_api_key("key-1"))
+    second = asyncio.ensure_future(provider.check_api_key("key-1"))
+    await asyncio.sleep(0)
+    first.cancel()
+    release.set()
+
+    assert await second is KeyCheck.VALID
+
+
+@pytest.mark.anyio
+async def test_a_flood_of_unknown_keys_does_not_push_out_a_working_one(provider, plane, monkeypatch):
+    """Each made-up key costs Plane one request; it must not also cost every real client a re-check."""
+    monkeypatch.setattr(provider_module, "MAX_REMEMBERED_KEYS", 8)
+    assert await provider.check_api_key("real-key") is KeyCheck.VALID
+    plane.status = 401
+    for number in range(40):
+        assert await provider.check_api_key(f"made-up-{number}") is KeyCheck.INVALID
+    asked = len(plane.requests)
+
+    assert await provider.check_api_key("real-key") is KeyCheck.VALID
+    assert len(plane.requests) == asked, "the working key was forgotten and checked again"
+    assert len(provider._checked) <= 8
+
+
+@pytest.mark.anyio
+async def test_when_only_working_keys_are_remembered_the_newest_are_kept(provider, plane, monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr(provider_module.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(provider_module, "MAX_REMEMBERED_KEYS", 4)
+    for number in range(5):
+        clock[0] += 1
+        assert await provider.check_api_key(f"key-{number}") is KeyCheck.VALID
+    asked = len(plane.requests)
+
+    assert len(provider._checked) <= 4
+    assert await provider.check_api_key("key-4") is KeyCheck.VALID
+    assert len(plane.requests) == asked

@@ -120,12 +120,12 @@ async def test_valid_expand_dispatches_cleanly(test_server: FastMCP):
 
     call = api.only()
     assert (call.method, call.path) == ("GET", WORK_ITEMS)
-    assert call.params == {"expand": "assignees,labels"}
+    assert call.params == {"expand": "assignees,labels", "per_page": 100}
 
 
 @pytest.mark.anyio
 async def test_unfiltered_list_preserves_behavior(test_server: FastMCP):
-    """A list with no optional arguments continues to succeed and sends none."""
+    """A list with no optional arguments continues to succeed and asks for one bounded page."""
     api = FakeAPI()
 
     with _plane(api):
@@ -135,7 +135,7 @@ async def test_unfiltered_list_preserves_behavior(test_server: FastMCP):
 
     call = api.only()
     assert (call.method, call.path) == ("GET", WORK_ITEMS)
-    assert call.params is None
+    assert call.params == {"per_page": 100}
 
 
 @pytest.mark.anyio
