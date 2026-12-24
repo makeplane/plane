@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from .conversation import ChatConversationListEndpoint
+from .conversation import ChatConversationDetailEndpoint, ChatConversationListEndpoint
+from .member import ChatMemberDetailEndpoint, ChatMemberListEndpoint
 from .message import (
     ChatMessageDetailEndpoint,
     ChatMessageListEndpoint,

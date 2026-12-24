@@ -12,13 +12,21 @@ from django.db.models.functions import Coalesce
 from rest_framework import serializers
 
 # Module imports
-from plane.db.models import ChatMessage, ChatParticipant
+from plane.db.models import ChatConversation, ChatMessage, ChatParticipant
 from plane.utils.chat import access
 
 
 class ConversationCreateSerializer(serializers.Serializer):
     member_ids = serializers.ListField(child=serializers.UUIDField(), allow_empty=False)
     name = serializers.CharField(max_length=80, required=False, allow_blank=True)
+
+
+class MembersSerializer(serializers.Serializer):
+    member_ids = serializers.ListField(child=serializers.UUIDField(), allow_empty=False)
+
+
+class RenameSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=80, allow_blank=True)
 
 
 class MessageSerializer(serializers.Serializer):
@@ -92,3 +100,8 @@ def conversation_payloads(queryset, user):
         }
         for row in rows
     ]
+
+
+def conversation_payload(conversation, user):
+    """One conversation in the shape of the list."""
+    return conversation_payloads(ChatConversation.objects.filter(pk=conversation.pk), user)[0]

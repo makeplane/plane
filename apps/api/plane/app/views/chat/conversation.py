@@ -7,8 +7,12 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.serializers.chat import ConversationCreateSerializer, conversation_payloads
-from plane.db.models import ChatConversation
+from plane.app.serializers.chat import (
+    ConversationCreateSerializer,
+    RenameSerializer,
+    conversation_payload,
+    conversation_payloads,
+)
 from plane.utils.chat import access
 
 from .base import ChatBaseView
@@ -36,5 +40,17 @@ class ChatConversationListEndpoint(ChatBaseView):
             name = serializer.validated_data.get("name", "")
             conversation, created = access.create_private(workspace, request.user, others, name=name), True
 
-        payload = conversation_payloads(ChatConversation.objects.filter(pk=conversation.pk), request.user)[0]
+        payload = conversation_payload(conversation, request.user)
         return Response(payload, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+class ChatConversationDetailEndpoint(ChatBaseView):
+    def patch(self, request, slug, conversation_id):
+        conversation = self.conversation()
+        if conversation.kind != access.Kind.PRIVATE or conversation.direct_key:
+            return Response({"error": "This chat has no name of its own"}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = RenameSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        conversation.name = serializer.validated_data["name"]
+        conversation.save(update_fields=["name", "updated_at", "updated_by"])
+        return Response(conversation_payload(conversation, request.user), status=status.HTTP_200_OK)
