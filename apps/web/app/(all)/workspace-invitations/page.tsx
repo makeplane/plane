@@ -79,11 +79,12 @@ function WorkspaceInvitationPage() {
 
   return (
     <AuthenticationWrapper pageType={EPageTypes.PUBLIC}>
-      <div className="flex h-full w-full flex-col items-center justify-center px-3">
+      <div className="h-full w-full overflow-y-auto px-3 py-4">
         {invitationDetail && !invitationDetail.responded_at ? (
           error ? (
             <EmptyStateDetailed
               align="center"
+              rootClassName="h-auto min-h-full"
               assetKey="invalid-link"
               assetClassName="size-40"
               title="INVITATION NOT FOUND"
@@ -91,6 +92,7 @@ function WorkspaceInvitationPage() {
           ) : (
             <EmptyStateDetailed
               align="center"
+              rootClassName="h-auto min-h-full"
               assetKey="inbox"
               title={`You have been invited to ${invitationDetail.workspace.name}`}
               description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
@@ -104,6 +106,7 @@ function WorkspaceInvitationPage() {
           invitationDetail?.accepted ? (
             <EmptyStateDetailed
               align="center"
+              rootClassName="h-auto min-h-full"
               assetKey="project"
               title={`You are already a member of ${invitationDetail.workspace.name}`}
               description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
@@ -121,6 +124,7 @@ function WorkspaceInvitationPage() {
           ) : (
             <EmptyStateDetailed
               align="center"
+              rootClassName="h-auto min-h-full"
               assetKey="invalid-link"
               title="This invitation link is not active anymore."
               description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."

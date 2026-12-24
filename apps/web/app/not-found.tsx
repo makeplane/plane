@@ -18,11 +18,12 @@ export const meta: Route.MetaFunction = () => [
 
 function PageNotFound() {
   return (
-    <div className="h-screen w-full overflow-hidden bg-surface-1 p-4">
+    <div className="h-full w-full overflow-y-auto bg-surface-1 p-4">
       <EmptyStateDetailed
         align="center"
         assetKey="error-404"
         assetClassName="size-40"
+        rootClassName="h-auto min-h-full"
         title="Oops! Something went wrong."
         description="Sorry, the page you are looking for cannot be found. It may have been removed, had its name changed, or is temporarily unavailable."
         customButton={
