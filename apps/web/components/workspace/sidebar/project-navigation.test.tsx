@@ -7,7 +7,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const access = vi.hoisted(() => ({ dashboard: true as boolean | undefined }));
+const access = vi.hoisted(() => ({ dashboard: true as boolean | undefined, chat: true, unread: 0 }));
 
 vi.mock("@/components/project/dashboard/access", () => ({
   useProjectDashboardAccess: () => access.dashboard,
@@ -22,6 +22,12 @@ vi.mock("next/link", () => ({
   ),
 }));
 vi.mock("@/hooks/store/use-app-theme", () => ({ useAppTheme: () => ({}) }));
+vi.mock("@/hooks/store/use-chat", () => ({
+  useChat: () => ({ projectConversation: () => ({ id: "c1" }), unreadOf: () => access.unread }),
+}));
+vi.mock("@/hooks/use-workspace-feature-flag", () => ({
+  useWorkspaceFeatureFlag: () => () => access.chat,
+}));
 vi.mock("@/hooks/store/use-issue-detail", () => ({ useIssueDetail: () => ({ issue: {} }) }));
 vi.mock("@/hooks/store/use-project", () => ({
   useProject: () => ({ getPartialProjectById: () => ({ id: "p1" }) }),
@@ -35,6 +41,8 @@ const renderMenu = () => render(<ProjectNavigation workspaceSlug="acme" projectI
 describe("ProjectNavigation", () => {
   beforeEach(() => {
     access.dashboard = true;
+    access.chat = true;
+    access.unread = 0;
   });
 
   it("lists the dashboard first and marks it as the current page", () => {
@@ -52,5 +60,21 @@ describe("ProjectNavigation", () => {
 
     expect(screen.queryByText("project_dashboard.title")).toBeNull();
     expect(screen.getByText("sidebar.work_items")).toBeTruthy();
+  });
+
+  it("links to the project's chat with its unread count", () => {
+    access.unread = 4;
+    renderMenu();
+
+    const link = screen.getByRole("link", { name: /chat\.menu/ });
+    expect(link.getAttribute("href")).toBe("/acme/projects/p1/chat");
+    expect(link.textContent).toContain("4");
+  });
+
+  it("has no chat entry when the plan does not include it", () => {
+    access.chat = false;
+    renderMenu();
+
+    expect(screen.queryByText("chat.menu")).toBeNull();
   });
 });

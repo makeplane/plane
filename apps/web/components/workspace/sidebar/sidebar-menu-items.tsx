@@ -28,6 +28,7 @@ import { hasYourWorkMenuItem, useHomeTabsAccess, useWorkspaceFeatureAccess } fro
 import { ANALYTICS_FLAG_CODE, isAnalyticsEntryShown } from "@/components/analytics/analytics-access";
 import { ANALYTIC_FLAG_CODE } from "@/components/analytics/overview/task-report/use-analytic-access";
 // hooks
+import { useChat } from "@/hooks/store/use-chat";
 import { useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
 import {
@@ -35,6 +36,7 @@ import {
   useWorkspaceNavigationPreferences,
 } from "@/hooks/use-navigation-preferences";
 import { SidebarItemBase } from "./sidebar-item";
+import { ChatUnreadBadge } from "@/components/chat/unread-badge";
 import { useCanInviteToWorkspace } from "@/hooks/use-can-invite-to-workspace";
 
 type TSidebarMenuItemsProps = {
@@ -130,6 +132,15 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
   const { allowed: isTaskReportAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), ANALYTIC_FLAG_CODE);
   const showAnalytics = isAnalyticsEntryShown(isChartsAllowed, isTaskReportAllowed);
 
+  const chat = useChat();
+  const { allowed: isChatAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), "chat");
+  const workspaceChatId = chat.workspaceConversation?.id;
+  const renderChatBadge = (key: string) => {
+    if (key === "chat") return <ChatUnreadBadge count={chat.totalUnread} />;
+    if (key === "workspace_chat") return <ChatUnreadBadge count={chat.unreadOf(workspaceChatId)} />;
+    return null;
+  };
+
   const toggleListDisclosure = (isOpen: boolean) => {
     toggleWorkspaceMenu(isOpen);
   };
@@ -189,8 +200,12 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
 
   // the dashboard link waits for the workspace's flags
   const pinnedWorkspaceItems = WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS.filter(
-    (item) => item.key !== "company-dashboard" || isCompanyDashboardAllowed === true
-  );
+    (item) =>
+      (item.key !== "company-dashboard" || isCompanyDashboardAllowed === true) &&
+      (item.key !== "workspace_chat" || (isChatAllowed === true && !!workspaceChatId))
+    // a copy, the constant is shared
+    // oxlint-disable-next-line oxc/no-map-spread
+  ).map((item) => (item.key === "workspace_chat" ? { ...item, href: `/chat/${workspaceChatId}` } : item));
 
   const sortedNavigationItems = useMemo(
     () =>
@@ -211,10 +226,12 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
     <>
       {showStatic && (
         <div className="flex w-full flex-col gap-px">
-          {filteredStaticNavigationItems.map((item, _index) => (
-            // oxlint-disable-next-line react/no-array-index-key
-            <SidebarItemBase key={`static_${_index}`} item={item} />
-          ))}
+          {filteredStaticNavigationItems
+            .filter((item) => item.key !== "chat" || isChatAllowed === true)
+            .map((item, _index) => (
+              // oxlint-disable-next-line react/no-array-index-key
+              <SidebarItemBase key={`static_${_index}`} item={item} additionalRender={renderChatBadge} />
+            ))}
         </div>
       )}
       {showWorkspace && (
@@ -229,7 +246,7 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
           <div className="flex w-full flex-col gap-px">
             {pinnedWorkspaceItems.map((item, _index) => (
               // oxlint-disable-next-line react/no-array-index-key
-              <SidebarItemBase key={`static_${_index}`} item={item} />
+              <SidebarItemBase key={`static_${_index}`} item={item} additionalRender={renderChatBadge} />
             ))}
             {sortedNavigationItems.map((item, _index) => (
               // oxlint-disable-next-line react/no-array-index-key

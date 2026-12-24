@@ -11,6 +11,7 @@ import { useParams, usePathname } from "next/navigation";
 import { EUserPermissionsLevel, EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import {
+  ChatOutline,
   CyclesOutline,
   DashboardsOutline,
   HierarchyOutline,
@@ -25,7 +26,10 @@ import type { EUserProjectRoles } from "@plane/types";
 // components
 import { ListItem, ListItemLabel } from "@makeplane/propel/components/list";
 import { ListItemLink } from "@makeplane/propel/elements/list";
+import { ChatUnreadBadge } from "@/components/chat/unread-badge";
 import { useProjectDashboardAccess } from "@/components/project/dashboard/access";
+import { useChat } from "@/hooks/store/use-chat";
+import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 import { projectDashboardUrl } from "@/components/project/dashboard/helpers";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
@@ -42,6 +46,8 @@ export type TNavigationItem = {
   sortOrder: number;
   i18n_key: string;
   key: string;
+  /** how many things wait there */
+  badge?: number;
 };
 
 type TProjectItemsProps = {
@@ -59,6 +65,9 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
   const { getPartialProjectById } = useProject();
   const { allowPermissions } = useUserPermissions();
   const isDashboardAllowed = useProjectDashboardAccess(workspaceSlug) === true;
+  const chat = useChat();
+  const isChatAllowed = useWorkspaceFeatureFlag(workspaceSlug)("chat");
+  const chatUnread = chat.unreadOf(chat.projectConversation(projectId)?.id);
   const {
     issue: { getIssueIdByIdentifier, getIssueById },
   } = useIssueDetail();
@@ -163,8 +172,19 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         shouldRender: project?.inbox_view ?? false,
         sortOrder: 6,
       },
+      {
+        i18n_key: "chat.menu",
+        key: "chat",
+        name: "Chat",
+        href: `/${slug}/projects/${id}/chat`,
+        icon: ChatOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+        shouldRender: isChatAllowed,
+        sortOrder: 7,
+        badge: chatUnread,
+      },
     ],
-    [project, isDashboardAllowed]
+    [project, isDashboardAllowed, isChatAllowed, chatUnread]
   );
 
   // memoized navigation items and adding additional navigation items
@@ -214,6 +234,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
             >
               <item.icon className={`size-4 flex-shrink-0 ${item.name === "Intake" ? "stroke-1" : "stroke-[1.5]"}`} />
               <ListItemLabel>{t(item.i18n_key)}</ListItemLabel>
+              <ChatUnreadBadge count={item.badge ?? 0} />
             </ListItemLink>
           </ListItem>
         );

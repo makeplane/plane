@@ -40,6 +40,8 @@ export type TNavigationItem = {
   sortOrder: number;
   i18n_key: string;
   key: string;
+  /** how many things wait there */
+  badge?: number;
 };
 
 type TTabNavigationRootProps = {

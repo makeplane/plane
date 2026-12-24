@@ -6,6 +6,7 @@
 
 import {
   AnalyticsOutline,
+  ChatOutline,
   ArchiveOutline,
   CyclesOutline,
   DashboardsOutline,
@@ -23,6 +24,9 @@ import { cn } from "@plane/utils";
 
 export const getSidebarNavigationItemIcon = (key: string, className: string = "") => {
   switch (key) {
+    case "chat":
+    case "workspace_chat":
+      return <ChatOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "home":
       return <HomeOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "company-dashboard":

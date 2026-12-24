@@ -8,8 +8,14 @@ import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EUserPermissions } from "@plane/constants";
 
-const access = vi.hoisted(() => ({ dashboard: true as boolean | undefined }));
+const access = vi.hoisted(() => ({ dashboard: true as boolean | undefined, chat: true }));
 
+vi.mock("@/hooks/store/use-chat", () => ({
+  useChat: () => ({ projectConversation: () => ({ id: "c1" }), unreadOf: () => 5 }),
+}));
+vi.mock("@/hooks/use-workspace-feature-flag", () => ({
+  useWorkspaceFeatureFlag: () => () => access.chat,
+}));
 vi.mock("@/components/project/dashboard/access", () => ({
   useProjectDashboardAccess: () => access.dashboard,
 }));
@@ -26,6 +32,7 @@ const items = () =>
 describe("useNavigationItems", () => {
   beforeEach(() => {
     access.dashboard = true;
+    access.chat = true;
   });
 
   it("puts the dashboard first, for a guest too", () => {
@@ -40,5 +47,16 @@ describe("useNavigationItems", () => {
 
   it("sends a dashboard default tab to the dashboard", () => {
     expect(getTabUrl("acme", "p1", "dashboard")).toBe("/acme/projects/p1/dashboard");
+  });
+
+  it("offers the project's chat with its unread count, for a guest too", () => {
+    expect(items().find((item) => item.key === "chat")).toMatchObject({ href: "/acme/projects/p1/chat", badge: 5 });
+    expect(getTabUrl("acme", "p1", "chat")).toBe("/acme/projects/p1/chat");
+  });
+
+  it("has no chat entry when the plan does not include it", () => {
+    access.chat = false;
+
+    expect(items().map((item) => item.key)).not.toContain("chat");
   });
 });

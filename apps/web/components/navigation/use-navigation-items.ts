@@ -8,6 +8,7 @@ import { useMemo, useCallback } from "react";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import {
+  ChatOutline,
   CyclesOutline,
   DashboardsOutline,
   HierarchyOutline,
@@ -20,6 +21,8 @@ import {
 import type { EUserProjectRoles, IPartialProject } from "@plane/types";
 import type { TNavigationItem } from "@/components/navigation/tab-navigation-root";
 import { useProjectDashboardAccess } from "@/components/project/dashboard/access";
+import { useChat } from "@/hooks/store/use-chat";
+import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 import { projectDashboardUrl } from "@/components/project/dashboard/helpers";
 
 type UseNavigationItemsProps = {
@@ -41,6 +44,9 @@ export const useNavigationItems = ({
   allowPermissions,
 }: UseNavigationItemsProps): TNavigationItem[] => {
   const isDashboardAllowed = useProjectDashboardAccess(workspaceSlug) === true;
+  const chat = useChat();
+  const isChatAllowed = useWorkspaceFeatureFlag(workspaceSlug)("chat");
+  const chatUnread = chat.unreadOf(chat.projectConversation(projectId)?.id);
 
   // Base navigation items
   const baseNavigation = useCallback(
@@ -126,8 +132,19 @@ export const useNavigationItems = ({
         shouldRender: !!project?.inbox_view,
         sortOrder: 6,
       },
+      {
+        i18n_key: "chat.menu",
+        key: "chat",
+        name: "Chat",
+        href: `/${workspaceSlug}/projects/${projectId}/chat`,
+        icon: ChatOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+        shouldRender: isChatAllowed,
+        sortOrder: 7,
+        badge: chatUnread,
+      },
     ],
-    [project, isDashboardAllowed]
+    [project, isDashboardAllowed, isChatAllowed, chatUnread]
   );
 
   // Combine, filter, and sort navigation items
