@@ -20,6 +20,16 @@ from plane.db.models import (
 )
 
 
+def live_member_ids(module):
+    """The module's current members.
+
+    ``module.members`` joins through ``ModuleMember`` without looking at ``deleted_at``,
+    so it still returns members who were removed or replaced. The through rows come from
+    the soft-delete manager, which leaves those out.
+    """
+    return [str(module_member.member_id) for module_member in module.modulemember_set.all()]
+
+
 class ModuleCreateSerializer(BaseSerializer):
     """
     Serializer for creating modules with member validation and date checking.
@@ -204,9 +214,15 @@ class ModuleSerializer(BaseSerializer):
             "deleted_at",
         ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # ``members`` is always the list of ids set below, so expanding it would run a
+        # query for every module and then throw the result away.
+        self.expand = [name for name in self.expand if name != "members"]
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        data["members"] = [str(member.id) for member in instance.members.all()]
+        data["members"] = live_member_ids(instance)
         return data
 
 
@@ -270,9 +286,16 @@ class ModuleLiteSerializer(BaseSerializer):
     optimized for list views and reference lookups.
     """
 
+    # Declared so the automatic many-to-many field is never built: it would read
+    # ``module.members`` (removed members included) with a query for every module.
+    members = serializers.SerializerMethodField()
+
     class Meta:
         model = Module
         fields = "__all__"
+
+    def get_members(self, obj) -> list[str]:
+        return live_member_ids(obj)
 
 
 class ModuleIssueRequestSerializer(serializers.Serializer):
