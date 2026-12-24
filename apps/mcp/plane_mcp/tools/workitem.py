@@ -27,6 +27,7 @@ from plane_mcp.toolkit import (
     build_annotations,
     build_description,
     coerce_list,
+    csv,
     dump_results,
     expand_error,
     ids_of,
@@ -239,7 +240,9 @@ def _by_external_id(
     try:
         item = client.get(
             f"workspaces/{workspace_slug}/projects/{project_id}/work-items",
-            params=page_params(external_id=external_id, external_source=external_source, expand=expand, fields=fields),
+            params=page_params(
+                external_id=external_id, external_source=external_source, expand=csv(expand), fields=csv(fields)
+            ),
         )
     except HttpError as exc:
         if exc.status_code != 404:
@@ -374,7 +377,7 @@ def register(mcp: FastMCP) -> None:
             return _only(
                 client.get(
                     f"workspaces/{workspace_slug}/work-items/{head}-{int(sequence)}",
-                    params=query_params(expand=expand, fields=fields),
+                    params=query_params(expand=csv(expand), fields=csv(fields)),
                 ),
                 fields,
             )
@@ -417,7 +420,7 @@ def register(mcp: FastMCP) -> None:
             return _only(
                 client.get(
                     f"workspaces/{workspace_slug}/projects/{project_id}/work-items/{workitem_id}",
-                    params=query_params(expand=expand, fields=fields),
+                    params=query_params(expand=csv(expand), fields=csv(fields)),
                 ),
                 fields,
             )

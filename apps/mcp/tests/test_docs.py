@@ -66,8 +66,7 @@ def test_the_documented_env_vars_exist():
     readme = (ROOT / "README.md").read_text()
     documented = set(re.findall(r"`((?:PLANE|MCP|LOG)_[A-Z_]+|HTTPS?_PROXY)`", readme))
     source = "\n".join(path.read_text() for path in (ROOT / "plane_mcp").rglob("*.py"))
-    # MCP_REPLICAS belongs to docker-compose.yml, which starts or leaves out the service.
-    unread = sorted(name for name in documented - {"MCP_REPLICAS"} if name not in source)
+    unread = sorted(name for name in documented if name not in source)
     assert not unread, f"the README documents variables the code never reads: {unread}"
 
 

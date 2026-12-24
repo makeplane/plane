@@ -151,10 +151,12 @@ services:
       MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID}
       MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY}
 
-  # Plane MCP server for AI clients (apps/mcp). Off by default: set MCP_REPLICAS=1
-  # to run it. Clients connect to <origin>/mcp/http/api-key/mcp with a Plane API
-  # key. Plain HTTP on 8211.
+  # Plane MCP server for AI clients (apps/mcp). Off by default: it is in the "mcp"
+  # profile, so compose neither builds nor starts it until that profile is on
+  # (COMPOSE_PROFILES=mcp in .env, or --profile mcp on the command line). Clients
+  # connect to <origin>/mcp/http/api-key/mcp with a Plane API key. Plain HTTP on 8211.
   mcp:
+    profiles: ["mcp"]
     build:
       context: ./apps/mcp
       dockerfile: Dockerfile
@@ -177,8 +179,6 @@ services:
       FORWARDED_ALLOW_IPS: "*"
     # Longer than the 35 seconds the server waits for running calls when stopped.
     stop_grace_period: 40s
-    deploy:
-      replicas: ${MCP_REPLICAS:-0}
     depends_on:
       - api
 
