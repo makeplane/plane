@@ -136,7 +136,6 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
   const { allowed: isChatAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), "chat");
   const workspaceChatId = chat.workspaceConversation?.id;
   const renderChatBadge = (key: string) => {
-    if (key === "chat") return <ChatUnreadBadge count={chat.totalUnread} />;
     if (key === "workspace_chat") return <ChatUnreadBadge count={chat.unreadOf(workspaceChatId)} />;
     return null;
   };
@@ -226,12 +225,10 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
     <>
       {showStatic && (
         <div className="flex w-full flex-col gap-px">
-          {filteredStaticNavigationItems
-            .filter((item) => item.key !== "chat" || isChatAllowed === true)
-            .map((item, _index) => (
-              // oxlint-disable-next-line react/no-array-index-key
-              <SidebarItemBase key={`static_${_index}`} item={item} additionalRender={renderChatBadge} />
-            ))}
+          {filteredStaticNavigationItems.map((item, _index) => (
+            // oxlint-disable-next-line react/no-array-index-key
+            <SidebarItemBase key={`static_${_index}`} item={item} />
+          ))}
         </div>
       )}
       {showWorkspace && (

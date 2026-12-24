@@ -119,3 +119,10 @@
 ## به عهده‌ی سازنده
 
 نام جدول‌ها و مسیرهای API، ساختار storeهای MobX، و تقسیم کامپوننت‌ها؛ مطابق الگوهای موجود ریپو.
+
+## Addendum: file attachments and menu
+
+Asked for after the design was approved; this replaces "no files" above.
+
+- Files can be attached to messages. Allowed types and checks: see the changelist. No separate flag.
+- The main menu entry "Chat" opens the chats without the Home menu; Home has no Chat item.

@@ -141,10 +141,14 @@ export class ChatStore implements IChatStore {
       const extends_ = cursor && !("around" in cursor);
       // what is still being sent survives a reload of the latest page
       const pending = (this.messages[id] ?? []).filter((row) => row.status);
-      this.messages[id] = mergeMessages(extends_ ? (this.messages[id] ?? []) : pending, page.results);
+      // a latest page that reaches what is on screen only adds to it: the reader keeps their place
+      const shown = new Set((this.messages[id] ?? []).filter((row) => !row.status).map((row) => row.id));
+      const reaches = !cursor && page.results.some((row) => shown.has(row.id));
+      this.messages[id] = mergeMessages(extends_ || reaches ? (this.messages[id] ?? []) : pending, page.results);
       const before = this.pages[id];
+      const olderKept = reaches || (cursor && "after" in cursor);
       this.pages[id] = {
-        hasMoreBefore: cursor && "after" in cursor ? (before?.hasMoreBefore ?? false) : page.has_more_before,
+        hasMoreBefore: olderKept ? (before?.hasMoreBefore ?? false) : page.has_more_before,
         hasMoreAfter: cursor && "before" in cursor ? (before?.hasMoreAfter ?? false) : page.has_more_after,
       };
     });
@@ -279,7 +283,10 @@ export class ChatStore implements IChatStore {
     const message = event.data;
     const conversation = this.getConversation(message.conversation_id);
     // an old page is on screen: the new message is read when the person returns to the latest
-    if (event.type !== "message.created" || !this.pages[message.conversation_id]?.hasMoreAfter) this.put(message);
+    // an edit or removal of a message that is not loaded would leave a hole in the history around it
+    const isShown = this.messages[message.conversation_id]?.some((row) => row.id === message.id);
+    if (event.type === "message.created" ? !this.pages[message.conversation_id]?.hasMoreAfter : isShown)
+      this.put(message);
     if (!conversation) return reload();
     if (event.type === "message.removed") return reload();
     if (event.type !== "message.created") return;

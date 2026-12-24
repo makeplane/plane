@@ -20,6 +20,7 @@ import {
 } from "@makeplane/propel/components/menu";
 import { Icon } from "@makeplane/propel/components/icon";
 // local imports
+import { ChatUnreadBadge } from "@/components/chat/unread-badge";
 import type { TNavigationItem } from "./tab-navigation-root";
 import type { TTabPreferences } from "./tab-navigation-utils";
 
@@ -64,7 +65,13 @@ export function TabNavigationOverflowMenu({ overflowItems, isActive, tabPreferen
               <MenuItem
                 render={<Link to={item.href} />}
                 label={t(item.i18n_key)}
-                trailing={isDefault ? <Icon icon={DefaultTabOutline} size="sm" /> : undefined}
+                trailing={
+                  item.badge ? (
+                    <ChatUnreadBadge count={item.badge} />
+                  ) : isDefault ? (
+                    <Icon icon={DefaultTabOutline} size="sm" />
+                  ) : undefined
+                }
               />
               <MenuSubmenu>
                 <MenuSubmenuTrigger label={`${t(item.i18n_key)} — ${t("aria_labels.common.more_actions")}`} />

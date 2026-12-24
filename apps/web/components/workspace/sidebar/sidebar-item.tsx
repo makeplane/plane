@@ -50,7 +50,6 @@ export const SidebarItemBase = observer(function SidebarItemBase({
   const staticItems = [
     "home",
     "company-dashboard",
-    "chat",
     "workspace_chat",
     "pi_chat",
     "projects",

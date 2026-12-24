@@ -52,5 +52,7 @@ describe("ChatController", () => {
     await connect(ws, request());
 
     expect(mocks.add).toHaveBeenCalledWith("u1", ws);
+    // tells the browser that nothing published from now on will be missed
+    expect(ws.send).toHaveBeenCalledWith(JSON.stringify({ type: "ready" }));
   });
 });

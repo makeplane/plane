@@ -164,21 +164,19 @@ describe("SidebarMenuItems: chat", () => {
     };
   });
 
-  it("has a Chat item with everything unread and a Workspace chat item with its own", () => {
+  it("leaves Chat to the main menu and keeps the Workspace chat item with its own unread", () => {
     render(<SidebarMenuItems />);
 
-    expect(chatLink()?.getAttribute("href")).toBe("/acme/chat/");
-    expect(chatLink()?.textContent).toContain("3");
+    expect(chatLink()).toBeNull();
     expect(workspaceChatLink()?.getAttribute("href")).toBe("/acme/chat/c1");
     expect(workspaceChatLink()?.textContent).toContain("2");
   });
 
-  it.each([false, undefined])("has neither while the flag is %s", (allowed) => {
+  it.each([false, undefined])("has no Workspace chat while the flag is %s", (allowed) => {
     state.allowed = allowed;
 
     render(<SidebarMenuItems />);
 
-    expect(chatLink()).toBeNull();
     expect(workspaceChatLink()).toBeNull();
   });
 });

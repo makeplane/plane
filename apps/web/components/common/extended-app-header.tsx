@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "react-router";
 // components
+import { useIsChatArea } from "@/components/chat/use-is-chat-area";
 import { AppSidebarToggleButton } from "@/components/sidebar/sidebar-toggle-button";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
@@ -22,7 +23,9 @@ export const ExtendedAppHeader = observer(function ExtendedAppHeader(props: { he
   // store hooks
   const { sidebarCollapsed } = useAppTheme();
   // derived values
-  const shouldShowSidebarToggleButton = projectPreferences.navigationMode === "ACCORDION" || (!projectId && !workItem);
+  const isChatArea = useIsChatArea();
+  const shouldShowSidebarToggleButton =
+    !isChatArea && (projectPreferences.navigationMode === "ACCORDION" || (!projectId && !workItem));
 
   return (
     <>

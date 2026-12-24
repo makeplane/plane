@@ -15,6 +15,7 @@ import {
 } from "@makeplane/propel/components/context-menu";
 import { Icon } from "@makeplane/propel/components/icon";
 // local imports
+import { ChatUnreadBadge } from "@/components/chat/unread-badge";
 import type { TNavigationItem } from "./tab-navigation-root";
 import type { TTabPreferences } from "./tab-navigation-utils";
 import { UnderlineTabLink } from "./underline-tab-link";
@@ -48,6 +49,7 @@ export function TabNavigationVisibleItem({
           {/* The active underline is Propel's `TabsIndicator`, drawn by the enclosing `TabsList`. */}
           <ContextMenuTrigger render={<div />}>
             <UnderlineTabLink value={item.key} label={t(item.i18n_key)} to={item.href} />
+            <ChatUnreadBadge count={item.badge ?? 0} />
           </ContextMenuTrigger>
           <ContextMenuContent>
             <ContextMenuItem

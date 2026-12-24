@@ -29,13 +29,16 @@ export function useChatSocket(workspaceSlug: string) {
 
     const connect = () => {
       socket = new WebSocket(chatSocketUrl(LIVE_BASE_URL ?? "", LIVE_BASE_PATH ?? "", window.location.origin));
-      socket.addEventListener("open", () => {
-        delay = FIRST_DELAY_MS;
-        catchUp();
-      });
       socket.addEventListener("message", (message) => {
         try {
-          chat.applyEvent(workspaceSlug, JSON.parse(message.data) as TChatEvent);
+          const event = JSON.parse(message.data) as TChatEvent | { type: "ready" };
+          // only now is it listening: an accepted connection may still be refused
+          if (event.type === "ready") {
+            delay = FIRST_DELAY_MS;
+            catchUp();
+            return;
+          }
+          chat.applyEvent(workspaceSlug, event);
         } catch (error) {
           console.error("Ignored a chat event", error);
         }

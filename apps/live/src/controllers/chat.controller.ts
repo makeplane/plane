@@ -44,6 +44,7 @@ export class ChatController {
     if (ws.readyState !== 1) return;
 
     const remove = chatHub.add(userId, ws);
+    ws.send(JSON.stringify({ type: "ready" }));
     const ping = setInterval(() => ws.ping(), PING_INTERVAL_MS);
     ws.on("close", () => {
       clearInterval(ping);

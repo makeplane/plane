@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useEffect } from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
 // hooks
@@ -17,13 +18,14 @@ export const ProjectChat = observer(function ProjectChat(props: { workspaceSlug:
   const { t } = useTranslation();
   const chat = useChat();
   const conversation = chat.projectConversation(projectId);
+  const isMissing = !conversation;
 
-  if (!conversation)
-    return (
-      <p className="p-8 text-center text-body-xs-regular text-tertiary">
-        {chat.isLoaded ? t("chat.select_chat") : t("chat.loading")}
-      </p>
-    );
+  // the list may be older than the project: the server makes its chat when the list is read
+  useEffect(() => {
+    if (isMissing) void chat.fetchConversations(workspaceSlug).catch((error) => console.error(error));
+  }, [chat, workspaceSlug, projectId, isMissing]);
+
+  if (!conversation) return <p className="p-8 text-center text-body-xs-regular text-tertiary">{t("chat.loading")}</p>;
 
   return (
     <div className="flex h-full min-h-0 w-full">
