@@ -52,7 +52,9 @@
           "placeholder": "nombre@empresa.com",
           "errors": {
             "required": "Necesitamos una dirección de correo electrónico para invitarlos.",
-            "invalid": "El correo electrónico no es válido"
+            "invalid": "El correo electrónico no es válido",
+            "too_many_emails": "Puede invitar a un máximo de {limit} personas a la vez. Elimine algunos correos electrónicos e invite a esas personas por separado.",
+            "too_many_requests": "Puede enviar invitaciones hasta {limit} veces por hora. Espere como máximo una hora e inténtelo de nuevo."
           }
         },
         "leave_input_label": "Escribe el nombre de este espacio de trabajo para continuar.",

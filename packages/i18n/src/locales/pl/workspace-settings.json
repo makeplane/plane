@@ -52,7 +52,9 @@
           "placeholder": "imię@firma.pl",
           "errors": {
             "required": "Wymagany jest adres e-mail.",
-            "invalid": "E-mail jest nieprawidłowy"
+            "invalid": "E-mail jest nieprawidłowy",
+            "too_many_emails": "Jednocześnie można zaprosić maksymalnie {limit} osób. Należy usunąć część adresów e-mail i zaprosić te osoby osobno.",
+            "too_many_requests": "Zaproszenia można wysyłać maksymalnie {limit} razy na godzinę. Należy odczekać maksymalnie godzinę i spróbować ponownie."
           }
         },
         "leave_input_label": "Wpisz nazwę tego obszaru roboczego, aby kontynuować.",

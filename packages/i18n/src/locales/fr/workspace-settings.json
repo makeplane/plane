@@ -52,7 +52,9 @@
           "placeholder": "nom@entreprise.com",
           "errors": {
             "required": "Nous avons besoin d’une adresse e-mail pour les inviter.",
-            "invalid": "L’e-mail est invalide"
+            "invalid": "L’e-mail est invalide",
+            "too_many_emails": "Vous pouvez inviter jusqu’à {limit} personnes à la fois. Retirez quelques adresses e-mail et invitez ces personnes séparément.",
+            "too_many_requests": "Vous pouvez envoyer des invitations jusqu’à {limit} fois par heure. Attendez au maximum une heure, puis réessayez."
           }
         },
         "leave_input_label": "Saisissez le nom de cet espace de travail pour continuer.",
