@@ -3,6 +3,9 @@
 		max_size {$FILE_SIZE_LIMIT}
 	}
 
+	# Upstreams that already compressed a response are passed through unchanged.
+	encode zstd gzip
+
   redir /spaces /spaces/ permanent
 	reverse_proxy /spaces/* space:3000
 

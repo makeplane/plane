@@ -47,6 +47,15 @@ ENV TURBO_TELEMETRY_DISABLED=1
 
 RUN pnpm turbo run build --filter=live
 
+# Reinstall with production dependencies only: build tools (vite, tsdown,
+# typescript, tailwind ...) are not needed to run the server.
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    find . -name node_modules -type d -prune -exec rm -rf {} + && \
+    CI=true pnpm install --prod --offline --frozen-lockfile --ignore-scripts --filter=live... --store-dir=/pnpm/store && \
+    find packages -mindepth 2 -maxdepth 2 \( -name src -o -name tests -o -name .turbo \) -exec rm -rf {} + && \
+    rm -rf node_modules/.pnpm/typescript@* node_modules/.pnpm/lightningcss* && \
+    find node_modules \( -name esbuild -o -name tsgolint \) -type f -delete
+
 # *****************************************************************************
 # STAGE 3: Run the project
 # *****************************************************************************
@@ -74,9 +83,6 @@ COPY --from=installer /app/apps/live/dist ./apps/live/dist
 COPY --from=installer /app/apps/live/node_modules ./apps/live/node_modules
 COPY --from=installer /app/node_modules ./node_modules
 COPY --from=installer /app/apps/live/package.json ./apps/live/package.json
-
-# esbuild and tsgolint are build-only Go binaries; remove from runtime image to eliminate stdlib CVEs
-RUN find /app/node_modules \( -name 'esbuild' -o -name 'tsgolint' \) -type f -delete 2>/dev/null || true
 
 ENV TURBO_TELEMETRY_DISABLED=1
 

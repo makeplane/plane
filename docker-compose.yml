@@ -36,6 +36,8 @@ services:
 
   api:
     container_name: api
+    # One backend image for api, worker, beat-worker and migrator.
+    image: ${BACKEND_IMAGE:-plane-backend:local}
     build:
       context: ./apps/api
       dockerfile: Dockerfile.api
@@ -51,11 +53,8 @@ services:
 
   worker:
     container_name: bgworker
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
+    image: ${BACKEND_IMAGE:-plane-backend:local}
+    pull_policy: never
     restart: always
     command: ./bin/docker-entrypoint-worker.sh
     env_file:
@@ -67,11 +66,8 @@ services:
 
   beat-worker:
     container_name: beatworker
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
+    image: ${BACKEND_IMAGE:-plane-backend:local}
+    pull_policy: never
     restart: always
     command: ./bin/docker-entrypoint-beat.sh
     env_file:
@@ -83,11 +79,8 @@ services:
 
   migrator:
     container_name: plane-migrator
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile.api
-      args:
-        DOCKER_BUILDKIT: 1
+    image: ${BACKEND_IMAGE:-plane-backend:local}
+    pull_policy: never
     restart: no
     command: ./bin/docker-entrypoint-migrator.sh
     env_file:
