@@ -461,6 +461,7 @@ function startServices() {
     echo "   Plane Server started successfully ✅"
     echo ""
     echo "   You can access the application at $WEB_URL"
+    echo "   New instance? Copy the setup token from the API log ($0 logs api) and open $WEB_URL/god-mode"
     echo ""
 
 }
