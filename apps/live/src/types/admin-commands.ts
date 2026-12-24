@@ -19,6 +19,7 @@ export enum ForceCloseReason {
   SERVER_SHUTDOWN = "server_shutdown",
   SECURITY_VIOLATION = "security_violation",
   CORRUPTION_DETECTED = "corruption_detected",
+  ACCESS_REVOKED = "access_revoked",
 }
 
 /**
@@ -65,6 +66,7 @@ export enum AdminCommand {
   FORCE_CLOSE = "force_close",
   HEALTH_CHECK = "health_check",
   RESTART_DOCUMENT = "restart_document",
+  REFRESH_ACCESS = "refresh_access",
 }
 
 /**
@@ -89,9 +91,17 @@ export interface HealthCheckCommandData {
 }
 
 /**
+ * Sent by Django (plane/utils/live_access.py) when what people may do on a page has changed
+ */
+export interface RefreshAccessCommandData {
+  command: AdminCommand.REFRESH_ACCESS;
+  docId: string;
+}
+
+/**
  * Union type for all admin commands
  */
-export type AdminCommandData = ForceCloseCommandData | HealthCheckCommandData;
+export type AdminCommandData = ForceCloseCommandData | HealthCheckCommandData | RefreshAccessCommandData;
 
 /**
  * Client force close message structure (sent to clients via sendStateless)
@@ -143,6 +153,7 @@ export function getForceCloseMessage(reason: ForceCloseReason): string {
     [ForceCloseReason.SERVER_SHUTDOWN]: "Server is shutting down. Please reconnect in a moment.",
     [ForceCloseReason.SECURITY_VIOLATION]: "Security violation detected. Connection terminated.",
     [ForceCloseReason.CORRUPTION_DETECTED]: "Data corruption detected. Please refresh the page.",
+    [ForceCloseReason.ACCESS_REVOKED]: "You no longer have access to this page.",
   };
 
   return messages[reason] || "Connection closed. Please refresh the page.";

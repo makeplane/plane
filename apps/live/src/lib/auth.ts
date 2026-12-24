@@ -87,38 +87,44 @@ export const onAuthenticate = async ({
   // Hocuspocus loads a document once and hands it to every later connection without fetching it again, so the
   // first loader's fetch checks no one else: every connection must prove its own access to the page. The project
   // comes from the checked page, never from the socket.
+  context.accessCheckedAt = Date.now();
   const access = await authorizePage(context, documentName);
-  connectionConfig.readOnly = access.read_only;
-  context.projectId = access.project_id;
+  context.canEdit = !access.read_only;
+  connectionConfig.readOnly = access.read_only || access.frozen;
   context.markAuthenticated?.();
 
   return authenticated;
 };
 
+export const PAGE_ACCESS_DENIED = "AUTH_PAGE_ACCESS_DENIED";
+
 /**
- * Checks the user's access to the page with their own cookie.
- * @returns the page's project, and whether the connection must be read-only
+ * Checks the user's access to the page with their own cookie, and has their saves go through the project that grants
+ * it, which can change for a page that is in several projects.
+ * @returns whether the user's role only lets them read it, and whether it is locked or archived
  */
-const authorizePage = async (
+export const authorizePage = async (
   context: HocusPocusServerContext,
   pageId: string
-): Promise<{ project_id: string; read_only: boolean }> => {
-  let access: { project_id: string; read_only?: boolean };
+): Promise<{ read_only: boolean; frozen: boolean }> => {
+  let access: { project_id: string; read_only?: boolean; frozen?: boolean };
   try {
     access = await new UserService().getPageAccess(context.cookie, context.workspaceSlug ?? "", pageId, "view");
   } catch (error) {
     const appError = new AppError(error, { context: { operation: "authorizePage", pageId } });
     logger.error("Page authorization failed", appError);
-    // Django denies with a 404; an outage also refuses the connection, under its own code.
+    // Django denies with a 404, and an ended session with a 401 or 403; an outage also refuses the connection, under
+    // its own code.
     throw new AppError("Page access denied", {
-      code: appError.statusCode === 404 ? "AUTH_PAGE_ACCESS_DENIED" : appError.code,
+      code: [401, 403, 404].includes(appError.statusCode ?? 0) ? PAGE_ACCESS_DENIED : appError.code,
     });
   }
   // An API older than this check gives no answer; refuse visibly rather than open a read-only socket that drops edits.
   if (typeof access.read_only !== "boolean") {
     throw new AppError("Page access unknown", { code: "AUTH_PAGE_ACCESS_UNKNOWN" });
   }
-  return { project_id: access.project_id, read_only: access.read_only };
+  context.projectId = access.project_id;
+  return { read_only: access.read_only, frozen: access.frozen === true };
 };
 
 export const handleAuthentication = async ({ cookie, userId }: { cookie: string; userId: string }) => {
