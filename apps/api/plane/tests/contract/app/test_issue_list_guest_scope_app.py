@@ -15,12 +15,15 @@ The fix scopes the queryset to ``created_by=request.user`` for such guests,
 mirroring ``IssueViewSet.list``.
 """
 
+from unittest import mock
 from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.db.models import (
     Issue,
     Project,
@@ -143,3 +146,55 @@ class TestIssueListGuestScope:
         assert response.status_code == status.HTTP_200_OK
         returned_ids = {str(row["id"]) for row in response.data}
         assert {str(own_issue.id), str(foreign_issue.id)} <= returned_ids
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestDeletedIssuesGuestScope:
+    """``deleted-issues`` lists archived and deleted work items under the same guest rule."""
+
+    @pytest.fixture(autouse=True, params=["archived_at", "deleted_at"])
+    def _removed(self, request, own_issue, foreign_issue):
+        Issue.all_objects.filter(pk__in=[own_issue.pk, foreign_issue.pk]).update(**{request.param: timezone.now()})
+
+    def _ids(self, client, project, **params):
+        response = client.get(f"/api/workspaces/{project.workspace.slug}/projects/{project.id}/deleted-issues/", params)
+        assert response.status_code == status.HTTP_200_OK, response.data
+        return set(response.data)
+
+    @pytest.mark.parametrize("params", [{}, {"updated_at__gt": "2020-01-01T00:00:00Z"}], ids=["all", "updated_after"])
+    def test_restricted_guest_gets_own_issues(self, guest_client, project, own_issue, params):
+        assert self._ids(guest_client, project, **params) == {own_issue.id}
+
+    def test_guest_with_view_all_gets_every_issue(self, guest_client, project, own_issue, foreign_issue):
+        Project.objects.filter(pk=project.pk).update(guest_view_all_features=True)
+        assert self._ids(guest_client, project) == {own_issue.id, foreign_issue.id}
+
+    def test_project_member_gets_every_issue(self, session_client, project, own_issue, foreign_issue):
+        assert self._ids(session_client, project) == {own_issue.id, foreign_issue.id}
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_restricted_guest_gets_own_issue_deleted_with_its_parent(
+    guest_client, session_client, project, own_issue, foreign_issue
+):
+    """The background task that deletes a sub-work item with its parent keeps who created it."""
+    Issue.objects.filter(pk=own_issue.pk).update(parent=foreign_issue)
+    url = f"/api/workspaces/{project.workspace.slug}/projects/{project.id}"
+    synced_at = timezone.now().isoformat()
+
+    with (
+        mock.patch("plane.app.views.issue.base.issue_activity"),
+        mock.patch("plane.db.mixins.soft_delete_related_objects.delay") as delay,
+    ):
+        response = session_client.delete(f"{url}/issues/{foreign_issue.id}/")
+    assert response.status_code == status.HTTP_204_NO_CONTENT
+    # Run outside the request, as the worker does: there is no current user
+    for call in delay.call_args_list:
+        soft_delete_related_objects(*call.args, **call.kwargs)
+
+    for params in ({}, {"updated_at__gt": synced_at}):
+        response = guest_client.get(f"{url}/deleted-issues/", params)
+        assert response.status_code == status.HTTP_200_OK
+        assert set(response.data) == {own_issue.id}
