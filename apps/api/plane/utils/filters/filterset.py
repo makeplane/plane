@@ -7,6 +7,7 @@ import copy
 from django.db import models
 from django.db.models import Q
 from django_filters import FilterSet, filters
+from django_filters.constants import EMPTY_VALUES
 
 from plane.db.models import Issue
 
@@ -77,8 +78,8 @@ class BaseFilterSet(FilterSet):
         provided_filters = set(self.data.keys()) if self.data else set()
 
         for name, value in self.form.cleaned_data.items():
-            # Skip filters that weren't provided in the request
-            if name not in provided_filters:
+            # Match django-filter's handling of optional values.
+            if name not in provided_filters or value in EMPTY_VALUES:
                 continue
 
             f = self.filters[name]
