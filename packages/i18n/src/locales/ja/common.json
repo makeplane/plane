@@ -653,5 +653,15 @@
     "properties": {
       "subscriber": "購読者"
     }
+  },
+  "instance_language": {
+    "label": "既定の言語",
+    "description": "新規ユーザーにはこの言語が適用されます。各自の設定で変更できます。既存ユーザーの言語は変わりません。",
+    "managed": "環境変数 DEFAULT_LANGUAGE で管理されています。",
+    "placeholder": "言語を選択",
+    "save": "言語を保存",
+    "updated": "既定の言語を更新しました",
+    "update_failed": "既定の言語を更新できませんでした",
+    "general_description": "インスタンスの詳細、新規ユーザーの既定の言語、テレメトリの設定を管理します。"
   }
 }

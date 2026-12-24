@@ -50,6 +50,7 @@ export class InstanceStore implements IInstanceStore {
   config: IInstanceConfig | undefined = undefined;
   instanceAdmins: IInstanceAdmin[] | undefined = undefined;
   instanceConfigurations: IInstanceConfiguration[] | undefined = undefined;
+  private configurationReadVersion = 0;
   // service
   instanceService;
 
@@ -165,11 +166,14 @@ export class InstanceStore implements IInstanceStore {
    * @return {IInstanceAdmin[]} instanceConfigurations
    */
   fetchInstanceConfigurations = async () => {
+    const version = ++this.configurationReadVersion;
     try {
       const instanceConfigurations = await this.instanceService.configurations();
+      if (version !== this.configurationReadVersion) return this.instanceConfigurations;
       if (instanceConfigurations) runInAction(() => (this.instanceConfigurations = instanceConfigurations));
       return instanceConfigurations;
     } catch (error) {
+      if (version !== this.configurationReadVersion) return this.instanceConfigurations;
       console.error("Error fetching the instance configurations");
       throw error;
     }
@@ -180,14 +184,15 @@ export class InstanceStore implements IInstanceStore {
    * @param data
    */
   updateInstanceConfigurations = async (data: Partial<IFormattedInstanceConfiguration>) => {
+    // Invalidate earlier reads now, and reads started during the save once it succeeds.
+    this.configurationReadVersion++;
     try {
       const response = await this.instanceService.updateConfigurations(data);
+      this.configurationReadVersion++;
       runInAction(() => {
-        this.instanceConfigurations = this.instanceConfigurations?.map((config) => {
-          const item = response.find((item) => item.key === config.key);
-          if (item) return item;
-          return config;
-        });
+        this.instanceConfigurations = this.instanceConfigurations?.map(
+          (config) => response.find((item) => item.key === config.key) ?? config
+        );
       });
       return response;
     } catch (error) {

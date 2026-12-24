@@ -653,5 +653,15 @@
     "properties": {
       "subscriber": "Odberateľ"
     }
+  },
+  "instance_language": {
+    "label": "Predvolený jazyk",
+    "description": "Noví používatelia začínajú s týmto jazykom a môžu ho zmeniť v nastaveniach. Existujúcim používateľom sa jazyk nezmení.",
+    "managed": "Nastavuje sa pomocou premennej prostredia DEFAULT_LANGUAGE.",
+    "placeholder": "Vyberte jazyk",
+    "save": "Uložiť jazyk",
+    "updated": "Predvolený jazyk bol aktualizovaný",
+    "update_failed": "Predvolený jazyk sa nepodarilo aktualizovať",
+    "general_description": "Spravujte údaje inštancie, predvolený jazyk pre nových používateľov a nastavenia telemetrie."
   }
 }

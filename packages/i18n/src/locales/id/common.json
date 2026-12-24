@@ -653,5 +653,15 @@
     "properties": {
       "subscriber": "Pelanggan"
     }
+  },
+  "instance_language": {
+    "label": "Bahasa default",
+    "description": "Pengguna baru memulai dengan bahasa ini dan dapat mengubahnya di preferensi. Bahasa pengguna yang sudah ada tidak berubah.",
+    "managed": "Dikelola oleh variabel lingkungan DEFAULT_LANGUAGE.",
+    "placeholder": "Pilih bahasa",
+    "save": "Simpan bahasa",
+    "updated": "Bahasa default berhasil diperbarui",
+    "update_failed": "Gagal memperbarui bahasa default",
+    "general_description": "Kelola detail instans Anda, bahasa default untuk pengguna baru, dan preferensi telemetri."
   }
 }

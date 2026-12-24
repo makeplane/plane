@@ -653,5 +653,15 @@
     "properties": {
       "subscriber": "Abonat"
     }
+  },
+  "instance_language": {
+    "label": "Limba implicită",
+    "description": "Utilizatorii noi încep cu această limbă și o pot schimba în preferințe. Utilizatorii existenți își păstrează limba.",
+    "managed": "Gestionată prin variabila de mediu DEFAULT_LANGUAGE.",
+    "placeholder": "Selectați o limbă",
+    "save": "Salvați limba",
+    "updated": "Limba implicită a fost actualizată",
+    "update_failed": "Nu s-a putut actualiza limba implicită",
+    "general_description": "Gestionați detaliile instanței, limba implicită pentru utilizatorii noi și preferințele de telemetrie."
   }
 }

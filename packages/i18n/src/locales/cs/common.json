@@ -653,5 +653,15 @@
     "properties": {
       "subscriber": "Odběratel"
     }
+  },
+  "instance_language": {
+    "label": "Výchozí jazyk",
+    "description": "Noví uživatelé začínají s tímto jazykem a mohou ho změnit v nastavení. Stávajícím uživatelům se jazyk nezmění.",
+    "managed": "Nastavuje se pomocí proměnné prostředí DEFAULT_LANGUAGE.",
+    "placeholder": "Vyberte jazyk",
+    "save": "Uložit jazyk",
+    "updated": "Výchozí jazyk byl úspěšně změněn",
+    "update_failed": "Výchozí jazyk se nepodařilo změnit",
+    "general_description": "Spravujte údaje o instanci, výchozí jazyk nových uživatelů a nastavení telemetrie."
   }
 }

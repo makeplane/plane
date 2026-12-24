@@ -653,5 +653,15 @@
     "properties": {
       "subscriber": "구독자"
     }
+  },
+  "instance_language": {
+    "label": "기본 언어",
+    "description": "신규 사용자는 이 언어로 시작하며 환경설정에서 변경할 수 있습니다. 기존 사용자의 언어는 변경되지 않습니다.",
+    "managed": "DEFAULT_LANGUAGE 환경 변수로 관리됩니다.",
+    "placeholder": "언어 선택",
+    "save": "언어 저장",
+    "updated": "기본 언어를 변경했습니다",
+    "update_failed": "기본 언어를 변경하지 못했습니다",
+    "general_description": "인스턴스 세부 정보, 신규 사용자의 기본 언어 및 원격 분석 설정을 관리합니다."
   }
 }

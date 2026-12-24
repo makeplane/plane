@@ -653,5 +653,15 @@
     "properties": {
       "subscriber": "訂閱者"
     }
+  },
+  "instance_language": {
+    "label": "預設語言",
+    "description": "新使用者初次使用時採用此語言，可在偏好設定中變更。現有使用者的語言維持不變。",
+    "managed": "由環境變數 DEFAULT_LANGUAGE 管理。",
+    "placeholder": "選擇語言",
+    "save": "儲存語言",
+    "updated": "已更新預設語言",
+    "update_failed": "無法更新預設語言",
+    "general_description": "管理執行個體資訊、新使用者的預設語言和遙測偏好設定。"
   }
 }
