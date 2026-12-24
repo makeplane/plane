@@ -169,20 +169,20 @@ def _read_bounded(response: Any, url: str, max_bytes: int, deadline: float | Non
     declared = response.headers.get("Content-Length")
     if declared and declared.isdigit() and int(declared) > max_bytes:
         response.release_conn()
-        raise ValueError(f"Response from {url!r} exceeds the {max_bytes} byte limit")
+        raise ValueError(f"The response exceeds the {max_bytes} byte limit")
 
     chunks: list[bytes] = []
     size = 0
     while size <= max_bytes:
         if _past(deadline):
-            raise ValueError(f"Response from {url!r} took longer than {FETCH_DEADLINE_SECONDS} seconds")
+            raise ValueError(f"The response took longer than {FETCH_DEADLINE_SECONDS} seconds")
         chunk = response.read1(min(_CHUNK, max_bytes + 1 - size))
         if not chunk:
             break
         chunks.append(chunk)
         size += len(chunk)
     if size > max_bytes:
-        raise ValueError(f"Response from {url!r} exceeds the {max_bytes} byte limit")
+        raise ValueError(f"The response exceeds the {max_bytes} byte limit")
     return b"".join(chunks)
 
 
@@ -224,19 +224,19 @@ def _fetch_one_hop_via_proxy(
                 retries=False,
             )
         except urllib3.exceptions.HTTPError as exc:
-            raise ValueError(f"Failed to fetch {url!r} via proxy: {exc}") from exc
+            raise ValueError(f"Failed to fetch the URL via proxy ({type(exc).__name__})") from None
 
         if 300 <= response.status < 400:
             location = response.headers.get("Location")
             response.release_conn()
             if not location:
-                raise ValueError(f"Redirect ({response.status}) from {url!r} has no Location header")
+                raise ValueError(f"A redirect ({response.status}) has no Location header")
             return urljoin(url, location), None
 
         try:
             content = _read_bounded(response, url, max_bytes, deadline)
         except urllib3.exceptions.HTTPError as exc:
-            raise ValueError(f"Failed to read response from {url!r} via proxy: {exc}") from exc
+            raise ValueError(f"Failed to read the response via proxy ({type(exc).__name__})") from None
 
         return None, FetchedResponse(
             status_code=response.status,
@@ -258,11 +258,11 @@ def _fetch_one_hop(
     # the path into `.params`, silently dropping it from the request below.
     parsed = urlsplit(url)
     if parsed.scheme not in ("http", "https"):
-        raise ValueError(f"Unsupported URL scheme {parsed.scheme!r} for {url!r}; only http and https are allowed")
+        raise ValueError(f"Unsupported URL scheme {parsed.scheme!r}; only http and https are allowed")
 
     hostname = parsed.hostname
     if not hostname:
-        raise ValueError(f"Invalid URL (no hostname): {url!r}")
+        raise ValueError("Invalid URL: it has no hostname")
 
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
 
@@ -279,9 +279,7 @@ def _fetch_one_hop(
         except ValueError:
             literal = None
         if literal is not None and _is_private_address(literal):
-            raise ValueError(
-                f"URL {url!r} targets a private/reserved address and cannot be fetched for security reasons."
-            )
+            raise ValueError("The URL targets a private/reserved address and cannot be fetched for security reasons.")
         return _fetch_one_hop_via_proxy(url, proxy_url, max_bytes, deadline)
 
     pinned_ip = _resolve_and_validate(hostname, port)
@@ -323,19 +321,19 @@ def _fetch_one_hop(
                 retries=False,
             )
         except urllib3.exceptions.HTTPError as exc:
-            raise ValueError(f"Failed to fetch {url!r}: {exc}") from exc
+            raise ValueError(f"Failed to fetch the URL ({type(exc).__name__})") from None
 
         if 300 <= response.status < 400:
             location = response.headers.get("Location")
             response.release_conn()
             if not location:
-                raise ValueError(f"Redirect ({response.status}) from {url!r} has no Location header")
+                raise ValueError(f"A redirect ({response.status}) has no Location header")
             return urljoin(url, location), None
 
         try:
             content = _read_bounded(response, url, max_bytes, deadline)
         except urllib3.exceptions.HTTPError as exc:
-            raise ValueError(f"Failed to read response from {url!r}: {exc}") from exc
+            raise ValueError(f"Failed to read the response ({type(exc).__name__})") from None
 
         return None, FetchedResponse(
             status_code=response.status,
@@ -359,7 +357,7 @@ def fetch_validated_get(url: str, *, max_redirects: int = 5, max_bytes: int = UP
         current_url = url
         for _hop in range(max_redirects + 1):
             if _past(deadline):
-                raise ValueError(f"Fetching {url!r} took longer than {FETCH_DEADLINE_SECONDS} seconds")
+                raise ValueError(f"Fetching the URL took longer than {FETCH_DEADLINE_SECONDS} seconds")
             redirect_url, response = _fetch_one_hop(current_url, max_bytes, deadline)
             if response is not None:
                 return response
@@ -367,11 +365,20 @@ def fetch_validated_get(url: str, *, max_redirects: int = 5, max_bytes: int = UP
     finally:
         _url_fetch_slots.release()
 
-    raise ValueError(f"Exceeded the maximum of {max_redirects} redirects fetching {url!r}")
+    raise ValueError(f"Exceeded the maximum of {max_redirects} redirects fetching the URL")
 
 
 class FileTooLargeError(ValueError):
     """A stored file is larger than the caller is prepared to read."""
+
+
+def _host(url: str) -> str:
+    """Where a storage request went, for the operator's log.
+
+    The host alone, with the kind of failure beside it: the rest of a presigned
+    address is a credential, and an HTTP library's error text quotes all of it.
+    """
+    return urlsplit(url).hostname or "an address with no host"
 
 
 def fetch_storage(url: str, max_bytes: int) -> bytes:
@@ -404,7 +411,7 @@ def fetch_storage(url: str, max_bytes: int) -> bytes:
                     raise ValueError(f"the download took longer than {FETCH_DEADLINE_SECONDS} seconds")
                 chunks.append(chunk)
     except (requests.RequestException, urllib3.exceptions.HTTPError) as exc:
-        logger.warning("Fetch from file storage failed: %s", exc)
+        logger.warning("Fetch from file storage at %s failed: %s", _host(url), type(exc).__name__)
         raise ValueError("file storage could not be reached (connection error or timeout)") from None
     return b"".join(chunks)
 
@@ -429,13 +436,19 @@ def upload_attachment(client: Any, endpoint: str, file_bytes: bytes, name: str, 
     asset_id = created["asset_id"]
     attachment = created["attachment"]
 
-    stored = requests.post(
-        upload_data["url"],
-        data=upload_data.get("fields", {}),
-        files={"file": (name, file_bytes, content_type)},
-        timeout=120,
-    )
-    stored.raise_for_status()
+    try:
+        stored = requests.post(
+            upload_data["url"],
+            data=upload_data.get("fields", {}),
+            files={"file": (name, file_bytes, content_type)},
+            timeout=120,
+        )
+    except requests.RequestException as exc:
+        logger.warning("Upload to file storage at %s failed: %s", _host(upload_data["url"]), type(exc).__name__)
+        raise ValueError("file storage could not be reached to store the file (connection error or timeout)") from None
+    if stored.status_code >= 300:
+        # Storage's answer, not Plane's: left to raise, this would be reported as Plane being unreachable.
+        raise ValueError(f"file storage refused the upload with HTTP {stored.status_code}")
 
     client.patch(f"{endpoint}/{asset_id}", {"is_uploaded": True})
     return attachment

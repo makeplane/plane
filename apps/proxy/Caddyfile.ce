@@ -17,7 +17,7 @@
 
 	reverse_proxy /static/* api:8000
 
-	# MCP server (apps/mcp), running only when MCP_REPLICAS=1. /mcp must equal its
+	# MCP server (apps/mcp), running only when it is switched on. /mcp must equal its
 	# MCP_PATH_PREFIX. Only /mcp/http/* is taken, so a workspace whose slug is "mcp"
 	# keeps its pages.
 	reverse_proxy /mcp/http/* mcp:8211

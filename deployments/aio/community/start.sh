@@ -203,8 +203,10 @@ update_env_file(){
 
     update_env_value "API_KEY_RATE_LIMIT" "${API_KEY_RATE_LIMIT:-60/minute}"
 
-    update_env_value "MCP_ENABLED" "${MCP_ENABLED:-0}"
-    update_env_value "MCP_LOG_PAYLOADS" "${MCP_LOG_PAYLOADS:-false}"
+    # No defaults here: an empty value leaves what plane.env already says, so the
+    # file can switch the server on. supervisor.conf treats unset as off.
+    update_env_value "MCP_ENABLED" "$MCP_ENABLED"
+    update_env_value "MCP_LOG_PAYLOADS" "$MCP_LOG_PAYLOADS"
 
     echo "✅ Environment file updated"
     echo ""

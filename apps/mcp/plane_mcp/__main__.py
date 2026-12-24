@@ -214,6 +214,9 @@ def main() -> None:
         host="0.0.0.0",
         port=HTTP_PORT,
         log_level="info",
+        # None, or uvicorn installs its own handlers over the JSON ones set above: its
+        # startup lines and any traceback would then be plain text that skips the filters.
+        log_config=None,
         access_log=False,
         timeout_graceful_shutdown=GRACEFUL_SHUTDOWN_SECONDS,
     )
