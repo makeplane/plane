@@ -533,7 +533,7 @@ class IssueViewSet(BaseViewSet):
             .annotate(
                 label_ids=Coalesce(
                     Subquery(
-                        IssueLabel.objects.filter(issue_id=OuterRef("pk"))
+                        IssueLabel.objects.filter(issue_id=OuterRef("pk"), deleted_at__isnull=True)
                         .values("issue_id")
                         .annotate(arr=ArrayAgg("label_id", distinct=True))
                         .values("arr")
@@ -938,7 +938,7 @@ class IssuePaginatedViewSet(BaseViewSet):
         queryset = queryset.annotate(
             label_ids=Coalesce(
                 Subquery(
-                    IssueLabel.objects.filter(issue_id=OuterRef("pk"))
+                    IssueLabel.objects.filter(issue_id=OuterRef("pk"), deleted_at__isnull=True)
                     .values("issue_id")
                     .annotate(arr=ArrayAgg("label_id", distinct=True))
                     .values("arr")
