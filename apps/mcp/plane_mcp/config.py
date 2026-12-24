@@ -20,7 +20,7 @@ class ConfigurationError(RuntimeError):
     """The environment is missing something the server cannot run without."""
 
 
-def sendable_api_key(value: str | None) -> str | None:
+def header_safe(value: str | None) -> str | None:
     """`value` without surrounding whitespace, or None when it cannot be sent as a header.
 
     Checked before the key reaches an HTTP library: the library's own complaint about
