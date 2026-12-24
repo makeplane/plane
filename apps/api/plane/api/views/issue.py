@@ -2422,7 +2422,8 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
         # Get the storage metadata
         if not issue_attachment.storage_metadata:
             get_asset_object_metadata.delay(str(issue_attachment.id))
-        issue_attachment.save()
+        # Only these fields, so a row the cleanup removed meanwhile is not brought back without its object
+        issue_attachment.save(update_fields=["is_uploaded", "updated_by", "updated_at"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
