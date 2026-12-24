@@ -12,7 +12,18 @@ from fastmcp import FastMCP
 
 from plane_mcp.client import get_plane_client_context
 from plane_mcp.timezones import TIMEZONES
-from plane_mcp.toolkit import Action, body, build_annotations, build_description, missing, needs, opt, query
+from plane_mcp.toolkit import (
+    Action,
+    body,
+    build_annotations,
+    build_description,
+    csv,
+    missing,
+    needs,
+    opt,
+    page_size,
+    query,
+)
 
 NAME = "project"
 TITLE = "Projects"
@@ -140,7 +151,7 @@ def register(mcp: FastMCP) -> None:
                 f"workspaces/{workspace_slug}/projects-lite",
                 params=query(
                     cursor=cursor,
-                    per_page=per_page or DEFAULT_PER_PAGE,
+                    per_page=page_size(cursor, per_page, DEFAULT_PER_PAGE),
                     order_by=order_by,
                     # Sent lowercase, and False is sent: the API reads "true" / "false".
                     include_archived=str(include_archived).lower(),
@@ -219,4 +230,4 @@ def register(mcp: FastMCP) -> None:
         stray = [part for part in (p.strip() for p in fields.split(",")) if part and part not in SUMMARY_FIELDS]
         if stray:
             return f"Error: fields does not take: {', '.join(stray)}. It takes: {', '.join(SUMMARY_FIELDS)}."
-        return client.get(f"{projects}/{project_id}/summary", params=query(fields=fields))
+        return client.get(f"{projects}/{project_id}/summary", params=query(fields=csv(fields)))
