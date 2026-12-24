@@ -43,6 +43,10 @@
     "messaged": "{name} sent you a message",
     "invited": "{name} added you to a chat",
     "error": "Something went wrong. Try again.",
-    "nobody": "No one to add. Invite people to this workspace first."
+    "nobody": "No one to add. Invite people to this workspace first.",
+    "attach": "Attach a file",
+    "remove_file": "Remove file",
+    "uploading": "Uploading…",
+    "file_rejected": "This file cannot be sent. Allowed: images, PDF, Word, Excel, PowerPoint, text, CSV and zip."
   }
 }

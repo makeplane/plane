@@ -7,21 +7,29 @@
 import { useCallback, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { Button } from "@makeplane/propel/components/button";
+import { AttachOutline } from "@makeplane/propel/icons";
+import { setToast } from "@plane/blocks/toast";
 import type { EditorRefApi, TMentionSection } from "@plane/editor";
 import { useTranslation } from "@plane/i18n";
-import type { TChatConversation } from "@plane/types";
+import type { TChatAttachment, TChatConversation } from "@plane/types";
 import { isCommentEmpty } from "@plane/utils";
 // components
 import { LiteTextEditor } from "@/components/editor/lite-text";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
+// services
+import { ChatService } from "@/services/chat.service";
+// store
+import { CHAT_FILE_ACCEPT, CHAT_MAX_FILES } from "@/store/chat.helpers";
 // local
+import { ChatAttachments } from "./attachments";
 import { ChatAvatar } from "./avatar";
 import { useChatNames } from "./use-chat-names";
 
 const EMPTY = "<p></p>";
 const MENTION_LIMIT = 8;
+const service = new ChatService();
 
 type Props = {
   workspaceSlug: string;
@@ -29,12 +37,20 @@ type Props = {
   editorId: string;
   initialValue?: string;
   submitLabel: string;
-  onSubmit: (html: string) => void;
+  onSubmit: (html: string, files: TChatAttachment[]) => void;
+  /** off while editing: the files of a sent message stay as they are */
+  allowFiles?: boolean;
+  /** the message already has files, so it may be left without text */
+  hasFiles?: boolean;
   onCancel?: () => void;
 };
 
 export const ChatComposer = observer(function ChatComposer(props: Props) {
   const { workspaceSlug, conversation, editorId, initialValue, submitLabel, onSubmit, onCancel } = props;
+  const { allowFiles = false, hasFiles = false } = props;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<TChatAttachment[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
   const { t } = useTranslation();
   const { getUserDetails } = useMember();
   const { getWorkspaceBySlug } = useWorkspace();
@@ -44,16 +60,34 @@ export const ChatComposer = observer(function ChatComposer(props: Props) {
   const workspaceId = getWorkspaceBySlug(workspaceSlug)?.id ?? "";
 
   // the editor keeps the handlers it was created with, so they read the latest values from here
-  const latest = useRef({ conversation, currentUserId, onSubmit });
-  latest.current = { conversation, currentUserId, onSubmit };
+  const latest = useRef({ conversation, currentUserId, onSubmit, files, hasFiles, isUploading });
+  latest.current = { conversation, currentUserId, onSubmit, files, hasFiles, isUploading };
 
   const submit = useCallback(() => {
     const html = editorRef.current?.getDocument().html;
-    if (!html || isCommentEmpty(html)) return;
-    latest.current.onSubmit(html);
+    const { files: attached, hasFiles: kept, isUploading: busy } = latest.current;
+    if (busy || !html || (isCommentEmpty(html) && !attached.length && !kept)) return;
+    latest.current.onSubmit(html, attached);
+    setFiles([]);
     editorRef.current?.clearEditor();
     setIsEmpty(true);
   }, []);
+
+  const upload = async (chosen: File[]) => {
+    setIsUploading(true);
+    for (const file of chosen.slice(0, CHAT_MAX_FILES - files.length)) {
+      try {
+        // one at a time keeps the order they were chosen in
+        // oxlint-disable-next-line no-await-in-loop
+        const saved = await service.upload(workspaceSlug, conversation.id, file);
+        setFiles((current) => [...current, saved]);
+      } catch (error) {
+        console.error("Failed to upload a chat file", error);
+        setToast({ type: "error", title: t("chat.file_rejected"), message: file.name });
+      }
+    }
+    setIsUploading(false);
+  };
 
   const searchMembers = useCallback(
     async (query: string): Promise<TMentionSection[]> => {
@@ -77,7 +111,39 @@ export const ChatComposer = observer(function ChatComposer(props: Props) {
 
   return (
     <div className="flex items-end gap-2">
+      {allowFiles && (
+        <>
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            hidden
+            accept={CHAT_FILE_ACCEPT}
+            onChange={(e) => {
+              void upload(Array.from(e.target.files ?? []));
+              e.target.value = "";
+            }}
+          />
+          <button
+            type="button"
+            aria-label={t("chat.attach")}
+            title={t("chat.attach")}
+            disabled={isUploading || files.length >= CHAT_MAX_FILES}
+            onClick={() => inputRef.current?.click()}
+            className="rounded-md p-1.5 text-tertiary hover:bg-layer-1 disabled:opacity-50"
+          >
+            <AttachOutline className="size-4" />
+          </button>
+        </>
+      )}
       <div className="min-w-0 flex-1 rounded-md border border-subtle bg-surface-1 px-2 py-1">
+        <ChatAttachments
+          workspaceSlug={workspaceSlug}
+          conversationId={conversation.id}
+          files={files}
+          onRemove={(id) => setFiles((current) => current.filter((file) => file.id !== id))}
+        />
+        {isUploading && <p className="text-caption-sm-regular text-tertiary">{t("chat.uploading")}</p>}
         <LiteTextEditor
           editable
           ref={editorRef}
@@ -106,7 +172,14 @@ export const ChatComposer = observer(function ChatComposer(props: Props) {
         />
       </div>
       {onCancel && <Button variant="ghost" size="sm" stretch="auto" label={t("chat.cancel")} onClick={onCancel} />}
-      <Button variant="primary" size="sm" stretch="auto" label={submitLabel} disabled={isEmpty} onClick={submit} />
+      <Button
+        variant="primary"
+        size="sm"
+        stretch="auto"
+        label={submitLabel}
+        disabled={isUploading || (isEmpty && !files.length && !hasFiles)}
+        onClick={submit}
+      />
     </div>
   );
 });

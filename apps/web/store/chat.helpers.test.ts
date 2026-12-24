@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { TChatMessage } from "@plane/types";
-import { chatSocketUrl, mergeMessages } from "./chat.helpers";
+import { formatFileSize, chatSocketUrl, mergeMessages } from "./chat.helpers";
 
 const message = (id: string, overrides: Partial<TChatMessage> = {}): TChatMessage => ({
   id,
@@ -60,5 +60,13 @@ describe("chatSocketUrl", () => {
     expect(chatSocketUrl("https://live.example.com", "/live", "http://page")).toBe("wss://live.example.com/live/chat/");
     expect(chatSocketUrl("", "/live", "http://localhost:3000")).toBe("ws://localhost:3000/live/chat/");
     expect(chatSocketUrl("  ", "", "https://app.example.com")).toBe("wss://app.example.com/chat/");
+  });
+});
+
+describe("formatFileSize", () => {
+  it("names the size in the largest unit that keeps it readable", () => {
+    expect(formatFileSize(900)).toBe("900 B");
+    expect(formatFileSize(2048)).toBe("2 KB");
+    expect(formatFileSize(1572864)).toBe("1.5 MB");
   });
 });

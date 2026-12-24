@@ -7,7 +7,14 @@
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 import { v4 as uuidv4 } from "uuid";
-import type { TChatConversation, TChatEvent, TChatMessage, TChatMessageCursor, TChatNotification } from "@plane/types";
+import type {
+  TChatAttachment,
+  TChatConversation,
+  TChatEvent,
+  TChatMessage,
+  TChatMessageCursor,
+  TChatNotification,
+} from "@plane/types";
 import { ChatService } from "@/services/chat.service";
 import type { CoreRootStore } from "./root.store";
 import { mergeMessages } from "./chat.helpers";
@@ -32,7 +39,7 @@ export interface IChatStore {
   fetchNotifications: (slug: string) => Promise<void>;
   fetchMessages: (slug: string, id: string, cursor?: TChatMessageCursor) => Promise<void>;
   catchUp: (slug: string) => Promise<void>;
-  send: (slug: string, id: string, bodyHtml: string) => Promise<void>;
+  send: (slug: string, id: string, bodyHtml: string, attachments?: TChatAttachment[]) => Promise<void>;
   retry: (slug: string, message: TChatMessage) => Promise<void>;
   edit: (slug: string, message: TChatMessage, bodyHtml: string) => Promise<void>;
   remove: (slug: string, message: TChatMessage) => Promise<void>;
@@ -161,7 +168,13 @@ export class ChatStore implements IChatStore {
   private deliver = async (slug: string, message: TChatMessage) => {
     runInAction(() => this.put({ ...message, status: "sending" }));
     try {
-      const saved = await this.service.send(slug, message.conversation_id, message.body_html, message.client_id);
+      const saved = await this.service.send(
+        slug,
+        message.conversation_id,
+        message.body_html,
+        message.client_id,
+        message.attachments?.map((file) => file.id)
+      );
       runInAction(() => this.put(saved));
     } catch (error) {
       console.error("Failed to send a chat message", error);
@@ -169,7 +182,7 @@ export class ChatStore implements IChatStore {
     }
   };
 
-  send = async (slug: string, id: string, bodyHtml: string) => {
+  send = async (slug: string, id: string, bodyHtml: string, attachments: TChatAttachment[] = []) => {
     // writing from an old page: come back to the latest messages first
     if (this.pages[id]?.hasMoreAfter) await this.fetchMessages(slug, id);
     runInAction(() => {
@@ -182,6 +195,7 @@ export class ChatStore implements IChatStore {
       conversation_id: id,
       sender_id: this.rootStore.user.data?.id ?? "",
       body_html: bodyHtml,
+      attachments,
       created_at: new Date().toISOString(),
       edited_at: null,
       is_removed: false,
@@ -197,7 +211,7 @@ export class ChatStore implements IChatStore {
 
   remove = async (slug: string, message: TChatMessage) => {
     await this.service.remove(slug, message.conversation_id, message.id);
-    runInAction(() => this.put({ ...message, body_html: "", is_removed: true }));
+    runInAction(() => this.put({ ...message, body_html: "", attachments: [], is_removed: true }));
   };
 
   private patch(id: string, changes: Partial<TChatConversation>) {

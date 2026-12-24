@@ -30,3 +30,14 @@ export function chatSocketUrl(liveBaseUrl: string, livePath: string, origin: str
   url.pathname = `${livePath}/chat/`;
   return url.toString();
 }
+
+/** What the file picker offers; the server decides for itself. */
+export const CHAT_FILE_ACCEPT = ".png,.jpg,.jpeg,.gif,.webp,.pdf,.docx,.xlsx,.pptx,.txt,.csv,.zip";
+
+export const CHAT_MAX_FILES = 5;
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${Number((bytes / (1024 * 1024)).toFixed(1))} MB`;
+}

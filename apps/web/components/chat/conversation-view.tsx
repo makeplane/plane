@@ -95,7 +95,8 @@ export const ChatConversationView = observer(function ChatConversationView(props
             conversation={conversation}
             editorId={`chat-new-${conversation.id}`}
             submitLabel={t("chat.send")}
-            onSubmit={(html) => void chat.send(workspaceSlug, conversation.id, html).catch(report)}
+            allowFiles
+            onSubmit={(html, files) => void chat.send(workspaceSlug, conversation.id, html, files).catch(report)}
           />
         ) : (
           <p className="text-center text-body-xs-regular text-tertiary">{t("chat.read_only")}</p>

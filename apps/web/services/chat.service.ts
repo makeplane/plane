@@ -6,6 +6,7 @@
 
 import { API_BASE_URL } from "@plane/constants";
 import type {
+  TChatAttachment,
   TChatConversation,
   TChatMessage,
   TChatMessageCursor,
@@ -54,8 +55,10 @@ export class ChatService extends APIService {
     return this.data<TChatMessagePage>(this.get(`${this.conversation(slug, id)}/messages/`, { params: cursor }));
   }
 
-  send(slug: string, id: string, body_html: string, client_id: string) {
-    return this.data<TChatMessage>(this.post(`${this.conversation(slug, id)}/messages/`, { body_html, client_id }));
+  send(slug: string, id: string, body_html: string, client_id: string, attachment_ids: string[] = []) {
+    return this.data<TChatMessage>(
+      this.post(`${this.conversation(slug, id)}/messages/`, { body_html, client_id, attachment_ids })
+    );
   }
 
   edit(slug: string, id: string, messageId: string, body_html: string) {
@@ -64,6 +67,18 @@ export class ChatService extends APIService {
 
   remove(slug: string, id: string, messageId: string) {
     return this.data<void>(this.delete(`${this.conversation(slug, id)}/messages/${messageId}/`));
+  }
+
+  upload(slug: string, id: string, file: File) {
+    const data = new FormData();
+    data.append("file", file);
+    return this.data<TChatAttachment>(
+      this.post(`${this.conversation(slug, id)}/files/`, data, { headers: { "Content-Type": "multipart/form-data" } })
+    );
+  }
+
+  fileUrl(slug: string, id: string, fileId: string) {
+    return `${this.baseURL}${this.conversation(slug, id)}/files/${fileId}/`;
   }
 
   markRead(slug: string, id: string) {

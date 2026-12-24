@@ -17,6 +17,7 @@ import { LiteTextEditor } from "@/components/editor/lite-text";
 import { useChat } from "@/hooks/store/use-chat";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 // local
+import { ChatAttachments } from "./attachments";
 import { ChatAvatar } from "./avatar";
 import { ChatComposer } from "./composer";
 import { formatChatTime, useChatNames } from "./use-chat-names";
@@ -99,6 +100,7 @@ export const ChatMessageItem = observer(function ChatMessageItem(props: Props) {
             editorId={`chat-edit-${message.id}`}
             initialValue={message.body_html}
             submitLabel={t("chat.save")}
+            hasFiles={!!message.attachments?.length}
             onCancel={() => setIsEditing(false)}
             onSubmit={(html) => {
               setIsEditing(false);
@@ -119,6 +121,14 @@ export const ChatMessageItem = observer(function ChatMessageItem(props: Props) {
             parentClassName="border-0 p-0"
             containerClassName="!p-0"
             displayConfig={{ fontSize: "small-font" }}
+          />
+        )}
+
+        {!message.is_removed && (
+          <ChatAttachments
+            workspaceSlug={workspaceSlug}
+            conversationId={conversation.id}
+            files={message.attachments ?? []}
           />
         )}
 

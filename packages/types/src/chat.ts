@@ -21,6 +21,13 @@ export type TChatConversation = {
   can_moderate: boolean;
 };
 
+export type TChatAttachment = {
+  id: string;
+  name: string;
+  size: number;
+  content_type: string;
+};
+
 export type TChatMessage = {
   id: string;
   conversation_id: string;
@@ -30,6 +37,7 @@ export type TChatMessage = {
   created_at: string;
   edited_at: string | null;
   is_removed: boolean;
+  attachments?: TChatAttachment[];
   /** only on a message this browser is still sending */
   status?: "sending" | "failed";
 };
