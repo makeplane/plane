@@ -3,3 +3,9 @@
 # See the LICENSE file for details.
 
 from .conversation import ChatConversationListEndpoint
+from .message import (
+    ChatMessageDetailEndpoint,
+    ChatMessageListEndpoint,
+    ChatReadEndpoint,
+    ChatStateEndpoint,
+)

@@ -4,6 +4,8 @@
 
 """Shared helpers of the chat tests."""
 
+import uuid
+
 import pytest
 from rest_framework.test import APIClient
 
@@ -54,4 +56,12 @@ def of_kind(client, workspace, kind):
 def direct(client, workspace, *users):
     return client.post(
         chat_url(workspace, "conversations"), {"member_ids": [str(user.id) for user in users]}, format="json"
+    )
+
+
+def say(client, workspace, conversation_id, body_html, client_id=None):
+    return client.post(
+        chat_url(workspace, "conversations", conversation_id, "messages"),
+        {"body_html": body_html, "client_id": client_id or str(uuid.uuid4())},
+        format="json",
     )

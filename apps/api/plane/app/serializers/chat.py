@@ -21,6 +21,34 @@ class ConversationCreateSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=80, required=False, allow_blank=True)
 
 
+class MessageSerializer(serializers.Serializer):
+    """A message named in the query string."""
+
+    id = serializers.UUIDField()
+
+
+class MessageWriteSerializer(serializers.Serializer):
+    body_html = serializers.CharField(allow_blank=True, trim_whitespace=False)
+    client_id = serializers.UUIDField()
+
+
+class StateSerializer(serializers.Serializer):
+    muted = serializers.BooleanField()
+
+
+def message_payload(message):
+    return {
+        "id": str(message.id),
+        "conversation_id": str(message.conversation_id),
+        "sender_id": str(message.sender_id),
+        "body_html": message.body_html,
+        "client_id": str(message.client_id),
+        "created_at": message.created_at.isoformat(),
+        "edited_at": message.edited_at.isoformat() if message.edited_at else None,
+        "is_removed": message.removed_at is not None,
+    }
+
+
 def conversation_payloads(queryset, user):
     """The conversations as the sidebar needs them, with the user's unread counts."""
     mine = ChatParticipant.objects.filter(conversation=OuterRef("pk"), user=user)

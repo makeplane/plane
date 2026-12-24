@@ -4,8 +4,21 @@
 
 from django.urls import path
 
-from plane.app.views.chat import ChatConversationListEndpoint
+from plane.app.views.chat import (
+    ChatConversationListEndpoint,
+    ChatMessageDetailEndpoint,
+    ChatMessageListEndpoint,
+    ChatReadEndpoint,
+    ChatStateEndpoint,
+)
+
+BASE = "workspaces/<str:slug>/chat/"
+CONVERSATION = BASE + "conversations/<uuid:conversation_id>/"
 
 urlpatterns = [
-    path("workspaces/<str:slug>/chat/conversations/", ChatConversationListEndpoint.as_view(), name="chat-conversations"),
+    path(BASE + "conversations/", ChatConversationListEndpoint.as_view(), name="chat-conversations"),
+    path(CONVERSATION + "messages/", ChatMessageListEndpoint.as_view(), name="chat-messages"),
+    path(CONVERSATION + "messages/<uuid:message_id>/", ChatMessageDetailEndpoint.as_view(), name="chat-message"),
+    path(CONVERSATION + "read/", ChatReadEndpoint.as_view(), name="chat-read"),
+    path(CONVERSATION + "state/", ChatStateEndpoint.as_view(), name="chat-state"),
 ]
