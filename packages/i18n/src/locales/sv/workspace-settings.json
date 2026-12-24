@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - Allmänna inställningar",
+    "key_created": "Nyckel skapad",
+    "copy_key": "Kopiera och spara den här hemliga nyckeln i Sidor i Plane. Du kan inte se nyckeln igen efter att du klickar på Stäng. En CSV-fil med nyckeln har laddats ner.",
+    "token_copied": "Token har kopierats till urklipp.",
+    "settings": {
+      "general": {
+        "title": "Allmänt",
+        "upload_logo": "Ladda upp logotyp",
+        "edit_logo": "Redigera logotyp",
+        "name": "Namn på arbetsyta",
+        "company_size": "Företagsstorlek",
+        "url": "Arbetsytans URL",
+        "workspace_timezone": "Arbetsytans tidszon",
+        "update_workspace": "Uppdatera arbetsyta",
+        "delete_workspace": "Ta bort den här arbetsytan",
+        "delete_workspace_description": "När en arbetsyta tas bort raderas all data och alla resurser i den permanent och kan inte återställas.",
+        "delete_modal": {
+          "title": "Vill du verkligen ta bort den här arbetsytan?",
+          "success_title": "Arbetsytan har tagits bort.",
+          "success_message": "Du skickas snart vidare till din profilsida.",
+          "error_title": "Det fungerade inte.",
+          "error_message": "Försök igen.",
+          "confirm_description": "Du håller på att ta bort arbetsytan {workspaceName}. Du förlorar åtkomsten till all arbetsdata i den här arbetsytan och den kan inte återställas."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "Välj organisationsstorlek"
+          }
+        }
+      },
+      "members": {
+        "title": "Medlemmar",
+        "add_member": "Lägg till medlem",
+        "pending_invites": "Väntande inbjudningar",
+        "invitations_sent_successfully": "Inbjudningarna har skickats",
+        "leave_confirmation": "Vill du verkligen lämna arbetsytan {workspaceName}? Du kommer inte längre att ha åtkomst till den här arbetsytan. Den här åtgärden kan inte ångras.",
+        "details": {
+          "full_name": "Fullständigt namn",
+          "display_name": "Visningsnamn",
+          "email_address": "E-postadress",
+          "account_type": "Kontotyp",
+          "authentication": "Autentisering",
+          "joining_date": "Anslutningsdatum"
+        },
+        "modal": {
+          "title": "Bjud in personer att samarbeta",
+          "description": "Bjud in personer att samarbeta i din arbetsyta.",
+          "button": "Skicka inbjudningar",
+          "button_loading": "Skickar inbjudningar",
+          "placeholder": "namn@foretag.se",
+          "errors": {
+            "required": "Vi behöver en e-postadress för att skicka inbjudan.",
+            "invalid": "Ogiltig e-postadress"
+          }
+        },
+        "leave_input_label": "Skriv arbetsytans namn för att fortsätta.",
+        "description": "Hantera åtkomst till den här arbetsytan.",
+        "leave_title": "Lämna arbetsyta?"
+      },
+      "billing_and_plans": {
+        "heading": "Fakturering och planer",
+        "description": "Välj din plan, hantera prenumerationer och uppgradera enkelt i takt med att dina behov växer.",
+        "title": "Fakturering och planer"
+      },
+      "exports": {
+        "heading": "Exporter",
+        "description": "Exportera din projektdata i olika format och kom åt din exporthistorik med nedladdningslänkar.",
+        "title": "Exporter",
+        "exporting": "Exporterar",
+        "previous_exports": "Tidigare exporter",
+        "export_separate_files": "Exportera datan i separata filer",
+        "exporting_projects": "Exporterar projekt",
+        "format": "Format",
+        "filters_info": "Använd filter för att exportera specifika arbetsuppgifter utifrån dina kriterier.",
+        "modal": {
+          "title": "Exportera till",
+          "toasts": {
+            "success": {
+              "title": "Exporten lyckades",
+              "message": "Du kommer att kunna ladda ner din exporterade {entity}-fil under Tidigare exporter."
+            },
+            "error": {
+              "message": "Exporten kunde inte slutföras. Försök igen."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "Automatisera aviseringar till externa tjänster när projekthändelser inträffar.",
+        "title": "Webhooks",
+        "add_webhook": "Lägg till webhook",
+        "modal": {
+          "title": "Skapa webhook",
+          "details": "Webhook-detaljer",
+          "payload": "Nyttolast-URL",
+          "question": "Vilka händelser vill du ska utlösa den här webhooken?",
+          "error": "URL krävs"
+        },
+        "secret_key": {
+          "title": "Hemlig nyckel",
+          "message": "Generera en token för att signera webhook-nyttolasten"
+        },
+        "options": {
+          "all": "Skicka allt till mig",
+          "individual": "Välj enskilda händelser"
+        },
+        "toasts": {
+          "created": {
+            "title": "Webhook skapad",
+            "message": "Webhooken har skapats"
+          },
+          "not_created": {
+            "title": "Webhook skapades inte",
+            "message": "Det gick inte att skapa webhooken"
+          },
+          "not_updated": {
+            "title": "Webhook uppdaterades inte",
+            "message": "Det gick inte att uppdatera webhooken"
+          },
+          "secret_key_copied": {
+            "message": "Den hemliga nyckeln har kopierats till urklipp."
+          },
+          "secret_key_not_copied": {
+            "message": "Ett fel uppstod när den hemliga nyckeln skulle kopieras."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "Åtkomsttoken",
+        "add_token": "Lägg till åtkomsttoken",
+        "create_token": "Skapa token",
+        "never_expires": "Löper aldrig ut",
+        "generate_token": "Generera token",
+        "generating": "Genererar",
+        "delete": {
+          "title": "Ta bort åtkomsttoken",
+          "description": "Alla applikationer som använder den här token förlorar åtkomsten till data i Plane. Den här åtgärden kan inte ångras.",
+          "success": {
+            "title": "Klart",
+            "message": "Token har tagits bort"
+          },
+          "error": {
+            "title": "Fel",
+            "message": "Det gick inte att ta bort token"
+          }
+        },
+        "columns": {
+          "expires": "Löper ut",
+          "last_used": "Senast använd"
+        },
+        "expired": "Utgången",
+        "not_used_yet": "Inte använd ännu"
+      }
+    }
+  }
+}

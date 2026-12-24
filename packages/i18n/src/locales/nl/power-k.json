@@ -72,8 +72,7 @@
       "create_cycle": "Nieuwe cyclus",
       "create_module": "Nieuwe module",
       "create_project": "Nieuw project",
-      "create_workspace": "Nieuwe werkruimte",
-      "create_project_automation": "Nieuwe automatisering"
+      "create_workspace": "Nieuwe werkruimte"
     },
     "navigation_actions": {
       "open_workspace": "Een werkruimte openen",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Ga naar intake",
       "nav_project_archives": "Ga naar projectarchieven",
       "open_project_setting": "Een projectinstelling openen",
-      "nav_project_settings": "Ga naar projectinstellingen",
-      "nav_workspace_active_cycle": "Ga naar alle actieve cycli",
-      "nav_project_overview": "Ga naar projectoverzicht"
+      "nav_project_settings": "Ga naar projectinstellingen"
     },
     "account_actions": {
       "sign_out": "Uitloggen",
@@ -125,7 +122,6 @@
       "update_language": "Interfacetaal wijzigen",
       "toast": {
         "theme": {
-          "success": "Thema bijgewerkt.",
           "error": "Bijwerken van thema mislukt. Probeer het opnieuw."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Sneltoetsen openen",
       "open_plane_documentation": "Plane-documentatie openen",
       "join_forum": "Word lid van ons Forum",
-      "report_bug": "Een bug melden",
-      "chat_with_us": "Chat met ons"
+      "report_bug": "Een bug melden"
     },
     "page_placeholders": {
       "default": "Typ een opdracht of zoek",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Geen resultaten gevonden",
       "clear_search": "Zoekopdracht wissen",
-      "go_to_advanced_search": "Ga naar geavanceerd zoeken",
       "search_commands": "Opdrachten zoeken..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "dan"
     },
     "group_titles": {
-      "actions": "Acties",
       "contextual": "Contextueel",
       "navigation": "Navigeren",
       "create": "Aanmaken",

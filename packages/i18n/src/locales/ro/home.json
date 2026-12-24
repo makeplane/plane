@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Bun venit în Plane",
+      "welcome_with_name": "Bun venit în Plane, {name}",
+      "intro": "Mulțumim pentru interesul acordat aplicației Plane. Gestionarea proiectelor este acum mai simplă. Primul pas este crearea unui proiect.",
+      "start": "Încep turul ghidat",
+      "skip": "Nu, mulțumesc. Prefer să explorez pe cont propriu",
+      "sidebar_title": "Să începem",
+      "sidebar_subtitle": "Cum să folosim Plane la maximum.",
+      "work_items": {
+        "title": "Planificarea cu ajutorul activităților",
+        "description": "Activitățile stau la baza aplicației Plane. Majoritatea conceptelor din Plane au legătură cu activitățile sau cu proprietățile acestora."
+      },
+      "cycles": {
+        "title": "Progresul în cicluri",
+        "description": "La fel ca sprinturile din dezvoltarea agilă, ciclurile ajută echipa să progreseze mai repede."
+      },
+      "modules": {
+        "title": "Împărțirea muncii în module",
+        "description": "Prin gruparea activităților conexe, un proiect mare poate fi împărțit în module mai mici."
+      },
+      "views": {
+        "description": "Filtrele personalizate afișează doar activitățile relevante. Pot fi salvate și partajate cu doar câteva clicuri."
+      },
+      "pages": {
+        "title": "Documentarea muncii în pagini",
+        "description": "Paginile permit notarea rapidă a activităților în timpul unei ședințe sau la începutul zilei."
+      },
+      "create_project": "Creez primul proiect"
+    },
     "empty": {
       "quickstart_guide": "Ghid de pornire rapidă",
       "not_right_now": "Nu acum",
@@ -25,14 +54,10 @@
       },
       "widgets": {
         "title": "Este liniște fără mini-aplicații, activează-le",
-        "description": "Se pare că toate mini-aplicațiile tale sunt dezactivate. Activează-le acum pentru a-ți îmbunătăți experiența!",
-        "primary_button": {
-          "text": "Gestionează mini-aplicațiile"
-        }
+        "description": "Se pare că toate mini-aplicațiile tale sunt dezactivate. Activează-le acum pentru a-ți îmbunătăți experiența!"
       }
     },
     "quick_links": {
-      "empty": "Salvează link-uri către elementele utile pe care vrei să le ai la îndemână.",
       "add": "Adaugă link rapid",
       "title": "Link rapid",
       "title_plural": "Linkuri rapide"
@@ -64,14 +89,6 @@
     },
     "manage_widgets": "Gestionează mini-aplicațiile",
     "title": "Acasă",
-    "star_us_on_github": "Dă-ne o stea pe GitHub",
-    "business_trial_banner": {
-      "title": "Perioada de probă de 14 zile pentru planul Business este activă!",
-      "description": "Explorați toate funcțiile Business. Când sunteți pregătit, alegeți să vă abonați. Nu veți fi facturat automat.",
-      "trial_ends_today": "Perioada de probă se încheie astăzi",
-      "trial_ends_in_days": "Perioada de probă se încheie în {days, plural, one {# zi} other {# zile}}",
-      "start_subscription": "Începe abonamentul",
-      "explore_business_features": "Explorează funcțiile Business"
-    }
+    "star_us_on_github": "Dă-ne o stea pe GitHub"
   }
 }

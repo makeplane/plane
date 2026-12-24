@@ -1,0 +1,25 @@
+{
+  "active_cycle": {
+    "empty_state": {
+      "progress": {
+        "title": "Lägg till arbetsuppgifter i cykeln för att se dess förlopp"
+      },
+      "chart": {
+        "title": "Lägg till arbetsuppgifter i cykeln för att se burndown-diagrammet."
+      },
+      "priority_issue": {
+        "title": "Få en snabb överblick över prioriterade arbetsuppgifter i cykeln."
+      },
+      "assignee": {
+        "title": "Tilldela arbetsuppgifter för att se arbetsfördelningen per tilldelad person."
+      },
+      "label": {
+        "title": "Lägg till etiketter på arbetsuppgifter för att se arbetsfördelningen per etikett."
+      }
+    }
+  },
+  "cycle": {
+    "label": "{count, plural, one {Cykel} other {Cykler}}",
+    "no_cycle": "Ingen cykel"
+  }
+}

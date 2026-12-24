@@ -32,6 +32,11 @@ def _clear_auth_throttle_keys():
     cache.delete_pattern("throttle_authentication_*")
 
 
+def _clear_issued(ri, key):
+    """Delete the issued-code counters for a magic key, including the per-IP ones."""
+    ri.delete(*ri.keys(f"{key}:issued*"), f"{key}:issued")
+
+
 @pytest.fixture(autouse=True)
 def _reset_auth_throttle_cache():
     """Clear the auth throttle state around every test in this module.
@@ -120,7 +125,7 @@ class TestMagicLinkGenerate:
 
         ri = redis_instance()
         ri.delete("magic_user@plane.so")
-        ri.delete("magic_user@plane.so:issued")
+        _clear_issued(ri, "magic_user@plane.so")
 
         response = api_client.post(url, {"email": "user@plane.so"}, format="json")
         assert response.status_code == status.HTTP_200_OK
@@ -137,7 +142,7 @@ class TestMagicLinkGenerate:
         """The emailed sign-in code is an 8-digit number"""
         ri = redis_instance()
         ri.delete("magic_user@plane.so")
-        ri.delete("magic_user@plane.so:issued")
+        _clear_issued(ri, "magic_user@plane.so")
 
         response = api_client.post(reverse("magic-generate"), {"email": "user@plane.so"}, format="json")
         assert response.status_code == status.HTTP_200_OK
@@ -154,7 +159,7 @@ class TestMagicLinkGenerate:
 
         ri = redis_instance()
         ri.delete("magic_user@plane.so")
-        ri.delete("magic_user@plane.so:issued")
+        _clear_issued(ri, "magic_user@plane.so")
 
         for _ in range(4):
             api_client.post(url, {"email": "user@plane.so"}, format="json")
@@ -294,7 +299,7 @@ class TestMagicSignIn:
         """Test magic link sign-in with expired/invalid link"""
         ri = redis_instance()
         ri.delete("magic_user@plane.so")
-        ri.delete("magic_user@plane.so:issued")
+        _clear_issued(ri, "magic_user@plane.so")
 
         url = reverse("magic-sign-in")
         response = django_client.post(url, {"email": "user@plane.so", "code": "xxxx-xxxxx-xxxx"}, follow=False)
@@ -355,7 +360,7 @@ class TestMagicSignIn:
         """Signing in with the emailed code verifies an existing account's email"""
         ri = redis_instance()
         ri.delete("magic_user@plane.so")
-        ri.delete("magic_user@plane.so:issued")
+        _clear_issued(ri, "magic_user@plane.so")
         assert setup_user.is_email_verified is False
 
         api_client.post(reverse("magic-generate"), {"email": "user@plane.so"}, format="json")
@@ -539,12 +544,14 @@ class TestMagicSignInVerifyAttempts:
         ri = redis_instance()
         ri.delete(f"magic_{self.EMAIL}")
         ri.delete(f"magic_{self.EMAIL}:verify_attempts")
-        ri.delete(f"magic_{self.EMAIL}:issued")
+        ri.delete(f"magic_{self.EMAIL}:verify_ips")
+        _clear_issued(ri, f"magic_{self.EMAIL}")
         yield
         _clear_auth_throttle_keys()
         ri.delete(f"magic_{self.EMAIL}")
         ri.delete(f"magic_{self.EMAIL}:verify_attempts")
-        ri.delete(f"magic_{self.EMAIL}:issued")
+        ri.delete(f"magic_{self.EMAIL}:verify_ips")
+        _clear_issued(ri, f"magic_{self.EMAIL}")
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
@@ -553,7 +560,8 @@ class TestMagicSignInVerifyAttempts:
     ):
         """
         After MAX_VERIFY_ATTEMPTS wrong codes the next verify must redirect with
-        EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN and both Redis keys must be gone.
+        EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN for that client; the code itself stays
+        valid for other clients.
 
         With MAX_VERIFY_ATTEMPTS=5 the 5th wrong attempt itself triggers exhaustion
         (4 INVALID + 1 EXHAUSTED).
@@ -577,14 +585,47 @@ class TestMagicSignInVerifyAttempts:
         assert response.status_code == 302
         assert "EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN" in response.url
 
-        # Both the token and the counter must be deleted.
-        assert not ri.exists(f"magic_{self.EMAIL}")
-        assert not ri.exists(f"magic_{self.EMAIL}:verify_attempts")
-
-        # Follow-up verify now sees the key as missing and reports EXPIRED.
+        # The token survives; this client stays refused.
+        assert ri.exists(f"magic_{self.EMAIL}")
         response = django_client.post(url, {"email": self.EMAIL, "code": "000000"}, follow=False)
         assert response.status_code == 302
-        assert "EXPIRED_MAGIC_CODE_SIGN_IN" in response.url
+        assert "EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN" in response.url
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_other_client_cannot_burn_the_code(
+        self, mock_magic_link, django_client, api_client, setup_user, setup_instance
+    ):
+        """Wrong codes from one client must not invalidate the emailed code for the owner."""
+        token = _generate_magic_token(api_client, self.EMAIL)
+        url = reverse("magic-sign-in")
+        for _ in range(MagicCodeProvider.MAX_VERIFY_ATTEMPTS):
+            _clear_auth_throttle_keys()
+            django_client.post(url, {"email": self.EMAIL, "code": "000000"}, REMOTE_ADDR="10.9.9.9", follow=False)
+
+        _clear_auth_throttle_keys()
+        response = django_client.post(url, {"email": self.EMAIL, "code": token}, REMOTE_ADDR="10.1.1.1", follow=False)
+        assert response.status_code == 302
+        assert "error_code" not in response.url
+        assert "_auth_user_id" in django_client.session
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
+    def test_other_client_cannot_exhaust_code_requests(
+        self, mock_magic_link, api_client, setup_user, setup_instance
+    ):
+        """One client spending its issue cap must not stop the owner requesting a code."""
+        url = reverse("magic-generate")
+        for _ in range(MagicCodeProvider.MAX_CODES_PER_WINDOW):
+            _clear_auth_throttle_keys()
+            api_client.post(url, {"email": self.EMAIL}, format="json", REMOTE_ADDR="10.9.9.9")
+        _clear_auth_throttle_keys()
+        response = api_client.post(url, {"email": self.EMAIL}, format="json", REMOTE_ADDR="10.9.9.9")
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+        _clear_auth_throttle_keys()
+        response = api_client.post(url, {"email": self.EMAIL}, format="json", REMOTE_ADDR="10.1.1.1")
+        assert response.status_code == status.HTTP_200_OK
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
@@ -609,19 +650,18 @@ class TestMagicSignInVerifyAttempts:
         self, mock_magic_link, django_client, api_client, setup_user, setup_instance
     ):
         """
-        Every verify counts against the attempt budget before the code is compared,
-        so a correct code is refused once MAX_VERIFY_ATTEMPTS attempts are counted.
+        Every verify counts against the client's attempt budget before the code is
+        compared, so a correct code is refused once that client spent its attempts.
         """
         token = _generate_magic_token(api_client, self.EMAIL)
         ri = redis_instance()
-        ri.set(f"magic_{self.EMAIL}:verify_attempts", MagicCodeProvider.MAX_VERIFY_ATTEMPTS, ex=600)
+        ri.hset(f"magic_{self.EMAIL}:verify_ips", "127.0.0.1", MagicCodeProvider.MAX_VERIFY_ATTEMPTS)
+        ri.expire(f"magic_{self.EMAIL}:verify_ips", 600)
 
         response = django_client.post(reverse("magic-sign-in"), {"email": self.EMAIL, "code": token}, follow=False)
         assert response.status_code == 302
         assert "EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN" in response.url
         assert "_auth_user_id" not in django_client.session
-        assert not ri.exists(f"magic_{self.EMAIL}")
-        assert not ri.exists(f"magic_{self.EMAIL}:verify_attempts")
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
@@ -712,12 +752,12 @@ class TestMagicSignUpVerifyAttempts:
         ri = redis_instance()
         ri.delete(f"magic_{self.EMAIL}")
         ri.delete(f"magic_{self.EMAIL}:verify_attempts")
-        ri.delete(f"magic_{self.EMAIL}:issued")
+        _clear_issued(ri, f"magic_{self.EMAIL}")
         yield
         _clear_auth_throttle_keys()
         ri.delete(f"magic_{self.EMAIL}")
         ri.delete(f"magic_{self.EMAIL}:verify_attempts")
-        ri.delete(f"magic_{self.EMAIL}:issued")
+        _clear_issued(ri, f"magic_{self.EMAIL}")
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.magic_link_code_task.magic_link.delay")
@@ -735,8 +775,7 @@ class TestMagicSignUpVerifyAttempts:
 
         response = django_client.post(url, {"email": self.EMAIL, "code": "000000"}, follow=False)
         assert "EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_UP" in response.url
-        assert not ri.exists(f"magic_{self.EMAIL}")
-        assert not ri.exists(f"magic_{self.EMAIL}:verify_attempts")
+        assert ri.exists(f"magic_{self.EMAIL}")
 
 
 @pytest.mark.contract
@@ -939,12 +978,12 @@ class TestBotUserLoginBlocked:
         ri = redis_instance()
         ri.delete(f"magic_{self.BOT_EMAIL}")
         ri.delete(f"magic_{self.BOT_EMAIL}:verify_attempts")
-        ri.delete(f"magic_{self.BOT_EMAIL}:issued")
+        _clear_issued(ri, f"magic_{self.BOT_EMAIL}")
         yield
         _clear_auth_throttle_keys()
         ri.delete(f"magic_{self.BOT_EMAIL}")
         ri.delete(f"magic_{self.BOT_EMAIL}:verify_attempts")
-        ri.delete(f"magic_{self.BOT_EMAIL}:issued")
+        _clear_issued(ri, f"magic_{self.BOT_EMAIL}")
 
     @pytest.fixture
     def bot_user(self, db):

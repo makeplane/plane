@@ -28,14 +28,6 @@
       "detail": {
         "title": "Aucune notification sélectionnée",
         "description": "Sélectionnez une notification pour en voir les détails."
-      },
-      "all": {
-        "title": "Aucun élément de travail assigné",
-        "description": "Les mises à jour des éléments de travail qui vous sont assignés peuvent être\n vues ici"
-      },
-      "mentions": {
-        "title": "Aucun élément de travail assigné",
-        "description": "Les mises à jour des éléments de travail qui vous sont assignés peuvent être\n vues ici"
       }
     },
     "tabs": {

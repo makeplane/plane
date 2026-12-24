@@ -21,21 +21,5 @@
   "cycle": {
     "label": "{count, plural, one {Cyklus} few {Cykly} other {Cyklov}}",
     "no_cycle": "Žiadny cyklus"
-  },
-  "active_cycle_analytics": {
-    "empty_state": {
-      "progress": {
-        "title": "Pridajte pracovné položky do cyklu, aby ste videli jeho\n pokrok"
-      },
-      "priority": {
-        "title": "Sledujte pracovné položky s vysokou prioritou riešené v\n cykle na prvý pohľad."
-      },
-      "assignee": {
-        "title": "Pridajte priradeným osobám pracovné položky, aby ste videli\n rozdelenie práce podľa priradených osôb."
-      },
-      "label": {
-        "title": "Pridajte štítky k pracovným položkám, aby ste videli\n rozdelenie práce podľa štítkov."
-      }
-    }
   }
 }

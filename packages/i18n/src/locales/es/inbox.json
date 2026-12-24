@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "Rechazar elemento de trabajo",
-        "content": "¿Estás seguro de que quieres rechazar el elemento de trabajo {value}?"
+        "title": "Rechazar elemento de trabajo"
       },
       "delete": {
         "title": "Eliminar elemento de trabajo",
-        "content": "¿Estás seguro de que quieres eliminar el elemento de trabajo {value}?",
-        "success": "Elemento de trabajo eliminado correctamente"
+        "success": "Elemento de trabajo eliminado correctamente",
+        "removed_from_intake": "Elemento de trabajo quitado de Intake",
+        "confirm": {
+          "prefix": "¿Está seguro de que desea eliminar el elemento de trabajo ",
+          "suffix": "?",
+          "deletes_work_item": "El elemento de trabajo se eliminará de forma permanente. Esta acción no se puede deshacer.",
+          "removes_from_intake": "Se quitará de Intake, pero permanecerá en el proyecto. Esta acción no se puede deshacer."
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "Marcar como duplicado",
       "move": "Mover {value} a elementos de trabajo del proyecto"
     },
-    "source": {
-      "in-app": "en-app"
-    },
     "order_by": {
       "created_at": "Creado el",
       "updated_at": "Actualizado el",
       "id": "ID"
     },
-    "label": "Intake",
     "page_label": "{workspace} - Intake",
     "modal": {
       "title": "Crear elemento de trabajo de intake"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "Abiertos",
       "closed": "Cerrados"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "No hay elementos de trabajo abiertos",
-        "description": "Encuentra elementos de trabajo abiertos aquí. Crea un nuevo elemento de trabajo."
-      },
-      "sidebar_closed_tab": {
-        "title": "No hay elementos de trabajo cerrados",
-        "description": "Todos los elementos de trabajo, ya sean aceptados o rechazados, se pueden encontrar aquí."
-      },
-      "sidebar_filter": {
-        "title": "No hay elementos de trabajo coincidentes",
-        "description": "Ningún elemento de trabajo coincide con el filtro aplicado en intake. Crea un nuevo elemento de trabajo."
-      },
-      "detail": {
-        "title": "Selecciona un elemento de trabajo para ver sus detalles."
-      }
     }
   }
 }

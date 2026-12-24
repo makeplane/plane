@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "Skapa din arbetsyta",
+    "subheading": "För att börja använda Plane behöver du skapa eller gå med i en arbetsyta.",
+    "form": {
+      "name": {
+        "label": "Namnge din arbetsyta",
+        "placeholder": "Något välbekant och lätt att känna igen fungerar alltid bäst."
+      },
+      "url": {
+        "label": "Ange webbadress för din arbetsyta",
+        "placeholder": "Skriv eller klistra in en URL",
+        "edit_slug": "Du kan bara redigera slug-delen av URL:en"
+      },
+      "organization_size": {
+        "label": "Hur många personer kommer att använda den här arbetsytan?",
+        "placeholder": "Välj ett intervall"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "Endast din instansadministratör kan skapa arbetsytor",
+        "description": "Om du känner till din instansadministratörs e-postadress kan du klicka på knappen nedan för att kontakta dem.",
+        "request_button": "Kontakta instansadministratör"
+      },
+      "validation": {
+        "name_length": "Begränsa namnet till 80 tecken.",
+        "url_alphanumeric": "URL:er får bara innehålla ('-') och alfanumeriska tecken.",
+        "url_length": "Begränsa URL:en till 48 tecken.",
+        "url_already_taken": "Arbetsytans URL används redan."
+      }
+    },
+    "request_email": {
+      "subject": "Begäran om ny arbetsyta",
+      "body": "Hej instansadministratör(er),\n\nSkapa gärna en ny arbetsyta med URL:en [/arbetsytenamn] för [syfte med arbetsytan].\n\nTack,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "Skapa arbetsyta",
+      "loading": "Skapar arbetsyta"
+    },
+    "toast": {
+      "success": {
+        "title": "Klart",
+        "message": "Arbetsytan har skapats"
+      },
+      "error": {
+        "title": "Fel",
+        "message": "Det gick inte att skapa arbetsytan. Försök igen."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "Analys",
+    "page_label": "{workspace} - Analys",
+    "total": "Totalt: {entity}",
+    "started_work_items": "Påbörjade: {entity}",
+    "backlog_work_items": "Backlog: {entity}",
+    "un_started_work_items": "Ej påbörjade: {entity}",
+    "completed_work_items": "Slutförda: {entity}",
+    "project_insights": "Projektinsikter",
+    "summary_of_projects": "Sammanfattning av projekt",
+    "all_projects": "Alla projekt",
+    "trend_on_charts": "Trend i diagram",
+    "active_projects": "Aktiva projekt",
+    "customized_insights": "Anpassade insikter",
+    "created_vs_resolved": "Skapade jämfört med lösta"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {Projekt} other {Projekt}}",
+    "create": {
+      "label": "Lägg till projekt"
+    },
+    "network": {
+      "label": "Synlighet",
+      "private": {
+        "title": "Privat",
+        "description": "Endast åtkomligt via inbjudan"
+      },
+      "public": {
+        "title": "Offentligt",
+        "description": "Alla i arbetsytan utom gäster kan gå med"
+      }
+    },
+    "error": {
+      "permission": "Du har inte behörighet att utföra den här åtgärden.",
+      "cycle_delete": "Det gick inte att ta bort cykeln",
+      "module_delete": "Det gick inte att ta bort modulen",
+      "issue_delete": "Det gick inte att ta bort arbetsuppgiften"
+    },
+    "state": {
+      "backlog": "Backlog",
+      "unstarted": "Ej påbörjad",
+      "started": "Påbörjad",
+      "completed": "Slutförd",
+      "cancelled": "Avbruten"
+    },
+    "sort": {
+      "manual": "Manuell",
+      "name": "Namn",
+      "created_at": "Skapandedatum",
+      "members_length": "Antal medlemmar"
+    },
+    "scope": {
+      "my_projects": "Mina projekt",
+      "archived_projects": "Arkiverade"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# månad} other{# månader}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "Inga aktiva projekt",
+        "description": "Tänk på varje projekt som samlingsplatsen för målinriktat arbete. I projekten finns arbetsuppgifter, cykler och moduler som tillsammans med dina kollegor hjälper dig att nå målet. Skapa ett nytt projekt eller filtrera fram arkiverade projekt.",
+        "primary_button": {
+          "text": "Starta ditt första projekt"
+        }
+      },
+      "no_projects": {
+        "title": "Inget projekt",
+        "description": "För att skapa arbetsuppgifter eller hantera ditt arbete behöver du skapa ett projekt eller vara medlem i ett.",
+        "primary_button": {
+          "text": "Starta ditt första projekt"
+        }
+      },
+      "filter": {
+        "title": "Inga matchande projekt",
+        "description": "Inga projekt hittades som matchar kriterierna.\n Skapa ett nytt projekt i stället."
+      }
+    },
+    "card": {
+      "joined": "Ansluten",
+      "archived": "Arkiverat",
+      "no_lead": "Ingen ansvarig"
+    }
+  },
+  "workspace_views": {
+    "add_view": "Lägg till vy",
+    "delete_view": {
+      "title": "Vill du verkligen ta bort den här vyn?",
+      "content": "Om du bekräftar tas alla sorterings-, filter- och visningsalternativ samt layouten du har valt för den här vyn bort permanent och kan inte återställas."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "Skapa utkast till arbetsuppgift",
+    "delete_modal": {
+      "title": "Ta bort utkast",
+      "description": "Vill du verkligen ta bort det här utkastet? Den här åtgärden kan inte ångras."
+    },
+    "toasts": {
+      "created": {
+        "success": "Utkast skapat",
+        "error": "Det gick inte att skapa arbetsuppgiften. Försök igen."
+      },
+      "deleted": {
+        "success": "Utkast borttaget"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "Inga arbetsytor ännu",
+      "description": "Arbetsytor som skapas på den här instansen visas här."
+    }
+  }
+}

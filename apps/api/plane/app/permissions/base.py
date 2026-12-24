@@ -149,6 +149,20 @@ def issue_hidden_from_guest_user(user_id, project_id, issue_id, slug=None):
     return not owns_issue
 
 
+def is_restricted_guest(user_id, project_id, slug):
+    """A "restricted guest" holds the GUEST role on a project that has not
+    enabled `guest_view_all_features`, and may only see work items they
+    created (mirrors `IssueViewSet.list`/`.retrieve` in app/views/issue)."""
+    return ProjectMember.objects.filter(
+        workspace__slug=slug,
+        project_id=project_id,
+        member_id=user_id,
+        is_active=True,
+        role=ROLE.GUEST.value,
+        project__guest_view_all_features=False,
+    ).exists()
+
+
 def visible_issue_q(user):
     """Issue filter for work items `user` may view, across projects: every
     issue in a project where they are an active member above GUEST or a GUEST

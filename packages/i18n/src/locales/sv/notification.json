@@ -1,0 +1,59 @@
+{
+  "notification": {
+    "label": "Inkorg",
+    "page_label": "{workspace} - Inkorg",
+    "options": {
+      "mark_all_as_read": "Markera alla som lästa",
+      "mark_read": "Markera som läst",
+      "mark_unread": "Markera som oläst",
+      "refresh": "Uppdatera",
+      "filters": "Inkorgsfilter",
+      "show_unread": "Visa olästa",
+      "show_snoozed": "Visa uppskjutna",
+      "show_archived": "Visa arkiverade",
+      "mark_archive": "Arkivera",
+      "mark_unarchive": "Avarkivera",
+      "mark_snooze": "Skjut upp",
+      "mark_unsnooze": "Ångra uppskjutning"
+    },
+    "toasts": {
+      "read": "Aviseringen har markerats som läst",
+      "unread": "Aviseringen har markerats som oläst",
+      "archived": "Aviseringen har arkiverats",
+      "unarchived": "Aviseringen har avarkiverats",
+      "snoozed": "Aviseringen har skjutits upp",
+      "unsnoozed": "Uppskjutningen av aviseringen har ångrats"
+    },
+    "empty_state": {
+      "detail": {
+        "title": "Ingen avisering vald",
+        "description": "Välj en avisering för att visa detaljer."
+      }
+    },
+    "tabs": {
+      "all": "Alla",
+      "mentions": "Omnämnanden"
+    },
+    "filter": {
+      "assigned": "Tilldelade till mig",
+      "created": "Skapade av mig",
+      "subscribed": "Prenumererade av mig"
+    },
+    "snooze": {
+      "1_day": "1 dag",
+      "3_days": "3 dagar",
+      "5_days": "5 dagar",
+      "1_week": "1 vecka",
+      "2_weeks": "2 veckor",
+      "custom": "Anpassad",
+      "modal": {
+        "title": "Anpassa uppskjutningstid",
+        "pick_a_date": "Välj ett datum",
+        "pick_a_time": "Välj en tid",
+        "select_date": "Välj datum",
+        "select_time": "Välj tid",
+        "no_available_time": "Ingen ledig tid för det här datumet"
+      }
+    }
+  }
+}

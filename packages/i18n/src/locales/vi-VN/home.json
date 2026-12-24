@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Chào mừng bạn đến với Plane",
+      "welcome_with_name": "Chào mừng {name} đến với Plane",
+      "intro": "Chúng tôi rất vui vì bạn đã chọn dùng thử Plane. Giờ đây, bạn có thể dễ dàng quản lý các dự án của mình. Hãy tạo một dự án để bắt đầu.",
+      "start": "Xem giới thiệu sản phẩm",
+      "skip": "Không, cảm ơn. Tôi muốn tự khám phá",
+      "sidebar_title": "Cùng bắt đầu",
+      "sidebar_subtitle": "Tận dụng tối đa Plane.",
+      "work_items": {
+        "title": "Lập kế hoạch với các mục công việc",
+        "description": "Mục công việc là đơn vị cơ bản của Plane. Hầu hết các khái niệm trong Plane đều liên quan đến mục công việc hoặc các thuộc tính của mục đó."
+      },
+      "cycles": {
+        "title": "Đẩy nhanh tiến độ với chu kỳ",
+        "description": "Tương tự như các sprint trong phương pháp phát triển linh hoạt, chu kỳ giúp bạn và nhóm đẩy nhanh tiến độ công việc."
+      },
+      "modules": {
+        "title": "Chia công việc thành các mô-đun",
+        "description": "Nhóm các mục công việc liên quan để chia một dự án lớn thành các mô-đun nhỏ hơn."
+      },
+      "views": {
+        "description": "Tạo bộ lọc tùy chỉnh để chỉ hiển thị những mục công việc bạn quan tâm. Bạn có thể lưu và chia sẻ bộ lọc chỉ với vài cú nhấp chuột."
+      },
+      "pages": {
+        "title": "Ghi chép trên trang",
+        "description": "Dùng trang để ghi nhanh các mục công việc trong cuộc họp hoặc khi bắt đầu ngày mới."
+      },
+      "create_project": "Tạo dự án đầu tiên của bạn"
+    },
     "empty": {
       "quickstart_guide": "Hướng dẫn nhanh",
       "not_right_now": "Không phải bây giờ",
@@ -25,14 +54,10 @@
       },
       "widgets": {
         "title": "Không có tiện ích nào trông có vẻ yên tĩnh, hãy bật chúng lên",
-        "description": "Có vẻ như tất cả tiện ích của bạn đều đã bị tắt. Bật chúng ngay\nđể nâng cao trải nghiệm của bạn!",
-        "primary_button": {
-          "text": "Quản lý tiện ích"
-        }
+        "description": "Có vẻ như tất cả tiện ích của bạn đều đã bị tắt. Bật chúng ngay\nđể nâng cao trải nghiệm của bạn!"
       }
     },
     "quick_links": {
-      "empty": "Lưu liên kết liên quan đến công việc mà bạn muốn truy cập thuận tiện.",
       "add": "Thêm liên kết nhanh",
       "title": "Liên kết nhanh",
       "title_plural": "Liên kết nhanh"
@@ -64,14 +89,6 @@
     },
     "manage_widgets": "Quản lý tiện ích",
     "title": "Trang chủ",
-    "star_us_on_github": "Gắn sao cho chúng tôi trên GitHub",
-    "business_trial_banner": {
-      "title": "Bản dùng thử 14 ngày gói Business của bạn đã được kích hoạt!",
-      "description": "Khám phá tất cả các tính năng Business. Khi bạn sẵn sàng, hãy chọn đăng ký. Bạn sẽ không bị tính phí tự động.",
-      "trial_ends_today": "Bản dùng thử kết thúc hôm nay",
-      "trial_ends_in_days": "Bản dùng thử kết thúc sau {days} ngày",
-      "start_subscription": "Bắt đầu đăng ký",
-      "explore_business_features": "Khám phá tính năng Business"
-    }
+    "star_us_on_github": "Gắn sao cho chúng tôi trên GitHub"
   }
 }
