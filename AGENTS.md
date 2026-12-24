@@ -50,6 +50,15 @@ Prereq (once): `./setup.sh` — generates `apps/api/.env` from `.env.example`.
 
 See `apps/api/tests/RUNNING_TESTS.md` for the full walkthrough and troubleshooting; see `apps/api/plane/tests/TESTING_GUIDE.md` for test conventions and fixtures.
 
+## MCP server
+
+`apps/mcp` is the Plane MCP server: a standalone Python project (FastMCP, calling the API over HTTP with no SDK) with its own `pyproject.toml` and `uv.lock`, outside the pnpm workspace. Its tools call the public API (`apps/api/plane/api`, mounted at `/api/v1/`), so it offers a tool only for a route that API serves. See `apps/mcp/README.md`.
+
+- Set up: `cd apps/mcp && uv sync --extra dev` (uv version in `apps/mcp/mise.toml`, not the one `apps/api` pins)
+- Check: `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` (CI: `pull-request-lint-mcp.yml`)
+- `tests/tools/test_routes.py` checks every request a tool makes against `apps/api/plane/api/urls`. Changing or removing a public API route can fail it; adding a route is the cue to add a tool action
+- `tests/tools/request_contract.json` records the exact request (method, path, query, body) each action sends. When a change to one is intended, rewrite it with `UPDATE_REQUEST_CONTRACT=1 uv run pytest tests/tools/test_request_contract.py` and review the diff
+
 ## Translations
 
 Strings live in `packages/i18n/src/locales/<lang>/<namespace>.json`; `en` is the source of truth and every locale must have the same keys. Use the `translate` skill when changing locale files, and run `pnpm --filter=@plane/i18n sync:check` (CI runs it with `--ci`).
