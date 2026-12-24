@@ -19,6 +19,7 @@ from plane_mcp.toolkit import (
     missing,
     needs,
     one_of,
+    page_size,
     query,
 )
 
@@ -73,7 +74,7 @@ def register(mcp: FastMCP) -> None:
             return envelope(
                 client.get(
                     f"workspaces/{workspace_slug}/members-lite",
-                    params=query(cursor=cursor, per_page=per_page or DEFAULT_PER_PAGE),
+                    params=query(cursor=cursor, per_page=page_size(cursor, per_page, DEFAULT_PER_PAGE)),
                 )
             )
 
@@ -84,7 +85,7 @@ def register(mcp: FastMCP) -> None:
             return envelope(
                 client.get(
                     f"workspaces/{workspace_slug}/projects/{project_id}/project-members-lite",
-                    params=query(cursor=cursor, per_page=per_page or DEFAULT_PER_PAGE),
+                    params=query(cursor=cursor, per_page=page_size(cursor, per_page, DEFAULT_PER_PAGE)),
                 )
             )
 

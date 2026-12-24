@@ -116,14 +116,21 @@ def test_the_member_listings_default_to_a_full_page(registered, spy):
     from plane_mcp.tools.member import DEFAULT_PER_PAGE
 
     registered["member"].fn(action="list_workspace")
-    registered["member"].fn(action="list_project", project_id="p-1", cursor="c-1")
+    registered["member"].fn(action="list_project", project_id="p-1")
 
     first, second = spy.calls
     assert (str(first), first.params) == ("GET workspaces/acme/members-lite/", {"per_page": DEFAULT_PER_PAGE})
     assert (str(second), second.params) == (
         "GET workspaces/acme/projects/p-1/project-members-lite/",
-        {"per_page": DEFAULT_PER_PAGE, "cursor": "c-1"},
+        {"per_page": DEFAULT_PER_PAGE},
     )
+
+
+def test_a_member_page_followed_by_its_cursor_keeps_the_size_it_started_with(registered, spy):
+    """Not the default: Plane finds the page from this request's per_page, so 100 here would skip members."""
+    registered["member"].fn(action="list_project", project_id="p-1", cursor="50:1:0")
+
+    assert spy.only().params == {"cursor": "50:1:0", "per_page": 50}
 
 
 def test_a_project_summary_reads_the_summary_route(registered, spy):
@@ -140,7 +147,7 @@ def test_a_project_summary_reads_the_summary_route(registered, spy):
 def test_a_project_summary_can_ask_for_some_counts(registered, spy):
     registered["project"].fn(action="summary", project_id="p-1", fields="members, states")
 
-    assert spy.only().params == {"fields": "members, states"}
+    assert spy.only().params == {"fields": "members,states"}
 
 
 def test_a_project_summary_refuses_a_count_it_does_not_have(registered, spy):
