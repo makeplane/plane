@@ -28,6 +28,8 @@ There is no query language on this server. To find work items:
 3. Everything in a project: `workitem list` with project_id, paging with the
    next_cursor it returns. Narrow the page by reading its fields: state,
    priority, assignees, labels, dates.
+4. Everything in a cycle or module: `cycle list_workitems` /
+   `module list_workitems`.
 
 States, labels and members are referred to by id. Resolve a name to an id
 with `state list`, `label list` and `member list_project` before writing.
