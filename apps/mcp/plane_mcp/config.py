@@ -20,6 +20,18 @@ class ConfigurationError(RuntimeError):
     """The environment is missing something the server cannot run without."""
 
 
+def sendable_api_key(value: str | None) -> str | None:
+    """`value` without surrounding whitespace, or None when it cannot be sent as a header.
+
+    Checked before the key reaches an HTTP library: the library's own complaint about
+    a header it cannot send quotes the header, and that complaint is logged.
+    """
+    key = (value or "").strip()
+    if not key or not key.isascii() or not key.isprintable() or " " in key:
+        return None
+    return key
+
+
 def plane_base_url() -> str:
     """The Plane origin to call, without a trailing slash.
 
