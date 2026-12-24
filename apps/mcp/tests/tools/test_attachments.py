@@ -432,7 +432,8 @@ def test_storage_that_cannot_be_reached_stops_the_upload_and_keeps_the_signed_ad
 
     assert spy.sent == [f"POST {ATTACHMENTS}"], "the record must not be marked uploaded"
     assert "s3cret" not in str(raised.value) and "s3cret" not in caplog.text
-    assert "storage.example.com" in caplog.text, "the operator still needs to see where it failed"
+    (warning,) = [record for record in caplog.records if record.levelname == "WARNING"]
+    assert warning.args == ("storage.example.com", "ConnectionError"), "the operator still needs to see where it failed"
 
 
 def test_a_url_that_cannot_be_fetched_is_not_repeated_in_the_error(attachment_tool, monkeypatch):
@@ -864,7 +865,8 @@ def test_a_storage_failure_names_neither_the_url_nor_its_host(attachment_tool, m
 
     assert "could not be reached" in str(raised.value)
     assert "plane-minio" not in str(raised.value) and "s3cret" not in str(raised.value)
-    assert "storage.invalid" in caplog.text, "the operator still needs to see where it failed"
+    (warning,) = [record for record in caplog.records if record.levelname == "WARNING"]
+    assert warning.args == ("storage.invalid", "ConnectionError"), "the operator still needs to see where it failed"
     assert "s3cret" not in caplog.text, "the rest of a signed address is a credential"
 
 
