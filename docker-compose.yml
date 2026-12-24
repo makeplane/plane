@@ -151,6 +151,37 @@ services:
       MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID}
       MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY}
 
+  # Plane MCP server for AI clients (apps/mcp). Off by default: set MCP_REPLICAS=1
+  # to run it. Clients connect to <origin>/mcp/http/api-key/mcp with a Plane API
+  # key. Plain HTTP on 8211.
+  mcp:
+    build:
+      context: ./apps/mcp
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      # The server calls Plane at this URL, as any API client would. Set WEB_URL in .env
+      # to the URL people open Plane at, if this container can reach it: the API signs
+      # file links for the host it was called on, so that is what makes attachment
+      # download links open outside the compose network. Unset, the server goes through
+      # the proxy service (which needs SITE_ADDRESS=:80) and those links carry its name.
+      PLANE_BASE_URL: ${WEB_URL:-http://proxy}
+      # Overrides WEB_URL for the calls only, when the container cannot reach WEB_URL.
+      PLANE_INTERNAL_BASE_URL: ${PLANE_INTERNAL_BASE_URL:-}
+      # Must match the proxy's /mcp/http/* route.
+      MCP_PATH_PREFIX: ${MCP_PATH_PREFIX:-/mcp}
+      # Logs tool arguments and results, which include work item content.
+      LOG_PAYLOADS: ${MCP_LOG_PAYLOADS:-false}
+      # Believe the proxy's X-Forwarded-Proto, so a redirect keeps https. Only the
+      # compose network can reach this container.
+      FORWARDED_ALLOW_IPS: "*"
+    # Longer than the 35 seconds the server waits for running calls when stopped.
+    stop_grace_period: 40s
+    deploy:
+      replicas: ${MCP_REPLICAS:-0}
+    depends_on:
+      - api
+
   # Comment this if you already have a reverse proxy running
   proxy:
     container_name: proxy
