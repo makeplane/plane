@@ -19,6 +19,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/comp
 import { WorkItemsModal } from "@/components/analytics/work-items/modal";
 import { DisplayFiltersSelection, FiltersDropdown } from "@/components/issues/issue-layouts/filters";
 import { IssueLayoutIcon } from "@/components/issues/issue-layouts/layout-icon";
+import { RefreshWorkItemsButton } from "@/components/issues/refresh-button";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
 import { useIssues } from "@/hooks/store/use-issues";
@@ -152,6 +153,9 @@ export const CycleIssuesMobileHeader = observer(function CycleIssuesMobileHeader
         >
           {t("common.analytics")}
         </button>
+        <div className="flex shrink-0 items-center justify-center border-l border-subtle px-2">
+          <RefreshWorkItemsButton storeType={EIssuesStoreType.CYCLE} />
+        </div>
       </div>
     </>
   );
