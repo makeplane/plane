@@ -132,3 +132,5 @@ from .description import Description, DescriptionVersion
 
 from .time_tracking import ProjectTimeTrackingSetting, IssueWorklog
 from .issue_log import IssueLog, IssueLogEvent
+
+from .chat import ChatConversation, ChatMessage, ChatNotification, ChatParticipant

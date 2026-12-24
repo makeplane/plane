@@ -1,0 +1,66 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""What the chat endpoints accept and return."""
+
+# Django imports
+from django.db.models import Count, IntegerField, Max, OuterRef, Subquery
+from django.db.models.functions import Coalesce
+
+# Third party imports
+from rest_framework import serializers
+
+# Module imports
+from plane.db.models import ChatMessage, ChatParticipant
+from plane.utils.chat import access
+
+
+class ConversationCreateSerializer(serializers.Serializer):
+    member_ids = serializers.ListField(child=serializers.UUIDField(), allow_empty=False)
+    name = serializers.CharField(max_length=80, required=False, allow_blank=True)
+
+
+def conversation_payloads(queryset, user):
+    """The conversations as the sidebar needs them, with the user's unread counts."""
+    mine = ChatParticipant.objects.filter(conversation=OuterRef("pk"), user=user)
+    unread = (
+        ChatMessage.objects.filter(
+            conversation=OuterRef("pk"), removed_at__isnull=True, created_at__gt=OuterRef("read_since")
+        )
+        .exclude(sender=user)
+        .order_by()
+        .values("conversation")
+        .annotate(total=Count("id"))
+        .values("total")
+    )
+    rows = list(
+        queryset.select_related("project")
+        .annotate(
+            read_since=Subquery(mine.annotate(since=Coalesce("last_read_at", "joined_at")).values("since")[:1]),
+            is_muted=Subquery(mine.values("muted")[:1]),
+            last_message_at=Max("messages__created_at"),
+        )
+        .annotate(unread_count=Coalesce(Subquery(unread, output_field=IntegerField()), 0))
+    )
+    if not rows:
+        return []
+
+    everyone = {str(i) for i in access.workspace_members(rows[0].workspace_id).values_list("member_id", flat=True)}
+    return [
+        {
+            "id": str(row.id),
+            "kind": row.kind,
+            "project_id": str(row.project_id) if row.project_id else None,
+            "name": row.name,
+            "owner_id": str(row.owner_id) if row.owner_id else None,
+            "is_direct": row.direct_key is not None,
+            "member_ids": access.member_ids(row, everyone),
+            "unread_count": row.unread_count,
+            "muted": bool(row.is_muted),
+            "last_message_at": row.last_message_at,
+            "can_post": access.can_post(row),
+            "can_moderate": access.can_moderate(user, row),
+        }
+        for row in rows
+    ]
