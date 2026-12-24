@@ -25,7 +25,19 @@
             "helper_text": "Kode verifikasi dikirim ke email baru Anda.",
             "errors": {
               "required": "Kode unik wajib diisi",
-              "invalid": "Kode verifikasi tidak valid. Coba lagi."
+              "invalid": "Kode verifikasi tidak valid. Coba lagi.",
+              "expired": "Kode ini sudah tidak berlaku. Mulai lagi untuk mendapatkan kode baru.",
+              "too_many_attempts": "Terlalu banyak percobaan. Coba lagi nanti."
+            }
+          },
+          "current_email_code": {
+            "label": "Kode dari email Anda saat ini",
+            "helper_text": "Kode lain telah dikirim ke {email}."
+          },
+          "current_password": {
+            "helper_text": "Email Anda saat ini belum pernah diverifikasi, jadi password Anda diperlukan untuk mengonfirmasi perubahan.",
+            "errors": {
+              "invalid": "Password salah. Coba lagi."
             }
           }
         },

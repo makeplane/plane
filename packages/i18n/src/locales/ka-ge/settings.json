@@ -25,7 +25,19 @@
             "helper_text": "Verification code sent to your new email.",
             "errors": {
               "required": "Unique code is required",
-              "invalid": "Invalid verification code. Please try again."
+              "invalid": "Invalid verification code. Please try again.",
+              "expired": "ეს კოდი აღარ მოქმედებს. ახლის მისაღებად დაიწყეთ თავიდან.",
+              "too_many_attempts": "ძალიან ბევრი მცდელობა. სცადეთ მოგვიანებით."
+            }
+          },
+          "current_email_code": {
+            "label": "კოდი მიმდინარე ელფოსტიდან",
+            "helper_text": "კიდევ ერთი კოდი გაიგზავნა მისამართზე {email}."
+          },
+          "current_password": {
+            "helper_text": "მიმდინარე ელფოსტა არასდროს დადასტურებულა, ამიტომ ცვლილების დასადასტურებლად საჭიროა პაროლი.",
+            "errors": {
+              "invalid": "არასწორი პაროლი. სცადეთ ხელახლა."
             }
           }
         },

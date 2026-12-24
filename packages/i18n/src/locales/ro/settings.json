@@ -25,7 +25,19 @@
             "helper_text": "Codul de verificare a fost trimis la noul e-mail.",
             "errors": {
               "required": "Codul unic este obligatoriu",
-              "invalid": "Cod de verificare invalid. Încercați din nou."
+              "invalid": "Cod de verificare invalid. Încercați din nou.",
+              "expired": "Acest cod nu mai este valabil. Reluați procesul pentru a primi unul nou.",
+              "too_many_attempts": "Prea multe încercări. Încercați din nou mai târziu."
+            }
+          },
+          "current_email_code": {
+            "label": "Codul din e-mailul actual",
+            "helper_text": "Un alt cod a fost trimis la {email}."
+          },
+          "current_password": {
+            "helper_text": "E-mailul actual nu a fost niciodată verificat, așa că este necesară parola pentru a confirma modificarea.",
+            "errors": {
+              "invalid": "Parolă incorectă. Încercați din nou."
             }
           }
         },

@@ -25,7 +25,19 @@
             "helper_text": "Verifizierungscode wurde an deine neue E-Mail gesendet.",
             "errors": {
               "required": "Einmaliger Code ist erforderlich",
-              "invalid": "Ungültiger Verifizierungscode. Bitte versuche es erneut."
+              "invalid": "Ungültiger Verifizierungscode. Bitte versuche es erneut.",
+              "expired": "Dieser Code ist nicht mehr gültig. Für einen neuen Code den Vorgang neu starten.",
+              "too_many_attempts": "Zu viele Versuche. Bitte später erneut versuchen."
+            }
+          },
+          "current_email_code": {
+            "label": "Code aus der aktuellen E-Mail",
+            "helper_text": "Ein weiterer Code wurde an {email} gesendet."
+          },
+          "current_password": {
+            "helper_text": "Die aktuelle E-Mail-Adresse wurde nie verifiziert. Zur Bestätigung der Änderung ist daher das Passwort erforderlich.",
+            "errors": {
+              "invalid": "Falsches Passwort. Bitte erneut versuchen."
             }
           }
         },

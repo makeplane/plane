@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
+import type { Control } from "react-hook-form";
 // plane imports
 import { Field } from "@makeplane/propel/components/field";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
@@ -36,21 +37,91 @@ import userService from "@/services/user.service";
 type Props = { isOpen: boolean; onClose: () => void };
 
 type TModalStep = "EMAIL" | "UNIQUE_CODE";
-type TUniqueCodeValuesForm = { email: string; code: string };
+type TConfirmationField = "code" | "current_email_code" | "current_password";
+type TChangeEmailForm = { email: string } & Record<TConfirmationField, string>;
+type TConfirmationError = {
+  error?: string;
+  message?: string;
+  field?: TConfirmationField;
+  reason?: "required" | "invalid" | "expired" | "too_many_attempts";
+};
 
-const defaultValues: TUniqueCodeValuesForm = { email: "", code: "" };
+const defaultValues: TChangeEmailForm = { email: "", code: "", current_email_code: "", current_password: "" };
 
 // service initialization
 const authService = new AuthService();
+
+type TConfirmationInputProps = {
+  control: Control<TChangeEmailForm>;
+  name: TConfirmationField;
+  label: string;
+  helperText: string;
+  placeholder: string;
+  requiredMessage: string;
+  error?: string;
+};
+
+function ConfirmationInput(props: TConfirmationInputProps) {
+  const { control, name, label, helperText, placeholder, requiredMessage, error } = props;
+  const isPassword = name === "current_password";
+
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={name} className="text-body-xs-medium text-secondary">
+        {label}
+      </label>
+      <Controller
+        control={control}
+        name={name}
+        rules={{ required: requiredMessage }}
+        render={({ field: { value, onChange, ref } }) => (
+          <Field name={name} invalid={Boolean(error)}>
+            <InputGroup size="2xl">
+              <Input
+                size="2xl"
+                id={name}
+                name={name}
+                type={isPassword ? "password" : "text"}
+                value={value}
+                onChange={onChange}
+                ref={ref}
+                placeholder={placeholder}
+                required
+                autoComplete={isPassword ? "current-password" : "off"}
+                aria-describedby={error ? `${name}-helper ${name}-error` : `${name}-helper`}
+                // oxlint-disable-next-line jsx-a11y/no-autofocus -- the first field of the step the user just moved to
+                autoFocus={name === "code"}
+              />
+            </InputGroup>
+          </Field>
+        )}
+      />
+      <span
+        id={`${name}-helper`}
+        className={`text-caption-sm-regular ${isPassword ? "text-tertiary" : "text-success-primary"}`}
+      >
+        {helperText}
+      </span>
+      {error && (
+        <span id={`${name}-error`} className="text-caption-sm-regular text-danger-primary">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+}
 
 export const ChangeEmailModal = observer(function ChangeEmailModal(props: Props) {
   const { isOpen, onClose } = props;
   // states
   const [currentStep, setCurrentStep] = useState<TModalStep>("EMAIL");
+  // what the API asks for besides the code sent to the new email
+  const [confirmWith, setConfirmWith] = useState<"code" | "password">("code");
   // store hooks
-  const { signOut } = useUser();
+  const { data: currentUser, signOut } = useUser();
   const { t } = useTranslation();
-  const changeEmailT = (path: string) => t(`account_settings.profile.change_email_modal.${path}`);
+  const changeEmailT = (path: string, params?: Record<string, string>) =>
+    t(`account_settings.profile.change_email_modal.${path}`, params);
   // form info
   const {
     handleSubmit,
@@ -58,9 +129,10 @@ export const ChangeEmailModal = observer(function ChangeEmailModal(props: Props)
     setError,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<TUniqueCodeValuesForm>({ defaultValues });
+  } = useForm<TChangeEmailForm>({ defaultValues });
 
   const secondStep = currentStep === "UNIQUE_CODE";
+  const secondField: TConfirmationField = confirmWith === "password" ? "current_password" : "current_email_code";
 
   const handleClose = () => {
     reset({ ...defaultValues });
@@ -78,11 +150,29 @@ export const ChangeEmailModal = observer(function ChangeEmailModal(props: Props)
     );
   };
 
-  const onSubmit = async (formData: TUniqueCodeValuesForm) => {
+  const getConfirmationErrorMessage = ({ error, message, field, reason }: TConfirmationError) => {
+    switch (reason) {
+      case "invalid":
+        return changeEmailT(
+          field === "current_password" ? "form.current_password.errors.invalid" : "form.code.errors.invalid"
+        );
+      case "expired":
+      case "too_many_attempts":
+        return changeEmailT(`form.code.errors.${reason}`);
+      default:
+        return error || message || changeEmailT("form.code.errors.invalid");
+    }
+  };
+
+  const onSubmit = async (formData: TChangeEmailForm) => {
     if (currentStep === "UNIQUE_CODE") {
       // Step 2: Verify the code and update email
       try {
-        await userService.verifyEmailCode({ email: formData.email, code: formData.code });
+        await userService.verifyEmailCode({
+          email: formData.email,
+          code: formData.code,
+          [secondField]: formData[secondField],
+        });
 
         setToast({
           type: "success",
@@ -94,11 +184,11 @@ export const ChangeEmailModal = observer(function ChangeEmailModal(props: Props)
         await handleSignOut();
         handleClose();
       } catch (error: unknown) {
-        const errorMessage =
-          (error as { error?: string; message?: string })?.error ||
-          (error as { error?: string; message?: string })?.message ||
-          changeEmailT("form.code.errors.invalid");
-        setError("code", { type: "custom", message: errorMessage });
+        const confirmationError = (error ?? {}) as TConfirmationError;
+        setError(confirmationError.field === secondField ? secondField : "code", {
+          type: "custom",
+          message: getConfirmationErrorMessage(confirmationError),
+        });
       }
       return;
     }
@@ -118,8 +208,9 @@ export const ChangeEmailModal = observer(function ChangeEmailModal(props: Props)
         return;
       }
 
-      // Generate verification code and send to new email
-      await userService.generateEmailCode({ email: formData.email });
+      // Generate the verification codes and send them
+      const { confirm_with } = await userService.generateEmailCode({ email: formData.email });
+      setConfirmWith(confirm_with);
 
       // Move to verification code step
       setCurrentStep("UNIQUE_CODE");
@@ -186,6 +277,7 @@ export const ChangeEmailModal = observer(function ChangeEmailModal(props: Props)
                             onChange={onChange}
                             ref={ref}
                             placeholder={changeEmailT("form.email.placeholder")}
+                            required
                             autoComplete="off"
                             disabled={secondStep}
                           />
@@ -199,36 +291,40 @@ export const ChangeEmailModal = observer(function ChangeEmailModal(props: Props)
                 </div>
 
                 {secondStep && (
-                  <div className="flex flex-col gap-1">
-                    <h4 className="text-body-xs-medium text-secondary">{changeEmailT("form.code.label")}</h4>
-                    <Controller
+                  <>
+                    <ConfirmationInput
                       control={control}
                       name="code"
-                      rules={{ required: changeEmailT("form.code.errors.required") }}
-                      render={({ field: { value, onChange, ref } }) => (
-                        <InputGroup size="2xl">
-                          <Input
-                            size="2xl"
-                            id="code"
-                            name="code"
-                            value={value}
-                            onChange={onChange}
-                            ref={ref}
-                            placeholder={changeEmailT("form.code.placeholder")}
-                            autoComplete="off"
-                            autoFocus
-                          />
-                        </InputGroup>
-                      )}
+                      label={changeEmailT("form.code.label")}
+                      helperText={changeEmailT("form.code.helper_text")}
+                      placeholder={changeEmailT("form.code.placeholder")}
+                      requiredMessage={changeEmailT("form.code.errors.required")}
+                      error={errors.code?.message}
                     />
-                    {errors?.code ? (
-                      <span className="text-caption-sm-regular text-danger-primary">{errors?.code?.message}</span>
+                    {confirmWith === "password" ? (
+                      <ConfirmationInput
+                        control={control}
+                        name="current_password"
+                        label={t("auth.common.password.current_password.label")}
+                        helperText={changeEmailT("form.current_password.helper_text")}
+                        placeholder={t("auth.common.password.placeholder")}
+                        requiredMessage={t("auth.common.password.errors.empty")}
+                        error={errors.current_password?.message}
+                      />
                     ) : (
-                      <span className="text-caption-sm-regular text-success-primary">
-                        {changeEmailT("form.code.helper_text")}
-                      </span>
+                      <ConfirmationInput
+                        control={control}
+                        name="current_email_code"
+                        label={changeEmailT("form.current_email_code.label")}
+                        helperText={changeEmailT("form.current_email_code.helper_text", {
+                          email: currentUser?.email ?? "",
+                        })}
+                        placeholder={changeEmailT("form.code.placeholder")}
+                        requiredMessage={changeEmailT("form.code.errors.required")}
+                        error={errors.current_email_code?.message}
+                      />
                     )}
-                  </div>
+                  </>
                 )}
               </div>
             </DialogBody>
