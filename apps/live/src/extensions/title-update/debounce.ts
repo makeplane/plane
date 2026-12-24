@@ -143,18 +143,20 @@ export class DebounceManager {
     const currentArgs = [...args];
 
     // If another operation is in progress, abort it
-    await this.abortOngoingOperation();
+    this.state.abortController?.abort();
 
     // Mark that we're starting a new operation
     this.state.inProgress = true;
-    this.state.abortController = new AbortController();
+    const controller = new AbortController();
+    this.state.abortController = controller;
 
     try {
       // Add the abort signal to the arguments if the function can use it
       const execArgs = [...currentArgs];
-      execArgs.push(this.state.abortController.signal);
+      execArgs.push(controller.signal);
 
       await func(...execArgs);
+      if (this.state.abortController !== controller) return;
 
       // Only clear lastArgs if they haven't been changed during this operation
       if (this.state.lastArgs && this.arraysEqual(this.state.lastArgs, currentArgs)) {
@@ -175,6 +177,7 @@ export class DebounceManager {
         }
       }
     } catch (error) {
+      if (this.state.abortController !== controller) return;
       if (error instanceof Error && error.name === "AbortError") {
         // Nothing to do here, the new operation will be triggered by the timer expiration
       } else {
@@ -188,23 +191,7 @@ export class DebounceManager {
         }
       }
     } finally {
-      this.state.inProgress = false;
-      this.state.abortController = null;
-    }
-  }
-
-  /**
-   * Abort any ongoing operation
-   */
-  private async abortOngoingOperation(): Promise<void> {
-    if (this.state.inProgress && this.state.abortController) {
-      this.state.abortController.abort();
-
-      // Small delay to ensure the abort has had time to propagate
-      await new Promise((resolve) => setTimeout(resolve, 20));
-
-      // Double-check that state has been reset, force it if not
-      if (this.state.inProgress || this.state.abortController) {
+      if (this.state.abortController === controller) {
         this.state.inProgress = false;
         this.state.abortController = null;
       }

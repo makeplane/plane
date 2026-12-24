@@ -60,7 +60,7 @@ export class TitleUpdateManager {
       });
 
       // Clear last title only if it matches what we just updated
-      if (this.lastTitle === title) {
+      if (!signal?.aborted && this.lastTitle === title) {
         this.lastTitle = null;
       }
     } catch (error) {

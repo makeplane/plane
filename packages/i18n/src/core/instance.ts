@@ -24,8 +24,14 @@ i18nInstance
     )
   );
 
-const initialLng =
-  typeof window !== "undefined" ? localStorage.getItem(LANGUAGE_STORAGE_KEY) || FALLBACK_LANGUAGE : FALLBACK_LANGUAGE;
+const initialLng = (() => {
+  if (typeof window === "undefined") return FALLBACK_LANGUAGE;
+  try {
+    return localStorage.getItem(LANGUAGE_STORAGE_KEY) || FALLBACK_LANGUAGE;
+  } catch {
+    return FALLBACK_LANGUAGE;
+  }
+})();
 
 export const initPromise = i18nInstance
   .init({
