@@ -28,7 +28,7 @@ export const FilterStateGroup = observer(function FilterStateGroup(props: Props)
 
   return (
     <FilterSubmenu
-      label="State group"
+      label={t("common.state_group")}
       options={STATE_GROUP_OPTIONS.map(({ value, icon, i18n_label }) => ({ value, icon, label: t(i18n_label) }))}
       appliedFilters={appliedFilters}
       onToggle={handleUpdate}
