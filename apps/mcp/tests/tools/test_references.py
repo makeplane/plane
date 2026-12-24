@@ -46,11 +46,13 @@ def test_backticked_references_resolve(registered, resource_modules):
                     continue
                 lead, follow = match.group(1), match.group(2)
                 if lead not in tools:
-                    continue  # a backticked field name or value, not a reference
+                    if follow is not None:
+                        broken.append(f"{name} :: {where} -> `{span}`: there is no tool named {lead!r}")
+                    continue  # one word: a backticked field name or value, not a reference
                 if follow is None or follow in actions[lead]:
                     continue
                 broken.append(f"{name} :: {where} -> `{span}`: {lead} has no action {follow!r}")
-    assert not broken, "descriptions name actions that do not exist:\n  " + "\n  ".join(broken)
+    assert not broken, "descriptions name tools or actions that do not exist:\n  " + "\n  ".join(broken)
 
 
 def _resolves(reference: str, registered, actions) -> str | None:
