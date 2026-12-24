@@ -66,3 +66,19 @@ class TestForgotPasswordRecipientLimit:
             response = APIClient().post(url, {"email": EMAIL}, format="json", REMOTE_ADDR="10.0.1.1")
             assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
             assert send.call_count == FORGOT_PASSWORD_EMAILS_PER_RECIPIENT
+
+
+@pytest.mark.contract
+@pytest.mark.parametrize(
+    "url, task",
+    [
+        ("/auth/forgot-password/", "plane.authentication.views.app.password_management.forgot_password.delay"),
+        ("/auth/spaces/forgot-password/", "plane.authentication.views.space.password_management.forgot_password.delay"),
+    ],
+)
+def test_reset_email_matches_regardless_of_case(setup, url, task):
+    with patch(task) as send:
+        response = APIClient().post(url, {"email": "  Victim@Plane.SO "}, format="json")
+
+    assert response.status_code == status.HTTP_200_OK, response.content
+    assert send.call_args.args[1] == EMAIL
