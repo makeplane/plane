@@ -55,6 +55,7 @@ from plane.db.models import (
 )
 from plane.utils.analytics_plot import burndown_plot
 from plane.utils.estimate import estimate_value_as_float
+from plane.utils.label import current_label_fields
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.utils.host import base_host
 from plane.utils.cycle_transfer_issues import transfer_cycle_issues
@@ -954,9 +955,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                     workspace__slug=slug,
                     project_id=project_id,
                 )
-                .annotate(label_name=F("labels__name"))
-                .annotate(color=F("labels__color"))
-                .annotate(label_id=F("labels__id"))
+                .annotate(**current_label_fields())
                 .values("label_name", "color", "label_id")
                 .annotate(total_estimates=Sum(estimate_value_as_float()))
                 .annotate(
@@ -1059,14 +1058,12 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                     project_id=project_id,
                     workspace__slug=slug,
                 )
-                .annotate(label_name=F("labels__name"))
-                .annotate(color=F("labels__color"))
-                .annotate(label_id=F("labels__id"))
+                .annotate(**current_label_fields())
                 .values("label_name", "color", "label_id")
-                .annotate(total_issues=Count("label_id", filter=Q(archived_at__isnull=True, is_draft=False)))
+                .annotate(total_issues=Count("id", filter=Q(archived_at__isnull=True, is_draft=False)))
                 .annotate(
                     completed_issues=Count(
-                        "label_id",
+                        "id",
                         filter=Q(
                             completed_at__isnull=False,
                             archived_at__isnull=True,
@@ -1076,7 +1073,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                 )
                 .annotate(
                     pending_issues=Count(
-                        "label_id",
+                        "id",
                         filter=Q(
                             completed_at__isnull=True,
                             archived_at__isnull=True,
