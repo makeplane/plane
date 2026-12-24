@@ -14,14 +14,18 @@ from __future__ import annotations
 from types import ModuleType
 
 from plane_mcp.tools import (
+    label,
     member,
     project,
+    state,
     workspace,
 )
 
 RESOURCES: tuple[ModuleType, ...] = (
+    label,
     member,
     project,
+    state,
     workspace,
 )
 

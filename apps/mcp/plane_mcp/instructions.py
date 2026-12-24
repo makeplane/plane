@@ -16,4 +16,7 @@ SERVER_INSTRUCTIONS = """
 
 Every connection is bound to one workspace: `workspace retrieve` says which.
 Each tool covers one kind of record and takes an action.
+
+States, labels and members are referred to by id. Resolve a name to an id
+with `state list`, `label list` and `member list_project` before writing.
 """
