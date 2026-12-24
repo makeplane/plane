@@ -159,7 +159,7 @@ class ChatMessageDetailEndpoint(ChatMessageBaseView):
             attachments = ChatAttachment.objects.filter(message=message)
             keys = list(attachments.values_list("file_key", flat=True))
             attachments.delete(soft=False)
-            files.remove(request, keys)
+            files.remove(keys)
             announce_message("message.removed", message)
         return Response(status=status.HTTP_204_NO_CONTENT)
 

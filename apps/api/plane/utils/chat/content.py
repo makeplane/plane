@@ -52,6 +52,17 @@ def _is_uuid(value) -> bool:
     return True
 
 
+def _without_pictures(body_html: str) -> str:
+    """A picture from elsewhere would tell its host who read the message; files are attached instead."""
+    soup = BeautifulSoup(body_html, "html.parser")
+    pictures = soup.find_all(["img", "image-component"])
+    if not pictures:
+        return body_html
+    for tag in pictures:
+        tag.decompose()
+    return str(soup)
+
+
 def clean_body(body_html: str, has_files: bool = False) -> tuple[str, str]:
     """(sanitised html, plain text) of a message, or a ``ValidationError``."""
     if len(body_html or "") > MAX_HTML_LENGTH:
@@ -59,7 +70,8 @@ def clean_body(body_html: str, has_files: bool = False) -> tuple[str, str]:
     valid, _, clean_html = validate_html_content(body_html or "")
     if not valid:
         raise serializers.ValidationError({"body_html": "The message could not be read"})
-    text = _plain_text(clean_html or "")
+    clean_html = _without_pictures(clean_html or "")
+    text = _plain_text(clean_html)
     if not text and not has_files:
         raise serializers.ValidationError({"body_html": "The message is empty"})
     if len(text) > MAX_TEXT_LENGTH:

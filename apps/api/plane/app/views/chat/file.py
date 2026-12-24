@@ -29,7 +29,7 @@ class ChatFileListEndpoint(ChatMessageBaseView):
         attachment = ChatAttachment.objects.create(
             conversation=conversation,
             uploader=request.user,
-            file_key=files.store(request, conversation.workspace_id, content, content_type),
+            file_key=files.store(conversation.workspace_id, content, content_type),
             name=name,
             size=len(content),
             content_type=content_type,

@@ -20,10 +20,13 @@ import zipfile
 from django.conf import settings
 
 # Third party imports
+from botocore.exceptions import BotoCoreError
+
 from rest_framework import serializers
 
 # Module imports
 from plane.settings.storage import S3Storage
+from plane.utils.exception_logger import log_exception
 from plane.utils.path_validator import sanitize_filename
 
 MAX_FILES_PER_MESSAGE = 5
@@ -32,11 +35,16 @@ MAX_NAME_LENGTH = 200
 
 _OFFICE = "application/vnd.openxmlformats-officedocument."
 
-# entries that make a zip unsafe to hand to someone; archives inside could hide them
-DANGEROUS_IN_ARCHIVE = frozenset(
-    "exe dll com scr pif msi msp bat cmd ps1 psm1 vbs vbe js jse mjs cjs wsf wsh hta cpl reg lnk url "
-    "jar class apk app dmg pkg deb rpm sh bash zsh py rb pl php asp aspx jsp html htm xhtml svg swf "
-    "iso img vhd docm xlsm pptm dotm xltm zip rar 7z gz tgz tar bz2 xz".split()
+MAX_RELATIONS_SIZE = 1024 * 1024
+
+ALLOWED_IN_ARCHIVE = frozenset("png jpg jpeg gif webp pdf docx xlsx pptx txt csv".split())
+# left behind by macOS and Windows
+SYSTEM_FILES = frozenset((".ds_store", "thumbs.db"))
+
+# nothing inside an office file needs one of these
+DANGEROUS_IN_OFFICE = frozenset(
+    "exe dll com scr pif msi msp bat cmd ps1 vbs vbe js jse wsf wsh hta cpl reg lnk jar apk sh html htm "
+    "svg swf docm xlsm pptm dotm xltm zip rar 7z".split()
 )
 
 
@@ -62,33 +70,67 @@ def _plain_text(content):
     return True
 
 
-def _entries(content):
-    """The files inside a zip, or None when it cannot be checked."""
+def _open_archive(content):
+    """The zip and the names inside it, or None when it cannot be checked."""
+    # a zip may carry a program in front of it
+    if not content.startswith(b"PK\x03\x04"):
+        return None
     try:
-        with zipfile.ZipFile(io.BytesIO(content)) as archive:
-            entries = archive.infolist()
+        archive = zipfile.ZipFile(io.BytesIO(content))
     except (zipfile.BadZipFile, NotImplementedError, ValueError):
         return None
+    entries = archive.infolist()
     # an encrypted entry cannot be looked into
     if len(entries) > MAX_ARCHIVE_ENTRIES or any(entry.flag_bits & 0x1 for entry in entries):
         return None
-    return [entry.filename.lower().rstrip(". ") for entry in entries]
+    return archive, [entry.filename.lower().rstrip(". ") for entry in entries]
+
+
+def _loads_remote_template(archive):
+    for entry in archive.infolist():
+        if entry.filename.lower() != "word/_rels/settings.xml.rels":
+            continue
+        if entry.file_size > MAX_RELATIONS_SIZE:
+            return True
+        relations = archive.read(entry).lower()
+        return b"attachedtemplate" in relations and b"external" in relations
+    return False
 
 
 def _office(folder):
     def check(content):
-        names = _entries(content)
-        if names is None or "[content_types].xml" not in names:
+        opened = _open_archive(content)
+        if opened is None:
             return False
-        has_macros = any(name.endswith("vbaproject.bin") for name in names)
-        return not has_macros and any(name.startswith(folder) for name in names)
+        archive, names = opened
+        if "[content_types].xml" not in names or not any(name.startswith(folder) for name in names):
+            return False
+        # macros, embedded objects, controls and anything that runs
+        if any(
+            name.endswith("vbaproject.bin")
+            or "/activex/" in name
+            or name.rsplit("/", 1)[-1].startswith("oleobject")
+            or _extension(name) in DANGEROUS_IN_OFFICE
+            for name in names
+        ):
+            return False
+        return not _loads_remote_template(archive)
 
     return check
 
 
 def _safe_zip(content):
-    names = _entries(content)
-    return names is not None and not any(_extension(name) in DANGEROUS_IN_ARCHIVE for name in names)
+    """Only files that may also be sent on their own; no archive inside another."""
+    opened = _open_archive(content)
+    if opened is None:
+        return False
+    return all(
+        name.endswith("/")
+        or name.startswith("__macosx/")
+        or name.rsplit("/", 1)[-1] in SYSTEM_FILES
+        or _extension(name) in ALLOWED_IN_ARCHIVE
+        for name in opened[1]
+    )
 
 
 ALLOWED = {
@@ -132,12 +174,17 @@ def check_file(uploaded) -> tuple[str, str, bytes]:
     return name, content_type, content
 
 
-def store(request, workspace_id, content, content_type) -> str:
+def store(workspace_id, content, content_type) -> str:
     """Keep the content under a key that says nothing about the file."""
     key = f"{workspace_id}/chat/{uuid.uuid4().hex}"
-    uploaded = S3Storage(request=request).upload_file(
-        file_obj=io.BytesIO(content), object_name=key, content_type=content_type, extra_args={}
-    )
+    # no request: the API reaches storage by its own address, not the public one
+    try:
+        uploaded = S3Storage().upload_file(
+            file_obj=io.BytesIO(content), object_name=key, content_type=content_type, extra_args={}
+        )
+    except BotoCoreError as error:
+        log_exception(error)
+        uploaded = False
     if not uploaded:
         _refuse("The file could not be saved, try again")
     return key
@@ -150,6 +197,11 @@ def download_url(request, attachment) -> str:
     )
 
 
-def remove(request, keys) -> None:
-    if keys:
-        S3Storage(request=request).delete_files(list(keys))
+def remove(keys) -> None:
+    """Best effort: a message is gone for its readers whether or not storage answers."""
+    if not keys:
+        return
+    try:
+        S3Storage().delete_files(list(keys))
+    except BotoCoreError as error:
+        log_exception(error)
