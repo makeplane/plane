@@ -4,11 +4,21 @@
  * See the LICENSE file for details.
  */
 
-import TextAlign from "@tiptap/extension-text-align";
+import { TextAlign } from "@tiptap/extension-text-align";
 
 export type TTextAlign = "left" | "center" | "right";
 
-export const CustomTextAlignExtension = TextAlign.configure({
+export const CustomTextAlignExtension = TextAlign.extend({
+  addGlobalAttributes() {
+    const groups = this.parent?.() ?? [];
+    for (const { attributes } of groups) {
+      // stored values are not limited to the alignments, so only those are written to the style
+      attributes.textAlign!.renderHTML = ({ textAlign }) =>
+        this.options.alignments.includes(textAlign) ? { style: `text-align: ${textAlign}` } : {};
+    }
+    return groups;
+  },
+}).configure({
   alignments: ["left", "center", "right"],
   types: ["heading", "paragraph"],
 });
