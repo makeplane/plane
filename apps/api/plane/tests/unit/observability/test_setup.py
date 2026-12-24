@@ -473,3 +473,13 @@ def test_asgi_shutdown_flushes_telemetry(monkeypatch):
     asyncio.run(asgi.application({"type": "lifespan"}, receive, send))
     assert sent == ["lifespan.startup.complete", "lifespan.shutdown.complete"]
     assert calls == [["lifespan.startup.complete"]]  # flushed before shutdown is acknowledged
+
+
+@pytest.mark.unit
+def test_boot_banner_names_a_signal_specific_endpoint(monkeypatch, caplog):
+    monkeypatch.setenv("OTEL_ENABLED", "1")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "http://collector:4318/v1/traces")
+    with caplog.at_level(logging.INFO, logger="plane.observability.setup"):
+        _patched_configure_otel()
+    (banner,) = [r.getMessage() for r in caplog.records if "OpenTelemetry configured" in r.getMessage()]
+    assert "http://collector:4318/v1/traces" in banner

@@ -425,7 +425,7 @@ def configure_otel(*, defer_providers: bool = False) -> None:
     _log_boot_banner(
         "OpenTelemetry configured: service=%s, endpoint=%s, protocol=%s, sampler=%s(%s), providers=%s",
         os.environ.get("OTEL_SERVICE_NAME"),
-        os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT"),
+        {k: v for k, v in os.environ.items() if k.startswith("OTEL_EXPORTER_OTLP_") and k.endswith("_ENDPOINT")},
         os.environ.get("OTEL_EXPORTER_OTLP_PROTOCOL"),
         os.environ.get("OTEL_TRACES_SAMPLER"),
         os.environ.get("OTEL_TRACES_SAMPLER_ARG"),
