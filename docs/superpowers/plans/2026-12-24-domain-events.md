@@ -1,6 +1,6 @@
 # Domain Events (Phase 1, plan 1 of 7) Implementation Plan
 
-> **For agentic workers:** code is delegated to DeepSeek (skill `deepseek`) and reviewed task by task. Steps use checkbox syntax.
+> **For agentic workers:** Task 1 was delegated to DeepSeek and is reviewed line by line. From Task 2 on, Claude writes the code itself (owner's order: sensitive work). Steps use checkbox syntax.
 
 **Goal:** Every committed change to a tracked table writes one row to `domain_events`, with the right actor, whatever path made the change.
 
