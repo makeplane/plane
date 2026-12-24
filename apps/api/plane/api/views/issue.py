@@ -2460,7 +2460,7 @@ class IssueSearchEndpoint(BaseAPIView):
         Perform semantic search across work item names, sequence IDs, and project identifiers.
         Supports workspace-wide or project-specific search with configurable result limits.
         """
-        query = request.query_params.get("search", False)
+        query = request.query_params.get("search") or request.query_params.get("q") or False
         limit = request.query_params.get("limit", 10)
         workspace_search = request.query_params.get("workspace_search", "false")
         project_id = request.query_params.get("project_id", False)
