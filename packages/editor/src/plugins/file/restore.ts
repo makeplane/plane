@@ -11,6 +11,8 @@ import type { EditorState, Transaction } from "@tiptap/pm/state";
 import { CORE_EXTENSIONS } from "@plane/utils";
 // helpers
 import { CORE_ASSETS_META_DATA_RECORD } from "@/helpers/assets";
+// constants
+import { CORE_EDITOR_META } from "@/constants/meta";
 // plane editor imports
 import { NODE_FILE_MAP } from "@/constants/utility";
 // types
@@ -18,6 +20,7 @@ import type { TFileHandler } from "@/types";
 // local imports
 import type { NodeFileMapType } from "../../constants/utility";
 import type { TFileNode } from "./types";
+import { isRemoteChange } from "./utils";
 
 const RESTORE_PLUGIN_KEY = new PluginKey("restore-utility");
 
@@ -26,6 +29,7 @@ export const TrackFileRestorationPlugin = (editor: Editor, restoreHandler: TFile
     key: RESTORE_PLUGIN_KEY,
     appendTransaction: (transactions: readonly Transaction[], oldState: EditorState, newState: EditorState) => {
       if (!transactions.some((tr) => tr.docChanged)) return null;
+      const isContentReplaced = transactions.some((tr) => tr.getMeta(CORE_EDITOR_META.SKIP_FILE_DELETION));
 
       const oldFileSources: {
         [key: string]: Set<string> | undefined;
@@ -71,17 +75,18 @@ export const TrackFileRestorationPlugin = (editor: Editor, restoreHandler: TFile
           const nodeFileSetDetails = NODE_FILE_MAP[nodeType];
           if (!nodeFileSetDetails) return;
           const extensionFileSetStorage = editor.storage[nodeType]?.[nodeFileSetDetails.fileSetName];
-          const wasDeleted = extensionFileSetStorage?.get(src);
           if (!nodeFileSetDetails || !src) return;
-          if (wasDeleted === undefined) {
-            extensionFileSetStorage?.set(src, false);
-          } else if (wasDeleted === true) {
-            try {
-              await restoreHandler(src);
-              extensionFileSetStorage?.set(src, false);
-            } catch (error) {
-              console.error("Error restoring file via restore utility plugin:", error);
-            }
+          // A public image renders even if its file was deleted before this editor opened, so without a record
+          // of the file, restore it when the user adds it.
+          const needsRestore = extensionFileSetStorage?.get(src) ?? (src.startsWith("http") && !isContentReplaced);
+          // set before the request, so that another node with the same file does not send a second one
+          extensionFileSetStorage?.set(src, false);
+          if (!needsRestore || isRemoteChange(transactions)) return;
+          try {
+            await restoreHandler(src);
+          } catch (error) {
+            extensionFileSetStorage?.set(src, true);
+            console.error("Error restoring file via restore utility plugin:", error);
           }
         });
       });
