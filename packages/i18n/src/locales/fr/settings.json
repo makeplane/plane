@@ -66,6 +66,8 @@
     },
     "stats": {
       "workload": "Charge de travail",
+      "workload_not_started": "Non commencé",
+      "workload_working_on": "En cours",
       "overview": "Vue d’ensemble",
       "created": "Éléments de travail créés",
       "assigned": "Éléments de travail assignés",

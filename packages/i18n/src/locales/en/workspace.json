@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "How many people will use this workspace?",
-        "placeholder": "Select a range"
+        "placeholder": "Select a range",
+        "just_myself": "Just myself"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Trend on charts",
     "active_projects": "Active Projects",
     "customized_insights": "Customized Insights",
-    "created_vs_resolved": "Created vs Resolved"
+    "created_vs_resolved": "Created vs Resolved",
+    "state_name": "State name",
+    "estimate_point": "Estimate point",
+    "completed_date": "Completed date"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Project} other {Projects}}",

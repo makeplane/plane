@@ -1,4 +1,54 @@
 {
+  "calendar_layouts": {
+    "month": "Ay düzeni",
+    "week": "Hafta düzeni"
+  },
+  "months": {
+    "january": "Ocak",
+    "february": "Şubat",
+    "march": "Mart",
+    "april": "Nisan",
+    "may": "Mayıs",
+    "june": "Haziran",
+    "july": "Temmuz",
+    "august": "Ağustos",
+    "september": "Eylül",
+    "october": "Ekim",
+    "november": "Kasım",
+    "december": "Aralık"
+  },
+  "months_short": {
+    "jan": "Oca",
+    "feb": "Şub",
+    "mar": "Mar",
+    "apr": "Nis",
+    "may": "May",
+    "jun": "Haz",
+    "jul": "Tem",
+    "aug": "Ağu",
+    "sep": "Eyl",
+    "oct": "Eki",
+    "nov": "Kas",
+    "dec": "Ara"
+  },
+  "weekdays": {
+    "sunday": "Pazar",
+    "monday": "Pazartesi",
+    "tuesday": "Salı",
+    "wednesday": "Çarşamba",
+    "thursday": "Perşembe",
+    "friday": "Cuma",
+    "saturday": "Cumartesi"
+  },
+  "weekdays_short": {
+    "sun": "Paz",
+    "mon": "Pzt",
+    "tue": "Sal",
+    "wed": "Çar",
+    "thu": "Per",
+    "fri": "Cum",
+    "sat": "Cmt"
+  },
   "submit": "Gönder",
   "submitting": "Gönderiliyor",
   "cancel": "İptal",
@@ -129,6 +179,7 @@
   "project_id_max_char": "Proje ID en fazla {max} karakter olmalı",
   "project_description_placeholder": "Proje açıklamasını girin",
   "select_network": "Ağ seç",
+  "select_role": "Rol seç",
   "lead": "Lider",
   "date_range": "Tarih aralığı",
   "creating": "Oluşturuluyor",
@@ -598,6 +649,13 @@
     "human_resources": "İnsan Kaynakları",
     "other": "Diğer"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Ürün yol haritalarını planlama ve takip etme",
+    "manage_engineering_sprints": "Mühendislik sprintlerini yönetme",
+    "coordinate_cross_functional_projects": "İşlevler arası projeleri koordine etme",
+    "replace_current_tool": "Mevcut aracımızı değiştirme",
+    "just_exploring": "Sadece keşfediyorum"
+  },
   "default_global_view": {
     "all_issues": "Tüm iş öğeleri",
     "assigned": "Atanan",
@@ -619,6 +677,54 @@
   "unpin": "Sabitlemeyi kaldır",
   "workspace_dashboards": "Dashbordlar",
   "date": "Tarih",
+  "date_filters": {
+    "yesterday": "Dün",
+    "last_7_days": "Son 7 gün",
+    "last_30_days": "Son 30 gün",
+    "last_3_months": "Son 3 ay",
+    "1_week_from_now": "1 hafta sonra",
+    "2_weeks_from_now": "2 hafta sonra",
+    "1_month_from_now": "1 ay sonra",
+    "2_months_from_now": "2 ay sonra",
+    "1_week_ago": "1 hafta önce",
+    "2_weeks_ago": "2 hafta önce",
+    "1_month_ago": "1 ay önce",
+    "custom": "Özel"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Yeni",
+    "old": "Eski",
+    "low": "Düşük",
+    "high": "Yüksek",
+    "most": "En çok",
+    "least": "En az"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "SSO için OIDC + SAML",
+    "time_tracking_and_bulk_ops": "Zaman takibi ve toplu işlemler",
+    "integrations": "Entegrasyonlar",
+    "public_views_and_pages": "Herkese açık görünümler ve sayfalar",
+    "dashboards_and_reports": "Panolar + raporlar",
+    "full_time_tracking_and_bulk_ops": "Tam zaman takibi + toplu işlemler",
+    "teamspaces": "Takım alanları",
+    "trigger_and_action": "Tetikleyici ve eylem",
+    "wikis": "Wiki'ler",
+    "popular_integrations": "Popüler entegrasyonlar",
+    "project_templates": "Proje şablonları",
+    "workflows_and_approvals": "İş akışları + onaylar",
+    "decision_and_loop_automation": "Karar + döngü otomasyonu",
+    "custom_reports": "Özel raporlar",
+    "nested_pages": "İç içe sayfalar",
+    "intake_forms": "Intake formları",
+    "private_and_managed_deployments": "Özel + yönetilen dağıtımlar",
+    "gac": "GAC",
+    "ldap_support": "LDAP desteği",
+    "databases_and_formulas": "Veritabanları + formüller",
+    "unlimited_automation_flows": "Sınırsız ve tam otomasyon akışları",
+    "professional_services": "Kapsamlı profesyonel hizmetler"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

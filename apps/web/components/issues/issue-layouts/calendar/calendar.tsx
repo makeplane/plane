@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "@plane/i18n";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { observer } from "mobx-react";
@@ -23,8 +24,6 @@ import { EIssuesStoreType, EIssueLayoutTypes } from "@plane/types";
 // ui
 import { Spinner } from "@plane/blocks/spinner";
 import { renderFormattedPayloadDate, cn } from "@plane/utils";
-// constants
-import { MONTHS_LIST } from "@plane/constants";
 // helpers
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
@@ -40,6 +39,7 @@ import { IssueLayoutHOC } from "../issue-layout-HOC";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { CalendarHeader } from "./header";
 import { CalendarIssueBlocks } from "./issue-blocks";
+import { getIntlLocale } from "./utils";
 import { CalendarWeekDays } from "./week-days";
 import { CalendarWeekHeader } from "./week-header";
 
@@ -73,6 +73,7 @@ type Props = {
 };
 
 export const CalendarChart = observer(function CalendarChart(props: Props) {
+  const { currentLocale } = useTranslation();
   const {
     issuesFilterStore,
     issues,
@@ -110,6 +111,13 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
   const allWeeksOfActiveMonth = issueCalendarView.allWeeksOfActiveMonth;
 
   const formattedDatePayload = renderFormattedPayloadDate(selectedDate) ?? undefined;
+  const selectedDateLabel = useMemo(() => {
+    return new Intl.DateTimeFormat(getIntlLocale(currentLocale), {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(selectedDate);
+  }, [currentLocale, selectedDate]);
 
   // Enable Auto Scroll for calendar
   useEffect(() => {
@@ -205,11 +213,7 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
 
             {/* mobile view */}
             <div className="md:hidden">
-              <p className="p-4 text-h5-semibold">
-                {`${selectedDate.getDate()} ${
-                  MONTHS_LIST[selectedDate.getMonth() + 1].title
-                }, ${selectedDate.getFullYear()}`}
-              </p>
+              <p className="p-4 text-h5-semibold">{selectedDateLabel}</p>
               <CalendarIssueBlocks
                 date={selectedDate}
                 issueIdList={issueIdList}

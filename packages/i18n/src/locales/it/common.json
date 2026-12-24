@@ -1,4 +1,54 @@
 {
+  "calendar_layouts": {
+    "month": "Vista mensile",
+    "week": "Vista settimanale"
+  },
+  "months": {
+    "january": "Gennaio",
+    "february": "Febbraio",
+    "march": "Marzo",
+    "april": "Aprile",
+    "may": "Maggio",
+    "june": "Giugno",
+    "july": "Luglio",
+    "august": "Agosto",
+    "september": "Settembre",
+    "october": "Ottobre",
+    "november": "Novembre",
+    "december": "Dicembre"
+  },
+  "months_short": {
+    "jan": "Gen",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "Mag",
+    "jun": "Giu",
+    "jul": "Lug",
+    "aug": "Ago",
+    "sep": "Set",
+    "oct": "Ott",
+    "nov": "Nov",
+    "dec": "Dic"
+  },
+  "weekdays": {
+    "sunday": "Domenica",
+    "monday": "Lunedì",
+    "tuesday": "Martedì",
+    "wednesday": "Mercoledì",
+    "thursday": "Giovedì",
+    "friday": "Venerdì",
+    "saturday": "Sabato"
+  },
+  "weekdays_short": {
+    "sun": "Dom",
+    "mon": "Lun",
+    "tue": "Mar",
+    "wed": "Mer",
+    "thu": "Gio",
+    "fri": "Ven",
+    "sat": "Sab"
+  },
   "submit": "Conferma",
   "submitting": "Invio in corso",
   "cancel": "Annulla",
@@ -129,6 +179,7 @@
   "project_id_max_char": "L'ID del progetto deve contenere al massimo {max} caratteri",
   "project_description_placeholder": "Inserisci la descrizione del progetto",
   "select_network": "Seleziona rete",
+  "select_role": "Seleziona ruolo",
   "lead": "Responsabile",
   "date_range": "Intervallo di date",
   "creating": "Creazione in corso",
@@ -598,6 +649,13 @@
     "human_resources": "Risorse umane",
     "other": "Altro"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Pianificare e monitorare le roadmap di prodotto",
+    "manage_engineering_sprints": "Gestire gli sprint di sviluppo",
+    "coordinate_cross_functional_projects": "Coordinare progetti interfunzionali",
+    "replace_current_tool": "Sostituire il nostro strumento attuale",
+    "just_exploring": "Solo per esplorare"
+  },
   "default_global_view": {
     "all_issues": "Tutti gli elementi di lavoro",
     "assigned": "Assegnati",
@@ -619,6 +677,54 @@
   "unpin": "Sblocca",
   "workspace_dashboards": "Dashboard",
   "date": "Data",
+  "date_filters": {
+    "yesterday": "Ieri",
+    "last_7_days": "Ultimi 7 giorni",
+    "last_30_days": "Ultimi 30 giorni",
+    "last_3_months": "Ultimi 3 mesi",
+    "1_week_from_now": "Tra 1 settimana",
+    "2_weeks_from_now": "Tra 2 settimane",
+    "1_month_from_now": "Tra 1 mese",
+    "2_months_from_now": "Tra 2 mesi",
+    "1_week_ago": "1 settimana fa",
+    "2_weeks_ago": "2 settimane fa",
+    "1_month_ago": "1 mese fa",
+    "custom": "Personalizzato"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Nuovo",
+    "old": "Vecchio",
+    "low": "Bassa",
+    "high": "Alta",
+    "most": "Più",
+    "least": "Meno"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML per SSO",
+    "time_tracking_and_bulk_ops": "Monitoraggio del tempo e operazioni in blocco",
+    "integrations": "Integrazioni",
+    "public_views_and_pages": "Viste e pagine pubbliche",
+    "dashboards_and_reports": "Dashboard + report",
+    "full_time_tracking_and_bulk_ops": "Monitoraggio del tempo completo + operazioni in blocco",
+    "teamspaces": "Spazi del team",
+    "trigger_and_action": "Trigger e azione",
+    "wikis": "Wiki",
+    "popular_integrations": "Integrazioni popolari",
+    "project_templates": "Modelli di progetto",
+    "workflows_and_approvals": "Flussi di lavoro + approvazioni",
+    "decision_and_loop_automation": "Automazione con decisioni + cicli",
+    "custom_reports": "Report personalizzati",
+    "nested_pages": "Pagine annidate",
+    "intake_forms": "Moduli Intake",
+    "private_and_managed_deployments": "Distribuzioni private + gestite",
+    "gac": "GAC",
+    "ldap_support": "Supporto LDAP",
+    "databases_and_formulas": "Database + formule",
+    "unlimited_automation_flows": "Automazioni complete e illimitate",
+    "professional_services": "Servizi professionali completi"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

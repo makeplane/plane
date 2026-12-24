@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Сколько человек будут использовать это пространство?",
-        "placeholder": "Выберите диапазон"
+        "placeholder": "Выберите диапазон",
+        "just_myself": "Только я"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Тренд на графиках",
     "active_projects": "Активные проекты",
     "customized_insights": "Индивидуальные аналитические данные",
-    "created_vs_resolved": "Создано vs Решено"
+    "created_vs_resolved": "Создано vs Решено",
+    "state_name": "Название статуса",
+    "estimate_point": "Оценочный балл",
+    "completed_date": "Дата завершения"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Проект} other {Проекты}}",

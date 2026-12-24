@@ -21,13 +21,22 @@ import type { IModuleIssuesFilter } from "@/store/issue/module";
 import type { IProjectIssuesFilter } from "@/store/issue/project";
 import type { IProjectViewIssuesFilter } from "@/store/issue/project-views";
 // helpers
+import { getIntlLocale, isIntlLocaleSupported } from "../utils";
 
 interface Props {
   issuesFilterStore: IProjectIssuesFilter | IModuleIssuesFilter | ICycleIssuesFilter | IProjectViewIssuesFilter;
 }
 export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(props: Props) {
   const { issuesFilterStore } = props;
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
+  const intlLocale = getIntlLocale(currentLocale);
+  const isLocaleSupported = isIntlLocaleSupported(intlLocale);
+  const monthYearFormatter = new Intl.DateTimeFormat(intlLocale, { month: "long", year: "numeric" });
+
+  const formatMonthYear = (date: Date): string =>
+    isLocaleSupported
+      ? monthYearFormatter.format(date)
+      : `${t(MONTHS_LIST[date.getMonth() + 1].i18n_title)} ${date.getFullYear()}`;
 
   const issueCalendarView = useCalendarView();
 
@@ -47,17 +56,15 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
 
     if (!firstDay || !lastDay) return "Week view";
 
-    if (firstDay.getMonth() === lastDay.getMonth() && firstDay.getFullYear() === lastDay.getFullYear())
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].title} ${firstDay.getFullYear()}`;
+    // a week spans at most two months, so equal months are always in the same year
+    if (firstDay.getMonth() === lastDay.getMonth()) return formatMonthYear(firstDay);
 
-    if (firstDay.getFullYear() !== lastDay.getFullYear()) {
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].shortTitle} ${firstDay.getFullYear()} - ${
-        MONTHS_LIST[lastDay.getMonth() + 1].shortTitle
-      } ${lastDay.getFullYear()}`;
-    } else
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].shortTitle} - ${
-        MONTHS_LIST[lastDay.getMonth() + 1].shortTitle
-      } ${lastDay.getFullYear()}`;
+    if (!isLocaleSupported)
+      return [firstDay, lastDay]
+        .map((day) => `${t(MONTHS_LIST[day.getMonth() + 1].i18n_short_title)} ${day.getFullYear()}`)
+        .join(" - ");
+
+    return new Intl.DateTimeFormat(intlLocale, { month: "short", year: "numeric" }).formatRange(firstDay, lastDay);
   };
 
   const handleDateChange = (date: Date) => {
@@ -75,9 +82,7 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
             type="button"
             className="rounded-xs text-h5-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           >
-            {calendarLayout === "month"
-              ? `${MONTHS_LIST[activeMonthDate.getMonth() + 1].title} ${activeMonthDate.getFullYear()}`
-              : getWeekLayoutHeader()}
+            {calendarLayout === "month" ? formatMonthYear(activeMonthDate) : getWeekLayoutHeader()}
           </button>
         }
       />
@@ -109,10 +114,10 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
           <div className="grid grid-cols-4 items-stretch justify-items-stretch gap-4 pt-3">
             {Object.values(MONTHS_LIST).map((month, index) => (
               <Toggle
-                key={month.shortTitle}
+                key={month.i18n_short_title}
                 size="xs"
-                label={month.shortTitle}
-                aria-label={`${month.title} ${activeMonthDate.getFullYear()}`}
+                label={t(month.i18n_short_title)}
+                aria-label={formatMonthYear(new Date(activeMonthDate.getFullYear(), index, 1))}
                 pressed={activeMonthDate.getMonth() === index}
                 onClick={() => {
                   const newDate = new Date(activeMonthDate.getFullYear(), index, 1);

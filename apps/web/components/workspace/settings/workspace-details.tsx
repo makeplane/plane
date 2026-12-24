@@ -13,7 +13,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { TextButton } from "@makeplane/propel/components/text-button";
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
-import { ORGANIZATION_SIZE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { ORGANIZATION_SIZE, SOLO_ORGANIZATION_SIZE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { EditOutline } from "@makeplane/propel/icons";
@@ -59,6 +59,10 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
   });
   // derived values
   const workspaceLogo = watch("logo_url");
+  const organizationSizeOptions = ORGANIZATION_SIZE.map((size) => ({
+    value: size,
+    label: size === SOLO_ORGANIZATION_SIZE ? t("workspace_creation.form.organization_size.just_myself") : size,
+  }));
 
   const onSubmit = async (formData: IWorkspace) => {
     if (!currentWorkspace) return;
@@ -227,6 +231,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                 control={control}
                 render={({ field: { value, onChange } }) => (
                   <Select<string>
+                    items={organizationSizeOptions}
                     value={value || null}
                     onValueChange={(next) => onChange(next ?? "")}
                     disabled={!isAdmin}
@@ -238,8 +243,8 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                     />
                     <SelectContent side="bottom" align="end">
                       <SelectList>
-                        {ORGANIZATION_SIZE.map((item) => (
-                          <SelectItem key={item} value={item} size="lg" label={item} />
+                        {organizationSizeOptions.map((item) => (
+                          <SelectItem key={item.value} value={item.value} size="lg" label={item.label} />
                         ))}
                       </SelectList>
                     </SelectContent>

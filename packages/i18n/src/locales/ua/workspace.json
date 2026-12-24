@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Скільки людей користуватиметься цим простором?",
-        "placeholder": "Виберіть діапазон"
+        "placeholder": "Виберіть діапазон",
+        "just_myself": "Лише я"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Тенденція на графіках",
     "active_projects": "Активні проєкти",
     "customized_insights": "Персоналізовані аналітичні дані",
-    "created_vs_resolved": "Створено vs Вирішено"
+    "created_vs_resolved": "Створено vs Вирішено",
+    "state_name": "Назва стану",
+    "estimate_point": "Оцінковий бал",
+    "completed_date": "Дата завершення"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Проєкт} few {Проєкти} other {Проєктів}}",

@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
-import { WEB_BASE_URL, ORGANIZATION_SIZE, RESTRICTED_URLS } from "@plane/constants";
+import { WEB_BASE_URL, ORGANIZATION_SIZE, RESTRICTED_URLS, SOLO_ORGANIZATION_SIZE } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { InputField } from "@makeplane/propel/components/input-field";
@@ -57,6 +57,11 @@ export function WorkspaceCreateForm() {
       setWorkspaceBaseURL(encodeURI(window.location.origin + "/"));
     }
   }, []);
+
+  const organizationSizeOptions = ORGANIZATION_SIZE.map((size) => ({
+    value: size,
+    label: size === SOLO_ORGANIZATION_SIZE ? t("workspace_creation.form.organization_size.just_myself") : size,
+  }));
 
   const handleCreateWorkspace = async (formData: IWorkspace) => {
     await instanceWorkspaceService
@@ -178,7 +183,7 @@ export function WorkspaceCreateForm() {
               control={control}
               rules={{ required: "This is a required field." }}
               render={({ field: { value, onChange } }) => (
-                <Select value={value} onValueChange={onChange}>
+                <Select items={organizationSizeOptions} value={value} onValueChange={onChange}>
                   <SelectTrigger
                     variant="secondary"
                     size="lg"
@@ -190,8 +195,8 @@ export function WorkspaceCreateForm() {
                   />
                   <SelectContent>
                     <SelectList>
-                      {ORGANIZATION_SIZE.map((item) => (
-                        <SelectItem key={item} value={item} label={item} size="lg" />
+                      {organizationSizeOptions.map((item) => (
+                        <SelectItem key={item.value} value={item.value} label={item.label} size="lg" />
                       ))}
                     </SelectList>
                   </SelectContent>

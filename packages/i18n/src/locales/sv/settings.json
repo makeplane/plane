@@ -66,6 +66,8 @@
     },
     "stats": {
       "workload": "Arbetsbelastning",
+      "workload_not_started": "Ej påbörjade",
+      "workload_working_on": "Pågående",
       "overview": "Översikt",
       "created": "Skapade arbetsuppgifter",
       "assigned": "Tilldelade arbetsuppgifter",

@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Combien de personnes utiliseront cet espace de travail ?",
-        "placeholder": "Sélectionnez une plage"
+        "placeholder": "Sélectionnez une plage",
+        "just_myself": "Moi uniquement"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Tendance sur les graphiques",
     "active_projects": "Projets actifs",
     "customized_insights": "Informations personnalisées",
-    "created_vs_resolved": "Créé vs Résolu"
+    "created_vs_resolved": "Créé vs Résolu",
+    "state_name": "Nom de l’état",
+    "estimate_point": "Point d’estimation",
+    "completed_date": "Date d’achèvement"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Projet} other {Projets}}",

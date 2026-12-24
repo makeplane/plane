@@ -1,4 +1,54 @@
 {
+  "calendar_layouts": {
+    "month": "Месечен изглед",
+    "week": "Седмичен изглед"
+  },
+  "months": {
+    "january": "Януари",
+    "february": "Февруари",
+    "march": "Март",
+    "april": "Април",
+    "may": "Май",
+    "june": "Юни",
+    "july": "Юли",
+    "august": "Август",
+    "september": "Септември",
+    "october": "Октомври",
+    "november": "Ноември",
+    "december": "Декември"
+  },
+  "months_short": {
+    "jan": "Яну",
+    "feb": "Фев",
+    "mar": "Мар",
+    "apr": "Апр",
+    "may": "Май",
+    "jun": "Юни",
+    "jul": "Юли",
+    "aug": "Авг",
+    "sep": "Сеп",
+    "oct": "Окт",
+    "nov": "Ное",
+    "dec": "Дек"
+  },
+  "weekdays": {
+    "sunday": "Неделя",
+    "monday": "Понеделник",
+    "tuesday": "Вторник",
+    "wednesday": "Сряда",
+    "thursday": "Четвъртък",
+    "friday": "Петък",
+    "saturday": "Събота"
+  },
+  "weekdays_short": {
+    "sun": "Нд",
+    "mon": "Пн",
+    "tue": "Вт",
+    "wed": "Ср",
+    "thu": "Чт",
+    "fri": "Пт",
+    "sat": "Сб"
+  },
   "submit": "Изпрати",
   "submitting": "Изпращане",
   "cancel": "Отказ",
@@ -129,6 +179,7 @@
   "project_id_max_char": "ID на проекта трябва да е най-много {max} знака",
   "project_description_placeholder": "Въведете описание на проекта",
   "select_network": "Изберете мрежа",
+  "select_role": "Изберете роля",
   "lead": "Отговорник",
   "date_range": "Период",
   "creating": "Създаване",
@@ -598,6 +649,13 @@
     "human_resources": "Човешки ресурси",
     "other": "Друго"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Планиране и проследяване на продуктови пътни карти",
+    "manage_engineering_sprints": "Управление на инженерни спринтове",
+    "coordinate_cross_functional_projects": "Координиране на междуфункционални проекти",
+    "replace_current_tool": "Замяна на текущия ни инструмент",
+    "just_exploring": "Само разглеждам"
+  },
   "default_global_view": {
     "all_issues": "Всички работни елементи",
     "assigned": "Възложени",
@@ -619,6 +677,54 @@
   "unpin": "Откачи",
   "workspace_dashboards": "Табла",
   "date": "Дата",
+  "date_filters": {
+    "yesterday": "Вчера",
+    "last_7_days": "Последните 7 дни",
+    "last_30_days": "Последните 30 дни",
+    "last_3_months": "Последните 3 месеца",
+    "1_week_from_now": "След 1 седмица",
+    "2_weeks_from_now": "След 2 седмици",
+    "1_month_from_now": "След 1 месец",
+    "2_months_from_now": "След 2 месеца",
+    "1_week_ago": "Преди 1 седмица",
+    "2_weeks_ago": "Преди 2 седмици",
+    "1_month_ago": "Преди 1 месец",
+    "custom": "Персонализирано"
+  },
+  "sort_order": {
+    "a": "А",
+    "z": "Я",
+    "new": "Нови",
+    "old": "Стари",
+    "low": "Ниска",
+    "high": "Висока",
+    "most": "Най-много",
+    "least": "Най-малко"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML за SSO",
+    "time_tracking_and_bulk_ops": "Проследяване на времето и групови операции",
+    "integrations": "Интеграции",
+    "public_views_and_pages": "Публични изгледи и страници",
+    "dashboards_and_reports": "Табла + отчети",
+    "full_time_tracking_and_bulk_ops": "Пълно проследяване на времето + групови операции",
+    "teamspaces": "Екипни пространства",
+    "trigger_and_action": "Тригер и действие",
+    "wikis": "Wiki",
+    "popular_integrations": "Популярни интеграции",
+    "project_templates": "Шаблони за проекти",
+    "workflows_and_approvals": "Работни процеси + одобрения",
+    "decision_and_loop_automation": "Автоматизация с условия + цикли",
+    "custom_reports": "Персонализирани отчети",
+    "nested_pages": "Вложени страници",
+    "intake_forms": "Формуляри за Intake",
+    "private_and_managed_deployments": "Частни + управлявани внедрявания",
+    "gac": "GAC",
+    "ldap_support": "Поддръжка на LDAP",
+    "databases_and_formulas": "Бази данни + формули",
+    "unlimited_automation_flows": "Неограничени и пълни автоматизации",
+    "professional_services": "Пълен набор професионални услуги"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

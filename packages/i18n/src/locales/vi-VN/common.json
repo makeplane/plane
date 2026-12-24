@@ -1,4 +1,54 @@
 {
+  "calendar_layouts": {
+    "month": "Bố cục tháng",
+    "week": "Bố cục tuần"
+  },
+  "months": {
+    "january": "Tháng 1",
+    "february": "Tháng 2",
+    "march": "Tháng 3",
+    "april": "Tháng 4",
+    "may": "Tháng 5",
+    "june": "Tháng 6",
+    "july": "Tháng 7",
+    "august": "Tháng 8",
+    "september": "Tháng 9",
+    "october": "Tháng 10",
+    "november": "Tháng 11",
+    "december": "Tháng 12"
+  },
+  "months_short": {
+    "jan": "Tháng 1",
+    "feb": "Tháng 2",
+    "mar": "Tháng 3",
+    "apr": "Tháng 4",
+    "may": "Tháng 5",
+    "jun": "Tháng 6",
+    "jul": "Tháng 7",
+    "aug": "Tháng 8",
+    "sep": "Tháng 9",
+    "oct": "Tháng 10",
+    "nov": "Tháng 11",
+    "dec": "Tháng 12"
+  },
+  "weekdays": {
+    "sunday": "Chủ Nhật",
+    "monday": "Thứ Hai",
+    "tuesday": "Thứ Ba",
+    "wednesday": "Thứ Tư",
+    "thursday": "Thứ Năm",
+    "friday": "Thứ Sáu",
+    "saturday": "Thứ Bảy"
+  },
+  "weekdays_short": {
+    "sun": "CN",
+    "mon": "Th 2",
+    "tue": "Th 3",
+    "wed": "Th 4",
+    "thu": "Th 5",
+    "fri": "Th 6",
+    "sat": "Th 7"
+  },
   "submit": "Gửi",
   "submitting": "Đang gửi",
   "cancel": "Hủy",
@@ -129,6 +179,7 @@
   "project_id_max_char": "ID dự án chỉ được tối đa {max} ký tự",
   "project_description_placeholder": "Nhập mô tả dự án",
   "select_network": "Chọn mạng",
+  "select_role": "Chọn vai trò",
   "lead": "Người phụ trách",
   "date_range": "Khoảng thời gian",
   "creating": "Đang tạo",
@@ -598,6 +649,13 @@
     "human_resources": "Nhân sự",
     "other": "Khác"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Lập kế hoạch và theo dõi lộ trình sản phẩm",
+    "manage_engineering_sprints": "Quản lý các sprint kỹ thuật",
+    "coordinate_cross_functional_projects": "Điều phối các dự án liên chức năng",
+    "replace_current_tool": "Thay thế công cụ hiện tại của chúng tôi",
+    "just_exploring": "Chỉ đang khám phá"
+  },
   "default_global_view": {
     "all_issues": "Tất cả mục công việc",
     "assigned": "Đã giao",
@@ -619,6 +677,54 @@
   "unpin": "Bỏ ghim",
   "workspace_dashboards": "Bảng điều khiển",
   "date": "Ngày",
+  "date_filters": {
+    "yesterday": "Hôm qua",
+    "last_7_days": "7 ngày qua",
+    "last_30_days": "30 ngày qua",
+    "last_3_months": "3 tháng qua",
+    "1_week_from_now": "Sau 1 tuần nữa",
+    "2_weeks_from_now": "Sau 2 tuần nữa",
+    "1_month_from_now": "Sau 1 tháng nữa",
+    "2_months_from_now": "Sau 2 tháng nữa",
+    "1_week_ago": "1 tuần trước",
+    "2_weeks_ago": "2 tuần trước",
+    "1_month_ago": "1 tháng trước",
+    "custom": "Tùy chỉnh"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Mới",
+    "old": "Cũ",
+    "low": "Thấp",
+    "high": "Cao",
+    "most": "Nhiều nhất",
+    "least": "Ít nhất"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML cho SSO",
+    "time_tracking_and_bulk_ops": "Theo dõi thời gian và thao tác hàng loạt",
+    "integrations": "Tích hợp",
+    "public_views_and_pages": "Chế độ xem và trang công khai",
+    "dashboards_and_reports": "Bảng điều khiển + báo cáo",
+    "full_time_tracking_and_bulk_ops": "Theo dõi thời gian đầy đủ + thao tác hàng loạt",
+    "teamspaces": "Không gian nhóm",
+    "trigger_and_action": "Trình kích hoạt và hành động",
+    "wikis": "Wiki",
+    "popular_integrations": "Tích hợp phổ biến",
+    "project_templates": "Mẫu dự án",
+    "workflows_and_approvals": "Quy trình làm việc + phê duyệt",
+    "decision_and_loop_automation": "Tự động hóa theo điều kiện + vòng lặp",
+    "custom_reports": "Báo cáo tùy chỉnh",
+    "nested_pages": "Trang lồng nhau",
+    "intake_forms": "Biểu mẫu Intake",
+    "private_and_managed_deployments": "Triển khai riêng + được quản lý",
+    "gac": "GAC",
+    "ldap_support": "Hỗ trợ LDAP",
+    "databases_and_formulas": "Cơ sở dữ liệu + công thức",
+    "unlimited_automation_flows": "Luồng tự động hóa đầy đủ, không giới hạn",
+    "professional_services": "Dịch vụ chuyên nghiệp toàn diện"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

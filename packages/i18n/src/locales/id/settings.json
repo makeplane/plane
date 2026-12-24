@@ -66,6 +66,8 @@
     },
     "stats": {
       "workload": "Beban kerja",
+      "workload_not_started": "Belum dimulai",
+      "workload_working_on": "Sedang dikerjakan",
       "overview": "Ikhtisar",
       "created": "Item kerja yang dibuat",
       "assigned": "Item kerja yang ditugaskan",

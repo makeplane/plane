@@ -10,54 +10,53 @@ export enum E_SORT_ORDER {
 }
 export const DATE_AFTER_FILTER_OPTIONS = [
   {
-    name: "1 week from now",
+    i18n_label: "date_filters.1_week_from_now",
     value: "1_weeks;after;fromnow",
   },
   {
-    name: "2 weeks from now",
+    i18n_label: "date_filters.2_weeks_from_now",
     value: "2_weeks;after;fromnow",
   },
   {
-    name: "1 month from now",
+    i18n_label: "date_filters.1_month_from_now",
     value: "1_months;after;fromnow",
   },
   {
-    name: "2 months from now",
+    i18n_label: "date_filters.2_months_from_now",
     value: "2_months;after;fromnow",
   },
 ];
 
 export const DATE_BEFORE_FILTER_OPTIONS = [
   {
-    name: "1 week ago",
+    i18n_label: "date_filters.1_week_ago",
     value: "1_weeks;before;fromnow",
   },
   {
-    name: "2 weeks ago",
+    i18n_label: "date_filters.2_weeks_ago",
     value: "2_weeks;before;fromnow",
   },
   {
-    name: "1 month ago",
-    i18n_name: "date_filters.1_month_ago",
+    i18n_label: "date_filters.1_month_ago",
     value: "1_months;before;fromnow",
   },
 ];
 
 export const PROJECT_CREATED_AT_FILTER_OPTIONS = [
   {
-    name: "Today",
+    i18n_label: "common.today",
     value: "today;custom;custom",
   },
   {
-    name: "Yesterday",
+    i18n_label: "date_filters.yesterday",
     value: "yesterday;custom;custom",
   },
   {
-    name: "Last 7 days",
+    i18n_label: "date_filters.last_7_days",
     value: "last_7_days;custom;custom",
   },
   {
-    name: "Last 30 days",
+    i18n_label: "date_filters.last_30_days",
     value: "last_30_days;custom;custom",
   },
 ];

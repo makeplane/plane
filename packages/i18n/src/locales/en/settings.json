@@ -66,6 +66,8 @@
     },
     "stats": {
       "workload": "Workload",
+      "workload_not_started": "Not started",
+      "workload_working_on": "Working on",
       "overview": "Overview",
       "created": "Work items created",
       "assigned": "Work items assigned",

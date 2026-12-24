@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Kolik lidí bude tento prostor používat?",
-        "placeholder": "Vyberte rozsah"
+        "placeholder": "Vyberte rozsah",
+        "just_myself": "Jen já"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Trend na grafech",
     "active_projects": "Aktivní projekty",
     "customized_insights": "Přizpůsobené přehledy",
-    "created_vs_resolved": "Vytvořeno vs Vyřešeno"
+    "created_vs_resolved": "Vytvořeno vs Vyřešeno",
+    "state_name": "Název stavu",
+    "estimate_point": "Bod odhadu",
+    "completed_date": "Datum dokončení"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Projekt} few {Projekty} other {Projektů}}",

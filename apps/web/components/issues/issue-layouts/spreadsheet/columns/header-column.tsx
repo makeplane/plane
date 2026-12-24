@@ -92,13 +92,13 @@ export function HeaderColumn(props: Props) {
       <MenuContent side="bottom" align="start">
         <MenuItem
           icon={<Icon icon={SortDescendingOutline} />}
-          label={`${propertyDetails.ascendingOrderTitle} → ${propertyDetails.descendingOrderTitle}`}
+          label={`${t(propertyDetails.i18n_ascending_order_title)} → ${t(propertyDetails.i18n_descending_order_title)}`}
           selected={selectedMenuItem === ascendingMenuItemKey}
           onClick={() => handleOrderBy(propertyDetails.ascendingOrderKey, property)}
         />
         <MenuItem
           icon={<Icon icon={SortAscendingOutline} />}
-          label={`${propertyDetails.descendingOrderTitle} → ${propertyDetails.ascendingOrderTitle}`}
+          label={`${t(propertyDetails.i18n_descending_order_title)} → ${t(propertyDetails.i18n_ascending_order_title)}`}
           selected={selectedMenuItem === descendingMenuItemKey}
           onClick={() => handleOrderBy(propertyDetails.descendingOrderKey, property)}
         />

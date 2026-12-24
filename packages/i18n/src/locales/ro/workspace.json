@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Câți oameni vor folosi acest spațiu de lucru?",
-        "placeholder": "Selectează un interval"
+        "placeholder": "Selectează un interval",
+        "just_myself": "Doar eu"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Tendință în grafice",
     "active_projects": "Proiecte active",
     "customized_insights": "Perspective personalizate",
-    "created_vs_resolved": "Creat vs Rezolvat"
+    "created_vs_resolved": "Creat vs Rezolvat",
+    "state_name": "Numele stării",
+    "estimate_point": "Punct de estimare",
+    "completed_date": "Data finalizării"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Proiect} other {Proiecte}}",

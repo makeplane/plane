@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Wie viele Personen werden diesen Bereich nutzen?",
-        "placeholder": "Wählen Sie einen Bereich"
+        "placeholder": "Wählen Sie einen Bereich",
+        "just_myself": "Nur ich"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Trend in Diagrammen",
     "active_projects": "Aktive Projekte",
     "customized_insights": "Individuelle Einblicke",
-    "created_vs_resolved": "Erstellt vs Gelöst"
+    "created_vs_resolved": "Erstellt vs Gelöst",
+    "state_name": "Statusname",
+    "estimate_point": "Schätzpunkt",
+    "completed_date": "Abschlussdatum"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Projekt} other {Projekte}}",

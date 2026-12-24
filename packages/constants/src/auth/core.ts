@@ -6,9 +6,12 @@
 
 import type { TCoreLoginMediums } from "@plane/types";
 
-export const CORE_LOGIN_MEDIUM_LABELS: Record<TCoreLoginMediums, string> = {
-  email: "Email",
-  "magic-code": "Magic code",
+// Plain strings are product names, which are never translated.
+export type TLoginMediumLabel = string | { i18n_label: string };
+
+export const CORE_LOGIN_MEDIUM_LABELS: Record<TCoreLoginMediums, TLoginMediumLabel> = {
+  email: { i18n_label: "email" },
+  "magic-code": { i18n_label: "auth.common.magic_code.label" },
   github: "GitHub",
   gitlab: "GitLab",
   google: "Google",

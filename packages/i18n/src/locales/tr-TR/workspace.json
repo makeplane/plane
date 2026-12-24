@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Bu çalışma alanını kaç kişi kullanacak?",
-        "placeholder": "Bir aralık seçin"
+        "placeholder": "Bir aralık seçin",
+        "just_myself": "Yalnızca ben"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Grafiklerdeki eğilim",
     "active_projects": "Aktif Projeler",
     "customized_insights": "Özelleştirilmiş İçgörüler",
-    "created_vs_resolved": "Oluşturulan vs Çözülen"
+    "created_vs_resolved": "Oluşturulan vs Çözülen",
+    "state_name": "Durum adı",
+    "estimate_point": "Tahmin puanı",
+    "completed_date": "Tamamlanma tarihi"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Proje} other {Projeler}}",

@@ -66,6 +66,8 @@
     },
     "stats": {
       "workload": "Vytížení",
+      "workload_not_started": "Nezačato",
+      "workload_working_on": "Rozpracováno",
       "overview": "Přehled",
       "created": "Vytvořené položky",
       "assigned": "Přiřazené položky",

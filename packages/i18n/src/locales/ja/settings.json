@@ -66,6 +66,8 @@
     },
     "stats": {
       "workload": "作業負荷",
+      "workload_not_started": "未開始",
+      "workload_working_on": "作業中",
       "overview": "概要",
       "created": "作成した作業項目",
       "assigned": "割り当てられた作業項目",

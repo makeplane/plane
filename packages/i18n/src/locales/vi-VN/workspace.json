@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Có bao nhiêu người sẽ sử dụng không gian làm việc này?",
-        "placeholder": "Chọn một phạm vi"
+        "placeholder": "Chọn một phạm vi",
+        "just_myself": "Chỉ mình tôi"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Xu hướng trên biểu đồ",
     "active_projects": "Dự án đang hoạt động",
     "customized_insights": "Thông tin chi tiết tùy chỉnh",
-    "created_vs_resolved": "Đã tạo vs Đã giải quyết"
+    "created_vs_resolved": "Đã tạo vs Đã giải quyết",
+    "state_name": "Tên trạng thái",
+    "estimate_point": "Điểm ước tính",
+    "completed_date": "Ngày hoàn thành"
   },
   "workspace_projects": {
     "label": "{count, plural, one {dự án} other {dự án}}",

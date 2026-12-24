@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "이 작업 공간을 사용할 사람 수",
-        "placeholder": "범위 선택"
+        "placeholder": "범위 선택",
+        "just_myself": "나만 사용"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "차트의 추세",
     "active_projects": "활성 프로젝트",
     "customized_insights": "맞춤형 인사이트",
-    "created_vs_resolved": "생성됨 vs 해결됨"
+    "created_vs_resolved": "생성됨 vs 해결됨",
+    "state_name": "상태 이름",
+    "estimate_point": "추정 포인트",
+    "completed_date": "완료일"
   },
   "workspace_projects": {
     "label": "{count, plural, one {프로젝트} other {프로젝트}}",

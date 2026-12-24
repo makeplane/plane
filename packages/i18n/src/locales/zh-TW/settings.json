@@ -66,6 +66,8 @@
     },
     "stats": {
       "workload": "工作量",
+      "workload_not_started": "未開始",
+      "workload_working_on": "進行中",
       "overview": "概覽",
       "created": "已建立的工作事項",
       "assigned": "已指派的工作事項",

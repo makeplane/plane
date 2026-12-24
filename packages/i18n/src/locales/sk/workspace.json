@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Koľko ľudí bude tento priestor používať?",
-        "placeholder": "Vyberte rozsah"
+        "placeholder": "Vyberte rozsah",
+        "just_myself": "Len ja"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Trend na grafoch",
     "active_projects": "Aktívne projekty",
     "customized_insights": "Prispôsobené prehľady",
-    "created_vs_resolved": "Vytvorené vs Vyriešené"
+    "created_vs_resolved": "Vytvorené vs Vyriešené",
+    "state_name": "Názov stavu",
+    "estimate_point": "Bod odhadu",
+    "completed_date": "Dátum dokončenia"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Projekt} few {Projekty} other {Projektov}}",

@@ -6,7 +6,8 @@
 
 import { useState } from "react";
 // plane imports
-import { ROLE } from "@plane/constants";
+import { ROLE_DETAILS } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 // types
 import { Button } from "@makeplane/propel/components/button";
 import { Button as ButtonElement } from "@makeplane/propel/elements/button";
@@ -36,6 +37,8 @@ export function Invitations(props: Props) {
   // states
   const [isJoiningWorkspaces, setIsJoiningWorkspaces] = useState(false);
   const [invitationsRespond, setInvitationsRespond] = useState<string[]>([]);
+  // plane hooks
+  const { t } = useTranslation();
   // store hooks
   const { fetchWorkspaces } = useWorkspace();
   const { fetchCurrentUserSettings } = useUserSettings();
@@ -90,7 +93,9 @@ export function Invitations(props: Props) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-body-xs-medium">{truncateText(invitedWorkspace?.name, 30)}</div>
-                  <p className="text-caption-sm-regular text-secondary">{ROLE[invitation.role]}</p>
+                  <p className="text-caption-sm-regular text-secondary">
+                    {t(ROLE_DETAILS[invitation.role]?.i18n_title)}
+                  </p>
                 </div>
                 <span className="pointer-events-none flex-shrink-0">
                   <Checkbox checked={isSelected} aria-label={invitedWorkspace?.name ?? "Select workspace invitation"} />

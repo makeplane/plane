@@ -1,4 +1,54 @@
 {
+  "calendar_layouts": {
+    "month": "Макет по месяцам",
+    "week": "Макет по неделям"
+  },
+  "months": {
+    "january": "Январь",
+    "february": "Февраль",
+    "march": "Март",
+    "april": "Апрель",
+    "may": "Май",
+    "june": "Июнь",
+    "july": "Июль",
+    "august": "Август",
+    "september": "Сентябрь",
+    "october": "Октябрь",
+    "november": "Ноябрь",
+    "december": "Декабрь"
+  },
+  "months_short": {
+    "jan": "Янв.",
+    "feb": "Февр.",
+    "mar": "Март",
+    "apr": "Апр.",
+    "may": "Май",
+    "jun": "Июнь",
+    "jul": "Июль",
+    "aug": "Авг.",
+    "sep": "Сент.",
+    "oct": "Окт.",
+    "nov": "Нояб.",
+    "dec": "Дек."
+  },
+  "weekdays": {
+    "sunday": "Воскресенье",
+    "monday": "Понедельник",
+    "tuesday": "Вторник",
+    "wednesday": "Среда",
+    "thursday": "Четверг",
+    "friday": "Пятница",
+    "saturday": "Суббота"
+  },
+  "weekdays_short": {
+    "sun": "Вс",
+    "mon": "Пн",
+    "tue": "Вт",
+    "wed": "Ср",
+    "thu": "Чт",
+    "fri": "Пт",
+    "sat": "Сб"
+  },
   "submit": "Отправить",
   "submitting": "Отправка",
   "cancel": "Отменить",
@@ -129,6 +179,7 @@
   "project_id_max_char": "ID проекта должен содержать максимум {max} символов",
   "project_description_placeholder": "Введите описание проекта",
   "select_network": "Выбрать сеть",
+  "select_role": "Выбрать роль",
   "lead": "Руководитель",
   "date_range": "Диапазон дат",
   "creating": "Создание",
@@ -598,6 +649,13 @@
     "human_resources": "HR / Кадры",
     "other": "Другое"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Планирование и отслеживание дорожных карт продукта",
+    "manage_engineering_sprints": "Управление спринтами разработки",
+    "coordinate_cross_functional_projects": "Координация кросс-функциональных проектов",
+    "replace_current_tool": "Замена текущего инструмента",
+    "just_exploring": "Просто знакомлюсь"
+  },
   "default_global_view": {
     "all_issues": "Все рабочие элементы",
     "assigned": "Назначенные",
@@ -619,6 +677,54 @@
   "unpin": "Открепить",
   "workspace_dashboards": "Дашборды",
   "date": "Дата",
+  "date_filters": {
+    "yesterday": "Вчера",
+    "last_7_days": "Последние 7 дней",
+    "last_30_days": "Последние 30 дней",
+    "last_3_months": "Последние 3 месяца",
+    "1_week_from_now": "Через 1 неделю",
+    "2_weeks_from_now": "Через 2 недели",
+    "1_month_from_now": "Через 1 месяц",
+    "2_months_from_now": "Через 2 месяца",
+    "1_week_ago": "1 неделю назад",
+    "2_weeks_ago": "2 недели назад",
+    "1_month_ago": "1 месяц назад",
+    "custom": "Произвольный период"
+  },
+  "sort_order": {
+    "a": "А",
+    "z": "Я",
+    "new": "Новые",
+    "old": "Старые",
+    "low": "Низкая",
+    "high": "Высокая",
+    "most": "Больше",
+    "least": "Меньше"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML для SSO",
+    "time_tracking_and_bulk_ops": "Отслеживание времени и массовые операции",
+    "integrations": "Интеграции",
+    "public_views_and_pages": "Публичные представления и страницы",
+    "dashboards_and_reports": "Дашборды + отчёты",
+    "full_time_tracking_and_bulk_ops": "Полное отслеживание времени + массовые операции",
+    "teamspaces": "Командные пространства",
+    "trigger_and_action": "Триггер и действие",
+    "wikis": "Wiki",
+    "popular_integrations": "Популярные интеграции",
+    "project_templates": "Шаблоны проектов",
+    "workflows_and_approvals": "Рабочие процессы + согласования",
+    "decision_and_loop_automation": "Автоматизация с условиями + циклами",
+    "custom_reports": "Пользовательские отчёты",
+    "nested_pages": "Вложенные страницы",
+    "intake_forms": "Формы Intake",
+    "private_and_managed_deployments": "Частные + управляемые развёртывания",
+    "gac": "GAC",
+    "ldap_support": "Поддержка LDAP",
+    "databases_and_formulas": "Базы данных + формулы",
+    "unlimited_automation_flows": "Полная автоматизация без ограничений",
+    "professional_services": "Полный спектр профессиональных услуг"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

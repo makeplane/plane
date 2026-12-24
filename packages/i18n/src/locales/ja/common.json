@@ -1,4 +1,54 @@
 {
+  "calendar_layouts": {
+    "month": "月レイアウト",
+    "week": "週レイアウト"
+  },
+  "months": {
+    "january": "1月",
+    "february": "2月",
+    "march": "3月",
+    "april": "4月",
+    "may": "5月",
+    "june": "6月",
+    "july": "7月",
+    "august": "8月",
+    "september": "9月",
+    "october": "10月",
+    "november": "11月",
+    "december": "12月"
+  },
+  "months_short": {
+    "jan": "1月",
+    "feb": "2月",
+    "mar": "3月",
+    "apr": "4月",
+    "may": "5月",
+    "jun": "6月",
+    "jul": "7月",
+    "aug": "8月",
+    "sep": "9月",
+    "oct": "10月",
+    "nov": "11月",
+    "dec": "12月"
+  },
+  "weekdays": {
+    "sunday": "日曜日",
+    "monday": "月曜日",
+    "tuesday": "火曜日",
+    "wednesday": "水曜日",
+    "thursday": "木曜日",
+    "friday": "金曜日",
+    "saturday": "土曜日"
+  },
+  "weekdays_short": {
+    "sun": "日",
+    "mon": "月",
+    "tue": "火",
+    "wed": "水",
+    "thu": "木",
+    "fri": "金",
+    "sat": "土"
+  },
   "submit": "送信",
   "submitting": "送信中",
   "cancel": "キャンセル",
@@ -129,6 +179,7 @@
   "project_id_max_char": "プロジェクトIDは最大{max}文字までです",
   "project_description_placeholder": "プロジェクトの説明を入力",
   "select_network": "ネットワークを選択",
+  "select_role": "役割を選択",
   "lead": "リーダー",
   "date_range": "日付範囲",
   "creating": "作成中",
@@ -598,6 +649,13 @@
     "human_resources": "人事",
     "other": "その他"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "製品ロードマップの計画と追跡",
+    "manage_engineering_sprints": "エンジニアリングスプリントの管理",
+    "coordinate_cross_functional_projects": "部門横断プロジェクトの調整",
+    "replace_current_tool": "現在のツールの置き換え",
+    "just_exploring": "試しに見ているだけ"
+  },
   "default_global_view": {
     "all_issues": "すべての作業項目",
     "assigned": "割り当て済み",
@@ -619,6 +677,54 @@
   "unpin": "ピン留めを解除",
   "workspace_dashboards": "ダッシュボード",
   "date": "日付",
+  "date_filters": {
+    "yesterday": "昨日",
+    "last_7_days": "過去 7 日間",
+    "last_30_days": "過去 30 日間",
+    "last_3_months": "過去 3 か月間",
+    "1_week_from_now": "1 週間後",
+    "2_weeks_from_now": "2 週間後",
+    "1_month_from_now": "1 か月後",
+    "2_months_from_now": "2 か月後",
+    "1_week_ago": "1 週間前",
+    "2_weeks_ago": "2 週間前",
+    "1_month_ago": "1 か月前",
+    "custom": "カスタム"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "新しい",
+    "old": "古い",
+    "low": "低",
+    "high": "高",
+    "most": "多い",
+    "least": "少ない"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "SSO 用の OIDC + SAML",
+    "time_tracking_and_bulk_ops": "時間追跡と一括操作",
+    "integrations": "インテグレーション",
+    "public_views_and_pages": "公開ビューと公開ページ",
+    "dashboards_and_reports": "ダッシュボード + レポート",
+    "full_time_tracking_and_bulk_ops": "完全な時間追跡 + 一括操作",
+    "teamspaces": "チームスペース",
+    "trigger_and_action": "トリガーとアクション",
+    "wikis": "Wiki",
+    "popular_integrations": "人気のインテグレーション",
+    "project_templates": "プロジェクトテンプレート",
+    "workflows_and_approvals": "ワークフロー + 承認",
+    "decision_and_loop_automation": "条件分岐 + ループの自動化",
+    "custom_reports": "カスタムレポート",
+    "nested_pages": "ネストされたページ",
+    "intake_forms": "Intake フォーム",
+    "private_and_managed_deployments": "プライベート + マネージドデプロイ",
+    "gac": "GAC",
+    "ldap_support": "LDAP サポート",
+    "databases_and_formulas": "データベース + 数式",
+    "unlimited_automation_flows": "無制限で完全な自動化フロー",
+    "professional_services": "包括的なプロフェッショナルサービス"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

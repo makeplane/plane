@@ -15,11 +15,11 @@ import { useProjectInbox } from "@/hooks/store/use-project-inbox";
 
 type Props = {
   filterKey: TInboxIssueFilterDateKeys;
-  label?: string;
+  label: string;
 };
 
 export const FilterDate = observer(function FilterDate(props: Props) {
-  const { filterKey, label = "Created date" } = props;
+  const { filterKey, label } = props;
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
   // derived values

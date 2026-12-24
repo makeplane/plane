@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Berapa banyak orang yang akan menggunakan ruang kerja ini?",
-        "placeholder": "Pilih rentang"
+        "placeholder": "Pilih rentang",
+        "just_myself": "Hanya saya"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Tren pada grafik",
     "active_projects": "Proyek Aktif",
     "customized_insights": "Wawasan yang Disesuaikan",
-    "created_vs_resolved": "Dibuat vs Diselesaikan"
+    "created_vs_resolved": "Dibuat vs Diselesaikan",
+    "state_name": "Nama status",
+    "estimate_point": "Poin perkiraan",
+    "completed_date": "Tanggal selesai"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Proyek} other {Proyek}}",

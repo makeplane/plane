@@ -14,7 +14,8 @@
       },
       "organization_size": {
         "label": "Колко души ще използват това работно пространство?",
-        "placeholder": "Изберете диапазон"
+        "placeholder": "Изберете диапазон",
+        "just_myself": "Само аз"
       }
     },
     "errors": {
@@ -63,7 +64,10 @@
     "trend_on_charts": "Тенденция в диаграмите",
     "active_projects": "Активни проекти",
     "customized_insights": "Персонализирани изводи",
-    "created_vs_resolved": "Създадени спрямо решени"
+    "created_vs_resolved": "Създадени спрямо решени",
+    "state_name": "Име на състоянието",
+    "estimate_point": "Точка за оценка",
+    "completed_date": "Дата на завършване"
   },
   "workspace_projects": {
     "label": "{count, plural, one {Проект} other {Проекти}}",

@@ -1,4 +1,54 @@
 {
+  "calendar_layouts": {
+    "month": "Mesačné rozloženie",
+    "week": "Týždenné rozloženie"
+  },
+  "months": {
+    "january": "Január",
+    "february": "Február",
+    "march": "Marec",
+    "april": "Apríl",
+    "may": "Máj",
+    "june": "Jún",
+    "july": "Júl",
+    "august": "August",
+    "september": "September",
+    "october": "Október",
+    "november": "November",
+    "december": "December"
+  },
+  "months_short": {
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "Máj",
+    "jun": "Jún",
+    "jul": "Júl",
+    "aug": "Aug",
+    "sep": "Sep",
+    "oct": "Okt",
+    "nov": "Nov",
+    "dec": "Dec"
+  },
+  "weekdays": {
+    "sunday": "Nedeľa",
+    "monday": "Pondelok",
+    "tuesday": "Utorok",
+    "wednesday": "Streda",
+    "thursday": "Štvrtok",
+    "friday": "Piatok",
+    "saturday": "Sobota"
+  },
+  "weekdays_short": {
+    "sun": "Ne",
+    "mon": "Po",
+    "tue": "Ut",
+    "wed": "St",
+    "thu": "Št",
+    "fri": "Pi",
+    "sat": "So"
+  },
   "submit": "Odoslať",
   "submitting": "Odosielanie",
   "cancel": "Zrušiť",
@@ -129,6 +179,7 @@
   "project_id_max_char": "ID projektu môže mať maximálne {max} znakov",
   "project_description_placeholder": "Zadajte popis projektu",
   "select_network": "Vybrať sieť",
+  "select_role": "Vybrať rolu",
   "lead": "Vedúci",
   "date_range": "Rozsah dát",
   "creating": "Vytváranie",
@@ -598,6 +649,13 @@
     "human_resources": "Ľudské zdroje",
     "other": "Iné"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Plánovať a sledovať produktové roadmapy",
+    "manage_engineering_sprints": "Riadiť vývojové šprinty",
+    "coordinate_cross_functional_projects": "Koordinovať medziodborové projekty",
+    "replace_current_tool": "Nahradiť náš súčasný nástroj",
+    "just_exploring": "Len sa rozhliadam"
+  },
   "default_global_view": {
     "all_issues": "Všetky položky",
     "assigned": "Priradené",
@@ -619,6 +677,54 @@
   "unpin": "Odopnúť",
   "workspace_dashboards": "Dešbordy",
   "date": "Dátum",
+  "date_filters": {
+    "yesterday": "Včera",
+    "last_7_days": "Posledných 7 dní",
+    "last_30_days": "Posledných 30 dní",
+    "last_3_months": "Posledné 3 mesiace",
+    "1_week_from_now": "O 1 týždeň",
+    "2_weeks_from_now": "O 2 týždne",
+    "1_month_from_now": "O 1 mesiac",
+    "2_months_from_now": "O 2 mesiace",
+    "1_week_ago": "Pred 1 týždňom",
+    "2_weeks_ago": "Pred 2 týždňami",
+    "1_month_ago": "Pred 1 mesiacom",
+    "custom": "Vlastné"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Nové",
+    "old": "Staré",
+    "low": "Nízky",
+    "high": "Vysoký",
+    "most": "Najviac",
+    "least": "Najmenej"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML pre SSO",
+    "time_tracking_and_bulk_ops": "Sledovanie času a hromadné operácie",
+    "integrations": "Integrácie",
+    "public_views_and_pages": "Verejné zobrazenia a stránky",
+    "dashboards_and_reports": "Dashboardy + reporty",
+    "full_time_tracking_and_bulk_ops": "Plné sledovanie času + hromadné operácie",
+    "teamspaces": "Tímové priestory",
+    "trigger_and_action": "Spúšťač a akcia",
+    "wikis": "Wiki",
+    "popular_integrations": "Obľúbené integrácie",
+    "project_templates": "Šablóny projektov",
+    "workflows_and_approvals": "Pracovné postupy + schvaľovanie",
+    "decision_and_loop_automation": "Automatizácia s rozhodovaním + slučkami",
+    "custom_reports": "Vlastné reporty",
+    "nested_pages": "Vnorené stránky",
+    "intake_forms": "Formuláre Intake",
+    "private_and_managed_deployments": "Súkromné + spravované nasadenia",
+    "gac": "GAC",
+    "ldap_support": "Podpora LDAP",
+    "databases_and_formulas": "Databázy + vzorce",
+    "unlimited_automation_flows": "Neobmedzené a plné automatizácie",
+    "professional_services": "Kompletné profesionálne služby"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

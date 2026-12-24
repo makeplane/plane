@@ -66,6 +66,8 @@
     },
     "stats": {
       "workload": "Натовареност",
+      "workload_not_started": "Незапочнато",
+      "workload_working_on": "В процес",
       "overview": "Общ преглед",
       "created": "Създадени работни елементи",
       "assigned": "Възложени работни елементи",

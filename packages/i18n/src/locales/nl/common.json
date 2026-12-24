@@ -1,4 +1,54 @@
 {
+  "calendar_layouts": {
+    "month": "Maandindeling",
+    "week": "Weekindeling"
+  },
+  "months": {
+    "january": "Januari",
+    "february": "Februari",
+    "march": "Maart",
+    "april": "April",
+    "may": "Mei",
+    "june": "Juni",
+    "july": "Juli",
+    "august": "Augustus",
+    "september": "September",
+    "october": "Oktober",
+    "november": "November",
+    "december": "December"
+  },
+  "months_short": {
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mrt",
+    "apr": "Apr",
+    "may": "Mei",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Aug",
+    "sep": "Sep",
+    "oct": "Okt",
+    "nov": "Nov",
+    "dec": "Dec"
+  },
+  "weekdays": {
+    "sunday": "Zondag",
+    "monday": "Maandag",
+    "tuesday": "Dinsdag",
+    "wednesday": "Woensdag",
+    "thursday": "Donderdag",
+    "friday": "Vrijdag",
+    "saturday": "Zaterdag"
+  },
+  "weekdays_short": {
+    "sun": "Zo",
+    "mon": "Ma",
+    "tue": "Di",
+    "wed": "Wo",
+    "thu": "Do",
+    "fri": "Vr",
+    "sat": "Za"
+  },
   "submit": "Verzenden",
   "submitting": "Bezig met verzenden",
   "cancel": "Annuleren",
@@ -129,6 +179,7 @@
   "project_id_max_char": "Project-ID mag uit maximaal {max} tekens bestaan",
   "project_description_placeholder": "Voer projectomschrijving in",
   "select_network": "Netwerk selecteren",
+  "select_role": "Rol selecteren",
   "lead": "Lead",
   "date_range": "Datumbereik",
   "creating": "Aanmaken",
@@ -598,6 +649,13 @@
     "human_resources": "Human Resources",
     "other": "Anders"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Productroadmaps plannen en volgen",
+    "manage_engineering_sprints": "Engineeringsprints beheren",
+    "coordinate_cross_functional_projects": "Multidisciplinaire projecten coördineren",
+    "replace_current_tool": "Onze huidige tool vervangen",
+    "just_exploring": "Alleen aan het verkennen"
+  },
   "default_global_view": {
     "all_issues": "Alle werkitems",
     "assigned": "Toegewezen",
@@ -619,6 +677,54 @@
   "unpin": "Losmaken",
   "workspace_dashboards": "Dashboards",
   "date": "Datum",
+  "date_filters": {
+    "yesterday": "Gisteren",
+    "last_7_days": "Afgelopen 7 dagen",
+    "last_30_days": "Afgelopen 30 dagen",
+    "last_3_months": "Afgelopen 3 maanden",
+    "1_week_from_now": "Over 1 week",
+    "2_weeks_from_now": "Over 2 weken",
+    "1_month_from_now": "Over 1 maand",
+    "2_months_from_now": "Over 2 maanden",
+    "1_week_ago": "1 week geleden",
+    "2_weeks_ago": "2 weken geleden",
+    "1_month_ago": "1 maand geleden",
+    "custom": "Aangepast"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Nieuw",
+    "old": "Oud",
+    "low": "Laag",
+    "high": "Hoog",
+    "most": "Meeste",
+    "least": "Minste"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML voor SSO",
+    "time_tracking_and_bulk_ops": "Tijdregistratie en bulkacties",
+    "integrations": "Integraties",
+    "public_views_and_pages": "Openbare weergaven en pagina's",
+    "dashboards_and_reports": "Dashboards + rapporten",
+    "full_time_tracking_and_bulk_ops": "Volledige tijdregistratie + bulkacties",
+    "teamspaces": "Teamruimtes",
+    "trigger_and_action": "Trigger en actie",
+    "wikis": "Wiki's",
+    "popular_integrations": "Populaire integraties",
+    "project_templates": "Projectsjablonen",
+    "workflows_and_approvals": "Workflows + goedkeuringen",
+    "decision_and_loop_automation": "Automatisering met beslissingen + lussen",
+    "custom_reports": "Aangepaste rapporten",
+    "nested_pages": "Geneste pagina's",
+    "intake_forms": "Intake-formulieren",
+    "private_and_managed_deployments": "Privé + beheerde implementaties",
+    "gac": "GAC",
+    "ldap_support": "LDAP-ondersteuning",
+    "databases_and_formulas": "Databases + formules",
+    "unlimited_automation_flows": "Onbeperkte, volledige automatiseringen",
+    "professional_services": "Complete professionele diensten"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

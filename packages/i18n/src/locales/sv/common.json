@@ -1,4 +1,54 @@
 {
+  "calendar_layouts": {
+    "month": "Månadslayout",
+    "week": "Veckolayout"
+  },
+  "months": {
+    "january": "Januari",
+    "february": "Februari",
+    "march": "Mars",
+    "april": "April",
+    "may": "Maj",
+    "june": "Juni",
+    "july": "Juli",
+    "august": "Augusti",
+    "september": "September",
+    "october": "Oktober",
+    "november": "November",
+    "december": "December"
+  },
+  "months_short": {
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "Maj",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Aug",
+    "sep": "Sep",
+    "oct": "Okt",
+    "nov": "Nov",
+    "dec": "Dec"
+  },
+  "weekdays": {
+    "sunday": "Söndag",
+    "monday": "Måndag",
+    "tuesday": "Tisdag",
+    "wednesday": "Onsdag",
+    "thursday": "Torsdag",
+    "friday": "Fredag",
+    "saturday": "Lördag"
+  },
+  "weekdays_short": {
+    "sun": "Sön",
+    "mon": "Mån",
+    "tue": "Tis",
+    "wed": "Ons",
+    "thu": "Tor",
+    "fri": "Fre",
+    "sat": "Lör"
+  },
   "submit": "Skicka",
   "submitting": "Skickar",
   "cancel": "Avbryt",
@@ -129,6 +179,7 @@
   "project_id_max_char": "Projekt-ID får bestå av högst {max} tecken",
   "project_description_placeholder": "Ange projektbeskrivning",
   "select_network": "Välj synlighet",
+  "select_role": "Välj roll",
   "lead": "Ansvarig",
   "date_range": "Datumintervall",
   "creating": "Skapar",
@@ -598,6 +649,13 @@
     "human_resources": "HR / personal",
     "other": "Övrigt"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Planera och följa produktfärdplaner",
+    "manage_engineering_sprints": "Hantera utvecklingssprintar",
+    "coordinate_cross_functional_projects": "Samordna tvärfunktionella projekt",
+    "replace_current_tool": "Ersätta vårt nuvarande verktyg",
+    "just_exploring": "Jag ser mig bara omkring"
+  },
   "default_global_view": {
     "all_issues": "Alla arbetsuppgifter",
     "assigned": "Tilldelade",
@@ -619,6 +677,54 @@
   "unpin": "Lossa",
   "workspace_dashboards": "Översikter",
   "date": "Datum",
+  "date_filters": {
+    "yesterday": "Igår",
+    "last_7_days": "Senaste 7 dagarna",
+    "last_30_days": "Senaste 30 dagarna",
+    "last_3_months": "Senaste 3 månaderna",
+    "1_week_from_now": "Om 1 vecka",
+    "2_weeks_from_now": "Om 2 veckor",
+    "1_month_from_now": "Om 1 månad",
+    "2_months_from_now": "Om 2 månader",
+    "1_week_ago": "För 1 vecka sedan",
+    "2_weeks_ago": "För 2 veckor sedan",
+    "1_month_ago": "För 1 månad sedan",
+    "custom": "Anpassat"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Ny",
+    "old": "Gammal",
+    "low": "Låg",
+    "high": "Hög",
+    "most": "Flest",
+    "least": "Färst"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML för SSO",
+    "time_tracking_and_bulk_ops": "Tidrapportering och massåtgärder",
+    "integrations": "Integrationer",
+    "public_views_and_pages": "Offentliga vyer och sidor",
+    "dashboards_and_reports": "Översikter + rapporter",
+    "full_time_tracking_and_bulk_ops": "Fullständig tidrapportering + massåtgärder",
+    "teamspaces": "Teamspaces",
+    "trigger_and_action": "Utlösare och åtgärd",
+    "wikis": "Wikier",
+    "popular_integrations": "Populära integrationer",
+    "project_templates": "Projektmallar",
+    "workflows_and_approvals": "Arbetsflöden + godkännanden",
+    "decision_and_loop_automation": "Automatisering med beslut + loopar",
+    "custom_reports": "Anpassade rapporter",
+    "nested_pages": "Nästlade sidor",
+    "intake_forms": "Intake-formulär",
+    "private_and_managed_deployments": "Privata + hanterade driftsättningar",
+    "gac": "GAC",
+    "ldap_support": "LDAP-stöd",
+    "databases_and_formulas": "Databaser + formler",
+    "unlimited_automation_flows": "Obegränsade och fullständiga automatiseringsflöden",
+    "professional_services": "Heltäckande professionella tjänster"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",

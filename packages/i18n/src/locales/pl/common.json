@@ -1,4 +1,54 @@
 {
+  "calendar_layouts": {
+    "month": "Układ miesięczny",
+    "week": "Układ tygodniowy"
+  },
+  "months": {
+    "january": "Styczeń",
+    "february": "Luty",
+    "march": "Marzec",
+    "april": "Kwiecień",
+    "may": "Maj",
+    "june": "Czerwiec",
+    "july": "Lipiec",
+    "august": "Sierpień",
+    "september": "Wrzesień",
+    "october": "Październik",
+    "november": "Listopad",
+    "december": "Grudzień"
+  },
+  "months_short": {
+    "jan": "Sty",
+    "feb": "Lut",
+    "mar": "Mar",
+    "apr": "Kwi",
+    "may": "Maj",
+    "jun": "Cze",
+    "jul": "Lip",
+    "aug": "Sie",
+    "sep": "Wrz",
+    "oct": "Paź",
+    "nov": "Lis",
+    "dec": "Gru"
+  },
+  "weekdays": {
+    "sunday": "Niedziela",
+    "monday": "Poniedziałek",
+    "tuesday": "Wtorek",
+    "wednesday": "Środa",
+    "thursday": "Czwartek",
+    "friday": "Piątek",
+    "saturday": "Sobota"
+  },
+  "weekdays_short": {
+    "sun": "Niedz.",
+    "mon": "Pon.",
+    "tue": "Wt.",
+    "wed": "Śr.",
+    "thu": "Czw.",
+    "fri": "Pt.",
+    "sat": "Sob."
+  },
   "submit": "Wyślij",
   "submitting": "Wysyłanie",
   "cancel": "Anuluj",
@@ -129,6 +179,7 @@
   "project_id_max_char": "ID projektu może mieć maksymalnie {max} znaków",
   "project_description_placeholder": "Wpisz opis projektu",
   "select_network": "Wybierz sieć",
+  "select_role": "Wybierz rolę",
   "lead": "Lead",
   "date_range": "Zakres dat",
   "creating": "Tworzenie",
@@ -598,6 +649,13 @@
     "human_resources": "Zasoby ludzkie",
     "other": "Inne"
   },
+  "use_cases": {
+    "plan_and_track_product_roadmaps": "Planowanie i śledzenie map drogowych produktu",
+    "manage_engineering_sprints": "Zarządzanie sprintami programistycznymi",
+    "coordinate_cross_functional_projects": "Koordynowanie projektów międzydziałowych",
+    "replace_current_tool": "Zastąpienie obecnego narzędzia",
+    "just_exploring": "Tylko się rozglądam"
+  },
   "default_global_view": {
     "all_issues": "Wszystkie elementy",
     "assigned": "Przypisane",
@@ -619,6 +677,54 @@
   "unpin": "Odepnij",
   "workspace_dashboards": "Daszbord",
   "date": "Data",
+  "date_filters": {
+    "yesterday": "Wczoraj",
+    "last_7_days": "Ostatnie 7 dni",
+    "last_30_days": "Ostatnie 30 dni",
+    "last_3_months": "Ostatnie 3 miesiące",
+    "1_week_from_now": "Za 1 tydzień",
+    "2_weeks_from_now": "Za 2 tygodnie",
+    "1_month_from_now": "Za 1 miesiąc",
+    "2_months_from_now": "Za 2 miesiące",
+    "1_week_ago": "1 tydzień temu",
+    "2_weeks_ago": "2 tygodnie temu",
+    "1_month_ago": "1 miesiąc temu",
+    "custom": "Niestandardowe"
+  },
+  "sort_order": {
+    "a": "A",
+    "z": "Z",
+    "new": "Nowe",
+    "old": "Stare",
+    "low": "Niski",
+    "high": "Wysoki",
+    "most": "Najwięcej",
+    "least": "Najmniej"
+  },
+  "plan_features": {
+    "oidc_saml_sso": "OIDC + SAML dla SSO",
+    "time_tracking_and_bulk_ops": "Śledzenie czasu i operacje masowe",
+    "integrations": "Integracje",
+    "public_views_and_pages": "Publiczne widoki i strony",
+    "dashboards_and_reports": "Pulpity + raporty",
+    "full_time_tracking_and_bulk_ops": "Pełne śledzenie czasu + operacje masowe",
+    "teamspaces": "Przestrzenie zespołów",
+    "trigger_and_action": "Wyzwalacz i akcja",
+    "wikis": "Wiki",
+    "popular_integrations": "Popularne integracje",
+    "project_templates": "Szablony projektów",
+    "workflows_and_approvals": "Przepływy pracy + zatwierdzenia",
+    "decision_and_loop_automation": "Automatyzacja z decyzjami + pętlami",
+    "custom_reports": "Niestandardowe raporty",
+    "nested_pages": "Zagnieżdżone strony",
+    "intake_forms": "Formularze Intake",
+    "private_and_managed_deployments": "Wdrożenia prywatne + zarządzane",
+    "gac": "GAC",
+    "ldap_support": "Obsługa LDAP",
+    "databases_and_formulas": "Bazy danych + formuły",
+    "unlimited_automation_flows": "Nieograniczone i pełne automatyzacje",
+    "professional_services": "Kompleksowe usługi profesjonalne"
+  },
   "exporter": {
     "csv": {
       "title": "CSV",
