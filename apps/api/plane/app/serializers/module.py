@@ -5,7 +5,7 @@
 # Third Party imports
 from rest_framework import serializers
 
-from plane.utils.date_range import validate_range
+from plane.utils.date_range import validate_date_order, validate_range
 
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
@@ -56,12 +56,7 @@ class ModuleWriteSerializer(BaseSerializer):
         return data
 
     def validate(self, data):
-        if (
-            data.get("start_date", None) is not None
-            and data.get("target_date", None) is not None
-            and data.get("start_date", None) > data.get("target_date", None)
-        ):
-            raise serializers.ValidationError("Start date cannot exceed target date")
+        validate_date_order(data, self.instance, "start_date", "target_date", "Start date cannot exceed target date")
         validate_range(data, self.instance, "start_date", "target_date")
 
         # description_html is a JSONField: sanitize HTML strings, leave other JSON values as they are.
