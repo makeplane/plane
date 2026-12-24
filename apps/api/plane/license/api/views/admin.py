@@ -264,7 +264,7 @@ class InstanceAdminSignUpEndpoint(View):
                 user.save()
 
                 # Register the user as an instance admin
-                _ = InstanceAdmin.objects.create(user=user, instance=instance)
+                _ = InstanceAdmin.objects.create(user=user, instance=instance, is_setup_admin=True)
                 # Make the setup flag True
                 instance.is_setup_done = True
                 instance.instance_name = company_name
@@ -392,13 +392,23 @@ class InstanceAdminSignInEndpoint(View):
             )
             return HttpResponseRedirect(url)
         # settings last active for the user
-        user.is_active = True
         user.last_active = timezone.now()
         user.last_login_time = timezone.now()
         user.last_login_ip = get_client_ip(request=request)
         user.last_login_uagent = request.META.get("HTTP_USER_AGENT")
         user.token_updated_at = timezone.now()
-        user.save()
+        # Only the sign-in fields: the password or its state may have changed since the user was read
+        user.save(
+            update_fields=[
+                "last_active",
+                "last_login_time",
+                "last_login_ip",
+                "last_login_uagent",
+                "token",
+                "token_updated_at",
+                "updated_at",
+            ]
+        )
 
         # get tokens for user
         user_login(request=request, user=user, is_admin=True)

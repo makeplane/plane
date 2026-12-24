@@ -3,6 +3,15 @@
 # See the LICENSE file for details.
 
 from plane.db.models import APIToken, Session
+from plane.license.models import InstanceAdmin
+
+
+def is_setup_admin(user):
+    """Whether the user is the instance admin created by the setup form.
+
+    Admins added in another way, or by a version that did not record this yet, do not count.
+    """
+    return InstanceAdmin.objects.filter(user=user, is_setup_admin=True).exists()
 
 
 def end_unverified_access(user):
