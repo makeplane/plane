@@ -50,6 +50,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
+import { RefreshWorkItemsButton } from "@/components/issues/refresh-button";
 
 export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
   // refs
@@ -197,6 +198,7 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
               />
             </div>
             {moduleId && <WorkItemFiltersToggle entityType={EIssuesStoreType.MODULE} entityId={moduleId} />}
+            <RefreshWorkItemsButton storeType={EIssuesStoreType.MODULE} />
             <FiltersDropdown
               title="Display"
               placement="bottom-end"
