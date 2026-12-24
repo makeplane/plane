@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 import re
 
+import pytest
+
 from plane_mcp.toolkit.spec import action_names
 
 RESIDUE = re.compile(r"work_item[a-z_]*")
@@ -40,3 +42,24 @@ def test_no_advertised_schema_says_work_item(listing):
         if hits := _residue(json.dumps(tool.get("annotations") or {})):
             found.append(f"{tool['name']} annotations: {hits}")
     assert not found, "the advertised listing still says work_item:\n  " + "\n  ".join(found)
+
+
+@pytest.mark.parametrize(
+    ("tool_name", "args"),
+    [
+        ("workitem", {"action": "retrieve"}),
+        ("workitem", {"action": "list"}),
+        ("workitem_relation", {"action": "create", "project_id": "p"}),
+        ("workitem_activity", {"action": "retrieve", "project_id": "p"}),
+    ],
+    ids=["retrieve", "list", "relation-create", "activity-retrieve"],
+)
+def test_validation_errors_name_the_surface_parameter(tool_name, args, registered, spy):
+    """The error is what a model reads to correct itself, so it must name our param.
+
+    These are generated from the values the caller passed, so an internal keyword leaking
+    into one would tell the model to send a parameter the schema rejects.
+    """
+    result = registered[tool_name].fn(**args)
+    assert isinstance(result, str) and result.startswith("Error:"), result
+    assert not _residue(result), result

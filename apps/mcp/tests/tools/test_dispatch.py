@@ -232,6 +232,113 @@ def test_a_malformed_work_item_identifier_is_refused(identifier, registered, spy
     assert not spy.calls
 
 
+# --- work item activity and relations ------------------------------------------------------
+
+
+def test_activity_listing_reads_the_activities_route_and_keeps_the_envelope(registered, spy):
+    spy.on(
+        "GET",
+        r"activities/$",
+        {
+            "results": [{"id": "a-1"}],
+            "total_count": 1,
+            "count": 1,
+            "next_cursor": "c-2",
+            "prev_cursor": "c-0",
+            "next_page_results": True,
+            "prev_page_results": False,
+        },
+    )
+
+    result = registered["workitem_activity"].fn(
+        action="list", project_id="p", workitem_id="w", cursor="c-1", per_page=10
+    )
+
+    call = spy.only()
+    assert str(call) == f"GET {WORKITEMS}w/activities/"
+    assert call.params == {"cursor": "c-1", "per_page": 10}
+    assert result["next_cursor"] == "c-2"
+    assert result["results"] == [{"id": "a-1"}]
+
+
+def test_retrieving_an_activity_reads_its_own_route(registered, spy):
+    spy.on("GET", r"activities/a-1/$", {"id": "a-1"})
+
+    result = registered["workitem_activity"].fn(action="retrieve", project_id="p", workitem_id="w", activity_id="a-1")
+
+    assert str(spy.only()) == f"GET {WORKITEMS}w/activities/a-1/"
+    assert result == {"id": "a-1"}
+
+
+def test_the_relation_tool_offers_only_list_and_create(registered):
+    assert registered["workitem_relation"].parameters["properties"]["action"]["enum"] == ["list", "create"]
+
+
+def test_listing_relations_reads_the_relations_route(registered, spy):
+    spy.on("GET", r"relations/$", {"blocked_by": [{"project_id": "p", "issue_id": "w2"}]})
+
+    result = registered["workitem_relation"].fn(action="list", project_id="p", workitem_id="w")
+
+    assert str(spy.only()) == f"GET {WORKITEMS}w/relations/"
+    assert result == {"blocked_by": [{"project_id": "p", "issue_id": "w2"}]}
+
+
+@pytest.mark.parametrize(
+    ("supplied", "expected"),
+    [("w-1,w-2", ["w-1", "w-2"]), ('["w-1", "w-2"]', ["w-1", "w-2"]), ("w-1", ["w-1"]), (["w-1"], ["w-1"])],
+    ids=["comma", "json", "single", "list"],
+)
+def test_related_work_item_ids_take_one_id_or_several(supplied, expected, registered, spy):
+    registered["workitem_relation"].fn(
+        action="create", project_id="p", workitem_id="w", relation_type="blocked_by", related_workitem_ids=supplied
+    )
+
+    call = spy.only()
+    assert str(call) == f"POST {WORKITEMS}w/relations/"
+    assert call.data == {"relation_type": "blocked_by", "issues": expected}
+
+
+def test_a_relation_answers_with_what_the_api_returned(registered, spy):
+    spy.on("POST", r"relations/$", [{"id": "r-1"}])
+
+    result = registered["workitem_relation"].fn(
+        action="create", project_id="p", workitem_id="w", relation_type="blocked_by", related_workitem_ids=["w-2"]
+    )
+
+    assert result == [{"id": "r-1"}]
+
+
+def test_a_relation_answers_a_list_when_the_api_returned_nothing(registered, spy):
+    spy.on("POST", r"relations/$", None)
+
+    result = registered["workitem_relation"].fn(
+        action="create", project_id="p", workitem_id="w", relation_type="blocked_by", related_workitem_ids=["w-2"]
+    )
+
+    assert result == []
+
+
+def test_an_unknown_relation_type_is_refused_with_the_valid_ones(registered, spy):
+    from plane_mcp.tools.workitem_relation import RELATION_TYPES
+
+    result = registered["workitem_relation"].fn(
+        action="create", project_id="p", workitem_id="w", relation_type="friends_with", related_workitem_ids=["w-2"]
+    )
+
+    assert result == f"Error: relation_type must be one of: {', '.join(RELATION_TYPES)}."
+    assert not spy.calls
+
+
+@pytest.mark.parametrize("empty", [None, [], "", "[]"], ids=["none", "empty-list", "empty-string", "empty-json"])
+def test_a_relation_without_related_ids_is_refused(empty, registered, spy):
+    result = registered["workitem_relation"].fn(
+        action="create", project_id="p", workitem_id="w", relation_type="blocked_by", related_workitem_ids=empty
+    )
+
+    assert result == "Error: action 'create' requires: related_workitem_ids."
+    assert not spy.calls
+
+
 # --- members, projects, stickies: the CE-only corners --------------------------------------
 
 
@@ -324,6 +431,44 @@ def test_manage_applies_removals_before_additions(registered, spy):
 
     assert str(spy.calls[-1]) == f"PATCH {WORKITEMS}w/"
     assert spy.calls[-1].data == {"assignees": ["y", "z"]}
+
+
+# A link's title is the text Plane shows instead of the raw URL. The API took it;
+# only this surface dropped it, so a link could never be labelled.
+
+
+def test_a_link_is_created_with_the_title_it_was_given(registered, spy):
+    registered["workitem_link"].fn(
+        action="create", project_id="p", workitem_id="w", url="https://example.com/spec", title="Design spec"
+    )
+
+    call = spy.only()
+    assert str(call) == f"POST {WORKITEMS}w/links/"
+    assert call.data == {"url": "https://example.com/spec", "title": "Design spec"}
+
+
+def test_a_link_created_without_a_title_sends_none(registered, spy):
+    """Omitted means Plane shows the URL; an empty string would be a title of nothing."""
+    registered["workitem_link"].fn(action="create", project_id="p", workitem_id="w", url="https://example.com")
+
+    assert spy.only().data == {"url": "https://example.com"}
+
+
+def test_a_link_can_be_renamed_without_resending_its_url(registered, spy):
+    """Plane patches links partially, so a rename touches the title alone."""
+    registered["workitem_link"].fn(action="update", project_id="p", workitem_id="w", link_id="l", title="Design spec")
+
+    call = spy.only()
+    assert str(call) == f"PATCH {WORKITEMS}w/links/l/"
+    assert call.data == {"title": "Design spec"}
+
+
+def test_a_link_update_with_neither_field_is_refused_before_plane_sees_it(registered, spy):
+    """It would be an empty patch that reports success and changes nothing."""
+    result = registered["workitem_link"].fn(action="update", project_id="p", workitem_id="w", link_id="l")
+
+    assert result == "Error: action 'update' requires: url or title."
+    assert not spy.calls
 
 
 def _update_sent(spy):
