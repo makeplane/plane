@@ -719,6 +719,7 @@ export type TAccessCapability =
   | "estimate.manage"
   | "project.members.manage"
   | "team.manage"
+  | "ai.quota.manage"
   | "data.export";
 
 /** One cell of the instance ceiling (god mode). `allowed` is the value in effect. */

@@ -36,6 +36,7 @@ const CAPABILITY_LABEL_KEYS: Record<TAccessCapability, TAdminMessageKey> = {
   "estimate.manage": "access.cap.estimate_manage",
   "project.members.manage": "access.cap.project_members_manage",
   "team.manage": "access.cap.team_manage",
+  "ai.quota.manage": "access.cap.ai_quota_manage",
   "data.export": "access.cap.data_export",
 };
 

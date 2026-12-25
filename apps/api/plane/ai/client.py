@@ -8,13 +8,14 @@ The job row is written outside any transaction of the caller, so the hub sees it
 What was sent and received is removed as soon as it has been read."""
 
 # Python imports
+import json
 import time
 
 # Django imports
 from django.utils import timezone
 
 # Module imports
-from plane.ai import workers
+from plane.ai import quota, workers
 from plane.db.models import AIJob, AIModel, AIWorker
 
 ROLES = ("default", "small")
@@ -43,8 +44,38 @@ def _a_worker_is_online() -> bool:
     return any(workers.status_of(worker) == "online" for worker in AIWorker.objects.filter(state=AIWorker.State.ACTIVE))
 
 
-def call(model: AIModel, messages: list, *, tools: list | None = None, max_tokens=None, timeout=110) -> dict:
-    """One model, no fallback. Returns the service's chat completion response."""
+def _estimate(body: dict) -> int:
+    """A generous guess of the input tokens: a token is about three bytes of English or Persian."""
+    text = json.dumps([body["messages"], body.get("tools")], ensure_ascii=False)
+    return len(text.encode()) // 3 + 1
+
+
+def _account(reservation, response: dict) -> None:
+    """A service that does not say what it used is charged the reservation."""
+    used = response.get("usage") if isinstance(response, dict) else None
+    if not isinstance(used, dict):
+        return
+    spent_in, spent_out = used.get("prompt_tokens"), used.get("completion_tokens")
+    if spent_in is None or spent_out is None:
+        spent_in, spent_out = used.get("total_tokens"), 0
+    if isinstance(spent_in, int) and isinstance(spent_out, int) and spent_in >= 0 and spent_out >= 0:
+        quota.settle(reservation, spent_in, spent_out)
+
+
+def call(
+    model: AIModel,
+    messages: list,
+    *,
+    tools: list | None = None,
+    max_tokens=None,
+    timeout=110,
+    workspace=None,
+    user=None,
+) -> dict:
+    """One model, no fallback. Returns the service's chat completion response.
+
+    With a ``workspace`` the call is counted against its quota and may raise ``quota.QuotaExceeded``.
+    Without one (the instance admin trying a model) nothing is counted."""
     if not _a_worker_is_online():
         raise AIError("No AI worker is online")
     body = {
@@ -54,19 +85,26 @@ def call(model: AIModel, messages: list, *, tools: list | None = None, max_token
     }
     if tools:
         body["tools"] = tools
+    reservation = quota.reserve(workspace, user, _estimate(body) + body["max_tokens"], model) if workspace else None
     job = AIJob.objects.create(kind="chat", provider=model.provider, payload={"body": body})
     until = time.monotonic() + timeout
     try:
         while time.monotonic() < until:
             state, output, error = AIJob.objects.values_list("state", "output", "error").get(pk=job.pk)
             if state == AIJob.State.DONE:
+                if reservation:
+                    _account(reservation, output)
                 return output
             if state == AIJob.State.FAILED:
+                if reservation:
+                    quota.release(reservation)
                 raise AIError(error or "The model call failed")
             time.sleep(POLL_SECONDS)
-        AIJob.objects.filter(pk=job.pk, state__in=["queued", "running"]).update(
-            state=AIJob.State.FAILED, error="timed out", finished_at=timezone.now()
-        )
+        gave_up = {"state": AIJob.State.FAILED, "error": "timed out", "finished_at": timezone.now()}
+        # a job no worker took used nothing; a running one may have, so its reservation stands
+        if AIJob.objects.filter(pk=job.pk, state="queued").update(**gave_up) and reservation:
+            quota.release(reservation)
+        AIJob.objects.filter(pk=job.pk, state="running").update(**gave_up)
         raise AIError("The model did not answer in time")
     finally:
         AIJob.objects.filter(pk=job.pk).update(payload={}, output=None)

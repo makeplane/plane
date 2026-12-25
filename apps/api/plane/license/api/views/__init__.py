@@ -51,3 +51,5 @@ from .workflow_rule import (
     WorkflowRuleEndpoint,
     WorkflowRunEndpoint,
 )
+
+from .ai_quota import AIQuotaEndpoint, AIWorkspaceQuotaEndpoint

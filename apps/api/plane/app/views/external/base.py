@@ -15,6 +15,7 @@ from rest_framework.response import Response
 
 # Module import
 from plane.ai import client as ai_client
+from plane.ai import quota as ai_quota
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.serializers import ProjectLiteSerializer, WorkspaceLiteSerializer
 from plane.db.models import Project, Workspace
@@ -147,7 +148,7 @@ def get_llm_response(task, prompt, api_key: str, model: str, provider: str) -> T
             return None, f"Error occurred while generating response from {provider}"
 
 
-def generate_text(task, prompt) -> Tuple[str | None, Response | None]:
+def generate_text(task, prompt, workspace, user) -> Tuple[str | None, Response | None]:
     """The text, or the response that says why there is none.
 
     A model connected in God Mode is used when there is one; otherwise the older single key.
@@ -156,8 +157,12 @@ def generate_text(task, prompt) -> Tuple[str | None, Response | None]:
         if not task:
             return None, Response({"error": "Task is required"}, status=status.HTTP_400_BAD_REQUEST)
         try:
-            response = ai_client.complete("default", [{"role": "user", "content": f"{task}\n{prompt}"}])
+            response = ai_client.complete(
+                "default", [{"role": "user", "content": f"{task}\n{prompt}"}], workspace=workspace, user=user
+            )
             return ai_client.text_of(response), None
+        except ai_quota.QuotaExceeded as error:
+            return None, Response(error.body(), status=status.HTTP_429_TOO_MANY_REQUESTS)
         except ai_client.AIError as error:
             log_exception(error)
             return None, Response(
@@ -187,7 +192,9 @@ class GPTIntegrationEndpoint(BaseAPIView):
         if rejection is not None:
             return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
-        text, failure = generate_text(request.data.get("task", False), request.data.get("prompt", False))
+        text, failure = generate_text(
+            request.data.get("task", False), request.data.get("prompt", False), workspace, request.user
+        )
         if failure is not None:
             return failure
 
@@ -213,7 +220,9 @@ class WorkspaceGPTIntegrationEndpoint(BaseAPIView):
         if rejection is not None:
             return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
-        text, failure = generate_text(request.data.get("task", False), request.data.get("prompt", False))
+        text, failure = generate_text(
+            request.data.get("task", False), request.data.get("prompt", False), workspace, request.user
+        )
         if failure is not None:
             return failure
 
