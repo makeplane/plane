@@ -1,0 +1,52 @@
+{
+  "aria_labels": {
+    "projects_sidebar": {
+      "main_sidebar": "แถบด้านข้างหลัก",
+      "resize_sidebar": "ปรับขนาดแถบด้านข้าง",
+      "sidebar_peek_view": "มุมมองแอบดูของแถบด้านข้าง",
+      "workspace_logo": "โลโก้พื้นที่ทำงาน",
+      "open_workspace_switcher": "เปิดตัวสลับพื้นที่ทำงาน",
+      "open_user_menu": "เปิดเมนูผู้ใช้",
+      "open_extended_sidebar": "เปิดแถบด้านข้างแบบขยาย",
+      "close_extended_sidebar": "ปิดแถบด้านข้างแบบขยาย",
+      "create_favorites_folder": "สร้างโฟลเดอร์รายการโปรด",
+      "open_folder": "เปิดโฟลเดอร์",
+      "close_folder": "ปิดโฟลเดอร์",
+      "enter_folder_name": "ป้อนชื่อโฟลเดอร์",
+      "create_new_project": "สร้างโปรเจกต์ใหม่",
+      "toggle_quick_actions_menu": "สลับเมนูการทำงานด่วน",
+      "open_project_menu": "เปิดเมนูโปรเจกต์",
+      "close_project_menu": "ปิดเมนูโปรเจกต์",
+      "collapse_sidebar": "ยุบแถบด้านข้าง",
+      "expand_sidebar": "ขยายแถบด้านข้าง",
+      "edition_badge": "เปิดหน้าต่างแผนแบบชำระเงิน"
+    },
+    "auth_forms": {
+      "clear_email": "ล้างอีเมล",
+      "show_password": "แสดงรหัสผ่าน",
+      "hide_password": "ซ่อนรหัสผ่าน"
+    },
+    "breadcrumb": {
+      "trail": "เส้นทางนำทาง",
+      "show_more": "แสดงเส้นทางนำทางเพิ่มเติม"
+    },
+    "common": {
+      "more_actions": "การทำงานเพิ่มเติม",
+      "remove": "นำออก"
+    },
+    "color_picker": {
+      "open": "เปิดตัวเลือกสี",
+      "swatches": "สีที่ตั้งไว้",
+      "hex_input": "สีแบบ Hex"
+    },
+    "project_board": {
+      "collapse_group": "ยุบกลุ่ม"
+    },
+    "pagination": {
+      "root": "การแบ่งหน้า",
+      "previous_page": "ไปยังหน้าก่อนหน้า",
+      "next_page": "ไปยังหน้าถัดไป",
+      "go_to_page": "ไปยังหน้า {page}"
+    }
+  }
+}

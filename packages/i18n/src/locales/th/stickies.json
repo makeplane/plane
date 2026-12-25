@@ -1,0 +1,49 @@
+{
+  "stickies": {
+    "title": "Sticky ของคุณ",
+    "add": "เพิ่ม Sticky",
+    "search_placeholder": "ค้นหาตามชื่อ",
+    "delete": "ลบ Sticky",
+    "delete_confirmation": "คุณแน่ใจหรือไม่ว่าต้องการลบ Sticky นี้",
+    "empty_state": {
+      "simple": "จดไอเดีย บันทึกช่วงเวลาที่เข้าใจ หรือเก็บความคิดแวบขึ้นมา เพิ่ม Sticky เพื่อเริ่มต้น",
+      "general": {
+        "title": "Stickies คือบันทึกย่อและสิ่งที่ต้องทำที่จดไว้ได้อย่างรวดเร็ว",
+        "description": "บันทึกความคิดและไอเดียได้อย่างง่ายดายด้วยการสร้าง Stickies ที่เข้าถึงได้ทุกเมื่อและจากทุกที่",
+        "primary_button": {
+          "text": "เพิ่ม Sticky"
+        }
+      },
+      "search": {
+        "title": "ไม่พบ Sticky ที่ตรงกับการค้นหา",
+        "description": "ลองใช้คำอื่น หรือแจ้งให้เราทราบ\nหากคุณแน่ใจว่าการค้นหาถูกต้อง "
+      }
+    },
+    "toasts": {
+      "errors": {
+        "wrong_name": "ชื่อ Sticky ต้องยาวไม่เกิน 100 อักขระ",
+        "already_exists": "มี Sticky ที่ไม่มีคำอธิบายอยู่แล้ว"
+      },
+      "created": {
+        "title": "สร้าง Sticky แล้ว",
+        "message": "สร้าง Sticky เรียบร้อยแล้ว"
+      },
+      "not_created": {
+        "title": "สร้าง Sticky ไม่สำเร็จ",
+        "message": "ไม่สามารถสร้าง Sticky ได้"
+      },
+      "not_updated": {
+        "title": "อัปเดต Sticky ไม่สำเร็จ",
+        "message": "ไม่สามารถอัปเดต Sticky ได้"
+      },
+      "removed": {
+        "title": "นำ Sticky ออกแล้ว",
+        "message": "นำ Sticky ออกเรียบร้อยแล้ว"
+      },
+      "not_removed": {
+        "title": "นำ Sticky ออกไม่สำเร็จ",
+        "message": "ไม่สามารถนำ Sticky ออกได้"
+      }
+    }
+  }
+}

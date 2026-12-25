@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "รอดำเนินการ",
+        "description": "รอดำเนินการ"
+      },
+      "declined": {
+        "title": "ปฏิเสธแล้ว",
+        "description": "ปฏิเสธแล้ว"
+      },
+      "snoozed": {
+        "title": "เลื่อนไว้",
+        "description": "เหลืออีก {days, plural, one {# วัน} other {# วัน}}"
+      },
+      "accepted": {
+        "title": "ยอมรับแล้ว",
+        "description": "ยอมรับแล้ว"
+      },
+      "duplicate": {
+        "title": "รายการซ้ำ",
+        "description": "รายการซ้ำ"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "ปฏิเสธรายการงาน"
+      },
+      "delete": {
+        "title": "ลบรายการงาน",
+        "success": "ลบรายการงานแล้ว",
+        "removed_from_intake": "นำรายการงานออกจาก Intake แล้ว",
+        "confirm": {
+          "prefix": "คุณแน่ใจหรือไม่ว่าต้องการลบรายการงาน ",
+          "suffix": "?",
+          "deletes_work_item": "รายการงานจะถูกลบอย่างถาวร การดำเนินการนี้ย้อนกลับไม่ได้",
+          "removes_from_intake": "รายการงานจะถูกนำออกจาก Intake แต่ยังคงอยู่ในโปรเจกต์ การดำเนินการนี้ย้อนกลับไม่ได้"
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "เฉพาะผู้ดูแลโปรเจกต์เท่านั้นที่เลื่อนหรือยกเลิกการเลื่อนรายการงานได้",
+      "accept_permission": "เฉพาะผู้ดูแลโปรเจกต์เท่านั้นที่ยอมรับรายการงานได้",
+      "decline_permission": "เฉพาะผู้ดูแลโปรเจกต์เท่านั้นที่ปฏิเสธรายการงานได้"
+    },
+    "actions": {
+      "accept": "ยอมรับ",
+      "decline": "ปฏิเสธ",
+      "snooze": "เลื่อน",
+      "unsnooze": "ยกเลิกการเลื่อน",
+      "copy": "คัดลอกลิงก์รายการงาน",
+      "delete": "ลบ",
+      "open": "เปิดรายการงาน",
+      "mark_as_duplicate": "ทำเครื่องหมายว่าซ้ำ",
+      "move": "ย้าย {value} ไปยังรายการงานของโปรเจกต์"
+    },
+    "order_by": {
+      "created_at": "สร้างเมื่อ",
+      "updated_at": "อัปเดตเมื่อ",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Intake",
+    "modal": {
+      "title": "สร้างรายการงาน Intake"
+    },
+    "tabs": {
+      "open": "เปิดอยู่",
+      "closed": "ปิดแล้ว"
+    }
+  }
+}

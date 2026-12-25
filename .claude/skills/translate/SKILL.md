@@ -47,18 +47,18 @@ For each term: the source, the required rendering per script group, and **forbid
 
 ### Plane brand & features
 
-| Source term                        | Latin locales (fr, es, it, de, sv, pt-BR, pl, cs, sk, ro, tr-TR, vi-VN, id) | ja (katakana-default) | ko (Hangul-default) | zh-CN / zh-TW                                 | ru                | ua                | bg                | **Forbidden** (never produce)                                                     |
-| ---------------------------------- | ----------------------------------------------------------------------- | --------------------- | ------------------- | --------------------------------------------- | ----------------- | ----------------- | ----------------- | --------------------------------------------------------------------------------- |
-| **Plane**                          | Plane                                                                   | Plane                 | Plane               | Plane                                         | Plane             | Plane             | Plane             | 飛行機, 飞机, 비행기, Самолёт, Літак, Avion, Avião, Aereo, Flugzeug               |
-| **Plane AI** (formerly PI Chat)    | Plane AI                                                                | Plane AI              | Plane AI            | Plane AI                                      | Plane AI          | Plane AI          | Plane AI          | Чат ИИ, AI 聊天, AIチャット, AI 채팅, Chat IA, AI Çet, PI Chat (legacy)           |
-| **Power K**                        | Power K                                                                 | Power K               | Power K             | Power K                                       | Power K           | Power K           | Power K           | Command K, Command Palette, コマンドパレット, 命令面板, Палитра команд            |
-| **PQL**                            | PQL                                                                     | PQL                   | PQL                 | PQL                                           | PQL               | PQL               | PQL               | any expansion of the acronym into the target language                             |
-| **Intake** (feature name)          | Intake                                                                  | Intake                | Intake              | Intake                                        | Intake            | Intake            | Intake            | Inbox, 受信箱, 收件箱, Входящие, Triage, Boîte de réception                       |
-| **Active Cycles** (workspace view) | Active Cycles                                                           | Active Cycles         | Active Cycles       | Active Cycles                                 | Active Cycles     | Active Cycles     | Active Cycles     | Translate as a unit; never split into generic "active" + localized "cycles"       |
-| **Sticky** / **Stickies**          | Sticky / Stickies                                                       | Sticky / Stickies     | Sticky / Stickies   | Sticky / Stickies (Latin inside Chinese text) | Sticky / Stickies | Sticky / Stickies | Sticky / Stickies | 便签, 便利貼, メモ, 付箋, スティッキー, 메모, 스티키, заметка, Стикер, Note, Nota |
-| **Pro** (plan tier)                | Pro                                                                     | Pro                   | Pro                 | Pro                                           | Pro               | Pro               | Pro               | Профессиональный, プロフェッショナル, 专业版, 專業版, Profesional                 |
-| **Business** (plan tier)           | Business                                                                | Business              | Business            | Business                                      | Business          | Business          | Business          | Бизнес, ビジネス, 商业版, 商務版, Negocios, Negócios                              |
-| **Enterprise** (plan tier)         | Enterprise                                                              | Enterprise            | Enterprise          | Enterprise                                    | Enterprise        | Enterprise        | Enterprise        | Корпоративный, エンタープライズ, 企业版, 企業版, Empresarial                      |
+| Source term                        | Latin locales (fr, es, it, de, sv, pt-BR, pl, cs, sk, ro, tr-TR, vi-VN, id) | ja (katakana-default) | ko (Hangul-default) | zh-CN / zh-TW                                 | ru                | ua                | bg                | th                | **Forbidden** (never produce)                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------------- | --------------------- | ------------------- | --------------------------------------------- | ----------------- | ----------------- | ----------------- | ----------------- | --------------------------------------------------------------------------------------------- |
+| **Plane**                          | Plane                                                                       | Plane                 | Plane               | Plane                                         | Plane             | Plane             | Plane             | Plane             | 飛行機, 飞机, 비행기, Самолёт, Літак, Avion, Avião, Aereo, Flugzeug, เครื่องบิน               |
+| **Plane AI** (formerly PI Chat)    | Plane AI                                                                    | Plane AI              | Plane AI            | Plane AI                                      | Plane AI          | Plane AI          | Plane AI          | Plane AI          | Чат ИИ, AI 聊天, AIチャット, AI 채팅, Chat IA, AI Çet, PI Chat (legacy)                       |
+| **Power K**                        | Power K                                                                     | Power K               | Power K             | Power K                                       | Power K           | Power K           | Power K           | Power K           | Command K, Command Palette, コマンドパレット, 命令面板, Палитра команд                        |
+| **PQL**                            | PQL                                                                         | PQL                   | PQL                 | PQL                                           | PQL               | PQL               | PQL               | PQL               | any expansion of the acronym into the target language                                         |
+| **Intake** (feature name)          | Intake                                                                      | Intake                | Intake              | Intake                                        | Intake            | Intake            | Intake            | Intake            | Inbox, 受信箱, 收件箱, Входящие, Triage, Boîte de réception, กล่องขาเข้า                      |
+| **Active Cycles** (workspace view) | Active Cycles                                                               | Active Cycles         | Active Cycles       | Active Cycles                                 | Active Cycles     | Active Cycles     | Active Cycles     | Active Cycles     | Translate as a unit; never split into generic "active" + localized "cycles"                   |
+| **Sticky** / **Stickies**          | Sticky / Stickies                                                           | Sticky / Stickies     | Sticky / Stickies   | Sticky / Stickies (Latin inside Chinese text) | Sticky / Stickies | Sticky / Stickies | Sticky / Stickies | Sticky / Stickies | 便签, 便利貼, メモ, 付箋, スティッキー, 메모, 스티키, заметка, Стикер, Note, Nota, กระดาษโน้ต |
+| **Pro** (plan tier)                | Pro                                                                         | Pro                   | Pro                 | Pro                                           | Pro               | Pro               | Pro               | Pro               | Профессиональный, プロフェッショナル, 专业版, 專業版, Profesional                             |
+| **Business** (plan tier)           | Business                                                                    | Business              | Business            | Business                                      | Business          | Business          | Business          | Business          | Бизнес, ビジネス, 商业版, 商務版, Negocios, Negócios                                          |
+| **Enterprise** (plan tier)         | Enterprise                                                                  | Enterprise            | Enterprise          | Enterprise                                    | Enterprise        | Enterprise        | Enterprise        | Enterprise        | Корпоративный, エンタープライズ, 企业版, 企業版, Empresarial                                  |
 
 ### Plane feature noun translation glossary (translate, do not preserve)
 
@@ -66,20 +66,20 @@ These are common nouns. **Translate them into the target language** using the ca
 
 Use the table verbatim — never coin new variants; never leave the Latin form in the locale value.
 
-| Source      | zh-CN | zh-TW | ja         | ko     | ru       | ua       | bg       | de     | sv      | fr      | es      | it     | pt-BR   | pl     | cs      | sk      | ro      | tr-TR    | vi-VN  | id      |
-| ----------- | ----- | ----- | ---------- | ------ | -------- | -------- | -------- | ------ | ------- | ------- | ------- | ------ | ------- | ------ | ------- | ------- | ------- | -------- | ------ | ------- |
-| **Cycle**   | 周期  | 週期  | サイクル   | 사이클 | Цикл     | Цикл     | Цикъл    | Zyklus | Cykel   | Cycle   | Ciclo   | Ciclo  | Ciclo   | Cykl   | Cyklus  | Cyklus  | Ciclu   | Döngü    | Chu kỳ | Siklus  |
-| **Cycles**  | 周期  | 週期  | サイクル   | 사이클 | Циклы    | Цикли    | Цикли    | Zyklen | Cykler  | Cycles  | Ciclos  | Cicli  | Ciclos  | Cykle  | Cykly   | Cykly   | Cicluri | Döngüler | Chu kỳ | Siklus  |
-| **Module**  | 模块  | 模組  | モジュール | 모듈   | Модуль   | Модуль   | Модул    | Modul  | Modul   | Module  | Módulo  | Modulo | Módulo  | Moduł  | Modul   | Modul   | Modul   | Modül    | Mô-đun | Modul   |
-| **Modules** | 模块  | 模組  | モジュール | 모듈   | Модули   | Модулі   | Модули   | Module | Moduler | Modules | Módulos | Moduli | Módulos | Moduły | Moduly  | Moduly  | Module  | Modüller | Mô-đun | Modul   |
-| **Epic**    | 史诗  | 史詩  | エピック   | 에픽   | Эпик     | Епік     | Епик     | Epic   | Epic    | Epic    | Epic    | Epic   | Epic    | Epik   | Epik    | Epik    | Epic    | Epik     | Epic   | Epik    |
-| **Epics**   | 史诗  | 史詩  | エピック   | 에픽   | Эпики    | Епіки    | Епици    | Epics  | Epics   | Epics   | Epics   | Epics  | Epics   | Epiki  | Epiky   | Epiky   | Epice   | Epikler  | Epic   | Epik    |
-| **Page**    | 页面  | 頁面  | ページ     | 페이지 | Страница | Сторінка | Страница | Seite  | Sida    | Page    | Página  | Pagina | Página  | Strona | Stránka | Stránka | Pagină  | Sayfa    | Trang  | Halaman |
-| **Pages**   | 页面  | 頁面  | ページ     | 페이지 | Страницы | Сторінки | Страници | Seiten | Sidor   | Pages   | Páginas | Pagine | Páginas | Strony | Stránky | Stránky | Pagini  | Sayfalar | Trang  | Halaman |
+| Source      | zh-CN | zh-TW | ja         | ko     | ru       | ua       | bg       | th     | de     | sv      | fr      | es      | it     | pt-BR   | pl     | cs      | sk      | ro      | tr-TR    | vi-VN  | id      |
+| ----------- | ----- | ----- | ---------- | ------ | -------- | -------- | -------- | ------ | ------ | ------- | ------- | ------- | ------ | ------- | ------ | ------- | ------- | ------- | -------- | ------ | ------- |
+| **Cycle**   | 周期  | 週期  | サイクル   | 사이클 | Цикл     | Цикл     | Цикъл    | ไซเคิล | Zyklus | Cykel   | Cycle   | Ciclo   | Ciclo  | Ciclo   | Cykl   | Cyklus  | Cyklus  | Ciclu   | Döngü    | Chu kỳ | Siklus  |
+| **Cycles**  | 周期  | 週期  | サイクル   | 사이클 | Циклы    | Цикли    | Цикли    | ไซเคิล | Zyklen | Cykler  | Cycles  | Ciclos  | Cicli  | Ciclos  | Cykle  | Cykly   | Cykly   | Cicluri | Döngüler | Chu kỳ | Siklus  |
+| **Module**  | 模块  | 模組  | モジュール | 모듈   | Модуль   | Модуль   | Модул    | โมดูล  | Modul  | Modul   | Module  | Módulo  | Modulo | Módulo  | Moduł  | Modul   | Modul   | Modul   | Modül    | Mô-đun | Modul   |
+| **Modules** | 模块  | 模組  | モジュール | 모듈   | Модули   | Модулі   | Модули   | โมดูล  | Module | Moduler | Modules | Módulos | Moduli | Módulos | Moduły | Moduly  | Moduly  | Module  | Modüller | Mô-đun | Modul   |
+| **Epic**    | 史诗  | 史詩  | エピック   | 에픽   | Эпик     | Епік     | Епик     | เอปิก  | Epic   | Epic    | Epic    | Epic    | Epic   | Epic    | Epik   | Epik    | Epik    | Epic    | Epik     | Epic   | Epik    |
+| **Epics**   | 史诗  | 史詩  | エピック   | 에픽   | Эпики    | Епіки    | Епици    | เอปิก  | Epics  | Epics   | Epics   | Epics   | Epics  | Epics   | Epiki  | Epiky   | Epiky   | Epice   | Epikler  | Epic   | Epik    |
+| **Page**    | 页面  | 頁面  | ページ     | 페이지 | Страница | Сторінка | Страница | หน้า   | Seite  | Sida    | Page    | Página  | Pagina | Página  | Strona | Stránka | Stránka | Pagină  | Sayfa    | Trang  | Halaman |
+| **Pages**   | 页面  | 頁面  | ページ     | 페이지 | Страницы | Сторінки | Страници | หน้า   | Seiten | Sidor   | Pages   | Páginas | Pagine | Páginas | Strony | Stránky | Stránky | Pagini  | Sayfalar | Trang  | Halaman |
 
 Notes:
 
-- Single-form locales (zh-CN, zh-TW, ja, ko, vi-VN, id) use the same form for singular and plural — the column repeats by design.
+- Single-form locales (zh-CN, zh-TW, ja, ko, vi-VN, id, th) use the same form for singular and plural — the column repeats by design.
 - Slavic locales (ru, ua, pl, cs, sk) show **nominative singular** and **nominative plural**. Inside ICU `{count, plural, ...}` blocks, use the case-correct form per CLDR keyword (see the Slavic case-form table further down).
 - Some Latin locales (fr, vi-VN, id) have forms identical to English (`Cycle`, `Module`, `Page`) — that's the natural cognate, not a Latin-preservation rule.
 - **Epic / Epics**: stays Latin in most Latin locales because there's no clean cognate (Spanish `épico` is for poetry/film; same for it/pt-BR/de/fr). Slavic locales use phonetic transliteration that's standard in their software industry (Эпик, Епік, Epik). CJK locales use the literal/transliterated form (史诗, エピック, 에픽).
@@ -136,7 +136,7 @@ Also preserve: OAuth, OIDC, SAML, SSO, LDAP, API, REST, GraphQL, URL, URI, ID, U
 
 ## Per-Script Rules
 
-Apply by target-language script, not by locale list. Adding a new Latin-script locale? It follows the Latin-script rules below. Adding a new Cyrillic locale? It follows the Cyrillic section. Scripts not yet shown here (Arabic, Hebrew, Thai, Greek, Hindi/Devanagari, etc.) — see **Adding a locale not documented here**. This includes `ka-ge` (Georgian, Mkhedruli script), which is already in the repo but has no section yet.
+Apply by target-language script, not by locale list. Adding a new Latin-script locale? It follows the Latin-script rules below. Adding a new Cyrillic locale? It follows the Cyrillic section. Adding Thai? Follow the Thai section. Scripts not yet shown here (Arabic, Hebrew, Greek, Hindi/Devanagari, etc.) — see **Adding a locale not documented here**. This includes `ka-ge` (Georgian, Mkhedruli script), which is already in the repo but has no section yet.
 
 ### Latin-script locales
 
@@ -249,6 +249,25 @@ Punctuation: ru/ua primary quotes `«…»`, nested `„…"`. bg primary quotes
 
 Bulgarian UI convention: buttons and menu actions use the singular imperative (`Добави`, `Изтрий`); dialog titles use verbal nouns (`Изтриване на …`); instructional copy and placeholders use formal plural verbs (`Добавете`, `Изберете`). The home greeting is assembled from `good` and the time-of-day key: use `Добре дошли` with `тази сутрин`, `този следобед`, or `тази вечер` so all three combinations are grammatical.
 
+### Thai (th) — Thai script rendering
+
+**Plane feature nouns** use the glossary forms: Cycle/Cycles → `ไซเคิล`, Module/Modules → `โมดูล`, Epic/Epics → `เอปิก`, Page/Pages → `หน้า`. **Brand marks stay Latin**: Plane, Plane AI, Power K, PQL, Active Cycles, Sticky, Stickies, Intake, GitHub, Slack, Pro/Business/Enterprise. Generic `Inbox` translates to `กล่องขาเข้า`; Intake never does.
+
+Work item → `รายการงาน`. Workspace → `พื้นที่ทำงาน`. Project → `โปรเจกต์`. View → `มุมมอง`.
+
+Register: polite `คุณ` only where the sentence needs a pronoun. Omit `ครับ`/`ค่ะ`/`นะ`. Prefer `โปรด` for "Please". Buttons use short verbs (`บันทึก`, `ยกเลิก`, `ลบ`).
+
+Punctuation and spacing (Microsoft Thai):
+
+- No final period on Thai sentences. Keep `?` on questions.
+- Use a space, not a comma, between Thai clauses. Keep commas only between Latin names or number series.
+- One half-width space on each side of Latin tokens, numbers, and `{placeholders}`: `ใช้ GitHub เพื่อเข้าสู่ระบบ`, `เหลืออีก {seconds} วินาที`.
+- No space between Thai words. Western digits only (`0-9`), never Thai digits.
+- Drop `!` except genuine celebrations; Thai UI copy usually omits it even then.
+- Home greeting is assembled as `{good} {morning|afternoon|evening}`: use `สวัสดี` with `ยามเช้า`, `ยามบ่าย`, or `ยามค่ำ`.
+
+CLDR for Thai requires only `other`. Per repo convention, emit `one` + `other` with identical content, and keep a classifier where the English count noun needs one (`# รายการงาน`, `# วัน`, `# สมาชิก`).
+
 ## CLDR Plural Rules
 
 Every `{count, plural, …}` string must contain **every** keyword the target language's CLDR rule requires. `other` is always required, even in single-form languages.
@@ -257,19 +276,19 @@ Every `{count, plural, …}` string must contain **every** keyword the target la
 
 Below are the required keywords for locales currently in the repo. When adding a new locale, look up its categories in CLDR and add the row here.
 
-| Locale                                                            | Required keywords                                                                     | Example mapping                                                               |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| en, es, de, nl, sv, bg, ka-ge, tr-TR, vi-VN, id, ja, ko, zh-CN, zh-TW | `one, other` (single-form locales may use `other` alone, but **always emit `other`**) | 1 → one; 2+ → other                                                           |
-| fr                                                                | `one, many, other`                                                                    | 0, 1 → one; 1 000 000 → many; else other                                      |
-| it                                                                | `one, many, other`                                                                    | 1 → one; 1 000 000 → many; else other                                         |
-| pt-BR                                                             | `one, many, other`                                                                    | 0, 1 → one; 1 000 000 → many; else other                                      |
-| ro                                                                | `one, few, other`                                                                     | 1 → one; 0, 2–19 → few; 20+ → other                                           |
-| pl                                                                | `one, few, many, other`                                                               | 1 → one; 2–4 (not 12–14) → few; 0, 5–20, many-digit → many; decimals → other  |
-| cs                                                                | `one, few, many, other`                                                               | 1 → one; 2–4 → few; decimals → many; 0, 5+ → other                            |
-| sk                                                                | `one, few, many, other`                                                               | same pattern as cs                                                            |
-| ru                                                                | `one, few, many, other`                                                               | 1, 21, 31… → one; 2–4, 22–24… → few; 0, 5–20, 25–30… → many; decimals → other |
-| ua                                                                | `one, few, many, other`                                                               | same pattern as ru                                                            |
-| ar (when added)                                                   | `zero, one, two, few, many, other`                                                    | Six categories — the maximum any language uses                                |
+| Locale                                                                    | Required keywords                                                                     | Example mapping                                                               |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| en, es, de, nl, sv, bg, ka-ge, tr-TR, vi-VN, id, ja, ko, zh-CN, zh-TW, th | `one, other` (single-form locales may use `other` alone, but **always emit `other`**) | 1 → one; 2+ → other                                                           |
+| fr                                                                        | `one, many, other`                                                                    | 0, 1 → one; 1 000 000 → many; else other                                      |
+| it                                                                        | `one, many, other`                                                                    | 1 → one; 1 000 000 → many; else other                                         |
+| pt-BR                                                                     | `one, many, other`                                                                    | 0, 1 → one; 1 000 000 → many; else other                                      |
+| ro                                                                        | `one, few, other`                                                                     | 1 → one; 0, 2–19 → few; 20+ → other                                           |
+| pl                                                                        | `one, few, many, other`                                                               | 1 → one; 2–4 (not 12–14) → few; 0, 5–20, many-digit → many; decimals → other  |
+| cs                                                                        | `one, few, many, other`                                                               | 1 → one; 2–4 → few; decimals → many; 0, 5+ → other                            |
+| sk                                                                        | `one, few, many, other`                                                               | same pattern as cs                                                            |
+| ru                                                                        | `one, few, many, other`                                                               | 1, 21, 31… → one; 2–4, 22–24… → few; 0, 5–20, 25–30… → many; decimals → other |
+| ua                                                                        | `one, few, many, other`                                                               | same pattern as ru                                                            |
+| ar (when added)                                                           | `zero, one, two, few, many, other`                                                    | Six categories — the maximum any language uses                                |
 
 > **Note on the consolidated row.** CLDR itself only requires `other` for `tr-TR`, `vi-VN`, `id`, `ja`, `ko`, `zh-CN`, `zh-TW` (single-form locales). Emitting both `one` and `other` with identical content is a **project convention** — it keeps tooling and linters consistent across the codebase. It is not a CLDR requirement, and `Intl.PluralRules` will return only `"other"` for these locales at runtime.
 
@@ -279,7 +298,7 @@ Rules in practice:
 
 1. **Never drop a required form**, even when the word is identical across forms — emit each one explicitly.
 2. **Never add a form the target doesn't have.** German does **not** use `few`. Any `few` clause in `de/*.json` is a bug and must be removed.
-3. In single-form locales (ja/ko/zh/tr/vi/id), emit `one` + `other` with identical content so tooling and linters stay consistent.
+3. In single-form locales (ja/ko/zh/tr/vi/id/th), emit `one` + `other` with identical content so tooling and linters stay consistent.
 4. The `other` case is always the fallback — it must render a grammatically complete sentence on its own.
 
 Examples:
@@ -336,7 +355,7 @@ Table below covers locales currently in the repo; add a row when you add a local
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **fr**                 | Narrow NBSP (U+202F, fallback U+00A0) **before** `:`, `;`, `?`, `!`, `%`, `»` and **after** `«`. Primary quotes `«  »` (with NBSPs), nested `"…"`.                                               |
 | **de**                 | Primary quotes `„…"` (low-high); **no** NBSP before punctuation. Avoid imperatives in system strings; prefer infinitive constructions ("Werkelement erstellen", not "Erstelle ein Werkelement"). |
-| **sv**                 | Straight quotes `"…"` or `”…”`. No space before punctuation. Close Swedish compounds (`arbetsyta`, `API-nyckel`). Never attach genitive `-s` to brand names (`Plane`, `GitHub`, `Sticky`).      |
+| **sv**                 | Straight quotes `"…"` or `”…”`. No space before punctuation. Close Swedish compounds (`arbetsyta`, `API-nyckel`). Never attach genitive `-s` to brand names (`Plane`, `GitHub`, `Sticky`).       |
 | **es**                 | Inverted `¿…?` and `¡…!` at the start of questions/exclamations. Primary quotes `«…»` or `"…"`.                                                                                                  |
 | **it**                 | Primary quotes `«…»` or `"…"`.                                                                                                                                                                   |
 | **pt-BR**              | Straight quotes `"…"`.                                                                                                                                                                           |
@@ -350,32 +369,34 @@ Table below covers locales currently in the repo; add a row when you add a local
 | **ko**                 | Western `. , ? !`; straight quotes `"…"`.                                                                                                                                                        |
 | **zh-CN**              | Full-width `。，？！；：`. Primary `"…"`, nested `'…'`. Work titles `《…》`. Half-width space around embedded Latin tokens.                                                                      |
 | **zh-TW**              | Full-width `。，？！；：`. Primary `「…」`, nested `『…』`. Work titles `《…》`. Half-width space around embedded Latin tokens.                                                                  |
+| **th**                 | No final period. Space instead of comma between Thai clauses. Half-width space around Latin tokens, numbers, and placeholders. Straight quotes `"…"`. Western digits only. Keep `?`.             |
 
 ## Tone & Register (SaaS defaults)
 
 Formality defaults for locales currently in the repo. Add a row for each new locale, consulting the Microsoft Style Guide for that locale as the default authority on product-UI register.
 
-| Locale  | Default "you"                                                                | Notes                                                                |
-| ------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| fr      | **vous**                                                                     | Never "tu" in product UI                                             |
-| es      | **usted** + **ustedes**                                                      | Neutral Spanish — no "vosotros", no "tú"                             |
-| it      | **Lei** (formal third-person)                                                | B2B/enterprise convention                                            |
-| de      | **Sie**                                                                      | Use infinitive constructions for system messages                     |
+| Locale  | Default "you"                                                                | Notes                                                                                                                       |
+| ------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| fr      | **vous**                                                                     | Never "tu" in product UI                                                                                                    |
+| es      | **usted** + **ustedes**                                                      | Neutral Spanish — no "vosotros", no "tú"                                                                                    |
+| it      | **Lei** (formal third-person)                                                | B2B/enterprise convention                                                                                                   |
+| de      | **Sie**                                                                      | Use infinitive constructions for system messages                                                                            |
 | sv      | **du** (informal)                                                            | Standard in Swedish SaaS/product UI per Microsoft Swedish Style Guide (never formal Ni); imperative buttons, sentence case. |
-| pt-BR   | **você**                                                                     | Semi-formal default; never "tu"                                      |
-| pl      | **Pan/Pani** + 3rd-person, or impersonal                                     | Never "ty"                                                           |
-| cs / sk | **Vy** (formal, 3rd-person plural)                                           | Never "ty"                                                           |
-| ro      | **dumneavoastră** (formal)                                                   | Or impersonal                                                        |
-| tr-TR   | **siz** + `-iniz` endings                                                    | Never "sen"                                                          |
-| vi-VN   | **bạn** (safe neutral)                                                       | Never "mày/tao"; consistency > variety                               |
-| id      | **Anda** (always capitalized)                                                | Never "kamu" in product UI                                           |
-| ja      | **です・ます体**                                                             | Never plain form; avoid 尊敬語・謙譲語                               |
-| ko      | **합니다체** for system/errors; **해요체** acceptable for onboarding         | Match surrounding file                                               |
-| zh-CN   | **您**                                                                       | B2B convention; never 你                                             |
-| zh-TW   | **您**                                                                       | B2B convention; never 你                                             |
-| ru      | **Вы** (cap.) for singular direct address, **вы** (lower) for plural/general | Context-dependent                                                    |
-| bg      | Formal plural verbs with lowercase **вие/вас/ви**                            | Never informal ти; preserve the existing button and menu verb style. |
-| ua      | **ви** (lowercase, modern convention)                                        | Capitalized Ви only for very formal                                  |
+| pt-BR   | **você**                                                                     | Semi-formal default; never "tu"                                                                                             |
+| pl      | **Pan/Pani** + 3rd-person, or impersonal                                     | Never "ty"                                                                                                                  |
+| cs / sk | **Vy** (formal, 3rd-person plural)                                           | Never "ty"                                                                                                                  |
+| ro      | **dumneavoastră** (formal)                                                   | Or impersonal                                                                                                               |
+| tr-TR   | **siz** + `-iniz` endings                                                    | Never "sen"                                                                                                                 |
+| vi-VN   | **bạn** (safe neutral)                                                       | Never "mày/tao"; consistency > variety                                                                                      |
+| id      | **Anda** (always capitalized)                                                | Never "kamu" in product UI                                                                                                  |
+| ja      | **です・ます体**                                                             | Never plain form; avoid 尊敬語・謙譲語                                                                                      |
+| ko      | **합니다체** for system/errors; **해요체** acceptable for onboarding         | Match surrounding file                                                                                                      |
+| zh-CN   | **您**                                                                       | B2B convention; never 你                                                                                                    |
+| zh-TW   | **您**                                                                       | B2B convention; never 你                                                                                                    |
+| ru      | **Вы** (cap.) for singular direct address, **вы** (lower) for plural/general | Context-dependent                                                                                                           |
+| bg      | Formal plural verbs with lowercase **вие/вас/ви**                            | Never informal ти; preserve the existing button and menu verb style.                                                        |
+| ua      | **ви** (lowercase, modern convention)                                        | Capitalized Ви only for very formal                                                                                         |
+| th      | **คุณ** when a pronoun is required                                           | No ครับ/ค่ะ; no gendered เขา/เธอ in generic UI; never มัน for objects                                                       |
 
 General writing rules (apply across all locales):
 
@@ -410,6 +431,7 @@ Design strings knowing translations will grow. Typical expansion vs. English for
 | ja           | −10 to −55% character count (similar pixel width)                                   |                                                 |
 | ko           | −10 to −15%                                                                         |                                                 |
 | zh-CN, zh-TW | −40% character count (≈2× char width)                                               |                                                 |
+| th           | Similar or slightly longer than English; stacked vowels/tone marks need line-height | Check narrow buttons, tabs, and table headers   |
 
 Rule of thumb: any UI surface must absorb **+35%** without truncation. If a string is length-capped, add a comment or context in the source.
 
@@ -605,6 +627,7 @@ When you add a language whose script, plural rules, punctuation, or register def
 
 Bulgarian references: [Unicode CLDR plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html#bg) and [Microsoft Bulgarian style guide](https://aka.ms/bulgarian-styleguide).
 Swedish references: [Unicode CLDR plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html#sv) and [Microsoft Swedish style guide](https://learn.microsoft.com/en-us/globalization/localization/styleguides).
+Thai references: [Unicode CLDR plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html#th) and [Microsoft Thai style guide](https://learn.microsoft.com/en-us/globalization/reference/microsoft-style-guides).
 
 Canonical references to consult:
 
