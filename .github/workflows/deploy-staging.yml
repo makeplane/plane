@@ -29,6 +29,9 @@ jobs:
           - image: plane-backend
             context: ./apps/api
             dockerfile: ./apps/api/Dockerfile.api
+          - image: plane-ai-hub
+            context: ./apps/ai-hub
+            dockerfile: ./apps/ai-hub/Dockerfile
           - image: plane-frontend
             context: .
             dockerfile: ./apps/web/Dockerfile.web

@@ -1,0 +1,6 @@
+# Development: the source is mounted and rebuilt on every change.
+FROM rust:1.100-slim-bookworm
+RUN cargo install cargo-watch --locked
+WORKDIR /app
+ENV CARGO_TARGET_DIR=/target
+CMD ["cargo", "watch", "-w", "src", "-w", "sql", "-w", "Cargo.toml", "-x", "run"]

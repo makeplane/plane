@@ -123,6 +123,9 @@ INSTALLED_APPS = [
 # Set to "0" to turn the gate off (state reports "paid" and nothing is refused).
 WORKSPACE_ACCESS_GATE_ENABLED = os.environ.get("WORKSPACE_ACCESS_GATE_ENABLED", "1") == "1"
 
+# Row triggers write changes to tracked tables into domain_events.
+DOMAIN_EVENTS_ENABLED = os.environ.get("DOMAIN_EVENTS_ENABLED", "1") == "1"
+
 # Middlewares
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
@@ -134,6 +137,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "crum.CurrentRequestUserMiddleware",
+    "plane.events.middleware.EventContextMiddleware",
     "django.middleware.gzip.GZipMiddleware",
     "plane.middleware.request_body_size.RequestBodySizeLimitMiddleware",
     "plane.middleware.logger.APITokenLogMiddleware",
@@ -369,6 +373,10 @@ if AMQP_URL:
     CELERY_BROKER_URL = AMQP_URL
 else:
     CELERY_BROKER_URL = f"amqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@{RABBITMQ_HOST}:{RABBITMQ_PORT}/{RABBITMQ_VHOST}"
+
+# Where the workflow engine hears of state changes: "direct" from the activity task, "hub" from
+# the event hub. Never both, so the api and the workers must hold the same value.
+WORKFLOW_EVENT_SOURCE = os.environ.get("WORKFLOW_EVENT_SOURCE", "direct")
 
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_SERIALIZER = "json"

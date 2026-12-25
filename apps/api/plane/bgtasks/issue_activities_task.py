@@ -10,6 +10,7 @@ import json
 from celery import shared_task
 
 # Django imports
+from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
 from django.utils import timezone
 
@@ -1688,7 +1689,13 @@ def issue_activity(
             )
 
         # the workflow engine listens for state changes; run_rules is off for its own
-        if run_rules and issue_id is not None and any(a.field == "state" for a in issue_activities_created):
+        # with the event hub in charge the change reaches the engine from the outbox instead
+        if (
+            settings.WORKFLOW_EVENT_SOURCE == "direct"
+            and run_rules
+            and issue_id is not None
+            and any(a.field == "state" for a in issue_activities_created)
+        ):
             # imported here: the engine's actions log through this module
             from plane.bgtasks.workflow_rule_task import run_state_changed_rules
 

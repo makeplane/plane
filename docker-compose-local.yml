@@ -140,7 +140,27 @@ services:
       - plane-db
       - plane-redis
 
+  # Reads the domain_events outbox and hands state changes to Celery. Health on :3030.
+  event-hub:
+    build:
+      context: ./apps/ai-hub
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    networks:
+      - dev_env
+    volumes:
+      - ./apps/ai-hub:/app
+      - hub_target:/target
+      - hub_registry:/usr/local/cargo/registry
+    env_file:
+      - ./apps/api/.env
+    depends_on:
+      - plane-db
+      - plane-mq
+
 volumes:
+  hub_target:
+  hub_registry:
   redisdata:
   uploads:
   pgdata:
