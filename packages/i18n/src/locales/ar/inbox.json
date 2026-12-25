@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "قيد الانتظار",
+        "description": "قيد الانتظار"
+      },
+      "declined": {
+        "title": "مرفوض",
+        "description": "مرفوض"
+      },
+      "snoozed": {
+        "title": "مؤجل",
+        "description": "{days, plural, zero {لم يتبقَّ أي يوم} one {يتبقى يوم واحد} two {يتبقى يومان} few {تتبقى # أيام} many {يتبقى # يومًا} other {يتبقى # يوم}}"
+      },
+      "accepted": {
+        "title": "مقبول",
+        "description": "مقبول"
+      },
+      "duplicate": {
+        "title": "مكرر",
+        "description": "مكرر"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "رفض عنصر العمل"
+      },
+      "delete": {
+        "title": "حذف عنصر العمل",
+        "success": "تم حذف عنصر العمل بنجاح",
+        "removed_from_intake": "تمت إزالة عنصر العمل من Intake",
+        "confirm": {
+          "prefix": "هل تريد بالتأكيد حذف عنصر العمل ",
+          "suffix": "؟",
+          "deletes_work_item": "سيُحذف عنصر العمل نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+          "removes_from_intake": "ستتم إزالته من Intake مع بقائه في المشروع. لا يمكن التراجع عن هذا الإجراء."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "يمكن لمسؤولي المشروع فقط تأجيل عناصر العمل أو إلغاء تأجيلها",
+      "accept_permission": "يمكن لمسؤولي المشروع فقط قبول عناصر العمل",
+      "decline_permission": "يمكن لمسؤولي المشروع فقط رفض عناصر العمل"
+    },
+    "actions": {
+      "accept": "قبول",
+      "decline": "رفض",
+      "snooze": "تأجيل",
+      "unsnooze": "إلغاء التأجيل",
+      "copy": "نسخ رابط عنصر العمل",
+      "delete": "حذف",
+      "open": "فتح عنصر العمل",
+      "mark_as_duplicate": "تعليم كمكرر",
+      "move": "نقل {value} إلى عناصر عمل المشروع"
+    },
+    "order_by": {
+      "created_at": "تاريخ الإنشاء",
+      "updated_at": "تاريخ التحديث",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Intake",
+    "modal": {
+      "title": "إنشاء عنصر عمل في Intake"
+    },
+    "tabs": {
+      "open": "مفتوحة",
+      "closed": "مغلقة"
+    }
+  }
+}

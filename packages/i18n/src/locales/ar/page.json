@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "المخطط",
+        "empty_state": {
+          "title": "لا توجد عناوين",
+          "description": "أضف بعض العناوين إلى هذه الصفحة لتظهر هنا."
+        }
+      },
+      "info": {
+        "label": "المعلومات",
+        "document_info": {
+          "words": "الكلمات",
+          "characters": "الأحرف",
+          "paragraphs": "الفقرات",
+          "read_time": "مدة القراءة"
+        },
+        "actors_info": {
+          "edited_by": "عُدِّلت بواسطة",
+          "created_by": "أُنشئت بواسطة"
+        },
+        "version_history": {
+          "label": "سجل الإصدارات",
+          "current_version": "الإصدار الحالي"
+        }
+      },
+      "version_history": {
+        "view_only": "عرض فقط",
+        "loading_details": "جارٍ تحميل تفاصيل الإصدار",
+        "load_error_description": "تعذّر تحميل الإصدار. يُرجى المحاولة مرة أخرى.",
+        "list_error_description": "تعذّر تحميل سجل الإصدارات.",
+        "try_again": "حاول مرة أخرى",
+        "restoring": "جارٍ الاستعادة",
+        "restore_success": "تمت استعادة إصدار الصفحة.",
+        "restore_failed": "فشلت استعادة إصدار الصفحة."
+      },
+      "assets": {
+        "label": "الأصول",
+        "download_button": "تنزيل",
+        "empty_state": {
+          "title": "لا توجد صور",
+          "description": "أضف صورًا لتظهر هنا."
+        }
+      }
+    },
+    "open_button": "فتح لوحة التنقل",
+    "close_button": "إغلاق لوحة التنقل",
+    "outline_floating_button": "فتح المخطط"
+  },
+  "page_content_limit_banner": {
+    "message": "تم بلوغ حد المحتوى وتوقفت المزامنة المباشرة. أنشئ صفحة جديدة أو استخدم الصفحات المتداخلة لمواصلة المزامنة."
+  }
+}
