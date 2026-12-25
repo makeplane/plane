@@ -159,11 +159,11 @@ export const ProjectDashboardView = ({ data, isLoading, error, onRetry }: TProje
         <div className="text-body-sm-regular text-tertiary">{t("project_dashboard.empty")}</div>
       ) : (
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-3 rounded-lg border border-subtle bg-layer-1 p-4">
+          <div className="flex flex-col gap-3 rounded-lg border border-subtle bg-surface-1 p-4">
             <div className="text-body-xs-semibold text-secondary">{t("project_dashboard.status_title")}</div>
             <StateChart data={data} />
           </div>
-          <div className="flex flex-col gap-3 rounded-lg border border-subtle bg-layer-1 p-4">
+          <div className="flex flex-col gap-3 rounded-lg border border-subtle bg-surface-1 p-4">
             <div className="text-body-xs-semibold text-secondary">{t("project_dashboard.priority_title")}</div>
             <PriorityChart data={data} />
           </div>

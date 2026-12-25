@@ -10,8 +10,9 @@ import { useParams } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import {
   AddOutline,
-  CloseOutline,
+  ArrowNarrowRightOutline,
   LeadOutline,
+  LinkOutline,
   MembersOutline,
   ModuleOutline,
   StartDateOutline,
@@ -37,7 +38,7 @@ import { DateRangeSelect } from "@plane/blocks/property-select";
 import { Loader } from "@plane/blocks/skeleton";
 // components
 // helpers
-import { getDate, getModulePath, renderFormattedPayloadDate } from "@plane/utils";
+import { copyUrlToClipboard, getDate, getModulePath, renderFormattedPayloadDate } from "@plane/utils";
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { CreateUpdateModuleLinkModal, ModuleAnalyticsProgress, ModuleLinksList } from "@/components/modules";
@@ -223,6 +224,12 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
     [workspaceSlug, projectId, moduleId, deleteModuleLink]
   );
 
+  const handleCopyLink = () =>
+    copyUrlToClipboard(`${workspaceSlug}/projects/${projectId}/modules/${moduleId}`).then(() => {
+      setToast({ type: "success", title: "Link Copied!", message: "Module link copied to clipboard." });
+      return null;
+    });
+
   const handleDateChange = async (startDate: Date | undefined, targetDate: Date | undefined) => {
     submitChanges({
       start_date: startDate ? renderFormattedPayloadDate(startDate) : null,
@@ -293,33 +300,46 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
         createLink={handleCreateLink}
         updateLink={handleUpdateLink}
       />
-      <div ref={headerRef} className="flex items-start gap-3">
-        {/* h-lh keeps the status icon on the title's first line; py-0.5 centres that line on the header actions. */}
-        <div className="flex min-w-0 flex-1 items-start gap-1 py-0.5 text-body-md-semibold">
-          {moduleStatus && (
-            <span className="flex h-lh w-5 shrink-0 items-center justify-center">
-              <ModuleStatusIcon status={moduleStatus.value} height="14px" width="14px" />
+      {/* Same toolbar as the work item and cycle panels: dismiss on the start side, actions on the end side. */}
+      <div className="-mb-2 flex items-center justify-between gap-3">
+        <IconButton
+          variant="ghost"
+          size="sm"
+          aria-label={t("close")}
+          onClick={() => handleClose()}
+          icon={
+            <span className="flex rtl:-scale-x-100">
+              <Icon icon={ArrowNarrowRightOutline} />
             </span>
-          )}
-          <h4 className="min-w-0 flex-1 wrap-break-word text-primary">{moduleDetails.name}</h4>
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          {workspaceSlug && projectId && (
+          }
+        />
+        {workspaceSlug && projectId && (
+          <div className="flex shrink-0 items-center gap-2">
+            <IconButton
+              variant="secondary"
+              size="md"
+              aria-label={t("common.actions.copy_link")}
+              icon={<Icon icon={LinkOutline} />}
+              onClick={handleCopyLink}
+            />
             <ModuleQuickActions
               parentRef={headerRef}
               moduleId={moduleId}
               projectId={projectId.toString()}
               workspaceSlug={workspaceSlug.toString()}
+              variant="secondary"
             />
-          )}
-          <IconButton
-            variant="ghost"
-            size="md"
-            aria-label={t("close")}
-            icon={<Icon icon={CloseOutline} />}
-            onClick={() => handleClose()}
-          />
-        </div>
+          </div>
+        )}
+      </div>
+      {/* h-lh keeps the status icon on the title's first line. */}
+      <div ref={headerRef} className="flex min-w-0 items-start gap-1 text-body-md-semibold">
+        {moduleStatus && (
+          <span className="flex h-lh w-5 shrink-0 items-center justify-center">
+            <ModuleStatusIcon status={moduleStatus.value} height="14px" width="14px" />
+          </span>
+        )}
+        <h4 className="min-w-0 flex-1 wrap-break-word text-primary">{moduleDetails.name}</h4>
       </div>
 
       <div className="flex flex-col gap-5">

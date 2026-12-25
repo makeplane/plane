@@ -144,3 +144,28 @@ body {
     @apply text-placeholder;
   }
 }
+
+/* Light theme: borders and non-white neutral backgrounds are darker than propel ships them.
+ * Dark and high-contrast themes keep the published values. */
+@layer base {
+  :root:not([data-theme*="dark"]):not([data-theme*="contrast"]) {
+    --border-subtle: var(--neutral-600);
+    --border-subtle-1: var(--neutral-700);
+    --border-strong: color-mix(in oklch, var(--neutral-700), var(--neutral-800) 25%);
+    --border-strong-1: color-mix(in oklch, var(--neutral-700), var(--neutral-800) 50%);
+    --bg-canvas: var(--neutral-400);
+    --bg-surface-2: var(--neutral-200);
+    --bg-layer-1: var(--neutral-300);
+    --bg-layer-1-hover: var(--neutral-400);
+    --bg-layer-1-active: var(--neutral-500);
+    --bg-layer-1-selected: var(--neutral-500);
+    --bg-layer-2-hover: var(--neutral-200);
+    --bg-layer-2-active: var(--neutral-300);
+    --bg-layer-2-selected: var(--neutral-300);
+    --bg-layer-3: var(--neutral-400);
+    --bg-layer-3-hover: var(--neutral-500);
+    --bg-layer-3-active: var(--neutral-600);
+    --bg-layer-3-selected: var(--neutral-600);
+    --bg-layer-disabled: var(--neutral-500);
+  }
+}

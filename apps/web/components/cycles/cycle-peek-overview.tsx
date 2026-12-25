@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import { usePathname, useSearchParams } from "next/navigation";
 // plane imports
 import { Drawer, DrawerPanel } from "@makeplane/propel/components/drawer";
-import { useTranslation } from "@plane/i18n";
+import { isRtlLanguage, useTranslation } from "@plane/i18n";
 // hooks
 import { generateQueryParams } from "@plane/utils";
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -31,7 +31,7 @@ export const CyclePeekOverview = observer(function CyclePeekOverview(props: Prop
   const searchParams = useSearchParams();
   const peekCycle = searchParams.get("peekCycle");
   // plane hooks
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
   // states
   const [drawerContainer, setDrawerContainer] = useState<HTMLDivElement | null>(null);
   // store hooks
@@ -57,12 +57,12 @@ export const CyclePeekOverview = observer(function CyclePeekOverview(props: Prop
         // The drawer portals into this column so the peek still pushes the list instead of covering it.
         <div
           ref={setDrawerContainer}
-          className="fixed right-0 z-[9] h-full w-full max-w-[358px] flex-shrink-0 md:relative"
+          className="fixed end-0 z-[9] h-full w-full max-w-[358px] flex-shrink-0 md:relative"
         >
           {drawerContainer && (
             <Drawer
               open
-              swipeDirection="right"
+              swipeDirection={isRtlLanguage(currentLocale) ? "left" : "right"}
               onOpenChange={(open, eventDetails) => {
                 if (open) return;
                 // keep the peek open while the list and the sidebar's own dropdowns are used

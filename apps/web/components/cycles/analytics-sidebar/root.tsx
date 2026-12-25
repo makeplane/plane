@@ -48,7 +48,11 @@ export const CycleDetailsSidebar = observer(function CycleDetailsSidebar(props: 
             size="sm"
             aria-label={t("close")}
             onClick={() => handleClose()}
-            icon={<Icon icon={ArrowNarrowRightOutline} />}
+            icon={
+              <span className="flex rtl:-scale-x-100">
+                <Icon icon={ArrowNarrowRightOutline} />
+              </span>
+            }
           />
         </DrawerHeaderActions>
       </DrawerHeader>

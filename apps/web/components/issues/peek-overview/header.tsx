@@ -176,7 +176,11 @@ export const IssuePeekOverviewHeader = observer(function IssuePeekOverviewHeader
           aria-label={t("common.close_peek_view")}
           showTooltip={!isMobile}
           onClick={removeRoutePeekId}
-          icon={<Icon icon={ArrowNarrowRightOutline} />}
+          icon={
+            <span className="flex rtl:-scale-x-100">
+              <Icon icon={ArrowNarrowRightOutline} />
+            </span>
+          }
         />
 
         <Tooltip label={t("issue.open_in_full_screen")} disabled={isMobile}>

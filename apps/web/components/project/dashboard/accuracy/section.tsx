@@ -58,7 +58,7 @@ export const EstimateAccuracySection = ({ workspaceSlug, projectId }: TEstimateA
   const selected = attributes.find((attribute) => attribute.id === (estimateId ?? data?.selected_attribute_id)) ?? null;
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-subtle bg-layer-1 p-4">
+    <section className="flex flex-col gap-4 rounded-lg border border-subtle bg-surface-1 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-body-sm-semibold text-primary">{t("project_dashboard.accuracy.title")}</h2>
         {attributes.length > 0 && (

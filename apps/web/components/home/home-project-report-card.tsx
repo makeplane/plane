@@ -220,11 +220,11 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
           )}
 
           <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-3 rounded-md border border-subtle p-3">
+            <div className="flex flex-col gap-3 rounded-md border border-subtle bg-surface-1 p-3">
               <div className="text-body-xs-semibold text-secondary">{t("home.project_report.chart.status_title")}</div>
               <StatusDonut counts={report.module_status} />
             </div>
-            <div className="flex flex-col gap-3 rounded-md border border-subtle p-3">
+            <div className="flex flex-col gap-3 rounded-md border border-subtle bg-surface-1 p-3">
               <div className="text-body-xs-semibold text-secondary">{t("home.project_report.chart.level_title")}</div>
               <LevelChart groups={groups} />
             </div>
@@ -232,7 +232,7 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
 
           {report.work_item_status && report.work_item_priority && (
             <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="flex flex-col gap-3 rounded-md border border-subtle p-3">
+              <div className="flex flex-col gap-3 rounded-md border border-subtle bg-surface-1 p-3">
                 <div className="text-body-xs-semibold text-secondary">
                   {t("home.project_report.chart.work_item_status_title")}
                 </div>
@@ -243,7 +243,7 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
                   titleKey="home.project_report.chart.work_item_status_title"
                 />
               </div>
-              <div className="flex flex-col gap-3 rounded-md border border-subtle p-3">
+              <div className="flex flex-col gap-3 rounded-md border border-subtle bg-surface-1 p-3">
                 <div className="text-body-xs-semibold text-secondary">
                   {t("home.project_report.chart.work_item_priority_title")}
                 </div>

@@ -35,10 +35,11 @@ type Props = {
   workspaceSlug: string;
   customClassName?: string;
   size?: IconButtonSize;
+  variant?: "ghost" | "secondary";
 };
 
 export const ModuleQuickActions = observer(function ModuleQuickActions(props: Props) {
-  const { parentRef, moduleId, projectId, workspaceSlug, customClassName, size = "md" } = props;
+  const { parentRef, moduleId, projectId, workspaceSlug, customClassName, size = "md", variant = "ghost" } = props;
   // router
   const router = useAppRouter();
   // plane hooks
@@ -173,7 +174,7 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
           <MenuTrigger
             render={
               <IconButton
-                variant="ghost"
+                variant={variant}
                 size={size}
                 icon={<Icon icon={MoreHorizontalOutline} />}
                 aria-label={t("aria_labels.projects_sidebar.toggle_quick_actions_menu")}

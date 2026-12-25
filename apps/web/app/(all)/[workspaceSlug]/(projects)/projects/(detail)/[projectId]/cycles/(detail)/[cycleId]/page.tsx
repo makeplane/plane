@@ -37,7 +37,7 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
     cycleId,
   });
   // derived values
-  const isSidebarCollapsed = storedValue ? (storedValue === true ? true : false) : false;
+  const isSidebarCollapsed = storedValue === true;
   const cycle = getCycleById(cycleId);
   const project = getProjectById(projectId);
   const pageTitle = project?.name && cycle?.name ? `${project?.name} - ${cycle?.name}` : undefined;
@@ -75,7 +75,7 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
             {!isSidebarCollapsed && (
               <div
                 className={cn(
-                  "absolute right-0 z-13 flex h-full w-[21.5rem] flex-shrink-0 flex-col gap-6 border-l border-subtle bg-surface-1 p-4 shadow-raised-200"
+                  "absolute end-0 z-13 flex h-full w-[21.5rem] flex-shrink-0 flex-col gap-6 border-s border-subtle bg-surface-1 p-4 shadow-raised-200"
                 )}
               >
                 <CycleDetailsSidebar

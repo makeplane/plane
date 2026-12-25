@@ -39,18 +39,18 @@
 /* ---------- Modern: light surfaces and text ---------- */
 :root[data-ds-template="modern"]:not([data-theme*="dark"]) {
   --bg-canvas: #ffffff;
-  --bg-layer-1: #f8f9fa;
-  --bg-layer-1-hover: #e9ebf0;
-  --bg-layer-1-active: #d9dce3;
+  --bg-layer-1: #f0f1f4;
+  --bg-layer-1-hover: #dfe2e9;
+  --bg-layer-1-active: #cdd1da;
   /* Fields (input, select, combobox, number, textarea) rest on layer-2. Keep it white so enabled fields do not
    * read as disabled; the hover tint below keeps the feedback. */
   --bg-layer-2: #ffffff;
-  --bg-layer-2-hover: #f3f4f7;
+  --bg-layer-2-hover: #e9ebf0;
   --bg-surface-1: #ffffff;
-  --bg-surface-2: #f8f9fa;
+  --bg-surface-2: #f0f1f4;
 
-  --border-subtle: #e8e8e8;
-  --border-strong: #d9d9d9;
+  --border-subtle: #c9c9c9;
+  --border-strong: #b8b8b8;
 
   --txt-primary: #292d34;
   --txt-secondary: #646464;
