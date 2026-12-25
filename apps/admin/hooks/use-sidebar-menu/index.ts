@@ -20,6 +20,7 @@ export function useSidebarMenu(): TSidebarMenuItem[] {
     coreSidebarMenuLinks["access-policy"],
     coreSidebarMenuLinks.workspace,
     coreSidebarMenuLinks.ai,
+    coreSidebarMenuLinks["ai-workers"],
     coreSidebarMenuLinks.image,
   ];
 }

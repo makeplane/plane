@@ -46,6 +46,8 @@ export default [
     route("authentication/gitea", "./(all)/(dashboard)/authentication/gitea/page.tsx"),
     route("access-policy", "./(all)/(dashboard)/access-policy/page.tsx"),
     route("ai", "./(all)/(dashboard)/ai/page.tsx"),
+    route("ai-workers", "./(all)/(dashboard)/ai-workers/page.tsx"),
+    route("help", "./(all)/(dashboard)/help/page.tsx"),
     route("image", "./(all)/(dashboard)/image/page.tsx"),
   ]),
   // Catch-all route for 404 handling - must be last
