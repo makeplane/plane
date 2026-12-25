@@ -180,4 +180,67 @@ export const HELP_TOPICS: THelpTopic[] = [
       },
     ],
   },
+  {
+    id: "ai-quota",
+    href: "/ai-quota/",
+    title: ["سهمیهٔ توکن", "Token quota"],
+    sections: [
+      {
+        title: ["اینجا چه می‌کنید؟", "What is this for?"],
+        body: [
+          [
+            "تعیین می‌کنید سامانه و هر ورک‌اسپیس در هر بازه چقدر توکن مصرف کند و مصرف را می‌بینید.",
+            "You set how many tokens the platform and each workspace may use in each window, and see what is used.",
+          ],
+          [
+            "سه لایه هم‌زمان برقرار است: ظرفیت سامانه، سهم ورک‌اسپیس، و سقف عضو (که مدیر ورک‌اسپیس تعیین می‌کند). سه بازه: ۵ ساعت شناور، روز و هفته.",
+            "Three layers apply at once: platform capacity, workspace share and member cap (set by the workspace manager). Three windows: a sliding 5 hours, the day and the week.",
+          ],
+        ],
+      },
+      {
+        title: ["قدم‌به‌قدم", "Step by step"],
+        body: [
+          [
+            "۱. ظرفیت واقعی سرویس خود را در «ظرفیت واقعی سامانه» بنویسید (خالی یعنی بی‌سقف). ۲. سهم پیش‌فرض را بررسی کنید: ۲۰۰ هزار، ۱ میلیون و ۴ میلیون. ۳. برای سهم هر پلن، مقدار فلگ‌های ai_tokens_5h، ai_tokens_daily و ai_tokens_weekly را در «پلن و دسترسی» تغییر دهید. ۴. اگر ورک‌اسپیسی سهم دیگری لازم دارد، در فهرست پایین عدد اختصاصی بدهید.",
+            "1. Enter your service's real capacity under “Real capacity” (empty means no cap). 2. Check the default shares: 200k, 1M and 4M. 3. For each plan's share, change the ai_tokens_5h, ai_tokens_daily and ai_tokens_weekly flags under “Plans and access”. 4. If one workspace needs something else, give it its own figure in the list below.",
+          ],
+          [
+            "مثال: سرویس شما روزی ۵۰ میلیون توکن می‌دهد و ۱۰۰ ورک‌اسپیس با سهم روزانهٔ ۱ میلیون دارید. ظرفیت روزانه را ۵۰ میلیون بگذارید تا هیچ‌وقت از قرارداد بیشتر مصرف نشود.",
+            "Example: your service gives 50M tokens a day and you have 100 workspaces with 1M a day. Set daily capacity to 50M so you never pass your agreement.",
+          ],
+        ],
+      },
+      {
+        title: ["معنی تنظیم‌ها", "What the settings mean"],
+        body: [
+          [
+            "ترتیب سهم ورک‌اسپیس: عدد اختصاصی شما، وگرنه عدد پلن، وگرنه پیش‌فرض. خاموش‌کردن فلگ برای یک پلن یعنی سهم صفر.",
+            "A workspace's share: your own figure, else the plan's, else the default. Switching the flag off for a plan means zero.",
+          ],
+          [
+            "پیش از هر درخواست، ورودی تخمینی به‌علاوهٔ حداکثر خروجی مدل کنار گذاشته می‌شود و بعد از پاسخ به مصرف واقعی تسویه می‌شود. درخواست ناموفق حساب نمی‌شود.",
+            "Before each request the estimated input plus the model's longest output is held, then settled to the real usage. A failed request costs nothing.",
+          ],
+          [
+            "روز و هفته طبق ساعت تهران و شروع هفته از شنبه است.",
+            "The day and week follow Tehran time, and the week starts on Saturday.",
+          ],
+        ],
+      },
+      {
+        title: ["خطاهای رایج", "Common problems"],
+        body: [
+          [
+            "«ai_quota_exhausted»: سقف یکی از لایه‌ها پر است؛ پاسخ، لایه و بازه و زمان آزادشدن را می‌گوید.",
+            "“ai_quota_exhausted”: one layer is full; the answer names the layer, window and when it comes free.",
+          ],
+          [
+            "اگر Valkey در دسترس نباشد هیچ درخواستی فرستاده نمی‌شود. شمارنده‌ها خودکار از دفتر مصرف بازساخته می‌شوند.",
+            "When Valkey cannot be reached no request is sent. The counters rebuild themselves from the usage ledger.",
+          ],
+        ],
+      },
+    ],
+  },
 ];

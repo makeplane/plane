@@ -734,4 +734,34 @@ export const PANEL_MESSAGES = {
   "ai_providers.default_rank": ["ترتیب پیش‌فرض", "Default order"],
   "ai_providers.small_rank": ["ترتیب کوچک", "Small order"],
   "ai_providers.test_ok": ["پاسخ «{reply}» در {ms} میلی‌ثانیه", "Answered “{reply}” in {ms} ms"],
+
+  // AI quota
+  "menu.ai_quota": ["سهمیهٔ هوش مصنوعی", "AI quota"],
+  "menu.ai_quota_hint": [
+    "ظرفیت سامانه، سهم ورک‌اسپیس‌ها و مصرف توکن",
+    "Platform capacity, workspace shares and token usage",
+  ],
+  "header.ai_quota": ["سهمیهٔ هوش مصنوعی", "AI quota"],
+  "ai_quota.load_failed": ["سهمیه خوانده نشد", "Could not load the quota"],
+  "ai_quota.window_5h": ["۵ ساعت", "5 hours"],
+  "ai_quota.window_daily": ["روزانه", "Daily"],
+  "ai_quota.window_weekly": ["هفتگی", "Weekly"],
+  "ai_quota.tokens": ["توکن", "tokens"],
+  "ai_quota.capacity": ["ظرفیت واقعی سامانه", "Real capacity of the platform"],
+  "ai_quota.no_capacity": [
+    "ظرفیت همهٔ بازه‌ها تنظیم نشده است؛ در آن بازه‌ها سامانه سقفی ندارد.",
+    "Capacity is not set for every window; in those the platform has no cap.",
+  ],
+  "ai_quota.not_set": ["تنظیم نشده", "Not set"],
+  "ai_quota.defaults": ["سهم پیش‌فرض ورک‌اسپیس", "Default workspace share"],
+  "ai_quota.defaults_hint": [
+    "وقتی نه پلن و نه شما عددی نداده باشید.",
+    "Used when neither the plan nor you gave a figure.",
+  ],
+  "ai_quota.models": ["مصرف به تفکیک مدل", "Usage by model"],
+  "ai_quota.nothing_used": ["هنوز مصرفی ثبت نشده است", "Nothing used yet"],
+  "ai_quota.workspaces": ["ورک‌اسپیس‌ها", "Workspaces"],
+  "ai_quota.search": ["جست‌وجوی ورک‌اسپیس", "Search workspaces"],
+  "ai_quota.own": ["سهم اختصاصی", "Own share"],
+  "ai_quota.from_plan": ["طبق پلن", "From plan"],
 } as const satisfies Record<string, readonly [fa: string, en: string]>;

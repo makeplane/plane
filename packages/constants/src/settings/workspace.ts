@@ -55,6 +55,13 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     access: [EUserWorkspaceRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/billing/`,
   },
+  "ai-usage": {
+    key: "ai-usage",
+    i18n_label: "workspace_settings.settings.ai_usage.title",
+    href: `/settings/ai-usage`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/ai-usage/`,
+  },
   export: {
     key: "export",
     i18n_label: "workspace_settings.settings.exports.title",
@@ -88,6 +95,7 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["members"],
     WORKSPACE_SETTINGS["access"],
     WORKSPACE_SETTINGS["billing-and-plans"],
+    WORKSPACE_SETTINGS["ai-usage"],
     WORKSPACE_SETTINGS["export"],
     WORKSPACE_SETTINGS["workflow"],
   ],

@@ -69,3 +69,39 @@ export type TAIProviderPayload = Partial<Omit<TAIProvider, "id" | "has_key" | "m
 export type TAIModelPayload = Partial<Omit<TAIModel, "id" | "provider">>;
 
 export type TAIModelTest = { ok: boolean; error?: string; reply?: string; ms?: number };
+
+export type TAIQuotaWindow = "5h" | "daily" | "weekly";
+
+export type TAIWindowUsage = {
+  limit: number | null;
+  used: number;
+  remaining: number | null;
+  resets_at: string | null;
+};
+
+export type TAIUsage = Record<TAIQuotaWindow, TAIWindowUsage>;
+
+export type TAITokens = Record<TAIQuotaWindow, number>;
+
+/** A null figure means none was set. */
+export type TAICap = Record<`tokens_${TAIQuotaWindow}`, number | null>;
+
+export type TAIWorkspaceUsage = {
+  can_manage: boolean;
+  me: TAIUsage;
+  blocked: Partial<Record<TAIQuotaWindow, string | null>>;
+  workspace?: TAIUsage;
+  default_cap?: TAICap;
+  members?: { id: string; name: string; cap: TAICap; used: TAITokens }[];
+};
+
+export type TAIQuotaSettings = Record<`capacity_${TAIQuotaWindow}`, number | null> &
+  Record<`default_${TAIQuotaWindow}`, number> & { timezone: string; week_start: number };
+
+export type TAIQuotaOverview = {
+  settings: TAIQuotaSettings;
+  usage: TAIUsage;
+  models: { model_id: string; used: TAITokens }[];
+  unsettled: number;
+  workspaces: { id: string; name: string; slug: string; own: TAICap; limits: TAITokens; used: TAITokens }[];
+};

@@ -15,6 +15,7 @@ export type TWorkspaceSettingsTabs =
   | "members"
   | "access"
   | "billing-and-plans"
+  | "ai-usage"
   | "export"
   | "webhooks"
   | "workflow";
