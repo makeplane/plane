@@ -35,6 +35,34 @@ def test_list_items_wrapping_paragraphs_do_not_get_blank_lines():
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    "html, expected",
+    [
+        # comments sent through the API can hold list items without a paragraph
+        ("<ul><li>Parent<ul><li>Child</li></ul></li><li>Next</li></ul>", "\u2022 Parent\n\u2022 Child\n\u2022 Next"),
+        ("<ul><li><b>Parent</b> <ol><li>Child</li></ol></li></ul>", "\u2022 Parent \n\u2022 Child"),
+        ("<ul><li>Parent<br><ul><li>Child</li></ul></li></ul>", "\u2022 Parent\n\u2022 Child"),
+        (
+            "<ul><li>Parent<ul><li>Child</li></ul>tail</li><li>Next</li></ul>",
+            "\u2022 Parent\n\u2022 Child\ntail\n\u2022 Next",
+        ),
+        # the editor wraps the text of each item in a paragraph
+        ("<ul><li><p>Parent</p><ul><li><p>Child</p></li></ul></li></ul>", "\u2022 Parent\n\u2022 Child"),
+        ("<blockquote>Intro<p>Quote</p></blockquote><p>After</p>", "Intro\nQuote\nAfter"),
+    ],
+)
+def test_text_next_to_a_nested_block_gets_its_own_line(html, expected):
+    assert comment_html_to_text(html) == expected
+
+
+@pytest.mark.unit
+def test_nested_list_keeps_its_line_breaks_in_both_email_parts():
+    text = comments_html_to_text(["<ul><li>Parent<ul><li>Child</li></ul></li></ul>"])
+    assert text == ["\u2022 Parent<br>\n\u2022 Child"]
+    assert "\u2022 Parent\n\u2022 Child" in generate_plain_text_from_html(f"<p>{text[0]}</p>")
+
+
+@pytest.mark.unit
 def test_inline_formatting_is_flattened_without_extra_breaks():
     assert comment_html_to_text("<p>some <strong>bold</strong> and <a href='https://x.test'>a link</a></p>") == (
         "some bold and a link"
@@ -55,7 +83,7 @@ def test_none_and_lists_are_handled():
 
 @pytest.mark.unit
 def test_template_breaks_lines_and_escapes_markup():
-    payload = "<p>Hi</p><p><img src=x onerror=\"alert(1)\"></p><p>1 < 2 &amp; <b>bold</b></p>"
+    payload = '<p>Hi</p><p><img src=x onerror="alert(1)"></p><p>1 < 2 &amp; <b>bold</b></p>'
     text = comments_html_to_text([payload])
     html = render_to_string(
         "emails/notifications/issue-updates.html",
