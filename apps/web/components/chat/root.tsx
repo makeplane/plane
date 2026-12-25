@@ -7,9 +7,10 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
-import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
+// components
+import { SidebarQuickActions } from "@/components/workspace/sidebar/quick-actions";
 // hooks
 import { useChat } from "@/hooks/store/use-chat";
 // local
@@ -42,6 +43,16 @@ export const ChatRoot = observer(function ChatRoot({ workspaceSlug, conversation
           "hidden md:flex": conversationId,
         })}
       >
+        <div className="flex flex-col gap-2 p-2 pb-0">
+          <SidebarQuickActions />
+          <button
+            type="button"
+            onClick={() => setIsNewOpen(true)}
+            className="w-full rounded-md border border-accent-strong px-2 py-1.5 text-body-xs-medium text-accent-primary hover:bg-accent-subtle"
+          >
+            {t("chat.new_chat")}
+          </button>
+        </div>
         <div className="flex items-center gap-1 border-b border-subtle p-2">
           {tabs.map((item) => (
             <button
@@ -57,15 +68,6 @@ export const ChatRoot = observer(function ChatRoot({ workspaceSlug, conversation
               <ChatUnreadBadge count={item.count} />
             </button>
           ))}
-          <span className="ms-auto">
-            <Button
-              variant="secondary"
-              size="sm"
-              stretch="auto"
-              label={t("chat.new_chat")}
-              onClick={() => setIsNewOpen(true)}
-            />
-          </span>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {tab === "conversations" ? (

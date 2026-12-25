@@ -135,10 +135,6 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
   const chat = useChat();
   const { allowed: isChatAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), "chat");
   const workspaceChatId = chat.workspaceConversation?.id;
-  const renderChatBadge = (key: string) => {
-    if (key === "workspace_chat") return <ChatUnreadBadge count={chat.unreadOf(workspaceChatId)} />;
-    return null;
-  };
 
   const toggleListDisclosure = (isOpen: boolean) => {
     toggleWorkspaceMenu(isOpen);
@@ -199,12 +195,8 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
 
   // the dashboard link waits for the workspace's flags
   const pinnedWorkspaceItems = WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS.filter(
-    (item) =>
-      (item.key !== "company-dashboard" || isCompanyDashboardAllowed === true) &&
-      (item.key !== "workspace_chat" || (isChatAllowed === true && !!workspaceChatId))
-    // a copy, the constant is shared
-    // oxlint-disable-next-line oxc/no-map-spread
-  ).map((item) => (item.key === "workspace_chat" ? { ...item, href: `/chat/${workspaceChatId}` } : item));
+    (item) => item.key !== "company-dashboard" || isCompanyDashboardAllowed === true
+  );
 
   const sortedNavigationItems = useMemo(
     () =>
@@ -243,13 +235,19 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
           <div className="flex w-full flex-col gap-px">
             {pinnedWorkspaceItems.map((item, _index) => (
               // oxlint-disable-next-line react/no-array-index-key
-              <SidebarItemBase key={`static_${_index}`} item={item} additionalRender={renderChatBadge} />
+              <SidebarItemBase key={`static_${_index}`} item={item} />
             ))}
             {sortedNavigationItems.map((item, _index) => (
               // oxlint-disable-next-line react/no-array-index-key
               <SidebarItemBase key={`dynamic_${_index}`} item={item} />
             ))}
             {showActions && <WorkspaceActionItems />}
+            {isChatAllowed === true && !!workspaceChatId && (
+              <SidebarItemBase
+                item={WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["workspace-chat"]}
+                additionalRender={() => <ChatUnreadBadge count={chat.unreadOf(workspaceChatId)} />}
+              />
+            )}
           </div>
         </Collapsible>
       )}

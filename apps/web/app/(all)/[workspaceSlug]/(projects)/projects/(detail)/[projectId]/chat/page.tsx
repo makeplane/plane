@@ -15,7 +15,7 @@ function ProjectChatPage({ params }: Route.ComponentProps) {
   const { t } = useTranslation();
   return (
     <>
-      <PageHead title={t("chat.menu")} />
+      <PageHead title={t("chat.project_chat")} />
       <ProjectChat workspaceSlug={params.workspaceSlug} projectId={params.projectId} />
     </>
   );

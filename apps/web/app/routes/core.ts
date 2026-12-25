@@ -111,6 +111,11 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/teams/members", "./(all)/[workspaceSlug]/(projects)/teams/members/page.tsx"),
         ]),
 
+        // Workspace chat, beside the menu like a project's chat
+        layout("./(all)/[workspaceSlug]/(projects)/workspace-chat/layout.tsx", [
+          route(":workspaceSlug/workspace-chat", "./(all)/[workspaceSlug]/(projects)/workspace-chat/page.tsx"),
+        ]),
+
         // Chat
         layout("./(all)/[workspaceSlug]/(projects)/chat/layout.tsx", [
           route(":workspaceSlug/chat", "./(all)/[workspaceSlug]/(projects)/chat/page.tsx"),

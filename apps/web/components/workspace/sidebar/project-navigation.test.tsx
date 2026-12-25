@@ -66,7 +66,7 @@ describe("ProjectNavigation", () => {
     access.unread = 4;
     renderMenu();
 
-    const link = screen.getByRole("link", { name: /chat\.menu/ });
+    const link = screen.getByRole("link", { name: /chat\.project_chat/ });
     expect(link.getAttribute("href")).toBe("/acme/projects/p1/chat");
     expect(link.textContent).toContain("4");
   });
@@ -75,6 +75,6 @@ describe("ProjectNavigation", () => {
     access.chat = false;
     renderMenu();
 
-    expect(screen.queryByText("chat.menu")).toBeNull();
+    expect(screen.queryByText("chat.project_chat")).toBeNull();
   });
 });

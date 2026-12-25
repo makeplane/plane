@@ -14,6 +14,7 @@ import type { TChatConversation } from "@plane/types";
 // hooks
 import { useChat } from "@/hooks/store/use-chat";
 // local
+import { ChatAvatar } from "./avatar";
 import { ChatComposer } from "./composer";
 import { ChatMembersModal } from "./members-modal";
 import { ChatMessageList } from "./message-list";
@@ -31,7 +32,9 @@ export const ChatConversationView = observer(function ChatConversationView(props
   const { workspaceSlug, conversation, targetId, backHref } = props;
   const { t } = useTranslation();
   const chat = useChat();
-  const { conversationName } = useChatNames();
+  const { conversationName, currentUserId } = useChatNames();
+  const title = conversationName(conversation);
+  const other = conversation.is_direct ? conversation.member_ids.find((id) => id !== currentUserId) : undefined;
   const [isMembersOpen, setIsMembersOpen] = useState(false);
 
   useEffect(() => {
@@ -56,22 +59,36 @@ export const ChatConversationView = observer(function ChatConversationView(props
   };
 
   return (
-    <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
-      <header className="flex items-center gap-2 border-b border-subtle px-3 py-2">
+    <section className="chat-view flex h-full min-h-0 min-w-0 flex-1 flex-col">
+      <header className="flex items-center gap-3 border-b border-subtle bg-surface-1 px-4 py-2">
         {backHref && (
           <Link href={backHref} className="text-body-xs-medium text-secondary md:hidden">
             {t("chat.back")}
           </Link>
         )}
-        <h2 className="min-w-0 truncate text-body-sm-semibold text-primary">{conversationName(conversation)}</h2>
-        <span className="ms-auto flex shrink-0 gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            stretch="auto"
-            label={t("chat.member_count", { count: conversation.member_ids.length })}
+        {other ? (
+          <ChatAvatar userId={other} size="md" />
+        ) : (
+          <span
+            aria-hidden
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-primary text-body-sm-semibold text-on-color"
+          >
+            {Array.from(title)[0]?.toUpperCase()}
+          </span>
+        )}
+        <div className="min-w-0">
+          <h2 dir="auto" className="truncate text-body-sm-semibold text-primary">
+            {title}
+          </h2>
+          <button
+            type="button"
             onClick={() => setIsMembersOpen(true)}
-          />
+            className="block text-caption-sm-regular text-tertiary hover:text-accent-primary"
+          >
+            {t("chat.member_count", { count: conversation.member_ids.length })}
+          </button>
+        </div>
+        <span className="ms-auto flex shrink-0 gap-1">
           <Button
             variant="ghost"
             size="sm"
@@ -87,17 +104,19 @@ export const ChatConversationView = observer(function ChatConversationView(props
         conversation={conversation}
         targetId={targetId}
       />
-      <footer className="border-t border-subtle p-3">
+      <footer className="border-t border-subtle bg-surface-1 px-3 py-2 md:px-6">
         {conversation.can_post ? (
-          <ChatComposer
-            key={conversation.id}
-            workspaceSlug={workspaceSlug}
-            conversation={conversation}
-            editorId={`chat-new-${conversation.id}`}
-            submitLabel={t("chat.send")}
-            allowFiles
-            onSubmit={(html, files) => void chat.send(workspaceSlug, conversation.id, html, files).catch(report)}
-          />
+          <div className="mx-auto w-full max-w-4xl">
+            <ChatComposer
+              key={conversation.id}
+              workspaceSlug={workspaceSlug}
+              conversation={conversation}
+              editorId={`chat-new-${conversation.id}`}
+              submitLabel={t("chat.send")}
+              allowFiles
+              onSubmit={(html, files) => void chat.send(workspaceSlug, conversation.id, html, files).catch(report)}
+            />
+          </div>
         ) : (
           <p className="text-center text-body-xs-regular text-tertiary">{t("chat.read_only")}</p>
         )}

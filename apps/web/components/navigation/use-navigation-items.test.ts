@@ -50,7 +50,11 @@ describe("useNavigationItems", () => {
   });
 
   it("offers the project's chat with its unread count, for a guest too", () => {
-    expect(items().find((item) => item.key === "chat")).toMatchObject({ href: "/acme/projects/p1/chat", badge: 5 });
+    expect(items().find((item) => item.key === "chat")).toMatchObject({
+      i18n_key: "chat.project_chat",
+      href: "/acme/projects/p1/chat",
+      badge: 5,
+    });
     expect(getTabUrl("acme", "p1", "chat")).toBe("/acme/projects/p1/chat");
   });
 

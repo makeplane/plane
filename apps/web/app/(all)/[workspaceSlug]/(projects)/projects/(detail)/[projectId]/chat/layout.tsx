@@ -13,7 +13,7 @@ import { ContentWrapper } from "@/components/core/content-wrapper";
 export default function ProjectChatLayout() {
   return (
     <>
-      <AppHeader header={<ChatHeader />} />
+      <AppHeader header={<ChatHeader labelKey="chat.project_chat" />} />
       <ContentWrapper>
         <Outlet />
       </ContentWrapper>

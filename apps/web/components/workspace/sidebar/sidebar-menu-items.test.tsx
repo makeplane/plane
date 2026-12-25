@@ -50,6 +50,7 @@ vi.mock("@/components/home/home-tabs-access", () => ({
     return { isLoading: state.allowed === undefined, allowed: state.allowed };
   },
 }));
+vi.mock("@/hooks/use-can-invite-to-workspace", () => ({ useCanInviteToWorkspace: () => true }));
 
 import { SidebarMenuItems } from "./sidebar-menu-items";
 
@@ -168,8 +169,16 @@ describe("SidebarMenuItems: chat", () => {
     render(<SidebarMenuItems />);
 
     expect(chatLink()).toBeNull();
-    expect(workspaceChatLink()?.getAttribute("href")).toBe("/acme/chat/c1");
+    expect(workspaceChatLink()?.getAttribute("href")).toBe("/acme/workspace-chat/");
     expect(workspaceChatLink()?.textContent).toContain("2");
+  });
+
+  it("puts Workspace chat at the end of the Workspace group", () => {
+    render(<SidebarMenuItems showStatic={false} showActions />);
+
+    const names = screen.getAllByRole("link").map((link) => link.textContent);
+    expect(names.at(-2)).toBe("project_settings.members.invite_members.title");
+    expect(names.at(-1)).toContain("chat.workspace_chat");
   });
 
   it.each([false, undefined])("has no Workspace chat while the flag is %s", (allowed) => {

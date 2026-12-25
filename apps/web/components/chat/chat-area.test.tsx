@@ -50,7 +50,7 @@ describe("the chat area", () => {
     expect(view.getByText("page")).toBeTruthy();
   });
 
-  it.each(["/acme/", "/acme/projects/p1/chat"])("keeps the menu at %s", (pathname) => {
+  it.each(["/acme/", "/acme/projects/p1/chat", "/acme/workspace-chat/"])("keeps the menu at %s", (pathname) => {
     const view = screenAt(pathname);
 
     expect(view.getByText("home menu")).toBeTruthy();

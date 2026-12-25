@@ -2,6 +2,7 @@
   "chat": {
     "menu": "چت",
     "workspace_chat": "گفتگوی ورک‌اسپیس",
+    "project_chat": "گفتگوی پروژه",
     "conversations": "گفتگوها",
     "notifications": "اعلان‌ها",
     "workspace_section": "ورک‌اسپیس",
@@ -47,6 +48,20 @@
     "attach": "پیوست فایل",
     "remove_file": "حذف فایل",
     "uploading": "در حال آپلود…",
-    "file_rejected": "این فایل قابل ارسال نیست. مجاز: تصویر، PDF، ورد، اکسل، پاورپوینت، متن، CSV و zip."
+    "file_rejected": "این فایل قابل ارسال نیست. مجاز: تصویر، PDF، ورد، اکسل، پاورپوینت، متن، CSV و zip.",
+    "emoji": "ایموجی و استیکر",
+    "emojis": "ایموجی",
+    "stickers": "استیکر",
+    "to_latest": "رفتن به آخرین پیام",
+    "emoji_search": "جستجوی ایموجی (انگلیسی)",
+    "emoji_recent": "پرکاربرد",
+    "emoji_people": "شکلک‌ها و آدم‌ها",
+    "emoji_nature": "حیوانات و طبیعت",
+    "emoji_food": "خوراکی و نوشیدنی",
+    "emoji_travel": "سفر و مکان‌ها",
+    "emoji_activities": "فعالیت‌ها",
+    "emoji_objects": "اشیا",
+    "emoji_symbols": "نمادها",
+    "emoji_flags": "پرچم‌ها"
   }
 }

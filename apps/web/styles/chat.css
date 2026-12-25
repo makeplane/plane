@@ -1,0 +1,56 @@
+/* Chat: messages are written in the UI font (Vazirmatn), not in the editor's own font. */
+.chat-view,
+.chat-view .ProseMirror,
+.chat-view .EmojiPickerReact *:not(.epr-emoji-native) {
+  font-family: var(--font-body);
+}
+
+.chat-view .editor-container {
+  --font-size-regular: 0.875rem;
+  --line-height-regular: 1.5rem;
+}
+
+.chat-view .EmojiPickerReact input {
+  font-size: 0.8125rem;
+}
+
+/* The wall behind the messages: a soft tint of the accent colour with a fine dot pattern. */
+.chat-wall {
+  background-color: var(--background-color-layer-1);
+  background-image:
+    radial-gradient(
+      circle at 1px 1px,
+      color-mix(in srgb, var(--background-color-accent-primary) 16%, transparent) 1px,
+      transparent 0
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--background-color-accent-primary) 10%, transparent),
+      transparent 70%
+    );
+  background-size:
+    22px 22px,
+    100% 100%;
+}
+
+/* My own bubble, distinct from the tinted wall in both themes. */
+.chat-mine {
+  background-color: color-mix(in srgb, var(--background-color-accent-primary) 18%, var(--background-color-surface-1));
+}
+
+@keyframes chat-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+.chat-pop {
+  animation: chat-pop 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-pop {
+    animation: none;
+  }
+}

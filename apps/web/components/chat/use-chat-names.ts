@@ -32,6 +32,27 @@ export function useChatNames() {
   return { personName, conversationName, currentUserId: currentUser?.id };
 }
 
+const locale = () => document.documentElement.lang || undefined;
+
+export const formatChatClock = (value: string) =>
+  new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+
+const midnight = (day: Date) => new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** "today", "yesterday" or the date, in the language of the page. */
+export function formatChatDay(value: string, now = new Date()): string {
+  const date = new Date(value);
+  const daysAgo = Math.round((midnight(now) - midnight(date)) / DAY_MS);
+  if (daysAgo === 0 || daysAgo === 1)
+    return new Intl.RelativeTimeFormat(locale(), { numeric: "auto" }).format(-daysAgo, "day");
+  return new Intl.DateTimeFormat(locale(), {
+    month: "long",
+    day: "numeric",
+    year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
+  }).format(date);
+}
+
 export const formatChatTime = (value: string) =>
   new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
     month: "short",

@@ -2,6 +2,7 @@
   "chat": {
     "menu": "Chat",
     "workspace_chat": "Workspace chat",
+    "project_chat": "Project chat",
     "conversations": "Conversations",
     "notifications": "Notifications",
     "workspace_section": "Workspace",
@@ -47,6 +48,20 @@
     "attach": "Attach a file",
     "remove_file": "Remove file",
     "uploading": "Uploading…",
-    "file_rejected": "This file cannot be sent. Allowed: images, PDF, Word, Excel, PowerPoint, text, CSV and zip."
+    "file_rejected": "This file cannot be sent. Allowed: images, PDF, Word, Excel, PowerPoint, text, CSV and zip.",
+    "emoji": "Emojis and stickers",
+    "emojis": "Emojis",
+    "stickers": "Stickers",
+    "to_latest": "Go to the latest message",
+    "emoji_search": "Search emojis",
+    "emoji_recent": "Frequently used",
+    "emoji_people": "Smileys and people",
+    "emoji_nature": "Animals and nature",
+    "emoji_food": "Food and drink",
+    "emoji_travel": "Travel and places",
+    "emoji_activities": "Activities",
+    "emoji_objects": "Objects",
+    "emoji_symbols": "Symbols",
+    "emoji_flags": "Flags"
   }
 }

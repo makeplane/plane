@@ -28,6 +28,7 @@ describe("useWorkspacePaths hubs", () => {
     expect(detect("/acme/workspace-views/all-issues/").isWorkSpacesHubPath).toBe(true);
     expect(detect("/acme/analytics/overview/").isWorkSpacesHubPath).toBe(true);
     expect(detect("/acme/projects/archives/").isWorkSpacesHubPath).toBe(true);
+    expect(detect("/acme/workspace-chat/").isWorkSpacesHubPath).toBe(true);
   });
 
   it("puts the company dashboard in the Work Spaces hub, and project dashboards in Projects", () => {

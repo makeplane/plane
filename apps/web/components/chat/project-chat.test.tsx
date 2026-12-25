@@ -10,13 +10,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const chat = vi.hoisted(() => ({
   isLoaded: true,
   projectConversation: vi.fn(),
+  workspaceConversation: undefined as { id: string } | undefined,
   fetchConversations: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("@/hooks/store/use-chat", () => ({ useChat: () => chat }));
 vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("./conversation-view", () => ({ ChatConversationView: () => <p>the chat</p> }));
 
-const { ProjectChat } = await import("./project-chat");
+const { ProjectChat, WorkspaceChat } = await import("./project-chat");
 
 describe("ProjectChat", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -32,6 +33,29 @@ describe("ProjectChat", () => {
     chat.projectConversation.mockReturnValue({ id: "c1" });
 
     const view = render(<ProjectChat workspaceSlug="acme" projectId="p1" />);
+
+    expect(view.getByText("the chat")).toBeTruthy();
+    expect(chat.fetchConversations).not.toHaveBeenCalled();
+  });
+});
+
+describe("WorkspaceChat", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    chat.workspaceConversation = undefined;
+  });
+
+  it("asks for the list while the workspace chat is not in it", () => {
+    const view = render(<WorkspaceChat workspaceSlug="acme" />);
+
+    expect(chat.fetchConversations).toHaveBeenCalledWith("acme");
+    expect(view.getByText("chat.loading")).toBeTruthy();
+  });
+
+  it("shows the workspace chat", () => {
+    chat.workspaceConversation = { id: "c1" };
+
+    const view = render(<WorkspaceChat workspaceSlug="acme" />);
 
     expect(view.getByText("the chat")).toBeTruthy();
     expect(chat.fetchConversations).not.toHaveBeenCalled();

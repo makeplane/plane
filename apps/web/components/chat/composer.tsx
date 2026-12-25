@@ -7,7 +7,7 @@
 import { useCallback, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { Button } from "@makeplane/propel/components/button";
-import { AttachOutline } from "@makeplane/propel/icons";
+import { AttachOutline, SendFilled } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import type { EditorRefApi, TMentionSection } from "@plane/editor";
 import { useTranslation } from "@plane/i18n";
@@ -25,6 +25,7 @@ import { CHAT_FILE_ACCEPT, CHAT_MAX_FILES } from "@/store/chat.helpers";
 // local
 import { ChatAttachments } from "./attachments";
 import { ChatAvatar } from "./avatar";
+import { ChatEmojiPicker } from "./emoji-picker";
 import { useChatNames } from "./use-chat-names";
 
 const EMPTY = "<p></p>";
@@ -130,13 +131,13 @@ export const ChatComposer = observer(function ChatComposer(props: Props) {
             title={t("chat.attach")}
             disabled={isUploading || files.length >= CHAT_MAX_FILES}
             onClick={() => inputRef.current?.click()}
-            className="rounded-md p-1.5 text-tertiary hover:bg-layer-1 disabled:opacity-50"
+            className="grid size-9 shrink-0 place-items-center rounded-full text-tertiary hover:bg-layer-1 hover:text-accent-primary disabled:opacity-50"
           >
-            <AttachOutline className="size-4" />
+            <AttachOutline className="size-5" />
           </button>
         </>
       )}
-      <div className="min-w-0 flex-1 rounded-md border border-subtle bg-surface-1 px-2 py-1">
+      <div className="min-w-0 flex-1 rounded-2xl border border-subtle bg-surface-1 px-3 py-1.5 focus-within:border-accent-strong">
         <ChatAttachments
           workspaceSlug={workspaceSlug}
           conversationId={conversation.id}
@@ -171,15 +172,22 @@ export const ChatComposer = observer(function ChatComposer(props: Props) {
           }}
         />
       </div>
+      <ChatEmojiPicker
+        onEmoji={(emoji) => editorRef.current?.setEditorValueAtCursorPosition(emoji)}
+        // a message being edited stays a message; a sticker is one of its own
+        onSticker={onCancel ? undefined : (emoji) => onSubmit(`<p>${emoji}</p>`, [])}
+      />
       {onCancel && <Button variant="ghost" size="sm" stretch="auto" label={t("chat.cancel")} onClick={onCancel} />}
-      <Button
-        variant="primary"
-        size="sm"
-        stretch="auto"
-        label={submitLabel}
+      <button
+        type="button"
+        aria-label={submitLabel}
+        title={submitLabel}
         disabled={isUploading || (isEmpty && !files.length && !hasFiles)}
         onClick={submit}
-      />
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-primary text-on-color transition-opacity disabled:opacity-40"
+      >
+        <SendFilled className="size-4 rtl:-scale-x-100" />
+      </button>
     </div>
   );
 });

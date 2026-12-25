@@ -133,7 +133,7 @@ export const useNavigationItems = ({
         sortOrder: 6,
       },
       {
-        i18n_key: "chat.menu",
+        i18n_key: "chat.project_chat",
         key: "chat",
         name: "Chat",
         href: `/${workspaceSlug}/projects/${projectId}/chat`,

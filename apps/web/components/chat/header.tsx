@@ -11,13 +11,13 @@ import { Header } from "@plane/blocks/layout";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 
-export const ChatHeader = observer(function ChatHeader() {
+export const ChatHeader = observer(function ChatHeader({ labelKey = "chat.menu" }: { labelKey?: string }) {
   const { t } = useTranslation();
   return (
     <Header>
       <Header.LeftItem>
         <Breadcrumbs>
-          <Breadcrumbs.Item component={<BreadcrumbLink label={t("chat.menu")} />} />
+          <Breadcrumbs.Item component={<BreadcrumbLink label={t(labelKey)} />} />
         </Breadcrumbs>
       </Header.LeftItem>
     </Header>
