@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "โครงร่าง",
+        "empty_state": {
+          "title": "ไม่มีหัวข้อ",
+          "description": "เพิ่มหัวข้อในหน้านี้เพื่อให้แสดงที่นี่"
+        }
+      },
+      "info": {
+        "label": "ข้อมูล",
+        "document_info": {
+          "words": "จำนวนคำ",
+          "characters": "จำนวนตัวอักษร",
+          "paragraphs": "จำนวนย่อหน้า",
+          "read_time": "เวลาในการอ่าน"
+        },
+        "actors_info": {
+          "edited_by": "แก้ไขโดย",
+          "created_by": "สร้างโดย"
+        },
+        "version_history": {
+          "label": "ประวัติเวอร์ชัน",
+          "current_version": "เวอร์ชันปัจจุบัน"
+        }
+      },
+      "version_history": {
+        "view_only": "ดูได้อย่างเดียว",
+        "loading_details": "กำลังโหลดรายละเอียดเวอร์ชัน",
+        "load_error_description": "ไม่สามารถโหลดเวอร์ชันได้ กรุณาลองอีกครั้ง",
+        "list_error_description": "ไม่สามารถโหลดประวัติเวอร์ชันได้",
+        "try_again": "ลองอีกครั้ง",
+        "restoring": "กำลังกู้คืน",
+        "restore_success": "กู้คืนเวอร์ชันหน้าแล้ว",
+        "restore_failed": "กู้คืนเวอร์ชันหน้าไม่สำเร็จ"
+      },
+      "assets": {
+        "label": "ไฟล์สื่อ",
+        "download_button": "ดาวน์โหลด",
+        "empty_state": {
+          "title": "ไม่มีรูปภาพ",
+          "description": "เพิ่มรูปภาพเพื่อให้แสดงที่นี่"
+        }
+      }
+    },
+    "open_button": "เปิดแผงนำทาง",
+    "close_button": "ปิดแผงนำทาง",
+    "outline_floating_button": "เปิดโครงร่าง"
+  },
+  "page_content_limit_banner": {
+    "message": "เนื้อหาถึงขีดจำกัดแล้วและปิดการซิงค์แบบเรียลไทม์ กรุณาสร้างหน้าใหม่หรือใช้หน้าย่อยเพื่อซิงค์ต่อ"
+  }
+}
