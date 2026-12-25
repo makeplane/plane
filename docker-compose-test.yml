@@ -121,6 +121,8 @@ services:
       EMAIL_HOST: test-smtp.invalid
     volumes:
       - ./apps/api:/code
+      # the event hub's queries, for the test that runs them against the real table
+      - ./apps/ai-hub:/hub:ro
     working_dir: /code
     depends_on:
       test-db:
@@ -150,6 +152,33 @@ services:
         exec "$@"
       - --
     command: ["pytest"]
+
+  hub-tests:
+    build:
+      context: ./apps/ai-hub
+      dockerfile: Dockerfile.dev
+    networks:
+      - test_env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-plane}:${POSTGRES_PASSWORD:-plane}@test-db:5432/${POSTGRES_DB:-plane}
+      RABBITMQ_HOST: test-mq
+      RABBITMQ_USER: ${RABBITMQ_USER:-plane}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-plane}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:-plane}
+    volumes:
+      - ./apps/ai-hub:/app
+      - hub_target:/target
+      - hub_registry:/usr/local/cargo/registry
+    depends_on:
+      test-db:
+        condition: service_healthy
+      test-mq:
+        condition: service_healthy
+    command: ["cargo", "test"]
+
+volumes:
+  hub_target:
+  hub_registry:
 
 networks:
   test_env:

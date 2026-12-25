@@ -32,6 +32,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 import { WorkspaceService } from "@/services/workspace.service";
 // services
 import { AIService } from "@/services/ai.service";
+import { useChosenModel } from "@/components/ai/use-chosen-model";
 const workspaceService = new WorkspaceService();
 const aiService = new AIService();
 
@@ -77,6 +78,7 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
   const { t } = useTranslation();
   // states
   const [iAmFeelingLucky, setIAmFeelingLucky] = useState(false);
+  const { model } = useChosenModel(workspaceSlug?.toString() ?? "");
   // store hooks
   const { getWorkspaceBySlug } = useWorkspace();
   const workspaceId = getWorkspaceBySlug(workspaceSlug?.toString())?.id ?? "";
@@ -123,6 +125,7 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
       .createGptTask(workspaceSlug.toString(), {
         prompt: issueName,
         task: "Generate a proper description for this work item.",
+        model,
       })
       .then((res) => {
         if (res.response === "")

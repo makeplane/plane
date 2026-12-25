@@ -17,5 +17,11 @@ def run_state_changed_rules(issue_id, epoch):
 
 
 @shared_task
+def run_rules_for_event(event_id):
+    """Sent by the event hub for a work item whose state changed."""
+    return engine.run_event(event_id)
+
+
+@shared_task
 def run_overdue_rules():
     return engine.run_overdue()

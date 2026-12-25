@@ -9,7 +9,7 @@ import logging
 # Third party imports
 from celery import Celery
 from pythonjsonlogger.json import JsonFormatter
-from celery.signals import after_setup_logger, after_setup_task_logger
+from celery.signals import after_setup_logger, after_setup_task_logger, task_postrun, task_prerun
 from celery.schedules import crontab
 
 # Module imports
@@ -106,11 +106,39 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.cleanup_task.delete_webhook_logs",
         "schedule": crontab(hour=3, minute=30),  # UTC 03:30
     },
+    "check-every-hour-to-delete-ai-jobs": {
+        "task": "plane.bgtasks.cleanup_task.delete_ai_jobs",
+        "schedule": crontab(minute=20),
+    },
+    "check-every-day-to-delete-domain-events": {
+        "task": "plane.bgtasks.cleanup_task.delete_domain_events",
+        "schedule": crontab(hour=3, minute=50),  # UTC 03:50
+    },
     "check-every-day-to-delete-exporter-history": {
         "task": "plane.bgtasks.exporter_expired_task.delete_old_s3_link",
         "schedule": crontab(hour=3, minute=45),  # UTC 03:45
     },
 }
+
+
+# Domain events written while a task runs say they came from a task
+_task_event_contexts = {}
+
+
+@task_prerun.connect
+def enter_task_event_context(task_id=None, **kwargs):
+    from plane.events.context import event_context
+
+    context = event_context(origin="task")
+    context.__enter__()
+    _task_event_contexts[task_id] = context
+
+
+@task_postrun.connect
+def exit_task_event_context(task_id=None, **kwargs):
+    context = _task_event_contexts.pop(task_id, None)
+    if context is not None:
+        context.__exit__(None, None, None)
 
 
 # Setup logging

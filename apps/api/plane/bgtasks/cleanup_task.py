@@ -18,6 +18,8 @@ from celery import shared_task
 
 # Module imports
 from plane.db.models import (
+    AIJob,
+    DomainEvent,
     EmailNotificationLog,
     PageVersion,
     APIActivityLog,
@@ -29,6 +31,8 @@ from plane.utils.exception_logger import log_exception
 
 logger = logging.getLogger("plane.worker")
 BATCH_SIZE = 500
+DOMAIN_EVENT_RETENTION_DAYS = 30
+DOMAIN_EVENT_BATCH_SIZE = 1000
 
 
 def process_cleanup_task(
@@ -206,3 +210,18 @@ def delete_webhook_logs():
         model=WebhookLog,
         task_name="Webhook Log",
     )
+
+
+@shared_task
+def delete_ai_jobs():
+    """Finished jobs hold what was sent and received, so they do not stay."""
+    old = AIJob.objects.filter(finished_at__lt=timezone.now() - timedelta(days=1))
+    old.delete()
+
+
+@shared_task
+def delete_domain_events():
+    """Delete events older than thirty days. They are a delivery queue, not history: nothing is archived."""
+    old = DomainEvent.objects.filter(occurred_at__lt=timezone.now() - timedelta(days=DOMAIN_EVENT_RETENTION_DAYS))
+    while ids := list(old.values_list("id", flat=True)[:DOMAIN_EVENT_BATCH_SIZE]):
+        DomainEvent.objects.filter(id__in=ids).delete()

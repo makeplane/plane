@@ -34,6 +34,7 @@ class Capability:
     PROJECT_MEMBERS_MANAGE = "project.members.manage"
     TEAM_MANAGE = "team.manage"
     DATA_EXPORT = "data.export"
+    AI_QUOTA_MANAGE = "ai.quota.manage"
 
 
 CAPABILITIES = (
@@ -57,6 +58,7 @@ CAPABILITIES = (
     Capability.PROJECT_MEMBERS_MANAGE,
     Capability.TEAM_MANAGE,
     Capability.DATA_EXPORT,
+    Capability.AI_QUOTA_MANAGE,
 )
 
 _ADMIN = ROLE.ADMIN.value
@@ -95,6 +97,7 @@ BASELINE = {
     Capability.PROJECT_MEMBERS_MANAGE: _row(True, False, False, False),
     Capability.TEAM_MANAGE: _row(True, False, False, False),
     Capability.DATA_EXPORT: _row(True, True, True, False),
+    Capability.AI_QUOTA_MANAGE: _row(True, False, False, False),
 }
 
 

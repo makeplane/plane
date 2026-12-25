@@ -5,6 +5,21 @@
 from django.urls import path
 
 from plane.license.api.views import (
+    AIQuotaEndpoint,
+    AITokenPackDetailEndpoint,
+    AITokenPackEndpoint,
+    AIWorkspaceQuotaEndpoint,
+    AIJobEndpoint,
+    AIModelDetailEndpoint,
+    AIModelEndpoint,
+    AIModelTestEndpoint,
+    AISkillDetailEndpoint,
+    AISkillEndpoint,
+    AIProviderDetailEndpoint,
+    AIProviderEndpoint,
+    AIWorkerDetailEndpoint,
+    AIWorkerEndpoint,
+    AIWorkerTestEndpoint,
     EmailCredentialCheckEndpoint,
     NotificationChannelCredentialCheckEndpoint,
     InstanceAdminEndpoint,
@@ -33,6 +48,21 @@ from plane.license.api.views.configuration import (
 
 urlpatterns = [
     path("", InstanceEndpoint.as_view(), name="instance"),
+    path("ai-workers/", AIWorkerEndpoint.as_view(), name="instance-ai-workers"),
+    path("ai-workers/<uuid:pk>/", AIWorkerDetailEndpoint.as_view(), name="instance-ai-worker"),
+    path("ai-workers/<uuid:pk>/test/", AIWorkerTestEndpoint.as_view(), name="instance-ai-worker-test"),
+    path("ai-providers/", AIProviderEndpoint.as_view(), name="instance-ai-providers"),
+    path("ai-providers/<uuid:pk>/", AIProviderDetailEndpoint.as_view(), name="instance-ai-provider"),
+    path("ai-providers/<uuid:pk>/models/", AIModelEndpoint.as_view(), name="instance-ai-provider-models"),
+    path("ai-models/<uuid:pk>/", AIModelDetailEndpoint.as_view(), name="instance-ai-model"),
+    path("ai-skills/", AISkillEndpoint.as_view(), name="instance-ai-skills"),
+    path("ai-skills/<uuid:pk>/", AISkillDetailEndpoint.as_view(), name="instance-ai-skill"),
+    path("ai-models/<uuid:pk>/test/", AIModelTestEndpoint.as_view(), name="instance-ai-model-test"),
+    path("ai-quota/", AIQuotaEndpoint.as_view(), name="instance-ai-quota"),
+    path("ai-quota/workspaces/<uuid:pk>/", AIWorkspaceQuotaEndpoint.as_view(), name="instance-ai-workspace-quota"),
+    path("ai-packs/", AITokenPackEndpoint.as_view(), name="instance-ai-packs"),
+    path("ai-packs/<uuid:pk>/", AITokenPackDetailEndpoint.as_view(), name="instance-ai-pack"),
+    path("ai-jobs/<uuid:pk>/", AIJobEndpoint.as_view(), name="instance-ai-job"),
     path("admins/", InstanceAdminEndpoint.as_view(), name="instance-admins"),
     path("admins/me/", InstanceAdminUserMeEndpoint.as_view(), name="instance-admins"),
     path(

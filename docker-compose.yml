@@ -45,6 +45,8 @@ services:
         DOCKER_BUILDKIT: 1
     restart: always
     command: ./bin/docker-entrypoint-api.sh
+    environment:
+      - SEARXNG_URL=${SEARXNG_URL:-http://searxng:8080}
     env_file:
       - ./apps/api/.env
     depends_on:
@@ -57,12 +59,67 @@ services:
     pull_policy: never
     restart: always
     command: ./bin/docker-entrypoint-worker.sh
+    environment:
+      CELERY_QUEUES: celery
     env_file:
       - ./apps/api/.env
     depends_on:
       - api
       - plane-db
       - plane-redis
+
+  assistant-worker:
+    image: ${BACKEND_IMAGE:-plane-backend:local}
+    pull_policy: never
+    restart: always
+    command: ./bin/docker-entrypoint-assistant.sh
+    environment:
+      - SEARXNG_URL=${SEARXNG_URL:-http://searxng:8080}
+    env_file:
+      - ./apps/api/.env
+    depends_on:
+      - api
+      - plane-db
+      - plane-redis
+      - plane-mq
+
+  event-hub:
+    container_name: event-hub
+    image: ${HUB_IMAGE:-plane-ai-hub:local}
+    build:
+      context: ./apps/ai-hub
+    restart: always
+    env_file:
+      - ./apps/api/.env
+    depends_on:
+      - plane-db
+      - plane-mq
+
+  # the worker that ships with the installation; it joins with AI_WORKER_SHARED_SECRET
+  ai-worker:
+    image: ${HUB_IMAGE:-plane-ai-hub:local}
+    restart: always
+    command: ai-worker
+    healthcheck:
+      disable: true
+    environment:
+      HUB_URL: http://event-hub:3031
+    env_file:
+      - ./apps/api/.env
+    volumes:
+      - ai_worker_data:/data
+    depends_on:
+      - event-hub
+
+  searxng:
+    image: searxng/searxng:2026.12.16-8394d4f5b
+    restart: unless-stopped
+    environment:
+      # the service has no published port; only the API and the assistant worker reach it
+      - SEARXNG_SECRET=${SEARXNG_SECRET:-projia-internal-search}
+    configs:
+      - source: searxng_settings
+        target: /etc/searxng/settings.yml
 
   beat-worker:
     container_name: beatworker
@@ -164,7 +221,18 @@ services:
       - admin
 
 volumes:
+  ai_worker_data:
   pgdata:
   redisdata:
   uploads:
   rabbitmq_data:
+
+configs:
+  searxng_settings:
+    content: |
+      use_default_settings: true
+      search:
+        formats: [html, json]
+      server:
+        limiter: false
+        image_proxy: false

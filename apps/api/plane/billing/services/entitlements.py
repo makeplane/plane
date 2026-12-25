@@ -373,41 +373,52 @@ def check_seat_availability(workspace, additional: int = 1) -> Tuple[bool, Optio
     return False, rejection["error"]
 
 
-def _resolve_active_grant(workspace, code: str) -> Tuple[Optional[FeatureFlag], Optional[PlanFeatureFlag]]:
-    """The flag and the plan's grant of it, or ``(None, None)`` when the workspace does not have it.
+def resolve_grants(workspace, codes) -> Dict[str, Tuple[Optional[FeatureFlag], Optional[PlanFeatureFlag]]]:
+    """Per code, the flag and the plan's grant of it, or ``(None, None)`` when the workspace does not have it.
 
     This is the ONE implementation of the rule: what the workspace's plan says about a flag wins; a
     plan that says nothing (and a workspace with no plan) falls back to the system default; and a
     feature the workspace admin switched off stays off. ``has_feature`` and ``feature_limit`` both
-    delegate here rather than restating it, so they cannot disagree about the same switch.
+    reach it through ``_resolve_active_grant``, so they cannot disagree about the same switch.
 
     A returned flag with no grant means the default (or the trial) gave it, with no numeric bound.
+    Several codes cost the same queries as one.
     """
-    if workspace is None or not code:
-        return None, None
-
-    feature_flag = FeatureFlag.objects.filter(code=code).first()
-    if feature_flag is None:
-        return None, None
+    answers = dict.fromkeys(codes, (None, None))
+    if workspace is None:
+        return answers
+    flags = {flag.code: flag for flag in FeatureFlag.objects.filter(code__in=[code for code in codes if code])}
+    if not flags:
+        return answers
 
     # Trial: every feature is on, with no plan grant and no numeric bound.
     if gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL:
-        return feature_flag, None
+        answers.update({code: (flag, None) for code, flag in flags.items()})
+        return answers
 
     plan = resolve_workspace_plan(workspace)
-    grant = PlanFeatureFlag.objects.filter(plan=plan, feature_flag=feature_flag).first() if plan is not None else None
+    grants = {}
+    if plan is not None:
+        rows = PlanFeatureFlag.objects.filter(plan=plan, feature_flag__in=flags.values())
+        grants = {grant.feature_flag_id: grant for grant in rows}
+    allowed = {}
+    for code, flag in flags.items():
+        grant = grants.get(flag.id)
+        if grant.is_enabled if grant is not None else flag.on_by_default:
+            allowed[code] = (flag, grant)
+    if allowed:
+        switched_off = set(
+            WorkspaceFeatureFlag.objects.filter(
+                workspace=workspace, feature_flag__in=[flag for flag, _ in allowed.values()], is_enabled=False
+            ).values_list("feature_flag_id", flat=True)
+        )
+        answers.update({code: pair for code, pair in allowed.items() if pair[0].id not in switched_off})
+    return answers
 
-    allowed = grant.is_enabled if grant is not None else feature_flag.on_by_default
-    if not allowed:
-        return None, None
 
-    switched_off = WorkspaceFeatureFlag.objects.filter(
-        workspace=workspace, feature_flag=feature_flag, is_enabled=False
-    ).exists()
-    if switched_off:
-        return None, None
-
-    return feature_flag, grant
+def _resolve_active_grant(workspace, code: str) -> Tuple[Optional[FeatureFlag], Optional[PlanFeatureFlag]]:
+    """``resolve_grants`` for one code."""
+    return resolve_grants(workspace, [code])[code]
 
 
 def plan_has_feature(plan, code: str) -> bool:

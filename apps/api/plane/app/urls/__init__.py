@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 from .analytic import urlpatterns as analytic_urls
+from .assistant import urlpatterns as assistant_urls
 from .api import urlpatterns as api_urls
 from .asset import urlpatterns as asset_urls
 from .cycle import urlpatterns as cycle_urls
@@ -28,6 +29,7 @@ from .time_tracking import urlpatterns as time_tracking_urls
 
 urlpatterns = [
     *analytic_urls,
+    *assistant_urls,
     *asset_urls,
     *cycle_urls,
     *estimate_urls,

@@ -1,0 +1,66 @@
+// The contract between the hub and its workers. Bump PROTOCOL (Rust) and AI_WORKER_PROTOCOL
+// (Django) on any change a running worker could not follow.
+syntax = "proto3";
+
+package projia.worker.v1;
+
+service WorkerGateway {
+  // Exchanges a one-time join token for a lasting credential.
+  rpc Join(JoinRequest) returns (JoinReply);
+  // One stream for the life of a worker. The worker opens it, so it needs no inbound port.
+  rpc Session(stream FromWorker) returns (stream ToWorker);
+}
+
+message JoinRequest {
+  string token = 1;
+  string version = 2;
+  uint32 protocol = 3;
+}
+
+message JoinReply {
+  string worker_id = 1;
+  string credential = 2;
+}
+
+message FromWorker {
+  oneof message {
+    Hello hello = 1;
+    Result result = 2;
+    Heartbeat heartbeat = 3;
+  }
+}
+
+message Hello {
+  string credential = 1;
+  string version = 2;
+  uint32 protocol = 3;
+}
+
+message Heartbeat {}
+
+message Result {
+  string job_id = 1;
+  bool ok = 2;
+  string output_json = 3;
+  string error = 4;
+}
+
+message ToWorker {
+  oneof message {
+    Welcome welcome = 1;
+    Job job = 2;
+  }
+}
+
+message Welcome {
+  string worker_id = 1;
+}
+
+message Job {
+  string job_id = 1;
+  string kind = 2;
+  string payload_json = 3;
+  // for a model call: where to send it and with which key
+  string base_url = 4;
+  string api_key = 5;
+}
