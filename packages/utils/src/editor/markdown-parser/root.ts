@@ -10,6 +10,7 @@
 // - Converts to Markdown using rehype→remark, GFM, and remark-stringify
 
 import type { Element as HASTElement, ElementContent, Parent as HASTParent } from "hast";
+import type { Parent as MDASTParent, Text as MDASTText } from "mdast";
 import rehypeParse from "rehype-parse";
 import rehypeRemark from "rehype-remark";
 import remarkGfm from "remark-gfm";
@@ -112,6 +113,86 @@ function sanitizeHTML(str: string): string {
     .replace(/'/g, "&#x27;");
 }
 
+// Escape raw pipes inside table cells so they are not parsed as column separators.
+// Runs on the MDAST after HAST conversion so split inline wrappers have already
+// merged into contiguous text nodes; inline code nodes are left for the serializer.
+function escapeTablePipes() {
+  return (tree: MDASTParent) => {
+    const escapeText = (value: string): string => {
+      const parts: string[] = [];
+      let backslashes = 0;
+
+      for (const char of value) {
+        if (char === "\\") {
+          backslashes += 1;
+          continue;
+        }
+
+        if (char === "|") {
+          // Emit 2n + 1 backslashes so Markdown still sees an escaped pipe after
+          // consuming pairs of backslashes as literal backslashes.
+          parts.push("\\".repeat(backslashes * 2 + 1), "|");
+          backslashes = 0;
+          continue;
+        }
+
+        if (backslashes > 0) {
+          parts.push("\\".repeat(backslashes));
+          backslashes = 0;
+        }
+        parts.push(char);
+      }
+
+      if (backslashes > 0) {
+        parts.push("\\".repeat(backslashes));
+      }
+
+      return parts.join("");
+    };
+
+    const escapeCell = (parent: MDASTParent): void => {
+      let pendingTexts: MDASTText[] = [];
+
+      const flushTexts = (): void => {
+        if (pendingTexts.length === 0) return;
+
+        const combined = pendingTexts.map((text) => text.value).join("");
+        pendingTexts[0].value = escapeText(combined);
+        for (let i = 1; i < pendingTexts.length; i++) {
+          pendingTexts[i].value = "";
+        }
+        pendingTexts = [];
+      };
+
+      for (const child of parent.children) {
+        if (child.type === "text") {
+          pendingTexts.push(child as MDASTText);
+          continue;
+        }
+
+        flushTexts();
+        if ("children" in child && Array.isArray(child.children)) {
+          escapeCell(child as MDASTParent);
+        }
+      }
+
+      flushTexts();
+    };
+
+    const visit = (node: MDASTParent): void => {
+      for (const child of node.children) {
+        if (child.type === "tableCell") {
+          escapeCell(child as MDASTParent);
+        } else if ("children" in child && Array.isArray(child.children)) {
+          visit(child as MDASTParent);
+        }
+      }
+    };
+
+    visit(tree);
+  };
+}
+
 export function convertHTMLToMarkdown(args: TArgs): string {
   const { description_html, metaData, name } = args;
 
@@ -132,6 +213,7 @@ export function convertHTMLToMarkdown(args: TArgs): string {
         ...parseMarks,
       },
     })
+    .use(escapeTablePipes)
     .use(remarkGfm)
     .use(remarkStringify, {
       handlers: {
