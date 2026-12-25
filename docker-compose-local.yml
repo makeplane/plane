@@ -131,7 +131,7 @@ services:
       - plane-mq
 
   searxng:
-    image: searxng/searxng:latest
+    image: searxng/searxng:2026.12.16-8394d4f5b
     restart: unless-stopped
     networks:
       - dev_env

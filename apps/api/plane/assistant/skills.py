@@ -47,6 +47,9 @@ def sync_builtin(model=AISkill) -> int:
     count = 0
     for main in sorted(BUILTIN.glob("*/*/SKILL.md")):
         folder = main.parent
+        # only there to give grill-me its text
+        if folder.name == "grilling":
+            continue
         fields, body = _front_matter(main.read_text(encoding="utf-8"))
         name = fields.get("name") or folder.name
         files = {

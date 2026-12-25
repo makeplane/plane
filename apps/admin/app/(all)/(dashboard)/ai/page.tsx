@@ -12,6 +12,7 @@ import { useAdminLanguage } from "@/hooks/use-admin-language";
 import type { Route } from "./+types/page";
 // local
 import { AIProviders } from "./providers";
+import { AISkills } from "./skills";
 
 function InstanceAIPage(_props: Route.ComponentProps) {
   const { t } = useAdminLanguage();
@@ -23,7 +24,10 @@ function InstanceAIPage(_props: Route.ComponentProps) {
         description: t("ai.description"),
       }}
     >
-      <AIProviders />
+      <div className="flex flex-col gap-8">
+        <AIProviders />
+        <AISkills />
+      </div>
     </PageWrapper>
   );
 }

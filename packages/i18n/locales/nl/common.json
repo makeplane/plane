@@ -942,7 +942,13 @@
       "start_timer": "Start the timer",
       "stop_timer": "Stop the timer",
       "my_ai_usage": "AI usage",
-      "find_tools": "Getting tools"
+      "find_tools": "Getting tools",
+      "remember": "Noted",
+      "forget": "Removed a note",
+      "search_history": "Searched the chat",
+      "web_search": "Searched the web",
+      "read_skill_file": "Read a skill file",
+      "update_plan": "Updating the plan"
     },
     "card": {
       "approve": "Approve",
@@ -979,7 +985,9 @@
       "already_decided": "This change was already decided.",
       "expired": "The approval time passed; ask again.",
       "model_not_allowed": "This model is not available to you. Choose another one.",
-      "mode_not_allowed": "Auto-approve is not part of your plan."
+      "mode_not_allowed": "Auto-approve is not part of your plan.",
+      "skill_not_allowed": "One of the chosen skills is no longer available to you.",
+      "offline": "No connection. Your text is kept; send it again."
     },
     "guide": {
       "what_q": "What can the assistant do?",
@@ -999,7 +1007,19 @@
       "model_q": "How do I change the model?",
       "model_a": "Use the “Model” list next to the send button. “Automatic” lets the platform choose. You only see models the admin added that are open to you. The choice applies from your next message.",
       "tokens_q": "What are the token and context figures?",
-      "tokens_a": "“This chat” adds up the input and output tokens of every model call in the chat. “context” is how much of the model's input window the latest call filled. Nothing is shown if the service does not report usage."
+      "tokens_a": "“This chat” adds up the input and output tokens of every model call in the chat. “context” is how much of the model's input window the latest call filled. Nothing is shown if the service does not report usage.",
+      "skills_q": "What is a skill?",
+      "skills_a": "Text that sets how the assistant works; “grill-me”, for one, questions you hard before a plan. Pick up to three per chat with the Skills button. Required ones were set by a manager and stay. Write your own under Settings → AI. The shipped skills come from coding collections; their file and terminal steps do not apply here.",
+      "rules_q": "Workspace rules",
+      "rules_a": "Managers can set rules for the workspace and for each project. They rank above what you ask and above your skills.",
+      "memory_q": "What does the assistant remember?",
+      "memory_a": "Every message is stored. What matters is kept in the chat's memory (see the ring). A long chat has its old part summarised, and the assistant searches the full text when it needs to. Memory belongs to that chat only.",
+      "web_q": "Searching the web",
+      "web_a": "The assistant searches only when it judges it necessary, and lists the sources under the answer. It opens no page. The query goes to public search engines. Once web results are in a chat, every change waits for your approval, even in auto mode.",
+      "plan_q": "The plan and its ticks",
+      "plan_a": "For work with several steps the assistant first writes them down and ticks them as it goes. To see the plan before anything changes, use Plan only; then switch the mode and tell it to go ahead. The ticks are the assistant's own report; what really changed is in the change cards.",
+      "draft_q": "Unsent text",
+      "draft_a": "What you write is saved in this browser as you type, and survives a reload or a lost connection. It is removed once sent."
     },
     "priority": {
       "urgent": "Urgent",
@@ -1027,8 +1047,57 @@
     "usage": {
       "tokens": "This chat: {total} tokens",
       "split": "input {in} · output {out}",
-      "context": "context: {used} of {limit} ({share}%)",
-      "answered_by": "Answered by: {model}"
-    }
+      "context": "Context: {used} of {limit} ({share}%)",
+      "answered_by": "Answered by: {model}",
+      "title": "Usage of this chat ({share}% of context)",
+      "compacted": "Older messages were summarised {times} time(s); the full text is kept.",
+      "memories": "Memory of this chat"
+    },
+    "sources": "Web sources",
+    "skills": {
+      "title": "Skills",
+      "pick": "Choose skills",
+      "pick_hint": "Pick up to {max} skills for this chat.",
+      "forced": "Required",
+      "off": "Off",
+      "scope": {
+        "system": "System",
+        "instance": "Instance",
+        "workspace": "Workspace",
+        "user": "Personal"
+      },
+      "description": "How the assistant works. A personal skill is yours alone; managers write workspace skills and decide who gets them and whether they are required. A skill is text only and grants the assistant nothing.",
+      "add_mine": "New personal skill",
+      "add_workspace": "New workspace skill",
+      "name": "Name",
+      "about": "Short description",
+      "body": "Skill text (Markdown)",
+      "enabled": "Enabled",
+      "force": "Required: load in every chat of these people",
+      "everyone": "For every member",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "delete_confirm": "Delete the skill “{name}”?",
+      "failed": "That did not work."
+    },
+    "instructions": {
+      "title": "Assistant instructions",
+      "description": "Rules that stand above users' messages, skills and notes. A project's rules apply to all its members in all their chats.",
+      "limits": "No AI model is guaranteed against being talked around. For data that must not be seen or changed, limit the user's access: the assistant never does more than the user may.",
+      "workspace": "For the whole workspace",
+      "project": "For one project",
+      "choose_project": "Choose a project",
+      "placeholder": "For example: do not answer about salaries or contracts.",
+      "saved": "Saved."
+    },
+    "plan": {
+      "title": "Plan: {done} of {total}",
+      "pending": "Waiting",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "full_screen": "Full screen",
+    "exit_full_screen": "Exit full screen"
   }
 }

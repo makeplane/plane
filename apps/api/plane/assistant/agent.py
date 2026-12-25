@@ -18,7 +18,7 @@ from django.utils import timezone
 
 # Module imports
 from plane.ai import client, quota
-from plane.assistant import memory, skills, tools, web
+from plane.assistant import memory, plan, skills, tools, web
 from plane.billing.services.entitlements import has_feature
 from plane.assistant.gateway import ToolError
 from plane.db.models import AIAction, AIConversation, AIMessage, Project
@@ -44,7 +44,8 @@ MODE_RULES = {
     "auto": "Your changes run at once, without the user approving them. Make only the changes the user asked "
     "for in their own messages, and report each one from the tool result.",
     "plan": "Planning mode: you cannot change anything. Read what you need, then answer with a numbered plan "
-    "of the exact changes you would make, and say that switching the mode lets you carry it out.",
+    "of the exact changes you would make, and say that switching the mode lets you carry it out. "
+    "Record that plan with update_plan when you have it, every step pending.",
 }
 
 
@@ -84,6 +85,10 @@ def system_prompt(conversation, ctx, active_skills=()) -> str:
     if kept:
         listing = "\n".join(f"{row['number']}. {row['note']}" for row in kept)
         lines.append(f"## Your notes of this chat\n{listing}")
+    if plan.available(conversation.workspace):
+        lines.append(plan.RULE)
+        if conversation.plan:
+            lines.append(plan.prompt(conversation.plan))
     block = skills.prompt(active_skills)
     if block:
         lines.append(block)
@@ -152,6 +157,8 @@ def _arguments(call) -> dict:
 
 def _local(conversation, ctx, name, arguments, active_skills):
     """The tools that touch the chat itself or the web, not the user's work. None for any other."""
+    if name == plan.NAME and plan.available(conversation.workspace):
+        return plan.update(conversation, arguments.get("steps"))
     if name in memory.NAMES:
         return memory.run(conversation, name, arguments)
     if name == skills.READ_FILE:
@@ -287,7 +294,7 @@ def _turn(conversation) -> None:
         conversation.refresh_from_db()
         if conversation.state != AIConversation.State.RUNNING:
             return
-        if conversation.model_calls >= MAX_MODEL_CALLS:
+        if conversation.model_calls >= (plan.MODEL_CALLS if conversation.plan else MAX_MODEL_CALLS):
             _finish(conversation, AIConversation.State.FAILED, "too_long")
             return
         offered = tools.offered(conversation.domains, ctx.role)
@@ -296,6 +303,8 @@ def _turn(conversation) -> None:
         schemas = [tools.find_schema(ctx.role)] + [t.schema() for t in offered.values()]
         active_skills = skills.active(conversation)
         schemas += memory.SCHEMAS
+        if plan.available(conversation.workspace):
+            schemas.append(plan.SCHEMA)
         if any(skill.files for skill in active_skills):
             schemas.append(skills.file_schema())
         if web.available(conversation.workspace):

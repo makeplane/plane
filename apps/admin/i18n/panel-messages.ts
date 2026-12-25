@@ -732,6 +732,29 @@ export const PANEL_MESSAGES = {
   "ai_providers.small_rank": ["ترتیب کوچک", "Small order"],
   "ai_providers.test_ok": ["پاسخ «{reply}» در {ms} میلی‌ثانیه", "Answered “{reply}” in {ms} ms"],
 
+  "ai_skills.title": ["اسکیل‌ها", "Skills"],
+  "ai_skills.description": [
+    "روش‌های کاری که کاربران می‌توانند در چت انتخاب کنند. اسکیل فقط متن است و چیزی اجرا نمی‌کند.",
+    "Ways of working users can pick in a chat. A skill is text only; nothing in it runs.",
+  ],
+  "ai_skills.add": ["افزودن اسکیل", "Add skill"],
+  "ai_skills.name": ["نام", "Name"],
+  "ai_skills.about": ["توضیح کوتاه", "Short description"],
+  "ai_skills.body": ["متن اسکیل (Markdown)", "Skill text (Markdown)"],
+  "ai_skills.enabled": ["فعال", "Enabled"],
+  "ai_skills.save": ["ذخیره", "Save"],
+  "ai_skills.cancel": ["انصراف", "Cancel"],
+  "ai_skills.edit": ["ویرایش", "Edit"],
+  "ai_skills.delete": ["حذف", "Delete"],
+  "ai_skills.delete_confirm": ["این اسکیل حذف شود؟", "Delete this skill?"],
+  "ai_skills.failed": ["انجام نشد.", "That did not work."],
+  "ai_skills.system": ["سیستمی · قابل حذف نیست", "System · cannot be removed"],
+  "ai_skills.instance": ["همهٔ ورک‌اسپیس‌ها", "All workspaces"],
+  "ai_skills.off": ["خاموش", "Off"],
+  "ai_skills.license": [
+    "اسکیل‌های سیستمی: obra/superpowers (© Jesse Vincent) و mattpocock/skills (© Matt Pocock)، هر دو با مجوز MIT.",
+    "System skills: obra/superpowers (© Jesse Vincent) and mattpocock/skills (© Matt Pocock), both MIT licensed.",
+  ],
   // AI quota
   "menu.ai_quota": ["سهمیهٔ هوش مصنوعی", "AI quota"],
   "menu.ai_quota_hint": [

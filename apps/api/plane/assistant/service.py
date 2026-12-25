@@ -10,7 +10,7 @@ from django.utils import timezone
 
 # Module imports
 from plane.ai import access
-from plane.assistant import agent, skills, tools
+from plane.assistant import agent, plan, skills, tools
 from plane.assistant.gateway import ToolError
 from plane.billing.services.entitlements import has_feature
 from plane.db.models import AIAction, AIConversation, AIMessage
@@ -135,6 +135,9 @@ def send(conversation, text: str, context, model_id=None, mode=None, chosen=None
         conversation.model = model
         conversation.mode = mode
         conversation.skills = chosen
+        # a finished checklist belongs to the earlier task; an unfinished one is carried on
+        if plan.finished(conversation.plan):
+            conversation.plan = []
         conversation.state = "running"
         conversation.error = ""
         conversation.retry_at = None

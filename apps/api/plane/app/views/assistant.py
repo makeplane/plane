@@ -49,7 +49,7 @@ def _detail(conversation) -> dict:
     for row in conversation.messages.exclude(role="tool"):
         calls = row.tool_calls or []
         names = [call["function"]["name"] for call in calls]
-        pages = [page for call in calls for page in sources.get(call["id"], [])]
+        pages = [page for call in calls if call["function"]["name"] == web.NAME for page in sources.get(call["id"], [])]
         messages.append({"id": row.id, "role": row.role, "content": row.content, "tools": names, "sources": pages})
     actions = [
         {
@@ -79,6 +79,7 @@ def _detail(conversation) -> dict:
         },
         "skills": conversation.skills,
         "memories": memory.notes(conversation),
+        "plan": conversation.plan,
         "messages": messages,
         "actions": actions,
     }

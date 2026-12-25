@@ -10,7 +10,7 @@ import type { TAIAssistantStatus, TAIConversation, TAIScreenContext, TAIAssistan
 // api service
 import { APIService } from "../api.service";
 
-type TSendOptions = { model?: string; mode?: TAIAssistantMode };
+type TSendOptions = { model?: string; mode?: TAIAssistantMode; skills?: string[] };
 
 /**
  * The assistant: a user's own conversations in a workspace, and the changes waiting for their approval.

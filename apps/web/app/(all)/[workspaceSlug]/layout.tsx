@@ -25,7 +25,7 @@ export default function WorkspaceLayout(props: Route.ComponentProps) {
             <GlobalModals workspaceSlug={workspaceSlug} />
             <AccessGate workspaceSlug={workspaceSlug}>
               <Outlet />
-              <AssistantDock workspaceSlug={workspaceSlug} />
+              <AssistantDock key={workspaceSlug} workspaceSlug={workspaceSlug} />
             </AccessGate>
           </WorkspaceContentWrapper>
         </AppRailVisibilityProvider>

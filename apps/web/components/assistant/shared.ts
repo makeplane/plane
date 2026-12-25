@@ -10,7 +10,9 @@ export const aiAssistantService = new AIAssistantService();
 
 /** A refusal's code, when the API gave one. */
 export const refusalCode = (error: unknown): string => {
-  const code = (error as { code?: unknown } | undefined)?.code;
+  // no reply at all: the network, not the server
+  if (error === undefined) return "offline";
+  const code = (error as { code?: unknown }).code;
   return typeof code === "string" ? code : "internal";
 };
 
@@ -30,6 +32,8 @@ const KNOWN_ERRORS = new Set([
   "expired",
   "model_not_allowed",
   "mode_not_allowed",
+  "skill_not_allowed",
+  "offline",
 ]);
 
 export const errorKey = (code: string) => `assistant.errors.${KNOWN_ERRORS.has(code) ? code : "internal"}`;

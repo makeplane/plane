@@ -59,6 +59,7 @@ export type TAIChatUsage = {
   context_tokens: number;
   context_limit: number;
   answered_by: string;
+  compactions: number;
 };
 
 export type TAIModelAccess = {
@@ -210,6 +211,8 @@ export type TAIAssistantMessage = {
   role: "user" | "assistant";
   content: string;
   tools: string[];
+  /** web pages a search found for this answer */
+  sources: { title: string; url: string }[];
 };
 
 export type TAIActionChange = { field: string; from?: string | null; to?: string | null };
@@ -224,12 +227,19 @@ export type TAIAction = {
   expires_at: string;
 };
 
+export type TAIPlanStep = { text: string; status: "pending" | "in_progress" | "done" };
+
 export type TAIConversation = TAIConversationSummary & {
   error: string;
   retry_at: string | null;
   model: string | null;
   mode: TAIAssistantMode;
   usage: TAIChatUsage;
+  /** the skills chosen for this chat */
+  skills: string[];
+  memories: { number: number; note: string }[];
+  /** the checklist the assistant ticks as it works */
+  plan: TAIPlanStep[];
   messages: TAIAssistantMessage[];
   actions: TAIAction[];
 };
@@ -241,6 +251,49 @@ export type TAIAssistantStatus = {
   project_keys?: string[];
   models?: TAIChatModel[];
   modes?: TAIAssistantMode[];
+  skills?: TAIChatSkill[];
+  web_search?: boolean;
+};
+
+export type TAISkillScope = "system" | "instance" | "workspace" | "user";
+
+export type TAIChatSkill = {
+  id: string;
+  name: string;
+  description: string;
+  scope: TAISkillScope;
+  /** set by the workspace: the chat carries it whether chosen or not */
+  forced: boolean;
+};
+
+export type TAISkill = TAIChatSkill & {
+  enabled: boolean;
+  everyone: boolean;
+  body?: string;
+  editable?: boolean;
+  members?: string[];
+};
+
+export type TAISkillDraft = {
+  name: string;
+  description: string;
+  body: string;
+  enabled: boolean;
+  forced?: boolean;
+  everyone?: boolean;
+  members?: string[];
+};
+
+export type TAIWorkspaceSkills = {
+  can_manage: boolean;
+  skills: TAISkill[];
+  members?: { id: string; name: string }[];
+};
+
+export type TAIInstructions = {
+  workspace: string;
+  max_length: number;
+  projects: { id: string; name: string; identifier: string; text: string }[];
 };
 
 export type TAIScreenContext = { project_id?: string; work_item?: string };

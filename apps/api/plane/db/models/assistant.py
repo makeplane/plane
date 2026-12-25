@@ -51,6 +51,8 @@ class AIConversation(models.Model):
     skills = models.JSONField(default=list, blank=True)
     # something from the web is in this chat, so changes are asked about whatever the mode
     web_used = models.BooleanField(default=False)
+    # the checklist of the task at hand: [{text, status}]
+    plan = models.JSONField(default=list, blank=True)
     # tool domains opened by the model, newest last
     domains = models.JSONField(default=list, blank=True)
     # what the client says is on screen; only ever a hint

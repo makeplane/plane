@@ -17,6 +17,8 @@ import { AIModelAccess } from "@/components/settings/workspace/ai-usage/model-ac
 import { AIMemberCaps } from "@/components/settings/workspace/ai-usage/member-caps";
 import { AIUsageBars } from "@/components/settings/workspace/ai-usage/usage-bars";
 import { AIUsageGuide } from "@/components/settings/workspace/ai-usage/guide";
+import { AIWorkspaceInstructions } from "@/components/settings/workspace/ai-usage/instructions";
+import { AISkills } from "@/components/settings/workspace/ai-usage/skills";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 // services
@@ -68,6 +70,8 @@ function AIUsagePage() {
               />
             )}
             {data.can_manage && <AIModelAccess workspaceSlug={slug} />}
+            {data.can_manage && <AIWorkspaceInstructions workspaceSlug={slug} />}
+            <AISkills workspaceSlug={slug} />
             <AIUsageGuide canManage={data.can_manage} />
           </>
         )}

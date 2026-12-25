@@ -16,6 +16,7 @@ from rest_framework.test import APIClient
 # Module imports
 from plane.ai import client
 from plane.assistant import agent, memory, service, skills, web
+from plane.billing.models import FeatureFlag
 from plane.billing.tests.conftest import force_instance_admin_login, instance, instance_admin  # noqa: F401
 from plane.db.models import (
     AIChatMemory,
@@ -39,6 +40,7 @@ def flags(db):
         "0059_register_ai_skills_flag",
         "0060_register_ai_instructions_flag",
         "0061_register_ai_web_search_flag",
+        "0062_register_ai_assistant_plan_flag",
     ):
         import_module(f"plane.billing.migrations.{name}").register_flag(apps, None)
     skills.sync_builtin()
@@ -167,6 +169,7 @@ class TestInChat:
     def test_workspace_rules_stand_first_for_every_project(self, session_client, workspace, member, chat):
         project = Project.objects.create(name="Apollo", identifier="APL", workspace=workspace)
         ProjectMember.objects.create(project=project, member=member, role=15)
+
         def put(body):
             return session_client.put(url(workspace, "ai-instructions"), body, format="json")
 
@@ -226,3 +229,46 @@ class TestWeb:
     def test_without_a_search_service_there_is_no_tool(self, chat):
         chat()
         assert "web_search" not in chat.script["sent"][-1]["tools"]
+
+    def test_only_a_web_search_has_sources(self, chat, session_client, workspace, create_user, monkeypatch):
+        monkeypatch.setenv("SEARXNG_URL", "http://searx")
+        page = {"title": "A", "url": "https://example.com/a"}
+        monkeypatch.setattr(web, "search", lambda query: {"query": query, "results": [page]})
+        chat.script["answers"] += [call("web_search", query="q"), {"content": "done"}]
+        conversation = chat()
+        response = session_client.get(url(workspace, f"assistant/conversations/{conversation.pk}"))
+        assert [s for m in response.data["messages"] for s in m.get("sources", [])] == [page]
+
+
+def steps(*statuses):
+    return [{"text": f"step {n}", "status": status} for n, status in enumerate(statuses, 1)]
+
+
+@pytest.mark.django_db
+class TestPlan:
+    def test_the_checklist_is_kept_ticked_and_shown(self, chat, session_client, workspace):
+        chat.script["answers"] += [
+            call("update_plan", steps=steps("in_progress", "pending")),
+            call("update_plan", steps=steps("done", "in_progress")),
+            {"content": "half way"},
+        ]
+        conversation = chat()
+        response = session_client.get(url(workspace, f"assistant/conversations/{conversation.pk}"))
+        assert response.data["plan"] == steps("done", "in_progress")
+        chat(conversation=conversation)
+        assert "[done] step 1" in chat.system()
+
+    def test_a_finished_checklist_does_not_follow_into_the_next_task(self, chat):
+        chat.script["answers"] += [call("update_plan", steps=steps("done")), {"content": "done"}]
+        conversation = chat()
+        chat(conversation=conversation)
+        assert conversation.plan == []
+
+    def test_a_bad_step_changes_nothing(self, chat):
+        chat.script["answers"] += [call("update_plan", steps=[{"text": "x", "status": "maybe"}]), {"content": "ok"}]
+        assert chat().plan == []
+
+    def test_no_checklist_without_the_feature(self, chat):
+        FeatureFlag.objects.filter(code="ai_assistant_plan").delete()
+        chat()
+        assert "update_plan" not in chat.script["sent"][-1]["tools"]

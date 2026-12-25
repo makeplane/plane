@@ -6,7 +6,23 @@
 
 import { useTranslation } from "@plane/i18n";
 
-const TOPICS = ["what", "ask", "approve", "modes", "model", "tokens", "privacy", "quota", "admin"] as const;
+const TOPICS = [
+  "what",
+  "ask",
+  "approve",
+  "modes",
+  "model",
+  "tokens",
+  "plan",
+  "draft",
+  "skills",
+  "rules",
+  "memory",
+  "web",
+  "privacy",
+  "quota",
+  "admin",
+] as const;
 
 export function AssistantGuide() {
   const { t } = useTranslation();

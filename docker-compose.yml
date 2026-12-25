@@ -112,7 +112,7 @@ services:
       - event-hub
 
   searxng:
-    image: searxng/searxng:latest
+    image: searxng/searxng:2026.12.16-8394d4f5b
     restart: unless-stopped
     environment:
       # the service has no published port; only the API and the assistant worker reach it

@@ -12,6 +12,15 @@ import { ActionCard } from "./action-card";
 import { AssistantAnswer } from "./answer";
 import { errorKey } from "./shared";
 
+// a search result may carry an address the browser will not read
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+};
+
 type TProps = {
   workspaceSlug: string;
   projectKeys: string[];
@@ -43,13 +52,31 @@ export function AssistantThread({ workspaceSlug, projectKeys, conversation, deci
           </div>
         ) : (
           <div key={message.id} className="flex flex-col gap-2">
-            {message.tools.length > 0 && (
+            {message.tools.some((tool) => tool !== "update_plan") && (
               <span className="text-caption-sm-regular text-tertiary">
-                {message.tools.map((tool) => t(`assistant.tools.${tool}`)).join(" · ")}
+                {message.tools
+                  .filter((tool) => tool !== "update_plan")
+                  .map((tool) => t(`assistant.tools.${tool}`))
+                  .join(" · ")}
               </span>
             )}
             {message.content && (
               <AssistantAnswer text={message.content} workspaceSlug={workspaceSlug} projectKeys={projectKeys} />
+            )}
+            {message.sources.length > 0 && (
+              <details className="text-caption-sm-regular text-tertiary">
+                <summary className="cursor-pointer">{t("assistant.sources")}</summary>
+                <ul className="flex flex-col gap-1 pt-1">
+                  {message.sources.map((source) => (
+                    <li key={source.url} dir="auto">
+                      <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline">
+                        {source.title || source.url}
+                      </a>{" "}
+                      <bdi>({hostOf(source.url)})</bdi>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
             {conversation.actions
               .filter((action) => action.message_id === message.id)

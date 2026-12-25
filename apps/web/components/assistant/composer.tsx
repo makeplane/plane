@@ -24,11 +24,26 @@ type TProps = {
   modes: TAIAssistantMode[];
   mode: TAIAssistantMode;
   onModeChange: (mode: TAIAssistantMode) => void;
+  /** further controls of the button row */
+  children?: React.ReactNode;
 };
 
 /** The message box, which grows with what is written, and the choices that go with a message. */
 export function AssistantComposer(props: TProps) {
-  const { text, onTextChange, onSend, disabled, busy, models, model, onModelChange, modes, mode, onModeChange } = props;
+  const {
+    text,
+    onTextChange,
+    onSend,
+    disabled,
+    busy,
+    models,
+    model,
+    onModelChange,
+    modes,
+    mode,
+    onModeChange,
+    children,
+  } = props;
   const { t } = useTranslation();
   const box = useRef<HTMLTextAreaElement>(null);
 
@@ -42,7 +57,7 @@ export function AssistantComposer(props: TProps) {
 
   return (
     <form
-      className="flex flex-col gap-2 border-t border-subtle p-3"
+      className="relative flex flex-col gap-2 border-t border-subtle p-3"
       onSubmit={(event) => {
         event.preventDefault();
         onSend();
@@ -86,7 +101,8 @@ export function AssistantComposer(props: TProps) {
           </select>
         </label>
         <AIModelPicker models={models} value={model} onChange={onModelChange} />
-        <span className="ms-auto">
+        <span className="ms-auto flex items-center gap-1">
+          {children}
           <Button
             type="submit"
             variant="primary"

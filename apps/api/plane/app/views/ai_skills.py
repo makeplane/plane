@@ -62,7 +62,8 @@ class WorkspaceAISkillsEndpoint(_Gated):
         if manager:
             for skill in AISkill.objects.filter(scope="workspace", workspace=workspace):
                 rows[skill.pk] = skill
-        ordered = sorted(rows.values(), key=lambda s: (s.scope, s.name))
+        places = ("workspace", "user", "instance", "system")
+        ordered = sorted(rows.values(), key=lambda s: (places.index(s.scope), s.name))
         body = {"can_manage": manager, "skills": [self._data(s, user, manager) for s in ordered]}
         if manager:
             members = WorkspaceMember.objects.filter(

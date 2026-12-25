@@ -8,6 +8,7 @@ import { useState } from "react";
 import useSWR from "swr";
 import { AiStar1Outline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
+import useLocalStorage from "@/hooks/use-local-storage";
 // local imports
 import { AssistantPanel } from "./panel";
 import { aiAssistantService } from "./shared";
@@ -16,8 +17,8 @@ import { aiAssistantService } from "./shared";
 export function AssistantDock({ workspaceSlug }: { workspaceSlug: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  // remembered per workspace while the page lives, so closing the panel does not lose the chat
-  const [current, setCurrent] = useState<Record<string, string | null>>({});
+  // the open chat is remembered per workspace, so closing the panel or reloading the page does not lose it
+  const { storedValue: current, setValue: setCurrent } = useLocalStorage<string>(`ai_chat_${workspaceSlug}`, "");
   const { data: status, mutate } = useSWR(["AI_ASSISTANT", workspaceSlug], () =>
     aiAssistantService.status(workspaceSlug)
   );
@@ -31,8 +32,8 @@ export function AssistantDock({ workspaceSlug }: { workspaceSlug: string }) {
           key={workspaceSlug}
           workspaceSlug={workspaceSlug}
           status={status}
-          conversationId={current[workspaceSlug] ?? null}
-          setConversationId={(id) => setCurrent((value) => ({ ...value, [workspaceSlug]: id }))}
+          conversationId={current || null}
+          setConversationId={(id) => setCurrent(id ?? "")}
           onStatusChange={() => mutate()}
           onClose={() => setOpen(false)}
         />
