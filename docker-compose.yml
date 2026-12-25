@@ -57,12 +57,27 @@ services:
     pull_policy: never
     restart: always
     command: ./bin/docker-entrypoint-worker.sh
+    environment:
+      CELERY_QUEUES: celery
     env_file:
       - ./apps/api/.env
     depends_on:
       - api
       - plane-db
       - plane-redis
+
+  assistant-worker:
+    image: ${BACKEND_IMAGE:-plane-backend:local}
+    pull_policy: never
+    restart: always
+    command: ./bin/docker-entrypoint-assistant.sh
+    env_file:
+      - ./apps/api/.env
+    depends_on:
+      - api
+      - plane-db
+      - plane-redis
+      - plane-mq
 
   event-hub:
     container_name: event-hub

@@ -24,7 +24,7 @@ from plane.db.models import AIAction, AIConversation, AIMessage, Project
 logger = logging.getLogger("plane.assistant")
 
 ROLE = "default"
-MAX_MODEL_CALLS = 6
+MAX_MODEL_CALLS = 8
 MAX_TOOL_TEXT = 6000
 HISTORY = 30
 MAX_TOKENS = 1500
@@ -56,7 +56,7 @@ def system_prompt(conversation, ctx) -> str:
             project_projectmember__is_active=True,
         ).first()
         if project:
-            lines.append(f"On screen: project {project.name} ({project.identifier}), id {project.id}.")
+            lines.append(f"On screen: project {project.name}, key {project.identifier}.")
     item = (conversation.context or {}).get("work_item")
     if item:
         lines.append(f"On screen: work item {item}.")

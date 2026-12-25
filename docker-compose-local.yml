@@ -98,12 +98,34 @@ services:
     volumes:
       - ./apps/api:/code
     command: ./bin/docker-entrypoint-worker.sh
+    environment:
+      CELERY_QUEUES: celery
     env_file:
       - ./apps/api/.env
     depends_on:
       - api
       - plane-db
       - plane-redis
+
+  assistant-worker:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile.dev
+      args:
+        DOCKER_BUILDKIT: 1
+    restart: unless-stopped
+    networks:
+      - dev_env
+    volumes:
+      - ./apps/api:/code
+    command: ./bin/docker-entrypoint-assistant.sh
+    env_file:
+      - ./apps/api/.env
+    depends_on:
+      - api
+      - plane-db
+      - plane-redis
+      - plane-mq
 
   beat-worker:
     build:

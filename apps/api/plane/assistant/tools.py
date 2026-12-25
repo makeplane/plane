@@ -16,13 +16,15 @@ from django.utils.html import escape
 
 # Module imports
 from plane.assistant.gateway import ToolError, call_api
-from plane.db.models import User, WorkspaceMember
+from plane.db.models import Project, User, WorkspaceMember
 from plane.db.models.project import ROLE
 
 PRIORITIES = ("urgent", "high", "medium", "low", "none")
 OPEN_GROUPS = "backlog,unstarted,started"
 LIMIT = 25
 NO_PROJECT = "00000000-0000-0000-0000-000000000000"
+# nothing that could leave the address it is put into
+KEY_FORM = re.compile(r"([^\s/?#%\\.]{1,12})-(\d{1,7})")
 
 
 @dataclass
@@ -81,7 +83,7 @@ def _object(required=(), **properties) -> dict:
 
 TEXT = {"type": "string"}
 KEY = {"type": "string", "description": "Work item key such as ABC-12."}
-PROJECT = {"type": "string", "description": "Project id, from list_projects."}
+PROJECT = {"type": "string", "description": "Project key such as ABC."}
 DATE = {"type": "string", "description": "YYYY-MM-DD, or empty to clear."}
 
 
@@ -127,7 +129,7 @@ def _projects(ctx) -> list:
 
 
 def list_projects(ctx, args):
-    return [{"id": str(p["id"]), "key": p["identifier"], "name": p["name"]} for p in _projects(ctx)]
+    return [{"key": p["identifier"], "name": p["name"]} for p in _projects(ctx)]
 
 
 def _states(ctx, project_id) -> list:
@@ -135,8 +137,8 @@ def _states(ctx, project_id) -> list:
 
 
 def list_states(ctx, args):
-    project = _uuid(args.get("project_id"), "project_id")
-    return [{"id": str(s["id"]), "name": s["name"], "group": s["group"]} for s in _states(ctx, project)]
+    project = str(_project(ctx, args.get("project"))["id"])
+    return [{"name": s["name"], "group": s["group"]} for s in _states(ctx, project)]
 
 
 def _members(ctx, project_id) -> list:
@@ -147,12 +149,12 @@ def _members(ctx, project_id) -> list:
 
 
 def list_members(ctx, args):
-    return _members(ctx, _uuid(args.get("project_id"), "project_id"))
+    return [m["name"] for m in _members(ctx, str(_project(ctx, args.get("project"))["id"]))]
 
 
 def search_work_items(ctx, args):
-    project = args.get("project_id")
-    pid = _uuid(project, "project_id") if project else NO_PROJECT
+    project = args.get("project")
+    pid = str(_project(ctx, project)["id"]) if project else NO_PROJECT
     params = {"search": str(args.get("query") or ""), "workspace_search": "false" if project else "true"}
     rows = _results(ctx.get(f"projects/{pid}/search-issues/", **params))[:LIMIT]
     return [
@@ -186,13 +188,29 @@ def my_work_items(ctx, args):
     ]
 
 
+def parse_key(value) -> str:
+    """The key in its stored form, or "". A project key may be in any script, Persian included."""
+    match = KEY_FORM.fullmatch(str(value or "").strip().upper())
+    return f"{match[1]}-{int(match[2])}" if match else ""
+
+
+def project_keys(user, workspace) -> list:
+    return list(
+        Project.objects.filter(
+            workspace=workspace,
+            archived_at__isnull=True,
+            project_projectmember__member=user,
+            project_projectmember__is_active=True,
+        ).values_list("identifier", flat=True)
+    )
+
+
 def _find(ctx, key):
     """The item behind a key such as ABC-12, read through the API so its permissions apply."""
-    identifier, separator, number = str(key or "").strip().upper().rpartition("-")
-    if not separator or not number.isdigit() or not identifier.isalnum():
+    key = parse_key(key)
+    if not key:
         raise ToolError("A work item key looks like ABC-12.")
-    item = ctx.get(f"work-items/{identifier}-{number}/")
-    return f"{identifier}-{number}", item
+    return key, ctx.get(f"work-items/{key}/")
 
 
 def get_work_item(ctx, args):
@@ -203,7 +221,6 @@ def get_work_item(ctx, args):
     comments = _results(ctx.get(f"projects/{project}/issues/{pk}/comments/"))[-10:]
     return {
         "key": key,
-        "project_id": project,
         "title": item.get("name"),
         "description": _plain(item.get("description_html"), 2000),
         "state": states.get(str(item.get("state_id"))),
@@ -250,6 +267,34 @@ FIELDS = {"name": "title", "state_id": "state", "priority": "priority", "assigne
           "start_date": "start", "target_date": "due"}  # fmt: skip
 
 
+def _state(ctx, project_id, wanted) -> str:
+    """The id of a state given by its name (or id). A wrong one is answered with the names there are."""
+    states = _states(ctx, project_id)
+    wanted = str(wanted).strip().casefold()
+    for state in states:
+        if wanted in (str(state["id"]), state["name"].casefold()):
+            return str(state["id"])
+    raise ToolError(f"No such state. The states here are: {', '.join(s['name'] for s in states)}.")
+
+
+def _assignees(ctx, project_id, wanted) -> list:
+    """Member ids for names, ids or "me". A name two members share is refused rather than guessed."""
+    if not isinstance(wanted, list):
+        raise ToolError("assignees is a list of names.")
+    members = _members(ctx, project_id)
+    ids = []
+    for value in wanted:
+        value = str(value).strip().casefold()
+        if value == "me":
+            value = str(ctx.user.id)
+        found = [m["id"] for m in members if value in (m["id"], m["name"].casefold())]
+        if len(found) != 1:
+            names = ", ".join(m["name"] for m in members)
+            raise ToolError(f"Not exactly one member is called “{value}”. The members are: {names}.")
+        ids.append(found[0])
+    return ids
+
+
 def _changes(ctx, project_id, args) -> dict:
     """The request body of the fields present in ``args``."""
     data = {}
@@ -258,21 +303,14 @@ def _changes(ctx, project_id, args) -> dict:
         if not name:
             raise ToolError("A title cannot be empty.")
         data["name"] = name[:255]
-    if args.get("state_id"):
-        state = _uuid(args["state_id"], "state_id")
-        if state not in {str(s["id"]) for s in _states(ctx, project_id)}:
-            raise ToolError("This state is not of this project; use list_states.")
-        data["state_id"] = state
+    if args.get("state"):
+        data["state_id"] = _state(ctx, project_id, args["state"])
     if args.get("priority"):
         if args["priority"] not in PRIORITIES:
             raise ToolError(f"priority is one of {', '.join(PRIORITIES)}.")
         data["priority"] = args["priority"]
-    if args.get("assignee_ids") is not None:
-        ids = [_uuid(i, "assignee_ids") for i in args["assignee_ids"]]
-        known = {m["id"] for m in _members(ctx, project_id)}
-        if set(ids) - known:
-            raise ToolError("An assignee is not a member of this project; use list_members.")
-        data["assignee_ids"] = ids
+    if args.get("assignees") is not None:
+        data["assignee_ids"] = _assignees(ctx, project_id, args["assignees"])
     for field in ("start_date", "target_date"):
         if field in args:
             data[field] = _date(args[field])
@@ -290,15 +328,17 @@ def _readable(ctx, project_id, field, value):
     return str(value)
 
 
-def _project(ctx, project_id) -> dict:
-    project = next((p for p in _projects(ctx) if str(p["id"]) == project_id), None)
+def _project(ctx, wanted) -> dict:
+    """A project the user is in, by its key or id."""
+    wanted = str(wanted or "").strip().casefold()
+    project = next((p for p in _projects(ctx) if wanted in (str(p["id"]), p["identifier"].casefold())), None)
     if project is None:
         raise ToolError("Not a project you are a member of; use list_projects.")
     return project
 
 
 def preview_create(ctx, args):
-    project = _project(ctx, _uuid(args.get("project_id"), "project_id"))
+    project = _project(ctx, args.get("project"))
     pid = str(project["id"])
     data = _changes(ctx, pid, args)
     if not data.get("name"):
@@ -314,7 +354,7 @@ def preview_create(ctx, args):
 
 
 def create_work_item(ctx, args):
-    project = _project(ctx, _uuid(args.get("project_id"), "project_id"))
+    project = _project(ctx, args.get("project"))
     data = _changes(ctx, str(project["id"]), args)
     if args.get("description"):
         data["description_html"] = _html(args["description"])
@@ -386,9 +426,13 @@ def stop_timer(ctx, args):
 MEMBER = ROLE.MEMBER.value
 ITEM_FIELDS = {
     "name": TEXT,
-    "state_id": {"type": "string", "description": "From list_states."},
+    "state": {"type": "string", "description": "Name of a state of the project, such as Done."},
     "priority": {"type": "string", "enum": list(PRIORITIES)},
-    "assignee_ids": {"type": "array", "items": TEXT, "description": "From list_members. Replaces the assignees."},
+    "assignees": {
+        "type": "array",
+        "items": TEXT,
+        "description": "Member names, or “me”. Replaces the assignees.",
+    },
     "start_date": DATE,
     "target_date": DATE,
 }
@@ -401,7 +445,7 @@ TOOLS = {
             "search_work_items",
             "core",
             "Find work items by words of their title or their number.",
-            _object(query=TEXT, project_id=PROJECT),
+            _object(query=TEXT, project=PROJECT),
             search_work_items,
         ),
         Tool(
@@ -422,21 +466,21 @@ TOOLS = {
             "list_states",
             "project",
             "The workflow states of a project.",
-            _object(required=["project_id"], project_id=PROJECT),
+            _object(required=["project"], project=PROJECT),
             list_states,
         ),
         Tool(
             "list_members",
             "project",
             "The members of a project.",
-            _object(required=["project_id"], project_id=PROJECT),
+            _object(required=["project"], project=PROJECT),
             list_members,
         ),
         Tool(
             "create_work_item",
             "editing",
             "Create a work item. The user approves it first.",
-            _object(required=["project_id", "name"], project_id=PROJECT, description=TEXT, **ITEM_FIELDS),
+            _object(required=["project", "name"], project=PROJECT, description=TEXT, **ITEM_FIELDS),
             create_work_item,
             preview_create,
             MEMBER,

@@ -139,14 +139,22 @@ class TestReading:
     def test_every_reading_tool_answers(self, create_user, workspace, project, item):
         ctx = tools.context_for(create_user, workspace)
         assert tools.list_projects(ctx, {})[0]["key"] == "APL"
-        assert {s["name"] for s in tools.list_states(ctx, {"project_id": str(project.id)})} == {"Todo", "Done"}
-        assert tools.list_members(ctx, {"project_id": str(project.id)})[0]["id"] == str(create_user.id)
-        assert tools.search_work_items(ctx, {"query": "login", "project_id": str(project.id)})[0]["key"] == "APL-1"
+        assert {s["name"] for s in tools.list_states(ctx, {"project": "apl"})} == {"Todo", "Done"}
+        assert tools.list_members(ctx, {"project": str(project.id)}) == [create_user.display_name]
+        assert tools.search_work_items(ctx, {"query": "login", "project": "APL"})[0]["key"] == "APL-1"
         detail = tools.get_work_item(ctx, {"key": "apl-1"})
         assert detail["description"] == "Users cannot sign in" and detail["state"] == "Todo"
         assert tools.my_timers(ctx, {}) == []
         assert tools.work_item_time(ctx, {"key": "APL-1"})["key"] == "APL-1"
         assert "workspace" in tools.my_ai_usage(ctx, {})
+
+    def test_a_project_key_in_persian(self, create_user, workspace, item):
+        Project.objects.filter(pk=item.project_id).update(identifier="تیمآز")
+        ctx = tools.context_for(create_user, workspace)
+        assert tools.get_work_item(ctx, {"key": "تیمآز-1"})["title"] == item.name
+        assert tools.project_keys(create_user, workspace) == ["تیمآز"]
+        assert tools.parse_key("تیمآز-۱") == "تیمآز-1"  # Persian digits are read too
+        assert tools.parse_key("../x-1") == "" and tools.parse_key("a/b-1") == ""
 
     def test_my_work_items(self, create_user, workspace, item):
         item.assignees.add(create_user, through_defaults={"project": item.project, "workspace": workspace})
@@ -160,10 +168,10 @@ class TestReading:
         assert tools.search_work_items(ctx, {"query": "login"}) == []
         for run, arguments in (
             (tools.get_work_item, {"key": "APL-1"}),
-            (tools.list_states, {"project_id": str(project.id)}),
-            (tools.list_members, {"project_id": str(project.id)}),
+            (tools.list_states, {"project": "APL"}),
+            (tools.list_members, {"project": str(project.id)}),
             (tools.preview_update, {"key": "APL-1", "priority": "high"}),
-            (tools.preview_create, {"project_id": str(project.id), "name": "x"}),
+            (tools.preview_create, {"project": "APL", "name": "x"}),
             (tools.add_comment, {"key": "APL-1", "text": "x"}),
         ):
             with pytest.raises(ToolError):
@@ -202,7 +210,7 @@ class TestReading:
 @pytest.mark.django_db
 class TestChanging:
     def _proposal(self, session_client, workspace, queued, model, tool="update_work_item", **arguments):
-        arguments = arguments or {"key": "APL-1", "state_id": str(State.objects.get(name="Done").id)}
+        arguments = arguments or {"key": "APL-1", "state": "done"}
         model.extend([call("find_tools", domain="editing"), call(tool, "w1", **arguments)])
         data = ask(session_client, workspace, queued, "do it")
         return data
@@ -281,7 +289,7 @@ class TestChanging:
 
     def test_create_comment_and_timer(self, session_client, workspace, project, item, queued, model):
         for name, arguments in (
-            ("create_work_item", {"project_id": str(project.id), "name": "New page", "description": "a\n<b>"}),
+            ("create_work_item", {"project": "APL", "name": "New page", "description": "a\n<b>", "assignees": ["me"]}),
             ("add_comment", {"key": "APL-1", "text": "Looking at it"}),
         ):
             data = self._proposal(session_client, workspace, queued, model, name, **arguments)
@@ -290,6 +298,7 @@ class TestChanging:
             model.append(say("ok"))
             agent.run_turn(data["id"])
         created = Issue.objects.get(name="New page")
+        assert [str(a.pk) for a in created.assignees.all()] == [str(created.created_by_id)]
         assert created.description_html == "<p>a</p><p>&lt;b&gt;</p>" and created.created_by is not None
         assert IssueComment.objects.get().comment_stripped == "Looking at it"
 
@@ -313,6 +322,13 @@ class TestChanging:
         data = ask(session_client, workspace, queued)
         assert data["state"] == "idle" and not data["actions"]
         assert "priority is one of" in tool_results(data["id"])[1]["error"]
+
+    def test_a_wrong_name_is_answered_with_the_right_ones(self, create_user, workspace, item):
+        ctx = tools.context_for(create_user, workspace)
+        with pytest.raises(ToolError, match="Done"):
+            tools.preview_update(ctx, {"key": "APL-1", "state": "Finished"})
+        with pytest.raises(ToolError, match="members are"):
+            tools.preview_update(ctx, {"key": "APL-1", "assignees": ["nobody"]})
 
 
 @pytest.mark.django_db

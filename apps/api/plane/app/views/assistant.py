@@ -10,7 +10,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
-from plane.assistant import service
+from plane.assistant import service, tools
 from plane.db.models import AIAction, AIConversation, Workspace
 
 from .base import BaseAPIView
@@ -82,7 +82,13 @@ class AssistantEndpoint(AssistantBaseView):
             return Response({"enabled": False, "configured": False, "conversations": []})
         rows = AIConversation.objects.filter(workspace=workspace, user=request.user)[:LIST_LIMIT]
         return Response(
-            {"enabled": True, "configured": service.configured(), "conversations": [_summary(row) for row in rows]}
+            {
+                "enabled": True,
+                "configured": service.configured(),
+                "conversations": [_summary(row) for row in rows],
+                # so the client knows which words in an answer are work item keys
+                "project_keys": tools.project_keys(request.user, workspace),
+            }
         )
 
 

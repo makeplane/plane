@@ -160,3 +160,47 @@ export type TAIPurchase = {
   valid_days: number | null;
   bought_at: string;
 };
+
+export type TAIConversationState = "idle" | "running" | "awaiting" | "failed";
+
+export type TAIConversationSummary = {
+  id: string;
+  title: string;
+  state: TAIConversationState;
+  updated_at: string;
+};
+
+export type TAIAssistantMessage = {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  tools: string[];
+};
+
+export type TAIActionChange = { field: string; from?: string | null; to?: string | null };
+
+export type TAIAction = {
+  id: string;
+  message_id: number;
+  tool: string;
+  preview: { target: string; changes: TAIActionChange[] };
+  state: "pending" | "executing" | "done" | "failed" | "rejected" | "expired";
+  result: { error?: string; key?: string } | null;
+  expires_at: string;
+};
+
+export type TAIConversation = TAIConversationSummary & {
+  error: string;
+  retry_at: string | null;
+  messages: TAIAssistantMessage[];
+  actions: TAIAction[];
+};
+
+export type TAIAssistantStatus = {
+  enabled: boolean;
+  configured: boolean;
+  conversations: TAIConversationSummary[];
+  project_keys?: string[];
+};
+
+export type TAIScreenContext = { project_id?: string; work_item?: string };

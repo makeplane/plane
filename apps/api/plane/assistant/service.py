@@ -63,9 +63,7 @@ def _clean_context(context) -> dict:
         out["project_id"] = tools._uuid(project, "project_id") if project else ""
     except ToolError:
         out["project_id"] = ""
-    item = str(context.get("work_item") or "").strip().upper()
-    identifier, _, number = item.rpartition("-")
-    out["work_item"] = item if identifier.isalnum() and number.isdigit() and len(item) < 30 else ""
+    out["work_item"] = tools.parse_key(context.get("work_item"))
     return {key: out[key] for key in CONTEXT_KEYS if out.get(key)}
 
 

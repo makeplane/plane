@@ -162,6 +162,23 @@ export const HELP_TOPICS: THelpTopic[] = [
         ],
       },
       {
+        title: ["دستیار گفتگو", "The assistant"],
+        body: [
+          [
+            "دستیار به مدلی در نقش «پیش‌فرض» نیاز دارد که «پشتیبانی از ابزار» آن روشن باشد، و دست‌کم یک سرور هوش مصنوعی آنلاین. بدون این‌ها دکمهٔ دستیار پیام «هنوز تنظیم نشده» نشان می‌دهد.",
+            "The assistant needs a model in the default role with “supports tools” on, and at least one AI server online. Without them its panel says it is not set up yet.",
+          ],
+          [
+            "فلگ ai_assistant (پیش‌فرض روشن در همهٔ پلن‌ها) مشخص می‌کند کدام پلن دستیار دارد. دستیار با مجوزهای همان کاربر کار می‌کند و هر تغییر را قبل از اجرا از او تأیید می‌گیرد. ادمین گفتگوهای کاربران را نمی‌بیند.",
+            "The ai_assistant flag (on in every plan by default) decides which plans have it. It works with the user's own permissions and asks them before every change. Admins do not see users' chats.",
+          ],
+          [
+            "پاسخ‌گویی در کانتینر assistant-worker انجام می‌شود. برای کاربران هم‌زمان بیشتر، تعداد این کانتینر یا ASSISTANT_CONCURRENCY (پیش‌فرض ۱۶) و تعداد جایگاه سرورهای هوش مصنوعی را بالا ببرید.",
+            "Turns run in the assistant-worker container. For more people at once, add containers or raise ASSISTANT_CONCURRENCY (16 by default), and the slots of your AI servers.",
+          ],
+        ],
+      },
+      {
         title: ["خطاهای رایج", "Common problems"],
         body: [
           [

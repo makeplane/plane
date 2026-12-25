@@ -907,5 +907,98 @@
   "calendar_description": "Data se ukládají v gregoriánském formátu a zobrazují se v kalendáři, který jste zvolili.",
   "calendar_setting": "Vyberte kalendář, ve kterém se mají data zobrazovat.",
   "content_direction": "Směr obsahu",
-  "content_direction_setting": "Vyberte směr textu pro popisy, komentáře a další formátovaný obsah."
+  "content_direction_setting": "Vyberte směr textu pro popisy, komentáře a další formátovaný obsah.",
+  "assistant": {
+    "title": "Assistant",
+    "new_chat": "New chat",
+    "history": "Past chats",
+    "help": "Help",
+    "close": "Close",
+    "send": "Send",
+    "placeholder": "Write… (Enter sends, Shift+Enter for a new line)",
+    "welcome": "Ask about your work, or ask me to change something. Every change waits for your approval.",
+    "thinking": "Thinking…",
+    "no_history": "No chats yet.",
+    "delete": "Delete",
+    "delete_confirm": "Press again to delete",
+    "retry_at": "Available again at {time}.",
+    "suggestions": {
+      "mine": "What is open on my plate?",
+      "create": "I want to create a work item",
+      "timer": "Which of my timers is running?"
+    },
+    "tools": {
+      "list_projects": "Listing projects",
+      "search_work_items": "Searching work items",
+      "my_work_items": "Your work items",
+      "get_work_item": "Reading the work item",
+      "list_states": "Project states",
+      "list_members": "Project members",
+      "create_work_item": "Create a work item",
+      "update_work_item": "Change the work item",
+      "add_comment": "Add a comment",
+      "my_timers": "Your timers",
+      "work_item_time": "Logged time",
+      "start_timer": "Start the timer",
+      "stop_timer": "Stop the timer",
+      "my_ai_usage": "AI usage",
+      "find_tools": "Getting tools"
+    },
+    "card": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "empty": "empty",
+      "state_executing": "Running…",
+      "state_done": "Done",
+      "state_failed": "Not done",
+      "state_rejected": "Rejected",
+      "state_expired": "Expired"
+    },
+    "fields": {
+      "title": "Title",
+      "state": "State",
+      "priority": "Priority",
+      "assignees": "Assignees",
+      "start": "Start date",
+      "due": "Due date",
+      "description": "Description",
+      "comment": "Comment"
+    },
+    "errors": {
+      "quota": "The AI token quota is used up.",
+      "busy": "The platform is busy; send again in a moment.",
+      "model": "The model did not answer. Send again.",
+      "too_long": "This took too many steps. Ask for something smaller.",
+      "forbidden": "You have no access to this workspace.",
+      "internal": "Something went wrong. Try again.",
+      "not_configured": "No model is set for the assistant yet. Ask the instance admin.",
+      "not_available": "The assistant is not in this workspace's plan.",
+      "still_answering": "Still answering.",
+      "too_many_running": "Other chats are still answering; wait a moment.",
+      "message_too_long": "The message is too long.",
+      "already_decided": "This change was already decided.",
+      "expired": "The approval time passed; ask again."
+    },
+    "guide": {
+      "what_q": "What can the assistant do?",
+      "what_a": "It reads and searches your projects and work items. With your approval it creates work items, changes state, assignee, priority, dates and title, comments, and starts and stops your timer.\nIt cannot delete, archive or change members or settings.",
+      "ask_q": "How should I ask?",
+      "ask_a": "Plainly, in your own language. Name a work item by its key, such as ABC-12. On a project or work item page it understands “this project” and “this item”.\nFor example: “Move ABC-12 to Done and comment that it was tested”.",
+      "approve_q": "How does approval work?",
+      "approve_a": "Each change appears as a card: what, from which value to which. Nothing changes until you press Approve. A card lasts 10 minutes, and writing a new message rejects it.",
+      "privacy_q": "Who sees my chats?",
+      "privacy_a": "Only you, and you can delete them. The assistant has your access and no more. Your message and the data needed to answer are sent to the AI service the instance admin set up.",
+      "quota_q": "Usage and quota",
+      "quota_a": "Every answer uses your and the workspace's token quota; see Settings → AI usage. A new chat for a new topic uses fewer tokens.",
+      "admin_q": "For admins",
+      "admin_a": "Instance admin: in God Mode → AI add a provider and a model that supports tools for the default role, and keep an AI server online. The ai_assistant flag decides which plans have the assistant.\nWorkspace admin: set each member's cap under AI usage. The assistant's access is the member's own; there is nothing separate to set."
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "none": "None"
+    }
+  }
 }
