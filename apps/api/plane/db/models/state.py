@@ -3,7 +3,7 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.db import models
+from django.db import models, transaction
 from django.template.defaultfilters import slugify
 from django.db.models import Q
 from django.utils import timezone
@@ -127,9 +127,11 @@ class State(ChangeTrackerMixin, ProjectBaseModel):
                 self.sequence = last_id + 15000
 
         group_changed = not self._state.adding and self.has_changed("group")
-        super().save(*args, **kwargs)
-        if group_changed:
-            self._sync_issues_completed_at()
+        # One transaction so a failed work item update also undoes the group change, and a retry sees it again.
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            if group_changed:
+                self._sync_issues_completed_at()
 
     def _sync_issues_completed_at(self):
         """Keep completed_at of this state's work items in step with its new group."""
