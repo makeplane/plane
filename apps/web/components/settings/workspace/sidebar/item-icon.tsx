@@ -6,6 +6,7 @@
 
 import type { IconGlyph } from "@makeplane/propel/components/icon";
 import {
+  AiStarFourOutline,
   BillingsOutline,
   BuildingOutline,
   ExportOutline,
@@ -23,6 +24,7 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   access: ShieldOutline,
   export: ExportOutline,
   "billing-and-plans": BillingsOutline,
+  "ai-usage": AiStarFourOutline,
   webhooks: WebhooksOutline,
   // no workflow icon yet; reuse the shield until one is designed
   workflow: ShieldOutline,

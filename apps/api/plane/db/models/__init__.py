@@ -5,6 +5,24 @@
 from .analytic import AnalyticView
 from .api import APIActivityLog, APIToken
 from .domain_event import DomainEvent
+from .ai_provider import AIModel, AIModelBlock, AIProvider
+from .ai_skill import AIInstruction, AISkill
+from .assistant import AIChatMemory, AIAction, AIConversation, AIMessage
+from .ai_quota import (
+    AIMemberQuota,
+    AIPackDraw,
+    AIPackPurchase,
+    AIQuotaSettings,
+    AITokenPack,
+    AIUsage,
+    AIWorkspaceQuota,
+    CongestionPolicy,
+    PackConsume,
+    PackStart,
+    PackWindows,
+    SalesPolicy,
+)
+from .ai_worker import AIJob, AIWorker
 from .asset import FileAsset
 from .base import BaseModel
 from .cycle import Cycle, CycleIssue, CycleUserProperties

@@ -83,6 +83,8 @@ WORKSPACE_MISMATCH_MESSAGE = "این تراکنش متعلق به کیف پول 
 # says "a grant was made" while actually moving money into a hold account makes
 # every later statement about grants a lie, and a deny-list only catches the
 # labels someone thought of in advance.
+AI_PACK_ACCOUNT_CODE = "revenue:ai_token_packs"
+
 HOLD_ALLOWED_SOURCES = (
     LedgerSource.HOLD,
     LedgerSource.GATEWAY,
@@ -839,6 +841,32 @@ def refund_to_spendable(
             source=LedgerSource.REFUND,
             workspace=workspace,
             description=f"{(reason or '').strip()} — {reference}".strip(" —"),
+            created_by=created_by,
+            idempotency_key=idempotency_key,
+        )
+
+
+def charge_ai_pack(*, workspace, amount_toman: int, idempotency_key: str, description: str, created_by) -> LedgerEntry:
+    """Spend from the wallet for a token pack. The same key never charges twice."""
+    _assert_amount(amount_toman)
+    spendable, _held = money.get_or_create_wallet_accounts(workspace)
+    revenue = money.get_or_create_account(AI_PACK_ACCOUNT_CODE, LedgerAccountKind.REVENUE, "فروش بستهٔ توکن")
+    replay = _replay_or_none(
+        idempotency_key, workspace=workspace, debit=revenue, credit=spendable, amount_toman=amount_toman
+    )
+    if replay is not None:
+        return replay
+    with transaction.atomic():
+        locked_spendable = _lock_account(spendable)
+        if not money.wallet_balance_is_enough(workspace, amount_toman):
+            raise InsufficientBalance()
+        return money.post_entry(
+            debit=revenue,
+            credit=locked_spendable,
+            amount_toman=amount_toman,
+            source=LedgerSource.AI_TOKEN_PACK,
+            workspace=workspace,
+            description=description,
             created_by=created_by,
             idempotency_key=idempotency_key,
         )

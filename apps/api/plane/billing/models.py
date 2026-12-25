@@ -68,6 +68,7 @@ class LedgerSource(models.TextChoices):
     ADMIN_GRANT = "admin_grant", "Admin grant"
     SMS_CHARGE = "sms_charge", "SMS charge"
     PLAN_PURCHASE = "plan_purchase", "Plan purchase"
+    AI_TOKEN_PACK = "ai_token_pack", "AI token pack"
     UPGRADE = "upgrade", "Upgrade"
     REFUND = "refund", "Refund"
     HOLD = "hold", "Hold"

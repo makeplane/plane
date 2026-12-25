@@ -23,6 +23,7 @@ EXPECTED = [
     (Capability.WORKSPACE_INVITE, True, True, True, False),
     (Capability.WORKSPACE_THEME_MANAGE, True, True, True, False),
     (Capability.PAGE_DELETE, True, False, False, False),
+    (Capability.AI_QUOTA_MANAGE, True, False, False, False),
 ]
 
 
@@ -37,7 +38,7 @@ def test_baseline_matches_design_table():
 
 @pytest.mark.unit
 def test_every_capability_has_all_four_roles():
-    assert len(CAPABILITIES) == 20
+    assert len(CAPABILITIES) == 21
     assert {row[0] for row in EXPECTED} <= set(CAPABILITIES)
     for capability in CAPABILITIES:
         assert set(BASELINE[capability].keys()) == {ADMIN, MANAGER, MEMBER, GUEST}

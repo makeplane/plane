@@ -22,6 +22,8 @@ import { cn } from "@plane/utils";
 import { RichTextEditor } from "@/components/editor/rich-text";
 // services
 import { AIService } from "@/services/ai.service";
+import { AIModelPicker } from "@/components/ai/model-picker";
+import { useChosenModel } from "@/components/ai/use-chosen-model";
 const aiService = new AIService();
 
 type Props = {
@@ -60,6 +62,7 @@ export function GptAssistantPopover(props: Props) {
   // states
   const [response, setResponse] = useState("");
   const [invalidResponse, setInvalidResponse] = useState(false);
+  const { models, model, setModel } = useChosenModel(workspaceSlug);
   // refs
   const editorRef = useRef<EditorRefApi>(null);
   const responseRef = useRef<EditorRefApi>(null);
@@ -107,6 +110,7 @@ export function GptAssistantPopover(props: Props) {
       const res = await aiService.createGptTask(workspaceSlug.toString(), {
         prompt: prompt || "",
         task: formData.task,
+        model,
       });
 
       setResponse(res.response_html);
@@ -275,6 +279,7 @@ export function GptAssistantPopover(props: Props) {
                 </InputGroup>
               )}
             />
+            <AIModelPicker models={models} value={model} onChange={setModel} />
             <div className="flex justify-between gap-2">
               {responseActionButton ? (
                 <>{responseActionButton}</>

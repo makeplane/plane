@@ -45,6 +45,7 @@ PUBLIC_SOURCE_LABELS = {
     LedgerSource.SMS_CHARGE: "هزینهٔ ارسال پیامک",
     LedgerSource.GATEWAY: "شارژ آنلاین",
     LedgerSource.PLAN_PURCHASE: "خرید پلن",
+    LedgerSource.AI_TOKEN_PACK: "خرید بستهٔ توکن هوش مصنوعی",
     LedgerSource.UPGRADE: "ارتقای پلن",
     LedgerSource.REFUND: "بازگشت وجه",
     LedgerSource.RELEASE_HOLD: "آزادسازی وجه",

@@ -385,6 +385,7 @@ CELERY_ACCEPT_CONTENT = ["application/json"]
 
 
 CELERY_IMPORTS = (
+    "plane.bgtasks.assistant_task",
     # scheduled tasks
     "plane.bgtasks.issue_automation_task",
     "plane.bgtasks.exporter_expired_task",
@@ -619,3 +620,7 @@ if ENABLE_DRF_SPECTACULAR:
     REST_FRAMEWORK["DEFAULT_SCHEMA_CLASS"] = "drf_spectacular.openapi.AutoSchema"
     INSTALLED_APPS.append("drf_spectacular")
     from .openapi import SPECTACULAR_SETTINGS  # noqa: F401
+
+# Where a worker server reaches the hub, and the image the panel tells the admin to run.
+AI_HUB_PUBLIC_URL = os.environ.get("AI_HUB_PUBLIC_URL") or "http://event-hub:3031"
+AI_WORKER_IMAGE = os.environ.get("AI_WORKER_IMAGE") or "plane-ai-hub:local"

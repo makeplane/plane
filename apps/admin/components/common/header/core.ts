@@ -16,6 +16,9 @@ export const CORE_HEADER_SEGMENT_LABELS: Record<string, string> = {
 export const CORE_HEADER_SEGMENT_KEYS: Record<string, TAdminMessageKey> = {
   general: "header.general",
   ai: "header.ai",
+  "ai-workers": "header.ai_workers",
+  "ai-quota": "header.ai_quota",
+  help: "header.help",
   email: "header.email",
   authentication: "header.authentication",
   image: "header.image",

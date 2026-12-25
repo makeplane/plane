@@ -18,6 +18,7 @@ from celery import shared_task
 
 # Module imports
 from plane.db.models import (
+    AIJob,
     DomainEvent,
     EmailNotificationLog,
     PageVersion,
@@ -209,6 +210,13 @@ def delete_webhook_logs():
         model=WebhookLog,
         task_name="Webhook Log",
     )
+
+
+@shared_task
+def delete_ai_jobs():
+    """Finished jobs hold what was sent and received, so they do not stay."""
+    old = AIJob.objects.filter(finished_at__lt=timezone.now() - timedelta(days=1))
+    old.delete()
 
 
 @shared_task

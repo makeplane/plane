@@ -19,6 +19,7 @@ from plane.billing.api.serializers import (
 from plane.billing.models import BillingCycle, PaymentTransaction, Plan, Subscription
 from plane.billing.services import terms as term_service
 from plane.billing.services.payment import BillingError, create_payment_order
+from plane.ai import sales as ai_sales
 from plane.billing.services.upgrade import RenewalLockedError, quote_for_workspace
 from plane.db.models import Workspace, WorkspaceMember
 from plane.license.api.views.base import BaseAPIView
@@ -180,6 +181,9 @@ class PaymentOrderCreateEndpoint(BaseAPIView):
                 )
             if not can_change_workspace_plan(request.user, workspace):
                 return Response({"error": PLAN_CHANGE_REFUSED}, status=status.HTTP_403_FORBIDDEN)
+        closed = ai_sales.plan_rejection(workspace if workspace_slug else None, data["plan_code"])
+        if closed:
+            return Response({"error": closed, "code": "ai_sales_closed"}, status=status.HTTP_400_BAD_REQUEST)
         try:
             result = create_payment_order(
                 user=request.user,

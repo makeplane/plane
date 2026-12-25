@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
-use ai_hub::Result;
 use ai_hub::config::Config;
+use ai_hub::{Result, gateway};
 use ai_hub::health::{self, Shared};
 use ai_hub::relay::{BATCH, Hub};
 use tokio::net::TcpListener;
@@ -23,10 +23,14 @@ fn main() -> Result<()> {
         let listener = TcpListener::bind(("0.0.0.0", config.health_port)).await?;
         tokio::spawn(health::serve(listener, status.clone()));
         let mut stop = signal(SignalKind::terminate())?;
+        let workers = TcpListener::bind(("0.0.0.0", config.grpc_port)).await?;
+        // its own connection, so a broken queue does not stop the workers
+        let gateway = gateway::serve(workers, &config);
 
         // stopping drops the connections, which frees this hub's partitions for the others
         tokio::select! {
             _ = run(&config, &status) => {}
+            served = gateway => served?,
             _ = stop.recv() => {}
             _ = tokio::signal::ctrl_c() => {}
         }
