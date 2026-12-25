@@ -92,16 +92,71 @@ export type TAIWorkspaceUsage = {
   blocked: Partial<Record<TAIQuotaWindow, string | null>>;
   workspace?: TAIUsage;
   default_cap?: TAICap;
+  packs?: TAIPurchase[];
+  shop?: { balance_toman: number; packs: TAIPackOffer[] };
   members?: { id: string; name: string; cap: TAICap; used: TAITokens }[];
 };
 
 export type TAIQuotaSettings = Record<`capacity_${TAIQuotaWindow}`, number | null> &
-  Record<`default_${TAIQuotaWindow}`, number> & { timezone: string; week_start: number };
+  Record<`default_${TAIQuotaWindow}`, number> & {
+    timezone: string;
+    week_start: number;
+    plan_policy: TAISalesPolicy;
+    pack_policy: TAISalesPolicy;
+    congestion_policy: TAICongestionPolicy;
+    sales_factor: number;
+    usage_days: number;
+    usage_percent: number;
+    alert_percent: number;
+    workspace_concurrency: number;
+  };
 
 export type TAIQuotaOverview = {
   settings: TAIQuotaSettings;
   usage: TAIUsage;
   models: { model_id: string; used: TAITokens }[];
   unsettled: number;
+  sold: TAITokens;
+  peak: { daily: number; weekly: number };
+  alerts: TAIQuotaWindow[];
   workspaces: { id: string; name: string; slug: string; own: TAICap; limits: TAITokens; used: TAITokens }[];
+};
+
+export type TAISalesPolicy = "strict" | "factor" | "usage" | "open" | "stopped";
+export type TAICongestionPolicy = "fair" | "priority" | "reject";
+
+export type TAIPackTerms = {
+  name: string;
+  tokens: number;
+  price_toman: number;
+  valid_days: number | null;
+  starts: "purchase" | "first_use";
+  consume: "after_plan" | "before_plan" | "buyer";
+  windows: "free" | "only_5h";
+  member_cap_applies: boolean;
+  monthly_limit: number | null;
+};
+
+export type TAIPackOffer = TAIPackTerms & { id: string };
+
+export type TAIPack = TAIPackOffer & {
+  plans: string[];
+  sort_order: number;
+  is_active: boolean;
+  sold_count: number;
+};
+
+export type TAIPackCatalog = { packs: TAIPack[]; plans: { code: string; name: string }[] };
+
+export type TAIPurchase = {
+  id: string;
+  name: string;
+  tokens: number;
+  remaining: number;
+  price_toman: number;
+  before_plan: boolean;
+  buyer_chooses: boolean;
+  expires_at: string | null;
+  valid_days: number | null;
+  bought_at: string;
 };

@@ -6,7 +6,15 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
-import type { TAICap, TAIQuotaOverview, TAIQuotaSettings, TAIWorkspaceUsage } from "@plane/types";
+import type {
+  TAICap,
+  TAIPack,
+  TAIPackCatalog,
+  TAIPurchase,
+  TAIQuotaOverview,
+  TAIQuotaSettings,
+  TAIWorkspaceUsage,
+} from "@plane/types";
 // api service
 import { APIService } from "../api.service";
 
@@ -33,6 +41,37 @@ export class AIQuotaService extends APIService {
 
   async setMemberCap(workspaceSlug: string, member: string | null, cap: TAICap): Promise<void> {
     return this.unwrap(this.put(`/api/workspaces/${workspaceSlug}/ai-quotas/`, { member, ...cap }));
+  }
+
+  async buyPack(workspaceSlug: string, packId: string, requestId: string, beforePlan: boolean): Promise<TAIPurchase> {
+    return this.unwrap(
+      this.post(`/api/workspaces/${workspaceSlug}/ai-packs/${packId}/buy/`, {
+        request_id: requestId,
+        before_plan: beforePlan,
+      })
+    );
+  }
+
+  async setPurchaseOrder(workspaceSlug: string, purchaseId: string, beforePlan: boolean): Promise<TAIPurchase> {
+    return this.unwrap(
+      this.patch(`/api/workspaces/${workspaceSlug}/ai-purchases/${purchaseId}/`, { before_plan: beforePlan })
+    );
+  }
+
+  async packs(): Promise<TAIPackCatalog> {
+    return this.unwrap(this.get("/api/instances/ai-packs/"));
+  }
+
+  async createPack(data: Partial<TAIPack>): Promise<TAIPack> {
+    return this.unwrap(this.post("/api/instances/ai-packs/", data));
+  }
+
+  async updatePack(packId: string, data: Partial<TAIPack>): Promise<TAIPack> {
+    return this.unwrap(this.patch(`/api/instances/ai-packs/${packId}/`, data));
+  }
+
+  async removePack(packId: string): Promise<void> {
+    return this.unwrap(this.delete(`/api/instances/ai-packs/${packId}/`));
   }
 
   async overview(search?: string): Promise<TAIQuotaOverview> {

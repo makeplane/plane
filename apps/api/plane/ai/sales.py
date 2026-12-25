@@ -138,6 +138,4 @@ def alerts(config=None) -> list:
     """The windows whose sold tokens have passed the alert line."""
     config = config or quota.quota_settings()
     capacity, total = quota.instance_limits(config), sold(config)
-    return [
-        w for w in quota.WINDOWS if capacity[w] is not None and total[w] * 100 > capacity[w] * config.alert_percent
-    ]
+    return [w for w in quota.WINDOWS if capacity[w] is not None and total[w] * 100 > capacity[w] * config.alert_percent]

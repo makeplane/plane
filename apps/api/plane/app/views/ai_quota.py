@@ -17,8 +17,10 @@ from rest_framework.response import Response
 # Module imports
 from plane.ai import packs, quota
 from plane.app.permissions import ROLE, allow_permission
+from plane.billing.api.permissions import PLAN_CHANGE_REFUSED, can_change_workspace_plan
+from plane.billing.services import money
 from plane.billing.services.entitlements import ai_features_rejection
-from plane.db.models import AIMemberQuota, AIUsage, Workspace, WorkspaceMember
+from plane.db.models import AIMemberQuota, AIPackPurchase, AITokenPack, AIUsage, Workspace, WorkspaceMember
 from plane.utils.access_policy import Capability
 from plane.utils.project_roles import has_workspace_capability
 
@@ -57,6 +59,30 @@ class WorkspaceAIUsageEndpoint(BaseAPIView):
             "me": quota.usage(workspace, user=request.user),
             "blocked": _blocked(workspace),
         }
+        buys = can_change_workspace_plan(request.user, workspace)
+        if buys or body["can_manage"]:
+            owned = AIPackPurchase.objects.filter(workspace=workspace).order_by("-created_at")[:50]
+            body["packs"] = [packs.as_dict(row) for row in owned]
+        if buys:
+            wallet_balance = money.wallet_balance(workspace)
+            body["shop"] = {
+                "balance_toman": wallet_balance,
+                "packs": [
+                    {
+                        "id": str(pack.pk),
+                        "name": pack.name,
+                        "tokens": pack.tokens,
+                        "price_toman": pack.price_toman,
+                        "valid_days": pack.valid_days,
+                        "starts": pack.starts,
+                        "consume": pack.consume,
+                        "windows": pack.windows,
+                        "member_cap_applies": pack.member_cap_applies,
+                        "monthly_limit": pack.monthly_limit,
+                    }
+                    for pack in packs.on_sale(workspace)
+                ],
+            }
         if body["can_manage"]:
             spent = quota.spent_by("user_id", AIUsage.objects.filter(workspace=workspace))
             caps = {row.member_id: row for row in AIMemberQuota.objects.filter(workspace=workspace)}
@@ -101,3 +127,40 @@ class WorkspaceAIQuotaEndpoint(BaseAPIView):
         else:
             AIMemberQuota.objects.update_or_create(workspace=workspace, member_id=member, defaults=values)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class WorkspaceAIPackBuyEndpoint(BaseAPIView):
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    def post(self, request, slug, pk):
+        """``request_id`` is the buyer's own: sending it again never charges twice."""
+        workspace = Workspace.objects.get(slug=slug)
+        if not can_change_workspace_plan(request.user, workspace):
+            return Response({"error": PLAN_CHANGE_REFUSED}, status=status.HTTP_403_FORBIDDEN)
+        request_id = request.data.get("request_id")
+        if not isinstance(request_id, str) or not 8 <= len(request_id) <= 64:
+            return Response({"error": "request_id is required"}, status=status.HTTP_400_BAD_REQUEST)
+        pack = AITokenPack.objects.filter(pk=pk).first()
+        if pack is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        try:
+            bought = packs.buy(
+                workspace, pack, request.user, request_id, before_plan=request.data.get("before_plan") is True
+            )
+        except packs.PurchaseRefused as refused:
+            return Response(refused.body(), status=status.HTTP_400_BAD_REQUEST)
+        return Response(packs.as_dict(bought), status=status.HTTP_201_CREATED)
+
+
+class WorkspaceAIPurchaseEndpoint(BaseAPIView):
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
+    def patch(self, request, slug, pk):
+        """Whether a pack that lets its buyer choose is spent before the plan's share."""
+        workspace = Workspace.objects.get(slug=slug)
+        if not can_change_workspace_plan(request.user, workspace):
+            return Response({"error": PLAN_CHANGE_REFUSED}, status=status.HTTP_403_FORBIDDEN)
+        row = AIPackPurchase.objects.filter(workspace=workspace, pk=pk, buyer_chooses=True).first()
+        if row is None or not isinstance(request.data.get("before_plan"), bool):
+            return Response({"error": "This cannot be changed"}, status=status.HTTP_400_BAD_REQUEST)
+        row.before_plan = request.data["before_plan"]
+        row.save(update_fields=["before_plan", "updated_at"])
+        return Response(packs.as_dict(row))

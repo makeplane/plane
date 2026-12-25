@@ -11,6 +11,7 @@ from datetime import timedelta
 # Third party imports
 import pytest
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 # Module imports
 from plane.ai import packs, quota, sales
@@ -23,6 +24,7 @@ from plane.db.models import (
     AITokenPack,
     AIWorkspaceQuota,
 )
+from plane.license.models import Instance, InstanceAdmin
 from plane.settings.redis import redis_instance
 
 
@@ -266,3 +268,70 @@ class TestSalesPolicy:
         Subscription.objects.create(user=create_user, workspace=workspace, plan=pro, status="active")
         assert sales.plan_rejection(workspace, "pro-ai") is None
         assert sales.sold()["weekly"] == 4_000_000
+
+
+@pytest.fixture
+def god(db, create_user):
+    instance = Instance.objects.create(
+        instance_name="i", instance_id="i", current_version="1", last_checked_at=timezone.now()
+    )
+    InstanceAdmin.objects.create(instance=instance, user=create_user, role=20)
+    client = APIClient()
+    client.force_authenticate(user=create_user)
+    return client
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestAPI:
+    def test_a_pack_is_defined_in_god_mode_and_bought_in_the_workspace(
+        self, god, session_client, workspace, create_user
+    ):
+        made = god.post(
+            "/api/instances/ai-packs/", {"name": "Small", "tokens": 5000, "price_toman": 700}, format="json"
+        )
+        assert made.status_code == 201
+        assert (made.data["valid_days"], made.data["consume"]) == (30, "after_plan")
+        _fund(workspace, 1000, create_user)
+        url = f"/api/workspaces/{workspace.slug}/ai-packs/{made.data['id']}/buy/"
+
+        first = session_client.post(url, {"request_id": "request-1"}, format="json")
+        again = session_client.post(url, {"request_id": "request-1"}, format="json")
+
+        assert (first.status_code, again.data["id"]) == (201, first.data["id"])
+        body = session_client.get(f"/api/workspaces/{workspace.slug}/ai-usage/").data
+        assert body["shop"]["balance_toman"] == 300
+        assert [row["remaining"] for row in body["packs"]] == [5000]
+
+        broke = session_client.post(url, {"request_id": "request-2"}, format="json")
+        assert (broke.status_code, broke.data["code"]) == (400, "insufficient_balance")
+
+    def test_only_a_pack_that_lets_the_buyer_choose_can_be_switched(self, session_client, workspace, create_user):
+        fixed = _buy(workspace, create_user)
+        free = _buy(workspace, create_user, _pack(consume="buyer"), before_plan=True)
+        assert free.before_plan is True
+        base = f"/api/workspaces/{workspace.slug}/ai-purchases/"
+
+        assert session_client.patch(f"{base}{free.pk}/", {"before_plan": False}, format="json").status_code == 200
+        assert session_client.patch(f"{base}{fixed.pk}/", {"before_plan": True}, format="json").status_code == 400
+
+    @pytest.mark.parametrize(
+        "data", [{"tokens": 0}, {"price_toman": -1}, {"consume": "x"}, {"plans": ["nope"]}, {"valid_days": 0}]
+    )
+    def test_bad_packs_are_refused(self, god, data):
+        body = {"name": "n", "tokens": 1, "price_toman": 1, **data}
+
+        assert god.post("/api/instances/ai-packs/", body, format="json").status_code == 400
+
+    def test_the_policies_are_changed_and_reported(self, god):
+        response = god.patch(
+            "/api/instances/ai-quota/",
+            {"plan_policy": "strict", "congestion_policy": "priority", "sales_factor": 3, "usage_percent": 60},
+            format="json",
+        )
+
+        assert response.status_code == 200
+        body = god.get("/api/instances/ai-quota/").data
+        assert body["settings"]["sales_factor"] == 3.0
+        assert body["sold"]["weekly"] == 0 and body["alerts"] == []
+        assert god.patch("/api/instances/ai-quota/", {"plan_policy": "nope"}, format="json").status_code == 400

@@ -12,6 +12,7 @@ import { useTranslation } from "@plane/i18n";
 import { PageHead } from "@/components/core/page-title";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 import { SettingsHeading } from "@/components/settings/heading";
+import { AITokenPacks } from "@/components/settings/workspace/ai-usage/packs";
 import { AIMemberCaps } from "@/components/settings/workspace/ai-usage/member-caps";
 import { AIUsageBars } from "@/components/settings/workspace/ai-usage/usage-bars";
 import { AIUsageGuide } from "@/components/settings/workspace/ai-usage/guide";
@@ -53,6 +54,9 @@ function AIUsagePage() {
             />
             {data.workspace && (
               <AIUsageBars title={t("workspace_settings.settings.ai_usage.workspace")} usage={data.workspace} />
+            )}
+            {data.packs && (
+              <AITokenPacks workspaceSlug={slug} purchases={data.packs} shop={data.shop} onChanged={() => mutate()} />
             )}
             {data.can_manage && data.members && data.default_cap && (
               <AIMemberCaps

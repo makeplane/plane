@@ -88,11 +88,7 @@ def correct(usage_id: int, difference: int) -> None:
 def on_sale(workspace):
     """The active packs this workspace's plan may buy."""
     plan = resolve_workspace_plan(workspace)
-    return (
-        AITokenPack.objects.filter(is_active=True)
-        .filter(Q(plans__isnull=True) | Q(plans=plan))
-        .distinct()
-    )
+    return AITokenPack.objects.filter(is_active=True).filter(Q(plans__isnull=True) | Q(plans=plan)).distinct()
 
 
 def buy(workspace, pack: AITokenPack, user, request_key: str, before_plan=None) -> AIPackPurchase:

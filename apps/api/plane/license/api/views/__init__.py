@@ -52,4 +52,9 @@ from .workflow_rule import (
     WorkflowRunEndpoint,
 )
 
-from .ai_quota import AIQuotaEndpoint, AIWorkspaceQuotaEndpoint
+from .ai_quota import (
+    AIQuotaEndpoint,
+    AITokenPackDetailEndpoint,
+    AITokenPackEndpoint,
+    AIWorkspaceQuotaEndpoint,
+)

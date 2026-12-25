@@ -229,6 +229,32 @@ export const HELP_TOPICS: THelpTopic[] = [
         ],
       },
       {
+        title: ["سیاست فروش و ازدحام", "Sales and congestion policies"],
+        body: [
+          [
+            "«فروخته‌شده» یعنی مجموع سهم پلنِ اشتراک‌های فعال به‌علاوهٔ ماندهٔ بسته‌ها. خرید تازه وقتی رد می‌شود که: بدون فروش اضافه: فروخته‌شده از ظرفیت بیشتر شود؛ ضریب فروش (پیش‌فرض، ۲): از ظرفیت × ضریب بیشتر شود؛ مصرف واقعی: اوج مصرف N روز اخیر از درصد تعیین‌شده بگذرد؛ آزاد با هشدار: هیچ‌وقت؛ توقف فروش: همیشه. تمدید اشتراک هیچ‌وقت رد نمی‌شود. بدون ظرفیت تعیین‌شده چیزی رد نمی‌شود.",
+            "“Sold” is the plan shares of running subscriptions plus what is left in packs. A new purchase is refused: no overselling: when sold passes capacity; factor (default, 2): when it passes capacity × factor; real usage: when the peak of the last N days passes the set percent; open: never; stopped: always. Renewals are never refused. Without a capacity nothing is refused.",
+          ],
+          [
+            "وقتی سامانه شلوغ است: نوبت چرخشی (پیش‌فرض)، اولویت با پلن بالاتر، یا رد فوری. در دو حالت اول کار پس‌زمینه پشت کار کاربران می‌ماند و هر ورک‌اسپیس سقف هم‌زمانی دارد (پیش‌فرض ۴).",
+            "When busy: take turns (default), higher plans first, or refuse at once. In the first two, background work waits behind people and each workspace has a concurrency cap (4 by default).",
+          ],
+        ],
+      },
+      {
+        title: ["بسته‌های توکن", "Token packs"],
+        body: [
+          [
+            "«افزودن بسته»: نام، تعداد توکن و قیمت. مدیر ورک‌اسپیس آن را از کیف پول می‌خرد. وجه بسته برگشت‌پذیر نیست. تغییر بسته روی خریدهای قبلی اثری ندارد.",
+            "“Add a pack”: a name, tokens and a price. The workspace admin buys it from the wallet. A pack is not refundable. Editing it does not change earlier purchases.",
+          ],
+          [
+            "پیش‌فرض‌ها: بعد از سهم پلن مصرف می‌شود، از لحظهٔ خرید ۳۰ روز اعتبار دارد، از سقف‌های ورک‌اسپیس آزاد است و سقف عضو برقرار می‌ماند. ظرفیت سامانه همیشه برقرار است. بسته‌ای که زودتر منقضی می‌شود اول مصرف می‌شود.",
+            "Defaults: spent after the plan's share, valid 30 days from purchase, free of workspace limits, member caps apply. Platform capacity always applies. The pack that ends soonest is spent first.",
+          ],
+        ],
+      },
+      {
         title: ["خطاهای رایج", "Common problems"],
         body: [
           [

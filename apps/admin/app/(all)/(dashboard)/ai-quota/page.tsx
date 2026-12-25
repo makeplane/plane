@@ -14,6 +14,8 @@ import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../billing/c
 import { useBillingFormat } from "../billing/use-billing-format";
 import { getErrorMessage } from "../billing/utils";
 import { FiguresForm } from "./figures-form";
+import { Packs } from "./packs";
+import { Policies } from "./policies";
 import { AI_QUOTA_KEY, AI_WINDOWS, aiQuotaService } from "./shared";
 import { WorkspaceRow } from "./workspace-row";
 
@@ -71,6 +73,30 @@ export default function AIQuotaPage() {
             <p className="text-body-xs-regular text-secondary">{t("ai_quota.defaults_hint")}</p>
             <FiguresForm values={pick(data.settings, "default")} onSave={save("default")} />
           </BillingSection>
+
+          <BillingSection title={t("ai_quota.selling")}>
+            <p className="text-body-xs-regular text-secondary">
+              {t("ai_quota.sold", {
+                daily: formatNumber(data.sold.daily),
+                weekly: formatNumber(data.sold.weekly),
+                peak: formatNumber(data.peak.daily),
+              })}
+            </p>
+            {data.alerts.length > 0 && (
+              <p className="text-body-xs-medium text-accent-primary">
+                {t("ai_quota.alert", { windows: data.alerts.map((w) => t(`ai_quota.window_${w}`)).join("، ") })}
+              </p>
+            )}
+            <Policies
+              settings={data.settings}
+              onSave={async (values) => {
+                await aiQuotaService.updateSettings(values);
+                await mutate();
+              }}
+            />
+          </BillingSection>
+
+          <Packs />
 
           <BillingSection title={t("ai_quota.models")}>
             {data.models.length === 0 ? (
