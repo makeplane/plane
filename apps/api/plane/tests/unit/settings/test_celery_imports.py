@@ -6,6 +6,8 @@
 Unit tests for Celery task imports configuration.
 """
 
+from collections import Counter
+
 import pytest
 from django.conf import settings
 from celery import current_app
@@ -23,3 +25,12 @@ class TestCeleryImports:
 
         assert "plane.bgtasks.logger_task.process_logs" in current_app.tasks
         assert "plane.bgtasks.webhook_task.webhook_send_task" in current_app.tasks
+
+
+@pytest.mark.unit
+class TestCeleryBeatSchedule:
+    def test_no_task_is_scheduled_more_than_once(self):
+        counts = Counter(entry["task"] for entry in current_app.conf.beat_schedule.values())
+        duplicates = [task for task, count in counts.items() if count > 1]
+
+        assert duplicates == []
