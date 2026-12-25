@@ -1,0 +1,30 @@
+-- The columns of ai_workers and ai_jobs the hub touches, with the same defaults. A Django test
+-- runs the hub's queries against the real tables, so a change there is not missed.
+CREATE TABLE ai_workers (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name varchar(80) NOT NULL,
+    state varchar(12) NOT NULL DEFAULT 'pending',
+    slots smallint NOT NULL DEFAULT 4,
+    version varchar(32) NOT NULL DEFAULT '',
+    protocol_version smallint NOT NULL DEFAULT 0,
+    builtin boolean NOT NULL DEFAULT false,
+    join_token_hash varchar(64) UNIQUE,
+    join_expires_at timestamptz,
+    credential_hash varchar(64) UNIQUE,
+    last_seen_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE ai_jobs (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    kind varchar(32) NOT NULL,
+    state varchar(8) NOT NULL DEFAULT 'queued',
+    payload jsonb NOT NULL DEFAULT '{}',
+    output jsonb,
+    error text NOT NULL DEFAULT '',
+    worker_id uuid REFERENCES ai_workers (id),
+    target_id uuid REFERENCES ai_workers (id),
+    attempts smallint NOT NULL DEFAULT 0,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    started_at timestamptz,
+    finished_at timestamptz
+);

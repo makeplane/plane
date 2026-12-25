@@ -74,6 +74,8 @@ services:
       - dev_env
     volumes:
       - ./apps/api:/code
+    environment:
+      AI_HUB_PUBLIC_URL: http://host.docker.internal:3031
     command: ./bin/docker-entrypoint-api-local.sh
     env_file:
       - ./apps/api/.env
@@ -154,11 +156,36 @@ services:
       - hub_registry:/usr/local/cargo/registry
     env_file:
       - ./apps/api/.env
+    environment:
+      # local only: lets the worker below join without the panel
+      AI_WORKER_SHARED_SECRET: local-built-in-worker
+    ports:
+      - "3031:3031"
     depends_on:
       - plane-db
       - plane-mq
 
+  ai-worker:
+    build:
+      context: ./apps/ai-hub
+      dockerfile: Dockerfile.dev
+    command: cargo watch -w src -w proto -w build.rs -w Cargo.toml -x "run --bin ai-worker"
+    restart: unless-stopped
+    networks:
+      - dev_env
+    volumes:
+      - ./apps/ai-hub:/app
+      - worker_target:/target
+      - hub_registry:/usr/local/cargo/registry
+    environment:
+      HUB_URL: http://event-hub:3031
+      AI_WORKER_SHARED_SECRET: local-built-in-worker
+      WORKER_CREDENTIAL_FILE: /target/worker-credential
+    depends_on:
+      - event-hub
+
 volumes:
+  worker_target:
   hub_target:
   hub_registry:
   redisdata:

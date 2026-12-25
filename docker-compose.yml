@@ -76,6 +76,22 @@ services:
       - plane-db
       - plane-mq
 
+  # the worker that ships with the installation; it joins with AI_WORKER_SHARED_SECRET
+  ai-worker:
+    image: ${HUB_IMAGE:-plane-ai-hub:local}
+    restart: always
+    command: ai-worker
+    healthcheck:
+      disable: true
+    environment:
+      HUB_URL: http://event-hub:3031
+    env_file:
+      - ./apps/api/.env
+    volumes:
+      - ai_worker_data:/data
+    depends_on:
+      - event-hub
+
   beat-worker:
     container_name: beatworker
     image: ${BACKEND_IMAGE:-plane-backend:local}
@@ -176,6 +192,7 @@ services:
       - admin
 
 volumes:
+  ai_worker_data:
   pgdata:
   redisdata:
   uploads:

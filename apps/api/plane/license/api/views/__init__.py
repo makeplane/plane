@@ -29,6 +29,14 @@ from .workspace import (
 )
 
 
+from .ai_worker import (
+    AIJobEndpoint,
+    AIWorkerDetailEndpoint,
+    AIWorkerEndpoint,
+    AIWorkerTestEndpoint,
+)
+
+
 from .workflow_rule import (
     WorkflowRuleDetailEndpoint,
     WorkflowRuleEndpoint,

@@ -1,15 +1,18 @@
 FROM rust:1.100-slim-bookworm AS build
 WORKDIR /app
 # dependencies first, so a source change does not build them again
-COPY Cargo.toml Cargo.lock ./
-RUN mkdir src && echo 'fn main() {}' > src/main.rs && touch src/lib.rs && cargo build --release --locked && rm -rf src
+COPY Cargo.toml Cargo.lock build.rs ./
+COPY proto ./proto
+RUN mkdir -p src/bin && echo 'fn main() {}' | tee src/main.rs src/bin/ai-worker.rs && touch src/lib.rs && cargo build --release --locked && rm -rf src
 COPY src ./src
 COPY sql ./sql
-RUN touch src/lib.rs src/main.rs && cargo build --release --locked
+RUN touch src/lib.rs src/main.rs src/bin/ai-worker.rs && cargo build --release --locked
 
 FROM debian:bookworm-slim
-COPY --from=build /app/target/release/ai-hub /usr/local/bin/ai-hub
+COPY --from=build /app/target/release/ai-hub /app/target/release/ai-worker /usr/local/bin/
+# where a worker keeps its credential; a volume mounted here takes this owner
+RUN mkdir /data && chown 65534:65534 /data
 USER 65534:65534
-EXPOSE 3030
+EXPOSE 3030 3031
 HEALTHCHECK --interval=15s --timeout=3s CMD ["ai-hub", "healthcheck"]
 CMD ["ai-hub"]

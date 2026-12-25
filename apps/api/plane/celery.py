@@ -106,6 +106,10 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.cleanup_task.delete_webhook_logs",
         "schedule": crontab(hour=3, minute=30),  # UTC 03:30
     },
+    "check-every-hour-to-delete-ai-jobs": {
+        "task": "plane.bgtasks.cleanup_task.delete_ai_jobs",
+        "schedule": crontab(minute=20),
+    },
     "check-every-day-to-delete-domain-events": {
         "task": "plane.bgtasks.cleanup_task.delete_domain_events",
         "schedule": crontab(hour=3, minute=50),  # UTC 03:50
