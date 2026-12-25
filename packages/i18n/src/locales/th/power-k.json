@@ -1,0 +1,191 @@
+{
+  "power_k": {
+    "actions_commands": {
+      "bulk_delete_work_items": "ลบรายการงานหลายรายการ"
+    },
+    "contextual_actions": {
+      "work_item": {
+        "title": "การทำงานของรายการงาน",
+        "indicator": "รายการงาน",
+        "change_state": "เปลี่ยนสถานะ",
+        "change_priority": "เปลี่ยนลำดับความสำคัญ",
+        "change_assignees": "มอบหมายให้",
+        "assign_to_me": "มอบหมายให้ฉัน",
+        "unassign_from_me": "ยกเลิกการมอบหมายจากฉัน",
+        "change_estimate": "เปลี่ยนการประมาณการ",
+        "add_to_cycle": "เพิ่มลงในไซเคิล",
+        "add_to_modules": "เพิ่มลงในโมดูล",
+        "add_labels": "เพิ่มป้ายกำกับ",
+        "subscribe": "ติดตามการแจ้งเตือน",
+        "unsubscribe": "เลิกติดตามการแจ้งเตือน",
+        "delete": "ลบ",
+        "copy_id": "คัดลอก ID",
+        "copy_id_toast_success": "คัดลอก ID ของรายการงานไปยังคลิปบอร์ดแล้ว",
+        "copy_id_toast_error": "เกิดข้อผิดพลาดขณะคัดลอก ID ของรายการงานไปยังคลิปบอร์ด",
+        "copy_title": "คัดลอกชื่อ",
+        "copy_title_toast_success": "คัดลอกชื่อรายการงานไปยังคลิปบอร์ดแล้ว",
+        "copy_title_toast_error": "เกิดข้อผิดพลาดขณะคัดลอกชื่อรายการงานไปยังคลิปบอร์ด",
+        "copy_url": "คัดลอก URL",
+        "copy_url_toast_success": "คัดลอก URL ของรายการงานไปยังคลิปบอร์ดแล้ว",
+        "copy_url_toast_error": "เกิดข้อผิดพลาดขณะคัดลอก URL ของรายการงานไปยังคลิปบอร์ด"
+      },
+      "cycle": {
+        "title": "การทำงานของไซเคิล",
+        "indicator": "ไซเคิล",
+        "add_to_favorites": "เพิ่มในรายการโปรด",
+        "remove_from_favorites": "นำออกจากรายการโปรด",
+        "copy_url": "คัดลอก URL",
+        "copy_url_toast_success": "คัดลอก URL ของไซเคิลไปยังคลิปบอร์ดแล้ว",
+        "copy_url_toast_error": "เกิดข้อผิดพลาดขณะคัดลอก URL ของไซเคิลไปยังคลิปบอร์ด"
+      },
+      "module": {
+        "title": "การทำงานของโมดูล",
+        "indicator": "โมดูล",
+        "add_remove_members": "เพิ่มหรือนำสมาชิกออก",
+        "change_status": "เปลี่ยนสถานะ",
+        "add_to_favorites": "เพิ่มในรายการโปรด",
+        "remove_from_favorites": "นำออกจากรายการโปรด",
+        "copy_url": "คัดลอก URL",
+        "copy_url_toast_success": "คัดลอก URL ของโมดูลไปยังคลิปบอร์ดแล้ว",
+        "copy_url_toast_error": "เกิดข้อผิดพลาดขณะคัดลอก URL ของโมดูลไปยังคลิปบอร์ด"
+      },
+      "page": {
+        "title": "การทำงานของหน้า",
+        "indicator": "หน้า",
+        "lock": "ล็อก",
+        "unlock": "ปลดล็อก",
+        "make_private": "ทำให้เป็นส่วนตัว",
+        "make_public": "ทำให้เป็นสาธารณะ",
+        "archive": "เก็บถาวร",
+        "restore": "กู้คืน",
+        "add_to_favorites": "เพิ่มในรายการโปรด",
+        "remove_from_favorites": "นำออกจากรายการโปรด",
+        "copy_url": "คัดลอก URL",
+        "copy_url_toast_success": "คัดลอก URL ของหน้าไปยังคลิปบอร์ดแล้ว",
+        "copy_url_toast_error": "เกิดข้อผิดพลาดขณะคัดลอก URL ของหน้าไปยังคลิปบอร์ด"
+      }
+    },
+    "creation_actions": {
+      "create_work_item": "รายการงานใหม่",
+      "create_page": "หน้าใหม่",
+      "create_view": "มุมมองใหม่",
+      "create_cycle": "ไซเคิลใหม่",
+      "create_module": "โมดูลใหม่",
+      "create_project": "โปรเจกต์ใหม่",
+      "create_workspace": "พื้นที่ทำงานใหม่"
+    },
+    "navigation_actions": {
+      "open_workspace": "เปิดพื้นที่ทำงาน",
+      "nav_home": "ไปที่หน้าแรก",
+      "nav_inbox": "ไปที่กล่องขาเข้า",
+      "nav_your_work": "ไปที่งานของคุณ",
+      "nav_account_settings": "ไปที่การตั้งค่าบัญชี",
+      "open_project": "เปิดโปรเจกต์",
+      "nav_projects_list": "ไปที่รายการโปรเจกต์",
+      "nav_all_workspace_work_items": "ไปที่รายการงานทั้งหมด",
+      "nav_assigned_workspace_work_items": "ไปที่รายการงานที่มอบหมาย",
+      "nav_created_workspace_work_items": "ไปที่รายการงานที่สร้าง",
+      "nav_subscribed_workspace_work_items": "ไปที่รายการงานที่ติดตาม",
+      "nav_workspace_analytics": "ไปที่การวิเคราะห์ของพื้นที่ทำงาน",
+      "nav_workspace_drafts": "ไปที่ฉบับร่างของพื้นที่ทำงาน",
+      "nav_workspace_archives": "ไปที่คลังถาวรของพื้นที่ทำงาน",
+      "open_workspace_setting": "เปิดการตั้งค่าพื้นที่ทำงาน",
+      "nav_workspace_settings": "ไปที่การตั้งค่าพื้นที่ทำงาน",
+      "nav_project_work_items": "ไปที่รายการงาน",
+      "open_project_cycle": "เปิดไซเคิล",
+      "nav_project_cycles": "ไปที่ไซเคิล",
+      "open_project_module": "เปิดโมดูล",
+      "nav_project_modules": "ไปที่โมดูล",
+      "open_project_view": "เปิดมุมมองโปรเจกต์",
+      "nav_project_views": "ไปที่มุมมองโปรเจกต์",
+      "nav_project_pages": "ไปที่หน้า",
+      "nav_project_intake": "ไปที่ Intake",
+      "nav_project_archives": "ไปที่คลังถาวรของโปรเจกต์",
+      "open_project_setting": "เปิดการตั้งค่าโปรเจกต์",
+      "nav_project_settings": "ไปที่การตั้งค่าโปรเจกต์"
+    },
+    "account_actions": {
+      "sign_out": "ลงชื่อออก",
+      "workspace_invites": "คำเชิญพื้นที่ทำงาน"
+    },
+    "miscellaneous_actions": {
+      "toggle_app_sidebar": "สลับแถบด้านข้างของแอป",
+      "copy_current_page_url": "คัดลอก URL ของหน้าปัจจุบัน",
+      "copy_current_page_url_toast_success": "คัดลอก URL ของหน้าปัจจุบันไปยังคลิปบอร์ดแล้ว",
+      "copy_current_page_url_toast_error": "เกิดข้อผิดพลาดขณะคัดลอก URL ของหน้าปัจจุบันไปยังคลิปบอร์ด",
+      "focus_top_nav_search": "โฟกัสช่องค้นหา"
+    },
+    "preferences_actions": {
+      "update_theme": "เปลี่ยนธีมอินเทอร์เฟซ",
+      "update_timezone": "เปลี่ยนเขตเวลา",
+      "update_start_of_week": "เปลี่ยนวันแรกของสัปดาห์",
+      "update_language": "เปลี่ยนภาษาของอินเทอร์เฟซ",
+      "toast": {
+        "theme": {
+          "error": "อัปเดตธีมไม่สำเร็จ โปรดลองอีกครั้ง"
+        },
+        "timezone": {
+          "success": "อัปเดตเขตเวลาแล้ว",
+          "error": "อัปเดตเขตเวลาไม่สำเร็จ โปรดลองอีกครั้ง"
+        },
+        "generic": {
+          "success": "อัปเดตการกำหนดลักษณะแล้ว",
+          "error": "อัปเดตการกำหนดลักษณะไม่สำเร็จ โปรดลองอีกครั้ง"
+        }
+      }
+    },
+    "help_actions": {
+      "open_keyboard_shortcuts": "เปิดแป้นพิมพ์ลัด",
+      "open_plane_documentation": "เปิดเอกสารของ Plane",
+      "join_forum": "เข้าร่วมฟอรัมของเรา",
+      "report_bug": "รายงานข้อบกพร่อง"
+    },
+    "page_placeholders": {
+      "default": "พิมพ์คำสั่งหรือค้นหา",
+      "open_workspace": "เปิดพื้นที่ทำงาน",
+      "open_project": "เปิดโปรเจกต์",
+      "open_workspace_setting": "เปิดการตั้งค่าพื้นที่ทำงาน",
+      "open_project_cycle": "เปิดไซเคิล",
+      "open_project_module": "เปิดโมดูล",
+      "open_project_view": "เปิดมุมมองโปรเจกต์",
+      "open_project_setting": "เปิดการตั้งค่าโปรเจกต์",
+      "update_work_item_state": "เปลี่ยนสถานะ",
+      "update_work_item_priority": "เปลี่ยนลำดับความสำคัญ",
+      "update_work_item_assignee": "มอบหมายให้",
+      "update_work_item_estimate": "เปลี่ยนการประมาณการ",
+      "update_work_item_cycle": "เพิ่มลงในไซเคิล",
+      "update_work_item_module": "เพิ่มลงในโมดูล",
+      "update_work_item_labels": "เพิ่มป้ายกำกับ",
+      "update_module_member": "เปลี่ยนสมาชิก",
+      "update_module_status": "เปลี่ยนสถานะ",
+      "update_theme": "เปลี่ยนธีม",
+      "update_timezone": "เปลี่ยนเขตเวลา",
+      "update_start_of_week": "เปลี่ยนวันแรกของสัปดาห์",
+      "update_language": "เปลี่ยนภาษา"
+    },
+    "search_menu": {
+      "no_results": "ไม่พบผลลัพธ์",
+      "clear_search": "ล้างการค้นหา",
+      "search_commands": "ค้นหาคำสั่ง..."
+    },
+    "footer": {
+      "workspace_level": "ระดับพื้นที่ทำงาน"
+    },
+    "shortcuts_modal": {
+      "search_placeholder": "ค้นหาแป้นพิมพ์ลัด",
+      "no_results": "ไม่พบแป้นพิมพ์ลัดสำหรับ \"{query}\"",
+      "sequence_separator": "แล้วตามด้วย"
+    },
+    "group_titles": {
+      "contextual": "ตามบริบท",
+      "navigation": "นำทาง",
+      "create": "สร้าง",
+      "general": "ทั่วไป",
+      "settings": "การตั้งค่า",
+      "account": "บัญชี",
+      "miscellaneous": "เบ็ดเตล็ด",
+      "preferences": "การกำหนดลักษณะ",
+      "help": "ความช่วยเหลือ"
+    }
+  }
+}
