@@ -28,6 +28,7 @@ const KNOWN_ERRORS = new Set([
   "message_too_long",
   "already_decided",
   "expired",
+  "model_not_allowed",
 ]);
 
 export const errorKey = (code: string) => `assistant.errors.${KNOWN_ERRORS.has(code) ? code : "internal"}`;

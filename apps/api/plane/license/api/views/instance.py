@@ -62,7 +62,6 @@ class InstanceEndpoint(BaseAPIView):
             ENABLE_EMAIL_PASSWORD,
             SLACK_CLIENT_ID,
             UNSPLASH_ACCESS_KEY,
-            LLM_API_KEY,
             BALE_BOT_TOKEN,
             KAVENEGAR_API_KEY,
             KAVENEGAR_SENDER_LINE,
@@ -113,10 +112,6 @@ class InstanceEndpoint(BaseAPIView):
                     "key": "UNSPLASH_ACCESS_KEY",
                     "default": os.environ.get("UNSPLASH_ACCESS_KEY", ""),
                 },
-                {
-                    "key": "LLM_API_KEY",
-                    "default": os.environ.get("LLM_API_KEY", ""),
-                },
                 {"key": "BALE_BOT_TOKEN", "default": os.environ.get("BALE_BOT_TOKEN", "")},
                 {"key": "KAVENEGAR_API_KEY", "default": os.environ.get("KAVENEGAR_API_KEY", "")},
                 {"key": "KAVENEGAR_SENDER_LINE", "default": os.environ.get("KAVENEGAR_SENDER_LINE", "")},
@@ -144,8 +139,8 @@ class InstanceEndpoint(BaseAPIView):
         # Unsplash
         data["has_unsplash_configured"] = bool(UNSPLASH_ACCESS_KEY)
 
-        # Open AI settings
-        data["has_llm_configured"] = bool(LLM_API_KEY) or ai_client.is_configured()
+        # AI
+        data["has_llm_configured"] = ai_client.is_configured()
 
         # File size settings
         data["file_size_limit"] = float(os.environ.get("FILE_SIZE_LIMIT", 5242880))

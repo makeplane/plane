@@ -131,8 +131,8 @@ export const HELP_TOPICS: THelpTopic[] = [
         title: ["قدم‌به‌قدم", "Step by step"],
         body: [
           [
-            "۱. «افزودن سرویس‌دهنده»: نام، آدرس پایه (برای DeepSeek: https://api.deepseek.com) و کلید API. ۲. شناسهٔ مدل را بنویسید (مثلاً deepseek-chat) و «افزودن مدل» را بزنید. ۳. «آزمایش» را بزنید؛ باید پاسخ و زمان را ببینید.",
-            "1. “Add a service”: a name, the base URL (for DeepSeek: https://api.deepseek.com) and the API key. 2. Type the model id (e.g. deepseek-chat) and press “Add model”. 3. Press “Test”; you should see a reply and the time it took.",
+            "۱. «افزودن سرویس‌دهنده»: نام، آدرس پایه (برای DeepSeek: https://api.deepseek.com) و کلید API. ۲. در همان فرم برای هر مدل، شناسهٔ اصلی (مثلاً deepseek-chat)، برچسبی که کاربران می‌بینند و توانایی‌هایش را بنویسید؛ برای مدل دوم «افزودن مدل» را بزنید. ۳. «ذخیرهٔ تغییرات»، سپس «آزمایش» کنار هر مدل؛ باید پاسخ و زمان را ببینید.",
+            "1. “Add a service”: a name, the base URL (for DeepSeek: https://api.deepseek.com) and the API key. 2. In the same form give each model its id at the service (e.g. deepseek-chat), the label people see and what it can do; “Add model” adds another. 3. Save, then press “Test” next to each model; you should see a reply and the time it took.",
           ],
           [
             "کلید رمزشده ذخیره می‌شود و دیگر نمایش داده نمی‌شود. اگر آدرس را عوض کنید باید کلید را دوباره وارد کنید.",
@@ -141,11 +141,24 @@ export const HELP_TOPICS: THelpTopic[] = [
         ],
       },
       {
+        title: ["مدل‌ها و دسترسی‌ها", "Models and who may use them"],
+        body: [
+          [
+            "برچسب: نامی که کاربران در انتخاب مدل می‌بینند؛ نام سرویس و شناسهٔ اصلی را نمی‌بینند. تصویر، ویدیو و بارگذاری سند: توانایی مدل را اعلام می‌کند و کنار نام مدل نشان داده می‌شود. (فرستادن فایل در گفتگو هنوز ساخته نشده است.) مدلی که «ابزار» ندارد در دستیار گفتگو نمی‌آید.",
+            "Label: the name people see when choosing; they do not see the service or the model id. Images, video and document upload declare what the model can take and show next to its name. (Sending files in a chat is not built yet.) A model without tool calls is not offered in the assistant.",
+          ],
+          [
+            "خاموش کردن مدل در اینجا آن را برای همه برمی‌دارد. مدیر هر ورک‌اسپیس در تنظیمات ← مصرف هوش مصنوعی می‌تواند مدل‌ها را برای ورک‌اسپیس خود و برای هر عضو خاموش کند. فلگ ai_model_access (پیش‌فرض روشن در همهٔ پلن‌ها) مشخص می‌کند کدام پلن این کلیدها را دارد.",
+            "Switching a model off here removes it for everyone. Each workspace's managers can switch models off for their workspace and for one member, under Settings → AI usage. The ai_model_access flag (on in every plan by default) decides which plans have these switches.",
+          ],
+        ],
+      },
+      {
         title: ["معنی تنظیم‌ها", "What the settings mean"],
         body: [
           [
-            "ترتیب پیش‌فرض: مدل‌هایی که کارهای اصلی را انجام می‌دهند. اول شمارهٔ ۱ امتحان می‌شود و اگر پاسخ ندهد شمارهٔ ۲. خالی یعنی استفاده نشود.",
-            "Default order: the models that do the main work. Number 1 is tried first, then 2 if it does not answer. Empty means unused.",
+            "ترتیب پیش‌فرض: مدل‌هایی که کارهای اصلی را انجام می‌دهند. اول شمارهٔ ۱ امتحان می‌شود و اگر پاسخ ندهد شمارهٔ ۲. این ترتیب فقط وقتی به کار می‌رود که کاربر «خودکار» را انتخاب کرده باشد.",
+            "Default order: the models that do the main work. Number 1 is tried first, then 2 if it does not answer. The order only matters when a person leaves the choice on “Automatic”.",
           ],
           [
             "ترتیب کوچک: مدل‌های ارزان‌تر برای کارهای کوچک مثل تشخیص خواستهٔ کاربر.",
@@ -165,8 +178,8 @@ export const HELP_TOPICS: THelpTopic[] = [
         title: ["دستیار گفتگو", "The assistant"],
         body: [
           [
-            "دستیار به مدلی در نقش «پیش‌فرض» نیاز دارد که «پشتیبانی از ابزار» آن روشن باشد، و دست‌کم یک سرور هوش مصنوعی آنلاین. بدون این‌ها دکمهٔ دستیار پیام «هنوز تنظیم نشده» نشان می‌دهد.",
-            "The assistant needs a model in the default role with “supports tools” on, and at least one AI server online. Without them its panel says it is not set up yet.",
+            "دستیار به دست‌کم یک مدل فعال با «ابزار» روشن نیاز دارد، و دست‌کم یک سرور هوش مصنوعی آنلاین. بدون این‌ها دکمهٔ دستیار پیام «هنوز تنظیم نشده» نشان می‌دهد.",
+            "The assistant needs at least one enabled model with tool calls on, and at least one AI server online. Without them its panel says it is not set up yet.",
           ],
           [
             "فلگ ai_assistant (پیش‌فرض روشن در همهٔ پلن‌ها) مشخص می‌کند کدام پلن دستیار دارد. دستیار با مجوزهای همان کاربر کار می‌کند و هر تغییر را قبل از اجرا از او تأیید می‌گیرد. ادمین گفتگوهای کاربران را نمی‌بیند.",

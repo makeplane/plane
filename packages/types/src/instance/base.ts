@@ -6,7 +6,6 @@
 
 import type { IUserLite } from "../users";
 import type {
-  TInstanceAIConfigurationKeys,
   TInstanceEmailConfigurationKeys,
   TInstanceImageConfigurationKeys,
   TInstanceAuthenticationKeys,
@@ -87,7 +86,6 @@ export type TInstanceGeneralConfigurationKeys = "DEFAULT_LANGUAGE";
 
 export type TInstanceConfigurationKeys =
   | TInstanceGeneralConfigurationKeys
-  | TInstanceAIConfigurationKeys
   | TInstanceEmailConfigurationKeys
   | TInstanceImageConfigurationKeys
   | TInstanceAuthenticationKeys

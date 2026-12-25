@@ -15,7 +15,7 @@ import time
 from django.utils import timezone
 
 # Module imports
-from plane.ai import quota, workers
+from plane.ai import access, quota, workers
 from plane.billing.services.entitlements import resolve_workspace_plan
 from plane.db.models import AIJob, AIModel, AIWorker
 
@@ -27,22 +27,26 @@ class AIError(Exception):
     """A call that no configured model could answer. The text is safe to show the instance admin."""
 
 
+class ModelNotAllowed(AIError):
+    """The model asked for is not one this person may use."""
+
+
 class AIBusy(AIError):
     """The call was not queued because the platform is full."""
 
 
-def models_for(role: str):
-    """The role's models in fallback order."""
+def models_for(role: str, workspace=None, user=None) -> list:
+    """The models open here, in the role's fallback order.
+
+    The ranks only say what to try first. When none of the ranked models is open, the others serve."""
     rank = f"{role}_rank"
-    return (
-        AIModel.objects.filter(enabled=True, provider__enabled=True, **{f"{rank}__isnull": False})
-        .select_related("provider")
-        .order_by(rank, "created_at")
-    )
+    models = list(access.available(workspace, user))
+    ranked = sorted((m for m in models if getattr(m, rank) is not None), key=lambda m: getattr(m, rank))
+    return ranked or models
 
 
 def is_configured() -> bool:
-    return models_for("default").exists()
+    return access.offered().exists()
 
 
 def _a_worker_is_online() -> bool:
@@ -143,22 +147,31 @@ def call(
         AIJob.objects.filter(pk=job.pk).update(payload={}, output=None)
 
 
-def complete(role: str, messages: list, **options) -> dict:
-    """The role's first model that answers."""
-    candidates = list(models_for(role))
+def complete(role: str, messages: list, *, model=None, **options) -> dict:
+    """The chosen model, or else the first of the role's models that answers.
+
+    Either way only a model open to the caller is used."""
+    workspace, user = options.get("workspace"), options.get("user")
+    if model is not None:
+        chosen = access.pick(workspace, user, model)
+        if chosen is None:
+            raise ModelNotAllowed("This model is not available to you")
+        candidates = [chosen]
+    else:
+        candidates = models_for(role, workspace, user)
     if not candidates:
-        raise AIError(f"No model is set for the {role} role")
+        raise AIError("No model is available")
     failures = []
-    for model in candidates:
-        if options.get("tools") and not model.supports_tools:
+    for candidate in candidates:
+        if options.get("tools") and not candidate.supports_tools:
             continue
         try:
-            return call(model, messages, **options)
+            return call(candidate, messages, **options)
         except AIBusy:
             raise
         except AIError as error:
-            failures.append(f"{model.model_id}: {error}")
-    raise AIError("; ".join(failures) or "No model of this role supports tools")
+            failures.append(f"{candidate.model_id}: {error}")
+    raise AIError("; ".join(failures) or "No available model supports tools")
 
 
 def text_of(response: dict) -> str:

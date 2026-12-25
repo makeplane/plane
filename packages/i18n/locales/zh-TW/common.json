@@ -977,7 +977,8 @@
       "too_many_running": "Other chats are still answering; wait a moment.",
       "message_too_long": "The message is too long.",
       "already_decided": "This change was already decided.",
-      "expired": "The approval time passed; ask again."
+      "expired": "The approval time passed; ask again.",
+      "model_not_allowed": "This model is not available to you. Choose another one."
     },
     "guide": {
       "what_q": "What can the assistant do?",
@@ -999,6 +1000,13 @@
       "medium": "Medium",
       "low": "Low",
       "none": "None"
+    },
+    "model": {
+      "label": "Model",
+      "auto": "Automatic",
+      "vision": "Images",
+      "video": "Video",
+      "documents": "Documents"
     }
   }
 }

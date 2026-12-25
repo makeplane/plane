@@ -12,6 +12,7 @@ import type { TAIProvider, TAIProviderPayload } from "@plane/types";
 
 import { useAdminLanguage } from "@/hooks/use-admin-language";
 import { getErrorMessage } from "../billing/utils";
+import { draftPayload, ModelFields, newDraft, type TModelDraft } from "./model-fields";
 
 type TProps = {
   provider?: TAIProvider;
@@ -29,6 +30,11 @@ export function ProviderForm({ provider, onSave, onCancel }: TProps) {
   const [rate, setRate] = useState(String(provider?.requests_per_minute ?? 0));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // a new service is saved together with its models
+  const [drafts, setDrafts] = useState<(TModelDraft & { key: number })[]>(() =>
+    provider ? [] : [{ ...newDraft(), key: 0 }]
+  );
+  const models = drafts.filter((draft) => draft.model_id.trim());
 
   const save = async () => {
     setBusy(true);
@@ -41,6 +47,7 @@ export function ProviderForm({ provider, onSave, onCancel }: TProps) {
         allow_internal: allowInternal,
         max_concurrency: Number(concurrency),
         requests_per_minute: Number(rate),
+        ...(provider ? {} : { models: models.map(({ key: _key, ...draft }) => draftPayload(draft)) }),
       });
     } catch (error) {
       setMessage(getErrorMessage(error, t("ai_workers.save_failed")));
@@ -58,12 +65,18 @@ export function ProviderForm({ provider, onSave, onCancel }: TProps) {
   return (
     <div className="flex max-w-2xl flex-col gap-3">
       <div className="grid gap-3 md:grid-cols-2">
-        {field(t("ai_providers.name"), <Input size="lg" value={name} onChange={(e) => setName(e.target.value)} />)}
+        {field(
+          t("ai_providers.name"),
+          <Input size="lg" autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
+        )}
         {field(
           t("ai_providers.base_url"),
           <Input
             size="lg"
             dir="ltr"
+            type="url"
+            name="ai-service-url"
+            autoComplete="off"
             placeholder="https://api.deepseek.com"
             value={baseUrl}
             onChange={(e) => setBaseUrl(e.target.value)}
@@ -75,7 +88,9 @@ export function ProviderForm({ provider, onSave, onCancel }: TProps) {
             size="lg"
             dir="ltr"
             type="password"
-            autoComplete="off"
+            name="ai-service-key"
+            // "off" is ignored for password fields; this keeps a saved login out
+            autoComplete="new-password"
             placeholder={provider?.has_key ? t("ai_providers.key_kept") : ""}
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
@@ -99,6 +114,41 @@ export function ProviderForm({ provider, onSave, onCancel }: TProps) {
         />
         <span className="text-body-xs-regular text-secondary">{t("ai_providers.allow_internal")}</span>
       </div>
+      {!provider && (
+        <div className="flex flex-col gap-3">
+          <span className="text-body-sm-semibold text-secondary">{t("ai_providers.models")}</span>
+          {drafts.map((draft) => (
+            <div key={draft.key} className="flex flex-col gap-2 rounded-md border border-subtle p-3">
+              <ModelFields
+                value={draft}
+                onChange={(next) =>
+                  setDrafts((rows) => rows.map((row) => (row.key === draft.key ? { ...next, key: row.key } : row)))
+                }
+              />
+              {drafts.length > 1 && (
+                <div>
+                  <Button
+                    variant="danger-outline"
+                    stretch="auto"
+                    size="sm"
+                    label={t("ai_workers.delete")}
+                    onClick={() => setDrafts((rows) => rows.filter((row) => row.key !== draft.key))}
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+          <div>
+            <Button
+              variant="secondary"
+              stretch="auto"
+              size="sm"
+              label={t("ai_providers.add_model")}
+              onClick={() => setDrafts((rows) => [...rows, { ...newDraft(), key: (rows.at(-1)?.key ?? 0) + 1 }])}
+            />
+          </div>
+        </div>
+      )}
       <div className="flex items-center gap-2">
         <Button
           variant="primary"

@@ -12,6 +12,7 @@ import type { TAIModel, TAIModelPayload } from "@plane/types";
 
 import { useBillingFormat } from "../billing/use-billing-format";
 import { getErrorMessage } from "../billing/utils";
+import { draftPayload, ModelFields, newDraft, type TModelDraft } from "./model-fields";
 import { aiProviderService } from "./shared";
 
 function RankInput({
@@ -53,6 +54,21 @@ export function ModelRow({ model, onChanged }: { model: TAIModel; onChanged: () 
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [draft, setDraft] = useState<TModelDraft | null>(null);
+
+  const save = () =>
+    run(async () => {
+      if (!draft) return;
+      await aiProviderService.updateModel(model.id, draftPayload(draft));
+      setDraft(null);
+    });
+
+  const abilities = [
+    model.supports_tools && t("ai_providers.tools"),
+    model.supports_vision && t("ai_providers.vision"),
+    model.supports_video && t("ai_providers.video"),
+    model.supports_documents && t("ai_providers.documents"),
+  ].filter(Boolean);
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
@@ -90,15 +106,20 @@ export function ModelRow({ model, onChanged }: { model: TAIModel; onChanged: () 
     <div className="flex flex-col gap-1 py-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-48 flex-1 flex-col">
-          <span dir="ltr" className="self-start text-body-sm-medium text-primary">
-            {model.model_id}
-          </span>
+          <span className="text-body-sm-medium text-primary">{model.label || model.model_id}</span>
+          {model.label && (
+            <span dir="ltr" className="self-start text-body-xs-regular text-tertiary">
+              {model.model_id}
+            </span>
+          )}
           <span className="text-body-xs-regular text-tertiary">
-            {t("ai_providers.model_limits", {
-              context: formatNumber(model.context_length),
-              output: formatNumber(model.max_output),
-            })}
-            {model.supports_tools && ` · ${t("ai_providers.tools")}`}
+            {[
+              t("ai_providers.model_limits", {
+                context: formatNumber(model.context_length),
+                output: formatNumber(model.max_output),
+              }),
+              ...abilities,
+            ].join(" · ")}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -111,6 +132,13 @@ export function ModelRow({ model, onChanged }: { model: TAIModel; onChanged: () 
             label={t("ai_providers.small_rank")}
             value={model.small_rank}
             onSave={(small_rank) => change({ small_rank })}
+          />
+          <Button
+            variant="secondary"
+            stretch="auto"
+            size="sm"
+            label={t("common.edit")}
+            onClick={() => setDraft((open) => (open ? null : newDraft(model)))}
           />
           <Button
             variant="secondary"
@@ -137,6 +165,28 @@ export function ModelRow({ model, onChanged }: { model: TAIModel; onChanged: () 
           />
         </div>
       </div>
+      {draft && (
+        <div className="flex max-w-2xl flex-col gap-3 rounded-md border border-subtle p-3">
+          <ModelFields value={draft} onChange={setDraft} />
+          <div className="flex items-center gap-2">
+            <Button
+              variant="primary"
+              stretch="auto"
+              size="sm"
+              label={t("common.save_changes")}
+              disabled={busy || !draft.model_id.trim()}
+              onClick={save}
+            />
+            <Button
+              variant="secondary"
+              stretch="auto"
+              size="sm"
+              label={t("common.cancel")}
+              onClick={() => setDraft(null)}
+            />
+          </div>
+        </div>
+      )}
       {message && <p className="text-body-xs-regular text-secondary">{message}</p>}
     </div>
   );

@@ -35,13 +35,30 @@ export class AIAssistantService extends APIService {
     return this.unwrap(this.get(`/api/workspaces/${workspaceSlug}/assistant/conversations/${id}/`));
   }
 
-  async start(workspaceSlug: string, message: string, context: TAIScreenContext): Promise<TAIConversation> {
-    return this.unwrap(this.post(`/api/workspaces/${workspaceSlug}/assistant/conversations/`, { message, context }));
+  async start(
+    workspaceSlug: string,
+    message: string,
+    context: TAIScreenContext,
+    model?: string
+  ): Promise<TAIConversation> {
+    return this.unwrap(
+      this.post(`/api/workspaces/${workspaceSlug}/assistant/conversations/`, { message, context, model })
+    );
   }
 
-  async send(workspaceSlug: string, id: string, message: string, context: TAIScreenContext): Promise<TAIConversation> {
+  async send(
+    workspaceSlug: string,
+    id: string,
+    message: string,
+    context: TAIScreenContext,
+    model?: string
+  ): Promise<TAIConversation> {
     return this.unwrap(
-      this.post(`/api/workspaces/${workspaceSlug}/assistant/conversations/${id}/messages/`, { message, context })
+      this.post(`/api/workspaces/${workspaceSlug}/assistant/conversations/${id}/messages/`, {
+        message,
+        context,
+        model,
+      })
     );
   }
 

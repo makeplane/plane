@@ -616,7 +616,19 @@
         "windows_free": "not bound by the workspace limits",
         "windows_only_5h": "bound by the 5 hour limit",
         "guide_packs_q": "What is a token pack?",
-        "guide_packs_a": "Extra tokens you buy from the workspace wallet when the plan's share is not enough. The card shows how long it lasts, when it is used and which limits still apply. The pack that ends soonest is used first. Packs cannot be refunded, and only those who may change the plan can buy one."
+        "guide_packs_a": "Extra tokens you buy from the workspace wallet when the plan's share is not enough. The card shows how long it lasts, when it is used and which limits still apply. The pack that ends soonest is used first. Packs cannot be refunded, and only those who may change the plan can buy one.",
+        "models": {
+          "title": "AI models",
+          "description": "Choose which models are open in this workspace and to each member. A new model is open to everyone.",
+          "none": "No model has been added yet. The instance admin adds models in the admin panel.",
+          "workspace": "For the whole workspace",
+          "member": "For one member",
+          "choose_member": "Choose a member",
+          "limited": "limited",
+          "off_for_workspace": "Off for the whole workspace",
+          "tools": "Tools",
+          "save_failed": "Not saved. Try again."
+        }
       }
     },
     "empty_state": {

@@ -10,6 +10,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
+from plane.ai import access
 from plane.assistant import service, tools
 from plane.db.models import AIAction, AIConversation, Workspace
 
@@ -53,6 +54,7 @@ def _detail(conversation) -> dict:
         **_summary(conversation),
         "error": conversation.error,
         "retry_at": conversation.retry_at,
+        "model": str(conversation.model_id) if conversation.model_id else None,
         "messages": messages,
         "actions": actions,
     }
@@ -84,7 +86,11 @@ class AssistantEndpoint(AssistantBaseView):
         return Response(
             {
                 "enabled": True,
-                "configured": service.configured(),
+                "configured": service.configured(workspace, request.user),
+                # only a model that can call tools can be the assistant
+                "models": [
+                    access.public(m) for m in access.available(workspace, request.user).filter(supports_tools=True)
+                ],
                 "conversations": [_summary(row) for row in rows],
                 # so the client knows which words in an answer are work item keys
                 "project_keys": tools.project_keys(request.user, workspace),
@@ -100,7 +106,9 @@ class AssistantConversationsEndpoint(AssistantBaseView):
             return _refusal("not_available", status.HTTP_403_FORBIDDEN)
         conversation = AIConversation.objects.create(workspace=workspace, user=request.user)
         try:
-            service.send(conversation, request.data.get("message"), request.data.get("context"))
+            service.send(
+                conversation, request.data.get("message"), request.data.get("context"), request.data.get("model")
+            )
         except service.Refused as error:
             conversation.delete()
             return _refusal(error.code, error.status)
@@ -136,7 +144,9 @@ class AssistantMessagesEndpoint(AssistantBaseView):
         if conversation is None:
             return _refusal("not_found", status.HTTP_404_NOT_FOUND)
         try:
-            service.send(conversation, request.data.get("message"), request.data.get("context"))
+            service.send(
+                conversation, request.data.get("message"), request.data.get("context"), request.data.get("model")
+            )
         except service.Refused as error:
             return _refusal(error.code, error.status)
         conversation.refresh_from_db()

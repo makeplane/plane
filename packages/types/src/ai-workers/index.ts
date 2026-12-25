@@ -39,10 +39,30 @@ export type TAIJob = {
   finished_at: string | null;
 };
 
+export type TAIModelCapabilities = {
+  context_length: number;
+  supports_tools: boolean;
+  supports_vision: boolean;
+  supports_video: boolean;
+  supports_documents: boolean;
+};
+
+/** A model as a member sees it: a name and what it can do. */
+export type TAIChatModel = TAIModelCapabilities & { id: string; label: string };
+
+export type TAIModelAccess = {
+  models: (TAIChatModel & { allowed: boolean })[];
+  members: { id: string; name: string; email: string; blocked: string[] }[];
+};
+
 export type TAIModel = {
   id: string;
   provider: string;
   model_id: string;
+  label: string;
+  supports_vision: boolean;
+  supports_video: boolean;
+  supports_documents: boolean;
   context_length: number;
   max_output: number;
   supports_tools: boolean;
@@ -64,7 +84,11 @@ export type TAIProvider = {
 };
 
 /** `api_key` is only ever sent, never received. */
-export type TAIProviderPayload = Partial<Omit<TAIProvider, "id" | "has_key" | "models">> & { api_key?: string };
+export type TAIProviderPayload = Partial<Omit<TAIProvider, "id" | "has_key" | "models">> & {
+  api_key?: string;
+  /** Only when the service is first added: it and its models are written together. */
+  models?: TAIModelPayload[];
+};
 
 export type TAIModelPayload = Partial<Omit<TAIModel, "id" | "provider">>;
 
@@ -192,6 +216,7 @@ export type TAIAction = {
 export type TAIConversation = TAIConversationSummary & {
   error: string;
   retry_at: string | null;
+  model: string | null;
   messages: TAIAssistantMessage[];
   actions: TAIAction[];
 };
@@ -201,6 +226,7 @@ export type TAIAssistantStatus = {
   configured: boolean;
   conversations: TAIConversationSummary[];
   project_keys?: string[];
+  models?: TAIChatModel[];
 };
 
 export type TAIScreenContext = { project_id?: string; work_item?: string };

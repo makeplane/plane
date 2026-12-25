@@ -7,6 +7,9 @@
 # Python imports
 import time
 
+# Django imports
+from django.db import transaction
+
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
@@ -27,6 +30,10 @@ def _model(model) -> dict:
         "id": str(model.pk),
         "provider": str(model.provider_id),
         "model_id": model.model_id,
+        "label": model.label,
+        "supports_vision": model.supports_vision,
+        "supports_video": model.supports_video,
+        "supports_documents": model.supports_documents,
         "context_length": model.context_length,
         "max_output": model.max_output,
         "supports_tools": model.supports_tools,
@@ -96,10 +103,16 @@ def _apply_model(model: AIModel, data) -> None:
     model_id = str(data.get("model_id", model.model_id)).strip()
     if not model_id or len(model_id) > 120:
         raise ValueError("A model id of up to 120 characters is required")
+    if AIModel.objects.filter(provider=model.provider, model_id=model_id).exclude(pk=model.pk).exists():
+        raise ValueError("This service already has this model")
     model.model_id = model_id
+    model.label = str(data.get("label", model.label) or "").strip()
+    if len(model.label) > 80:
+        raise ValueError("A label is up to 80 characters")
     model.context_length = _number(data, "context_length", 1000, 10_000_000, model.context_length)
     model.max_output = _number(data, "max_output", 1, 1_000_000, model.max_output)
-    model.supports_tools = _flag(data, "supports_tools", model.supports_tools)
+    for field in ("supports_tools", "supports_vision", "supports_video", "supports_documents"):
+        setattr(model, field, _flag(data, field, getattr(model, field)))
     model.enabled = _flag(data, "enabled", model.enabled)
     for field in ("default_rank", "small_rank"):
         if field in data:
@@ -125,7 +138,24 @@ class AIProviderEndpoint(BaseAPIView):
         return Response({"providers": [_provider(provider) for provider in providers]})
 
     def post(self, request):
-        return _saved(AIProvider(), _apply_provider, request.data, _provider, created=True)
+        """A service and its models are written together, or nothing is."""
+        models = request.data.get("models", [])
+        if not isinstance(models, list) or len(models) > 50 or not all(isinstance(m, dict) for m in models):
+            return _refused("models is a list of up to 50 models")
+        provider = AIProvider()
+        try:
+            with transaction.atomic():
+                _apply_provider(provider, request.data)
+                provider.save()
+                for place, data in enumerate(models, start=1):
+                    model = AIModel(provider=provider)
+                    # tried in the order they were given unless the admin says otherwise
+                    _apply_model(model, {"default_rank": place, **data})
+                    model.save()
+        except ValueError as error:
+            return _refused(str(error))
+        provider.refresh_from_db()
+        return Response(_provider(provider), status=status.HTTP_201_CREATED)
 
 
 class AIProviderDetailEndpoint(BaseAPIView):

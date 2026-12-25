@@ -7,12 +7,12 @@
 import { useState } from "react";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
-import { Input } from "@makeplane/propel/components/input";
 import { Switch } from "@makeplane/propel/components/switch";
 import type { TAIProvider } from "@plane/types";
 
 import { useAdminLanguage } from "@/hooks/use-admin-language";
 import { getErrorMessage } from "../billing/utils";
+import { draftPayload, ModelFields, newDraft, type TModelDraft } from "./model-fields";
 import { ModelRow } from "./model-row";
 import { ProviderForm } from "./provider-form";
 import { aiProviderService } from "./shared";
@@ -21,7 +21,7 @@ export function ProviderCard({ provider, onChanged }: { provider: TAIProvider; o
   const { t } = useAdminLanguage();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [modelId, setModelId] = useState("");
+  const [draft, setDraft] = useState<TModelDraft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   const run = async (action: () => Promise<unknown>) => {
@@ -36,14 +36,14 @@ export function ProviderCard({ provider, onChanged }: { provider: TAIProvider; o
     }
   };
 
-  // the first model of the first provider is put to work at once; the admin can reorder later
   const addModel = () =>
     run(async () => {
+      if (!draft) return;
       await aiProviderService.addModel(provider.id, {
-        model_id: modelId.trim(),
+        ...draftPayload(draft),
         default_rank: provider.models.length + 1,
       });
-      setModelId("");
+      setDraft(null);
     });
 
   return (
@@ -100,25 +100,38 @@ export function ProviderCard({ provider, onChanged }: { provider: TAIProvider; o
         ))}
       </div>
 
-      <div className="flex max-w-md items-center gap-2">
-        <Input
-          size="md"
-          dir="ltr"
-          placeholder={t("ai_providers.model_id")}
-          aria-label={t("ai_providers.model_id")}
-          value={modelId}
-          onChange={(event) => setModelId(event.target.value)}
-          onKeyDown={(event) => event.key === "Enter" && modelId.trim() && addModel()}
-        />
-        <Button
-          variant="secondary"
-          stretch="auto"
-          size="sm"
-          label={t("ai_providers.add_model")}
-          disabled={!modelId.trim()}
-          onClick={addModel}
-        />
-      </div>
+      {draft ? (
+        <div className="flex max-w-2xl flex-col gap-3 rounded-md border border-subtle p-3">
+          <ModelFields value={draft} onChange={setDraft} />
+          <div className="flex items-center gap-2">
+            <Button
+              variant="primary"
+              stretch="auto"
+              size="sm"
+              label={t("ai_providers.add_model")}
+              disabled={!draft.model_id.trim()}
+              onClick={addModel}
+            />
+            <Button
+              variant="secondary"
+              stretch="auto"
+              size="sm"
+              label={t("common.cancel")}
+              onClick={() => setDraft(null)}
+            />
+          </div>
+        </div>
+      ) : (
+        <div>
+          <Button
+            variant="secondary"
+            stretch="auto"
+            size="sm"
+            label={t("ai_providers.add_model")}
+            onClick={() => setDraft(newDraft())}
+          />
+        </div>
+      )}
       {message && <p className="text-body-xs-regular text-secondary">{message}</p>}
     </div>
   );

@@ -9,7 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 # Module imports
-from plane.ai import client
+from plane.ai import access
 from plane.assistant import agent, tools
 from plane.assistant.gateway import ToolError
 from plane.billing.services.entitlements import has_feature
@@ -32,8 +32,18 @@ def enabled(workspace) -> bool:
     return has_feature(workspace, FLAG)
 
 
-def configured() -> bool:
-    return client.models_for(agent.ROLE).filter(supports_tools=True).exists()
+def configured(workspace, user) -> bool:
+    return access.available(workspace, user).filter(supports_tools=True).exists()
+
+
+def _chosen(conversation, model_id):
+    """The model for this message: one the user may use and that can call tools, or None for any."""
+    if not model_id:
+        return None
+    model = access.pick(conversation.workspace, conversation.user, model_id)
+    if model is None or not model.supports_tools:
+        raise Refused("model_not_allowed", 403)
+    return model
 
 
 def recover(conversation) -> None:
@@ -86,14 +96,15 @@ def expire_actions(conversation) -> None:
         conversation.state = "idle"
 
 
-def send(conversation, text: str, context) -> None:
+def send(conversation, text: str, context, model_id=None) -> None:
     text = str(text or "").strip()
     if not text:
         raise Refused("empty_message", 400)
     if len(text) > MAX_MESSAGE:
         raise Refused("message_too_long", 400)
-    if not configured():
+    if not configured(conversation.workspace, conversation.user):
         raise Refused("not_configured", 409)
+    model = _chosen(conversation, model_id)
     with transaction.atomic():
         conversation = AIConversation.objects.select_for_update().get(pk=conversation.pk)
         recover(conversation)
@@ -111,6 +122,7 @@ def send(conversation, text: str, context) -> None:
         AIMessage.objects.create(conversation=conversation, role="user", content=text)
         conversation.title = conversation.title or text[:80]
         conversation.context = _clean_context(context)
+        conversation.model = model
         conversation.state = "running"
         conversation.error = ""
         conversation.retry_at = None

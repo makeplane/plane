@@ -6,8 +6,8 @@
 
 import { useTranslation } from "@plane/i18n";
 
-const MEMBER_TOPICS = ["tokens", "windows", "used_up"] as const;
-const MANAGER_TOPICS = ["layers", "set_caps", "more", "packs"] as const;
+const MEMBER_TOPICS = ["tokens", "windows", "used_up", "choose_model"] as const;
+const MANAGER_TOPICS = ["layers", "set_caps", "more", "packs", "model_access"] as const;
 
 export function AIUsageGuide({ canManage }: { canManage: boolean }) {
   const { t } = useTranslation();

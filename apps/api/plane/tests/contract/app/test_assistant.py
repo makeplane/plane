@@ -70,7 +70,7 @@ def queued(monkeypatch):
     """Turns are queued on commit; a test runs them itself."""
     turns = []
     monkeypatch.setattr(service, "enqueue", lambda conversation: turns.append(str(conversation.pk)))
-    monkeypatch.setattr(service, "configured", lambda: True)
+    monkeypatch.setattr(service, "configured", lambda *args: True)
     return turns
 
 
@@ -344,7 +344,7 @@ class TestLimits:
         assert service.enabled(workspace)
 
     def test_no_model_no_conversation(self, session_client, workspace, monkeypatch):
-        monkeypatch.setattr(service, "configured", lambda: False)
+        monkeypatch.setattr(service, "configured", lambda *args: False)
         response = session_client.post(f"{base(workspace)}conversations/", {"message": "hi"}, format="json")
         assert response.status_code == 409 and not AIConversation.objects.exists()
 

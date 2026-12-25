@@ -208,6 +208,7 @@ def _turn(conversation) -> None:
             max_tokens=MAX_TOKENS,
             workspace=conversation.workspace,
             user=conversation.user,
+            model=conversation.model_id,
         )
         try:
             answer = response["choices"][0]["message"]
@@ -250,6 +251,8 @@ def run_turn(conversation_id) -> None:
         _finish(conversation, failed, "quota", getattr(error, "resets_at", None))
     except client.AIBusy:
         _finish(conversation, failed, "busy")
+    except client.ModelNotAllowed:
+        _finish(conversation, failed, "model_not_allowed")
     except client.AIError as error:
         logger.warning("assistant turn %s: %s", conversation.pk, error)
         _finish(conversation, failed, "model")

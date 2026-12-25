@@ -27,6 +27,8 @@ class AIConversation(models.Model):
     # why the last turn failed: a code the client translates, and when a quota opens again
     error = models.CharField(max_length=32, blank=True, default="")
     retry_at = models.DateTimeField(null=True, blank=True)
+    # the model the user chose; empty means the platform picks
+    model = models.ForeignKey("db.AIModel", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     # tool domains opened by the model, newest last
     domains = models.JSONField(default=list, blank=True)
     # what the client says is on screen; only ever a hint

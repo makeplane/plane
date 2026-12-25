@@ -13,6 +13,7 @@ import { PageHead } from "@/components/core/page-title";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 import { SettingsHeading } from "@/components/settings/heading";
 import { AITokenPacks } from "@/components/settings/workspace/ai-usage/packs";
+import { AIModelAccess } from "@/components/settings/workspace/ai-usage/model-access";
 import { AIMemberCaps } from "@/components/settings/workspace/ai-usage/member-caps";
 import { AIUsageBars } from "@/components/settings/workspace/ai-usage/usage-bars";
 import { AIUsageGuide } from "@/components/settings/workspace/ai-usage/guide";
@@ -66,6 +67,7 @@ function AIUsagePage() {
                 onChanged={() => mutate()}
               />
             )}
+            {data.can_manage && <AIModelAccess workspaceSlug={slug} />}
             <AIUsageGuide canManage={data.can_manage} />
           </>
         )}

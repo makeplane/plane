@@ -11,6 +11,8 @@ import { Button } from "@makeplane/propel/components/button";
 import { AddOutline, CloseOutline, HelpOutline, HistoryOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TAIAssistantStatus, TAIConversation, TAIScreenContext } from "@plane/types";
+import { AIModelPicker } from "@/components/ai/model-picker";
+import { useChosenModel } from "@/components/ai/use-chosen-model";
 // local imports
 import { AssistantGuide } from "./guide";
 import { AssistantHistory } from "./history";
@@ -54,6 +56,7 @@ export function AssistantPanel(props: TProps) {
   const [sending, setSending] = useState(false);
   const [deciding, setDeciding] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
+  const { models, model, setModel } = useChosenModel(workspaceSlug, status.models ?? []);
 
   const { data: conversation, mutate } = useSWR<TAIConversation>(
     conversationId ? ["AI_CONVERSATION", workspaceSlug, conversationId] : null,
@@ -74,8 +77,8 @@ export function AssistantPanel(props: TProps) {
     setRefusal(null);
     try {
       const next = conversationId
-        ? await aiAssistantService.send(workspaceSlug, conversationId, message, screen())
-        : await aiAssistantService.start(workspaceSlug, message, screen());
+        ? await aiAssistantService.send(workspaceSlug, conversationId, message, screen(), model)
+        : await aiAssistantService.start(workspaceSlug, message, screen(), model);
       setText("");
       if (conversationId) await mutate(next, { revalidate: false });
       else setConversationId(next.id);
@@ -174,8 +177,15 @@ export function AssistantPanel(props: TProps) {
             )}
           </div>
           {refusal && <p className="px-3 text-body-xs-medium text-danger-primary">{t(errorKey(refusal))}</p>}
+          {models.length > 1 && (
+            <div className="border-t border-subtle px-3 pt-2">
+              <AIModelPicker models={models} value={model} onChange={setModel} />
+            </div>
+          )}
           <form
-            className="flex items-end gap-2 border-t border-subtle p-3"
+            className={
+              models.length > 1 ? "flex items-end gap-2 p-3" : "flex items-end gap-2 border-t border-subtle p-3"
+            }
             onSubmit={(event) => {
               event.preventDefault();
               void send(text);
