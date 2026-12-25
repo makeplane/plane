@@ -33,7 +33,8 @@ class WebhookSerializer(DynamicBaseSerializer):
                 allowed_hosts=settings.WEBHOOK_ALLOWED_HOSTS,
             )
         except ValueError as e:
-            logger.warning("Webhook URL validation failed for %s: %s", url, e)
+            # Host only: the rest of a webhook URL is a credential, and this logger is exported over OTLP.
+            logger.warning("Webhook URL validation failed for host %s: %s", urlparse(url).hostname, e)
             raise serializers.ValidationError({"url": "Invalid or disallowed webhook URL."})
 
         hostname = (urlparse(url).hostname or "").rstrip(".").lower()

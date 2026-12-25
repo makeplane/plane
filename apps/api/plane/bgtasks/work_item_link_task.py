@@ -271,7 +271,7 @@ def crawl_work_item_link_title(id: str, url: str) -> None:
     try:
         issue_link = IssueLink.objects.get(id=id)
     except IssueLink.DoesNotExist:
-        logger.warning(f"IssueLink not found for the id {id} and the url {url}")
+        logger.warning(f"IssueLink not found for the id {id}")
         return
 
     issue_link.metadata = meta_data

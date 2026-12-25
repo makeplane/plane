@@ -6,17 +6,23 @@
 
 import { logger } from "@plane/logger";
 import { AppError } from "@/lib/errors";
-import { Server } from "./server";
+import { startOtel, stopOtel } from "@/lib/otel";
+import type { Server } from "./server";
+
+startOtel();
 
 let server: Server;
 
 async function startServer() {
-  server = new Server();
   try {
+    // Not a static import: those run before startOtel(), too early to be instrumented.
+    const { Server } = await import("./server");
+    server = new Server();
     await server.initialize();
     server.listen();
   } catch (error) {
     logger.error("Failed to start server:", error);
+    await stopOtel();
     process.exit(1);
   }
 }
@@ -33,8 +39,10 @@ process.on("SIGTERM", async () => {
     logger.info("Server shut down gracefully");
   } catch (error) {
     logger.error("Error during graceful shutdown:", error);
+    await stopOtel();
     process.exit(1);
   }
+  await stopOtel();
   process.exit(0);
 });
 
@@ -47,8 +55,10 @@ process.on("SIGINT", async () => {
     logger.info("Server shut down gracefully");
   } catch (error) {
     logger.error("Error during graceful shutdown:", error);
+    await stopOtel();
     process.exit(1);
   }
+  await stopOtel();
   process.exit(1);
 });
 

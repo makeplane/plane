@@ -24,6 +24,11 @@ catalog:
   "@hocuspocus/server": "3.4.4"
   "@hypermod/utils": "^0.7.1"
   "@makeplane/propel": "0.9.7"
+  # Keep in step with the "@opentelemetry/core" override: this is the release built on 2.8.0.
+  "@opentelemetry/api": "1.9.1"
+  "@opentelemetry/instrumentation-http": "0.219.0"
+  "@opentelemetry/sdk-node": "0.219.0"
+  "@opentelemetry/winston-transport": "0.29.0"
   "@radix-ui/react-scroll-area": "^1.2.3"
   "@react-pdf/renderer": "^4.8.1"
   "@react-pdf/types": "^2.13.1"
@@ -346,6 +351,8 @@ allowBuilds:
   msgpackr-extract: true
   turbo: true
   sharp: false
+  # Only prints a version warning.
+  protobufjs: false
 
 minimumReleaseAgeExclude:
   - "@storybook/addon-docs@10.4.6"

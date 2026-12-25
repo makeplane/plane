@@ -1,4 +1,10 @@
 (plane_proxy) {
+	# Trace context from outside would let any caller force sampling of its requests
+	# and attach its own baggage. Plane starts its traces itself.
+	request_header -traceparent
+	request_header -tracestate
+	request_header -baggage
+
 	request_body {
 		max_size {$FILE_SIZE_LIMIT}
 	}
