@@ -704,4 +704,34 @@ export const PANEL_MESSAGES = {
   "ai_workers.status.draining": ["در حال تخلیه", "Draining"],
   "ai_workers.status.disabled": ["غیرفعال", "Disabled"],
   "ai_workers.status.outdated": ["نیاز به به‌روزرسانی", "Needs update"],
+
+  // AI services and models
+  "ai_providers.section": ["سرویس‌دهنده‌ها و مدل‌ها", "Services and models"],
+  "ai_providers.legacy": [
+    "تنظیم قدیمی (فقط وقتی مدلی در بالا تعریف نشده باشد)",
+    "Older setting (used only while no model is set above)",
+  ],
+  "ai_providers.add": ["افزودن سرویس‌دهنده", "Add a service"],
+  "ai_providers.name": ["نام", "Name"],
+  "ai_providers.base_url": ["آدرس پایهٔ سرویس", "Service base URL"],
+  "ai_providers.api_key": ["کلید API", "API key"],
+  "ai_providers.key_kept": ["ذخیره شده؛ برای تغییر بنویسید", "Saved; type to replace"],
+  "ai_providers.no_key": ["بدون کلید", "No key"],
+  "ai_providers.concurrency": ["بیشترین درخواست هم‌زمان", "Most requests at once"],
+  "ai_providers.rate": ["بیشترین درخواست در دقیقه (۰ = بی‌حد)", "Most requests a minute (0 = no limit)"],
+  "ai_providers.allow_internal": [
+    "این آدرس داخل شبکه است و اجازه دارد",
+    "This address is inside the network and allowed",
+  ],
+  "ai_providers.load_failed": ["فهرست سرویس‌دهنده‌ها خوانده نشد", "Could not load the services"],
+  "ai_providers.model_id": ["شناسهٔ مدل، مثلاً deepseek-chat", "Model id, e.g. deepseek-chat"],
+  "ai_providers.add_model": ["افزودن مدل", "Add model"],
+  "ai_providers.model_limits": [
+    "متن تا {context} توکن · خروجی تا {output} توکن",
+    "context {context} tokens · output {output} tokens",
+  ],
+  "ai_providers.tools": ["ابزار دارد", "tool calls"],
+  "ai_providers.default_rank": ["ترتیب پیش‌فرض", "Default order"],
+  "ai_providers.small_rank": ["ترتیب کوچک", "Small order"],
+  "ai_providers.test_ok": ["پاسخ «{reply}» در {ms} میلی‌ثانیه", "Answered “{reply}” in {ms} ms"],
 } as const satisfies Record<string, readonly [fa: string, en: string]>;

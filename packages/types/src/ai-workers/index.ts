@@ -38,3 +38,34 @@ export type TAIJob = {
   started_at: string | null;
   finished_at: string | null;
 };
+
+export type TAIModel = {
+  id: string;
+  provider: string;
+  model_id: string;
+  context_length: number;
+  max_output: number;
+  supports_tools: boolean;
+  enabled: boolean;
+  default_rank: number | null;
+  small_rank: number | null;
+};
+
+export type TAIProvider = {
+  id: string;
+  name: string;
+  base_url: string;
+  has_key: boolean;
+  enabled: boolean;
+  allow_internal: boolean;
+  max_concurrency: number;
+  requests_per_minute: number;
+  models: TAIModel[];
+};
+
+/** `api_key` is only ever sent, never received. */
+export type TAIProviderPayload = Partial<Omit<TAIProvider, "id" | "has_key" | "models">> & { api_key?: string };
+
+export type TAIModelPayload = Partial<Omit<TAIModel, "id" | "provider">>;
+
+export type TAIModelTest = { ok: boolean; error?: string; reply?: string; ms?: number };

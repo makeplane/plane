@@ -15,6 +15,7 @@ import { useInstance } from "@/hooks/store";
 import type { Route } from "./+types/page";
 // local
 import { InstanceAIForm } from "./form";
+import { AIProviders } from "./providers";
 import { useAdminLanguage } from "@/hooks/use-admin-language";
 
 const InstanceAIPage = observer(function InstanceAIPage(_props: Route.ComponentProps) {
@@ -31,6 +32,8 @@ const InstanceAIPage = observer(function InstanceAIPage(_props: Route.ComponentP
         description: t("ai.description"),
       }}
     >
+      <AIProviders />
+      <h2 className="mb-3 text-body-sm-semibold text-secondary">{t("ai_providers.legacy")}</h2>
       {formattedConfig ? (
         <InstanceAIForm config={formattedConfig} />
       ) : (

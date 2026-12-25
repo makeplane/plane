@@ -5,3 +5,4 @@
  */
 
 export * from "./ai-worker.service";
+export * from "./ai-provider.service";

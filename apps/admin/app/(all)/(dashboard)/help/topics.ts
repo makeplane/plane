@@ -109,4 +109,75 @@ export const HELP_TOPICS: THelpTopic[] = [
       },
     ],
   },
+  {
+    id: "ai-models",
+    href: "/ai/",
+    title: ["سرویس‌دهنده و مدل‌های هوش مصنوعی", "AI services and models"],
+    sections: [
+      {
+        title: ["اینجا چه می‌کنید؟", "What is this for?"],
+        body: [
+          [
+            "سرویس هوش مصنوعی‌ای را که Projia از آن استفاده می‌کند معرفی می‌کنید. هر سرویس سازگار با OpenAI کار می‌کند، مثل DeepSeek یا مدلی که خودتان میزبانی می‌کنید.",
+            "You tell Projia which AI service to use. Any OpenAI-compatible service works, such as DeepSeek or a model you host.",
+          ],
+          [
+            "درخواست‌ها را ورکرها می‌فرستند؛ پس دست‌کم یک سرور در صفحهٔ «سرورهای هوش مصنوعی» باید آنلاین باشد.",
+            "Workers send the requests, so at least one server on the “AI servers” page must be online.",
+          ],
+        ],
+      },
+      {
+        title: ["قدم‌به‌قدم", "Step by step"],
+        body: [
+          [
+            "۱. «افزودن سرویس‌دهنده»: نام، آدرس پایه (برای DeepSeek: https://api.deepseek.com) و کلید API. ۲. شناسهٔ مدل را بنویسید (مثلاً deepseek-chat) و «افزودن مدل» را بزنید. ۳. «آزمایش» را بزنید؛ باید پاسخ و زمان را ببینید.",
+            "1. “Add a service”: a name, the base URL (for DeepSeek: https://api.deepseek.com) and the API key. 2. Type the model id (e.g. deepseek-chat) and press “Add model”. 3. Press “Test”; you should see a reply and the time it took.",
+          ],
+          [
+            "کلید رمزشده ذخیره می‌شود و دیگر نمایش داده نمی‌شود. اگر آدرس را عوض کنید باید کلید را دوباره وارد کنید.",
+            "The key is stored encrypted and never shown again. If you change the address, enter the key again.",
+          ],
+        ],
+      },
+      {
+        title: ["معنی تنظیم‌ها", "What the settings mean"],
+        body: [
+          [
+            "ترتیب پیش‌فرض: مدل‌هایی که کارهای اصلی را انجام می‌دهند. اول شمارهٔ ۱ امتحان می‌شود و اگر پاسخ ندهد شمارهٔ ۲. خالی یعنی استفاده نشود.",
+            "Default order: the models that do the main work. Number 1 is tried first, then 2 if it does not answer. Empty means unused.",
+          ],
+          [
+            "ترتیب کوچک: مدل‌های ارزان‌تر برای کارهای کوچک مثل تشخیص خواستهٔ کاربر.",
+            "Small order: cheaper models for small tasks such as working out what a user wants.",
+          ],
+          [
+            "بیشترین درخواست هم‌زمان (پیش‌فرض ۸) و در دقیقه (پیش‌فرض ۰، بی‌حد): وقتی پر باشد، درخواست در صف می‌ماند. طبق محدودیت قرارداد خود با سرویس تنظیم کنید.",
+            "Most at once (8 by default) and a minute (0, no limit): when full, requests wait in the queue. Set them to your agreement with the service.",
+          ],
+          [
+            "آدرس داخل شبکه: آدرس‌های داخلی به‌طور پیش‌فرض رد می‌شوند. فقط برای مدلی که خودتان میزبانی می‌کنید روشن کنید.",
+            "Inside the network: internal addresses are refused by default. Turn this on only for a model you host.",
+          ],
+        ],
+      },
+      {
+        title: ["خطاهای رایج", "Common problems"],
+        body: [
+          [
+            "«No AI worker is online»: سرویس ai-worker را روشن کنید یا سروری اضافه کنید.",
+            "“No AI worker is online”: start the ai-worker service or add a server.",
+          ],
+          [
+            "HTTP 401: کلید اشتباه است. HTTP 404: آدرس پایه یا شناسهٔ مدل اشتباه است. HTTP 402 یا 429: اعتبار یا سقف سرویس تمام شده است.",
+            "HTTP 401: wrong key. HTTP 404: wrong base URL or model id. HTTP 402 or 429: your credit or limit at the service is used up.",
+          ],
+          [
+            "«the provider key cannot be opened»: مقدار SECRET_KEY سرویس event-hub با API یکی نیست.",
+            "“the provider key cannot be opened”: the event-hub service's SECRET_KEY differs from the API's.",
+          ],
+        ],
+      },
+    ],
+  },
 ];
