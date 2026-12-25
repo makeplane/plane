@@ -7,10 +7,16 @@ publish = false
 default-run = "ai-hub"
 
 [dependencies]
+base64 = "0.22"
+fernet = { version = "0.2.2", default-features = false, features = ["rustcrypto"] }
 futures-util = "0.3.34"
 lapin = { version = "4.13.1", default-features = false, features = ["default-runtime"] }
+pbkdf2 = "0.13.0"
 prost = "0.14.6"
+reqwest = { version = "0.13.5", default-features = false, features = ["http2", "json", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
 serde_json = "1.0.157"
+sha2 = "0.11.3"
 tokio = { version = "1.55.0", features = ["rt", "macros", "time", "net", "io-util", "signal", "sync"] }
 tokio-postgres = "0.7.19"
 tokio-stream = { version = "0.1", features = ["net"] }

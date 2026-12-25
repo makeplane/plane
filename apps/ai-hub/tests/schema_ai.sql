@@ -14,6 +14,15 @@ CREATE TABLE ai_workers (
     last_seen_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE ai_providers (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name varchar(80) NOT NULL DEFAULT 'p',
+    base_url varchar(500) NOT NULL,
+    api_key text NOT NULL DEFAULT '',
+    enabled boolean NOT NULL DEFAULT true,
+    max_concurrency smallint NOT NULL DEFAULT 8,
+    requests_per_minute integer NOT NULL DEFAULT 0
+);
 CREATE TABLE ai_jobs (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     kind varchar(32) NOT NULL,
@@ -23,6 +32,7 @@ CREATE TABLE ai_jobs (
     error text NOT NULL DEFAULT '',
     worker_id uuid REFERENCES ai_workers (id),
     target_id uuid REFERENCES ai_workers (id),
+    provider_id uuid REFERENCES ai_providers (id),
     attempts smallint NOT NULL DEFAULT 0,
     created_at timestamptz NOT NULL DEFAULT now(),
     started_at timestamptz,

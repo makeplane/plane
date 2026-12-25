@@ -35,7 +35,9 @@ async fn world() -> World {
 
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
-    tokio::spawn(gateway::serve(listener, config.database, Some(SECRET.into())));
+    config.worker_shared_secret = Some(SECRET.into());
+    config.secret_key = Some("test-secret".into());
+    tokio::spawn(gateway::serve(listener, &config));
     World { url, db, folder: std::env::temp_dir().join(name) }
 }
 
@@ -230,5 +232,145 @@ fn another_protocol_version_gets_no_work_and_a_removed_worker_is_cut_off() {
 
         world.db.execute("DELETE FROM ai_workers WHERE id = $1::text::uuid", &[&id]).await.unwrap();
         assert_eq!(stream.message().await.unwrap_err().code(), Code::PermissionDenied);
+    });
+}
+
+/// "sk-test-123", sealed by Django's encrypt_data with SECRET_KEY "test-secret".
+const SEALED: &str = "gAAAAABrLc3BpZmmQCx9kPjKgOmUHUla6g1xySJfgZhCRmDlQH8x99fiBs0m-Tr8ET81ncEyI0-YYQH-1ZGmM99n6awYSOhKTA==";
+
+/// An AI service that answers every request with `status` and `body`, and reports what it was sent.
+async fn service(status: &'static str, body: &'static str) -> (String, tokio::sync::mpsc::Receiver<String>) {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/v1", listener.local_addr().unwrap());
+    let (sent, requests) = tokio::sync::mpsc::channel(8);
+    tokio::spawn(async move {
+        loop {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            let mut request = Vec::new();
+            let mut buffer = [0u8; 4096];
+            while !String::from_utf8_lossy(&request).contains("\"messages\"") {
+                let read = stream.read(&mut buffer).await.unwrap();
+                if read == 0 {
+                    break;
+                }
+                request.extend_from_slice(&buffer[..read]);
+            }
+            sent.send(String::from_utf8_lossy(&request).into_owned()).await.unwrap();
+            let response = format!(
+                "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            stream.write_all(response.as_bytes()).await.unwrap();
+        }
+    });
+    (url, requests)
+}
+
+impl World {
+    async fn provider(&self, url: &str, limit: i32) -> String {
+        self.db
+            .query_one(
+                "INSERT INTO ai_providers (base_url, api_key, max_concurrency) VALUES ($1::text, $2::text, $3::int) RETURNING id::text",
+                &[&url, &SEALED, &limit],
+            )
+            .await
+            .unwrap()
+            .get(0)
+    }
+
+    async fn call(&self, provider: &str) -> String {
+        self.db
+            .query_one(
+                "INSERT INTO ai_jobs (kind, provider_id, payload) VALUES ('chat', $1::text::uuid, \
+                 '{\"body\": {\"model\": \"m\", \"messages\": []}}') RETURNING id::text",
+                &[&provider],
+            )
+            .await
+            .unwrap()
+            .get(0)
+    }
+
+    async fn error(&self, job: &str) -> String {
+        self.db
+            .query_one("SELECT error FROM ai_jobs WHERE id = $1::text::uuid", &[&job])
+            .await
+            .unwrap()
+            .get(0)
+    }
+}
+
+#[test]
+fn a_model_call_carries_the_opened_key_and_brings_back_the_answer() {
+    run(async {
+        let world = world().await;
+        let (url, mut requests) = service("200 OK", r#"{"choices": [{"message": {"content": "hi"}}]}"#).await;
+        let provider = world.provider(&url, 8).await;
+        world.start(SECRET);
+
+        let job = world.call(&provider).await;
+
+        let (_, _, output) = world.until(&job, "done").await;
+        assert!(output.contains("\"content\": \"hi\""), "{output}");
+        let request = requests.recv().await.unwrap();
+        assert!(request.starts_with("POST /v1/chat/completions "), "{request}");
+        assert!(request.contains("authorization: Bearer sk-test-123"), "{request}");
+    });
+}
+
+#[test]
+fn a_refusal_of_the_service_is_reported_without_the_key() {
+    run(async {
+        let world = world().await;
+        let (url, _requests) = service("401 Unauthorized", r#"{"error": {"message": "bad key sk-test-123"}}"#).await;
+        let provider = world.provider(&url, 8).await;
+        world.start(SECRET);
+
+        let job = world.call(&provider).await;
+
+        world.until(&job, "failed").await;
+        assert_eq!(world.error(&job).await, "HTTP 401: bad key ***");
+    });
+}
+
+#[test]
+fn a_provider_at_its_limit_or_switched_off_takes_no_call() {
+    run(async {
+        let world = world().await;
+        let (url, _requests) = service("200 OK", "{}").await;
+        let provider = world.provider(&url, 1).await;
+        // another worker's call already fills the only place
+        let other = world.add("other", 15).await;
+        world
+            .db
+            .execute(
+                "UPDATE ai_workers SET last_seen_at = now() + interval '1 hour' WHERE id = $1::text::uuid",
+                &[&other],
+            )
+            .await
+            .unwrap();
+        let held = world.call(&provider).await;
+        world
+            .db
+            .execute(
+                "UPDATE ai_jobs SET state = 'running', worker_id = $1::text::uuid WHERE id = $2::text::uuid",
+                &[&other, &held],
+            )
+            .await
+            .unwrap();
+        world.start(SECRET);
+
+        let waiting = world.call(&provider).await;
+        tokio::time::sleep(Duration::from_millis(800)).await;
+        assert_eq!(world.look(&waiting).await.0, "queued");
+
+        world.db.execute("UPDATE ai_providers SET enabled = false", &[]).await.unwrap();
+        for _ in 0..3 {
+            if world.look(&waiting).await.0 == "failed" {
+                break;
+            }
+            tokio::time::sleep(Duration::from_secs(3)).await;
+        }
+        assert_eq!(world.error(&waiting).await, "the provider is switched off");
     });
 }

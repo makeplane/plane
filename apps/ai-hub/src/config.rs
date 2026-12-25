@@ -12,6 +12,8 @@ pub struct Config {
     /// Where workers connect.
     pub grpc_port: u16,
     pub worker_shared_secret: Option<String>,
+    /// Django's, to open the provider keys it sealed.
+    pub secret_key: Option<String>,
     /// The queue the Celery workers consume.
     pub queue: String,
     /// Keeps the advisory locks of one installation apart from any other user of the database.
@@ -67,6 +69,7 @@ impl Config {
             health_port: or("HUB_HEALTH_PORT", "3030").parse()?,
             grpc_port: or("HUB_GRPC_PORT", "3031").parse()?,
             worker_shared_secret: var("AI_WORKER_SHARED_SECRET"),
+            secret_key: var("SECRET_KEY"),
             queue: or("HUB_QUEUE", "celery"),
             lock_namespace: 0x5052_4a41,
         })

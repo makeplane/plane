@@ -25,7 +25,7 @@ fn main() -> Result<()> {
         let mut stop = signal(SignalKind::terminate())?;
         let workers = TcpListener::bind(("0.0.0.0", config.grpc_port)).await?;
         // its own connection, so a broken queue does not stop the workers
-        let gateway = gateway::serve(workers, config.database.clone(), config.worker_shared_secret.clone());
+        let gateway = gateway::serve(workers, &config);
 
         // stopping drops the connections, which frees this hub's partitions for the others
         tokio::select! {

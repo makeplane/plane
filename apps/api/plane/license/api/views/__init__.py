@@ -29,6 +29,15 @@ from .workspace import (
 )
 
 
+from .ai_provider import (
+    AIModelDetailEndpoint,
+    AIModelEndpoint,
+    AIModelTestEndpoint,
+    AIProviderDetailEndpoint,
+    AIProviderEndpoint,
+)
+
+
 from .ai_worker import (
     AIJobEndpoint,
     AIWorkerDetailEndpoint,

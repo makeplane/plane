@@ -11,6 +11,7 @@ use tokio::time::{interval, sleep};
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::transport::{Channel, ClientTlsConfig, Endpoint};
 
+use crate::chat::Chat;
 use crate::proto::worker_gateway_client::WorkerGatewayClient;
 use crate::proto::{FromWorker, Heartbeat, Hello, Job, JoinRequest, Result as JobResult, from_worker, to_worker};
 use crate::{PROTOCOL, Result};
@@ -52,9 +53,10 @@ fn saved(settings: &Settings) -> Option<String> {
     std::fs::read_to_string(&settings.credential_file).ok().filter(|credential| !credential.is_empty())
 }
 
-async fn execute(kind: &str, payload: &str) -> std::result::Result<Value, String> {
-    let payload: Value = serde_json::from_str(payload).map_err(|error| error.to_string())?;
-    match kind {
+async fn execute(chat: &Chat, job: &Job) -> std::result::Result<Value, String> {
+    let payload: Value = serde_json::from_str(&job.payload_json).map_err(|error| error.to_string())?;
+    match job.kind.as_str() {
+        "chat" => chat.complete(&job.base_url, &job.api_key, &payload["body"]).await,
         // what the panel's test button sends; `wait_ms` stands in for a slow job
         "ping" => {
             let wait = payload["wait_ms"].as_u64().unwrap_or(0).min(60_000);
@@ -65,8 +67,8 @@ async fn execute(kind: &str, payload: &str) -> std::result::Result<Value, String
     }
 }
 
-async fn result_of(job: Job) -> JobResult {
-    match execute(&job.kind, &job.payload_json).await {
+async fn result_of(chat: Chat, job: Job) -> JobResult {
+    match execute(&chat, &job).await {
         Ok(output) => JobResult { job_id: job.job_id, ok: true, output_json: output.to_string(), error: String::new() },
         Err(error) => JobResult { job_id: job.job_id, ok: false, output_json: String::new(), error },
     }
@@ -74,7 +76,7 @@ async fn result_of(job: Job) -> JobResult {
 
 /// One connection, until it ends. Jobs still running then are dropped; the hub queues them again.
 /// `connected` is called once the hub has welcomed this worker.
-async fn serve(channel: Channel, credential: String, connected: &mut impl FnMut()) -> Result<()> {
+async fn serve(channel: Channel, chat: &Chat, credential: String, connected: &mut impl FnMut()) -> Result<()> {
     let (outbound, stream) = mpsc::channel(32);
     let message = |message| FromWorker { message: Some(message) };
     let hello = Hello { credential, version: env!("CARGO_PKG_VERSION").into(), protocol: PROTOCOL };
@@ -94,7 +96,7 @@ async fn serve(channel: Channel, credential: String, connected: &mut impl FnMut(
                     connected();
                 }
                 Some(to_worker::Message::Job(job)) => {
-                    jobs.spawn(result_of(job));
+                    jobs.spawn(result_of(chat.clone(), job));
                 }
                 None => return Err("the hub closed the stream".into()),
             },
@@ -110,6 +112,10 @@ async fn serve(channel: Channel, credential: String, connected: &mut impl FnMut(
 
 /// Join if needed, then serve for ever, reconnecting with a growing pause.
 pub async fn run(settings: Settings) {
+    let chat = match Chat::new() {
+        Ok(chat) => chat,
+        Err(error) => return eprintln!("cannot start: {error}"),
+    };
     let mut backoff = Duration::from_millis(500);
     loop {
         let mut welcomed = false;
@@ -119,7 +125,7 @@ pub async fn run(settings: Settings) {
                 Some(credential) => credential,
                 None => join(&settings, channel.clone()).await?,
             };
-            let ended = serve(channel.clone(), credential, &mut || welcomed = true).await;
+            let ended = serve(channel.clone(), &chat, credential, &mut || welcomed = true).await;
             // a removed worker may have been given a new token: try it once
             let rejected = ended
                 .as_ref()

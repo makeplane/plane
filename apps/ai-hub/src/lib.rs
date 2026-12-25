@@ -2,11 +2,13 @@
 //! to workers over gRPC. It holds no business rules; Django decides what things mean.
 
 pub mod celery;
+pub mod chat;
 pub mod config;
 pub mod db;
 pub mod gateway;
 pub mod health;
 pub mod relay;
+pub mod secret;
 pub mod worker;
 
 /// Generated from proto/worker.proto.

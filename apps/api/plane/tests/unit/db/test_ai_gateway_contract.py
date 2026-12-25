@@ -13,7 +13,7 @@ from django.db import connection
 from django.utils import timezone
 
 from plane.ai.workers import PROTOCOL, add_worker, status_of
-from plane.db.models import AIJob, AIWorker
+from plane.db.models import AIJob, AIProvider, AIWorker
 
 SQL = Path("/hub/sql/worker")
 pytestmark = [pytest.mark.django_db, pytest.mark.skipif(not SQL.is_dir(), reason="apps/ai-hub is not mounted")]
@@ -40,7 +40,7 @@ def test_a_server_added_in_the_panel_joins_takes_a_job_and_reports():
     assert status_of(worker) == "online"
 
     job = AIJob.objects.create(kind="ping")
-    assert run("claim", str(worker.pk)) == [(str(job.pk), "ping", "{}")]
+    assert run("claim", str(worker.pk)) == [(str(job.pk), "ping", "{}", "", "")]
     assert run("finish", str(job.pk), str(worker.pk), "done", '{"pong": true}', "") == 1
     job.refresh_from_db()
     assert (job.state, job.output, job.attempts) == ("done", {"pong": True}, 1)
@@ -71,4 +71,17 @@ def test_a_job_for_one_server_does_not_wait_for_ever():
     job = AIJob.objects.create(kind="ping", target=worker)
     AIJob.objects.filter(pk=job.pk).update(created_at=timezone.now() - timedelta(minutes=2))
 
+    assert run("expire") == 1
+
+
+def test_a_model_call_is_handed_out_with_its_provider():
+    worker = AIWorker.objects.create(name="w", state="active")
+    provider = AIProvider.objects.create(name="p", base_url="https://ai.example.test", api_key="sealed")
+    job = AIJob.objects.create(kind="chat", provider=provider)
+
+    assert run("claim", str(worker.pk)) == [(str(job.pk), "chat", "{}", "https://ai.example.test", "sealed")]
+
+    AIProvider.objects.update(enabled=False)
+    AIJob.objects.create(kind="chat", provider=provider)
+    assert run("claim", str(worker.pk)) == []
     assert run("expire") == 1

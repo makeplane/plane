@@ -9,6 +9,8 @@ COPY sql ./sql
 RUN touch src/lib.rs src/main.rs src/bin/ai-worker.rs && cargo build --release --locked
 
 FROM debian:bookworm-slim
+# the worker checks the AI service's certificate against these
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app/target/release/ai-hub /app/target/release/ai-worker /usr/local/bin/
 # where a worker keeps its credential; a volume mounted here takes this owner
 RUN mkdir /data && chown 65534:65534 /data

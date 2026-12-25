@@ -60,4 +60,7 @@ message Job {
   string job_id = 1;
   string kind = 2;
   string payload_json = 3;
+  // for a model call: where to send it and with which key
+  string base_url = 4;
+  string api_key = 5;
 }

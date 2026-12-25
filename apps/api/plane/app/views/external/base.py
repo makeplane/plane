@@ -14,6 +14,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module import
+from plane.ai import client as ai_client
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.serializers import ProjectLiteSerializer, WorkspaceLiteSerializer
 from plane.db.models import Project, Workspace
@@ -146,6 +147,38 @@ def get_llm_response(task, prompt, api_key: str, model: str, provider: str) -> T
             return None, f"Error occurred while generating response from {provider}"
 
 
+def generate_text(task, prompt) -> Tuple[str | None, Response | None]:
+    """The text, or the response that says why there is none.
+
+    A model connected in God Mode is used when there is one; otherwise the older single key.
+    """
+    if ai_client.is_configured():
+        if not task:
+            return None, Response({"error": "Task is required"}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            response = ai_client.complete("default", [{"role": "user", "content": f"{task}\n{prompt}"}])
+            return ai_client.text_of(response), None
+        except ai_client.AIError as error:
+            log_exception(error)
+            return None, Response(
+                {"error": "An internal error has occurred."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    api_key, model, provider = get_llm_config()
+    if not api_key or not model or not provider:
+        return None, Response(
+            {"error": "LLM provider API key and model are required"}, status=status.HTTP_400_BAD_REQUEST
+        )
+    if not task:
+        return None, Response({"error": "Task is required"}, status=status.HTTP_400_BAD_REQUEST)
+    text, error = get_llm_response(task, prompt, api_key, model, provider)
+    if not text and error:
+        return None, Response(
+            {"error": "An internal error has occurred."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+    return text, None
+
+
 class GPTIntegrationEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def post(self, request, slug, project_id):
@@ -154,24 +187,9 @@ class GPTIntegrationEndpoint(BaseAPIView):
         if rejection is not None:
             return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
-        api_key, model, provider = get_llm_config()
-
-        if not api_key or not model or not provider:
-            return Response(
-                {"error": "LLM provider API key and model are required"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        task = request.data.get("task", False)
-        if not task:
-            return Response({"error": "Task is required"}, status=status.HTTP_400_BAD_REQUEST)
-
-        text, error = get_llm_response(task, request.data.get("prompt", False), api_key, model, provider)
-        if not text and error:
-            return Response(
-                {"error": "An internal error has occurred."},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
+        text, failure = generate_text(request.data.get("task", False), request.data.get("prompt", False))
+        if failure is not None:
+            return failure
 
         workspace = Workspace.objects.get(slug=slug)
         project = Project.objects.get(pk=project_id)
@@ -195,24 +213,9 @@ class WorkspaceGPTIntegrationEndpoint(BaseAPIView):
         if rejection is not None:
             return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
-        api_key, model, provider = get_llm_config()
-
-        if not api_key or not model or not provider:
-            return Response(
-                {"error": "LLM provider API key and model are required"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        task = request.data.get("task", False)
-        if not task:
-            return Response({"error": "Task is required"}, status=status.HTTP_400_BAD_REQUEST)
-
-        text, error = get_llm_response(task, request.data.get("prompt", False), api_key, model, provider)
-        if not text and error:
-            return Response(
-                {"error": "An internal error has occurred."},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
+        text, failure = generate_text(request.data.get("task", False), request.data.get("prompt", False))
+        if failure is not None:
+            return failure
 
         return Response(
             {

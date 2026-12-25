@@ -11,6 +11,7 @@ from django.db import models
 from django.db.models import Q, Value
 
 # Module imports
+from .ai_provider import AIProvider
 from .domain_event import DatabaseNow
 
 
@@ -59,6 +60,8 @@ class AIJob(models.Model):
     worker = models.ForeignKey(AIWorker, null=True, blank=True, on_delete=models.SET_NULL, related_name="jobs")
     # set when only one particular server may take it
     target = models.ForeignKey(AIWorker, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
+    # a model call: the hub adds this provider's address and key when it hands the job out
+    provider = models.ForeignKey(AIProvider, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     attempts = models.SmallIntegerField(default=0, db_default=0)
     created_at = models.DateTimeField(db_default=DatabaseNow(), editable=False)
     started_at = models.DateTimeField(null=True, blank=True)
