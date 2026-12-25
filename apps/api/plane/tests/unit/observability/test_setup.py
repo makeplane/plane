@@ -476,10 +476,20 @@ def test_asgi_shutdown_flushes_telemetry(monkeypatch):
 
 
 @pytest.mark.unit
-def test_boot_banner_names_a_signal_specific_endpoint(monkeypatch, caplog):
+@pytest.mark.parametrize(
+    "endpoint,origin",
+    [
+        ("http://collector:4318/v1/traces", "http://collector:4318"),
+        ("https://user:USERSECRET@collector:4318/PATHSECRET/v1/traces?token=QUERYSECRET", "https://collector:4318"),
+        ("user:USERSECRET@collector:4317", "collector:4317"),  # gRPC also takes a bare host:port
+    ],
+)
+def test_boot_banner_names_a_signal_specific_endpoint_by_origin_only(endpoint, origin, monkeypatch, caplog):
+    # The boot line goes to the console, and an endpoint can hold the collector's credentials.
     monkeypatch.setenv("OTEL_ENABLED", "1")
-    monkeypatch.setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "http://collector:4318/v1/traces")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", endpoint)
     with caplog.at_level(logging.INFO, logger="plane.observability.setup"):
         _patched_configure_otel()
     (banner,) = [r.getMessage() for r in caplog.records if "OpenTelemetry configured" in r.getMessage()]
-    assert "http://collector:4318/v1/traces" in banner
+    assert f"'{origin}'" in banner
+    assert "SECRET" not in banner

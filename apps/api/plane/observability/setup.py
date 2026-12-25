@@ -18,6 +18,7 @@ crash every entrypoint even with OTEL_ENABLED=0.
 import atexit
 import logging
 import os
+import re
 import sys
 import threading
 import time
@@ -386,6 +387,23 @@ def _log_boot_banner(message: str, *args) -> None:
         handler.close()
 
 
+# Scheme, host and port. A regex and not urlsplit: gRPC also takes a bare "collector:4317", and a
+# malformed value must not raise while Plane boots.
+_ENDPOINT_ORIGIN = re.compile(r"((?:[a-z][a-z0-9+.-]*://)?)(?:[^/?#]*@)?([^/?#]*)", re.IGNORECASE)
+
+
+def _configured_endpoints() -> dict[str, str]:
+    """Return the OTLP endpoint settings for the boot line, each cut down to its origin.
+
+    The userinfo, path and query are left out: they can hold the collector's credentials.
+    """
+    return {
+        key: "".join(_ENDPOINT_ORIGIN.match(value.strip()).groups())
+        for key, value in os.environ.items()
+        if key.startswith("OTEL_EXPORTER_OTLP_") and key.endswith("_ENDPOINT")
+    }
+
+
 def configure_otel(*, defer_providers: bool = False) -> None:
     """Configure OpenTelemetry tracing, metrics and log export.
 
@@ -425,7 +443,7 @@ def configure_otel(*, defer_providers: bool = False) -> None:
     _log_boot_banner(
         "OpenTelemetry configured: service=%s, endpoint=%s, protocol=%s, sampler=%s(%s), providers=%s",
         os.environ.get("OTEL_SERVICE_NAME"),
-        {k: v for k, v in os.environ.items() if k.startswith("OTEL_EXPORTER_OTLP_") and k.endswith("_ENDPOINT")},
+        _configured_endpoints(),
         os.environ.get("OTEL_EXPORTER_OTLP_PROTOCOL"),
         os.environ.get("OTEL_TRACES_SAMPLER"),
         os.environ.get("OTEL_TRACES_SAMPLER_ARG"),
