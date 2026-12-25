@@ -5,17 +5,17 @@
  */
 
 import { observer } from "mobx-react";
-import { useTranslation } from "@plane/i18n";
 // components
 import { WorkspaceChat } from "@/components/chat/project-chat";
+import { useChatNames } from "@/components/chat/use-chat-names";
 import { PageHead } from "@/components/core/page-title";
 import type { Route } from "./+types/page";
 
 function WorkspaceChatPage({ params }: Route.ComponentProps) {
-  const { t } = useTranslation();
+  const { workspaceChatName } = useChatNames();
   return (
     <>
-      <PageHead title={t("chat.workspace_chat")} />
+      <PageHead title={workspaceChatName()} />
       <WorkspaceChat workspaceSlug={params.workspaceSlug} />
     </>
   );

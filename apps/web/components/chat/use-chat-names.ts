@@ -9,27 +9,35 @@ import type { TChatConversation } from "@plane/types";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
+import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser } from "@/hooks/store/user";
+
+// the name comes first, so it survives when a narrow list cuts the text
+const groupName = (owner: string | undefined, label: string) => (owner ? `${owner} – ${label}` : label);
 
 /** How people and conversations are called on screen. */
 export function useChatNames() {
   const { t } = useTranslation();
   const { getUserDetails } = useMember();
   const { getPartialProjectById } = useProject();
+  const { currentWorkspace } = useWorkspace();
   const { data: currentUser } = useUser();
 
   const personName = (userId: string | null | undefined) => (userId && getUserDetails(userId)?.display_name) || "—";
 
+  const workspaceChatName = () => groupName(currentWorkspace?.name, t("chat.workspace_chat"));
+  const projectChatName = (projectId: string | null | undefined) =>
+    groupName(getPartialProjectById(projectId)?.name, t("chat.project_chat"));
+
   const conversationName = (conversation: TChatConversation) => {
-    if (conversation.kind === "workspace") return t("chat.workspace_chat");
-    if (conversation.kind === "project")
-      return (conversation.project_id && getPartialProjectById(conversation.project_id)?.name) || "—";
+    if (conversation.kind === "workspace") return workspaceChatName();
+    if (conversation.kind === "project") return projectChatName(conversation.project_id);
     if (conversation.name) return conversation.name;
     const others = conversation.member_ids.filter((id) => id !== currentUser?.id);
     return others.map(personName).join("، ") || personName(currentUser?.id);
   };
 
-  return { personName, conversationName, currentUserId: currentUser?.id };
+  return { personName, conversationName, workspaceChatName, projectChatName, currentUserId: currentUser?.id };
 }
 
 const locale = () => document.documentElement.lang || undefined;
