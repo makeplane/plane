@@ -10,6 +10,7 @@ The ledger (``AIUsage``) is the record; counters that were lost are rebuilt from
 When Valkey cannot be reached the call is not made."""
 
 # Python imports
+import json
 import time
 import zoneinfo
 from dataclasses import dataclass
@@ -17,13 +18,20 @@ from datetime import datetime, timedelta
 
 # Django imports
 from django.db import transaction
-from django.db.models import Q, Sum
+from django.db.models import F, Q, Sum
+from django.db.models.signals import post_delete, post_save
 from django.utils import timezone
 
 # Module imports
 from plane.ai import packs
-from plane.billing.models import FeatureFlag
-from plane.billing.services.entitlements import feature_limit, has_feature
+from plane.billing.models import (
+    FeatureFlag,
+    Plan,
+    PlanFeatureFlag,
+    Subscription,
+    WorkspaceFeatureFlag,
+)
+from plane.billing.services.entitlements import resolve_grants
 from plane.db.models import AIMemberQuota, AIQuotaSettings, AIUsage, AIWorkspaceQuota, DomainEvent
 from plane.settings.redis import redis_instance
 
@@ -38,6 +46,8 @@ SKIP = -2
 READY = "aiq:ready"
 REBUILD_LOCK = "aiq:rebuild"
 COUNTERS = "aiq:c:"
+LIMITS_GENERATION = "aiq:limits-generation"
+LIMITS_LIFE = 30
 
 # KEYS: the ready marker, then (5 hour hash, day, week) per scope.
 # ARGV: the bucket, the amount, then (5 hour, day, week limits; -1 is none) per scope.
@@ -145,28 +155,68 @@ def quota_settings() -> AIQuotaSettings:
 
 
 def workspace_limits(workspace, config=None) -> dict:
-    """The instance admin's figure, else the plan's, else the default. A plan without the flag gives 0."""
-    config = config or quota_settings()
-    own = AIWorkspaceQuota.objects.filter(workspace=workspace).first()
-    limits = {}
-    for window, code in FLAGS.items():
-        value = getattr(own, f"tokens_{window}", None)
-        if value is None:
-            if _flag_withheld(workspace, code):
-                value = 0
-            else:
-                value = feature_limit(workspace, code)
-        limits[window] = getattr(config, f"default_{window}") if value is None else value
+    """``_read_workspace_limits``, kept in Valkey: finding a workspace's plan is what a call would
+    otherwise spend most of its time on. A change to anything they come from moves the generation
+    on; the short life covers what changes with the clock (an ending subscription) or by a bulk write."""
+    redis = redis_instance()
+    key = f"aiq:limits:{workspace.id}"
+    generation, kept = redis.mget(LIMITS_GENERATION, key)
+    generation = (generation or b"0").decode()
+    if kept is not None:
+        stamp, _, body = kept.decode().partition(" ")
+        if stamp == generation:
+            return json.loads(body)
+    limits = _read_workspace_limits(workspace, config)
+    redis.set(key, f"{generation} {json.dumps(limits)}", ex=LIMITS_LIFE)
     return limits
 
 
-def _flag_withheld(workspace, code: str) -> bool:
-    return FeatureFlag.objects.filter(code=code).exists() and not has_feature(workspace, code)
+def _forget_limits(**_) -> None:
+    redis_instance().incr(LIMITS_GENERATION)
+
+
+for _source in (
+    AIQuotaSettings,
+    AIWorkspaceQuota,
+    FeatureFlag,
+    Plan,
+    PlanFeatureFlag,
+    Subscription,
+    WorkspaceFeatureFlag,
+):
+    post_save.connect(_forget_limits, sender=_source, dispatch_uid=f"ai-limits-save-{_source.__name__}")
+    post_delete.connect(_forget_limits, sender=_source, dispatch_uid=f"ai-limits-delete-{_source.__name__}")
+
+
+def _read_workspace_limits(workspace, config=None) -> dict:
+    """The instance admin's figure, else the plan's, else the default. A plan without the flag gives 0."""
+    config = config or quota_settings()
+    own = AIWorkspaceQuota.objects.filter(workspace=workspace).first()
+    limits = {window: getattr(own, f"tokens_{window}", None) for window in WINDOWS}
+    unset = {window: FLAGS[window] for window in WINDOWS if limits[window] is None}
+    grants = resolve_grants(workspace, list(unset.values())) if unset else {}
+    # no grant and no flag means either no such flag (the default applies) or one withheld (nothing)
+    missing = [code for code in unset.values() if grants[code][0] is None]
+    withheld = set(FeatureFlag.objects.filter(code__in=missing).values_list("code", flat=True)) if missing else set()
+    for window, code in unset.items():
+        flag, grant = grants[code]
+        if code in withheld:
+            limits[window] = 0
+        elif flag is not None and flag.limit_type == "number" and grant is not None and grant.limit_value is not None:
+            limits[window] = grant.limit_value
+        else:
+            limits[window] = getattr(config, f"default_{window}")
+    return limits
 
 
 def member_limits(workspace, user) -> dict:
-    caps = AIMemberQuota.objects.filter(workspace=workspace)
-    row = caps.filter(member=user).first() or caps.filter(member__isnull=True).first()
+    # their own row, else the one for everyone: a null member sorts last
+    row = (
+        AIMemberQuota.objects.filter(workspace=workspace)
+        .filter(Q(member=user) | Q(member__isnull=True))
+        .order_by(F("member").asc(nulls_last=True))
+        .first()
+    )
     return {window: getattr(row, f"tokens_{window}", None) for window in WINDOWS}
 
 
@@ -315,6 +365,12 @@ def _count(workspace, user, amount, model, config, funding, member_counted) -> R
 
 def _from_packs(workspace, user, amount, model, config, before_plan_only=False):
     """A reservation paid by bought packs, or None when they cannot cover it."""
+    # most workspaces hold none: no transaction is opened to find that out
+    held_packs = packs.usable(workspace)
+    if before_plan_only:
+        held_packs = held_packs.filter(before_plan=True)
+    if not held_packs.exists():
+        return None
     with transaction.atomic():
         rows = packs.usable(workspace).select_for_update()
         if before_plan_only:
