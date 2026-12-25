@@ -396,11 +396,10 @@ def resolve_grants(workspace, codes) -> Dict[str, Tuple[Optional[FeatureFlag], O
         return answers
 
     plan = resolve_workspace_plan(workspace)
-    grants = (
-        {grant.feature_flag_id: grant for grant in PlanFeatureFlag.objects.filter(plan=plan, feature_flag__in=flags.values())}
-        if plan is not None
-        else {}
-    )
+    grants = {}
+    if plan is not None:
+        rows = PlanFeatureFlag.objects.filter(plan=plan, feature_flag__in=flags.values())
+        grants = {grant.feature_flag_id: grant for grant in rows}
     allowed = {}
     for code, flag in flags.items():
         grant = grants.get(flag.id)
