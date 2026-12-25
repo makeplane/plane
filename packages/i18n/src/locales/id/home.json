@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Selamat datang di Plane",
+      "welcome_with_name": "Selamat datang di Plane, {name}",
+      "intro": "Kami senang Anda memilih untuk mencoba Plane. Kini Anda dapat mengelola proyek dengan mudah. Buat proyek untuk memulai.",
+      "start": "Ikuti tur produk",
+      "skip": "Lewati, saya ingin mencoba sendiri",
+      "sidebar_title": "Mari mulai",
+      "sidebar_subtitle": "Manfaatkan Plane secara maksimal.",
+      "work_items": {
+        "title": "Susun rencana dengan item kerja",
+        "description": "Item kerja adalah unit dasar di Plane. Sebagian besar konsep di Plane berkaitan dengan item kerja atau propertinya."
+      },
+      "cycles": {
+        "title": "Percepat pekerjaan dengan siklus",
+        "description": "Seperti sprint dalam pengembangan agile, siklus membantu Anda dan tim bekerja lebih cepat."
+      },
+      "modules": {
+        "title": "Bagi pekerjaan menjadi modul",
+        "description": "Kelompokkan item kerja yang saling berkaitan untuk membagi proyek besar menjadi modul yang lebih kecil."
+      },
+      "views": {
+        "description": "Buat filter khusus untuk menampilkan hanya item kerja yang penting bagi Anda. Simpan dan bagikan filter hanya dengan beberapa klik."
+      },
+      "pages": {
+        "title": "Buat catatan di halaman",
+        "description": "Gunakan halaman untuk mencatat item kerja dengan cepat saat rapat atau saat memulai hari."
+      },
+      "create_project": "Buat proyek pertama Anda"
+    },
     "empty": {
       "quickstart_guide": "Panduan pemula Anda",
       "not_right_now": "Tidak sekarang",

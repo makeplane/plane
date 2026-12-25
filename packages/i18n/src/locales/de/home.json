@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Willkommen bei Plane",
+      "welcome_with_name": "Willkommen bei Plane, {name}",
+      "intro": "Schön, dass Sie Plane ausprobieren. Jetzt können Sie Ihre Projekte ganz einfach verwalten. Erstellen Sie zum Einstieg ein Projekt.",
+      "start": "Produkttour starten",
+      "skip": "Nein danke, ich sehe mich selbst um",
+      "sidebar_title": "Los geht’s",
+      "sidebar_subtitle": "Holen Sie mehr aus Plane heraus.",
+      "work_items": {
+        "title": "Mit Arbeitselementen planen",
+        "description": "Arbeitselemente bilden die Grundlage von Plane. Die meisten Konzepte in Plane hängen mit Arbeitselementen oder deren Eigenschaften zusammen."
+      },
+      "cycles": {
+        "title": "Mit Zyklen vorankommen",
+        "description": "Ähnlich wie Sprints in der agilen Entwicklung helfen Zyklen Ihnen und Ihrem Team, schneller voranzukommen."
+      },
+      "modules": {
+        "title": "Arbeit in Module aufteilen",
+        "description": "Gruppieren Sie zusammengehörige Arbeitselemente, um ein großes Projekt in kleinere Module aufzuteilen."
+      },
+      "views": {
+        "description": "Erstellen Sie eigene Filter, um nur die für Sie wichtigen Arbeitselemente anzuzeigen. Mit wenigen Klicks können Sie Ihre Filter speichern und teilen."
+      },
+      "pages": {
+        "title": "Auf Seiten dokumentieren",
+        "description": "Auf Seiten können Sie während einer Besprechung oder zu Beginn des Tages schnell Arbeitselemente notieren."
+      },
+      "create_project": "Erstes Projekt erstellen"
+    },
     "empty": {
       "quickstart_guide": "Ihr Schnellstartleitfaden",
       "not_right_now": "Jetzt nicht",

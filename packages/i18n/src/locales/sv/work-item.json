@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {Arbetsuppgift} other {Arbetsuppgifter}}",
+    "edit": "Redigera arbetsuppgift",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {# egenskap till} other {# egenskaper till}}",
+      "label_overflow_indicator": "{count, plural, one {+# etikett} other {+# etiketter}}"
+    },
+    "title": {
+      "label": "Titel på arbetsuppgift",
+      "required": "Titel på arbetsuppgift krävs."
+    },
+    "add": {
+      "press_enter": "Tryck på 'Enter' för att lägga till en till arbetsuppgift",
+      "label": "Lägg till arbetsuppgift",
+      "cycle": {
+        "failed": "Det gick inte att lägga till arbetsuppgiften i cykeln. Försök igen."
+      },
+      "assignee": "Lägg till tilldelade",
+      "parent": "Lägg till överordnad arbetsuppgift",
+      "sub_issue": "Lägg till underuppgift",
+      "relation": "Lägg till relation",
+      "link": "Lägg till länk",
+      "existing": "Lägg till befintlig arbetsuppgift"
+    },
+    "remove": {
+      "label": "Ta bort arbetsuppgift",
+      "cycle": {
+        "loading": "Tar bort arbetsuppgift från cykeln",
+        "success": "Arbetsuppgiften har tagits bort från cykeln.",
+        "failed": "Det gick inte att ta bort arbetsuppgiften från cykeln. Försök igen."
+      },
+      "module": {
+        "loading": "Tar bort arbetsuppgift från modulen",
+        "success": "Arbetsuppgiften har tagits bort från modulen.",
+        "failed": "Det gick inte att ta bort arbetsuppgiften från modulen. Försök igen."
+      },
+      "parent": {
+        "label": "Ta bort överordnad arbetsuppgift"
+      }
+    },
+    "new": "Ny arbetsuppgift",
+    "adding": "Lägger till arbetsuppgift",
+    "create": {
+      "success": "Arbetsuppgiften har skapats"
+    },
+    "priority": {
+      "urgent": "Brådskande",
+      "high": "Hög",
+      "medium": "Medel",
+      "low": "Låg"
+    },
+    "display": {
+      "properties": {
+        "label": "Visningsegenskaper",
+        "id": "ID",
+        "sub_issue_count": "Antal underuppgifter",
+        "attachment_count": "Antal bilagor",
+        "sub_issue": "Underuppgift",
+        "work_item_count": "Antal arbetsuppgifter"
+      },
+      "extra": {
+        "show_sub_issues": "Visa underuppgifter",
+        "show_empty_groups": "Visa tomma grupper"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "Den här layouten är sorterad efter",
+      "list": "Lista",
+      "kanban": "Tavla",
+      "calendar": "Kalender",
+      "spreadsheet": "Tabell",
+      "gantt": "Tidslinje",
+      "title": {
+        "list": "Listlayout",
+        "kanban": "Tavellayout",
+        "calendar": "Kalenderlayout",
+        "spreadsheet": "Tabellayout",
+        "gantt": "Tidslinjelayout"
+      }
+    },
+    "comments": {
+      "placeholder": "Lägg till kommentar",
+      "switch": {
+        "private": "Växla till privat kommentar",
+        "public": "Växla till offentlig kommentar"
+      },
+      "create": {
+        "success": "Kommentaren har skapats",
+        "error": "Det gick inte att skapa kommentaren. Försök igen senare."
+      },
+      "update": {
+        "success": "Kommentaren har uppdaterats",
+        "error": "Det gick inte att uppdatera kommentaren. Försök igen senare."
+      },
+      "remove": {
+        "success": "Kommentaren har tagits bort",
+        "error": "Det gick inte att ta bort kommentaren. Försök igen senare."
+      },
+      "upload": {
+        "error": "Det gick inte att ladda upp filen. Försök igen senare."
+      },
+      "copy_link": {
+        "success": "Kommentarslänken har kopierats till urklipp",
+        "error": "Det gick inte att kopiera kommentarslänken. Försök igen senare."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "Arbetsuppgiften finns inte",
+        "description": "Arbetsuppgiften du letar efter finns inte, har arkiverats eller har tagits bort.",
+        "primary_button": {
+          "text": "Visa andra arbetsuppgifter"
+        }
+      },
+      "no_access": {
+        "title": "Du har inte åtkomst till den här arbetsuppgiften",
+        "description": "Kontakta en projektadministratör för att begära åtkomst."
+      }
+    },
+    "sibling": {
+      "label": "Syskonuppgifter"
+    },
+    "archive": {
+      "description": "Endast slutförda eller avbrutna arbetsuppgifter kan arkiveras",
+      "label": "Arkivera arbetsuppgift",
+      "confirm_message": "Vill du verkligen arkivera arbetsuppgiften? Alla arkiverade arbetsuppgifter kan återställas senare.",
+      "success": {
+        "label": "Arkiverad",
+        "message": "Dina arkiverade arbetsuppgifter finns i projektarkivet."
+      },
+      "failed": {
+        "message": "Det gick inte att arkivera arbetsuppgiften. Försök igen."
+      },
+      "banner_message": "Den här arbetsuppgiften har arkiverats. Gå till Arkiv för att återställa den.",
+      "go_to_archives": "Gå till arkiv"
+    },
+    "restore": {
+      "success": {
+        "title": "Återställd",
+        "message": "Din arbetsuppgift finns bland projektets arbetsuppgifter."
+      },
+      "failed": {
+        "message": "Det gick inte att återställa arbetsuppgiften. Försök igen."
+      }
+    },
+    "archived_banner": "Den här arbetsuppgiften är arkiverad. Återställ den för att göra ändringar.",
+    "updated_time_ago": "Uppdaterad {time}",
+    "description_load_failed": "Det gick inte att läsa in beskrivningen.",
+    "assignee_count": "{count, plural, one {# tilldelad} other {# tilldelade}}",
+    "relation": {
+      "relates_to": "Relaterad till",
+      "duplicate": "Dubblett av",
+      "blocked_by": "Blockerad av",
+      "blocking": "Blockerar"
+    },
+    "copy_link": "Kopiera länk till arbetsuppgift",
+    "delete": {
+      "label": "Ta bort arbetsuppgift",
+      "confirm": {
+        "work_item": {
+          "prefix": "Vill du verkligen ta bort arbetsuppgiften ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Vill du verkligen ta bort epicen ",
+          "suffix": "?"
+        },
+        "removes_all": "Dess kommentarer, bilagor och underuppgifter tas också bort permanent. Den här åtgärden kan inte ångras.",
+        "removes_own": "Dess kommentarer, bilagor och de underuppgifter du har skapat tas också bort permanent. Underuppgifter som andra har skapat, och allt under dem, behålls. Den här åtgärden kan inte ångras."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "Du prenumererar nu på arbetsuppgiften",
+        "unsubscribed": "Du prenumererar inte längre på arbetsuppgiften"
+      }
+    },
+    "select": {
+      "error": "Välj minst en arbetsuppgift",
+      "empty": "Inga arbetsuppgifter valda",
+      "add_selected": "Lägg till valda arbetsuppgifter",
+      "select_all": "Markera alla",
+      "deselect_all": "Avmarkera alla"
+    },
+    "open_in_full_screen": "Öppna arbetsuppgift i helskärm",
+    "vote": {
+      "click_to_upvote": "Klicka för att rösta upp",
+      "click_to_downvote": "Klicka för att rösta ner",
+      "click_to_view_upvotes": "Klicka för att visa uppröster",
+      "click_to_view_downvotes": "Klicka för att visa nedröster",
+      "title": "Röster",
+      "upvotes_count": "{count, plural, one {# uppröst} other {# uppröster}}",
+      "downvotes_count": "{count, plural, one {# nedröst} other {# nedröster}}",
+      "no_upvotes": "Inga uppröster ännu",
+      "no_downvotes": "Inga nedröster ännu"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "Underuppgiften har uppdaterats",
+      "error": "Fel vid uppdatering av underuppgift"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "Du har inga underuppgifter som matchar dina tillämpade filter.",
+        "description": "Rensa alla tillämpade filter för att visa alla underuppgifter."
+      },
+      "list_filters": {
+        "title": "Du har inga arbetsuppgifter som matchar dina tillämpade filter.",
+        "description": "Rensa alla tillämpade filter för att visa alla arbetsuppgifter.",
+        "action": "Rensa filter"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "Inga matchande arbetsuppgifter hittades"
+      },
+      "no_issues": {
+        "title": "Inga arbetsuppgifter hittades"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "Ändra status, prioritet med mera för flera arbetsuppgifter samtidigt. Spara i snitt tre minuter per åtgärd.",
+      "cta": "Uppgradera till One"
+    }
+  },
+  "epic": {
+    "new": "Ny epic",
+    "label": "{count, plural, one {Epic} other {Epics}}",
+    "adding": "Lägger till epic",
+    "create": {
+      "success": "Epic har skapats"
+    },
+    "add": {
+      "label": "Lägg till epic",
+      "press_enter": "Tryck på 'Enter' för att lägga till en till epic"
+    },
+    "title": {
+      "label": "Titel på epic",
+      "required": "Titel på epic krävs."
+    }
+  }
+}

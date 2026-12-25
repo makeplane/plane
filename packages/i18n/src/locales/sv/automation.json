@@ -1,0 +1,10 @@
+{
+  "automations": {
+    "trigger": {
+      "schedule": {
+        "am": "fm",
+        "pm": "em"
+      }
+    }
+  }
+}

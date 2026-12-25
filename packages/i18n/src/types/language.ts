@@ -27,6 +27,7 @@ export type TLanguage =
   | "ka-ge"
   | "nl"
   | "bg"
+  | "sv"
   | "ar";
 
 export interface ILanguageOption {
