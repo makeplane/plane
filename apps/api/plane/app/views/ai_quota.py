@@ -15,7 +15,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.ai import quota
+from plane.ai import packs, quota
 from plane.app.permissions import ROLE, allow_permission
 from plane.billing.services.entitlements import ai_features_rejection
 from plane.db.models import AIMemberQuota, AIUsage, Workspace, WorkspaceMember
@@ -30,9 +30,14 @@ def _may_manage(user, workspace) -> bool:
 
 
 def _blocked(workspace) -> dict:
-    """The windows the workspace or the instance has nothing left in, and when each comes free."""
+    """The windows the workspace or the instance has nothing left in, and when each comes free.
+
+    With tokens left in a bought pack the workspace's own share stops nobody."""
     blocked = {}
-    for figures in (quota.usage(workspace), quota.usage(workspace, instance=True)):
+    sources = [quota.usage(workspace, instance=True)]
+    if not packs.usable(workspace).exists():
+        sources.append(quota.usage(workspace))
+    for figures in sources:
         for window, row in figures.items():
             if row["remaining"] == 0:
                 blocked[window] = row["resets_at"]

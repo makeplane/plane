@@ -16,6 +16,7 @@ from django.utils import timezone
 
 # Module imports
 from plane.ai import quota, workers
+from plane.billing.services.entitlements import resolve_workspace_plan
 from plane.db.models import AIJob, AIModel, AIWorker
 
 ROLES = ("default", "small")
@@ -24,6 +25,10 @@ POLL_SECONDS = 0.05
 
 class AIError(Exception):
     """A call that no configured model could answer. The text is safe to show the instance admin."""
+
+
+class AIBusy(AIError):
+    """The call was not queued because the platform is full."""
 
 
 def models_for(role: str):
@@ -62,6 +67,19 @@ def _account(reservation, response: dict) -> None:
         quota.settle(reservation, spent_in, spent_out)
 
 
+def _refuses_to_queue(model: AIModel) -> bool:
+    """Under the "reject" congestion policy: whether every place that could run the call is taken."""
+    if quota.quota_settings().congestion_policy != "reject":
+        return False
+    slots = sum(
+        worker.slots
+        for worker in AIWorker.objects.filter(state=AIWorker.State.ACTIVE)
+        if workers.status_of(worker) == "online"
+    )
+    waiting = AIJob.objects.filter(state__in=[AIJob.State.QUEUED, AIJob.State.RUNNING])
+    return waiting.count() >= slots or waiting.filter(provider=model.provider).count() >= model.provider.max_concurrency
+
+
 def call(
     model: AIModel,
     messages: list,
@@ -71,6 +89,7 @@ def call(
     timeout=110,
     workspace=None,
     user=None,
+    background=False,
 ) -> dict:
     """One model, no fallback. Returns the service's chat completion response.
 
@@ -86,7 +105,21 @@ def call(
     if tools:
         body["tools"] = tools
     reservation = quota.reserve(workspace, user, _estimate(body) + body["max_tokens"], model) if workspace else None
-    job = AIJob.objects.create(kind="chat", provider=model.provider, payload={"body": body})
+    priority = 0
+    if workspace:
+        plan = resolve_workspace_plan(workspace)
+        priority = plan.tier_rank if plan else 0
+        if _refuses_to_queue(model):
+            quota.release(reservation)
+            raise AIBusy("The platform is busy. Try again in a moment.")
+    job = AIJob.objects.create(
+        kind="chat",
+        provider=model.provider,
+        payload={"body": body},
+        workspace=workspace,
+        priority=priority,
+        background=background,
+    )
     until = time.monotonic() + timeout
     try:
         while time.monotonic() < until:
@@ -121,6 +154,8 @@ def complete(role: str, messages: list, **options) -> dict:
             continue
         try:
             return call(model, messages, **options)
+        except AIBusy:
+            raise
         except AIError as error:
             failures.append(f"{model.model_id}: {error}")
     raise AIError("; ".join(failures) or "No model of this role supports tools")

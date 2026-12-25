@@ -61,6 +61,10 @@ class AIJob(models.Model):
     # set when only one particular server may take it
     target = models.ForeignKey(AIWorker, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
     # a model call: the hub adds this provider's address and key when it hands the job out
+    # who the call is for, and how it waits when the platform is busy
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, null=True, blank=True, related_name="+")
+    priority = models.PositiveSmallIntegerField(default=0, db_default=0)
+    background = models.BooleanField(default=False, db_default=False)
     provider = models.ForeignKey(AIProvider, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     attempts = models.SmallIntegerField(default=0, db_default=0)
     created_at = models.DateTimeField(db_default=DatabaseNow(), editable=False)

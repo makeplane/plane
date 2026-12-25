@@ -13,7 +13,7 @@ from django.db import connection
 from django.utils import timezone
 
 from plane.ai.workers import PROTOCOL, add_worker, status_of
-from plane.db.models import AIJob, AIProvider, AIWorker
+from plane.db.models import AIJob, AIProvider, AIQuotaSettings, AIWorker, User, Workspace
 
 SQL = Path("/hub/sql/worker")
 pytestmark = [pytest.mark.django_db, pytest.mark.skipif(not SQL.is_dir(), reason="apps/ai-hub is not mounted")]
@@ -85,3 +85,51 @@ def test_a_model_call_is_handed_out_with_its_provider():
     AIJob.objects.create(kind="chat", provider=provider)
     assert run("claim", str(worker.pk)) == []
     assert run("expire") == 1
+
+
+def _spaces(count):
+    owner = User.objects.create(email="o@example.com", username="o")
+    return [Workspace.objects.create(name=f"w{i}", slug=f"w{i}", owner=owner) for i in range(count)]
+
+
+def _claimed(worker):
+    rows = run("claim", str(worker.pk))
+    return AIJob.objects.get(pk=rows[0][0]) if rows else None
+
+
+def _worker():
+    return AIWorker.objects.create(name="w", state="active", slots=20, last_seen_at=timezone.now())
+
+
+def test_workspaces_take_turns_and_background_work_waits():
+    busy, quiet = _spaces(2)
+    worker = _worker()
+    AIJob.objects.create(kind="ping", workspace=busy, background=True)
+    for _ in range(3):
+        AIJob.objects.create(kind="ping", workspace=busy)
+    AIJob.objects.create(kind="ping", workspace=quiet)
+
+    order = [_claimed(worker) for _ in range(5)]
+
+    assert [job.workspace_id for job in order[:3]] == [busy.id, quiet.id, busy.id]
+    assert order[-1].background is True
+
+
+def test_one_workspace_runs_no_more_than_its_cap():
+    (space,) = _spaces(1)
+    AIQuotaSettings.objects.create(workspace_concurrency=2)
+    worker = _worker()
+    for _ in range(3):
+        AIJob.objects.create(kind="ping", workspace=space)
+
+    assert [bool(_claimed(worker)) for _ in range(3)] == [True, True, False]
+
+
+def test_the_higher_plan_goes_first_under_the_priority_policy():
+    free, pro = _spaces(2)
+    AIQuotaSettings.objects.create(congestion_policy="priority")
+    worker = _worker()
+    AIJob.objects.create(kind="ping", workspace=free, priority=0)
+    AIJob.objects.create(kind="ping", workspace=pro, priority=3)
+
+    assert _claimed(worker).workspace_id == pro.id

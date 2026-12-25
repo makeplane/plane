@@ -161,6 +161,10 @@ def generate_text(task, prompt, workspace, user) -> Tuple[str | None, Response |
                 "default", [{"role": "user", "content": f"{task}\n{prompt}"}], workspace=workspace, user=user
             )
             return ai_client.text_of(response), None
+        except ai_client.AIBusy as error:
+            return None, Response(
+                {"error": str(error), "code": "ai_busy"}, status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
         except ai_quota.QuotaExceeded as error:
             return None, Response(error.body(), status=status.HTTP_429_TOO_MANY_REQUESTS)
         except ai_client.AIError as error:

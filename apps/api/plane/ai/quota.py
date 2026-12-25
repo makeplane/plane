@@ -16,10 +16,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 # Django imports
+from django.db import transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
 
 # Module imports
+from plane.ai import packs
 from plane.billing.models import FeatureFlag
 from plane.billing.services.entitlements import feature_limit, has_feature
 from plane.db.models import AIMemberQuota, AIQuotaSettings, AIUsage, AIWorkspaceQuota, DomainEvent
@@ -31,6 +33,7 @@ BUCKET_SECONDS = 300
 BUCKETS = 60  # five hours
 MAX_TOKENS = 10**15
 NONE = -1
+SKIP = -2
 
 READY = "aiq:ready"
 REBUILD_LOCK = "aiq:rebuild"
@@ -54,6 +57,7 @@ for s = 0, scopes - 1 do
       redis.call('HDEL', hash, fields[i])
     end
   end
+  -- -2 means this call does not count in that window at all
   -- the longest window first: it is the one that keeps the caller waiting
   for w = 2, 1, -1 do
     local limit = tonumber(ARGV[3 + s * 3 + w])
@@ -76,24 +80,33 @@ for s = 0, scopes - 1 do
   end
 end
 for s = 0, scopes - 1 do
-  redis.call('HINCRBY', KEYS[2 + s * 3], ARGV[1], amount)
-  redis.call('EXPIRE', KEYS[2 + s * 3], 21600)
-  redis.call('INCRBY', KEYS[3 + s * 3], amount)
-  redis.call('EXPIRE', KEYS[3 + s * 3], 172800)
-  redis.call('INCRBY', KEYS[4 + s * 3], amount)
-  redis.call('EXPIRE', KEYS[4 + s * 3], 691200)
+  if tonumber(ARGV[3 + s * 3]) ~= -2 then
+    redis.call('HINCRBY', KEYS[2 + s * 3], ARGV[1], amount)
+    redis.call('EXPIRE', KEYS[2 + s * 3], 21600)
+  end
+  if tonumber(ARGV[4 + s * 3]) ~= -2 then
+    redis.call('INCRBY', KEYS[3 + s * 3], amount)
+    redis.call('EXPIRE', KEYS[3 + s * 3], 172800)
+  end
+  if tonumber(ARGV[5 + s * 3]) ~= -2 then
+    redis.call('INCRBY', KEYS[4 + s * 3], amount)
+    redis.call('EXPIRE', KEYS[4 + s * 3], 691200)
+  end
 end
 return {'ok'}
 """
 
-# Same keys. ARGV: the bucket of the reservation, the difference to apply.
+# Same keys. ARGV: the bucket of the reservation, the difference, then 1 or 0 per counter key.
 ADJUST = """
 if redis.call('EXISTS', KEYS[1]) == 0 then return 0 end
-for s = 0, (#KEYS - 1) / 3 - 1 do
-  local hash = KEYS[2 + s * 3]
-  if redis.call('HEXISTS', hash, ARGV[1]) == 1 then redis.call('HINCRBY', hash, ARGV[1], ARGV[2]) end
-  if redis.call('EXISTS', KEYS[3 + s * 3]) == 1 then redis.call('INCRBY', KEYS[3 + s * 3], ARGV[2]) end
-  if redis.call('EXISTS', KEYS[4 + s * 3]) == 1 then redis.call('INCRBY', KEYS[4 + s * 3], ARGV[2]) end
+for k = 2, #KEYS do
+  if ARGV[k + 1] == '1' then
+    if (k - 2) % 3 == 0 then
+      if redis.call('HEXISTS', KEYS[k], ARGV[1]) == 1 then redis.call('HINCRBY', KEYS[k], ARGV[1], ARGV[2]) end
+    elseif redis.call('EXISTS', KEYS[k]) == 1 then
+      redis.call('INCRBY', KEYS[k], ARGV[2])
+    end
+  end
 end
 return 1
 """
@@ -124,6 +137,7 @@ class Reservation:
     amount: int
     bucket: int
     keys: list
+    counted: list
 
 
 def quota_settings() -> AIQuotaSettings:
@@ -212,17 +226,18 @@ def rebuild(redis, config=None) -> None:
 
         hashes, totals = {}, {}
         rows = AIUsage.objects.filter(created_at__gte=since).values_list(
-            "workspace_id", "user_id", "tokens", "created_at"
+            "workspace_id", "user_id", "tokens", "created_at", "funding", "member_counted"
         )
-        for workspace_id, user_id, tokens, created_at in rows.iterator():
-            for _, scope in _scopes(workspace_id, user_id):
+        for workspace_id, user_id, tokens, created_at, funding, member_counted in rows.iterator():
+            for name, scope in _scopes(workspace_id, user_id):
+                in_5h, in_day, in_week = _counted(name, funding, member_counted)
                 hash_key, day_key, week_key = _keys(scope, periods)
-                if created_at > five_hours_ago:
+                if in_5h and created_at > five_hours_ago:
                     fields = hashes.setdefault(hash_key, {})
                     fields[_bucket(created_at)] = fields.get(_bucket(created_at), 0) + tokens
-                if created_at >= periods["daily"][0]:
+                if in_day and created_at >= periods["daily"][0]:
                     totals[(day_key, 172800)] = totals.get((day_key, 172800), 0) + tokens
-                if created_at >= periods["weekly"][0]:
+                if in_week and created_at >= periods["weekly"][0]:
                     totals[(week_key, 691200)] = totals.get((week_key, 691200), 0) + tokens
 
         pipe = redis.pipeline()
@@ -237,20 +252,33 @@ def rebuild(redis, config=None) -> None:
         redis.delete(REBUILD_LOCK)
 
 
-def reserve(workspace, user, amount: int, model=None) -> Reservation:
-    """Counts ``amount`` against every layer, or raises QuotaExceeded and counts nothing."""
-    config = quota_settings()
+def _counted(scope: str, funding: str, member_counted: bool) -> tuple:
+    """In which of the three windows of this scope a call counts."""
+    if scope == "workspace" and funding != AIUsage.Funding.PLAN:
+        return (funding == AIUsage.Funding.PACK_5H, False, False)
+    if scope == "member" and not member_counted:
+        return (False, False, False)
+    return (True, True, True)
+
+
+def _count(workspace, user, amount, model, config, funding, member_counted) -> Reservation:
+    """Checks and counts in one step, and writes the ledger row."""
     now = timezone.now()
     periods = _periods(now, config)
     scopes = _scopes(workspace.id, user.id if user else None)
-    limits = {"workspace": workspace_limits(workspace, config), "instance": instance_limits(config)}
-    if user:
+    limits = {"instance": instance_limits(config)}
+    if funding != AIUsage.Funding.PACK:
+        limits["workspace"] = workspace_limits(workspace, config)
+    if user and member_counted:
         limits["member"] = member_limits(workspace, user)
 
-    keys, args = [READY], [_bucket(now), amount]
+    keys, args, counted = [READY], [_bucket(now), amount], []
     for name, scope in scopes:
         keys += _keys(scope, periods)
-        args += [NONE if limits[name][window] is None else limits[name][window] for window in WINDOWS]
+        for window, counts in zip(WINDOWS, _counted(name, funding, member_counted)):
+            limit = limits.get(name, {}).get(window)
+            args.append(SKIP if not counts else NONE if limit is None else limit)
+            counted.append(int(counts))
 
     redis = redis_instance()
     script = redis.register_script(RESERVE)
@@ -267,15 +295,64 @@ def reserve(workspace, user, amount: int, model=None) -> Reservation:
             resets_at = datetime.fromtimestamp(result[3], tz=zoneinfo.ZoneInfo(config.timezone))
         else:
             resets_at = periods[window][1]
-        _announce(redis, workspace, user, name, window, resets_at)
         raise QuotaExceeded(name, window, resets_at)
 
     try:
-        usage = AIUsage.objects.create(workspace=workspace, user=user, model=model, tokens=amount, created_at=now)
+        usage = AIUsage.objects.create(
+            workspace=workspace,
+            user=user,
+            model=model,
+            tokens=amount,
+            created_at=now,
+            funding=funding,
+            member_counted=member_counted,
+        )
     except Exception:
-        redis.register_script(ADJUST)(keys=keys, args=[_bucket(now), -amount])
+        redis.register_script(ADJUST)(keys=keys, args=[_bucket(now), -amount, *counted])
         raise
-    return Reservation(usage_id=usage.id, amount=amount, bucket=_bucket(now), keys=keys)
+    return Reservation(usage_id=usage.id, amount=amount, bucket=_bucket(now), keys=keys, counted=counted)
+
+
+def _from_packs(workspace, user, amount, model, config, before_plan_only=False):
+    """A reservation paid by bought packs, or None when they cannot cover it."""
+    with transaction.atomic():
+        rows = packs.usable(workspace).select_for_update()
+        if before_plan_only:
+            rows = rows.filter(before_plan=True)
+        rows = list(rows)
+        if not rows:
+            return None
+        # packs are spent together only when they are bound by the same rules
+        first = rows[0]
+        rows = [r for r in rows if (r.windows, r.member_cap_applies) == (first.windows, first.member_cap_applies)]
+        if sum(row.remaining for row in rows) < amount:
+            return None
+        funding = AIUsage.Funding.PACK_5H if first.windows == "only_5h" else AIUsage.Funding.PACK
+        try:
+            held = _count(workspace, user, amount, model, config, funding, first.member_cap_applies)
+        except QuotaExceeded:
+            return None
+        packs.draw(rows, amount, held.usage_id)
+        return held
+
+
+def reserve(workspace, user, amount: int, model=None) -> Reservation:
+    """Counts ``amount`` against every layer, or raises QuotaExceeded and counts nothing.
+
+    Packs bought to be used first are used first; the others once the plan's share cannot take it."""
+    config = quota_settings()
+    held = _from_packs(workspace, user, amount, model, config, before_plan_only=True)
+    if held:
+        return held
+    try:
+        return _count(workspace, user, amount, model, config, AIUsage.Funding.PLAN, True)
+    except QuotaExceeded as refused:
+        if refused.scope != "instance":
+            held = _from_packs(workspace, user, amount, model, config)
+            if held:
+                return held
+        _announce(redis_instance(), workspace, user, refused.scope, refused.window, refused.resets_at)
+        raise
 
 
 def settle(reservation: Reservation, input_tokens: int, output_tokens: int) -> None:
@@ -293,8 +370,10 @@ def _finish(reservation, state, tokens, input_tokens, output_tokens) -> None:
         state=state, tokens=tokens, input_tokens=input_tokens, output_tokens=output_tokens
     )
     if updated and tokens != reservation.amount:
+        difference = tokens - reservation.amount
+        packs.correct(reservation.usage_id, difference)
         redis_instance().register_script(ADJUST)(
-            keys=reservation.keys, args=[reservation.bucket, tokens - reservation.amount]
+            keys=reservation.keys, args=[reservation.bucket, difference, *reservation.counted]
         )
 
 

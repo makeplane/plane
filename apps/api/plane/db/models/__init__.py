@@ -6,7 +6,15 @@ from .analytic import AnalyticView
 from .api import APIActivityLog, APIToken
 from .domain_event import DomainEvent
 from .ai_provider import AIModel, AIProvider
-from .ai_quota import AIMemberQuota, AIQuotaSettings, AIUsage, AIWorkspaceQuota
+from .ai_quota import (
+    AIMemberQuota,
+    AIPackDraw,
+    AIPackPurchase,
+    AIQuotaSettings,
+    AITokenPack,
+    AIUsage,
+    AIWorkspaceQuota,
+)
 from .ai_worker import AIJob, AIWorker
 from .asset import FileAsset
 from .base import BaseModel

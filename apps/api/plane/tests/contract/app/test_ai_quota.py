@@ -265,6 +265,20 @@ class TestCalls:
         assert (response.data["scope"], response.data["window"]) == ("workspace", "5h")
 
 
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_the_reject_policy_refuses_instead_of_queueing(workspace, create_user, model):
+    AIQuotaSettings.objects.create(congestion_policy="reject")
+    for _ in range(model.provider.max_concurrency):
+        AIJob.objects.create(kind="chat", provider=model.provider)
+
+    with pytest.raises(ai_client.AIBusy):
+        _ask(workspace, create_user)
+
+    assert AIJob.objects.count() == model.provider.max_concurrency
+    assert _used(workspace)["daily"] == 0
+
+
 @pytest.fixture
 def member_client(db, workspace):
     member = User.objects.create(email="member@example.com", username="member")

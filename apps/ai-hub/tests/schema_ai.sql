@@ -33,8 +33,18 @@ CREATE TABLE ai_jobs (
     worker_id uuid REFERENCES ai_workers (id),
     target_id uuid REFERENCES ai_workers (id),
     provider_id uuid REFERENCES ai_providers (id),
+    workspace_id uuid,
+    priority smallint NOT NULL DEFAULT 0,
+    background boolean NOT NULL DEFAULT false,
     attempts smallint NOT NULL DEFAULT 0,
     created_at timestamptz NOT NULL DEFAULT now(),
     started_at timestamptz,
     finished_at timestamptz
+);
+CREATE TABLE ai_quota_settings (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    congestion_policy varchar(8) NOT NULL DEFAULT 'fair',
+    workspace_concurrency smallint NOT NULL DEFAULT 4,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    deleted_at timestamptz
 );
