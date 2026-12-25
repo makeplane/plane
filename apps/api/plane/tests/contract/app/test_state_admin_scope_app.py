@@ -9,13 +9,15 @@ the project settings UI. ``partial_update`` used to allow [ADMIN, MEMBER, GUEST]
 because ``default`` was writable it also let them switch the project's default state.
 """
 
+from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+from django.db import OperationalError
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from plane.db.models import State
+from plane.db.models import Issue, State
 from plane.tests.factories import ProjectFactory, ProjectMemberFactory, UserFactory, WorkspaceMemberFactory
 
 ADMIN, MEMBER, GUEST = 20, 15, 5
@@ -92,3 +94,24 @@ class TestStateWriteAdminScope:
         response = session_client.post(f"{_state_url(workspace.slug, project.id, uuid4())}mark-default/")
         assert response.status_code == status.HTTP_404_NOT_FOUND
         assert list(State.objects.filter(project=project, default=True)) == [default_state]
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestStateGroupChange:
+    def test_failed_work_item_update_keeps_group_and_retry_sets_both(self, session_client, workspace, project, state):
+        issue = Issue.objects.create(name="Open item", project=project, state=state)
+        url = _state_url(workspace.slug, project.id, state.id)
+
+        with patch.object(State, "_sync_issues_completed_at", side_effect=OperationalError("deadlock detected")):
+            response = session_client.patch(url, {"group": "completed"}, format="json")
+        assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+        state.refresh_from_db()
+        assert state.group == "backlog"
+
+        response = session_client.patch(url, {"group": "completed"}, format="json")
+        assert response.status_code == status.HTTP_200_OK, response.data
+        state.refresh_from_db()
+        issue.refresh_from_db()
+        assert state.group == "completed"
+        assert issue.completed_at is not None
