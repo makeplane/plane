@@ -10,14 +10,16 @@ import { useParams } from "next/navigation";
 import { Button } from "@makeplane/propel/components/button";
 import { AddOutline, CloseOutline, HelpOutline, HistoryOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import type { TAIAssistantStatus, TAIConversation, TAIScreenContext } from "@plane/types";
-import { AIModelPicker } from "@/components/ai/model-picker";
+import type { TAIAssistantMode, TAIAssistantStatus, TAIConversation, TAIScreenContext } from "@plane/types";
 import { useChosenModel } from "@/components/ai/use-chosen-model";
+import useLocalStorage from "@/hooks/use-local-storage";
 // local imports
+import { AssistantComposer } from "./composer";
 import { AssistantGuide } from "./guide";
 import { AssistantHistory } from "./history";
 import { aiAssistantService, errorKey, refusalCode } from "./shared";
 import { AssistantThread } from "./thread";
+import { AssistantUsage } from "./usage";
 
 const POLL_MS = 700;
 const SUGGESTIONS = ["mine", "create", "timer"] as const;
@@ -57,6 +59,9 @@ export function AssistantPanel(props: TProps) {
   const [deciding, setDeciding] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const { models, model, setModel } = useChosenModel(workspaceSlug, status.models ?? []);
+  const { storedValue, setValue: setMode } = useLocalStorage<TAIAssistantMode>(`ai_mode_${workspaceSlug}`, "ask");
+  const modes = status.modes ?? ["ask"];
+  const mode: TAIAssistantMode = storedValue && modes.includes(storedValue) ? storedValue : "ask";
 
   const { data: conversation, mutate } = useSWR<TAIConversation>(
     conversationId ? ["AI_CONVERSATION", workspaceSlug, conversationId] : null,
@@ -77,8 +82,8 @@ export function AssistantPanel(props: TProps) {
     setRefusal(null);
     try {
       const next = conversationId
-        ? await aiAssistantService.send(workspaceSlug, conversationId, message, screen(), model)
-        : await aiAssistantService.start(workspaceSlug, message, screen(), model);
+        ? await aiAssistantService.send(workspaceSlug, conversationId, message, screen(), { model, mode })
+        : await aiAssistantService.start(workspaceSlug, message, screen(), { model, mode });
       setText("");
       if (conversationId) await mutate(next, { revalidate: false });
       else setConversationId(next.id);
@@ -113,7 +118,7 @@ export function AssistantPanel(props: TProps) {
     <div
       role="dialog"
       aria-label={t("assistant.title")}
-      className="shadow-lg flex h-[600px] max-h-[calc(100vh-6rem)] w-[400px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-lg border border-strong bg-surface-1"
+      className="shadow-lg flex h-[640px] max-h-[calc(100vh-6rem)] w-[420px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-lg border border-strong bg-surface-1"
     >
       <div className="flex items-center justify-between gap-2 border-b border-subtle px-3 py-2">
         <span className="text-body-sm-semibold text-primary">{t("assistant.title")}</span>
@@ -177,49 +182,20 @@ export function AssistantPanel(props: TProps) {
             )}
           </div>
           {refusal && <p className="px-3 text-body-xs-medium text-danger-primary">{t(errorKey(refusal))}</p>}
-          {models.length > 1 && (
-            <div className="border-t border-subtle px-3 pt-2">
-              <AIModelPicker models={models} value={model} onChange={setModel} />
-            </div>
-          )}
-          <form
-            className={
-              models.length > 1 ? "flex items-end gap-2 p-3" : "flex items-end gap-2 border-t border-subtle p-3"
-            }
-            onSubmit={(event) => {
-              event.preventDefault();
-              void send(text);
-            }}
-          >
-            <textarea
-              dir="auto"
-              rows={2}
-              maxLength={4000}
-              value={text}
-              placeholder={t("assistant.placeholder")}
-              aria-label={t("assistant.placeholder")}
-              disabled={!status.configured}
-              className="min-w-0 flex-1 resize-none rounded-md border border-subtle bg-surface-1 px-2 py-1.5 text-body-sm-regular text-primary outline-none focus:border-accent-strong"
-              onChange={(event) => setText(event.target.value)}
-              onKeyDown={(event) => {
-                // Enter sends; Shift+Enter is a new line; an input method may be composing
-                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  void send(text);
-                }
-                // the application's keyboard shortcuts must not act on what is typed here
-                event.stopPropagation();
-              }}
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              stretch="auto"
-              size="md"
-              label={t("assistant.send")}
-              disabled={!text.trim() || sending || running || !status.configured}
-            />
-          </form>
+          {conversation && conversationId && <AssistantUsage usage={conversation.usage} />}
+          <AssistantComposer
+            text={text}
+            onTextChange={setText}
+            onSend={() => void send(text)}
+            disabled={!status.configured}
+            busy={sending || running}
+            models={models}
+            model={model}
+            onModelChange={setModel}
+            modes={modes}
+            mode={mode}
+            onModeChange={setMode}
+          />
         </>
       )}
     </div>

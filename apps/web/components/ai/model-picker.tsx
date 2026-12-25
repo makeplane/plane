@@ -13,10 +13,10 @@ type TProps = {
   onChange: (model: string) => void;
 };
 
-/** Which model answers. Hidden when there is nothing to choose between. */
+/** Which model answers. Shown even with a single model, so that people see which one it is. */
 export function AIModelPicker({ models, value, onChange }: TProps) {
   const { t } = useTranslation();
-  if (models.length < 2) return null;
+  if (models.length === 0) return null;
   return (
     <label className="flex min-w-0 items-center gap-1.5 text-body-xs-regular text-tertiary">
       <span className="shrink-0">{t("assistant.model.label")}</span>

@@ -6,9 +6,11 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
-import type { TAIAssistantStatus, TAIConversation, TAIScreenContext } from "@plane/types";
+import type { TAIAssistantStatus, TAIConversation, TAIScreenContext, TAIAssistantMode } from "@plane/types";
 // api service
 import { APIService } from "../api.service";
+
+type TSendOptions = { model?: string; mode?: TAIAssistantMode };
 
 /**
  * The assistant: a user's own conversations in a workspace, and the changes waiting for their approval.
@@ -39,10 +41,10 @@ export class AIAssistantService extends APIService {
     workspaceSlug: string,
     message: string,
     context: TAIScreenContext,
-    model?: string
+    options: TSendOptions = {}
   ): Promise<TAIConversation> {
     return this.unwrap(
-      this.post(`/api/workspaces/${workspaceSlug}/assistant/conversations/`, { message, context, model })
+      this.post(`/api/workspaces/${workspaceSlug}/assistant/conversations/`, { message, context, ...options })
     );
   }
 
@@ -51,13 +53,13 @@ export class AIAssistantService extends APIService {
     id: string,
     message: string,
     context: TAIScreenContext,
-    model?: string
+    options: TSendOptions = {}
   ): Promise<TAIConversation> {
     return this.unwrap(
       this.post(`/api/workspaces/${workspaceSlug}/assistant/conversations/${id}/messages/`, {
         message,
         context,
-        model,
+        ...options,
       })
     );
   }

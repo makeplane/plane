@@ -29,6 +29,19 @@ class AIConversation(models.Model):
     retry_at = models.DateTimeField(null=True, blank=True)
     # the model the user chose; empty means the platform picks
     model = models.ForeignKey("db.AIModel", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    class Mode(models.TextChoices):
+        ASK = "ask"  # every change waits for the user
+        AUTO = "auto"  # changes run at once
+        PLAN = "plan"  # nothing is changed
+
+    mode = models.CharField(max_length=4, choices=Mode.choices, default=Mode.ASK)
+    # what the chat has used, as the services reported it
+    tokens_in = models.PositiveBigIntegerField(default=0)
+    tokens_out = models.PositiveBigIntegerField(default=0)
+    # how full the window was on the latest call, its size, and the model that answered
+    context_tokens = models.PositiveIntegerField(default=0)
+    context_limit = models.PositiveIntegerField(default=0)
+    answered_by = models.CharField(max_length=120, blank=True, default="")
     # tool domains opened by the model, newest last
     domains = models.JSONField(default=list, blank=True)
     # what the client says is on screen; only ever a hint

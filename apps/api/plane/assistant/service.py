@@ -96,7 +96,11 @@ def expire_actions(conversation) -> None:
         conversation.state = "idle"
 
 
-def send(conversation, text: str, context, model_id=None) -> None:
+def modes(workspace) -> list:
+    return ["ask", "auto", "plan"] if agent.may_auto(workspace) else ["ask", "plan"]
+
+
+def send(conversation, text: str, context, model_id=None, mode=None) -> None:
     text = str(text or "").strip()
     if not text:
         raise Refused("empty_message", 400)
@@ -105,6 +109,9 @@ def send(conversation, text: str, context, model_id=None) -> None:
     if not configured(conversation.workspace, conversation.user):
         raise Refused("not_configured", 409)
     model = _chosen(conversation, model_id)
+    mode = mode or "ask"
+    if mode not in modes(conversation.workspace):
+        raise Refused("mode_not_allowed", 403)
     with transaction.atomic():
         conversation = AIConversation.objects.select_for_update().get(pk=conversation.pk)
         recover(conversation)
@@ -123,6 +130,7 @@ def send(conversation, text: str, context, model_id=None) -> None:
         conversation.title = conversation.title or text[:80]
         conversation.context = _clean_context(context)
         conversation.model = model
+        conversation.mode = mode
         conversation.state = "running"
         conversation.error = ""
         conversation.retry_at = None

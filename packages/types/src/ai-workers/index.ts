@@ -50,6 +50,17 @@ export type TAIModelCapabilities = {
 /** A model as a member sees it: a name and what it can do. */
 export type TAIChatModel = TAIModelCapabilities & { id: string; label: string };
 
+/** Whether the assistant asks before each change, changes at once, or only plans. */
+export type TAIAssistantMode = "ask" | "auto" | "plan";
+
+export type TAIChatUsage = {
+  tokens_in: number;
+  tokens_out: number;
+  context_tokens: number;
+  context_limit: number;
+  answered_by: string;
+};
+
 export type TAIModelAccess = {
   models: (TAIChatModel & { allowed: boolean })[];
   members: { id: string; name: string; email: string; blocked: string[] }[];
@@ -217,6 +228,8 @@ export type TAIConversation = TAIConversationSummary & {
   error: string;
   retry_at: string | null;
   model: string | null;
+  mode: TAIAssistantMode;
+  usage: TAIChatUsage;
   messages: TAIAssistantMessage[];
   actions: TAIAction[];
 };
@@ -227,6 +240,7 @@ export type TAIAssistantStatus = {
   conversations: TAIConversationSummary[];
   project_keys?: string[];
   models?: TAIChatModel[];
+  modes?: TAIAssistantMode[];
 };
 
 export type TAIScreenContext = { project_id?: string; work_item?: string };

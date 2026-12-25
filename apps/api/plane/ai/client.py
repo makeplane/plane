@@ -166,7 +166,10 @@ def complete(role: str, messages: list, *, model=None, **options) -> dict:
         if options.get("tools") and not candidate.supports_tools:
             continue
         try:
-            return call(candidate, messages, **options)
+            response = call(candidate, messages, **options)
+            if isinstance(response, dict):
+                response["answered_by"] = {"label": access.label_of(candidate), "context": candidate.context_length}
+            return response
         except AIBusy:
             raise
         except AIError as error:

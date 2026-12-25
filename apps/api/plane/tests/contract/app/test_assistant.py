@@ -35,7 +35,8 @@ from plane.db.models import (
 @pytest.fixture(autouse=True)
 def flag(db):
     """Tests run without migrations; this is what the registering one does."""
-    import_module("plane.billing.migrations.0056_register_ai_assistant_flag").register_flag(apps, None)
+    for name in ("0056_register_ai_assistant_flag", "0058_register_ai_assistant_auto_flag"):
+        import_module(f"plane.billing.migrations.{name}").register_flag(apps, None)
     return FeatureFlag.objects.get(code="ai_assistant")
 
 
@@ -329,6 +330,67 @@ class TestChanging:
             tools.preview_update(ctx, {"key": "APL-1", "state": "Finished"})
         with pytest.raises(ToolError, match="members are"):
             tools.preview_update(ctx, {"key": "APL-1", "assignees": ["nobody"]})
+
+
+@pytest.mark.django_db
+class TestModes:
+    def run(self, session_client, workspace, model, queued, mode, *answers):
+        model.extend(answers)
+        response = session_client.post(
+            f"{base(workspace)}conversations/", {"message": "do it", "mode": mode}, format="json"
+        )
+        assert response.status_code == 201, response.data
+        agent.run_turn(queued[-1])
+        return session_client.get(f"{base(workspace)}conversations/{response.data['id']}/").data
+
+    def change(self):
+        return [
+            call("find_tools", domain="editing"),
+            call("update_work_item", "c2", key="APL-1", state="done"),
+            say("ok"),
+        ]
+
+    def test_automatic_runs_at_once_and_shows_the_card(self, session_client, workspace, item, model, queued):
+        data = self.run(session_client, workspace, model, queued, "auto", *self.change())
+        item.refresh_from_db()
+        assert item.state.name == "Done"
+        assert data["state"] == "idle" and [a["state"] for a in data["actions"]] == ["done"]
+
+    def test_asking_waits(self, session_client, workspace, item, model, queued):
+        data = self.run(session_client, workspace, model, queued, "ask", *self.change()[:2])
+        item.refresh_from_db()
+        assert item.state.name != "Done" and data["state"] == "awaiting"
+
+    def test_planning_changes_nothing(self, session_client, workspace, item, model, queued):
+        data = self.run(session_client, workspace, model, queued, "plan", *self.change())
+        item.refresh_from_db()
+        assert item.state.name != "Done" and data["actions"] == []
+        offered = model.seen[-1]["tools"]
+        assert "update_work_item" not in offered
+
+    def test_flag_off_refuses_automatic(self, session_client, workspace, queued):
+        FeatureFlag.objects.filter(code="ai_assistant_auto").update(is_active=True)
+        response = session_client.get(base(workspace))
+        assert response.data["modes"] == ["ask", "plan"]
+        body = {"message": "hi", "mode": "auto"}
+        assert session_client.post(f"{base(workspace)}conversations/", body, format="json").status_code == 403
+
+    def test_tokens_are_counted(self, session_client, workspace, model, queued, monkeypatch):
+        answer = say("hi")
+        response = {
+            "choices": [{"message": answer}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 20},
+            "answered_by": {"label": "Fast", "context": 64000},
+        }
+        monkeypatch.setattr(client, "complete", lambda *args, **options: response)
+        data = self.run(session_client, workspace, model, queued, "ask")
+        assert data["usage"] == {
+            "tokens_in": 100,
+            "tokens_out": 20,
+            "context_tokens": 120,
+            "context_limit": 64000,
+            "answered_by": "Fast",
+        }
 
 
 @pytest.mark.django_db

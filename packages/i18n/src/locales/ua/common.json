@@ -916,7 +916,7 @@
     "close": "Close",
     "send": "Send",
     "placeholder": "Write… (Enter sends, Shift+Enter for a new line)",
-    "welcome": "Ask about your work, or ask me to change something. Every change waits for your approval.",
+    "welcome": "Ask about your work or tell me what to change. Under “Access” below you choose whether changes need your approval.",
     "thinking": "Thinking…",
     "no_history": "No chats yet.",
     "delete": "Delete",
@@ -978,7 +978,8 @@
       "message_too_long": "The message is too long.",
       "already_decided": "This change was already decided.",
       "expired": "The approval time passed; ask again.",
-      "model_not_allowed": "This model is not available to you. Choose another one."
+      "model_not_allowed": "This model is not available to you. Choose another one.",
+      "mode_not_allowed": "Auto-approve is not part of your plan."
     },
     "guide": {
       "what_q": "What can the assistant do?",
@@ -986,13 +987,19 @@
       "ask_q": "How should I ask?",
       "ask_a": "Plainly, in your own language. Name a work item by its key, such as ABC-12. On a project or work item page it understands “this project” and “this item”.\nFor example: “Move ABC-12 to Done and comment that it was tested”.",
       "approve_q": "How does approval work?",
-      "approve_a": "Each change appears as a card: what, from which value to which. Nothing changes until you press Approve. A card lasts 10 minutes, and writing a new message rejects it.",
+      "approve_a": "In “Ask each time”: Each change appears as a card: what, from which value to which. Nothing changes until you press Approve. A card lasts 10 minutes, and writing a new message rejects it.",
       "privacy_q": "Who sees my chats?",
       "privacy_a": "Only you, and you can delete them. The assistant has your access and no more. Your message and the data needed to answer are sent to the AI service the instance admin set up.",
       "quota_q": "Usage and quota",
       "quota_a": "Every answer uses your and the workspace's token quota; see Settings → AI usage. A new chat for a new topic uses fewer tokens.",
       "admin_q": "For admins",
-      "admin_a": "Instance admin: in God Mode → AI add a provider and a model that supports tools for the default role, and keep an AI server online. The ai_assistant flag decides which plans have the assistant.\nWorkspace admin: set each member's cap under AI usage. The assistant's access is the member's own; there is nothing separate to set."
+      "admin_a": "Instance admin: in God Mode → AI add a provider and a model that supports tools for the default role, and keep an AI server online. The ai_assistant flag decides which plans have the assistant.\nWorkspace admin: set each member's cap under AI usage. The assistant's access is the member's own; there is nothing separate to set.",
+      "modes_q": "What does “Access” mean?",
+      "modes_a": "Three modes sit under the message box. “Ask each time”: every change appears as a card and runs only when you approve it. “Auto-approve”: changes run at once and you see the finished card; after 10 changes for one message the rest wait for you. Note: text other people wrote in work items can mislead the model, and in this mode nothing stands in the way. “Plan only”: nothing is changed; you get the list of what it would do.",
+      "model_q": "How do I change the model?",
+      "model_a": "Use the “Model” list next to the send button. “Automatic” lets the platform choose. You only see models the admin added that are open to you. The choice applies from your next message.",
+      "tokens_q": "What are the token and context figures?",
+      "tokens_a": "“This chat” adds up the input and output tokens of every model call in the chat. “context” is how much of the model's input window the latest call filled. Nothing is shown if the service does not report usage."
     },
     "priority": {
       "urgent": "Urgent",
@@ -1007,6 +1014,21 @@
       "vision": "Images",
       "video": "Video",
       "documents": "Documents"
+    },
+    "mode": {
+      "label": "Access",
+      "ask": "Ask each time",
+      "auto": "Auto-approve",
+      "plan": "Plan only",
+      "ask_hint": "Every change waits for your approval.",
+      "auto_hint": "Changes run at once, without your approval.",
+      "plan_hint": "Nothing is changed; you get a plan."
+    },
+    "usage": {
+      "tokens": "This chat: {total} tokens",
+      "split": "input {in} · output {out}",
+      "context": "context: {used} of {limit} ({share}%)",
+      "answered_by": "Answered by: {model}"
     }
   }
 }
