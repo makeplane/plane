@@ -390,6 +390,7 @@ class TestModes:
             "context_tokens": 120,
             "context_limit": 64000,
             "answered_by": "Fast",
+            "compactions": 0,
         }
 
 

@@ -10,7 +10,7 @@ from django.utils import timezone
 
 # Module imports
 from plane.ai import access
-from plane.assistant import agent, tools
+from plane.assistant import agent, skills, tools
 from plane.assistant.gateway import ToolError
 from plane.billing.services.entitlements import has_feature
 from plane.db.models import AIAction, AIConversation, AIMessage
@@ -100,7 +100,7 @@ def modes(workspace) -> list:
     return ["ask", "auto", "plan"] if agent.may_auto(workspace) else ["ask", "plan"]
 
 
-def send(conversation, text: str, context, model_id=None, mode=None) -> None:
+def send(conversation, text: str, context, model_id=None, mode=None, chosen=None) -> None:
     text = str(text or "").strip()
     if not text:
         raise Refused("empty_message", 400)
@@ -112,6 +112,9 @@ def send(conversation, text: str, context, model_id=None, mode=None) -> None:
     mode = mode or "ask"
     if mode not in modes(conversation.workspace):
         raise Refused("mode_not_allowed", 403)
+    chosen = skills.pick(conversation.workspace, conversation.user, chosen or [])
+    if chosen is None:
+        raise Refused("skill_not_allowed", 403)
     with transaction.atomic():
         conversation = AIConversation.objects.select_for_update().get(pk=conversation.pk)
         recover(conversation)
@@ -131,6 +134,7 @@ def send(conversation, text: str, context, model_id=None, mode=None) -> None:
         conversation.context = _clean_context(context)
         conversation.model = model
         conversation.mode = mode
+        conversation.skills = chosen
         conversation.state = "running"
         conversation.error = ""
         conversation.retry_at = None

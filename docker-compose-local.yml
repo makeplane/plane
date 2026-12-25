@@ -75,6 +75,7 @@ services:
     volumes:
       - ./apps/api:/code
     environment:
+      SEARXNG_URL: ${SEARXNG_URL:-http://searxng:8080}
       AI_HUB_PUBLIC_URL: http://host.docker.internal:3031
     command: ./bin/docker-entrypoint-api-local.sh
     env_file:
@@ -119,6 +120,8 @@ services:
     volumes:
       - ./apps/api:/code
     command: ./bin/docker-entrypoint-assistant.sh
+    environment:
+      - SEARXNG_URL=${SEARXNG_URL:-http://searxng:8080}
     env_file:
       - ./apps/api/.env
     depends_on:
@@ -126,6 +129,18 @@ services:
       - plane-db
       - plane-redis
       - plane-mq
+
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    networks:
+      - dev_env
+    environment:
+      # the service has no published port; only the API and the assistant worker reach it
+      - SEARXNG_SECRET=${SEARXNG_SECRET:-projia-internal-search}
+    configs:
+      - source: searxng_settings
+        target: /etc/searxng/settings.yml
 
   beat-worker:
     build:
@@ -218,3 +233,13 @@ volumes:
 networks:
   dev_env:
     driver: bridge
+
+configs:
+  searxng_settings:
+    content: |
+      use_default_settings: true
+      search:
+        formats: [html, json]
+      server:
+        limiter: false
+        image_proxy: false

@@ -58,3 +58,5 @@ from .ai_quota import (
     AITokenPackEndpoint,
     AIWorkspaceQuotaEndpoint,
 )
+
+from .ai_skill import AISkillDetailEndpoint, AISkillEndpoint

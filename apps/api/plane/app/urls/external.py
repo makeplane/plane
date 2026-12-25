@@ -8,6 +8,11 @@ from django.urls import path
 from plane.app.views import UnsplashEndpoint
 from plane.app.views import GPTIntegrationEndpoint, WorkspaceGPTIntegrationEndpoint
 from plane.app.views.ai_models import WorkspaceAIModelAccessEndpoint, WorkspaceAIModelsEndpoint
+from plane.app.views.ai_skills import (
+    WorkspaceAIInstructionsEndpoint,
+    WorkspaceAISkillEndpoint,
+    WorkspaceAISkillsEndpoint,
+)
 from plane.app.views.ai_quota import (
     WorkspaceAIPackBuyEndpoint,
     WorkspaceAIPurchaseEndpoint,
@@ -26,6 +31,15 @@ urlpatterns = [
         "workspaces/<str:slug>/ai-model-access/",
         WorkspaceAIModelAccessEndpoint.as_view(),
         name="workspace-ai-model-access",
+    ),
+    path("workspaces/<str:slug>/ai-skills/", WorkspaceAISkillsEndpoint.as_view(), name="workspace-ai-skills"),
+    path(
+        "workspaces/<str:slug>/ai-skills/<uuid:pk>/", WorkspaceAISkillEndpoint.as_view(), name="workspace-ai-skill"
+    ),
+    path(
+        "workspaces/<str:slug>/ai-instructions/",
+        WorkspaceAIInstructionsEndpoint.as_view(),
+        name="workspace-ai-instructions",
     ),
     path("unsplash/", UnsplashEndpoint.as_view(), name="unsplash"),
     path(

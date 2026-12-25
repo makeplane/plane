@@ -4,6 +4,9 @@
 
 """The assistant's conversations. A user reaches only their own."""
 
+# Python imports
+import json
+
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
@@ -11,7 +14,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE, allow_permission
 from plane.ai import access
-from plane.assistant import service, tools
+from plane.assistant import memory, service, skills, tools, web
 from plane.db.models import AIAction, AIConversation, Workspace
 
 from .base import BaseAPIView
@@ -34,10 +37,20 @@ def _summary(conversation) -> dict:
 
 
 def _detail(conversation) -> dict:
+    # the pages a search found, so the user can open them; these addresses come from the search, not the model
+    sources = {}
+    for row in conversation.messages.filter(role="tool", content__contains='"results"'):
+        try:
+            found = json.loads(row.content).get("results") or []
+        except (ValueError, AttributeError):
+            continue
+        sources[row.tool_call_id] = [{"title": r.get("title", ""), "url": r.get("url", "")} for r in found]
     messages = []
     for row in conversation.messages.exclude(role="tool"):
-        tools = [call["function"]["name"] for call in row.tool_calls or []]
-        messages.append({"id": row.id, "role": row.role, "content": row.content, "tools": tools})
+        calls = row.tool_calls or []
+        names = [call["function"]["name"] for call in calls]
+        pages = [page for call in calls for page in sources.get(call["id"], [])]
+        messages.append({"id": row.id, "role": row.role, "content": row.content, "tools": names, "sources": pages})
     actions = [
         {
             "id": str(action.id),
@@ -62,7 +75,10 @@ def _detail(conversation) -> dict:
             "context_tokens": conversation.context_tokens,
             "context_limit": conversation.context_limit,
             "answered_by": conversation.answered_by,
+            "compactions": conversation.compactions,
         },
+        "skills": conversation.skills,
+        "memories": memory.notes(conversation),
         "messages": messages,
         "actions": actions,
     }
@@ -96,6 +112,17 @@ class AssistantEndpoint(AssistantBaseView):
                 "enabled": True,
                 "configured": service.configured(workspace, request.user),
                 "modes": service.modes(workspace),
+                "web_search": web.available(workspace),
+                "skills": [
+                    {
+                        "id": str(s.pk),
+                        "name": s.name,
+                        "description": s.description,
+                        "scope": s.scope,
+                        "forced": s.scope == "workspace" and s.forced,
+                    }
+                    for s in skills.visible(workspace, request.user)
+                ],
                 # only a model that can call tools can be the assistant
                 "models": [
                     access.public(m) for m in access.available(workspace, request.user).filter(supports_tools=True)
@@ -121,6 +148,7 @@ class AssistantConversationsEndpoint(AssistantBaseView):
                 request.data.get("context"),
                 request.data.get("model"),
                 request.data.get("mode"),
+                request.data.get("skills"),
             )
         except service.Refused as error:
             conversation.delete()
@@ -163,6 +191,7 @@ class AssistantMessagesEndpoint(AssistantBaseView):
                 request.data.get("context"),
                 request.data.get("model"),
                 request.data.get("mode"),
+                request.data.get("skills"),
             )
         except service.Refused as error:
             return _refusal(error.code, error.status)

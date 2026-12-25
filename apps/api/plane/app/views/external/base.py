@@ -16,6 +16,7 @@ from rest_framework.response import Response
 from plane.ai import client as ai_client
 from plane.ai import quota as ai_quota
 from plane.app.permissions import ROLE, allow_permission
+from plane.assistant import skills
 from plane.app.serializers import ProjectLiteSerializer, WorkspaceLiteSerializer
 from plane.db.models import Project, Workspace
 from plane.billing.services.entitlements import ai_features_rejection
@@ -25,7 +26,7 @@ from plane.utils.exception_logger import log_exception
 from ..base import BaseAPIView
 
 
-def generate_text(task, prompt, workspace, user, model=None) -> Tuple[str | None, Response | None]:
+def generate_text(task, prompt, workspace, user, model=None, project_id=None) -> Tuple[str | None, Response | None]:
     """The text, or the response that says why there is none.
 
     Only the models the instance admin connected are used, and only those open to this person."""
@@ -35,10 +36,13 @@ def generate_text(task, prompt, workspace, user, model=None) -> Tuple[str | None
         return None, Response(
             {"error": "No AI model is configured", "code": "not_configured"}, status=status.HTTP_400_BAD_REQUEST
         )
+    # the workspace's rules stand above what the member asks here too
+    rules = skills.instructions(workspace, user)
+    messages = [{"role": "system", "content": rules}] if rules else []
     try:
         response = ai_client.complete(
             "default",
-            [{"role": "user", "content": f"{task}\n{prompt}"}],
+            [*messages, {"role": "user", "content": f"{task}\n{prompt}"}],
             model=model or None,
             workspace=workspace,
             user=user,

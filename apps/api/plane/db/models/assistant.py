@@ -29,6 +29,7 @@ class AIConversation(models.Model):
     retry_at = models.DateTimeField(null=True, blank=True)
     # the model the user chose; empty means the platform picks
     model = models.ForeignKey("db.AIModel", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
     class Mode(models.TextChoices):
         ASK = "ask"  # every change waits for the user
         AUTO = "auto"  # changes run at once
@@ -42,6 +43,14 @@ class AIConversation(models.Model):
     context_tokens = models.PositiveIntegerField(default=0)
     context_limit = models.PositiveIntegerField(default=0)
     answered_by = models.CharField(max_length=120, blank=True, default="")
+    # older messages, summarised; messages up to summary_upto are no longer sent as they are
+    summary = models.TextField(blank=True, default="")
+    summary_upto = models.BigIntegerField(default=0)
+    compactions = models.PositiveIntegerField(default=0)
+    # skills the user chose for this chat
+    skills = models.JSONField(default=list, blank=True)
+    # something from the web is in this chat, so changes are asked about whatever the mode
+    web_used = models.BooleanField(default=False)
     # tool domains opened by the model, newest last
     domains = models.JSONField(default=list, blank=True)
     # what the client says is on screen; only ever a hint
@@ -104,3 +113,16 @@ class AIAction(models.Model):
     class Meta:
         db_table = "ai_actions"
         ordering = ["created_at"]
+
+
+class AIChatMemory(models.Model):
+    """What the assistant noted so as not to forget it; sent on every call of its chat."""
+
+    id = models.BigAutoField(primary_key=True)
+    conversation = models.ForeignKey(AIConversation, on_delete=models.CASCADE, related_name="memories")
+    text = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "ai_chat_memories"
+        ordering = ["id"]

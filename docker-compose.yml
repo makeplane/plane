@@ -45,6 +45,8 @@ services:
         DOCKER_BUILDKIT: 1
     restart: always
     command: ./bin/docker-entrypoint-api.sh
+    environment:
+      - SEARXNG_URL=${SEARXNG_URL:-http://searxng:8080}
     env_file:
       - ./apps/api/.env
     depends_on:
@@ -71,6 +73,8 @@ services:
     pull_policy: never
     restart: always
     command: ./bin/docker-entrypoint-assistant.sh
+    environment:
+      - SEARXNG_URL=${SEARXNG_URL:-http://searxng:8080}
     env_file:
       - ./apps/api/.env
     depends_on:
@@ -106,6 +110,16 @@ services:
       - ai_worker_data:/data
     depends_on:
       - event-hub
+
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    environment:
+      # the service has no published port; only the API and the assistant worker reach it
+      - SEARXNG_SECRET=${SEARXNG_SECRET:-projia-internal-search}
+    configs:
+      - source: searxng_settings
+        target: /etc/searxng/settings.yml
 
   beat-worker:
     container_name: beatworker
@@ -212,3 +226,13 @@ volumes:
   redisdata:
   uploads:
   rabbitmq_data:
+
+configs:
+  searxng_settings:
+    content: |
+      use_default_settings: true
+      search:
+        formats: [html, json]
+      server:
+        limiter: false
+        image_proxy: false
