@@ -162,6 +162,19 @@ def process_html_content(content):
 COMMENT_BLOCK_TAGS = ["p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre", "tr"]
 
 
+def unfinished_line(previous_nodes):
+    """Whether the text just before a point, back to the nearest block, still needs a line break.
+
+    ``previous_nodes`` are the nodes before that point, nearest first.
+    """
+    text = ""
+    for node in previous_nodes:
+        if node.name in [*COMMENT_BLOCK_TAGS, "ul", "ol"]:
+            break
+        text = node.get_text() + text
+    return bool(text.strip()) and not text.rstrip(" ").endswith("\n")
+
+
 def comment_html_to_text(comment_html):
     """Plain text for the email from a comment's rich text.
 
@@ -174,11 +187,15 @@ def comment_html_to_text(comment_html):
     soup = BeautifulSoup(comment_html, "html.parser")
     for br in soup.find_all("br"):
         br.replace_with("\n")
+    # Text directly inside a block, next to a nested one (a list item holding a list), goes on its own line
+    for block in soup.find_all([*COMMENT_BLOCK_TAGS, "ul", "ol"]):
+        if unfinished_line(block.previous_siblings):
+            block.insert_before("\n")
     for li in soup.find_all("li"):
         li.insert(0, "\u2022 ")
     for block in soup.find_all(COMMENT_BLOCK_TAGS):
         # A block that holds other blocks (a list item wrapping a paragraph) gets its line break from the inner one
-        if not block.find(COMMENT_BLOCK_TAGS):
+        if not block.find(COMMENT_BLOCK_TAGS) or unfinished_line(reversed(block.contents)):
             block.append("\n")
     text = soup.get_text().replace("\r\n", "\n")
     return re.sub(r"\n{3,}", "\n\n", text).strip()
