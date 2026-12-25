@@ -1,0 +1,19 @@
+[package]
+name = "ai-hub"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+futures-util = "0.3.34"
+lapin = { version = "4.13.1", default-features = false, features = ["default-runtime"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["rt", "macros", "time", "net", "io-util", "signal", "sync"] }
+tokio-postgres = "0.7.19"
+uuid = { version = "1.30.0", features = ["v4"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true

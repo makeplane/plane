@@ -64,6 +64,18 @@ services:
       - plane-db
       - plane-redis
 
+  event-hub:
+    container_name: event-hub
+    image: ${HUB_IMAGE:-plane-ai-hub:local}
+    build:
+      context: ./apps/ai-hub
+    restart: always
+    env_file:
+      - ./apps/api/.env
+    depends_on:
+      - plane-db
+      - plane-mq
+
   beat-worker:
     container_name: beatworker
     image: ${BACKEND_IMAGE:-plane-backend:local}
