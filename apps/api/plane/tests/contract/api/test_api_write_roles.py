@@ -12,6 +12,7 @@
   Admins skip the guest visibility gate on these paths.
 * Project-member role assignment requires an active workspace membership and
   cannot exceed the target's workspace role.
+* A removed project member can be added back, with the requested role or as a guest.
 """
 
 from unittest import mock
@@ -444,3 +445,57 @@ class TestProjectMemberRoleCap:
             f"{_members_url(workspace, project)}{pm.id}/", {"role": MEMBER}, format="json"
         )
         assert resp.status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestReAddProjectMember:
+    @pytest.fixture
+    def removed_member(self, api_key_client, workspace, project):
+        """A project admin removed through the API."""
+        user = _make_user(workspace, project, MEMBER, ADMIN)
+        pm = ProjectMember.objects.get(project=project, member=user)
+        resp = api_key_client.delete(f"{_members_url(workspace, project)}{pm.id}/")
+        assert resp.status_code == status.HTTP_204_NO_CONTENT
+        return pm
+
+    def test_can_add_removed_member_back(self, api_key_client, workspace, project, removed_member):
+        resp = api_key_client.post(
+            _members_url(workspace, project),
+            {"member": str(removed_member.member_id), "role": MEMBER},
+            format="json",
+        )
+        assert resp.status_code == status.HTTP_201_CREATED, resp.data
+        assert str(resp.data["id"]) == str(removed_member.id)
+        assert resp.data["role"] == MEMBER
+        removed_member.refresh_from_db()
+        assert removed_member.is_active is True
+        assert removed_member.role == MEMBER
+
+    def test_added_back_as_guest_when_role_is_omitted(self, api_key_client, workspace, project, removed_member):
+        resp = api_key_client.post(
+            _members_url(workspace, project), {"member": str(removed_member.member_id)}, format="json"
+        )
+        assert resp.status_code == status.HTTP_201_CREATED, resp.data
+        removed_member.refresh_from_db()
+        assert removed_member.is_active is True
+        assert removed_member.role == GUEST
+
+    def test_removed_member_stays_removed_when_role_is_not_allowed(
+        self, api_key_client, workspace, project, removed_member
+    ):
+        WorkspaceMember.objects.filter(workspace=workspace, member=removed_member.member_id).update(role=GUEST)
+        resp = api_key_client.post(
+            _members_url(workspace, project),
+            {"member": str(removed_member.member_id), "role": MEMBER},
+            format="json",
+        )
+        assert resp.status_code == status.HTTP_400_BAD_REQUEST
+        removed_member.refresh_from_db()
+        assert removed_member.is_active is False
+
+    def test_adding_an_active_member_is_still_refused(self, api_key_client, workspace, project, member_user):
+        resp = api_key_client.post(
+            _members_url(workspace, project), {"member": str(member_user.id), "role": ADMIN}, format="json"
+        )
+        assert resp.status_code == status.HTTP_400_BAD_REQUEST
