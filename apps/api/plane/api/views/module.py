@@ -478,7 +478,10 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
         Modify an existing module's properties like name, description, status, or timeline.
         Tracks all changes in model activity logs for audit purposes.
         """
-        module = Module.objects.select_for_update().get(pk=pk, project_id=project_id, workspace__slug=slug)
+        module = (
+            Module.objects.select_for_update(of=("self",))
+            .get(pk=pk, project_id=project_id, workspace__slug=slug)
+        )
 
         current_instance = json.dumps(ModuleSerializer(module).data, cls=DjangoJSONEncoder)
 
@@ -502,16 +505,19 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
                 )
             serializer.save()
 
-            # Send the model activity
-            model_activity.delay(
-                model_name="module",
-                model_id=str(serializer.instance.id),
-                requested_data=request.data,
-                current_instance=current_instance,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
+            # Send the model activity after commit so workers read the persisted module.
+            def _dispatch_model_activity():
+                model_activity.delay(
+                    model_name="module",
+                    model_id=str(serializer.instance.id),
+                    requested_data=request.data,
+                    current_instance=current_instance,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    origin=base_host(request=request, is_app=True),
+                )
+
+            transaction.on_commit(_dispatch_model_activity, robust=True)
 
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

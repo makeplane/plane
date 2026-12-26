@@ -578,7 +578,10 @@ class CycleDetailAPIEndpoint(BaseAPIView):
         Modify an existing cycle's properties like name, description, or date range.
         Completed cycles can only have their sort order changed.
         """
-        cycle = Cycle.objects.select_for_update().get(workspace__slug=slug, project_id=project_id, pk=pk)
+        cycle = (
+            Cycle.objects.select_for_update(of=("self",))
+            .get(workspace__slug=slug, project_id=project_id, pk=pk)
+        )
 
         current_instance = json.dumps(CycleSerializer(cycle).data, cls=DjangoJSONEncoder)
 
@@ -617,16 +620,19 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                 )
             serializer.save()
 
-            # Send the model activity
-            model_activity.delay(
-                model_name="cycle",
-                model_id=str(serializer.instance.id),
-                requested_data=request_data,
-                current_instance=current_instance,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
+            # Send the model activity after commit so workers read the persisted cycle.
+            def _dispatch_model_activity():
+                model_activity.delay(
+                    model_name="cycle",
+                    model_id=str(serializer.instance.id),
+                    requested_data=request_data,
+                    current_instance=current_instance,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    origin=base_host(request=request, is_app=True),
+                )
+
+            transaction.on_commit(_dispatch_model_activity, robust=True)
             cycle = Cycle.objects.get(pk=serializer.instance.id)
             serializer = CycleSerializer(cycle)
             return Response(serializer.data, status=status.HTTP_200_OK)
