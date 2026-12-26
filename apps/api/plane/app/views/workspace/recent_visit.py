@@ -23,7 +23,9 @@ class UserRecentVisitViewSet(BaseViewSet):
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def list(self, request, slug):
-        user_recent_visits = UserRecentVisit.objects.filter(workspace__slug=slug, user=request.user)
+        user_recent_visits = UserRecentVisit.objects.filter(workspace__slug=slug, user=request.user).order_by(
+            "-visited_at"
+        )
 
         entity_name = request.query_params.get("entity_name")
 

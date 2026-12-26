@@ -35,10 +35,10 @@ def recent_visited_task(entity_name, entity_identifier, user_id, project_id, slu
                 pass
         else:
             recent_visited_count = UserRecentVisit.objects.filter(user_id=user_id, workspace_id=workspace.id).count()
-            if recent_visited_count == 20:
+            if recent_visited_count >= 20:
                 recent_visited = (
                     UserRecentVisit.objects.filter(user_id=user_id, workspace_id=workspace.id)
-                    .order_by("created_at")
+                    .order_by("visited_at")
                     .first()
                 )
                 recent_visited.delete()
