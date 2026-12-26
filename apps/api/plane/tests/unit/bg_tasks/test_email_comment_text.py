@@ -56,6 +56,37 @@ def test_text_next_to_a_nested_block_gets_its_own_line(html, expected):
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    "html, expected",
+    [
+        ("<ul><li><ul><li>Child</li></ul></li></ul>", "\u2022 Child"),
+        ("<ul><li> <ol><li><p>Child</p></li></ol>tail</li></ul>", "\u2022 Child\ntail"),
+        ("<ul><li><ul><li><ul><li>Deep</li></ul></li></ul></li><li>Next</li></ul>", "\u2022 Deep\n\u2022 Next"),
+        ("<ul><li></li><li>Next</li></ul>", "\u2022 \n\u2022 Next"),
+    ],
+)
+def test_list_item_holding_only_a_list_gets_no_bullet_of_its_own(html, expected):
+    assert comment_html_to_text(html) == expected
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "html, expected",
+    [
+        (
+            "<table><tr><th>Name</th><th>Email</th></tr><tr><td>Ada</td><td>ada@x.test</td></tr></table>",
+            "Name Email\nAda ada@x.test",
+        ),
+        ("Intro<table><tr><td>a</td><td>b</td></tr></table>", "Intro\na b"),
+        # the editor wraps the text of each cell in a paragraph
+        ("<table><tr><td><p>Name</p></td><td><p>Email</p></td></tr></table>", "Name\nEmail"),
+    ],
+)
+def test_table_cells_do_not_run_together(html, expected):
+    assert comment_html_to_text(html) == expected
+
+
+@pytest.mark.unit
 def test_nested_list_keeps_its_line_breaks_in_both_email_parts():
     text = comments_html_to_text(["<ul><li>Parent<ul><li>Child</li></ul></li></ul>"])
     assert text == ["\u2022 Parent<br>\n\u2022 Child"]

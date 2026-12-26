@@ -160,6 +160,8 @@ def process_html_content(content):
 
 # Block level tags that end a line in the plain text version of a comment
 COMMENT_BLOCK_TAGS = ["p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre", "tr"]
+# Hold blocks that end their own lines
+COMMENT_CONTAINER_TAGS = ["ul", "ol", "table"]
 
 
 def unfinished_line(previous_nodes):
@@ -167,12 +169,15 @@ def unfinished_line(previous_nodes):
 
     ``previous_nodes`` are the nodes before that point, nearest first.
     """
-    text = ""
     for node in previous_nodes:
-        if node.name in [*COMMENT_BLOCK_TAGS, "ul", "ol"]:
-            break
-        text = node.get_text() + text
-    return bool(text.strip()) and not text.rstrip(" ").endswith("\n")
+        if node.name in [*COMMENT_BLOCK_TAGS, *COMMENT_CONTAINER_TAGS]:
+            return False
+        text = node.get_text()
+        if text.strip():
+            return not text.rstrip(" ").endswith("\n")
+        if "\n" in text:
+            return False
+    return False
 
 
 def comment_html_to_text(comment_html):
@@ -186,13 +191,24 @@ def comment_html_to_text(comment_html):
         return None
     soup = BeautifulSoup(comment_html, "html.parser")
     for br in soup.find_all("br"):
-        br.replace_with("\n")
+        br.append("\n")
     # Text directly inside a block, next to a nested one (a list item holding a list), goes on its own line
-    for block in soup.find_all([*COMMENT_BLOCK_TAGS, "ul", "ol"]):
+    for block in soup.find_all([*COMMENT_BLOCK_TAGS, *COMMENT_CONTAINER_TAGS]):
         if unfinished_line(block.previous_siblings):
-            block.insert_before("\n")
+            if block.name == "li":
+                block.insert_before("\n")  # not inside, the bullet goes there
+            else:
+                block.insert(0, "\n")
+    for cell in soup.find_all(["td", "th"]):
+        previous_cell = cell.find_previous_sibling(["td", "th"])
+        # A cell that holds a block already ends with a line break
+        if previous_cell and not previous_cell.find(COMMENT_BLOCK_TAGS):
+            previous_cell.append(" ")
     for li in soup.find_all("li"):
-        li.insert(0, "\u2022 ")
+        first = next((node for node in li.contents if node.name or node.strip()), None)
+        # An item that starts with a nested list has no text of its own to mark
+        if first is None or first.name not in ["ul", "ol"]:
+            li.insert(0, "\u2022 ")
     for block in soup.find_all(COMMENT_BLOCK_TAGS):
         # A block that holds other blocks (a list item wrapping a paragraph) gets its line break from the inner one
         if not block.find(COMMENT_BLOCK_TAGS) or unfinished_line(reversed(block.contents)):
