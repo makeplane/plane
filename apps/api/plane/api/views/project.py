@@ -581,6 +581,7 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
             409: PROJECT_NAME_TAKEN_RESPONSE,
         },
     )
+    @transaction.atomic
     def patch(self, request, slug, pk):
         """Update project
 
@@ -589,7 +590,7 @@ class ProjectDetailAPIEndpoint(BaseAPIView):
         """
         try:
             workspace = Workspace.objects.get(slug=slug)
-            project = Project.objects.get(pk=pk)
+            project = Project.objects.select_for_update().get(pk=pk)
             current_instance = json.dumps(ProjectSerializer(project).data, cls=DjangoJSONEncoder)
 
             intake_view = request.data.get("intake_view", project.intake_view)

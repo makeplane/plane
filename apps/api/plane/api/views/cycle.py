@@ -9,6 +9,7 @@ import json
 from django.core import serializers
 from django.utils import timezone
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import (
     Count,
     F,
@@ -570,13 +571,14 @@ class CycleDetailAPIEndpoint(BaseAPIView):
             ),
         },
     )
+    @transaction.atomic
     def patch(self, request, slug, project_id, pk):
         """Update cycle
 
         Modify an existing cycle's properties like name, description, or date range.
         Completed cycles can only have their sort order changed.
         """
-        cycle = Cycle.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
+        cycle = Cycle.objects.select_for_update().get(workspace__slug=slug, project_id=project_id, pk=pk)
 
         current_instance = json.dumps(CycleSerializer(cycle).data, cls=DjangoJSONEncoder)
 
