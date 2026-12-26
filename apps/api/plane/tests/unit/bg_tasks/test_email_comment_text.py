@@ -60,12 +60,13 @@ def test_text_next_to_a_nested_block_gets_its_own_line(html, expected):
     "html, expected",
     [
         ("<ul><li><ul><li>Child</li></ul></li></ul>", "\u2022 Child"),
-        ("<ul><li> <ol><li><p>Child</p></li></ol>tail</li></ul>", "\u2022 Child\ntail"),
+        ("<ul><li> <ol><li><p>Child</p></li></ol>tail</li></ul>", "\u2022 Child\n\u2022 tail"),
+        ("<ul><li><ul><li>Child</li></ul><p>tail</p></li></ul>", "\u2022 Child\n\u2022 tail"),
         ("<ul><li><ul><li><ul><li>Deep</li></ul></li></ul></li><li>Next</li></ul>", "\u2022 Deep\n\u2022 Next"),
         ("<ul><li></li><li>Next</li></ul>", "\u2022 \n\u2022 Next"),
     ],
 )
-def test_list_item_holding_only_a_list_gets_no_bullet_of_its_own(html, expected):
+def test_bullet_goes_to_the_text_of_an_item_that_starts_with_a_list(html, expected):
     assert comment_html_to_text(html) == expected
 
 
@@ -80,6 +81,7 @@ def test_list_item_holding_only_a_list_gets_no_bullet_of_its_own(html, expected)
         ("Intro<table><tr><td>a</td><td>b</td></tr></table>", "Intro\na b"),
         # the editor wraps the text of each cell in a paragraph
         ("<table><tr><td><p>Name</p></td><td><p>Email</p></td></tr></table>", "Name\nEmail"),
+        ("<table><tr><td><p>Name</p>Email</td><td>Address</td></tr></table>", "Name\nEmail Address"),
     ],
 )
 def test_table_cells_do_not_run_together(html, expected):

@@ -199,20 +199,22 @@ def comment_html_to_text(comment_html):
                 block.insert_before("\n")  # not inside, the bullet goes there
             else:
                 block.insert(0, "\n")
-    for cell in soup.find_all(["td", "th"]):
-        previous_cell = cell.find_previous_sibling(["td", "th"])
-        # A cell that holds a block already ends with a line break
-        if previous_cell and not previous_cell.find(COMMENT_BLOCK_TAGS):
-            previous_cell.append(" ")
     for li in soup.find_all("li"):
-        first = next((node for node in li.contents if node.name or node.strip()), None)
-        # An item that starts with a nested list has no text of its own to mark
-        if first is None or first.name not in ["ul", "ol"]:
+        nodes = [node for node in li.contents if node.name or node.get_text().strip()]
+        own = next((node for node in nodes if node.name not in ["ul", "ol"]), None)
+        # The bullet marks the item's own text, which can come after a nested list or be missing
+        if not nodes or own is nodes[0]:
             li.insert(0, "\u2022 ")
+        elif own:
+            own.insert_before("\u2022 ")
     for block in soup.find_all(COMMENT_BLOCK_TAGS):
         # A block that holds other blocks (a list item wrapping a paragraph) gets its line break from the inner one
         if not block.find(COMMENT_BLOCK_TAGS) or unfinished_line(reversed(block.contents)):
             block.append("\n")
+    for cell in soup.find_all(["td", "th"]):
+        previous_cell = cell.find_previous_sibling(["td", "th"])
+        if previous_cell and not previous_cell.get_text().endswith("\n"):
+            previous_cell.append(" ")
     text = soup.get_text().replace("\r\n", "\n")
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
