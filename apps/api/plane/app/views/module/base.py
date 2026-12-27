@@ -58,6 +58,7 @@ from plane.db.models import (
     UserFavorite,
     ModuleIssue,
     ModuleLink,
+    ModuleMember,
     ModuleUserProperties,
     Project,
     UserRecentVisit,
@@ -698,7 +699,14 @@ class ModuleViewSet(BaseViewSet):
                 {"error": "Archived module cannot be updated"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        current_instance = json.dumps(ModuleSerializer(current_module).data, cls=DjangoJSONEncoder)
+        current_instance_data = ModuleSerializer(current_module).data
+        current_instance_data["member_ids"] = list(
+            ModuleMember.objects.filter(
+                module_id=current_module.id,
+                deleted_at__isnull=True,
+            ).values_list("member_id", flat=True)
+        )
+        current_instance = json.dumps(current_instance_data, cls=DjangoJSONEncoder)
         serializer = ModuleWriteSerializer(current_module, data=request.data, partial=True)
 
         if serializer.is_valid():
