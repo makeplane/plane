@@ -104,6 +104,10 @@
       "my_projects": "Mijn projecten",
       "archived_projects": "Gearchiveerd"
     },
+    "completion_filter": {
+      "uncompleted": "Niet voltooid",
+      "completed": "Voltooid"
+    },
     "common": {
       "months_count": "{months, plural, one{# maand} other{# maanden}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Geen overeenkomende projecten",
         "description": "Geen projecten gevonden die aan de criteria voldoen.\nMaak in plaats daarvan een nieuw project aan."
+      },
+      "completed": {
+        "title": "Geen voltooide projecten",
+        "description": "Projecten verschijnen hier zodra ze minstens één werkitem hebben en alle items voltooid zijn."
+      },
+      "uncompleted": {
+        "title": "Geen onvoltooide projecten",
+        "description": "Al je projecten zijn voltooid. Schakel naar het tabblad Voltooid om ze te bekijken."
       }
     },
     "card": {

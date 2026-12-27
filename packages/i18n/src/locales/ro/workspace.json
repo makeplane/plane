@@ -104,6 +104,10 @@
       "my_projects": "Proiectele mele",
       "archived_projects": "Arhivate"
     },
+    "completion_filter": {
+      "uncompleted": "Nefinalizate",
+      "completed": "Finalizate"
+    },
     "common": {
       "months_count": "{months, plural, one{# lună} other{# luni}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Niciun proiect care să corespundă filtrului",
         "description": "Nu s-au găsit proiecte care să corespundă criteriilor aplicate.\n Creează un proiect nou."
+      },
+      "completed": {
+        "title": "Nu există proiecte finalizate",
+        "description": "Proiectele apar aici odată ce au cel puțin un element de lucru și toate sunt finalizate."
+      },
+      "uncompleted": {
+        "title": "Nu există proiecte nefinalizate",
+        "description": "Toate proiectele dumneavoastră sunt finalizate. Comutați la fila Finalizate pentru a le vedea."
       }
     },
     "card": {

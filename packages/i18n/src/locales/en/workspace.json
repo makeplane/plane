@@ -104,6 +104,10 @@
       "my_projects": "My projects",
       "archived_projects": "Archived"
     },
+    "completion_filter": {
+      "uncompleted": "Uncompleted",
+      "completed": "Completed"
+    },
     "common": {
       "months_count": "{months, plural, one{# month} other{# months}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "No matching projects",
         "description": "No projects detected with the matching criteria.\n Create a new project instead."
+      },
+      "completed": {
+        "title": "No completed projects",
+        "description": "Projects appear here once they have at least one work item and all of them are completed."
+      },
+      "uncompleted": {
+        "title": "No uncompleted projects",
+        "description": "All your projects are completed. Switch to the Completed tab to view them."
       }
     },
     "card": {

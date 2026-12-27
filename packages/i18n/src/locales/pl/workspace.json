@@ -104,6 +104,10 @@
       "my_projects": "Moje projekty",
       "archived_projects": "Zarchiwizowane"
     },
+    "completion_filter": {
+      "uncompleted": "Nieukończone",
+      "completed": "Ukończone"
+    },
     "common": {
       "months_count": "{months, plural, one{# miesiąc} few{# miesiące} other{# miesięcy}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Brak pasujących projektów",
         "description": "Nie znaleziono projektów spełniających kryteria.\nUtwórz nowy."
+      },
+      "completed": {
+        "title": "Brak ukończonych projektów",
+        "description": "Projekty pojawią się tutaj, gdy będą mieć co najmniej jeden element roboczy i wszystkie zostaną ukończone."
+      },
+      "uncompleted": {
+        "title": "Brak nieukończonych projektów",
+        "description": "Wszystkie Twoje projekty są ukończone. Przełącz na zakładkę Ukończone, aby je zobaczyć."
       }
     },
     "card": {

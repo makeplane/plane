@@ -104,6 +104,10 @@
       "my_projects": "Mina projekt",
       "archived_projects": "Arkiverade"
     },
+    "completion_filter": {
+      "uncompleted": "Ej slutförda",
+      "completed": "Slutförda"
+    },
     "common": {
       "months_count": "{months, plural, one{# månad} other{# månader}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Inga matchande projekt",
         "description": "Inga projekt hittades som matchar kriterierna.\n Skapa ett nytt projekt i stället."
+      },
+      "completed": {
+        "title": "Inga slutförda projekt",
+        "description": "Projekt visas här när de har minst en arbetsuppgift och alla är slutförda."
+      },
+      "uncompleted": {
+        "title": "Inga oavslutade projekt",
+        "description": "Alla dina projekt är slutförda. Byt till fliken Slutförda för att visa dem."
       }
     },
     "card": {

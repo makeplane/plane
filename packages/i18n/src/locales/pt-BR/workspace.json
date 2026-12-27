@@ -104,6 +104,10 @@
       "my_projects": "Meus projetos",
       "archived_projects": "Arquivados"
     },
+    "completion_filter": {
+      "uncompleted": "Não concluídos",
+      "completed": "Concluídos"
+    },
     "common": {
       "months_count": "{months, plural, one{# mês} other{# meses}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Nenhum projeto correspondente",
         "description": "Nenhum projeto detectado com os critérios correspondentes.\n Crie um novo projeto em vez disso."
+      },
+      "completed": {
+        "title": "Nenhum projeto concluído",
+        "description": "Os projetos aparecem aqui quando têm pelo menos um item de trabalho e todos estão concluídos."
+      },
+      "uncompleted": {
+        "title": "Nenhum projeto não concluído",
+        "description": "Todos os seus projetos estão concluídos. Alterne para a aba Concluídos para visualizá-los."
       }
     },
     "card": {

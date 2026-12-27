@@ -8,10 +8,12 @@ import uuid
 from django.utils import timezone
 
 from plane.db.models import (
+    Issue,
     Project,
     ProjectMember,
     ProjectUserProperty,
     State,
+    StateGroup,
     WorkspaceMember,
     User,
 )
@@ -322,6 +324,96 @@ class TestProjectAPIGet(TestProjectBase):
         assert len(data) == 1
         assert data[0]["name"] == "Detailed Project"
         assert data[0]["description"] == "A detailed test project"
+
+    @pytest.mark.django_db
+    def test_list_detail_projects_is_completed_status(self, session_client, workspace, create_user):
+        """Projects are marked completed only when they have >= 1 active work item and all are in completed group."""
+        empty_project = Project.objects.create(name="Empty Project", identifier="EMP", workspace=workspace)
+        completed_project = Project.objects.create(name="Completed Project", identifier="CMP", workspace=workspace)
+        mixed_project = Project.objects.create(name="Mixed Project", identifier="MIX", workspace=workspace)
+        cancelled_project = Project.objects.create(name="Cancelled Mix", identifier="CNL", workspace=workspace)
+        ignored_items_project = Project.objects.create(name="Ignored Open", identifier="IGN", workspace=workspace)
+        null_state_project = Project.objects.create(name="Null State", identifier="NST", workspace=workspace)
+
+        for project in (
+            empty_project,
+            completed_project,
+            mixed_project,
+            cancelled_project,
+            ignored_items_project,
+            null_state_project,
+        ):
+            ProjectMember.objects.create(project=project, member=create_user, role=20, is_active=True)
+
+        # Renamed completed state verifies filtering uses state group, not name.
+        comp_done = State.objects.create(
+            project=completed_project,
+            workspace=workspace,
+            name="Shipped",
+            group=StateGroup.COMPLETED.value,
+        )
+        Issue.objects.create(project=completed_project, workspace=workspace, name="Done 1", state=comp_done)
+
+        mix_done = State.objects.create(
+            project=mixed_project, workspace=workspace, name="Done", group=StateGroup.COMPLETED.value
+        )
+        mix_todo = State.objects.create(
+            project=mixed_project, workspace=workspace, name="Todo", group=StateGroup.UNSTARTED.value
+        )
+        Issue.objects.create(project=mixed_project, workspace=workspace, name="Done 1", state=mix_done)
+        Issue.objects.create(project=mixed_project, workspace=workspace, name="Todo 1", state=mix_todo)
+
+        cnl_done = State.objects.create(
+            project=cancelled_project, workspace=workspace, name="Done", group=StateGroup.COMPLETED.value
+        )
+        cnl_cancelled = State.objects.create(
+            project=cancelled_project, workspace=workspace, name="Cancelled", group=StateGroup.CANCELLED.value
+        )
+        Issue.objects.create(project=cancelled_project, workspace=workspace, name="Done 1", state=cnl_done)
+        Issue.objects.create(project=cancelled_project, workspace=workspace, name="Cnl 1", state=cnl_cancelled)
+
+        ign_done = State.objects.create(
+            project=ignored_items_project, workspace=workspace, name="Done", group=StateGroup.COMPLETED.value
+        )
+        ign_todo = State.objects.create(
+            project=ignored_items_project, workspace=workspace, name="Todo", group=StateGroup.UNSTARTED.value
+        )
+        Issue.objects.create(project=ignored_items_project, workspace=workspace, name="Done 1", state=ign_done)
+        Issue.objects.create(
+            project=ignored_items_project, workspace=workspace, name="Draft", state=ign_todo, is_draft=True
+        )
+        Issue.objects.create(
+            project=ignored_items_project,
+            workspace=workspace,
+            name="Archived",
+            state=ign_todo,
+            archived_at=timezone.now().date(),
+        )
+        Issue.objects.create(
+            project=ignored_items_project,
+            workspace=workspace,
+            name="Deleted",
+            state=ign_todo,
+            deleted_at=timezone.now(),
+        )
+
+        nst_done = State.objects.create(
+            project=null_state_project, workspace=workspace, name="Done", group=StateGroup.COMPLETED.value
+        )
+        Issue.objects.create(project=null_state_project, workspace=workspace, name="Done 1", state=nst_done)
+        Issue.objects.create(project=null_state_project, workspace=workspace, name="No state", state=None)
+
+        url = self.get_project_url(workspace.slug, details=True)
+        response = session_client.get(url)
+
+        assert response.status_code == status.HTTP_200_OK
+        by_name = {item["name"]: item["is_completed"] for item in response.json()}
+        assert by_name["Empty Project"] is False
+        assert by_name["Completed Project"] is True
+        assert by_name["Mixed Project"] is False
+        assert by_name["Cancelled Mix"] is False
+        assert by_name["Ignored Open"] is True
+        assert by_name["Null State"] is False
 
     @pytest.mark.django_db
     def test_retrieve_project_success(self, session_client, workspace, create_user):

@@ -5,7 +5,7 @@
  */
 
 // plane imports
-import type { TProjectAppliedDisplayFilterKeys, TProjectOrderByOptions } from "@plane/types";
+import type { TProjectAppliedDisplayFilterKeys, TProjectCompletionFilter, TProjectOrderByOptions } from "@plane/types";
 // local imports
 
 export type TNetworkChoiceIconKey = "Lock" | "Globe2";
@@ -99,6 +99,20 @@ export const PROJECT_DISPLAY_FILTER_OPTIONS: {
   {
     key: "archived_projects",
     i18n_label: "workspace_projects.scope.archived_projects",
+  },
+];
+
+export const PROJECT_COMPLETION_FILTER_OPTIONS: {
+  key: TProjectCompletionFilter;
+  i18n_label: string;
+}[] = [
+  {
+    key: "uncompleted",
+    i18n_label: "workspace_projects.completion_filter.uncompleted",
+  },
+  {
+    key: "completed",
+    i18n_label: "workspace_projects.completion_filter.completed",
   },
 ];
 

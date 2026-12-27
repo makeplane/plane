@@ -8,7 +8,7 @@ import json
 
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models import Exists, F, OuterRef, Prefetch, Q, Subquery, Count
+from django.db.models import BooleanField, Count, Exists, ExpressionWrapper, F, OuterRef, Prefetch, Q, Subquery
 from django.utils import timezone
 
 # Third Party imports
@@ -30,12 +30,14 @@ from plane.db.models import (
     UserFavorite,
     DeployBoard,
     Intake,
+    Issue,
     Project,
     ProjectIdentifier,
     ProjectMember,
     ProjectNetwork,
     ProjectUserProperty,
     State,
+    StateGroup,
     DEFAULT_STATES,
     Workspace,
     WorkspaceMember,
@@ -57,6 +59,10 @@ class ProjectViewSet(BaseViewSet):
             project_id=OuterRef("pk"),
             workspace__slug=self.kwargs.get("slug"),
         ).values("sort_order")
+        has_work_items = Issue.issue_objects.filter(project_id=OuterRef("pk"))
+        has_incomplete_work_items = Issue.issue_objects.filter(project_id=OuterRef("pk")).filter(
+            Q(state__isnull=True) | ~Q(state__group=StateGroup.COMPLETED.value)
+        )
         return self.filter_queryset(
             super()
             .get_queryset()
@@ -70,6 +76,12 @@ class ProjectViewSet(BaseViewSet):
                         entity_type="project",
                         project_id=OuterRef("pk"),
                     )
+                )
+            )
+            .annotate(
+                is_completed=ExpressionWrapper(
+                    Exists(has_work_items) & ~Exists(has_incomplete_work_items),
+                    output_field=BooleanField(),
                 )
             )
             .annotate(

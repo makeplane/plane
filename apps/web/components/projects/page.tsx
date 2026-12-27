@@ -4,11 +4,13 @@
  * See the LICENSE file for details.
  */
 
+import { Suspense } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 // components
 import { ProjectRoot } from "@/components/project/root";
+import { ProjectsLoader } from "@/components/ui/loader/projects-loader";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -26,5 +28,9 @@ export const ProjectPageRoot = observer(function ProjectPageRoot() {
     { revalidateIfStale: false, revalidateOnFocus: false }
   );
 
-  return <ProjectRoot />;
+  return (
+    <Suspense fallback={<ProjectsLoader />}>
+      <ProjectRoot />
+    </Suspense>
+  );
 });

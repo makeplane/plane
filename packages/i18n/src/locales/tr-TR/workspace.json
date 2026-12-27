@@ -104,6 +104,10 @@
       "my_projects": "Projelerim",
       "archived_projects": "Arşivlenmiş"
     },
+    "completion_filter": {
+      "uncompleted": "Tamamlanmamış",
+      "completed": "Tamamlanan"
+    },
     "common": {
       "months_count": "{months, plural, one{# ay} other{# ay}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Eşleşen proje yok",
         "description": "Eşleşen kriterlerle proje bulunamadı.\n Bunun yerine yeni bir proje oluşturun."
+      },
+      "completed": {
+        "title": "Tamamlanan proje yok",
+        "description": "Projeler en az bir iş öğesine sahip olduğunda ve tümü tamamlandığında burada görünür."
+      },
+      "uncompleted": {
+        "title": "Tamamlanmamış proje yok",
+        "description": "Tüm projeleriniz tamamlandı. Görüntülemek için Tamamlanan sekmesine geçin."
       }
     },
     "card": {

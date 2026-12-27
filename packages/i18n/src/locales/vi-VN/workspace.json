@@ -104,6 +104,10 @@
       "my_projects": "Dự án của tôi",
       "archived_projects": "Đã lưu trữ"
     },
+    "completion_filter": {
+      "uncompleted": "Chưa hoàn thành",
+      "completed": "Đã hoàn thành"
+    },
     "common": {
       "months_count": "{months, plural, one{# tháng} other{# tháng}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Không có dự án phù hợp",
         "description": "Không phát hiện dự án nào phù hợp với điều kiện tìm kiếm.\nTạo dự án mới."
+      },
+      "completed": {
+        "title": "Chưa có dự án nào hoàn thành",
+        "description": "Dự án sẽ xuất hiện ở đây khi có ít nhất một mục công việc và tất cả đều đã hoàn thành."
+      },
+      "uncompleted": {
+        "title": "Không có dự án chưa hoàn thành",
+        "description": "Tất cả dự án của bạn đã hoàn thành. Hãy chuyển sang tab Đã hoàn thành để xem."
       }
     },
     "card": {

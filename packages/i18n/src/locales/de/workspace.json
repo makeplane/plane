@@ -104,6 +104,10 @@
       "my_projects": "Meine Projekte",
       "archived_projects": "Archiviert"
     },
+    "completion_filter": {
+      "uncompleted": "Nicht abgeschlossen",
+      "completed": "Abgeschlossen"
+    },
     "common": {
       "months_count": "{months, plural, one{# Monat} other{# Monate}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Keine passenden Projekte",
         "description": "Keine Projekte entsprechen Ihren Kriterien.\nErstellen Sie ein neues."
+      },
+      "completed": {
+        "title": "Keine abgeschlossenen Projekte",
+        "description": "Projekte erscheinen hier, sobald sie mindestens ein Arbeitselement enthalten und alle abgeschlossen sind."
+      },
+      "uncompleted": {
+        "title": "Keine offenen Projekte",
+        "description": "Alle Ihre Projekte sind abgeschlossen. Wechseln Sie zum Tab „Abgeschlossen“, um sie anzuzeigen."
       }
     },
     "card": {

@@ -104,6 +104,10 @@
       "my_projects": "Proyek saya",
       "archived_projects": "Diarsipkan"
     },
+    "completion_filter": {
+      "uncompleted": "Belum selesai",
+      "completed": "Selesai"
+    },
     "common": {
       "months_count": "{months, plural, one{# bulan} other{# bulan}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Tidak ada proyek yang cocok",
         "description": "Tidak ada proyek yang terdeteksi dengan kriteria yang cocok.\n Buat proyek baru sebagai gantinya."
+      },
+      "completed": {
+        "title": "Belum ada proyek yang selesai",
+        "description": "Proyek akan muncul di sini setelah memiliki setidaknya satu item kerja dan semuanya selesai."
+      },
+      "uncompleted": {
+        "title": "Tidak ada proyek yang belum selesai",
+        "description": "Semua proyek Anda telah selesai. Beralihlah ke tab Selesai untuk melihatnya."
       }
     },
     "card": {
