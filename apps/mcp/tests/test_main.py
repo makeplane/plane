@@ -14,6 +14,7 @@ import pytest
 from starlette.testclient import TestClient
 
 import plane_mcp.__main__ as entry
+from plane_mcp.client import HttpError
 from plane_mcp.config import ConfigurationError
 
 INITIALIZE = {"jsonrpc": "2.0", "method": "initialize", "id": 1}
@@ -447,10 +448,23 @@ def test_they_are_logged_when_payload_logging_is_on(monkeypatch):
     assert "SECRET" in json.dumps(_withheld(_error_record("Error calling tool 'project'", ValueError(SHAPE_ERROR))))
 
 
-def test_an_ordinary_error_is_logged_whole(monkeypatch):
+def test_an_error_plane_answered_is_logged_as_its_status(monkeypatch):
+    """Plane's answer repeats what it was sent, so only its status is logged."""
+    monkeypatch.setattr(entry, "LOG_PAYLOADS", False)
+    error = HttpError("HTTP 400: Bad Request", 400, {"name": ["SECRET is already taken"]})
+
+    logged = _withheld(_error_record("Error calling tool 'project'", error))
+
+    assert logged["error"].startswith("HTTP 400 from Plane")
+    assert logged["error_type"] == "HttpError"
+    assert "SECRET" not in json.dumps(logged)
+
+
+def test_any_other_error_is_logged_as_its_kind(monkeypatch):
     monkeypatch.setattr(entry, "LOG_PAYLOADS", False)
 
-    logged = _withheld(_error_record("Error calling tool 'project'", ValueError("HTTP 403: Forbidden")))
+    logged = _withheld(_error_record("Error calling tool 'project'", ValueError("no such file: 'SECRET.pdf'")))
 
-    assert logged["error"] == "HTTP 403: Forbidden"
+    assert logged["error"].startswith("ValueError (text withheld")
     assert logged["error_type"] == "ValueError"
+    assert "SECRET" not in json.dumps(logged)

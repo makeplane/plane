@@ -225,3 +225,33 @@ def test_listing_projects_leaves_archived_ones_out_unless_asked(include_archived
     call = spy.only()
     assert str(call) == "GET workspaces/acme/projects-lite/"
     assert call.params["include_archived"] == ("true" if include_archived else "false")
+
+
+STATES = "workspaces/acme/projects/p/states/"
+
+
+def test_the_default_state_is_not_unset_without_a_replacement(registered, spy):
+    """Plane accepts it and leaves the project with no default, which then fails an intake accept."""
+    spy.on("GET", r"states/s/$", {"id": "s", "default": True})
+
+    result = registered["state"].fn(action="update", project_id="p", state_id="s", default=False)
+
+    assert result.startswith("Error: this is the project's default state")
+    assert "default=true" in result
+    assert spy.sent == [f"GET {STATES}s/"]
+
+
+def test_default_false_on_a_state_that_is_not_the_default_is_sent(registered, spy):
+    spy.on("GET", r"states/s/$", {"id": "s", "default": False})
+
+    registered["state"].fn(action="update", project_id="p", state_id="s", default=False, name="Later")
+
+    assert spy.sent == [f"GET {STATES}s/", f"PATCH {STATES}s/"]
+    assert spy.calls[-1].data == {"name": "Later", "default": False}
+
+
+@pytest.mark.parametrize("changes", [{"default": True}, {"name": "Later"}], ids=["made-default", "renamed"])
+def test_a_state_update_that_unsets_nothing_reads_nothing_first(changes, registered, spy):
+    registered["state"].fn(action="update", project_id="p", state_id="s", **changes)
+
+    assert spy.sent == [f"PATCH {STATES}s/"]

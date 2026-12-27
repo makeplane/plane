@@ -4,9 +4,10 @@
 
 """Call-time parameter validation and payload shaping.
 
-Validation failures are returned as strings rather than raised. The MCP spec
-designates tool execution errors as the model's self-correction channel, so the
-message must name exactly what to supply.
+Validation failures are returned as strings rather than raised, and a string is
+all a tool returns for one: registration (`tools/__init__.py`) hands it to the
+caller as an MCP tool execution error. That is the model's self-correction
+channel, so the message must name exactly what to supply.
 
 Nothing here knows about a particular tool surface: these take values in and
 give request-shaped values back, so any surface can use them.
@@ -18,6 +19,15 @@ import json
 from collections.abc import Sequence
 from html import escape
 from typing import Any
+
+
+class Refused(ValueError):
+    """A call refused from where the refusal cannot be returned.
+
+    A tool returns its refusals. A helper several levels down, whose answer is a
+    value, cannot: it raises this, with the sentence the caller is to read, and
+    registration reports it exactly as it reports a returned one.
+    """
 
 
 def missing(action: str, *names: str) -> str:
@@ -77,7 +87,7 @@ def rich_text(html: str, plain: str) -> str | None:
     return None
 
 
-def coerce_list(value: Any, *, split: bool = True) -> list[Any] | None:
+def coerce_list(value: Any, *, name: str = "", split: bool = True) -> list[Any] | None:
     """Accept a JSON-encoded string where a list is expected.
 
     Models routinely send '["uuid"]' for a list parameter. Absorbing it here
@@ -86,14 +96,14 @@ def coerce_list(value: Any, *, split: bool = True) -> list[Any] | None:
     `split` decides what a bare comma means: a separator in an id list, ordinary
     punctuation in free text. Pass `split=False` for anything a person typed, or
     the default value "Hello, world" is silently stored as two values.
+
+    An id list is also checked, because what it turns into is written as it
+    stands. `[""]` or `","` names nothing, and read as an empty list it would
+    clear the field: only `[]` says that, so an entry with no id in it raises
+    Refused, with `name` saying which parameter. An id given twice is kept once.
     """
     if value is None:
         return None
-    if isinstance(value, list):
-        if not split:
-            return value
-        # A client that sends "a,b" for a list parameter has it wrapped into ["a,b"] on the way in.
-        return [part for item in value for part in (_comma_parts(item) if isinstance(item, str) else [item])]
     if isinstance(value, str):
         text = value.strip()
         if not text:
@@ -103,11 +113,22 @@ def coerce_list(value: Any, *, split: bool = True) -> list[Any] | None:
                 parsed = json.loads(text)
             except ValueError:
                 return [text]
-            return parsed if isinstance(parsed, list) else [parsed]
-        if not split:
-            return [text]
-        return _comma_parts(text)
-    return [value]
+            value = parsed if isinstance(parsed, list) else [parsed]
+        else:
+            value = [text]
+    elif not isinstance(value, list):
+        return [value]
+    if not split:
+        return value
+    ids: list[Any] = []
+    for item in value:
+        # A client that sends "a,b" for a list parameter has it wrapped into ["a,b"] on the way in.
+        parts = _comma_parts(item) if isinstance(item, str) else [item]
+        if not parts:
+            subject = name or "a list"
+            raise Refused(f"Error: {subject} has an entry with no id in it. Send the ids, or [] to clear {subject}.")
+        ids += [part for part in parts if part not in ids]
+    return ids
 
 
 def _comma_parts(text: str) -> list[str]:

@@ -180,8 +180,8 @@
  },
  "state.update": {
   "+color": {"requests": [{"json": {"color": "#EF4444"}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
-  "+default": {"requests": [{"json": {"default": false}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
-  "+default=False": {"requests": [{"json": {"default": false}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
+  "+default": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/states/<state_id>/"}, {"json": {"default": false}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
+  "+default=False": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/states/<state_id>/"}, {"json": {"default": false}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
   "+default=None": {"requests": [{"json": {}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
   "+description": {"requests": [{"json": {"description": "A description"}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
   "+group": {"requests": [{"json": {"group": "started"}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
@@ -189,7 +189,7 @@
   "+sequence": {"requests": [{"json": {"sequence": 0.0}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
   "+sequence=0.0": {"requests": [{"json": {"sequence": 0.0}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
   "+sequence=None": {"requests": [{"json": {}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
-  "all": {"requests": [{"json": {"color": "#EF4444", "default": false, "description": "A description", "group": "started", "name": "A name", "sequence": 0.0}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
+  "all": {"requests": [{"request": "GET workspaces/acme/projects/<project_id>/states/<state_id>/"}, {"json": {"color": "#EF4444", "default": false, "description": "A description", "group": "started", "name": "A name", "sequence": 0.0}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]},
   "required": {"requests": [{"json": {}, "request": "PATCH workspaces/acme/projects/<project_id>/states/<state_id>/"}]}
  },
  "workspace.retrieve": {
