@@ -131,7 +131,10 @@ def test_concurrent_partial_updates_read_the_latest_row(
         assert first_save_entered.wait(timeout=5), "first request did not reach serializer.save"
 
         second_future = executor.submit(patch_resource, {"description": "Second update"})
-        second_request_completed = second_save_entered.wait(timeout=3)\n        assert not second_request_completed, (\n            "second request reached save before the row lock was released"\n        )
+        second_request_completed = second_save_entered.wait(timeout=3)
+        assert not second_request_completed, (
+            "second request reached save before the row lock was released"
+        )
 
         release_first_save.set()
 
