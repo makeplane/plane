@@ -45,6 +45,34 @@ def test_free_text_keeps_its_commas(raw, expected):
     assert coerce_list(raw, split=False) == expected
 
 
+@pytest.mark.parametrize(
+    "raw",
+    [[""], [" "], [","], ",", " , ", '[""]', '[" , "]', ["id-1", ""], ["id-1", " , "]],
+    ids=repr,
+)
+def test_an_id_list_with_an_entry_that_names_nothing_is_refused(raw):
+    """Read as an empty list it would clear the field, and only `[]` asks for that."""
+    with pytest.raises(ValueError, match=r"assignees has an entry with no id in it.*\[\] to clear assignees"):
+        coerce_list(raw, name="assignees")
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [([], []), ("[]", []), (None, None), ("", None), ("  ", None)],
+    ids=repr,
+)
+def test_an_empty_list_clears_and_nothing_at_all_is_left_out(raw, expected):
+    assert coerce_list(raw, name="assignees") == expected
+
+
+def test_an_id_given_twice_is_kept_once_where_it_first_stood():
+    assert coerce_list(["a", "a", "b", "b,a,c"]) == ["a", "b", "c"]
+
+
+def test_free_text_is_not_held_to_the_rules_of_an_id_list():
+    assert coerce_list(["", "a", "a"], split=False) == ["", "a", "a"]
+
+
 # --- request shaping --------------------------------------------------------------
 
 
