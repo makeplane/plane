@@ -23,7 +23,7 @@ from plane.utils.exception_logger import log_exception
 from .project import ProjectBaseModel
 from plane.utils.uuid import convert_uuid_to_integer
 from .description import Description
-from .state import StateGroup
+from .state import State, StateGroup
 
 
 def get_default_properties():
@@ -237,6 +237,12 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
         except ImportError as e:
             log_exception(e)
 
+    def _was_completed(self):
+        """Check if the last saved state of an existing issue is in the completed group."""
+        if self._state.adding:
+            return False
+        return State.all_state_objects.filter(pk=self.old_values["state_id"], group=StateGroup.COMPLETED.value).exists()
+
     def _sync_completed_at(self, kwargs):
         """Update completed_at when state changes. Returns kwargs."""
         if not self.state:
@@ -245,7 +251,9 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
             return kwargs
 
         if self.state.group == StateGroup.COMPLETED.value:
-            self.completed_at = timezone.now()
+            # Moving between two completed states keeps the original date
+            if not (self.completed_at and self._was_completed()):
+                self.completed_at = timezone.now()
         else:
             self.completed_at = None
 
