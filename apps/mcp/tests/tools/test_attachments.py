@@ -22,6 +22,7 @@ import pytest
 import requests
 import urllib3
 from fastmcp.utilities.types import Image
+from mcp.types import TextContent
 
 from plane_mcp.tools import workitem_attachment as module
 
@@ -193,7 +194,8 @@ def test_read_returns_text_for_a_text_file(attachment_tool):
 
     result = tool(action="read", project_id=PROJECT, workitem_id=WORK_ITEM, attachment_id=ATTACHMENT)
 
-    assert result == "# Notes\nbody"
+    # A content block: a bare string from a tool is a refusal, and a file can begin with "Error:".
+    assert result == TextContent(type="text", text="# Notes\nbody")
 
 
 def test_read_refuses_an_unsupported_type_and_points_at_download_url(attachment_tool):
@@ -934,3 +936,28 @@ def test_only_so_many_url_fetches_run_at_once(monkeypatch):
         ),
     )
     assert attachments.fetch_validated_get("https://example.com/c.png").content == PNG
+
+
+@pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+def test_a_redirect_from_storage_is_not_followed_and_the_upload_is_not_confirmed(
+    status, attachment_tool, storage_posts, monkeypatch
+):
+    """Followed, a 302 or 303 turns the POST into a GET, and the page it lands on answers 200."""
+    tool, spy, _ = attachment_tool
+    _serves_png(monkeypatch)
+    seen: list[dict] = []
+
+    def redirect(url, **kwargs):
+        seen.append(kwargs)
+        response = requests.Response()
+        response.status_code = status
+        response.headers["Location"] = "https://storage.example.com/welcome"
+        return response
+
+    monkeypatch.setattr(requests, "post", redirect)
+
+    with pytest.raises(ValueError, match=f"answered the upload with a redirect \\(HTTP {status}\\)"):
+        tool(action="upload_from_url", project_id=PROJECT, workitem_id=WORK_ITEM, url="https://example.com/d.png")
+
+    assert seen[0]["allow_redirects"] is False
+    assert spy.sent == [f"POST {ATTACHMENTS}"], "the record must not be marked as uploaded"

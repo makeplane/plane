@@ -123,17 +123,20 @@ def register(mcp: FastMCP) -> None:
                 return "Error: duplicate_to is required when status=2 (duplicate)."
             if status is None and not (snoozed_till or duplicate_to or source or source_email):
                 return missing(action, "status (or a source field to edit)")
-            # One PATCH route carries triage fields and source metadata alike.
-            return client.patch(
-                f"{intake_issues}/{workitem_id}",
-                body(
-                    status=status,
-                    snoozed_till=opt(snoozed_till),
-                    duplicate_to=opt(duplicate_to),
-                    source=opt(source),
-                    source_email=opt(source_email),
-                ),
+            changes = body(
+                status=status,
+                snoozed_till=opt(snoozed_till),
+                duplicate_to=opt(duplicate_to),
+                source=opt(source),
+                source_email=opt(source_email),
             )
+            if status is not None and not snoozed_till:
+                # A decision with no date is not a snooze (that one was refused above), so it
+                # ends one. Plane keeps the old date otherwise, and hides the item from list
+                # and retrieve once it passes.
+                changes["snoozed_till"] = None
+            # One PATCH route carries triage fields and source metadata alike.
+            return client.patch(f"{intake_issues}/{workitem_id}", changes)
 
         client.delete(f"{intake_issues}/{workitem_id}")
         return None
