@@ -163,6 +163,12 @@ Below are the most import keys you must refer to. _<span style="color: #fcba03">
 
 There are many other settings you can play with. We suggest you also set up email (SMTP) so you can invite your teammates onto the platform. SMTP is not set in `plane.env`: configure it in the instance admin at `/god-mode` → Email after you start the services.
 
+#### MCP server for AI clients
+
+Plane ships an [MCP server](../../../apps/mcp/README.md) that is off by default. Set `MCP_REPLICAS=1` in `plane.env` to run it. Clients connect to `<WEB_URL>/mcp/http/api-key/mcp` with a Plane API key in `Authorization: Bearer` and the workspace in `X-Workspace-Slug`.
+
+The server calls Plane at `WEB_URL`. If its container cannot reach that address (`APP_DOMAIN=localhost`, for one), set `PLANE_INTERNAL_BASE_URL=http://proxy`; this needs the bundled proxy on `SITE_ADDRESS=:80`, and attachment download links then carry that internal host. Set `MCP_LOG_PAYLOADS=true` to log tool arguments and results, which include work item content. An agent makes many calls in a burst, so consider raising `API_KEY_RATE_LIMIT`.
+
 #### Client IP and rate limiting behind proxies
 
 Some endpoints are rate-limited per client IP. Two settings in `plane.env` control how that IP is determined:
