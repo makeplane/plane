@@ -298,8 +298,8 @@ def register(mcp: FastMCP) -> None:
             )
 
         if action == "manage_workitems":
-            add = coerce_list(add_ids)
-            remove = coerce_list(remove_ids)
+            add = coerce_list(add_ids, name="add_ids")
+            remove = coerce_list(remove_ids, name="remove_ids")
             if not add and not remove:
                 return missing(action, "add_ids or remove_ids")
             if add:
