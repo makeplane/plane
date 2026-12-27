@@ -442,11 +442,18 @@ def upload_attachment(client: Any, endpoint: str, file_bytes: bytes, name: str, 
             data=upload_data.get("fields", {}),
             files={"file": (name, file_bytes, content_type)},
             timeout=120,
+            # Followed, a 302 or 303 turns this POST into a GET, and the page it lands
+            # on answers 200 for a file that was never stored.
+            allow_redirects=False,
         )
     except requests.RequestException as exc:
         logger.warning("Upload to file storage at %s failed: %s", _host(upload_data["url"]), type(exc).__name__)
         raise ValueError("file storage could not be reached to store the file (connection error or timeout)") from None
-    if stored.status_code >= 300:
+    if 300 <= stored.status_code < 400:
+        raise ValueError(
+            f"file storage answered the upload with a redirect (HTTP {stored.status_code}), which is not followed"
+        )
+    if not 200 <= stored.status_code < 300:
         # Storage's answer, not Plane's: left to raise, this would be reported as Plane being unreachable.
         raise ValueError(f"file storage refused the upload with HTTP {stored.status_code}")
 

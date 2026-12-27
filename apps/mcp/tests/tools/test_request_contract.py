@@ -187,6 +187,8 @@ def _answer(method: str, url: str) -> requests.Response:
             body = [{**BODY, "id": ATTACHMENT_ID}]
         else:
             status, body, headers = 302, {}, {"Location": STORAGE_URL}
+    elif method == "GET" and path.endswith("/project-members/"):
+        body = [{"id": sample_uuid("member-1")}]
     elif method == "POST" and path.endswith("/attachments/"):
         # Presigned form fields the upload must forward to storage.
         body = {**BODY, "upload_data": {"url": STORAGE_URL, "fields": {"key": "uploads/x", "policy": "abc"}}}
