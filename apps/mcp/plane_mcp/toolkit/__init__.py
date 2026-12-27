@@ -40,6 +40,7 @@ from plane_mcp.toolkit.paging import (
     workitem_page,
 )
 from plane_mcp.toolkit.runtime import (
+    Refused,
     body,
     coerce_list,
     csv,
@@ -68,6 +69,7 @@ __all__ = [
     "WORKITEM_EXPAND",
     "WORKITEM_EXPAND_HINT",
     "Action",
+    "Refused",
     "StripOutputSchemas",
     "action_names",
     "body",

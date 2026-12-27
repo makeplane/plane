@@ -4,9 +4,8 @@
 
 """Deterministic tests for how argument validation errors reach the caller.
 
-A refused call comes back as an `Error: ...` text result naming what to send
-instead, and never reaches Plane. (It is an ordinary result, not an MCP
-`isError` result: that is how every tool in this server reports a refused call.)
+A refused call comes back as an `Error: ...` text naming what to send instead,
+flagged as an MCP error result (`isError`), and never reaches Plane.
 """
 
 from __future__ import annotations
@@ -16,6 +15,7 @@ from unittest.mock import patch
 import pytest
 from fastmcp import Client, FastMCP
 
+from plane_mcp.tools import register_tools
 from plane_mcp.tools.workitem import PRIORITIES, register
 from tests.tools._fakeapi import FakeAPI
 
@@ -26,9 +26,9 @@ WORK_ITEMS = f"workspaces/test-ws/projects/{PROJECT}/work-items/"
 
 @pytest.fixture
 def test_server():
-    """Provide an isolated FastMCP test server with workitem tools registered."""
+    """An isolated FastMCP test server with the tools registered as the real server registers them."""
     server = FastMCP("test-server")
-    register(server)
+    register_tools(server)
     return server
 
 
@@ -48,6 +48,7 @@ async def test_invalid_priority_is_refused_with_an_error_text(test_server: FastM
             res = await client.call_tool_mcp("workitem", arguments)
             assert len(res.content) > 0
             error_msg = res.content[0].text
+            assert res.isError is True
             assert error_msg.startswith("Error: priority must be one of:")
             assert "urgent" in error_msg
 
@@ -65,6 +66,7 @@ async def test_invalid_expand_is_refused_with_an_error_text(test_server: FastMCP
         async with Client(test_server) as client:
             res = await client.call_tool_mcp("workitem", arguments)
             error_msg = res.content[0].text
+            assert res.isError is True
             assert error_msg.startswith("Error: expand does not take:")
             assert "assignees" in error_msg
 
@@ -79,6 +81,7 @@ async def test_a_missing_required_argument_is_named(test_server: FastMCP):
     with _plane(api):
         async with Client(test_server) as client:
             res = await client.call_tool_mcp("workitem", {"action": "create", "project_id": PROJECT})
+            assert res.isError is True
             assert res.content[0].text == "Error: action 'create' requires: name."
 
     assert api.calls == []
@@ -162,7 +165,7 @@ async def test_workitem_tool_schema_stability(test_server: FastMCP):
         "requests.exceptions.ReadTimeout",
     ],
 )
-async def test_an_unreachable_plane_is_reported_without_its_address(failure, caplog):
+async def test_an_unreachable_plane_is_reported_without_its_address(failure, caplog, monkeypatch):
     """A connection error names the host that was dialled, which behind a proxy is an internal one."""
     import requests
 
@@ -171,7 +174,9 @@ async def test_an_unreachable_plane_is_reported_without_its_address(failure, cap
     error = {
         "requests.exceptions.ConnectionError": requests.exceptions.ConnectionError,
         "requests.exceptions.ReadTimeout": requests.exceptions.ReadTimeout,
-    }[failure]("HTTPConnectionPool(host='api', port=8000): Max retries exceeded with url: /api/v1/x")
+    }[failure]("HTTPConnectionPool(host='api', port=8000): Max retries exceeded with url: /api/v1/x?search=SENT")
+    monkeypatch.delenv("PLANE_INTERNAL_BASE_URL", raising=False)
+    monkeypatch.setenv("PLANE_BASE_URL", "http://api:8000")
     server = FastMCP("test-server")
     server.add_middleware(ReportUnreachablePlane())
     register(server)
@@ -186,7 +191,10 @@ async def test_an_unreachable_plane_is_reported_without_its_address(failure, cap
     assert result.is_error
     assert "Plane could not be reached" in text
     assert "api" not in text.replace("applied", "") and "8000" not in text
-    assert "port=8000" in caplog.text, "the operator still needs the address"
+    (warning,) = [record for record in caplog.records if record.levelname == "WARNING"]
+    # The address the server is set to call, for the operator, and the kind of failure.
+    assert warning.args == ("http://api:8000", failure.rpartition(".")[2])
+    assert "SENT" not in caplog.text, "the URL carries query values, which are what the caller sent"
 
 
 @pytest.mark.anyio
@@ -205,3 +213,34 @@ async def test_an_error_plane_answered_with_is_passed_on_unchanged():
 
     assert result.is_error
     assert "403" in result.content[0].text
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("blank", [[""], [" "], [","]], ids=repr)
+@pytest.mark.parametrize("field", ["assignees", "labels"])
+async def test_a_list_that_names_nobody_is_refused_not_sent_as_a_clear(test_server: FastMCP, field: str, blank):
+    """`[""]` is not `[]`: sent on as an empty list it would remove every assignee or label."""
+    api = FakeAPI()
+    arguments = {"action": "update", "project_id": PROJECT, "workitem_id": PROJECT, field: blank}
+
+    with _plane(api):
+        async with Client(test_server) as client:
+            res = await client.call_tool_mcp("workitem", arguments)
+
+    assert res.isError is True
+    assert f"{field} has an entry with no id in it" in res.content[0].text
+    assert api.calls == []
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("field", ["assignees", "labels"])
+async def test_an_empty_list_still_clears(test_server: FastMCP, field: str):
+    api = FakeAPI()
+    arguments = {"action": "update", "project_id": PROJECT, "workitem_id": PROJECT, field: []}
+
+    with _plane(api):
+        async with Client(test_server) as client:
+            res = await client.call_tool_mcp("workitem", arguments)
+
+    assert res.isError is False
+    assert api.only().data == {field: []}

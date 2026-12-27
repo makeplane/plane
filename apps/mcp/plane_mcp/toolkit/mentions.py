@@ -37,6 +37,10 @@ def _canonical(value: Any) -> str | None:
 TEXT = object()
 """Marks a run of character data -- the only place a `@[uuid]` token can be written."""
 
+# Plane shows what is inside these as written: `@[uuid]` in a code sample is the
+# sample, not a mention.
+_LITERAL = frozenset({"pre", "code"})
+
 
 class _Scan(HTMLParser):
     """A document as byte spans: mention elements, and the text between all markup."""
@@ -51,6 +55,7 @@ class _Scan(HTMLParser):
         for line in html.split("\n")[:-1]:
             self._line_starts.append(self._line_starts[-1] + len(line) + 1)
         self.spans: list[tuple[int, int, Any]] = []
+        self._literal = 0
         self.feed(html)
         self.close()
 
@@ -65,14 +70,23 @@ class _Scan(HTMLParser):
         text = self.get_starttag_text() or ""
         self.spans.append((start, start + len(text), {k.lower(): (v or "") for k, v in attrs}))
 
-    handle_starttag = _record
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in _LITERAL:
+            self._literal += 1
+        self._record(tag, attrs)
+
     handle_startendtag = _record
 
     def handle_data(self, data: str) -> None:
+        if self._literal:
+            # Not text a token can be written in, so it is passed through as it is.
+            return
         start = self._at()
         self.spans.append((start, start + len(data), TEXT))
 
     def handle_endtag(self, tag: str) -> None:
+        if tag in _LITERAL and self._literal:
+            self._literal -= 1
         if tag != ELEMENT:
             return
         element = next((i for i in reversed(range(len(self.spans))) if self.spans[i][2] is not TEXT), None)
