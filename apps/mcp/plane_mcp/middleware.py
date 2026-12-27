@@ -14,10 +14,12 @@ import requests
 from fastmcp.exceptions import ToolError
 from fastmcp.server.middleware import Middleware, MiddlewareContext
 from fastmcp.server.middleware.logging import StructuredLoggingMiddleware
-from fastmcp.tools.tool import ToolResult
 from fastmcp.utilities.logging import get_logger
 
+from plane_mcp.client import HttpError
 from plane_mcp.coercion import coerce_arguments
+from plane_mcp.config import ConfigurationError, plane_base_url
+from plane_mcp.tools import refusal_result
 from plane_mcp.tools.registry import action_arguments
 
 logger = get_logger(__name__)
@@ -25,6 +27,27 @@ logger = get_logger(__name__)
 # Logged in place of a tool or action name the server does not have. The name is
 # whatever the caller sent, so it is not recorded as it came.
 UNKNOWN = "(unknown)"
+
+
+WITHHELD = "(text withheld; set LOG_PAYLOADS=true to log it)"
+
+
+def error_summary(error: BaseException) -> tuple[str, str]:
+    """What the log may say about `error` when payloads are off, and the kind of error it is.
+
+    An error's text repeats what it choked on: Plane's answer quotes the values
+    it was sent, and a refusal quotes the argument. Those are record content, so
+    what is logged is the HTTP status when Plane answered, and the kind of error
+    otherwise.
+    """
+    cause = error.__cause__ if isinstance(error, ToolError) and error.__cause__ is not None else error
+    kind = type(cause).__name__
+    if isinstance(cause, HttpError):
+        return f"HTTP {cause.status_code} from Plane {WITHHELD}", kind
+    if isinstance(cause, ConfigurationError):
+        # Written by this server about its own settings.
+        return str(cause), kind
+    return f"{kind} {WITHHELD}", kind
 
 
 def missing_action_error(tool: str, actions: Collection[str]) -> str:
@@ -63,12 +86,19 @@ def unsafe_id_error(arguments: dict) -> str | None:
     return None
 
 
+def _plane_address() -> str:
+    try:
+        return plane_base_url()
+    except ConfigurationError:
+        return "(no address configured)"
+
+
 class ReportUnreachablePlane(Middleware):
     """Say that Plane could not be reached, without the address it was reached at.
 
     A connection error names the host and port that was dialled, which behind a
     proxy is an internal one (`api:8000`). The caller cannot act on that; the
-    operator can, so it goes to the log.
+    operator can, so the address the server is set to call goes to the log.
     """
 
     async def on_call_tool(self, context: MiddlewareContext, call_next):
@@ -77,7 +107,11 @@ class ReportUnreachablePlane(Middleware):
         except ToolError as error:
             if not isinstance(error.__cause__, requests.RequestException):
                 raise
-            logger.warning("Plane MCP: request to Plane failed: %s", error.__cause__)
+            # The address the server is set to call, and the kind of failure. The
+            # failure's own text carries the whole URL, query values included.
+            logger.warning(
+                "Plane MCP: request to Plane at %s failed: %s", _plane_address(), type(error.__cause__).__name__
+            )
             raise ToolError(
                 "Plane could not be reached (connection error or timeout). A write may or may not "
                 "have been applied: read the record back before trying it again."
@@ -93,8 +127,9 @@ class ValidateActionArguments(Middleware):
     async def on_call_tool(self, context: MiddlewareContext, call_next):
         arguments = getattr(context.message, "arguments", None)
         if isinstance(arguments, dict) and (message := self.rejection(context.message.name, arguments)):
-            logger.warning("Plane MCP: %s", message)
-            return ToolResult(content=message)
+            # The tool is one of ours by now. The message is not logged: it quotes the arguments.
+            logger.warning("Plane MCP: refused a %s call before it ran", context.message.name)
+            return refusal_result(message)
         return await call_next(context)
 
     def rejection(self, tool: str, arguments: dict) -> str | None:
@@ -198,4 +233,7 @@ class PlaneLoggingMiddleware(StructuredLoggingMiddleware):
         return super()._create_after_message(context, start_time) | self._operation(context)
 
     def _create_error_message(self, context: MiddlewareContext, start_time: float, error: Exception) -> dict:
-        return super()._create_error_message(context, start_time, error) | self._operation(context)
+        message = super()._create_error_message(context, start_time, error) | self._operation(context)
+        if not self.include_payloads:
+            message["error"], message["error_type"] = error_summary(error)
+        return message
