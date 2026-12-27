@@ -302,3 +302,32 @@ def test_a_line_separator_before_a_mention_does_not_move_it(separator):
     assert user_id == ALICE
     assert rendered.startswith(f"<p>first{separator}line</p>\n<p>Hey ") and rendered.endswith(" please review</p>")
     assert tokenize_mentions(rendered) == html
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        f"<pre><code>@[{ALICE}]</code></pre>",
+        f'<pre><code class="language-python">notify("@[{ALICE}]")</code></pre>',
+        f"<p>Write <code>@[{ALICE}]</code> to mention someone.</p>",
+    ],
+    ids=["code-block", "code-block-with-language", "inline-code"],
+)
+def test_a_token_inside_a_code_sample_is_the_sample_not_a_mention(sample):
+    """Plane shows code as written. Read back and sent again, the sample must not turn into a chip."""
+    assert mention_user_ids(sample) == []
+    assert render_mentions(sample) == sample
+
+
+def test_text_after_a_code_sample_is_still_text():
+    html = f"<pre><code>@[{ALICE}]</code></pre><p>cc @[{BOB}]</p>"
+
+    rendered = render_mentions(html)
+
+    assert mention_user_ids(html) == [BOB]
+    assert rendered.startswith(f"<pre><code>@[{ALICE}]</code></pre><p>cc <mention-component ")
+    assert f'entity_identifier="{BOB}"' in rendered and f'entity_identifier="{ALICE}"' not in rendered
+
+
+def test_a_stray_closing_code_tag_does_not_hide_the_text_after_it():
+    assert mention_user_ids(f"</code><p>@[{ALICE}]</p>") == [ALICE]

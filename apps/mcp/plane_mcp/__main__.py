@@ -19,6 +19,7 @@ from starlette.routing import Mount
 
 from plane_mcp.auth import RefuseWhatIsNotACredentialError, is_workspace_slug
 from plane_mcp.config import plane_base_url
+from plane_mcp.middleware import error_summary
 from plane_mcp.server import LOG_PAYLOADS, get_header_mcp, get_stdio_mcp
 
 HTTP_PORT = 8211
@@ -33,7 +34,8 @@ class WithholdValues(logging.Filter):
     """Keep record values out of the log unless LOG_PAYLOADS asks for them.
 
     A validation error quotes the values it choked on, and those are work item
-    content. The count and what failed are enough to see that it happened.
+    content. The count and what failed are enough to see that it happened. Any
+    other error is logged as its kind, and its HTTP status when Plane answered.
     """
 
     MARKERS = ("validation error", "Invalid arguments for tool")
@@ -59,9 +61,13 @@ class WithholdValues(logging.Filter):
                 record.msg = self._summary(message)
             record.args = None
         error = record.exc_info[1] if record.exc_info else None
-        if error is not None and any(marker in str(error) for marker in self.MARKERS):
+        if error is not None:
             record.exc_info = None
-            record.withheld_error = (self._summary(str(error)), type(error).__name__)
+            if any(marker in str(error) for marker in self.MARKERS):
+                record.withheld_error = (self._summary(str(error)), type(error).__name__)
+            else:
+                # Any other error: what Plane answered, or what a tool raised, quotes values too.
+                record.withheld_error = error_summary(error)
         return True
 
 

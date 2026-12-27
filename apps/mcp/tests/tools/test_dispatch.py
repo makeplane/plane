@@ -478,14 +478,14 @@ def test_an_intake_update_always_goes_through_the_update_call(registered, spy):
 
     call = spy.only()
     assert str(call) == "PATCH workspaces/acme/projects/p/intake-issues/w/"
-    assert call.data == {"status": 1}
+    assert call.data == {"status": 1, "snoozed_till": None}
 
 
 def test_an_intake_status_of_declined_is_sent_not_dropped(registered, spy):
     """-2 and -1 are real statuses; only None means unset."""
     registered["intake"].fn(action="update", project_id="p", workitem_id="w", status=-2)
 
-    assert spy.only().data == {"status": -2}
+    assert spy.only().data == {"status": -2, "snoozed_till": None}
 
 
 def test_editing_an_intake_items_source_needs_no_status(registered, spy):
@@ -1043,3 +1043,154 @@ def test_an_identifier_whose_project_reads_as_a_path_is_refused(identifier, regi
 
     assert result.startswith("Error: invalid work item identifier")
     assert not spy.calls
+
+
+@pytest.mark.parametrize("status", [-2, -1, 1])
+def test_a_decision_other_than_snoozing_ends_the_snooze(status, registered, spy):
+    """Plane keeps the old date otherwise, and hides the item from list and retrieve once it passes."""
+    registered["intake"].fn(action="update", project_id="p", workitem_id="w", status=status)
+
+    assert spy.only().data == {"status": status, "snoozed_till": None}
+
+
+def test_snoozing_sends_its_date_and_a_source_edit_leaves_the_snooze_alone(registered, spy):
+    registered["intake"].fn(
+        action="update", project_id="p", workitem_id="w", status=0, snoozed_till="2031-01-05T00:00:00Z"
+    )
+    registered["intake"].fn(action="update", project_id="p", workitem_id="w", source="email")
+
+    assert [call.data for call in spy.calls] == [
+        {"status": 0, "snoozed_till": "2031-01-05T00:00:00Z"},
+        {"source": "email"},
+    ]
+
+
+STATES = "workspaces/acme/projects/p/states/"
+
+
+def test_the_default_state_is_not_unset_without_a_replacement(registered, spy):
+    """Plane accepts it and leaves the project with no default, which then fails an intake accept."""
+    spy.on("GET", r"states/s/$", {"id": "s", "default": True})
+
+    result = registered["state"].fn(action="update", project_id="p", state_id="s", default=False)
+
+    assert result.startswith("Error: this is the project's default state")
+    assert "default=true" in result
+    assert spy.sent == [f"GET {STATES}s/"]
+
+
+def test_default_false_on_a_state_that_is_not_the_default_is_sent(registered, spy):
+    spy.on("GET", r"states/s/$", {"id": "s", "default": False})
+
+    registered["state"].fn(action="update", project_id="p", state_id="s", default=False, name="Later")
+
+    assert spy.sent == [f"GET {STATES}s/", f"PATCH {STATES}s/"]
+    assert spy.calls[-1].data == {"name": "Later", "default": False}
+
+
+@pytest.mark.parametrize("changes", [{"default": True}, {"name": "Later"}], ids=["made-default", "renamed"])
+def test_a_state_update_that_unsets_nothing_reads_nothing_first(changes, registered, spy):
+    registered["state"].fn(action="update", project_id="p", state_id="s", **changes)
+
+    assert spy.sent == [f"PATCH {STATES}s/"]
+
+
+MODULE = "workspaces/acme/projects/p/modules/m/"
+PROJECT_MEMBERS = "workspaces/acme/projects/p/project-members/"
+ADA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+BOB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+
+
+@pytest.mark.parametrize("action", ["create", "update"])
+def test_a_module_member_from_outside_the_project_is_refused_before_anything_is_written(action, registered, spy):
+    """Plane drops the id without saying so, and an update has removed the old members by then."""
+    spy.on("GET", r"project-members/$", [{"id": ADA}])
+    target = {"name": "Checkout"} if action == "create" else {"module_id": "m"}
+
+    result = registered["module"].fn(action=action, project_id="p", members=[ADA, BOB], **target)
+
+    assert result.startswith(f"Error: {BOB} cannot be a module member")
+    assert ADA not in result
+    assert spy.sent == [f"GET {PROJECT_MEMBERS}"]
+
+
+def test_module_members_of_the_project_are_written_however_their_ids_are_cased(registered, spy):
+    spy.on("GET", r"project-members/$", [{"id": ADA}, {"id": BOB}])
+
+    registered["module"].fn(action="update", project_id="p", module_id="m", members=[ADA.upper(), BOB])
+
+    assert spy.sent == [f"GET {PROJECT_MEMBERS}", f"PATCH {MODULE}"]
+    assert spy.calls[-1].data == {"members": [ADA.upper(), BOB]}
+
+
+def test_clearing_a_modules_members_looks_nobody_up(registered, spy):
+    registered["module"].fn(action="update", project_id="p", module_id="m", members=[])
+
+    assert spy.only().data == {"members": []}
+
+
+@pytest.mark.parametrize("blank", [[""], [" "], [","]], ids=repr)
+def test_module_members_that_name_nobody_are_refused_not_sent_as_a_clear(blank, registered, spy):
+    with pytest.raises(ValueError, match="members has an entry with no id in it"):
+        registered["module"].fn(action="update", project_id="p", module_id="m", members=blank)
+
+    assert spy.calls == []
+
+
+@pytest.mark.parametrize(
+    ("stored", "sent", "named"),
+    [
+        ({"start_date": "2031-03-01", "target_date": None}, {"target_date": "2031-02-01"}, "target_date 2031-02-01"),
+        ({"start_date": None, "target_date": "2031-02-01"}, {"start_date": "2031-03-01"}, "start_date 2031-03-01"),
+    ],
+    ids=["target-before-start", "start-after-target"],
+)
+def test_one_module_date_is_checked_against_the_one_already_stored(stored, sent, named, registered, spy):
+    """Plane compares the two only when a request carries both."""
+    spy.on("GET", r"modules/m/$", {"id": "m", **stored})
+
+    result = registered["module"].fn(action="update", project_id="p", module_id="m", **sent)
+
+    assert result.startswith(f"Error: {named} would put the start after the target")
+    assert spy.sent == [f"GET {MODULE}"]
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [{"start_date": "2031-01-01", "target_date": None}, {"start_date": None, "target_date": None}],
+    ids=["start-before-target", "no-other-date"],
+)
+def test_one_module_date_that_fits_is_written(stored, registered, spy):
+    spy.on("GET", r"modules/m/$", {"id": "m", **stored})
+
+    registered["module"].fn(action="update", project_id="p", module_id="m", target_date="2031-02-01")
+
+    assert spy.sent == [f"GET {MODULE}", f"PATCH {MODULE}"]
+    assert spy.calls[-1].data == {"target_date": "2031-02-01"}
+
+
+def test_both_module_dates_together_are_left_to_plane(registered, spy):
+    registered["module"].fn(
+        action="update", project_id="p", module_id="m", start_date="2031-03-01", target_date="2031-02-01"
+    )
+
+    assert spy.sent == [f"PATCH {MODULE}"]
+
+
+@pytest.mark.parametrize("tool_name", ["cycle", "module"])
+def test_an_id_to_remove_given_twice_is_removed_once(tool_name, registered, spy):
+    """The second delete of the same id is a 404, which stopped the ids after it from being removed."""
+    owner = {"cycle": {"cycle_id": "c"}, "module": {"module_id": "m"}}[tool_name]
+
+    registered[tool_name].fn(action="manage_workitems", project_id="p", remove_ids=["a", "a", "b"], **owner)
+
+    assert [call.path.rsplit("/", 2)[1] for call in spy.calls] == ["a", "b"]
+    assert {call.method for call in spy.calls} == {"DELETE"}
+
+
+@pytest.mark.parametrize("side", ["add_user_id", "remove_user_id"])
+def test_managing_assignees_with_an_id_that_names_nobody_writes_nothing(side, registered, spy):
+    with pytest.raises(ValueError, match=f"{side} has an entry with no id in it"):
+        registered["workitem"].fn(action="manage_assignee", project_id="p", workitem_id="w", **{side: [","]})
+
+    assert spy.calls == []
