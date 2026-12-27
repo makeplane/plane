@@ -43,7 +43,7 @@ ACTIONS = (
         "update",
         ("project_id", "state_id"),
         ("name", "color", "description", "sequence", "group", "default"),
-        note="only the fields you pass are changed",
+        note="only the fields you pass are changed; to move the default, set default=true on the new state",
     ),
     Action("delete", ("project_id", "state_id"), destructive=True),
 )
@@ -113,6 +113,13 @@ def register(mcp: FastMCP) -> None:
             return client.get(f"{states}/{state_id}")
 
         if action == "update":
+            # Plane accepts this and leaves the project with no default state, after
+            # which it can no longer accept an intake item.
+            if default is False and (client.get(f"{states}/{state_id}") or {}).get("default"):
+                return (
+                    "Error: this is the project's default state, and a project needs one. Set "
+                    "default=true on the state that should replace it: Plane then clears this one."
+                )
             return client.patch(
                 f"{states}/{state_id}",
                 body(

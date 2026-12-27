@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import os
 
 import pytest
@@ -36,7 +37,13 @@ def registered():
     """Every tool as registered, keyed by name."""
     mcp = FastMCP("conformance")
     register_tools(mcp)
-    return {tool.name: tool for tool in _run(mcp.list_tools())}
+    tools = {tool.name: tool for tool in _run(mcp.list_tools())}
+    # `fn` is the tool's own function, so a refusal is the sentence it returned.
+    # Registered, it is wrapped to flag that sentence as an error result, which
+    # tests/test_tool_error_propagation.py checks through a client.
+    for tool in tools.values():
+        tool.fn = inspect.unwrap(tool.fn)
+    return tools
 
 
 @pytest.fixture(scope="session")

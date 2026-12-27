@@ -248,8 +248,8 @@ def register(mcp: FastMCP) -> None:
             start_date, target_date, parent = map(_null_if_spelled, clearable_args)
             payload = {
                 "name": opt(name),
-                "assignees": coerce_list(assignees),
-                "labels": coerce_list(labels),
+                "assignees": coerce_list(assignees, name="assignees"),
+                "labels": coerce_list(labels, name="labels"),
                 "point": point,
                 "description_html": rich_text(description_html, description_stripped),
                 "priority": opt(priority),
@@ -348,7 +348,8 @@ def register(mcp: FastMCP) -> None:
         if not add and not remove:
             return missing(action, f"add_{subject}_id or remove_{subject}_id")
         # Either side takes one id or several, so adding three assignees is one call.
-        adding, removing = coerce_list(add) or [], coerce_list(remove) or []
+        adding = coerce_list(add, name=f"add_{subject}_id") or []
+        removing = coerce_list(remove, name=f"remove_{subject}_id") or []
         current = client.get(f"workspaces/{workspace_slug}/projects/{project_id}/work-items/{workitem_id}")
         ids = [value for value in ids_of(current.get(field)) if value not in removing]
         ids += [value for value in adding if value not in ids]
