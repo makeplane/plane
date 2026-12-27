@@ -42,7 +42,7 @@
     },
     "estimates": {
       "heading": "評估",
-      "description": "幫助你傳達團隊的複雜性和工作負荷。",
+      "description": "設定預估系統，追蹤並傳達每個工作項目所需的工作量。",
       "label": "預估",
       "title": "為我的專案啟用預估",
       "enable_description": "它們能幫助您傳達團隊的複雜度和工作量。",
@@ -97,12 +97,12 @@
       },
       "validation": {
         "min_length": "預估必須大於0。",
-        "unable_to_process": "我們無法處理你的請求，請重試。",
+        "unable_to_process": "我們無法處理您的請求，請再試一次。",
         "numeric": "預估必須是數值。",
         "character": "預估必須是字元值。",
         "empty": "預估值不能為空。",
         "already_exists": "預估值已存在。",
-        "unsaved_changes": "你有未儲存的變更。請在點擊完成前儲存",
+        "unsaved_changes": "您有未儲存的變更，請先儲存再點選「完成」",
         "remove_empty": "預估不能為空。在每個欄位中輸入值或移除沒有值的欄位。"
       },
       "systems": {

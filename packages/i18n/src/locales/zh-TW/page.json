@@ -44,9 +44,9 @@
         }
       }
     },
-    "open_button": "打開導航面板",
-    "close_button": "關閉導航面板",
-    "outline_floating_button": "打開大綱"
+    "open_button": "開啟導覽面板",
+    "close_button": "關閉導覽面板",
+    "outline_floating_button": "開啟大綱"
   },
   "page_content_limit_banner": {
     "message": "已達到內容上限，即時同步已關閉。請建立新頁面或使用巢狀頁面以繼續同步。"
