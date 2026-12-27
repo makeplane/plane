@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "No completed projects",
-        "description": "Projects appear here once they have at least one work item and all of them are completed."
+        "description": "Projects appear here once they have at least one active work item and all active work items are in the completed state group."
       },
       "uncompleted": {
         "title": "No uncompleted projects",

@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "Nenhum projeto concluído",
-        "description": "Os projetos aparecem aqui quando têm pelo menos um item de trabalho e todos estão concluídos."
+        "description": "Os projetos aparecem aqui quando têm pelo menos um item de trabalho ativo e todos os itens de trabalho ativos estão no grupo de estado concluído."
       },
       "uncompleted": {
         "title": "Nenhum projeto não concluído",

@@ -76,7 +76,10 @@ export const ProjectCardList = observer(function ProjectCardList(props: TProject
     );
 
   if (filteredProjectIds.length === 0) {
-    const hasNoFilters = calculateTotalFilters(currentWorkspaceFilters ?? {}) === 0 && !searchQuery;
+    const hasNoFilters =
+      calculateTotalFilters(currentWorkspaceFilters ?? {}) === 0 &&
+      !searchQuery &&
+      !currentWorkspaceDisplayFilters?.my_projects;
     const isArchivedEmpty = currentWorkspaceDisplayFilters?.archived_projects && hasNoFilters;
     const isCompletedEmpty =
       !currentWorkspaceDisplayFilters?.archived_projects &&

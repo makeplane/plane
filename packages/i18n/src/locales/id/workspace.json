@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "Belum ada proyek yang selesai",
-        "description": "Proyek akan muncul di sini setelah memiliki setidaknya satu item kerja dan semuanya selesai."
+        "description": "Proyek akan muncul di sini setelah memiliki setidaknya satu item kerja aktif dan semua item kerja aktif berada dalam grup status selesai."
       },
       "uncompleted": {
         "title": "Tidak ada proyek yang belum selesai",

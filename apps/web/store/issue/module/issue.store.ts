@@ -93,6 +93,9 @@ export class ModuleIssues extends BaseIssuesStore implements IModuleIssues {
    */
   fetchParentStats = (workspaceSlug: string, projectId?: string, id?: string) => {
     const moduleId = id ?? this.moduleId;
+    if (projectId) {
+      this.rootIssueStore.rootStore.projectRoot.project.fetchProjectDetails(workspaceSlug, projectId);
+    }
     projectId &&
       moduleId &&
       this.rootIssueStore.rootStore.module.fetchModuleDetails(workspaceSlug, projectId, moduleId);

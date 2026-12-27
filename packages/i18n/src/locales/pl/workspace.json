@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "Brak ukończonych projektów",
-        "description": "Projekty pojawią się tutaj, gdy będą mieć co najmniej jeden element roboczy i wszystkie zostaną ukończone."
+        "description": "Projekty pojawią się tutaj, gdy będą mieć co najmniej jeden aktywny element roboczy i wszystkie aktywne elementy robocze znajdą się w grupie ukończonych stanów."
       },
       "uncompleted": {
         "title": "Brak nieukończonych projektów",

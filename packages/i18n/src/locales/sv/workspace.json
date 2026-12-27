@@ -132,10 +132,10 @@
       },
       "completed": {
         "title": "Inga slutförda projekt",
-        "description": "Projekt visas här när de har minst en arbetsuppgift och alla är slutförda."
+        "description": "Projekt visas här när de har minst en aktiv arbetsuppgift och alla aktiva arbetsuppgifter finns i den slutförda statusgruppen."
       },
       "uncompleted": {
-        "title": "Inga oavslutade projekt",
+        "title": "Inga ej slutförda projekt",
         "description": "Alla dina projekt är slutförda. Byt till fliken Slutförda för att visa dem."
       }
     },

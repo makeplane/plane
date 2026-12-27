@@ -66,7 +66,9 @@ export const ProjectRoot = observer(function ProjectRoot() {
 
   const handleTabClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, status: TProjectCompletionFilter) => {
-      if (status === completionStatus) e.preventDefault();
+      if (status === completionStatus && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+      }
     },
     [completionStatus]
   );

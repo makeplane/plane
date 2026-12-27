@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "Tamamlanan proje yok",
-        "description": "Projeler en az bir iş öğesine sahip olduğunda ve tümü tamamlandığında burada görünür."
+        "description": "Projeler en az bir etkin iş öğesine sahip olduğunda ve tüm etkin iş öğeleri tamamlanan durum grubunda yer aldığında burada görünür."
       },
       "uncompleted": {
         "title": "Tamamlanmamış proje yok",

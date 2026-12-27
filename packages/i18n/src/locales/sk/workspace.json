@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "Žiadne dokončené projekty",
-        "description": "Projekty sa tu zobrazia, keď obsahujú aspoň jednu pracovnú položku a všetky sú dokončené."
+        "description": "Projekty sa tu zobrazia, keď obsahujú aspoň jednu aktívnu pracovnú položku a všetky aktívne pracovné položky sú v skupine dokončených stavov."
       },
       "uncompleted": {
         "title": "Žiadne nedokončené projekty",

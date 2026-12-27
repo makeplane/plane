@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "Chưa có dự án nào hoàn thành",
-        "description": "Dự án sẽ xuất hiện ở đây khi có ít nhất một mục công việc và tất cả đều đã hoàn thành."
+        "description": "Dự án sẽ xuất hiện ở đây khi có ít nhất một mục công việc đang hoạt động và tất cả mục công việc đang hoạt động đều thuộc nhóm trạng thái đã hoàn thành."
       },
       "uncompleted": {
         "title": "Không có dự án chưa hoàn thành",

@@ -132,11 +132,11 @@
       },
       "completed": {
         "title": "No hay proyectos completados",
-        "description": "Los proyectos aparecen aquí cuando tienen al menos un elemento de trabajo y todos están completados."
+        "description": "Los proyectos aparecen aquí cuando tienen al menos un elemento de trabajo activo y todos los elementos de trabajo activos están en el grupo de estado completado."
       },
       "uncompleted": {
         "title": "No hay proyectos pendientes",
-        "description": "Todos sus proyectos están completados. Cambie a la pestaña Completados para verlos."
+        "description": "Todos tus proyectos están completados. Cambia a la pestaña Completados para verlos."
       }
     },
     "card": {

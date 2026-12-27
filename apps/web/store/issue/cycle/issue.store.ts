@@ -140,6 +140,10 @@ export class CycleIssues extends BaseIssuesStore implements ICycleIssues {
   fetchParentStats = (workspaceSlug: string, projectId?: string, id?: string) => {
     const cycleId = id ?? this.cycleId;
 
+    if (projectId) {
+      this.rootIssueStore.rootStore.projectRoot.project.fetchProjectDetails(workspaceSlug, projectId);
+    }
+
     if (projectId && cycleId) {
       this.rootIssueStore.rootStore.cycle.fetchCycleDetails(workspaceSlug, projectId, cycleId);
     }

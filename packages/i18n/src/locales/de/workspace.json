@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "Keine abgeschlossenen Projekte",
-        "description": "Projekte erscheinen hier, sobald sie mindestens ein Arbeitselement enthalten und alle abgeschlossen sind."
+        "description": "Projekte erscheinen hier, sobald sie mindestens ein aktives Arbeitselement enthalten und alle aktiven Arbeitselemente in der abgeschlossenen Statusgruppe sind."
       },
       "uncompleted": {
         "title": "Keine offenen Projekte",

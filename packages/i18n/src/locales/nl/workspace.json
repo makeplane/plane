@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "Geen voltooide projecten",
-        "description": "Projecten verschijnen hier zodra ze minstens één werkitem hebben en alle items voltooid zijn."
+        "description": "Projecten verschijnen hier zodra ze minstens één actief werkitem hebben en alle actieve werkitems in de voltooide statusgroep staan."
       },
       "uncompleted": {
         "title": "Geen onvoltooide projecten",

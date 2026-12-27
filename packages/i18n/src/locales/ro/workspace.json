@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "Nu există proiecte finalizate",
-        "description": "Proiectele apar aici odată ce au cel puțin un element de lucru și toate sunt finalizate."
+        "description": "Proiectele apar aici odată ce au cel puțin un element de lucru activ și toate elementele de lucru active se află în grupul de stare finalizată."
       },
       "uncompleted": {
         "title": "Nu există proiecte nefinalizate",

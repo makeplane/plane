@@ -132,7 +132,7 @@
       },
       "completed": {
         "title": "Aucun projet terminé",
-        "description": "Les projets apparaissent ici lorsqu’ils contiennent au moins un élément de travail et qu’ils sont tous terminés."
+        "description": "Les projets apparaissent ici lorsqu’ils contiennent au moins un élément de travail actif et que tous les éléments de travail actifs sont dans le groupe d’état terminé."
       },
       "uncompleted": {
         "title": "Aucun projet non terminé",

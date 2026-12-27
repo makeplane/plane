@@ -401,7 +401,13 @@ class TestProjectAPIGet(TestProjectBase):
             project=null_state_project, workspace=workspace, name="Done", group=StateGroup.COMPLETED.value
         )
         Issue.objects.create(project=null_state_project, workspace=workspace, name="Done 1", state=nst_done)
-        Issue.objects.create(project=null_state_project, workspace=workspace, name="No state", state=None)
+        null_state_issue = Issue.objects.create(
+            project=null_state_project, workspace=workspace, name="No state", state=None
+        )
+        # Issue.save() assigns a default state when state is None, so clear it via QuerySet.update().
+        Issue.objects.filter(pk=null_state_issue.pk).update(state=None)
+        null_state_issue.refresh_from_db()
+        assert null_state_issue.state_id is None
 
         url = self.get_project_url(workspace.slug, details=True)
         response = session_client.get(url)
