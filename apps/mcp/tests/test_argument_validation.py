@@ -309,3 +309,21 @@ async def test_an_id_list_passes_the_id_check_however_it_was_spelled(spelled, mo
     call = plane.only()
     assert (call.method, call.path) == ("POST", f"workspaces/acme/projects/{A}/cycles/{B}/cycle-issues/")
     assert call.data == {"issues": [A] if spelled == A else [A, B]}
+
+
+def test_a_call_refused_before_it_runs_is_an_error_result_and_is_logged_without_what_was_sent(caplog):
+    """The refusal quotes the argument, which is the caller's text: it goes to the caller, not the log."""
+    from fastmcp import Client
+
+    import plane_mcp.server as server_module
+
+    async def run():
+        async with Client(server_module.get_stdio_mcp()) as client:
+            return await client.call_tool_mcp("workitem", {"action": "list", "project_id": "../SENT"})
+
+    result = asyncio.new_event_loop().run_until_complete(run())
+
+    assert result.isError is True
+    assert "project_id is not an id: '../SENT'" in result.content[0].text
+    assert "refused a workitem call" in caplog.text
+    assert "SENT" not in caplog.text

@@ -42,7 +42,8 @@ ACTIONS = (
         "create",
         ("project_id", "workitem_id", "relation_type", "related_workitem_ids"),
         note="relates workitem_id to each of related_workitem_ids; they may belong to other projects. "
-        "Answers the relations made, which leaves out any id Plane skipped as unknown or already related",
+        "Answers the relations of that type to those ids, whether this call made them or they were "
+        "there already; an id Plane does not know is left out",
     ),
 )
 
@@ -76,10 +77,10 @@ def register(mcp: FastMCP) -> None:
             return missing(action, "relation_type")
         if error := one_of("relation_type", relation_type, RELATION_TYPES):
             return error
-        related = coerce_list(related_workitem_ids)
+        related = coerce_list(related_workitem_ids, name="related_workitem_ids")
         if not related:
             return missing(action, "related_workitem_ids")
 
         created = client.post(relations, {"relation_type": relation_type, "issues": [str(i) for i in related]})
-        # The API answers with the relations just made.
+        # The API answers with the matching relations, new or not.
         return created if created is not None else []

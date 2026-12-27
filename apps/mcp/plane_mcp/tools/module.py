@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any, Literal
 
 from fastmcp import FastMCP
@@ -62,7 +63,7 @@ ACTIONS = (
             "external_source",
             "external_id",
         ),
-        note="only the fields you pass are changed; members replaces the whole list",
+        note="only the fields you pass are changed; members replaces the whole list, and [] clears it",
     ),
     Action("delete", ("project_id", "module_id"), destructive=True),
     Action(
@@ -90,6 +91,54 @@ FOOTER = (
     f"status is one of: {', '.join(STATUSES)}. Dates are ISO 8601 (YYYY-MM-DD). "
     "lead and members are member ids. " + WORKITEM_EXPAND_HINT
 )
+
+
+def _members_error(client: Any, project: str, members: list[Any] | None) -> str | None:
+    """Why `members` cannot be written to a module of `project`, or None when it can.
+
+    Plane keeps the ids that are members of the project and drops the others
+    without saying so. An update has removed the module's members by then, so one
+    wrong id leaves it with nobody.
+    """
+    if not members:
+        return None
+    answered = client.get(f"{project}/project-members")
+    in_project = (
+        {str(member.get("id")).lower() for member in answered if isinstance(member, dict)} if answered else set()
+    )
+    outside = [str(member) for member in members if str(member).lower() not in in_project]
+    if not outside:
+        return None
+    return (
+        f"Error: {', '.join(outside)} cannot be a module member -- not an active member of this project, "
+        "so Plane would drop the id without saying so. Nothing was written. Find the project's members "
+        "with `member list_project`."
+    )
+
+
+def _day(value: Any) -> date | None:
+    """`value` as a date, or None when it is not an ISO 8601 date or instant."""
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except ValueError:
+        return None
+
+
+def _dates_error(stored: dict[str, Any], start_date: str, target_date: str) -> str | None:
+    """Why one new date cannot join the other date `stored` has, or None when it can.
+
+    Plane compares the two only when a request carries both, so a request with
+    one of them can put the start after the target.
+    """
+    start = _day(start_date or stored.get("start_date"))
+    target = _day(target_date or stored.get("target_date"))
+    if start is None or target is None or start <= target:
+        return None
+    given, kept = ("start_date", "target_date") if start_date else ("target_date", "start_date")
+    return (
+        f"Error: {given} {start_date or target_date} would put the start after the target: this module's "
+        f"{kept} is {stored.get(kept)}. Send both dates to move them together."
+    )
 
 
 def register(mcp: FastMCP) -> None:
@@ -151,6 +200,9 @@ def register(mcp: FastMCP) -> None:
         if action == "create":
             if not name:
                 return missing(action, "name")
+            member_ids = coerce_list(members, name="members")
+            if error := _members_error(client, project, member_ids):
+                return error
             return client.post(
                 f"{project}/modules",
                 body(
@@ -160,7 +212,7 @@ def register(mcp: FastMCP) -> None:
                     target_date=opt(target_date),
                     status=opt(status),
                     lead=opt(lead),
-                    members=coerce_list(members),
+                    members=member_ids,
                     external_source=opt(external_source),
                     external_id=opt(external_id),
                 ),
@@ -175,6 +227,13 @@ def register(mcp: FastMCP) -> None:
             return client.get(module_path)
 
         if action == "update":
+            member_ids = coerce_list(members, name="members")
+            if error := _members_error(client, project, member_ids):
+                return error
+            if bool(start_date) != bool(target_date):
+                # One date alone has to be read against the one the module already has.
+                if error := _dates_error(client.get(module_path) or {}, start_date, target_date):
+                    return error
             return client.patch(
                 module_path,
                 body(
@@ -184,7 +243,7 @@ def register(mcp: FastMCP) -> None:
                     target_date=opt(target_date),
                     status=opt(status),
                     lead=opt(lead),
-                    members=coerce_list(members),
+                    members=member_ids,
                     external_source=opt(external_source),
                     external_id=opt(external_id),
                 ),
@@ -206,8 +265,8 @@ def register(mcp: FastMCP) -> None:
             )
 
         if action == "manage_workitems":
-            add = coerce_list(add_ids)
-            remove = coerce_list(remove_ids)
+            add = coerce_list(add_ids, name="add_ids")
+            remove = coerce_list(remove_ids, name="remove_ids")
             if not add and not remove:
                 return missing(action, "add_ids or remove_ids")
             if add:
