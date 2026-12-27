@@ -12,6 +12,7 @@ The AIO image contains the following services:
 - **Space** (internal port 3002): Public project spaces at `/spaces`
 - **API Server** (internal port 3004): Backend API at `/api` and `/auth`
 - **Live Server** (internal port 3005): Real-time collaboration at `/live`
+- **MCP Server** (internal port 8211, off by default): Tools for AI clients at `/mcp`, see [apps/mcp](../../../apps/mcp/README.md)
 - **Worker & Beat**: Background task processing
 - **Migrator**: Runs database migrations at startup
 
@@ -117,6 +118,11 @@ In v1.4.0 to v1.4.2 a container started without `SECRET_KEY` received a generate
 #### API Configuration
 
 - `API_KEY_RATE_LIMIT`: API key rate limit (default: `60/minute`)
+
+#### MCP Server
+
+- `MCP_ENABLED`: Set to `1` to run the MCP server (default: `0`). Clients connect to `<your Plane URL>/mcp/http/api-key/mcp` with a Plane API key in `Authorization: Bearer` and the workspace in `X-Workspace-Slug`. An agent makes many calls in a burst, so consider raising `API_KEY_RATE_LIMIT`.
+- `MCP_LOG_PAYLOADS`: Log tool arguments and results, which include work item content (default: `false`)
 
 ## Port Mapping
 
