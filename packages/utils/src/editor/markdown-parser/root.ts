@@ -135,7 +135,7 @@ export function convertHTMLToMarkdown(args: TArgs): string {
     .use(remarkGfm)
     .use(remarkStringify, {
       handlers: {
-        text: (node: { value: string }): string => node.value,
+        text: (node: { value: string }): string => node.value.replace(/\|/g, "\\|"),
       },
     })
     .processSync(updatedDescriptionHtml);
