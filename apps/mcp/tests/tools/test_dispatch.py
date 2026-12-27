@@ -959,3 +959,41 @@ def test_an_identifier_whose_project_reads_as_a_path_is_refused(identifier, regi
 
     assert result.startswith("Error: invalid work item identifier")
     assert not spy.calls
+
+
+STATES = "workspaces/acme/projects/p/states/"
+
+
+def test_the_default_state_is_not_unset_without_a_replacement(registered, spy):
+    """Plane accepts it and leaves the project with no default, which then fails an intake accept."""
+    spy.on("GET", r"states/s/$", {"id": "s", "default": True})
+
+    result = registered["state"].fn(action="update", project_id="p", state_id="s", default=False)
+
+    assert result.startswith("Error: this is the project's default state")
+    assert "default=true" in result
+    assert spy.sent == [f"GET {STATES}s/"]
+
+
+def test_default_false_on_a_state_that_is_not_the_default_is_sent(registered, spy):
+    spy.on("GET", r"states/s/$", {"id": "s", "default": False})
+
+    registered["state"].fn(action="update", project_id="p", state_id="s", default=False, name="Later")
+
+    assert spy.sent == [f"GET {STATES}s/", f"PATCH {STATES}s/"]
+    assert spy.calls[-1].data == {"name": "Later", "default": False}
+
+
+@pytest.mark.parametrize("changes", [{"default": True}, {"name": "Later"}], ids=["made-default", "renamed"])
+def test_a_state_update_that_unsets_nothing_reads_nothing_first(changes, registered, spy):
+    registered["state"].fn(action="update", project_id="p", state_id="s", **changes)
+
+    assert spy.sent == [f"PATCH {STATES}s/"]
+
+
+@pytest.mark.parametrize("side", ["add_user_id", "remove_user_id"])
+def test_managing_assignees_with_an_id_that_names_nobody_writes_nothing(side, registered, spy):
+    with pytest.raises(ValueError, match=f"{side} has an entry with no id in it"):
+        registered["workitem"].fn(action="manage_assignee", project_id="p", workitem_id="w", **{side: [","]})
+
+    assert spy.calls == []

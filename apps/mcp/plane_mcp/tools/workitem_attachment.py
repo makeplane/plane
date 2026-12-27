@@ -18,6 +18,7 @@ from urllib.parse import urlparse
 
 from fastmcp import FastMCP
 from fastmcp.utilities.types import Image
+from mcp.types import TextContent
 
 from plane_mcp.attachments import (
     IMAGE_READ_LIMIT,
@@ -116,7 +117,9 @@ def _read(client, workspace_slug: str, project_id: str, workitem_id: str, attach
     if is_image:
         # FastMCP Image(format=X) sets the MIME type to "image/X", so strip the prefix.
         return Image(data=payload, format=content_type.removeprefix("image/"))
-    return payload.decode("utf-8", errors="replace")
+    # A content block, not a bare string: a string a tool returns is a refusal
+    # (see tools/__init__.py), and a file may well begin with "Error:".
+    return TextContent(type="text", text=payload.decode("utf-8", errors="replace"))
 
 
 def _upload(client, workspace_slug: str, project_id: str, workitem_id: str, url: str, name: str):
@@ -167,7 +170,7 @@ def register(mcp: FastMCP) -> None:
         attachment_id: str = "",
         url: str = "",
         name: str = "",
-    ) -> Image | list[dict[str, Any]] | dict[str, Any] | str | None:
+    ) -> Image | TextContent | list[dict[str, Any]] | dict[str, Any] | str | None:
         client, workspace_slug = get_plane_client_context()
 
         if error := needs(action, project_id=project_id, workitem_id=workitem_id):
