@@ -15,11 +15,13 @@ from types import ModuleType
 
 from plane_mcp.tools import (
     cycle,
+    intake,
     label,
     member,
     module,
     project,
     state,
+    sticky,
     workitem,
     workitem_activity,
     workitem_attachment,
@@ -31,11 +33,13 @@ from plane_mcp.tools import (
 
 RESOURCES: tuple[ModuleType, ...] = (
     cycle,
+    intake,
     label,
     member,
     module,
     project,
     state,
+    sticky,
     workitem,
     workitem_activity,
     workitem_attachment,

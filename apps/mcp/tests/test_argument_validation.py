@@ -238,6 +238,7 @@ def test_every_transport_gets_the_check():
         ("workitem", {"action": "retrieve", "project_id": "../../users/me", "workitem_id": "w-1"}, "project_id"),
         ("workitem", {"action": "retrieve", "project_id": "p-1", "workitem_id": "w?per_page=1000"}, "workitem_id"),
         ("label", {"action": "retrieve", "project_id": "p-1", "label_id": "a/b"}, "label_id"),
+        ("sticky", {"action": "retrieve", "sticky_id": "a#b"}, "sticky_id"),
         (
             "cycle",
             {"action": "manage_workitems", "project_id": "p", "cycle_id": "c", "remove_ids": ["ok", "../x"]},

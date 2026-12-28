@@ -116,6 +116,7 @@ OPTIONAL: dict[str, object] = {
 }
 # Where one parameter name means different things per tool.
 OPTIONAL_PER_TOOL: dict[tuple[str, str], object] = {
+    ("intake", "status"): 1,
     ("module", "status"): "in-progress",
 }
 

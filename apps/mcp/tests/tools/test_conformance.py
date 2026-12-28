@@ -37,11 +37,13 @@ def _module_ids(mods):
 # appending to it is not.
 CATALOGUE = [
     "cycle",
+    "intake",
     "label",
     "member",
     "module",
     "project",
     "state",
+    "sticky",
     "workitem",
     "workitem_activity",
     "workitem_attachment",
