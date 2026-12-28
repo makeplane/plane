@@ -41,6 +41,7 @@ from plane.app.serializers import (
     IssueSerializer,
     ProjectUserPropertySerializer,
 )
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.issue_description_version_task import issue_description_version_task
 from plane.bgtasks.recent_visited_task import recent_visited_task
@@ -739,39 +740,46 @@ class IssueViewSet(BaseViewSet):
         if not is_admin:
             detach_sub_issues_not_created_by(issue.id, request.user.id)
 
-        issue.delete()
-        # delete the issue from recent visits
-        UserRecentVisit.objects.filter(
-            project_id=project_id,
-            workspace__slug=slug,
-            entity_identifier=pk,
-            entity_name="issue",
-        ).delete(soft=False)
-        issue_activity.delay(
-            type="issue.activity.deleted",
-            requested_data=json.dumps({"issue_id": str(pk)}),
-            actor_id=str(request.user.id),
-            issue_id=str(pk),
-            project_id=str(project_id),
-            current_instance={},
-            epoch=int(timezone.now().timestamp()),
-            notification=True,
-            origin=base_host(request=request, is_app=True),
-            subscriber=False,
-        )
-        webhook_activity.delay(
-            event="issue",
-            verb="deleted",
-            field=None,
-            old_value=None,
-            new_value=None,
-            actor_id=request.user.id,
-            slug=slug,
-            current_site=base_host(request=request, is_app=True),
-            event_id=pk,
-            old_identifier=None,
-            new_identifier=None,
-        )
+        # Update by primary key so the live-row check stays on the outer WHERE.
+        # A joined update compiles to a subquery, and PostgreSQL would not recheck
+        # deleted_at after waiting on a concurrent delete.
+        deleted_at = timezone.now()
+        deleted = Issue.objects.filter(pk=issue.pk).update(deleted_at=deleted_at, updated_at=deleted_at)
+        if deleted:
+            # QuerySet.update skips SoftDeleteModel.delete(), so queue the same cascade.
+            soft_delete_related_objects.delay(issue._meta.app_label, issue._meta.model_name, issue.pk)
+            # delete the issue from recent visits
+            UserRecentVisit.objects.filter(
+                project_id=project_id,
+                workspace__slug=slug,
+                entity_identifier=pk,
+                entity_name="issue",
+            ).delete(soft=False)
+            issue_activity.delay(
+                type="issue.activity.deleted",
+                requested_data=json.dumps({"issue_id": str(pk)}),
+                actor_id=str(request.user.id),
+                issue_id=str(pk),
+                project_id=str(project_id),
+                current_instance={},
+                epoch=int(timezone.now().timestamp()),
+                notification=True,
+                origin=base_host(request=request, is_app=True),
+                subscriber=False,
+            )
+            webhook_activity.delay(
+                event="issue",
+                verb="deleted",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=request.user.id,
+                slug=slug,
+                current_site=base_host(request=request, is_app=True),
+                event_id=pk,
+                old_identifier=None,
+                new_identifier=None,
+            )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -812,12 +820,20 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
         # and module cleanup in one transaction so a cleanup failure cannot
         # leave association rows for issues this request already deleted.
         with transaction.atomic():
+            # Lock first so a waiting bulk delete re-checks the live-row predicate
+            # after the winner commits, instead of overwriting deleted_at.
+            locked_ids = list(
+                Issue.issue_objects.select_for_update(of=("self",))
+                .filter(workspace__slug=slug, project_id=project_id, pk__in=candidate_ids)
+                .order_by("pk")
+                .values_list("id", flat=True)
+            )
             deleted_at = timezone.now()
-            Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=candidate_ids).update(
+            Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=locked_ids).update(
                 deleted_at=deleted_at
             )
             deleted_issue_ids = list(
-                Issue.all_objects.filter(pk__in=candidate_ids, deleted_at=deleted_at).values_list("id", flat=True)
+                Issue.all_objects.filter(pk__in=locked_ids, deleted_at=deleted_at).values_list("id", flat=True)
             )
             CycleIssue.objects.filter(issue_id__in=deleted_issue_ids).delete()
             ModuleIssue.objects.filter(issue_id__in=deleted_issue_ids).delete()
