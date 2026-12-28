@@ -147,6 +147,12 @@ export class TitleSyncExtension implements Extension {
     }
   }
 
+  /** The page was just saved, so a title that Django refused while it was locked or archived may be accepted now. */
+  async afterStoreDocument({ documentName }: { documentName: string }) {
+    // Not awaited: the save of the page, and the save lock the Redis extension gives back after it, do not wait for it
+    void this.titleUpdateManagers.get(documentName)?.retryRefused();
+  }
+
   /**
    * Force save title before unloading the document
    */

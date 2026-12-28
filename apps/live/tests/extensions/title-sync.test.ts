@@ -41,6 +41,44 @@ describe("title saves use the editing connection's credential", () => {
     expect(getPageService).toHaveBeenCalledWith("project_page", expect.objectContaining({ userId: "editor" }));
   });
 
+  it("saves a refused title once more after the next save of the page, without another rename", async () => {
+    getPageService.mockReturnValue({ updatePageProperties });
+    const ext = new TitleSyncExtension() as any;
+    const manager = new TitleUpdateManager("page", 0);
+    ext.titleUpdateManagers.set("page", manager);
+    // The page was archived before the title save ran
+    updatePageProperties.mockRejectedValueOnce(new Error("archived"));
+    manager.scheduleUpdate("renamed", ctx("editor"));
+    await manager.forceSave();
+    expect(updatePageProperties).toHaveBeenCalledTimes(1);
+
+    // Restored: the save of the page goes through
+    await ext.afterStoreDocument({ documentName: "page" });
+    expect(updatePageProperties).toHaveBeenCalledTimes(2);
+    expect(updatePageProperties).toHaveBeenLastCalledWith(
+      "page",
+      expect.objectContaining({ data: { name: "renamed" } })
+    );
+    expect(getPageService).toHaveBeenLastCalledWith("project_page", expect.objectContaining({ userId: "editor" }));
+
+    await ext.afterStoreDocument({ documentName: "page" });
+    expect(updatePageProperties).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not send a title that is refused again with every later save of the page", async () => {
+    getPageService.mockReturnValue({ updatePageProperties });
+    const ext = new TitleSyncExtension() as any;
+    const manager = new TitleUpdateManager("page", 0);
+    ext.titleUpdateManagers.set("page", manager);
+    updatePageProperties.mockRejectedValueOnce(new Error("refused")).mockRejectedValueOnce(new Error("refused"));
+    manager.scheduleUpdate("renamed", ctx("editor"));
+    await manager.forceSave();
+
+    await ext.afterStoreDocument({ documentName: "page" });
+    await ext.afterStoreDocument({ documentName: "page" });
+    expect(updatePageProperties).toHaveBeenCalledTimes(2);
+  });
+
   const change = (origin: unknown) => {
     const ext = new TitleSyncExtension() as any;
     const scheduleUpdate = vi.fn();
