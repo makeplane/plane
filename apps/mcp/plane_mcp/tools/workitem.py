@@ -10,12 +10,15 @@ the workspace-level search and by-identifier lookups.
 
 from __future__ import annotations
 
+import mimetypes
+from html.parser import HTMLParser
 from typing import Any, Literal
 
 from fastmcp import FastMCP
 from fastmcp.utilities.logging import get_logger
 from fastmcp.utilities.types import Image
 
+from plane_mcp.attachments import IMAGE_READ_LIMIT, READABLE_IMAGE_TYPES, FileTooLargeError, fetch_storage
 from plane_mcp.client import HttpError, get_plane_client_context
 from plane_mcp.toolkit import (
     WORKITEM_EXPAND_HINT,
@@ -108,6 +111,13 @@ ACTIONS = (
         ("add_label_id", "remove_label_id"),
         note="each takes one id or several; the list is merged, not replaced, and removals apply first",
     ),
+    Action(
+        "read_description_image",
+        ("project_id", "workitem_id", "asset_id"),
+        note="returns an image embedded in the description inline; asset_id is the src of an "
+        "<image-component> tag in description_html",
+        read=True,
+    ),
 )
 
 FOOTER = (
@@ -124,6 +134,8 @@ FOOTER = (
     "target_date=null or parent=null. A field you leave out is not changed.\n"
     "fields is a sparse fieldset: use `project`, not project_id, and `description_html`, not "
     "description.\n"
+    f"read_description_image supports PNG/JPEG/GIF/WEBP up to {IMAGE_READ_LIMIT // 1024 // 1024} MB. "
+    "These images are not work item attachments, so workitem_attachment cannot list or read them."
 )
 
 
@@ -139,6 +151,82 @@ def _null_if_spelled(value: str | None) -> str | None:
     if isinstance(value, str) and value.strip().lower() in ("null", "none"):
         return None
     return value
+
+
+class _ImageAssetIds(HTMLParser):
+    """Collects the `src` of every `<image-component>` in a description."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.ids: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "image-component":
+            src = dict(attrs).get("src")
+            if src:
+                self.ids.append(src)
+
+
+def _description_image_ids(description_html: str | None) -> list[str]:
+    parser = _ImageAssetIds()
+    parser.feed(description_html or "")
+    return parser.ids
+
+
+def _download(url: str, name: str) -> bytes:
+    """Stream a Plane-issued storage URL, stopping once it passes the image limit.
+
+    The URL comes from Plane's own API, not from the caller, so this does not
+    use the SSRF-guarded fetch that rejects private addresses -- self-hosted
+    storage (MinIO) is normally reachable only on one.
+    """
+    try:
+        return fetch_storage(url, IMAGE_READ_LIMIT)
+    except FileTooLargeError:
+        raise ValueError(f"{name!r} exceeds the {IMAGE_READ_LIMIT // 1024 // 1024} MB image limit.") from None
+    except ValueError as exc:
+        raise ValueError(f"Failed to fetch image {name!r}: {exc}") from None
+
+
+def _read_description_image(client, workspace_slug: str, project_id: str, workitem_id: str, asset_id: str) -> Image:
+    """Fetch an editor-embedded image.
+
+    The asset endpoint authorises on the workspace, not the work item, so the
+    caller's access to the work item is proven first and the asset must be one
+    its description actually embeds.
+    """
+    try:
+        workitem = client.get(f"workspaces/{workspace_slug}/projects/{project_id}/work-items/{workitem_id}")
+    except HttpError as exc:
+        raise ValueError(f"Failed to fetch work item {workitem_id!r}: HTTP {exc.status_code} - {exc.response}") from exc
+
+    embedded = _description_image_ids(workitem.get("description_html"))
+    if asset_id not in embedded:
+        found = ", ".join(dict.fromkeys(embedded)) or "none"
+        raise ValueError(
+            f"Asset {asset_id!r} is not an image in the description of work item {workitem_id!r}. "
+            f"Images in the description: {found}."
+        )
+
+    try:
+        asset = client.get(f"workspaces/{workspace_slug}/assets/{asset_id}")
+    except HttpError as exc:
+        raise ValueError(f"Failed to get image {asset_id!r}: HTTP {exc.status_code} - {exc.response}") from exc
+
+    name = asset.get("asset_name") or asset_id
+    content_type = (asset.get("asset_type") or mimetypes.guess_type(name)[0] or "").split(";")[0].strip().lower()
+    if content_type not in READABLE_IMAGE_TYPES:
+        raise ValueError(
+            f"Unsupported content type {content_type or 'unknown'!r} for image {name!r}. Supported: PNG/JPEG/GIF/WEBP."
+        )
+
+    if not asset.get("asset_url"):
+        raise ValueError(f"Plane returned no download URL for image {name!r}; the file may be missing from storage.")
+
+    payload = _download(asset["asset_url"], name)
+
+    # FastMCP Image(format=X) sets the MIME type to "image/X", so strip the prefix.
+    return Image(data=payload, format=content_type.removeprefix("image/"))
 
 
 def _by_external_id(
@@ -201,6 +289,7 @@ def register(mcp: FastMCP) -> None:
             "delete",
             "manage_assignee",
             "manage_label",
+            "read_description_image",
         ],
         project_id: str = "",
         workitem_id: str = "",
@@ -233,6 +322,7 @@ def register(mcp: FastMCP) -> None:
         limit: int = 0,
         # Only meaningful on create: the API fixes the flag when the item is made.
         is_draft: bool | None = None,
+        asset_id: str = "",
     ) -> Image | dict[str, Any] | list[Any] | str | None:
         client, workspace_slug = get_plane_client_context()
 
@@ -320,6 +410,11 @@ def register(mcp: FastMCP) -> None:
 
         if not workitem_id:
             return missing(action, "workitem_id")
+
+        if action == "read_description_image":
+            if not asset_id:
+                return missing(action, "asset_id")
+            return _read_description_image(client, workspace_slug, project_id, workitem_id, asset_id)
 
         if action == "retrieve":
             return _only(

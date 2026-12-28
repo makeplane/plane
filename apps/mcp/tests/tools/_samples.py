@@ -35,8 +35,17 @@ CONDITIONAL: dict[tuple[str, str], dict[str, object]] = {
     ("workitem", "manage_label"): {"add_label_id": "id-1"},
 }
 
-NEEDS_FIXTURE: set[tuple[str, str]] = set()
+# Actions that need populated remote state or an outbound HTTP fetch to get past
+# their own preconditions. Covered by tests/tools/test_attachments.py and test_description_image.py.
+NEEDS_FIXTURE: set[tuple[str, str]] = {
+    ("workitem_attachment", "read"),
+    ("workitem_attachment", "download_url"),
+    ("workitem_attachment", "upload_from_url"),
+    ("workitem", "read_description_image"),  # needs an image in the description and an outbound fetch
+}
 
+# The one id the route test's work item embeds as an image, so that
+# `workitem read_description_image` finds the asset it is asked for.
 IMAGE_ASSET_ID = "0b1f6d1e-6f0e-4f0a-9d63-2f3c1f6f2a11"
 
 # Parameters that end in _id but are not Plane record ids.
@@ -49,6 +58,7 @@ def sample_uuid(name: str) -> str:
 
 
 STORAGE_URL = "http://storage.invalid/files/diagram.png"
+# The id `workitem_attachment` actions are given, so the attachment the list answers is the one asked for.
 ATTACHMENT_ID = sample_uuid("attachment_id")
 
 # One permissive answer for every route: the pagination envelope, plus the fields

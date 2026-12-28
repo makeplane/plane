@@ -23,6 +23,9 @@ import socket
 import pytest
 import requests
 
+from plane_mcp.attachments import FetchedResponse
+from plane_mcp.tools import workitem_attachment
+
 from ._routes import URLS_DIR, api_routes, refusal
 from ._samples import ATTACHMENT_ID, BODY, STORAGE_URL, call_args, cases
 
@@ -90,6 +93,20 @@ def routes():
     return api_routes()
 
 
+@pytest.fixture(autouse=True)
+def _upload_fetch(monkeypatch):
+    """`upload_from_url` fetches a caller-supplied address; answer it without I/O."""
+
+    def fetch(url, max_bytes):
+        return FetchedResponse(
+            status_code=200,
+            headers=requests.structures.CaseInsensitiveDict({"Content-Type": "image/png"}),
+            content=b"\x89PNG\r\n\x1a\n",
+        )
+
+    monkeypatch.setattr(workitem_attachment, "fetch_validated_get", fetch)
+
+
 def pytest_generate_tests(metafunc):
     if {"mod", "action"} <= set(metafunc.fixturenames):
         from plane_mcp.tools.registry import RESOURCES
@@ -125,6 +142,10 @@ def test_every_request_an_action_sends_is_served(mod, action, registered, routes
 API_REQUESTS_SENT: dict[tuple[str, str], int] = {
     ("workitem", "manage_assignee"): 2,  # read the current set, write it back
     ("workitem", "manage_label"): 2,
+    ("workitem", "read_description_image"): 2,  # the work item, then the asset
+    ("workitem_attachment", "read"): 2,  # the list, then the signed link
+    ("workitem_attachment", "download_url"): 2,
+    ("workitem_attachment", "upload_from_url"): 2,  # create the record, then mark it uploaded
 }
 
 
