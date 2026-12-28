@@ -292,13 +292,16 @@ def test_confirm_does_not_bring_back_a_removed_attachment(
 def test_cleanup_that_starts_during_a_confirmation_keeps_the_attachment(workspace, create_user, session_client, s3):
     attachment, ids = _attachment(workspace, create_user)
     path = "/api/assets/v2/workspaces/{slug}/projects/{project}/issues/{issue}/attachments/{pk}/".format(**ids)
-    cleanup, pid = [], Queue()
+    cleanup, pid, errors = [], Queue(), []
 
     def run_cleanup():
         try:
             connection.ensure_connection()
             pid.put(connection.connection.info.backend_pid)
             delete_unuploaded_file_asset()
+        except Exception as error:
+            # A thread does not pass its exception on, so keep it for the assertion below
+            errors.append(error)
         finally:
             connection.close()
 
@@ -329,5 +332,6 @@ def test_cleanup_that_starts_during_a_confirmation_keeps_the_attachment(workspac
 
     assert response.status_code == 204, response.content
     assert not cleanup[0].is_alive()
+    assert errors == []
     assert FileAsset.objects.filter(pk=attachment.pk, is_uploaded=True).exists()
     assert _deleted_keys(s3) == []
