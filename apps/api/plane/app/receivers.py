@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Background work queued in response to ``plane.signals`` domain events.
+"""Background work queued in response to ``plane.core.signals`` domain events.
 
 Imported from ``AppApiConfig.ready()``, so these receivers are connected in
 every web, worker and management-command process.
@@ -12,7 +12,7 @@ every web, worker and management-command process.
 from django.dispatch import receiver
 
 # Module imports
-from plane import signals
+from plane.core import signals
 from plane.bgtasks.workspace_seed_task import workspace_seed
 
 

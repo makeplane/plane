@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from plane import signals
+from plane.core import signals
 
 
 def _failing_receiver(sender, **kwargs):

@@ -46,7 +46,7 @@ from plane.db.models import (
 from plane.app.permissions import ROLE, allow_permission
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
 from plane.license.utils.instance_value import get_configuration_value
-from plane import signals
+from plane.core import signals
 from plane.utils.url import contains_url
 from plane.utils.csv_utils import sanitize_csv_row
 
