@@ -16,6 +16,7 @@ from celery import shared_task
 
 # Django imports
 from django.conf import settings
+from django.db import transaction
 from django.db.models import Prefetch
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.core.serializers.json import DjangoJSONEncoder
@@ -375,14 +376,15 @@ def webhook_send_task(
         # Retry logic
         if self.request.retries >= self.max_retries:
             # Several deliveries can run out of retries together; only the one that deactivates the webhook sends
-            # the email.
-            if Webhook.objects.filter(pk=webhook.id, is_active=True).update(is_active=False):
-                send_webhook_deactivation_email.delay(
-                    webhook_id=webhook.id,
-                    receiver_id=webhook.created_by_id,
-                    reason=str(e),
-                    current_site=current_site,
-                )
+            # the email. If the email can't be queued, the webhook stays active and the next failure tries again.
+            with transaction.atomic():
+                if Webhook.objects.filter(pk=webhook.id, is_active=True).update(is_active=False):
+                    send_webhook_deactivation_email.delay(
+                        webhook_id=webhook.id,
+                        receiver_id=webhook.created_by_id,
+                        reason=str(e),
+                        current_site=current_site,
+                    )
             return
         raise requests.RequestException()
 
