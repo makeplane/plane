@@ -803,9 +803,7 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
             return Response({"error": "Issue IDs are required"}, status=status.HTTP_400_BAD_REQUEST)
 
         issues = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=issue_ids)
-
-        deleted_issue_ids = list(issues.values_list("id", flat=True))
-        total_issues = len(deleted_issue_ids)
+        candidate_ids = list(issues.values_list("id", flat=True))
 
         # First, delete all related cycle issues
         CycleIssue.objects.filter(issue__in=issues).delete()
@@ -813,8 +811,15 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
         # Then, delete all related module issues
         ModuleIssue.objects.filter(issue__in=issues).delete()
 
-        # Finally, delete the issues themselves
-        issues.delete()
+        # Finally, delete the issues themselves. Re-check after the related
+        # deletes so a concurrent archive, triage move, or delete cannot emit
+        # a webhook for a row this request did not remove.
+        deleted_at = timezone.now()
+        issues.update(deleted_at=deleted_at)
+        deleted_issue_ids = list(
+            Issue.all_objects.filter(pk__in=candidate_ids, deleted_at=deleted_at).values_list("id", flat=True)
+        )
+        total_issues = len(deleted_issue_ids)
 
         current_site = base_host(request=request, is_app=True)
         for issue_id in deleted_issue_ids:
