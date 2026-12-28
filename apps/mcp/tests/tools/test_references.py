@@ -84,3 +84,11 @@ def test_the_server_instructions_name_live_tools(registered, resource_modules):
         if REFERENCE.match(span.strip()) and (problem := _resolves(span, registered, actions))
     ]
     assert not broken, "the server instructions point at tools that do not exist:\n  " + "\n  ".join(broken)
+
+
+def test_the_server_instructions_carry_references_to_check(registered):
+    """Guards the test above against passing because the pattern found nothing."""
+    from plane_mcp.instructions import SERVER_INSTRUCTIONS
+
+    references = [span for span in BACKTICKED.findall(SERVER_INSTRUCTIONS) if REFERENCE.match(span.strip())]
+    assert {"workitem search", "workitem list", "project list"} <= set(references)

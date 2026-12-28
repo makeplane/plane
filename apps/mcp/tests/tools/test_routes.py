@@ -120,6 +120,26 @@ def test_every_request_an_action_sends_is_served(mod, action, registered, routes
     assert api, f"{mod.NAME}.{action.name} sent no request to {BASE}/api/ (sent {requests_sent})"
 
 
+# Actions that send more than one request. Pinned so the permissive answer above cannot
+# quietly stop carrying them past their first call, which would leave later routes unchecked.
+API_REQUESTS_SENT: dict[tuple[str, str], int] = {
+    ("workitem", "manage_assignee"): 2,  # read the current set, write it back
+    ("workitem", "manage_label"): 2,
+}
+
+
+@pytest.mark.parametrize(("tool_action", "count"), sorted(API_REQUESTS_SENT.items()), ids=lambda v: str(v))
+def test_a_multi_step_action_gets_past_its_first_request(
+    tool_action, count, registered, resource_modules, requests_sent
+):
+    mod = next(m for m in resource_modules if m.NAME == tool_action[0])
+    action = next(a for a in mod.ACTIONS if a.name == tool_action[1])
+
+    _call_through_the_real_client(mod, action, registered)
+
+    assert len(_api_requests(requests_sent)) == count, requests_sent
+
+
 def test_a_request_to_another_host_is_recorded_and_not_sent(requests_sent):
     """The storage links reach the same stand-in, so no test can leave the machine."""
     response = requests.get("http://elsewhere.invalid/file", timeout=1)

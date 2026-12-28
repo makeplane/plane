@@ -40,6 +40,7 @@ CATALOGUE = [
     "member",
     "project",
     "state",
+    "workitem",
     "workspace",
 ]
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import pytest
 
 from plane_mcp.coercion import accepted_types, coerce_arguments
+from tests.tools._fakeapi import FakeAPI
 
 ARRAY_OF_STRING = {"anyOf": [{"items": {"type": "string"}, "type": "array"}, {"type": "null"}]}
 ARRAY_OF_INT = {"items": {"type": "integer"}, "type": "array"}
@@ -131,6 +132,81 @@ def test_accepted_types_flattens_unions():
 def test_booleans_are_not_treated_as_numbers():
     """`json.loads("true")` is a bool; an integer parameter must not accept it."""
     assert repair("true", INTEGER) == "true"
+
+
+# --- the middleware, through a real server -----------------------------------
+#
+# The rules above only help if they run *before* schema validation. That ordering
+# is a FastMCP detail, so it is tested against a real server with the real tool
+# functions in place -- a stand-in for the function would be validated against
+# the stand-in's signature and prove nothing.
+
+import asyncio  # noqa: E402
+import os  # noqa: E402
+
+import pytest  # noqa: E402
+
+os.environ.setdefault("PLANE_API_KEY", "test")
+os.environ.setdefault("PLANE_WORKSPACE_SLUG", "test")
+
+ASSIGNEE = "4161e0f8-48a2-49b4-a43a-458465337135"
+
+# The tool and module holding `assignees`.
+WORK_ITEM_TOOL = "workitem"
+WORK_ITEM_MODULE = "plane_mcp.tools.workitem"
+
+
+def _invoke(tool: str, arguments: dict, module: str | None = None):
+    """Call `tool` through a real client. Returns (error text, the requests it sent).
+
+    Validation is untouched: the registered function runs, and only the network
+    under the Plane client is replaced.
+    """
+    import importlib
+
+    from fastmcp import Client
+
+    import plane_mcp.server as server_module
+
+    api = FakeAPI()
+    restore = None
+    if module:
+        target = importlib.import_module(module)
+        restore = (target, target.get_plane_client_context)
+        target.get_plane_client_context = lambda: (api, "acme")
+
+    async def run():
+        async with Client(server_module.get_stdio_mcp()) as client:
+            await client.call_tool(tool, arguments)
+
+    error = ""
+    try:
+        asyncio.new_event_loop().run_until_complete(run())
+    except Exception as exc:  # noqa: BLE001 - the error text is the assertion
+        error = str(exc)
+    finally:
+        if restore:
+            restore[0].get_plane_client_context = restore[1]
+    return error, api.calls
+
+
+def _work_item_args(assignees) -> dict:
+    return {"action": "create", "project_id": "p", "name": "One", "assignees": assignees}
+
+
+@pytest.mark.parametrize("sent", [f'["{ASSIGNEE}"]', [ASSIGNEE]], ids=["stringified", "proper-list"])
+def test_a_list_reaches_the_api_however_the_client_encoded_it(sent):
+    """The reported failure, and the shape that already worked.
+
+    `assignees` is declared `array<string> | null`, so the stringified form
+    previously raised `1 validation error for call[...]` and the tool never ran.
+    """
+    error, calls = _invoke(WORK_ITEM_TOOL, _work_item_args(sent), WORK_ITEM_MODULE)
+
+    assert "validation error" not in error, error
+    assert calls, f"no request was sent: {error}"
+    assert (calls[0].method, calls[0].path) == ("POST", "workspaces/acme/projects/p/work-items/")
+    assert calls[0].data["assignees"] == [ASSIGNEE]
 
 
 def test_a_numeric_string_is_a_number_not_a_boolean():
