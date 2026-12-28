@@ -41,6 +41,7 @@ CATALOGUE = [
     "project",
     "state",
     "workitem",
+    "workitem_comment",
     "workspace",
 ]
 
