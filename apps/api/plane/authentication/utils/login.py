@@ -10,6 +10,8 @@ from django.conf import settings
 from plane.utils.host import base_host
 from plane.utils.ip_address import get_client_ip
 
+ADMIN_SESSION_KEY = "_plane_god_mode"
+
 
 def user_login(request, user, is_app=False, is_admin=False, is_space=False):
     login(request=request, user=user)
@@ -17,6 +19,8 @@ def user_login(request, user, is_app=False, is_admin=False, is_space=False):
     # If is admin cookie set the custom age
     if is_admin:
         request.session.set_expiry(settings.ADMIN_SESSION_COOKIE_AGE)
+        # Only a session from the god-mode sign-in is honored on admin paths (see SessionMiddleware)
+        request.session[ADMIN_SESSION_KEY] = True
 
     device_info = {
         "user_agent": request.META.get("HTTP_USER_AGENT", ""),

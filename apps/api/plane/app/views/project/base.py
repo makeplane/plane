@@ -276,7 +276,17 @@ class ProjectViewSet(BaseViewSet):
                 ProjectMember.objects.create(
                     project_id=serializer.data["id"],
                     member_id=serializer.data["project_lead"],
-                    role=ROLE.ADMIN.value,
+                    # A workspace guest can only be a project guest, as when added as a member.
+                    role=(
+                        ROLE.GUEST.value
+                        if WorkspaceMember.objects.filter(
+                            workspace=workspace,
+                            member_id=serializer.data["project_lead"],
+                            role=ROLE.GUEST.value,
+                            is_active=True,
+                        ).exists()
+                        else ROLE.ADMIN.value
+                    ),
                 )
 
             State.objects.bulk_create(

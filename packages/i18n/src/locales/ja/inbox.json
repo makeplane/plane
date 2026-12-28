@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "作業項目を却下",
-        "content": "作業項目{value}を却下してもよろしいですか？"
+        "title": "作業項目を却下"
       },
       "delete": {
         "title": "作業項目を削除",
-        "content": "作業項目{value}を削除してもよろしいですか？",
-        "success": "作業項目を削除しました"
+        "success": "作業項目を削除しました",
+        "removed_from_intake": "作業項目を Intake から削除しました",
+        "confirm": {
+          "prefix": "作業項目 ",
+          "suffix": " を削除してもよろしいですか？",
+          "deletes_work_item": "作業項目は完全に削除されます。この操作は元に戻せません。",
+          "removes_from_intake": "Intake からは削除されますが、プロジェクトには残ります。この操作は元に戻せません。"
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "重複としてマーク",
       "move": "{value}をプロジェクトの作業項目に移動"
     },
-    "source": {
-      "in-app": "アプリ内"
-    },
     "order_by": {
       "created_at": "作成日",
       "updated_at": "更新日",
       "id": "ID"
     },
-    "label": "インテーク",
     "page_label": "{workspace} - インテーク",
     "modal": {
       "title": "インテーク作業項目を作成"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "オープン",
       "closed": "クローズ"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "オープンな作業項目がありません",
-        "description": "オープンな作業項目はここで見つかります。新しい作業項目を作成してください。"
-      },
-      "sidebar_closed_tab": {
-        "title": "クローズされた作業項目がありません",
-        "description": "承認または却下されたすべての作業項目はここで見つかります。"
-      },
-      "sidebar_filter": {
-        "title": "一致する作業項目がありません",
-        "description": "インテークに適用されたフィルターに一致する作業項目がありません。新しい作業項目を作成してください。"
-      },
-      "detail": {
-        "title": "詳細を表示する作業項目を選択してください。"
-      }
     }
   }
 }

@@ -6,7 +6,6 @@
 import json
 
 # Django imports
-from django.core import serializers
 from django.db.models import Count, F, Func, OuterRef, Prefetch, Q
 from django.utils import timezone
 from django.core.serializers.json import DjangoJSONEncoder
@@ -45,6 +44,7 @@ from .issue import guest_cannot_view_issue, is_restricted_guest
 from plane.bgtasks.webhook_task import model_activity
 from plane.utils.host import base_host
 from plane.utils.order_queryset import ISSUE_ORDER_BY_ALLOWLIST, MODULE_ORDER_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.external_id import external_pair_conflict
 from plane.utils.openapi import (
     module_docs,
     module_issue_docs,
@@ -86,6 +86,10 @@ class ModuleListCreateAPIEndpoint(BaseAPIView):
     use_read_replica = True
 
     def get_queryset(self):
+        # A guest without guest_view_all_features only counts the work items they created
+        visible = Q()
+        if is_restricted_guest(self.request.user.id, self.kwargs.get("project_id"), self.kwargs.get("slug")):
+            visible = Q(issue_module__issue__created_by=self.request.user)
         return (
             Module.objects.filter(project_id=self.kwargs.get("project_id"))
             .filter(workspace__slug=self.kwargs.get("slug"))
@@ -103,6 +107,7 @@ class ModuleListCreateAPIEndpoint(BaseAPIView):
                 total_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
                         issue_module__deleted_at__isnull=True,
@@ -114,6 +119,7 @@ class ModuleListCreateAPIEndpoint(BaseAPIView):
                 completed_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="completed",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -126,6 +132,7 @@ class ModuleListCreateAPIEndpoint(BaseAPIView):
                 cancelled_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="cancelled",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -138,6 +145,7 @@ class ModuleListCreateAPIEndpoint(BaseAPIView):
                 started_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="started",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -150,6 +158,7 @@ class ModuleListCreateAPIEndpoint(BaseAPIView):
                 unstarted_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="unstarted",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -162,6 +171,7 @@ class ModuleListCreateAPIEndpoint(BaseAPIView):
                 backlog_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="backlog",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -274,7 +284,7 @@ class ModuleListCreateAPIEndpoint(BaseAPIView):
             request=request,
             queryset=(self.get_queryset().filter(archived_at__isnull=True)),
             on_results=lambda modules: ModuleSerializer(
-                modules, many=True, fields=self.fields, expand=self.expand
+                modules, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
             ).data,
         )
 
@@ -337,6 +347,10 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
     use_read_replica = True
 
     def get_queryset(self):
+        # A guest without guest_view_all_features only counts the work items they created
+        visible = Q()
+        if is_restricted_guest(self.request.user.id, self.kwargs.get("project_id"), self.kwargs.get("slug")):
+            visible = Q(issue_module__issue__created_by=self.request.user)
         return (
             Module.objects.filter(project_id=self.kwargs.get("project_id"))
             .filter(workspace__slug=self.kwargs.get("slug"))
@@ -354,6 +368,7 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
                 total_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
                         issue_module__deleted_at__isnull=True,
@@ -365,6 +380,7 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
                 completed_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="completed",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -377,6 +393,7 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
                 cancelled_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="cancelled",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -389,6 +406,7 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
                 started_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="started",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -401,6 +419,7 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
                 unstarted_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="unstarted",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -413,6 +432,7 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
                 backlog_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="backlog",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -467,20 +487,14 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
             )
         serializer = ModuleUpdateSerializer(module, data=request.data, context={"project_id": project_id}, partial=True)
         if serializer.is_valid():
-            if (
-                request.data.get("external_id")
-                and (module.external_id != request.data.get("external_id"))
-                and Module.objects.filter(
-                    project_id=project_id,
-                    workspace__slug=slug,
-                    external_source=request.data.get("external_source", module.external_source),
-                    external_id=request.data.get("external_id"),
-                ).exists()
-            ):
+            conflict = external_pair_conflict(
+                Module.objects.filter(project_id=project_id, workspace__slug=slug), module, serializer.validated_data
+            )
+            if conflict:
                 return Response(
                     {
                         "error": "Module with the same external id and external source already exists",
-                        "id": str(module.id),
+                        "id": str(conflict.id),
                     },
                     status=status.HTTP_409_CONFLICT,
                 )
@@ -522,7 +536,9 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
         Retrieve details of a specific module.
         """
         queryset = self.get_queryset().filter(archived_at__isnull=True).get(pk=pk)
-        data = ModuleSerializer(queryset, fields=self.fields, expand=self.expand).data
+        data = ModuleSerializer(
+            queryset, fields=self.fields, expand=self.expand, context={"request": self.request}
+        ).data
         return Response(data, status=status.HTTP_200_OK)
 
     @module_docs(
@@ -692,7 +708,9 @@ class ModuleIssueListCreateAPIEndpoint(BaseAPIView):
         return self.paginate(
             request=request,
             queryset=(issues),
-            on_results=lambda issues: IssueSerializer(issues, many=True, fields=self.fields, expand=self.expand).data,
+            on_results=lambda issues: IssueSerializer(
+                issues, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
         )
 
     @module_issue_docs(
@@ -733,7 +751,6 @@ class ModuleIssueListCreateAPIEndpoint(BaseAPIView):
 
         module_issues = list(ModuleIssue.objects.filter(issue_id__in=issues))
 
-        update_module_issue_activity = []
         records_to_update = []
         record_to_create = []
 
@@ -742,13 +759,6 @@ class ModuleIssueListCreateAPIEndpoint(BaseAPIView):
 
             if len(module_issue):
                 if module_issue[0].module_id != module_id:
-                    update_module_issue_activity.append(
-                        {
-                            "old_module_id": str(module_issue[0].module_id),
-                            "new_module_id": str(module_id),
-                            "issue_id": str(module_issue[0].issue_id),
-                        }
-                    )
                     module_issue[0].module_id = module_id
                     records_to_update.append(module_issue[0])
             else:
@@ -767,22 +777,19 @@ class ModuleIssueListCreateAPIEndpoint(BaseAPIView):
 
         ModuleIssue.objects.bulk_update(records_to_update, ["module"], batch_size=10)
 
-        # Capture Issue Activity
-        issue_activity.delay(
-            type="module.activity.created",
-            requested_data=json.dumps({"modules_list": str(issues)}),
-            actor_id=str(self.request.user.id),
-            issue_id=None,
-            project_id=str(self.kwargs.get("project_id", None)),
-            current_instance=json.dumps(
-                {
-                    "updated_module_issues": update_module_issue_activity,
-                    "created_module_issues": serializers.serialize("json", record_to_create),
-                }
-            ),
-            epoch=int(timezone.now().timestamp()),
-            origin=base_host(request=request, is_app=True),
-        )
+        # Capture Issue Activity: the task records one work item per call, as the web app sends it
+        for issue in issues:
+            issue_activity.delay(
+                type="module.activity.created",
+                requested_data=json.dumps({"module_id": str(module_id)}),
+                actor_id=str(self.request.user.id),
+                issue_id=str(issue),
+                project_id=str(project_id),
+                current_instance=None,
+                epoch=int(timezone.now().timestamp()),
+                notification=True,
+                origin=base_host(request=request, is_app=True),
+            )
 
         return Response(
             ModuleIssueSerializer(self.get_queryset(), many=True).data,
@@ -906,7 +913,9 @@ class ModuleIssueDetailAPIEndpoint(BaseAPIView):
         return self.paginate(
             request=request,
             queryset=(issues),
-            on_results=lambda issues: IssueSerializer(issues, many=True, fields=self.fields, expand=self.expand).data,
+            on_results=lambda issues: IssueSerializer(
+                issues, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
         )
 
     @module_issue_docs(
@@ -954,6 +963,10 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
     use_read_replica = True
 
     def get_queryset(self):
+        # A guest without guest_view_all_features only counts the work items they created
+        visible = Q()
+        if is_restricted_guest(self.request.user.id, self.kwargs.get("project_id"), self.kwargs.get("slug")):
+            visible = Q(issue_module__issue__created_by=self.request.user)
         return (
             Module.objects.filter(project_id=self.kwargs.get("project_id"))
             .filter(workspace__slug=self.kwargs.get("slug"))
@@ -972,6 +985,7 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 total_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
                         issue_module__deleted_at__isnull=True,
@@ -983,6 +997,7 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 completed_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="completed",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -995,6 +1010,7 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 cancelled_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="cancelled",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -1007,6 +1023,7 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 started_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="started",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -1019,6 +1036,7 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 unstarted_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="unstarted",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -1031,6 +1049,7 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                 backlog_issues=Count(
                     "issue_module",
                     filter=Q(
+                        visible,
                         issue_module__issue__state__group="backlog",
                         issue_module__issue__archived_at__isnull=True,
                         issue_module__issue__is_draft=False,
@@ -1074,7 +1093,7 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
             request=request,
             queryset=(self.get_queryset()),
             on_results=lambda modules: ModuleSerializer(
-                modules, many=True, fields=self.fields, expand=self.expand
+                modules, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
             ).data,
         )
 

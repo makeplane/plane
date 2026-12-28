@@ -103,7 +103,9 @@ export const useResponsiveTabLayout = ({
 
       // If we still have items to show, reserve space for overflow button
       const remainingItems = visibleNavigationItems.length - (i + 1);
-      const reservedSpace = remainingItems > 0 ? overflowButtonWidth + gap : 0;
+      // The overflow button is also shown for user-hidden tabs, so reserve its space for those too
+      const needsOverflowButton = remainingItems > 0 || hiddenNavigationItems.length > 0;
+      const reservedSpace = needsOverflowButton ? overflowButtonWidth + gap : 0;
 
       if (totalWidth + widthWithGap + reservedSpace <= containerWidth) {
         totalWidth += widthWithGap;
@@ -113,13 +115,10 @@ export const useResponsiveTabLayout = ({
       }
     }
 
-    // Ensure at least one item is visible if there's space
-    if (count === 0 && visibleNavigationItems.length > 0 && containerWidth > overflowButtonWidth) {
-      count = 1;
-    }
-
+    // When not even one tab fits next to the overflow button (e.g. on phones), show only the overflow
+    // button, which lists every tab. Forcing one tab here pushes the button out of the clipped container.
     setVisibleCount(count);
-  }, [containerWidth, visibleNavigationItems.length, gap, overflowButtonWidth]);
+  }, [containerWidth, visibleNavigationItems.length, hiddenNavigationItems.length, gap, overflowButtonWidth]);
 
   // Memoize active tab index to prevent unnecessary re-renders
   const activeTabIndex = useMemo(

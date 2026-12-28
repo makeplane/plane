@@ -84,9 +84,13 @@ export class WorkspaceService extends APIService {
   }
 
   async joinWorkspace(workspaceSlug: string, invitationId: string, data: any): Promise<any> {
-    return this.post(`/api/workspaces/${workspaceSlug}/invitations/${invitationId}/join/`, data, {
-      headers: {},
-    })
+    return this.post(
+      `/api/workspaces/${encodeURIComponent(workspaceSlug)}/invitations/${encodeURIComponent(invitationId)}/join/`,
+      data,
+      {
+        headers: {},
+      }
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;
@@ -170,7 +174,10 @@ export class WorkspaceService extends APIService {
   }
 
   async getWorkspaceInvitation(workspaceSlug: string, invitationId: string): Promise<IWorkspaceMemberInvitation> {
-    return this.get(`/api/workspaces/${workspaceSlug}/invitations/${invitationId}/join/`, { headers: {} })
+    return this.get(
+      `/api/workspaces/${encodeURIComponent(workspaceSlug)}/invitations/${encodeURIComponent(invitationId)}/join/`,
+      { headers: {} }
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

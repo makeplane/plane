@@ -13,7 +13,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { IProjectView, TWorkItemFilterExpression } from "@plane/types";
 import { EUserProjectRoles, EViewAccess } from "@plane/types";
 // components
-import { removeNillKeys } from "@/components/issues/issue-layouts/utils";
+import { removeNilKeys } from "@/components/issues/issue-layouts/utils";
 import { CreateUpdateProjectViewModal } from "@/components/views/modal";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -112,8 +112,8 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
         }
       ) ||
       !isEqual(
-        removeNillKeys(initialWorkItemFilters?.displayProperties),
-        removeNillKeys(viewDetails?.display_properties)
+        removeNilKeys(initialWorkItemFilters?.displayProperties),
+        removeNilKeys(viewDetails?.display_properties)
       ),
     [initialWorkItemFilters, viewDetails]
   );
@@ -172,6 +172,7 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
       updateView(workspaceSlug, projectId, viewDetails.id, {
         ...getViewFilterPayload(filterExpression),
       })
+        // oxlint-disable-next-line promise/always-return
         .then(() => {
           setToast({
             type: "success",

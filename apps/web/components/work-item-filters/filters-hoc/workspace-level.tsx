@@ -13,7 +13,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { IWorkspaceView, TWorkItemFilterExpression } from "@plane/types";
 import { EUserProjectRoles, EViewAccess } from "@plane/types";
 // components
-import { removeNillKeys } from "@/components/issues/issue-layouts/utils";
+import { removeNilKeys } from "@/components/issues/issue-layouts/utils";
 import { CreateUpdateWorkspaceViewModal } from "@/components/workspace/views/modal";
 // hooks
 import { useGlobalView } from "@/hooks/store/use-global-view";
@@ -95,8 +95,8 @@ export const WorkspaceLevelWorkItemFiltersHOC = observer(function WorkspaceLevel
         }
       ) ||
       !isEqual(
-        removeNillKeys(initialWorkItemFilters?.displayProperties),
-        removeNillKeys(viewDetails?.display_properties)
+        removeNilKeys(initialWorkItemFilters?.displayProperties),
+        removeNilKeys(viewDetails?.display_properties)
       ),
     [initialWorkItemFilters, viewDetails]
   );
@@ -151,6 +151,7 @@ export const WorkspaceLevelWorkItemFiltersHOC = observer(function WorkspaceLevel
         /* No need to sync filters here as updateFilters already handles it */
         false
       )
+        // oxlint-disable-next-line promise/always-return
         .then(() => {
           setToast({
             type: "success",
