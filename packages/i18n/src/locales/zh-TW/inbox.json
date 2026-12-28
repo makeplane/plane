@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "拒絕工作事項",
-        "content": "您確定要拒絕工作事項 {value} 嗎？"
+        "title": "拒絕工作事項"
       },
       "delete": {
         "title": "刪除工作事項",
-        "content": "您確定要刪除工作事項 {value} 嗎？",
-        "success": "工作事項刪除成功"
+        "success": "工作事項刪除成功",
+        "removed_from_intake": "工作事項已從 Intake 中移除",
+        "confirm": {
+          "prefix": "確定要刪除工作事項 ",
+          "suffix": " 嗎？",
+          "deletes_work_item": "該工作事項將被永久刪除。此操作無法復原。",
+          "removes_from_intake": "它將從 Intake 中移除，但仍保留在專案中。此操作無法復原。"
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "標記為重複",
       "move": "將 {value} 移至專案工作事項"
     },
-    "source": {
-      "in-app": "應用程式內"
-    },
     "order_by": {
       "created_at": "建立時間",
       "updated_at": "更新時間",
       "id": "ID"
     },
-    "label": "進件",
     "page_label": "{workspace} - 進件",
     "modal": {
       "title": "建立進件工作事項"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "開啟",
       "closed": "已關閉"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "沒有開啟的工作事項",
-        "description": "在這裡尋找開啟的工作事項。建立新工作事項。"
-      },
-      "sidebar_closed_tab": {
-        "title": "沒有已關閉的工作事項",
-        "description": "所有已接受或拒絕的工作事項都可以在這裡找到。"
-      },
-      "sidebar_filter": {
-        "title": "沒有符合的工作事項",
-        "description": "沒有工作事項符合進件中套用的篩選條件。建立新工作事項。"
-      },
-      "detail": {
-        "title": "選擇工作事項以檢視其詳細資訊。"
-      }
     }
   }
 }

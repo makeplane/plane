@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "Refuser l’élément de travail",
-        "content": "Êtes-vous sûr de vouloir refuser l’élément de travail {value} ?"
+        "title": "Refuser l’élément de travail"
       },
       "delete": {
         "title": "Supprimer l’élément de travail",
-        "content": "Êtes-vous sûr de vouloir supprimer l’élément de travail {value} ?",
-        "success": "Élément de travail supprimé avec succès"
+        "success": "Élément de travail supprimé avec succès",
+        "removed_from_intake": "Élément de travail retiré d’Intake",
+        "confirm": {
+          "prefix": "Voulez-vous vraiment supprimer l’élément de travail ",
+          "suffix": " ?",
+          "deletes_work_item": "L’élément de travail sera définitivement supprimé. Cette action est irréversible.",
+          "removes_from_intake": "Il sera retiré d’Intake mais restera dans le projet. Cette action est irréversible."
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "Marquer comme doublon",
       "move": "Déplacer {value} vers les éléments de travail du projet"
     },
-    "source": {
-      "in-app": "in-app"
-    },
     "order_by": {
       "created_at": "Créé le",
       "updated_at": "Mis à jour le",
       "id": "ID"
     },
-    "label": "Intake",
     "page_label": "{workspace} - Intake",
     "modal": {
       "title": "Créer un élément de travail Intake"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "Ouvert",
       "closed": "Fermé"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "Aucun élément de travail ouvert",
-        "description": "Trouvez les éléments de travail ouverts ici. Créez un nouvel élément de travail."
-      },
-      "sidebar_closed_tab": {
-        "title": "Aucun élément de travail fermé",
-        "description": "Tous les éléments de travail, qu’ils soient acceptés ou refusés, peuvent être trouvés ici."
-      },
-      "sidebar_filter": {
-        "title": "Aucun élément de travail correspondant",
-        "description": "Aucun élément de travail ne correspond au filtre appliqué dans Intake. Créez un nouvel élément de travail."
-      },
-      "detail": {
-        "title": "Sélectionnez un élément de travail pour voir ses détails."
-      }
     }
   }
 }
