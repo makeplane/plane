@@ -805,21 +805,20 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
         issues = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=issue_ids)
         candidate_ids = list(issues.values_list("id", flat=True))
 
-        # First, delete all related cycle issues
-        CycleIssue.objects.filter(issue__in=issues).delete()
-
-        # Then, delete all related module issues
-        ModuleIssue.objects.filter(issue__in=issues).delete()
-
-        # Finally, delete the issues themselves. Re-check after the related
-        # deletes so a concurrent archive, triage move, or delete cannot emit
-        # a webhook for a row this request did not remove.
+        # Delete only the rows captured above. Re-check afterwards so a concurrent
+        # archive, triage move, delete, or unarchive cannot change which rows
+        # this request removes or notifies.
         deleted_at = timezone.now()
-        issues.update(deleted_at=deleted_at)
+        Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=candidate_ids).update(
+            deleted_at=deleted_at
+        )
         deleted_issue_ids = list(
             Issue.all_objects.filter(pk__in=candidate_ids, deleted_at=deleted_at).values_list("id", flat=True)
         )
         total_issues = len(deleted_issue_ids)
+
+        CycleIssue.objects.filter(issue_id__in=deleted_issue_ids).delete()
+        ModuleIssue.objects.filter(issue_id__in=deleted_issue_ids).delete()
 
         current_site = base_host(request=request, is_app=True)
         for issue_id in deleted_issue_ids:
