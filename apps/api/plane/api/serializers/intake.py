@@ -64,7 +64,7 @@ class IntakeIssueSerializer(BaseSerializer):
     """
 
     issue_detail = IssueExpandSerializer(read_only=True, source="issue")
-    inbox = serializers.UUIDField(source="intake.id", read_only=True)
+    inbox = serializers.UUIDField(source="intake_id", read_only=True)
 
     class Meta:
         model = IntakeIssue
