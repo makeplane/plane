@@ -642,7 +642,11 @@ function backupData() {
     mkdir -p "$PLANE_INSTALL_DIR/backup"
     # Always a new folder: an existing one keeps its own permissions, and its archives would be overwritten
     if ! mkdir "$BACKUP_FOLDER"; then
-        echo "Error: the backup folder $BACKUP_FOLDER already exists. Run the backup again in a minute."
+        if [ -d "$BACKUP_FOLDER" ]; then
+            echo "Error: the backup folder $BACKUP_FOLDER already exists. Run the backup again in a minute."
+        else
+            echo "Error: could not create the backup folder $BACKUP_FOLDER. Check its permissions and the free space."
+        fi
         exit 1
     fi
 

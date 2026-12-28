@@ -42,13 +42,32 @@ if [ -n "$open" ]; then
 fi
 
 # A second backup in the same minute gets no folder of its own, so it stops instead of writing into the first one
-before=$(cksum "$dir"/backup/*/*.tar.gz)
+checksums() { cksum "$dir"/backup/*/*.tar.gz || { echo "FAIL $script: could not checksum the archives" >&2; exit 1; }; }
+before=$(checksums) || exit 1
 if run_backup; then
     echo "FAIL $script: a backup wrote into a folder that already existed"
     exit 1
 fi
-if [ "$before" != "$(cksum "$dir"/backup/*/*.tar.gz)" ]; then
+after=$(checksums) || exit 1
+if [ "$before" != "$after" ]; then
     echo "FAIL $script: the earlier backup was changed"
+    exit 1
+fi
+
+# A restore that cannot read the private archive, as with user namespace remapping, leaves the volume alone
+cat > "$dir/bin/docker" <<EOF
+#!/usr/bin/env bash
+echo "\$*" >> "$dir/docker-calls"
+[ "\$1" != run ]
+EOF
+(
+    PATH="$dir/bin:$PATH"
+    eval "$(awk '/^function restoreSingleVolume\(/{p=1} p{print} /^}/{p=0}' deployments/cli/community/restore.sh)"
+    restoreSingleVolume plane-app_pgdata "$dir/backup/20260101-0000" pgdata
+) > "$dir/log" 2>&1
+if [ $? -eq 0 ] || grep -q "^volume" "$dir/docker-calls"; then
+    echo "FAIL restore.sh: a volume was removed although its archive could not be read"
+    cat "$dir/log" "$dir/docker-calls"
     exit 1
 fi
 echo OK
