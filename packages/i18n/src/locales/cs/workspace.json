@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "Vytvořte si pracovní prostor",
+    "subheading": "Pro používání Plane musíte vytvořit nebo se připojit k pracovnímu prostoru.",
+    "form": {
+      "name": {
+        "label": "Pojmenujte svůj pracovní prostor",
+        "placeholder": "Vhodné je použít něco známého a rozpoznatelného."
+      },
+      "url": {
+        "label": "Nastavte URL vašeho prostoru",
+        "placeholder": "Zadejte nebo vložte URL",
+        "edit_slug": "Můžete upravit pouze část URL (slug)"
+      },
+      "organization_size": {
+        "label": "Kolik lidí bude tento prostor používat?",
+        "placeholder": "Vyberte rozsah"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "Pouze správce instance může vytvářet pracovní prostory",
+        "description": "Pokud znáte e-mail správce instance, klikněte na tlačítko níže pro kontakt.",
+        "request_button": "Požádat správce instance"
+      },
+      "validation": {
+        "name_length": "Název omezen na 80 znaků.",
+        "url_alphanumeric": "URL mohou obsahovat pouze ('-') a alfanumerické znaky.",
+        "url_length": "URL omezena na 48 znaků.",
+        "url_already_taken": "URL pracovního prostoru je již obsazena!"
+      }
+    },
+    "request_email": {
+      "subject": "Žádost o nový pracovní prostor",
+      "body": "Ahoj správci,\n\nProsím vytvořte nový pracovní prostor s URL [/workspace-name] pro [účel vytvoření].\n\nDíky,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "Vytvořit pracovní prostor",
+      "loading": "Vytváření pracovního prostoru"
+    },
+    "toast": {
+      "success": {
+        "title": "Úspěch",
+        "message": "Pracovní prostor úspěšně vytvořen"
+      },
+      "error": {
+        "title": "Chyba",
+        "message": "Vytvoření pracovního prostoru se nezdařilo. Zkuste to prosím znovu."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "Analytika",
+    "page_label": "{workspace} - Analytika",
+    "total": "Celkový počet {entity}",
+    "started_work_items": "Zahájené {entity}",
+    "backlog_work_items": "Backlog {entity}",
+    "un_started_work_items": "Nezahájené {entity}",
+    "completed_work_items": "Dokončené {entity}",
+    "project_insights": "Přehled projektu",
+    "summary_of_projects": "Souhrn projektů",
+    "all_projects": "Všechny projekty",
+    "trend_on_charts": "Trend na grafech",
+    "active_projects": "Aktivní projekty",
+    "customized_insights": "Přizpůsobené přehledy",
+    "created_vs_resolved": "Vytvořeno vs Vyřešeno"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {Projekt} few {Projekty} other {Projektů}}",
+    "create": {
+      "label": "Přidat projekt"
+    },
+    "network": {
+      "label": "Síť",
+      "private": {
+        "title": "Soukromý",
+        "description": "Přístupné pouze na pozvání"
+      },
+      "public": {
+        "title": "Veřejný",
+        "description": "Kdokoli v prostoru kromě hostů se může připojit"
+      }
+    },
+    "error": {
+      "permission": "Nemáte oprávnění k této akci.",
+      "cycle_delete": "Odstranění cyklu se nezdařilo",
+      "module_delete": "Odstranění modulu se nezdařilo",
+      "issue_delete": "Odstranění pracovní položky se nezdařilo"
+    },
+    "state": {
+      "backlog": "Backlog",
+      "unstarted": "Nezačato",
+      "started": "Zahájeno",
+      "completed": "Dokončeno",
+      "cancelled": "Zrušeno"
+    },
+    "sort": {
+      "manual": "Ručně",
+      "name": "Název",
+      "created_at": "Datum vytvoření",
+      "members_length": "Počet členů"
+    },
+    "scope": {
+      "my_projects": "Moje projekty",
+      "archived_projects": "Archivované"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# měsíc} few{# měsíce} other{# měsíců}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "Žádné aktivní projekty",
+        "description": "Projekt je nadřazený cílům. Projekty obsahují Úkoly, Cykly a Moduly. Vytvořte nový nebo filtrujte archivované.",
+        "primary_button": {
+          "text": "Začněte první projekt"
+        }
+      },
+      "no_projects": {
+        "title": "Žádné projekty",
+        "description": "Pro vytváření pracovních položek potřebujete vytvořit nebo být součástí projektu.",
+        "primary_button": {
+          "text": "Začněte první projekt"
+        }
+      },
+      "filter": {
+        "title": "Žádné odpovídající projekty",
+        "description": "Nenalezeny projekty odpovídající kritériím.\n Vytvořte nový."
+      }
+    },
+    "card": {
+      "joined": "Připojeno",
+      "archived": "Archivováno",
+      "no_lead": "Bez vedoucího"
+    }
+  },
+  "workspace_views": {
+    "add_view": "Přidat pohled",
+    "delete_view": {
+      "title": "Opravdu chcete smazat tento pohled?",
+      "content": "Pokud potvrdíte, všechny možnosti řazení, filtrování a zobrazení + rozvržení, které jste vybrali pro tento pohled, budou trvale odstraněny a nelze je obnovit."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "Vytvořit koncept položky",
+    "delete_modal": {
+      "title": "Smazat koncept",
+      "description": "Opravdu chcete smazat tento koncept? Akce je nevratná."
+    },
+    "toasts": {
+      "created": {
+        "success": "Koncept vytvořen",
+        "error": "Vytvoření se nezdařilo"
+      },
+      "deleted": {
+        "success": "Koncept smazán"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "Zatím žádné pracovní prostory",
+      "description": "Zde se zobrazí pracovní prostory vytvořené v této instanci."
+    }
+  }
+}

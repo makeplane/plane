@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "作成日時",
+      "updated_at": "更新日時",
+      "name": "名前"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "サイクルを追加",
+    "more_details": "詳細情報",
+    "update_cycle": "サイクルを更新",
+    "create_cycle": "サイクルを作成",
+    "no_matching_cycles": "一致するサイクルがありません",
+    "remove_filters_to_see_all_cycles": "すべてのサイクルを表示するにはフィルターを解除してください",
+    "remove_search_criteria_to_see_all_cycles": "すべてのサイクルを表示するには検索条件を解除してください",
+    "start_date": "開始日",
+    "end_date": "終了日",
+    "in_your_timezone": "あなたのタイムゾーン",
+    "transfer_work_items": "{count}件の作業項目を転送",
+    "date_range": "日付範囲",
+    "active_cycle": {
+      "label": "アクティブなサイクル",
+      "progress": "進捗",
+      "priority_issue": "優先作業項目",
+      "assignees": "担当者",
+      "issue_burndown": "作業項目バーンダウン",
+      "labels": "ラベル"
+    },
+    "upcoming_cycle": {
+      "label": "今後のサイクル"
+    },
+    "completed_cycle": {
+      "label": "完了したサイクル"
+    },
+    "status": {
+      "days_left": "残り日数",
+      "completed": "完了",
+      "yet_to_start": "開始前",
+      "in_progress": "進行中",
+      "draft": "下書き"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "サイクルが復元されました",
+          "description": "サイクルが復元されました。"
+        },
+        "failed": {
+          "title": "サイクルの復元に失敗",
+          "description": "サイクルを復元できませんでした。もう一度お試しください。"
+        }
+      },
+      "favorite": {
+        "loading": "お気に入りにサイクルを追加中",
+        "success": {
+          "description": "サイクルがお気に入りに追加されました。",
+          "title": "成功！"
+        },
+        "failed": {
+          "description": "サイクルをお気に入りに追加できませんでした。もう一度お試しください。",
+          "title": "エラー！"
+        }
+      },
+      "unfavorite": {
+        "loading": "お気に入りからサイクルを削除中",
+        "success": {
+          "description": "サイクルがお気に入りから削除されました。",
+          "title": "成功！"
+        },
+        "failed": {
+          "description": "サイクルをお気に入りから削除できませんでした。もう一度お試しください。",
+          "title": "エラー！"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "サイクルが正常に更新されました。",
+          "title": "成功！"
+        },
+        "failed": {
+          "description": "サイクルの更新中にエラーが発生しました。もう一度お試しください。",
+          "title": "エラー！"
+        },
+        "error": {
+          "already_exists": "指定した日付のサイクルは既に存在します。下書きサイクルを作成する場合は、両方の日付を削除してください。"
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "サイクルに作業項目がありません",
+        "description": "サイクルに作業項目がありません。作業項目は転送されたか非表示になっています。非表示の作業項目がある場合は、表示プロパティを更新して確認してください。"
+      },
+      "active": {
+        "title": "アクティブなサイクルがありません",
+        "description": "アクティブなサイクルには、その期間内に今日の日付が含まれるものが該当します。アクティブなサイクルの進捗と詳細をここで確認できます。"
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "このビューを削除してもよろしいですか？",
+      "content": "削除すると、このビューの並べ替え、フィルター、表示オプション、レイアウトがすべて完全に削除されます。この操作は元に戻せません。"
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "すべてのフィルターをクリア"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "モジュールを追加",
+    "update_module": "モジュールを更新",
+    "create_module": "モジュールを作成",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "このモジュールはまだアクティブではありません。",
+        "invalid_date": "無効な日付です。有効な日付を入力してください。"
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "インテークがプロジェクトで有効になっていません。",
+        "description": "インテークは、プロジェクトへの受信リクエストを管理し、ワークフローに作業項目として追加するのに役立ちます。リクエストを管理するには、プロジェクト設定でインテークを有効にしてください。",
+        "primary_button": {
+          "text": "機能を管理"
+        }
+      },
+      "cycle": {
+        "title": "サイクルがこのプロジェクトで有効になっていません。",
+        "description": "時間枠で作業を分割し、プロジェクトの期限から逆算して日付を設定し、チームとして具体的な進捗を作ります。サイクルを使用するには、プロジェクトでサイクル機能を有効にしてください。",
+        "primary_button": {
+          "text": "機能を管理"
+        }
+      },
+      "module": {
+        "title": "モジュールがプロジェクトで有効になっていません。",
+        "description": "モジュールはプロジェクトの構成要素です。モジュールを使用するには、プロジェクト設定でモジュールを有効にしてください。",
+        "primary_button": {
+          "text": "機能を管理"
+        }
+      },
+      "page": {
+        "title": "ページがプロジェクトで有効になっていません。",
+        "description": "ページはプロジェクトの構成要素です。ページを使用するには、プロジェクト設定でページを有効にしてください。",
+        "primary_button": {
+          "text": "機能を管理"
+        }
+      },
+      "view": {
+        "title": "ビューがプロジェクトで有効になっていません。",
+        "description": "ビューはプロジェクトの構成要素です。ビューを使用するには、プロジェクト設定でビューを有効にしてください。",
+        "primary_button": {
+          "text": "機能を管理"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "バックログ",
+      "planned": "計画済み",
+      "in_progress": "進行中",
+      "paused": "一時停止",
+      "completed": "完了",
+      "cancelled": "キャンセル"
+    },
+    "layout": {
+      "list": "リスト表示",
+      "board": "ギャラリー表示",
+      "timeline": "タイムライン表示"
+    },
+    "order_by": {
+      "name": "名前",
+      "progress": "進捗",
+      "issues": "作業項目数",
+      "due_date": "期限",
+      "created_at": "作成日",
+      "manual": "手動"
+    }
+  },
+  "project_members": {
+    "full_name": "氏名",
+    "display_name": "表示名",
+    "email": "メールアドレス",
+    "joining_date": "参加日",
+    "role": "役割"
+  }
+}

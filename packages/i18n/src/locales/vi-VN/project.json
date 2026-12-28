@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "Thời gian tạo",
+      "updated_at": "Thời gian cập nhật",
+      "name": "Tên"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "Thêm chu kỳ",
+    "more_details": "Thêm chi tiết",
+    "update_cycle": "Cập nhật chu kỳ",
+    "create_cycle": "Tạo chu kỳ",
+    "no_matching_cycles": "Không có chu kỳ phù hợp",
+    "remove_filters_to_see_all_cycles": "Xóa bộ lọc để xem tất cả chu kỳ",
+    "remove_search_criteria_to_see_all_cycles": "Xóa tiêu chí tìm kiếm để xem tất cả chu kỳ",
+    "start_date": "Ngày bắt đầu",
+    "end_date": "Ngày kết thúc",
+    "in_your_timezone": "Trong múi giờ của bạn",
+    "transfer_work_items": "Chuyển {count} mục công việc",
+    "date_range": "Khoảng thời gian",
+    "active_cycle": {
+      "label": "Chu kỳ hoạt động",
+      "progress": "Tiến độ",
+      "priority_issue": "Mục công việc ưu tiên",
+      "assignees": "Người được giao",
+      "issue_burndown": "Burndown mục công việc",
+      "labels": "Nhãn"
+    },
+    "upcoming_cycle": {
+      "label": "Chu kỳ sắp tới"
+    },
+    "completed_cycle": {
+      "label": "Chu kỳ đã hoàn thành"
+    },
+    "status": {
+      "days_left": "Số ngày còn lại",
+      "completed": "Đã hoàn thành",
+      "yet_to_start": "Chưa bắt đầu",
+      "in_progress": "Đang tiến hành",
+      "draft": "Bản nháp"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "Đã khôi phục chu kỳ",
+          "description": "Chu kỳ đã được khôi phục."
+        },
+        "failed": {
+          "title": "Khôi phục chu kỳ thất bại",
+          "description": "Không thể khôi phục chu kỳ. Vui lòng thử lại."
+        }
+      },
+      "favorite": {
+        "loading": "Đang thêm chu kỳ vào mục yêu thích",
+        "success": {
+          "description": "Chu kỳ đã được thêm vào mục yêu thích.",
+          "title": "Thành công!"
+        },
+        "failed": {
+          "description": "Không thể thêm chu kỳ vào mục yêu thích. Vui lòng thử lại.",
+          "title": "Lỗi!"
+        }
+      },
+      "unfavorite": {
+        "loading": "Đang xóa chu kỳ khỏi mục yêu thích",
+        "success": {
+          "description": "Chu kỳ đã được xóa khỏi mục yêu thích.",
+          "title": "Thành công!"
+        },
+        "failed": {
+          "description": "Không thể xóa chu kỳ khỏi mục yêu thích. Vui lòng thử lại.",
+          "title": "Lỗi!"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "Chu kỳ đã được cập nhật thành công.",
+          "title": "Thành công!"
+        },
+        "failed": {
+          "description": "Đã xảy ra lỗi khi cập nhật chu kỳ. Vui lòng thử lại.",
+          "title": "Lỗi!"
+        },
+        "error": {
+          "already_exists": "Đã tồn tại chu kỳ trong khoảng thời gian đã cho, nếu bạn muốn tạo chu kỳ nháp, bạn có thể làm vậy bằng cách xóa cả hai ngày."
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "Không có mục công việc trong chu kỳ",
+        "description": "Không có mục công việc trong chu kỳ. Mục công việc đã được chuyển hoặc ẩn. Để xem mục công việc đã ẩn (nếu có), vui lòng cập nhật thuộc tính hiển thị của bạn tương ứng."
+      },
+      "active": {
+        "title": "Không có chu kỳ hoạt động",
+        "description": "Chu kỳ hoạt động bao gồm bất kỳ khoảng thời gian nào có ngày hôm nay trong phạm vi của nó. Tìm tiến độ và chi tiết về chu kỳ hoạt động ở đây."
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "Bạn có chắc chắn muốn xóa chế độ xem này không?",
+      "content": "Nếu bạn xác nhận, tất cả các tùy chọn sắp xếp, lọc và hiển thị + bố cục mà bạn đã chọn cho chế độ xem này sẽ bị xóa vĩnh viễn mà không có cách nào khôi phục."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "Xóa tất cả bộ lọc"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "Thêm mô-đun",
+    "update_module": "Cập nhật mô-đun",
+    "create_module": "Tạo mô-đun",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "Mô-đun này chưa được kích hoạt.",
+        "invalid_date": "Ngày không hợp lệ. Vui lòng nhập ngày hợp lệ."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "Dự án chưa bật tính năng thu thập.",
+        "description": "Tính năng thu thập giúp bạn quản lý các yêu cầu đến của dự án và thêm chúng như mục công việc trong quy trình làm việc. Bật tính năng thu thập từ cài đặt dự án để quản lý yêu cầu.",
+        "primary_button": {
+          "text": "Quản lý tính năng"
+        }
+      },
+      "cycle": {
+        "title": "Dự án này chưa bật tính năng chu kỳ.",
+        "description": "Chia nhỏ công việc theo khung thời gian, đặt ngày từ thời hạn dự án, và đạt được tiến độ cụ thể với tư cách là một nhóm. Bật tính năng chu kỳ cho dự án của bạn để bắt đầu sử dụng.",
+        "primary_button": {
+          "text": "Quản lý tính năng"
+        }
+      },
+      "module": {
+        "title": "Dự án chưa bật tính năng mô-đun.",
+        "description": "Mô-đun là khối xây dựng cơ bản của dự án. Bật mô-đun từ cài đặt dự án để bắt đầu sử dụng chúng.",
+        "primary_button": {
+          "text": "Quản lý tính năng"
+        }
+      },
+      "page": {
+        "title": "Dự án chưa bật tính năng trang.",
+        "description": "Trang là khối xây dựng cơ bản của dự án. Bật trang từ cài đặt dự án để bắt đầu sử dụng chúng.",
+        "primary_button": {
+          "text": "Quản lý tính năng"
+        }
+      },
+      "view": {
+        "title": "Dự án chưa bật tính năng chế độ xem.",
+        "description": "Chế độ xem là khối xây dựng cơ bản của dự án. Bật chế độ xem từ cài đặt dự án để bắt đầu sử dụng chúng.",
+        "primary_button": {
+          "text": "Quản lý tính năng"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "Tồn đọng",
+      "planned": "Đã lên kế hoạch",
+      "in_progress": "Đang tiến hành",
+      "paused": "Đã tạm dừng",
+      "completed": "Đã hoàn thành",
+      "cancelled": "Đã hủy"
+    },
+    "layout": {
+      "list": "Bố cục danh sách",
+      "board": "Bố cục bảng",
+      "timeline": "Bố cục dòng thời gian"
+    },
+    "order_by": {
+      "name": "Tên",
+      "progress": "Tiến độ",
+      "issues": "Số lượng mục công việc",
+      "due_date": "Ngày hết hạn",
+      "created_at": "Ngày tạo",
+      "manual": "Thủ công"
+    }
+  },
+  "project_members": {
+    "full_name": "Họ và tên",
+    "display_name": "Tên hiển thị",
+    "email": "Email",
+    "joining_date": "Ngày tham gia",
+    "role": "Vai trò"
+  }
+}

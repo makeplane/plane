@@ -1,44 +1,48 @@
-"use client";
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
 
-import Image from "next/image";
-import { useTheme } from "next-themes";
 // plane imports
-import { HEADER_GITHUB_ICON, GITHUB_REDIRECTED_TRACKER_EVENT } from "@plane/constants";
+import { Button } from "@makeplane/propel/components/button";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { Github } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-// helpers
-import { captureElementAndEvent } from "@/helpers/event-tracker.helper";
-// public imports
-import githubBlackImage from "@/public/logos/github-black.png";
-import githubWhiteImage from "@/public/logos/github-white.png";
 
-export const StarUsOnGitHubLink = () => {
+const GITHUB_REPO_URL = "https://github.com/makeplane/plane";
+
+export function StarUsOnGitHubLink() {
   // plane hooks
   const { t } = useTranslation();
-  // hooks
-  const { resolvedTheme } = useTheme();
-  const imageSrc = resolvedTheme === "dark" ? githubWhiteImage : githubBlackImage;
+  const label = t("home.star_us_on_github");
 
   return (
-    <a
-      aria-label={t("home.star_us_on_github")}
-      onClick={() =>
-        captureElementAndEvent({
-          element: {
-            elementName: HEADER_GITHUB_ICON,
-          },
-          event: {
-            eventName: GITHUB_REDIRECTED_TRACKER_EVENT,
-            state: "SUCCESS",
-          },
-        })
-      }
-      className="flex flex-shrink-0 items-center gap-1.5 rounded bg-custom-background-80 px-3 py-1.5"
-      href="https://github.com/makeplane/plane"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <Image src={imageSrc} height={16} width={16} alt="GitHub Logo" aria-hidden="true" />
-      <span className="hidden text-xs font-medium sm:hidden md:block">{t("home.star_us_on_github")}</span>
-    </a>
+    <>
+      {/* labelled tertiary button from md up; icon-only below, as the label used to hide there */}
+      <span className="hidden shrink-0 md:flex">
+        <Button
+          variant="tertiary"
+          size="md"
+          stretch="auto"
+          nativeButton={false}
+          render={<a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={label} />}
+          icon={<Icon icon={Github} />}
+          label={label}
+        />
+      </span>
+      <span className="flex shrink-0 md:hidden">
+        <IconButton
+          variant="tertiary"
+          size="md"
+          nativeButton={false}
+          render={<a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={label} />}
+          icon={<Icon icon={Github} />}
+          aria-label={label}
+          showTooltip={false}
+        />
+      </span>
+    </>
   );
-};
+}

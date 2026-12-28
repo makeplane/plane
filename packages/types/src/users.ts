@@ -1,5 +1,12 @@
-import { TUserPermissions } from "./enums";
-import { IIssueActivity, TIssuePriorities, TStateGroups } from ".";
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import type { TUserPermissions } from "./enums";
+import type { IIssueActivity, TIssuePriorities, TStateGroups } from ".";
+import type { TLoginMediums } from "./instance";
 
 /**
  * @description The start of the week for the user
@@ -14,8 +21,6 @@ export enum EStartOfTheWeek {
   FRIDAY = 5,
   SATURDAY = 6,
 }
-
-export type TLoginMediums = "email" | "magic-code" | "github" | "gitlab" | "google";
 
 export interface IUserLite {
   avatar_url: string;
@@ -54,20 +59,18 @@ export interface IUserAccount {
   updated_at: Date;
 }
 
+export type CommentSubmitShortcut = "enter" | "mod_enter";
+
 export type TUserProfile = {
   id: string | undefined;
   user: string | undefined;
   role: string | undefined;
   last_workspace_id: string | undefined;
   theme: {
-    text: string | undefined;
     theme: string | undefined;
-    palette: string | undefined;
     primary: string | undefined;
     background: string | undefined;
     darkPalette: boolean | undefined;
-    sidebarText: string | undefined;
-    sidebarBackground: string | undefined;
   };
   onboarding_step: TOnboardingSteps;
   is_onboarded: boolean;
@@ -78,6 +81,7 @@ export type TUserProfile = {
   has_billing_address: boolean;
   has_marketing_email_consent: boolean;
   language: string;
+  comment_submit_shortcut: CommentSubmitShortcut;
   created_at: Date | string;
   updated_at: Date | string;
   start_of_the_week: EStartOfTheWeek;
@@ -102,14 +106,10 @@ export interface IUserSettings {
 }
 
 export interface IUserTheme {
-  text: string | undefined;
-  theme: string | undefined;
-  palette: string | undefined;
-  primary: string | undefined;
-  background: string | undefined;
-  darkPalette: boolean | undefined;
-  sidebarText: string | undefined;
-  sidebarBackground: string | undefined;
+  theme: string | undefined; // 'light', 'dark', 'custom', etc.
+  primary?: string | undefined;
+  background?: string | undefined;
+  darkPalette?: boolean | undefined;
 }
 
 export interface IUserMemberLite extends IUserLite {
@@ -197,12 +197,8 @@ export type TProfileViews = "assigned" | "created" | "subscribed";
 export type TPublicMember = {
   id: string;
   member: string;
-  member__avatar: string;
-  member__first_name: string;
-  member__last_name: string;
   member__display_name: string;
-  project: string;
-  workspace: string;
+  member__avatar: string;
 };
 
 // export interface ICurrentUser {

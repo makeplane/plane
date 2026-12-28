@@ -1,4 +1,10 @@
-import DOMPurify from "dompurify";
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import sanitizeHtml from "sanitize-html";
 import type { Content, JSONContent } from "@plane/types";
 
 /**
@@ -50,7 +56,7 @@ export const truncateText = (str: string, length: number) => {
 export const createSimilarString = (str: string) => {
   const shuffled = str
     .split("")
-    .sort(() => Math.random() - 0.5)
+    .toSorted(() => Math.random() - 0.5)
     .join("");
 
   return shuffled;
@@ -88,6 +94,25 @@ export const getFirstCharacters = (str: string) => {
   }
 };
 
+const PARENTHETICAL_TOKEN_RE = /^\(.*\)$/;
+
+/**
+ * Name to feed Avatar `alt` (and therefore Propel's derived initials). Drops standalone
+ * parenthetical tokens such as "(you)" so they are not treated as a last name ("S(").
+ *
+ * @example
+ * getAvatarName("sibira.gopal (you)") // "sibira.gopal"
+ * getAvatarName("Jane Doe") // "Jane Doe"
+ */
+export const getAvatarName = (label: string | null | undefined): string => {
+  if (!label) return "";
+  return label
+    .trim()
+    .split(/\s+/)
+    .filter((token) => token.length > 0 && !PARENTHETICAL_TOKEN_RE.test(token))
+    .join(" ");
+};
+
 /**
  * @description Formats number count, showing "99+" for numbers over 99
  * @param {number} number - Number to format
@@ -120,7 +145,7 @@ const text = stripHTML(html);
 console.log(text); // Some text
  */
 export const sanitizeHTML = (htmlString: string) => {
-  const sanitizedText = DOMPurify.sanitize(htmlString, { ALLOWED_TAGS: [] }); // sanitize the string to remove all HTML tags
+  const sanitizedText = sanitizeHtml(htmlString, { allowedTags: [] }); // sanitize the string to remove all HTML tags
   return sanitizedText.trim(); // trim the string to remove leading and trailing whitespaces
 };
 
@@ -147,7 +172,7 @@ export const checkEmailValidity = (email: string): boolean => {
   if (!email) return false;
 
   const isEmailValid =
-    /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/.test(
+    /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/.test(
       email
     );
 
@@ -155,8 +180,8 @@ export const checkEmailValidity = (email: string): boolean => {
 };
 
 export const isEmptyHtmlString = (htmlString: string, allowedHTMLTags: string[] = []) => {
-  // Remove HTML tags using DOMPurify
-  const cleanText = DOMPurify.sanitize(htmlString, { ALLOWED_TAGS: allowedHTMLTags });
+  // Remove HTML tags using sanitize-html
+  const cleanText = sanitizeHtml(htmlString, { allowedTags: allowedHTMLTags });
   // Trim the string and check if it's empty
   return cleanText.trim() === "";
 };
@@ -230,7 +255,7 @@ export const isCommentEmpty = (comment: Content | undefined): boolean => {
 
   // Handle JSONContent[] (array)
   if (Array.isArray(comment)) {
-    return comment.length === 0 || comment.every(isJSONContentEmpty);
+    return comment.every(isJSONContentEmpty);
   }
 
   // Handle JSONContent (object)
@@ -425,3 +450,11 @@ export const joinUrlPath = (...segments: string[]): string => {
     return pathParts.length > 0 ? `/${pathParts.join("/")}` : "";
   }
 };
+
+/**
+ * Formats the instance version as the Docker tag it came from. register_instance stores a release tag
+ * "v1.5.3" as "1.5.3" and keeps other tags ("latest", "preview") as they are.
+ * @example formatInstanceVersion("1.5.3") // "v1.5.3"
+ * @example formatInstanceVersion("preview") // "preview"
+ */
+export const formatInstanceVersion = (version: string): string => (/^\d/.test(version) ? `v${version}` : version);

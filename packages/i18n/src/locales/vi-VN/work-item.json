@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {mục công việc} other {mục công việc}}",
+    "edit": "Chỉnh sửa mục công việc",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {thêm # thuộc tính} other {thêm # thuộc tính}}",
+      "label_overflow_indicator": "{count, plural, one {+# nhãn} other {+# nhãn}}"
+    },
+    "title": {
+      "label": "Tiêu đề mục công việc",
+      "required": "Tiêu đề mục công việc là bắt buộc"
+    },
+    "add": {
+      "press_enter": "Nhấn 'Enter' để thêm mục công việc khác",
+      "label": "Thêm mục công việc",
+      "cycle": {
+        "failed": "Không thể thêm mục công việc vào chu kỳ. Vui lòng thử lại."
+      },
+      "assignee": "Thêm người phụ trách",
+      "parent": "Thêm mục công việc cha",
+      "sub_issue": "Thêm mục công việc con",
+      "relation": "Thêm mối quan hệ",
+      "link": "Thêm liên kết",
+      "existing": "Thêm mục công việc hiện có"
+    },
+    "remove": {
+      "label": "Xóa mục công việc",
+      "cycle": {
+        "loading": "Đang xóa mục công việc khỏi chu kỳ",
+        "success": "Đã xóa mục công việc khỏi chu kỳ thành công.",
+        "failed": "Không thể xóa mục công việc khỏi chu kỳ. Vui lòng thử lại."
+      },
+      "module": {
+        "loading": "Đang xóa mục công việc khỏi mô-đun",
+        "success": "Đã xóa mục công việc khỏi mô-đun thành công.",
+        "failed": "Không thể xóa mục công việc khỏi mô-đun. Vui lòng thử lại."
+      },
+      "parent": {
+        "label": "Xóa mục công việc cha"
+      }
+    },
+    "new": "Mục công việc mới",
+    "adding": "Đang thêm mục công việc",
+    "create": {
+      "success": "Đã tạo mục công việc thành công"
+    },
+    "priority": {
+      "urgent": "Khẩn cấp",
+      "high": "Cao",
+      "medium": "Trung bình",
+      "low": "Thấp"
+    },
+    "display": {
+      "properties": {
+        "label": "Hiển thị thuộc tính",
+        "id": "ID",
+        "sub_issue_count": "Số lượng mục công việc con",
+        "attachment_count": "Số lượng tệp đính kèm",
+        "sub_issue": "Mục công việc con",
+        "work_item_count": "Số lượng mục công việc"
+      },
+      "extra": {
+        "show_sub_issues": "Hiển thị mục công việc con",
+        "show_empty_groups": "Hiển thị nhóm trống"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "Bố cục này được sắp xếp theo",
+      "list": "Danh sách",
+      "kanban": "Kanban",
+      "calendar": "Lịch",
+      "spreadsheet": "Bảng tính",
+      "gantt": "Dòng thời gian",
+      "title": {
+        "list": "Bố cục danh sách",
+        "kanban": "Bố cục kanban",
+        "calendar": "Bố cục lịch",
+        "spreadsheet": "Bố cục bảng tính",
+        "gantt": "Bố cục dòng thời gian"
+      }
+    },
+    "comments": {
+      "placeholder": "Thêm bình luận",
+      "switch": {
+        "private": "Chuyển sang bình luận riêng tư",
+        "public": "Chuyển sang bình luận công khai"
+      },
+      "create": {
+        "success": "Đã tạo bình luận thành công",
+        "error": "Không thể tạo bình luận. Vui lòng thử lại sau."
+      },
+      "update": {
+        "success": "Đã cập nhật bình luận thành công",
+        "error": "Không thể cập nhật bình luận. Vui lòng thử lại sau."
+      },
+      "remove": {
+        "success": "Đã xóa bình luận thành công",
+        "error": "Không thể xóa bình luận. Vui lòng thử lại sau."
+      },
+      "upload": {
+        "error": "Không thể tải lên tài nguyên. Vui lòng thử lại sau."
+      },
+      "copy_link": {
+        "success": "Liên kết bình luận đã được sao chép vào clipboard",
+        "error": "Lỗi khi sao chép liên kết bình luận. Vui lòng thử lại sau."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "Mục công việc không tồn tại",
+        "description": "Mục công việc bạn đang tìm kiếm không tồn tại, đã được lưu trữ hoặc đã bị xóa.",
+        "primary_button": {
+          "text": "Xem các mục công việc khác"
+        }
+      },
+      "no_access": {
+        "title": "Bạn không có quyền truy cập vào mục công việc này",
+        "description": "Liên hệ với quản trị viên dự án để yêu cầu quyền truy cập."
+      }
+    },
+    "sibling": {
+      "label": "Mục công việc cùng cấp"
+    },
+    "archive": {
+      "description": "Chỉ những mục công việc đã hoàn thành hoặc đã hủy\ncó thể được lưu trữ",
+      "label": "Lưu trữ mục công việc",
+      "confirm_message": "Bạn có chắc chắn muốn lưu trữ mục công việc này không? Tất cả mục công việc đã lưu trữ có thể được khôi phục sau.",
+      "success": {
+        "label": "Lưu trữ thành công",
+        "message": "Mục đã lưu trữ của bạn có thể được tìm thấy trong phần lưu trữ của dự án."
+      },
+      "failed": {
+        "message": "Không thể lưu trữ mục công việc. Vui lòng thử lại."
+      },
+      "banner_message": "Mục công việc này đã được lưu trữ. Truy cập mục Lưu trữ để khôi phục.",
+      "go_to_archives": "Đi đến lưu trữ"
+    },
+    "restore": {
+      "success": {
+        "title": "Khôi phục thành công",
+        "message": "Mục công việc của bạn có thể được tìm thấy trong mục công việc của dự án."
+      },
+      "failed": {
+        "message": "Không thể khôi phục mục công việc. Vui lòng thử lại."
+      }
+    },
+    "archived_banner": "Mục công việc này đã được lưu trữ. Hãy khôi phục để thực hiện thay đổi.",
+    "updated_time_ago": "Đã cập nhật {time}",
+    "description_load_failed": "Không thể tải mô tả.",
+    "assignee_count": "{count, plural, one {# người phụ trách} other {# người phụ trách}}",
+    "relation": {
+      "relates_to": "Liên quan đến",
+      "duplicate": "Trùng lặp với",
+      "blocked_by": "Bị chặn bởi",
+      "blocking": "Đang chặn"
+    },
+    "copy_link": "Sao chép liên kết mục công việc",
+    "delete": {
+      "label": "Xóa mục công việc",
+      "confirm": {
+        "work_item": {
+          "prefix": "Bạn có chắc chắn muốn xóa mục công việc ",
+          "suffix": " không?"
+        },
+        "epic": {
+          "prefix": "Bạn có chắc chắn muốn xóa Epic ",
+          "suffix": " không?"
+        },
+        "removes_all": "Bình luận, tệp đính kèm và các mục công việc con cũng sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
+        "removes_own": "Bình luận và tệp đính kèm cũng sẽ bị xóa vĩnh viễn, cùng với các mục công việc con do bạn tạo. Các mục công việc con do người khác tạo, cùng mọi thứ bên dưới chúng, sẽ được giữ lại. Hành động này không thể hoàn tác."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "Đã đăng ký mục công việc thành công",
+        "unsubscribed": "Đã hủy đăng ký mục công việc thành công"
+      }
+    },
+    "select": {
+      "error": "Vui lòng chọn ít nhất một mục công việc",
+      "empty": "Chưa chọn mục công việc",
+      "add_selected": "Thêm mục công việc đã chọn",
+      "select_all": "Chọn tất cả",
+      "deselect_all": "Bỏ chọn tất cả"
+    },
+    "open_in_full_screen": "Mở mục công việc trong chế độ toàn màn hình",
+    "vote": {
+      "click_to_upvote": "Nhấp để bỏ phiếu thuận",
+      "click_to_downvote": "Nhấp để bỏ phiếu chống",
+      "click_to_view_upvotes": "Nhấp để xem phiếu thuận",
+      "click_to_view_downvotes": "Nhấp để xem phiếu chống",
+      "title": "Phiếu bầu",
+      "upvotes_count": "{count, plural, one {# phiếu thuận} other {# phiếu thuận}}",
+      "downvotes_count": "{count, plural, one {# phiếu chống} other {# phiếu chống}}",
+      "no_upvotes": "Chưa có phiếu thuận nào",
+      "no_downvotes": "Chưa có phiếu chống nào"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "Đã cập nhật mục công việc con thành công",
+      "error": "Đã xảy ra lỗi khi cập nhật mục công việc con"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "Bạn không có mục công việc con nào phù hợp với các bộ lọc mà bạn đã áp dụng.",
+        "description": "Để xem tất cả các mục công việc con, hãy xóa tất cả các bộ lọc đã áp dụng."
+      },
+      "list_filters": {
+        "title": "Bạn không có mục công việc nào phù hợp với các bộ lọc mà bạn đã áp dụng.",
+        "description": "Để xem tất cả các mục công việc, hãy xóa tất cả các bộ lọc đã áp dụng.",
+        "action": "Xóa bộ lọc"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "Không tìm thấy mục công việc phù hợp"
+      },
+      "no_issues": {
+        "title": "Không tìm thấy mục công việc"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "Thay đổi trạng thái, mức ưu tiên và nhiều thứ khác cho nhiều mục công việc cùng lúc. Tiết kiệm trung bình ba phút cho mỗi thao tác.",
+      "cta": "Nâng cấp lên One"
+    }
+  },
+  "epic": {
+    "new": "Sử thi mới",
+    "label": "{count, plural, one {sử thi} other {sử thi}}",
+    "adding": "Đang thêm sử thi",
+    "create": {
+      "success": "Đã tạo sử thi thành công"
+    },
+    "add": {
+      "label": "Thêm sử thi",
+      "press_enter": "Nhấn 'Enter' để thêm sử thi khác"
+    },
+    "title": {
+      "label": "Tiêu đề sử thi",
+      "required": "Tiêu đề sử thi là bắt buộc"
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "Çalışma Alanınızı Oluşturun",
+    "subheading": "Plane'i kullanmaya başlamak için bir çalışma alanı oluşturmalı veya katılmalısınız.",
+    "form": {
+      "name": {
+        "label": "Çalışma Alanınıza Ad Verin",
+        "placeholder": "Tanıdık ve tanınabilir bir şey her zaman iyidir."
+      },
+      "url": {
+        "label": "Çalışma Alanı URL'nizi Belirleyin",
+        "placeholder": "URL yazın veya yapıştırın",
+        "edit_slug": "Yalnızca URL'nin kısa adını düzenleyebilirsiniz"
+      },
+      "organization_size": {
+        "label": "Bu çalışma alanını kaç kişi kullanacak?",
+        "placeholder": "Bir aralık seçin"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "Yalnızca örnek yöneticiniz çalışma alanları oluşturabilir",
+        "description": "Örnek yöneticinizin e-posta adresini biliyorsanız, iletişime geçmek için aşağıdaki düğmeye tıklayın.",
+        "request_button": "Örnek yönetici iste"
+      },
+      "validation": {
+        "name_length": "Adınızı 80 karakterle sınırlayın.",
+        "url_alphanumeric": "URL'ler yalnızca ('-') ve alfasayısal karakterler içerebilir.",
+        "url_length": "URL'nizi 48 karakterle sınırlayın.",
+        "url_already_taken": "Çalışma alanı URL'si zaten alınmış!"
+      }
+    },
+    "request_email": {
+      "subject": "Yeni çalışma alanı isteği",
+      "body": "Merhaba örnek yönetici(ler),\n\nLütfen [çalışma-alanı-adı] URL'si ile [çalışma alanı oluşturma amacı] için yeni bir çalışma alanı oluşturun.\n\nTeşekkürler,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "Çalışma alanı oluştur",
+      "loading": "Çalışma alanı oluşturuluyor"
+    },
+    "toast": {
+      "success": {
+        "title": "Başarılı",
+        "message": "Çalışma alanı başarıyla oluşturuldu"
+      },
+      "error": {
+        "title": "Hata",
+        "message": "Çalışma alanı oluşturulamadı. Lütfen tekrar deneyin."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "Analitik",
+    "page_label": "{workspace} - Analitik",
+    "total": "Toplam {entity}",
+    "started_work_items": "Başlatılan {entity}",
+    "backlog_work_items": "Backlog {entity}",
+    "un_started_work_items": "Başlanmamış {entity}",
+    "completed_work_items": "Tamamlanmış {entity}",
+    "project_insights": "Proje İçgörüleri",
+    "summary_of_projects": "Projelerin Özeti",
+    "all_projects": "Tüm Projeler",
+    "trend_on_charts": "Grafiklerdeki eğilim",
+    "active_projects": "Aktif Projeler",
+    "customized_insights": "Özelleştirilmiş İçgörüler",
+    "created_vs_resolved": "Oluşturulan vs Çözülen"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {Proje} other {Projeler}}",
+    "create": {
+      "label": "Proje Ekle"
+    },
+    "network": {
+      "label": "Ağ",
+      "private": {
+        "title": "Özel",
+        "description": "Yalnızca davetle erişilebilir"
+      },
+      "public": {
+        "title": "Herkese Açık",
+        "description": "Çalışma alanındaki herkes (Misafirler hariç) katılabilir"
+      }
+    },
+    "error": {
+      "permission": "Bu işlemi yapma izniniz yok.",
+      "cycle_delete": "Döngü silinemedi",
+      "module_delete": "Modül silinemedi",
+      "issue_delete": "İş öğesi silinemedi"
+    },
+    "state": {
+      "backlog": "Bekleme Listesi",
+      "unstarted": "Başlatılmadı",
+      "started": "Başlatıldı",
+      "completed": "Tamamlandı",
+      "cancelled": "İptal Edildi"
+    },
+    "sort": {
+      "manual": "Manuel",
+      "name": "Ad",
+      "created_at": "Oluşturulma tarihi",
+      "members_length": "Üye sayısı"
+    },
+    "scope": {
+      "my_projects": "Projelerim",
+      "archived_projects": "Arşivlenmiş"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# ay} other{# ay}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "Aktif proje yok",
+        "description": "Her projeyi hedef odaklı çalışmanın üst öğesi olarak düşünün. Projeler, İşler, Döngüler ve Modüllerin yaşadığı ve meslektaşlarınızla birlikte bu hedefe ulaşmanıza yardımcı olan yerlerdir. Yeni bir proje oluşturun veya arşivlenmiş projeler için filtreleyin.",
+        "primary_button": {
+          "text": "İlk projenizi başlatın"
+        }
+      },
+      "no_projects": {
+        "title": "Proje yok",
+        "description": "İş öğesi oluşturmak veya işlerinizi yönetmek için bir proje oluşturmalı veya bir parçası olmalısınız.",
+        "primary_button": {
+          "text": "İlk projenizi başlatın"
+        }
+      },
+      "filter": {
+        "title": "Eşleşen proje yok",
+        "description": "Eşleşen kriterlerle proje bulunamadı.\n Bunun yerine yeni bir proje oluşturun."
+      }
+    },
+    "card": {
+      "joined": "Katıldı",
+      "archived": "Arşivlendi",
+      "no_lead": "Lider yok"
+    }
+  },
+  "workspace_views": {
+    "add_view": "Görünüm ekle",
+    "delete_view": {
+      "title": "Bu görünümü silmek istediğinizden emin misiniz?",
+      "content": "Onaylarsanız, bu görünüm için seçtiğiniz tüm sıralama, filtreleme ve görüntüleme seçenekleri + düzen kalıcı olarak silinecek ve geri yükleme imkanı olmayacaktır."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "Taslak iş öğesi oluştur",
+    "delete_modal": {
+      "title": "Taslağı sil",
+      "description": "Bu taslağı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
+    },
+    "toasts": {
+      "created": {
+        "success": "Taslak oluşturuldu",
+        "error": "İş öğesi oluşturulamadı. Lütfen tekrar deneyin."
+      },
+      "deleted": {
+        "success": "Taslak silindi"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "Henüz çalışma alanı yok",
+      "description": "Bu kurulumda oluşturulan çalışma alanları burada görünür."
+    }
+  }
+}

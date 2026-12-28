@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "კონტური",
+        "empty_state": {
+          "title": "სათაურები აკლია",
+          "description": "დავამატოთ რამდენიმე სათაური ამ გვერდზე მათ აქ სანახავად."
+        }
+      },
+      "info": {
+        "label": "ინფო",
+        "document_info": {
+          "words": "სიტყვები",
+          "characters": "სიმბოლოები",
+          "paragraphs": "პარაგრაფები",
+          "read_time": "წაკითხვის დრო"
+        },
+        "actors_info": {
+          "edited_by": "დარედაქტირებულია",
+          "created_by": "შექმნილია"
+        },
+        "version_history": {
+          "label": "ვერსიის ისტორია",
+          "current_version": "მიმდინარე ვერსია"
+        }
+      },
+      "version_history": {
+        "view_only": "მხოლოდ ნახვა",
+        "loading_details": "ვერსიის დეტალები იტვირთება",
+        "load_error_description": "ვერსიის ჩატვირთვა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.",
+        "list_error_description": "ვერსიის ისტორიის ჩატვირთვა ვერ მოხერხდა.",
+        "try_again": "ხელახლა ცდა",
+        "restoring": "მიმდინარეობს აღდგენა",
+        "restore_success": "გვერდის ვერსია აღდგენილია.",
+        "restore_failed": "გვერდის ვერსიის აღდგენა ვერ მოხერხდა."
+      },
+      "assets": {
+        "label": "აქტივები",
+        "download_button": "ჩამოტვირთვა",
+        "empty_state": {
+          "title": "სურათები აკლია",
+          "description": "დაამატეთ სურათები მათ აქ სანახავად."
+        }
+      }
+    },
+    "open_button": "ნავიგაციის პანელის გახსნა",
+    "close_button": "ნავიგაციის პანელის დახურვა",
+    "outline_floating_button": "კონტურის გახსნა"
+  },
+  "page_content_limit_banner": {
+    "message": "კონტენტის ლიმიტი ამოწურულია და რეალურ დროში სინქრონიზაცია გამორთულია. შექმენით ახალი გვერდი ან გამოიყენეთ ჩალაგებული გვერდები სინქრონიზაციის გასაგრძელებლად."
+  }
+}

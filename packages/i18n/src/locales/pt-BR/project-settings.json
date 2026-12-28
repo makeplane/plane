@@ -1,0 +1,187 @@
+{
+  "project_settings": {
+    "general": {
+      "enter_project_id": "Inserir ID do projeto",
+      "please_select_a_timezone": "Por favor, selecione um fuso horário",
+      "delete_project": {
+        "title": "Excluir projeto",
+        "confirm_description": "Tem certeza de que deseja excluir o projeto {projectName}? Todos os dados deste projeto serão removidos permanentemente. Esta ação não pode ser desfeita.",
+        "success_message": "Projeto excluído com sucesso."
+      },
+      "toast": {
+        "success": "Projeto atualizado com sucesso"
+      },
+      "confirm_project_name_label": "Digite o nome do projeto para continuar.",
+      "leave_project": {
+        "confirm_description": "Tem certeza de que deseja sair do projeto {projectName}? Os itens de trabalho associados a você ficarão inacessíveis."
+      }
+    },
+    "members": {
+      "invite_members": {
+        "title": "Convidar membros",
+        "sub_heading": "Convide membros para trabalhar em seu projeto."
+      }
+    },
+    "states": {
+      "heading": "Estados",
+      "description": "Defina e personalize os estados de fluxo de trabalho para acompanhar o progresso dos seus itens de trabalho.",
+      "empty_state": {
+        "title": "Nenhum estado disponível para o grupo {groupKey}",
+        "description": "Por favor, crie um novo estado"
+      }
+    },
+    "labels": {
+      "heading": "Etiquetas",
+      "description": "Crie etiquetas personalizadas para categorizar e organizar seus itens de trabalho",
+      "label_title": "Título da etiqueta",
+      "label_title_is_required": "O título da etiqueta é obrigatório",
+      "label_max_char": "O nome da etiqueta não deve exceder 255 caracteres",
+      "toast": {
+        "error": "Erro ao atualizar a etiqueta"
+      }
+    },
+    "estimates": {
+      "heading": "Estimativas",
+      "description": "Elas ajudam você a comunicar a complexidade e a carga de trabalho da equipe.",
+      "label": "Estimativas",
+      "title": "Habilitar estimativas para meu projeto",
+      "enable_description": "Elas ajudam você a comunicar a complexidade e a carga de trabalho da equipe.",
+      "no_estimate": "Sem estimativa",
+      "new": "Novo sistema de estimativa",
+      "create": {
+        "custom": "Personalizado",
+        "start_from_scratch": "Começar do zero",
+        "choose_template": "Escolher um modelo",
+        "choose_estimate_system": "Escolher um sistema de estimativa",
+        "enter_estimate_point": "Inserir estimativa",
+        "step": "Passo {step} de {total}",
+        "label": "Criar estimativa"
+      },
+      "toasts": {
+        "created": {
+          "success": {
+            "title": "Estimativa criada",
+            "message": "A estimativa foi criada com sucesso"
+          },
+          "error": {
+            "title": "Falha na criação da estimativa",
+            "message": "Não foi possível criar a nova estimativa, por favor tente novamente."
+          }
+        },
+        "updated": {
+          "success": {
+            "title": "Estimativa modificada",
+            "message": "A estimativa foi atualizada em seu projeto."
+          },
+          "error": {
+            "title": "Falha na modificação da estimativa",
+            "message": "Não foi possível modificar a estimativa, por favor tente novamente"
+          }
+        },
+        "enabled": {
+          "success": {
+            "title": "Sucesso!",
+            "message": "As estimativas foram habilitadas."
+          }
+        },
+        "disabled": {
+          "success": {
+            "title": "Sucesso!",
+            "message": "As estimativas foram desabilitadas."
+          },
+          "error": {
+            "title": "Erro!",
+            "message": "Não foi possível desabilitar a estimativa. Por favor, tente novamente"
+          }
+        }
+      },
+      "validation": {
+        "min_length": "A estimativa precisa ser maior que 0.",
+        "unable_to_process": "Não foi possível processar sua solicitação, por favor tente novamente.",
+        "numeric": "A estimativa precisa ser um valor numérico.",
+        "character": "A estimativa precisa ser um valor em caracteres.",
+        "empty": "O valor da estimativa não pode estar vazio.",
+        "already_exists": "O valor da estimativa já existe.",
+        "unsaved_changes": "Você tem algumas alterações não salvas. Por favor, salve-as antes de clicar em concluir",
+        "remove_empty": "A estimativa não pode estar vazia. Insira um valor em cada campo ou remova aqueles para os quais você não tem valores."
+      },
+      "systems": {
+        "points": {
+          "label": "Pontos",
+          "fibonacci": "Fibonacci",
+          "linear": "Linear",
+          "squares": "Quadrados",
+          "custom": "Personalizado"
+        },
+        "categories": {
+          "label": "Categorias",
+          "t_shirt_sizes": "Tamanhos de Camiseta",
+          "easy_to_hard": "Fácil a difícil",
+          "custom": "Personalizado"
+        },
+        "time": {
+          "label": "Tempo",
+          "hours": "Horas"
+        }
+      }
+    },
+    "automations": {
+      "label": "Automações",
+      "heading": "Automações",
+      "description": "Configure ações automatizadas para otimizar seu fluxo de trabalho de gerenciamento de projetos e reduzir tarefas manuais.",
+      "auto-archive": {
+        "title": "Arquivar automaticamente itens de trabalho fechados",
+        "description": "O Plane arquivará automaticamente os itens de trabalho que foram concluídos ou cancelados.",
+        "duration": "Arquivar automaticamente itens de trabalho que estão fechados por"
+      },
+      "auto-close": {
+        "title": "Fechar automaticamente itens de trabalho",
+        "description": "O Plane fechará automaticamente os itens de trabalho que não foram concluídos ou cancelados.",
+        "duration": "Fechar automaticamente itens de trabalho que estão inativos por",
+        "auto_close_status": "Status de fechamento automático"
+      }
+    },
+    "empty_state": {
+      "estimates": {
+        "primary_button": "Adicionar sistema de estimativa"
+      }
+    },
+    "features": {
+      "cycles": {
+        "title": "Ciclos",
+        "short_title": "Ciclos",
+        "description": "Agende o trabalho em períodos flexíveis que se adaptam ao ritmo e ao tempo únicos deste projeto.",
+        "toggle_title": "Ativar ciclos",
+        "toggle_description": "Planeje o trabalho em períodos de tempo focados."
+      },
+      "modules": {
+        "title": "Módulos",
+        "short_title": "Módulos",
+        "description": "Organize o trabalho em subprojetos com líderes e responsáveis dedicados.",
+        "toggle_title": "Ativar módulos",
+        "toggle_description": "Os membros do projeto poderão criar e editar módulos."
+      },
+      "views": {
+        "title": "Visualizações",
+        "short_title": "Visualizações",
+        "description": "Salve ordenações, filtros e opções de exibição personalizadas ou compartilhe-as com sua equipe.",
+        "toggle_title": "Ativar visualizações",
+        "toggle_description": "Os membros do projeto poderão criar e editar visualizações."
+      },
+      "pages": {
+        "title": "Páginas",
+        "short_title": "Páginas",
+        "description": "Crie e edite conteúdo livre: notas, documentos, qualquer coisa.",
+        "toggle_title": "Ativar páginas",
+        "toggle_description": "Os membros do projeto poderão criar e editar páginas."
+      },
+      "intake": {
+        "title": "Recepção",
+        "short_title": "Recepção",
+        "description": "Permita que não membros compartilhem bugs, feedback e sugestões; sem interromper seu fluxo de trabalho.",
+        "toggle_title": "Ativar recepção",
+        "toggle_description": "Permitir que membros do projeto criem solicitações de recepção no aplicativo."
+      }
+    }
+  }
+}

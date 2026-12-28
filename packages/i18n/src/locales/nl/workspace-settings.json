@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - Algemene instellingen",
+    "key_created": "Sleutel aangemaakt",
+    "copy_key": "Kopieer en bewaar deze geheime sleutel in Plane Pages. Je kunt deze sleutel niet meer zien nadat je op Sluiten klikt. Er is een CSV-bestand met de sleutel gedownload.",
+    "token_copied": "Token gekopieerd naar klembord.",
+    "settings": {
+      "general": {
+        "title": "Algemeen",
+        "upload_logo": "Logo uploaden",
+        "edit_logo": "Logo bewerken",
+        "name": "Naam van werkruimte",
+        "company_size": "Bedrijfsgrootte",
+        "url": "URL van werkruimte",
+        "workspace_timezone": "Tijdzone van werkruimte",
+        "update_workspace": "Werkruimte bijwerken",
+        "delete_workspace": "Deze werkruimte verwijderen",
+        "delete_workspace_description": "Als je een werkruimte verwijdert, worden alle gegevens en bronnen binnen die werkruimte permanent verwijderd en kunnen ze niet worden hersteld.",
+        "delete_modal": {
+          "title": "Weet je zeker dat je deze werkruimte wilt verwijderen?",
+          "success_title": "Werkruimte verwijderd.",
+          "success_message": "Je gaat zo naar je profielpagina.",
+          "error_title": "Dat werkte niet.",
+          "error_message": "Probeer het opnieuw.",
+          "confirm_description": "Je staat op het punt de werkruimte {workspaceName} te verwijderen. Je verliest de toegang tot alle werkgegevens in deze werkruimte en ze kunnen niet worden hersteld."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "Selecteer de organisatiegrootte"
+          }
+        }
+      },
+      "members": {
+        "title": "Leden",
+        "add_member": "Lid toevoegen",
+        "pending_invites": "Openstaande uitnodigingen",
+        "invitations_sent_successfully": "Uitnodigingen succesvol verzonden",
+        "leave_confirmation": "Weet je zeker dat je de werkruimte {workspaceName} wilt verlaten? Je hebt dan geen toegang meer tot deze werkruimte. Deze actie kan niet ongedaan worden gemaakt.",
+        "details": {
+          "full_name": "Volledige naam",
+          "display_name": "Weergavenaam",
+          "email_address": "E-mailadres",
+          "account_type": "Accounttype",
+          "authentication": "Authenticatie",
+          "joining_date": "Datum van deelname"
+        },
+        "modal": {
+          "title": "Nodig mensen uit om samen te werken",
+          "description": "Nodig mensen uit om samen te werken in je werkruimte.",
+          "button": "Uitnodigingen verzenden",
+          "button_loading": "Uitnodigingen verzenden",
+          "placeholder": "naam@bedrijf.com",
+          "errors": {
+            "required": "We hebben een e-mailadres nodig om ze uit te nodigen.",
+            "invalid": "E-mailadres is ongeldig"
+          }
+        },
+        "leave_input_label": "Typ de naam van deze werkruimte om door te gaan.",
+        "description": "Beheer de toegang tot deze werkruimte.",
+        "leave_title": "Werkruimte verlaten?"
+      },
+      "billing_and_plans": {
+        "heading": "Facturering & plannen",
+        "description": "Kies je plan, beheer abonnementen en upgrade eenvoudig naarmate je behoeften groeien.",
+        "title": "Facturering & plannen"
+      },
+      "exports": {
+        "heading": "Exports",
+        "description": "Exporteer je projectgegevens in verschillende formaten en raadpleeg je exportgeschiedenis met downloadkoppelingen.",
+        "title": "Exports",
+        "exporting": "Exporteren",
+        "previous_exports": "Eerdere exports",
+        "export_separate_files": "De gegevens naar afzonderlijke bestanden exporteren",
+        "exporting_projects": "Project exporteren",
+        "format": "Formaat",
+        "filters_info": "Pas filters toe om specifieke werkitems te exporteren op basis van je criteria.",
+        "modal": {
+          "title": "Exporteren naar",
+          "toasts": {
+            "success": {
+              "title": "Export gelukt",
+              "message": "Je kunt de geëxporteerde {entity} downloaden bij de eerdere export."
+            },
+            "error": {
+              "message": "De export is mislukt. Probeer het opnieuw."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "Automatiseer meldingen naar externe services wanneer projectgebeurtenissen plaatsvinden.",
+        "title": "Webhooks",
+        "add_webhook": "Webhook toevoegen",
+        "modal": {
+          "title": "Webhook aanmaken",
+          "details": "Webhookdetails",
+          "payload": "Payload-URL",
+          "question": "Welke gebeurtenissen wil je deze webhook laten activeren?",
+          "error": "URL is verplicht"
+        },
+        "secret_key": {
+          "title": "Geheime sleutel",
+          "message": "Genereer een token om de webhook-payload te ondertekenen"
+        },
+        "options": {
+          "all": "Stuur me alles",
+          "individual": "Afzonderlijke gebeurtenissen selecteren"
+        },
+        "toasts": {
+          "created": {
+            "title": "Webhook aangemaakt",
+            "message": "De webhook is succesvol aangemaakt"
+          },
+          "not_created": {
+            "title": "Webhook niet aangemaakt",
+            "message": "De webhook kon niet worden aangemaakt"
+          },
+          "not_updated": {
+            "title": "Webhook niet bijgewerkt",
+            "message": "De webhook kon niet worden bijgewerkt"
+          },
+          "secret_key_copied": {
+            "message": "Geheime sleutel gekopieerd naar klembord."
+          },
+          "secret_key_not_copied": {
+            "message": "Er is een fout opgetreden bij het kopiëren van de geheime sleutel."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "Toegangstokens",
+        "add_token": "Toegangstoken toevoegen",
+        "create_token": "Token aanmaken",
+        "never_expires": "Verloopt nooit",
+        "generate_token": "Token genereren",
+        "generating": "Genereren",
+        "delete": {
+          "title": "Toegangstoken verwijderen",
+          "description": "Elke applicatie die dit token gebruikt, heeft geen toegang meer tot Plane-gegevens. Deze actie kan niet ongedaan worden gemaakt.",
+          "success": {
+            "title": "Gelukt!",
+            "message": "Het token is succesvol verwijderd"
+          },
+          "error": {
+            "title": "Fout!",
+            "message": "Het token kon niet worden verwijderd"
+          }
+        },
+        "columns": {
+          "expires": "Verloopt",
+          "last_used": "Laatst gebruikt"
+        },
+        "expired": "Verlopen",
+        "not_used_yet": "Nog niet gebruikt"
+      }
+    }
+  }
+}

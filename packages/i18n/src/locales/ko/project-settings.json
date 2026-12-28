@@ -1,0 +1,187 @@
+{
+  "project_settings": {
+    "general": {
+      "enter_project_id": "프로젝트 ID 입력",
+      "please_select_a_timezone": "시간대를 선택하세요",
+      "delete_project": {
+        "title": "프로젝트 삭제",
+        "confirm_description": "프로젝트 {projectName}을(를) 삭제하시겠습니까? 이 프로젝트의 모든 데이터가 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+        "success_message": "프로젝트가 삭제되었습니다."
+      },
+      "toast": {
+        "success": "프로젝트가 성공적으로 업데이트되었습니다"
+      },
+      "confirm_project_name_label": "계속하려면 프로젝트 이름을 입력하세요.",
+      "leave_project": {
+        "confirm_description": "프로젝트 {projectName}에서 나가시겠습니까? 회원님과 연결된 작업 항목에 더 이상 접근할 수 없습니다."
+      }
+    },
+    "members": {
+      "invite_members": {
+        "title": "멤버 초대",
+        "sub_heading": "프로젝트에서 작업할 멤버를 초대하세요."
+      }
+    },
+    "states": {
+      "heading": "상태",
+      "description": "작업 항목의 진행 상황을 추적하기 위해 워크플로우 상태를 정의하고 사용자 정의하세요.",
+      "empty_state": {
+        "title": "{groupKey} 그룹에 사용할 수 있는 상태 없음",
+        "description": "새 상태를 생성하세요"
+      }
+    },
+    "labels": {
+      "heading": "레이블",
+      "description": "작업 항목을 분류하고 정리할 수 있는 커스텀 레이블을 생성하세요",
+      "label_title": "레이블 제목",
+      "label_title_is_required": "레이블 제목이 필요합니다",
+      "label_max_char": "레이블 이름은 255자를 초과할 수 없습니다",
+      "toast": {
+        "error": "레이블 업데이트 중 오류 발생"
+      }
+    },
+    "estimates": {
+      "heading": "추정",
+      "description": "각 작업 항목에 필요한 노력을 추적하고 전달할 수 있는 추정 시스템을 설정하세요.",
+      "label": "추정",
+      "title": "프로젝트 추정 활성화",
+      "enable_description": "팀의 복잡성과 작업량을 전달하는 데 도움이 됩니다.",
+      "no_estimate": "추정 없음",
+      "new": "새 추정 시스템",
+      "create": {
+        "custom": "사용자 지정",
+        "start_from_scratch": "처음부터 시작",
+        "choose_template": "템플릿 선택",
+        "choose_estimate_system": "추정 시스템 선택",
+        "enter_estimate_point": "추정 입력",
+        "step": "단계 {step}/{total}",
+        "label": "추정 생성"
+      },
+      "toasts": {
+        "created": {
+          "success": {
+            "title": "추정 생성됨",
+            "message": "추정이 성공적으로 생성되었습니다"
+          },
+          "error": {
+            "title": "추정 생성 실패",
+            "message": "새 추정을 생성할 수 없습니다. 다시 시도해 주세요."
+          }
+        },
+        "updated": {
+          "success": {
+            "title": "추정 수정됨",
+            "message": "프로젝트의 추정이 업데이트되었습니다."
+          },
+          "error": {
+            "title": "추정 수정 실패",
+            "message": "추정을 수정할 수 없습니다. 다시 시도해 주세요"
+          }
+        },
+        "enabled": {
+          "success": {
+            "title": "성공!",
+            "message": "추정이 활성화되었습니다."
+          }
+        },
+        "disabled": {
+          "success": {
+            "title": "성공!",
+            "message": "추정이 비활성화되었습니다."
+          },
+          "error": {
+            "title": "오류!",
+            "message": "추정을 비활성화할 수 없습니다. 다시 시도해 주세요"
+          }
+        }
+      },
+      "validation": {
+        "min_length": "추정은 0보다 커야 합니다.",
+        "unable_to_process": "요청을 처리할 수 없습니다. 다시 시도해 주세요.",
+        "numeric": "추정은 숫자 값이어야 합니다.",
+        "character": "추정은 문자 값이어야 합니다.",
+        "empty": "추정 값은 비어있을 수 없습니다.",
+        "already_exists": "추정 값이 이미 존재합니다.",
+        "unsaved_changes": "저장되지 않은 변경 사항이 있습니다. 완료를 클릭하기 전에 저장하세요",
+        "remove_empty": "추정은 비어있을 수 없습니다. 각 필드에 값을 입력하거나 값이 없는 필드를 제거하세요."
+      },
+      "systems": {
+        "points": {
+          "label": "포인트",
+          "fibonacci": "피보나치",
+          "linear": "선형",
+          "squares": "제곱",
+          "custom": "사용자 정의"
+        },
+        "categories": {
+          "label": "카테고리",
+          "t_shirt_sizes": "티셔츠 사이즈",
+          "easy_to_hard": "쉬움에서 어려움",
+          "custom": "사용자 정의"
+        },
+        "time": {
+          "label": "시간",
+          "hours": "시간"
+        }
+      }
+    },
+    "automations": {
+      "label": "자동화",
+      "heading": "자동화",
+      "description": "자동화된 액션을 구성하여 프로젝트 관리 워크플로우를 간소화하고 수동 작업을 줄이세요.",
+      "auto-archive": {
+        "title": "완료된 작업 항목 자동 보관",
+        "description": "Plane은 완료되거나 취소된 작업 항목을 자동으로 보관합니다.",
+        "duration": "다음 기간 동안 닫힌 작업 항목 자동 보관"
+      },
+      "auto-close": {
+        "title": "작업 항목 자동 닫기",
+        "description": "Plane은 완료되거나 취소되지 않은 작업 항목을 자동으로 닫습니다.",
+        "duration": "다음 기간 동안 비활성 작업 항목 자동 닫기",
+        "auto_close_status": "자동 닫기 상태"
+      }
+    },
+    "empty_state": {
+      "estimates": {
+        "primary_button": "추정 시스템 추가"
+      }
+    },
+    "features": {
+      "cycles": {
+        "title": "사이클",
+        "short_title": "사이클",
+        "description": "이 프로젝트의 고유한 리듬과 속도에 적응하는 유연한 기간으로 작업을 예약합니다.",
+        "toggle_title": "사이클 활성화",
+        "toggle_description": "집중된 기간에 작업을 계획합니다."
+      },
+      "modules": {
+        "title": "모듈",
+        "short_title": "모듈",
+        "description": "전담 리더와 담당자가 있는 하위 프로젝트로 작업을 구성합니다.",
+        "toggle_title": "모듈 활성화",
+        "toggle_description": "프로젝트 멤버가 모듈을 생성하고 편집할 수 있습니다."
+      },
+      "views": {
+        "title": "보기",
+        "short_title": "보기",
+        "description": "사용자 정의 정렬, 필터 및 표시 옵션을 저장하거나 팀과 공유합니다.",
+        "toggle_title": "보기 활성화",
+        "toggle_description": "프로젝트 멤버가 보기를 생성하고 편집할 수 있습니다."
+      },
+      "pages": {
+        "title": "페이지",
+        "short_title": "페이지",
+        "description": "자유 형식 콘텐츠를 생성하고 편집합니다: 메모, 문서, 무엇이든.",
+        "toggle_title": "페이지 활성화",
+        "toggle_description": "프로젝트 멤버가 페이지를 생성하고 편집할 수 있습니다."
+      },
+      "intake": {
+        "title": "접수",
+        "short_title": "접수",
+        "description": "워크플로를 방해하지 않고 비회원이 버그, 피드백 및 제안을 공유할 수 있도록 합니다.",
+        "toggle_title": "접수 활성화",
+        "toggle_description": "프로젝트 멤버가 앱 내에서 접수 요청을 생성할 수 있도록 허용합니다."
+      }
+    }
+  }
+}

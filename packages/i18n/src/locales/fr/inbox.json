@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "En attente",
+        "description": "En attente"
+      },
+      "declined": {
+        "title": "Refusé",
+        "description": "Refusé"
+      },
+      "snoozed": {
+        "title": "Reporté",
+        "description": "{days, plural, one{# jour} other{# jours}} restant(s)"
+      },
+      "accepted": {
+        "title": "Accepté",
+        "description": "Accepté"
+      },
+      "duplicate": {
+        "title": "Doublon",
+        "description": "Doublon"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Refuser l’élément de travail"
+      },
+      "delete": {
+        "title": "Supprimer l’élément de travail",
+        "success": "Élément de travail supprimé avec succès",
+        "removed_from_intake": "Élément de travail retiré d’Intake",
+        "confirm": {
+          "prefix": "Voulez-vous vraiment supprimer l’élément de travail ",
+          "suffix": " ?",
+          "deletes_work_item": "L’élément de travail sera définitivement supprimé. Cette action est irréversible.",
+          "removes_from_intake": "Il sera retiré d’Intake mais restera dans le projet. Cette action est irréversible."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Seuls les administrateurs du projet peuvent reporter/annuler le report des éléments de travail",
+      "accept_permission": "Seuls les administrateurs du projet peuvent accepter les éléments de travail",
+      "decline_permission": "Seuls les administrateurs du projet peuvent refuser les éléments de travail"
+    },
+    "actions": {
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "snooze": "Reporter",
+      "unsnooze": "Annuler le report",
+      "copy": "Copier le lien de l’élément de travail",
+      "delete": "Supprimer",
+      "open": "Ouvrir l’élément de travail",
+      "mark_as_duplicate": "Marquer comme doublon",
+      "move": "Déplacer {value} vers les éléments de travail du projet"
+    },
+    "order_by": {
+      "created_at": "Créé le",
+      "updated_at": "Mis à jour le",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Intake",
+    "modal": {
+      "title": "Créer un élément de travail Intake"
+    },
+    "tabs": {
+      "open": "Ouvert",
+      "closed": "Fermé"
+    }
+  }
+}

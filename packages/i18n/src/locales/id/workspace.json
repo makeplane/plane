@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "Buat ruang kerja Anda",
+    "subheading": "Untuk mulai menggunakan Plane, Anda perlu membuat atau bergabung dengan ruang kerja.",
+    "form": {
+      "name": {
+        "label": "Nama ruang kerja Anda",
+        "placeholder": "Sesuatu yang familiar dan dapat dikenali selalu lebih baik."
+      },
+      "url": {
+        "label": "Atur URL ruang kerja Anda",
+        "placeholder": "Ketik atau tempel URL",
+        "edit_slug": "Anda hanya dapat mengedit slug URL"
+      },
+      "organization_size": {
+        "label": "Berapa banyak orang yang akan menggunakan ruang kerja ini?",
+        "placeholder": "Pilih rentang"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "Hanya admin instansi Anda yang dapat membuat ruang kerja",
+        "description": "Jika Anda tahu alamat email admin instansi Anda, klik tombol di bawah ini untuk menghubungi mereka.",
+        "request_button": "Minta admin instansi"
+      },
+      "validation": {
+        "name_length": "Batasi nama Anda hingga 80 karakter.",
+        "url_alphanumeric": "URL hanya boleh berisi ('-') dan karakter alfanumerik.",
+        "url_length": "Batasi URL Anda hingga 48 karakter.",
+        "url_already_taken": "URL ruang kerja sudah diambil!"
+      }
+    },
+    "request_email": {
+      "subject": "Meminta ruang kerja baru",
+      "body": "Hai admin instansi,\n\nTolong buat ruang kerja baru dengan URL [/workspace-name] untuk [tujuan pembuatan ruang kerja].\n\nTerima kasih,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "Buat ruang kerja",
+      "loading": "Membuat ruang kerja"
+    },
+    "toast": {
+      "success": {
+        "title": "Sukses",
+        "message": "Ruang kerja berhasil dibuat"
+      },
+      "error": {
+        "title": "Kesalahan",
+        "message": "Ruang kerja tidak dapat dibuat. Silakan coba lagi."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "Analitik",
+    "page_label": "{workspace} - Analitik",
+    "total": "Total {entity}",
+    "started_work_items": "{entity} yang telah dimulai",
+    "backlog_work_items": "{entity} backlog",
+    "un_started_work_items": "{entity} yang belum dimulai",
+    "completed_work_items": "{entity} yang telah selesai",
+    "project_insights": "Wawasan Proyek",
+    "summary_of_projects": "Ringkasan Proyek",
+    "all_projects": "Semua Proyek",
+    "trend_on_charts": "Tren pada grafik",
+    "active_projects": "Proyek Aktif",
+    "customized_insights": "Wawasan yang Disesuaikan",
+    "created_vs_resolved": "Dibuat vs Diselesaikan"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {Proyek} other {Proyek}}",
+    "create": {
+      "label": "Tambah Proyek"
+    },
+    "network": {
+      "label": "Jaringan",
+      "private": {
+        "title": "Pribadi",
+        "description": "Dapat diakses hanya dengan undangan"
+      },
+      "public": {
+        "title": "Umum",
+        "description": "Siapa pun di ruang kerja kecuali Tamu dapat bergabung"
+      }
+    },
+    "error": {
+      "permission": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+      "cycle_delete": "Gagal menghapus siklus",
+      "module_delete": "Gagal menghapus modul",
+      "issue_delete": "Gagal menghapus item kerja"
+    },
+    "state": {
+      "backlog": "Backlog",
+      "unstarted": "Belum dimulai",
+      "started": "Dimulai",
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan"
+    },
+    "sort": {
+      "manual": "Manual",
+      "name": "Nama",
+      "created_at": "Tanggal dibuat",
+      "members_length": "Jumlah anggota"
+    },
+    "scope": {
+      "my_projects": "Proyek saya",
+      "archived_projects": "Diarsipkan"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# bulan} other{# bulan}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "Tidak ada proyek aktif",
+        "description": "Anggap setiap proyek sebagai induk untuk pekerjaan yang terarah pada tujuan. Proyek adalah tempat di mana Pekerjaan, Siklus, dan Modul tinggal dan, bersama rekan-rekan Anda, membantu Anda mencapai tujuan tersebut. Buat proyek baru atau filter untuk proyek yang diarsipkan.",
+        "primary_button": {
+          "text": "Mulai proyek pertama Anda"
+        }
+      },
+      "no_projects": {
+        "title": "Tidak ada proyek",
+        "description": "Untuk membuat item kerja atau mengelola pekerjaan Anda, Anda perlu membuat proyek atau menjadi bagian dari salah satunya.",
+        "primary_button": {
+          "text": "Mulai proyek pertama Anda"
+        }
+      },
+      "filter": {
+        "title": "Tidak ada proyek yang cocok",
+        "description": "Tidak ada proyek yang terdeteksi dengan kriteria yang cocok.\n Buat proyek baru sebagai gantinya."
+      }
+    },
+    "card": {
+      "joined": "Bergabung",
+      "archived": "Diarsipkan",
+      "no_lead": "Tanpa pemimpin"
+    }
+  },
+  "workspace_views": {
+    "add_view": "Tambah tampilan",
+    "delete_view": {
+      "title": "Apakah Anda yakin ingin menghapus tampilan ini?",
+      "content": "Jika Anda mengonfirmasi, semua opsi pengurutan, filter, dan tampilan + tata letak yang telah Anda pilih untuk tampilan ini akan dihapus secara permanen tanpa cara untuk memulihkannya."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "Draf item kerja",
+    "delete_modal": {
+      "title": "Hapus draf",
+      "description": "Apakah Anda yakin ingin menghapus draf ini? Tindakan ini tidak dapat dibatalkan."
+    },
+    "toasts": {
+      "created": {
+        "success": "Draf berhasil dibuat",
+        "error": "Item kerja tidak dapat dibuat. Silakan coba lagi."
+      },
+      "deleted": {
+        "success": "Draf berhasil dihapus"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "Belum ada ruang kerja",
+      "description": "Ruang kerja yang dibuat di instans ini akan muncul di sini."
+    }
+  }
+}

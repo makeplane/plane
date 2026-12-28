@@ -1,0 +1,12 @@
+{
+  "module": {
+    "no_module": "Pas de module",
+    "details_drawer": {
+      "progress": {
+        "done": "{completed} sur {scope, plural, one {# élément de travail} many {# d’éléments de travail} other {# éléments de travail}} terminés",
+        "points_done": "{completed} sur {scope, plural, one {# point} many {# de points} other {# points}} terminés",
+        "empty": "Ajoutez des éléments de travail au module pour suivre la progression."
+      }
+    }
+  }
+}

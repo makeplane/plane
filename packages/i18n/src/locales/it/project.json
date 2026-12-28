@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "Creato il",
+      "updated_at": "Aggiornato il",
+      "name": "Nome"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "Aggiungi ciclo",
+    "more_details": "Altri dettagli",
+    "update_cycle": "Aggiorna ciclo",
+    "create_cycle": "Crea ciclo",
+    "no_matching_cycles": "Nessun ciclo corrispondente",
+    "remove_filters_to_see_all_cycles": "Rimuovi i filtri per vedere tutti i cicli",
+    "remove_search_criteria_to_see_all_cycles": "Rimuovi i criteri di ricerca per vedere tutti i cicli",
+    "start_date": "Data di inizio",
+    "end_date": "Data di fine",
+    "in_your_timezone": "Nel tuo fuso orario",
+    "transfer_work_items": "Trasferisci {count} elementi di lavoro",
+    "date_range": "Intervallo di date",
+    "active_cycle": {
+      "label": "Ciclo attivo",
+      "progress": "Avanzamento",
+      "priority_issue": "Elementi di lavoro ad alta priorità",
+      "assignees": "Assegnatari",
+      "issue_burndown": "Burndown degli elementi di lavoro",
+      "labels": "Etichette"
+    },
+    "upcoming_cycle": {
+      "label": "Ciclo in arrivo"
+    },
+    "completed_cycle": {
+      "label": "Ciclo completato"
+    },
+    "status": {
+      "days_left": "Giorni rimanenti",
+      "completed": "Completato",
+      "yet_to_start": "Non ancora iniziato",
+      "in_progress": "In corso",
+      "draft": "Bozza"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "Ciclo ripristinato",
+          "description": "Il ciclo è stato ripristinato."
+        },
+        "failed": {
+          "title": "Ripristino del ciclo fallito",
+          "description": "Il ciclo non può essere ripristinato. Per favore, riprova."
+        }
+      },
+      "favorite": {
+        "loading": "Aggiunta del ciclo ai preferiti in corso",
+        "success": {
+          "description": "Ciclo aggiunto ai preferiti.",
+          "title": "Successo!"
+        },
+        "failed": {
+          "description": "Impossibile aggiungere il ciclo ai preferiti. Per favore, riprova.",
+          "title": "Errore!"
+        }
+      },
+      "unfavorite": {
+        "loading": "Rimozione del ciclo dai preferiti in corso",
+        "success": {
+          "description": "Ciclo rimosso dai preferiti.",
+          "title": "Successo!"
+        },
+        "failed": {
+          "description": "Impossibile rimuovere il ciclo dai preferiti. Per favore, riprova.",
+          "title": "Errore!"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "Ciclo aggiornato con successo.",
+          "title": "Successo!"
+        },
+        "failed": {
+          "description": "Errore durante l'aggiornamento del ciclo. Per favore, riprova.",
+          "title": "Errore!"
+        },
+        "error": {
+          "already_exists": "Hai già un ciclo nelle date indicate, se vuoi creare una bozza di ciclo, puoi farlo rimuovendo entrambe le date."
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "Nessun elemento di lavoro nel ciclo",
+        "description": "Nessun elemento di lavoro presente nel ciclo. Gli elementi di lavoro sono stati trasferiti o nascosti. Per visualizzare gli elementi nascosti, se presenti, aggiorna le proprietà di visualizzazione di conseguenza."
+      },
+      "active": {
+        "title": "Nessun ciclo attivo",
+        "description": "Un ciclo attivo è quello che include la data odierna nel suo intervallo. Visualizza qui i dettagli e l'avanzamento del ciclo attivo."
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "Sei sicuro di voler eliminare questa visualizzazione?",
+      "content": "Se confermi, tutte le opzioni di ordinamento, filtro e visualizzazione + il layout che hai scelto per questa visualizzazione saranno eliminate permanentemente senza possibilità di ripristinarle."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "Cancella tutti i filtri"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "Aggiungi Modulo",
+    "update_module": "Aggiorna Modulo",
+    "create_module": "Crea Modulo",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "Questo modulo non è ancora attivo.",
+        "invalid_date": "Data non valida. Inserisci una data valida."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "L'accoglienza non è abilitata per il progetto.",
+        "description": "L'accoglienza ti aiuta a gestire le richieste in entrata per il tuo progetto e ad aggiungerle come elementi di lavoro nel tuo flusso. Abilita l'accoglienza dalle impostazioni del progetto per gestire le richieste.",
+        "primary_button": {
+          "text": "Gestisci funzionalità"
+        }
+      },
+      "cycle": {
+        "title": "I cicli non sono abilitati per questo progetto.",
+        "description": "Suddividi il lavoro in blocchi temporali, lavora a ritroso dalla scadenza del tuo progetto per impostare le date e fai progressi tangibili come team. Abilita la funzionalità dei cicli per il tuo progetto per iniziare a usarli.",
+        "primary_button": {
+          "text": "Gestisci funzionalità"
+        }
+      },
+      "module": {
+        "title": "I moduli non sono abilitati per il progetto.",
+        "description": "I moduli sono i blocchi costitutivi del tuo progetto. Abilita i moduli dalle impostazioni del progetto per iniziare a usarli.",
+        "primary_button": {
+          "text": "Gestisci funzionalità"
+        }
+      },
+      "page": {
+        "title": "Le pagine non sono abilitate per il progetto.",
+        "description": "Le pagine sono i blocchi costitutivi del tuo progetto. Abilita le pagine dalle impostazioni del progetto per iniziare a usarle.",
+        "primary_button": {
+          "text": "Gestisci funzionalità"
+        }
+      },
+      "view": {
+        "title": "Le visualizzazioni non sono abilitate per il progetto.",
+        "description": "Le visualizzazioni sono i blocchi costitutivi del tuo progetto. Abilita le visualizzazioni dalle impostazioni del progetto per iniziare a usarle.",
+        "primary_button": {
+          "text": "Gestisci funzionalità"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "Backlog",
+      "planned": "Pianificato",
+      "in_progress": "In corso",
+      "paused": "In pausa",
+      "completed": "Completato",
+      "cancelled": "Annullato"
+    },
+    "layout": {
+      "list": "Layout a lista",
+      "board": "Layout a galleria",
+      "timeline": "Layout a timeline"
+    },
+    "order_by": {
+      "name": "Nome",
+      "progress": "Avanzamento",
+      "issues": "Numero di elementi di lavoro",
+      "due_date": "Scadenza",
+      "created_at": "Data di creazione",
+      "manual": "Manuale"
+    }
+  },
+  "project_members": {
+    "full_name": "Nome completo",
+    "display_name": "Nome visualizzato",
+    "email": "Email",
+    "joining_date": "Data di adesione",
+    "role": "Ruolo"
+  }
+}

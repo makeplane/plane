@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "In behandeling",
+        "description": "In behandeling"
+      },
+      "declined": {
+        "title": "Afgewezen",
+        "description": "Afgewezen"
+      },
+      "snoozed": {
+        "title": "Uitgesteld",
+        "description": "Nog {days, plural, one{# dag} other{# dagen}} te gaan"
+      },
+      "accepted": {
+        "title": "Geaccepteerd",
+        "description": "Geaccepteerd"
+      },
+      "duplicate": {
+        "title": "Duplicaat",
+        "description": "Duplicaat"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Werkitem afwijzen"
+      },
+      "delete": {
+        "title": "Werkitem verwijderen",
+        "success": "Werkitem succesvol verwijderd",
+        "removed_from_intake": "Werkitem uit Intake verwijderd",
+        "confirm": {
+          "prefix": "Weet u zeker dat u werkitem ",
+          "suffix": " wilt verwijderen?",
+          "deletes_work_item": "Het werkitem wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+          "removes_from_intake": "Het wordt uit Intake verwijderd, maar blijft in het project. Dit kan niet ongedaan worden gemaakt."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Alleen projectbeheerders kunnen werkitems uitstellen of het uitstel opheffen",
+      "accept_permission": "Alleen projectbeheerders kunnen werkitems accepteren",
+      "decline_permission": "Alleen projectbeheerders kunnen werkitems weigeren"
+    },
+    "actions": {
+      "accept": "Accepteren",
+      "decline": "Afwijzen",
+      "snooze": "Uitstellen",
+      "unsnooze": "Uitstel opheffen",
+      "copy": "Koppeling naar werkitem kopiëren",
+      "delete": "Verwijderen",
+      "open": "Werkitem openen",
+      "mark_as_duplicate": "Als duplicaat markeren",
+      "move": "{value} verplaatsen naar projectwerkitems"
+    },
+    "order_by": {
+      "created_at": "Aangemaakt op",
+      "updated_at": "Bijgewerkt op",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Intake",
+    "modal": {
+      "title": "Intake-werkitem aanmaken"
+    },
+    "tabs": {
+      "open": "Open",
+      "closed": "Gesloten"
+    }
+  }
+}

@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Python imports
 import base64
 import nh3
@@ -5,6 +9,7 @@ from plane.utils.exception_logger import log_exception
 from bs4 import BeautifulSoup
 from collections import defaultdict
 import logging
+import re
 
 logger = logging.getLogger("plane.api")
 
@@ -56,9 +61,7 @@ def validate_binary_data(data):
     # Check for suspicious text patterns (HTML/JS)
     try:
         decoded_text = binary_data.decode("utf-8", errors="ignore")[:200]
-        if any(
-            pattern in decoded_text.lower() for pattern in SUSPICIOUS_BINARY_PATTERNS
-        ):
+        if any(pattern in decoded_text.lower() for pattern in SUSPICIOUS_BINARY_PATTERNS):
             return False, "Binary data contains suspicious content patterns"
     except Exception:
         pass  # Binary data might not be decodable as text, which is fine
@@ -99,6 +102,7 @@ ATTRIBUTES = {
         "data-background-color",
         "data-text-color",
         "data-name",
+        "data-id",
         # callout attributes
         "data-icon-name",
         "data-icon-color",
@@ -118,6 +122,7 @@ ATTRIBUTES = {
         "aspectratio",
         "src",
         "alignment",
+        "status",
     },
     "img": {
         "width",
@@ -135,8 +140,6 @@ ATTRIBUTES = {
         "rowspan",
         "colwidth",
         "background",
-        "hideContent",
-        "hidecontent",
         "style",
     },
     "td": {
@@ -146,8 +149,6 @@ ATTRIBUTES = {
         "background",
         "textColor",
         "textcolor",
-        "hideContent",
-        "hidecontent",
         "style",
     },
     "tr": {"background", "textColor", "textcolor", "style"},
@@ -157,6 +158,11 @@ ATTRIBUTES = {
 }
 
 SAFE_PROTOCOLS = {"http", "https", "mailto", "tel"}
+
+# CSS properties kept in inline `style` attributes: what the editor writes for text and
+# highlight colours, text alignment and table column widths. Anything else (position,
+# url(), etc.) could overlay the page or load remote content, so it is dropped.
+ALLOWED_STYLE_PROPERTIES = {"color", "background-color", "text-align", "width", "min-width"}
 
 
 def _compute_html_sanitization_diff(before_html: str, after_html: str):
@@ -226,6 +232,7 @@ def validate_html_content(html_content: str):
             tags=ALLOWED_TAGS,
             attributes=ATTRIBUTES,
             url_schemes=SAFE_PROTOCOLS,
+            filter_style_properties=ALLOWED_STYLE_PROPERTIES,
         )
         # Report removals to logger (Sentry) if anything was stripped
         diff = _compute_html_sanitization_diff(html_content, clean_html)
@@ -241,3 +248,34 @@ def validate_html_content(html_content: str):
     except Exception as e:
         log_exception(e)
         return False, "Failed to sanitize HTML", None
+
+
+def has_alphanumeric(value):
+    """
+    Check whether a string contains at least one alphanumeric character.
+
+    `str.isalnum()` is Unicode-aware, so letters and digits from any script
+    (Latin, CJK, Arabic, Cyrillic, etc.) all count. This mirrors the frontend
+    HAS_ALPHANUMERIC_REGEX (/[\\p{L}\\p{N}]/u) check and is used to reject
+    symbol-only names such as "-_________-".
+
+    Args:
+        value (str): The string to check.
+
+    Returns:
+        bool: True if the value contains at least one letter or digit.
+    """
+    return any(char.isalnum() for char in (value or ""))
+
+
+# Reactions are dash-separated decimal emoji code points, e.g. "128077" or "128104-8205-128187"
+REACTION_PATTERN = re.compile(r"^\d{1,7}(-\d{1,7})*$")
+
+
+def validate_reaction_value(value):
+    """Reject reaction values that are not dash-separated decimal code points."""
+    from rest_framework import serializers
+
+    if not REACTION_PATTERN.fullmatch(value):
+        raise serializers.ValidationError("Invalid reaction")
+    return value

@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - Cài đặt chung",
+    "key_created": "Đã tạo khóa",
+    "copy_key": "Sao chép và lưu khóa này trong Plane Pages. Bạn sẽ không thể thấy khóa này sau khi đóng. Tệp CSV chứa khóa đã được tải xuống.",
+    "token_copied": "Đã sao chép token vào bảng tạm.",
+    "settings": {
+      "general": {
+        "title": "Chung",
+        "upload_logo": "Tải lên logo",
+        "edit_logo": "Chỉnh sửa logo",
+        "name": "Tên không gian làm việc",
+        "company_size": "Quy mô công ty",
+        "url": "URL không gian làm việc",
+        "workspace_timezone": "Múi giờ không gian làm việc",
+        "update_workspace": "Cập nhật không gian làm việc",
+        "delete_workspace": "Xóa không gian làm việc này",
+        "delete_workspace_description": "Khi xóa không gian làm việc, tất cả dữ liệu và tài nguyên trong không gian làm việc đó sẽ bị xóa vĩnh viễn và không thể khôi phục.",
+        "delete_modal": {
+          "title": "Bạn có chắc chắn muốn xóa không gian làm việc này không?",
+          "success_title": "Đã xóa không gian làm việc.",
+          "success_message": "Sắp chuyển hướng đến trang hồ sơ của bạn.",
+          "error_title": "Thao tác thất bại.",
+          "error_message": "Vui lòng thử lại.",
+          "confirm_description": "Bạn sắp xóa không gian làm việc {workspaceName}. Bạn sẽ mất quyền truy cập vào toàn bộ dữ liệu công việc trong không gian này và không thể khôi phục."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "Chọn quy mô tổ chức"
+          }
+        }
+      },
+      "members": {
+        "title": "Thành viên",
+        "add_member": "Thêm thành viên",
+        "pending_invites": "Lời mời đang chờ xử lý",
+        "invitations_sent_successfully": "Đã gửi lời mời thành công",
+        "leave_confirmation": "Bạn có chắc chắn muốn rời khỏi không gian làm việc {workspaceName} không? Bạn sẽ không thể truy cập không gian làm việc này nữa. Hành động này không thể hoàn tác.",
+        "details": {
+          "full_name": "Tên đầy đủ",
+          "display_name": "Tên hiển thị",
+          "email_address": "Địa chỉ email",
+          "account_type": "Loại tài khoản",
+          "authentication": "Xác thực",
+          "joining_date": "Ngày tham gia"
+        },
+        "modal": {
+          "title": "Mời người cộng tác",
+          "description": "Mời người cộng tác trong không gian làm việc của bạn.",
+          "button": "Gửi lời mời",
+          "button_loading": "Đang gửi lời mời",
+          "placeholder": "name@company.com",
+          "errors": {
+            "required": "Chúng tôi cần một địa chỉ email để mời họ.",
+            "invalid": "Email không hợp lệ"
+          }
+        },
+        "leave_input_label": "Nhập tên không gian làm việc này để tiếp tục.",
+        "description": "Quản lý quyền truy cập vào không gian làm việc này.",
+        "leave_title": "Rời khỏi không gian làm việc?"
+      },
+      "billing_and_plans": {
+        "heading": "Thanh toán và Kế hoạch",
+        "description": "Chọn gói của bạn, quản lý đăng ký và dễ dàng nâng cấp khi nhu cầu của bạn phát triển.",
+        "title": "Thanh toán và Kế hoạch"
+      },
+      "exports": {
+        "heading": "Xuất",
+        "description": "Xuất dữ liệu dự án của bạn dưới nhiều định dạng và truy cập lịch sử xuất với các liên kết tải xuống.",
+        "title": "Xuất",
+        "exporting": "Đang xuất",
+        "previous_exports": "Xuất trước đây",
+        "export_separate_files": "Xuất dữ liệu thành các tệp riêng biệt",
+        "exporting_projects": "Đang xuất dự án",
+        "format": "Định dạng",
+        "filters_info": "Áp dụng bộ lọc để xuất các mục công việc cụ thể dựa trên tiêu chí của bạn.",
+        "modal": {
+          "title": "Xuất đến",
+          "toasts": {
+            "success": {
+              "title": "Xuất thành công",
+              "message": "Bạn có thể tải xuống {entity} đã xuất từ phần xuất trước đây"
+            },
+            "error": {
+              "message": "Xuất không thành công. Vui lòng thử lại."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "Tự động hóa thông báo đến các dịch vụ bên ngoài khi các sự kiện dự án xảy ra.",
+        "title": "Webhooks",
+        "add_webhook": "Thêm webhook",
+        "modal": {
+          "title": "Tạo webhook",
+          "details": "Chi tiết Webhook",
+          "payload": "URL tải",
+          "question": "Bạn muốn những sự kiện nào kích hoạt webhook này?",
+          "error": "URL là bắt buộc"
+        },
+        "secret_key": {
+          "title": "Khóa bí mật",
+          "message": "Tạo token để đăng nhập tải webhook"
+        },
+        "options": {
+          "all": "Gửi tất cả",
+          "individual": "Chọn từng sự kiện"
+        },
+        "toasts": {
+          "created": {
+            "title": "Đã tạo Webhook",
+            "message": "Webhook đã được tạo thành công"
+          },
+          "not_created": {
+            "title": "Chưa tạo Webhook",
+            "message": "Không thể tạo webhook"
+          },
+          "not_updated": {
+            "title": "Chưa cập nhật Webhook",
+            "message": "Không thể cập nhật webhook"
+          },
+          "secret_key_copied": {
+            "message": "Đã sao chép khóa bí mật vào bảng tạm."
+          },
+          "secret_key_not_copied": {
+            "message": "Đã xảy ra lỗi khi sao chép khóa bí mật."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "Token API",
+        "add_token": "Thêm token truy cập",
+        "create_token": "Tạo token",
+        "never_expires": "Không bao giờ hết hạn",
+        "generate_token": "Tạo token",
+        "generating": "Đang tạo",
+        "delete": {
+          "title": "Xóa token API",
+          "description": "Bất kỳ ứng dụng nào sử dụng token này sẽ không thể truy cập dữ liệu Plane nữa. Hành động này không thể hoàn tác.",
+          "success": {
+            "title": "Thành công!",
+            "message": "Đã xóa token API thành công"
+          },
+          "error": {
+            "title": "Lỗi!",
+            "message": "Không thể xóa token API"
+          }
+        },
+        "columns": {
+          "expires": "Hết hạn",
+          "last_used": "Lần dùng cuối"
+        },
+        "expired": "Đã hết hạn",
+        "not_used_yet": "Chưa sử dụng"
+      }
+    }
+  }
+}

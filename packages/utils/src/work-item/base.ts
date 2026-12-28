@@ -1,16 +1,16 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import { differenceInCalendarDays } from "date-fns/differenceInCalendarDays";
 import { isEmpty } from "lodash-es";
 import { v4 as uuidv4 } from "uuid";
 // plane imports
-import {
-  ISSUE_DISPLAY_FILTERS_BY_PAGE,
-  ISSUE_PRIORITY_FILTERS,
-  STATE_GROUPS,
-  TIssueFilterPriorityObject,
-  TIssuePriorities,
-} from "@plane/constants";
-import {
-  EIssueLayoutTypes,
+import type { TIssueFilterPriorityObject, TIssuePriorities } from "@plane/constants";
+import { ISSUE_DISPLAY_FILTERS_BY_PAGE, ISSUE_PRIORITY_FILTERS, STATE_GROUPS } from "@plane/constants";
+import type {
   IGanttBlock,
   IIssueDisplayFilterOptions,
   IIssueDisplayProperties,
@@ -23,6 +23,7 @@ import {
   TSubGroupedIssues,
   TUnGroupedIssues,
 } from "@plane/types";
+import { EIssueLayoutTypes } from "@plane/types";
 // local imports
 import { orderArrayBy } from "../array";
 import { getDate } from "../datetime";
@@ -185,6 +186,20 @@ export const shouldHighlightIssueDueDate = (
   return targetDateDistance <= 0;
 };
 
+/**
+ * @description text colour class for a due date: crimson once it has passed, yellow when it is today,
+ * and none for completed or cancelled work items
+ * @param date
+ * @param stateGroup
+ * @returns tailwind class name, or an empty string
+ */
+export const getIssueDueDateClassName = (date: string | Date | null, stateGroup: TStateGroups | undefined): string => {
+  if (!shouldHighlightIssueDueDate(date, stateGroup)) return "";
+  const parsedDate = getDate(date);
+  if (!parsedDate) return "";
+  return differenceInCalendarDays(parsedDate, new Date()) < 0 ? "text-label-crimson-text" : "text-label-yellow-text";
+};
+
 export const getIssueBlocksStructure = (block: TIssue): IGanttBlock => ({
   data: block,
   id: block?.id,
@@ -271,7 +286,6 @@ export const getComputedDisplayFilters = (
   defaultValues?: IIssueDisplayFilterOptions
 ): IIssueDisplayFilterOptions => {
   const filters = !isEmpty(displayFilters) ? displayFilters : defaultValues;
-
   return {
     calendar: {
       show_weekends: filters?.calendar?.show_weekends || false,
@@ -312,20 +326,6 @@ export const getComputedDisplayProperties = (
   issue_type: displayProperties?.issue_type ?? true,
 });
 
-/**
- * This is to check if the issues list api should fall back to server or use local db
- * @param queries
- * @returns
- */
-export const getIssuesShouldFallbackToServer = (queries: any) => {
-  // If there is expand query and is not grouped then fallback to server
-  if (!isEmpty(queries.expand as string) && !queries.group_by) return true;
-  // If query has mentions then fallback to server
-  if (!isEmpty(queries.mentions)) return true;
-
-  return false;
-};
-
 export const generateWorkItemLink = ({
   workspaceSlug,
   projectId,
@@ -344,8 +344,8 @@ export const generateWorkItemLink = ({
   isEpic?: boolean;
 }): string => {
   const archiveIssueLink = `/${workspaceSlug}/projects/${projectId}/archives/issues/${issueId}`;
-  const epicLink = `/${workspaceSlug}/projects/${projectId}/epics/${issueId}`;
   const workItemLink = `/${workspaceSlug}/browse/${projectIdentifier}-${sequenceId}/`;
+  const epicLink = workItemLink;
 
   return isArchived ? archiveIssueLink : isEpic ? epicLink : workItemLink;
 };

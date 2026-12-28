@@ -1,0 +1,25 @@
+{
+  "active_cycle": {
+    "empty_state": {
+      "progress": {
+        "title": "Dodaj elementy pracy, aby śledzić postęp"
+      },
+      "chart": {
+        "title": "Dodaj elementy pracy, aby wyświetlić wykres burndown."
+      },
+      "priority_issue": {
+        "title": "Tutaj pojawią się elementy o wysokim priorytecie."
+      },
+      "assignee": {
+        "title": "Przypisz elementy, aby zobaczyć podział przypisania."
+      },
+      "label": {
+        "title": "Dodaj etykiety, aby przeprowadzić analizę według etykiet."
+      }
+    }
+  },
+  "cycle": {
+    "label": "{count, plural, one {Cykl} few {Cykle} other {Cyklów}}",
+    "no_cycle": "Brak cyklu"
+  }
+}

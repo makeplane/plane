@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "Konspekt",
+        "empty_state": {
+          "title": "Brakuje nagłówków",
+          "description": "Dodajmy kilka nagłówków na tej stronie, aby je tutaj zobaczyć."
+        }
+      },
+      "info": {
+        "label": "Info",
+        "document_info": {
+          "words": "Słowa",
+          "characters": "Znaki",
+          "paragraphs": "Akapity",
+          "read_time": "Czas czytania"
+        },
+        "actors_info": {
+          "edited_by": "Edytowane przez",
+          "created_by": "Utworzone przez"
+        },
+        "version_history": {
+          "label": "Historia wersji",
+          "current_version": "Bieżąca wersja"
+        }
+      },
+      "version_history": {
+        "view_only": "Tylko do odczytu",
+        "loading_details": "Wczytywanie szczegółów wersji",
+        "load_error_description": "Nie udało się wczytać wersji. Spróbuj ponownie.",
+        "list_error_description": "Nie udało się wczytać historii wersji.",
+        "try_again": "Spróbuj ponownie",
+        "restoring": "Przywracanie",
+        "restore_success": "Przywrócono wersję strony.",
+        "restore_failed": "Nie udało się przywrócić wersji strony."
+      },
+      "assets": {
+        "label": "Zasoby",
+        "download_button": "Pobierz",
+        "empty_state": {
+          "title": "Brakuje obrazów",
+          "description": "Dodaj obrazy, aby je tutaj zobaczyć."
+        }
+      }
+    },
+    "open_button": "Otwórz panel nawigacji",
+    "close_button": "Zamknij panel nawigacji",
+    "outline_floating_button": "Otwórz konspekt"
+  },
+  "page_content_limit_banner": {
+    "message": "Osiągnięto limit treści, a synchronizacja na żywo jest wyłączona. Utwórz nową stronę lub użyj zagnieżdżonych stron, aby kontynuować synchronizację."
+  }
+}

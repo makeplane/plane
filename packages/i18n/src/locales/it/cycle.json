@@ -1,0 +1,25 @@
+{
+  "active_cycle": {
+    "empty_state": {
+      "progress": {
+        "title": "Aggiungi elementi di lavoro al ciclo per visualizzarne l'avanzamento"
+      },
+      "chart": {
+        "title": "Aggiungi elementi di lavoro al ciclo per visualizzare il grafico di burndown."
+      },
+      "priority_issue": {
+        "title": "Visualizza in anteprima gli elementi di lavoro ad alta priorità del ciclo."
+      },
+      "assignee": {
+        "title": "Aggiungi assegnatari agli elementi di lavoro per vedere la ripartizione per assegnatario."
+      },
+      "label": {
+        "title": "Aggiungi etichette agli elementi di lavoro per vedere la ripartizione per etichette."
+      }
+    }
+  },
+  "cycle": {
+    "label": "{count, plural, one {Ciclo} other {Cicli}}",
+    "no_cycle": "Nessun ciclo"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "Gliederung",
+        "empty_state": {
+          "title": "Fehlende Überschriften",
+          "description": "Fügen Sie einige Überschriften zu dieser Seite hinzu, um sie hier zu sehen."
+        }
+      },
+      "info": {
+        "label": "Info",
+        "document_info": {
+          "words": "Wörter",
+          "characters": "Zeichen",
+          "paragraphs": "Absätze",
+          "read_time": "Lesezeit"
+        },
+        "actors_info": {
+          "edited_by": "Bearbeitet von",
+          "created_by": "Erstellt von"
+        },
+        "version_history": {
+          "label": "Versionsverlauf",
+          "current_version": "Aktuelle Version"
+        }
+      },
+      "version_history": {
+        "view_only": "Nur ansehen",
+        "loading_details": "Versionsdetails werden geladen",
+        "load_error_description": "Die Version konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+        "list_error_description": "Der Versionsverlauf konnte nicht geladen werden.",
+        "try_again": "Erneut versuchen",
+        "restoring": "Wird wiederhergestellt",
+        "restore_success": "Seitenversion wiederhergestellt.",
+        "restore_failed": "Seitenversion konnte nicht wiederhergestellt werden."
+      },
+      "assets": {
+        "label": "Assets",
+        "download_button": "Herunterladen",
+        "empty_state": {
+          "title": "Fehlende Bilder",
+          "description": "Fügen Sie Bilder hinzu, um sie hier zu sehen."
+        }
+      }
+    },
+    "open_button": "Navigationsbereich öffnen",
+    "close_button": "Navigationsbereich schließen",
+    "outline_floating_button": "Gliederung öffnen"
+  },
+  "page_content_limit_banner": {
+    "message": "Inhaltslimit erreicht, Live-Synchronisierung ist deaktiviert. Neue Seite erstellen oder verschachtelte Seiten verwenden, um die Synchronisierung fortzusetzen."
+  }
+}

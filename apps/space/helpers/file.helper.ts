@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
 
@@ -19,7 +25,8 @@ export const getFileURL = (path: string): string | undefined => {
  * @returns {string} assetId
  */
 export const getAssetIdFromUrl = (src: string): string => {
-  const sourcePaths = src.split("/");
+  // drop query string / hash so they don't leak into the asset key
+  const sourcePaths = src.split(/[?#]/, 1)[0].split("/");
   const assetUrl = sourcePaths[sourcePaths.length - 1];
   return assetUrl ?? "";
 };

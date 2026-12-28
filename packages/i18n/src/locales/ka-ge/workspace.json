@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "შექმენით თქვენი სამუშაო სივრცე",
+    "subheading": "Plane-ის გამოყენების დასაწყებად, თქვენ უნდა შექმნათ ან შეუერთდეთ სამუშაო სივრცეს.",
+    "form": {
+      "name": {
+        "label": "დაარქვით სახელი თქვენს სამუშაო სივრცეს",
+        "placeholder": "რაღაც ნაცნობი და ადვილად ამოსაცნობი ყოველთვის საუკეთესოა."
+      },
+      "url": {
+        "label": "დააყენეთ თქვენი სამუშაო სივრცის URL",
+        "placeholder": "ჩაწერეთ ან ჩასვით URL",
+        "edit_slug": "თქვენ შეგიძლიათ შეცვალოთ მხოლოდ URL-ის slug"
+      },
+      "organization_size": {
+        "label": "რამდენი ადამიანი გამოიყენებს ამ სამუშაო სივრცეს?",
+        "placeholder": "აირჩიეთ დიაპაზონი"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "მხოლოდ თქვენი ინსტანსის ადმინს შეუძლია სამუშაო სივრცეების შექმნა",
+        "description": "თუ იცით თქვენი ინსტანსის ადმინის ელფოსტა, დააწკაპუნეთ ქვემოთ ღილაკზე მათთან დასაკავშირებლად.",
+        "request_button": "მოთხოვნა ინსტანსის ადმინისგან"
+      },
+      "validation": {
+        "name_length": "შეზღუდეთ სახელი 80 სიმბოლოთი.",
+        "url_alphanumeric": "URL-ები შეიძლება შეიცავდეს მხოლოდ ('-') და ალფანუმერულ სიმბოლოებს.",
+        "url_length": "შეზღუდეთ თქვენი URL 48 სიმბოლოთი.",
+        "url_already_taken": "სამუშაო სივრცის URL უკვე დაკავებულია!"
+      }
+    },
+    "request_email": {
+      "subject": "ახალი სამუშაო სივრცის მოთხოვნა",
+      "body": "გამარჯობა ინსტანსის ადმინ(ებ)ო,\n\nგთხოვთ, შექმნათ ახალი სამუშაო სივრცე URL-ით [/workspace-name] [სამუშაო სივრცის შექმნის მიზნისთვის].\n\nმადლობა,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "სამუშაო სივრცის შექმნა",
+      "loading": "სამუშაო სივრცის შექმნა"
+    },
+    "toast": {
+      "success": {
+        "title": "წარმატება",
+        "message": "სამუშაო სივრცე წარმატებით შეიქმნა"
+      },
+      "error": {
+        "title": "შეცდომა",
+        "message": "სამუშაო სივრცის შექმნა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "ანალიტიკა",
+    "page_label": "{workspace} - ანალიტიკა",
+    "total": "სულ {entity}",
+    "started_work_items": "დაწყებული {entity}",
+    "backlog_work_items": "ჩამორჩენილი {entity}",
+    "un_started_work_items": "დაუწყებელი {entity}",
+    "completed_work_items": "დასრულებული {entity}",
+    "project_insights": "პროექტის ინსაითები",
+    "summary_of_projects": "პროექტების შეჯამება",
+    "all_projects": "ყველა პროექტი",
+    "trend_on_charts": "ტრენდი გრაფებზე",
+    "active_projects": "აქტიური პროექტები",
+    "customized_insights": "მორგებული ინსაითები",
+    "created_vs_resolved": "შექმნილი vs გადაჭრილი"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {პროექტი} other {პროექტები}}",
+    "create": {
+      "label": "პროექტის დამატება"
+    },
+    "network": {
+      "label": "ქსელი",
+      "private": {
+        "title": "პირადი",
+        "description": "ხელმისაწვდომია მხოლოდ მოწვევით"
+      },
+      "public": {
+        "title": "საჯარო",
+        "description": "სამუშაო სივრცეში ნებისმიერს, გარდა სტუმრებისა, შეუძლია შეერთება"
+      }
+    },
+    "error": {
+      "permission": "თქვენ არ გაქვთ ამ მოქმედების შესრულების უფლება.",
+      "cycle_delete": "ციკლის წაშლა ვერ მოხერხდა",
+      "module_delete": "მოდულის წაშლა ვერ მოხერხდა",
+      "issue_delete": "სამუშაო ელემენტის წაშლა ვერ მოხერხდა"
+    },
+    "state": {
+      "backlog": "ჩამორჩენა",
+      "unstarted": "დაუწყებელი",
+      "started": "დაწყებული",
+      "completed": "დასრულებული",
+      "cancelled": "გაუქმებული"
+    },
+    "sort": {
+      "manual": "ხელით",
+      "name": "სახელი",
+      "created_at": "შექმნის თარიღი",
+      "members_length": "წევრების რაოდენობა"
+    },
+    "scope": {
+      "my_projects": "ჩემი პროექტები",
+      "archived_projects": "დაარქივებული პროექტები"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# თვე} other{# თვე}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "აქტიური პროექტები არ არის",
+        "description": "იფიქრეთ თითოეულ პროექტზე, როგორც მშობელზე მიზანზე ორიენტირებული სამუშაოსთვის. პროექტები არის ადგილი, სადაც სამუშაოები, ციკლები და მოდულები ცხოვრობენ და, თქვენს კოლეგებთან ერთად, დაგეხმარებათ მიზნის მიღწევაში. შექმენით ახალი პროექტი ან გაფილტრეთ დაარქივებული პროექტები.",
+        "primary_button": {
+          "text": "დაიწყეთ თქვენი პირველი პროექტი"
+        }
+      },
+      "no_projects": {
+        "title": "პროექტი არ არის",
+        "description": "სამუშაო ელემენტების შესაქმნელად ან თქვენი სამუშაოს მართვისთვის, თქვენ უნდა შექმნათ პროექტი ან იყოთ ერთ-ერთის წევრი.",
+        "primary_button": {
+          "text": "დაიწყეთ თქვენი პირველი პროექტი"
+        }
+      },
+      "filter": {
+        "title": "შესაბამისი პროექტები არ მოიძებნა",
+        "description": "შესაბამისი კრიტერიუმებით პროექტები არ მოიძებნა. \n შექმენით ახალი პროექტი ნაცვლად."
+      }
+    },
+    "card": {
+      "joined": "შეუერთდა",
+      "archived": "დაარქივებული",
+      "no_lead": "ხელმძღვანელის გარეშე"
+    }
+  },
+  "workspace_views": {
+    "add_view": "ხედის დამატება",
+    "delete_view": {
+      "title": "Are you sure you want to delete this view?",
+      "content": "If you confirm, all the sort, filter, and display options + the layout you have chosen for this view will be permanently deleted without any way to restore them."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "სამუშაო ელემენტის მონახაზი",
+    "delete_modal": {
+      "title": "მონახაზის წაშლა",
+      "description": "დარწმუნებული ხართ, რომ გსურთ ამ მონახაზის წაშლა? ეს ვერ გაუქმდება."
+    },
+    "toasts": {
+      "created": {
+        "success": "მონახაზი შეიქმნა",
+        "error": "სამუშაო ელემენტის შექმნა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა."
+      },
+      "deleted": {
+        "success": "მონახაზი წაშლილია"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "სამუშაო სივრცეები ჯერ არ არის",
+      "description": "ამ ინსტანციაზე შექმნილი სამუშაო სივრცეები აქ გამოჩნდება."
+    }
+  }
+}

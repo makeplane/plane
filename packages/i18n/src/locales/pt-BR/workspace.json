@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "Crie seu espaço de trabalho",
+    "subheading": "Para começar a usar o Plane, você precisa criar ou entrar em um espaço de trabalho.",
+    "form": {
+      "name": {
+        "label": "Nomeie seu espaço de trabalho",
+        "placeholder": "Algo familiar e reconhecível é sempre melhor."
+      },
+      "url": {
+        "label": "Defina o URL do seu espaço de trabalho",
+        "placeholder": "Digite ou cole um URL",
+        "edit_slug": "Você só pode editar o slug do URL"
+      },
+      "organization_size": {
+        "label": "Quantas pessoas usarão este espaço de trabalho?",
+        "placeholder": "Selecione um intervalo"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "Apenas o administrador da sua instância pode criar espaços de trabalho",
+        "description": "Se você souber o endereço de e-mail do administrador da sua instância, clique no botão abaixo para entrar em contato com ele.",
+        "request_button": "Solicitar administrador da instância"
+      },
+      "validation": {
+        "name_length": "Limite seu nome a 80 caracteres.",
+        "url_alphanumeric": "Os URLs podem conter apenas ('-') e caracteres alfanuméricos.",
+        "url_length": "Limite seu URL a 48 caracteres.",
+        "url_already_taken": "O URL do espaço de trabalho já está em uso!"
+      }
+    },
+    "request_email": {
+      "subject": "Solicitando um novo espaço de trabalho",
+      "body": "Olá, administrador(es) da instância,\n\nPor favor, crie um novo espaço de trabalho com o URL [/nome-do-espaço-de-trabalho] para [finalidade de criar o espaço de trabalho].\n\nObrigado,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "Criar espaço de trabalho",
+      "loading": "Criando espaço de trabalho"
+    },
+    "toast": {
+      "success": {
+        "title": "Sucesso",
+        "message": "Espaço de trabalho criado com sucesso"
+      },
+      "error": {
+        "title": "Erro",
+        "message": "Não foi possível criar o espaço de trabalho. Por favor, tente novamente."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "Análises",
+    "page_label": "{workspace} - Análises",
+    "total": "Total de {entity}",
+    "started_work_items": "{entity} iniciados",
+    "backlog_work_items": "{entity} no backlog",
+    "un_started_work_items": "{entity} não iniciados",
+    "completed_work_items": "{entity} concluídos",
+    "project_insights": "Insights do projeto",
+    "summary_of_projects": "Resumo dos projetos",
+    "all_projects": "Todos os projetos",
+    "trend_on_charts": "Tendência nos gráficos",
+    "active_projects": "Projetos ativos",
+    "customized_insights": "Insights personalizados",
+    "created_vs_resolved": "Criado vs Resolvido"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {Projeto} other {Projetos}}",
+    "create": {
+      "label": "Adicionar Projeto"
+    },
+    "network": {
+      "label": "Rede",
+      "private": {
+        "title": "Privado",
+        "description": "Acessível apenas por convite"
+      },
+      "public": {
+        "title": "Público",
+        "description": "Qualquer pessoa no espaço de trabalho, exceto convidados, pode participar"
+      }
+    },
+    "error": {
+      "permission": "Você não tem permissão para realizar esta ação.",
+      "cycle_delete": "Falha ao excluir o ciclo",
+      "module_delete": "Falha ao excluir o módulo",
+      "issue_delete": "Falha ao excluir o item de trabalho"
+    },
+    "state": {
+      "backlog": "Backlog",
+      "unstarted": "Não iniciado",
+      "started": "Iniciado",
+      "completed": "Concluído",
+      "cancelled": "Cancelado"
+    },
+    "sort": {
+      "manual": "Manual",
+      "name": "Nome",
+      "created_at": "Data de criação",
+      "members_length": "Número de membros"
+    },
+    "scope": {
+      "my_projects": "Meus projetos",
+      "archived_projects": "Arquivados"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# mês} other{# meses}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "Nenhum projeto ativo",
+        "description": "Pense em cada projeto como o pai do trabalho orientado a objetivos. Os projetos são onde os Trabalhos, Ciclos e Módulos vivem e, junto com seus colegas, ajudam você a atingir esse objetivo. Crie um novo projeto ou filtre os projetos arquivados.",
+        "primary_button": {
+          "text": "Comece seu primeiro projeto"
+        }
+      },
+      "no_projects": {
+        "title": "Nenhum projeto",
+        "description": "Para criar itens de trabalho ou gerenciar seu trabalho, você precisa criar um projeto ou fazer parte de um.",
+        "primary_button": {
+          "text": "Comece seu primeiro projeto"
+        }
+      },
+      "filter": {
+        "title": "Nenhum projeto correspondente",
+        "description": "Nenhum projeto detectado com os critérios correspondentes.\n Crie um novo projeto em vez disso."
+      }
+    },
+    "card": {
+      "joined": "Participando",
+      "archived": "Arquivado",
+      "no_lead": "Sem líder"
+    }
+  },
+  "workspace_views": {
+    "add_view": "Adicionar visualização",
+    "delete_view": {
+      "title": "Tem certeza de que deseja excluir esta visualização?",
+      "content": "Se você confirmar, todas as opções de classificação, filtro e exibição + o layout que você escolheu para esta visualização serão excluídos permanentemente sem nenhuma maneira de restaurá-los."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "Rascunhar um item de trabalho",
+    "delete_modal": {
+      "title": "Excluir rascunho",
+      "description": "Tem certeza de que deseja excluir este rascunho? Isso não pode ser desfeito."
+    },
+    "toasts": {
+      "created": {
+        "success": "Rascunho criado",
+        "error": "Não foi possível criar o item de trabalho. Por favor, tente novamente."
+      },
+      "deleted": {
+        "success": "Rascunho excluído"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "Ainda não há espaços de trabalho",
+      "description": "Os espaços de trabalho criados nesta instância aparecem aqui."
+    }
+  }
+}

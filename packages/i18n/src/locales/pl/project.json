@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "Utworzono dnia",
+      "updated_at": "Zaktualizowano dnia",
+      "name": "Nazwa"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "Dodaj cykl",
+    "more_details": "Więcej szczegółów",
+    "update_cycle": "Zaktualizuj cykl",
+    "create_cycle": "Utwórz cykl",
+    "no_matching_cycles": "Brak pasujących cykli",
+    "remove_filters_to_see_all_cycles": "Usuń filtry, aby wyświetlić wszystkie cykle",
+    "remove_search_criteria_to_see_all_cycles": "Usuń kryteria wyszukiwania, aby wyświetlić wszystkie cykle",
+    "start_date": "Data początku",
+    "end_date": "Data końca",
+    "in_your_timezone": "W Twojej strefie czasowej",
+    "transfer_work_items": "Przenieś {count} elementów pracy",
+    "date_range": "Zakres dat",
+    "active_cycle": {
+      "label": "Aktywny cykl",
+      "progress": "Postęp",
+      "priority_issue": "Elementy o wysokim priorytecie",
+      "assignees": "Przypisani",
+      "issue_burndown": "Burndown elementów pracy",
+      "labels": "Etykiety"
+    },
+    "upcoming_cycle": {
+      "label": "Nadchodzący cykl"
+    },
+    "completed_cycle": {
+      "label": "Ukończony cykl"
+    },
+    "status": {
+      "days_left": "Pozostało dni",
+      "completed": "Ukończono",
+      "yet_to_start": "Jeszcze nierozpoczęty",
+      "in_progress": "W trakcie",
+      "draft": "Szkic"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "Cykl przywrócony",
+          "description": "Cykl został przywrócony."
+        },
+        "failed": {
+          "title": "Przywracanie nie powiodło się",
+          "description": "Nie udało się przywrócić cyklu."
+        }
+      },
+      "favorite": {
+        "loading": "Dodawanie do ulubionych",
+        "success": {
+          "description": "Cykl dodano do ulubionych.",
+          "title": "Sukces!"
+        },
+        "failed": {
+          "description": "Nie udało się dodać do ulubionych.",
+          "title": "Błąd!"
+        }
+      },
+      "unfavorite": {
+        "loading": "Usuwanie z ulubionych",
+        "success": {
+          "description": "Cykl usunięto z ulubionych.",
+          "title": "Sukces!"
+        },
+        "failed": {
+          "description": "Nie udało się usunąć z ulubionych.",
+          "title": "Błąd!"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "Cykl zaktualizowano.",
+          "title": "Sukces!"
+        },
+        "failed": {
+          "description": "Aktualizacja nie powiodła się.",
+          "title": "Błąd!"
+        },
+        "error": {
+          "already_exists": "Cykl o tych datach już istnieje. Aby mieć szkic, usuń daty."
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "Brak elementów w cyklu",
+        "description": "Elementy zostały przeniesione lub ukryte. Aby je zobaczyć, zmień właściwości."
+      },
+      "active": {
+        "title": "Brak aktywnego cyklu",
+        "description": "Aktywny cykl obejmuje aktualną datę. Będzie wyświetlany tutaj."
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "Czy na pewno chcesz usunąć ten widok?",
+      "content": "Jeśli potwierdzisz, wszystkie opcje sortowania, filtrowania i wyświetlania + układ, który wybrałeś dla tego widoku, zostaną trwale usunięte bez możliwości przywrócenia."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "Wyczyść filtry"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "Dodaj moduł",
+    "update_module": "Zaktualizuj moduł",
+    "create_module": "Utwórz moduł",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "Moduł nie jest aktywny.",
+        "invalid_date": "Nieprawidłowa data. Wpisz prawidłową."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "Zgłoszenia nie są włączone",
+        "description": "Włącz zgłoszenia w ustawieniach projektu, aby zarządzać prośbami.",
+        "primary_button": {
+          "text": "Zarządzaj funkcjami"
+        }
+      },
+      "cycle": {
+        "title": "Cykle nie są włączone",
+        "description": "Włącz cykle, aby ograniczać pracę w czasie.",
+        "primary_button": {
+          "text": "Zarządzaj funkcjami"
+        }
+      },
+      "module": {
+        "title": "Moduły nie są włączone",
+        "description": "Włącz moduły w ustawieniach projektu.",
+        "primary_button": {
+          "text": "Zarządzaj funkcjami"
+        }
+      },
+      "page": {
+        "title": "Strony nie są włączone",
+        "description": "Włącz strony w ustawieniach projektu.",
+        "primary_button": {
+          "text": "Zarządzaj funkcjami"
+        }
+      },
+      "view": {
+        "title": "Widoki nie są włączone",
+        "description": "Włącz widoki w ustawieniach projektu.",
+        "primary_button": {
+          "text": "Zarządzaj funkcjami"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "Backlog",
+      "planned": "Planowane",
+      "in_progress": "W trakcie",
+      "paused": "Wstrzymane",
+      "completed": "Ukończone",
+      "cancelled": "Anulowane"
+    },
+    "layout": {
+      "list": "Lista",
+      "board": "Tablica",
+      "timeline": "Oś czasu"
+    },
+    "order_by": {
+      "name": "Nazwa",
+      "progress": "Postęp",
+      "issues": "Liczba elementów",
+      "due_date": "Termin",
+      "created_at": "Data utworzenia",
+      "manual": "Ręcznie"
+    }
+  },
+  "project_members": {
+    "full_name": "Imię i nazwisko",
+    "display_name": "Nazwa wyświetlana",
+    "email": "E-mail",
+    "joining_date": "Data dołączenia",
+    "role": "Rola"
+  }
+}

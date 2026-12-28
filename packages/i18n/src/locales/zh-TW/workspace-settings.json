@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - 一般設定",
+    "key_created": "金鑰已建立",
+    "copy_key": "複製並儲存此金鑰到 Plane Pages。關閉後您將無法看到此金鑰。已下載包含金鑰的 CSV 檔案。",
+    "token_copied": "權杖已複製到剪貼簿。",
+    "settings": {
+      "general": {
+        "title": "一般",
+        "upload_logo": "上傳標誌",
+        "edit_logo": "編輯標誌",
+        "name": "工作區名稱",
+        "company_size": "公司規模",
+        "url": "工作區網址",
+        "workspace_timezone": "工作區時區",
+        "update_workspace": "更新工作區",
+        "delete_workspace": "刪除此工作區",
+        "delete_workspace_description": "刪除工作區時，該工作區內的所有資料和資源都將被永久移除且無法復原。",
+        "delete_modal": {
+          "title": "您確定要刪除此工作區嗎？",
+          "success_title": "工作區已刪除。",
+          "success_message": "您很快就會進入個人資料頁面。",
+          "error_title": "操作失敗。",
+          "error_message": "請重試。",
+          "confirm_description": "您即將刪除工作區 {workspaceName}。您將無法再存取此工作區中的所有工作資料，且無法復原。"
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "選擇組織規模"
+          }
+        }
+      },
+      "members": {
+        "title": "成員",
+        "add_member": "新增成員",
+        "pending_invites": "待處理的邀請",
+        "invitations_sent_successfully": "邀請傳送成功",
+        "leave_confirmation": "您確定要離開工作區 {workspaceName} 嗎？您將無法再存取此工作區。此操作無法復原。",
+        "details": {
+          "full_name": "全名",
+          "display_name": "顯示名稱",
+          "email_address": "電子郵件地址",
+          "account_type": "帳號類型",
+          "authentication": "驗證",
+          "joining_date": "加入日期"
+        },
+        "modal": {
+          "title": "邀請人員協作",
+          "description": "邀請人員加入您的工作區進行協作。",
+          "button": "傳送邀請",
+          "button_loading": "傳送邀請中",
+          "placeholder": "name@company.com",
+          "errors": {
+            "required": "我們需要電子郵件地址才能邀請他們。",
+            "invalid": "電子郵件無效"
+          }
+        },
+        "leave_input_label": "輸入此工作區的名稱以繼續。",
+        "description": "管理此工作區的存取權限。",
+        "leave_title": "離開工作區？"
+      },
+      "billing_and_plans": {
+        "heading": "計費與方案",
+        "description": "選擇您的方案、管理訂閱，並在需求增加時輕鬆升級。",
+        "title": "計費和方案"
+      },
+      "exports": {
+        "heading": "匯出",
+        "description": "以各種格式匯出您的專案資料，並透過下載連結存取您的匯出歷史記錄。",
+        "title": "匯出",
+        "exporting": "匯出中",
+        "previous_exports": "先前的匯出",
+        "export_separate_files": "將資料匯出為個別檔案",
+        "exporting_projects": "匯出專案",
+        "format": "格式",
+        "filters_info": "應用篩選器以根據您的條件匯出特定工作項。",
+        "modal": {
+          "title": "匯出至",
+          "toasts": {
+            "success": {
+              "title": "匯出成功",
+              "message": "您可以從先前的匯出下載匯出的 {entity}"
+            },
+            "error": {
+              "message": "匯出未成功。請再試一次。"
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "當專案事件發生時，自動向外部服務傳送通知。",
+        "title": "Webhook",
+        "add_webhook": "新增 Webhook",
+        "modal": {
+          "title": "建立 Webhook",
+          "details": "Webhook 詳細資訊",
+          "payload": "承載網址",
+          "question": "您希望觸發此 Webhook 的事件有哪些？",
+          "error": "網址為必填"
+        },
+        "secret_key": {
+          "title": "金鑰",
+          "message": "產生權杖以簽署 Webhook 承載"
+        },
+        "options": {
+          "all": "傳送所有資訊給我",
+          "individual": "選擇個別事件"
+        },
+        "toasts": {
+          "created": {
+            "title": "Webhook 已建立",
+            "message": "Webhook 已成功建立"
+          },
+          "not_created": {
+            "title": "Webhook 未建立",
+            "message": "無法建立 Webhook"
+          },
+          "not_updated": {
+            "title": "Webhook 未更新",
+            "message": "無法更新 Webhook"
+          },
+          "secret_key_copied": {
+            "message": "金鑰已複製到剪貼簿。"
+          },
+          "secret_key_not_copied": {
+            "message": "複製金鑰時發生錯誤。"
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "API 權杖",
+        "add_token": "新增存取權杖",
+        "create_token": "建立權杖",
+        "never_expires": "永不過期",
+        "generate_token": "產生權杖",
+        "generating": "產生中",
+        "delete": {
+          "title": "刪除 API 權杖",
+          "description": "使用此權杖的任何應用程式將無法再存取 Plane 資料。此操作無法復原。",
+          "success": {
+            "title": "成功！",
+            "message": "API 權杖已成功刪除"
+          },
+          "error": {
+            "title": "錯誤！",
+            "message": "無法刪除 API 權杖"
+          }
+        },
+        "columns": {
+          "expires": "到期時間",
+          "last_used": "上次使用"
+        },
+        "expired": "已過期",
+        "not_used_yet": "尚未使用"
+      }
+    }
+  }
+}

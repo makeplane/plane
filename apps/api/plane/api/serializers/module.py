@@ -1,5 +1,11 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Third party imports
 from rest_framework import serializers
+
+from plane.utils.date_range import validate_range
 
 # Module imports
 from .base import BaseSerializer
@@ -10,6 +16,7 @@ from plane.db.models import (
     ModuleMember,
     ModuleIssue,
     ProjectMember,
+    Project,
 )
 
 
@@ -53,12 +60,21 @@ class ModuleCreateSerializer(BaseSerializer):
         ]
 
     def validate(self, data):
+        project_id = self.context.get("project_id")
+        if not project_id:
+            raise serializers.ValidationError("Project ID is required")
+        project = Project.objects.get(id=project_id)
+        if not project:
+            raise serializers.ValidationError("Project not found")
+        if not project.module_view:
+            raise serializers.ValidationError("Modules are not enabled for this project")
         if (
             data.get("start_date", None) is not None
             and data.get("target_date", None) is not None
             and data.get("start_date", None) > data.get("target_date", None)
         ):
             raise serializers.ValidationError("Start date cannot exceed target date")
+        validate_range(data, self.instance, "start_date", "target_date")
 
         if data.get("members", []):
             data["members"] = ProjectMember.objects.filter(
@@ -121,6 +137,7 @@ class ModuleUpdateSerializer(ModuleCreateSerializer):
         model = Module
         fields = ModuleCreateSerializer.Meta.fields + [
             "members",
+            "sort_order",
         ]
         read_only_fields = ModuleCreateSerializer.Meta.read_only_fields
 

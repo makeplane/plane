@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {İş öğesi} other {İş öğeleri}}",
+    "edit": "İş öğesini düzenle",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {# özellik daha} other {# özellik daha}}",
+      "label_overflow_indicator": "{count, plural, one {+# etiket} other {+# etiket}}"
+    },
+    "title": {
+      "label": "İş öğesi başlığı",
+      "required": "İş öğesi başlığı gereklidir."
+    },
+    "add": {
+      "press_enter": "Başka bir iş öğesi eklemek için 'Enter'a basın",
+      "label": "İş öğesi ekle",
+      "cycle": {
+        "failed": "İş öğesi döngüye eklenemedi. Lütfen tekrar deneyin."
+      },
+      "assignee": "Atanan ekle",
+      "parent": "Üst iş öğesi ekle",
+      "sub_issue": "Alt iş öğesi ekle",
+      "relation": "İlişki ekle",
+      "link": "Bağlantı ekle",
+      "existing": "Varolan iş öğesi ekle"
+    },
+    "remove": {
+      "label": "İş öğesini kaldır",
+      "cycle": {
+        "loading": "İş öğesi döngüden kaldırılıyor",
+        "success": "İş öğesi döngüden başarıyla kaldırıldı.",
+        "failed": "İş öğesi döngüden kaldırılamadı. Lütfen tekrar deneyin."
+      },
+      "module": {
+        "loading": "İş öğesi modülden kaldırılıyor",
+        "success": "İş öğesi modülden başarıyla kaldırıldı.",
+        "failed": "İş öğesi modülden kaldırılamadı. Lütfen tekrar deneyin."
+      },
+      "parent": {
+        "label": "Üst iş öğesini kaldır"
+      }
+    },
+    "new": "Yeni İş Öğesi",
+    "adding": "İş öğesi ekleniyor",
+    "create": {
+      "success": "İş öğesi başarıyla oluşturuldu"
+    },
+    "priority": {
+      "urgent": "Acil",
+      "high": "Yüksek",
+      "medium": "Orta",
+      "low": "Düşük"
+    },
+    "display": {
+      "properties": {
+        "label": "Görünen Özellikler",
+        "id": "ID",
+        "sub_issue_count": "Alt iş öğesi sayısı",
+        "attachment_count": "Ek sayısı",
+        "sub_issue": "Alt iş öğesi",
+        "work_item_count": "İş öğesi sayısı"
+      },
+      "extra": {
+        "show_sub_issues": "Alt iş öğelerini göster",
+        "show_empty_groups": "Boş grupları göster"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "Bu düzen şu şekilde sıralanmıştır",
+      "list": "Liste",
+      "kanban": "Pano",
+      "calendar": "Takvim",
+      "spreadsheet": "Tablo",
+      "gantt": "Zaman Çizelgesi",
+      "title": {
+        "list": "Liste Düzeni",
+        "kanban": "Pano Düzeni",
+        "calendar": "Takvim Düzeni",
+        "spreadsheet": "Tablo Düzeni",
+        "gantt": "Zaman Çizelgesi Düzeni"
+      }
+    },
+    "comments": {
+      "placeholder": "Yorum ekle",
+      "switch": {
+        "private": "Özel yoruma geç",
+        "public": "Genel yoruma geç"
+      },
+      "create": {
+        "success": "Yorum başarıyla oluşturuldu",
+        "error": "Yorum oluşturulamadı. Lütfen daha sonra tekrar deneyin."
+      },
+      "update": {
+        "success": "Yorum başarıyla güncellendi",
+        "error": "Yorum güncellenemedi. Lütfen daha sonra tekrar deneyin."
+      },
+      "remove": {
+        "success": "Yorum başarıyla kaldırıldı",
+        "error": "Yorum kaldırılamadı. Lütfen daha sonra tekrar deneyin."
+      },
+      "upload": {
+        "error": "Dosya yüklenemedi. Lütfen daha sonra tekrar deneyin."
+      },
+      "copy_link": {
+        "success": "Yorum bağlantısı panoya kopyalandı",
+        "error": "Yorum bağlantısı kopyalanırken hata oluştu. Lütfen daha sonra tekrar deneyin."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "İş öğesi mevcut değil",
+        "description": "Aradığınız iş öğesi mevcut değil, arşivlenmiş veya silinmiş.",
+        "primary_button": {
+          "text": "Diğer iş öğelerini görüntüle"
+        }
+      },
+      "no_access": {
+        "title": "Bu iş öğesine erişiminiz yok",
+        "description": "Erişim istemek için bir proje yöneticisiyle iletişime geçin."
+      }
+    },
+    "sibling": {
+      "label": "Kardeş iş öğeleri"
+    },
+    "archive": {
+      "description": "Yalnızca tamamlanmış veya iptal edilmiş\niş öğeleri arşivlenebilir",
+      "label": "İş Öğesini Arşivle",
+      "confirm_message": "Bu iş öğesini arşivlemek istediğinizden emin misiniz? Arşivlenen tüm iş öğelerinizi daha sonra geri yükleyebilirsiniz.",
+      "success": {
+        "label": "Arşivleme başarılı",
+        "message": "Arşivleriniz proje arşivlerinde bulunabilir."
+      },
+      "failed": {
+        "message": "İş öğesi arşivlenemedi. Lütfen tekrar deneyin."
+      },
+      "banner_message": "Bu iş öğesi arşivlendi. Geri yüklemek için Arşivler bölümüne gidin.",
+      "go_to_archives": "Arşivlere git"
+    },
+    "restore": {
+      "success": {
+        "title": "Geri yükleme başarılı",
+        "message": "İş öğeniz proje iş öğelerinde bulunabilir."
+      },
+      "failed": {
+        "message": "İş öğesi geri yüklenemedi. Lütfen tekrar deneyin."
+      }
+    },
+    "archived_banner": "Bu iş öğesi arşivlendi. Değişiklik yapmak için geri yükleyin.",
+    "updated_time_ago": "{time} güncellendi",
+    "description_load_failed": "Açıklama yüklenemedi.",
+    "assignee_count": "{count, plural, one {# atanan} other {# atanan}}",
+    "relation": {
+      "relates_to": "İlişkili",
+      "duplicate": "Kopyası",
+      "blocked_by": "Engellendi",
+      "blocking": "Engelliyor"
+    },
+    "copy_link": "İş öğesi bağlantısını kopyala",
+    "delete": {
+      "label": "İş öğesini sil",
+      "confirm": {
+        "work_item": {
+          "prefix": "İş öğesi ",
+          "suffix": " silinsin mi?"
+        },
+        "epic": {
+          "prefix": "Epik ",
+          "suffix": " silinsin mi?"
+        },
+        "removes_all": "Yorumları, ekleri ve alt iş öğeleri de kalıcı olarak silinecektir. Bu işlem geri alınamaz.",
+        "removes_own": "Yorumları, ekleri ve oluşturduğunuz alt iş öğeleri de kalıcı olarak silinecektir. Başkalarının oluşturduğu alt iş öğeleri ve bunların altındaki her şey korunur. Bu işlem geri alınamaz."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "İş öğesine abone olundu",
+        "unsubscribed": "İş öğesi aboneliği sonlandırıldı"
+      }
+    },
+    "select": {
+      "error": "Lütfen en az bir iş öğesi seçin",
+      "empty": "Hiç iş öğesi seçilmedi",
+      "add_selected": "Seçilen iş öğelerini ekle",
+      "select_all": "Tümünü seç",
+      "deselect_all": "Tümünü seçme"
+    },
+    "open_in_full_screen": "İş öğesini tam ekranda aç",
+    "vote": {
+      "click_to_upvote": "Olumlu oy vermek için tıklayın",
+      "click_to_downvote": "Olumsuz oy vermek için tıklayın",
+      "click_to_view_upvotes": "Olumlu oyları görüntülemek için tıklayın",
+      "click_to_view_downvotes": "Olumsuz oyları görüntülemek için tıklayın",
+      "title": "Oylar",
+      "upvotes_count": "{count, plural, one {# olumlu oy} other {# olumlu oy}}",
+      "downvotes_count": "{count, plural, one {# olumsuz oy} other {# olumsuz oy}}",
+      "no_upvotes": "Henüz olumlu oy yok",
+      "no_downvotes": "Henüz olumsuz oy yok"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "Alt iş öğesi başarıyla güncellendi",
+      "error": "Alt iş öğesi güncellenirken hata oluştu"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "Alt iş öğelerinizin filtreleriyle eşleşmiyor.",
+        "description": "Tüm alt iş öğelerini görmek için tüm uygulanan filtreleri temizleyin."
+      },
+      "list_filters": {
+        "title": "İş öğelerinizin filtreleriyle eşleşmiyor.",
+        "description": "Tüm iş öğelerini görmek için tüm uygulanan filtreleri temizleyin.",
+        "action": "Filtreleri temizle"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "Eşleşen iş öğesi bulunamadı"
+      },
+      "no_issues": {
+        "title": "İş öğesi bulunamadı"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "Birden fazla iş öğesinin durumunu, önceliğini ve daha fazlasını tek seferde değiştirin. İşlem başına ortalama üç dakika kazanın.",
+      "cta": "One'a yükseltin"
+    }
+  },
+  "epic": {
+    "new": "Yeni Epik",
+    "label": "{count, plural, one {Epik} other {Epikler}}",
+    "adding": "Epik ekleniyor",
+    "create": {
+      "success": "Epik başarıyla oluşturuldu"
+    },
+    "add": {
+      "label": "Epik Ekle",
+      "press_enter": "Başka bir epik eklemek için 'Enter'a basın"
+    },
+    "title": {
+      "label": "Epik Başlığı",
+      "required": "Epik başlığı gereklidir."
+    }
+  }
+}

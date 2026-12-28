@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "생성일",
+      "updated_at": "업데이트일",
+      "name": "이름"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "주기 추가",
+    "more_details": "자세히 보기",
+    "update_cycle": "주기 업데이트",
+    "create_cycle": "주기 생성",
+    "no_matching_cycles": "일치하는 주기 없음",
+    "remove_filters_to_see_all_cycles": "모든 주기를 보려면 필터를 제거하세요",
+    "remove_search_criteria_to_see_all_cycles": "모든 주기를 보려면 검색 기준을 제거하세요",
+    "start_date": "시작일",
+    "end_date": "종료일",
+    "in_your_timezone": "내 시간대",
+    "transfer_work_items": "{count}개의 작업 항목 이전",
+    "date_range": "날짜 범위",
+    "active_cycle": {
+      "label": "활성 주기",
+      "progress": "진행",
+      "priority_issue": "우선순위 작업 항목",
+      "assignees": "담당자",
+      "issue_burndown": "작업 항목 번다운",
+      "labels": "레이블"
+    },
+    "upcoming_cycle": {
+      "label": "다가오는 주기"
+    },
+    "completed_cycle": {
+      "label": "완료된 주기"
+    },
+    "status": {
+      "days_left": "남은 일수",
+      "completed": "완료됨",
+      "yet_to_start": "시작되지 않음",
+      "in_progress": "진행 중",
+      "draft": "초안"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "주기 복원됨",
+          "description": "주기가 복원되었습니다."
+        },
+        "failed": {
+          "title": "주기 복원 실패",
+          "description": "주기를 복원할 수 없습니다. 다시 시도해주세요."
+        }
+      },
+      "favorite": {
+        "loading": "주기를 즐겨찾기에 추가 중",
+        "success": {
+          "description": "주기가 즐겨찾기에 추가되었습니다.",
+          "title": "성공!"
+        },
+        "failed": {
+          "description": "주기를 즐겨찾기에 추가할 수 없습니다. 다시 시도해주세요.",
+          "title": "오류!"
+        }
+      },
+      "unfavorite": {
+        "loading": "주기를 즐겨찾기에서 제거 중",
+        "success": {
+          "description": "주기가 즐겨찾기에서 제거되었습니다.",
+          "title": "성공!"
+        },
+        "failed": {
+          "description": "주기를 즐겨찾기에서 제거할 수 없습니다. 다시 시도해주세요.",
+          "title": "오류!"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "주기가 성공적으로 업데이트되었습니다.",
+          "title": "성공!"
+        },
+        "failed": {
+          "description": "주기 업데이트 중 오류 발생. 다시 시도해주세요.",
+          "title": "오류!"
+        },
+        "error": {
+          "already_exists": "주어진 날짜에 이미 주기가 있습니다. 초안 주기를 생성하려면 두 날짜를 모두 제거하세요."
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "주기에 작업 항목 없음",
+        "description": "주기에 작업 항목이 없습니다. 작업 항목이 전송되었거나 숨겨져 있습니다. 숨겨진 작업 항목을 보려면 표시 속성을 적절히 업데이트하세요."
+      },
+      "active": {
+        "title": "활성 주기 없음",
+        "description": "활성 주기에는 오늘 날짜가 범위 내에 포함된 모든 기간이 포함됩니다. 여기에서 활성 주기의 진행 상황과 세부 정보를 확인하세요."
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "이 뷰를 삭제하시겠습니까?",
+      "content": "확인하면 이 뷰에 대해 선택한 모든 정렬, 필터 및 표시 옵션 + 레이아웃이 복원할 수 없는 방식으로 영구적으로 삭제됩니다."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "모든 필터 지우기"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "모듈 추가",
+    "update_module": "모듈 업데이트",
+    "create_module": "모듈 생성",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "이 모듈은 아직 활성화되지 않았습니다.",
+        "invalid_date": "유효하지 않은 날짜입니다. 유효한 날짜를 입력하세요."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "프로젝트에 접수가 활성화되지 않았습니다.",
+        "description": "접수는 프로젝트로 들어오는 요청을 관리하고 이를 워크플로우의 작업 항목으로 추가하는 데 도움이 됩니다. 프로젝트 설정에서 접수를 활성화하여 요청을 관리하세요.",
+        "primary_button": {
+          "text": "기능 관리"
+        }
+      },
+      "cycle": {
+        "title": "이 프로젝트에 주기가 활성화되지 않았습니다.",
+        "description": "작업을 시간 상자로 나누고, 프로젝트 마감일에서 역으로 날짜를 설정하며, 팀으로서 실질적인 진전을 이루세요. 프로젝트에 주기 기능을 활성화하여 사용하세요.",
+        "primary_button": {
+          "text": "기능 관리"
+        }
+      },
+      "module": {
+        "title": "프로젝트에 모듈이 활성화되지 않았습니다.",
+        "description": "모듈은 프로젝트의 구성 요소입니다. 프로젝트 설정에서 모듈을 활성화하여 사용하세요.",
+        "primary_button": {
+          "text": "기능 관리"
+        }
+      },
+      "page": {
+        "title": "프로젝트에 페이지가 활성화되지 않았습니다.",
+        "description": "페이지는 프로젝트의 구성 요소입니다. 프로젝트 설정에서 페이지를 활성화하여 사용하세요.",
+        "primary_button": {
+          "text": "기능 관리"
+        }
+      },
+      "view": {
+        "title": "프로젝트에 뷰가 활성화되지 않았습니다.",
+        "description": "뷰는 프로젝트의 구성 요소입니다. 프로젝트 설정에서 뷰를 활성화하여 사용하세요.",
+        "primary_button": {
+          "text": "기능 관리"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "백로그",
+      "planned": "계획됨",
+      "in_progress": "진행 중",
+      "paused": "일시 중지됨",
+      "completed": "완료됨",
+      "cancelled": "취소됨"
+    },
+    "layout": {
+      "list": "목록 레이아웃",
+      "board": "갤러리 레이아웃",
+      "timeline": "타임라인 레이아웃"
+    },
+    "order_by": {
+      "name": "이름",
+      "progress": "진행",
+      "issues": "작업 항목 수",
+      "due_date": "마감일",
+      "created_at": "생성일",
+      "manual": "수동"
+    }
+  },
+  "project_members": {
+    "full_name": "성명",
+    "display_name": "표시 이름",
+    "email": "이메일",
+    "joining_date": "가입일",
+    "role": "역할"
+  }
+}

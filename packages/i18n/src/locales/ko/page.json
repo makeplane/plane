@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "개요",
+        "empty_state": {
+          "title": "제목이 없습니다",
+          "description": "이 페이지에 제목을 추가하여 여기에서 확인해보세요."
+        }
+      },
+      "info": {
+        "label": "정보",
+        "document_info": {
+          "words": "단어",
+          "characters": "문자",
+          "paragraphs": "단락",
+          "read_time": "읽기 시간"
+        },
+        "actors_info": {
+          "edited_by": "편집자",
+          "created_by": "작성자"
+        },
+        "version_history": {
+          "label": "버전 기록",
+          "current_version": "현재 버전"
+        }
+      },
+      "version_history": {
+        "view_only": "보기 전용",
+        "loading_details": "버전 세부 정보를 불러오는 중",
+        "load_error_description": "버전을 불러올 수 없습니다. 다시 시도해주세요.",
+        "list_error_description": "버전 기록을 불러올 수 없습니다.",
+        "try_again": "다시 시도",
+        "restoring": "복원 중",
+        "restore_success": "페이지 버전이 복원되었습니다.",
+        "restore_failed": "페이지 버전을 복원하지 못했습니다."
+      },
+      "assets": {
+        "label": "자산",
+        "download_button": "다운로드",
+        "empty_state": {
+          "title": "이미지가 없습니다",
+          "description": "이미지를 추가하여 여기에서 확인하세요."
+        }
+      }
+    },
+    "open_button": "네비게이션 패널 열기",
+    "close_button": "네비게이션 패널 닫기",
+    "outline_floating_button": "개요 열기"
+  },
+  "page_content_limit_banner": {
+    "message": "콘텐츠 한도에 도달하여 실시간 동기화가 꺼졌습니다. 동기화를 계속하려면 새 페이지를 만들거나 중첩 페이지를 사용하세요."
+  }
+}

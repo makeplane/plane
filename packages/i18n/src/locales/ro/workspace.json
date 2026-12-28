@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "Creează spațiul tău de lucru",
+    "subheading": "Pentru a începe să folosești Plane, trebuie să creezi sau să te alături unui spațiu de lucru.",
+    "form": {
+      "name": {
+        "label": "Denumește-ți spațiul de lucru",
+        "placeholder": "Cel mai bine este să alegi ceva familiar și ușor de recunoscut."
+      },
+      "url": {
+        "label": "Setează URL-ul spațiului de lucru",
+        "placeholder": "Tastează sau lipește un URL",
+        "edit_slug": "Poți edita doar identificatorul URL-ului"
+      },
+      "organization_size": {
+        "label": "Câți oameni vor folosi acest spațiu de lucru?",
+        "placeholder": "Selectează un interval"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "Doar administratorul instanței poate crea spații de lucru",
+        "description": "Dacă știi adresa de email a administratorului instanței tale, apasă butonul de mai jos pentru a-l contacta.",
+        "request_button": "Solicită administratorul instanței"
+      },
+      "validation": {
+        "name_length": "Limitează numele la 80 de caractere.",
+        "url_alphanumeric": "URL-urile pot conține doar ('-') și caractere alfanumerice.",
+        "url_length": "Limitează URL-ul la 48 de caractere.",
+        "url_already_taken": "URL-ul spațiului de lucru este deja folosit!"
+      }
+    },
+    "request_email": {
+      "subject": "Solicitare creare spațiu de lucru nou",
+      "body": "Salut administrator(i) instanței,\n\nVă rog să creați un nou spațiu de lucru cu URL-ul [/workspace-name] pentru [scopul creării spațiului de lucru].\n\nMulțumesc,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "Creează spațiu de lucru",
+      "loading": "Se creează spațiul de lucru"
+    },
+    "toast": {
+      "success": {
+        "title": "Succes",
+        "message": "Spațiul de lucru a fost creat cu succes"
+      },
+      "error": {
+        "title": "Eroare",
+        "message": "Spațiul de lucru nu a putut fi creat. Te rugăm să încerci din nou."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "Statistici",
+    "page_label": "{workspace} - Statistici",
+    "total": "Totalul {entity}",
+    "started_work_items": "{entity} începute",
+    "backlog_work_items": "{entity} din backlog",
+    "un_started_work_items": "{entity} neîncepute",
+    "completed_work_items": "{entity} finalizate",
+    "project_insights": "Informații despre proiect",
+    "summary_of_projects": "Sumarul proiectelor",
+    "all_projects": "Toate proiectele",
+    "trend_on_charts": "Tendință în grafice",
+    "active_projects": "Proiecte active",
+    "customized_insights": "Perspective personalizate",
+    "created_vs_resolved": "Creat vs Rezolvat"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {Proiect} other {Proiecte}}",
+    "create": {
+      "label": "Adaugă proiect"
+    },
+    "network": {
+      "label": "Rețea",
+      "private": {
+        "title": "Privat",
+        "description": "Accesibil doar pe bază de invitație"
+      },
+      "public": {
+        "title": "Public",
+        "description": "Oricine din spațiul de lucru, cu excepția celor din categoria Invitați, se poate alătura"
+      }
+    },
+    "error": {
+      "permission": "Nu ai permisiunea să efectuezi această acțiune.",
+      "cycle_delete": "Ștergerea ciclului a eșuat",
+      "module_delete": "Ștergerea modulului a eșuat",
+      "issue_delete": "Ștergerea activității a eșuat"
+    },
+    "state": {
+      "backlog": "Restante",
+      "unstarted": "Neîncepute",
+      "started": "În desfășurare",
+      "completed": "Finalizate",
+      "cancelled": "Anulate"
+    },
+    "sort": {
+      "manual": "Manual",
+      "name": "Nume",
+      "created_at": "Data creării",
+      "members_length": "Număr de membri"
+    },
+    "scope": {
+      "my_projects": "Proiectele mele",
+      "archived_projects": "Arhivate"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# lună} other{# luni}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "Niciun proiect activ",
+        "description": "Gândește-te la fiecare proiect ca la părintele muncii orientate pe obiectiv. Proiectele sunt locul unde trăiesc Activitățile, Ciclurile și Modulele și, împreună cu colegii tăi, te ajută să îți atingi obiectivul. Creează un proiect nou sau filtrează pentru a vedea proiectele arhivate.",
+        "primary_button": {
+          "text": "Începe primul tău proiect"
+        }
+      },
+      "no_projects": {
+        "title": "Niciun proiect",
+        "description": "Pentru a crea activități sau a-ți gestiona activitatea, trebuie să creezi un proiect sau să faci parte dintr-unul.",
+        "primary_button": {
+          "text": "Începe primul tău proiect"
+        }
+      },
+      "filter": {
+        "title": "Niciun proiect care să corespundă filtrului",
+        "description": "Nu s-au găsit proiecte care să corespundă criteriilor aplicate.\n Creează un proiect nou."
+      }
+    },
+    "card": {
+      "joined": "Membru",
+      "archived": "Arhivat",
+      "no_lead": "Fără lider"
+    }
+  },
+  "workspace_views": {
+    "add_view": "Adaugă perspectivă",
+    "delete_view": {
+      "title": "Sunteți sigur că doriți să ștergeți această vizualizare?",
+      "content": "Dacă confirmați, toate opțiunile de sortare, filtrare și afișare + aspectul pe care l-ați ales pentru această vizualizare vor fi șterse permanent fără nicio modalitate de a le restaura."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "Salvează o activitate ca schiță",
+    "delete_modal": {
+      "title": "Șterge schița",
+      "description": "Ești sigur că vrei să ștergi această schiță? Această acțiune este ireversibilă."
+    },
+    "toasts": {
+      "created": {
+        "success": "Schiță creată",
+        "error": "Activitatea nu a putut fi creată. Te rugăm să încerci din nou."
+      },
+      "deleted": {
+        "success": "Schiță ștearsă"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "Încă nu există spații de lucru",
+      "description": "Spațiile de lucru create pe această instanță apar aici."
+    }
+  }
+}

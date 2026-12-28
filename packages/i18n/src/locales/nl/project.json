@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "Aangemaakt op",
+      "updated_at": "Bijgewerkt op",
+      "name": "Naam"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "Cyclus toevoegen",
+    "more_details": "Meer details",
+    "update_cycle": "Cyclus bijwerken",
+    "create_cycle": "Cyclus aanmaken",
+    "no_matching_cycles": "Geen overeenkomende cycli",
+    "remove_filters_to_see_all_cycles": "Verwijder de filters om alle cycli te zien",
+    "remove_search_criteria_to_see_all_cycles": "Verwijder de zoekcriteria om alle cycli te zien",
+    "start_date": "Startdatum",
+    "end_date": "Einddatum",
+    "in_your_timezone": "In jouw tijdzone",
+    "transfer_work_items": "{count} werkitems overzetten",
+    "date_range": "Datumbereik",
+    "active_cycle": {
+      "label": "Actieve cyclus",
+      "progress": "Voortgang",
+      "priority_issue": "Prioriteitswerkitems",
+      "assignees": "Toegewezenen",
+      "issue_burndown": "Werkitem-burndown",
+      "labels": "Labels"
+    },
+    "upcoming_cycle": {
+      "label": "Aankomende cyclus"
+    },
+    "completed_cycle": {
+      "label": "Voltooide cyclus"
+    },
+    "status": {
+      "days_left": "Dagen resterend",
+      "completed": "Voltooid",
+      "yet_to_start": "Nog te starten",
+      "in_progress": "Bezig",
+      "draft": "Concept"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "Cyclus hersteld",
+          "description": "De cyclus is hersteld."
+        },
+        "failed": {
+          "title": "Herstellen van cyclus mislukt",
+          "description": "De cyclus kon niet worden hersteld. Probeer het opnieuw."
+        }
+      },
+      "favorite": {
+        "loading": "Cyclus toevoegen aan favorieten",
+        "success": {
+          "description": "Cyclus toegevoegd aan favorieten.",
+          "title": "Gelukt!"
+        },
+        "failed": {
+          "description": "Kon de cyclus niet toevoegen aan favorieten. Probeer het opnieuw.",
+          "title": "Fout!"
+        }
+      },
+      "unfavorite": {
+        "loading": "Cyclus verwijderen uit favorieten",
+        "success": {
+          "description": "Cyclus verwijderd uit favorieten.",
+          "title": "Gelukt!"
+        },
+        "failed": {
+          "description": "Kon de cyclus niet verwijderen uit favorieten. Probeer het opnieuw.",
+          "title": "Fout!"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "Cyclus succesvol bijgewerkt.",
+          "title": "Gelukt!"
+        },
+        "failed": {
+          "description": "Fout bij het bijwerken van de cyclus. Probeer het opnieuw.",
+          "title": "Fout!"
+        },
+        "error": {
+          "already_exists": "Je hebt al een cyclus op de opgegeven data. Als je een conceptcyclus wilt aanmaken, kun je dat doen door beide data te verwijderen."
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "Geen werkitems in de cyclus",
+        "description": "Geen werkitems in de cyclus. De werkitems zijn overgezet of verborgen. Pas je weergave-eigenschappen aan om eventuele verborgen werkitems te zien."
+      },
+      "active": {
+        "title": "Geen actieve cyclus",
+        "description": "Een actieve cyclus is elke periode waarvan het bereik de datum van vandaag omvat. Vind hier de voortgang en details van de actieve cyclus."
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "Weet je zeker dat je deze weergave wilt verwijderen?",
+      "content": "Als je bevestigt, worden alle sorteer-, filter- en weergaveopties plus de indeling die je voor deze weergave hebt gekozen permanent verwijderd zonder enige mogelijkheid tot herstel."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "Alle filters wissen"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "Module toevoegen",
+    "update_module": "Module bijwerken",
+    "create_module": "Module aanmaken",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "Deze module is nog niet actief.",
+        "invalid_date": "Ongeldige datum. Voer een geldige datum in."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "Intake is niet ingeschakeld voor het project.",
+        "description": "Intake helpt je binnenkomende verzoeken aan je project te beheren en ze als werkitems toe te voegen aan je workflow. Schakel intake in via de projectinstellingen om verzoeken te beheren.",
+        "primary_button": {
+          "text": "Functies beheren"
+        }
+      },
+      "cycle": {
+        "title": "Cycli zijn niet ingeschakeld voor dit project.",
+        "description": "Deel werk op in getimeboxte stukken, werk terug vanaf je projectdeadline om data in te stellen, en boek als team tastbare voortgang. Schakel de cyclusfunctie in voor je project om ze te gaan gebruiken.",
+        "primary_button": {
+          "text": "Functies beheren"
+        }
+      },
+      "module": {
+        "title": "Modules zijn niet ingeschakeld voor het project.",
+        "description": "Modules zijn de bouwstenen van je project. Schakel modules in via de projectinstellingen om ze te gaan gebruiken.",
+        "primary_button": {
+          "text": "Functies beheren"
+        }
+      },
+      "page": {
+        "title": "Pagina's zijn niet ingeschakeld voor het project.",
+        "description": "Pagina's zijn de bouwstenen van je project. Schakel pagina's in via de projectinstellingen om ze te gaan gebruiken.",
+        "primary_button": {
+          "text": "Functies beheren"
+        }
+      },
+      "view": {
+        "title": "Weergaven zijn niet ingeschakeld voor het project.",
+        "description": "Weergaven zijn de bouwstenen van je project. Schakel weergaven in via de projectinstellingen om ze te gaan gebruiken.",
+        "primary_button": {
+          "text": "Functies beheren"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "Backlog",
+      "planned": "Gepland",
+      "in_progress": "Bezig",
+      "paused": "Gepauzeerd",
+      "completed": "Voltooid",
+      "cancelled": "Geannuleerd"
+    },
+    "layout": {
+      "list": "Lijstindeling",
+      "board": "Galerij-indeling",
+      "timeline": "Tijdlijnindeling"
+    },
+    "order_by": {
+      "name": "Naam",
+      "progress": "Voortgang",
+      "issues": "Aantal werkitems",
+      "due_date": "Vervaldatum",
+      "created_at": "Aanmaakdatum",
+      "manual": "Handmatig"
+    }
+  },
+  "project_members": {
+    "full_name": "Volledige naam",
+    "display_name": "Weergavenaam",
+    "email": "E-mail",
+    "joining_date": "Datum van toetreden",
+    "role": "Rol"
+  }
+}

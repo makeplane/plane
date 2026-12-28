@@ -1,0 +1,187 @@
+{
+  "project_settings": {
+    "general": {
+      "enter_project_id": "Zadajte ID projektu",
+      "please_select_a_timezone": "Vyberte časové pásmo",
+      "delete_project": {
+        "title": "Zmazať projekt",
+        "confirm_description": "Naozaj chcete zmazať projekt {projectName}? Všetky údaje v tomto projekte budú natrvalo odstránené. Túto akciu nemožno vrátiť späť.",
+        "success_message": "Projekt bol úspešne zmazaný."
+      },
+      "toast": {
+        "success": "Projekt aktualizovaný"
+      },
+      "confirm_project_name_label": "Ak chcete pokračovať, zadajte názov projektu.",
+      "leave_project": {
+        "confirm_description": "Naozaj chcete opustiť projekt {projectName}? Pracovné položky, ktoré sú s vami spojené, prestanú byť dostupné."
+      }
+    },
+    "members": {
+      "invite_members": {
+        "title": "Pozvať členov",
+        "sub_heading": "Pozvite členov do projektu."
+      }
+    },
+    "states": {
+      "heading": "Stavy",
+      "description": "Definujte a prispôsobte stavy pracovného postupu na sledovanie priebehu vašich pracovných položiek.",
+      "empty_state": {
+        "title": "Žiadne stavy pre skupinu {groupKey}",
+        "description": "Vytvorte nový stav"
+      }
+    },
+    "labels": {
+      "heading": "Štítky",
+      "description": "Vytvorte vlastné štítky na kategorizáciu a organizáciu pracovných položiek",
+      "label_title": "Názov štítka",
+      "label_title_is_required": "Názov štítka je povinný",
+      "label_max_char": "Názov štítka nesmie presiahnuť 255 znakov",
+      "toast": {
+        "error": "Chyba pri aktualizácii štítka"
+      }
+    },
+    "estimates": {
+      "heading": "Odhady",
+      "description": "Pomáhajú vám komunikovať zložitosť a pracovné zaťaženie tímu.",
+      "label": "Odhady",
+      "title": "Povoliť odhady pre môj projekt",
+      "enable_description": "Pomáhajú vám komunikovať zložitosť a vyťaženie tímu.",
+      "no_estimate": "Bez odhadu",
+      "new": "Nový systém odhadov",
+      "create": {
+        "custom": "Vlastné",
+        "start_from_scratch": "Začať od nuly",
+        "choose_template": "Vybrať šablónu",
+        "choose_estimate_system": "Vybrať systém odhadov",
+        "enter_estimate_point": "Zadať bod odhadu",
+        "step": "Krok {step} z {total}",
+        "label": "Vytvoriť odhad"
+      },
+      "toasts": {
+        "created": {
+          "success": {
+            "title": "Bod odhadu vytvorený",
+            "message": "Bod odhadu bol úspešne vytvorený"
+          },
+          "error": {
+            "title": "Vytvorenie bodu odhadu zlyhalo",
+            "message": "Nepodarilo sa vytvoriť nový bod odhadu, skúste to prosím znova."
+          }
+        },
+        "updated": {
+          "success": {
+            "title": "Odhad upravený",
+            "message": "Bod odhadu bol aktualizovaný vo vašom projekte."
+          },
+          "error": {
+            "title": "Úprava odhadu zlyhala",
+            "message": "Nepodarilo sa upraviť odhad, skúste to prosím znova"
+          }
+        },
+        "enabled": {
+          "success": {
+            "title": "Úspech!",
+            "message": "Odhady boli povolené."
+          }
+        },
+        "disabled": {
+          "success": {
+            "title": "Úspech!",
+            "message": "Odhady boli zakázané."
+          },
+          "error": {
+            "title": "Chyba!",
+            "message": "Odhad sa nepodarilo zakázať. Skúste to prosím znova"
+          }
+        }
+      },
+      "validation": {
+        "min_length": "Bod odhadu musí byť väčší ako 0.",
+        "unable_to_process": "Nemôžeme spracovať vašu požiadavku, skúste to prosím znova.",
+        "numeric": "Bod odhadu musí byť číselná hodnota.",
+        "character": "Bod odhadu musí byť znakovou hodnotou.",
+        "empty": "Hodnota odhadu nemôže byť prázdna.",
+        "already_exists": "Hodnota odhadu už existuje.",
+        "unsaved_changes": "Máte neuložené zmeny. Prosím, uložte ich pred kliknutím na hotovo",
+        "remove_empty": "Odhad nemôže byť prázdny. Zadajte hodnotu do každého poľa alebo odstráňte prázdne polia."
+      },
+      "systems": {
+        "points": {
+          "label": "Body",
+          "fibonacci": "Fibonacci",
+          "linear": "Lineárne",
+          "squares": "Štvorce",
+          "custom": "Vlastné"
+        },
+        "categories": {
+          "label": "Kategórie",
+          "t_shirt_sizes": "Veľkosti tričiek",
+          "easy_to_hard": "Od jednoduchého po náročné",
+          "custom": "Vlastné"
+        },
+        "time": {
+          "label": "Čas",
+          "hours": "Hodiny"
+        }
+      }
+    },
+    "automations": {
+      "label": "Automatizácie",
+      "heading": "Automatizácie",
+      "description": "Nakonfigurujte automatizované akcie na zefektívnenie riadenia projektu a zníženie manuálnej práce.",
+      "auto-archive": {
+        "title": "Automaticky archivovať uzavreté položky",
+        "description": "Plane bude archivovať dokončené alebo zrušené položky.",
+        "duration": "Archivovať položky uzavreté dlhšie ako"
+      },
+      "auto-close": {
+        "title": "Automaticky uzatvárať položky",
+        "description": "Plane uzavrie neaktívne položky.",
+        "duration": "Uzatvoriť položky neaktívne dlhšie ako",
+        "auto_close_status": "Stav pre automatické uzatvorenie"
+      }
+    },
+    "empty_state": {
+      "estimates": {
+        "primary_button": "Pridať systém odhadov"
+      }
+    },
+    "features": {
+      "cycles": {
+        "title": "Cykly",
+        "short_title": "Cykly",
+        "description": "Naplánujte prácu v flexibilných obdobiach, ktoré sa prispôsobia jedinečnému rytmu a tempu tohto projektu.",
+        "toggle_title": "Povoliť cykly",
+        "toggle_description": "Naplánujte prácu v sústredenej časovej osi."
+      },
+      "modules": {
+        "title": "Moduly",
+        "short_title": "Moduly",
+        "description": "Organizujte prácu do podprojektov s vyčlenenými vedúcimi a priradenými osobami.",
+        "toggle_title": "Povoliť moduly",
+        "toggle_description": "Členovia projektu budú môcť vytvárať a upravovať moduly."
+      },
+      "views": {
+        "title": "Zobrazenia",
+        "short_title": "Zobrazenia",
+        "description": "Uložte vlastné triedenia, filtre a možnosti zobrazenia alebo ich zdieľajte so svojím tímom.",
+        "toggle_title": "Povoliť zobrazenia",
+        "toggle_description": "Členovia projektu budú môcť vytvárať a upravovať zobrazenia."
+      },
+      "pages": {
+        "title": "Stránky",
+        "short_title": "Stránky",
+        "description": "Vytvárajte a upravujte voľný obsah: poznámky, dokumenty, čokoľvek.",
+        "toggle_title": "Povoliť stránky",
+        "toggle_description": "Členovia projektu budú môcť vytvárať a upravovať stránky."
+      },
+      "intake": {
+        "title": "Príjem",
+        "short_title": "Príjem",
+        "description": "Umožnite nečlenom zdieľať chyby, spätnú väzbu a návrhy; bez narušenia vášho pracovného postupu.",
+        "toggle_title": "Povoliť príjem",
+        "toggle_description": "Povoliť členom projektu vytvárať žiadosti o príjem v aplikácii."
+      }
+    }
+  }
+}

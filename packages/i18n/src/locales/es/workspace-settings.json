@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - Configuración general",
+    "key_created": "Clave creada",
+    "copy_key": "Copia y guarda esta clave secreta en Plane Pages. No podrás ver esta clave después de hacer clic en Cerrar. Se ha descargado un archivo CSV que contiene la clave.",
+    "token_copied": "Token copiado al portapapeles.",
+    "settings": {
+      "general": {
+        "title": "General",
+        "upload_logo": "Subir logo",
+        "edit_logo": "Editar logo",
+        "name": "Nombre del espacio de trabajo",
+        "company_size": "Tamaño de la empresa",
+        "url": "URL del espacio de trabajo",
+        "workspace_timezone": "Zona horaria del espacio de trabajo",
+        "update_workspace": "Actualizar espacio de trabajo",
+        "delete_workspace": "Eliminar este espacio de trabajo",
+        "delete_workspace_description": "Al eliminar un espacio de trabajo, todos los datos y recursos dentro de ese espacio se eliminarán permanentemente y no podrán recuperarse.",
+        "delete_modal": {
+          "title": "¿Está seguro de que desea eliminar este espacio de trabajo?",
+          "success_title": "Espacio de trabajo eliminado.",
+          "success_message": "Pronto irá a su página de perfil.",
+          "error_title": "Eso no funcionó.",
+          "error_message": "Por favor, inténtelo de nuevo.",
+          "confirm_description": "Estás a punto de eliminar el espacio de trabajo {workspaceName}. Perderás el acceso a todos los datos de trabajo de este espacio y no se podrán restaurar."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "Seleccionar tamaño de la organización"
+          }
+        }
+      },
+      "members": {
+        "title": "Miembros",
+        "add_member": "Agregar miembro",
+        "pending_invites": "Invitaciones pendientes",
+        "invitations_sent_successfully": "Invitaciones enviadas exitosamente",
+        "leave_confirmation": "¿Estás seguro de que quieres abandonar el espacio de trabajo {workspaceName}? Ya no tendrás acceso a este espacio de trabajo. Esta acción no se puede deshacer.",
+        "details": {
+          "full_name": "Nombre completo",
+          "display_name": "Nombre para mostrar",
+          "email_address": "Dirección de correo electrónico",
+          "account_type": "Tipo de cuenta",
+          "authentication": "Autenticación",
+          "joining_date": "Fecha de incorporación"
+        },
+        "modal": {
+          "title": "Invitar personas a colaborar",
+          "description": "Invita personas a colaborar en tu espacio de trabajo.",
+          "button": "Enviar invitaciones",
+          "button_loading": "Enviando invitaciones",
+          "placeholder": "nombre@empresa.com",
+          "errors": {
+            "required": "Necesitamos una dirección de correo electrónico para invitarlos.",
+            "invalid": "El correo electrónico no es válido"
+          }
+        },
+        "leave_input_label": "Escribe el nombre de este espacio de trabajo para continuar.",
+        "description": "Gestiona el acceso a este espacio de trabajo.",
+        "leave_title": "¿Abandonar el espacio de trabajo?"
+      },
+      "billing_and_plans": {
+        "heading": "Facturación y Planes",
+        "description": "Elige tu plan, gestiona las suscripciones y actualiza fácilmente a medida que crecen tus necesidades.",
+        "title": "Facturación y Planes"
+      },
+      "exports": {
+        "heading": "Exportaciones",
+        "description": "Exporta los datos de tu proyecto en varios formatos y accede a tu historial de exportaciones con enlaces de descarga.",
+        "title": "Exportaciones",
+        "exporting": "Exportando",
+        "previous_exports": "Exportaciones anteriores",
+        "export_separate_files": "Exportar los datos en archivos separados",
+        "exporting_projects": "Exportando proyecto",
+        "format": "Formato",
+        "filters_info": "Aplica filtros para exportar elementos de trabajo específicos según tus criterios.",
+        "modal": {
+          "title": "Exportar a",
+          "toasts": {
+            "success": {
+              "title": "Exportación exitosa",
+              "message": "Podrás descargar el {entity} exportado desde la exportación anterior."
+            },
+            "error": {
+              "message": "La exportación no tuvo éxito. Por favor, inténtalo de nuevo."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "Automatiza las notificaciones a servicios externos cuando ocurren eventos del proyecto.",
+        "title": "Webhooks",
+        "add_webhook": "Agregar webhook",
+        "modal": {
+          "title": "Crear webhook",
+          "details": "Detalles del webhook",
+          "payload": "URL del payload",
+          "question": "¿Qué eventos te gustaría que activaran este webhook?",
+          "error": "La URL es obligatoria"
+        },
+        "secret_key": {
+          "title": "Clave secreta",
+          "message": "Genera un token para iniciar sesión en el payload del webhook"
+        },
+        "options": {
+          "all": "Envíame todo",
+          "individual": "Seleccionar eventos individuales"
+        },
+        "toasts": {
+          "created": {
+            "title": "Webhook creado",
+            "message": "El webhook se ha creado exitosamente"
+          },
+          "not_created": {
+            "title": "Webhook no creado",
+            "message": "No se pudo crear el webhook"
+          },
+          "not_updated": {
+            "title": "Webhook no actualizado",
+            "message": "No se pudo actualizar el webhook"
+          },
+          "secret_key_copied": {
+            "message": "Clave secreta copiada al portapapeles."
+          },
+          "secret_key_not_copied": {
+            "message": "Ocurrió un error al copiar la clave secreta."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "Tokens de API",
+        "add_token": "Agregar token de acceso",
+        "create_token": "Crear token",
+        "never_expires": "Nunca expira",
+        "generate_token": "Generar token",
+        "generating": "Generando",
+        "delete": {
+          "title": "Eliminar token de API",
+          "description": "Cualquier aplicación que use este token ya no tendrá acceso a los datos de Plane. Esta acción no se puede deshacer.",
+          "success": {
+            "title": "¡Éxito!",
+            "message": "El token de API se ha eliminado exitosamente"
+          },
+          "error": {
+            "title": "¡Error!",
+            "message": "No se pudo eliminar el token de API"
+          }
+        },
+        "columns": {
+          "expires": "Expira",
+          "last_used": "Último uso"
+        },
+        "expired": "Expirado",
+        "not_used_yet": "Aún sin usar"
+      }
+    }
+  }
+}

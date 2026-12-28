@@ -1,0 +1,94 @@
+{
+  "home": {
+    "tour": {
+      "welcome": "歡迎使用 Plane",
+      "welcome_with_name": "{name}，歡迎使用 Plane",
+      "intro": "很高興您選擇試用 Plane。現在您可以輕鬆管理專案了。先建立一個專案吧。",
+      "start": "查看產品導覽",
+      "skip": "不用了，我想自己探索",
+      "sidebar_title": "開始使用",
+      "sidebar_subtitle": "充分運用 Plane 的功能。",
+      "work_items": {
+        "title": "用工作事項擬定計畫",
+        "description": "工作事項是 Plane 的基本單位。Plane 中的大多數概念都與工作事項或其屬性有關。"
+      },
+      "cycles": {
+        "title": "用週期推進工作",
+        "description": "週期就像敏捷開發中的衝刺，能協助您和團隊加快工作進度。"
+      },
+      "modules": {
+        "title": "將工作拆分為模組",
+        "description": "將相關的工作事項分組，就能把大型專案拆分成較小的模組。"
+      },
+      "views": {
+        "description": "建立自訂篩選器，只顯示您關心的工作事項。只要按幾下，就能儲存並分享篩選器。"
+      },
+      "pages": {
+        "title": "用頁面記錄工作",
+        "description": "開會時或每天開始工作時，您可以用頁面快速記下工作事項。"
+      },
+      "create_project": "建立您的第一個專案"
+    },
+    "empty": {
+      "quickstart_guide": "您的快速入門指南",
+      "not_right_now": "現在不要",
+      "create_project": {
+        "title": "建立專案",
+        "description": "Plane 中的大多數事情都始於一個專案。",
+        "cta": "開始使用"
+      },
+      "invite_team": {
+        "title": "邀請您的團隊",
+        "description": "與同事一起建立、發佈和管理。",
+        "cta": "邀請他們"
+      },
+      "configure_workspace": {
+        "title": "設定您的工作區。",
+        "description": "開啟或關閉功能，或進一步調整。",
+        "cta": "設定此工作區"
+      },
+      "personalize_account": {
+        "title": "讓 Plane 成為您的。",
+        "description": "選擇您的圖片、配色及其他個人化設定。",
+        "cta": "立即個人化"
+      },
+      "widgets": {
+        "title": "沒有小工具很安靜，開啟它們吧",
+        "description": "看起來您的所有小工具都已關閉。現在\n啟用它們以提升您的體驗！"
+      }
+    },
+    "quick_links": {
+      "add": "新增快速連結",
+      "title": "快速連結",
+      "title_plural": "快速連結"
+    },
+    "recents": {
+      "title": "最近",
+      "empty": {
+        "project": "一旦您造訪專案，您的最近專案就會出現在這裡。",
+        "page": "一旦您造訪頁面，您的最近頁面就會出現在這裡。",
+        "issue": "一旦您造訪工作事項，您的最近工作事項就會出現在這裡。",
+        "default": "您還沒有任何最近項目。"
+      },
+      "filters": {
+        "all": "所有",
+        "projects": "專案",
+        "pages": "頁面",
+        "issues": "工作事項"
+      }
+    },
+    "new_at_plane": {
+      "title": "Plane 新功能"
+    },
+    "quick_tutorial": {
+      "title": "快速教學"
+    },
+    "widget": {
+      "reordered_successfully": "小工具重新排序成功。",
+      "reordering_failed": "重新排序小工具時發生錯誤。"
+    },
+    "manage_widgets": "管理小工具",
+    "title": "首頁",
+    "star_us_on_github": "在 GitHub 上給我們星星"
+  }
+}

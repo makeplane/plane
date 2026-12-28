@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {Activitate} other {Activități}}",
+    "edit": "Editează activitatea",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {încă # proprietate} few {încă # proprietăți} other {încă # de proprietăți}}",
+      "label_overflow_indicator": "{count, plural, one {+# etichetă} few {+# etichete} other {+# de etichete}}"
+    },
+    "title": {
+      "label": "Titlul activității",
+      "required": "Titlul activității este obligatoriu."
+    },
+    "add": {
+      "press_enter": "Apasă 'Enter' pentru a adăuga o altă activitate",
+      "label": "Adaugă activitate",
+      "cycle": {
+        "failed": "Activitatea nu a putut fi adăugată în ciclu. Te rugăm să încerci din nou."
+      },
+      "assignee": "Adaugă responsabili",
+      "parent": "Adaugă activitate părinte",
+      "sub_issue": "Adaugă sub-activitate",
+      "relation": "Adaugă relație",
+      "link": "Adaugă link",
+      "existing": "Adaugă activitate existentă"
+    },
+    "remove": {
+      "label": "Elimină activitatea",
+      "cycle": {
+        "loading": "Se elimină activitatea din ciclu",
+        "success": "Activitatea a fost eliminată din ciclu cu succes.",
+        "failed": "Activitatea nu a putut fi eliminată din ciclu. Te rugăm să încerci din nou."
+      },
+      "module": {
+        "loading": "Se elimină activitatea din modul",
+        "success": "Activitatea a fost eliminată din modul cu succes.",
+        "failed": "Activitatea nu a putut fi eliminată din modul. Te rugăm să încerci din nou."
+      },
+      "parent": {
+        "label": "Elimină activitatea părinte"
+      }
+    },
+    "new": "Activitate nouă",
+    "adding": "Se adaugă activitatea",
+    "create": {
+      "success": "Activitatea a fost creată cu succes"
+    },
+    "priority": {
+      "urgent": "Urgentă",
+      "high": "Ridicată",
+      "medium": "Medie",
+      "low": "Scăzută"
+    },
+    "display": {
+      "properties": {
+        "label": "Afișează proprietățile",
+        "id": "ID",
+        "sub_issue_count": "Număr de sub-activități",
+        "attachment_count": "Număr de atașamente",
+        "sub_issue": "Sub-activitate",
+        "work_item_count": "Număr de activități"
+      },
+      "extra": {
+        "show_sub_issues": "Afișează sub-activitățile",
+        "show_empty_groups": "Afișează grupurile goale"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "Această vizualizare este ordonată după",
+      "list": "Listă",
+      "kanban": "Tablă",
+      "calendar": "Calendar",
+      "spreadsheet": "Tabel",
+      "gantt": "Cronologic",
+      "title": {
+        "list": "Vizualizare tip Listă",
+        "kanban": "Vizualizare tip Tablă",
+        "calendar": "Vizualizare tip Calendar",
+        "spreadsheet": "Vizualizare tip Tabel",
+        "gantt": "Vizualizare tip Cronologic"
+      }
+    },
+    "comments": {
+      "placeholder": "Adaugă comentariu",
+      "switch": {
+        "private": "Comută pe comentariu privat",
+        "public": "Comută pe comentariu public"
+      },
+      "create": {
+        "success": "Comentariu adăugat cu succes",
+        "error": "Adăugarea comentariului a eșuat. Te rugăm să încerci mai târziu."
+      },
+      "update": {
+        "success": "Comentariu actualizat cu succes",
+        "error": "Actualizarea comentariului a eșuat. Te rugăm să încerci mai târziu."
+      },
+      "remove": {
+        "success": "Comentariu șters cu succes",
+        "error": "Ștergerea comentariului a eșuat. Te rugăm să încerci mai târziu."
+      },
+      "upload": {
+        "error": "Încărcarea fișierului a eșuat. Te rugăm să încerci mai târziu."
+      },
+      "copy_link": {
+        "success": "Linkul comentariului a fost copiat în clipboard",
+        "error": "Eroare la copierea linkului comentariului. Încercați din nou mai târziu."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "Activitatea nu există",
+        "description": "Activitatea căutată nu există, a fost arhivată sau ștearsă.",
+        "primary_button": {
+          "text": "Vezi alte activități"
+        }
+      },
+      "no_access": {
+        "title": "Nu ai acces la această activitate",
+        "description": "Contactează un administrator al proiectului pentru a solicita acces."
+      }
+    },
+    "sibling": {
+      "label": "Activități înrudite"
+    },
+    "archive": {
+      "description": "Doar activitățile finalizate sau anulate\npot fi arhivate",
+      "label": "Arhivează activitatea",
+      "confirm_message": "Ești sigur că vrei să arhivezi această activitate? Toate activitățile arhivate pot fi restaurate ulterior.",
+      "success": {
+        "label": "Arhivare reușită",
+        "message": "Arhivele tale pot fi găsite în arhiva proiectului."
+      },
+      "failed": {
+        "message": "Activitatea nu a putut fi arhivată. Te rugăm să încerci din nou."
+      },
+      "banner_message": "Această activitate a fost arhivată. Accesează secțiunea Arhive pentru a o restaura.",
+      "go_to_archives": "Accesează arhivele"
+    },
+    "restore": {
+      "success": {
+        "title": "Restaurare reușită",
+        "message": "Activitatea poate fi găsită în lista de activități ale proiectului."
+      },
+      "failed": {
+        "message": "Activitatea nu a putut fi restaurată. Te rugăm să încerci din nou."
+      }
+    },
+    "archived_banner": "Această activitate este arhivată. Restaurați-o pentru a face modificări.",
+    "updated_time_ago": "Actualizat {time}",
+    "description_load_failed": "Descrierea nu a putut fi încărcată.",
+    "assignee_count": "{count, plural, one {# responsabil} few {# responsabili} other {# de responsabili}}",
+    "relation": {
+      "relates_to": "Este legată de",
+      "duplicate": "Duplicată a",
+      "blocked_by": "Blocată de",
+      "blocking": "Blochează"
+    },
+    "copy_link": "Copiază link-ul activității",
+    "delete": {
+      "label": "Șterge activitatea",
+      "confirm": {
+        "work_item": {
+          "prefix": "Sigur doriți să ștergeți activitatea ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Sigur doriți să ștergeți Epic-ul ",
+          "suffix": "?"
+        },
+        "removes_all": "Comentariile, atașamentele și sub-activitățile vor fi, de asemenea, șterse definitiv. Această acțiune nu poate fi anulată.",
+        "removes_own": "Comentariile și atașamentele vor fi, de asemenea, șterse definitiv, la fel ca sub-activitățile create de dumneavoastră. Sub-activitățile create de alții, împreună cu tot ce se află sub ele, se păstrează. Această acțiune nu poate fi anulată."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "Abonarea la activitate realizată cu succes",
+        "unsubscribed": "Dezabonarea de la activitate realizată cu succes"
+      }
+    },
+    "select": {
+      "error": "Selectează cel puțin o activitate",
+      "empty": "Nicio activitate selectată",
+      "add_selected": "Adaugă activitățile selectate",
+      "select_all": "Selectează tot",
+      "deselect_all": "Deselează tot"
+    },
+    "open_in_full_screen": "Deschide activitatea pe tot ecranul",
+    "vote": {
+      "click_to_upvote": "Clic pentru a vota pozitiv",
+      "click_to_downvote": "Clic pentru a vota negativ",
+      "click_to_view_upvotes": "Clic pentru a vedea voturile pozitive",
+      "click_to_view_downvotes": "Clic pentru a vedea voturile negative",
+      "title": "Voturi",
+      "upvotes_count": "{count, plural, one {# vot pozitiv} few {# voturi pozitive} other {# de voturi pozitive}}",
+      "downvotes_count": "{count, plural, one {# vot negativ} few {# voturi negative} other {# de voturi negative}}",
+      "no_upvotes": "Încă nu există voturi pozitive",
+      "no_downvotes": "Încă nu există voturi negative"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "Sub-activitatea a fost actualizată cu succes",
+      "error": "Eroare la actualizarea sub-activității"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "Nu ai sub-elemente de lucru care corespund filtrelor pe care le-ai aplicat.",
+        "description": "Pentru a vedea toate sub-elementele de lucru, șterge toate filtrele aplicate."
+      },
+      "list_filters": {
+        "title": "Nu ai elemente de lucru care corespund filtrelor pe care le-ai aplicat.",
+        "description": "Pentru a vedea toate elementele de lucru, șterge toate filtrele aplicate.",
+        "action": "Șterge filtrele"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "Nu au fost găsite activități potrivite"
+      },
+      "no_issues": {
+        "title": "Nu au fost găsite activități"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "Schimbă starea, prioritatea și multe altele pentru mai multe activități simultan. Economisește în medie trei minute per operațiune.",
+      "cta": "Treci la One"
+    }
+  },
+  "epic": {
+    "new": "Sarcină majoră",
+    "label": "{count, plural, one {Sarcină majoră} other {Sarcini majore}}",
+    "adding": "Se adaugă sarcină majoră",
+    "create": {
+      "success": "Sarcină majoră creată cu succes"
+    },
+    "add": {
+      "label": "Adaugă sarcină majoră",
+      "press_enter": "Apasă 'Enter' pentru a adăuga o altă sarcină majoră"
+    },
+    "title": {
+      "label": "Titlu sarcină majoră",
+      "required": "Titlul sarcinii majore este obligatoriu."
+    }
+  }
+}

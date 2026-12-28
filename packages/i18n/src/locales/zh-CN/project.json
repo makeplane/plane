@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "创建时间",
+      "updated_at": "更新时间",
+      "name": "名称"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "添加周期",
+    "more_details": "更多详情",
+    "update_cycle": "更新周期",
+    "create_cycle": "创建周期",
+    "no_matching_cycles": "没有匹配的周期",
+    "remove_filters_to_see_all_cycles": "移除筛选器以查看所有周期",
+    "remove_search_criteria_to_see_all_cycles": "移除搜索条件以查看所有周期",
+    "start_date": "开始日期",
+    "end_date": "结束日期",
+    "in_your_timezone": "在您的时区",
+    "transfer_work_items": "转移 {count} 工作项",
+    "date_range": "日期范围",
+    "active_cycle": {
+      "label": "活动周期",
+      "progress": "进度",
+      "priority_issue": "优先工作项",
+      "assignees": "受理人",
+      "issue_burndown": "工作项燃尽",
+      "labels": "标签"
+    },
+    "upcoming_cycle": {
+      "label": "即将到来的周期"
+    },
+    "completed_cycle": {
+      "label": "已完成的周期"
+    },
+    "status": {
+      "days_left": "剩余天数",
+      "completed": "已完成",
+      "yet_to_start": "尚未开始",
+      "in_progress": "进行中",
+      "draft": "草稿"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "周期已恢复",
+          "description": "周期已被恢复。"
+        },
+        "failed": {
+          "title": "周期恢复失败",
+          "description": "无法恢复周期。请重试。"
+        }
+      },
+      "favorite": {
+        "loading": "正在将周期添加到收藏",
+        "success": {
+          "description": "周期已添加到收藏。",
+          "title": "成功！"
+        },
+        "failed": {
+          "description": "无法将周期添加到收藏。请重试。",
+          "title": "错误！"
+        }
+      },
+      "unfavorite": {
+        "loading": "正在从收藏中移除周期",
+        "success": {
+          "description": "周期已从收藏中移除。",
+          "title": "成功！"
+        },
+        "failed": {
+          "description": "无法从收藏中移除周期。请重试。",
+          "title": "错误！"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "周期更新成功。",
+          "title": "成功！"
+        },
+        "failed": {
+          "description": "更新周期时出错。请重试。",
+          "title": "错误！"
+        },
+        "error": {
+          "already_exists": "在给定日期范围内已存在周期，如果您想创建草稿周期，可以通过移除两个日期来实现。"
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "周期中没有工作项",
+        "description": "周期中没有工作项。工作项已被转移或隐藏。要查看隐藏的工作项（如果有），请相应更新您的显示属性。"
+      },
+      "active": {
+        "title": "没有活动周期",
+        "description": "活动周期包括其范围内包含今天日期的任何时期。在这里查找活动周期的进度和详细信息。"
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "您确定要删除此视图吗？",
+      "content": "如果您确认，您为此视图选择的所有排序、筛选和显示选项 + 布局将被永久删除，无法恢复。"
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "清除所有筛选条件"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "添加模块",
+    "update_module": "更新模块",
+    "create_module": "创建模块",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "此模块尚未激活。",
+        "invalid_date": "日期无效。请输入有效日期。"
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "项目未启用收集功能。",
+        "description": "收集功能帮助您管理项目的传入请求，并将其添加为工作流中的工作项。从项目设置启用收集功能以管理请求。",
+        "primary_button": {
+          "text": "管理功能"
+        }
+      },
+      "cycle": {
+        "title": "此项目未启用周期功能。",
+        "description": "按时间框将工作分解，从项目截止日期倒推设置日期，并作为团队取得切实的进展。为您的项目启用周期功能以开始使用它们。",
+        "primary_button": {
+          "text": "管理功能"
+        }
+      },
+      "module": {
+        "title": "项目未启用模块功能。",
+        "description": "模块是项目的基本构建块。从项目设置启用模块以开始使用它们。",
+        "primary_button": {
+          "text": "管理功能"
+        }
+      },
+      "page": {
+        "title": "项目未启用页面功能。",
+        "description": "页面是项目的基本构建块。从项目设置启用页面以开始使用它们。",
+        "primary_button": {
+          "text": "管理功能"
+        }
+      },
+      "view": {
+        "title": "项目未启用视图功能。",
+        "description": "视图是项目的基本构建块。从项目设置启用视图以开始使用它们。",
+        "primary_button": {
+          "text": "管理功能"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "待办",
+      "planned": "已计划",
+      "in_progress": "进行中",
+      "paused": "已暂停",
+      "completed": "已完成",
+      "cancelled": "已取消"
+    },
+    "layout": {
+      "list": "列表布局",
+      "board": "画廊布局",
+      "timeline": "时间线布局"
+    },
+    "order_by": {
+      "name": "名称",
+      "progress": "进度",
+      "issues": "工作项数量",
+      "due_date": "截止日期",
+      "created_at": "创建日期",
+      "manual": "手动"
+    }
+  },
+  "project_members": {
+    "full_name": "全名",
+    "display_name": "显示名称",
+    "email": "邮箱",
+    "joining_date": "加入日期",
+    "role": "角色"
+  }
+}

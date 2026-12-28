@@ -1,0 +1,187 @@
+{
+  "project_settings": {
+    "general": {
+      "enter_project_id": "Geben Sie eine Projekt-ID ein",
+      "please_select_a_timezone": "Bitte wählen Sie eine Zeitzone aus",
+      "delete_project": {
+        "title": "Projekt löschen",
+        "confirm_description": "Möchten Sie das Projekt {projectName} wirklich löschen? Alle Daten in diesem Projekt werden dauerhaft entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+        "success_message": "Projekt erfolgreich gelöscht."
+      },
+      "toast": {
+        "success": "Projekt aktualisiert"
+      },
+      "confirm_project_name_label": "Geben Sie zum Fortfahren den Projektnamen ein.",
+      "leave_project": {
+        "confirm_description": "Möchten Sie das Projekt {projectName} wirklich verlassen? Arbeitselemente, die Ihnen zugeordnet sind, sind dann nicht mehr zugänglich."
+      }
+    },
+    "members": {
+      "invite_members": {
+        "title": "Mitglieder einladen",
+        "sub_heading": "Laden Sie Mitglieder in das Projekt ein."
+      }
+    },
+    "states": {
+      "heading": "Status",
+      "description": "Definieren und passen Sie Workflow-Status an, um den Fortschritt Ihrer Arbeitselemente zu verfolgen.",
+      "empty_state": {
+        "title": "Keine Status für die Gruppe {groupKey}",
+        "description": "Erstellen Sie einen neuen Status"
+      }
+    },
+    "labels": {
+      "heading": "Labels",
+      "description": "Erstellen Sie benutzerdefinierte Labels, um Ihre Arbeitselemente zu kategorisieren und zu organisieren",
+      "label_title": "Labelname",
+      "label_title_is_required": "Ein Labelname ist erforderlich",
+      "label_max_char": "Der Labelname darf nicht mehr als 255 Zeichen enthalten",
+      "toast": {
+        "error": "Fehler beim Aktualisieren des Labels"
+      }
+    },
+    "estimates": {
+      "heading": "Schätzungen",
+      "description": "Sie helfen Ihnen, die Komplexität und Arbeitsbelastung des Teams zu kommunizieren.",
+      "label": "Schätzungen",
+      "title": "Schätzungen für mein Projekt aktivieren",
+      "enable_description": "Sie helfen Ihnen, die Komplexität und Arbeitsbelastung des Teams zu kommunizieren.",
+      "no_estimate": "Keine Schätzung",
+      "new": "Neues Schätzungssystem",
+      "create": {
+        "custom": "Benutzerdefiniert",
+        "start_from_scratch": "Von Grund auf neu",
+        "choose_template": "Vorlage wählen",
+        "choose_estimate_system": "Schätzungssystem wählen",
+        "enter_estimate_point": "Schätzung eingeben",
+        "step": "Schritt {step} von {total}",
+        "label": "Schätzung erstellen"
+      },
+      "toasts": {
+        "created": {
+          "success": {
+            "title": "Schätzung erstellt",
+            "message": "Die Schätzung wurde erfolgreich erstellt"
+          },
+          "error": {
+            "title": "Schätzungserstellung fehlgeschlagen",
+            "message": "Wir konnten die neue Schätzung nicht erstellen, bitte versuche es erneut."
+          }
+        },
+        "updated": {
+          "success": {
+            "title": "Schätzung geändert",
+            "message": "Die Schätzung wurde in deinem Projekt aktualisiert."
+          },
+          "error": {
+            "title": "Schätzungsänderung fehlgeschlagen",
+            "message": "Wir konnten die Schätzung nicht ändern, bitte versuche es erneut"
+          }
+        },
+        "enabled": {
+          "success": {
+            "title": "Erfolg!",
+            "message": "Schätzungen wurden aktiviert."
+          }
+        },
+        "disabled": {
+          "success": {
+            "title": "Erfolg!",
+            "message": "Schätzungen wurden deaktiviert."
+          },
+          "error": {
+            "title": "Fehler!",
+            "message": "Schätzung konnte nicht deaktiviert werden. Bitte versuche es erneut"
+          }
+        }
+      },
+      "validation": {
+        "min_length": "Die Schätzung muss größer als 0 sein.",
+        "unable_to_process": "Wir können deine Anfrage nicht verarbeiten, bitte versuche es erneut.",
+        "numeric": "Die Schätzung muss ein numerischer Wert sein.",
+        "character": "Die Schätzung muss ein Zeichenwert sein.",
+        "empty": "Der Schätzungswert darf nicht leer sein.",
+        "already_exists": "Der Schätzungswert existiert bereits.",
+        "unsaved_changes": "Sie haben ungespeicherte Änderungen. Bitte speichern Sie diese, bevor Sie auf Fertig klicken",
+        "remove_empty": "Die Schätzung darf nicht leer sein. Geben Sie einen Wert in jedes Feld ein oder entfernen Sie die Felder, für die Sie keine Werte haben."
+      },
+      "systems": {
+        "points": {
+          "label": "Punkte",
+          "fibonacci": "Fibonacci",
+          "linear": "Linear",
+          "squares": "Quadrate",
+          "custom": "Benutzerdefiniert"
+        },
+        "categories": {
+          "label": "Kategorien",
+          "t_shirt_sizes": "T-Shirt-Größen",
+          "easy_to_hard": "Einfach bis schwer",
+          "custom": "Benutzerdefiniert"
+        },
+        "time": {
+          "label": "Zeit",
+          "hours": "Stunden"
+        }
+      }
+    },
+    "automations": {
+      "label": "Automatisierungen",
+      "heading": "Automatisierungen",
+      "description": "Konfigurieren Sie automatisierte Aktionen, um Ihren Projektmanagement-Workflow zu optimieren und manuelle Aufgaben zu reduzieren.",
+      "auto-archive": {
+        "title": "Geschlossene Arbeitselemente automatisch archivieren",
+        "description": "Plane archiviert automatisch Arbeitselemente, die abgeschlossen oder abgebrochen wurden.",
+        "duration": "Arbeitselemente automatisch archivieren, die geschlossen sind seit"
+      },
+      "auto-close": {
+        "title": "Arbeitselemente automatisch schließen",
+        "description": "Plane schließt automatisch Arbeitselemente, die nicht abgeschlossen oder abgebrochen wurden.",
+        "duration": "Arbeitselemente automatisch schließen, die inaktiv sind seit",
+        "auto_close_status": "Auto-Schließ-Status"
+      }
+    },
+    "empty_state": {
+      "estimates": {
+        "primary_button": "Schätzungssystem hinzufügen"
+      }
+    },
+    "features": {
+      "cycles": {
+        "title": "Zyklen",
+        "short_title": "Zyklen",
+        "description": "Planen Sie die Arbeit in flexiblen Zeiträumen, die sich dem einzigartigen Rhythmus und Tempo dieses Projekts anpassen.",
+        "toggle_title": "Zyklen aktivieren",
+        "toggle_description": "Planen Sie die Arbeit in fokussierten Zeiträumen."
+      },
+      "modules": {
+        "title": "Module",
+        "short_title": "Module",
+        "description": "Organisieren Sie die Arbeit in Teilprojekte mit engagierten Leitern und Verantwortlichen.",
+        "toggle_title": "Module aktivieren",
+        "toggle_description": "Projektmitglieder können Module erstellen und bearbeiten."
+      },
+      "views": {
+        "title": "Ansichten",
+        "short_title": "Ansichten",
+        "description": "Speichern Sie benutzerdefinierte Sortierungen, Filter und Anzeigeoptionen oder teilen Sie sie mit Ihrem Team.",
+        "toggle_title": "Ansichten aktivieren",
+        "toggle_description": "Projektmitglieder können Ansichten erstellen und bearbeiten."
+      },
+      "pages": {
+        "title": "Seiten",
+        "short_title": "Seiten",
+        "description": "Erstellen und bearbeiten Sie freie Inhalte: Notizen, Dokumente, alles.",
+        "toggle_title": "Seiten aktivieren",
+        "toggle_description": "Projektmitglieder können Seiten erstellen und bearbeiten."
+      },
+      "intake": {
+        "title": "Aufnahme",
+        "short_title": "Aufnahme",
+        "description": "Ermöglichen Sie Nicht-Mitgliedern, Fehler, Feedback und Vorschläge zu teilen, ohne Ihren Workflow zu unterbrechen.",
+        "toggle_title": "Aufnahme aktivieren",
+        "toggle_description": "Projektmitgliedern erlauben, In-App-Aufnahmeanfragen zu erstellen."
+      }
+    }
+  }
+}

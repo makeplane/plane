@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 import logging
 import re
 from datetime import datetime
@@ -11,12 +15,12 @@ from django.template.loader import render_to_string
 
 # Django imports
 from django.utils import timezone
-from django.utils.html import strip_tags
 
 # Module imports
 from plane.db.models import EmailNotificationLog, Issue, User
 from plane.license.utils.instance_value import get_email_configuration
 from plane.settings.redis import redis_instance
+from plane.utils.email import generate_plain_text_from_html
 from plane.utils.exception_logger import log_exception
 
 
@@ -50,6 +54,7 @@ def stack_email_notification():
     # Convert to unique receivers list
     receivers = list(set([str(notification.get("receiver_id")) for notification in email_notifications]))
     processed_notifications = []
+    emails_to_send = []
     # Loop through all the issues to create the emails
     for receiver_id in receivers:
         # Notification triggered for the receiver
@@ -58,26 +63,32 @@ def stack_email_notification():
         ]
         # create payload for all issues
         payload = {}
-        email_notification_ids = []
+        # log ids per issue, so each email only marks its own logs as sent
+        email_notification_ids = {}
         for receiver_notification in receiver_notifications:
-            payload.setdefault(receiver_notification.get("entity_identifier"), {}).setdefault(
-                str(receiver_notification.get("triggered_by_id")), []
-            ).append(receiver_notification.get("data"))
+            issue_id = receiver_notification.get("entity_identifier")
+            payload.setdefault(issue_id, {}).setdefault(str(receiver_notification.get("triggered_by_id")), []).append(
+                receiver_notification.get("data")
+            )
             # append processed notifications
             processed_notifications.append(receiver_notification.get("id"))
-            email_notification_ids.append(receiver_notification.get("id"))
+            email_notification_ids.setdefault(issue_id, []).append(receiver_notification.get("id"))
 
-        # Create emails for all the issues
         for issue_id, notification_data in payload.items():
-            send_email_notification.delay(
-                issue_id=issue_id,
-                notification_data=notification_data,
-                receiver_id=receiver_id,
-                email_notification_ids=email_notification_ids,
-            )
+            emails_to_send.append((issue_id, notification_data, receiver_id, email_notification_ids[issue_id]))
 
-    # Update the email notification log
+    # Mark the logs processed before dispatching, so this update never races the
+    # send tasks' `sent_at` updates on the same rows
     EmailNotificationLog.objects.filter(pk__in=processed_notifications).update(processed_at=timezone.now())
+
+    # Create emails for all the issues
+    for issue_id, notification_data, receiver_id, ids in emails_to_send:
+        send_email_notification.delay(
+            issue_id=issue_id,
+            notification_data=notification_data,
+            receiver_id=receiver_id,
+            email_notification_ids=ids,
+        )
 
 
 def create_payload(notification_data):
@@ -113,7 +124,7 @@ def create_payload(notification_data):
                         else None
                     )
 
-                if not data.get("actor_id", {}).get("activity_time", False):
+                if not data.get(actor_id, {}).get("activity_time", False):
                     data[actor_id]["activity_time"] = str(
                         datetime.fromisoformat(issue_activity.get("activity_time").rstrip("Z")).strftime(
                             "%Y-%m-%d %H:%M:%S"
@@ -184,6 +195,9 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
             actors_involved = []
             for actor_id, changes in data.items():
                 actor = User.objects.get(pk=actor_id)
+                # Only an avatar uploaded to this instance; the avatar text field never becomes an image address
+                avatar_path = actor.avatar_asset.asset_url if actor.avatar_asset else None
+                actor_avatar_url = f"{base_api}{avatar_path}" if avatar_path else ""
                 total_changes = total_changes + len(changes)
                 comment = changes.pop("comment", False)
                 mention = changes.pop("mention", False)
@@ -193,7 +207,7 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
                         {
                             "actor_comments": comment,
                             "actor_detail": {
-                                "avatar_url": f"{base_api}{actor.avatar_url}",
+                                "avatar_url": actor_avatar_url,
                                 "first_name": actor.first_name,
                                 "last_name": actor.last_name,
                             },
@@ -206,7 +220,7 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
                         {
                             "actor_comments": mention,
                             "actor_detail": {
-                                "avatar_url": f"{base_api}{actor.avatar_url}",
+                                "avatar_url": actor_avatar_url,
                                 "first_name": actor.first_name,
                                 "last_name": actor.last_name,
                             },
@@ -220,7 +234,7 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
                     template_data.append(
                         {
                             "actor_detail": {
-                                "avatar_url": f"{base_api}{actor.avatar_url}",
+                                "avatar_url": actor_avatar_url,
                                 "first_name": actor.first_name,
                                 "last_name": actor.last_name,
                             },
@@ -256,7 +270,7 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
                 "entity_type": "issue",
             }
             html_content = render_to_string("emails/notifications/issue-updates.html", context)
-            text_content = strip_tags(html_content)
+            text_content = generate_plain_text_from_html(html_content)
 
             try:
                 connection = get_connection(

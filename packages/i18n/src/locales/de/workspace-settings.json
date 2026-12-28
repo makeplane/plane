@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - Allgemeine Einstellungen",
+    "key_created": "Schlüssel erstellt",
+    "copy_key": "Kopieren Sie diesen Schlüssel und fügen Sie ihn in Plane Pages ein. Nach dem Schließen können Sie ihn nicht mehr sehen. Eine CSV-Datei mit dem Schlüssel wurde heruntergeladen.",
+    "token_copied": "Token in die Zwischenablage kopiert.",
+    "settings": {
+      "general": {
+        "title": "Allgemein",
+        "upload_logo": "Logo hochladen",
+        "edit_logo": "Logo bearbeiten",
+        "name": "Name des Arbeitsbereichs",
+        "company_size": "Unternehmensgröße",
+        "url": "URL des Arbeitsbereichs",
+        "workspace_timezone": "Zeitzone des Arbeitsbereichs",
+        "update_workspace": "Arbeitsbereich aktualisieren",
+        "delete_workspace": "Diesen Arbeitsbereich löschen",
+        "delete_workspace_description": "Das Löschen des Arbeitsbereichs entfernt alle Daten und Ressourcen. Diese Aktion ist nicht umkehrbar.",
+        "delete_modal": {
+          "title": "Möchten Sie diesen Arbeitsbereich wirklich löschen?",
+          "success_title": "Arbeitsbereich gelöscht.",
+          "success_message": "Sie werden auf Ihr Profil umgeleitet.",
+          "error_title": "Fehlgeschlagen.",
+          "error_message": "Bitte versuchen Sie es erneut.",
+          "confirm_description": "Sie sind dabei, den Arbeitsbereich {workspaceName} zu löschen. Sie verlieren den Zugriff auf alle Arbeitsdaten in diesem Arbeitsbereich, und sie können nicht wiederhergestellt werden."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "Organisationsgröße auswählen"
+          }
+        }
+      },
+      "members": {
+        "title": "Mitglieder",
+        "add_member": "Mitglied hinzufügen",
+        "pending_invites": "Ausstehende Einladungen",
+        "invitations_sent_successfully": "Einladungen erfolgreich versendet",
+        "leave_confirmation": "Möchten Sie den Arbeitsbereich {workspaceName} wirklich verlassen? Sie verlieren den Zugriff. Diese Aktion ist nicht umkehrbar.",
+        "details": {
+          "full_name": "Vollständiger Name",
+          "display_name": "Anzeigename",
+          "email_address": "E-Mail-Adresse",
+          "account_type": "Kontotyp",
+          "authentication": "Authentifizierung",
+          "joining_date": "Beitrittsdatum"
+        },
+        "modal": {
+          "title": "Mitarbeiter einladen",
+          "description": "Laden Sie Personen zur Zusammenarbeit ein.",
+          "button": "Einladungen senden",
+          "button_loading": "Einladungen werden gesendet",
+          "placeholder": "name@unternehmen.de",
+          "errors": {
+            "required": "Eine E-Mail-Adresse ist erforderlich.",
+            "invalid": "E-Mail ist ungültig"
+          }
+        },
+        "leave_input_label": "Geben Sie zum Fortfahren den Namen dieses Arbeitsbereichs ein.",
+        "description": "Verwalten Sie den Zugriff auf diesen Arbeitsbereich.",
+        "leave_title": "Arbeitsbereich verlassen?"
+      },
+      "billing_and_plans": {
+        "heading": "Abrechnung und Pläne",
+        "description": "Wählen Sie Ihren Plan, verwalten Sie Abonnements und führen Sie bei Bedarf ein Upgrade durch.",
+        "title": "Abrechnung und Pläne"
+      },
+      "exports": {
+        "heading": "Exporte",
+        "description": "Exportieren Sie Ihre Projektdaten in verschiedenen Formaten und greifen Sie auf Ihre Exporthistorie mit Download-Links zu.",
+        "title": "Exporte",
+        "exporting": "Wird exportiert",
+        "previous_exports": "Bisherige Exporte",
+        "export_separate_files": "Daten in separaten Dateien exportieren",
+        "exporting_projects": "Projekt wird exportiert",
+        "format": "Format",
+        "filters_info": "Wenden Sie Filter an, um bestimmte Arbeitselemente basierend auf Ihren Kriterien zu exportieren.",
+        "modal": {
+          "title": "Exportieren nach",
+          "toasts": {
+            "success": {
+              "title": "Export erfolgreich",
+              "message": "Die exportierten {entity} können aus dem vorherigen Export heruntergeladen werden."
+            },
+            "error": {
+              "message": "Bitte versuchen Sie es erneut."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "Automatisieren Sie Benachrichtigungen an externe Dienste, wenn Projektereignisse auftreten.",
+        "title": "Webhooks",
+        "add_webhook": "Webhook hinzufügen",
+        "modal": {
+          "title": "Webhook erstellen",
+          "details": "Webhook-Details",
+          "payload": "Payload-URL",
+          "question": "Bei welchen Ereignissen soll dieser Webhook ausgelöst werden?",
+          "error": "URL ist erforderlich"
+        },
+        "secret_key": {
+          "title": "Geheimer Schlüssel",
+          "message": "Generieren Sie ein Token, um sich bei Webhooks anzumelden"
+        },
+        "options": {
+          "all": "Alles senden",
+          "individual": "Einzelne Ereignisse auswählen"
+        },
+        "toasts": {
+          "created": {
+            "title": "Webhook erstellt",
+            "message": "Webhook wurde erfolgreich erstellt"
+          },
+          "not_created": {
+            "title": "Webhook nicht erstellt",
+            "message": "Webhook konnte nicht erstellt werden"
+          },
+          "not_updated": {
+            "title": "Webhook-Aktualisierung fehlgeschlagen",
+            "message": "Webhook konnte nicht aktualisiert werden"
+          },
+          "secret_key_copied": {
+            "message": "Geheimer Schlüssel in die Zwischenablage kopiert."
+          },
+          "secret_key_not_copied": {
+            "message": "Fehler beim Kopieren des Schlüssels."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "API-Tokens",
+        "add_token": "Zugriffstoken hinzufügen",
+        "create_token": "Token erstellen",
+        "never_expires": "Läuft nie ab",
+        "generate_token": "Token generieren",
+        "generating": "Wird generiert",
+        "delete": {
+          "title": "API-Token löschen",
+          "description": "Alle Anwendungen, die diesen Token verwenden, verlieren den Zugriff. Diese Aktion ist nicht umkehrbar.",
+          "success": {
+            "title": "Erfolg!",
+            "message": "Token erfolgreich gelöscht"
+          },
+          "error": {
+            "title": "Fehler!",
+            "message": "Löschen des Tokens fehlgeschlagen"
+          }
+        },
+        "columns": {
+          "expires": "Läuft ab",
+          "last_used": "Zuletzt verwendet"
+        },
+        "expired": "Abgelaufen",
+        "not_used_yet": "Noch nicht verwendet"
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "Čekající",
+        "description": "Čekající"
+      },
+      "declined": {
+        "title": "Odmítnuto",
+        "description": "Odmítnuto"
+      },
+      "snoozed": {
+        "title": "Odloženo",
+        "description": "Zbývá {days, plural, one{# den} few{# dny} other{# dnů}}"
+      },
+      "accepted": {
+        "title": "Přijato",
+        "description": "Přijato"
+      },
+      "duplicate": {
+        "title": "Duplikát",
+        "description": "Duplikát"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Odmítnout pracovní položku"
+      },
+      "delete": {
+        "title": "Smazat pracovní položku",
+        "success": "Pracovní položka úspěšně smazána",
+        "removed_from_intake": "Pracovní položka odebrána z Intake",
+        "confirm": {
+          "prefix": "Opravdu chcete smazat pracovní položku ",
+          "suffix": "?",
+          "deletes_work_item": "Pracovní položka bude trvale smazána. Tuto akci nelze vrátit zpět.",
+          "removes_from_intake": "Bude odebrána z Intake, ale zůstane v projektu. Tuto akci nelze vrátit zpět."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Pouze správci projektu mohou odkládat/zrušit odložení pracovních položek",
+      "accept_permission": "Pouze správci projektu mohou přijímat pracovní položky",
+      "decline_permission": "Pouze správci projektu mohou odmítnout pracovní položky"
+    },
+    "actions": {
+      "accept": "Přijmout",
+      "decline": "Odmítnout",
+      "snooze": "Odložit",
+      "unsnooze": "Zrušit odložení",
+      "copy": "Kopírovat odkaz na pracovní položku",
+      "delete": "Smazat",
+      "open": "Otevřít pracovní položku",
+      "mark_as_duplicate": "Označit jako duplikát",
+      "move": "Přesunout {value} do pracovních položek projektu"
+    },
+    "order_by": {
+      "created_at": "Vytvořeno dne",
+      "updated_at": "Aktualizováno dne",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Příjem",
+    "modal": {
+      "title": "Vytvořit přijatou pracovní položku"
+    },
+    "tabs": {
+      "open": "Otevřené",
+      "closed": "Uzavřené"
+    }
+  }
+}

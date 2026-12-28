@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "Vytvořeno dne",
+      "updated_at": "Aktualizováno dne",
+      "name": "Název"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "Přidat cyklus",
+    "more_details": "Více detailů",
+    "update_cycle": "Aktualizovat cyklus",
+    "create_cycle": "Vytvořit cyklus",
+    "no_matching_cycles": "Žádné odpovídající cykly",
+    "remove_filters_to_see_all_cycles": "Odeberte filtry pro zobrazení všech cyklů",
+    "remove_search_criteria_to_see_all_cycles": "Odeberte kritéria pro zobrazení všech cyklů",
+    "start_date": "Začátek data",
+    "end_date": "Konec data",
+    "in_your_timezone": "V časovém pásmu",
+    "transfer_work_items": "Převést {count} pracovních položek",
+    "date_range": "Období data",
+    "active_cycle": {
+      "label": "Aktivní cyklus",
+      "progress": "Pokrok",
+      "priority_issue": "Vysoce prioritní položky",
+      "assignees": "Přiřazení",
+      "issue_burndown": "Burndown pracovních položek",
+      "labels": "Štítky"
+    },
+    "upcoming_cycle": {
+      "label": "Nadcházející cyklus"
+    },
+    "completed_cycle": {
+      "label": "Dokončený cyklus"
+    },
+    "status": {
+      "days_left": "Zbývá dnů",
+      "completed": "Dokončeno",
+      "yet_to_start": "Ještě nezačato",
+      "in_progress": "V průběhu",
+      "draft": "Koncept"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "Cyklus obnoven",
+          "description": "Cyklus byl obnoven."
+        },
+        "failed": {
+          "title": "Obnovení selhalo",
+          "description": "Obnovení cyklu se nezdařilo."
+        }
+      },
+      "favorite": {
+        "loading": "Přidávání do oblíbených",
+        "success": {
+          "description": "Cyklus přidán do oblíbených.",
+          "title": "Úspěch!"
+        },
+        "failed": {
+          "description": "Přidání do oblíbených selhalo.",
+          "title": "Chyba!"
+        }
+      },
+      "unfavorite": {
+        "loading": "Odebírání z oblíbených",
+        "success": {
+          "description": "Cyklus odebrán z oblíbených.",
+          "title": "Úspěch!"
+        },
+        "failed": {
+          "description": "Odebrání selhalo.",
+          "title": "Chyba!"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "Cyklus aktualizován.",
+          "title": "Úspěch!"
+        },
+        "failed": {
+          "description": "Aktualizace selhala.",
+          "title": "Chyba!"
+        },
+        "error": {
+          "already_exists": "Cyklus s těmito daty již existuje. Pro koncept odstraňte data."
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "Žádné položky v cyklu",
+        "description": "Položky byly přesunuty nebo skryty. Pro zobrazení upravte vlastnosti."
+      },
+      "active": {
+        "title": "Žádný aktivní cyklus",
+        "description": "Aktivní cyklus zahrnuje dnešní datum. Sledujte jeho průběh zde."
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "Opravdu chcete smazat tento pohled?",
+      "content": "Pokud potvrdíte, všechny možnosti řazení, filtrování a zobrazení + rozvržení, které jste vybrali pro tento pohled, budou trvale odstraněny a nelze je obnovit."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "Vymazat filtry"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "Přidat modul",
+    "update_module": "Aktualizovat modul",
+    "create_module": "Vytvořit modul",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "Modul není aktivní.",
+        "invalid_date": "Neplatné datum. Zadejte platné."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "Příjem není povolen",
+        "description": "Aktivujte příjem v nastavení projektu pro správu požadavků.",
+        "primary_button": {
+          "text": "Spravovat funkce"
+        }
+      },
+      "cycle": {
+        "title": "Cykly nejsou povoleny",
+        "description": "Aktivujte cykly pro časové ohraničení práce.",
+        "primary_button": {
+          "text": "Spravovat funkce"
+        }
+      },
+      "module": {
+        "title": "Moduly nejsou povoleny",
+        "description": "Aktivujte moduly v nastavení projektu.",
+        "primary_button": {
+          "text": "Spravovat funkce"
+        }
+      },
+      "page": {
+        "title": "Stránky nejsou povoleny",
+        "description": "Aktivujte stránky v nastavení projektu.",
+        "primary_button": {
+          "text": "Spravovat funkce"
+        }
+      },
+      "view": {
+        "title": "Pohledy nejsou povoleny",
+        "description": "Aktivujte pohledy v nastavení projektu.",
+        "primary_button": {
+          "text": "Spravovat funkce"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "Backlog",
+      "planned": "Plánováno",
+      "in_progress": "V průběhu",
+      "paused": "Pozastaveno",
+      "completed": "Dokončeno",
+      "cancelled": "Zrušeno"
+    },
+    "layout": {
+      "list": "Seznam",
+      "board": "Nástěnka",
+      "timeline": "Časová osa"
+    },
+    "order_by": {
+      "name": "Název",
+      "progress": "Pokrok",
+      "issues": "Počet položek",
+      "due_date": "Termín",
+      "created_at": "Datum vytvoření",
+      "manual": "Ručně"
+    }
+  },
+  "project_members": {
+    "full_name": "Celé jméno",
+    "display_name": "Zobrazované jméno",
+    "email": "E-mail",
+    "joining_date": "Datum připojení",
+    "role": "Role"
+  }
+}

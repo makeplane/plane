@@ -1,0 +1,187 @@
+{
+  "project_settings": {
+    "general": {
+      "enter_project_id": "Introdu ID-ul proiectului",
+      "please_select_a_timezone": "Te rugăm să selectezi un fus orar",
+      "delete_project": {
+        "title": "Șterge proiectul",
+        "confirm_description": "Ești sigur că vrei să ștergi proiectul {projectName}? Toate datele din acest proiect vor fi eliminate definitiv. Această acțiune nu poate fi anulată.",
+        "success_message": "Proiectul a fost șters cu succes."
+      },
+      "toast": {
+        "success": "Proiect actualizat cu succes"
+      },
+      "confirm_project_name_label": "Introdu numele proiectului pentru a continua.",
+      "leave_project": {
+        "confirm_description": "Ești sigur că vrei să părăsești proiectul {projectName}? Activitățile asociate cu tine nu vor mai fi accesibile."
+      }
+    },
+    "members": {
+      "invite_members": {
+        "title": "Invită membri",
+        "sub_heading": "Invită membri să lucreze la proiectul tău."
+      }
+    },
+    "states": {
+      "heading": "Stări",
+      "description": "Definește și personalizează stările fluxului de lucru pentru a urmări progresul activităților tale.",
+      "empty_state": {
+        "title": "Nicio stare disponibilă pentru grupul {groupKey}",
+        "description": "Te rog să creezi o stare nouă"
+      }
+    },
+    "labels": {
+      "heading": "Etichete",
+      "description": "Creează etichete personalizate pentru a categoriza și organiza activitățile tale",
+      "label_title": "Titlu etichetă",
+      "label_title_is_required": "Titlul etichetei este obligatoriu",
+      "label_max_char": "Numele etichetei nu trebuie să depășească 255 de caractere",
+      "toast": {
+        "error": "Eroare la actualizarea etichetei"
+      }
+    },
+    "estimates": {
+      "heading": "Estimări",
+      "description": "Te ajută să comunici complexitatea și volumul de muncă al echipei.",
+      "label": "Estimări",
+      "title": "Activează estimările pentru proiectul meu",
+      "enable_description": "Te ajută să comunici complexitatea și volumul de muncă al echipei.",
+      "no_estimate": "Fără estimare",
+      "new": "Noul sistem de estimare",
+      "create": {
+        "custom": "Personalizat",
+        "start_from_scratch": "Începe de la zero",
+        "choose_template": "Alege un șablon",
+        "choose_estimate_system": "Alege un sistem de estimare",
+        "enter_estimate_point": "Introdu estimarea",
+        "step": "Pasul {step} de {total}",
+        "label": "Creează estimare"
+      },
+      "toasts": {
+        "created": {
+          "success": {
+            "title": "Estimare creată",
+            "message": "Estimarea a fost creată cu succes"
+          },
+          "error": {
+            "title": "Crearea estimării a eșuat",
+            "message": "Nu am putut crea noua estimare, te rugăm să încerci din nou."
+          }
+        },
+        "updated": {
+          "success": {
+            "title": "Estimare modificată",
+            "message": "Estimarea a fost actualizată în proiectul tău."
+          },
+          "error": {
+            "title": "Modificarea estimării a eșuat",
+            "message": "Nu am putut modifica estimarea, te rugăm să încerci din nou"
+          }
+        },
+        "enabled": {
+          "success": {
+            "title": "Succes!",
+            "message": "Estimările au fost activate."
+          }
+        },
+        "disabled": {
+          "success": {
+            "title": "Succes!",
+            "message": "Estimările au fost dezactivate."
+          },
+          "error": {
+            "title": "Eroare!",
+            "message": "Estimarea nu a putut fi dezactivată. Te rugăm să încerci din nou"
+          }
+        }
+      },
+      "validation": {
+        "min_length": "Estimarea trebuie să fie mai mare decât 0.",
+        "unable_to_process": "Nu putem procesa cererea ta, te rugăm să încerci din nou.",
+        "numeric": "Estimarea trebuie să fie o valoare numerică.",
+        "character": "Estimarea trebuie să fie o valoare de tip caracter.",
+        "empty": "Valoarea estimării nu poate fi goală.",
+        "already_exists": "Valoarea estimării există deja.",
+        "unsaved_changes": "Ai modificări nesalvate, te rugăm să le salvezi înainte de a finaliza",
+        "remove_empty": "Estimarea nu poate fi goală. Introdu o valoare în fiecare câmp sau elimină câmpurile pentru care nu ai valori."
+      },
+      "systems": {
+        "points": {
+          "label": "Puncte",
+          "fibonacci": "Fibonacci",
+          "linear": "Linear",
+          "squares": "Pătrate",
+          "custom": "Personalizat"
+        },
+        "categories": {
+          "label": "Categorii",
+          "t_shirt_sizes": "Mărimi tricou",
+          "easy_to_hard": "De la ușor la greu",
+          "custom": "Personalizat"
+        },
+        "time": {
+          "label": "Timp",
+          "hours": "Ore"
+        }
+      }
+    },
+    "automations": {
+      "label": "Automatizări",
+      "heading": "Automatizări",
+      "description": "Configurează acțiuni automate pentru a-ți eficientiza fluxul de lucru al proiectului și a reduce sarcinile manuale.",
+      "auto-archive": {
+        "title": "Auto-arhivează activitățile finalizate",
+        "description": "Plane va arhiva automat activitățile care au fost finalizate sau anulate.",
+        "duration": "Auto-arhivează activitățile finalizate de"
+      },
+      "auto-close": {
+        "title": "Închide automat activitățile",
+        "description": "Plane va închide automat activitățile care nu au fost finalizate sau anulate.",
+        "duration": "Închide automat activitățile inactive de",
+        "auto_close_status": "Stare închidere automată"
+      }
+    },
+    "empty_state": {
+      "estimates": {
+        "primary_button": "Adaugă sistem de estimare"
+      }
+    },
+    "features": {
+      "cycles": {
+        "title": "Cicluri",
+        "short_title": "Cicluri",
+        "description": "Programați munca în perioade flexibile care se adaptează ritmului și ritmului unic al acestui proiect.",
+        "toggle_title": "Activați ciclurile",
+        "toggle_description": "Planificați munca în intervale de timp concentrate."
+      },
+      "modules": {
+        "title": "Module",
+        "short_title": "Module",
+        "description": "Organizați munca în subproiecte cu lideri și responsabili dedicați.",
+        "toggle_title": "Activați modulele",
+        "toggle_description": "Membrii proiectului vor putea crea și edita module."
+      },
+      "views": {
+        "title": "Vizualizări",
+        "short_title": "Vizualizări",
+        "description": "Salvați sortări personalizate, filtre și opțiuni de afișare sau partajați-le cu echipa dvs.",
+        "toggle_title": "Activați vizualizările",
+        "toggle_description": "Membrii proiectului vor putea crea și edita vizualizări."
+      },
+      "pages": {
+        "title": "Pagini",
+        "short_title": "Pagini",
+        "description": "Creați și editați conținut liber: note, documente, orice.",
+        "toggle_title": "Activați paginile",
+        "toggle_description": "Membrii proiectului vor putea crea și edita pagini."
+      },
+      "intake": {
+        "title": "Recepție",
+        "short_title": "Recepție",
+        "description": "Permiteți non-membrilor să partajeze erori, feedback și sugestii; fără a perturba fluxul de lucru.",
+        "toggle_title": "Activați recepția",
+        "toggle_description": "Permiteți membrilor proiectului să creeze solicitări de recepție în aplicație."
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "home": {
+    "tour": {
+      "welcome": "Welcome to Plane",
+      "welcome_with_name": "Welcome to Plane, {name}",
+      "intro": "We're glad you decided to try Plane. You can now manage your projects with ease. Create a project to get started.",
+      "start": "Take a product tour",
+      "skip": "No thanks, I'll explore on my own",
+      "sidebar_title": "Let's get started",
+      "sidebar_subtitle": "Get more out of Plane.",
+      "work_items": {
+        "title": "Plan with work items",
+        "description": "The work item is the building block of Plane. Most concepts in Plane are associated with work items or their properties."
+      },
+      "cycles": {
+        "title": "Move with cycles",
+        "description": "Cycles help you and your team make progress faster, much like sprints in agile development."
+      },
+      "modules": {
+        "title": "Break work into modules",
+        "description": "Break a large project into smaller modules by grouping related work items."
+      },
+      "views": {
+        "description": "Create custom filters to display only the work items that matter to you. Save and share your filters in just a few clicks."
+      },
+      "pages": {
+        "title": "Document with pages",
+        "description": "Use pages to quickly jot down work items during a meeting or at the start of your day."
+      },
+      "create_project": "Create your first project"
+    },
+    "empty": {
+      "quickstart_guide": "Your quickstart guide",
+      "not_right_now": "Not right now",
+      "create_project": {
+        "title": "Create a project",
+        "description": "Most things start with a project in Plane.",
+        "cta": "Get started"
+      },
+      "invite_team": {
+        "title": "Invite your team",
+        "description": "Build, ship, and manage with coworkers.",
+        "cta": "Get them in"
+      },
+      "configure_workspace": {
+        "title": "Set up your workspace.",
+        "description": "Turn features on or off or go beyond that.",
+        "cta": "Configure this workspace"
+      },
+      "personalize_account": {
+        "title": "Make Plane yours.",
+        "description": "Choose your picture, colors, and more.",
+        "cta": "Personalize now"
+      },
+      "widgets": {
+        "title": "It's Quiet Without Widgets, Turn Them On",
+        "description": "It looks like all your widgets are turned off. Enable them\nnow to enhance your experience!"
+      }
+    },
+    "quick_links": {
+      "add": "Add quick link",
+      "title": "Quicklink",
+      "title_plural": "Quicklinks"
+    },
+    "recents": {
+      "title": "Recents",
+      "empty": {
+        "project": "Your recent projects will appear here once you visit one.",
+        "page": "Your recent pages will appear here once you visit one.",
+        "issue": "Your recent work items will appear here once you visit one.",
+        "default": "You don't have any recents yet."
+      },
+      "filters": {
+        "all": "All",
+        "projects": "Projects",
+        "pages": "Pages",
+        "issues": "Work items"
+      }
+    },
+    "new_at_plane": {
+      "title": "New at Plane"
+    },
+    "quick_tutorial": {
+      "title": "Quick tutorial"
+    },
+    "widget": {
+      "reordered_successfully": "Widget reordered successfully.",
+      "reordering_failed": "Error occurred while reordering widget."
+    },
+    "manage_widgets": "Manage widgets",
+    "title": "Home",
+    "star_us_on_github": "Star us on GitHub"
+  }
+}

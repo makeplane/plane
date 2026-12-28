@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {Arbeitselement} other {Arbeitselemente}}",
+    "edit": "Arbeitselement bearbeiten",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {# weitere Eigenschaft} other {# weitere Eigenschaften}}",
+      "label_overflow_indicator": "{count, plural, one {+# Label} other {+# Labels}}"
+    },
+    "title": {
+      "label": "Titel des Arbeitselements",
+      "required": "Ein Titel für das Arbeitselement ist erforderlich."
+    },
+    "add": {
+      "press_enter": "Drücken Sie 'Enter', um ein weiteres Arbeitselement hinzuzufügen",
+      "label": "Arbeitselement hinzufügen",
+      "cycle": {
+        "failed": "Hinzufügen des Arbeitselements zum Zyklus fehlgeschlagen. Bitte versuchen Sie es erneut."
+      },
+      "assignee": "Zugewiesene hinzufügen",
+      "parent": "Übergeordnetes Arbeitselement hinzufügen",
+      "sub_issue": "Untergeordnetes Arbeitselement hinzufügen",
+      "relation": "Beziehung hinzufügen",
+      "link": "Link hinzufügen",
+      "existing": "Vorhandenes Arbeitselement hinzufügen"
+    },
+    "remove": {
+      "label": "Arbeitselement entfernen",
+      "cycle": {
+        "loading": "Arbeitselement wird aus dem Zyklus entfernt",
+        "success": "Arbeitselement aus dem Zyklus entfernt.",
+        "failed": "Das Entfernen des Arbeitselements aus dem Zyklus ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+      },
+      "module": {
+        "loading": "Arbeitselement wird aus dem Modul entfernt",
+        "success": "Arbeitselement aus dem Modul entfernt.",
+        "failed": "Das Entfernen des Arbeitselements aus dem Modul ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+      },
+      "parent": {
+        "label": "Übergeordnetes Arbeitselement entfernen"
+      }
+    },
+    "new": "Neues Arbeitselement",
+    "adding": "Arbeitselement wird hinzugefügt",
+    "create": {
+      "success": "Arbeitselement erfolgreich erstellt"
+    },
+    "priority": {
+      "urgent": "Dringend",
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig"
+    },
+    "display": {
+      "properties": {
+        "label": "Anzuzeigende Eigenschaften",
+        "id": "ID",
+        "sub_issue_count": "Anzahl untergeordneter Elemente",
+        "attachment_count": "Anzahl Anhänge",
+        "sub_issue": "Untergeordnetes Element",
+        "work_item_count": "Anzahl Arbeitselemente"
+      },
+      "extra": {
+        "show_sub_issues": "Untergeordnete Elemente anzeigen",
+        "show_empty_groups": "Leere Gruppen anzeigen"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "Dieses Layout wird sortiert nach",
+      "list": "Liste",
+      "kanban": "Kanban",
+      "calendar": "Kalender",
+      "spreadsheet": "Tabellenansicht",
+      "gantt": "Zeitachsenansicht",
+      "title": {
+        "list": "Listenlayout",
+        "kanban": "Kanban-Layout",
+        "calendar": "Kalenderlayout",
+        "spreadsheet": "Tabellenlayout",
+        "gantt": "Zeitachsenlayout"
+      }
+    },
+    "comments": {
+      "placeholder": "Kommentar hinzufügen",
+      "switch": {
+        "private": "Zu privatem Kommentar wechseln",
+        "public": "Zu öffentlichem Kommentar wechseln"
+      },
+      "create": {
+        "success": "Kommentar erfolgreich erstellt",
+        "error": "Kommentar konnte nicht erstellt werden. Bitte versuchen Sie es später erneut."
+      },
+      "update": {
+        "success": "Kommentar erfolgreich aktualisiert",
+        "error": "Kommentar konnte nicht aktualisiert werden. Bitte versuchen Sie es später erneut."
+      },
+      "remove": {
+        "success": "Kommentar erfolgreich entfernt",
+        "error": "Kommentar konnte nicht entfernt werden. Bitte versuchen Sie es später erneut."
+      },
+      "upload": {
+        "error": "Anhang konnte nicht hochgeladen werden. Bitte versuchen Sie es später erneut."
+      },
+      "copy_link": {
+        "success": "Kommentar-Link in die Zwischenablage kopiert",
+        "error": "Fehler beim Kopieren des Kommentar-Links. Bitte versuchen Sie es später erneut."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "Arbeitselement existiert nicht",
+        "description": "Das gesuchte Arbeitselement existiert nicht, wurde archiviert oder gelöscht.",
+        "primary_button": {
+          "text": "Weitere Arbeitselemente anzeigen"
+        }
+      },
+      "no_access": {
+        "title": "Sie haben keinen Zugriff auf dieses Arbeitselement",
+        "description": "Wenden Sie sich an einen Projektadministrator, um Zugriff anzufordern."
+      }
+    },
+    "sibling": {
+      "label": "Verwandte Arbeitselemente"
+    },
+    "archive": {
+      "description": "Nur abgeschlossene oder abgebrochene Arbeitselemente können archiviert werden",
+      "label": "Arbeitselement archivieren",
+      "confirm_message": "Möchten Sie dieses Arbeitselement wirklich archivieren? Alle archivierten Elemente können später wiederhergestellt werden.",
+      "success": {
+        "label": "Erfolgreich archiviert",
+        "message": "Ihre archivierten Elemente finden Sie in den Projektarchiven."
+      },
+      "failed": {
+        "message": "Archivierung des Arbeitselements fehlgeschlagen. Bitte versuchen Sie es erneut."
+      },
+      "banner_message": "Dieses Arbeitselement wurde archiviert. Rufen Sie den Bereich „Archive“ auf, um es wiederherzustellen.",
+      "go_to_archives": "Zu den Archiven"
+    },
+    "restore": {
+      "success": {
+        "title": "Wiederherstellung erfolgreich",
+        "message": "Ihr Arbeitselement ist jetzt wieder in den Arbeitselementen des Projekts zu finden."
+      },
+      "failed": {
+        "message": "Wiederherstellung des Arbeitselements fehlgeschlagen. Bitte versuchen Sie es erneut."
+      }
+    },
+    "archived_banner": "Dieses Arbeitselement ist archiviert. Zum Bearbeiten muss es wiederhergestellt werden.",
+    "updated_time_ago": "Aktualisiert {time}",
+    "description_load_failed": "Die Beschreibung konnte nicht geladen werden.",
+    "assignee_count": "{count, plural, one {# zugewiesene Person} other {# zugewiesene Personen}}",
+    "relation": {
+      "relates_to": "Steht in Beziehung zu",
+      "duplicate": "Duplikat",
+      "blocked_by": "Blockiert durch",
+      "blocking": "Blockiert"
+    },
+    "copy_link": "Link zum Arbeitselement kopieren",
+    "delete": {
+      "label": "Arbeitselement löschen",
+      "confirm": {
+        "work_item": {
+          "prefix": "Möchten Sie das Arbeitselement ",
+          "suffix": " wirklich löschen?"
+        },
+        "epic": {
+          "prefix": "Möchten Sie das Epic ",
+          "suffix": " wirklich löschen?"
+        },
+        "removes_all": "Kommentare, Anhänge und untergeordnete Arbeitselemente werden ebenfalls dauerhaft gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden.",
+        "removes_own": "Kommentare, Anhänge und die von Ihnen erstellten untergeordneten Arbeitselemente werden ebenfalls dauerhaft gelöscht. Von anderen erstellte untergeordnete Arbeitselemente bleiben samt allem, was darunter liegt, erhalten. Dieser Vorgang kann nicht rückgängig gemacht werden."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "Arbeitselement erfolgreich abonniert",
+        "unsubscribed": "Abo für Arbeitselement beendet"
+      }
+    },
+    "select": {
+      "error": "Wählen Sie mindestens ein Arbeitselement aus",
+      "empty": "Keine Arbeitselemente ausgewählt",
+      "add_selected": "Ausgewählte Arbeitselemente hinzufügen",
+      "select_all": "Alle auswählen",
+      "deselect_all": "Alle abwählen"
+    },
+    "open_in_full_screen": "Arbeitselement im Vollbild öffnen",
+    "vote": {
+      "click_to_upvote": "Klicken zum Hochstimmen",
+      "click_to_downvote": "Klicken zum Runterstimmen",
+      "click_to_view_upvotes": "Klicken um Hochstimmen anzuzeigen",
+      "click_to_view_downvotes": "Klicken um Runterstimmen anzuzeigen",
+      "title": "Stimmen",
+      "upvotes_count": "{count, plural, one {# Hochstimme} other {# Hochstimmen}}",
+      "downvotes_count": "{count, plural, one {# Runterstimme} other {# Runterstimmen}}",
+      "no_upvotes": "Noch keine Hochstimmen",
+      "no_downvotes": "Noch keine Runterstimmen"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "Untergeordnetes Arbeitselement erfolgreich aktualisiert",
+      "error": "Fehler beim Aktualisieren des untergeordneten Elements"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "Sie haben keine untergeordneten Arbeitselemente, die den von Ihnen angewendeten Filtern entsprechen.",
+        "description": "Um alle untergeordneten Arbeitselemente anzuzeigen, entfernen Sie alle angewendeten Filter."
+      },
+      "list_filters": {
+        "title": "Sie haben keine Arbeitselemente, die den von Ihnen angewendeten Filtern entsprechen.",
+        "description": "Um alle Arbeitselemente anzuzeigen, entfernen Sie alle angewendeten Filter.",
+        "action": "Filter entfernen"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "Keine passenden Elemente"
+      },
+      "no_issues": {
+        "title": "Keine Elemente"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "Status, Priorität und mehr für mehrere Arbeitselemente gleichzeitig ändern. Im Schnitt drei Minuten pro Vorgang sparen.",
+      "cta": "Upgrade auf One"
+    }
+  },
+  "epic": {
+    "new": "Neues Epic",
+    "label": "{count, plural, one {Epic} other {Epics}}",
+    "adding": "Epic wird hinzugefügt",
+    "create": {
+      "success": "Epic erfolgreich erstellt"
+    },
+    "add": {
+      "label": "Epic hinzufügen",
+      "press_enter": "Drücken Sie 'Enter', um ein weiteres Epic hinzuzufügen"
+    },
+    "title": {
+      "label": "Epic-Titel",
+      "required": "Ein Titel für das Epic ist erforderlich."
+    }
+  }
+}

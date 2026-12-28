@@ -1,16 +1,26 @@
-"use client";
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
 
-import React from "react";
+import { useRef } from "react";
 import { observer } from "mobx-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
-import { Boxes, Check, Share2, Star, User2 } from "lucide-react";
-import { CloseIcon } from "@plane/propel/icons";
+import { validate as uuidValidate } from "uuid";
+// plane imports
+import { AnchorButton } from "@makeplane/propel/components/anchor-button";
+import { Button } from "@makeplane/propel/components/button";
+import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
-import { EmptySpace, EmptySpaceItem } from "@/components/ui/empty-space";
 // constants
-import { WORKSPACE_INVITATION } from "@/constants/fetch-keys";
+import { WORKSPACE_INVITATION } from "@plane/constants";
+import { SLUG_REGEX } from "@plane/utils";
 // helpers
 import { EPageTypes } from "@/helpers/authentication.helper";
 // hooks
@@ -18,22 +28,26 @@ import { useUser } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 // wrappers
 import { AuthenticationWrapper } from "@/lib/wrappers/authentication-wrapper";
-import { WorkspaceService } from "@/plane-web/services";
+import { WorkspaceService } from "@/services/workspace.service";
 // services
 
 // service initialization
 const workspaceService = new WorkspaceService();
 
-const WorkspaceInvitationPage = observer(() => {
+function WorkspaceInvitationPage() {
   // router
   const router = useAppRouter();
   // query params
   const searchParams = useSearchParams();
-  const invitation_id = searchParams.get("invitation_id");
-  const email = searchParams.get("email");
-  const slug = searchParams.get("slug");
+  // Both go into API request paths, so accept only a UUID and a workspace slug.
+  const rawInvitationId = searchParams.get("invitation_id");
+  const rawSlug = searchParams.get("slug");
+  const invitation_id = rawInvitationId && uuidValidate(rawInvitationId) ? rawInvitationId : null;
+  const slug = rawSlug && SLUG_REGEX.test(rawSlug) ? rawSlug : null;
+  const token = searchParams.get("token");
   // store hooks
   const { data: currentUser } = useUser();
+  const { t } = useTranslation();
 
   const { data: invitationDetail, error } = useSWR(
     invitation_id && slug && WORKSPACE_INVITATION(invitation_id.toString()),
@@ -42,34 +56,51 @@ const WorkspaceInvitationPage = observer(() => {
       : null
   );
 
+  const isRespondingRef = useRef(false);
+
+  const showError = (err: unknown) => {
+    const apiMessage = (err as { error?: unknown } | undefined)?.error;
+    setToast({
+      type: "error",
+      title: t("error"),
+      message: typeof apiMessage === "string" && apiMessage ? apiMessage : t("something_went_wrong_please_try_again"),
+    });
+  };
+
   const handleAccept = () => {
-    if (!invitationDetail) return;
+    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    isRespondingRef.current = true;
     workspaceService
-      .joinWorkspace(invitationDetail.workspace.slug, invitationDetail.id, {
+      .joinWorkspace(slug, invitation_id, {
         accepted: true,
-        email: invitationDetail.email,
+        token: token,
       })
-      .then(() => {
-        if (email === currentUser?.email) {
-          router.push(`/${invitationDetail.workspace.slug}`);
-        } else {
-          router.push(`/?${searchParams.toString()}`);
-        }
-      })
-      .catch((err) => console.error(err));
+      .then(() => router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/"))
+      .catch((err: unknown) => {
+        isRespondingRef.current = false;
+        console.error(err);
+        showError(err);
+      });
   };
 
   const handleReject = () => {
-    if (!invitationDetail) return;
-    workspaceService
-      .joinWorkspace(invitationDetail.workspace.slug, invitationDetail.id, {
+    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    if (!token) {
+      showError(undefined);
+      return;
+    }
+    isRespondingRef.current = true;
+    void workspaceService
+      .joinWorkspace(slug, invitation_id, {
         accepted: false,
-        email: invitationDetail.email,
+        token: token,
       })
-      .then(() => {
-        router.push("/");
-      })
-      .catch((err) => console.error(err));
+      .then(() => router.push("/"))
+      .catch((err: unknown) => {
+        isRespondingRef.current = false;
+        console.error(err);
+        showError(err);
+      });
   };
 
   return (
@@ -77,44 +108,83 @@ const WorkspaceInvitationPage = observer(() => {
       <div className="flex h-full w-full flex-col items-center justify-center px-3">
         {invitationDetail && !invitationDetail.responded_at ? (
           error ? (
-            <div className="flex w-full flex-col space-y-4 rounded border border-custom-border-200 bg-custom-background-100 px-4 py-8 text-center shadow-2xl md:w-1/3">
-              <h2 className="text-xl uppercase">INVITATION NOT FOUND</h2>
-            </div>
+            <EmptyStateDetailed
+              align="center"
+              assetKey="invalid-link"
+              assetClassName="size-40"
+              title="INVITATION NOT FOUND"
+            />
           ) : (
-            <EmptySpace
+            <EmptyStateDetailed
+              align="center"
+              assetKey="inbox"
               title={`You have been invited to ${invitationDetail.workspace.name}`}
               description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
-            >
-              <EmptySpaceItem Icon={Check} title="Accept" action={handleAccept} />
-              <EmptySpaceItem Icon={CloseIcon} title="Ignore" action={handleReject} />
-            </EmptySpace>
+              actions={[
+                { label: "Accept", variant: "primary", onClick: handleAccept },
+                { label: "Ignore", variant: "secondary", onClick: handleReject },
+              ]}
+            />
           )
-        ) : error || invitationDetail?.responded_at ? (
+        ) : error || invitationDetail?.responded_at || !invitation_id || !slug ? (
           invitationDetail?.accepted ? (
-            <EmptySpace
+            <EmptyStateDetailed
+              align="center"
+              assetKey="project"
               title={`You are already a member of ${invitationDetail.workspace.name}`}
               description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
-            >
-              <EmptySpaceItem Icon={Boxes} title="Continue to home" href="/" />
-            </EmptySpace>
+              customButton={
+                <Button
+                  variant="primary"
+                  size="lg"
+                  stretch="auto"
+                  label="Continue to home"
+                  nativeButton={false}
+                  render={<Link href="/" />}
+                />
+              }
+            />
           ) : (
-            <EmptySpace
+            <EmptyStateDetailed
+              align="center"
+              assetKey="invalid-link"
               title="This invitation link is not active anymore."
               description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
-              link={{ text: "Or start from an empty project", href: "/" }}
-            >
-              {!currentUser ? (
-                <EmptySpaceItem Icon={User2} title="Sign in to continue" href="/" />
-              ) : (
-                <EmptySpaceItem Icon={Boxes} title="Continue to home" href="/" />
-              )}
-              <EmptySpaceItem Icon={Star} title="Star us on GitHub" href="https://github.com/makeplane" />
-              <EmptySpaceItem
-                Icon={Share2}
-                title="Join our community of active creators"
-                href="https://discord.com/invite/A92xrEGCge"
-              />
-            </EmptySpace>
+              customButton={
+                <div className="flex flex-col items-center gap-4">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    stretch="auto"
+                    label={!currentUser ? "Sign in to continue" : "Continue to home"}
+                    nativeButton={false}
+                    render={<Link href="/" />}
+                  />
+                  <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                    <AnchorButton
+                      variant="secondary"
+                      size="md"
+                      href="https://github.com/makeplane"
+                      external
+                      label="Star us on GitHub"
+                    />
+                    <AnchorButton
+                      variant="secondary"
+                      size="md"
+                      href="https://forum.plane.so"
+                      external
+                      label="Join our community of active creators"
+                    />
+                    <AnchorButton
+                      variant="secondary"
+                      size="md"
+                      render={<Link href="/" />}
+                      label="Or start from an empty project"
+                    />
+                  </div>
+                </div>
+              }
+            />
           )
         ) : (
           <div className="flex h-full w-full items-center justify-center">
@@ -124,6 +194,6 @@ const WorkspaceInvitationPage = observer(() => {
       </div>
     </AuthenticationWrapper>
   );
-});
+}
 
-export default WorkspaceInvitationPage;
+export default observer(WorkspaceInvitationPage);

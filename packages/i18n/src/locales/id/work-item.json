@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {Item Kerja} other {Item Kerja}}",
+    "edit": "Edit item kerja",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {# properti lainnya} other {# properti lainnya}}",
+      "label_overflow_indicator": "{count, plural, one {+# label} other {+# label}}"
+    },
+    "title": {
+      "label": "Judul item kerja",
+      "required": "Judul item kerja diperlukan."
+    },
+    "add": {
+      "press_enter": "Tekan 'Enter' untuk menambahkan item kerja lainnya",
+      "label": "Tambah item kerja",
+      "cycle": {
+        "failed": "Item kerja tidak dapat ditambahkan ke siklus. Silakan coba lagi."
+      },
+      "assignee": "Tambah penugasan",
+      "parent": "Tambah item kerja induk",
+      "sub_issue": "Tambah sub-item kerja",
+      "relation": "Tambah hubungan",
+      "link": "Tambah tautan",
+      "existing": "Tambah item kerja yang ada"
+    },
+    "remove": {
+      "label": "Hapus item kerja",
+      "cycle": {
+        "loading": "Menghapus item kerja dari siklus",
+        "success": "Item kerja berhasil dihapus dari siklus.",
+        "failed": "Item kerja tidak dapat dihapus dari siklus. Silakan coba lagi."
+      },
+      "module": {
+        "loading": "Menghapus item kerja dari modul",
+        "success": "Item kerja berhasil dihapus dari modul.",
+        "failed": "Item kerja tidak dapat dihapus dari modul. Silakan coba lagi."
+      },
+      "parent": {
+        "label": "Hapus item kerja induk"
+      }
+    },
+    "new": "Item Kerja Baru",
+    "adding": "Menambahkan item kerja",
+    "create": {
+      "success": "Item kerja berhasil dibuat"
+    },
+    "priority": {
+      "urgent": "Mendesak",
+      "high": "Tinggi",
+      "medium": "Sedang",
+      "low": "Rendah"
+    },
+    "display": {
+      "properties": {
+        "label": "Tampilkan Properti",
+        "id": "ID",
+        "sub_issue_count": "Jumlah sub-item kerja",
+        "attachment_count": "Jumlah lampiran",
+        "sub_issue": "Sub-item kerja",
+        "work_item_count": "Jumlah item kerja"
+      },
+      "extra": {
+        "show_sub_issues": "Tampilkan sub-item kerja",
+        "show_empty_groups": "Tampilkan grup kosong"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "Tata letak ini diurutkan berdasarkan",
+      "list": "Daftar",
+      "kanban": "Papan",
+      "calendar": "Kalender",
+      "spreadsheet": "Tabel",
+      "gantt": "Garis Waktu",
+      "title": {
+        "list": "Tata Letak Daftar",
+        "kanban": "Tata Letak Papan",
+        "calendar": "Tata Letak Kalender",
+        "spreadsheet": "Tata Letak Tabel",
+        "gantt": "Tata Letak Garis Waktu"
+      }
+    },
+    "comments": {
+      "placeholder": "Tambah komentar",
+      "switch": {
+        "private": "Beralih ke komentar pribadi",
+        "public": "Beralih ke komentar publik"
+      },
+      "create": {
+        "success": "Komentar berhasil dibuat",
+        "error": "Gagal membuat komentar. Silakan coba lagi nanti."
+      },
+      "update": {
+        "success": "Komentar berhasil diperbarui",
+        "error": "Gagal memperbarui komentar. Silakan coba lagi nanti."
+      },
+      "remove": {
+        "success": "Komentar berhasil dihapus",
+        "error": "Gagal menghapus komentar. Silakan coba lagi nanti."
+      },
+      "upload": {
+        "error": "Gagal mengunggah aset. Silakan coba lagi nanti."
+      },
+      "copy_link": {
+        "success": "Tautan komentar berhasil disalin ke clipboard",
+        "error": "Gagal menyalin tautan komentar. Silakan coba lagi nanti."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "Item kerja tidak ada",
+        "description": "Item kerja yang Anda cari tidak ada, telah diarsipkan, atau telah dihapus.",
+        "primary_button": {
+          "text": "Lihat item kerja lainnya"
+        }
+      },
+      "no_access": {
+        "title": "Anda tidak memiliki akses ke item kerja ini",
+        "description": "Hubungi admin proyek untuk meminta akses."
+      }
+    },
+    "sibling": {
+      "label": "Item kerja sejawat"
+    },
+    "archive": {
+      "description": "Hanya item kerja yang selesai atau dibatalkan\n yang dapat diarsipkan",
+      "label": "Arsip Item kerja",
+      "confirm_message": "Apakah Anda yakin ingin mengarsipkan item kerja ini? Semua item kerja yang diarsipkan dapat dipulihkan nanti.",
+      "success": {
+        "label": "Sukses mengarsipkan",
+        "message": "Arsip Anda dapat ditemukan di arsip proyek."
+      },
+      "failed": {
+        "message": "Item kerja tidak dapat diarsipkan. Silakan coba lagi."
+      },
+      "banner_message": "Item kerja ini telah diarsipkan. Kunjungi bagian Arsip untuk memulihkannya.",
+      "go_to_archives": "Buka arsip"
+    },
+    "restore": {
+      "success": {
+        "title": "Sukses memulihkan",
+        "message": "Item kerja Anda dapat ditemukan di item kerja proyek."
+      },
+      "failed": {
+        "message": "Item kerja tidak dapat dipulihkan. Silakan coba lagi."
+      }
+    },
+    "archived_banner": "Item kerja ini diarsipkan. Pulihkan untuk melakukan perubahan.",
+    "updated_time_ago": "Diperbarui {time}",
+    "description_load_failed": "Tidak dapat memuat deskripsi.",
+    "assignee_count": "{count, plural, one {# penugas} other {# penugas}}",
+    "relation": {
+      "relates_to": "Berhubungan dengan",
+      "duplicate": "Duplikat dari",
+      "blocked_by": "Diblokir oleh",
+      "blocking": "Memblokir"
+    },
+    "copy_link": "Salin tautan item kerja",
+    "delete": {
+      "label": "Hapus item kerja",
+      "confirm": {
+        "work_item": {
+          "prefix": "Apakah Anda yakin ingin menghapus item kerja ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Apakah Anda yakin ingin menghapus Epik ",
+          "suffix": "?"
+        },
+        "removes_all": "Komentar, lampiran, dan sub-item kerjanya juga akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
+        "removes_own": "Komentar dan lampiran juga akan dihapus secara permanen, begitu pula sub-item kerja yang Anda buat. Sub-item kerja yang dibuat oleh orang lain, beserta semua yang ada di bawahnya, tetap disimpan. Tindakan ini tidak dapat dibatalkan."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "Item kerja telah berhasil disubscribe",
+        "unsubscribed": "Item kerja telah berhasil dibatalkan subscribe"
+      }
+    },
+    "select": {
+      "error": "Silakan pilih setidaknya satu item kerja",
+      "empty": "Tidak ada item kerja yang dipilih",
+      "add_selected": "Tambah item kerja yang dipilih",
+      "select_all": "Pilih semua item kerja",
+      "deselect_all": "Batalkan pilihan semua item kerja"
+    },
+    "open_in_full_screen": "Buka item kerja dalam layar penuh",
+    "vote": {
+      "click_to_upvote": "Klik untuk memberi suara naik",
+      "click_to_downvote": "Klik untuk memberi suara turun",
+      "click_to_view_upvotes": "Klik untuk melihat suara naik",
+      "click_to_view_downvotes": "Klik untuk melihat suara turun",
+      "title": "Suara",
+      "upvotes_count": "{count, plural, one {# suara naik} other {# suara naik}}",
+      "downvotes_count": "{count, plural, one {# suara turun} other {# suara turun}}",
+      "no_upvotes": "Belum ada suara naik",
+      "no_downvotes": "Belum ada suara turun"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "Sub-item kerja berhasil diperbarui",
+      "error": "Kesalahan saat memperbarui sub-item kerja"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "Anda tidak memiliki sub-item kerja yang cocok dengan filter yang Anda terapkan.",
+        "description": "Untuk melihat semua sub-item kerja, hapus semua filter yang diterapkan."
+      },
+      "list_filters": {
+        "title": "Anda tidak memiliki item kerja yang cocok dengan filter yang Anda terapkan.",
+        "description": "Untuk melihat semua item kerja, hapus semua filter yang diterapkan.",
+        "action": "Hapus filter"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "Tidak ada item kerja yang cocok ditemukan"
+      },
+      "no_issues": {
+        "title": "Tidak ada item kerja ditemukan"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "Ubah status, prioritas, dan lainnya untuk beberapa item kerja sekaligus. Hemat rata-rata tiga menit per operasi.",
+      "cta": "Tingkatkan ke One"
+    }
+  },
+  "epic": {
+    "new": "Epik Baru",
+    "label": "{count, plural, one {Epik} other {Epik}}",
+    "adding": "Menambahkan epik",
+    "create": {
+      "success": "Epik berhasil dibuat"
+    },
+    "add": {
+      "label": "Tambahkan Epik",
+      "press_enter": "Tekan 'Enter' untuk menambahkan epik lain"
+    },
+    "title": {
+      "label": "Judul Epik",
+      "required": "Judul epik wajib diisi."
+    }
+  }
+}

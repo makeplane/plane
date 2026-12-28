@@ -1,0 +1,25 @@
+{
+  "active_cycle": {
+    "empty_state": {
+      "progress": {
+        "title": "Tambahkan item kerja ke siklus untuk melihat kemajuannya"
+      },
+      "chart": {
+        "title": "Tambahkan item kerja ke siklus untuk melihat grafik burndown."
+      },
+      "priority_issue": {
+        "title": "Amati item kerja prioritas yang ditangani dalam siklus pada pandangan pertama."
+      },
+      "assignee": {
+        "title": "Tambahkan penugasan ke item kerja untuk melihat pembagian kerja berdasarkan penugasan."
+      },
+      "label": {
+        "title": "Tambahkan label ke item kerja untuk melihat pembagian kerja berdasarkan label."
+      }
+    }
+  },
+  "cycle": {
+    "label": "{count, plural, one {Siklus} other {Siklus}}",
+    "no_cycle": "Tidak ada siklus"
+  }
+}

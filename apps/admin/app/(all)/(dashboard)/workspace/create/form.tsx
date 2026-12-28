@@ -1,21 +1,34 @@
-import { useState, useEffect } from "react";
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useState, useEffect, useId } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
 import { WEB_BASE_URL, ORGANIZATION_SIZE, RESTRICTED_URLS } from "@plane/constants";
-import { Button, getButtonStyling } from "@plane/propel/button";
-import { TOAST_TYPE, setToast } from "@plane/propel/toast";
+import { useTranslation } from "@plane/i18n";
+import { Button } from "@makeplane/propel/components/button";
+import { InputField } from "@makeplane/propel/components/input-field";
+import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
 import { InstanceWorkspaceService } from "@plane/services";
 import type { IWorkspace } from "@plane/types";
+import { validateSlug, validateWorkspaceName } from "@plane/utils";
 // components
-import { CustomSelect, Input } from "@plane/ui";
+import { setToast } from "@plane/blocks/toast";
 // hooks
 import { useWorkspace } from "@/hooks/store";
 
 const instanceWorkspaceService = new InstanceWorkspaceService();
 
-export const WorkspaceCreateForm = () => {
+export function WorkspaceCreateForm() {
+  // plane hooks
+  const { t } = useTranslation();
+  const organizationSizeLabelId = useId();
+  const organizationSizeErrorId = useId();
   // router
   const router = useRouter();
   // states
@@ -37,7 +50,13 @@ export const WorkspaceCreateForm = () => {
     formState: { errors, isSubmitting, isValid },
   } = useForm<IWorkspace>({ defaultValues, mode: "onChange" });
   // derived values
-  const workspaceBaseURL = encodeURI(WEB_BASE_URL || window.location.origin + "/");
+  const [workspaceBaseURL, setWorkspaceBaseURL] = useState(() => encodeURI(WEB_BASE_URL || ""));
+
+  useEffect(() => {
+    if (!WEB_BASE_URL) {
+      setWorkspaceBaseURL(encodeURI(window.location.origin + "/"));
+    }
+  }, []);
 
   const handleCreateWorkspace = async (formData: IWorkspace) => {
     await instanceWorkspaceService
@@ -48,7 +67,7 @@ export const WorkspaceCreateForm = () => {
           await createWorkspace(formData)
             .then(async () => {
               setToast({
-                type: TOAST_TYPE.SUCCESS,
+                type: "success",
                 title: "Success!",
                 message: "Workspace created successfully.",
               });
@@ -56,7 +75,7 @@ export const WorkspaceCreateForm = () => {
             })
             .catch(() => {
               setToast({
-                type: TOAST_TYPE.ERROR,
+                type: "error",
                 title: "Error!",
                 message: "Workspace could not be created. Please try again.",
               });
@@ -65,7 +84,7 @@ export const WorkspaceCreateForm = () => {
       })
       .catch(() => {
         setToast({
-          type: TOAST_TYPE.ERROR,
+          type: "error",
           title: "Error!",
           message: "Some error occurred while creating workspace. Please try again.",
         });
@@ -83,130 +102,129 @@ export const WorkspaceCreateForm = () => {
   return (
     <div className="space-y-8">
       <div className="grid-col grid w-full max-w-4xl grid-cols-1 items-start justify-between gap-x-10 gap-y-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <h4 className="text-sm text-custom-text-300">Name your workspace</h4>
-          <div className="flex flex-col gap-1">
-            <Controller
-              control={control}
-              name="name"
-              rules={{
-                required: "This is a required field.",
-                validate: (value) =>
-                  /^[\w\s-]*$/.test(value) ||
-                  `Workspaces names can contain only (" "), ( - ), ( _ ) and alphanumeric characters.`,
-                maxLength: {
-                  value: 80,
-                  message: "Limit your name to 80 characters.",
-                },
+        <Controller
+          control={control}
+          name="name"
+          rules={{
+            validate: (value) => validateWorkspaceName(value, true),
+          }}
+          render={({ field: { value, ref, onChange } }) => (
+            <InputField
+              size="lg"
+              orientation="vertical"
+              label={t("workspace_creation.form.name.label")}
+              required
+              id="workspaceName"
+              type="text"
+              value={value}
+              onChange={(e) => {
+                onChange(e.target.value);
+                setValue("name", e.target.value);
+                setValue("slug", e.target.value.toLocaleLowerCase().trim().replace(/ /g, "-"), {
+                  shouldValidate: true,
+                });
               }}
-              render={({ field: { value, ref, onChange } }) => (
-                <Input
-                  id="workspaceName"
-                  type="text"
-                  value={value}
-                  onChange={(e) => {
-                    onChange(e.target.value);
-                    setValue("name", e.target.value);
-                    setValue("slug", e.target.value.toLocaleLowerCase().trim().replace(/ /g, "-"), {
-                      shouldValidate: true,
-                    });
-                  }}
-                  ref={ref}
-                  hasError={Boolean(errors.name)}
-                  placeholder="Something familiar and recognizable is always best."
-                  className="w-full"
-                />
-              )}
+              ref={ref}
+              placeholder="Something familiar and recognizable is always best."
+              error={errors.name?.message}
             />
-            <span className="text-xs text-red-500">{errors?.name?.message}</span>
-          </div>
-        </div>
-        <div className="flex flex-col gap-1">
-          <h4 className="text-sm text-custom-text-300">Set your workspace&apos;s URL</h4>
-          <div className="flex gap-0.5 w-full items-center rounded-md border-[0.5px] border-custom-border-200 px-3">
-            <span className="whitespace-nowrap text-sm text-custom-text-200">{workspaceBaseURL}</span>
-            <Controller
-              control={control}
-              name="slug"
-              rules={{
-                required: "The URL is a required field.",
-                maxLength: {
-                  value: 48,
-                  message: "Limit your URL to 48 characters.",
-                },
-              }}
-              render={({ field: { onChange, value, ref } }) => (
-                <Input
-                  id="workspaceUrl"
-                  type="text"
-                  value={value.toLocaleLowerCase().trim().replace(/ /g, "-")}
-                  onChange={(e) => {
-                    if (/^[a-zA-Z0-9_-]+$/.test(e.target.value)) setInvalidSlug(false);
-                    else setInvalidSlug(true);
-                    onChange(e.target.value.toLowerCase());
-                  }}
-                  ref={ref}
-                  hasError={Boolean(errors.slug)}
-                  placeholder="workspace-name"
-                  className="block w-full rounded-md border-none bg-transparent !px-0 py-2 text-sm"
-                />
-              )}
-            />
-          </div>
-          {slugError && <p className="text-sm text-red-500">This URL is taken. Try something else.</p>}
-          {invalidSlug && (
-            <p className="text-sm text-red-500">{`URLs can contain only ( - ), ( _ ) and alphanumeric characters.`}</p>
           )}
-          {errors.slug && <span className="text-xs text-red-500">{errors.slug.message}</span>}
-        </div>
-        <div className="flex flex-col gap-1">
-          <h4 className="text-sm text-custom-text-300">How many people will use this workspace?</h4>
+        />
+        <Controller
+          control={control}
+          name="slug"
+          rules={{
+            validate: (value) => validateSlug(value),
+          }}
+          render={({ field: { onChange, value, ref } }) => (
+            <InputField
+              id="workspaceUrl"
+              type="text"
+              size="lg"
+              orientation="vertical"
+              label={t("workspace_creation.form.url.label")}
+              required
+              startIcon={
+                <span className="text-body-xs-regular whitespace-nowrap text-secondary">{workspaceBaseURL}</span>
+              }
+              value={value.toLocaleLowerCase().trim().replace(/ /g, "-")}
+              onChange={(e) => {
+                if (/^[a-zA-Z0-9_-]+$/.test(e.target.value)) setInvalidSlug(false);
+                else setInvalidSlug(true);
+                onChange(e.target.value.toLowerCase());
+              }}
+              ref={ref}
+              placeholder="workspace-name"
+              error={
+                slugError
+                  ? "This URL is taken. Try something else."
+                  : invalidSlug
+                    ? "URLs can contain only ( - ), ( _ ) and alphanumeric characters."
+                    : errors.slug?.message
+              }
+            />
+          )}
+        />
+        <div className="flex flex-col gap-2">
+          <span id={organizationSizeLabelId} className="text-body-xs-medium text-primary">
+            {t("workspace_creation.form.organization_size.label")}
+            <span className="ml-0.5 text-danger-primary" aria-hidden="true">
+              *
+            </span>
+          </span>
           <div className="w-full">
             <Controller
               name="organization_size"
               control={control}
               rules={{ required: "This is a required field." }}
               render={({ field: { value, onChange } }) => (
-                <CustomSelect
-                  value={value}
-                  onChange={onChange}
-                  label={
-                    ORGANIZATION_SIZE.find((c) => c === value) ?? (
-                      <span className="text-custom-text-400">Select a range</span>
-                    )
-                  }
-                  buttonClassName="!border-[0.5px] !border-custom-border-200 !shadow-none"
-                  input
-                  optionsClassName="w-full"
-                >
-                  {ORGANIZATION_SIZE.map((item) => (
-                    <CustomSelect.Option key={item} value={item}>
-                      {item}
-                    </CustomSelect.Option>
-                  ))}
-                </CustomSelect>
+                <Select value={value} onValueChange={onChange}>
+                  <SelectTrigger
+                    variant="secondary"
+                    size="lg"
+                    placeholder={t("workspace_creation.form.organization_size.placeholder")}
+                    aria-required="true"
+                    aria-labelledby={organizationSizeLabelId}
+                    aria-describedby={errors.organization_size ? organizationSizeErrorId : undefined}
+                    aria-invalid={Boolean(errors.organization_size)}
+                  />
+                  <SelectContent>
+                    <SelectList>
+                      {ORGANIZATION_SIZE.map((item) => (
+                        <SelectItem key={item} value={item} label={item} size="lg" />
+                      ))}
+                    </SelectList>
+                  </SelectContent>
+                </Select>
               )}
             />
             {errors.organization_size && (
-              <span className="text-sm text-red-500">{errors.organization_size.message}</span>
+              <span id={organizationSizeErrorId} className="text-body-xs-regular text-danger-primary">
+                {errors.organization_size.message}
+              </span>
             )}
           </div>
         </div>
       </div>
-      <div className="flex max-w-4xl items-center py-1 gap-4">
+      <div className="flex max-w-4xl items-center gap-4 py-1">
         <Button
           variant="primary"
-          size="sm"
+          size="md"
+          stretch="auto"
           onClick={handleSubmit(handleCreateWorkspace)}
           disabled={!isValid}
           loading={isSubmitting}
-        >
-          {isSubmitting ? "Creating workspace" : "Create workspace"}
-        </Button>
-        <Link className={getButtonStyling("neutral-primary", "sm")} href="/workspace">
-          Go back
-        </Link>
+          label={isSubmitting ? "Creating workspace" : "Create workspace"}
+        />
+        <Button
+          variant="secondary"
+          size="md"
+          stretch="auto"
+          nativeButton={false}
+          render={<Link href="/workspace" />}
+          label="Go back"
+        />
       </div>
     </div>
   );
-};
+}

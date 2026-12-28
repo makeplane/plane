@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - Ustawienia ogólne",
+    "key_created": "Klucz utworzony",
+    "copy_key": "Skopiuj i zapisz ten klucz w Plane Pages. Po zamknięciu nie będzie widoczny ponownie. Plik CSV z kluczem został pobrany.",
+    "token_copied": "Token skopiowano do schowka.",
+    "settings": {
+      "general": {
+        "title": "Ogólne",
+        "upload_logo": "Prześlij logo",
+        "edit_logo": "Edytuj logo",
+        "name": "Nazwa przestrzeni roboczej",
+        "company_size": "Rozmiar firmy",
+        "url": "URL przestrzeni roboczej",
+        "workspace_timezone": "Strefa czasowa przestrzeni roboczej",
+        "update_workspace": "Zaktualizuj przestrzeń",
+        "delete_workspace": "Usuń tę przestrzeń",
+        "delete_workspace_description": "Usunięcie przestrzeni spowoduje wymazanie wszystkich danych i zasobów. Ta akcja jest nieodwracalna.",
+        "delete_modal": {
+          "title": "Czy na pewno chcesz usunąć tę przestrzeń?",
+          "success_title": "Przestrzeń usunięta.",
+          "success_message": "Zostaniesz przekierowany do profilu.",
+          "error_title": "Nie udało się.",
+          "error_message": "Spróbuj ponownie.",
+          "confirm_description": "Zamierzasz usunąć przestrzeń roboczą {workspaceName}. Stracisz dostęp do wszystkich danych w tej przestrzeni i nie będzie można ich przywrócić."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "Wybierz rozmiar organizacji"
+          }
+        }
+      },
+      "members": {
+        "title": "Członkowie",
+        "add_member": "Dodaj członka",
+        "pending_invites": "Oczekujące zaproszenia",
+        "invitations_sent_successfully": "Zaproszenia wysłano pomyślnie",
+        "leave_confirmation": "Czy na pewno chcesz opuścić przestrzeń {workspaceName}? Stracisz dostęp. Ta akcja jest nieodwracalna.",
+        "details": {
+          "full_name": "Imię i nazwisko",
+          "display_name": "Nazwa wyświetlana",
+          "email_address": "Adres e-mail",
+          "account_type": "Typ konta",
+          "authentication": "Uwierzytelnianie",
+          "joining_date": "Data dołączenia"
+        },
+        "modal": {
+          "title": "Zaproś współpracowników",
+          "description": "Zaproś osoby do współpracy.",
+          "button": "Wyślij zaproszenia",
+          "button_loading": "Wysyłanie zaproszeń",
+          "placeholder": "imię@firma.pl",
+          "errors": {
+            "required": "Wymagany jest adres e-mail.",
+            "invalid": "E-mail jest nieprawidłowy"
+          }
+        },
+        "leave_input_label": "Wpisz nazwę tego obszaru roboczego, aby kontynuować.",
+        "description": "Zarządzaj dostępem do tego obszaru roboczego.",
+        "leave_title": "Opuścić przestrzeń roboczą?"
+      },
+      "billing_and_plans": {
+        "heading": "Rozliczenia i plany",
+        "description": "Wybierz plan, zarządzaj subskrypcjami i łatwo dokonaj uaktualnienia w miarę rozwoju Twoich potrzeb.",
+        "title": "Rozliczenia i plany"
+      },
+      "exports": {
+        "heading": "Eksporty",
+        "description": "Eksportuj dane projektu w różnych formatach i uzyskaj dostęp do historii eksportów z linkami do pobrania.",
+        "title": "Eksporty",
+        "exporting": "Eksportowanie",
+        "previous_exports": "Poprzednie eksporty",
+        "export_separate_files": "Eksportuj dane do oddzielnych plików",
+        "exporting_projects": "Eksportowanie projektu",
+        "format": "Format",
+        "filters_info": "Zastosuj filtry, aby wyeksportować określone elementy robocze według Twoich kryteriów.",
+        "modal": {
+          "title": "Eksport do",
+          "toasts": {
+            "success": {
+              "title": "Eksport zakończony sukcesem",
+              "message": "Wyeksportowane {entity} można pobrać z poprzednich eksportów."
+            },
+            "error": {
+              "message": "Spróbuj ponownie."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "Automatyzuj powiadomienia do usług zewnętrznych, gdy wystąpią zdarzenia projektowe.",
+        "title": "Webhooki",
+        "add_webhook": "Dodaj webhook",
+        "modal": {
+          "title": "Utwórz webhook",
+          "details": "Szczegóły webhooka",
+          "payload": "URL payloadu",
+          "question": "Które zdarzenia mają uruchamiać ten webhook?",
+          "error": "URL jest wymagany"
+        },
+        "secret_key": {
+          "title": "Klucz tajny",
+          "message": "Wygeneruj token do logowania webhooka"
+        },
+        "options": {
+          "all": "Wysyłaj wszystko",
+          "individual": "Wybierz pojedyncze zdarzenia"
+        },
+        "toasts": {
+          "created": {
+            "title": "Webhook utworzony",
+            "message": "Webhook został pomyślnie utworzony"
+          },
+          "not_created": {
+            "title": "Webhook nie został utworzony",
+            "message": "Nie udało się utworzyć webhooka"
+          },
+          "not_updated": {
+            "title": "Aktualizacja webhooka nie powiodła się",
+            "message": "Nie udało się zaktualizować webhooka"
+          },
+          "secret_key_copied": {
+            "message": "Klucz tajny skopiowany do schowka."
+          },
+          "secret_key_not_copied": {
+            "message": "Błąd podczas kopiowania klucza."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "Tokeny API",
+        "add_token": "Dodaj token dostępu",
+        "create_token": "Utwórz token",
+        "never_expires": "Nigdy nie wygasa",
+        "generate_token": "Wygeneruj token",
+        "generating": "Generowanie",
+        "delete": {
+          "title": "Usuń token API",
+          "description": "Aplikacje używające tego tokena stracą dostęp. Ta akcja jest nieodwracalna.",
+          "success": {
+            "title": "Sukces!",
+            "message": "Token pomyślnie usunięto"
+          },
+          "error": {
+            "title": "Błąd!",
+            "message": "Usunięcie tokena nie powiodło się"
+          }
+        },
+        "columns": {
+          "expires": "Wygasa",
+          "last_used": "Ostatnie użycie"
+        },
+        "expired": "Wygasł",
+        "not_used_yet": "Jeszcze nieużywany"
+      }
+    }
+  }
+}

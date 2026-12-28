@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "În așteptare",
+        "description": "În așteptare"
+      },
+      "declined": {
+        "title": "Respinse",
+        "description": "Respinse"
+      },
+      "snoozed": {
+        "title": "Amânate",
+        "description": "{days, plural, one{# zi} other{# zile}} rămase"
+      },
+      "accepted": {
+        "title": "Acceptate",
+        "description": "Acceptate"
+      },
+      "duplicate": {
+        "title": "Duplicate",
+        "description": "Duplicate"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Respinge activitatea"
+      },
+      "delete": {
+        "title": "Șterge activitatea",
+        "success": "Activitatea a fost ștersă cu succes",
+        "removed_from_intake": "Activitatea a fost eliminată din Intake",
+        "confirm": {
+          "prefix": "Sigur doriți să ștergeți activitatea ",
+          "suffix": "?",
+          "deletes_work_item": "Activitatea va fi ștearsă definitiv. Această acțiune nu poate fi anulată.",
+          "removes_from_intake": "Va fi eliminată din Intake, dar rămâne în proiect. Această acțiune nu poate fi anulată."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Doar administratorii proiectului pot amâna/dezactiva amânarea activităților",
+      "accept_permission": "Doar administratorii proiectului pot accepta activități",
+      "decline_permission": "Doar administratorii proiectului pot respinge activități"
+    },
+    "actions": {
+      "accept": "Acceptă",
+      "decline": "Respinge",
+      "snooze": "Amână",
+      "unsnooze": "Dezactivează amânarea",
+      "copy": "Copiază link-ul activității",
+      "delete": "Șterge",
+      "open": "Deschide activitatea",
+      "mark_as_duplicate": "Marchează ca duplicat",
+      "move": "Mută {value} în activitățile proiectului"
+    },
+    "order_by": {
+      "created_at": "Creată la",
+      "updated_at": "Actualizată la",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Cereri",
+    "modal": {
+      "title": "Creează o cerere în Cereri"
+    },
+    "tabs": {
+      "open": "Deschise",
+      "closed": "Închise"
+    }
+  }
+}

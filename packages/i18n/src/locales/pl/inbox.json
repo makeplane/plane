@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "Oczekujące",
+        "description": "Oczekujące"
+      },
+      "declined": {
+        "title": "Odrzucone",
+        "description": "Odrzucone"
+      },
+      "snoozed": {
+        "title": "Odłożone",
+        "description": "Pozostało {days, plural, one{# dzień} few{# dni} other{# dni}}"
+      },
+      "accepted": {
+        "title": "Zaakceptowane",
+        "description": "Zaakceptowane"
+      },
+      "duplicate": {
+        "title": "Duplikat",
+        "description": "Duplikat"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Odrzuć element pracy"
+      },
+      "delete": {
+        "title": "Usuń element pracy",
+        "success": "Element pracy usunięto pomyślnie",
+        "removed_from_intake": "Element pracy usunięto z Intake",
+        "confirm": {
+          "prefix": "Czy na pewno usunąć element pracy ",
+          "suffix": "?",
+          "deletes_work_item": "Element pracy zostanie trwale usunięty. Tej akcji nie można cofnąć.",
+          "removes_from_intake": "Zostanie usunięty z Intake, ale pozostanie w projekcie. Tej akcji nie można cofnąć."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Tylko administratorzy projektu mogą odkładać/odkładać ponownie elementy pracy",
+      "accept_permission": "Tylko administratorzy projektu mogą akceptować elementy pracy",
+      "decline_permission": "Tylko administratorzy projektu mogą odrzucać elementy pracy"
+    },
+    "actions": {
+      "accept": "Zaakceptuj",
+      "decline": "Odrzuć",
+      "snooze": "Odłóż",
+      "unsnooze": "Anuluj odłożenie",
+      "copy": "Kopiuj link do elementu pracy",
+      "delete": "Usuń",
+      "open": "Otwórz element pracy",
+      "mark_as_duplicate": "Oznacz jako duplikat",
+      "move": "Przenieś {value} do elementów pracy projektu"
+    },
+    "order_by": {
+      "created_at": "Utworzono dnia",
+      "updated_at": "Zaktualizowano dnia",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Zgłoszenia",
+    "modal": {
+      "title": "Utwórz przyjęty element pracy"
+    },
+    "tabs": {
+      "open": "Otwarte",
+      "closed": "Zamknięte"
+    }
+  }
+}

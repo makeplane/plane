@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - Pengaturan Umum",
+    "key_created": "Kunci dibuat",
+    "copy_key": "Salin dan simpan kunci rahasia ini di Halaman Plane. Anda tidak dapat melihat kunci ini setelah Anda menekan Tutup. File CSV yang berisi kunci telah diunduh.",
+    "token_copied": "Token disalin ke clipboard.",
+    "settings": {
+      "general": {
+        "title": "Umum",
+        "upload_logo": "Unggah logo",
+        "edit_logo": "Edit logo",
+        "name": "Nama ruang kerja",
+        "company_size": "Ukuran perusahaan",
+        "url": "URL ruang kerja",
+        "workspace_timezone": "Zona waktu ruang kerja",
+        "update_workspace": "Perbarui ruang kerja",
+        "delete_workspace": "Hapus ruang kerja ini",
+        "delete_workspace_description": "Ketika menghapus ruang kerja, semua data dan sumber daya di dalam ruang kerja tersebut akan dihapus secara permanen dan tidak dapat dipulihkan.",
+        "delete_modal": {
+          "title": "Apakah Anda yakin ingin menghapus ruang kerja ini?",
+          "success_title": "Ruang kerja dihapus.",
+          "success_message": "Anda akan segera diarahkan ke halaman profil Anda.",
+          "error_title": "Itu tidak berhasil.",
+          "error_message": "Silakan coba lagi.",
+          "confirm_description": "Anda akan menghapus ruang kerja {workspaceName}. Anda akan kehilangan akses ke semua data kerja di ruang kerja ini, dan data tersebut tidak dapat dipulihkan."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "Pilih ukuran organisasi"
+          }
+        }
+      },
+      "members": {
+        "title": "Anggota",
+        "add_member": "Tambah anggota",
+        "pending_invites": "Undangan yang tertunda",
+        "invitations_sent_successfully": "Undangan berhasil dikirim",
+        "leave_confirmation": "Apakah Anda yakin ingin meninggalkan ruang kerja {workspaceName}? Anda tidak akan lagi memiliki akses ke ruang kerja ini. Tindakan ini tidak dapat dibatalkan.",
+        "details": {
+          "full_name": "Nama lengkap",
+          "display_name": "Nama tampilan",
+          "email_address": "Alamat email",
+          "account_type": "Tipe akun",
+          "authentication": "Autentikasi",
+          "joining_date": "Tanggal bergabung"
+        },
+        "modal": {
+          "title": "Undang orang untuk berkolaborasi",
+          "description": "Undang orang untuk berkolaborasi di ruang kerja Anda.",
+          "button": "Kirim undangan",
+          "button_loading": "Mengirim undangan",
+          "placeholder": "name@company.com",
+          "errors": {
+            "required": "Kami perlu alamat email untuk mengundang mereka.",
+            "invalid": "Email tidak valid"
+          }
+        },
+        "leave_input_label": "Ketik nama ruang kerja ini untuk melanjutkan.",
+        "description": "Kelola akses ke ruang kerja ini.",
+        "leave_title": "Tinggalkan ruang kerja?"
+      },
+      "billing_and_plans": {
+        "heading": "Penagihan & Rencana",
+        "description": "Pilih rencana Anda, kelola langganan, dan tingkatkan dengan mudah seiring pertumbuhan kebutuhan Anda.",
+        "title": "Penagihan & Rencana"
+      },
+      "exports": {
+        "heading": "Ekspor",
+        "description": "Ekspor data proyek Anda dalam berbagai format dan akses riwayat ekspor Anda dengan tautan unduhan.",
+        "title": "Ekspor",
+        "exporting": "Mengeskpor",
+        "previous_exports": "Ekspor sebelumnya",
+        "export_separate_files": "Ekspor data ke file terpisah",
+        "exporting_projects": "Mengekspor proyek",
+        "format": "Format",
+        "filters_info": "Terapkan filter untuk mengekspor item kerja tertentu berdasarkan kriteria Anda.",
+        "modal": {
+          "title": "Ekspor ke",
+          "toasts": {
+            "success": {
+              "title": "Ekspor berhasil",
+              "message": "Anda akan dapat mengunduh {entity} yang diekspor dari ekspor sebelumnya."
+            },
+            "error": {
+              "message": "Ekspor tidak berhasil. Silakan coba lagi."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "Otomatiskan notifikasi ke layanan eksternal saat peristiwa proyek terjadi.",
+        "title": "Webhook",
+        "add_webhook": "Tambah webhook",
+        "modal": {
+          "title": "Buat webhook",
+          "details": "Detail webhook",
+          "payload": "Payload URL",
+          "question": "Peristiwa apa yang ingin Anda picu untuk webhook ini?",
+          "error": "URL diperlukan"
+        },
+        "secret_key": {
+          "title": "Kunci rahasia",
+          "message": "Hasilkan token untuk masuk ke payload webhook"
+        },
+        "options": {
+          "all": "Kirim saya semuanya",
+          "individual": "Pilih peristiwa individu"
+        },
+        "toasts": {
+          "created": {
+            "title": "Webhook dibuat",
+            "message": "Webhook telah berhasil dibuat"
+          },
+          "not_created": {
+            "title": "Webhook tidak dibuat",
+            "message": "Webhook tidak dapat dibuat"
+          },
+          "not_updated": {
+            "title": "Webhook tidak diperbarui",
+            "message": "Webhook tidak dapat diperbarui"
+          },
+          "secret_key_copied": {
+            "message": "Kunci rahasia disalin ke clipboard."
+          },
+          "secret_key_not_copied": {
+            "message": "Terjadi kesalahan saat menyalin kunci rahasia."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "Token API",
+        "add_token": "Tambah token akses",
+        "create_token": "Buat token",
+        "never_expires": "Tidak pernah kedaluwarsa",
+        "generate_token": "Hasilkan token",
+        "generating": "Menghasilkan",
+        "delete": {
+          "title": "Hapus token API",
+          "description": "Setiap aplikasi yang menggunakan token ini tidak akan memiliki akses ke data Plane. Tindakan ini tidak dapat dibatalkan.",
+          "success": {
+            "title": "Sukses!",
+            "message": "Token API telah berhasil dihapus"
+          },
+          "error": {
+            "title": "Kesalahan!",
+            "message": "Token API tidak dapat dihapus"
+          }
+        },
+        "columns": {
+          "expires": "Kedaluwarsa",
+          "last_used": "Terakhir digunakan"
+        },
+        "expired": "Kedaluwarsa",
+        "not_used_yet": "Belum digunakan"
+      }
+    }
+  }
+}

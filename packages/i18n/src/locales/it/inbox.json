@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "In sospeso",
+        "description": "In sospeso"
+      },
+      "declined": {
+        "title": "Rifiutato",
+        "description": "Rifiutato"
+      },
+      "snoozed": {
+        "title": "Snoozed",
+        "description": "{days, plural, one {# giorno} other {# giorni}} rimanenti"
+      },
+      "accepted": {
+        "title": "Accettato",
+        "description": "Accettato"
+      },
+      "duplicate": {
+        "title": "Duplicato",
+        "description": "Duplicato"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Rifiuta elemento di lavoro"
+      },
+      "delete": {
+        "title": "Elimina elemento di lavoro",
+        "success": "Elemento di lavoro eliminato con successo",
+        "removed_from_intake": "Elemento di lavoro rimosso da Intake",
+        "confirm": {
+          "prefix": "Vuole davvero eliminare l'elemento di lavoro ",
+          "suffix": "?",
+          "deletes_work_item": "L'elemento di lavoro verrà eliminato definitivamente. Questa azione non può essere annullata.",
+          "removes_from_intake": "Verrà rimosso da Intake ma resterà nel progetto. Questa azione non può essere annullata."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Solo gli amministratori del progetto possono snoozare/non snoozare gli elementi di lavoro",
+      "accept_permission": "Solo gli amministratori del progetto possono accettare gli elementi di lavoro",
+      "decline_permission": "Solo gli amministratori del progetto possono rifiutare gli elementi di lavoro"
+    },
+    "actions": {
+      "accept": "Accetta",
+      "decline": "Rifiuta",
+      "snooze": "Snoozed",
+      "unsnooze": "Annulla snooze",
+      "copy": "Copia link dell'elemento di lavoro",
+      "delete": "Elimina",
+      "open": "Apri elemento di lavoro",
+      "mark_as_duplicate": "Segna come duplicato",
+      "move": "Sposta {value} negli elementi di lavoro del progetto"
+    },
+    "order_by": {
+      "created_at": "Creato il",
+      "updated_at": "Aggiornato il",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Accoglienza",
+    "modal": {
+      "title": "Crea elemento di lavoro per l'accoglienza"
+    },
+    "tabs": {
+      "open": "Aperto",
+      "closed": "Chiuso"
+    }
+  }
+}

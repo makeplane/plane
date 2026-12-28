@@ -1,7 +1,11 @@
-.turbo
-out/
-dist/
+.next/
+.react-router/
+.turbo/
+.vite/
 build/
-.next
-.vercel
-.turbo
+dist/
+node_modules/
+out/
+pnpm-lock.yaml
+storybook-static/
+src/types/keys.generated.ts

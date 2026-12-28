@@ -1,0 +1,25 @@
+{
+  "active_cycle": {
+    "empty_state": {
+      "progress": {
+        "title": "Adaugă activități în ciclu pentru a vedea progresul"
+      },
+      "chart": {
+        "title": "Adaugă activități în ciclu pentru a vedea graficul de finalizare a activităților."
+      },
+      "priority_issue": {
+        "title": "Observă rapid activitățile cu prioritate ridicată abordate în ciclu."
+      },
+      "assignee": {
+        "title": "Adaugă responsabili pentru a vedea repartizarea muncii pe persoane."
+      },
+      "label": {
+        "title": "Adaugă etichete activităților pentru a vedea repartizarea muncii pe etichete."
+      }
+    }
+  },
+  "cycle": {
+    "label": "{count, plural, one {Ciclu} other {Cicluri}}",
+    "no_cycle": "Niciun ciclu"
+  }
+}

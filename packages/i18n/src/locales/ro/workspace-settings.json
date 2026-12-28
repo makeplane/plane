@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - Setări generale",
+    "key_created": "Cheie creată",
+    "copy_key": "Copiază și salvează această cheie secretă în Plane Documentație. Nu vei mai putea vedea această cheie după ce închizi. Un fișier CSV care conține cheia a fost descărcat.",
+    "token_copied": "Token-ul a fost copiat în memoria temporară.",
+    "settings": {
+      "general": {
+        "title": "General",
+        "upload_logo": "Încarcă siglă",
+        "edit_logo": "Editează siglă",
+        "name": "Numele spațiului de lucru",
+        "company_size": "Dimensiunea companiei",
+        "url": "URL-ul spațiului de lucru",
+        "workspace_timezone": "Fusul orar al spațiului de lucru",
+        "update_workspace": "Actualizează spațiul de lucru",
+        "delete_workspace": "Șterge acest spațiu de lucru",
+        "delete_workspace_description": "La ștergerea spațiului de lucru, toate datele și resursele din cadrul acestuia vor fi eliminate definitiv și nu vor putea fi recuperate.",
+        "delete_modal": {
+          "title": "Ești sigur că vrei să ștergi acest spațiu de lucru?",
+          "success_title": "Spațiul de lucru a fost șters.",
+          "success_message": "Vei fi redirecționat în curând către pagina de profil.",
+          "error_title": "Ceva nu a funcționat.",
+          "error_message": "Încearcă din nou, te rog.",
+          "confirm_description": "Ești pe cale să ștergi spațiul de lucru {workspaceName}. Vei pierde accesul la toate datele de lucru din acest spațiu și nu vor putea fi restaurate."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "Selectează dimensiunea companiei"
+          }
+        }
+      },
+      "members": {
+        "title": "Membri",
+        "add_member": "Adaugă membru",
+        "pending_invites": "Invitații în așteptare",
+        "invitations_sent_successfully": "Invitațiile au fost trimise cu succes",
+        "leave_confirmation": "Ești sigur că vrei să părăsești spațiul de lucru {workspaceName}? Nu vei mai avea acces la acest spațiu. Această acțiune este ireversibilă.",
+        "details": {
+          "full_name": "Nume complet",
+          "display_name": "Nume afișat",
+          "email_address": "Adresă de email",
+          "account_type": "Tip cont",
+          "authentication": "Autentificare",
+          "joining_date": "Data înscrierii"
+        },
+        "modal": {
+          "title": "Invită persoane cu care să colaborezi",
+          "description": "Invită persoane cu care să colaborezi în spațiul tău de lucru.",
+          "button": "Trimite invitațiile",
+          "button_loading": "Se trimit invitațiile",
+          "placeholder": "nume@companie.ro",
+          "errors": {
+            "required": "Avem nevoie de o adresă de email pentru a trimite invitația.",
+            "invalid": "Adresa de email este invalidă"
+          }
+        },
+        "leave_input_label": "Introdu numele acestui spațiu de lucru pentru a continua.",
+        "description": "Gestionează accesul la acest spațiu de lucru.",
+        "leave_title": "Părăsești spațiul de lucru?"
+      },
+      "billing_and_plans": {
+        "heading": "Facturare și abonamente",
+        "description": "Alege abonamentul tău, gestionează abonamentele și actualizează cu ușurință pe măsură ce nevoile tale cresc.",
+        "title": "Facturare și Abonamente"
+      },
+      "exports": {
+        "heading": "Exporturi",
+        "description": "Exportă datele proiectelor tale în diverse formate și accesează istoricul exporturilor cu link-uri de descărcare.",
+        "title": "Exporturi",
+        "exporting": "Se exportă",
+        "previous_exports": "Exporturi anterioare",
+        "export_separate_files": "Exportă datele în fișiere separate",
+        "exporting_projects": "Se exportă proiectul",
+        "format": "Format",
+        "filters_info": "Aplică filtre pentru a exporta elemente de lucru specifice în funcție de criteriile tale.",
+        "modal": {
+          "title": "Exportă în",
+          "toasts": {
+            "success": {
+              "title": "Export reușit",
+              "message": "Vei putea descărca exportul {entity} din secțiunea de exporturi anterioare."
+            },
+            "error": {
+              "message": "Exportul a eșuat. Te rugăm să încerci din nou."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "Automatizează notificările către servicii externe când se produc evenimente ale proiectului.",
+        "title": "Puncte de notificare (Webhooks)",
+        "add_webhook": "Adaugă punct de notificare (webhook)",
+        "modal": {
+          "title": "Creează punct de notificare (webhook)",
+          "details": "Detalii punct de notificare (webhook)",
+          "payload": " URL-ul de trimitere a datelor",
+          "question": "La ce evenimente vrei să activezi acest punct de notificare (webhook)?",
+          "error": "URL-ul este obligatoriu"
+        },
+        "secret_key": {
+          "title": "Cheie secretă",
+          "message": "Generează o cheie de acces pentru a semna datele trimise la punctul de notificare (webhook)"
+        },
+        "options": {
+          "all": "Trimite-mi tot",
+          "individual": "Selectează evenimente individuale"
+        },
+        "toasts": {
+          "created": {
+            "title": "Punct de notificare (webhook) creat",
+            "message": "Punctul de notificare (webhook) a fost creat cu succes"
+          },
+          "not_created": {
+            "title": "Punctul de notificare (webhook) nu a fost creat",
+            "message": "Punctul de notificare (webhook) nu a putut fi creat"
+          },
+          "not_updated": {
+            "title": "Punctul de notificare (webhook) nu a fost actualizat",
+            "message": "Punctul de notificare (webhook) nu a putut fi actualizat"
+          },
+          "secret_key_copied": {
+            "message": "Cheia secretă a fost copiată în memoria temporară."
+          },
+          "secret_key_not_copied": {
+            "message": "A apărut o eroare la copierea cheii secrete."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "Chei secrete API",
+        "add_token": "Adaugă token de acces",
+        "create_token": "Creează cheie secretă",
+        "never_expires": "Nu expiră niciodată",
+        "generate_token": "Generează cheie secretă",
+        "generating": "Se generează",
+        "delete": {
+          "title": "Șterge cheia secretă API",
+          "description": "Orice aplicație care folosește această cheie secretă nu va mai avea acces la datele Plane. Această acțiune este ireversibilă.",
+          "success": {
+            "title": "Succes!",
+            "message": "Cheia secretă API a fost ștearsă cu succes"
+          },
+          "error": {
+            "title": "Eroare!",
+            "message": "Cheia secretă API nu a putut fi ștearsă"
+          }
+        },
+        "columns": {
+          "expires": "Expiră",
+          "last_used": "Ultima utilizare"
+        },
+        "expired": "Expirat",
+        "not_used_yet": "Încă neutilizat"
+      }
+    }
+  }
+}

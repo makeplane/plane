@@ -1,0 +1,94 @@
+{
+  "home": {
+    "tour": {
+      "welcome": "Vítejte v Plane",
+      "welcome_with_name": "Vítejte v Plane, {name}",
+      "intro": "Jsme rádi, že jste se rozhodli vyzkoušet Plane. Nyní můžete snadno spravovat své projekty. Začněte vytvořením projektu.",
+      "start": "Spustit prohlídku produktu",
+      "skip": "Ne, děkuji, vše si projdu bez průvodce",
+      "sidebar_title": "Začínáme",
+      "sidebar_subtitle": "Využijte možnosti Plane naplno.",
+      "work_items": {
+        "title": "Plánování pomocí pracovních položek",
+        "description": "Pracovní položka je základním stavebním kamenem Plane. Většina pojmů v Plane souvisí s pracovními položkami nebo jejich vlastnostmi."
+      },
+      "cycles": {
+        "title": "Rychlejší postup díky cyklům",
+        "description": "Podobně jako sprinty v agilním vývoji pomáhají cykly Vám i Vašemu týmu postupovat rychleji."
+      },
+      "modules": {
+        "title": "Rozdělení práce do modulů",
+        "description": "Seskupením souvisejících pracovních položek rozdělíte velký projekt na menší moduly."
+      },
+      "views": {
+        "description": "Vytvořte si vlastní filtry, abyste viděli jen pracovní položky, které jsou pro Vás důležité. Filtry můžete uložit a sdílet několika kliknutími."
+      },
+      "pages": {
+        "title": "Dokumentace pomocí stránek",
+        "description": "Na stránky si během schůzky nebo na začátku dne můžete rychle poznamenat pracovní položky."
+      },
+      "create_project": "Vytvořit první projekt"
+    },
+    "empty": {
+      "quickstart_guide": "Váš průvodce rychlým startem",
+      "not_right_now": "Teď ne",
+      "create_project": {
+        "title": "Vytvořit projekt",
+        "description": "Většina věcí začíná projektem v Plane.",
+        "cta": "Začít"
+      },
+      "invite_team": {
+        "title": "Pozvat tým",
+        "description": "Spolupracujte s kolegy na tvorbě, dodávkách a správě.",
+        "cta": "Pozvat je"
+      },
+      "configure_workspace": {
+        "title": "Nastavte svůj pracovní prostor.",
+        "description": "Aktivujte nebo deaktivujte funkce nebo jděte dále.",
+        "cta": "Konfigurovat tento prostor"
+      },
+      "personalize_account": {
+        "title": "Přizpůsobte si Plane.",
+        "description": "Vyberte si obrázek, barvy a další.",
+        "cta": "Personalizovat nyní"
+      },
+      "widgets": {
+        "title": "Je ticho bez widgetů, zapněte je",
+        "description": "Vypadá to, že všechny vaše widgety jsou vypnuté. Zapněte je\npro lepší zážitek!"
+      }
+    },
+    "quick_links": {
+      "add": "Přidat rychlý odkaz",
+      "title": "Rychlý odkaz",
+      "title_plural": "Rychlé odkazy"
+    },
+    "recents": {
+      "title": "Nedávné",
+      "empty": {
+        "project": "Vaše nedávné projekty se zde zobrazí po návštěvě.",
+        "page": "Vaše nedávné stránky se zde zobrazí po návštěvě.",
+        "issue": "Vaše nedávné pracovní položky se zde zobrazí po návštěvě.",
+        "default": "Zatím nemáte žádné nedávné položky."
+      },
+      "filters": {
+        "all": "Vše",
+        "projects": "Projekty",
+        "pages": "Stránky",
+        "issues": "Úkoly"
+      }
+    },
+    "new_at_plane": {
+      "title": "Novinky v Plane"
+    },
+    "quick_tutorial": {
+      "title": "Rychlý tutoriál"
+    },
+    "widget": {
+      "reordered_successfully": "Widget úspěšně přesunut.",
+      "reordering_failed": "Při přesouvání widgetu došlo k chybě."
+    },
+    "manage_widgets": "Spravovat widgety",
+    "title": "Domů",
+    "star_us_on_github": "Ohodnoťte nás na GitHubu"
+  }
+}

@@ -1,8 +1,12 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Third party imports
 from rest_framework import serializers
 
 # Module import
-from plane.db.models import Account, Profile, User, Workspace, WorkspaceMemberInvite
+from plane.db.models import Account, FileAsset, Profile, User, Workspace, WorkspaceMemberInvite
 from plane.utils.url import contains_url
 
 from .base import BaseSerializer
@@ -18,6 +22,20 @@ class UserSerializer(BaseSerializer):
         if contains_url(value):
             raise serializers.ValidationError("Last name cannot contain a URL.")
         return value
+
+    def _validate_own_asset(self, value, entity_type):
+        # Only the user's own asset of the matching entity type (or null) can be linked
+        if value is not None and (
+            self.instance is None or value.user_id != self.instance.id or value.entity_type != entity_type
+        ):
+            raise serializers.ValidationError("Invalid asset.")
+        return value
+
+    def validate_avatar_asset(self, value):
+        return self._validate_own_asset(value, FileAsset.EntityTypeContext.USER_AVATAR)
+
+    def validate_cover_image_asset(self, value):
+        return self._validate_own_asset(value, FileAsset.EntityTypeContext.USER_COVER)
 
     class Meta:
         model = User
@@ -49,6 +67,8 @@ class UserSerializer(BaseSerializer):
             "is_email_verified",
             "is_active",
             "token_updated_at",
+            # Set by the server from the sign-in provider; uploaded avatars use avatar_asset
+            "avatar",
         ]
 
         # If the user has already filled first name or last name then he is onboarded
@@ -78,6 +98,7 @@ class UserMeSerializer(BaseSerializer):
             "is_password_autoset",
             "is_email_verified",
             "last_login_medium",
+            "last_login_time",
         ]
         read_only_fields = fields
 
@@ -203,5 +224,6 @@ class ProfileSerializer(BaseSerializer):
 class AccountSerializer(BaseSerializer):
     class Meta:
         model = Account
-        fields = "__all__"
+        # Provider tokens stay server side
+        exclude = ("access_token", "refresh_token", "id_token")
         read_only_fields = ["user"]

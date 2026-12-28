@@ -1,16 +1,22 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Django imports
 from django.db import IntegrityError
 
 # Third party imports
 from rest_framework import status
+from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
 from drf_spectacular.utils import OpenApiResponse, OpenApiRequest
 
 # Module imports
 from plane.api.serializers import StateSerializer
-from plane.app.permissions import ProjectEntityPermission
+from plane.app.permissions import ProjectAdminPermission, ProjectEntityPermission
 from plane.db.models import Issue, State
 from .base import BaseAPIView
+from plane.utils.external_id import external_pair_conflict
 from plane.utils.openapi import (
     state_docs,
     STATE_ID_PARAMETER,
@@ -39,6 +45,11 @@ class StateListCreateAPIEndpoint(BaseAPIView):
     model = State
     permission_classes = [ProjectEntityPermission]
     use_read_replica = True
+
+    def get_permissions(self):
+        if self.request.method in SAFE_METHODS:
+            return [ProjectEntityPermission()]
+        return [ProjectAdminPermission()]
 
     def get_queryset(self):
         return (
@@ -80,7 +91,7 @@ class StateListCreateAPIEndpoint(BaseAPIView):
         Supports external ID tracking for integration purposes.
         """
         try:
-            serializer = StateSerializer(data=request.data, context={"project_id": project_id})
+            serializer = StateSerializer(data=request.data)
             if serializer.is_valid():
                 if (
                     request.data.get("external_id")
@@ -151,7 +162,9 @@ class StateListCreateAPIEndpoint(BaseAPIView):
         return self.paginate(
             request=request,
             queryset=(self.get_queryset()),
-            on_results=lambda states: StateSerializer(states, many=True, fields=self.fields, expand=self.expand).data,
+            on_results=lambda states: StateSerializer(
+                states, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
         )
 
 
@@ -162,6 +175,11 @@ class StateDetailAPIEndpoint(BaseAPIView):
     model = State
     permission_classes = [ProjectEntityPermission]
     use_read_replica = True
+
+    def get_permissions(self):
+        if self.request.method in SAFE_METHODS:
+            return [ProjectEntityPermission()]
+        return [ProjectAdminPermission()]
 
     def get_queryset(self):
         return (
@@ -203,6 +221,7 @@ class StateDetailAPIEndpoint(BaseAPIView):
             self.get_queryset().get(pk=state_id),
             fields=self.fields,
             expand=self.expand,
+            context={"request": self.request},
         )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -233,7 +252,7 @@ class StateDetailAPIEndpoint(BaseAPIView):
             )
 
         # Check for any issues in the state
-        issue_exist = Issue.issue_objects.filter(state=state_id).exists()
+        issue_exist = Issue.objects.filter(state=state_id).exists()
 
         if issue_exist:
             return Response(
@@ -274,20 +293,14 @@ class StateDetailAPIEndpoint(BaseAPIView):
         state = State.objects.get(workspace__slug=slug, project_id=project_id, pk=state_id)
         serializer = StateSerializer(state, data=request.data, partial=True)
         if serializer.is_valid():
-            if (
-                request.data.get("external_id")
-                and (state.external_id != str(request.data.get("external_id")))
-                and State.objects.filter(
-                    project_id=project_id,
-                    workspace__slug=slug,
-                    external_source=request.data.get("external_source", state.external_source),
-                    external_id=request.data.get("external_id"),
-                ).exists()
-            ):
+            conflict = external_pair_conflict(
+                State.objects.filter(project_id=project_id, workspace__slug=slug), state, serializer.validated_data
+            )
+            if conflict:
                 return Response(
                     {
                         "error": "State with the same external id and external source already exists",
-                        "id": str(state.id),
+                        "id": str(conflict.id),
                     },
                     status=status.HTTP_409_CONFLICT,
                 )

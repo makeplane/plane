@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import { AppError } from "@/lib/errors";
 import { PageService } from "./extended.service";
 
@@ -20,6 +26,6 @@ export class ProjectPageService extends PageService {
     // set cookie
     this.setHeader("Cookie", params.cookie);
     // set base path
-    this.basePath = `/api/workspaces/${workspaceSlug}/projects/${projectId}`;
+    this.basePath = `/api/workspaces/${encodeURIComponent(workspaceSlug)}/projects/${encodeURIComponent(projectId)}`;
   }
 }

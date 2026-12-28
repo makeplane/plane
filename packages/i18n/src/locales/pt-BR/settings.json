@@ -1,0 +1,118 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Alterar e-mail",
+        "description": "Digite um novo endereço de e-mail para receber um link de verificação.",
+        "toasts": {
+          "success_title": "Sucesso!",
+          "success_message": "E-mail atualizado com sucesso. Faça login novamente."
+        },
+        "form": {
+          "email": {
+            "label": "Novo e-mail",
+            "placeholder": "Digite seu e-mail",
+            "errors": {
+              "required": "O e-mail é obrigatório",
+              "invalid": "O e-mail é inválido",
+              "exists": "O e-mail já existe. Use outro.",
+              "validation_failed": "Falha na validação do e-mail. Tente novamente."
+            }
+          },
+          "code": {
+            "label": "Código único",
+            "placeholder": "123456",
+            "helper_text": "Código de verificação enviado para o novo e-mail.",
+            "errors": {
+              "required": "O código único é obrigatório",
+              "invalid": "Código de verificação inválido. Tente novamente."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Continuar",
+          "confirm": "Confirmar",
+          "cancel": "Cancelar"
+        },
+        "states": {
+          "sending": "Enviando…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Preferências",
+      "description": "Personalize sua experiência no aplicativo do jeito que você trabalha",
+      "comment_submit_shortcut": {
+        "label": "Atalho para enviar comentários",
+        "description": "Escolha o atalho de teclado para enviar comentários."
+      }
+    },
+    "notifications": {
+      "heading": "Notificações por e-mail",
+      "description": "Mantenha-se informado sobre os itens de trabalho aos quais você está inscrito. Ative isso para ser notificado."
+    },
+    "api_tokens": {
+      "title": "Tokens de Acesso Pessoal",
+      "description": "Gere tokens de API seguros para integrar seus dados com sistemas e aplicativos externos."
+    }
+  },
+  "profile": {
+    "label": "Perfil",
+    "page_label": "Seu trabalho",
+    "work": "Trabalho",
+    "details": {
+      "joined_on": "Entrou em",
+      "time_zone": "Fuso horário"
+    },
+    "stats": {
+      "workload": "Carga de trabalho",
+      "overview": "Visão geral",
+      "created": "Itens de trabalho criados",
+      "assigned": "Itens de trabalho atribuídos",
+      "subscribed": "Itens de trabalho inscritos",
+      "state_distribution": {
+        "title": "Itens de trabalho por estado"
+      },
+      "priority_distribution": {
+        "title": "Itens de trabalho por prioridade"
+      },
+      "recent_activity": {
+        "title": "Atividade recente",
+        "button": "Baixar atividade de hoje",
+        "button_loading": "Baixando"
+      }
+    },
+    "actions": {
+      "profile": "Perfil",
+      "security": "Segurança",
+      "preferences": "Preferências",
+      "notifications": "Notificações",
+      "api-tokens": "Tokens de Acesso Pessoal"
+    },
+    "tabs": {
+      "summary": "Resumo",
+      "assigned": "Atribuído",
+      "created": "Criado",
+      "subscribed": "Inscrito",
+      "activity": "Atividade"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Nenhuma atividade ainda",
+        "description": "Comece criando um novo item de trabalho! Adicione detalhes e propriedades a ele. Explore mais no Plane para ver sua atividade."
+      },
+      "assigned": {
+        "title": "Nenhum item de trabalho atribuído a você",
+        "description": "Os itens de trabalho atribuídos a você podem ser rastreados aqui."
+      },
+      "created": {
+        "title": "Nenhum item de trabalho ainda",
+        "description": "Todos os itens de trabalho criados por você vêm aqui, rastreie-os aqui diretamente."
+      },
+      "subscribed": {
+        "title": "Nenhum item de trabalho ainda",
+        "description": "Inscreva-se nos itens de trabalho nos quais você está interessado, rastreie todos eles aqui."
+      }
+    }
+  }
+}

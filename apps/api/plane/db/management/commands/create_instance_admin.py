@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Django imports
 from django.core.management.base import BaseCommand, CommandError
 
@@ -35,5 +39,5 @@ class Command(BaseCommand):
 
             self.stdout.write(self.style.SUCCESS("Successfully created the admin"))
         except Exception as e:
-            print(e)
+            self.stderr.write(str(e))
             raise CommandError("Failed to create the instance admin.")

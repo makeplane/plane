@@ -1,7 +1,53 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 // external imports
 import { fileTypeFromBuffer } from "file-type";
 // plane imports
-import { TFileMetaDataLite, TFileSignedURLResponse } from "@plane/types";
+import type { TFileMetaDataLite, TFileSignedURLResponse } from "@plane/types";
+import { DANGEROUS_EXTENSIONS } from "@plane/constants";
+
+/**
+ * @description Filename validation - checks for double extensions and dangerous patterns
+ * @param {string} filename
+ * @returns {string | null} Error message if invalid, null if valid
+ */
+const validateFilename = (filename: string): string | null => {
+  if (!filename || filename.trim().length === 0) {
+    return "Filename cannot be empty";
+  }
+
+  // Check for dot files (e.g., .htaccess, .env)
+  if (filename.startsWith(".")) {
+    return "Hidden files (starting with dot) are not allowed";
+  }
+
+  // Check for path separators
+  if (filename.includes("/") || filename.includes("\\")) {
+    return "Filename cannot contain path separators";
+  }
+
+  const parts = filename.split(".");
+
+  // Check for double extensions with dangerous patterns
+  if (parts.length >= 3) {
+    const secondLastExt = parts[parts.length - 2]?.toLowerCase() || "";
+    if (DANGEROUS_EXTENSIONS.includes(secondLastExt)) {
+      return "File has suspicious double extension";
+    }
+  }
+
+  // Check if the actual extension is dangerous
+  const extension = parts[parts.length - 1]?.toLowerCase() || "";
+  if (DANGEROUS_EXTENSIONS.includes(extension)) {
+    return `File extension '${extension}' is not allowed`;
+  }
+
+  return null;
+};
 
 /**
  * @description from the provided signed URL response, generate a payload to be used to upload the file
@@ -35,29 +81,66 @@ const detectMimeTypeFromSignature = async (file: File): Promise<string> => {
   }
 };
 
+const TEXT_MIME_TYPES_BY_EXTENSION = new Map<string, string>([
+  ["txt", "text/plain"],
+  ["csv", "text/csv"],
+  ["json", "application/json"],
+  ["md", "text/markdown"],
+  ["markdown", "text/markdown"],
+]);
+
+const TEXT_CONTROL_BYTES = new Set([0x09, 0x0a, 0x0c, 0x0d]);
+
 /**
- * @description Determine the MIME type of a file using multiple detection methods
+ * @description Check whether the start of a file is text: no control bytes other than tab, line breaks and form feed
  * @param {File} file
- * @returns {Promise<string>} detected MIME type
+ * @returns {Promise<boolean>}
  */
-const detectFileType = async (file: File): Promise<string> => {
-  // check if the file has a MIME type
-  if (file.type && file.type.trim() !== "") {
-    return file.type;
+const isPlainTextContent = async (file: File): Promise<boolean> => {
+  try {
+    const bytes = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
+    return bytes.every((byte) => (byte >= 0x20 && byte !== 0x7f) || TEXT_CONTROL_BYTES.has(byte));
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * @description Text formats have no file signature, so map them by extension once the content is confirmed to be text
+ * @param {File} file
+ * @returns {Promise<string>} MIME type, or empty string when the file is not a recognised text file
+ */
+const detectTextMimeType = async (file: File): Promise<string> => {
+  const parts = file.name.split(".");
+  const extension = parts.length > 1 ? (parts.pop()?.toLowerCase() ?? "") : "";
+  const mimeType = extension ? (TEXT_MIME_TYPES_BY_EXTENSION.get(extension) ?? "") : "text/plain";
+  if (!mimeType) return "";
+  return (await isPlainTextContent(file)) ? mimeType : "";
+};
+
+/**
+ * @description Validate and detect the MIME type of a file using signature detection, then text detection
+ * Also performs basic security checks on filename
+ * @param {File} file
+ * @returns {Promise<string>} validated and detected MIME type
+ */
+const validateAndDetectFileType = async (file: File): Promise<string> => {
+  // Basic filename validation
+  const filenameError = validateFilename(file.name);
+  if (filenameError) {
+    console.warn(`File validation warning: ${filenameError}`);
   }
 
-  // detect from file signature using file-type library
   try {
     const signatureType = await detectMimeTypeFromSignature(file);
     if (signatureType) {
       return signatureType;
     }
   } catch (_error) {
-    console.error("Error detecting file type from signature:", _error);
+    console.warn("Error detecting file type from signature:", _error);
   }
 
-  // fallback for unknown files
-  return "application/octet-stream";
+  return detectTextMimeType(file);
 };
 
 /**
@@ -66,7 +149,7 @@ const detectFileType = async (file: File): Promise<string> => {
  * @returns {Promise<TFileMetaDataLite>} payload with file info
  */
 export const getFileMetaDataForUpload = async (file: File): Promise<TFileMetaDataLite> => {
-  const fileType = await detectFileType(file);
+  const fileType = await validateAndDetectFileType(file);
   return {
     name: file.name,
     size: file.size,
@@ -80,7 +163,19 @@ export const getFileMetaDataForUpload = async (file: File): Promise<TFileMetaDat
  * @returns {string} assetId
  */
 export const getAssetIdFromUrl = (src: string): string => {
-  const sourcePaths = src.split("/");
-  const assetUrl = sourcePaths[sourcePaths.length - 1];
-  return assetUrl ?? "";
+  let url: URL;
+  try {
+    // read the key from a path normalised the way the browser normalises a request URL: query string
+    // and hash dropped, dot segments and backslashes resolved (the base lets a relative source parse)
+    url = new URL(src, "http://localhost");
+  } catch {
+    return "";
+  }
+  // paths of other schemes are not normalised that way
+  if (!/^https?:$/.test(url.protocol)) return "";
+  // drop a trailing slash (legacy URLs end in /<key>/) and keep the last path segment
+  const assetUrl = url.pathname.replace(/\/$/, "").split("/").pop() ?? "";
+  // the key is placed in an API path, so it must not carry an encoded path separator
+  if (/%2f|%5c/i.test(assetUrl)) return "";
+  return assetUrl;
 };

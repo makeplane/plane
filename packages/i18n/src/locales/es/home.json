@@ -1,0 +1,94 @@
+{
+  "home": {
+    "tour": {
+      "welcome": "Le damos la bienvenida a Plane",
+      "welcome_with_name": "Le damos la bienvenida a Plane, {name}",
+      "intro": "Nos alegra que haya decidido probar Plane. Ahora puede gestionar sus proyectos con facilidad. Cree un proyecto para empezar.",
+      "start": "Iniciar visita guiada",
+      "skip": "No, gracias. Prefiero explorar por mi cuenta",
+      "sidebar_title": "Empecemos",
+      "sidebar_subtitle": "Saque más partido a Plane.",
+      "work_items": {
+        "title": "Planifique con elementos de trabajo",
+        "description": "Los elementos de trabajo son la base de Plane. La mayoría de los conceptos de Plane se relacionan con los elementos de trabajo o sus propiedades."
+      },
+      "cycles": {
+        "title": "Avance con los ciclos",
+        "description": "Al igual que los sprints en el desarrollo ágil, los ciclos le ayudan a usted y a su equipo a avanzar más rápido."
+      },
+      "modules": {
+        "title": "Divida el trabajo en módulos",
+        "description": "Agrupe los elementos de trabajo relacionados para dividir un proyecto grande en módulos más pequeños."
+      },
+      "views": {
+        "description": "Cree filtros personalizados para ver solo los elementos de trabajo que le interesan. Guarde y comparta sus filtros con unos pocos clics."
+      },
+      "pages": {
+        "title": "Documente su trabajo en páginas",
+        "description": "Use las páginas para anotar rápidamente elementos de trabajo durante una reunión o al comenzar el día."
+      },
+      "create_project": "Crear su primer proyecto"
+    },
+    "empty": {
+      "quickstart_guide": "Guía de inicio rápido",
+      "not_right_now": "Ahora no",
+      "create_project": {
+        "title": "Crear un proyecto",
+        "description": "La mayoría de las cosas comienzan con un proyecto en Plane.",
+        "cta": "Comenzar"
+      },
+      "invite_team": {
+        "title": "Invita a tu equipo",
+        "description": "Construye, implementa y gestiona con compañeros de trabajo.",
+        "cta": "Hazlos entrar"
+      },
+      "configure_workspace": {
+        "title": "Configura tu espacio de trabajo.",
+        "description": "Activa o desactiva funciones o ve más allá.",
+        "cta": "Configurar este espacio de trabajo"
+      },
+      "personalize_account": {
+        "title": "Haz Plane tuyo.",
+        "description": "Elige tu foto, colores y más.",
+        "cta": "Personalizar ahora"
+      },
+      "widgets": {
+        "title": "Está Silencioso Sin Widgets, Actívalos",
+        "description": "Parece que todos tus widgets están desactivados. ¡Actívalos\nahora para mejorar tu experiencia!"
+      }
+    },
+    "quick_links": {
+      "add": "Agregar enlace rápido",
+      "title": "Enlace rápido",
+      "title_plural": "Enlaces rápidos"
+    },
+    "recents": {
+      "title": "Recientes",
+      "empty": {
+        "project": "Tus proyectos recientes aparecerán aquí una vez que visites uno.",
+        "page": "Tus páginas recientes aparecerán aquí una vez que visites una.",
+        "issue": "Tus elementos de trabajo recientes aparecerán aquí una vez que visites uno.",
+        "default": "Aún no tienes elementos recientes."
+      },
+      "filters": {
+        "all": "Todos",
+        "projects": "Proyectos",
+        "pages": "Páginas",
+        "issues": "Elementos de trabajo"
+      }
+    },
+    "new_at_plane": {
+      "title": "Nuevo en Plane"
+    },
+    "quick_tutorial": {
+      "title": "Tutorial rápido"
+    },
+    "widget": {
+      "reordered_successfully": "Widget reordenado correctamente.",
+      "reordering_failed": "Ocurrió un error al reordenar el widget."
+    },
+    "manage_widgets": "Gestionar widgets",
+    "title": "Inicio",
+    "star_us_on_github": "Danos una estrella en GitHub"
+  }
+}

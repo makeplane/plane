@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "ワークスペースを作成",
+    "subheading": "Planeを使用するには、ワークスペースを作成するか参加する必要があります。",
+    "form": {
+      "name": {
+        "label": "ワークスペース名を設定",
+        "placeholder": "馴染みがあり認識しやすい名前が最適です。"
+      },
+      "url": {
+        "label": "ワークスペースのURLを設定",
+        "placeholder": "URLを入力または貼り付け",
+        "edit_slug": "URLのスラッグのみ編集可能です"
+      },
+      "organization_size": {
+        "label": "このワークスペースを何人で使用しますか？",
+        "placeholder": "範囲を選択"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "インスタンス管理者のみがワークスペースを作成できます",
+        "description": "インスタンス管理者のメールアドレスをご存知の場合は、下のボタンをクリックして連絡を取ってください。",
+        "request_button": "インスタンス管理者にリクエスト"
+      },
+      "validation": {
+        "name_length": "名前は80文字以内にしてください。",
+        "url_alphanumeric": "URLには ('-') と英数字のみ使用できます。",
+        "url_length": "URLは48文字以内にしてください。",
+        "url_already_taken": "ワークスペースのURLは既に使用されています！"
+      }
+    },
+    "request_email": {
+      "subject": "新規ワークスペースのリクエスト",
+      "body": "インスタンス管理者様\n\n[ワークスペース作成の目的]のために、URL [/workspace-name] の新規ワークスペースを作成していただけますでしょうか。\n\nよろしくお願いいたします。\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "ワークスペースを作成",
+      "loading": "ワークスペースを作成中"
+    },
+    "toast": {
+      "success": {
+        "title": "成功",
+        "message": "ワークスペースが正常に作成されました"
+      },
+      "error": {
+        "title": "エラー",
+        "message": "ワークスペースを作成できませんでした。もう一度お試しください。"
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "アナリティクス",
+    "page_label": "{workspace} - アナリティクス",
+    "total": "{entity}の合計",
+    "started_work_items": "開始された{entity}",
+    "backlog_work_items": "バックログの{entity}",
+    "un_started_work_items": "未開始の{entity}",
+    "completed_work_items": "完了した{entity}",
+    "project_insights": "プロジェクトのインサイト",
+    "summary_of_projects": "プロジェクトの概要",
+    "all_projects": "すべてのプロジェクト",
+    "trend_on_charts": "グラフの傾向",
+    "active_projects": "アクティブなプロジェクト",
+    "customized_insights": "カスタマイズされたインサイト",
+    "created_vs_resolved": "作成／解決"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {プロジェクト} other {プロジェクト}}",
+    "create": {
+      "label": "プロジェクトを追加"
+    },
+    "network": {
+      "label": "ネットワーク",
+      "private": {
+        "title": "非公開",
+        "description": "招待された人のみアクセス可能"
+      },
+      "public": {
+        "title": "公開",
+        "description": "ゲスト以外のワークスペースの全員が参加可能"
+      }
+    },
+    "error": {
+      "permission": "この操作を実行する権限がありません。",
+      "cycle_delete": "サイクルの削除に失敗しました",
+      "module_delete": "モジュールの削除に失敗しました",
+      "issue_delete": "作業項目の削除に失敗しました"
+    },
+    "state": {
+      "backlog": "バックログ",
+      "unstarted": "未開始",
+      "started": "開始済み",
+      "completed": "完了",
+      "cancelled": "キャンセル"
+    },
+    "sort": {
+      "manual": "手動",
+      "name": "名前",
+      "created_at": "作成日",
+      "members_length": "メンバー数"
+    },
+    "scope": {
+      "my_projects": "自分のプロジェクト",
+      "archived_projects": "アーカイブ済み"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# ヶ月} other{# ヶ月}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "アクティブなプロジェクトがありません",
+        "description": "プロジェクトは、目標に向けた作業をまとめる単位です。作業項目、サイクル、モジュールを使い、メンバーと協力して目標達成を目指せます。新しいプロジェクトを作成するか、アーカイブ済みプロジェクトを表示してください。",
+        "primary_button": {
+          "text": "最初のプロジェクトを開始"
+        }
+      },
+      "no_projects": {
+        "title": "プロジェクトがありません",
+        "description": "作業項目を作成したり作業を管理したりするには、プロジェクトを作成するか、プロジェクトのメンバーになる必要があります。",
+        "primary_button": {
+          "text": "最初のプロジェクトを開始"
+        }
+      },
+      "filter": {
+        "title": "一致するプロジェクトがありません",
+        "description": "条件に一致するプロジェクトが見つかりません。\n代わりに新しいプロジェクトを作成してください。"
+      }
+    },
+    "card": {
+      "joined": "参加済み",
+      "archived": "アーカイブ済み",
+      "no_lead": "リーダーなし"
+    }
+  },
+  "workspace_views": {
+    "add_view": "ビューを追加",
+    "delete_view": {
+      "title": "このビューを削除してもよろしいですか？",
+      "content": "削除すると、このビューの並べ替え、フィルター、表示オプション、レイアウトがすべて完全に削除されます。この操作は元に戻せません。"
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "作業項目の下書き",
+    "delete_modal": {
+      "title": "下書きを削除",
+      "description": "この下書きを削除してもよろしいですか？この操作は取り消せません。"
+    },
+    "toasts": {
+      "created": {
+        "success": "下書きを作成しました",
+        "error": "作業項目を作成できませんでした。もう一度お試しください。"
+      },
+      "deleted": {
+        "success": "下書きを削除しました"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "ワークスペースはまだありません",
+      "description": "このインスタンスで作成されたワークスペースがここに表示されます。"
+    }
+  }
+}

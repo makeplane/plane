@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 RESTRICTED_WORKSPACE_SLUGS = [
     "404",
     "accounts",
@@ -42,7 +46,6 @@ RESTRICTED_WORKSPACE_SLUGS = [
     "configuration",
     "initiatives",
     "initiative",
-    "config",
     "workflow",
     "workflows",
     "epics",
@@ -55,11 +58,9 @@ RESTRICTED_WORKSPACE_SLUGS = [
     "real-time",
     "one",
     "pages",
-    "mobile",
     "business",
     "pro",
     "settings",
-    "monitor",
     "license",
     "licenses",
     "instances",

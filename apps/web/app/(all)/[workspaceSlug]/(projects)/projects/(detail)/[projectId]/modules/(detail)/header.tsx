@@ -1,29 +1,34 @@
-"use client";
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
 
 import { useCallback, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // icons
-import { ChartNoAxesColumn, PanelRight, SlidersHorizontal } from "lucide-react";
+import { BarOutline, ModuleOutline, PreferencesOutline, RightSidePaneOutline } from "@makeplane/propel/icons";
 // plane imports
 import {
   EIssueFilterType,
   ISSUE_DISPLAY_FILTERS_BY_PAGE,
   EUserPermissions,
   EUserPermissionsLevel,
-  EProjectFeatureKey,
-  WORK_ITEM_TRACKER_ELEMENTS,
 } from "@plane/constants";
-import { Button } from "@plane/propel/button";
-import { ModuleIcon } from "@plane/propel/icons";
-import { Tooltip } from "@plane/propel/tooltip";
-import type { ICustomSearchSelectOption, IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
+import { Badge } from "@makeplane/propel/components/badge";
+import { Button } from "@makeplane/propel/components/button";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { Tooltip } from "@makeplane/propel/components/tooltip";
+import type { IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
 import { EIssuesStoreType, EIssueLayoutTypes } from "@plane/types";
-import { Breadcrumbs, Header, BreadcrumbNavigationSearchDropdown } from "@plane/ui";
-import { cn } from "@plane/utils";
+import { Breadcrumbs } from "@plane/blocks/breadcrumb";
+import { Header } from "@plane/blocks/layout";
 // components
 import { WorkItemsModal } from "@/components/analytics/work-items/modal";
-import { SwitcherLabel } from "@/components/common/switcher-label";
+import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
+import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import {
   DisplayFiltersSelection,
   FiltersDropdown,
@@ -42,10 +47,11 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { usePlatformOS } from "@/hooks/use-platform-os";
-// plane web
-import { CommonProjectBreadcrumbs } from "@/plane-web/components/breadcrumbs/common";
+// plane web imports
+import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
+import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
 
-export const ModuleIssuesHeader: React.FC = observer(() => {
+export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
   // refs
   const parentRef = useRef<HTMLDivElement>(null);
   // states
@@ -53,6 +59,7 @@ export const ModuleIssuesHeader: React.FC = observer(() => {
   // router
   const router = useAppRouter();
   const { workspaceSlug, projectId, moduleId: routerModuleId } = useParams();
+  const projectCrumb = useProjectCrumbProps(workspaceSlug?.toString(), projectId?.toString());
   const moduleId = routerModuleId ? routerModuleId.toString() : undefined;
   // hooks
   const { isMobile } = usePlatformOS();
@@ -62,14 +69,14 @@ export const ModuleIssuesHeader: React.FC = observer(() => {
     issues: { getGroupIssueCount },
   } = useIssues(EIssuesStoreType.MODULE);
   const { updateFilters } = useIssuesActions(EIssuesStoreType.MODULE);
-  const { projectModuleIds, getModuleById } = useModule();
+  const { getModuleById } = useModule();
   const { toggleCreateIssueModal } = useCommandPalette();
   const { allowPermissions } = useUserPermissions();
   const { currentProjectDetails, loader } = useProject();
   // local storage
   const { setValue, storedValue } = useLocalStorage("module_sidebar_collapsed", "false");
   // derived values
-  const isSidebarCollapsed = storedValue ? (storedValue === "true" ? true : false) : false;
+  const isSidebarCollapsed = storedValue ? storedValue === "true" : false;
   const activeLayout = issueFilters?.displayFilters?.layout;
   const moduleDetails = moduleId ? getModuleById(moduleId) : undefined;
   const canUserCreateIssue = allowPermissions(
@@ -106,18 +113,6 @@ export const ModuleIssuesHeader: React.FC = observer(() => {
     [projectId, updateFilters]
   );
 
-  const switcherOptions = projectModuleIds
-    ?.map((id) => {
-      const _module = id === moduleId ? moduleDetails : getModuleById(id);
-      if (!_module) return;
-      return {
-        value: _module.id,
-        query: _module.name,
-        content: <SwitcherLabel name={_module.name} LabelIcon={ModuleIcon} />,
-      };
-    })
-    .filter((option) => option !== undefined) as ICustomSearchSelectOption[];
-
   return (
     <>
       <WorkItemsModal
@@ -129,38 +124,46 @@ export const ModuleIssuesHeader: React.FC = observer(() => {
       <Header>
         <Header.LeftItem>
           <div className="flex items-center gap-2">
-            <Breadcrumbs onBack={router.back} isLoading={loader === "init-loader"}>
+            <Breadcrumbs isLoading={loader === "init-loader"}>
               <CommonProjectBreadcrumbs
-                workspaceSlug={workspaceSlug?.toString() ?? ""}
-                projectId={projectId?.toString() ?? ""}
-                featureKey={EProjectFeatureKey.MODULES}
+                workspaceSlug={workspaceSlug?.toString()}
+                projectId={projectId?.toString()}
+                {...projectCrumb}
               />
               <Breadcrumbs.Item
                 component={
-                  <BreadcrumbNavigationSearchDropdown
-                    selectedItem={moduleId?.toString() ?? ""}
-                    navigationItems={switcherOptions}
-                    onChange={(value: string) => {
-                      router.push(`/${workspaceSlug}/projects/${projectId}/modules/${value}`);
-                    }}
-                    title={moduleDetails?.name}
-                    icon={<ModuleIcon className="size-3.5 flex-shrink-0 text-custom-text-300" />}
+                  <BreadcrumbLink
+                    label="Modules"
+                    href={`/${workspaceSlug}/projects/${projectId}/modules/`}
+                    icon={<ModuleOutline className="h-4 w-4 text-tertiary" />}
                     isLast
                   />
                 }
+                isLast
+              />
+              <Breadcrumbs.Item
+                component={
+                  <ModuleSelect
+                    projectId={projectId?.toString()}
+                    value={moduleId ?? null}
+                    onChange={(id) => {
+                      if (id) router.push(`/${workspaceSlug}/projects/${projectId}/modules/${id}`);
+                    }}
+                    variant="breadcrumb"
+                    placeholder={moduleDetails?.name}
+                  />
+                }
+                isLast
               />
             </Breadcrumbs>
             {workItemsCount && workItemsCount > 0 ? (
               <Tooltip
-                isMobile={isMobile}
-                tooltipContent={`There are ${workItemsCount} ${
-                  workItemsCount > 1 ? "work items" : "work item"
-                } in this module`}
-                position="bottom"
+                label={`There are ${workItemsCount} ${workItemsCount > 1 ? "work items" : "work item"} in this module`}
+                layout="stacked"
+                side="bottom"
+                disabled={isMobile}
               >
-                <span className="flex flex-shrink-0 cursor-default items-center justify-center rounded-xl bg-custom-primary-100/20 px-2 text-center text-xs font-semibold text-custom-primary-100">
-                  {workItemsCount}
-                </span>
+                <Badge variant="brand" size="xs" label={String(workItemsCount)} />
               </Tooltip>
             ) : null}
           </div>
@@ -197,7 +200,7 @@ export const ModuleIssuesHeader: React.FC = observer(() => {
             <FiltersDropdown
               title="Display"
               placement="bottom-end"
-              miniIcon={<SlidersHorizontal className="size-3.5" />}
+              miniIcon={<PreferencesOutline className="size-3.5" />}
             >
               <DisplayFiltersSelection
                 layoutDisplayFiltersOptions={
@@ -216,45 +219,57 @@ export const ModuleIssuesHeader: React.FC = observer(() => {
 
           {canUserCreateIssue ? (
             <>
-              <Button
-                className="hidden md:block"
-                onClick={() => setAnalyticsModal(true)}
-                variant="neutral-primary"
-                size="sm"
-              >
-                <div className="hidden @4xl:flex">Analytics</div>
-                <div className="flex @4xl:hidden">
-                  <ChartNoAxesColumn className="size-3.5" />
-                </div>
-              </Button>
-              <Button
-                className="hidden sm:flex"
-                onClick={() => {
-                  toggleCreateIssueModal(true, EIssuesStoreType.MODULE);
-                }}
-                data-ph-element={WORK_ITEM_TRACKER_ELEMENTS.HEADER_ADD_BUTTON.MODULE}
-                size="sm"
-              >
-                Add work item
-              </Button>
+              <div className="hidden md:block">
+                <span className="hidden @4xl:flex">
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    stretch="auto"
+                    label="Analytics"
+                    onClick={() => setAnalyticsModal(true)}
+                  />
+                </span>
+                <span className="@4xl:hidden">
+                  <IconButton
+                    variant="secondary"
+                    size="md"
+                    icon={<Icon icon={BarOutline} />}
+                    aria-label="Analytics"
+                    onClick={() => setAnalyticsModal(true)}
+                  />
+                </span>
+              </div>
+              <div className="hidden sm:flex">
+                <Button
+                  variant="primary"
+                  size="md"
+                  stretch="auto"
+                  label="Add work item"
+                  onClick={() => {
+                    toggleCreateIssueModal(true, EIssuesStoreType.MODULE);
+                  }}
+                />
+              </div>
             </>
           ) : (
             <></>
           )}
-          <button
-            type="button"
-            className="p-1.5 rounded outline-none hover:bg-custom-sidebar-background-80 bg-custom-background-80/70"
+          <IconButton
+            // the open state was a bespoke accent class; it maps to the tertiary fill
+            variant={isSidebarCollapsed ? "ghost" : "tertiary"}
+            size="md"
+            icon={<Icon icon={RightSidePaneOutline} />}
+            aria-label="Toggle sidebar"
+            aria-pressed={!isSidebarCollapsed}
             onClick={toggleSidebar}
-          >
-            <PanelRight className={cn("h-4 w-4", !isSidebarCollapsed ? "text-[#3E63DD]" : "text-custom-text-200")} />
-          </button>
+          />
           {moduleId && (
             <ModuleQuickActions
               parentRef={parentRef}
               moduleId={moduleId}
               projectId={projectId.toString()}
               workspaceSlug={workspaceSlug.toString()}
-              customClassName="flex-shrink-0 flex items-center justify-center bg-custom-background-80/70 rounded size-[26px]"
+              customClassName="flex-shrink-0 flex items-center justify-center bg-layer-1/70 rounded-sm size-[26px]"
             />
           )}
         </Header.RightItem>

@@ -1,14 +1,19 @@
-"use client";
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
 
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
-import { AnalyticsIcon } from "@plane/propel/icons";
+import { AnalyticsOutline } from "@makeplane/propel/icons";
 // plane imports
-import { Breadcrumbs, Header } from "@plane/ui";
+import { Breadcrumbs } from "@plane/blocks/breadcrumb";
+import { Header } from "@plane/blocks/layout";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 
-export const WorkspaceAnalyticsHeader = observer(() => {
+export const WorkspaceAnalyticsHeader = observer(function WorkspaceAnalyticsHeader() {
   const { t } = useTranslation();
   return (
     <Header>
@@ -18,7 +23,7 @@ export const WorkspaceAnalyticsHeader = observer(() => {
             component={
               <BreadcrumbLink
                 label={t("workspace_analytics.label")}
-                icon={<AnalyticsIcon className="h-4 w-4 text-custom-text-300" />}
+                icon={<AnalyticsOutline className="h-4 w-4 text-tertiary" />}
               />
             }
           />

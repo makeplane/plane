@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import type { fetchPayload, onLoadDocumentPayload, storePayload } from "@hocuspocus/server";
 
 export type TConvertDocumentRequestBody = {
@@ -26,4 +32,6 @@ export type HocusPocusServerContext = {
   documentType: TDocumentTypes;
   workspaceSlug: string | null;
   userId: string;
+  // Set per socket by the collaboration controller; called once the socket has authenticated.
+  markAuthenticated?: () => void;
 };

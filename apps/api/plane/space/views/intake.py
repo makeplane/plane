@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Python imports
 import json
 
@@ -12,13 +16,14 @@ from rest_framework.response import Response
 
 # Module imports
 from .base import BaseViewSet
-from plane.db.models import IntakeIssue, Issue, IssueLink, FileAsset, DeployBoard
+from plane.db.models import IntakeIssue, Issue, IssueLink, FileAsset, DeployBoard, State, StateGroup
 from plane.app.serializers import (
     IssueSerializer,
     IntakeIssueSerializer,
     IssueCreateSerializer,
     IssueStateIntakeSerializer,
 )
+from plane.utils.content_validator import validate_html_content
 from plane.utils.issue_filters import issue_filters
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models.intake import SourceType
@@ -57,10 +62,15 @@ class IntakeIssuePublicViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Only the board's own intake, and only the caller's own submissions: the board never shows the intake list.
+        if str(intake_id) != str(project_deploy_board.intake_id):
+            return Response({"error": "Intake not found"}, status=status.HTTP_404_NOT_FOUND)
+
         filters = issue_filters(request.query_params, "GET")
         issues = (
             Issue.objects.filter(
                 issue_intake__intake_id=intake_id,
+                issue_intake__created_by=request.user,
                 workspace_id=project_deploy_board.workspace_id,
                 project_id=project_deploy_board.project_id,
             )
@@ -108,6 +118,14 @@ class IntakeIssuePublicViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # Ensure the intake belongs to this board before writing: a
+        # caller-supplied intake_id must be bound to the anchor.
+        if str(intake_id) != str(project_deploy_board.intake_id):
+            return Response(
+                {"error": "Intake does not belong to this Project Board"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         if not request.data.get("issue", {}).get("name", False):
             return Response({"error": "Name is required"}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -121,19 +139,45 @@ class IntakeIssuePublicViewSet(BaseViewSet):
         ]:
             return Response({"error": "Invalid priority"}, status=status.HTTP_400_BAD_REQUEST)
 
+        # get the triage state
+        triage_state = State.triage_objects.filter(
+            project_id=project_deploy_board.project_id, workspace_id=project_deploy_board.workspace_id
+        ).first()
+
+        if not triage_state:
+            triage_state = State.objects.create(
+                name="Triage",
+                group=StateGroup.TRIAGE.value,
+                project_id=project_deploy_board.project_id,
+                workspace_id=project_deploy_board.workspace_id,
+                color="#4E5355",
+                sequence=65000,
+                default=False,
+            )
+
+        # Sanitize description_html before saving to prevent stored XSS
+        raw_description_html = request.data.get("issue", {}).get("description_html", "<p></p>")
+        _, _, sanitized_description_html = validate_html_content(raw_description_html)
+        safe_description_html = sanitized_description_html if sanitized_description_html is not None else "<p></p>"
+
         # create an issue
         issue = Issue.objects.create(
             name=request.data.get("issue", {}).get("name"),
-            description=request.data.get("issue", {}).get("description", {}),
-            description_html=request.data.get("issue", {}).get("description_html", "<p></p>"),
+            description_json=request.data.get("issue", {}).get("description_json", {}),
+            description_html=safe_description_html,
             priority=request.data.get("issue", {}).get("priority", "low"),
             project_id=project_deploy_board.project_id,
+            state_id=triage_state.id,
         )
 
         # Create an Issue Activity
+        # Only the validated fields are recorded; extra body keys (e.g. assignee_ids) must not reach the worker
         issue_activity.delay(
             type="issue.activity.created",
-            requested_data=json.dumps(request.data, cls=DjangoJSONEncoder),
+            requested_data=json.dumps(
+                {"name": issue.name, "priority": issue.priority, "description_html": safe_description_html},
+                cls=DjangoJSONEncoder,
+            ),
             actor_id=str(request.user.id),
             issue_id=str(issue.id),
             project_id=str(project_deploy_board.project_id),
@@ -184,14 +228,14 @@ class IntakeIssuePublicViewSet(BaseViewSet):
         issue_data = {
             "name": issue_data.get("name", issue.name),
             "description_html": issue_data.get("description_html", issue.description_html),
-            "description": issue_data.get("description", issue.description),
+            "description_json": issue_data.get("description_json", issue.description_json),
         }
 
         issue_serializer = IssueCreateSerializer(
             issue,
             data=issue_data,
             partial=True,
-            context={"project_id": project_deploy_board.project_id},
+            context={"project_id": project_deploy_board.project_id, "allow_triage_state": True},
         )
 
         if issue_serializer.is_valid():
@@ -220,12 +264,15 @@ class IntakeIssuePublicViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        intake_issue = IntakeIssue.objects.get(
+        intake_issue = IntakeIssue.objects.filter(
             pk=pk,
             workspace_id=project_deploy_board.workspace_id,
             project_id=project_deploy_board.project_id,
-            intake_id=intake_id,
-        )
+            intake_id=project_deploy_board.intake_id,
+            created_by=request.user,
+        ).first()
+        if intake_issue is None or str(intake_id) != str(project_deploy_board.intake_id):
+            return Response({"error": "Intake issue not found"}, status=status.HTTP_404_NOT_FOUND)
         issue = Issue.objects.get(
             pk=intake_issue.issue_id,
             workspace_id=project_deploy_board.workspace_id,

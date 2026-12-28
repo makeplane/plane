@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 """Production settings"""
 
 import os
@@ -20,8 +24,7 @@ SCOUT_NAME = "Plane"
 
 LOG_DIR = os.path.join(BASE_DIR, "logs")  # noqa
 
-if not os.path.exists(LOG_DIR):
-    os.makedirs(LOG_DIR)
+os.makedirs(LOG_DIR, exist_ok=True)
 
 # Logging configuration
 LOGGING = {
@@ -30,7 +33,7 @@ LOGGING = {
     "formatters": {
         "verbose": {"format": "%(asctime)s [%(process)d] %(levelname)s %(name)s: %(message)s"},
         "json": {
-            "()": "pythonjsonlogger.jsonlogger.JsonFormatter",
+            "()": "pythonjsonlogger.json.JsonFormatter",
             "fmt": "%(levelname)s %(asctime)s %(module)s %(name)s %(message)s",
         },
     },
@@ -81,10 +84,21 @@ LOGGING = {
             "handlers": ["console"],
             "propagate": False,
         },
-        "plane.mongo": {
-            "level": "INFO",
+        "plane.authentication": {
+            "level": "DEBUG" if DEBUG else "INFO",
+            "handlers": ["console"],
+            "propagate": False,
+        },
+        "plane.migrations": {
+            "level": "DEBUG" if DEBUG else "INFO",
             "handlers": ["console"],
             "propagate": False,
         },
     },
 }
+
+# OpenTelemetry APM: trace-correlate the JSON logs when OTEL is enabled.
+# No-op (log schema unchanged) otherwise. Shared with settings/local.py.
+from plane.observability.logging import extend_logging_config  # noqa: E402
+
+extend_logging_config(LOGGING)

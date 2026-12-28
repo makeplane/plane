@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "保留中",
+        "description": "保留中"
+      },
+      "declined": {
+        "title": "却下",
+        "description": "却下"
+      },
+      "snoozed": {
+        "title": "スヌーズ",
+        "description": "残り{days, plural, one{# 日} other{# 日}}"
+      },
+      "accepted": {
+        "title": "承認済み",
+        "description": "承認済み"
+      },
+      "duplicate": {
+        "title": "重複",
+        "description": "重複"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "作業項目を却下"
+      },
+      "delete": {
+        "title": "作業項目を削除",
+        "success": "作業項目を削除しました",
+        "removed_from_intake": "作業項目を Intake から削除しました",
+        "confirm": {
+          "prefix": "作業項目 ",
+          "suffix": " を削除してもよろしいですか？",
+          "deletes_work_item": "作業項目は完全に削除されます。この操作は元に戻せません。",
+          "removes_from_intake": "Intake からは削除されますが、プロジェクトには残ります。この操作は元に戻せません。"
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "プロジェクト管理者のみが作業項目をスヌーズ/スヌーズ解除できます",
+      "accept_permission": "プロジェクト管理者のみが作業項目を承認できます",
+      "decline_permission": "プロジェクト管理者のみが作業項目を却下できます"
+    },
+    "actions": {
+      "accept": "承認",
+      "decline": "却下",
+      "snooze": "スヌーズ",
+      "unsnooze": "スヌーズ解除",
+      "copy": "作業項目のリンクをコピー",
+      "delete": "削除",
+      "open": "作業項目を開く",
+      "mark_as_duplicate": "重複としてマーク",
+      "move": "{value}をプロジェクトの作業項目に移動"
+    },
+    "order_by": {
+      "created_at": "作成日",
+      "updated_at": "更新日",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - インテーク",
+    "modal": {
+      "title": "インテーク作業項目を作成"
+    },
+    "tabs": {
+      "open": "オープン",
+      "closed": "クローズ"
+    }
+  }
+}

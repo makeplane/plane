@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "Creado el",
+      "updated_at": "Actualizado el",
+      "name": "Nombre"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "Agregar ciclo",
+    "more_details": "Más detalles",
+    "update_cycle": "Actualizar ciclo",
+    "create_cycle": "Crear ciclo",
+    "no_matching_cycles": "No hay ciclos coincidentes",
+    "remove_filters_to_see_all_cycles": "Elimina los filtros para ver todos los ciclos",
+    "remove_search_criteria_to_see_all_cycles": "Elimina los criterios de búsqueda para ver todos los ciclos",
+    "start_date": "Fecha de inicio",
+    "end_date": "Fecha de finalización",
+    "in_your_timezone": "En tu zona horaria",
+    "transfer_work_items": "Transferir {count} elementos de trabajo",
+    "date_range": "Rango de fechas",
+    "active_cycle": {
+      "label": "Ciclo activo",
+      "progress": "Progreso",
+      "priority_issue": "Elementos de trabajo prioritarios",
+      "assignees": "Asignados",
+      "issue_burndown": "Avance de elementos de trabajo",
+      "labels": "Etiquetas"
+    },
+    "upcoming_cycle": {
+      "label": "Ciclo próximo"
+    },
+    "completed_cycle": {
+      "label": "Ciclo completado"
+    },
+    "status": {
+      "days_left": "Días restantes",
+      "completed": "Completado",
+      "yet_to_start": "Por comenzar",
+      "in_progress": "En progreso",
+      "draft": "Borrador"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "Ciclo restaurado",
+          "description": "El ciclo ha sido restaurado."
+        },
+        "failed": {
+          "title": "Falló la restauración del ciclo",
+          "description": "No se pudo restaurar el ciclo. Por favor intenta de nuevo."
+        }
+      },
+      "favorite": {
+        "loading": "Agregando ciclo a favoritos",
+        "success": {
+          "description": "Ciclo agregado a favoritos.",
+          "title": "¡Éxito!"
+        },
+        "failed": {
+          "description": "No se pudo agregar el ciclo a favoritos. Por favor intenta de nuevo.",
+          "title": "¡Error!"
+        }
+      },
+      "unfavorite": {
+        "loading": "Eliminando ciclo de favoritos",
+        "success": {
+          "description": "Ciclo eliminado de favoritos.",
+          "title": "¡Éxito!"
+        },
+        "failed": {
+          "description": "No se pudo eliminar el ciclo de favoritos. Por favor intenta de nuevo.",
+          "title": "¡Error!"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "Ciclo actualizado exitosamente.",
+          "title": "¡Éxito!"
+        },
+        "failed": {
+          "description": "Error al actualizar el ciclo. Por favor intenta de nuevo.",
+          "title": "¡Error!"
+        },
+        "error": {
+          "already_exists": "Ya tienes un ciclo en las fechas dadas, si quieres crear un ciclo en borrador, puedes hacerlo eliminando ambas fechas."
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "No hay elementos de trabajo en el ciclo",
+        "description": "No hay elementos de trabajo en el ciclo. Los elementos de trabajo están transferidos u ocultos. Para ver elementos de trabajo ocultos si los hay, actualiza tus propiedades de visualización según corresponda."
+      },
+      "active": {
+        "title": "No hay ciclo activo",
+        "description": "Un ciclo activo incluye cualquier período que abarque la fecha de hoy dentro de su rango. Encuentra el progreso y los detalles del ciclo activo aquí."
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "¿Estás seguro de que quieres eliminar esta vista?",
+      "content": "Si confirmas, todas las opciones de ordenación, filtro y visualización + el diseño que has elegido para esta vista se eliminarán permanentemente sin posibilidad de restaurarlas."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "Limpiar todos los filtros"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "Agregar Módulo",
+    "update_module": "Actualizar Módulo",
+    "create_module": "Crear Módulo",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "Este módulo aún no está activo.",
+        "invalid_date": "Fecha inválida. Por favor ingresa una fecha válida."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "Intake no está habilitado para el proyecto.",
+        "description": "Intake te ayuda a gestionar las solicitudes entrantes a tu proyecto y agregarlas como elementos de trabajo en tu flujo de trabajo. Habilita Intake desde la configuración del proyecto para gestionar las solicitudes.",
+        "primary_button": {
+          "text": "Gestionar funciones"
+        }
+      },
+      "cycle": {
+        "title": "Los Ciclos no están habilitados para este proyecto.",
+        "description": "Divide el trabajo en fragmentos limitados por tiempo, trabaja hacia atrás desde la fecha límite de tu proyecto para establecer fechas y haz un progreso tangible como equipo. Habilita la función de ciclos para tu proyecto para comenzar a usarlos.",
+        "primary_button": {
+          "text": "Gestionar funciones"
+        }
+      },
+      "module": {
+        "title": "Los Módulos no están habilitados para el proyecto.",
+        "description": "Los Módulos son los componentes básicos de tu proyecto. Habilita los módulos desde la configuración del proyecto para comenzar a usarlos.",
+        "primary_button": {
+          "text": "Gestionar funciones"
+        }
+      },
+      "page": {
+        "title": "Las Páginas no están habilitadas para el proyecto.",
+        "description": "Las Páginas son los componentes básicos de tu proyecto. Habilita las páginas desde la configuración del proyecto para comenzar a usarlas.",
+        "primary_button": {
+          "text": "Gestionar funciones"
+        }
+      },
+      "view": {
+        "title": "Las Vistas no están habilitadas para el proyecto.",
+        "description": "Las Vistas son los componentes básicos de tu proyecto. Habilita las vistas desde la configuración del proyecto para comenzar a usarlas.",
+        "primary_button": {
+          "text": "Gestionar funciones"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "Pendientes",
+      "planned": "Planificado",
+      "in_progress": "En progreso",
+      "paused": "Pausado",
+      "completed": "Completado",
+      "cancelled": "Cancelado"
+    },
+    "layout": {
+      "list": "Vista de lista",
+      "board": "Vista de galería",
+      "timeline": "Vista de línea de tiempo"
+    },
+    "order_by": {
+      "name": "Nombre",
+      "progress": "Progreso",
+      "issues": "Número de elementos de trabajo",
+      "due_date": "Fecha de vencimiento",
+      "created_at": "Fecha de creación",
+      "manual": "Manual"
+    }
+  },
+  "project_members": {
+    "full_name": "Nombre completo",
+    "display_name": "Nombre para mostrar",
+    "email": "Correo electrónico",
+    "joining_date": "Fecha de ingreso",
+    "role": "Rol"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "Garis Besar",
+        "empty_state": {
+          "title": "Judul hilang",
+          "description": "Mari tambahkan beberapa judul di halaman ini untuk melihatnya di sini."
+        }
+      },
+      "info": {
+        "label": "Info",
+        "document_info": {
+          "words": "Kata",
+          "characters": "Karakter",
+          "paragraphs": "Paragraf",
+          "read_time": "Waktu baca"
+        },
+        "actors_info": {
+          "edited_by": "Disunting oleh",
+          "created_by": "Dibuat oleh"
+        },
+        "version_history": {
+          "label": "Riwayat versi",
+          "current_version": "Versi saat ini"
+        }
+      },
+      "version_history": {
+        "view_only": "Hanya lihat",
+        "loading_details": "Memuat detail versi",
+        "load_error_description": "Versi tidak dapat dimuat. Silakan coba lagi.",
+        "list_error_description": "Riwayat versi tidak dapat dimuat.",
+        "try_again": "Coba lagi",
+        "restoring": "Memulihkan",
+        "restore_success": "Versi halaman dipulihkan.",
+        "restore_failed": "Gagal memulihkan versi halaman."
+      },
+      "assets": {
+        "label": "Aset",
+        "download_button": "Unduh",
+        "empty_state": {
+          "title": "Gambar hilang",
+          "description": "Tambahkan gambar untuk melihatnya di sini."
+        }
+      }
+    },
+    "open_button": "Buka panel navigasi",
+    "close_button": "Tutup panel navigasi",
+    "outline_floating_button": "Buka garis besar"
+  },
+  "page_content_limit_banner": {
+    "message": "Batas konten tercapai dan sinkronisasi langsung nonaktif. Buat halaman baru atau gunakan halaman bertingkat untuk melanjutkan sinkronisasi."
+  }
+}

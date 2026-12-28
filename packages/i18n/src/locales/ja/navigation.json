@@ -1,0 +1,21 @@
+{
+  "sidebar": {
+    "more": "その他",
+    "hide": "非表示",
+    "stickies": "付箋",
+    "your_work": "あなたの作業",
+    "projects": "プロジェクト",
+    "pages": "ページ",
+    "new_work_item": "新規作業項目",
+    "home": "ホーム",
+    "inbox": "受信トレイ",
+    "views": "ビュー",
+    "analytics": "アナリティクス",
+    "work_items": "作業項目",
+    "cycles": "サイクル",
+    "modules": "モジュール",
+    "intake": "インテーク",
+    "drafts": "下書き",
+    "pro": "Pro"
+  }
+}

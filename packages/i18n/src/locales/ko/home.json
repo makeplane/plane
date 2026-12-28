@@ -1,0 +1,94 @@
+{
+  "home": {
+    "tour": {
+      "welcome": "Plane에 오신 것을 환영합니다",
+      "welcome_with_name": "{name}님, Plane에 오신 것을 환영합니다",
+      "intro": "Plane을 선택해 주셔서 감사합니다. 이제 프로젝트를 손쉽게 관리할 수 있습니다. 프로젝트를 만들어 시작하세요.",
+      "start": "제품 둘러보기",
+      "skip": "건너뛰고 직접 살펴보기",
+      "sidebar_title": "시작해 볼까요?",
+      "sidebar_subtitle": "Plane을 더 알차게 활용하세요.",
+      "work_items": {
+        "title": "작업 항목으로 계획 세우기",
+        "description": "작업 항목은 Plane의 기본 단위입니다. Plane에서 사용하는 개념은 대부분 작업 항목이나 그 속성과 관련이 있습니다."
+      },
+      "cycles": {
+        "title": "사이클로 작업 진행하기",
+        "description": "사이클은 애자일 개발의 스프린트처럼 팀과 함께 작업을 더 빠르게 진행할 수 있도록 도와줍니다."
+      },
+      "modules": {
+        "title": "작업을 모듈로 나누기",
+        "description": "관련 작업 항목을 묶어 큰 프로젝트를 더 작은 모듈로 나눌 수 있습니다."
+      },
+      "views": {
+        "description": "사용자 지정 필터를 만들어 필요한 작업 항목만 표시하세요. 몇 번의 클릭만으로 필터를 저장하고 공유할 수 있습니다."
+      },
+      "pages": {
+        "title": "페이지에 기록하기",
+        "description": "회의 중이나 하루를 시작할 때 페이지에 작업 항목을 빠르게 메모하세요."
+      },
+      "create_project": "첫 프로젝트 만들기"
+    },
+    "empty": {
+      "quickstart_guide": "빠른 시작 가이드",
+      "not_right_now": "지금은 안 함",
+      "create_project": {
+        "title": "프로젝트 생성",
+        "description": "Plane에서 대부분의 작업은 프로젝트로 시작됩니다.",
+        "cta": "시작하기"
+      },
+      "invite_team": {
+        "title": "팀 초대",
+        "description": "동료와 함께 빌드, 배포 및 관리하세요.",
+        "cta": "초대하기"
+      },
+      "configure_workspace": {
+        "title": "작업 공간 설정",
+        "description": "기능을 켜거나 끄거나 그 이상을 수행하세요.",
+        "cta": "이 작업 공간 설정"
+      },
+      "personalize_account": {
+        "title": "Plane을 개인화하세요.",
+        "description": "사진, 색상 등을 선택하세요.",
+        "cta": "지금 개인화"
+      },
+      "widgets": {
+        "title": "위젯이 없으면 조용합니다. 켜세요",
+        "description": "모든 위젯이 꺼져 있는 것 같습니다. 지금 활성화하여 경험을 향상시키세요!"
+      }
+    },
+    "quick_links": {
+      "add": "빠른 링크 추가",
+      "title": "빠른 링크",
+      "title_plural": "빠른 링크"
+    },
+    "recents": {
+      "title": "최근 항목",
+      "empty": {
+        "project": "최근 방문한 프로젝트가 여기에 표시됩니다.",
+        "page": "최근 방문한 페이지가 여기에 표시됩니다.",
+        "issue": "최근 방문한 작업 항목이 여기에 표시됩니다.",
+        "default": "아직 최근 항목이 없습니다."
+      },
+      "filters": {
+        "all": "모든",
+        "projects": "프로젝트",
+        "pages": "페이지",
+        "issues": "작업 항목"
+      }
+    },
+    "new_at_plane": {
+      "title": "Plane의 새로운 기능"
+    },
+    "quick_tutorial": {
+      "title": "빠른 튜토리얼"
+    },
+    "widget": {
+      "reordered_successfully": "위젯이 성공적으로 재정렬되었습니다.",
+      "reordering_failed": "위젯 재정렬 중 오류가 발생했습니다."
+    },
+    "manage_widgets": "위젯 관리",
+    "title": "홈",
+    "star_us_on_github": "GitHub에서 별표"
+  }
+}

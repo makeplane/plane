@@ -1,0 +1,118 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Změnit e-mail",
+        "description": "Zadejte novou e-mailovou adresu a obdržíte ověřovací odkaz.",
+        "toasts": {
+          "success_title": "Úspěch!",
+          "success_message": "E-mail byl úspěšně aktualizován. Přihlaste se znovu."
+        },
+        "form": {
+          "email": {
+            "label": "Nový e-mail",
+            "placeholder": "Zadejte svůj e-mail",
+            "errors": {
+              "required": "E-mail je povinný",
+              "invalid": "E-mail je neplatný",
+              "exists": "E-mail již existuje. Použijte jiný.",
+              "validation_failed": "Ověření e-mailu se nezdařilo. Zkuste to znovu."
+            }
+          },
+          "code": {
+            "label": "Jedinečný kód",
+            "placeholder": "123456",
+            "helper_text": "Ověřovací kód byl odeslán na váš nový e-mail.",
+            "errors": {
+              "required": "Jedinečný kód je povinný",
+              "invalid": "Neplatný ověřovací kód. Zkuste to znovu."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Pokračovat",
+          "confirm": "Potvrdit",
+          "cancel": "Zrušit"
+        },
+        "states": {
+          "sending": "Odesílání…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Předvolby",
+      "description": "Přizpůsobte si prostředí aplikace podle toho, jak pracujete",
+      "comment_submit_shortcut": {
+        "label": "Klávesová zkratka pro odeslání komentáře",
+        "description": "Vyberte klávesovou zkratku pro odesílání komentářů."
+      }
+    },
+    "notifications": {
+      "heading": "E-mailová oznámení",
+      "description": "Zůstaňte v obraze u pracovních položek, které odebíráte. Aktivujte toto pro zasílání oznámení."
+    },
+    "api_tokens": {
+      "title": "Osobní přístupové tokeny",
+      "description": "Generujte bezpečné API tokeny pro integraci vašich dat s externími systémy a aplikacemi."
+    }
+  },
+  "profile": {
+    "label": "Profil",
+    "page_label": "Vaše práce",
+    "work": "Práce",
+    "details": {
+      "joined_on": "Připojeno dne",
+      "time_zone": "Časové pásmo"
+    },
+    "stats": {
+      "workload": "Vytížení",
+      "overview": "Přehled",
+      "created": "Vytvořené položky",
+      "assigned": "Přiřazené položky",
+      "subscribed": "Odebírané položky",
+      "state_distribution": {
+        "title": "Položky podle stavu"
+      },
+      "priority_distribution": {
+        "title": "Položky podle priority"
+      },
+      "recent_activity": {
+        "title": "Nedávná aktivita",
+        "button": "Stáhnout dnešní aktivitu",
+        "button_loading": "Stahování"
+      }
+    },
+    "actions": {
+      "profile": "Profil",
+      "security": "Zabezpečení",
+      "preferences": "Předvolby",
+      "notifications": "Oznámení",
+      "api-tokens": "Osobní přístupové tokeny"
+    },
+    "tabs": {
+      "summary": "Shrnutí",
+      "assigned": "Přiřazeno",
+      "created": "Vytvořeno",
+      "subscribed": "Odebíráno",
+      "activity": "Aktivita"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Žádná aktivita",
+        "description": "Vytvořte pracovní položku pro začátek."
+      },
+      "assigned": {
+        "title": "Žádné přiřazené pracovní položky",
+        "description": "Zde uvidíte přiřazené pracovní položky."
+      },
+      "created": {
+        "title": "Žádné vytvořené pracovní položky",
+        "description": "Zde jsou pracovní položky, které jste vytvořili."
+      },
+      "subscribed": {
+        "title": "Žádné odebírané pracovní položky",
+        "description": "Odebírejte pracovní položky, které vás zajímají, a sledujte je zde."
+      }
+    }
+  }
+}

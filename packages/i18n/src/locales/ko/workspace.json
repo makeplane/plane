@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "작업 공간 생성",
+    "subheading": "Plane을 사용하려면 작업 공간을 생성하거나 참여해야 합니다.",
+    "form": {
+      "name": {
+        "label": "작업 공간 이름",
+        "placeholder": "익숙하고 인식 가능한 이름이 가장 좋습니다."
+      },
+      "url": {
+        "label": "작업 공간 URL 설정",
+        "placeholder": "URL 입력 또는 붙여넣기",
+        "edit_slug": "URL의 슬러그만 편집할 수 있습니다"
+      },
+      "organization_size": {
+        "label": "이 작업 공간을 사용할 사람 수",
+        "placeholder": "범위 선택"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "작업 공간은 인스턴스 관리자만 생성할 수 있습니다",
+        "description": "인스턴스 관리자 이메일 주소를 알고 있다면 아래 버튼을 클릭하여 연락하세요.",
+        "request_button": "인스턴스 관리자 요청"
+      },
+      "validation": {
+        "name_length": "이름은 80자 이내로 제한하세요.",
+        "url_alphanumeric": "URL에는 ('-') 및 영숫자 문자만 포함될 수 있습니다.",
+        "url_length": "URL은 48자 이내로 제한하세요.",
+        "url_already_taken": "작업 공간 URL이 이미 사용 중입니다!"
+      }
+    },
+    "request_email": {
+      "subject": "새 작업 공간 요청",
+      "body": "안녕하세요 인스턴스 관리자님,\n\n[목적]을 위해 [/workspace-name] URL로 새 작업 공간을 생성해 주세요.\n\n감사합니다,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "작업 공간 생성",
+      "loading": "작업 공간 생성 중"
+    },
+    "toast": {
+      "success": {
+        "title": "성공",
+        "message": "작업 공간이 성공적으로 생성되었습니다"
+      },
+      "error": {
+        "title": "오류",
+        "message": "작업 공간을 생성할 수 없습니다. 다시 시도해주세요."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "분석",
+    "page_label": "{workspace} - 분석",
+    "total": "총 {entity}",
+    "started_work_items": "시작된 {entity}",
+    "backlog_work_items": "백로그 {entity}",
+    "un_started_work_items": "시작되지 않은 {entity}",
+    "completed_work_items": "완료된 {entity}",
+    "project_insights": "프로젝트 인사이트",
+    "summary_of_projects": "프로젝트 요약",
+    "all_projects": "모든 프로젝트",
+    "trend_on_charts": "차트의 추세",
+    "active_projects": "활성 프로젝트",
+    "customized_insights": "맞춤형 인사이트",
+    "created_vs_resolved": "생성됨 vs 해결됨"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {프로젝트} other {프로젝트}}",
+    "create": {
+      "label": "프로젝트 추가"
+    },
+    "network": {
+      "label": "네트워크",
+      "private": {
+        "title": "비공개",
+        "description": "초대에 의해서만 접근 가능"
+      },
+      "public": {
+        "title": "공개",
+        "description": "게스트를 제외한 작업 공간의 모든 사람이 참여할 수 있습니다"
+      }
+    },
+    "error": {
+      "permission": "이 작업을 수행할 권한이 없습니다.",
+      "cycle_delete": "주기 삭제 실패",
+      "module_delete": "모듈 삭제 실패",
+      "issue_delete": "작업 항목 삭제 실패"
+    },
+    "state": {
+      "backlog": "백로그",
+      "unstarted": "시작되지 않음",
+      "started": "시작됨",
+      "completed": "완료됨",
+      "cancelled": "취소됨"
+    },
+    "sort": {
+      "manual": "수동",
+      "name": "이름",
+      "created_at": "생성일",
+      "members_length": "멤버 수"
+    },
+    "scope": {
+      "my_projects": "내 프로젝트",
+      "archived_projects": "아카이브"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# 개월} other{# 개월}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "활성 프로젝트 없음",
+        "description": "각 프로젝트를 목표 지향 작업의 부모로 생각하세요. 프로젝트는 작업, 주기 및 모듈이 존재하는 곳이며, 동료와 함께 목표를 달성하는 데 도움이 됩니다. 새 프로젝트를 생성하거나 아카이브된 프로젝트를 필터링하세요.",
+        "primary_button": {
+          "text": "첫 번째 프로젝트 시작"
+        }
+      },
+      "no_projects": {
+        "title": "프로젝트 없음",
+        "description": "작업 항목을 생성하거나 작업을 관리하려면 프로젝트를 생성하거나 참여해야 합니다.",
+        "primary_button": {
+          "text": "첫 번째 프로젝트 시작"
+        }
+      },
+      "filter": {
+        "title": "일치하는 프로젝트 없음",
+        "description": "일치하는 프로젝트가 없습니다. 대신 새 프로젝트를 생성하세요."
+      }
+    },
+    "card": {
+      "joined": "참여함",
+      "archived": "보관됨",
+      "no_lead": "리드 없음"
+    }
+  },
+  "workspace_views": {
+    "add_view": "뷰 추가",
+    "delete_view": {
+      "title": "이 뷰를 삭제하시겠습니까?",
+      "content": "확인하면 이 뷰에 대해 선택한 모든 정렬, 필터 및 표시 옵션 + 레이아웃이 복원할 수 없는 방식으로 영구적으로 삭제됩니다."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "작업 항목 초안",
+    "delete_modal": {
+      "title": "초안 삭제",
+      "description": "이 초안을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
+    },
+    "toasts": {
+      "created": {
+        "success": "초안 생성됨",
+        "error": "작업 항목을 생성할 수 없습니다. 다시 시도해주세요."
+      },
+      "deleted": {
+        "success": "초안 삭제됨"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "아직 작업 공간이 없습니다",
+      "description": "이 인스턴스에서 생성된 작업 공간이 여기에 표시됩니다."
+    }
+  }
+}

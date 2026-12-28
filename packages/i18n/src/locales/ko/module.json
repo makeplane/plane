@@ -1,0 +1,12 @@
+{
+  "module": {
+    "no_module": "모듈 없음",
+    "details_drawer": {
+      "progress": {
+        "done": "작업 항목 {scope, plural, one {#개} other {#개}} 중 {completed}개 완료",
+        "points_done": "{scope, plural, one {#포인트} other {#포인트}} 중 {completed}포인트 완료",
+        "empty": "진행 상황을 추적하려면 모듈에 작업 항목을 추가하십시오."
+      }
+    }
+  }
+}

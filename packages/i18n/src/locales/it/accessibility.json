@@ -1,0 +1,52 @@
+{
+  "aria_labels": {
+    "projects_sidebar": {
+      "main_sidebar": "Barra laterale principale",
+      "resize_sidebar": "Ridimensiona barra laterale",
+      "sidebar_peek_view": "Anteprima barra laterale",
+      "workspace_logo": "Logo dell'area di lavoro",
+      "open_workspace_switcher": "Apri selettore area di lavoro",
+      "open_user_menu": "Apri menu utente",
+      "open_extended_sidebar": "Apri barra laterale estesa",
+      "close_extended_sidebar": "Chiudi barra laterale estesa",
+      "create_favorites_folder": "Crea cartella preferiti",
+      "open_folder": "Apri cartella",
+      "close_folder": "Chiudi cartella",
+      "enter_folder_name": "Inserisci nome cartella",
+      "create_new_project": "Crea nuovo progetto",
+      "toggle_quick_actions_menu": "Attiva/disattiva menu azioni rapide",
+      "open_project_menu": "Apri menu progetto",
+      "close_project_menu": "Chiudi menu progetto",
+      "collapse_sidebar": "Comprimi barra laterale",
+      "expand_sidebar": "Espandi barra laterale",
+      "edition_badge": "Apri modal piani a pagamento"
+    },
+    "auth_forms": {
+      "clear_email": "Cancella email",
+      "show_password": "Mostra password",
+      "hide_password": "Nascondi password"
+    },
+    "breadcrumb": {
+      "trail": "Percorso di navigazione",
+      "show_more": "Mostra altri elementi del percorso di navigazione"
+    },
+    "common": {
+      "more_actions": "Altre azioni",
+      "remove": "Rimuovi"
+    },
+    "color_picker": {
+      "open": "Apri il selettore colore",
+      "swatches": "Colori predefiniti",
+      "hex_input": "Colore esadecimale"
+    },
+    "project_board": {
+      "collapse_group": "Comprimi gruppo"
+    },
+    "pagination": {
+      "root": "Paginazione",
+      "previous_page": "Vai alla pagina precedente",
+      "next_page": "Vai alla pagina successiva",
+      "go_to_page": "Vai alla pagina {page}"
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {工作事項} other {工作事項}}",
+    "edit": "編輯工作事項",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {另外 # 個屬性} other {另外 # 個屬性}}",
+      "label_overflow_indicator": "{count, plural, one {+# 個標籤} other {+# 個標籤}}"
+    },
+    "title": {
+      "label": "工作事項標題",
+      "required": "工作事項標題為必填。"
+    },
+    "add": {
+      "press_enter": "按 'Enter' 以新增另一個工作事項",
+      "label": "新增工作事項",
+      "cycle": {
+        "failed": "無法將工作事項新增到週期。請再試一次。"
+      },
+      "assignee": "新增指派對象",
+      "parent": "新增父工作事項",
+      "sub_issue": "新增子工作事項",
+      "relation": "新增關聯",
+      "link": "新增連結",
+      "existing": "新增現有工作事項"
+    },
+    "remove": {
+      "label": "移除工作事項",
+      "cycle": {
+        "loading": "正在從週期移除工作事項",
+        "success": "已成功從週期移除工作事項。",
+        "failed": "無法從週期移除工作事項。請再試一次。"
+      },
+      "module": {
+        "loading": "正在從模組移除工作事項",
+        "success": "已成功從模組移除工作事項。",
+        "failed": "無法從模組移除工作事項。請再試一次。"
+      },
+      "parent": {
+        "label": "移除父工作事項"
+      }
+    },
+    "new": "新工作事項",
+    "adding": "新增工作事項中",
+    "create": {
+      "success": "工作事項建立成功"
+    },
+    "priority": {
+      "urgent": "緊急",
+      "high": "高",
+      "medium": "中",
+      "low": "低"
+    },
+    "display": {
+      "properties": {
+        "label": "顯示屬性",
+        "id": "ID",
+        "sub_issue_count": "子工作事項數量",
+        "attachment_count": "附件數量",
+        "sub_issue": "子工作事項",
+        "work_item_count": "工作事項數量"
+      },
+      "extra": {
+        "show_sub_issues": "顯示子工作事項",
+        "show_empty_groups": "顯示空群組"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "此版面配置依據以下條件排序",
+      "list": "清單",
+      "kanban": "看板",
+      "calendar": "日曆",
+      "spreadsheet": "試算表",
+      "gantt": "甘特圖",
+      "title": {
+        "list": "清單版面配置",
+        "kanban": "看板版面配置",
+        "calendar": "日曆版面配置",
+        "spreadsheet": "試算表版面配置",
+        "gantt": "甘特圖版面配置"
+      }
+    },
+    "comments": {
+      "placeholder": "新增留言",
+      "switch": {
+        "private": "切換為私人留言",
+        "public": "切換為公開留言"
+      },
+      "create": {
+        "success": "留言建立成功",
+        "error": "留言建立失敗。請稍後再試。"
+      },
+      "update": {
+        "success": "留言更新成功",
+        "error": "留言更新失敗。請稍後再試。"
+      },
+      "remove": {
+        "success": "留言移除成功",
+        "error": "留言移除失敗。請稍後再試。"
+      },
+      "upload": {
+        "error": "資產上傳失敗。請稍後再試。"
+      },
+      "copy_link": {
+        "success": "評論連結已複製到剪貼簿",
+        "error": "複製評論連結時出錯。請稍後再試。"
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "工作事項不存在",
+        "description": "您尋找的工作事項不存在、已封存或已刪除。",
+        "primary_button": {
+          "text": "檢視其他工作事項"
+        }
+      },
+      "no_access": {
+        "title": "您無權存取此工作事項",
+        "description": "請聯絡專案管理員以申請存取權。"
+      }
+    },
+    "sibling": {
+      "label": "同層級工作事項"
+    },
+    "archive": {
+      "description": "只有已完成或取消的\n工作事項可以封存",
+      "label": "封存工作事項",
+      "confirm_message": "您確定要封存工作事項嗎？所有已封存的工作事項稍後都可以還原。",
+      "success": {
+        "label": "封存成功",
+        "message": "您的封存可以在專案封存中找到。"
+      },
+      "failed": {
+        "message": "無法封存工作事項。請再試一次。"
+      },
+      "banner_message": "此工作事項已封存。請前往封存區段以還原它。",
+      "go_to_archives": "前往封存"
+    },
+    "restore": {
+      "success": {
+        "title": "還原成功",
+        "message": "您的工作事項可以在專案工作事項中找到。"
+      },
+      "failed": {
+        "message": "無法還原工作事項。請再試一次。"
+      }
+    },
+    "archived_banner": "此工作事項已封存。請還原後再進行變更。",
+    "updated_time_ago": "更新於 {time}",
+    "description_load_failed": "無法載入描述。",
+    "assignee_count": "{count, plural, one {# 位指派對象} other {# 位指派對象}}",
+    "relation": {
+      "relates_to": "與此相關",
+      "duplicate": "此項重複",
+      "blocked_by": "被此阻礙",
+      "blocking": "阻礙此項"
+    },
+    "copy_link": "複製工作事項連結",
+    "delete": {
+      "label": "刪除工作事項",
+      "confirm": {
+        "work_item": {
+          "prefix": "確定要刪除工作事項 ",
+          "suffix": " 嗎？"
+        },
+        "epic": {
+          "prefix": "確定要刪除史詩 ",
+          "suffix": " 嗎？"
+        },
+        "removes_all": "其留言、附件和子工作事項也將被永久刪除。此操作無法復原。",
+        "removes_own": "其留言、附件以及您建立的子工作事項也將被永久刪除。他人建立的子工作事項及其下的所有內容將會保留。此操作無法復原。"
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "已成功訂閱工作事項",
+        "unsubscribed": "已成功取消訂閱工作事項"
+      }
+    },
+    "select": {
+      "error": "請至少選擇一個工作事項",
+      "empty": "未選擇工作事項",
+      "add_selected": "新增已選取的工作事項",
+      "select_all": "全選",
+      "deselect_all": "取消全選"
+    },
+    "open_in_full_screen": "以全螢幕開啟工作事項",
+    "vote": {
+      "click_to_upvote": "點擊贊成",
+      "click_to_downvote": "點擊反對",
+      "click_to_view_upvotes": "點擊查看贊成票",
+      "click_to_view_downvotes": "點擊查看反對票",
+      "title": "投票",
+      "upvotes_count": "{count, plural, one {# 張贊成票} other {# 張贊成票}}",
+      "downvotes_count": "{count, plural, one {# 張反對票} other {# 張反對票}}",
+      "no_upvotes": "尚無贊成票",
+      "no_downvotes": "尚無反對票"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "子工作事項更新成功",
+      "error": "更新子工作事項時發生錯誤"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "您沒有符合您應用過的過濾器的子工作事項。",
+        "description": "要查看所有子工作事項，請清除所有應用過的過濾器。"
+      },
+      "list_filters": {
+        "title": "您沒有符合您應用過的過濾器的工作事項。",
+        "description": "要查看所有工作事項，請清除所有應用過的過濾器。",
+        "action": "清除過濾器"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "找不到符合的工作事項"
+      },
+      "no_issues": {
+        "title": "找不到工作事項"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "一次性變更多個工作事項的狀態、優先順序等。平均每次操作可節省三分鐘。",
+      "cta": "升級到 One"
+    }
+  },
+  "epic": {
+    "new": "新 Epic",
+    "label": "{count, plural, one {Epic} other {Epic}}",
+    "adding": "新增 Epic 中",
+    "create": {
+      "success": "Epic 建立成功"
+    },
+    "add": {
+      "label": "新增 Epic",
+      "press_enter": "按 'Enter' 以新增另一個 Epic"
+    },
+    "title": {
+      "label": "Epic 標題",
+      "required": "Epic 標題為必填。"
+    }
+  }
+}

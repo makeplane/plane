@@ -1,5 +1,12 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # python imports
 from math import ceil
+
+# third party imports
+from rest_framework.exceptions import ParseError
 
 # constants
 PAGINATOR_MAX_LIMIT = 1000
@@ -31,7 +38,14 @@ def paginate(base_queryset, queryset, cursor, on_result):
     if cursor is None:
         cursor_object = PaginateCursor(PAGINATOR_MAX_LIMIT, 0, 0)
     else:
-        cursor_object = PaginateCursor.from_string(cursor)
+        try:
+            cursor_object = PaginateCursor.from_string(cursor)
+        except ValueError:
+            raise ParseError(detail="Invalid cursor parameter.")
+        # The page size divides the result count and the page is a slice index,
+        # so a page size of 0 or less, or a negative page, is not a valid cursor.
+        if cursor_object.current_page_size <= 0 or cursor_object.current_page < 0:
+            raise ParseError(detail="Invalid cursor parameter.")
 
     # getting the issues count
     total_results = base_queryset.count()

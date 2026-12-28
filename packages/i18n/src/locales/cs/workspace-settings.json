@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - Obecná nastavení",
+    "key_created": "Klíč vytvořen",
+    "copy_key": "Zkopírujte a uložte tento klíč do Plane Pages. Po zavření jej neuvidíte. CSV soubor s klíčem byl stažen.",
+    "token_copied": "Token zkopírován do schránky.",
+    "settings": {
+      "general": {
+        "title": "Obecné",
+        "upload_logo": "Nahrát logo",
+        "edit_logo": "Upravit logo",
+        "name": "Název pracovního prostoru",
+        "company_size": "Velikost společnosti",
+        "url": "URL pracovního prostoru",
+        "workspace_timezone": "Časové pásmo pracovního prostoru",
+        "update_workspace": "Aktualizovat prostor",
+        "delete_workspace": "Smazat tento prostor",
+        "delete_workspace_description": "Smazáním prostoru odstraníte všechna data a zdroje. Akce je nevratná.",
+        "delete_modal": {
+          "title": "Opravdu chcete smazat tento prostor?",
+          "success_title": "Prostor smazán.",
+          "success_message": "Budete přesměrováni na profil.",
+          "error_title": "Nepodařilo se.",
+          "error_message": "Zkuste to prosím znovu.",
+          "confirm_description": "Chystáte se smazat pracovní prostor {workspaceName}. Ztratíte přístup ke všem pracovním datům v tomto prostoru a nelze je obnovit."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "Vyberte velikost organizace"
+          }
+        }
+      },
+      "members": {
+        "title": "Členové",
+        "add_member": "Přidat člena",
+        "pending_invites": "Čekající pozvánky",
+        "invitations_sent_successfully": "Pozvánky úspěšně odeslány",
+        "leave_confirmation": "Opravdu chcete opustit prostor {workspaceName}? Ztratíte přístup. Akce je nevratná.",
+        "details": {
+          "full_name": "Celé jméno",
+          "display_name": "Zobrazované jméno",
+          "email_address": "E-mailová adresa",
+          "account_type": "Typ účtu",
+          "authentication": "Ověřování",
+          "joining_date": "Datum připojení"
+        },
+        "modal": {
+          "title": "Pozvat spolupracovníky",
+          "description": "Pozvěte lidi ke spolupráci.",
+          "button": "Odeslat pozvánky",
+          "button_loading": "Odesílání pozvánek",
+          "placeholder": "jmeno@spolecnost.cz",
+          "errors": {
+            "required": "Vyžaduje se e-mailová adresa.",
+            "invalid": "E-mail je neplatný"
+          }
+        },
+        "leave_input_label": "Pro pokračování zadejte název tohoto pracovního prostoru.",
+        "description": "Spravujte přístup k tomuto pracovnímu prostoru.",
+        "leave_title": "Opustit pracovní prostor?"
+      },
+      "billing_and_plans": {
+        "heading": "Fakturace a plány",
+        "description": "Vyberte si plán, spravujte předplatná a snadno je upgradujte, jak rostou vaše potřeby.",
+        "title": "Fakturace a plány"
+      },
+      "exports": {
+        "heading": "Exporty",
+        "description": "Exportujte data projektu v různých formátech a přistupujte k historii exportů s odkazy ke stažení.",
+        "title": "Exporty",
+        "exporting": "Exportování",
+        "previous_exports": "Předchozí exporty",
+        "export_separate_files": "Exportovat data do samostatných souborů",
+        "exporting_projects": "Export projektu",
+        "format": "Formát",
+        "filters_info": "Použijte filtry k exportu konkrétních pracovních položek podle vašich kritérií.",
+        "modal": {
+          "title": "Exportovat do",
+          "toasts": {
+            "success": {
+              "title": "Export úspěšný",
+              "message": "Exportované {entity} si můžete stáhnout z předchozího exportu."
+            },
+            "error": {
+              "message": "Zkuste to prosím znovu."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "Automatizujte oznámení externím službám při výskytu událostí projektu.",
+        "title": "Webhooky",
+        "add_webhook": "Přidat webhook",
+        "modal": {
+          "title": "Vytvořit webhook",
+          "details": "Podrobnosti webhooku",
+          "payload": "URL pro payload",
+          "question": "Které události mají spustit tento webhook?",
+          "error": "URL je povinná"
+        },
+        "secret_key": {
+          "title": "Tajný klíč",
+          "message": "Vygenerujte token pro přihlášení k webhooku"
+        },
+        "options": {
+          "all": "Posílat vše",
+          "individual": "Vybrat jednotlivé události"
+        },
+        "toasts": {
+          "created": {
+            "title": "Webhook vytvořen",
+            "message": "Webhook úspěšně vytvořen"
+          },
+          "not_created": {
+            "title": "Webhook nebyl vytvořen",
+            "message": "Vytvoření webhooku se nezdařilo"
+          },
+          "not_updated": {
+            "title": "Aktualizace webhooku selhala",
+            "message": "Webhook se nepodařilo aktualizovat"
+          },
+          "secret_key_copied": {
+            "message": "Tajný klíč zkopírován do schránky."
+          },
+          "secret_key_not_copied": {
+            "message": "Chyba při kopírování klíče."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "API Tokeny",
+        "add_token": "Přidat token přístupu",
+        "create_token": "Vytvořit token",
+        "never_expires": "Nikdy neexpiruje",
+        "generate_token": "Generovat token",
+        "generating": "Generování",
+        "delete": {
+          "title": "Smazat API token",
+          "description": "Aplikace používající tento token ztratí přístup. Akce je nevratná.",
+          "success": {
+            "title": "Úspěch!",
+            "message": "Token úspěšně smazán"
+          },
+          "error": {
+            "title": "Chyba!",
+            "message": "Mazání tokenu selhalo"
+          }
+        },
+        "columns": {
+          "expires": "Vyprší",
+          "last_used": "Naposledy použito"
+        },
+        "expired": "Vypršelo",
+        "not_used_yet": "Zatím nepoužito"
+      }
+    }
+  }
+}

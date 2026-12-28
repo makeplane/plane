@@ -1,0 +1,10 @@
+{
+  "automations": {
+    "trigger": {
+      "schedule": {
+        "am": "午前",
+        "pm": "午後"
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "Overzicht",
+        "empty_state": {
+          "title": "Ontbrekende koppen",
+          "description": "Laten we wat koppen op deze pagina zetten om ze hier te zien."
+        }
+      },
+      "info": {
+        "label": "Info",
+        "document_info": {
+          "words": "Woorden",
+          "characters": "Tekens",
+          "paragraphs": "Alinea's",
+          "read_time": "Leestijd"
+        },
+        "actors_info": {
+          "edited_by": "Bewerkt door",
+          "created_by": "Aangemaakt door"
+        },
+        "version_history": {
+          "label": "Versiegeschiedenis",
+          "current_version": "Huidige versie"
+        }
+      },
+      "version_history": {
+        "view_only": "Alleen bekijken",
+        "loading_details": "Versiegegevens laden",
+        "load_error_description": "De versie kon niet worden geladen. Probeer het opnieuw.",
+        "list_error_description": "De versiegeschiedenis kon niet worden geladen.",
+        "try_again": "Opnieuw proberen",
+        "restoring": "Herstellen",
+        "restore_success": "Paginaversie hersteld.",
+        "restore_failed": "Paginaversie kon niet worden hersteld."
+      },
+      "assets": {
+        "label": "Assets",
+        "download_button": "Downloaden",
+        "empty_state": {
+          "title": "Ontbrekende afbeeldingen",
+          "description": "Voeg afbeeldingen toe om ze hier te zien."
+        }
+      }
+    },
+    "open_button": "Navigatievenster openen",
+    "close_button": "Navigatievenster sluiten",
+    "outline_floating_button": "Overzicht openen"
+  },
+  "page_content_limit_banner": {
+    "message": "Inhoudslimiet bereikt en live-synchronisatie staat uit. Maak een nieuwe pagina aan of gebruik geneste pagina's om te blijven synchroniseren."
+  }
+}

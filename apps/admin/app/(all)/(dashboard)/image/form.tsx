@@ -1,11 +1,15 @@
-"use client";
-import type { FC } from "react";
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import { useForm } from "react-hook-form";
-import { Button } from "@plane/propel/button";
-import { TOAST_TYPE, setToast } from "@plane/propel/toast";
+import { Button } from "@makeplane/propel/components/button";
 import type { IFormattedInstanceConfiguration, TInstanceImageConfigurationKeys } from "@plane/types";
 // components
 import { ControllerInput } from "@/components/common/controller-input";
+import { setToast } from "@plane/blocks/toast";
 // hooks
 import { useInstance } from "@/hooks/store";
 
@@ -15,7 +19,7 @@ type IInstanceImageConfigForm = {
 
 type ImageConfigFormValues = Record<TInstanceImageConfigurationKeys, string>;
 
-export const InstanceImageConfigForm: FC<IInstanceImageConfigForm> = (props) => {
+export function InstanceImageConfigForm(props: IInstanceImageConfigForm) {
   const { config } = props;
   // store hooks
   const { updateInstanceConfigurations } = useInstance();
@@ -23,7 +27,8 @@ export const InstanceImageConfigForm: FC<IInstanceImageConfigForm> = (props) => 
   const {
     handleSubmit,
     control,
-    formState: { errors, isSubmitting },
+    reset,
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<ImageConfigFormValues>({
     defaultValues: {
       UNSPLASH_ACCESS_KEY: config["UNSPLASH_ACCESS_KEY"],
@@ -33,15 +38,18 @@ export const InstanceImageConfigForm: FC<IInstanceImageConfigForm> = (props) => 
   const onSubmit = async (formData: ImageConfigFormValues) => {
     const payload: Partial<ImageConfigFormValues> = { ...formData };
 
-    await updateInstanceConfigurations(payload)
-      .then(() =>
-        setToast({
-          type: TOAST_TYPE.SUCCESS,
-          title: "Success",
-          message: "Image Configuration Settings updated successfully",
-        })
-      )
-      .catch((err) => console.error(err));
+    try {
+      await updateInstanceConfigurations(payload);
+      // the saved values become the new baseline, so Save disables again until the next edit
+      reset(formData);
+      setToast({
+        type: "success",
+        title: "Success",
+        message: "Image Configuration Settings updated successfully",
+      });
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (
@@ -58,8 +66,9 @@ export const InstanceImageConfigForm: FC<IInstanceImageConfigForm> = (props) => 
               <a
                 href="https://unsplash.com/documentation#creating-a-developer-account"
                 target="_blank"
-                className="text-custom-primary-100 hover:underline"
+                className="text-accent-primary hover:underline"
                 rel="noreferrer"
+                aria-label="Unsplash developer account documentation"
               >
                 Learn more.
               </a>
@@ -72,10 +81,16 @@ export const InstanceImageConfigForm: FC<IInstanceImageConfigForm> = (props) => 
       </div>
 
       <div>
-        <Button variant="primary" onClick={handleSubmit(onSubmit)} loading={isSubmitting}>
-          {isSubmitting ? "Saving..." : "Save changes"}
-        </Button>
+        <Button
+          variant="primary"
+          size="md"
+          stretch="auto"
+          onClick={handleSubmit(onSubmit)}
+          loading={isSubmitting}
+          disabled={!isDirty}
+          label={isSubmitting ? "Saving" : "Save changes"}
+        />
       </div>
     </div>
   );
-};
+}

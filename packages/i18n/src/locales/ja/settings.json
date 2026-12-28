@@ -1,0 +1,118 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "メールアドレスを変更",
+        "description": "確認リンクを受け取るには、新しいメールアドレスを入力してください。",
+        "toasts": {
+          "success_title": "成功",
+          "success_message": "メールアドレスを更新しました。再度サインインしてください。"
+        },
+        "form": {
+          "email": {
+            "label": "新しいメールアドレス",
+            "placeholder": "メールアドレスを入力",
+            "errors": {
+              "required": "メールアドレスは必須です",
+              "invalid": "メールアドレスが無効です",
+              "exists": "メールアドレスは既に存在します。別のものを使用してください。",
+              "validation_failed": "メールアドレスの確認に失敗しました。もう一度お試しください。"
+            }
+          },
+          "code": {
+            "label": "認証コード",
+            "placeholder": "123456",
+            "helper_text": "認証コードを新しいメールに送信しました。",
+            "errors": {
+              "required": "認証コードは必須です",
+              "invalid": "認証コードが無効です。もう一度お試しください。"
+            }
+          }
+        },
+        "actions": {
+          "continue": "続行",
+          "confirm": "確認",
+          "cancel": "キャンセル"
+        },
+        "states": {
+          "sending": "送信中…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "環境設定",
+      "description": "あなたの働き方に合わせてアプリの体験をカスタマイズします",
+      "comment_submit_shortcut": {
+        "label": "コメント送信のショートカット",
+        "description": "コメントを送信するキーボードショートカットを選択してください。"
+      }
+    },
+    "notifications": {
+      "heading": "メール通知",
+      "description": "購読している作業項目の最新情報を受け取ります。通知を受け取るには有効にしてください。"
+    },
+    "api_tokens": {
+      "title": "個人アクセストークン",
+      "description": "外部システムやアプリケーションとデータを統合するための安全なAPIトークンを生成します。"
+    }
+  },
+  "profile": {
+    "label": "プロフィール",
+    "page_label": "あなたの作業",
+    "work": "作業",
+    "details": {
+      "joined_on": "参加日",
+      "time_zone": "タイムゾーン"
+    },
+    "stats": {
+      "workload": "作業負荷",
+      "overview": "概要",
+      "created": "作成した作業項目",
+      "assigned": "割り当てられた作業項目",
+      "subscribed": "購読中の作業項目",
+      "state_distribution": {
+        "title": "状態別作業項目"
+      },
+      "priority_distribution": {
+        "title": "優先度別作業項目"
+      },
+      "recent_activity": {
+        "title": "最近のアクティビティ",
+        "button": "今日のアクティビティをダウンロード",
+        "button_loading": "ダウンロード中"
+      }
+    },
+    "actions": {
+      "profile": "プロフィール",
+      "security": "セキュリティ",
+      "preferences": "環境設定",
+      "notifications": "通知",
+      "api-tokens": "個人アクセストークン"
+    },
+    "tabs": {
+      "summary": "サマリー",
+      "assigned": "割り当て済み",
+      "created": "作成済み",
+      "subscribed": "購読中",
+      "activity": "アクティビティ"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "アクティビティがまだありません",
+        "description": "新しい作業項目を作成して始めましょう！詳細とプロパティを追加してください。Planeをさらに探索してアクティビティを確認しましょう。"
+      },
+      "assigned": {
+        "title": "割り当てられた作業項目がありません",
+        "description": "あなたに割り当てられた作業項目をここで追跡できます。"
+      },
+      "created": {
+        "title": "作業項目がまだありません",
+        "description": "あなたが作成したすべての作業項目がここに表示され、直接追跡できます。"
+      },
+      "subscribed": {
+        "title": "作業項目がまだありません",
+        "description": "興味のある作業項目を購読して、ここですべてを追跡できます。"
+      }
+    }
+  }
+}

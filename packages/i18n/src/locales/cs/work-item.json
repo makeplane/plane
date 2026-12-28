@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {Pracovní položka} few {Pracovní položky} other {Pracovních položek}}",
+    "edit": "Upravit pracovní položku",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {# další vlastnost} few {# další vlastnosti} many {# další vlastnosti} other {# dalších vlastností}}",
+      "label_overflow_indicator": "{count, plural, one {+# štítek} few {+# štítky} many {+# štítku} other {+# štítků}}"
+    },
+    "title": {
+      "label": "Název pracovní položky",
+      "required": "Název pracovní položky je povinný."
+    },
+    "add": {
+      "press_enter": "Stiskněte 'Enter' pro přidání další pracovní položky",
+      "label": "Přidat pracovní položku",
+      "cycle": {
+        "failed": "Přidání pracovní položky do cyklu se nezdařilo. Zkuste to prosím znovu."
+      },
+      "assignee": "Přidat přiřazené",
+      "parent": "Přidat nadřazenou pracovní položku",
+      "sub_issue": "Přidat podřízenou pracovní položku",
+      "relation": "Přidat vztah",
+      "link": "Přidat odkaz",
+      "existing": "Přidat existující pracovní položku"
+    },
+    "remove": {
+      "label": "Odebrat pracovní položku",
+      "cycle": {
+        "loading": "Odebírání pracovní položky z cyklu",
+        "success": "Pracovní položka odebrána z cyklu.",
+        "failed": "Odebrání pracovní položky z cyklu se nezdařilo. Zkuste to prosím znovu."
+      },
+      "module": {
+        "loading": "Odebírání pracovní položky z modulu",
+        "success": "Pracovní položka odebrána z modulu.",
+        "failed": "Odebrání pracovní položky z modulu se nezdařilo. Zkuste to prosím znovu."
+      },
+      "parent": {
+        "label": "Odebrat nadřazenou pracovní položku"
+      }
+    },
+    "new": "Nová pracovní položka",
+    "adding": "Přidávání pracovní položky",
+    "create": {
+      "success": "Pracovní položka úspěšně vytvořena"
+    },
+    "priority": {
+      "urgent": "Naléhavá",
+      "high": "Vysoká",
+      "medium": "Střední",
+      "low": "Nízká"
+    },
+    "display": {
+      "properties": {
+        "label": "Zobrazované vlastnosti",
+        "id": "ID",
+        "sub_issue_count": "Počet podřízených položek",
+        "attachment_count": "Počet příloh",
+        "sub_issue": "Podřízená položka",
+        "work_item_count": "Počet pracovních položek"
+      },
+      "extra": {
+        "show_sub_issues": "Zobrazit podřízené položky",
+        "show_empty_groups": "Zobrazit prázdné skupiny"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "Toto rozložení je řazeno podle",
+      "list": "Seznam",
+      "kanban": "Nástěnka",
+      "calendar": "Kalendář",
+      "spreadsheet": "Tabulka",
+      "gantt": "Časová osa",
+      "title": {
+        "list": "Seznamové rozložení",
+        "kanban": "Nástěnkové rozložení",
+        "calendar": "Kalendářové rozložení",
+        "spreadsheet": "Tabulkové rozložení",
+        "gantt": "Rozložení časové osy"
+      }
+    },
+    "comments": {
+      "placeholder": "Přidat komentář",
+      "switch": {
+        "private": "Přepnout na soukromý komentář",
+        "public": "Přepnout na veřejný komentář"
+      },
+      "create": {
+        "success": "Komentář úspěšně vytvořen",
+        "error": "Vytvoření komentáře se nezdařilo. Zkuste to prosím později."
+      },
+      "update": {
+        "success": "Komentář úspěšně aktualizován",
+        "error": "Aktualizace komentáře se nezdařila. Zkuste to prosím později."
+      },
+      "remove": {
+        "success": "Komentář úspěšně odstraněn",
+        "error": "Odstranění komentáře se nezdařilo. Zkuste to prosím později."
+      },
+      "upload": {
+        "error": "Nahrání přílohy se nezdařilo. Zkuste to prosím později."
+      },
+      "copy_link": {
+        "success": "Odkaz na komentář byl zkopírován do schránky",
+        "error": "Chyba při kopírování odkazu na komentář. Zkuste to prosím později."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "Pracovní položka neexistuje",
+        "description": "Pracovní položka, kterou hledáte, neexistuje, byla archivována nebo smazána.",
+        "primary_button": {
+          "text": "Zobrazit další pracovní položky"
+        }
+      },
+      "no_access": {
+        "title": "K této pracovní položce nemáte přístup",
+        "description": "Požádejte o přístup administrátora projektu."
+      }
+    },
+    "sibling": {
+      "label": "Související pracovní položky"
+    },
+    "archive": {
+      "description": "Lze archivovat pouze dokončené nebo zrušené\npracovní položky",
+      "label": "Archivovat pracovní položku",
+      "confirm_message": "Opravdu chcete archivovat tuto pracovní položku? Všechny archivované položky lze později obnovit.",
+      "success": {
+        "label": "Archivace úspěšná",
+        "message": "Vaše archivy najdete v archivech projektu."
+      },
+      "failed": {
+        "message": "Archivace pracovní položky se nezdařila. Zkuste to prosím znovu."
+      },
+      "banner_message": "Tato pracovní položka byla archivována. Přejděte do sekce Archivy a obnovte ji.",
+      "go_to_archives": "Přejít do archivů"
+    },
+    "restore": {
+      "success": {
+        "title": "Obnovení úspěšné",
+        "message": "Vaše pracovní položka je k nalezení v pracovních položkách projektu."
+      },
+      "failed": {
+        "message": "Obnovení pracovní položky se nezdařilo. Zkuste to prosím znovu."
+      }
+    },
+    "archived_banner": "Tato pracovní položka je archivovaná. Pro provedení změn ji obnovte.",
+    "updated_time_ago": "Aktualizováno {time}",
+    "description_load_failed": "Popis se nepodařilo načíst.",
+    "assignee_count": "{count, plural, one {# přiřazený} few {# přiřazení} many {# přiřazeného} other {# přiřazených}}",
+    "relation": {
+      "relates_to": "Související s",
+      "duplicate": "Duplikát",
+      "blocked_by": "Blokováno",
+      "blocking": "Blokující"
+    },
+    "copy_link": "Kopírovat odkaz na pracovní položku",
+    "delete": {
+      "label": "Smazat pracovní položku",
+      "confirm": {
+        "work_item": {
+          "prefix": "Opravdu chcete smazat pracovní položku ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Opravdu chcete smazat epik ",
+          "suffix": "?"
+        },
+        "removes_all": "Komentáře, přílohy a podřízené pracovní položky budou také trvale smazány. Tuto akci nelze vrátit zpět.",
+        "removes_own": "Komentáře a přílohy budou také trvale smazány, stejně jako podřízené pracovní položky, které jste vytvořili. Podřízené pracovní položky vytvořené ostatními zůstanou zachovány i se vším, co je pod nimi. Tuto akci nelze vrátit zpět."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "Pracovní položka úspěšně přihlášena k odběru",
+        "unsubscribed": "Odběr pracovní položky zrušen"
+      }
+    },
+    "select": {
+      "error": "Vyberte alespoň jednu pracovní položku",
+      "empty": "Nevybrány žádné pracovní položky",
+      "add_selected": "Přidat vybrané pracovní položky",
+      "select_all": "Vybrat vše",
+      "deselect_all": "Zrušit výběr všeho"
+    },
+    "open_in_full_screen": "Otevřít pracovní položku na celou obrazovku",
+    "vote": {
+      "click_to_upvote": "Klikněte pro hlasování nahoru",
+      "click_to_downvote": "Klikněte pro hlasování dolů",
+      "click_to_view_upvotes": "Klikněte pro zobrazení hlasů nahoru",
+      "click_to_view_downvotes": "Klikněte pro zobrazení hlasů dolů",
+      "title": "Hlasy",
+      "upvotes_count": "{count, plural, one {# hlas nahoru} few {# hlasy nahoru} many {# hlasu nahoru} other {# hlasů nahoru}}",
+      "downvotes_count": "{count, plural, one {# hlas dolů} few {# hlasy dolů} many {# hlasu dolů} other {# hlasů dolů}}",
+      "no_upvotes": "Zatím žádné hlasy nahoru",
+      "no_downvotes": "Zatím žádné hlasy dolů"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "Podřízená pracovní položka úspěšně aktualizována",
+      "error": "Chyba při aktualizaci podřízené položky"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "Nemáte podřízené pracovní položky, které odpovídají použitým filtrům.",
+        "description": "Chcete-li zobrazit všechny podřízené pracovní položky, odstraňte všechny použité filtry."
+      },
+      "list_filters": {
+        "title": "Nemáte pracovní položky, které odpovídají použitým filtrům.",
+        "description": "Chcete-li zobrazit všechny pracovní položky, odstraňte všechny použité filtry.",
+        "action": "Odstranit filtry"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "Žádné odpovídající položky"
+      },
+      "no_issues": {
+        "title": "Žádné položky"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "Měňte stav, prioritu a další vlastnosti u více pracovních položek najednou. V průměru ušetříte tři minuty na operaci.",
+      "cta": "Upgradovat na One"
+    }
+  },
+  "epic": {
+    "new": "Nový epik",
+    "label": "{count, plural, one {Epik} other {Epiky}}",
+    "adding": "Přidávám epik",
+    "create": {
+      "success": "Epik úspěšně vytvořen"
+    },
+    "add": {
+      "label": "Přidat epik",
+      "press_enter": "Pro přidání dalšího epiku stiskněte 'Enter'"
+    },
+    "title": {
+      "label": "Název epiku",
+      "required": "Název epiku je povinný."
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "Đang chờ xử lý",
+        "description": "Đang chờ xử lý"
+      },
+      "declined": {
+        "title": "Đã từ chối",
+        "description": "Đã từ chối"
+      },
+      "snoozed": {
+        "title": "Đã tạm hoãn",
+        "description": "Còn lại {days, plural, one{# ngày} other{# ngày}}"
+      },
+      "accepted": {
+        "title": "Đã chấp nhận",
+        "description": "Đã chấp nhận"
+      },
+      "duplicate": {
+        "title": "Trùng lặp",
+        "description": "Trùng lặp"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Từ chối mục công việc"
+      },
+      "delete": {
+        "title": "Xóa mục công việc",
+        "success": "Đã xóa mục công việc thành công",
+        "removed_from_intake": "Đã gỡ mục công việc khỏi Intake",
+        "confirm": {
+          "prefix": "Bạn có chắc chắn muốn xóa mục công việc ",
+          "suffix": " không?",
+          "deletes_work_item": "Mục công việc sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
+          "removes_from_intake": "Mục này sẽ bị gỡ khỏi Intake nhưng vẫn còn trong dự án. Hành động này không thể hoàn tác."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Chỉ quản trị viên dự án mới có thể tạm hoãn/hủy tạm hoãn mục công việc",
+      "accept_permission": "Chỉ quản trị viên dự án mới có thể chấp nhận mục công việc",
+      "decline_permission": "Chỉ quản trị viên dự án mới có thể từ chối mục công việc"
+    },
+    "actions": {
+      "accept": "Chấp nhận",
+      "decline": "Từ chối",
+      "snooze": "Tạm hoãn",
+      "unsnooze": "Hủy tạm hoãn",
+      "copy": "Sao chép liên kết mục công việc",
+      "delete": "Xóa",
+      "open": "Mở mục công việc",
+      "mark_as_duplicate": "Đánh dấu là trùng lặp",
+      "move": "Di chuyển {value} đến mục công việc dự án"
+    },
+    "order_by": {
+      "created_at": "Thời gian tạo",
+      "updated_at": "Thời gian cập nhật",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Thu thập",
+    "modal": {
+      "title": "Tạo mục công việc thu thập"
+    },
+    "tabs": {
+      "open": "Chưa xử lý",
+      "closed": "Đã xử lý"
+    }
+  }
+}

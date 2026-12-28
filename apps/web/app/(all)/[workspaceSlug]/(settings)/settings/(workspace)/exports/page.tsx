@@ -1,21 +1,30 @@
-"use client";
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
 
+import { useState } from "react";
 import { observer } from "mobx-react";
-// components
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { EUserPermissions, EUserPermissionsLevel, SETTINGS_DOCS_URLS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import { Button } from "@makeplane/propel/components/button";
 import { cn } from "@plane/utils";
+// components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { PageHead } from "@/components/core/page-title";
-import ExportGuide from "@/components/exporter/guide";
-// helpers
-// hooks
+import { ExportGuide } from "@/components/exporter/guide";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
-import SettingsHeading from "@/components/settings/heading";
+import { SettingsHeading } from "@/components/settings/heading";
+// hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
+// local imports
+import { ExportsWorkspaceSettingsHeader } from "./header";
 
-const ExportsPage = observer(() => {
+function ExportsPage() {
+  // states
+  const [isExportFormOpen, setIsExportFormOpen] = useState(false);
   // store hooks
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
   const { currentWorkspace } = useWorkspace();
@@ -36,21 +45,31 @@ const ExportsPage = observer(() => {
   }
 
   return (
-    <SettingsContentWrapper size="lg">
+    <SettingsContentWrapper header={<ExportsWorkspaceSettingsHeader />} hugging>
       <PageHead title={pageTitle} />
       <div
-        className={cn("w-full", {
+        className={cn("flex w-full flex-col gap-y-6", {
           "opacity-60": !canPerformWorkspaceMemberActions,
         })}
       >
         <SettingsHeading
           title={t("workspace_settings.settings.exports.heading")}
           description={t("workspace_settings.settings.exports.description")}
+          docHref={SETTINGS_DOCS_URLS.exports}
+          control={
+            <Button
+              variant="primary"
+              size="md"
+              stretch="auto"
+              label={t("export")}
+              onClick={() => setIsExportFormOpen(true)}
+            />
+          }
         />
-        <ExportGuide />
+        <ExportGuide isExportFormOpen={isExportFormOpen} onExportFormClose={() => setIsExportFormOpen(false)} />
       </div>
     </SettingsContentWrapper>
   );
-});
+}
 
-export default ExportsPage;
+export default observer(ExportsPage);

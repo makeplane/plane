@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "建立時間",
+      "updated_at": "更新時間",
+      "name": "名稱"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "新增週期",
+    "more_details": "更多詳細資訊",
+    "update_cycle": "更新週期",
+    "create_cycle": "建立週期",
+    "no_matching_cycles": "沒有符合的週期",
+    "remove_filters_to_see_all_cycles": "移除篩選器以檢視所有週期",
+    "remove_search_criteria_to_see_all_cycles": "移除搜尋條件以檢視所有週期",
+    "start_date": "開始日期",
+    "end_date": "結束日期",
+    "in_your_timezone": "在您的時區",
+    "transfer_work_items": "轉移 {count} 工作事項",
+    "date_range": "日期範圍",
+    "active_cycle": {
+      "label": "使用中的週期",
+      "progress": "進度",
+      "priority_issue": "優先順序工作事項",
+      "assignees": "指派對象",
+      "issue_burndown": "工作事項燃盡",
+      "labels": "標籤"
+    },
+    "upcoming_cycle": {
+      "label": "即將到來的週期"
+    },
+    "completed_cycle": {
+      "label": "已完成的週期"
+    },
+    "status": {
+      "days_left": "剩餘天數",
+      "completed": "已完成",
+      "yet_to_start": "尚未開始",
+      "in_progress": "進行中",
+      "draft": "草稿"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "週期已還原",
+          "description": "週期已還原。"
+        },
+        "failed": {
+          "title": "週期還原失敗",
+          "description": "無法還原週期。請再試一次。"
+        }
+      },
+      "favorite": {
+        "loading": "將週期加入我的最愛",
+        "success": {
+          "description": "週期已加入我的最愛。",
+          "title": "成功！"
+        },
+        "failed": {
+          "description": "無法將週期加入我的最愛。請再試一次。",
+          "title": "錯誤！"
+        }
+      },
+      "unfavorite": {
+        "loading": "從我的最愛移除週期",
+        "success": {
+          "description": "週期已從我的最愛移除。",
+          "title": "成功！"
+        },
+        "failed": {
+          "description": "無法從我的最愛移除週期。請再試一次。",
+          "title": "錯誤！"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "週期更新成功。",
+          "title": "成功！"
+        },
+        "failed": {
+          "description": "更新週期時發生錯誤。請再試一次。",
+          "title": "錯誤！"
+        },
+        "error": {
+          "already_exists": "給定日期範圍內已有週期，如果您要建立草稿週期，可以移除兩個日期來執行此操作。"
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "週期中沒有工作事項",
+        "description": "週期中沒有工作事項。工作事項已被轉移或隱藏。若要檢視隱藏的工作事項（如果有），請相應地更新您的顯示屬性。"
+      },
+      "active": {
+        "title": "沒有使用中的週期",
+        "description": "使用中的週期包括任何期間內包含今天日期的週期。在這裡找到使用中週期的進度和詳細資訊。"
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "您確定要刪除此檢視嗎？",
+      "content": "如果您確認，您為此檢視選擇的所有排序、篩選和顯示選項 + 版面配置將被永久刪除，無法恢復。"
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "清除所有篩選器"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "新增模組",
+    "update_module": "更新模組",
+    "create_module": "建立模組",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "此模組尚未啟用。",
+        "invalid_date": "日期無效。請輸入有效日期。"
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "進件功能未啟用於此專案。",
+        "description": "進件可協助您管理專案的傳入請求，並將它們新增為工作流程中的工作事項。從專案設定啟用進件以管理請求。",
+        "primary_button": {
+          "text": "管理功能"
+        }
+      },
+      "cycle": {
+        "title": "週期功能未啟用於此專案。",
+        "description": "將工作分解成時間區段化的區塊，從專案截止日期向後設定日期，並以團隊的方式取得具體進展。啟用專案的週期功能以開始使用。",
+        "primary_button": {
+          "text": "管理功能"
+        }
+      },
+      "module": {
+        "title": "模組未啟用於此專案。",
+        "description": "模組是專案的基本組成部分。從專案設定啟用模組以開始使用。",
+        "primary_button": {
+          "text": "管理功能"
+        }
+      },
+      "page": {
+        "title": "頁面未啟用於此專案。",
+        "description": "頁面是專案的基本組成部分。從專案設定啟用頁面以開始使用。",
+        "primary_button": {
+          "text": "管理功能"
+        }
+      },
+      "view": {
+        "title": "檢視未啟用於此專案。",
+        "description": "檢視是專案的基本組成部分。從專案設定啟用檢視以開始使用。",
+        "primary_button": {
+          "text": "管理功能"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "待辦事項",
+      "planned": "已規劃",
+      "in_progress": "進行中",
+      "paused": "已暫停",
+      "completed": "已完成",
+      "cancelled": "已取消"
+    },
+    "layout": {
+      "list": "清單版面配置",
+      "board": "圖庫版面配置",
+      "timeline": "時間軸版面配置"
+    },
+    "order_by": {
+      "name": "名稱",
+      "progress": "進度",
+      "issues": "工作事項數量",
+      "due_date": "截止日期",
+      "created_at": "建立日期",
+      "manual": "手動"
+    }
+  },
+  "project_members": {
+    "full_name": "全名",
+    "display_name": "顯示名稱",
+    "email": "電子郵件",
+    "joining_date": "加入日期",
+    "role": "角色"
+  }
+}

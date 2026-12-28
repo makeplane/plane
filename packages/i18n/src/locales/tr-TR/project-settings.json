@@ -1,0 +1,187 @@
+{
+  "project_settings": {
+    "general": {
+      "enter_project_id": "Proje ID girin",
+      "please_select_a_timezone": "Lütfen bir saat dilimi seçin",
+      "delete_project": {
+        "title": "Projeyi sil",
+        "confirm_description": "{projectName} projesini silmek istediğinizden emin misiniz? Bu projedeki tüm veriler kalıcı olarak kaldırılacak. Bu işlem geri alınamaz.",
+        "success_message": "Proje başarıyla silindi."
+      },
+      "toast": {
+        "success": "Proje başarıyla güncellendi"
+      },
+      "confirm_project_name_label": "Devam etmek için proje adını yazın.",
+      "leave_project": {
+        "confirm_description": "{projectName} projesinden ayrılmak istediğinizden emin misiniz? Sizinle ilişkili iş öğelerine artık erişilemeyecek."
+      }
+    },
+    "members": {
+      "invite_members": {
+        "title": "Üyeleri davet et",
+        "sub_heading": "Projenizde çalışmaları için üyeleri davet edin."
+      }
+    },
+    "states": {
+      "heading": "Durumlar",
+      "description": "İş öğelerinizin ilerlemesini izlemek için iş akışı durumlarını tanımlayın ve özelleştirin.",
+      "empty_state": {
+        "title": "{groupKey} grubu için durum yok",
+        "description": "Lütfen yeni bir durum oluşturun"
+      }
+    },
+    "labels": {
+      "heading": "Etiketler",
+      "description": "İş öğelerinizi kategorize etmek ve düzenlemek için özel etiketler oluşturun",
+      "label_title": "Etiket başlığı",
+      "label_title_is_required": "Etiket başlığı gereklidir",
+      "label_max_char": "Etiket adı 255 karakteri geçmemeli",
+      "toast": {
+        "error": "Etiket güncellenirken hata oluştu"
+      }
+    },
+    "estimates": {
+      "heading": "Tahminler",
+      "description": "Takımınızın karmaşıklık ve iş yükünü iletişim kurmanıza yardımcı olurlar.",
+      "label": "Tahminler",
+      "title": "Projem için tahminleri etkinleştir",
+      "enable_description": "Takımın karmaşıklığını ve iş yükünü iletmenize yardımcı olurlar.",
+      "no_estimate": "Tahmin yok",
+      "new": "Yeni tahmin sistemi",
+      "create": {
+        "custom": "Özel",
+        "start_from_scratch": "Sıfırdan başla",
+        "choose_template": "Şablon seç",
+        "choose_estimate_system": "Tahmin sistemi seç",
+        "enter_estimate_point": "Tahmin puanı girin",
+        "step": "Adım {step} / {total}",
+        "label": "Tahmin oluştur"
+      },
+      "toasts": {
+        "created": {
+          "success": {
+            "title": "Tahmin puanı oluşturuldu",
+            "message": "Tahmin puanı başarıyla oluşturuldu"
+          },
+          "error": {
+            "title": "Tahmin puanı oluşturulamadı",
+            "message": "Yeni tahmin puanı oluşturulamadı, lütfen tekrar deneyin."
+          }
+        },
+        "updated": {
+          "success": {
+            "title": "Tahmin değiştirildi",
+            "message": "Tahmin puanı projenizde güncellendi."
+          },
+          "error": {
+            "title": "Tahmin değiştirilemedi",
+            "message": "Tahmin değiştirilemedi, lütfen tekrar deneyin"
+          }
+        },
+        "enabled": {
+          "success": {
+            "title": "Başarılı!",
+            "message": "Tahminler etkinleştirildi."
+          }
+        },
+        "disabled": {
+          "success": {
+            "title": "Başarılı!",
+            "message": "Tahminler devre dışı bırakıldı."
+          },
+          "error": {
+            "title": "Hata!",
+            "message": "Tahmin devre dışı bırakılamadı. Lütfen tekrar deneyin"
+          }
+        }
+      },
+      "validation": {
+        "min_length": "Tahmin puanı 0'dan büyük olmalı.",
+        "unable_to_process": "İsteğiniz işlenemedi, lütfen tekrar deneyin.",
+        "numeric": "Tahmin puanı sayısal bir değer olmalı.",
+        "character": "Tahmin puanı karakter değeri olmalı.",
+        "empty": "Tahmin değeri boş olamaz.",
+        "already_exists": "Tahmin değeri zaten var.",
+        "unsaved_changes": "Kaydedilmemiş değişiklikleriniz var, bitirmeden önce lütfen kaydedin",
+        "remove_empty": "Tahmin boş olamaz. Her alana bir değer girin veya değeri olmayanları kaldırın."
+      },
+      "systems": {
+        "points": {
+          "label": "Puanlar",
+          "fibonacci": "Fibonacci",
+          "linear": "Doğrusal",
+          "squares": "Kareler",
+          "custom": "Özel"
+        },
+        "categories": {
+          "label": "Kategoriler",
+          "t_shirt_sizes": "Tişört Boyutları",
+          "easy_to_hard": "Kolaydan zora",
+          "custom": "Özel"
+        },
+        "time": {
+          "label": "Zaman",
+          "hours": "Saat"
+        }
+      }
+    },
+    "automations": {
+      "label": "Otomasyonlar",
+      "heading": "Otomasyonlar",
+      "description": "Proje yönetimi iş akışınızı kolaylaştırmak ve manuel görevleri azaltmak için otomatik eylemleri yapılandırın.",
+      "auto-archive": {
+        "title": "Tamamlanan iş öğelerini otomatik arşivle",
+        "description": "Plane, tamamlanan veya iptal edilen iş öğelerini otomatik arşivleyecek.",
+        "duration": "Şu süre kapalı kalan iş öğelerini otomatik arşivle"
+      },
+      "auto-close": {
+        "title": "İş öğelerini otomatik kapat",
+        "description": "Plane, tamamlanmamış veya iptal edilmemiş iş öğelerini otomatik kapatacak.",
+        "duration": "Şu süre etkin olmayan iş öğelerini otomatik kapat",
+        "auto_close_status": "Otomatik kapatma durumu"
+      }
+    },
+    "empty_state": {
+      "estimates": {
+        "primary_button": "Tahmin sistemi ekle"
+      }
+    },
+    "features": {
+      "cycles": {
+        "title": "Döngüler",
+        "short_title": "Döngüler",
+        "description": "Bu projenin benzersiz ritmine ve hızına uyum sağlayan esnek dönemlerde iş planlayın.",
+        "toggle_title": "Döngüleri etkinleştir",
+        "toggle_description": "Odaklanmış zaman dilimlerinde iş planlayın."
+      },
+      "modules": {
+        "title": "Modüller",
+        "short_title": "Modüller",
+        "description": "İşi özel liderler ve atananlarla alt projelere organize edin.",
+        "toggle_title": "Modülleri etkinleştir",
+        "toggle_description": "Proje üyeleri modüller oluşturabilir ve düzenleyebilir."
+      },
+      "views": {
+        "title": "Görünümler",
+        "short_title": "Görünümler",
+        "description": "Özel sıralamalar, filtreler ve görüntüleme seçeneklerini kaydedin veya ekibinizle paylaşın.",
+        "toggle_title": "Görünümleri etkinleştir",
+        "toggle_description": "Proje üyeleri görünümler oluşturabilir ve düzenleyebilir."
+      },
+      "pages": {
+        "title": "Sayfalar",
+        "short_title": "Sayfalar",
+        "description": "Serbest biçimli içerik oluşturun ve düzenleyin: notlar, belgeler, herhangi bir şey.",
+        "toggle_title": "Sayfaları etkinleştir",
+        "toggle_description": "Proje üyeleri sayfalar oluşturabilir ve düzenleyebilir."
+      },
+      "intake": {
+        "title": "Alım",
+        "short_title": "Alım",
+        "description": "Üye olmayanların hataları, geri bildirimleri ve önerileri paylaşmasına izin verin; iş akışınızı aksatmadan.",
+        "toggle_title": "Alımı etkinleştir",
+        "toggle_description": "Proje üyelerinin uygulama içinde alım talepleri oluşturmasına izin verin."
+      }
+    }
+  }
+}

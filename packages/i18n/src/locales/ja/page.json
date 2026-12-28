@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "アウトライン",
+        "empty_state": {
+          "title": "見出しがありません",
+          "description": "このページに見出しを追加してここで確認しましょう。"
+        }
+      },
+      "info": {
+        "label": "情報",
+        "document_info": {
+          "words": "単語数",
+          "characters": "文字数",
+          "paragraphs": "段落数",
+          "read_time": "読了時間"
+        },
+        "actors_info": {
+          "edited_by": "編集者",
+          "created_by": "作成者"
+        },
+        "version_history": {
+          "label": "バージョン履歴",
+          "current_version": "現在のバージョン"
+        }
+      },
+      "version_history": {
+        "view_only": "閲覧のみ",
+        "loading_details": "バージョンの詳細を読み込んでいます",
+        "load_error_description": "バージョンを読み込めませんでした。もう一度お試しください。",
+        "list_error_description": "バージョン履歴を読み込めませんでした。",
+        "try_again": "再試行",
+        "restoring": "復元中",
+        "restore_success": "ページのバージョンを復元しました。",
+        "restore_failed": "ページのバージョンを復元できませんでした。"
+      },
+      "assets": {
+        "label": "アセット",
+        "download_button": "ダウンロード",
+        "empty_state": {
+          "title": "画像がありません",
+          "description": "画像を追加してここで確認してください。"
+        }
+      }
+    },
+    "open_button": "ナビゲーションパネルを開く",
+    "close_button": "ナビゲーションパネルを閉じる",
+    "outline_floating_button": "アウトラインを開く"
+  },
+  "page_content_limit_banner": {
+    "message": "コンテンツの上限に達したため、リアルタイム同期がオフになっています。新しいページを作成するか、ネストされたページを使用して同期を続けてください。"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "Čakajúce",
+        "description": "Čakajúce"
+      },
+      "declined": {
+        "title": "Odmietnuté",
+        "description": "Odmietnuté"
+      },
+      "snoozed": {
+        "title": "Odložené",
+        "description": "Zostáva {days, plural, one{# deň} few{# dni} other{# dní}}"
+      },
+      "accepted": {
+        "title": "Prijaté",
+        "description": "Prijaté"
+      },
+      "duplicate": {
+        "title": "Duplikát",
+        "description": "Duplikát"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Odmietnuť pracovnú položku"
+      },
+      "delete": {
+        "title": "Zmazať pracovnú položku",
+        "success": "Pracovná položka bola úspešne zmazaná",
+        "removed_from_intake": "Pracovná položka bola odstránená z Intake",
+        "confirm": {
+          "prefix": "Naozaj chcete zmazať pracovnú položku ",
+          "suffix": "?",
+          "deletes_work_item": "Pracovná položka bude natrvalo zmazaná. Túto akciu nie je možné vrátiť späť.",
+          "removes_from_intake": "Bude odstránená z Intake, ale zostane v projekte. Túto akciu nie je možné vrátiť späť."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Iba správcovia projektu môžu odkladať/zrušiť odloženie pracovných položiek",
+      "accept_permission": "Iba správcovia projektu môžu prijímať pracovné položky",
+      "decline_permission": "Iba správcovia projektu môžu odmietnuť pracovné položky"
+    },
+    "actions": {
+      "accept": "Prijať",
+      "decline": "Odmietnuť",
+      "snooze": "Odložiť",
+      "unsnooze": "Zrušiť odloženie",
+      "copy": "Kopírovať odkaz na pracovnú položku",
+      "delete": "Zmazať",
+      "open": "Otvoriť pracovnú položku",
+      "mark_as_duplicate": "Označiť ako duplikát",
+      "move": "Presunúť {value} do pracovných položiek projektu"
+    },
+    "order_by": {
+      "created_at": "Vytvorené dňa",
+      "updated_at": "Aktualizované dňa",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Príjem",
+    "modal": {
+      "title": "Vytvoriť prijatú pracovnú položku"
+    },
+    "tabs": {
+      "open": "Otvorené",
+      "closed": "Uzavreté"
+    }
+  }
+}

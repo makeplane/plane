@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {Werkitem} other {Werkitems}}",
+    "edit": "Werkitem bewerken",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {# extra eigenschap} other {# extra eigenschappen}}",
+      "label_overflow_indicator": "{count, plural, one {+# label} other {+# labels}}"
+    },
+    "title": {
+      "label": "Titel van het werkitem",
+      "required": "Titel van het werkitem is verplicht."
+    },
+    "add": {
+      "press_enter": "Druk op 'Enter' om nog een werkitem toe te voegen",
+      "label": "Werkitem toevoegen",
+      "cycle": {
+        "failed": "Werkitem kon niet aan de cyclus worden toegevoegd. Probeer het opnieuw."
+      },
+      "assignee": "Toegewezenen toevoegen",
+      "parent": "Bovenliggend werkitem toevoegen",
+      "sub_issue": "Subwerkitem toevoegen",
+      "relation": "Relatie toevoegen",
+      "link": "Koppeling toevoegen",
+      "existing": "Bestaand werkitem toevoegen"
+    },
+    "remove": {
+      "label": "Werkitem verwijderen",
+      "cycle": {
+        "loading": "Werkitem verwijderen uit de cyclus",
+        "success": "Werkitem succesvol verwijderd uit de cyclus.",
+        "failed": "Werkitem kon niet uit de cyclus worden verwijderd. Probeer het opnieuw."
+      },
+      "module": {
+        "loading": "Werkitem verwijderen uit de module",
+        "success": "Werkitem succesvol verwijderd uit de module.",
+        "failed": "Werkitem kon niet uit de module worden verwijderd. Probeer het opnieuw."
+      },
+      "parent": {
+        "label": "Bovenliggend werkitem verwijderen"
+      }
+    },
+    "new": "Nieuw werkitem",
+    "adding": "Werkitem toevoegen",
+    "create": {
+      "success": "Werkitem succesvol aangemaakt"
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "high": "Hoog",
+      "medium": "Gemiddeld",
+      "low": "Laag"
+    },
+    "display": {
+      "properties": {
+        "label": "Weergave-eigenschappen",
+        "id": "ID",
+        "sub_issue_count": "Aantal subwerkitems",
+        "attachment_count": "Aantal bijlagen",
+        "sub_issue": "Subwerkitem",
+        "work_item_count": "Aantal werkitems"
+      },
+      "extra": {
+        "show_sub_issues": "Subwerkitems tonen",
+        "show_empty_groups": "Lege groepen tonen"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "Deze weergave is gesorteerd op",
+      "list": "Lijst",
+      "kanban": "Bord",
+      "calendar": "Agenda",
+      "spreadsheet": "Tabel",
+      "gantt": "Tijdlijn",
+      "title": {
+        "list": "Lijstweergave",
+        "kanban": "Bordweergave",
+        "calendar": "Agendaweergave",
+        "spreadsheet": "Tabelweergave",
+        "gantt": "Tijdlijnweergave"
+      }
+    },
+    "comments": {
+      "placeholder": "Reactie toevoegen",
+      "switch": {
+        "private": "Naar privéreactie schakelen",
+        "public": "Naar openbare reactie schakelen"
+      },
+      "create": {
+        "success": "Reactie succesvol aangemaakt",
+        "error": "Aanmaken van reactie mislukt. Probeer het later opnieuw."
+      },
+      "update": {
+        "success": "Reactie succesvol bijgewerkt",
+        "error": "Bijwerken van reactie mislukt. Probeer het later opnieuw."
+      },
+      "remove": {
+        "success": "Reactie succesvol verwijderd",
+        "error": "Verwijderen van reactie mislukt. Probeer het later opnieuw."
+      },
+      "upload": {
+        "error": "Uploaden van asset mislukt. Probeer het later opnieuw."
+      },
+      "copy_link": {
+        "success": "Koppeling naar reactie gekopieerd naar klembord",
+        "error": "Fout bij het kopiëren van de koppeling naar de reactie. Probeer het later opnieuw."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "Werkitem bestaat niet",
+        "description": "Het werkitem dat je zoekt bestaat niet, is gearchiveerd of is verwijderd.",
+        "primary_button": {
+          "text": "Andere werkitems bekijken"
+        }
+      },
+      "no_access": {
+        "title": "Je hebt geen toegang tot dit werkitem",
+        "description": "Neem contact op met een projectbeheerder om toegang aan te vragen."
+      }
+    },
+    "sibling": {
+      "label": "Verwante werkitems"
+    },
+    "archive": {
+      "description": "Alleen voltooide of geannuleerde werkitems kunnen worden gearchiveerd",
+      "label": "Werkitem archiveren",
+      "confirm_message": "Weet je zeker dat je het werkitem wilt archiveren? Al je gearchiveerde werkitems kunnen later worden hersteld.",
+      "success": {
+        "label": "Archiveren geslaagd",
+        "message": "Je archieven vind je in de projectarchieven."
+      },
+      "failed": {
+        "message": "Werkitem kon niet worden gearchiveerd. Probeer het opnieuw."
+      },
+      "banner_message": "Dit werkitem is gearchiveerd. Ga naar Archieven om het te herstellen.",
+      "go_to_archives": "Ga naar archieven"
+    },
+    "restore": {
+      "success": {
+        "title": "Herstellen geslaagd",
+        "message": "Je werkitem vind je in de projectwerkitems."
+      },
+      "failed": {
+        "message": "Werkitem kon niet worden hersteld. Probeer het opnieuw."
+      }
+    },
+    "archived_banner": "Dit werkitem is gearchiveerd. Herstel het om wijzigingen aan te brengen.",
+    "updated_time_ago": "Bijgewerkt {time}",
+    "description_load_failed": "Kan de omschrijving niet laden.",
+    "assignee_count": "{count, plural, one {# toegewezene} other {# toegewezenen}}",
+    "relation": {
+      "relates_to": "Gerelateerd aan",
+      "duplicate": "Duplicaat van",
+      "blocked_by": "Geblokkeerd door",
+      "blocking": "Blokkeert"
+    },
+    "copy_link": "Koppeling naar werkitem kopiëren",
+    "delete": {
+      "label": "Werkitem verwijderen",
+      "confirm": {
+        "work_item": {
+          "prefix": "Weet u zeker dat u werkitem ",
+          "suffix": " wilt verwijderen?"
+        },
+        "epic": {
+          "prefix": "Weet u zeker dat u epic ",
+          "suffix": " wilt verwijderen?"
+        },
+        "removes_all": "Ook de opmerkingen, bijlagen en subwerkitems worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "removes_own": "Ook de opmerkingen, bijlagen en de subwerkitems die u hebt gemaakt, worden definitief verwijderd. Subwerkitems die door anderen zijn gemaakt, en alles daaronder, blijven behouden. Dit kan niet ongedaan worden gemaakt."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "Je bent nu geabonneerd op het werkitem",
+        "unsubscribed": "Abonnement op werkitem succesvol opgezegd"
+      }
+    },
+    "select": {
+      "error": "Selecteer ten minste een werkitem",
+      "empty": "Geen werkitems geselecteerd",
+      "add_selected": "Geselecteerde werkitems toevoegen",
+      "select_all": "Alles selecteren",
+      "deselect_all": "Selectie opheffen"
+    },
+    "open_in_full_screen": "Werkitem openen in volledig scherm",
+    "vote": {
+      "click_to_upvote": "Klik om omhoog te stemmen",
+      "click_to_downvote": "Klik om omlaag te stemmen",
+      "click_to_view_upvotes": "Klik om positieve stemmen te bekijken",
+      "click_to_view_downvotes": "Klik om negatieve stemmen te bekijken",
+      "title": "Stemmen",
+      "upvotes_count": "{count, plural, one {# positieve stem} other {# positieve stemmen}}",
+      "downvotes_count": "{count, plural, one {# negatieve stem} other {# negatieve stemmen}}",
+      "no_upvotes": "Nog geen positieve stemmen",
+      "no_downvotes": "Nog geen negatieve stemmen"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "Subwerkitem succesvol bijgewerkt",
+      "error": "Fout bij het bijwerken van het subwerkitem"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "Je hebt geen subwerkitems die overeenkomen met de toegepaste filters.",
+        "description": "Wis alle toegepaste filters om alle subwerkitems te zien."
+      },
+      "list_filters": {
+        "title": "Je hebt geen werkitems die overeenkomen met de toegepaste filters.",
+        "description": "Wis alle toegepaste filters om alle werkitems te zien.",
+        "action": "Filters wissen"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "Geen overeenkomende werkitems gevonden"
+      },
+      "no_issues": {
+        "title": "Geen werkitems gevonden"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "Wijzig de status, prioriteit en meer van meerdere werkitems tegelijk. Bespaar gemiddeld drie minuten per handeling.",
+      "cta": "Upgrade naar One"
+    }
+  },
+  "epic": {
+    "new": "Nieuwe Epic",
+    "label": "{count, plural, one {Epic} other {Epics}}",
+    "adding": "Epic toevoegen",
+    "create": {
+      "success": "Epic succesvol aangemaakt"
+    },
+    "add": {
+      "label": "Epic toevoegen",
+      "press_enter": "Druk op 'Enter' om nog een epic toe te voegen"
+    },
+    "title": {
+      "label": "Epic-titel",
+      "required": "Epic-titel is verplicht."
+    }
+  }
+}

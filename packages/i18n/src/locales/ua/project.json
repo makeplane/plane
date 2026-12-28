@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "Створено",
+      "updated_at": "Оновлено",
+      "name": "Назва"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "Додати цикл",
+    "more_details": "Докладніше",
+    "update_cycle": "Оновити цикл",
+    "create_cycle": "Створити цикл",
+    "no_matching_cycles": "Немає циклів за цим запитом",
+    "remove_filters_to_see_all_cycles": "Приберіть фільтри, щоб побачити всі цикли",
+    "remove_search_criteria_to_see_all_cycles": "Приберіть критерії пошуку, щоб побачити всі цикли",
+    "start_date": "Дата початку",
+    "end_date": "Дата завершення",
+    "in_your_timezone": "У вашому часовому поясі",
+    "transfer_work_items": "Перенести {count} робочих одиниць",
+    "date_range": "Діапазон дат",
+    "active_cycle": {
+      "label": "Активний цикл",
+      "progress": "Прогрес",
+      "priority_issue": "Найпріоритетніші одиниці",
+      "assignees": "Призначені",
+      "issue_burndown": "Burndown робочих одиниць",
+      "labels": "Мітки"
+    },
+    "upcoming_cycle": {
+      "label": "Майбутній цикл"
+    },
+    "completed_cycle": {
+      "label": "Завершений цикл"
+    },
+    "status": {
+      "days_left": "Залишилося днів",
+      "completed": "Завершено",
+      "yet_to_start": "Ще не почався",
+      "in_progress": "У процесі",
+      "draft": "Чернетка"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "Цикл відновлено",
+          "description": "Цикл було відновлено."
+        },
+        "failed": {
+          "title": "Не вдалося відновити цикл",
+          "description": "Відновити цикл не вдалося."
+        }
+      },
+      "favorite": {
+        "loading": "Додавання у вибране",
+        "success": {
+          "description": "Цикл додано у вибране.",
+          "title": "Успіх!"
+        },
+        "failed": {
+          "description": "Не вдалося додати у вибране.",
+          "title": "Помилка!"
+        }
+      },
+      "unfavorite": {
+        "loading": "Вилучення з вибраного",
+        "success": {
+          "description": "Цикл вилучено з вибраного.",
+          "title": "Успіх!"
+        },
+        "failed": {
+          "description": "Не вдалося вилучити з вибраного.",
+          "title": "Помилка!"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "Цикл оновлено.",
+          "title": "Успіх!"
+        },
+        "failed": {
+          "description": "Не вдалося оновити цикл.",
+          "title": "Помилка!"
+        },
+        "error": {
+          "already_exists": "Цикл із цими датами вже існує. Для чернетки видаліть дати."
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "У циклі немає робочих одиниць",
+        "description": "Одиниці переміщено або приховано. Щоб побачити їх, змініть властивості."
+      },
+      "active": {
+        "title": "Немає активного циклу",
+        "description": "Активний цикл — це цикл, що містить сьогоднішню дату. Відстежуйте його прогрес тут."
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "Ви впевнені, що хочете видалити це подання?",
+      "content": "Якщо ви підтвердите, всі параметри сортування, фільтрації та відображення + макет, який ви обрали для цього подання, будуть безповоротно видалені без можливості відновлення."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "Скинути фільтри"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "Додати модуль",
+    "update_module": "Оновити модуль",
+    "create_module": "Створити модуль",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "Модуль неактивний.",
+        "invalid_date": "Неправильна дата. Вкажіть коректну."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "Надходження не увімкнені",
+        "description": "Увімкніть надходження в налаштуваннях проєкту, щоб керувати заявками.",
+        "primary_button": {
+          "text": "Керувати функціями"
+        }
+      },
+      "cycle": {
+        "title": "Цикли не увімкнені",
+        "description": "Увімкніть цикли, щоб обмежувати роботу в часі.",
+        "primary_button": {
+          "text": "Керувати функціями"
+        }
+      },
+      "module": {
+        "title": "Модулі не увімкнені",
+        "description": "Увімкніть модулі в налаштуваннях проєкту.",
+        "primary_button": {
+          "text": "Керувати функціями"
+        }
+      },
+      "page": {
+        "title": "Сторінки не увімкнені",
+        "description": "Увімкніть сторінки в налаштуваннях проєкту.",
+        "primary_button": {
+          "text": "Керувати функціями"
+        }
+      },
+      "view": {
+        "title": "Подання не увімкнене",
+        "description": "Увімкніть подання в налаштуваннях проєкту.",
+        "primary_button": {
+          "text": "Керувати функціями"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "Backlog",
+      "planned": "Заплановано",
+      "in_progress": "У процесі",
+      "paused": "Призупинено",
+      "completed": "Завершено",
+      "cancelled": "Скасовано"
+    },
+    "layout": {
+      "list": "Список",
+      "board": "Дошка",
+      "timeline": "Шкала часу"
+    },
+    "order_by": {
+      "name": "Назва",
+      "progress": "Прогрес",
+      "issues": "Кількість одиниць",
+      "due_date": "Крайній термін",
+      "created_at": "Дата створення",
+      "manual": "Вручну"
+    }
+  },
+  "project_members": {
+    "full_name": "Повне ім'я",
+    "display_name": "Відображуване ім'я",
+    "email": "Електронна пошта",
+    "joining_date": "Дата приєднання",
+    "role": "Роль"
+  }
+}

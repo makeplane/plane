@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {Elemento di lavoro} other {Elementi di lavoro}}",
+    "edit": "Modifica elemento di lavoro",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {# altra proprietà} many {altre # proprietà} other {altre # proprietà}}",
+      "label_overflow_indicator": "{count, plural, one {+# etichetta} many {+# etichette} other {+# etichette}}"
+    },
+    "title": {
+      "label": "Titolo dell'elemento di lavoro",
+      "required": "Il titolo dell'elemento di lavoro è obbligatorio."
+    },
+    "add": {
+      "press_enter": "Premi 'Invio' per aggiungere un altro elemento di lavoro",
+      "label": "Aggiungi elemento di lavoro",
+      "cycle": {
+        "failed": "Impossibile aggiungere l'elemento di lavoro al ciclo. Per favore, riprova."
+      },
+      "assignee": "Aggiungi assegnatari",
+      "parent": "Aggiungi elemento di lavoro principale",
+      "sub_issue": "Aggiungi sotto-elemento di lavoro",
+      "relation": "Aggiungi relazione",
+      "link": "Aggiungi link",
+      "existing": "Aggiungi elemento di lavoro esistente"
+    },
+    "remove": {
+      "label": "Rimuovi elemento di lavoro",
+      "cycle": {
+        "loading": "Rimuovendo l'elemento di lavoro dal ciclo",
+        "success": "Elemento di lavoro rimosso dal ciclo con successo.",
+        "failed": "Impossibile rimuovere l'elemento di lavoro dal ciclo. Per favore, riprova."
+      },
+      "module": {
+        "loading": "Rimuovendo l'elemento di lavoro dal modulo",
+        "success": "Elemento di lavoro rimosso dal modulo con successo.",
+        "failed": "Impossibile rimuovere l'elemento di lavoro dal modulo. Per favore, riprova."
+      },
+      "parent": {
+        "label": "Rimuovi elemento di lavoro principale"
+      }
+    },
+    "new": "Nuovo elemento di lavoro",
+    "adding": "Aggiunta dell'elemento di lavoro in corso",
+    "create": {
+      "success": "Elemento di lavoro creato con successo"
+    },
+    "priority": {
+      "urgent": "Urgente",
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Bassa"
+    },
+    "display": {
+      "properties": {
+        "label": "Visualizza proprietà",
+        "id": "ID",
+        "sub_issue_count": "Numero di sotto-elementi di lavoro",
+        "attachment_count": "Numero di allegati",
+        "sub_issue": "Sotto-elemento di lavoro",
+        "work_item_count": "Conteggio degli elementi di lavoro"
+      },
+      "extra": {
+        "show_sub_issues": "Mostra sotto-elementi di lavoro",
+        "show_empty_groups": "Mostra gruppi vuoti"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "Questo layout è ordinato per",
+      "list": "Lista",
+      "kanban": "Schede",
+      "calendar": "Calendario",
+      "spreadsheet": "Tabella",
+      "gantt": "Timeline",
+      "title": {
+        "list": "Layout a lista",
+        "kanban": "Layout a schede",
+        "calendar": "Layout a calendario",
+        "spreadsheet": "Layout a tabella",
+        "gantt": "Layout a timeline"
+      }
+    },
+    "comments": {
+      "placeholder": "Aggiungi commento",
+      "switch": {
+        "private": "Passa a commento privato",
+        "public": "Passa a commento pubblico"
+      },
+      "create": {
+        "success": "Commento creato con successo",
+        "error": "Creazione del commento fallita. Per favore, riprova più tardi."
+      },
+      "update": {
+        "success": "Commento aggiornato con successo",
+        "error": "Aggiornamento del commento fallito. Per favore, riprova più tardi."
+      },
+      "remove": {
+        "success": "Commento rimosso con successo",
+        "error": "Rimozione del commento fallita. Per favore, riprova più tardi."
+      },
+      "upload": {
+        "error": "Caricamento dell'asset fallito. Per favore, riprova più tardi."
+      },
+      "copy_link": {
+        "success": "Link del commento copiato negli appunti",
+        "error": "Errore durante la copia del link del commento. Riprova più tardi."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "L'elemento di lavoro non esiste",
+        "description": "L'elemento di lavoro che stai cercando non esiste, è stato archiviato o eliminato.",
+        "primary_button": {
+          "text": "Visualizza altri elementi di lavoro"
+        }
+      },
+      "no_access": {
+        "title": "Non hai accesso a questo elemento di lavoro",
+        "description": "Contatta un amministratore del progetto per richiedere l'accesso."
+      }
+    },
+    "sibling": {
+      "label": "Elementi di lavoro correlati"
+    },
+    "archive": {
+      "description": "Solo gli elementi di lavoro completati o annullati possono essere archiviati",
+      "label": "Archivia elemento di lavoro",
+      "confirm_message": "Sei sicuro di voler archiviare l'elemento di lavoro? Tutti gli elementi di lavoro archiviati possono essere ripristinati in seguito.",
+      "success": {
+        "label": "Archiviazione riuscita",
+        "message": "I tuoi archivi sono disponibili negli archivi del progetto."
+      },
+      "failed": {
+        "message": "Impossibile archiviare l'elemento di lavoro. Per favore, riprova."
+      },
+      "banner_message": "Questo elemento di lavoro è stato archiviato. Vai alla sezione Archivi per ripristinarlo.",
+      "go_to_archives": "Vai agli archivi"
+    },
+    "restore": {
+      "success": {
+        "title": "Ripristino riuscito",
+        "message": "Il tuo elemento di lavoro è disponibile negli elementi del progetto."
+      },
+      "failed": {
+        "message": "Impossibile ripristinare l'elemento di lavoro. Per favore, riprova."
+      }
+    },
+    "archived_banner": "Questo elemento di lavoro è archiviato. Lo ripristini per apportare modifiche.",
+    "updated_time_ago": "Aggiornato {time}",
+    "description_load_failed": "Impossibile caricare la descrizione.",
+    "assignee_count": "{count, plural, one {# assegnatario} many {# assegnatari} other {# assegnatari}}",
+    "relation": {
+      "relates_to": "Collegato a",
+      "duplicate": "Duplicato di",
+      "blocked_by": "Bloccato da",
+      "blocking": "Blocca"
+    },
+    "copy_link": "Copia link dell'elemento di lavoro",
+    "delete": {
+      "label": "Elimina elemento di lavoro",
+      "confirm": {
+        "work_item": {
+          "prefix": "Vuole davvero eliminare l'elemento di lavoro ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Vuole davvero eliminare l'Epic ",
+          "suffix": "?"
+        },
+        "removes_all": "Anche i commenti, gli allegati e i sotto-elementi di lavoro verranno eliminati definitivamente. Questa azione non può essere annullata.",
+        "removes_own": "Anche i commenti e gli allegati verranno eliminati definitivamente, così come i sotto-elementi di lavoro che ha creato. I sotto-elementi di lavoro creati da altri, e tutto ciò che si trova sotto di essi, vengono mantenuti. Questa azione non può essere annullata."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "Iscrizione all'elemento di lavoro avvenuta con successo",
+        "unsubscribed": "Disiscrizione dall'elemento di lavoro avvenuta con successo"
+      }
+    },
+    "select": {
+      "error": "Seleziona almeno un elemento di lavoro",
+      "empty": "Nessun elemento di lavoro selezionato",
+      "add_selected": "Aggiungi gli elementi di lavoro selezionati",
+      "select_all": "Seleziona tutto",
+      "deselect_all": "Deseleziona tutto"
+    },
+    "open_in_full_screen": "Apri l'elemento di lavoro a schermo intero",
+    "vote": {
+      "click_to_upvote": "Clicca per votare a favore",
+      "click_to_downvote": "Clicca per votare contro",
+      "click_to_view_upvotes": "Clicca per vedere i voti a favore",
+      "click_to_view_downvotes": "Clicca per vedere i voti contro",
+      "title": "Voti",
+      "upvotes_count": "{count, plural, one {# voto a favore} many {# voti a favore} other {# voti a favore}}",
+      "downvotes_count": "{count, plural, one {# voto contro} many {# voti contro} other {# voti contro}}",
+      "no_upvotes": "Ancora nessun voto a favore",
+      "no_downvotes": "Ancora nessun voto contro"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "Sotto-elemento di lavoro aggiornato con successo",
+      "error": "Errore nell'aggiornamento del sotto-elemento di lavoro"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "Non hai sotto-elementi di lavoro che corrispondono ai filtri che hai applicato.",
+        "description": "Per vedere tutti i sotto-elementi di lavoro, cancella tutti i filtri applicati."
+      },
+      "list_filters": {
+        "title": "Non hai elementi di lavoro che corrispondono ai filtri che hai applicato.",
+        "description": "Per vedere tutti gli elementi di lavoro, cancella tutti i filtri applicati.",
+        "action": "Cancella filtri"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "Nessun elemento di lavoro corrispondente trovato"
+      },
+      "no_issues": {
+        "title": "Nessun elemento di lavoro trovato"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "Cambia stato, priorità e altro per più elementi di lavoro contemporaneamente. Risparmia in media tre minuti per operazione.",
+      "cta": "Aggiorna a One"
+    }
+  },
+  "epic": {
+    "new": "Nuovo Epic",
+    "label": "{count, plural, one {Epic} other {Epic}}",
+    "adding": "Aggiungendo Epic",
+    "create": {
+      "success": "Epic creato con successo"
+    },
+    "add": {
+      "label": "Aggiungi Epic",
+      "press_enter": "Premi 'Invio' per aggiungere un altro Epic"
+    },
+    "title": {
+      "label": "Titolo Epic",
+      "required": "Il titolo dell'Epic è obbligatorio."
+    }
+  }
+}

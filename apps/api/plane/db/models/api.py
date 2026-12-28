@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Python imports
 from uuid import uuid4
 
@@ -31,7 +35,6 @@ class APIToken(BaseModel):
     user_type = models.PositiveSmallIntegerField(choices=((0, "Human"), (1, "Bot")), default=0)
     workspace = models.ForeignKey("db.Workspace", related_name="api_tokens", on_delete=models.CASCADE, null=True)
     expired_at = models.DateTimeField(blank=True, null=True)
-    is_service = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "API Token"

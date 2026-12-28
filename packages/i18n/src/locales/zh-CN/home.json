@@ -1,0 +1,94 @@
+{
+  "home": {
+    "tour": {
+      "welcome": "欢迎使用 Plane",
+      "welcome_with_name": "{name}，欢迎使用 Plane",
+      "intro": "很高兴您选择试用 Plane。现在，您可以轻松管理项目了。先创建一个项目吧。",
+      "start": "查看产品导览",
+      "skip": "不用了，我想自己探索",
+      "sidebar_title": "开始使用",
+      "sidebar_subtitle": "更好地使用 Plane。",
+      "work_items": {
+        "title": "用工作项制定计划",
+        "description": "工作项是 Plane 的基本单元。Plane 中的大多数概念都与工作项或其属性有关。"
+      },
+      "cycles": {
+        "title": "用周期推进工作",
+        "description": "周期类似于敏捷开发中的冲刺，能帮助您和团队更快地推进工作。"
+      },
+      "modules": {
+        "title": "将工作拆分为模块",
+        "description": "将相关工作项分组，把大型项目拆分成更小的模块。"
+      },
+      "views": {
+        "description": "创建自定义筛选器，只显示您关心的工作项。只需点击几次，即可保存和分享筛选器。"
+      },
+      "pages": {
+        "title": "用页面记录工作",
+        "description": "开会时或每天开始工作时，您可以用页面快速记下工作项。"
+      },
+      "create_project": "创建您的第一个项目"
+    },
+    "empty": {
+      "quickstart_guide": "快速入门指南",
+      "not_right_now": "暂时不要",
+      "create_project": {
+        "title": "创建项目",
+        "description": "在Plane中，大多数事情都从项目开始。",
+        "cta": "开始使用"
+      },
+      "invite_team": {
+        "title": "邀请您的团队",
+        "description": "与同事一起构建、发布和管理。",
+        "cta": "邀请他们加入"
+      },
+      "configure_workspace": {
+        "title": "设置您的工作区",
+        "description": "开启或关闭功能，或进行更多设置。",
+        "cta": "配置此工作区"
+      },
+      "personalize_account": {
+        "title": "让Plane更适合您",
+        "description": "选择您的头像、颜色等。",
+        "cta": "立即个性化"
+      },
+      "widgets": {
+        "title": "没有小部件看起来很安静，开启它们吧",
+        "description": "看起来您的所有小部件都已关闭。现在启用它们\n来提升您的体验！"
+      }
+    },
+    "quick_links": {
+      "add": "添加快速链接",
+      "title": "快速链接",
+      "title_plural": "快速链接"
+    },
+    "recents": {
+      "title": "最近",
+      "empty": {
+        "project": "访问项目后，您的最近项目将显示在这里。",
+        "page": "访问页面后，您的最近页面将显示在这里。",
+        "issue": "访问工作项后，您的最近工作项将显示在这里。",
+        "default": "您还没有任何最近项目。"
+      },
+      "filters": {
+        "all": "所有",
+        "projects": "项目",
+        "pages": "页面",
+        "issues": "工作项"
+      }
+    },
+    "new_at_plane": {
+      "title": "Plane新功能"
+    },
+    "quick_tutorial": {
+      "title": "快速教程"
+    },
+    "widget": {
+      "reordered_successfully": "小部件重新排序成功。",
+      "reordering_failed": "重新排序小部件时出错。"
+    },
+    "manage_widgets": "管理小部件",
+    "title": "首页",
+    "star_us_on_github": "在GitHub上为我们加星"
+  }
+}

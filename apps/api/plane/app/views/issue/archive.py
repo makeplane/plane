@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Python imports
 import copy
 import json
@@ -36,7 +40,7 @@ from plane.utils.grouper import (
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
-from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions import allow_permission, ROLE, visible_relation_prefetches
 from plane.utils.error_codes import ERROR_CODES
 from plane.utils.host import base_host
 
@@ -171,7 +175,7 @@ class IssueArchiveViewSet(BaseViewSet):
                             | Q(issue_intake__status=-1)
                             | Q(issue_intake__status=2)
                             | Q(issue_intake__isnull=True),
-                            archived_at__isnull=True,
+                            archived_at__isnull=False,
                             is_draft=False,
                         ),
                     )
@@ -199,7 +203,7 @@ class IssueArchiveViewSet(BaseViewSet):
                         | Q(issue_intake__status=-1)
                         | Q(issue_intake__status=2)
                         | Q(issue_intake__isnull=True),
-                        archived_at__isnull=True,
+                        archived_at__isnull=False,
                         is_draft=False,
                     ),
                 )
@@ -230,6 +234,7 @@ class IssueArchiveViewSet(BaseViewSet):
                     queryset=IssueLink.objects.select_related("created_by"),
                 )
             )
+            .prefetch_related(*visible_relation_prefetches(request.user, self.expand))
             .annotate(
                 is_subscribed=Exists(
                     IssueSubscriber.objects.filter(

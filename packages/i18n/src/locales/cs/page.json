@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "Osnova",
+        "empty_state": {
+          "title": "Chybí nadpisy",
+          "description": "Přidejte na tuto stránku nějaké nadpisy, aby se zde zobrazily."
+        }
+      },
+      "info": {
+        "label": "Info",
+        "document_info": {
+          "words": "Slova",
+          "characters": "Znaky",
+          "paragraphs": "Odstavce",
+          "read_time": "Doba čtení"
+        },
+        "actors_info": {
+          "edited_by": "Upravil",
+          "created_by": "Vytvořil"
+        },
+        "version_history": {
+          "label": "Historie verzí",
+          "current_version": "Aktuální verze"
+        }
+      },
+      "version_history": {
+        "view_only": "Pouze pro čtení",
+        "loading_details": "Načítání podrobností verze",
+        "load_error_description": "Verzi se nepodařilo načíst. Zkuste to prosím znovu.",
+        "list_error_description": "Historii verzí se nepodařilo načíst.",
+        "try_again": "Zkusit znovu",
+        "restoring": "Obnovování",
+        "restore_success": "Verze stránky byla obnovena.",
+        "restore_failed": "Verzi stránky se nepodařilo obnovit."
+      },
+      "assets": {
+        "label": "Přílohy",
+        "download_button": "Stáhnout",
+        "empty_state": {
+          "title": "Chybí obrázky",
+          "description": "Přidejte obrázky, aby se zde zobrazily."
+        }
+      }
+    },
+    "open_button": "Otevřít navigační panel",
+    "close_button": "Zavřít navigační panel",
+    "outline_floating_button": "Otevřít osnovu"
+  },
+  "page_content_limit_banner": {
+    "message": "Byl dosažen limit obsahu a živá synchronizace je vypnutá. Vytvořte novou stránku nebo použijte vnořené stránky a pokračujte v synchronizaci."
+  }
+}

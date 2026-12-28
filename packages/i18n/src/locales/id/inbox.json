@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "Menunggu",
+        "description": "Menunggu"
+      },
+      "declined": {
+        "title": "Ditolak",
+        "description": "Ditolak"
+      },
+      "snoozed": {
+        "title": "Ditunda",
+        "description": "{days, plural, one{# hari} other{# hari}} tersisa"
+      },
+      "accepted": {
+        "title": "Diterima",
+        "description": "Diterima"
+      },
+      "duplicate": {
+        "title": "Duplikat",
+        "description": "Duplikat"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Tolak item kerja"
+      },
+      "delete": {
+        "title": "Hapus item kerja",
+        "success": "Item kerja berhasil dihapus",
+        "removed_from_intake": "Item kerja dihapus dari Intake",
+        "confirm": {
+          "prefix": "Apakah Anda yakin ingin menghapus item kerja ",
+          "suffix": "?",
+          "deletes_work_item": "Item kerja akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
+          "removes_from_intake": "Item kerja akan dihapus dari Intake tetapi tetap ada di proyek. Tindakan ini tidak dapat dibatalkan."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Hanya admin proyek yang bisa menunda/menghapus penundaan item kerja",
+      "accept_permission": "Hanya admin proyek yang bisa menerima item kerja",
+      "decline_permission": "Hanya admin proyek yang bisa menolak item kerja"
+    },
+    "actions": {
+      "accept": "Terima",
+      "decline": "Tolak",
+      "snooze": "Tunda",
+      "unsnooze": "Hapus penundaan",
+      "copy": "Salin tautan item kerja",
+      "delete": "Hapus",
+      "open": "Buka item kerja",
+      "mark_as_duplicate": "Tandai sebagai duplikat",
+      "move": "Pindahkan {value} ke item kerja proyek"
+    },
+    "order_by": {
+      "created_at": "Dibuat pada",
+      "updated_at": "Diperbarui pada",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Pendapat",
+    "modal": {
+      "title": "Buat item kerja pendapat"
+    },
+    "tabs": {
+      "open": "Terbuka",
+      "closed": "Tutup"
+    }
+  }
+}

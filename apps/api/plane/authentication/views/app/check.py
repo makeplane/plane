@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Python imports
 import os
 
@@ -66,7 +70,9 @@ class EmailCheckEndpoint(APIView):
         # Validate email
         try:
             validate_email(email)
-        except ValidationError:
+            # A lone surrogate in the domain passes validate_email but cannot be sent to the database
+            email.encode()
+        except (ValidationError, UnicodeEncodeError):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["INVALID_EMAIL"],
                 error_message="INVALID_EMAIL",

@@ -1,8 +1,13 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Django imports
 from django.utils import timezone
 
 # Third Party imports
 from rest_framework import serializers
+from plane.utils.content_validator import validate_reaction_value
 
 # Module imports
 from .base import BaseSerializer
@@ -156,6 +161,9 @@ class IssueReactionSerializer(BaseSerializer):
         fields = ["issue", "reaction", "workspace", "project", "actor"]
         read_only_fields = ["workspace", "project", "issue", "actor"]
 
+    def validate_reaction(self, value):
+        return validate_reaction_value(value)
+
 
 class IssueSerializer(BaseSerializer):
     project_detail = ProjectLiteSerializer(read_only=True, source="project")
@@ -193,7 +201,7 @@ class IssueFlatSerializer(BaseSerializer):
         fields = [
             "id",
             "name",
-            "description",
+            "description_json",
             "description_html",
             "priority",
             "start_date",
@@ -399,7 +407,7 @@ class IssueCreateSerializer(BaseSerializer):
                 batch_size=10,
             )
 
-        # Time updation occues even when other related models are updated
+        # Time updation occurs even when other related models are updated
         instance.updated_at = timezone.now()
         return super().update(instance, validated_data)
 
@@ -410,11 +418,25 @@ class CommentReactionSerializer(BaseSerializer):
         fields = "__all__"
         read_only_fields = ["workspace", "project", "comment", "actor"]
 
+    def validate_reaction(self, value):
+        return validate_reaction_value(value)
+
 
 class IssueVoteSerializer(BaseSerializer):
     class Meta:
         model = IssueVote
         fields = ["issue", "vote", "workspace", "project", "actor"]
+        read_only_fields = fields
+
+
+class IssueVoteListPublicSerializer(BaseSerializer):
+    """Vote list for the public board, in the shape of the issue detail's ``vote_items``."""
+
+    actor_details = UserLiteSerializer(read_only=True, source="actor")
+
+    class Meta:
+        model = IssueVote
+        fields = ["issue", "vote", "workspace", "project", "actor", "actor_details"]
         read_only_fields = fields
 
 

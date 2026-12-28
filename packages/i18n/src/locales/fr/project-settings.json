@@ -1,0 +1,187 @@
+{
+  "project_settings": {
+    "general": {
+      "enter_project_id": "Saisissez l’ID du projet",
+      "please_select_a_timezone": "Veuillez sélectionner un fuseau horaire",
+      "delete_project": {
+        "title": "Supprimer le projet",
+        "confirm_description": "Êtes-vous sûr de vouloir supprimer le projet {projectName} ? Toutes les données de ce projet seront définitivement supprimées. Cette action est irréversible.",
+        "success_message": "Projet supprimé avec succès."
+      },
+      "toast": {
+        "success": "Projet mis à jour avec succès"
+      },
+      "confirm_project_name_label": "Saisissez le nom du projet pour continuer.",
+      "leave_project": {
+        "confirm_description": "Êtes-vous sûr de vouloir quitter le projet {projectName} ? Les éléments de travail qui vous sont associés deviendront inaccessibles."
+      }
+    },
+    "members": {
+      "invite_members": {
+        "title": "Inviter des membres",
+        "sub_heading": "Invitez des membres à travailler sur votre projet."
+      }
+    },
+    "states": {
+      "heading": "États",
+      "description": "Définissez et personnalisez les états du flux de travail pour suivre la progression de vos éléments de travail.",
+      "empty_state": {
+        "title": "Aucun état disponible pour le groupe {groupKey}",
+        "description": "Veuillez créer un nouvel état"
+      }
+    },
+    "labels": {
+      "heading": "Étiquettes",
+      "description": "Créez des étiquettes personnalisées pour catégoriser et organiser vos éléments de travail",
+      "label_title": "Titre de l’étiquette",
+      "label_title_is_required": "Le titre de l’étiquette est requis",
+      "label_max_char": "Le nom de l’étiquette ne doit pas dépasser 255 caractères",
+      "toast": {
+        "error": "Erreur lors de la mise à jour de l’étiquette"
+      }
+    },
+    "estimates": {
+      "heading": "Estimations",
+      "description": "Elles vous aident à communiquer la complexité et la charge de travail de l’équipe.",
+      "label": "Estimations",
+      "title": "Activer les estimations pour mon projet",
+      "enable_description": "Elles vous aident à communiquer la complexité et la charge de travail de l’équipe.",
+      "no_estimate": "Sans estimation",
+      "new": "Nouveau système d’estimation",
+      "create": {
+        "custom": "Personnalisé",
+        "start_from_scratch": "Commencer depuis zéro",
+        "choose_template": "Choisir un modèle",
+        "choose_estimate_system": "Choisir un système d’estimation",
+        "enter_estimate_point": "Saisir une estimation",
+        "step": "Étape {step} de {total}",
+        "label": "Créer une estimation"
+      },
+      "toasts": {
+        "created": {
+          "success": {
+            "title": "Estimation créée",
+            "message": "L’estimation a été créée avec succès"
+          },
+          "error": {
+            "title": "Échec de la création de l’estimation",
+            "message": "Nous n’avons pas pu créer la nouvelle estimation, veuillez réessayer."
+          }
+        },
+        "updated": {
+          "success": {
+            "title": "Estimation modifiée",
+            "message": "L’estimation a été mise à jour dans votre projet."
+          },
+          "error": {
+            "title": "Échec de la modification de l’estimation",
+            "message": "Nous n’avons pas pu modifier l’estimation, veuillez réessayer"
+          }
+        },
+        "enabled": {
+          "success": {
+            "title": "Succès !",
+            "message": "Les estimations ont été activées."
+          }
+        },
+        "disabled": {
+          "success": {
+            "title": "Succès !",
+            "message": "Les estimations ont été désactivées."
+          },
+          "error": {
+            "title": "Erreur !",
+            "message": "L’estimation n’a pas pu être désactivée. Veuillez réessayer"
+          }
+        }
+      },
+      "validation": {
+        "min_length": "L’estimation doit être supérieure à 0.",
+        "unable_to_process": "Nous ne pouvons pas traiter votre demande, veuillez réessayer.",
+        "numeric": "L’estimation doit être une valeur numérique.",
+        "character": "L’estimation doit être une valeur de caractère.",
+        "empty": "La valeur de l’estimation ne peut pas être vide.",
+        "already_exists": "La valeur de l’estimation existe déjà.",
+        "unsaved_changes": "Vous avez des modifications non enregistrées. Veuillez les enregistrer avant de cliquer sur Terminé",
+        "remove_empty": "L’estimation ne peut pas être vide. Saisissez une valeur dans chaque champ ou supprimez ceux pour lesquels vous n’avez pas de valeurs."
+      },
+      "systems": {
+        "points": {
+          "label": "Points",
+          "fibonacci": "Fibonacci",
+          "linear": "Linéaire",
+          "squares": "Carrés",
+          "custom": "Personnalisé"
+        },
+        "categories": {
+          "label": "Catégories",
+          "t_shirt_sizes": "Tailles de T-Shirt",
+          "easy_to_hard": "Facile à difficile",
+          "custom": "Personnalisé"
+        },
+        "time": {
+          "label": "Temps",
+          "hours": "Heures"
+        }
+      }
+    },
+    "automations": {
+      "label": "Automatisations",
+      "heading": "Automatisations",
+      "description": "Configurez des actions automatisées pour fluidifier votre flux de gestion de projet et réduire les tâches manuelles.",
+      "auto-archive": {
+        "title": "Archiver automatiquement les éléments de travail fermés",
+        "description": "Plane archivera automatiquement les éléments de travail qui ont été complétés ou annulés.",
+        "duration": "Archiver automatiquement les éléments de travail fermés depuis"
+      },
+      "auto-close": {
+        "title": "Fermer automatiquement les éléments de travail",
+        "description": "Plane fermera automatiquement les éléments de travail qui n’ont pas été complétés ou annulés.",
+        "duration": "Fermer automatiquement les éléments de travail inactifs depuis",
+        "auto_close_status": "Statut de fermeture automatique"
+      }
+    },
+    "empty_state": {
+      "estimates": {
+        "primary_button": "Ajouter un système d’estimation"
+      }
+    },
+    "features": {
+      "cycles": {
+        "title": "Cycles",
+        "short_title": "Cycles",
+        "description": "Planifiez le travail dans des périodes flexibles qui s'adaptent au rythme et au tempo uniques de ce projet.",
+        "toggle_title": "Activer les cycles",
+        "toggle_description": "Planifiez le travail dans des périodes ciblées."
+      },
+      "modules": {
+        "title": "Modules",
+        "short_title": "Modules",
+        "description": "Organisez le travail en sous-projets avec des chefs de projet et des responsables dédiés.",
+        "toggle_title": "Activer les modules",
+        "toggle_description": "Les membres du projet pourront créer et modifier des modules."
+      },
+      "views": {
+        "title": "Vues",
+        "short_title": "Vues",
+        "description": "Enregistrez des tris, des filtres et des options d'affichage personnalisés ou partagez-les avec votre équipe.",
+        "toggle_title": "Activer les vues",
+        "toggle_description": "Les membres du projet pourront créer et modifier des vues."
+      },
+      "pages": {
+        "title": "Pages",
+        "short_title": "Pages",
+        "description": "Créez et modifiez du contenu libre : notes, documents, n'importe quoi.",
+        "toggle_title": "Activer les pages",
+        "toggle_description": "Les membres du projet pourront créer et modifier des pages."
+      },
+      "intake": {
+        "title": "Réception",
+        "short_title": "Réception",
+        "description": "Permettez aux non-membres de partager des bugs, des commentaires et des suggestions ; sans perturber votre flux de travail.",
+        "toggle_title": "Activer la réception",
+        "toggle_description": "Permettre aux membres du projet de créer des demandes de réception dans l'application."
+      }
+    }
+  }
+}

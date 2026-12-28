@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {작업 항목} other {작업 항목}}",
+    "edit": "작업 항목 편집",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {속성 #개 더 보기} other {속성 #개 더 보기}}",
+      "label_overflow_indicator": "{count, plural, one {레이블 +#개} other {레이블 +#개}}"
+    },
+    "title": {
+      "label": "작업 항목 제목",
+      "required": "작업 항목 제목이 필요합니다."
+    },
+    "add": {
+      "press_enter": "다른 작업 항목을 추가하려면 'Enter'를 누르세요",
+      "label": "작업 항목 추가",
+      "cycle": {
+        "failed": "작업 항목을 주기에 추가할 수 없습니다. 다시 시도해주세요."
+      },
+      "assignee": "담당자 추가",
+      "parent": "상위 작업 항목 추가",
+      "sub_issue": "하위 작업 항목 추가",
+      "relation": "관계 추가",
+      "link": "링크 추가",
+      "existing": "기존 작업 항목 추가"
+    },
+    "remove": {
+      "label": "작업 항목 제거",
+      "cycle": {
+        "loading": "작업 항목을 주기에서 제거 중",
+        "success": "작업 항목이 주기에서 성공적으로 제거되었습니다.",
+        "failed": "작업 항목을 주기에서 제거할 수 없습니다. 다시 시도해주세요."
+      },
+      "module": {
+        "loading": "작업 항목을 모듈에서 제거 중",
+        "success": "작업 항목이 모듈에서 성공적으로 제거되었습니다.",
+        "failed": "작업 항목을 모듈에서 제거할 수 없습니다. 다시 시도해주세요."
+      },
+      "parent": {
+        "label": "상위 작업 항목 제거"
+      }
+    },
+    "new": "새 작업 항목",
+    "adding": "작업 항목 추가 중",
+    "create": {
+      "success": "작업 항목이 성공적으로 생성되었습니다"
+    },
+    "priority": {
+      "urgent": "긴급",
+      "high": "높음",
+      "medium": "중간",
+      "low": "낮음"
+    },
+    "display": {
+      "properties": {
+        "label": "디스플레이 속성",
+        "id": "ID",
+        "sub_issue_count": "하위 작업 항목 수",
+        "attachment_count": "첨부 파일 수",
+        "sub_issue": "하위 작업 항목",
+        "work_item_count": "작업 항목 수"
+      },
+      "extra": {
+        "show_sub_issues": "하위 작업 항목 표시",
+        "show_empty_groups": "빈 그룹 표시"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "이 레이아웃은 다음 기준으로 정렬됩니다",
+      "list": "목록",
+      "kanban": "보드",
+      "calendar": "캘린더",
+      "spreadsheet": "테이블",
+      "gantt": "타임라인",
+      "title": {
+        "list": "목록 레이아웃",
+        "kanban": "보드 레이아웃",
+        "calendar": "캘린더 레이아웃",
+        "spreadsheet": "테이블 레이아웃",
+        "gantt": "타임라인 레이아웃"
+      }
+    },
+    "comments": {
+      "placeholder": "댓글 추가",
+      "switch": {
+        "private": "비공개 댓글로 전환",
+        "public": "공개 댓글로 전환"
+      },
+      "create": {
+        "success": "댓글이 성공적으로 생성되었습니다",
+        "error": "댓글 생성 실패. 나중에 다시 시도해주세요."
+      },
+      "update": {
+        "success": "댓글이 성공적으로 업데이트되었습니다",
+        "error": "댓글 업데이트 실패. 나중에 다시 시도해주세요."
+      },
+      "remove": {
+        "success": "댓글이 성공적으로 제거되었습니다",
+        "error": "댓글 제거 실패. 나중에 다시 시도해주세요."
+      },
+      "upload": {
+        "error": "자산 업로드 실패. 나중에 다시 시도해주세요."
+      },
+      "copy_link": {
+        "success": "댓글 링크가 클립보드에 복사되었습니다",
+        "error": "댓글 링크 복사 중 오류가 발생했습니다. 나중에 다시 시도해 주세요."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "작업 항목이 존재하지 않습니다",
+        "description": "찾고 있는 작업 항목이 존재하지 않거나, 아카이브되었거나, 삭제되었습니다.",
+        "primary_button": {
+          "text": "다른 작업 항목 보기"
+        }
+      },
+      "no_access": {
+        "title": "이 작업 항목에 접근할 수 없습니다",
+        "description": "접근 권한을 요청하려면 프로젝트 관리자에게 문의하세요."
+      }
+    },
+    "sibling": {
+      "label": "형제 작업 항목"
+    },
+    "archive": {
+      "description": "완료되거나 취소된 작업 항목만 아카이브할 수 있습니다",
+      "label": "작업 항목 아카이브",
+      "confirm_message": "작업 항목을 아카이브하시겠습니까? 모든 아카이브된 작업 항목은 나중에 복원할 수 있습니다.",
+      "success": {
+        "label": "아카이브 성공",
+        "message": "아카이브된 항목은 프로젝트 아카이브에서 찾을 수 있습니다."
+      },
+      "failed": {
+        "message": "작업 항목을 아카이브할 수 없습니다. 다시 시도해주세요."
+      },
+      "banner_message": "이 작업 항목은 아카이브되었습니다. 복원하려면 아카이브 섹션으로 이동하세요.",
+      "go_to_archives": "아카이브로 이동"
+    },
+    "restore": {
+      "success": {
+        "title": "복원 성공",
+        "message": "작업 항목을 프로젝트 작업 항목에서 찾을 수 있습니다."
+      },
+      "failed": {
+        "message": "작업 항목을 복원할 수 없습니다. 다시 시도해주세요."
+      }
+    },
+    "archived_banner": "이 작업 항목은 보관되었습니다. 변경하려면 복원하세요.",
+    "updated_time_ago": "{time} 업데이트됨",
+    "description_load_failed": "설명을 불러올 수 없습니다.",
+    "assignee_count": "{count, plural, one {담당자 #명} other {담당자 #명}}",
+    "relation": {
+      "relates_to": "관련 있음",
+      "duplicate": "중복",
+      "blocked_by": "차단됨",
+      "blocking": "차단 중"
+    },
+    "copy_link": "작업 항목 링크 복사",
+    "delete": {
+      "label": "작업 항목 삭제",
+      "confirm": {
+        "work_item": {
+          "prefix": "정말 ",
+          "suffix": " 작업 항목을 삭제하시겠습니까?"
+        },
+        "epic": {
+          "prefix": "정말 ",
+          "suffix": " 에픽을 삭제하시겠습니까?"
+        },
+        "removes_all": "댓글, 첨부 파일 및 하위 작업 항목도 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.",
+        "removes_own": "댓글, 첨부 파일 및 직접 만든 하위 작업 항목도 영구적으로 삭제됩니다. 다른 사용자가 만든 하위 작업 항목과 그 아래의 모든 항목은 유지됩니다. 이 작업은 취소할 수 없습니다."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "작업 항목이 성공적으로 구독되었습니다",
+        "unsubscribed": "작업 항목 구독이 성공적으로 취소되었습니다"
+      }
+    },
+    "select": {
+      "error": "최소 하나의 작업 항목을 선택하세요",
+      "empty": "선택된 작업 항목 없음",
+      "add_selected": "선택된 작업 항목 추가",
+      "select_all": "모두 선택",
+      "deselect_all": "모두 선택 해제"
+    },
+    "open_in_full_screen": "작업 항목을 전체 화면으로 열기",
+    "vote": {
+      "click_to_upvote": "클릭하여 추천",
+      "click_to_downvote": "클릭하여 비추천",
+      "click_to_view_upvotes": "클릭하여 추천 목록 보기",
+      "click_to_view_downvotes": "클릭하여 비추천 목록 보기",
+      "title": "투표",
+      "upvotes_count": "{count, plural, one {추천 #개} other {추천 #개}}",
+      "downvotes_count": "{count, plural, one {비추천 #개} other {비추천 #개}}",
+      "no_upvotes": "아직 추천이 없습니다",
+      "no_downvotes": "아직 비추천이 없습니다"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "하위 작업 항목이 성공적으로 업데이트되었습니다",
+      "error": "하위 작업 항목 업데이트 중 오류 발생"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "적용된 필터에 일치하는 하위 작업 항목이 없습니다.",
+        "description": "모든 하위 작업 항목을 보려면 모든 적용된 필터를 지우세요."
+      },
+      "list_filters": {
+        "title": "적용된 필터에 일치하는 작업 항목이 없습니다.",
+        "description": "모든 작업 항목을 보려면 모든 적용된 필터를 지우세요.",
+        "action": "필터 지우기"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "일치하는 작업 항목 없음"
+      },
+      "no_issues": {
+        "title": "작업 항목 없음"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "여러 작업 항목의 상태, 우선순위 등을 한 번에 변경할 수 있습니다. 작업당 평균 3분을 절약합니다.",
+      "cta": "One으로 업그레이드"
+    }
+  },
+  "epic": {
+    "new": "새 에픽",
+    "label": "{count, plural, one {에픽} other {에픽}}",
+    "adding": "에픽 추가 중",
+    "create": {
+      "success": "에픽이 성공적으로 생성되었습니다"
+    },
+    "add": {
+      "label": "에픽 추가",
+      "press_enter": "다른 에픽을 추가하려면 'Enter'를 누르세요"
+    },
+    "title": {
+      "label": "에픽 제목",
+      "required": "에픽 제목이 필요합니다."
+    }
+  }
+}

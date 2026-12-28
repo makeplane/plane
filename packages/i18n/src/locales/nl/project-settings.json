@@ -1,0 +1,187 @@
+{
+  "project_settings": {
+    "general": {
+      "enter_project_id": "Voer project-ID in",
+      "please_select_a_timezone": "Selecteer een tijdzone",
+      "delete_project": {
+        "title": "Project verwijderen",
+        "confirm_description": "Weet je zeker dat je het project {projectName} wilt verwijderen? Alle gegevens in dit project worden permanent verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
+        "success_message": "Project verwijderd."
+      },
+      "toast": {
+        "success": "Project succesvol bijgewerkt"
+      },
+      "confirm_project_name_label": "Typ de projectnaam om door te gaan.",
+      "leave_project": {
+        "confirm_description": "Weet je zeker dat je het project {projectName} wilt verlaten? Werkitems die aan jou zijn gekoppeld, worden ontoegankelijk."
+      }
+    },
+    "members": {
+      "invite_members": {
+        "title": "Leden uitnodigen",
+        "sub_heading": "Nodig leden uit om aan je project te werken."
+      }
+    },
+    "states": {
+      "heading": "Statussen",
+      "description": "Definieer en pas workflowstatussen aan om de voortgang van je werkitems te volgen.",
+      "empty_state": {
+        "title": "Geen statussen beschikbaar voor de groep {groupKey}",
+        "description": "Maak een nieuwe status aan"
+      }
+    },
+    "labels": {
+      "heading": "Labels",
+      "description": "Maak eigen labels om je werkitems te categoriseren en te ordenen",
+      "label_title": "Labeltitel",
+      "label_title_is_required": "Labeltitel is verplicht",
+      "label_max_char": "Labelnaam mag niet langer zijn dan 255 tekens",
+      "toast": {
+        "error": "Fout bij het bijwerken van het label"
+      }
+    },
+    "estimates": {
+      "heading": "Inschattingen",
+      "description": "Stel inschattingssystemen in om de benodigde inspanning voor elk werkitem te volgen en te communiceren.",
+      "label": "Inschattingen",
+      "title": "Inschattingen inschakelen voor mijn project",
+      "enable_description": "Ze helpen je om de complexiteit en werklast van het team te communiceren.",
+      "no_estimate": "Geen inschatting",
+      "new": "Nieuw inschattingssysteem",
+      "create": {
+        "custom": "Aangepast",
+        "start_from_scratch": "Begin vanaf nul",
+        "choose_template": "Kies een sjabloon",
+        "choose_estimate_system": "Kies een inschattingssysteem",
+        "enter_estimate_point": "Voer inschatting in",
+        "step": "Stap {step} van {total}",
+        "label": "Inschatting aanmaken"
+      },
+      "toasts": {
+        "created": {
+          "success": {
+            "title": "Inschatting aangemaakt",
+            "message": "De inschatting is succesvol aangemaakt"
+          },
+          "error": {
+            "title": "Aanmaken inschatting mislukt",
+            "message": "We konden de nieuwe inschatting niet aanmaken, probeer het opnieuw."
+          }
+        },
+        "updated": {
+          "success": {
+            "title": "Inschatting gewijzigd",
+            "message": "De inschatting is bijgewerkt in je project."
+          },
+          "error": {
+            "title": "Wijzigen inschatting mislukt",
+            "message": "We konden de inschatting niet wijzigen, probeer het opnieuw"
+          }
+        },
+        "enabled": {
+          "success": {
+            "title": "Gelukt!",
+            "message": "Inschattingen zijn ingeschakeld."
+          }
+        },
+        "disabled": {
+          "success": {
+            "title": "Gelukt!",
+            "message": "Inschattingen zijn uitgeschakeld."
+          },
+          "error": {
+            "title": "Fout!",
+            "message": "Inschatting kon niet worden uitgeschakeld. Probeer het opnieuw"
+          }
+        }
+      },
+      "validation": {
+        "min_length": "Inschatting moet groter zijn dan 0.",
+        "unable_to_process": "We kunnen je verzoek niet verwerken, probeer het opnieuw.",
+        "numeric": "Inschatting moet een numerieke waarde zijn.",
+        "character": "Inschatting moet een tekstwaarde zijn.",
+        "empty": "Inschattingswaarde mag niet leeg zijn.",
+        "already_exists": "Inschattingswaarde bestaat al.",
+        "unsaved_changes": "Je hebt niet-opgeslagen wijzigingen. Sla ze op voordat je op Klaar klikt",
+        "remove_empty": "Inschatting mag niet leeg zijn. Voer in elk veld een waarde in of verwijder de velden waar je geen waarde voor hebt."
+      },
+      "systems": {
+        "points": {
+          "label": "Punten",
+          "fibonacci": "Fibonacci",
+          "linear": "Lineair",
+          "squares": "Kwadraten",
+          "custom": "Aangepast"
+        },
+        "categories": {
+          "label": "Categorieën",
+          "t_shirt_sizes": "T-shirtmaten",
+          "easy_to_hard": "Makkelijk tot moeilijk",
+          "custom": "Aangepast"
+        },
+        "time": {
+          "label": "Tijd",
+          "hours": "Uren"
+        }
+      }
+    },
+    "automations": {
+      "label": "Automatiseringen",
+      "heading": "Automatiseringen",
+      "description": "Configureer geautomatiseerde acties om je projectbeheerworkflow te stroomlijnen en handmatige taken te verminderen.",
+      "auto-archive": {
+        "title": "Gesloten werkitems automatisch archiveren",
+        "description": "Plane archiveert automatisch werkitems die zijn voltooid of geannuleerd.",
+        "duration": "Archiveer automatisch werkitems die gesloten zijn gedurende"
+      },
+      "auto-close": {
+        "title": "Werkitems automatisch sluiten",
+        "description": "Plane sluit automatisch werkitems die niet zijn voltooid of geannuleerd.",
+        "duration": "Sluit automatisch werkitems die inactief zijn gedurende",
+        "auto_close_status": "Status bij automatisch sluiten"
+      }
+    },
+    "empty_state": {
+      "estimates": {
+        "primary_button": "Inschattingssysteem toevoegen"
+      }
+    },
+    "features": {
+      "cycles": {
+        "title": "Cycli",
+        "short_title": "Cycli",
+        "description": "Plan werk in flexibele periodes die zich aanpassen aan het unieke ritme en tempo van dit project.",
+        "toggle_title": "Cycli inschakelen",
+        "toggle_description": "Plan werk in gerichte tijdvakken."
+      },
+      "modules": {
+        "title": "Modules",
+        "short_title": "Modules",
+        "description": "Organiseer werk in subprojecten met eigen leiders en toegewezenen.",
+        "toggle_title": "Modules inschakelen",
+        "toggle_description": "Projectleden kunnen modules aanmaken en bewerken."
+      },
+      "views": {
+        "title": "Weergaven",
+        "short_title": "Weergaven",
+        "description": "Sla eigen sorteringen, filters en weergaveopties op of deel ze met je team.",
+        "toggle_title": "Weergaven inschakelen",
+        "toggle_description": "Projectleden kunnen weergaven aanmaken en bewerken."
+      },
+      "pages": {
+        "title": "Pagina's",
+        "short_title": "Pagina's",
+        "description": "Maak en bewerk vrije inhoud; notities, documenten, van alles.",
+        "toggle_title": "Pagina's inschakelen",
+        "toggle_description": "Projectleden kunnen pagina's aanmaken en bewerken."
+      },
+      "intake": {
+        "title": "Intake",
+        "short_title": "Intake",
+        "description": "Laat niet-leden bugs, feedback en suggesties delen zonder je workflow te verstoren.",
+        "toggle_title": "Intake inschakelen",
+        "toggle_description": "Laat projectleden in-app intakeverzoeken aanmaken."
+      }
+    }
+  }
+}

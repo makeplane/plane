@@ -1,11 +1,18 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import type { Request, Response } from "express";
 import { z } from "zod";
 // helpers
-import { Controller, Post } from "@plane/decorators";
-import { convertHTMLDocumentToAllFormats } from "@plane/editor";
+import { Controller, Middleware, Post } from "@plane/decorators";
+import { convertHTMLDocumentToAllFormats } from "@plane/editor/server";
 // logger
 import { logger } from "@plane/logger";
-import { type TConvertDocumentRequestBody } from "@/types";
+import { requireSecretKey } from "@/lib/auth-middleware";
+import type { TConvertDocumentRequestBody } from "@/types";
 
 // Define the schema with more robust validation
 const convertDocumentSchema = z.object({
@@ -19,7 +26,9 @@ const convertDocumentSchema = z.object({
 
 @Controller("/convert-document")
 export class DocumentController {
+  // Only the API calls this, from a background task with no user session.
   @Post("/")
+  @Middleware(requireSecretKey)
   async convertDocument(req: Request, res: Response) {
     try {
       // Validate request body
@@ -27,19 +36,19 @@ export class DocumentController {
       const { description_html, variant } = validatedData;
 
       // Process document conversion
-      const { description, description_binary } = convertHTMLDocumentToAllFormats({
+      const { description_json, description_binary } = convertHTMLDocumentToAllFormats({
         document_html: description_html,
         variant,
       });
 
       // Return successful response
       res.status(200).json({
-        description,
+        description_json,
         description_binary,
       });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        const validationErrors = error.errors.map((err) => ({
+        const validationErrors = error.issues.map((err) => ({
           path: err.path.join("."),
           message: err.message,
         }));

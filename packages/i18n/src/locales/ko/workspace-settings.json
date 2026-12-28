@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - 일반 설정",
+    "key_created": "키 생성됨",
+    "copy_key": "이 비밀 키를 Plane Pages에 복사하고 저장하세요. 닫기 버튼을 누른 후에는 이 키를 볼 수 없습니다. 키가 포함된 CSV 파일이 다운로드되었습니다.",
+    "token_copied": "토큰이 클립보드에 복사되었습니다.",
+    "settings": {
+      "general": {
+        "title": "일반",
+        "upload_logo": "로고 업로드",
+        "edit_logo": "로고 편집",
+        "name": "작업 공간 이름",
+        "company_size": "회사 규모",
+        "url": "작업 공간 URL",
+        "workspace_timezone": "작업 공간 시간대",
+        "update_workspace": "작업 공간 업데이트",
+        "delete_workspace": "이 작업 공간 삭제",
+        "delete_workspace_description": "작업 공간을 삭제하면 해당 작업 공간 내의 모든 데이터와 리소스가 영구적으로 삭제되며 복구할 수 없습니다.",
+        "delete_modal": {
+          "title": "이 작업 공간을 삭제하시겠습니까?",
+          "success_title": "작업 공간 삭제됨.",
+          "success_message": "곧 프로필 페이지로 이동합니다.",
+          "error_title": "작업이 실패했습니다.",
+          "error_message": "다시 시도해주세요.",
+          "confirm_description": "작업 공간 {workspaceName}을(를) 삭제하려고 합니다. 이 작업 공간의 모든 작업 데이터에 접근할 수 없게 되며 복원할 수 없습니다."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "조직 규모 선택"
+          }
+        }
+      },
+      "members": {
+        "title": "멤버",
+        "add_member": "멤버 추가",
+        "pending_invites": "보류 중인 초대",
+        "invitations_sent_successfully": "초대가 성공적으로 전송되었습니다",
+        "leave_confirmation": "작업 공간 {workspaceName}을(를) 떠나시겠습니까? 더 이상 이 작업 공간에 접근할 수 없습니다. 이 작업은 되돌릴 수 없습니다.",
+        "details": {
+          "full_name": "전체 이름",
+          "display_name": "표시 이름",
+          "email_address": "이메일 주소",
+          "account_type": "계정 유형",
+          "authentication": "인증",
+          "joining_date": "가입 날짜"
+        },
+        "modal": {
+          "title": "사람들을 초대하여 협업하세요",
+          "description": "작업 공간에서 협업할 사람들을 초대하세요.",
+          "button": "초대 전송",
+          "button_loading": "초대 전송 중",
+          "placeholder": "name@company.com",
+          "errors": {
+            "required": "초대하려면 이메일 주소가 필요합니다.",
+            "invalid": "이메일이 유효하지 않습니다"
+          }
+        },
+        "leave_input_label": "계속하려면 이 작업 공간의 이름을 입력하세요.",
+        "description": "이 작업 공간에 대한 접근을 관리합니다.",
+        "leave_title": "작업 공간을 떠나시겠습니까?"
+      },
+      "billing_and_plans": {
+        "heading": "청구 및 플랜",
+        "description": "플랜을 선택하고, 구독을 관리하며, 필요에 따라 손쉽게 업그레이드하세요.",
+        "title": "청구 및 플랜"
+      },
+      "exports": {
+        "heading": "내보내기",
+        "description": "프로젝트 데이터를 다양한 형식으로 내보내고 다운로드 링크가 포함된 내보내기 기록에 접근하세요.",
+        "title": "내보내기",
+        "exporting": "내보내기 중",
+        "previous_exports": "이전 내보내기",
+        "export_separate_files": "데이터를 별도의 파일로 내보내기",
+        "exporting_projects": "프로젝트 내보내는 중",
+        "format": "포맷",
+        "filters_info": "기준에 따라 특정 작업 항목을 내보내려면 필터를 적용하세요.",
+        "modal": {
+          "title": "내보내기",
+          "toasts": {
+            "success": {
+              "title": "내보내기 성공",
+              "message": "이전 내보내기에서 내보낸 {entity}를 다운로드할 수 있습니다."
+            },
+            "error": {
+              "message": "내보내기가 실패했습니다. 다시 시도해주세요."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "프로젝트 이벤트가 발생할 때 외부 서비스로 알림을 자동화하세요.",
+        "title": "웹훅",
+        "add_webhook": "웹훅 추가",
+        "modal": {
+          "title": "웹훅 생성",
+          "details": "웹훅 세부 정보",
+          "payload": "페이로드 URL",
+          "question": "어떤 이벤트가 이 웹훅을 트리거하길 원하십니까?",
+          "error": "URL이 필요합니다"
+        },
+        "secret_key": {
+          "title": "비밀 키",
+          "message": "웹훅 페이로드에 로그인하려면 토큰을 생성하세요"
+        },
+        "options": {
+          "all": "모든 항목 보내기",
+          "individual": "개별 이벤트 선택"
+        },
+        "toasts": {
+          "created": {
+            "title": "웹훅 생성됨",
+            "message": "웹훅이 성공적으로 생성되었습니다"
+          },
+          "not_created": {
+            "title": "웹훅 생성되지 않음",
+            "message": "웹훅을 생성할 수 없습니다"
+          },
+          "not_updated": {
+            "title": "웹훅 업데이트되지 않음",
+            "message": "웹훅을 업데이트할 수 없습니다"
+          },
+          "secret_key_copied": {
+            "message": "비밀 키가 클립보드에 복사되었습니다."
+          },
+          "secret_key_not_copied": {
+            "message": "비밀 키를 복사하는 중 오류가 발생했습니다."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "API 토큰",
+        "add_token": "액세스 토큰 추가",
+        "create_token": "토큰 생성",
+        "never_expires": "만료되지 않음",
+        "generate_token": "토큰 생성",
+        "generating": "생성 중",
+        "delete": {
+          "title": "API 토큰 삭제",
+          "description": "이 토큰을 사용하는 애플리케이션은 더 이상 Plane 데이터에 접근할 수 없습니다. 이 작업은 되돌릴 수 없습니다.",
+          "success": {
+            "title": "성공!",
+            "message": "API 토큰이 성공적으로 삭제되었습니다"
+          },
+          "error": {
+            "title": "오류!",
+            "message": "API 토큰을 삭제할 수 없습니다"
+          }
+        },
+        "columns": {
+          "expires": "만료",
+          "last_used": "마지막 사용"
+        },
+        "expired": "만료됨",
+        "not_used_yet": "아직 사용 안 함"
+      }
+    }
+  }
+}

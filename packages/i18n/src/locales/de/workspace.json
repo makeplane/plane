@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "Erstellen Sie einen Arbeitsbereich",
+    "subheading": "Um Plane verwenden zu können, müssen Sie einen Arbeitsbereich erstellen oder beitreten.",
+    "form": {
+      "name": {
+        "label": "Geben Sie Ihrem Arbeitsbereich einen Namen",
+        "placeholder": "Etwas Bekanntes und Wiedererkennbares wäre sinnvoll."
+      },
+      "url": {
+        "label": "Legen Sie die URL Ihres Arbeitsbereichs fest",
+        "placeholder": "Geben Sie eine URL ein oder fügen Sie sie ein",
+        "edit_slug": "Sie können nur den Slug-Teil der URL bearbeiten"
+      },
+      "organization_size": {
+        "label": "Wie viele Personen werden diesen Bereich nutzen?",
+        "placeholder": "Wählen Sie einen Bereich"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "Nur der Instanzadministrator kann Arbeitsbereiche erstellen",
+        "description": "Wenn Sie die E-Mail Ihres Instanzadministrators kennen, klicken Sie unten, um ihn zu kontaktieren.",
+        "request_button": "Instanzadministrator bitten"
+      },
+      "validation": {
+        "name_length": "Name ist auf 80 Zeichen begrenzt.",
+        "url_alphanumeric": "URLs dürfen nur ('-') und alphanumerische Zeichen enthalten.",
+        "url_length": "URL ist auf 48 Zeichen begrenzt.",
+        "url_already_taken": "Die Arbeitsbereichs-URL ist bereits vergeben!"
+      }
+    },
+    "request_email": {
+      "subject": "Anfrage für einen neuen Arbeitsbereich",
+      "body": "Hallo Admin,\n\nBitte erstellen Sie einen neuen Arbeitsbereich mit der URL [/workspace-name] für [Zweck].\n\nDanke,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "Arbeitsbereich erstellen",
+      "loading": "Arbeitsbereich wird erstellt"
+    },
+    "toast": {
+      "success": {
+        "title": "Erfolg",
+        "message": "Arbeitsbereich erfolgreich erstellt"
+      },
+      "error": {
+        "title": "Fehler",
+        "message": "Arbeitsbereich konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "Analysen",
+    "page_label": "{workspace} - Analysen",
+    "total": "Gesamte {entity}",
+    "started_work_items": "Begonnene {entity}",
+    "backlog_work_items": "Backlog-{entity}",
+    "un_started_work_items": "Nicht begonnene {entity}",
+    "completed_work_items": "Abgeschlossene {entity}",
+    "project_insights": "Projekteinblicke",
+    "summary_of_projects": "Projektübersicht",
+    "all_projects": "Alle Projekte",
+    "trend_on_charts": "Trend in Diagrammen",
+    "active_projects": "Aktive Projekte",
+    "customized_insights": "Individuelle Einblicke",
+    "created_vs_resolved": "Erstellt vs Gelöst"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {Projekt} other {Projekte}}",
+    "create": {
+      "label": "Projekt hinzufügen"
+    },
+    "network": {
+      "label": "Netzwerk",
+      "private": {
+        "title": "Privat",
+        "description": "Nur auf Einladung zugänglich"
+      },
+      "public": {
+        "title": "Öffentlich",
+        "description": "Jeder im Arbeitsbereich außer Gästen kann beitreten"
+      }
+    },
+    "error": {
+      "permission": "Sie haben keine Berechtigung für diese Aktion.",
+      "cycle_delete": "Löschen des Zyklus fehlgeschlagen",
+      "module_delete": "Löschen des Moduls fehlgeschlagen",
+      "issue_delete": "Löschen des Arbeitselements fehlgeschlagen"
+    },
+    "state": {
+      "backlog": "Backlog",
+      "unstarted": "Nicht begonnen",
+      "started": "Gestartet",
+      "completed": "Abgeschlossen",
+      "cancelled": "Abgebrochen"
+    },
+    "sort": {
+      "manual": "Manuell",
+      "name": "Name",
+      "created_at": "Erstellungsdatum",
+      "members_length": "Mitgliederanzahl"
+    },
+    "scope": {
+      "my_projects": "Meine Projekte",
+      "archived_projects": "Archiviert"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# Monat} other{# Monate}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "Keine aktiven Projekte",
+        "description": "Ein Projekt ist einem übergeordneten Ziel zugeordnet. Projekte enthalten Aufgaben, Zyklen und Module. Erstellen Sie ein neues oder filtern Sie archivierte.",
+        "primary_button": {
+          "text": "Erstes Projekt erstellen"
+        }
+      },
+      "no_projects": {
+        "title": "Keine Projekte",
+        "description": "Um Arbeitselemente zu erstellen, müssen Sie ein Projekt erstellen oder Teil eines Projekts sein.",
+        "primary_button": {
+          "text": "Erstes Projekt erstellen"
+        }
+      },
+      "filter": {
+        "title": "Keine passenden Projekte",
+        "description": "Keine Projekte entsprechen Ihren Kriterien.\nErstellen Sie ein neues."
+      }
+    },
+    "card": {
+      "joined": "Beigetreten",
+      "archived": "Archiviert",
+      "no_lead": "Keine Leitung"
+    }
+  },
+  "workspace_views": {
+    "add_view": "Ansicht hinzufügen",
+    "delete_view": {
+      "title": "Sind Sie sicher, dass Sie diese Ansicht löschen möchten?",
+      "content": "Wenn Sie bestätigen, werden alle Sortier-, Filter- und Anzeigeoptionen + das Layout, das Sie für diese Ansicht gewählt haben, dauerhaft gelöscht und können nicht wiederhergestellt werden."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "Einen Entwurf für ein Element erstellen",
+    "delete_modal": {
+      "title": "Entwurf löschen",
+      "description": "Möchten Sie diesen Entwurf wirklich löschen? Diese Aktion ist nicht umkehrbar."
+    },
+    "toasts": {
+      "created": {
+        "success": "Entwurf erstellt",
+        "error": "Erstellung fehlgeschlagen"
+      },
+      "deleted": {
+        "success": "Entwurf gelöscht"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "Noch keine Arbeitsbereiche",
+      "description": "Auf dieser Instanz erstellte Arbeitsbereiche werden hier angezeigt."
+    }
+  }
+}

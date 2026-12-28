@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "Estrutura",
+        "empty_state": {
+          "title": "Cabeçalhos ausentes",
+          "description": "Vamos adicionar alguns cabeçalhos nesta página para vê-los aqui."
+        }
+      },
+      "info": {
+        "label": "Info",
+        "document_info": {
+          "words": "Palavras",
+          "characters": "Caracteres",
+          "paragraphs": "Parágrafos",
+          "read_time": "Tempo de leitura"
+        },
+        "actors_info": {
+          "edited_by": "Editado por",
+          "created_by": "Criado por"
+        },
+        "version_history": {
+          "label": "Histórico de versões",
+          "current_version": "Versão atual"
+        }
+      },
+      "version_history": {
+        "view_only": "Somente visualização",
+        "loading_details": "Carregando detalhes da versão",
+        "load_error_description": "Não foi possível carregar a versão. Por favor, tente novamente.",
+        "list_error_description": "Não foi possível carregar o histórico de versões.",
+        "try_again": "Tentar novamente",
+        "restoring": "Restaurando",
+        "restore_success": "Versão da página restaurada.",
+        "restore_failed": "Falha ao restaurar a versão da página."
+      },
+      "assets": {
+        "label": "Recursos",
+        "download_button": "Baixar",
+        "empty_state": {
+          "title": "Imagens ausentes",
+          "description": "Adicione imagens para vê-las aqui."
+        }
+      }
+    },
+    "open_button": "Abrir painel de navegação",
+    "close_button": "Fechar painel de navegação",
+    "outline_floating_button": "Abrir estrutura"
+  },
+  "page_content_limit_banner": {
+    "message": "Limite de conteúdo atingido e a sincronização em tempo real está desativada. Crie uma nova página ou use páginas aninhadas para continuar sincronizando."
+  }
+}

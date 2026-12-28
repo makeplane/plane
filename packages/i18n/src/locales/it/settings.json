@@ -1,0 +1,118 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Cambia email",
+        "description": "Inserisci un nuovo indirizzo email per ricevere un link di verifica.",
+        "toasts": {
+          "success_title": "Successo!",
+          "success_message": "Email aggiornata con successo. Accedi di nuovo."
+        },
+        "form": {
+          "email": {
+            "label": "Nuova email",
+            "placeholder": "Inserisci la tua email",
+            "errors": {
+              "required": "L’email è obbligatoria",
+              "invalid": "L’email non è valida",
+              "exists": "L’email esiste già. Usane un’altra.",
+              "validation_failed": "La verifica dell’email non è riuscita. Riprova."
+            }
+          },
+          "code": {
+            "label": "Codice univoco",
+            "placeholder": "123456",
+            "helper_text": "Codice di verifica inviato alla tua nuova email.",
+            "errors": {
+              "required": "Il codice univoco è obbligatorio",
+              "invalid": "Codice di verifica non valido. Riprova."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Continua",
+          "confirm": "Conferma",
+          "cancel": "Annulla"
+        },
+        "states": {
+          "sending": "Invio…"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Preferenze",
+      "description": "Personalizza la tua esperienza dell'app al modo in cui lavori",
+      "comment_submit_shortcut": {
+        "label": "Scorciatoia per inviare commenti",
+        "description": "Scelga la scorciatoia da tastiera per inviare commenti."
+      }
+    },
+    "notifications": {
+      "heading": "Notifiche via email",
+      "description": "Rimani aggiornato sugli elementi di lavoro a cui sei iscritto. Abilita questa opzione per ricevere notifiche."
+    },
+    "api_tokens": {
+      "title": "Token di accesso personali",
+      "description": "Genera token API sicuri per integrare i tuoi dati con sistemi e applicazioni esterni."
+    }
+  },
+  "profile": {
+    "label": "Profilo",
+    "page_label": "Il tuo lavoro",
+    "work": "Lavoro",
+    "details": {
+      "joined_on": "Iscritto il",
+      "time_zone": "Fuso orario"
+    },
+    "stats": {
+      "workload": "Carico di lavoro",
+      "overview": "Panoramica",
+      "created": "Elementi di lavoro creati",
+      "assigned": "Elementi di lavoro assegnati",
+      "subscribed": "Elementi di lavoro iscritti",
+      "state_distribution": {
+        "title": "Elementi di lavoro per stato"
+      },
+      "priority_distribution": {
+        "title": "Elementi di lavoro per priorità"
+      },
+      "recent_activity": {
+        "title": "Attività recente",
+        "button": "Scarica l'attività di oggi",
+        "button_loading": "Download in corso"
+      }
+    },
+    "actions": {
+      "profile": "Profilo",
+      "security": "Sicurezza",
+      "preferences": "Preferenze",
+      "notifications": "Notifiche",
+      "api-tokens": "Token di accesso personali"
+    },
+    "tabs": {
+      "summary": "Riepilogo",
+      "assigned": "Assegnati",
+      "created": "Creati",
+      "subscribed": "Iscritti",
+      "activity": "Attività"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Nessuna attività ancora",
+        "description": "Inizia creando un nuovo elemento di lavoro! Aggiungi dettagli e proprietà ad esso. Esplora Plane per vedere la tua attività."
+      },
+      "assigned": {
+        "title": "Nessun elemento di lavoro assegnato a te",
+        "description": "Gli elementi di lavoro assegnati a te possono essere tracciati da qui."
+      },
+      "created": {
+        "title": "Nessun elemento di lavoro ancora",
+        "description": "Tutti gli elementi di lavoro creati da te appariranno qui. Tracciali direttamente da qui."
+      },
+      "subscribed": {
+        "title": "Nessun elemento di lavoro ancora",
+        "description": "Iscriviti agli elementi di lavoro che ti interessano, tracciali tutti qui."
+      }
+    }
+  }
+}

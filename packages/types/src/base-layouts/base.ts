@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import type { ReactNode } from "react";
 
 // Base Types
@@ -52,7 +58,7 @@ export interface IRenderProps<T extends IBaseLayoutsBaseItem> extends IItemRende
 
 // Layout Configuration
 
-export type TBaseLayoutType = "list" | "kanban";
+export type TBaseLayoutType = "list" | "kanban" | "gantt";
 
 export interface IBaseLayoutConfig {
   key: TBaseLayoutType;
@@ -79,8 +85,7 @@ export interface IBaseLayoutsBaseProps<T extends IBaseLayoutsBaseItem> extends I
 // Group Props
 
 export interface IBaseLayoutsBaseGroupProps<T extends IBaseLayoutsBaseItem>
-  extends IDragDropHandlers<T>,
-    IRenderProps<T> {
+  extends IDragDropHandlers<T>, IRenderProps<T> {
   group: IBaseLayoutsBaseGroup;
   itemIds: string[];
   items: Record<string, T>;
@@ -92,8 +97,7 @@ export interface IBaseLayoutsBaseGroupProps<T extends IBaseLayoutsBaseItem>
 // Item Props
 
 export interface IBaseLayoutsBaseItemProps<T extends IBaseLayoutsBaseItem>
-  extends IDragDropHandlers<T>,
-    IItemRenderProps<T> {
+  extends IDragDropHandlers<T>, IItemRenderProps<T> {
   item: T;
   index: number;
   groupId: string;

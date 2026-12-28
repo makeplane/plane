@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "Esquema",
+        "empty_state": {
+          "title": "Faltan encabezados",
+          "description": "Añade algunos encabezados a esta página para verlos aquí."
+        }
+      },
+      "info": {
+        "label": "Info",
+        "document_info": {
+          "words": "Palabras",
+          "characters": "Caracteres",
+          "paragraphs": "Párrafos",
+          "read_time": "Tiempo de lectura"
+        },
+        "actors_info": {
+          "edited_by": "Editado por",
+          "created_by": "Creado por"
+        },
+        "version_history": {
+          "label": "Historial de versiones",
+          "current_version": "Versión actual"
+        }
+      },
+      "version_history": {
+        "view_only": "Solo lectura",
+        "loading_details": "Cargando detalles de la versión",
+        "load_error_description": "No se pudo cargar la versión. Por favor, inténtalo de nuevo.",
+        "list_error_description": "No se pudo cargar el historial de versiones.",
+        "try_again": "Intentar de nuevo",
+        "restoring": "Restaurando",
+        "restore_success": "Versión de la página restaurada.",
+        "restore_failed": "No se pudo restaurar la versión de la página."
+      },
+      "assets": {
+        "label": "Recursos",
+        "download_button": "Descargar",
+        "empty_state": {
+          "title": "Faltan imágenes",
+          "description": "Añade imágenes para verlas aquí."
+        }
+      }
+    },
+    "open_button": "Abrir panel de navegación",
+    "close_button": "Cerrar panel de navegación",
+    "outline_floating_button": "Abrir esquema"
+  },
+  "page_content_limit_banner": {
+    "message": "Se alcanzó el límite de contenido y la sincronización en vivo está desactivada. Cree una página nueva o utilice páginas anidadas para continuar sincronizando."
+  }
+}

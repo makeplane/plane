@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "Maak je werkruimte aan",
+    "subheading": "Om Plane te gebruiken moet je een werkruimte aanmaken of aan een werkruimte deelnemen.",
+    "form": {
+      "name": {
+        "label": "Geef je werkruimte een naam",
+        "placeholder": "Iets vertrouwds en herkenbaars werkt altijd het beste."
+      },
+      "url": {
+        "label": "Stel de URL van je werkruimte in",
+        "placeholder": "Typ of plak een URL",
+        "edit_slug": "Je kunt alleen de slug van de URL bewerken"
+      },
+      "organization_size": {
+        "label": "Hoeveel mensen gaan deze werkruimte gebruiken?",
+        "placeholder": "Kies een bereik"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "Alleen je instantiebeheerder kan werkruimtes aanmaken",
+        "description": "Als je het e-mailadres van je instantiebeheerder kent, klik dan op de knop hieronder om contact met hen op te nemen.",
+        "request_button": "Instantiebeheerder aanvragen"
+      },
+      "validation": {
+        "name_length": "Beperk je naam tot 80 tekens.",
+        "url_alphanumeric": "URL's mogen alleen ('-') en alfanumerieke tekens bevatten.",
+        "url_length": "Beperk je URL tot 48 tekens.",
+        "url_already_taken": "Deze werkruimte-URL is al in gebruik!"
+      }
+    },
+    "request_email": {
+      "subject": "Aanvraag voor een nieuwe werkruimte",
+      "body": "Hoi instantiebeheerder(s),\n\nMaak alsjeblieft een nieuwe werkruimte aan met de URL [/werkruimte-naam] voor [doel van de werkruimte].\n\nBedankt,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "Werkruimte aanmaken",
+      "loading": "Werkruimte aanmaken"
+    },
+    "toast": {
+      "success": {
+        "title": "Gelukt",
+        "message": "Werkruimte succesvol aangemaakt"
+      },
+      "error": {
+        "title": "Fout",
+        "message": "Werkruimte kon niet worden aangemaakt. Probeer het opnieuw."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "Analyses",
+    "page_label": "{workspace} - Analyses",
+    "total": "Totaal {entity}",
+    "started_work_items": "Gestart {entity}",
+    "backlog_work_items": "Backlog {entity}",
+    "un_started_work_items": "Niet-gestart {entity}",
+    "completed_work_items": "Voltooid {entity}",
+    "project_insights": "Projectinzichten",
+    "summary_of_projects": "Samenvatting van projecten",
+    "all_projects": "Alle projecten",
+    "trend_on_charts": "Trend in grafieken",
+    "active_projects": "Actieve projecten",
+    "customized_insights": "Aangepaste inzichten",
+    "created_vs_resolved": "Aangemaakt versus opgelost"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {Project} other {Projecten}}",
+    "create": {
+      "label": "Project toevoegen"
+    },
+    "network": {
+      "label": "Netwerk",
+      "private": {
+        "title": "Privé",
+        "description": "Alleen toegankelijk op uitnodiging"
+      },
+      "public": {
+        "title": "Openbaar",
+        "description": "Iedereen in de werkruimte behalve gasten kan deelnemen"
+      }
+    },
+    "error": {
+      "permission": "Je hebt geen toestemming om deze actie uit te voeren.",
+      "cycle_delete": "Verwijderen van cyclus mislukt",
+      "module_delete": "Verwijderen van module mislukt",
+      "issue_delete": "Verwijderen van werkitem mislukt"
+    },
+    "state": {
+      "backlog": "Backlog",
+      "unstarted": "Niet gestart",
+      "started": "Gestart",
+      "completed": "Voltooid",
+      "cancelled": "Geannuleerd"
+    },
+    "sort": {
+      "manual": "Handmatig",
+      "name": "Naam",
+      "created_at": "Aanmaakdatum",
+      "members_length": "Aantal leden"
+    },
+    "scope": {
+      "my_projects": "Mijn projecten",
+      "archived_projects": "Gearchiveerd"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# maand} other{# maanden}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "Geen actieve projecten",
+        "description": "Zie elk project als het bovenliggende geheel voor doelgericht werk. Projecten zijn de plek waar jobs, cycli en modules leven en helpen je, samen met je collega's, dat doel te bereiken. Maak een nieuw project aan of filter op gearchiveerde projecten.",
+        "primary_button": {
+          "text": "Start je eerste project"
+        }
+      },
+      "no_projects": {
+        "title": "Geen project",
+        "description": "Om werkitems aan te maken of je werk te beheren moet je een project aanmaken of deel uitmaken van een project.",
+        "primary_button": {
+          "text": "Start je eerste project"
+        }
+      },
+      "filter": {
+        "title": "Geen overeenkomende projecten",
+        "description": "Geen projecten gevonden die aan de criteria voldoen.\nMaak in plaats daarvan een nieuw project aan."
+      }
+    },
+    "card": {
+      "joined": "Lid",
+      "archived": "Gearchiveerd",
+      "no_lead": "Geen lead"
+    }
+  },
+  "workspace_views": {
+    "add_view": "Weergave toevoegen",
+    "delete_view": {
+      "title": "Weet je zeker dat je deze weergave wilt verwijderen?",
+      "content": "Als je bevestigt, worden alle sorteer-, filter- en weergaveopties plus de gekozen lay-out voor deze weergave permanent verwijderd zonder dat ze kunnen worden hersteld."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "Werkitem als concept opstellen",
+    "delete_modal": {
+      "title": "Concept verwijderen",
+      "description": "Weet je zeker dat je dit concept wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
+    },
+    "toasts": {
+      "created": {
+        "success": "Concept aangemaakt",
+        "error": "Werkitem kon niet worden aangemaakt. Probeer het opnieuw."
+      },
+      "deleted": {
+        "success": "Concept verwijderd"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "Nog geen werkruimtes",
+      "description": "Werkruimtes die op deze instantie zijn gemaakt, worden hier weergegeven."
+    }
+  }
+}

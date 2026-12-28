@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 from django.urls import path
 
 
@@ -7,6 +11,7 @@ from plane.app.views import (
     PagesDescriptionViewSet,
     PageVersionEndpoint,
     PageDuplicateEndpoint,
+    PageLiveAccessEndpoint,
 )
 
 urlpatterns = [
@@ -68,5 +73,11 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/duplicate/",
         PageDuplicateEndpoint.as_view(),
         name="page-duplicate",
+    ),
+    # live server per-connection access check
+    path(
+        "workspaces/<str:slug>/pages/<uuid:page_id>/live-access/",
+        PageLiveAccessEndpoint.as_view(),
+        name="page-live-access",
     ),
 ]

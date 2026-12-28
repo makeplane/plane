@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "Creat la",
+      "updated_at": "Actualizat la",
+      "name": "Nume"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "Adaugă ciclu",
+    "more_details": "Mai multe detalii",
+    "update_cycle": "Actualizează ciclul",
+    "create_cycle": "Creează ciclu",
+    "no_matching_cycles": "Niciun ciclu găsit",
+    "remove_filters_to_see_all_cycles": "Elimină filtrele pentru a vedea toate ciclurile",
+    "remove_search_criteria_to_see_all_cycles": "Elimină criteriile de căutare pentru a vedea toate ciclurile",
+    "start_date": "Data de început",
+    "end_date": "Data de sfârșit",
+    "in_your_timezone": "În fusul tău orar",
+    "transfer_work_items": "Transferați {count} elemente de lucru",
+    "date_range": "Interval de date",
+    "active_cycle": {
+      "label": "Ciclu activ",
+      "progress": "Progres",
+      "priority_issue": "Activități prioritare",
+      "assignees": "Persoane atribuite",
+      "issue_burndown": "Grafic de finalizare a activităților",
+      "labels": "Etichete"
+    },
+    "upcoming_cycle": {
+      "label": "Ciclu viitor"
+    },
+    "completed_cycle": {
+      "label": "Ciclu finalizat"
+    },
+    "status": {
+      "days_left": "Zile rămase",
+      "completed": "Finalizat",
+      "yet_to_start": "Nu a început",
+      "in_progress": "În desfășurare",
+      "draft": "Schiță"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "Ciclu restaurat",
+          "description": "Ciclul a fost restaurat."
+        },
+        "failed": {
+          "title": "Restaurarea ciclului a eșuat",
+          "description": "Ciclul nu a putut fi restaurat. Te rugăm să încerci din nou."
+        }
+      },
+      "favorite": {
+        "loading": "Se adaugă ciclul la favorite",
+        "success": {
+          "description": "Ciclul a fost adăugat la favorite.",
+          "title": "Succes!"
+        },
+        "failed": {
+          "description": "Nu s-a putut adăuga ciclul la favorite. Te rugăm să încerci din nou.",
+          "title": "Eroare!"
+        }
+      },
+      "unfavorite": {
+        "loading": "Se elimină ciclul din favorite",
+        "success": {
+          "description": "Ciclul a fost eliminat din favorite.",
+          "title": "Succes!"
+        },
+        "failed": {
+          "description": "Nu s-a putut elimina ciclul din favorite. Te rugăm să încerci din nou.",
+          "title": "Eroare!"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "Ciclul a fost actualizat cu succes.",
+          "title": "Succes!"
+        },
+        "failed": {
+          "description": "Eroare la actualizarea ciclului. Te rugăm să încerci din nou.",
+          "title": "Eroare!"
+        },
+        "error": {
+          "already_exists": "Ai deja un ciclu în datele selectate. Dacă vrei să creezi o schiță, poți face asta eliminând ambele date."
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "Nicio activitate în ciclu",
+        "description": "Nu există activități în ciclu. Acestea au fost fie transferate, fie ascunse. Pentru a vedea activitățile ascunse, actualizează proprietățile de afișare."
+      },
+      "active": {
+        "title": "Niciun ciclu activ",
+        "description": "Un ciclu activ include orice perioadă care conține data de azi în intervalul său. Progresul și detaliile ciclului activ apar aici."
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "Sunteți sigur că doriți să ștergeți această vizualizare?",
+      "content": "Dacă confirmați, toate opțiunile de sortare, filtrare și afișare + aspectul pe care l-ați ales pentru această vizualizare vor fi șterse permanent fără nicio modalitate de a le restaura."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "Șterge toate filtrele"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "Adaugă Modul",
+    "update_module": "Actualizează Modul",
+    "create_module": "Creează Modul",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "Acest modul nu este încă activ.",
+        "invalid_date": "Dată invalidă. Te rugăm să introduci o dată validă."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "Funcția Cereri nu este activată pentru proiect.",
+        "description": "Funcția Cereri te ajută să gestionezi cererile care vin în proiectul tău și să le adaugi ca activități în fluxul tău. Activează Cereri din setările proiectului pentru a gestiona cererile.",
+        "primary_button": {
+          "text": "Gestionează funcțiile"
+        }
+      },
+      "cycle": {
+        "title": "Funcția Cicluri nu este activată pentru acest proiect.",
+        "description": "Împarte munca în intervale de timp, pleacă de la termenul limită al proiectului pentru a seta date și progresează vizibil ca echipă. Activează funcția de cicluri pentru a începe să o folosești.",
+        "primary_button": {
+          "text": "Gestionează funcțiile"
+        }
+      },
+      "module": {
+        "title": "Funcția Module nu este activată pentru proiect.",
+        "description": "Modulele sunt componentele de bază ale proiectului tău. Activează modulele din setările proiectului pentru a începe să le folosești.",
+        "primary_button": {
+          "text": "Gestionează funcțiile"
+        }
+      },
+      "page": {
+        "title": "Funcția Documentație nu este activată pentru proiect.",
+        "description": "Paginile sunt componentele de bază ale proiectului tău. Activează paginile din setările proiectului pentru a începe să le folosești.",
+        "primary_button": {
+          "text": "Gestionează funcțiile"
+        }
+      },
+      "view": {
+        "title": "Funcția Perspective nu este activată pentru proiect.",
+        "description": "Perspectivele sunt componentele de bază ale proiectului tău. Activează perspectivele din setările proiectului pentru a începe să le folosești.",
+        "primary_button": {
+          "text": "Gestionează funcțiile"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "Restante",
+      "planned": "Planificate",
+      "in_progress": "În desfășurare",
+      "paused": "În pauză",
+      "completed": "Finalizat",
+      "cancelled": "Anulat"
+    },
+    "layout": {
+      "list": "Aspect listă",
+      "board": "Aspect galerie",
+      "timeline": "Aspect cronologic"
+    },
+    "order_by": {
+      "name": "Nume",
+      "progress": "Progres",
+      "issues": "Număr de activități",
+      "due_date": "Termen limită",
+      "created_at": "Dată creare",
+      "manual": "Manual"
+    }
+  },
+  "project_members": {
+    "full_name": "Nume complet",
+    "display_name": "Nume afișat",
+    "email": "Email",
+    "joining_date": "Data înscrierii",
+    "role": "Rol"
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "project_settings": {
+    "general": {
+      "enter_project_id": "შეიყვანეთ პროექტის ID",
+      "please_select_a_timezone": "გთხოვთ, აირჩიოთ დროის სარტყელი",
+      "delete_project": {
+        "title": "პროექტის წაშლა",
+        "confirm_description": "დარწმუნებული ხართ, რომ გსურთ პროექტის {projectName} წაშლა? ამ პროექტის ყველა მონაცემი სამუდამოდ წაიშლება. ამ მოქმედების გაუქმება შეუძლებელია.",
+        "success_message": "პროექტი წარმატებით წაიშალა."
+      },
+      "toast": {
+        "success": "პროექტი წარმატებით განახლდა"
+      },
+      "confirm_project_name_label": "გასაგრძელებლად შეიყვანეთ პროექტის სახელი.",
+      "leave_project": {
+        "confirm_description": "დარწმუნებული ხართ, რომ გსურთ პროექტის {projectName} დატოვება? თქვენთან დაკავშირებული სამუშაო ელემენტები აღარ იქნება ხელმისაწვდომი."
+      }
+    },
+    "members": {
+      "invite_members": {
+        "title": "წევრების მოწვევა",
+        "sub_heading": "მოწვიეთ წევრები თქვენს პროექტზე სამუშაოდ."
+      }
+    },
+    "states": {
+      "heading": "მდგომარეობები",
+      "description": "განსაზღვრეთ და მოარგეთ სამუშაო ნაკადის მდგომარეობები თქვენი სამუშაო ელემენტების პროგრესის თვალყურის დევნებისთვის.",
+      "empty_state": {
+        "title": "{groupKey} ჯგუფისთვის მდგომარეობები არ არის ხელმისაწვდომი",
+        "description": "გთხოვთ, შექმნათ ახალი მდგომარეობა"
+      }
+    },
+    "labels": {
+      "heading": "იარლიყები",
+      "description": "შექმენით მორგებული იარლიყები თქვენი სამუშაო ელემენტების კატეგორიზაციისა და ორგანიზებისთვის",
+      "label_title": "იარლიყის სათაური",
+      "label_title_is_required": "იარლიყის სათაური სავალდებულოა",
+      "label_max_char": "იარლიყის სახელი არ უნდა აღემატებოდეს 255 სიმბოლოს",
+      "toast": {
+        "error": "შეცდომა იარლიყის განახლებისას"
+      }
+    },
+    "estimates": {
+      "heading": "შეფასებები",
+      "description": "დააყენეთ შეფასების სისტემები თითოეული სამუშაო ელემენტის საჭირო ძალისხმევის თვალყურის დევნებისა და კომუნიკაციისთვის.",
+      "label": "შეფასებები",
+      "title": "ჩართეთ შეფასებები ჩემი პროექტისთვის",
+      "enable_description": "ისინი დაგეხმარებათ კომპლექსურობის და გუნდის დატვირთვის კომუნიკაციაში.",
+      "no_estimate": "შეფასება არ არის",
+      "new": "ახალი შეფასების სისტემა",
+      "create": {
+        "custom": "მორგებული",
+        "start_from_scratch": "დაიწყეთ ნულიდან",
+        "choose_template": "აირჩიეთ შაბლონი",
+        "choose_estimate_system": "აირჩიეთ შეფასების სისტემა",
+        "enter_estimate_point": "შეიყვანეთ შეფასების ქულა",
+        "step": "ნაბიჯი {step} {total}-დან",
+        "label": "შეფასების შექმნა"
+      },
+      "toasts": {
+        "created": {
+          "success": {
+            "title": "შეფასება შეიქმნა",
+            "message": "შეფასება წარმატებით შეიქმნა"
+          },
+          "error": {
+            "title": "შეფასების შექმნა წარუმატებელი იყო",
+            "message": "ახალი შეფასების შექმნა ვერ მოხერხდა, გთხოვთ, სცადოთ ხელახლა."
+          }
+        },
+        "updated": {
+          "success": {
+            "title": "შეფასება შეცვლილია",
+            "message": "შეფასება განახლებულია თქვენს პროექტში."
+          },
+          "error": {
+            "title": "შეფასების შეცვლა წარუმატებელი იყო",
+            "message": "შეფასების შეცვლა ვერ მოხერხდა, გთხოვთ, სცადოთ ხელახლა"
+          }
+        },
+        "enabled": {
+          "success": {
+            "title": "წარმატება!",
+            "message": "შეფასებები ჩართულია."
+          }
+        },
+        "disabled": {
+          "success": {
+            "title": "წარმატება!",
+            "message": "შეფასებები გამორთულია."
+          },
+          "error": {
+            "title": "შეცდომა!",
+            "message": "შეფასების გამორთვა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა"
+          }
+        }
+      },
+      "validation": {
+        "min_length": "შეფასება უნდა იყოს 0-ზე მეტი.",
+        "unable_to_process": "ჩვენ ვერ ვამუშავებთ თქვენს მოთხოვნას, გთხოვთ, სცადოთ ხელახლა.",
+        "numeric": "შეფასება უნდა იყოს რიცხვითი მნიშვნელობა.",
+        "character": "შეფასება უნდა იყოს სიმბოლური მნიშვნელობა.",
+        "empty": "შეფასების მნიშვნელობა არ შეიძლება იყოს ცარიელი.",
+        "already_exists": "შეფასების მნიშვნელობა უკვე არსებობს.",
+        "unsaved_changes": "თქვენ გაქვთ შეუნახავი ცვლილებები, გთხოვთ, შეინახოთ ისინი 'დასრულებაზე' დაწკაპუნებამდე",
+        "remove_empty": "შეფასება არ შეიძლება იყოს ცარიელი. შეიყვანეთ მნიშვნელობა თითოეულ ველში ან ამოიღეთ ისინი, რომლებსაც მნიშვნელობები არ გაქვთ."
+      },
+      "systems": {
+        "points": {
+          "label": "ქულები",
+          "fibonacci": "ფიბონაჩი",
+          "linear": "წრფივი",
+          "squares": "კვადრატები",
+          "custom": "მორგებული"
+        },
+        "categories": {
+          "label": "კატეგორიები",
+          "t_shirt_sizes": "T-Shirt ზომები",
+          "easy_to_hard": "მარტივიდან რთულამდე",
+          "custom": "მორგებული"
+        },
+        "time": {
+          "label": "დრო",
+          "hours": "საათები"
+        }
+      }
+    },
+    "automations": {
+      "label": "ავტომატიზაციები",
+      "heading": "ავტომატიზაციები",
+      "description": "დააკონფიგურირეთ ავტომატიზებული მოქმედებები თქვენი პროექტის მართვის ნაკადის გასამარტივებლად და ხელით დავალებების შესამცირებლად.",
+      "auto-archive": {
+        "title": "დახურული სამუშაო ელემენტების ავტო-არქივირება",
+        "description": "Plane ავტომატურად დაარქივებს სამუშაო ელემენტებს, რომლებიც დასრულებული ან გაუქმებულია.",
+        "duration": "დახურული სამუშაო ელემენტების ავტო-არქივირება"
+      },
+      "auto-close": {
+        "title": "სამუშაო ელემენტების ავტო-დახურვა",
+        "description": "Plane ავტომატურად დახურავს სამუშაო ელემენტებს, რომლებიც არ არის დასრულებული ან გაუქმებული.",
+        "duration": "არააქტიური სამუშაო ელემენტების ავტო-დახურვა",
+        "auto_close_status": "ავტო-დახურვის სტატუსი"
+      }
+    },
+    "empty_state": {
+      "estimates": {
+        "primary_button": "შეფასების სისტემის დამატება"
+      }
+    },
+    "features": {
+      "cycles": {
+        "title": "ციკლები",
+        "short_title": "ციკლები",
+        "description": "Schedule work in flexible periods that adapt to this project's unique rhythm and pace.",
+        "toggle_title": "Enable cycles",
+        "toggle_description": "Plan work in focused timeframes."
+      },
+      "modules": {
+        "title": "Modules",
+        "short_title": "Modules",
+        "description": "Organize work into sub-projects with dedicated leads and assignees.",
+        "toggle_title": "Enable modules",
+        "toggle_description": "Project members will be able to create and edit modules."
+      },
+      "views": {
+        "title": "Views",
+        "short_title": "Views",
+        "description": "Save custom sorts, filters, and display options or share them with your team.",
+        "toggle_title": "Enable views",
+        "toggle_description": "Project members will be able to create and edit views."
+      },
+      "pages": {
+        "title": "გვერდები",
+        "short_title": "გვერდები",
+        "description": "Create and edit free-form content; notes, docs, anything.",
+        "toggle_title": "Enable pages",
+        "toggle_description": "Project members will be able to create and edit pages."
+      },
+      "intake": {
+        "title": "Intake",
+        "short_title": "Intake",
+        "description": "Let non-members share bugs, feedback, and suggestions; without disrupting your workflow.",
+        "toggle_title": "Enable intake",
+        "toggle_description": "Let project members create in app intake requests."
+      }
+    }
+  }
+}

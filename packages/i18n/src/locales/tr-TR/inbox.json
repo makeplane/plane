@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "Beklemede",
+        "description": "Beklemede"
+      },
+      "declined": {
+        "title": "Reddedildi",
+        "description": "Reddedildi"
+      },
+      "snoozed": {
+        "title": "Erteleme",
+        "description": "{days, plural, one{# gün} other{# gün}} kaldı"
+      },
+      "accepted": {
+        "title": "Kabul Edildi",
+        "description": "Kabul Edildi"
+      },
+      "duplicate": {
+        "title": "Kopya",
+        "description": "Kopya"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "İş öğesini reddet"
+      },
+      "delete": {
+        "title": "İş öğesini sil",
+        "success": "İş öğesi başarıyla silindi",
+        "removed_from_intake": "İş öğesi Intake'ten kaldırıldı",
+        "confirm": {
+          "prefix": "İş öğesi ",
+          "suffix": " silinsin mi?",
+          "deletes_work_item": "İş öğesi kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+          "removes_from_intake": "Intake'ten kaldırılacak ancak projede kalacak. Bu işlem geri alınamaz."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Yalnızca proje yöneticileri iş öğelerini erteleyebilir/ertelemeyi kaldırabilir",
+      "accept_permission": "Yalnızca proje yöneticileri iş öğelerini kabul edebilir",
+      "decline_permission": "Yalnızca proje yöneticileri iş öğelerini reddedebilir"
+    },
+    "actions": {
+      "accept": "Kabul Et",
+      "decline": "Reddet",
+      "snooze": "Ertele",
+      "unsnooze": "Ertelemeyi Kaldır",
+      "copy": "İş öğesi bağlantısını kopyala",
+      "delete": "Sil",
+      "open": "İş öğesini aç",
+      "mark_as_duplicate": "Kopya olarak işaretle",
+      "move": "{value} proje iş öğelerine taşı"
+    },
+    "order_by": {
+      "created_at": "Oluşturulma tarihi",
+      "updated_at": "Güncelleme tarihi",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Talep",
+    "modal": {
+      "title": "Talep iş öğesi oluştur"
+    },
+    "tabs": {
+      "open": "Açık",
+      "closed": "Kapalı"
+    }
+  }
+}

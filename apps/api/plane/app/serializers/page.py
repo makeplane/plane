@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Third party imports
 from rest_framework import serializers
 import base64
@@ -38,7 +42,6 @@ class PageSerializer(BaseSerializer):
             "access",
             "color",
             "labels",
-            "parent",
             "is_favorite",
             "is_locked",
             "archived_at",
@@ -52,15 +55,34 @@ class PageSerializer(BaseSerializer):
             "label_ids",
             "project_ids",
         ]
-        read_only_fields = ["workspace", "owned_by"]
+        # is_locked and archived_at only change through the lock and archive endpoints
+        read_only_fields = [
+            "workspace",
+            "owned_by",
+            "is_locked",
+            "archived_at",
+            "created_at",
+            "updated_at",
+            "created_by",
+            "updated_by",
+        ]
 
     def create(self, validated_data):
         labels = validated_data.pop("labels", None)
         project_id = self.context["project_id"]
         owned_by_id = self.context["owned_by_id"]
-        description = self.context["description"]
+        description_json = self.context["description_json"]
         description_binary = self.context["description_binary"]
         description_html = self.context["description_html"]
+
+        # The description comes straight from the request, so validate and sanitise it here
+        if not isinstance(description_html, str):
+            raise serializers.ValidationError({"description_html": "Not a valid string."})
+        is_valid, error_message, sanitized_html = validate_html_content(description_html)
+        if not is_valid:
+            raise serializers.ValidationError({"description_html": error_message})
+        if sanitized_html is not None:
+            description_html = sanitized_html
 
         # Get the workspace id from the project
         project = Project.objects.get(pk=project_id)
@@ -68,7 +90,7 @@ class PageSerializer(BaseSerializer):
         # Create the page
         page = Page.objects.create(
             **validated_data,
-            description=description,
+            description_json=description_json,
             description_binary=description_binary,
             description_html=description_html,
             owned_by_id=owned_by_id,
@@ -128,6 +150,12 @@ class PageDetailSerializer(PageSerializer):
     class Meta(PageSerializer.Meta):
         fields = PageSerializer.Meta.fields + ["description_html"]
 
+    def validate_description_html(self, value):
+        is_valid, error_message, sanitized_html = validate_html_content(value)
+        if not is_valid:
+            raise serializers.ValidationError(error_message)
+        return sanitized_html if sanitized_html is not None else value
+
 
 class PageVersionSerializer(BaseSerializer):
     class Meta:
@@ -171,7 +199,7 @@ class PageBinaryUpdateSerializer(serializers.Serializer):
 
     description_binary = serializers.CharField(required=False, allow_blank=True)
     description_html = serializers.CharField(required=False, allow_blank=True)
-    description = serializers.JSONField(required=False, allow_null=True)
+    description_json = serializers.JSONField(required=False, allow_null=True)
 
     def validate_description_binary(self, value):
         """Validate the base64-encoded binary data"""
@@ -214,8 +242,8 @@ class PageBinaryUpdateSerializer(serializers.Serializer):
         if "description_html" in validated_data:
             instance.description_html = validated_data.get("description_html")
 
-        if "description" in validated_data:
-            instance.description = validated_data.get("description")
+        if "description_json" in validated_data:
+            instance.description_json = validated_data.get("description_json")
 
         instance.save()
         return instance

@@ -1,0 +1,248 @@
+{
+  "issue": {
+    "label": "{count, plural, one {Work item} other {Work items}}",
+    "edit": "Edit work item",
+    "properties_overflow": {
+      "trigger_aria_label": "{count, plural, one {# more property} other {# more properties}}",
+      "label_overflow_indicator": "{count, plural, one {+# label} other {+# labels}}"
+    },
+    "title": {
+      "label": "Work item title",
+      "required": "Work item title is required."
+    },
+    "add": {
+      "press_enter": "Press 'Enter' to add another work item",
+      "label": "Add work item",
+      "cycle": {
+        "failed": "Work item could not be added to the cycle. Please try again."
+      },
+      "assignee": "Add assignees",
+      "parent": "Add parent work item",
+      "sub_issue": "Add sub-work item",
+      "relation": "Add relation",
+      "link": "Add link",
+      "existing": "Add existing work item"
+    },
+    "remove": {
+      "label": "Remove work item",
+      "cycle": {
+        "loading": "Removing work item from the cycle",
+        "success": "Work item removed from the cycle successfully.",
+        "failed": "Work item could not be removed from the cycle. Please try again."
+      },
+      "module": {
+        "loading": "Removing work item from the module",
+        "success": "Work item removed from the module successfully.",
+        "failed": "Work item could not be removed from the module. Please try again."
+      },
+      "parent": {
+        "label": "Remove parent work item"
+      }
+    },
+    "new": "New work item",
+    "adding": "Adding work item",
+    "create": {
+      "success": "Work item created successfully"
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "display": {
+      "properties": {
+        "label": "Display Properties",
+        "id": "ID",
+        "sub_issue_count": "Sub-work item count",
+        "attachment_count": "Attachment count",
+        "sub_issue": "Sub-work item",
+        "work_item_count": "Work item count"
+      },
+      "extra": {
+        "show_sub_issues": "Show sub-work items",
+        "show_empty_groups": "Show empty groups"
+      }
+    },
+    "layouts": {
+      "ordered_by_label": "This layout is ordered by",
+      "list": "List",
+      "kanban": "Board",
+      "calendar": "Calendar",
+      "spreadsheet": "Table",
+      "gantt": "Timeline",
+      "title": {
+        "list": "List Layout",
+        "kanban": "Board Layout",
+        "calendar": "Calendar Layout",
+        "spreadsheet": "Table Layout",
+        "gantt": "Timeline Layout"
+      }
+    },
+    "comments": {
+      "placeholder": "Add comment",
+      "switch": {
+        "private": "Switch to private comment",
+        "public": "Switch to public comment"
+      },
+      "create": {
+        "success": "Comment created successfully",
+        "error": "Comment creation failed. Please try again later."
+      },
+      "update": {
+        "success": "Comment updated successfully",
+        "error": "Comment update failed. Please try again later."
+      },
+      "remove": {
+        "success": "Comment removed successfully",
+        "error": "Comment remove failed. Please try again later."
+      },
+      "upload": {
+        "error": "Asset upload failed. Please try again later."
+      },
+      "copy_link": {
+        "success": "Comment link copied to clipboard",
+        "error": "Error copying comment link. Please try again later."
+      }
+    },
+    "empty_state": {
+      "issue_detail": {
+        "title": "Work item does not exist",
+        "description": "The work item you are looking for does not exist, has been archived, or has been deleted.",
+        "primary_button": {
+          "text": "View other work items"
+        }
+      },
+      "no_access": {
+        "title": "You don't have access to this work item",
+        "description": "Contact a project admin to request access."
+      }
+    },
+    "sibling": {
+      "label": "Sibling work items"
+    },
+    "archive": {
+      "description": "Only completed or canceled work items can be archived",
+      "label": "Archive Work item",
+      "confirm_message": "Are you sure you want to archive the work item? All your archived work items can be restored later.",
+      "success": {
+        "label": "Archive success",
+        "message": "Your archives can be found in project archives."
+      },
+      "failed": {
+        "message": "Work item could not be archived. Please try again."
+      },
+      "banner_message": "This work item has been archived. Visit the Archives section to restore it.",
+      "go_to_archives": "Go to archives"
+    },
+    "restore": {
+      "success": {
+        "title": "Restore success",
+        "message": "Your work item can be found in project work items."
+      },
+      "failed": {
+        "message": "Work item could not be restored. Please try again."
+      }
+    },
+    "archived_banner": "This work item is archived. Restore it to make changes.",
+    "updated_time_ago": "Updated {time}",
+    "description_load_failed": "Couldn't load the description.",
+    "assignee_count": "{count, plural, one {# assignee} other {# assignees}}",
+    "relation": {
+      "relates_to": "Relates to",
+      "duplicate": "Duplicate of",
+      "blocked_by": "Blocked by",
+      "blocking": "Blocking"
+    },
+    "copy_link": "Copy work item link",
+    "delete": {
+      "label": "Delete work item",
+      "confirm": {
+        "work_item": {
+          "prefix": "Are you sure you want to delete work item ",
+          "suffix": "?"
+        },
+        "epic": {
+          "prefix": "Are you sure you want to delete epic ",
+          "suffix": "?"
+        },
+        "removes_all": "Its comments, attachments and sub-work items will be permanently deleted too. This can't be undone.",
+        "removes_own": "Its comments, attachments and the sub-work items you created will be permanently deleted too. Sub-work items created by others, and everything under them, are kept. This can't be undone."
+      }
+    },
+    "subscription": {
+      "actions": {
+        "subscribed": "Work item subscribed successfully",
+        "unsubscribed": "Work item unsubscribed successfully"
+      }
+    },
+    "select": {
+      "error": "Please select at least one work item",
+      "empty": "No work items selected",
+      "add_selected": "Add selected work items",
+      "select_all": "Select all",
+      "deselect_all": "Deselect all"
+    },
+    "open_in_full_screen": "Open work item in full screen",
+    "vote": {
+      "click_to_upvote": "Click to upvote",
+      "click_to_downvote": "Click to downvote",
+      "click_to_view_upvotes": "Click to view upvotes",
+      "click_to_view_downvotes": "Click to view downvotes",
+      "title": "Votes",
+      "upvotes_count": "{count, plural, one {# upvote} other {# upvotes}}",
+      "downvotes_count": "{count, plural, one {# downvote} other {# downvotes}}",
+      "no_upvotes": "No upvotes yet",
+      "no_downvotes": "No downvotes yet"
+    }
+  },
+  "sub_work_item": {
+    "update": {
+      "success": "Sub-work item updated successfully",
+      "error": "Error updating sub-work item"
+    },
+    "empty_state": {
+      "sub_list_filters": {
+        "title": "You don't have sub-work items that match the filters you've applied.",
+        "description": "To see all sub-work items, clear all applied filters."
+      },
+      "list_filters": {
+        "title": "You don't have work items that match the filters you've applied.",
+        "description": "To see all work items, clear all applied filters.",
+        "action": "Clear filters"
+      }
+    }
+  },
+  "issue_relation": {
+    "empty_state": {
+      "search": {
+        "title": "No matching work items found"
+      },
+      "no_issues": {
+        "title": "No work items found"
+      }
+    }
+  },
+  "bulk_operations": {
+    "upgrade_banner": {
+      "message": "Change state, priority, and more for several work items at once. Save three minutes on an average per operation.",
+      "cta": "Upgrade to One"
+    }
+  },
+  "epic": {
+    "new": "New Epic",
+    "label": "{count, plural, one {Epic} other {Epics}}",
+    "adding": "Adding epic",
+    "create": {
+      "success": "Epic created successfully"
+    },
+    "add": {
+      "label": "Add Epic",
+      "press_enter": "Press 'Enter' to add another epic"
+    },
+    "title": {
+      "label": "Epic Title",
+      "required": "Epic title is required."
+    }
+  }
+}

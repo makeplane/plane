@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "Utwórz przestrzeń roboczą",
+    "subheading": "Aby korzystać z Plane, musisz utworzyć lub dołączyć do przestrzeni roboczej.",
+    "form": {
+      "name": {
+        "label": "Nazwij swoją przestrzeń roboczą",
+        "placeholder": "Użyj czegoś rozpoznawalnego."
+      },
+      "url": {
+        "label": "Skonfiguruj adres URL swojej przestrzeni",
+        "placeholder": "Wpisz lub wklej adres URL",
+        "edit_slug": "Możesz edytować tylko fragment adresu URL (slug)"
+      },
+      "organization_size": {
+        "label": "Ile osób będzie używać tej przestrzeni?",
+        "placeholder": "Wybierz zakres"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "Tylko administrator instancji może tworzyć przestrzenie robocze",
+        "description": "Jeśli znasz adres e-mail administratora, kliknij przycisk poniżej, aby się skontaktować.",
+        "request_button": "Poproś administratora instancji"
+      },
+      "validation": {
+        "name_length": "Nazwa ograniczona do 80 znaków.",
+        "url_alphanumeric": "Adres URL może zawierać tylko ('-') i znaki alfanumeryczne.",
+        "url_length": "Adres URL ograniczony do 48 znaków.",
+        "url_already_taken": "Adres URL przestrzeni roboczej jest już zajęty!"
+      }
+    },
+    "request_email": {
+      "subject": "Prośba o nową przestrzeń roboczą",
+      "body": "Cześć Administratorze,\n\nProszę o utworzenie nowej przestrzeni roboczej z adresem [/workspace-name] dla [cel utworzenia].\n\nDziękuję,\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "Utwórz przestrzeń roboczą",
+      "loading": "Tworzenie przestrzeni roboczej"
+    },
+    "toast": {
+      "success": {
+        "title": "Sukces",
+        "message": "Przestrzeń roboczą utworzono pomyślnie"
+      },
+      "error": {
+        "title": "Błąd",
+        "message": "Nie udało się utworzyć przestrzeni roboczej. Spróbuj ponownie."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "Analizy",
+    "page_label": "{workspace} - Analizy",
+    "total": "Łączna liczba {entity}",
+    "started_work_items": "Rozpoczęte {entity}",
+    "backlog_work_items": "{entity} w backlogu",
+    "un_started_work_items": "Nierozpoczęte {entity}",
+    "completed_work_items": "Ukończone {entity}",
+    "project_insights": "Wgląd w projekt",
+    "summary_of_projects": "Podsumowanie projektów",
+    "all_projects": "Wszystkie projekty",
+    "trend_on_charts": "Trend na wykresach",
+    "active_projects": "Aktywne projekty",
+    "customized_insights": "Dostosowane informacje",
+    "created_vs_resolved": "Utworzone vs Rozwiązane"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, one {Projekt} few {Projekty} other {Projektów}}",
+    "create": {
+      "label": "Dodaj projekt"
+    },
+    "network": {
+      "label": "Sieć",
+      "private": {
+        "title": "Prywatny",
+        "description": "Dostęp tylko na zaproszenie"
+      },
+      "public": {
+        "title": "Publiczny",
+        "description": "Każdy w przestrzeni, poza gośćmi, może dołączyć"
+      }
+    },
+    "error": {
+      "permission": "Nie masz uprawnień do wykonania tej akcji.",
+      "cycle_delete": "Nie udało się usunąć cyklu",
+      "module_delete": "Nie udało się usunąć modułu",
+      "issue_delete": "Nie udało się usunąć elementu pracy"
+    },
+    "state": {
+      "backlog": "Backlog",
+      "unstarted": "Nierozpoczęty",
+      "started": "Rozpoczęty",
+      "completed": "Ukończony",
+      "cancelled": "Anulowany"
+    },
+    "sort": {
+      "manual": "Ręcznie",
+      "name": "Nazwa",
+      "created_at": "Data utworzenia",
+      "members_length": "Liczba członków"
+    },
+    "scope": {
+      "my_projects": "Moje projekty",
+      "archived_projects": "Zarchiwizowane"
+    },
+    "common": {
+      "months_count": "{months, plural, one{# miesiąc} few{# miesiące} other{# miesięcy}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "Brak aktywnych projektów",
+        "description": "Projekt to główny cel. Zawiera zadania, cykle i moduły. Utwórz nowy lub poszukaj zarchiwizowanych.",
+        "primary_button": {
+          "text": "Rozpocznij pierwszy projekt"
+        }
+      },
+      "no_projects": {
+        "title": "Brak projektów",
+        "description": "Aby tworzyć elementy pracy, musisz utworzyć lub dołączyć do projektu.",
+        "primary_button": {
+          "text": "Rozpocznij pierwszy projekt"
+        }
+      },
+      "filter": {
+        "title": "Brak pasujących projektów",
+        "description": "Nie znaleziono projektów spełniających kryteria.\nUtwórz nowy."
+      }
+    },
+    "card": {
+      "joined": "Dołączono",
+      "archived": "Zarchiwizowany",
+      "no_lead": "Brak lidera"
+    }
+  },
+  "workspace_views": {
+    "add_view": "Dodaj widok",
+    "delete_view": {
+      "title": "Czy na pewno chcesz usunąć ten widok?",
+      "content": "Jeśli potwierdzisz, wszystkie opcje sortowania, filtrowania i wyświetlania + układ, który wybrałeś dla tego widoku, zostaną trwale usunięte bez możliwości przywrócenia."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "Utwórz szkic elementu pracy",
+    "delete_modal": {
+      "title": "Usuń szkic",
+      "description": "Czy na pewno chcesz usunąć ten szkic? Ta akcja jest nieodwracalna."
+    },
+    "toasts": {
+      "created": {
+        "success": "Szkic utworzono",
+        "error": "Nie udało się utworzyć"
+      },
+      "deleted": {
+        "success": "Szkic usunięto"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "Brak przestrzeni roboczych",
+      "description": "Tutaj pojawią się przestrzenie robocze utworzone w tej instancji."
+    }
+  }
+}

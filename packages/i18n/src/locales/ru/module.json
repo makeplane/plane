@@ -1,0 +1,12 @@
+{
+  "module": {
+    "no_module": "Нет модуля",
+    "details_drawer": {
+      "progress": {
+        "done": "Выполнено {completed} из {scope, plural, one {# рабочего элемента} few {# рабочих элементов} many {# рабочих элементов} other {# рабочего элемента}}",
+        "points_done": "Выполнено {completed} из {scope, plural, one {# очка} few {# очков} many {# очков} other {# очка}}",
+        "empty": "Добавьте рабочие элементы в модуль, чтобы отслеживать прогресс."
+      }
+    }
+  }
+}

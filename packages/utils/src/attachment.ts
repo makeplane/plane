@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 export const generateFileName = (fileName: string) => {
   const date = new Date();
   const timestamp = date.getTime();
@@ -14,9 +20,10 @@ export const getFileExtension = (filename: string) => filename.slice(((filename.
 export const getFileName = (fileName: string) => {
   const dotIndex = fileName.lastIndexOf(".");
 
-  const nameWithoutExtension = fileName.substring(0, dotIndex);
+  // no extension ("README") or a dotfile (".env"): there is nothing to strip
+  if (dotIndex <= 0) return fileName;
 
-  return nameWithoutExtension;
+  return fileName.substring(0, dotIndex);
 };
 
 export const convertBytesToSize = (bytes: number) => {

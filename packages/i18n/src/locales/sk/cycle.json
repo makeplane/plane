@@ -1,0 +1,25 @@
+{
+  "active_cycle": {
+    "empty_state": {
+      "progress": {
+        "title": "Pridajte položky pre sledovanie pokroku"
+      },
+      "chart": {
+        "title": "Pridajte položky pre zobrazenie burndown grafu."
+      },
+      "priority_issue": {
+        "title": "Zobrazia sa vysoko prioritné pracovné položky."
+      },
+      "assignee": {
+        "title": "Priraďte položky pre prehľad priradení."
+      },
+      "label": {
+        "title": "Pridajte štítky pre analýzu podľa štítkov."
+      }
+    }
+  },
+  "cycle": {
+    "label": "{count, plural, one {Cyklus} few {Cykly} other {Cyklov}}",
+    "no_cycle": "Žiadny cyklus"
+  }
+}

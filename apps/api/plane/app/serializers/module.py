@@ -1,5 +1,11 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 # Third Party imports
 from rest_framework import serializers
+
+from plane.utils.date_range import validate_range
 
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
@@ -9,6 +15,7 @@ from .project import ProjectLiteSerializer
 from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
 
+from plane.utils.content_validator import validate_html_content
 from plane.db.models import (
     User,
     Module,
@@ -55,6 +62,14 @@ class ModuleWriteSerializer(BaseSerializer):
             and data.get("start_date", None) > data.get("target_date", None)
         ):
             raise serializers.ValidationError("Start date cannot exceed target date")
+        validate_range(data, self.instance, "start_date", "target_date")
+
+        # description_html is a JSONField: sanitize HTML strings, leave other JSON values as they are.
+        if isinstance(data.get("description_html"), str) and data["description_html"]:
+            is_valid, _, sanitized_html = validate_html_content(data["description_html"])
+            if not is_valid:
+                raise serializers.ValidationError({"error": "html content is not valid"})
+            data["description_html"] = sanitized_html
         return data
 
     def create(self, validated_data):

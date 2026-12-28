@@ -1,0 +1,12 @@
+{
+  "module": {
+    "no_module": "モジュールなし",
+    "details_drawer": {
+      "progress": {
+        "done": "{scope, plural, one {# 件の作業項目} other {# 件の作業項目}}中 {completed} 件完了",
+        "points_done": "{scope, plural, one {# ポイント} other {# ポイント}}中 {completed} ポイント完了",
+        "empty": "進捗を追跡するには、モジュールに作業項目を追加してください。"
+      }
+    }
+  }
+}

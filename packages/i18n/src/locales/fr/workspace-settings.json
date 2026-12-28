@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - Paramètres généraux",
+    "key_created": "Clé créée",
+    "copy_key": "Copiez et sauvegardez cette clé secrète dans Plane Pages. Vous ne pourrez plus voir cette clé après avoir cliqué sur Fermer. Un fichier CSV contenant la clé a été téléchargé.",
+    "token_copied": "Jeton copié dans le presse-papiers.",
+    "settings": {
+      "general": {
+        "title": "Général",
+        "upload_logo": "Télécharger le logo",
+        "edit_logo": "Modifier le logo",
+        "name": "Nom de l’espace de travail",
+        "company_size": "Taille de l’entreprise",
+        "url": "URL de l’espace de travail",
+        "workspace_timezone": "Fuseau horaire de l’espace de travail",
+        "update_workspace": "Mettre à jour l’espace de travail",
+        "delete_workspace": "Supprimer cet espace de travail",
+        "delete_workspace_description": "Lors de la suppression d’un espace de travail, toutes les données et ressources au sein de cet espace seront définitivement supprimées et ne pourront pas être récupérées.",
+        "delete_modal": {
+          "title": "Êtes-vous sûr de vouloir supprimer cet espace de travail ?",
+          "success_title": "Espace de travail supprimé.",
+          "success_message": "Vous serez bientôt redirigé vers votre page de profil.",
+          "error_title": "Cela n’a pas fonctionné.",
+          "error_message": "Veuillez réessayer.",
+          "confirm_description": "Vous êtes sur le point de supprimer l’espace de travail {workspaceName}. Vous perdrez l’accès à toutes les données de travail de cet espace, sans possibilité de les restaurer."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "Sélectionner la taille de l’organisation"
+          }
+        }
+      },
+      "members": {
+        "title": "Membres",
+        "add_member": "Ajouter un membre",
+        "pending_invites": "Invitations en attente",
+        "invitations_sent_successfully": "Invitations envoyées avec succès",
+        "leave_confirmation": "Êtes-vous sûr de vouloir quitter l’espace de travail {workspaceName} ? Vous n’aurez plus accès à cet espace de travail. Cette action ne peut pas être annulée.",
+        "details": {
+          "full_name": "Nom complet",
+          "display_name": "Nom d’affichage",
+          "email_address": "Adresse e-mail",
+          "account_type": "Type de compte",
+          "authentication": "Authentification",
+          "joining_date": "Date d’adhésion"
+        },
+        "modal": {
+          "title": "Inviter des personnes à collaborer",
+          "description": "Invitez des personnes à collaborer sur votre espace de travail.",
+          "button": "Envoyer les invitations",
+          "button_loading": "Envoi des invitations",
+          "placeholder": "nom@entreprise.com",
+          "errors": {
+            "required": "Nous avons besoin d’une adresse e-mail pour les inviter.",
+            "invalid": "L’e-mail est invalide"
+          }
+        },
+        "leave_input_label": "Saisissez le nom de cet espace de travail pour continuer.",
+        "description": "Gérez l’accès à cet espace de travail.",
+        "leave_title": "Quitter l’espace de travail ?"
+      },
+      "billing_and_plans": {
+        "heading": "Facturation & Plans",
+        "description": "Choisissez votre forfait, gérez vos abonnements et passez facilement à une version supérieure au fur et à mesure que vos besoins évoluent.",
+        "title": "Facturation & Plans"
+      },
+      "exports": {
+        "heading": "Exportations",
+        "description": "Exportez les données de votre projet dans différents formats et accédez à votre historique d’exportations avec les liens de téléchargement.",
+        "title": "Exportations",
+        "exporting": "Exportation",
+        "previous_exports": "Exportations précédentes",
+        "export_separate_files": "Exporter les données dans des fichiers séparés",
+        "exporting_projects": "Exportation du projet",
+        "format": "Format",
+        "filters_info": "Appliquez des filtres pour exporter des éléments de travail spécifiques selon vos critères.",
+        "modal": {
+          "title": "Exporter vers",
+          "toasts": {
+            "success": {
+              "title": "Exportation réussie",
+              "message": "Vous pourrez télécharger les {entity} exportés depuis l’exportation précédente."
+            },
+            "error": {
+              "message": "L’exportation a échoué. Veuillez réessayer."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "Automatisez les notifications vers des services externes lors d’événements du projet.",
+        "title": "Webhooks",
+        "add_webhook": "Ajouter un webhook",
+        "modal": {
+          "title": "Créer un webhook",
+          "details": "Détails du webhook",
+          "payload": "URL de la charge utile",
+          "question": "Quels événements souhaitez-vous déclencher avec ce webhook ?",
+          "error": "L’URL est requise"
+        },
+        "secret_key": {
+          "title": "Clé secrète",
+          "message": "Générer un jeton pour signer la charge utile du webhook"
+        },
+        "options": {
+          "all": "Envoyez-moi tout",
+          "individual": "Sélectionner des événements individuels"
+        },
+        "toasts": {
+          "created": {
+            "title": "Webhook créé",
+            "message": "Le webhook a été créé avec succès"
+          },
+          "not_created": {
+            "title": "Webhook non créé",
+            "message": "Le webhook n’a pas pu être créé"
+          },
+          "not_updated": {
+            "title": "Webhook non mis à jour",
+            "message": "Le webhook n’a pas pu être mis à jour"
+          },
+          "secret_key_copied": {
+            "message": "Clé secrète copiée dans le presse-papiers."
+          },
+          "secret_key_not_copied": {
+            "message": "Une erreur s’est produite lors de la copie de la clé secrète."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "Jetons API",
+        "add_token": "Ajouter un jeton d'accès",
+        "create_token": "Créer un jeton",
+        "never_expires": "N’expire jamais",
+        "generate_token": "Générer un jeton",
+        "generating": "Génération",
+        "delete": {
+          "title": "Supprimer le jeton API",
+          "description": "Toute application utilisant ce jeton n’aura plus accès aux données de Plane. Cette action ne peut pas être annulée.",
+          "success": {
+            "title": "Succès !",
+            "message": "Le jeton API a été supprimé avec succès"
+          },
+          "error": {
+            "title": "Erreur !",
+            "message": "Le jeton API n’a pas pu être supprimé"
+          }
+        },
+        "columns": {
+          "expires": "Expire le",
+          "last_used": "Dernière utilisation"
+        },
+        "expired": "Expiré",
+        "not_used_yet": "Pas encore utilisé"
+      }
+    }
+  }
+}
