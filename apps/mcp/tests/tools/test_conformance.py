@@ -39,6 +39,7 @@ CATALOGUE = [
     "cycle",
     "label",
     "member",
+    "module",
     "project",
     "state",
     "workitem",

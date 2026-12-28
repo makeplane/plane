@@ -94,6 +94,7 @@ def test_a_zero_that_means_something_reaches_the_api(tool_name, args, field, reg
 
 MEMBERSHIP_MUTATIONS = {
     ("cycle", "manage_workitems"),
+    ("module", "manage_workitems"),
 }
 
 
@@ -862,6 +863,7 @@ PAGE_CAPPED = [
     ("workitem", dict(action="list", project_id="p")),
     ("cycle", dict(action="list_workitems", project_id="p", cycle_id="c")),
     ("cycle", dict(action="list", project_id="p", cycle_view="upcoming")),
+    ("module", dict(action="list_workitems", project_id="p", module_id="m")),
 ]
 
 
@@ -989,6 +991,99 @@ def test_a_state_update_that_unsets_nothing_reads_nothing_first(changes, registe
     registered["state"].fn(action="update", project_id="p", state_id="s", **changes)
 
     assert spy.sent == [f"PATCH {STATES}s/"]
+
+
+MODULE = "workspaces/acme/projects/p/modules/m/"
+PROJECT_MEMBERS = "workspaces/acme/projects/p/project-members/"
+ADA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+BOB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+
+
+@pytest.mark.parametrize("action", ["create", "update"])
+def test_a_module_member_from_outside_the_project_is_refused_before_anything_is_written(action, registered, spy):
+    """Plane drops the id without saying so, and an update has removed the old members by then."""
+    spy.on("GET", r"project-members/$", [{"id": ADA}])
+    target = {"name": "Checkout"} if action == "create" else {"module_id": "m"}
+
+    result = registered["module"].fn(action=action, project_id="p", members=[ADA, BOB], **target)
+
+    assert result.startswith(f"Error: {BOB} cannot be a module member")
+    assert ADA not in result
+    assert spy.sent == [f"GET {PROJECT_MEMBERS}"]
+
+
+def test_module_members_of_the_project_are_written_however_their_ids_are_cased(registered, spy):
+    spy.on("GET", r"project-members/$", [{"id": ADA}, {"id": BOB}])
+
+    registered["module"].fn(action="update", project_id="p", module_id="m", members=[ADA.upper(), BOB])
+
+    assert spy.sent == [f"GET {PROJECT_MEMBERS}", f"PATCH {MODULE}"]
+    assert spy.calls[-1].data == {"members": [ADA.upper(), BOB]}
+
+
+def test_clearing_a_modules_members_looks_nobody_up(registered, spy):
+    registered["module"].fn(action="update", project_id="p", module_id="m", members=[])
+
+    assert spy.only().data == {"members": []}
+
+
+@pytest.mark.parametrize("blank", [[""], [" "], [","]], ids=repr)
+def test_module_members_that_name_nobody_are_refused_not_sent_as_a_clear(blank, registered, spy):
+    with pytest.raises(ValueError, match="members has an entry with no id in it"):
+        registered["module"].fn(action="update", project_id="p", module_id="m", members=blank)
+
+    assert spy.calls == []
+
+
+@pytest.mark.parametrize(
+    ("stored", "sent", "named"),
+    [
+        ({"start_date": "2031-03-01", "target_date": None}, {"target_date": "2031-02-01"}, "target_date 2031-02-01"),
+        ({"start_date": None, "target_date": "2031-02-01"}, {"start_date": "2031-03-01"}, "start_date 2031-03-01"),
+    ],
+    ids=["target-before-start", "start-after-target"],
+)
+def test_one_module_date_is_checked_against_the_one_already_stored(stored, sent, named, registered, spy):
+    """Plane compares the two only when a request carries both."""
+    spy.on("GET", r"modules/m/$", {"id": "m", **stored})
+
+    result = registered["module"].fn(action="update", project_id="p", module_id="m", **sent)
+
+    assert result.startswith(f"Error: {named} would put the start after the target")
+    assert spy.sent == [f"GET {MODULE}"]
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [{"start_date": "2031-01-01", "target_date": None}, {"start_date": None, "target_date": None}],
+    ids=["start-before-target", "no-other-date"],
+)
+def test_one_module_date_that_fits_is_written(stored, registered, spy):
+    spy.on("GET", r"modules/m/$", {"id": "m", **stored})
+
+    registered["module"].fn(action="update", project_id="p", module_id="m", target_date="2031-02-01")
+
+    assert spy.sent == [f"GET {MODULE}", f"PATCH {MODULE}"]
+    assert spy.calls[-1].data == {"target_date": "2031-02-01"}
+
+
+def test_both_module_dates_together_are_left_to_plane(registered, spy):
+    registered["module"].fn(
+        action="update", project_id="p", module_id="m", start_date="2031-03-01", target_date="2031-02-01"
+    )
+
+    assert spy.sent == [f"PATCH {MODULE}"]
+
+
+@pytest.mark.parametrize("tool_name", ["cycle", "module"])
+def test_an_id_to_remove_given_twice_is_removed_once(tool_name, registered, spy):
+    """The second delete of the same id is a 404, which stopped the ids after it from being removed."""
+    owner = {"cycle": {"cycle_id": "c"}, "module": {"module_id": "m"}}[tool_name]
+
+    registered[tool_name].fn(action="manage_workitems", project_id="p", remove_ids=["a", "a", "b"], **owner)
+
+    assert [call.path.rsplit("/", 2)[1] for call in spy.calls] == ["a", "b"]
+    assert {call.method for call in spy.calls} == {"DELETE"}
 
 
 @pytest.mark.parametrize("side", ["add_user_id", "remove_user_id"])

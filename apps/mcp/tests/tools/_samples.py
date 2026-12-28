@@ -32,6 +32,7 @@ SAMPLES: dict[str, object] = {
 CONDITIONAL: dict[tuple[str, str], dict[str, object]] = {
     ("workitem_link", "update"): {"title": "Renamed"},
     ("cycle", "manage_workitems"): {"add_ids": "id-1"},
+    ("module", "manage_workitems"): {"add_ids": "id-1"},
     ("workitem", "manage_assignee"): {"add_user_id": "id-1"},
     ("workitem", "manage_label"): {"add_label_id": "id-1"},
 }
