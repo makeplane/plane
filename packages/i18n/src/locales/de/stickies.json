@@ -1,9 +1,6 @@
 {
   "stickies": {
     "title": "Ihre Notizen",
-    "placeholder": "Klicken, um zu schreiben",
-    "all": "Alle Notizen",
-    "no-data": "Halten Sie Ideen und Gedanken fest. Fügen Sie die erste Notiz hinzu.",
     "add": "Notiz hinzufügen",
     "search_placeholder": "Nach Name suchen",
     "delete": "Notiz löschen",
@@ -19,10 +16,7 @@
       },
       "search": {
         "title": "Keine Notizen gefunden.",
-        "description": "Versuchen Sie einen anderen Begriff oder erstellen Sie eine neue.",
-        "primary_button": {
-          "text": "Notiz hinzufügen"
-        }
+        "description": "Versuchen Sie einen anderen Begriff oder erstellen Sie eine neue."
       }
     },
     "toasts": {
@@ -37,10 +31,6 @@
       "not_created": {
         "title": "Erstellung fehlgeschlagen",
         "message": "Notiz konnte nicht erstellt werden"
-      },
-      "updated": {
-        "title": "Notiz aktualisiert",
-        "message": "Notiz erfolgreich aktualisiert"
       },
       "not_updated": {
         "title": "Aktualisierung fehlgeschlagen",
