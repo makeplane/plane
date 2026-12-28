@@ -72,7 +72,10 @@ export function ModuleForm(props: Props) {
   const { t } = useTranslation();
 
   const handleCreateUpdateModule = async (formData: Partial<IModule>) => {
-    await handleFormSubmit(formData, dirtyFields);
+    const changedFields = Object.fromEntries(
+      Object.entries(formData).filter(([key]) => dirtyFields[key as keyof typeof dirtyFields])
+    ) as Partial<IModule>;
+    await handleFormSubmit(data ? { ...changedFields, project_id: data.project_id } : formData, dirtyFields);
   };
 
   return (
