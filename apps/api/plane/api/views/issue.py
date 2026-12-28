@@ -96,7 +96,7 @@ from plane.utils.host import base_host
 from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
-from plane.bgtasks.webhook_task import model_activity
+from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.app.permissions import ROLE
 from plane.utils.external_id import external_pair_conflict
 from plane.utils.openapi import (
@@ -931,16 +931,18 @@ class IssueDetailAPIEndpoint(BaseAPIView):
             current_instance=current_instance,
             epoch=int(timezone.now().timestamp()),
         )
-
-        # Send the model activity
-        model_activity.delay(
-            model_name="issue",
-            model_id=str(pk),
-            requested_data={"deleted": True},
-            current_instance=current_instance,
+        webhook_activity.delay(
+            event="issue",
+            verb="deleted",
+            field=None,
+            old_value=None,
+            new_value=None,
             actor_id=request.user.id,
             slug=slug,
-            origin=base_host(request=request, is_app=True),
+            current_site=base_host(request=request, is_app=True),
+            event_id=pk,
+            old_identifier=None,
+            new_identifier=None,
         )
 
         return Response(status=status.HTTP_204_NO_CONTENT)
