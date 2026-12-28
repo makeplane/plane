@@ -14,6 +14,7 @@ from __future__ import annotations
 from types import ModuleType
 
 from plane_mcp.tools import (
+    cycle,
     label,
     member,
     project,
@@ -28,6 +29,7 @@ from plane_mcp.tools import (
 )
 
 RESOURCES: tuple[ModuleType, ...] = (
+    cycle,
     label,
     member,
     project,

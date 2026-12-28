@@ -209,6 +209,29 @@ def test_a_list_reaches_the_api_however_the_client_encoded_it(sent):
     assert calls[0].data["assignees"] == [ASSIGNEE]
 
 
+@pytest.mark.parametrize("sent", ["a,b", ["a", "b"], '["a", "b"]', ["a,b"]], ids=["commas", "list", "json", "wrapped"])
+def test_an_id_list_arrives_however_it_was_spelled(sent):
+    """`add_ids` is a list, but a client may send one string; the commas are the tool's to read."""
+    error, calls = _invoke(
+        "cycle",
+        {"action": "manage_workitems", "project_id": "p", "cycle_id": "c", "add_ids": sent},
+        "plane_mcp.tools.cycle",
+    )
+
+    assert "validation error" not in error, error
+    assert [(call.method, call.path, call.data) for call in calls] == [
+        ("POST", "workspaces/acme/projects/p/cycles/c/cycle-issues/", {"issues": ["a", "b"]})
+    ]
+
+
+def test_a_genuinely_wrong_value_still_fails_validation():
+    """Leniency must not swallow a real mistake."""
+    error, _ = _invoke("cycle", {"action": "list", "project_id": "p", "per_page": "not-a-number"})
+
+    assert "validation error" in error, error
+    assert "per_page" in error
+
+
 def test_a_numeric_string_is_a_number_not_a_boolean():
     """`"1"` on a `boolean | integer` parameter is 1; only a boolean-only schema reads it as true."""
     assert repair("1", {"anyOf": [{"type": "boolean"}, {"type": "integer"}]}) == 1
@@ -218,3 +241,17 @@ def test_a_numeric_string_is_a_number_not_a_boolean():
 def test_non_dict_arguments_are_returned_unchanged():
     for value in (None, [], "", 0):
         assert coerce_arguments(value, {"properties": {}}) == (value, [])
+
+
+def test_the_middleware_passes_through_when_coercion_raises(monkeypatch):
+    """A defect in the repair must not cost a call that would otherwise work."""
+    import plane_mcp.middleware as middleware
+
+    def boom(*_args, **_kwargs):
+        raise ValueError("defect")
+
+    monkeypatch.setattr(middleware, "coerce_arguments", boom)
+    error, calls = _invoke("cycle", {"action": "list", "project_id": "p"}, "plane_mcp.tools.cycle")
+
+    assert "validation error" not in error, error
+    assert [(call.method, call.path) for call in calls] == [("GET", "workspaces/acme/projects/p/cycles-lite/")]
