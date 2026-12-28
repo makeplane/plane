@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "偏好設定",
-      "description": "以您工作的方式自訂您的應用程式體驗"
+      "description": "以您工作的方式自訂您的應用程式體驗",
+      "comment_submit_shortcut": {
+        "label": "留言提交快捷鍵",
+        "description": "選擇提交留言的鍵盤快捷鍵。"
+      }
     },
     "notifications": {
       "heading": "電子郵件通知",
-      "description": "隨時掌握您訂閱的工作事項。啟用此功能以接收通知。",
-      "select_default_view": "選擇預設檢視",
-      "compact": "緊湊",
-      "full": "全螢幕"
-    },
-    "security": {
-      "heading": "安全性"
+      "description": "隨時掌握您訂閱的工作事項。啟用此功能以接收通知。"
     },
     "api_tokens": {
       "title": "個人存取權杖",
       "description": "產生安全的 API 權杖，以將您的資料與外部系統和應用程式整合。"
-    },
-    "activity": {
-      "heading": "活動",
-      "description": "追蹤您在所有專案和工作事項中的近期操作和變更。"
-    },
-    "connections": {
-      "title": "連接",
-      "heading": "連接",
-      "description": "管理您的工作區連接設定。"
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "已指派的工作事項",
       "subscribed": "已訂閱的工作事項",
       "state_distribution": {
-        "title": "依狀態分類的工作事項",
-        "empty": "建立工作事項以在圖表中檢視依狀態分類的工作事項，以便進行更好的分析。"
+        "title": "依狀態分類的工作事項"
       },
       "priority_distribution": {
-        "title": "依優先順序分類的工作事項",
-        "empty": "建立工作事項以在圖表中檢視依優先順序分類的工作事項，以便進行更好的分析。"
+        "title": "依優先順序分類的工作事項"
       },
       "recent_activity": {
         "title": "最近活動",
-        "empty": "我們找不到資料。請檢查您的輸入",
         "button": "下載今天的活動",
         "button_loading": "下載中"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "個人資料",
       "security": "安全性",
-      "activity": "活動",
       "preferences": "偏好設定",
       "notifications": "通知",
-      "api-tokens": "個人存取權杖",
-      "connections": "連接"
+      "api-tokens": "個人存取權杖"
     },
     "tabs": {
       "summary": "摘要",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "尚無工作事項",
         "description": "訂閱您感興趣的工作事項，在這裡追蹤它們。"
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "系統偏好設定"
-      },
-      "light": {
-        "label": "淺色"
-      },
-      "dark": {
-        "label": "深色"
-      },
-      "light_contrast": {
-        "label": "高對比淺色"
-      },
-      "dark_contrast": {
-        "label": "高對比深色"
-      },
-      "custom": {
-        "label": "自訂主題"
       }
     }
   }
