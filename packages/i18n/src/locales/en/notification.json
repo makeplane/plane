@@ -28,14 +28,6 @@
       "detail": {
         "title": "No notification selected",
         "description": "Select a notification to view its details."
-      },
-      "all": {
-        "title": "No work items assigned",
-        "description": "Updates for work items assigned to you can be\n seen here"
-      },
-      "mentions": {
-        "title": "No work items assigned",
-        "description": "Updates for work items assigned to you can be\n seen here"
       }
     },
     "tabs": {

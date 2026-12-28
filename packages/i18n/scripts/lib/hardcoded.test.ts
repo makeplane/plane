@@ -146,6 +146,133 @@ test("scanSource does not honour i18n-ignore without a reason", () => {
   );
 });
 
+test("scanSource follows variables to the strings they hold", () => {
+  const src = [
+    "function save() {",
+    '  const message = cond ? error.error : "Failed to update default language";',
+    '  setToast({ type: TOAST_TYPE.ERROR, title: t("error"), message });',
+    "}",
+    "function Badge() {",
+    '  let label = "";',
+    '  if (archived) label = "Archived";',
+    "  return <span>{label}</span>;",
+    "}",
+    "function Menu() {",
+    '  const name = "Open menu";',
+    "  return <button title={name}>{name}</button>;",
+    "}",
+    "function Loop() {",
+    '  let a = "First value";',
+    "  let b = a;",
+    "  a = b;",
+    "  return <p>{a}</p>;",
+    "}",
+  ].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [2, "Failed to update default language"],
+      [7, "Archived"],
+      [11, "Open menu"],
+      [15, "First value"],
+    ]
+  );
+});
+
+test("scanSource follows chained assignments and template interpolations", () => {
+  const src = [
+    "let a, b;",
+    'a = b = "Save changes";',
+    "const x = <p>{a}</p>;",
+    'const kind = "Archived items";',
+    "const y = <p>{`${kind}`}</p>;",
+    'const z = <p title={`Open ${kind}`}>{`${count} ${done ? "Done now" : label}`}</p>;',
+  ].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [2, "Save changes"],
+      [4, "Archived items"],
+      [6, "Open {}"],
+      [6, "Done now"],
+    ]
+  );
+});
+
+test("scanSource follows compound assignments, destructuring defaults and for...of items", () => {
+  const src = [
+    'let label = t("items");',
+    'label += " and more text";',
+    "const a = <p>{label}</p>;",
+    'const { message = "Something went wrong", code: text = "No code" } = props;',
+    "const b = <p title={text}>{message}</p>;",
+    'const Title = ({ heading = "Created date" }) => <h1>{heading}</h1>;',
+    'const steps = ["First step"];',
+    "for (const step of steps) rows.push(<li>{step}</li>);",
+    'for (const tab of ["All tabs", t("done")]) rows.push(<li>{tab}</li>);',
+    'const views = ["All views"];',
+    "for (const view of [...views]) rows.push(<li>{view}</li>);",
+    "let item;",
+    'for (item of ["First item"]) rows.push(<li>{item}</li>);',
+    "let name = props.name;",
+    'name ??= "Untitled page";',
+    "const c = <p>{name}</p>;",
+  ].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [2, "and more text"],
+      [4, "Something went wrong"],
+      [4, "No code"],
+      [6, "Created date"],
+      [7, "First step"],
+      [9, "All tabs"],
+      [10, "All views"],
+      [13, "First item"],
+      [15, "Untitled page"],
+    ]
+  );
+});
+
+test("scanSource does not flag destructured or looped strings that are never shown", () => {
+  const src = [
+    'const { reason = "Not found" } = props;',
+    "console.error(reason);",
+    'for (const key of ["Some key"]) console.log(key);',
+    "let step;",
+    'for (step of ["Some step"]) console.log(step);',
+    "const a = ({ reason, key, step }) => <p title={key}>{reason} {step}</p>;",
+    'let total = "Total count";',
+    'total += " of items";',
+  ].join("\n");
+  assert.deepEqual(scanSource("x.tsx", src), []);
+});
+
+test("scanSource reports followed strings in source order", () => {
+  const src = ["const a = <b>{late}</b>;", "const c = <i>Second one</i>;", 'const late = "Third one";'].join("\n");
+  assert.deepEqual(
+    scanSource("x.tsx", src).map((h) => [h.line, h.text]),
+    [
+      [2, "Second one"],
+      [3, "Third one"],
+    ]
+  );
+});
+
+test("scanSource does not follow parameters, unshown or shadowed variables, or ignored declarations", () => {
+  const src = [
+    "const Heading = ({ title }) => <h1>{title}</h1>;",
+    'const reason = "Not found";',
+    "console.error(reason);",
+    "const Reason = ({ reason }) => <p>{reason}</p>;",
+    "// i18n-ignore: product name",
+    'const product = "Plane Cloud";',
+    'const other = "Argus"; // i18n-ignore: product name',
+    "const a = <b title={other}>{product}</b>;",
+  ].join("\n");
+  assert.deepEqual(scanSource("x.tsx", src), []);
+});
+
 test("findNewHits reports only strings missing from the base, ignoring moves", () => {
   const base = [hit(1, "Save"), hit(2, "Cancel"), hit(3, "Cancel")];
   const current = [hit(1, "Cancel"), hit(5, "Save"), hit(6, "Cancel"), hit(7, "Cancel"), hit(9, "Delete page")];

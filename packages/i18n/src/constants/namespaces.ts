@@ -24,13 +24,7 @@ export const NAMESPACES = [
   "project-settings",
   "settings",
   "stickies",
-  "template",
-  "tour",
-  "update",
-  "wiki",
   "work-item",
-  "work-item-type",
-  "workflow",
   "workspace",
   "workspace-settings",
 ] as const;
