@@ -76,6 +76,19 @@ class TestWorkspaceJoinProfileOnboarding:
         assert WorkspaceMember.objects.filter(workspace=invite.workspace, member=invitee, is_active=True).exists()
         assert not WorkspaceMemberInvite.objects.filter(pk=invite.id).exists()
 
+    def test_direct_invite_join_dispatches_soft_delete_after_commit(
+        self, invitee, invite, django_capture_on_commit_callbacks, mock_celery
+    ):
+        with django_capture_on_commit_callbacks(execute=True):
+            response = _accept_invite(invitee, invite)
+
+        assert response.status_code == status.HTTP_200_OK
+        mock_celery.assert_called_once_with(
+            WorkspaceMemberInvite._meta.app_label,
+            WorkspaceMemberInvite._meta.model_name,
+            invite.pk,
+        )
+
     def test_direct_invite_join_keeps_onboarding_open_until_profile_is_complete(self, invitee, invite):
         profile = Profile.objects.create(
             user=invitee,

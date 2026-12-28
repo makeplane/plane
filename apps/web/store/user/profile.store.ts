@@ -156,10 +156,17 @@ export class ProfileStore implements IUserProfileStore {
     try {
       this.mutateUserProfile(data);
       const userProfile = await request;
-      keys.forEach((key) => {
-        const pending = this.unsavedFields[key];
-        if (pending?.update === data) delete this.unsavedFields[key];
-        else if (pending) pending.savedValue = data[key];
+      runInAction(() => {
+        keys.forEach((key) => {
+          const pending = this.unsavedFields[key];
+          const savedValue = userProfile && key in userProfile ? userProfile[key] : data[key];
+          if (pending?.update === data) {
+            delete this.unsavedFields[key];
+            if (userProfile && key in userProfile) set(this.data, key, savedValue);
+          } else if (pending) {
+            pending.savedValue = savedValue;
+          }
+        });
       });
       return userProfile;
     } catch {

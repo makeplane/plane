@@ -155,20 +155,30 @@ class WorkspaceInvitationsViewset(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        workspace_member_invite = WorkspaceMemberInvite.objects.get(pk=pk, workspace__slug=slug)
-        serializer = WorkSpaceMemberInviteSerializer(workspace_member_invite, data=request.data, partial=True)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            # Lock only the invitation row and update only its role so a concurrent
+            # acceptance cannot be undone by a stale full-row serializer save.
+            workspace_member_invite = WorkspaceMemberInvite.objects.select_for_update().get(pk=pk)
+            if workspace_member_invite.workspace.slug != slug:
+                return Response(
+                    {"error": "The required object does not exist."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
 
-        requesting_user = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
-        if max(serializer.validated_data["role"], workspace_member_invite.role) > requesting_user.role:
-            return Response(
-                {"error": "You cannot invite a user with higher role"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            serializer = WorkSpaceMemberInviteSerializer(workspace_member_invite, data=request.data, partial=True)
+            if not serializer.is_valid():
+                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        serializer.save()
-        return Response(self.get_serializer(workspace_member_invite).data, status=status.HTTP_200_OK)
+            requesting_user = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
+            if max(serializer.validated_data["role"], workspace_member_invite.role) > requesting_user.role:
+                return Response(
+                    {"error": "You cannot invite a user with higher role"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            workspace_member_invite.role = serializer.validated_data["role"]
+            workspace_member_invite.save(update_fields=["role", "updated_at"])
+            return Response(self.get_serializer(workspace_member_invite).data, status=status.HTTP_200_OK)
 
     def destroy(self, request, slug, pk):
         workspace_member_invite = WorkspaceMemberInvite.objects.get(pk=pk, workspace__slug=slug)
@@ -272,7 +282,7 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                     profile.onboarding_step = onboarding_step
                     if onboarding_step.get("profile_complete"):
                         profile.is_onboarded = True
-                    profile.save(update_fields=["last_workspace_id", "onboarding_step", "is_onboarded"])
+                    profile.save(update_fields=["last_workspace_id", "onboarding_step", "is_onboarded", "updated_at"])
 
                     # Soft delete the invitation locally and publish cleanup only after commit.
                     workspace_invite.deleted_at = timezone.now()

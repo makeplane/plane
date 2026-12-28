@@ -61,7 +61,9 @@ function WorkspaceInvitationPage() {
   );
 
   const isRespondingRef = useRef(false);
-  const [isAccepted, setIsAccepted] = useState(false);
+  const [acceptedInvitationId, setAcceptedInvitationId] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const isAccepted = !!invitation_id && acceptedInvitationId === invitation_id;
 
   const showError = (err: unknown) => {
     const apiMessage = (err as { error?: unknown } | undefined)?.error;
@@ -75,12 +77,12 @@ function WorkspaceInvitationPage() {
   const refreshAfterAccept = async () => {
     if (!invitationDetail || !slug) return;
     isRespondingRef.current = true;
+    setIsRefreshing(true);
     try {
-      const [, workspaces] = await Promise.all([
-        fetchUserProfile(),
-        fetchWorkspaces(),
-        fetchCurrentUserSettings(true),
-      ]);
+      void fetchCurrentUserSettings(true).catch((err: unknown) => {
+        console.error(err);
+      });
+      const [, workspaces] = await Promise.all([fetchUserProfile(), fetchWorkspaces()]);
       const isWorkspaceVisible = workspaces?.some(
         (workspace) => workspace.id === invitationDetail.workspace.id || workspace.slug === slug
       );
@@ -88,6 +90,7 @@ function WorkspaceInvitationPage() {
       router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/");
     } catch (err: unknown) {
       isRespondingRef.current = false;
+      setIsRefreshing(false);
       console.error(err);
       showError(err);
     }
@@ -106,7 +109,7 @@ function WorkspaceInvitationPage() {
         token: token,
       })
       .then(() => {
-        setIsAccepted(true);
+        setAcceptedInvitationId(invitation_id);
         return refreshAfterAccept();
       })
       .catch((err: unknown) => {
@@ -155,7 +158,15 @@ function WorkspaceInvitationPage() {
               description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
               actions={
                 isAccepted
-                  ? [{ label: t("common.continue"), variant: "primary", onClick: handleAccept }]
+                  ? [
+                      {
+                        label: t("common.continue"),
+                        variant: "primary",
+                        onClick: handleAccept,
+                        loading: isRefreshing,
+                        disabled: isRefreshing,
+                      },
+                    ]
                   : [
                       { label: "Accept", variant: "primary", onClick: handleAccept },
                       { label: "Ignore", variant: "secondary", onClick: handleReject },
