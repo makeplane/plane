@@ -14,10 +14,24 @@ from plane.utils.ip_address import get_client_ip
 ADMIN_SESSION_KEY = "_plane_god_mode"
 
 
-def save_sign_in(user):
-    """Save a user who signs in, without the password: a reset may have saved a new one since the user was read."""
-    fields = [field.name for field in user._meta.concrete_fields if field.name not in ("id", "password")]
-    user.save(update_fields=fields)
+# What every sign-in sets. User.save() makes a new token whenever token_updated_at is set
+SIGN_IN_FIELDS = (
+    "last_active",
+    "last_login_time",
+    "last_login_ip",
+    "last_login_uagent",
+    "token",
+    "token_updated_at",
+    "updated_at",
+)
+
+
+def save_sign_in(user, *changed):
+    """Save only what this sign-in set, plus the ``changed`` fields.
+
+    The rest of ``user`` may be older than the row: its email, password or name may have been saved since it was read.
+    """
+    user.save(update_fields=[*SIGN_IN_FIELDS, *changed])
 
 
 def user_login(request, user, is_app=False, is_admin=False, is_space=False):

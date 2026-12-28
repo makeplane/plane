@@ -27,6 +27,8 @@ from plane.settings.redis import redis_instance
 EMAIL = "owner-limit@plane.so"
 PASSWORD = "Owner-pass-8842!"
 NEW_PASSWORD = "Fresh-pass-5519!"
+# What an email change and a deactivation leave on the account
+CHANGED = {"email": "owner-moved@plane.so", "is_email_verified": False, "is_active": False}
 LIMIT = 50
 LIMITED = "PASSWORD_SIGN_IN_LIMITED"
 
@@ -67,6 +69,10 @@ def end_window():
 def reset_password(user):
     uidb64, token = generate_password_token(user)
     Browser().post(f"/auth/reset-password/{uidb64}/{token}/", {"password": NEW_PASSWORD})
+
+
+def change_account(user):
+    User.objects.filter(pk=user.pk).update(**CHANGED)
 
 
 @contextmanager
@@ -290,6 +296,22 @@ class TestOverlappingSignIns:
             Browser().sign_in(APP)
         owner.refresh_from_db()
         assert owner.check_password(NEW_PASSWORD)
+
+    @pytest.mark.parametrize(
+        "path, owner_class, method",
+        [(ADMIN, User, "check_password"), (APP, Adapter, "check_sync_enabled"), (SPACE, Adapter, "check_sync_enabled")],
+    )
+    def test_account_changes_during_a_sign_in_are_kept(self, owner, path, owner_class, method):
+        """The sign-in saves what it set itself, not the email, its proof or the status it read earlier."""
+        with meanwhile(owner_class, method, lambda: change_account(owner)):
+            Browser().sign_in(path)
+        assert User.objects.filter(pk=owner.pk, **CHANGED).exists()
+
+    def test_account_changes_during_a_profile_sync_are_kept(self, owner):
+        sync = patch.object(Adapter, "check_sync_enabled", return_value=True)
+        with sync, meanwhile(Adapter, "download_and_upload_avatar", lambda: change_account(owner)):
+            Browser().sign_in(APP)
+        assert User.objects.filter(pk=owner.pk, **CHANGED).exists()
 
 
 @pytest.mark.contract

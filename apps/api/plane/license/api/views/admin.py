@@ -410,7 +410,6 @@ class InstanceAdminSignInEndpoint(View):
             )
             return HttpResponseRedirect(url)
         # settings last active for the user
-        user.is_active = True
         user.last_active = timezone.now()
         user.last_login_time = timezone.now()
         user.last_login_ip = get_client_ip(request=request)
