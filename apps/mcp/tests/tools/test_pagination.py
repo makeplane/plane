@@ -92,3 +92,43 @@ def test_the_cursor_a_caller_sends_reaches_plane(registered, spy):
     call = spy.only()
     assert call.path == "workspaces/acme/projects/p/work-items/"
     assert call.params["cursor"] == "c-1"
+
+
+def test_a_raw_route_page_keeps_its_envelope(registered, spy):
+    """The page is the JSON Plane sent, so every field of its envelope survives."""
+    spy.on(
+        "GET",
+        "activities",
+        {
+            "results": [{"id": "a-1"}],
+            "total_count": 9,
+            "count": 1,
+            "next_cursor": NEXT,
+            "prev_cursor": None,
+            "next_page_results": True,
+            "prev_page_results": False,
+        },
+    )
+
+    result = registered["workitem_activity"].fn(action="list", project_id="p", workitem_id="w")
+
+    assert result["next_cursor"] == NEXT
+    assert result["total_count"] == 9
+    assert result["next_page_results"] is True
+
+
+def test_a_response_with_no_envelope_is_refused_not_defaulted(registered, spy):
+    """A null next_cursor reads as "last page", which would be a lie."""
+    spy.on("GET", "activities", {"results": [{"id": "a-1"}]})
+
+    with pytest.raises(TypeError, match="cannot be enveloped"):
+        registered["workitem_activity"].fn(action="list", project_id="p", workitem_id="w")
+
+
+@pytest.mark.parametrize(("tool", "route"), [("workitem_comment", "comments"), ("workitem_link", "links")])
+def test_a_comment_or_link_page_is_handed_back_whole(tool, route, registered, spy):
+    """These two answer Plane's page as it came, counts included, not the trimmed envelope."""
+    page = {**PAGE, "total_pages": 3, "total_results": 41}
+    spy.on("GET", rf"/{route}/$", page)
+
+    assert registered[tool].fn(action="list", project_id="p", workitem_id="w") == page
