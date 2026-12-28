@@ -63,6 +63,26 @@ def test_missing_required_params_are_reported(mod, action, registered, spy):
     assert not spy.calls, f"{mod.NAME}.{action.name} sent {spy.sent} despite missing params"
 
 
+# Parameters where 0 is a real value, not "unset". Passing one through the
+# sentinel helper silently drops it and the write looks like it succeeded.
+MEANINGFUL_ZEROS = [
+    ("project", dict(action="update", project_id="p", archive_in=0), "archive_in"),
+    ("project", dict(action="update", project_id="p", close_in=0), "close_in"),
+]
+
+
+@pytest.mark.parametrize(
+    ("tool_name", "args", "field"), MEANINGFUL_ZEROS, ids=lambda v: v if isinstance(v, str) else ""
+)
+def test_a_zero_that_means_something_reaches_the_api(tool_name, args, field, registered, spy):
+    registered[tool_name].fn(**args)
+
+    call = spy.only()
+    assert call.method == "PATCH"
+    assert field in call.data, f"{tool_name}.{args['action']} dropped {field}=0; it sent {call.data!r}"
+    assert call.data[field] == 0, f"{tool_name}.{args['action']} sent {field}={call.data[field]!r}"
+
+
 def test_action_literal_covers_every_declared_action(mod, action, registered):
     tool = registered[mod.NAME]
     enum = tool.parameters["properties"].get("action", {}).get("enum")
@@ -71,6 +91,77 @@ def test_action_literal_covers_every_declared_action(mod, action, registered):
         return
     assert action.name in enum
     assert tuple(enum) == action_names(mod.ACTIONS)
+
+
+# --- members, projects, stickies: the CE-only corners --------------------------------------
+
+
+@pytest.mark.parametrize(("role", "number"), [("admin", 20), ("member", 15), ("guest", 5)])
+def test_adding_a_member_posts_the_role_as_a_number(role, number, registered, spy):
+    registered["member"].fn(action="add_to_project", project_id="p-1", user_id="u-1", role=role)
+
+    call = spy.only()
+    assert str(call) == "POST workspaces/acme/projects/p-1/members/"
+    assert call.data == {"member": "u-1", "role": number}
+
+
+def test_an_unknown_project_role_is_refused(registered, spy):
+    result = registered["member"].fn(action="add_to_project", project_id="p-1", user_id="u-1", role="owner")
+
+    assert result == "Error: role must be one of: admin, member, guest."
+    assert not spy.calls
+
+
+def test_the_member_listings_default_to_a_full_page(registered, spy):
+    from plane_mcp.tools.member import DEFAULT_PER_PAGE
+
+    registered["member"].fn(action="list_workspace")
+    registered["member"].fn(action="list_project", project_id="p-1")
+
+    first, second = spy.calls
+    assert (str(first), first.params) == ("GET workspaces/acme/members-lite/", {"per_page": DEFAULT_PER_PAGE})
+    assert (str(second), second.params) == (
+        "GET workspaces/acme/projects/p-1/project-members-lite/",
+        {"per_page": DEFAULT_PER_PAGE},
+    )
+
+
+def test_a_member_page_followed_by_its_cursor_keeps_the_size_it_started_with(registered, spy):
+    """Not the default: Plane finds the page from this request's per_page, so 100 here would skip members."""
+    registered["member"].fn(action="list_project", project_id="p-1", cursor="50:1:0")
+
+    assert spy.only().params == {"cursor": "50:1:0", "per_page": 50}
+
+
+def test_a_project_summary_reads_the_summary_route(registered, spy):
+    spy.on("GET", r"summary/$", {"members": 3})
+
+    result = registered["project"].fn(action="summary", project_id="p-1")
+
+    call = spy.only()
+    assert str(call) == "GET workspaces/acme/projects/p-1/summary/"
+    assert call.params is None
+    assert result == {"members": 3}
+
+
+def test_a_project_summary_can_ask_for_some_counts(registered, spy):
+    registered["project"].fn(action="summary", project_id="p-1", fields="members, states")
+
+    assert spy.only().params == {"fields": "members,states"}
+
+
+def test_a_project_summary_refuses_a_count_it_does_not_have(registered, spy):
+    result = registered["project"].fn(action="summary", project_id="p-1", fields="members,widgets")
+
+    assert result.startswith("Error: fields does not take: widgets. It takes: members, states")
+    assert not spy.calls
+
+
+def test_an_unrecognised_timezone_is_refused(registered, spy):
+    result = registered["project"].fn(action="update", project_id="p-1", timezone="Mars/Olympus")
+
+    assert result == "Error: 'Mars/Olympus' is not a recognised timezone."
+    assert not spy.calls
 
 
 @pytest.fixture
@@ -123,3 +214,12 @@ def test_no_description_warns_about_a_failure_the_caller_cannot_avoid(tool_name,
     assert not offenders, (
         f"{tool_name}: description predicts a refusal instead of letting the API report it: {offenders}"
     )
+
+
+@pytest.mark.parametrize("include_archived", [False, True])
+def test_listing_projects_leaves_archived_ones_out_unless_asked(include_archived, registered, spy):
+    registered["project"].fn(action="list", include_archived=include_archived)
+
+    call = spy.only()
+    assert str(call) == "GET workspaces/acme/projects-lite/"
+    assert call.params["include_archived"] == ("true" if include_archived else "false")

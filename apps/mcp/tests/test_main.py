@@ -14,6 +14,7 @@ import pytest
 from starlette.testclient import TestClient
 
 import plane_mcp.__main__ as entry
+from plane_mcp.client import HttpError
 from plane_mcp.config import ConfigurationError
 
 INITIALIZE = {"jsonrpc": "2.0", "method": "initialize", "id": 1}
@@ -401,3 +402,69 @@ def test_stdio_mode_refuses_a_slug_that_is_not_a_slug(launched, monkeypatch):
 
     with pytest.raises(ValueError, match="PLANE_WORKSPACE_SLUG is not a workspace slug"):
         launched("stdio")
+
+
+# --- what the log keeps to itself ----------------------------------------------
+
+SHAPE_ERROR = (
+    "3 validation errors for Project\nname\n  Input should be a valid string "
+    "[type=string_type, input_value={'SECRET': 1}, input_type=dict]"
+)
+
+
+def _withheld(record: logging.LogRecord) -> dict:
+    entry.WithholdValues().filter(record)
+    return json.loads(entry.JSONFormatter().format(record))
+
+
+def _error_record(message: str, exc: Exception | None = None) -> logging.LogRecord:
+    exc_info = (type(exc), exc, None) if exc else None
+    return logging.LogRecord("fastmcp.server.server", logging.ERROR, __file__, 1, message, None, exc_info)
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        _error_record(json.dumps({"event": "request_error", "tool": "project", "error": SHAPE_ERROR})),
+        _error_record("Invalid arguments for tool 'project': [{'type': 'string_type', 'input': {'SECRET': 1}}]"),
+        _error_record("Error calling tool 'project'", ValueError(SHAPE_ERROR)),
+    ],
+    ids=["middleware", "server", "exception"],
+)
+def test_values_plane_sent_stay_out_of_the_log(record, monkeypatch):
+    """A validation error quotes the values it choked on, and those are work item content."""
+    monkeypatch.setattr(entry, "LOG_PAYLOADS", False)
+
+    logged = _withheld(record)
+
+    assert "SECRET" not in json.dumps(logged)
+    assert "values withheld" in json.dumps(logged)
+    assert "project" in json.dumps(logged).lower(), "what failed is still named"
+
+
+def test_they_are_logged_when_payload_logging_is_on(monkeypatch):
+    monkeypatch.setattr(entry, "LOG_PAYLOADS", True)
+
+    assert "SECRET" in json.dumps(_withheld(_error_record("Error calling tool 'project'", ValueError(SHAPE_ERROR))))
+
+
+def test_an_error_plane_answered_is_logged_as_its_status(monkeypatch):
+    """Plane's answer repeats what it was sent, so only its status is logged."""
+    monkeypatch.setattr(entry, "LOG_PAYLOADS", False)
+    error = HttpError("HTTP 400: Bad Request", 400, {"name": ["SECRET is already taken"]})
+
+    logged = _withheld(_error_record("Error calling tool 'project'", error))
+
+    assert logged["error"].startswith("HTTP 400 from Plane")
+    assert logged["error_type"] == "HttpError"
+    assert "SECRET" not in json.dumps(logged)
+
+
+def test_any_other_error_is_logged_as_its_kind(monkeypatch):
+    monkeypatch.setattr(entry, "LOG_PAYLOADS", False)
+
+    logged = _withheld(_error_record("Error calling tool 'project'", ValueError("no such file: 'SECRET.pdf'")))
+
+    assert logged["error"].startswith("ValueError (text withheld")
+    assert logged["error_type"] == "ValueError"
+    assert "SECRET" not in json.dumps(logged)
