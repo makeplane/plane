@@ -72,8 +72,7 @@
       "create_cycle": "Nuevo ciclo",
       "create_module": "Nuevo módulo",
       "create_project": "Nuevo proyecto",
-      "create_workspace": "Nuevo espacio de trabajo",
-      "create_project_automation": "Nueva automatización"
+      "create_workspace": "Nuevo espacio de trabajo"
     },
     "navigation_actions": {
       "open_workspace": "Abrir un espacio de trabajo",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Ir a bandeja de entrada",
       "nav_project_archives": "Ir a archivos del proyecto",
       "open_project_setting": "Abrir una configuración del proyecto",
-      "nav_project_settings": "Ir a la configuración del proyecto",
-      "nav_workspace_active_cycle": "Ir a todos los ciclos activos",
-      "nav_project_overview": "Ir al resumen del proyecto"
+      "nav_project_settings": "Ir a la configuración del proyecto"
     },
     "account_actions": {
       "sign_out": "Cerrar sesión",
@@ -125,7 +122,6 @@
       "update_language": "Cambiar idioma de la interfaz",
       "toast": {
         "theme": {
-          "success": "Tema actualizado correctamente.",
           "error": "Error al actualizar el tema. Por favor, inténtalo de nuevo."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Abrir atajos de teclado",
       "open_plane_documentation": "Abrir documentación de Plane",
       "join_forum": "Únete a nuestro Foro",
-      "report_bug": "Reportar un error",
-      "chat_with_us": "Chatea con nosotros"
+      "report_bug": "Reportar un error"
     },
     "page_placeholders": {
       "default": "Escribe un comando o busca",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "No se encontraron resultados",
       "clear_search": "Limpiar búsqueda",
-      "go_to_advanced_search": "Ir a búsqueda avanzada",
       "search_commands": "Buscar comandos..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "luego"
     },
     "group_titles": {
-      "actions": "Acciones",
       "contextual": "Contextual",
       "navigation": "Navegar",
       "create": "Crear",

@@ -1,0 +1,196 @@
+{
+  "project_view": {
+    "sort_by": {
+      "created_at": "Skapad",
+      "updated_at": "Uppdaterad",
+      "name": "Namn"
+    }
+  },
+  "project_cycles": {
+    "add_cycle": "Lägg till cykel",
+    "more_details": "Mer information",
+    "update_cycle": "Uppdatera cykel",
+    "create_cycle": "Skapa cykel",
+    "no_matching_cycles": "Inga matchande cykler",
+    "remove_filters_to_see_all_cycles": "Ta bort filtren för att visa alla cykler",
+    "remove_search_criteria_to_see_all_cycles": "Ta bort sökkriterierna för att visa alla cykler",
+    "start_date": "Startdatum",
+    "end_date": "Slutdatum",
+    "in_your_timezone": "I din tidszon",
+    "transfer_work_items": "Överför {count, plural, one {# arbetsuppgift} other {# arbetsuppgifter}}",
+    "date_range": "Datumintervall",
+    "active_cycle": {
+      "label": "Aktiv cykel",
+      "progress": "Förlopp",
+      "priority_issue": "Prioriterade arbetsuppgifter",
+      "assignees": "Tilldelade",
+      "issue_burndown": "Burndown för arbetsuppgifter",
+      "labels": "Etiketter"
+    },
+    "upcoming_cycle": {
+      "label": "Kommande cykel"
+    },
+    "completed_cycle": {
+      "label": "Slutförd cykel"
+    },
+    "status": {
+      "days_left": "Dagar kvar",
+      "completed": "Slutförd",
+      "yet_to_start": "Inte påbörjad",
+      "in_progress": "Pågår",
+      "draft": "Utkast"
+    },
+    "action": {
+      "restore": {
+        "success": {
+          "title": "Cykel återställd",
+          "description": "Cykeln har återställts."
+        },
+        "failed": {
+          "title": "Återställning av cykel misslyckades",
+          "description": "Det gick inte att återställa cykeln. Försök igen."
+        }
+      },
+      "favorite": {
+        "loading": "Lägger till cykel i favoriter",
+        "success": {
+          "description": "Cykeln har lagts till i favoriter.",
+          "title": "Klart"
+        },
+        "failed": {
+          "description": "Det gick inte att lägga till cykeln i favoriter. Försök igen.",
+          "title": "Fel"
+        }
+      },
+      "unfavorite": {
+        "loading": "Tar bort cykel från favoriter",
+        "success": {
+          "description": "Cykeln har tagits bort från favoriter.",
+          "title": "Klart"
+        },
+        "failed": {
+          "description": "Det gick inte att ta bort cykeln från favoriter. Försök igen.",
+          "title": "Fel"
+        }
+      },
+      "update": {
+        "success": {
+          "description": "Cykeln har uppdaterats.",
+          "title": "Klart"
+        },
+        "failed": {
+          "description": "Det gick inte att uppdatera cykeln. Försök igen.",
+          "title": "Fel"
+        },
+        "error": {
+          "already_exists": "Du har redan en cykel på de angivna datumen. Om du vill skapa ett cykelutkast kan du ta bort båda datumen."
+        }
+      }
+    },
+    "empty_state": {
+      "completed_no_issues": {
+        "title": "Inga arbetsuppgifter i cykeln",
+        "description": "Inga arbetsuppgifter i cykeln. Arbetsuppgifterna är antingen överförda eller dolda. Uppdatera dina visningsegenskaper för att visa eventuella dolda arbetsuppgifter."
+      },
+      "active": {
+        "title": "Ingen aktiv cykel",
+        "description": "En aktiv cykel omfattar en period där dagens datum ingår. Här ser du förlopp och detaljer för den aktiva cykeln."
+      }
+    }
+  },
+  "project_views": {
+    "delete_view": {
+      "title": "Vill du verkligen ta bort den här vyn?",
+      "content": "Om du bekräftar tas alla sorterings-, filter- och visningsalternativ samt layouten du har valt för den här vyn bort permanent och kan inte återställas."
+    }
+  },
+  "project_issues": {
+    "empty_state": {
+      "issues_empty_filter": {
+        "secondary_button": {
+          "text": "Rensa alla filter"
+        }
+      }
+    }
+  },
+  "project_module": {
+    "add_module": "Lägg till modul",
+    "update_module": "Uppdatera modul",
+    "create_module": "Skapa modul",
+    "empty_state": {
+      "sidebar": {
+        "in_active": "Den här modulen är inte aktiv ännu.",
+        "invalid_date": "Ogiltigt datum. Ange ett giltigt datum."
+      }
+    }
+  },
+  "disabled_project": {
+    "empty_state": {
+      "inbox": {
+        "title": "Intake är inte aktiverat för projektet.",
+        "description": "Intake hjälper dig att hantera inkommande förfrågningar till ditt projekt och lägga till dem som arbetsuppgifter i ditt arbetsflöde. Aktivera Intake i projektinställningarna för att hantera förfrågningar.",
+        "primary_button": {
+          "text": "Hantera funktioner"
+        }
+      },
+      "cycle": {
+        "title": "Cykler är inte aktiverat för det här projektet.",
+        "description": "Dela upp arbetet i tidsbegränsade perioder, arbeta baklänges från projektets deadline för att sätta datum och gör konkreta framsteg som team. Aktivera cykelfunktionen för projektet för att börja använda den.",
+        "primary_button": {
+          "text": "Hantera funktioner"
+        }
+      },
+      "module": {
+        "title": "Moduler är inte aktiverat för projektet.",
+        "description": "Moduler är byggstenarna i ditt projekt. Aktivera moduler i projektinställningarna för att börja använda dem.",
+        "primary_button": {
+          "text": "Hantera funktioner"
+        }
+      },
+      "page": {
+        "title": "Sidor är inte aktiverat för projektet.",
+        "description": "Sidor är byggstenarna i ditt projekt. Aktivera sidor i projektinställningarna för att börja använda dem.",
+        "primary_button": {
+          "text": "Hantera funktioner"
+        }
+      },
+      "view": {
+        "title": "Vyer är inte aktiverat för projektet.",
+        "description": "Vyer är byggstenarna i ditt projekt. Aktivera vyer i projektinställningarna för att börja använda dem.",
+        "primary_button": {
+          "text": "Hantera funktioner"
+        }
+      }
+    }
+  },
+  "project_modules": {
+    "status": {
+      "backlog": "Backlog",
+      "planned": "Planerad",
+      "in_progress": "Pågår",
+      "paused": "Pausad",
+      "completed": "Slutförd",
+      "cancelled": "Avbruten"
+    },
+    "layout": {
+      "list": "Listlayout",
+      "board": "Gallerilayout",
+      "timeline": "Tidslinjelayout"
+    },
+    "order_by": {
+      "name": "Namn",
+      "progress": "Förlopp",
+      "issues": "Antal arbetsuppgifter",
+      "due_date": "Förfallodatum",
+      "created_at": "Skapandedatum",
+      "manual": "Manuell"
+    }
+  },
+  "project_members": {
+    "full_name": "Fullständigt namn",
+    "display_name": "Visningsnamn",
+    "email": "E-post",
+    "joining_date": "Anslutningsdatum",
+    "role": "Roll"
+  }
+}

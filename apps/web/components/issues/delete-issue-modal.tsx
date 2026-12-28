@@ -117,12 +117,14 @@ export const DeleteIssueModal = observer(function DeleteIssueModal(props: Props)
       title={t("entity.delete.label", { entity: isEpic ? t("common.epic") : t("common.work_item") })}
       content={
         <>
-          {/* TODO: Translate here */}
-          {`Are you sure you want to delete ${isEpic ? "epic" : "work item"} `}
+          {t(isEpic ? "issue.delete.confirm.epic.prefix" : "issue.delete.confirm.work_item.prefix")}
           <span className="font-medium break-words text-primary">
             {projectDetails?.identifier}-{issue?.sequence_id}
           </span>
-          {` ? All of the data related to the ${isEpic ? "epic" : "work item"} will be permanently removed. This action cannot be undone.`}
+          {t(isEpic ? "issue.delete.confirm.epic.suffix" : "issue.delete.confirm.work_item.suffix")}
+          <span className="mt-2 block">
+            {t(canPerformProjectAdminActions ? "issue.delete.confirm.removes_all" : "issue.delete.confirm.removes_own")}
+          </span>
         </>
       }
     />
