@@ -81,6 +81,7 @@ class TestWorkspaceJoinProfileOnboarding:
     ):
         with django_capture_on_commit_callbacks(execute=True):
             response = _accept_invite(invitee, invite)
+            mock_celery.assert_not_called()
 
         assert response.status_code == status.HTTP_200_OK
         mock_celery.assert_called_once_with(

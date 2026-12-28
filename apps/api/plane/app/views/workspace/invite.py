@@ -177,7 +177,7 @@ class WorkspaceInvitationsViewset(BaseViewSet):
                 )
 
             workspace_member_invite.role = serializer.validated_data["role"]
-            workspace_member_invite.save(update_fields=["role", "updated_at"])
+            workspace_member_invite.save(update_fields=["role", "updated_by", "updated_at"])
             return Response(self.get_serializer(workspace_member_invite).data, status=status.HTTP_200_OK)
 
     def destroy(self, request, slug, pk):
