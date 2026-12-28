@@ -28,7 +28,7 @@ from plane.app.serializers import (
 from plane.app.views.base import BaseAPIView
 from plane.authentication.utils.workspace_project_join import can_claim_invites_by_email
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
-from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite
+from plane.db.models import Profile, User, Workspace, WorkspaceMember, WorkspaceMemberInvite
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
 from plane.utils.host import base_host
 from .. import BaseViewSet
@@ -248,9 +248,16 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                             role=workspace_invite.role,
                         )
 
-                    # Set the user last_workspace_id to the accepted workspace
-                    user.last_workspace_id = workspace_invite.workspace.id
-                    user.save()
+                    # Persist the accepted workspace and join step on the profile. New users
+                    # joining through a direct invite link otherwise stay stuck in onboarding.
+                    profile, _ = Profile.objects.get_or_create(user=user)
+                    profile.last_workspace_id = workspace_invite.workspace.id
+                    onboarding_step = dict(profile.onboarding_step or {})
+                    onboarding_step["workspace_join"] = True
+                    profile.onboarding_step = onboarding_step
+                    if onboarding_step.get("profile_complete"):
+                        profile.is_onboarded = True
+                    profile.save(update_fields=["last_workspace_id", "onboarding_step", "is_onboarded"])
 
                     # Delete the invitation
                     workspace_invite.delete()
