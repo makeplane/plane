@@ -25,7 +25,7 @@ from django.db.models import (
     Case,
     When,
 )
-from django.db import models
+from django.db import models, transaction
 from django.db.models.functions import Coalesce, Cast, Concat
 from django.core.serializers.json import DjangoJSONEncoder
 from django.utils import timezone
@@ -58,6 +58,7 @@ from plane.db.models import (
     UserFavorite,
     ModuleIssue,
     ModuleLink,
+    ModuleMember,
     ModuleUserProperties,
     Project,
     UserRecentVisit,
@@ -677,10 +678,15 @@ class ModuleViewSet(BaseViewSet):
         return Response(data, status=status.HTTP_200_OK)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    @transaction.atomic
     def partial_update(self, request, slug, project_id, pk):
         module_queryset = self.get_queryset().filter(pk=pk)
 
-        current_module = module_queryset.first()
+        current_module = (
+            Module.objects.select_for_update(of=("self",))
+            .filter(workspace__slug=slug, project_id=project_id, pk=pk)
+            .first()
+        )
 
         if not current_module:
             return Response(
@@ -693,7 +699,14 @@ class ModuleViewSet(BaseViewSet):
                 {"error": "Archived module cannot be updated"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        current_instance = json.dumps(ModuleSerializer(current_module).data, cls=DjangoJSONEncoder)
+        current_instance_data = ModuleSerializer(current_module).data
+        current_instance_data["member_ids"] = list(
+            ModuleMember.objects.filter(
+                module_id=current_module.id,
+                deleted_at__isnull=True,
+            ).values_list("member_id", flat=True)
+        )
+        current_instance = json.dumps(current_instance_data, cls=DjangoJSONEncoder)
         serializer = ModuleWriteSerializer(current_module, data=request.data, partial=True)
 
         if serializer.is_valid():
@@ -732,16 +745,19 @@ class ModuleViewSet(BaseViewSet):
                 "updated_at",
             ).first()
 
-            # Send the model activity
-            model_activity.delay(
-                model_name="module",
-                model_id=str(module["id"]),
-                requested_data=request.data,
-                current_instance=current_instance,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
+            # Send the model activity after the transaction commits so workers can read the new state.
+            def _dispatch_model_activity():
+                model_activity.delay(
+                    model_name="module",
+                    model_id=str(module["id"]),
+                    requested_data=request.data,
+                    current_instance=current_instance,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    origin=base_host(request=request, is_app=True),
+                )
+
+            transaction.on_commit(_dispatch_model_activity, robust=True)
 
             datetime_fields = ["created_at", "updated_at"]
             module = user_timezone_converter(module, datetime_fields, request.user.user_timezone)

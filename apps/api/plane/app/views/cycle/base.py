@@ -26,7 +26,7 @@ from django.db.models import (
     Sum,
     FloatField,
 )
-from django.db import models
+from django.db import models, transaction
 from django.db.models.functions import Coalesce, Cast, Concat
 from django.utils import timezone
 from django.core.serializers.json import DjangoJSONEncoder
@@ -353,9 +353,14 @@ class CycleViewSet(BaseViewSet):
             )
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    @transaction.atomic
     def partial_update(self, request, slug, project_id, pk):
         queryset = self.get_queryset().filter(workspace__slug=slug, project_id=project_id, pk=pk)
-        cycle = queryset.first()
+        cycle = (
+            Cycle.objects.select_for_update(of=("self",))
+            .filter(workspace__slug=slug, project_id=project_id, pk=pk)
+            .first()
+        )
         if cycle.archived_at:
             return Response(
                 {"error": "Archived cycle cannot be updated"},
@@ -413,16 +418,19 @@ class CycleViewSet(BaseViewSet):
             datetime_fields = ["start_date", "end_date"]
             cycle = user_timezone_converter(cycle, datetime_fields, project_timezone)
 
-            # Send the model activity
-            model_activity.delay(
-                model_name="cycle",
-                model_id=str(cycle["id"]),
-                requested_data=request.data,
-                current_instance=current_instance,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
+            # Send the model activity after the transaction commits so workers can read the new state.
+            def _dispatch_model_activity():
+                model_activity.delay(
+                    model_name="cycle",
+                    model_id=str(cycle["id"]),
+                    requested_data=request.data,
+                    current_instance=current_instance,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    origin=base_host(request=request, is_app=True),
+                )
+
+            transaction.on_commit(_dispatch_model_activity, robust=True)
 
             # As in retrieve: the progress snapshot covers every work item
             if is_restricted_guest(request.user.id, project_id, slug):
