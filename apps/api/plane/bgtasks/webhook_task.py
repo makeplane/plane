@@ -275,7 +275,11 @@ def webhook_send_task(
         activity (Optional[Dict[str, Any]]): Activity data
     """
     try:
-        webhook = Webhook.objects.get(id=webhook_id, workspace__slug=slug)
+        # Deliveries and retries can still be queued when a webhook is turned off or deleted; drop them.
+        webhook = Webhook.objects.filter(id=webhook_id, workspace__slug=slug, is_active=True).first()
+        if webhook is None:
+            logger.info(f"Webhook {webhook_id} is inactive or deleted, skipping delivery")
+            return
 
         headers = {
             "Content-Type": "application/json",
@@ -370,9 +374,9 @@ def webhook_send_task(
         logger.error(f"Webhook {webhook.id} failed with error: {e}")
         # Retry logic
         if self.request.retries >= self.max_retries:
-            Webhook.objects.filter(pk=webhook.id).update(is_active=False)
-            if webhook:
-                # send email for the deactivation of the webhook
+            # Several deliveries can run out of retries together; only the one that deactivates the webhook sends
+            # the email.
+            if Webhook.objects.filter(pk=webhook.id, is_active=True).update(is_active=False):
                 send_webhook_deactivation_email.delay(
                     webhook_id=webhook.id,
                     receiver_id=webhook.created_by_id,
