@@ -76,7 +76,15 @@ function WorkspaceInvitationPage() {
     if (!invitationDetail || !slug) return;
     isRespondingRef.current = true;
     try {
-      await Promise.all([fetchUserProfile(), fetchWorkspaces(), fetchCurrentUserSettings(true)]);
+      const [, workspaces] = await Promise.all([
+        fetchUserProfile(),
+        fetchWorkspaces(),
+        fetchCurrentUserSettings(true),
+      ]);
+      const isWorkspaceVisible = workspaces?.some(
+        (workspace) => workspace.id === invitationDetail.workspace.id || workspace.slug === slug
+      );
+      if (!isWorkspaceVisible) throw new Error("Accepted workspace is not visible yet");
       router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/");
     } catch (err: unknown) {
       isRespondingRef.current = false;
@@ -132,7 +140,7 @@ function WorkspaceInvitationPage() {
     <AuthenticationWrapper pageType={EPageTypes.PUBLIC}>
       <div className="flex h-full w-full flex-col items-center justify-center px-3">
         {invitationDetail && !invitationDetail.responded_at ? (
-          error ? (
+          error && !isAccepted ? (
             <EmptyStateDetailed
               align="center"
               assetKey="invalid-link"
@@ -147,7 +155,7 @@ function WorkspaceInvitationPage() {
               description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
               actions={
                 isAccepted
-                  ? [{ label: "Continue", variant: "primary", onClick: handleAccept }]
+                  ? [{ label: t("common.continue"), variant: "primary", onClick: handleAccept }]
                   : [
                       { label: "Accept", variant: "primary", onClick: handleAccept },
                       { label: "Ignore", variant: "secondary", onClick: handleReject },

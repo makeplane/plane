@@ -8,6 +8,7 @@ workspace and onboarding progress on the invitee's profile. Without this, a
 newly registered user is left stuck on the onboarding screen.
 """
 
+import json
 from unittest.mock import patch
 
 import pytest
@@ -182,6 +183,21 @@ class TestWorkspaceJoinProfileOnboarding:
             "workspace_join": True,
         }
 
+    def test_profile_patch_preserves_workspace_join_from_multipart_json(self, invitee):
+        profile = Profile.objects.create(user=invitee, onboarding_step={"workspace_join": True})
+        client = APIClient()
+        client.force_authenticate(user=invitee)
+
+        response = client.patch(
+            "/api/users/me/profile/",
+            {"onboarding_step": json.dumps({"workspace_join": False, "profile_complete": True})},
+            format="multipart",
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        profile.refresh_from_db()
+        assert profile.onboarding_step == {"workspace_join": True, "profile_complete": True}
+
     def test_profile_patch_recovers_from_non_object_onboarding_steps(self, invitee):
         profile = Profile.objects.create(user=invitee, onboarding_step=["legacy"])
 
@@ -194,16 +210,29 @@ class TestWorkspaceJoinProfileOnboarding:
     def test_tour_patch_does_not_overwrite_onboarding_fields(self, invitee):
         profile = Profile.objects.create(
             user=invitee,
-            onboarding_step={"profile_complete": True, "workspace_join": True},
-            is_onboarded=True,
+            onboarding_step={"profile_complete": True, "workspace_join": False},
+            is_onboarded=False,
         )
+        original_save = Profile.save
+
+        def save_stale_profile(instance, *args, **kwargs):
+            Profile.objects.filter(pk=instance.pk).update(
+                onboarding_step={"profile_complete": True, "workspace_join": True, "workspace_create": True},
+                is_onboarded=True,
+            )
+            return original_save(instance, *args, **kwargs)
+
         client = APIClient()
         client.force_authenticate(user=invitee)
-
-        response = client.patch("/api/users/me/tour-completed/", {"is_tour_completed": True}, format="json")
+        with patch.object(Profile, "save", new=save_stale_profile):
+            response = client.patch("/api/users/me/tour-completed/", {"is_tour_completed": True}, format="json")
 
         assert response.status_code == status.HTTP_200_OK
         profile.refresh_from_db()
         assert profile.is_tour_completed is True
-        assert profile.onboarding_step == {"profile_complete": True, "workspace_join": True}
+        assert profile.onboarding_step == {
+            "profile_complete": True,
+            "workspace_join": True,
+            "workspace_create": True,
+        }
         assert profile.is_onboarded is True

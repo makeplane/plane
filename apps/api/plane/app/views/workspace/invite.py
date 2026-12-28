@@ -199,7 +199,13 @@ class WorkspaceJoinEndpoint(BaseAPIView):
         # Serialize acceptance writes so failures roll back the invite response and
         # concurrent onboarding updates are not overwritten.
         with transaction.atomic():
-            workspace_invite = WorkspaceMemberInvite.objects.select_for_update().get(pk=pk, workspace__slug=slug)
+            # Lock only the invitation row; joining workspace__slug here would also lock the workspace row.
+            workspace_invite = WorkspaceMemberInvite.objects.select_for_update().get(pk=pk)
+            if workspace_invite.workspace.slug != slug:
+                return Response(
+                    {"error": "The required object does not exist."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
 
             token = request.data.get("token", "")
 

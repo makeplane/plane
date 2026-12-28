@@ -469,19 +469,14 @@ class ProfileEndpoint(BaseAPIView):
     def patch(self, request):
         with transaction.atomic():
             profile = Profile.objects.select_for_update().get(user=request.user)
-            data = request.data.copy()
-            if "onboarding_step" in data:
-                stored_step = profile.onboarding_step if isinstance(profile.onboarding_step, dict) else {}
-                incoming_step = data["onboarding_step"]
-                if isinstance(incoming_step, dict):
-                    merged_step = dict(incoming_step)
-                    if stored_step.get("workspace_join") is True:
-                        merged_step["workspace_join"] = True
-                    data["onboarding_step"] = merged_step
-                elif stored_step.get("workspace_join") is True:
-                    data["onboarding_step"] = {"workspace_join": True}
-            serializer = ProfileSerializer(profile, data=data, partial=True)
+            serializer = ProfileSerializer(profile, data=request.data, partial=True)
             if serializer.is_valid():
+                stored_step = profile.onboarding_step if isinstance(profile.onboarding_step, dict) else {}
+                if "onboarding_step" in serializer.validated_data and stored_step.get("workspace_join") is True:
+                    incoming_step = serializer.validated_data["onboarding_step"]
+                    merged_step = dict(incoming_step) if isinstance(incoming_step, dict) else {}
+                    merged_step["workspace_join"] = True
+                    serializer.validated_data["onboarding_step"] = merged_step
                 serializer.save()
                 return Response(serializer.data, status=status.HTTP_200_OK)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
