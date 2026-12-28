@@ -27,7 +27,7 @@ import type { IProjectIssuesFilter } from "@/store/issue/project";
 import type { IProjectViewIssuesFilter } from "@/store/issue/project-views";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { CalendarIssueBlocks } from "./issue-blocks";
-import { getIntlLocale, isIntlLocaleSupported } from "./utils";
+import { getDayLabels } from "./utils";
 
 type Props = {
   issuesFilterStore: IProjectIssuesFilter | IModuleIssuesFilter | ICycleIssuesFilter | IProjectViewIssuesFilter;
@@ -140,13 +140,8 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
 
   const isToday = date.date.toDateString() === new Date().toDateString();
   const isSelectedDate = date.date.toDateString() == selectedDate.toDateString();
-  const isFirstOfMonth = date.date.getDate() === 1;
-  const intlLocale = getIntlLocale(currentLocale);
-  // today's number sits in a circle, so its month stays a separate label
-  const showMonthInDayLabel = isFirstOfMonth && !isToday && isIntlLocaleSupported(intlLocale);
-  const dayLabel = showMonthInDayLabel
-    ? new Intl.DateTimeFormat(intlLocale, { month: "short", day: "numeric" }).format(date.date)
-    : date.date.getDate();
+  const shortMonth = t(MONTHS_LIST[date.date.getMonth() + 1].i18n_short_title);
+  const dayLabels = getDayLabels(date.date, isToday, currentLocale, shortMonth);
 
   const isWeekend = [0, 6].includes(date.date.getDay());
   const isMonthLayout = calendarLayout === "month";
@@ -167,15 +162,13 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
               : "font-medium" // if week layout, highlight all days
           } ${isWeekend ? "bg-layer-1" : "bg-layer-transparent"} `}
         >
-          {isFirstOfMonth && !showMonthInDayLabel && (
-            <span>{t(MONTHS_LIST[date.date.getMonth() + 1].i18n_short_title)}</span>
-          )}
+          {dayLabels.month && <span>{dayLabels.month}</span>}
           {isToday ? (
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-primary text-on-color">
               {date.date.getDate()}
             </span>
           ) : (
-            <>{dayLabel}</>
+            <>{dayLabels.day}</>
           )}
         </div>
 

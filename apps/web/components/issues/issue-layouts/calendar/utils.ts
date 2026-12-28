@@ -13,6 +13,20 @@ export const getIntlLocale = (locale: string) => (locale === "ua" ? "uk" : local
 export const isIntlLocaleSupported = (intlLocale: string) =>
   Intl.DateTimeFormat.supportedLocalesOf(intlLocale).length > 0;
 
+export const formatIntlDate = (date: Date, locale: string, options: Intl.DateTimeFormatOptions) =>
+  date.toLocaleDateString(getIntlLocale(locale), options);
+
+export const formatIntlMonthRange = (from: Date, to: Date, locale: string) =>
+  new Intl.DateTimeFormat(getIntlLocale(locale), { month: "short", year: "numeric" }).formatRange(from, to);
+
+export const getDayLabels = (date: Date, isToday: boolean, locale: string, shortMonth: string) => {
+  const day = date.getDate();
+  if (day !== 1) return { day };
+  // today's number sits in a circle, so its month stays a separate label
+  if (isToday || !isIntlLocaleSupported(getIntlLocale(locale))) return { month: shortMonth, day };
+  return { day: formatIntlDate(date, locale, { month: "short", day: "numeric" }) };
+};
+
 export const handleDragDrop = async (
   issueId: string,
   sourceDate: string,
