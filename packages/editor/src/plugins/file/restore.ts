@@ -68,6 +68,8 @@ export const TrackFileRestorationPlugin = (editor: Editor, restoreHandler: TFile
           if (nodeType === CORE_EXTENSIONS.CUSTOM_IMAGE && !node.attrs.src?.startsWith("http")) return;
           addedFiles.push(node as TFileNode);
         });
+        // Replaced content is not the user's edit: no storage request, and what is known about deleted files stays
+        if (isContentReplaced) return;
 
         addedFiles.forEach(async (node) => {
           const nodeType = node.type.name as keyof NodeFileMapType;
@@ -78,7 +80,7 @@ export const TrackFileRestorationPlugin = (editor: Editor, restoreHandler: TFile
           if (!nodeFileSetDetails || !src) return;
           // A public image renders even if its file was deleted before this editor opened, so without a record
           // of the file, restore it when the user adds it.
-          const needsRestore = extensionFileSetStorage?.get(src) ?? (src.startsWith("http") && !isContentReplaced);
+          const needsRestore = extensionFileSetStorage?.get(src) ?? src.startsWith("http");
           // set before the request, so that another node with the same file does not send a second one
           extensionFileSetStorage?.set(src, false);
           if (!needsRestore || isRemoteChange(transactions)) return;

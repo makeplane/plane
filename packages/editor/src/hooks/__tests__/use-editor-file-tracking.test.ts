@@ -206,4 +206,18 @@ describe("file tracking when the content is replaced", () => {
     expect(fileHandler.delete).not.toHaveBeenCalled();
     expect(fileHandler.restore).not.toHaveBeenCalled();
   });
+
+  it("does not restore a file the user deleted when the synced value brings its image back", async () => {
+    const initialValue = `${IMAGE_HTML}<p>text</p>`;
+    await render({ initialValue });
+    await act(async () => void deleteImage());
+    expect(fileHandler.delete).toHaveBeenCalledExactlyOnceWith(SRC);
+    // the image view asks for a file that does not load, which is not what this test is about
+    fileHandler.restore.mockClear();
+
+    await render({ initialValue, value: initialValue });
+    expect(imageCount()).toBe(1);
+    expect(assets()).toEqual([SRC]);
+    expect(fileHandler.restore).not.toHaveBeenCalled();
+  });
 });
