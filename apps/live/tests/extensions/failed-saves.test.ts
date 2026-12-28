@@ -93,7 +93,7 @@ import { Redis } from "@/extensions/redis";
 import { onAuthenticate } from "@/lib/auth";
 import { drainCollaborationServer } from "@/lib/drain-server";
 import { AppError } from "@/lib/errors";
-import { KEEP_UNSAVED_MS } from "@/lib/failed-saves";
+import { failedSaves, KEEP_UNSAVED_MS } from "@/lib/failed-saves";
 
 const PAGE_ID = "11111111-1111-4111-8111-111111111111";
 
@@ -157,6 +157,10 @@ const onServer = () => server.documents.get(PAGE_ID)?.getText("body").toJSON();
 const announce = () => pageAccess.refreshDocument(server, PAGE_ID);
 const failed = (attempts = 1) => vi.waitFor(() => expect(django.attempts).toBe(attempts));
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+// Resolves once a save of the page was skipped. The test holds the other server's lock until then and gives it back
+// itself, so a slow run cannot let the lock expire before the save meets it.
+const skippedSave = () =>
+  vi.waitFor(() => expect(failedSaves.get(server.documents.get(PAGE_ID)!)?.skipped).toBe(true), 4000);
 
 /** Someone edits, the save is refused, and the last connection closes. */
 const leaveUnsaved = async (user: string, refuse: () => void) => {
@@ -274,10 +278,11 @@ it("tries once more to save the page when the server shuts down", async () => {
 it("saves the page later when another server was saving it", async () => {
   const member = await open("member");
   await member.type("unsaved");
-  django.lockedUntil = Date.now() + 1500;
+  django.lockedUntil = Infinity;
   member.leave();
-  await pause(600);
+  await skippedSave();
   expect(django.attempts).toBe(0);
+  django.lockedUntil = 0;
 
   await vi.waitFor(() => expect(django.body).toBe("unsaved"), 4000);
   expect(broadcastError).not.toHaveBeenCalled();
@@ -287,20 +292,23 @@ it("saves the page later when another server was saving it", async () => {
 it("saves a skipped save in the name of whoever made the changes", async () => {
   await open("owner");
   const member = await open("member");
-  django.lockedUntil = Date.now() + 1000;
+  django.lockedUntil = Infinity;
   await member.type("unsaved");
+  await skippedSave();
+  django.lockedUntil = 0;
 
   await vi.waitFor(() => expect(django.savedBy).toEqual(["member"]), 4000);
 });
 
 it("still tells the people on the page when saving fails after a skipped save", async () => {
   const member = await open("member");
-  django.lockedUntil = Date.now() + 1000;
+  django.lockedUntil = Infinity;
   await member.type("unsaved");
-  await pause(600);
+  await skippedSave();
   expect(broadcastError).not.toHaveBeenCalled();
 
   django.down = true;
+  django.lockedUntil = 0;
   await vi.waitFor(() => expect(django.attempts).toBeGreaterThan(0), 4000);
 
   await vi.waitFor(() => expect(broadcastError).toHaveBeenCalledTimes(1));
