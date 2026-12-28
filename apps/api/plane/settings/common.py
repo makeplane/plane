@@ -101,6 +101,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.staticfiles",
     # Inhouse apps
+    "plane.core",
     "plane.analytics",
     "plane.app",
     "plane.space",
