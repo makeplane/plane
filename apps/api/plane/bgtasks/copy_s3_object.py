@@ -252,6 +252,8 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
         except model_class.DoesNotExist:
             return
 
+        initial_html = entity.description_html
+        initial_json = entity.description_json
         initial_binary = bytes(entity.description_binary) if entity.description_binary is not None else None
         asset_ids = extract_asset_ids(entity.description_html, "image-component")
 
@@ -263,20 +265,26 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
             except model_class.DoesNotExist:
                 return
 
+            html_edited_during_copy = (fresh_entity.description_html or "") != (initial_html or "")
+            json_edited_during_copy = fresh_entity.description_json != initial_json
+
             update_fields = _apply_asset_id_replacements(fresh_entity, duplicated_assets, "image-component")
             if update_fields:
                 update_fields.append("updated_at")
                 fresh_entity.save(update_fields=update_fields, disable_auto_set_user=True)
 
             html_for_sync = fresh_entity.description_html
+            json_before_sync = fresh_entity.description_json
             binary_before_sync = (
                 bytes(fresh_entity.description_binary) if fresh_entity.description_binary is not None else None
             )
 
-        # If a live editor tab wrote a Yjs binary while assets were copying, asset IDs were
-        # already swapped in-place above; replacing it with a fresh conversion would overwrite
-        # live edits or duplicate text on sync.
-        if binary_before_sync is not None and binary_before_sync != initial_binary:
+        # If a live editor tab wrote a Yjs binary or a client saved a JSON-only edit while
+        # assets were copying, asset IDs were already swapped in-place above; converting the
+        # older HTML would overwrite those edits or duplicate text on sync.
+        if (binary_before_sync is not None and binary_before_sync != initial_binary) or (
+            json_edited_during_copy and not html_edited_during_copy
+        ):
             return
 
         max_sync_attempts = 2
@@ -295,9 +303,10 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
                     bytes(fresh_entity.description_binary) if fresh_entity.description_binary is not None else None
                 )
                 html_changed = (fresh_entity.description_html or "") != (html_for_sync or "")
+                json_changed = fresh_entity.description_json != json_before_sync
                 binary_changed = current_binary != binary_before_sync
 
-                if not html_changed and not binary_changed:
+                if not html_changed and not json_changed and not binary_changed:
                     update_fields = []
                     if "description_json" in external_data:
                         fresh_entity.description_json = external_data.get("description_json")
@@ -317,10 +326,11 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
                     update_fields.append("updated_at")
                     fresh_entity.save(update_fields=update_fields, disable_auto_set_user=True)
 
-                if binary_changed or current_binary is not None:
+                if binary_changed or current_binary is not None or (json_changed and not html_changed):
                     return
 
                 html_for_sync = fresh_entity.description_html
+                json_before_sync = fresh_entity.description_json
                 binary_before_sync = current_binary
 
         return

@@ -441,6 +441,48 @@ class TestCopyS3ObjectsConcurrentEdits:
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.copy_s3_object.S3Storage")
+    def test_concurrent_json_only_edit_during_external_sync_is_preserved(
+        self, mock_s3_storage, create_user, workspace, project
+    ):
+        from plane.db.models import Page
+
+        asset1 = str(uuid.uuid4())
+        page = self._create_page_with_assets(workspace, project, create_user, [asset1])
+        mock_s3_storage.return_value = MagicMock()
+
+        sync_calls = []
+
+        def sync_side_effect(entity_name, html):
+            sync_calls.append(html)
+            Page.objects.filter(pk=page.id).update(
+                description_json={
+                    "type": "doc",
+                    "content": [
+                        {"type": "paragraph", "content": [{"type": "text", "text": "JSON-only edit during sync"}]},
+                        {"type": "imageComponent", "attrs": {"src": asset1}},
+                    ],
+                }
+            )
+            return {
+                "description_json": {"type": "doc", "content": [{"type": "text", "text": "STALE"}]},
+                "description_binary": base64.b64encode(b"stale-binary").decode(),
+            }
+
+        with patch("plane.bgtasks.copy_s3_object.sync_with_external_service", side_effect=sync_side_effect):
+            copy_s3_objects_of_description_and_assets("PAGE", page.id, project.id, workspace.slug, create_user.id)
+
+        page.refresh_from_db()
+        new_ids = extract_asset_ids(page.description_html, "image-component")
+        assert len(new_ids) == 1
+        new_id = new_ids[0]
+        assert new_id != asset1
+        assert len(sync_calls) == 1
+        assert page.description_json["content"][0]["content"][0]["text"] == "JSON-only edit during sync"
+        assert page.description_json["content"][1]["attrs"]["src"] == new_id
+        assert page.description_binary is None
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.copy_s3_object.S3Storage")
     def test_deleted_page_during_sync_exits_cleanly(self, mock_s3_storage, create_user, workspace, project):
         from django.utils import timezone
         from plane.db.models import Page
