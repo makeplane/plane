@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "Tercihler",
-      "description": "Uygulama deneyiminizi çalışma şeklinize göre özelleştirin"
+      "description": "Uygulama deneyiminizi çalışma şeklinize göre özelleştirin",
+      "comment_submit_shortcut": {
+        "label": "Yorum gönderme kısayolu",
+        "description": "Yorum göndermek için klavye kısayolunu seçin."
+      }
     },
     "notifications": {
       "heading": "E-posta bildirimleri",
-      "description": "Abone olduğunuz İş öğelerinden haberdar olun. Bildirim almak için bunu etkinleştirin.",
-      "select_default_view": "Varsayılan görünümü seç",
-      "compact": "Kompakt",
-      "full": "Tam ekran"
-    },
-    "security": {
-      "heading": "Güvenlik"
+      "description": "Abone olduğunuz İş öğelerinden haberdar olun. Bildirim almak için bunu etkinleştirin."
     },
     "api_tokens": {
       "title": "Kişisel Erişim Tokenları",
       "description": "Verilerinizi harici sistemler ve uygulamalarla entegre etmek için güvenli API tokenları oluşturun."
-    },
-    "activity": {
-      "heading": "Aktivite",
-      "description": "Tüm projeler ve iş öğeleri genelinde son eylemlerinizi ve değişikliklerinizi izleyin."
-    },
-    "connections": {
-      "title": "Bağlantılar",
-      "heading": "Bağlantılar",
-      "description": "Çalışma alanı bağlantı ayarlarınızı yönetin."
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "Atanan iş öğeleri",
       "subscribed": "Abone olunan iş öğeleri",
       "state_distribution": {
-        "title": "Duruma göre iş öğeleri",
-        "empty": "Daha iyi analiz için durumlarına göre iş öğelerini görmek üzere iş öğesi oluşturun."
+        "title": "Duruma göre iş öğeleri"
       },
       "priority_distribution": {
-        "title": "Önceliğe göre iş öğeleri",
-        "empty": "Daha iyi analiz için önceliklerine göre iş öğelerini görmek üzere iş öğesi oluşturun."
+        "title": "Önceliğe göre iş öğeleri"
       },
       "recent_activity": {
         "title": "Son aktiviteler",
-        "empty": "Veri bulunamadı. Lütfen girdilerinizi kontrol edin",
         "button": "Bugünün aktivitesini indir",
         "button_loading": "İndiriliyor"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "Profil",
       "security": "Güvenlik",
-      "activity": "Aktivite",
       "preferences": "Tercihler",
       "notifications": "Bildirimler",
-      "api-tokens": "Kişisel Erişim Tokenları",
-      "connections": "Bağlantılar"
+      "api-tokens": "Kişisel Erişim Tokenları"
     },
     "tabs": {
       "summary": "Özet",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "Henüz iş öğesi yok",
         "description": "İlgilendiğiniz iş öğelerine abone olun, hepsini buradan takip edin."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Sistem tercihi"
-      },
-      "light": {
-        "label": "Açık"
-      },
-      "dark": {
-        "label": "Koyu"
-      },
-      "light_contrast": {
-        "label": "Yüksek kontrastlı açık"
-      },
-      "dark_contrast": {
-        "label": "Yüksek kontrastlı koyu"
-      },
-      "custom": {
-        "label": "Özel tema"
       }
     }
   }

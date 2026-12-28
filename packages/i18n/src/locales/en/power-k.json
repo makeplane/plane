@@ -72,8 +72,7 @@
       "create_cycle": "New cycle",
       "create_module": "New module",
       "create_project": "New project",
-      "create_workspace": "New workspace",
-      "create_project_automation": "New automation"
+      "create_workspace": "New workspace"
     },
     "navigation_actions": {
       "open_workspace": "Open a workspace",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Go to intake",
       "nav_project_archives": "Go to project archives",
       "open_project_setting": "Open a project setting",
-      "nav_project_settings": "Go to project settings",
-      "nav_workspace_active_cycle": "Go to all active cycles",
-      "nav_project_overview": "Go to project overview"
+      "nav_project_settings": "Go to project settings"
     },
     "account_actions": {
       "sign_out": "Sign out",
@@ -125,7 +122,6 @@
       "update_language": "Change interface language",
       "toast": {
         "theme": {
-          "success": "Theme updated successfully.",
           "error": "Failed to update theme. Please try again."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Open keyboard shortcuts",
       "open_plane_documentation": "Open Plane documentation",
       "join_forum": "Join our Forum",
-      "report_bug": "Report a bug",
-      "chat_with_us": "Chat with us"
+      "report_bug": "Report a bug"
     },
     "page_placeholders": {
       "default": "Type a command or search",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "No results found",
       "clear_search": "Clear search",
-      "go_to_advanced_search": "Go to advanced search",
       "search_commands": "Search commands..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "then"
     },
     "group_titles": {
-      "actions": "Actions",
       "contextual": "Contextual",
       "navigation": "Navigate",
       "create": "Create",

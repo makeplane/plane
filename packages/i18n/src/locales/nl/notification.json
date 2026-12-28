@@ -28,14 +28,6 @@
       "detail": {
         "title": "Geen melding geselecteerd",
         "description": "Selecteer een melding om de details te bekijken."
-      },
-      "all": {
-        "title": "Geen meldingen",
-        "description": "Updates over je werk\nverschijnen hier"
-      },
-      "mentions": {
-        "title": "Geen vermeldingen",
-        "description": "Wanneer iemand je vermeldt,\nzie je dat hier"
       }
     },
     "tabs": {
