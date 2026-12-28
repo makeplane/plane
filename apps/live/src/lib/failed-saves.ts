@@ -14,8 +14,11 @@ const MAX_RETRY_MS = 5 * 60_000;
 /** How long a page that cannot be saved stays in memory after the last person left. */
 export const KEEP_UNSAVED_MS = 24 * 60 * 60_000;
 
-/** `skipped`: the last save did not run, because another server was saving the page. `error`: the last refusal, if any. */
-type TFailedSave = { save: onStoreDocumentPayload; skipped: boolean; error?: unknown };
+/**
+ * `skipped`: the last save did not run, because another server was saving the page. `error`: the last refusal, if any.
+ * `keepUntil`: when the page may be unloaded unsaved, if nobody has it open by then.
+ */
+type TFailedSave = { save: onStoreDocumentPayload; skipped: boolean; error?: unknown; keepUntil: number };
 
 /**
  * Pages whose last save failed. A page in here is not unloaded (see Database), so whoever opens it next gets the
@@ -26,31 +29,35 @@ export const failedSaves = new WeakMap<Document, TFailedSave>();
 
 export const recordFailedSave = (save: onStoreDocumentPayload, error?: unknown) => {
   const known = failedSaves.get(save.document);
-  const failed: TFailedSave = { save, skipped: error === undefined, error: error ?? known?.error };
+  const last = { save, skipped: error === undefined, error: error ?? known?.error };
   if (known) {
-    Object.assign(known, failed);
+    // A retry that fails again does not keep the page any longer
+    Object.assign(known, last);
     return;
   }
+  const failed: TFailedSave = { ...last, keepUntil: Date.now() + KEEP_UNSAVED_MS };
   failedSaves.set(save.document, failed);
-  scheduleRetry(failed, FIRST_RETRY_MS, Date.now() + KEEP_UNSAVED_MS);
+  scheduleRetry(failed, FIRST_RETRY_MS);
 };
 
-const scheduleRetry = (failed: TFailedSave, delay: number, keepUntil: number) => {
+/** Someone left the page, maybe after changing it, so it is kept for another day from now. */
+export const keepFailedSave = (document: Document) => {
+  const failed = failedSaves.get(document);
+  if (failed) failed.keepUntil = Date.now() + KEEP_UNSAVED_MS;
+};
+
+const scheduleRetry = (failed: TFailedSave, delay: number) => {
   const retry = async () => {
     const { document, instance } = failed.save;
     if (failedSaves.get(document) !== failed || instance.documents.get(document.name) !== document) return;
-    if (document.getConnectionsCount() === 0 && Date.now() >= keepUntil) {
+    if (document.getConnectionsCount() === 0 && Date.now() >= failed.keepUntil) {
       logger.error(`Unloading page ${document.name} with changes that could not be saved`, failed.error);
       failedSaves.delete(document);
       await instance.unloadDocument(document);
       return;
     }
     await retrySave(document);
-    scheduleRetry(
-      failed,
-      Math.min(delay * 2, MAX_RETRY_MS),
-      document.getConnectionsCount() > 0 ? Date.now() + KEEP_UNSAVED_MS : keepUntil
-    );
+    scheduleRetry(failed, Math.min(delay * 2, MAX_RETRY_MS));
   };
   // Shutdown saves what is left itself (see drainCollaborationServer), so this need not keep the process alive.
   setTimeout(() => void retry(), delay).unref();

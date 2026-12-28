@@ -5,7 +5,7 @@
  */
 
 import { Database as HocuspocusDatabase } from "@hocuspocus/extension-database";
-import type { beforeUnloadDocumentPayload } from "@hocuspocus/server";
+import type { beforeUnloadDocumentPayload, onDisconnectPayload } from "@hocuspocus/server";
 // plane imports
 import {
   getAllDocumentFormatsFromDocumentEditorBinaryData,
@@ -15,7 +15,7 @@ import type { TDocumentPayload } from "@plane/types";
 import { logger } from "@plane/logger";
 // lib
 import { AppError } from "@/lib/errors";
-import { failedSaves, recordFailedSave } from "@/lib/failed-saves";
+import { failedSaves, keepFailedSave, recordFailedSave } from "@/lib/failed-saves";
 // services
 import { getPageService } from "@/services/page/handler";
 // type
@@ -145,6 +145,10 @@ const storeDocument = async ({ state: pageBinaryData, ...save }: StorePayloadWit
 export class Database extends HocuspocusDatabase {
   constructor() {
     super({ fetch: fetchDocument, store: storeDocument });
+  }
+
+  async onDisconnect({ document }: onDisconnectPayload) {
+    keepFailedSave(document);
   }
 
   /** Throwing keeps the page in memory. Must run before TitleSyncExtension's hook, which ends its title updates. */
