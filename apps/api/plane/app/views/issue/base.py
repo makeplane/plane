@@ -10,6 +10,7 @@ import json
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import (
     Count,
     Exists,
@@ -807,18 +808,20 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
 
         # Delete only the rows captured above. Re-check afterwards so a concurrent
         # archive, triage move, delete, or unarchive cannot change which rows
-        # this request removes or notifies.
-        deleted_at = timezone.now()
-        Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=candidate_ids).update(
-            deleted_at=deleted_at
-        )
-        deleted_issue_ids = list(
-            Issue.all_objects.filter(pk__in=candidate_ids, deleted_at=deleted_at).values_list("id", flat=True)
-        )
+        # this request removes or notifies. Keep the issue write and the cycle
+        # and module cleanup in one transaction so a cleanup failure cannot
+        # leave association rows for issues this request already deleted.
+        with transaction.atomic():
+            deleted_at = timezone.now()
+            Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=candidate_ids).update(
+                deleted_at=deleted_at
+            )
+            deleted_issue_ids = list(
+                Issue.all_objects.filter(pk__in=candidate_ids, deleted_at=deleted_at).values_list("id", flat=True)
+            )
+            CycleIssue.objects.filter(issue_id__in=deleted_issue_ids).delete()
+            ModuleIssue.objects.filter(issue_id__in=deleted_issue_ids).delete()
         total_issues = len(deleted_issue_ids)
-
-        CycleIssue.objects.filter(issue_id__in=deleted_issue_ids).delete()
-        ModuleIssue.objects.filter(issue_id__in=deleted_issue_ids).delete()
 
         current_site = base_host(request=request, is_app=True)
         for issue_id in deleted_issue_ids:
