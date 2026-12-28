@@ -37,6 +37,7 @@ def _deliver(webhook, retries=0):
             "activity": None,
         },
         retries=retries,
+        throw=True,
     )
 
 
@@ -72,3 +73,13 @@ class TestWebhookDeactivation:
             _deliver(webhook, retries=webhook_send_task.max_retries)
 
         deactivation_email.assert_not_called()
+
+    def test_webhook_stays_active_when_the_email_cannot_be_queued(self, webhook, deactivation_email):
+        deactivation_email.side_effect = ConnectionError("broker down")
+
+        with patch.object(webhook_task, "pinned_fetch", side_effect=requests.ConnectionError("down")):
+            with pytest.raises(ConnectionError, match="broker down"):
+                _deliver(webhook, retries=webhook_send_task.max_retries)
+
+        webhook.refresh_from_db()
+        assert webhook.is_active is True
