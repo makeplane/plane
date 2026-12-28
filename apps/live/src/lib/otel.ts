@@ -26,12 +26,13 @@ const DEFAULTS = {
 // The only labels kept on http.server.* metrics. The instrumentation also adds the Host header, which the client
 // controls, so every made-up value would start another series.
 const SERVER_METRIC_LABELS = [
+  // Pre-0.221 HTTP semconv names, kept so a rollback still filters Host.
   "http.method",
   "http.scheme",
   "http.flavor",
   "http.status_code",
   "http.route",
-  // Their names under OTEL_SEMCONV_STABILITY_OPT_IN=http
+  // Names emitted by @opentelemetry/instrumentation-http 0.221+.
   "http.request.method",
   "http.response.status_code",
   "url.scheme",
