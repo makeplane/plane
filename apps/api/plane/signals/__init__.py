@@ -36,20 +36,24 @@ def _in_test_environment():
 class BetterSignal(Signal):
     """``Signal`` for domain events (after Sentry's ``BetterSignal``).
 
-    ``send_robust`` returns a receiver's exception instead of raising it, so a
-    failing receiver cannot break the flow that sent the signal. The exception
-    is logged here: Django logs it to ``django.dispatch``, which the LOGGING
-    settings disable. Under pytest it is raised instead, so a broken receiver
-    fails its test.
+    ``send_robust`` logs a receiver's exception and returns it instead of
+    raising it, so a failing receiver cannot break the flow that sent the
+    signal. Under pytest it is raised instead, so a broken receiver fails its
+    test.
     """
+
+    def _log_robust_failure(self, receiver, err):
+        # Django's version logs to "django.dispatch", which the LOGGING settings
+        # disable, and reads receiver.__qualname__, which a partial or a
+        # callable instance does not have.
+        logger.error("Error calling %r for a domain signal", receiver, exc_info=err)
 
     def send_robust(self, sender, **named):
         responses = super().send_robust(sender=sender, **named)
-        for receiver, response in responses:
-            if isinstance(response, Exception):
-                if _in_test_environment():
+        if _in_test_environment():
+            for _receiver, response in responses:
+                if isinstance(response, Exception):
                     raise response
-                logger.error("Error calling %s for a domain signal", receiver.__qualname__, exc_info=response)
         return responses
 
 
