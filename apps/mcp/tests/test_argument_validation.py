@@ -1,0 +1,133 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""Refusing arguments the chosen action has no use for.
+
+One flat schema per tool cannot express which action wants what, so an argument
+meant for a different action validates cleanly and is then silently dropped. The
+observed failure: `workitem count` asked with a project id and a filter under the
+wrong parameter name answered for the whole workspace, in the shape of a correct
+answer to the question that was asked.
+
+Two halves: the rule, exercised directly, and the middleware through a real
+server -- its ordering against schema validation is a FastMCP detail, so it is
+tested rather than assumed.
+"""
+
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+
+from plane_mcp.middleware import ValidateActionArguments
+from plane_mcp.tools.registry import action_arguments
+
+
+@pytest.fixture(scope="module")
+def rejection():
+    """The rejection message for a call, or None when the call is acceptable."""
+    return ValidateActionArguments().rejection
+
+
+@pytest.fixture(scope="module")
+def listed_tools():
+    """Tool name -> the input schema the client actually sees."""
+    from fastmcp import FastMCP
+
+    from plane_mcp.tools import register_tools
+
+    mcp = FastMCP("test")
+    register_tools(mcp)
+    tools = asyncio.new_event_loop().run_until_complete(mcp.list_tools())
+    return {tool.name: tool.parameters for tool in tools}
+
+
+# --- the rule ----------------------------------------------------------------
+
+
+def test_every_resource_names_its_actions_when_none_is_chosen(rejection):
+    """A resource left out would answer the one question the caller has with silence."""
+    for tool, actions in action_arguments().items():
+        if len(actions) == 1:
+            continue
+        message = rejection(tool, {})
+        assert message, f"{tool} refused a call with no action without saying why"
+        for action in actions:
+            assert action in message, f"{tool} omitted {action}"
+
+
+def test_a_single_operation_tool_takes_no_action_parameter(rejection):
+    """workspace has one action, so a call may leave `action` out: demanding one
+    would leave no valid call form. Its arguments are still checked against that
+    action."""
+    assert rejection("workspace", {}) is None
+    assert rejection("workspace", {"action": "retrieve"}) is None
+    message = rejection("workspace", {"bogus": 1})
+    assert message and "does not take: bogus" in message
+
+
+def test_a_call_with_no_action_on_an_unknown_tool_is_left_to_the_server(rejection):
+    """The missing-action check must not claim tools this server does not own."""
+    assert rejection("not_a_tool", {}) is None
+
+
+def test_an_unknown_tool_is_left_to_the_server(rejection):
+    assert rejection("not_a_tool", {"action": "list", "query": "x"}) is None
+
+
+def test_every_action_of_every_resource_accepts_its_own_declaration(rejection):
+    """Whatever an action declares must pass -- a table that rejects it is inverted."""
+    for tool, actions in action_arguments().items():
+        for action, accepted in actions.items():
+            arguments = {"action": action, **dict.fromkeys(accepted, "x")}
+            assert rejection(tool, arguments) is None, f"{tool} {action} rejected its own parameters"
+
+
+# --- a default the client echoes back is not a choice ------------------------
+
+
+def test_a_call_padded_with_the_schema_defaults_is_never_refused(rejection, listed_tools):
+    """A parameter that shipped with a truthy default would be sent on every action
+    by a client that fills each parameter from the schema, and each action that
+    does not take it would refuse the call. Every action of every tool must survive
+    being padded out with its own advertised defaults, because that padding chose
+    nothing."""
+    for name, schema in listed_tools.items():
+        padding = {
+            param: prop["default"]
+            for param, prop in (schema.get("properties") or {}).items()
+            if param != "action" and "default" in prop
+        }
+        for action in action_arguments()[name]:
+            arguments = {"action": action, **padding} if "action" in schema["properties"] else dict(padding)
+            assert rejection(name, arguments) is None, f"{name}.{action} refused its own defaults"
+
+
+def test_no_advertised_parameter_defaults_to_a_value_only_one_action_takes(listed_tools):
+    """The stray-argument rule reads a falsy value as "not chosen". A parameter whose
+    schema default is truthy is therefore indistinguishable from a deliberate one, so
+    it must be acceptable to every action of its tool."""
+    accepted = action_arguments()
+    for name, schema in listed_tools.items():
+        for param, prop in (schema.get("properties") or {}).items():
+            if param == "action" or not prop.get("default"):
+                continue
+            refused = [a for a, takes in accepted[name].items() if param not in takes]
+            assert not refused, (
+                f"{name}.{param} defaults to {prop['default']!r} but {', '.join(refused)} "
+                "would refuse it as a stray argument"
+            )
+
+
+# --- the middleware, through a real server -----------------------------------
+
+
+def test_every_transport_gets_the_check():
+    """A transport left behind would validate on stdio and silently drop on HTTP."""
+    import plane_mcp.server as server_module
+
+    for factory in (server_module.get_stdio_mcp, server_module.get_header_mcp):
+        stack = [type(m).__name__ for m in factory().middleware]
+        assert "ValidateActionArguments" in stack, f"{factory.__name__} is missing the check"

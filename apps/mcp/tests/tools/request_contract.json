@@ -1,0 +1,6 @@
+{
+ "workspace.retrieve": {
+  "all": {"requests": [{"query": {"per_page": "1"}, "request": "GET workspaces/acme/projects-lite/"}]},
+  "required": {"requests": [{"query": {"per_page": "1"}, "request": "GET workspaces/acme/projects-lite/"}]}
+ }
+}
