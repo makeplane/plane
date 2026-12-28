@@ -4,17 +4,22 @@
 
 """The daily cleanup of uploads that were never confirmed removes the stored object with its row.
 
-An object that another row references stays, and a row stays while its object could not be removed. An attachment
-confirmed while the cleanup removes it is not brought back without its object. Rows from before the cleanup first ran
-stay with their objects: older versions stored multipart uploads without marking them as uploaded.
+An object that another row references stays, and a row stays while its object could not be removed. A confirmation
+and the cleanup of the same attachment wait for each other: after the cleanup there is nothing left to confirm, and
+a confirmed attachment is not cleaned up. Rows from before the cleanup first ran stay with their objects: older
+versions stored multipart uploads without marking them as uploaded.
 """
 
+import time
 from datetime import timedelta
+from queue import Queue
+from threading import Thread
 from unittest import mock
 from uuid import uuid4
 
 import pytest
 from botocore.exceptions import ClientError
+from django.db import connection
 from django.utils import timezone
 
 from plane.bgtasks import file_asset_task
@@ -217,10 +222,21 @@ class TestCompletedUploadOfAnOlderVersion:
         assert _deleted_keys(s3) == [newer.asset.name]
 
 
+def _attachment(workspace, user):
+    """An unconfirmed attachment the cleanup is due to remove, and the path that confirms it on the web."""
+    project = Project.objects.create(name="Uploads", identifier="UP", workspace=workspace)
+    ProjectMember.objects.create(project=project, member=user, workspace=workspace, role=20)
+    issue = Issue.objects.create(name="issue", project=project, workspace=workspace)
+    attachment = _asset(
+        workspace, project=project, issue=issue, entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT
+    )
+    return attachment, {"slug": workspace.slug, "project": project.id, "issue": issue.id, "pk": attachment.id}
+
+
 @pytest.mark.contract
 @pytest.mark.django_db
 @pytest.mark.usefixtures("first_run")
-@pytest.mark.parametrize("cleaned_up_meanwhile", [True, False])
+@pytest.mark.parametrize("cleaned_up_first", [True, False])
 @pytest.mark.parametrize(
     "client, view, url",
     [
@@ -238,31 +254,80 @@ class TestCompletedUploadOfAnOlderVersion:
     ids=["web", "v1"],
 )
 def test_confirm_does_not_bring_back_a_removed_attachment(
-    request, workspace, create_user, s3, client, view, url, cleaned_up_meanwhile
+    request, workspace, create_user, s3, client, view, url, cleaned_up_first
 ):
-    project = Project.objects.create(name="Uploads", identifier="UP", workspace=workspace)
-    ProjectMember.objects.create(project=project, member=create_user, workspace=workspace, role=20)
-    issue = Issue.objects.create(name="issue", project=project, workspace=workspace)
-    attachment = _asset(
-        workspace, project=project, issue=issue, entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT
-    )
-    path = url.format(slug=workspace.slug, project=project.id, issue=issue.id, pk=attachment.id)
+    attachment, ids = _attachment(workspace, create_user)
+    saved_when_queued = []
 
-    # The activity is queued after the view has read the row and before it saves it
     with (
         mock.patch(f"{view}.issue_activity") as activity,
-        mock.patch(f"{view}.get_asset_object_metadata"),
+        mock.patch(f"{view}.get_asset_object_metadata") as metadata,
         mock.patch(f"{view}.base_host", return_value="http://testserver"),
     ):
-        if cleaned_up_meanwhile:
-            activity.delay.side_effect = lambda **kwargs: delete_unuploaded_file_asset()
-        response = request.getfixturevalue(client).patch(path, {}, format="json")
+        activity.delay.side_effect = lambda **kwargs: saved_when_queued.append(
+            FileAsset.objects.filter(pk=attachment.pk, is_uploaded=True).exists()
+        )
+        if cleaned_up_first:
+            delete_unuploaded_file_asset()
+        response = request.getfixturevalue(client).patch(url.format(**ids), {}, format="json")
+
+    if cleaned_up_first:
+        assert response.status_code == 404, response.content
+        assert not FileAsset.all_objects.filter(pk=attachment.pk, is_uploaded=True).exists()
+        assert not activity.delay.called
+        assert not metadata.delay.called
+        return
+    assert response.status_code == 204, response.content
+    # The activity is queued once the confirmation is saved
+    assert saved_when_queued == [True]
+    updated_at = attachment.updated_at
+    attachment.refresh_from_db()
+    assert attachment.updated_by == create_user
+    assert attachment.updated_at > updated_at
+
+
+@pytest.mark.contract
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.usefixtures("first_run")
+def test_cleanup_that_starts_during_a_confirmation_keeps_the_attachment(workspace, create_user, session_client, s3):
+    attachment, ids = _attachment(workspace, create_user)
+    path = "/api/assets/v2/workspaces/{slug}/projects/{project}/issues/{issue}/attachments/{pk}/".format(**ids)
+    cleanup, pid = [], Queue()
+
+    def run_cleanup():
+        try:
+            connection.ensure_connection()
+            pid.put(connection.connection.info.backend_pid)
+            delete_unuploaded_file_asset()
+        finally:
+            connection.close()
+
+    def cleanup_after_lock(execute, sql, params, many, context):
+        result = execute(sql, params, many, context)
+        if "FOR UPDATE" in sql and not cleanup:
+            cleanup.append(Thread(target=run_cleanup, daemon=True))
+            cleanup[0].start()
+            backend, deadline = pid.get(timeout=10), time.monotonic() + 10
+            # Go on once the cleanup waits for the row this confirmation has locked
+            while True:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT cardinality(pg_blocking_pids(%s)) > 0", [backend])
+                    if cursor.fetchone()[0]:
+                        break
+                assert cleanup[0].is_alive() and time.monotonic() < deadline, "the cleanup did not wait for the row"
+                time.sleep(0.01)
+        return result
+
+    with (
+        mock.patch("plane.app.views.issue.attachment.issue_activity"),
+        mock.patch("plane.app.views.issue.attachment.get_asset_object_metadata"),
+        mock.patch("plane.app.views.issue.attachment.base_host", return_value="http://testserver"),
+        connection.execute_wrapper(cleanup_after_lock),
+    ):
+        response = session_client.patch(path, {}, format="json")
+    cleanup[0].join(timeout=10)
 
     assert response.status_code == 204, response.content
-    assert _is_live(attachment) is not cleaned_up_meanwhile
-    if not cleaned_up_meanwhile:
-        updated_at = attachment.updated_at
-        attachment.refresh_from_db()
-        assert attachment.is_uploaded is True
-        assert attachment.updated_by == create_user
-        assert attachment.updated_at > updated_at
+    assert not cleanup[0].is_alive()
+    assert FileAsset.objects.filter(pk=attachment.pk, is_uploaded=True).exists()
+    assert _deleted_keys(s3) == []
