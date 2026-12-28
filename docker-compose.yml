@@ -45,6 +45,13 @@ services:
     command: ./bin/docker-entrypoint-api.sh
     env_file:
       - ./apps/api/.env
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8000/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      # The API waits for the database and for migrations before it listens.
+      start_period: 120s
     depends_on:
       plane-db:
         condition: service_healthy
@@ -120,6 +127,12 @@ services:
       args:
         DOCKER_BUILDKIT: 1
     restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/live/health/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
   plane-db:
     container_name: plane-db
