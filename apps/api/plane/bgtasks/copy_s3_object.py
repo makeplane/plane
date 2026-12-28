@@ -84,7 +84,7 @@ def replace_asset_ids_in_json(description_json, duplicated_assets):
             new_dict = None
             if node.get("type") in ("imageComponent", "image-component") and isinstance(node.get("attrs"), dict):
                 src = node["attrs"].get("src")
-                if src in asset_map:
+                if isinstance(src, str) and src in asset_map:
                     new_dict = dict(node)
                     new_attrs = dict(node["attrs"])
                     new_attrs["src"] = asset_map[src]
@@ -252,7 +252,6 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
         except model_class.DoesNotExist:
             return
 
-        initial_html = entity.description_html
         initial_json = entity.description_json
         initial_binary = bytes(entity.description_binary) if entity.description_binary is not None else None
         asset_ids = extract_asset_ids(entity.description_html, "image-component")
@@ -265,7 +264,6 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
             except model_class.DoesNotExist:
                 return
 
-            html_edited_during_copy = (fresh_entity.description_html or "") != (initial_html or "")
             json_edited_during_copy = fresh_entity.description_json != initial_json
 
             update_fields = _apply_asset_id_replacements(fresh_entity, duplicated_assets, "image-component")
@@ -279,12 +277,10 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
                 bytes(fresh_entity.description_binary) if fresh_entity.description_binary is not None else None
             )
 
-        # If a live editor tab wrote a Yjs binary or a client saved a JSON-only edit while
-        # assets were copying, asset IDs were already swapped in-place above; converting the
-        # older HTML would overwrite those edits or duplicate text on sync.
-        if (binary_before_sync is not None and binary_before_sync != initial_binary) or (
-            json_edited_during_copy and not html_edited_during_copy
-        ):
+        # If a live editor tab wrote a Yjs binary or a client saved description_json while
+        # assets were copying, asset IDs were already swapped in-place above; converting HTML
+        # would overwrite those edits or duplicate text on sync.
+        if (binary_before_sync is not None and binary_before_sync != initial_binary) or json_edited_during_copy:
             return
 
         max_sync_attempts = 2
@@ -326,7 +322,7 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
                     update_fields.append("updated_at")
                     fresh_entity.save(update_fields=update_fields, disable_auto_set_user=True)
 
-                if binary_changed or current_binary is not None or (json_changed and not html_changed):
+                if binary_changed or current_binary is not None or json_changed:
                     return
 
                 html_for_sync = fresh_entity.description_html

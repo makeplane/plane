@@ -483,6 +483,97 @@ class TestCopyS3ObjectsConcurrentEdits:
 
     @pytest.mark.django_db
     @patch("plane.bgtasks.copy_s3_object.S3Storage")
+    def test_non_string_src_in_description_json_is_skipped_without_aborting(
+        self, mock_s3_storage, create_user, workspace, project
+    ):
+        from plane.db.models import Page
+
+        asset1 = str(uuid.uuid4())
+        page = self._create_page_with_assets(workspace, project, create_user, [asset1])
+        Page.objects.filter(pk=page.id).update(
+            description_json={
+                "type": "doc",
+                "content": [
+                    {"type": "imageComponent", "attrs": {"src": []}},
+                    {"type": "imageComponent", "attrs": {"src": {"url": "bad"}}},
+                    {"type": "imageComponent", "attrs": {"src": asset1}},
+                ],
+            }
+        )
+        mock_s3_storage.return_value = MagicMock()
+
+        with (
+            patch("plane.bgtasks.copy_s3_object.sync_with_external_service", return_value={}),
+            patch("plane.bgtasks.copy_s3_object.log_exception") as mock_log,
+        ):
+            copy_s3_objects_of_description_and_assets("PAGE", page.id, project.id, workspace.slug, create_user.id)
+
+        mock_log.assert_not_called()
+        page.refresh_from_db()
+        new_ids = extract_asset_ids(page.description_html, "image-component")
+        assert len(new_ids) == 1
+        new_id = new_ids[0]
+        assert new_id != asset1
+        assert page.description_json["content"][0]["attrs"]["src"] == []
+        assert page.description_json["content"][1]["attrs"]["src"] == {"url": "bad"}
+        assert page.description_json["content"][2]["attrs"]["src"] == new_id
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.copy_s3_object.S3Storage")
+    def test_concurrent_html_and_json_edit_during_sync_preserves_json_edit(
+        self, mock_s3_storage, create_user, workspace, project
+    ):
+        from plane.db.models import Page
+
+        asset1 = str(uuid.uuid4())
+        page = self._create_page_with_assets(workspace, project, create_user, [asset1])
+        mock_s3_storage.return_value = MagicMock()
+
+        sync_calls = []
+
+        def sync_side_effect(entity_name, html):
+            sync_calls.append(html)
+            if len(sync_calls) == 1:
+                Page.objects.filter(pk=page.id).update(
+                    description_html=(
+                        f'<p>HTML edit during sync</p><image-component src="{asset1}"></image-component>'
+                    ),
+                    description_json={
+                        "type": "doc",
+                        "content": [
+                            {
+                                "type": "paragraph",
+                                "content": [{"type": "text", "text": "Client JSON edit during sync"}],
+                            },
+                            {"type": "imageComponent", "attrs": {"src": asset1}},
+                        ],
+                    },
+                )
+                return {
+                    "description_json": {"type": "doc", "content": [{"type": "text", "text": "STALE_1"}]},
+                    "description_binary": base64.b64encode(b"stale-binary-1").decode(),
+                }
+            return {
+                "description_json": {"type": "doc", "content": [{"type": "text", "text": "CONVERTED_FROM_HTML"}]},
+                "description_binary": base64.b64encode(b"html-derived-binary").decode(),
+            }
+
+        with patch("plane.bgtasks.copy_s3_object.sync_with_external_service", side_effect=sync_side_effect):
+            copy_s3_objects_of_description_and_assets("PAGE", page.id, project.id, workspace.slug, create_user.id)
+
+        page.refresh_from_db()
+        new_ids = extract_asset_ids(page.description_html, "image-component")
+        assert len(new_ids) == 1
+        new_id = new_ids[0]
+        assert new_id != asset1
+        assert len(sync_calls) == 1
+        assert "HTML edit during sync" in page.description_html
+        assert page.description_json["content"][0]["content"][0]["text"] == "Client JSON edit during sync"
+        assert page.description_json["content"][1]["attrs"]["src"] == new_id
+        assert page.description_binary is None
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.copy_s3_object.S3Storage")
     def test_deleted_page_during_sync_exits_cleanly(self, mock_s3_storage, create_user, workspace, project):
         from django.utils import timezone
         from plane.db.models import Page
