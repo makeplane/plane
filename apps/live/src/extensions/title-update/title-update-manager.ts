@@ -57,15 +57,13 @@ export class TitleUpdateManager {
   }
 
   /**
-   * Saves a title whose save failed once more. Called after a save of the page went through: a page that was locked
-   * or archived just after it was renamed may be editable again, and nothing else brings its name up to date.
+   * Saves a title whose save failed once more. Called when Django changed the page: one that was locked or archived
+   * just after it was renamed may be editable again, and nothing else brings its name up to date. A title that is
+   * refused again is kept for the next change.
    */
   async retryRefused(): Promise<void> {
     const refused = this.refused;
-    if (!refused) return;
-    // Tried once, so a title that Django refuses for another reason is not sent again with every save of the page
-    this.refused = null;
-    await this.save(...refused);
+    if (refused && (await this.save(...refused)) && this.refused === refused) this.refused = null;
   }
 
   /** Whether the title was saved. */

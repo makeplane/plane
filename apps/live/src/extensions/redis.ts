@@ -25,7 +25,7 @@ const getRedisClient = () => {
 };
 
 export class Redis extends HocuspocusRedis {
-  private adminHandlers = new Map<AdminCommand, AdminCommandHandler>();
+  private adminHandlers = new Map<AdminCommand, AdminCommandHandler[]>();
   private readonly ADMIN_CHANNEL = "hocuspocus:admin";
 
   constructor() {
@@ -83,10 +83,10 @@ export class Redis extends HocuspocusRedis {
         return;
       }
 
-      const handler = this.adminHandlers.get(data.command);
+      const handlers = this.adminHandlers.get(data.command);
 
-      if (handler) {
-        await handler(data);
+      if (handlers) {
+        await Promise.all(handlers.map((handler) => handler(data)));
       } else {
         logger.warn(`[Redis] No handler registered for admin command: ${data.command}`);
       }
@@ -102,7 +102,8 @@ export class Redis extends HocuspocusRedis {
     command: AdminCommand,
     handler: AdminCommandHandler<T>
   ) {
-    this.adminHandlers.set(command, handler as AdminCommandHandler);
+    // More than one extension may act on a command
+    this.adminHandlers.set(command, [...(this.adminHandlers.get(command) ?? []), handler as AdminCommandHandler]);
     logger.info(`[Redis] Registered admin command: ${command}`);
   }
 
