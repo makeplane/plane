@@ -28,7 +28,7 @@ export interface IUserProfileStore {
   error: TError | undefined;
   data: TUserProfile;
   // actions
-  fetchUserProfile: () => Promise<TUserProfile | undefined>;
+  fetchUserProfile: (bustCache?: boolean) => Promise<TUserProfile | undefined>;
   updateUserProfile: (data: Partial<TUserProfile>) => Promise<TUserProfile | undefined>;
   finishUserOnboarding: () => Promise<void>;
   updateTourCompleted: () => Promise<TUserProfile | undefined>;
@@ -106,13 +106,13 @@ export class ProfileStore implements IUserProfileStore {
    * @description fetches user profile information
    * @returns {Promise<TUserProfile | undefined>}
    */
-  fetchUserProfile = async (): Promise<TUserProfile | undefined> => {
+  fetchUserProfile = async (bustCache: boolean = false): Promise<TUserProfile | undefined> => {
     try {
       runInAction(() => {
         this.isLoading = true;
         this.error = undefined;
       });
-      const userProfile = await this.userService.getCurrentUserProfile();
+      const userProfile = await this.userService.getCurrentUserProfile(bustCache);
       runInAction(() => {
         this.isLoading = false;
         this.data = userProfile;

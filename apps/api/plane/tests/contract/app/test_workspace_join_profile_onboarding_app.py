@@ -8,6 +8,8 @@ workspace and onboarding progress on the invitee's profile. Without this, a
 newly registered user is left stuck on the onboarding screen.
 """
 
+from unittest.mock import patch
+
 import pytest
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -119,3 +121,27 @@ class TestWorkspaceJoinProfileOnboarding:
         assert profile.last_workspace_id == invite.workspace_id
         assert profile.onboarding_step["workspace_join"] is True
         assert profile.is_onboarded is False
+
+    def test_direct_invite_join_recovers_from_non_object_onboarding_steps(self, invitee, invite):
+        profile = Profile.objects.create(user=invitee, onboarding_step=["legacy"])
+
+        response = _accept_invite(invitee, invite)
+
+        assert response.status_code == status.HTTP_200_OK
+        profile.refresh_from_db()
+        assert profile.last_workspace_id == invite.workspace_id
+        assert profile.onboarding_step == {"workspace_join": True}
+        assert profile.is_onboarded is False
+
+    def test_direct_invite_join_rolls_back_when_profile_update_fails(self, invitee, invite):
+        Profile.objects.create(user=invitee, onboarding_step={"profile_complete": True})
+
+        with patch.object(Profile, "save", side_effect=RuntimeError("profile save failed")):
+            with pytest.raises(RuntimeError, match="profile save failed"):
+                _accept_invite(invitee, invite)
+
+        invite.refresh_from_db()
+        assert invite.responded_at is None
+        assert invite.accepted is False
+        assert WorkspaceMemberInvite.objects.filter(pk=invite.id).exists()
+        assert not WorkspaceMember.objects.filter(workspace=invite.workspace, member=invitee).exists()

@@ -11,6 +11,7 @@ import jwt
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.db import transaction
 from django.utils import timezone
 
 # Third party modules
@@ -194,34 +195,41 @@ class WorkspaceJoinEndpoint(BaseAPIView):
     )
     @invalidate_cache(path="/api/users/me/settings/", multiple=True)
     def post(self, request, slug, pk):
-        workspace_invite = WorkspaceMemberInvite.objects.get(pk=pk, workspace__slug=slug)
+        # Serialize acceptance writes so failures roll back the invite response and
+        # concurrent onboarding updates are not overwritten.
+        with transaction.atomic():
+            workspace_invite = WorkspaceMemberInvite.objects.select_for_update().get(pk=pk, workspace__slug=slug)
 
-        token = request.data.get("token", "")
+            token = request.data.get("token", "")
 
-        # Validate the token to verify the user received the invitation email
-        if not token or workspace_invite.token != token:
-            return Response(
-                {"error": "You do not have permission to join the workspace"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            # Validate the token to verify the user received the invitation email
+            if not token or workspace_invite.token != token:
+                return Response(
+                    {"error": "You do not have permission to join the workspace"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
 
-        # Require an authenticated session — the accepting user must be the
-        # person who was invited.  Without this check an attacker who registers
-        # with the invited address (email-squat) and obtains the token via the
-        # GET endpoint can steal the workspace membership (GHSA-4vj8-p63v-8p24).
-        if not request.user.is_authenticated:
-            return Response(
-                {"error": "Authentication required to accept workspace invitation"},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
-        if request.user.email.lower() != workspace_invite.email.lower():
-            return Response(
-                {"error": "You do not have permission to accept this invitation"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            # Require an authenticated session — the accepting user must be the
+            # person who was invited.  Without this check an attacker who registers
+            # with the invited address (email-squat) and obtains the token via the
+            # GET endpoint can steal the workspace membership (GHSA-4vj8-p63v-8p24).
+            if not request.user.is_authenticated:
+                return Response(
+                    {"error": "Authentication required to accept workspace invitation"},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
+            if request.user.email.lower() != workspace_invite.email.lower():
+                return Response(
+                    {"error": "You do not have permission to accept this invitation"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
 
-        # If already responded then return error
-        if workspace_invite.responded_at is None:
+            if workspace_invite.responded_at is not None:
+                return Response(
+                    {"error": "You have already responded to the invitation request"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
             workspace_invite.accepted = request.data.get("accepted", False)
             workspace_invite.responded_at = timezone.now()
             workspace_invite.save()
@@ -250,9 +258,9 @@ class WorkspaceJoinEndpoint(BaseAPIView):
 
                     # Persist the accepted workspace and join step on the profile. New users
                     # joining through a direct invite link otherwise stay stuck in onboarding.
-                    profile, _ = Profile.objects.get_or_create(user=user)
+                    profile, _ = Profile.objects.select_for_update().get_or_create(user=user)
                     profile.last_workspace_id = workspace_invite.workspace.id
-                    onboarding_step = dict(profile.onboarding_step or {})
+                    onboarding_step = dict(profile.onboarding_step) if isinstance(profile.onboarding_step, dict) else {}
                     onboarding_step["workspace_join"] = True
                     profile.onboarding_step = onboarding_step
                     if onboarding_step.get("profile_complete"):
@@ -272,11 +280,6 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                 {"message": "Workspace Invitation was not accepted"},
                 status=status.HTTP_200_OK,
             )
-
-        return Response(
-            {"error": "You have already responded to the invitation request"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
 
     def get(self, request, slug, pk):
         workspace_invitation = WorkspaceMemberInvite.objects.get(workspace__slug=slug, pk=pk)

@@ -24,7 +24,8 @@ import { SLUG_REGEX } from "@plane/utils";
 // helpers
 import { EPageTypes } from "@/helpers/authentication.helper";
 // hooks
-import { useUser } from "@/hooks/store/user";
+import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useUser, useUserProfile, useUserSettings } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 // wrappers
 import { AuthenticationWrapper } from "@/lib/wrappers/authentication-wrapper";
@@ -47,6 +48,9 @@ function WorkspaceInvitationPage() {
   const token = searchParams.get("token");
   // store hooks
   const { data: currentUser } = useUser();
+  const { fetchUserProfile } = useUserProfile();
+  const { fetchWorkspaces } = useWorkspace();
+  const { fetchCurrentUserSettings } = useUserSettings();
   const { t } = useTranslation();
 
   const { data: invitationDetail, error } = useSWR(
@@ -75,7 +79,10 @@ function WorkspaceInvitationPage() {
         accepted: true,
         token: token,
       })
-      .then(() => router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/"))
+      .then(async () => {
+        await Promise.all([fetchUserProfile(true), fetchWorkspaces(), fetchCurrentUserSettings(true)]);
+        router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/");
+      })
       .catch((err: unknown) => {
         isRespondingRef.current = false;
         console.error(err);

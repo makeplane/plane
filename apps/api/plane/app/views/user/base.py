@@ -407,10 +407,11 @@ class UserSessionEndpoint(BaseAPIView):
 
 class UpdateUserOnBoardedEndpoint(BaseAPIView):
     def patch(self, request):
-        profile = Profile.objects.get(user_id=request.user.id)
-        profile.is_onboarded = request.data.get("is_onboarded", False)
-        profile.save()
-        return Response({"message": "Updated successfully"}, status=status.HTTP_200_OK)
+        with transaction.atomic():
+            profile = Profile.objects.select_for_update().get(user_id=request.user.id)
+            profile.is_onboarded = request.data.get("is_onboarded", False)
+            profile.save()
+            return Response({"message": "Updated successfully"}, status=status.HTTP_200_OK)
 
 
 class UpdateUserTourCompletedEndpoint(BaseAPIView):
@@ -466,9 +467,10 @@ class ProfileEndpoint(BaseAPIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def patch(self, request):
-        profile = Profile.objects.get(user=request.user)
-        serializer = ProfileSerializer(profile, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            profile = Profile.objects.select_for_update().get(user=request.user)
+            serializer = ProfileSerializer(profile, data=request.data, partial=True)
+            if serializer.is_valid():
+                serializer.save()
+                return Response(serializer.data, status=status.HTTP_200_OK)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
