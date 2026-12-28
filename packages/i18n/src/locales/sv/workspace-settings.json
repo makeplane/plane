@@ -54,7 +54,9 @@
             "required": "Vi behöver en e-postadress för att skicka inbjudan.",
             "invalid": "Ogiltig e-postadress",
             "too_many_emails": "Du kan bjuda in upp till {limit} personer åt gången. Ta bort några e-postadresser och bjud in de personerna separat.",
-            "too_many_requests": "Du kan skicka inbjudningar upp till {limit} gånger per timme. Vänta upp till en timme och försök sedan igen."
+            "too_many_requests": "Du kan skicka inbjudningar upp till {limit} gånger per timme. Vänta upp till en timme och försök sedan igen.",
+            "role_too_high": "Du kan inte bjuda in någon med en högre roll än din egen. Välj en lägre roll.",
+            "already_member": "Du bjuder in någon som redan är medlem i den här arbetsytan. Ta bort e-postadressen och försök igen."
           }
         },
         "leave_input_label": "Skriv arbetsytans namn för att fortsätta.",
