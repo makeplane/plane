@@ -418,7 +418,7 @@ class UpdateUserTourCompletedEndpoint(BaseAPIView):
     def patch(self, request):
         profile = Profile.objects.get(user_id=request.user.id)
         profile.is_tour_completed = request.data.get("is_tour_completed", False)
-        profile.save()
+        profile.save(update_fields=["is_tour_completed", "updated_at"])
         return Response({"message": "Updated successfully"}, status=status.HTTP_200_OK)
 
 
@@ -459,7 +459,7 @@ class AccountEndpoint(BaseAPIView):
 
 
 class ProfileEndpoint(BaseAPIView):
-    @method_decorator(cache_control(private=True, max_age=12))
+    @method_decorator(cache_control(private=True, max_age=0))
     @method_decorator(vary_on_cookie)
     def get(self, request):
         profile = Profile.objects.get(user=request.user)
@@ -469,7 +469,18 @@ class ProfileEndpoint(BaseAPIView):
     def patch(self, request):
         with transaction.atomic():
             profile = Profile.objects.select_for_update().get(user=request.user)
-            serializer = ProfileSerializer(profile, data=request.data, partial=True)
+            data = request.data.copy()
+            if "onboarding_step" in data:
+                stored_step = profile.onboarding_step if isinstance(profile.onboarding_step, dict) else {}
+                incoming_step = data["onboarding_step"]
+                if isinstance(incoming_step, dict):
+                    merged_step = dict(incoming_step)
+                    if stored_step.get("workspace_join") is True:
+                        merged_step["workspace_join"] = True
+                    data["onboarding_step"] = merged_step
+                elif stored_step.get("workspace_join") is True:
+                    data["onboarding_step"] = {"workspace_join": True}
+            serializer = ProfileSerializer(profile, data=data, partial=True)
             if serializer.is_valid():
                 serializer.save()
                 return Response(serializer.data, status=status.HTTP_200_OK)

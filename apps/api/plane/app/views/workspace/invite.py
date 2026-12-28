@@ -28,6 +28,7 @@ from plane.app.serializers import (
 )
 from plane.app.views.base import BaseAPIView
 from plane.authentication.utils.workspace_project_join import can_claim_invites_by_email
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.db.models import Profile, User, Workspace, WorkspaceMember, WorkspaceMemberInvite
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
@@ -267,8 +268,17 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                         profile.is_onboarded = True
                     profile.save(update_fields=["last_workspace_id", "onboarding_step", "is_onboarded"])
 
-                    # Delete the invitation
-                    workspace_invite.delete()
+                    # Soft delete the invitation locally and publish cleanup only after commit.
+                    workspace_invite.deleted_at = timezone.now()
+                    workspace_invite.save(update_fields=["deleted_at", "updated_at"])
+                    invite_app_label = workspace_invite._meta.app_label
+                    invite_model_name = workspace_invite._meta.model_name
+                    invite_pk = workspace_invite.pk
+
+                    def _dispatch_soft_delete():
+                        soft_delete_related_objects.delay(invite_app_label, invite_model_name, invite_pk)
+
+                    transaction.on_commit(_dispatch_soft_delete, robust=True)
 
                 return Response(
                     {"message": "Workspace Invitation Accepted"},

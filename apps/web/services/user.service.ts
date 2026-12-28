@@ -61,9 +61,8 @@ export class UserService extends APIService {
       });
   }
 
-  async getCurrentUserProfile(bustCache: boolean = false): Promise<TUserProfile> {
-    const url = bustCache ? `/api/users/me/profile/?t=${Date.now()}` : "/api/users/me/profile/";
-    return this.get(url)
+  async getCurrentUserProfile(): Promise<TUserProfile> {
+    return this.get("/api/users/me/profile/")
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response;

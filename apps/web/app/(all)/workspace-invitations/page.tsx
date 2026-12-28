@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -61,6 +61,7 @@ function WorkspaceInvitationPage() {
   );
 
   const isRespondingRef = useRef(false);
+  const [isAccepted, setIsAccepted] = useState(false);
 
   const showError = (err: unknown) => {
     const apiMessage = (err as { error?: unknown } | undefined)?.error;
@@ -71,17 +72,34 @@ function WorkspaceInvitationPage() {
     });
   };
 
+  const refreshAfterAccept = async () => {
+    if (!invitationDetail || !slug) return;
+    isRespondingRef.current = true;
+    try {
+      await Promise.all([fetchUserProfile(), fetchWorkspaces(), fetchCurrentUserSettings(true)]);
+      router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/");
+    } catch (err: unknown) {
+      isRespondingRef.current = false;
+      console.error(err);
+      showError(err);
+    }
+  };
+
   const handleAccept = () => {
     if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    if (isAccepted) {
+      void refreshAfterAccept();
+      return;
+    }
     isRespondingRef.current = true;
     workspaceService
       .joinWorkspace(slug, invitation_id, {
         accepted: true,
         token: token,
       })
-      .then(async () => {
-        await Promise.all([fetchUserProfile(true), fetchWorkspaces(), fetchCurrentUserSettings(true)]);
-        router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/");
+      .then(() => {
+        setIsAccepted(true);
+        return refreshAfterAccept();
       })
       .catch((err: unknown) => {
         isRespondingRef.current = false;
@@ -91,7 +109,7 @@ function WorkspaceInvitationPage() {
   };
 
   const handleReject = () => {
-    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current || isAccepted) return;
     if (!token) {
       showError(undefined);
       return;
@@ -127,10 +145,14 @@ function WorkspaceInvitationPage() {
               assetKey="inbox"
               title={`You have been invited to ${invitationDetail.workspace.name}`}
               description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
-              actions={[
-                { label: "Accept", variant: "primary", onClick: handleAccept },
-                { label: "Ignore", variant: "secondary", onClick: handleReject },
-              ]}
+              actions={
+                isAccepted
+                  ? [{ label: "Continue", variant: "primary", onClick: handleAccept }]
+                  : [
+                      { label: "Accept", variant: "primary", onClick: handleAccept },
+                      { label: "Ignore", variant: "secondary", onClick: handleReject },
+                    ]
+              }
             />
           )
         ) : error || invitationDetail?.responded_at || !invitation_id || !slug ? (

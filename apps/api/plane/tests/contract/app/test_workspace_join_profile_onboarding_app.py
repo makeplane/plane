@@ -44,8 +44,15 @@ def _accept_invite(user, invite):
     )
 
 
+def _patch_profile(user, payload):
+    client = APIClient()
+    client.force_authenticate(user=user)
+    return client.patch("/api/users/me/profile/", payload, format="json")
+
+
 @pytest.mark.contract
 @pytest.mark.django_db
+@pytest.mark.usefixtures("mock_celery")
 class TestWorkspaceJoinProfileOnboarding:
     def test_direct_invite_join_updates_profile_and_completes_onboarding(self, invitee, invite):
         profile = Profile.objects.create(
@@ -137,11 +144,66 @@ class TestWorkspaceJoinProfileOnboarding:
         Profile.objects.create(user=invitee, onboarding_step={"profile_complete": True})
 
         with patch.object(Profile, "save", side_effect=RuntimeError("profile save failed")):
-            with pytest.raises(RuntimeError, match="profile save failed"):
-                _accept_invite(invitee, invite)
+            response = _accept_invite(invitee, invite)
 
+        assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
         invite.refresh_from_db()
         assert invite.responded_at is None
         assert invite.accepted is False
         assert WorkspaceMemberInvite.objects.filter(pk=invite.id).exists()
         assert not WorkspaceMember.objects.filter(workspace=invite.workspace, member=invitee).exists()
+
+    def test_profile_patch_preserves_recorded_workspace_join(self, invitee):
+        profile = Profile.objects.create(
+            user=invitee,
+            onboarding_step={
+                "profile_complete": True,
+                "workspace_create": False,
+                "workspace_join": True,
+            },
+        )
+
+        response = _patch_profile(
+            invitee,
+            {
+                "onboarding_step": {
+                    "profile_complete": True,
+                    "workspace_create": True,
+                    "workspace_join": False,
+                }
+            },
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        profile.refresh_from_db()
+        assert profile.onboarding_step == {
+            "profile_complete": True,
+            "workspace_create": True,
+            "workspace_join": True,
+        }
+
+    def test_profile_patch_recovers_from_non_object_onboarding_steps(self, invitee):
+        profile = Profile.objects.create(user=invitee, onboarding_step=["legacy"])
+
+        response = _patch_profile(invitee, {"onboarding_step": {"profile_complete": True}})
+
+        assert response.status_code == status.HTTP_200_OK
+        profile.refresh_from_db()
+        assert profile.onboarding_step == {"profile_complete": True}
+
+    def test_tour_patch_does_not_overwrite_onboarding_fields(self, invitee):
+        profile = Profile.objects.create(
+            user=invitee,
+            onboarding_step={"profile_complete": True, "workspace_join": True},
+            is_onboarded=True,
+        )
+        client = APIClient()
+        client.force_authenticate(user=invitee)
+
+        response = client.patch("/api/users/me/tour-completed/", {"is_tour_completed": True}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        profile.refresh_from_db()
+        assert profile.is_tour_completed is True
+        assert profile.onboarding_step == {"profile_complete": True, "workspace_join": True}
+        assert profile.is_onboarded is True
