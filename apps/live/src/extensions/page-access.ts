@@ -15,7 +15,7 @@ import type {
   onChangePayload,
   onConfigurePayload,
 } from "@hocuspocus/server";
-import { messageYjsUpdate } from "y-protocols/sync";
+import { messageYjsSyncStep2, messageYjsUpdate } from "y-protocols/sync";
 import { logger } from "@plane/logger";
 import { Redis } from "@/extensions/redis";
 import { authorizePage, PAGE_ACCESS_DENIED } from "@/lib/auth";
@@ -31,6 +31,16 @@ export const RECHECK_AFTER_MS = 30_000;
 
 // How often edits that are refused because the page is locked may lead to a check.
 export const LOCKED_RECHECK_AFTER_MS = 5_000;
+
+/** Whether a message brings changes to the page: an update, or what the server lacks in answer to a sync. */
+const isEdit = (update: Uint8Array) => {
+  const message = new IncomingMessage(update);
+  message.readVarString();
+  const type = message.readVarUint();
+  if (type !== MessageType.Sync && type !== MessageType.SyncReply) return false;
+  const step = message.readVarUint();
+  return step === messageYjsUpdate || step === messageYjsSyncStep2;
+};
 
 /**
  * Keeps what an open connection may do in step with the page. onAuthenticate asks Django once, but a page can be
@@ -58,26 +68,32 @@ export class PageAccess implements Extension {
     if (!connection.readOnly) await retrySave(connection.document);
   }
 
-  /** An edit on a locked page may mean that it was unlocked and the message was lost. */
   async beforeHandleMessage({ connection, instance, update }: beforeHandleMessagePayload) {
+    const context = connection.context as HocusPocusServerContext;
+    const sinceCheck = () => Date.now() - (context.accessCheckedAt ?? 0);
+    const edit = isEdit(update);
+    // An edit a while after its sender's last check waits for a new one, and so does every message after it. onChange
+    // is too late for the sender: by then the edit is on the shared page, where everyone sees it and the next save
+    // has it. Started before the first await, so that the next message already finds the check to wait for.
+    if (edit && !connection.readOnly && sinceCheck() >= RECHECK_AFTER_MS) void this.refreshFirst(instance, connection);
     await this.catchUp(instance, connection);
     // Hocuspocus still applies a message whose connection was closed while it waited, unless this throws.
     if (!connection.document.hasConnection(connection)) throw new Error("The connection was closed");
-    const { canEdit, accessCheckedAt = 0 } = connection.context as HocusPocusServerContext;
-    if (!connection.readOnly || !canEdit || Date.now() - accessCheckedAt < LOCKED_RECHECK_AFTER_MS) return;
-    const message = new IncomingMessage(update);
-    message.readVarString();
-    if (message.readVarUint() === MessageType.Sync && message.readVarUint() === messageYjsUpdate) {
+    // An edit on a locked page may mean that it was unlocked and the message was lost.
+    if (edit && connection.readOnly && context.canEdit && sinceCheck() >= LOCKED_RECHECK_AFTER_MS) {
       void this.refresh(instance, connection);
     }
   }
 
-  /** Runs on every server that has the page open, for changes made on any of them. */
+  /**
+   * Runs on every server that has the page open, for changes made on any of them. Checks everyone else on the page;
+   * their messages wait for it too.
+   */
   async onChange({ document, instance }: onChangePayload) {
     const due = Date.now() - RECHECK_AFTER_MS;
     for (const connection of document.getConnections()) {
       if (((connection.context as HocusPocusServerContext).accessCheckedAt ?? 0) <= due) {
-        void this.refresh(instance, connection);
+        void this.refreshFirst(instance, connection);
       }
     }
   }

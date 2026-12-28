@@ -374,7 +374,7 @@ describe("access of open page connections", () => {
     expect(owner.closed).not.toHaveBeenCalled();
   });
 
-  it("notices a lock on the next edit after a while when the lock message never arrived", async () => {
+  it("notices a lock before the next edit after a while when the lock message never arrived", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const member = await open("member");
     frozen = true;
@@ -385,7 +385,51 @@ describe("access of open page connections", () => {
     member.type("b");
     await flushed(member);
 
-    expect(onServer()).toBe("a");
+    expect(onServer()).toBe("");
+  });
+
+  it.each([
+    ["applies two quick edits in order once a slow check allows them", false, false, "ab"],
+    ["sends two quick edits that a slow check refused again after an unlock", true, false, "ab"],
+    ["never saves two quick edits that a slow check refused when their writer left before the unlock", true, true, ""],
+  ])("%s", async (_name, locked, leaves, expected) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const writer = await open("writer");
+    const other = await open("other");
+    // The message about the lock never arrived
+    frozen = locked;
+    let answer: () => void = vi.fn();
+    getPageAccess.mockReturnValueOnce(
+      new Promise((resolve) => (answer = () => resolve({ project_id: "p", read_only: false, frozen: locked })))
+    );
+
+    vi.setSystemTime(Date.now() + RECHECK_AFTER_MS);
+    writer.type("a");
+    writer.type("b");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    // The writer sees both at once; the page everyone shares has neither until the check answers
+    expect(writer.read()).toBe("ab");
+    expect(onServer()).toBe("");
+    expect(getPageAccess.mock.calls.filter(([cookie]) => cookie === "writer")).toHaveLength(2);
+
+    answer();
+    await flushed(writer);
+    expect(onServer()).toBe(locked ? "" : "ab");
+    expect(other.read()).toBe(locked ? "" : "ab");
+    if (!locked) return;
+
+    if (leaves) {
+      writer.provider.destroy();
+      await vi.waitFor(() => expect(server.documents.get(PAGE_ID)!.getConnectionsCount()).toBe(1));
+    }
+    frozen = false;
+    await refresh();
+    await flushed(other);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    expect(onServer()).toBe(expected);
+    expect(other.read()).toBe(expected);
+    expect(saves).toEqual(leaves ? [] : [{ by: "writer", body: "ab" }]);
   });
 
   it("saves what someone wrote before they lost access through another editor", async () => {
@@ -419,8 +463,9 @@ describe("access of open page connections", () => {
     await open("lowered");
     await open("owner");
     const members = [await open("first"), await open("second"), await open("member")];
+    // The writer was checked a moment ago, so the edit is on the page before anyone finds out who lost access
     for (const { connection } of server.documents.get(PAGE_ID)!.connections.values()) {
-      if (!["lowered", "owner"].includes(connection.context.cookie)) connection.context.accessCheckedAt = 0;
+      if (!["lowered", "owner", "member"].includes(connection.context.cookie)) connection.context.accessCheckedAt = 0;
     }
     guests.add("lowered");
     for (const user of ["first", "second", "member"]) refusals.set(user, 404);
