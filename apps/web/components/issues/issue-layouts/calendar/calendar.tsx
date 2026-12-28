@@ -11,6 +11,7 @@ import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-sc
 import { observer } from "mobx-react";
 // plane constants
 import type { TSupportedFilterTypeForUpdate } from "@plane/constants";
+import { MONTHS_LIST } from "@plane/constants";
 // types
 import type {
   TGroupedIssues,
@@ -39,7 +40,7 @@ import { IssueLayoutHOC } from "../issue-layout-HOC";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { CalendarHeader } from "./header";
 import { CalendarIssueBlocks } from "./issue-blocks";
-import { formatIntlDate } from "./utils";
+import { formatIntlDate, getIntlLocale, isIntlLocaleSupported } from "./utils";
 import { CalendarWeekDays } from "./week-days";
 import { CalendarWeekHeader } from "./week-header";
 
@@ -73,7 +74,7 @@ type Props = {
 };
 
 export const CalendarChart = observer(function CalendarChart(props: Props) {
-  const { currentLocale } = useTranslation();
+  const { t, currentLocale } = useTranslation();
   const {
     issuesFilterStore,
     issues,
@@ -112,8 +113,12 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
 
   const formattedDatePayload = renderFormattedPayloadDate(selectedDate) ?? undefined;
   const selectedDateLabel = useMemo(() => {
+    if (!isIntlLocaleSupported(getIntlLocale(currentLocale))) {
+      const month = t(MONTHS_LIST[selectedDate.getMonth() + 1].i18n_title);
+      return `${selectedDate.getDate()} ${month}, ${selectedDate.getFullYear()}`;
+    }
     return formatIntlDate(selectedDate, currentLocale, { day: "numeric", month: "long", year: "numeric" });
-  }, [currentLocale, selectedDate]);
+  }, [currentLocale, selectedDate, t]);
 
   // Enable Auto Scroll for calendar
   useEffect(() => {
