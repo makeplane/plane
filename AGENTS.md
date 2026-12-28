@@ -38,6 +38,14 @@
 - A merge conflict in the lockfile means another PR added a migration to the same app first: merge `preview`, delete your migration, and run `makemigrations` again
 - `migration-check.yml` fails a PR that touches migrations when the lockfile does not match the migration graph
 
+## Backend core app and domain signals
+
+`apps/api/plane/core` is the Django app for backend code the other apps share. It has no models. `plane/core/signals.py` defines the domain signals (business and lifecycle events) and `BetterSignal`, the `Signal` subclass they are instances of; the module docstring lists each signal's kwargs.
+
+- Send a signal where the event happens, with `signals.<name>.send_robust(sender=<Model>, ...)`. A receiver that fails is logged to `plane.exception` and returned, so it cannot break the sender; under pytest it is raised instead
+- Put receivers in the app that reacts, in its `receivers.py`, decorated with `@receiver(signals.<name>, weak=False, dispatch_uid="<app>.<name>")`, and import that module from the app's `AppConfig.ready()` (see `plane/app/apps.py`). A receiver in a module nothing imports is never connected
+- When adding a signal, add its kwargs to the docstring in `plane/core/signals.py`
+
 ## Backend tests (Docker)
 
 The Django/pytest suite for `apps/api` runs in an isolated stack defined by `docker-compose-test.yml` at the repo root.
