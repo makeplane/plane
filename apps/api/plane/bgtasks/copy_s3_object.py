@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 
 # Django imports
 from django.conf import settings
+from django.db import transaction
 from django.db.models import Q
 
 # Module imports
@@ -47,6 +48,8 @@ def extract_asset_ids(html, tag):
 
 
 def replace_asset_ids(html, tag, duplicated_assets):
+    if not html or not duplicated_assets:
+        return html
     try:
         soup = BeautifulSoup(html, "html.parser")
         for mention_tag in soup.find_all(tag):
@@ -59,10 +62,101 @@ def replace_asset_ids(html, tag, duplicated_assets):
         return html
 
 
+def replace_asset_ids_in_json(description_json, duplicated_assets):
+    """Replace copied asset IDs in imageComponent nodes of a ProseMirror/Tiptap JSON document."""
+    if not description_json or not duplicated_assets:
+        return description_json, False
+
+    asset_map = {asset["old_asset_id"]: asset["new_asset_id"] for asset in duplicated_assets}
+
+    def _walk(node):
+        if isinstance(node, list):
+            changed = False
+            new_list = []
+            for item in node:
+                new_item, item_changed = _walk(item)
+                changed = changed or item_changed
+                new_list.append(new_item)
+            return (new_list, True) if changed else (node, False)
+
+        if isinstance(node, dict):
+            changed = False
+            new_dict = None
+            if node.get("type") in ("imageComponent", "image-component") and isinstance(node.get("attrs"), dict):
+                src = node["attrs"].get("src")
+                if src in asset_map:
+                    new_dict = dict(node)
+                    new_attrs = dict(node["attrs"])
+                    new_attrs["src"] = asset_map[src]
+                    new_dict["attrs"] = new_attrs
+                    changed = True
+
+            for key, value in node.items():
+                if key == "attrs" and changed:
+                    continue
+                if isinstance(value, (dict, list)):
+                    new_val, val_changed = _walk(value)
+                    if val_changed:
+                        if new_dict is None:
+                            new_dict = dict(node)
+                        new_dict[key] = new_val
+                        changed = True
+
+            return (new_dict, True) if changed else (node, False)
+
+        return node, False
+
+    return _walk(description_json)
+
+
+def replace_asset_ids_in_binary(description_binary, duplicated_assets):
+    """Swap equal-length UUID asset IDs in an existing Yjs binary update without replacing the doc."""
+    if not description_binary or not duplicated_assets:
+        return description_binary, False
+
+    raw = bytes(description_binary)
+    updated = raw
+    for asset in duplicated_assets:
+        old_bytes = asset["old_asset_id"].encode("ascii")
+        new_bytes = asset["new_asset_id"].encode("ascii")
+        # Only perform same-length swaps so lib0 varUint string prefixes remain valid
+        if len(old_bytes) == len(new_bytes) and old_bytes in updated:
+            updated = updated.replace(old_bytes, new_bytes)
+
+    return (updated, True) if updated != raw else (description_binary, False)
+
+
+def _apply_asset_id_replacements(entity, duplicated_assets, tag):
+    """Apply asset ID swaps to a freshly loaded entity in memory and return modified field names."""
+    if not duplicated_assets:
+        return []
+
+    update_fields = []
+    current_html = entity.description_html or ""
+    updated_html = replace_asset_ids(current_html, tag, duplicated_assets)
+    if updated_html != current_html:
+        entity.description_html = updated_html
+        update_fields.extend(["description_html", "description_stripped"])
+
+    if entity.description_json:
+        updated_json, json_changed = replace_asset_ids_in_json(entity.description_json, duplicated_assets)
+        if json_changed:
+            entity.description_json = updated_json
+            update_fields.append("description_json")
+
+    if entity.description_binary:
+        updated_binary, binary_changed = replace_asset_ids_in_binary(entity.description_binary, duplicated_assets)
+        if binary_changed:
+            entity.description_binary = updated_binary
+            update_fields.append("description_binary")
+
+    return update_fields
+
+
 def update_description(entity, duplicated_assets, tag):
     updated_html = replace_asset_ids(entity.description_html, tag, duplicated_assets)
     entity.description_html = updated_html
-    entity.save()
+    entity.save(update_fields=["description_html", "description_stripped", "updated_at"], disable_auto_set_user=True)
     return updated_html
 
 
@@ -153,19 +247,81 @@ def copy_s3_objects_of_description_and_assets(entity_name, entity_identifier, pr
         if not model_class:
             raise ValueError(f"Unsupported entity_name: {entity_name}")
 
-        entity = model_class.objects.get(id=entity_identifier)
+        try:
+            entity = model_class.objects.get(id=entity_identifier)
+        except model_class.DoesNotExist:
+            return
+
+        initial_binary = bytes(entity.description_binary) if entity.description_binary is not None else None
         asset_ids = extract_asset_ids(entity.description_html, "image-component")
 
         duplicated_assets = copy_assets(entity, entity_identifier, project_id, asset_ids, user_id)
 
-        updated_html = update_description(entity, duplicated_assets, "image-component")
+        with transaction.atomic():
+            try:
+                fresh_entity = model_class.objects.select_for_update().get(id=entity_identifier)
+            except model_class.DoesNotExist:
+                return
 
-        external_data = sync_with_external_service(entity_name, updated_html)
+            update_fields = _apply_asset_id_replacements(fresh_entity, duplicated_assets, "image-component")
+            if update_fields:
+                update_fields.append("updated_at")
+                fresh_entity.save(update_fields=update_fields, disable_auto_set_user=True)
 
-        if external_data:
-            entity.description_json = external_data.get("description_json")
-            entity.description_binary = base64.b64decode(external_data.get("description_binary"))
-            entity.save()
+            html_for_sync = fresh_entity.description_html
+            binary_before_sync = (
+                bytes(fresh_entity.description_binary) if fresh_entity.description_binary is not None else None
+            )
+
+        # If a live editor tab wrote a Yjs binary while assets were copying, asset IDs were
+        # already swapped in-place above; replacing it with a fresh conversion would overwrite
+        # live edits or duplicate text on sync.
+        if binary_before_sync is not None and binary_before_sync != initial_binary:
+            return
+
+        max_sync_attempts = 2
+        for _ in range(max_sync_attempts):
+            external_data = sync_with_external_service(entity_name, html_for_sync)
+            if not external_data:
+                return
+
+            with transaction.atomic():
+                try:
+                    fresh_entity = model_class.objects.select_for_update().get(id=entity_identifier)
+                except model_class.DoesNotExist:
+                    return
+
+                current_binary = (
+                    bytes(fresh_entity.description_binary) if fresh_entity.description_binary is not None else None
+                )
+                html_changed = (fresh_entity.description_html or "") != (html_for_sync or "")
+                binary_changed = current_binary != binary_before_sync
+
+                if not html_changed and not binary_changed:
+                    update_fields = []
+                    if "description_json" in external_data:
+                        fresh_entity.description_json = external_data.get("description_json")
+                        update_fields.append("description_json")
+                    if external_data.get("description_binary") is not None:
+                        fresh_entity.description_binary = base64.b64decode(external_data.get("description_binary"))
+                        update_fields.append("description_binary")
+                    if update_fields:
+                        update_fields.append("updated_at")
+                        fresh_entity.save(update_fields=update_fields, disable_auto_set_user=True)
+                    return
+
+                # The description was edited while sync_with_external_service was running;
+                # preserve user edits and swap any remaining old asset IDs in-place.
+                update_fields = _apply_asset_id_replacements(fresh_entity, duplicated_assets, "image-component")
+                if update_fields:
+                    update_fields.append("updated_at")
+                    fresh_entity.save(update_fields=update_fields, disable_auto_set_user=True)
+
+                if binary_changed or current_binary is not None:
+                    return
+
+                html_for_sync = fresh_entity.description_html
+                binary_before_sync = current_binary
 
         return
     except Exception as e:

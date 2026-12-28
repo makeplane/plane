@@ -205,3 +205,302 @@ def test_sync_with_external_service_sends_the_live_server_secret(settings):
     _, kwargs = mock_post.call_args
     assert kwargs["headers"] == {"live-server-secret-key": "shared-secret"}
     assert kwargs["timeout"]
+
+
+@pytest.mark.unit
+class TestCopyS3ObjectsConcurrentEdits:
+    """Regression tests for concurrent edits during copy_s3_objects_of_description_and_assets (issue #10946)."""
+
+    @pytest.fixture
+    def project(self, create_user, workspace):
+        project = Project.objects.create(name="Concurrent Project", identifier="CONC", workspace=workspace)
+        ProjectMember.objects.create(project=project, member=create_user, role=20)
+        return project
+
+    def _create_page_with_assets(self, workspace, project, user, asset_ids):
+        from plane.db.models import Page, ProjectPage
+
+        html = "<p>Initial text</p>" + "".join(f'<image-component src="{aid}"></image-component>' for aid in asset_ids)
+        page = Page.objects.create(
+            name="Original Copy",
+            workspace=workspace,
+            owned_by=user,
+            created_by=user,
+            updated_by=user,
+            description_html=html,
+            description_binary=None,
+        )
+        Page.objects.filter(pk=page.id).update(created_by=user, updated_by=user)
+        page.refresh_from_db()
+        ProjectPage.objects.create(
+            workspace=workspace,
+            project=project,
+            page=page,
+            created_by=user,
+            updated_by=user,
+        )
+        for idx, aid in enumerate(asset_ids):
+            FileAsset.objects.create(
+                id=aid,
+                page=page,
+                workspace=workspace,
+                project=project,
+                asset=f"workspace1/page-asset-{idx}.png",
+                attributes={"name": f"page-asset-{idx}.png", "size": 128, "type": "image/png"},
+                entity_type=FileAsset.EntityTypeContext.PAGE_DESCRIPTION,
+            )
+        return page
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.copy_s3_object.S3Storage")
+    def test_concurrent_page_metadata_edits_preserved_during_asset_copy_and_sync(
+        self, mock_s3_storage, create_user, workspace, project
+    ):
+        from datetime import date
+        from plane.db.models import Page
+
+        asset1 = str(uuid.uuid4())
+        asset2 = str(uuid.uuid4())
+        page = self._create_page_with_assets(workspace, project, create_user, [asset1, asset2])
+
+        copy_calls = {"count": 0}
+
+        def copy_side_effect(*args, **kwargs):
+            copy_calls["count"] += 1
+            if copy_calls["count"] == 1:
+                Page.objects.filter(pk=page.id).update(
+                    name="Renamed During Copy",
+                    access=Page.PRIVATE_ACCESS,
+                    is_locked=True,
+                )
+
+        mock_storage = MagicMock()
+        mock_storage.copy_object.side_effect = copy_side_effect
+        mock_s3_storage.return_value = mock_storage
+
+        expected_binary = b"converted-page-binary"
+        expected_json = {"type": "doc", "content": [{"type": "paragraph"}]}
+
+        def sync_side_effect(entity_name, html):
+            Page.objects.filter(pk=page.id).update(
+                name="Renamed During Sync",
+                archived_at=date(2026, 12, 28),
+            )
+            return {
+                "description_json": expected_json,
+                "description_binary": base64.b64encode(expected_binary).decode(),
+            }
+
+        with patch("plane.bgtasks.copy_s3_object.sync_with_external_service", side_effect=sync_side_effect):
+            copy_s3_objects_of_description_and_assets("PAGE", page.id, project.id, workspace.slug, create_user.id)
+
+        page.refresh_from_db()
+        assert page.name == "Renamed During Sync"
+        assert page.access == Page.PRIVATE_ACCESS
+        assert page.is_locked is True
+        assert page.archived_at == date(2026, 12, 28)
+        assert page.created_by_id == create_user.id
+        assert asset1 not in page.description_html
+        assert asset2 not in page.description_html
+        assert len(extract_asset_ids(page.description_html, "image-component")) == 2
+        assert page.description_json == expected_json
+        assert bytes(page.description_binary) == expected_binary
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.copy_s3_object.S3Storage")
+    def test_concurrent_text_edit_during_asset_copy_is_preserved(
+        self, mock_s3_storage, create_user, workspace, project
+    ):
+        from plane.db.models import Page
+
+        asset1 = str(uuid.uuid4())
+        page = self._create_page_with_assets(workspace, project, create_user, [asset1])
+
+        def copy_side_effect(*args, **kwargs):
+            Page.objects.filter(pk=page.id).update(
+                description_html=(
+                    f'<p>User edited text during copy</p><image-component src="{asset1}"></image-component>'
+                )
+            )
+
+        mock_storage = MagicMock()
+        mock_storage.copy_object.side_effect = copy_side_effect
+        mock_s3_storage.return_value = mock_storage
+
+        seen_html = []
+
+        def sync_side_effect(entity_name, html):
+            seen_html.append(html)
+            return {
+                "description_json": {
+                    "type": "doc",
+                    "content": [{"type": "text", "text": "User edited text during copy"}],
+                },
+                "description_binary": base64.b64encode(b"fresh-binary").decode(),
+            }
+
+        with patch("plane.bgtasks.copy_s3_object.sync_with_external_service", side_effect=sync_side_effect):
+            copy_s3_objects_of_description_and_assets("PAGE", page.id, project.id, workspace.slug, create_user.id)
+
+        page.refresh_from_db()
+        assert "User edited text during copy" in page.description_html
+        assert "User edited text during copy" in (page.description_stripped or "")
+        assert asset1 not in page.description_html
+        new_ids = extract_asset_ids(page.description_html, "image-component")
+        assert len(new_ids) == 1
+        assert seen_html and "User edited text during copy" in seen_html[0]
+        assert new_ids[0] in seen_html[0]
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.copy_s3_object.S3Storage")
+    def test_concurrent_text_edit_during_external_sync_preserves_edit_and_re_syncs(
+        self, mock_s3_storage, create_user, workspace, project
+    ):
+        from plane.db.models import Page
+
+        asset1 = str(uuid.uuid4())
+        page = self._create_page_with_assets(workspace, project, create_user, [asset1])
+        mock_s3_storage.return_value = MagicMock()
+
+        sync_calls = []
+
+        def sync_side_effect(entity_name, html):
+            sync_calls.append(html)
+            if len(sync_calls) == 1:
+                Page.objects.filter(pk=page.id).update(
+                    description_html=(
+                        f'<p>Edited while live server was slow</p><image-component src="{asset1}"></image-component>'
+                    )
+                )
+                return {
+                    "description_json": {"type": "doc", "content": [{"type": "text", "text": "STALE"}]},
+                    "description_binary": base64.b64encode(b"stale-binary").decode(),
+                }
+            return {
+                "description_json": {
+                    "type": "doc",
+                    "content": [{"type": "text", "text": "Edited while live server was slow"}],
+                },
+                "description_binary": base64.b64encode(b"updated-binary").decode(),
+            }
+
+        with patch("plane.bgtasks.copy_s3_object.sync_with_external_service", side_effect=sync_side_effect):
+            copy_s3_objects_of_description_and_assets("PAGE", page.id, project.id, workspace.slug, create_user.id)
+
+        page.refresh_from_db()
+        assert len(sync_calls) == 2
+        assert "Edited while live server was slow" in page.description_html
+        assert asset1 not in page.description_html
+        assert page.description_json["content"][0]["text"] == "Edited while live server was slow"
+        assert bytes(page.description_binary) == b"updated-binary"
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.copy_s3_object.S3Storage")
+    def test_concurrent_live_binary_edit_during_sync_not_overwritten_and_swaps_asset_id(
+        self, mock_s3_storage, create_user, workspace, project
+    ):
+        from plane.db.models import Page
+
+        asset1 = str(uuid.uuid4())
+        page = self._create_page_with_assets(workspace, project, create_user, [asset1])
+        mock_s3_storage.return_value = MagicMock()
+
+        live_binary = b"\x01\x02live-yjs-prefix-" + asset1.encode("ascii") + b"-live-yjs-text"
+
+        def sync_side_effect(entity_name, html):
+            Page.objects.filter(pk=page.id).update(
+                description_html=f'<p>Live tab edit</p><image-component src="{asset1}"></image-component>',
+                description_json={
+                    "type": "doc",
+                    "content": [
+                        {"type": "paragraph", "content": [{"type": "text", "text": "Live tab edit"}]},
+                        {"type": "imageComponent", "attrs": {"src": asset1}},
+                    ],
+                },
+                description_binary=live_binary,
+            )
+            return {
+                "description_json": {"type": "doc", "content": [{"type": "text", "text": "STALE"}]},
+                "description_binary": base64.b64encode(b"fresh-yjs-doc-would-double-text").decode(),
+            }
+
+        with patch("plane.bgtasks.copy_s3_object.sync_with_external_service", side_effect=sync_side_effect):
+            copy_s3_objects_of_description_and_assets("PAGE", page.id, project.id, workspace.slug, create_user.id)
+
+        page.refresh_from_db()
+        new_ids = extract_asset_ids(page.description_html, "image-component")
+        assert len(new_ids) == 1
+        new_id = new_ids[0]
+        assert new_id != asset1
+        assert "Live tab edit" in page.description_html
+        assert page.description_json["content"][0]["content"][0]["text"] == "Live tab edit"
+        assert page.description_json["content"][1]["attrs"]["src"] == new_id
+        assert bytes(page.description_binary) == (
+            b"\x01\x02live-yjs-prefix-" + new_id.encode("ascii") + b"-live-yjs-text"
+        )
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.copy_s3_object.S3Storage")
+    def test_deleted_page_during_sync_exits_cleanly(self, mock_s3_storage, create_user, workspace, project):
+        from django.utils import timezone
+        from plane.db.models import Page
+
+        asset1 = str(uuid.uuid4())
+        page = self._create_page_with_assets(workspace, project, create_user, [asset1])
+        mock_s3_storage.return_value = MagicMock()
+
+        def sync_side_effect(entity_name, html):
+            Page.objects.filter(pk=page.id).update(deleted_at=timezone.now())
+            return {
+                "description_json": {"type": "doc", "content": []},
+                "description_binary": base64.b64encode(b"binary").decode(),
+            }
+
+        with (
+            patch("plane.bgtasks.copy_s3_object.sync_with_external_service", side_effect=sync_side_effect),
+            patch("plane.bgtasks.copy_s3_object.log_exception") as mock_log,
+        ):
+            copy_s3_objects_of_description_and_assets("PAGE", page.id, project.id, workspace.slug, create_user.id)
+
+        mock_log.assert_not_called()
+        deleted_page = Page.all_objects.get(pk=page.id)
+        assert deleted_page.deleted_at is not None
+        assert deleted_page.description_binary is None
+
+    @pytest.mark.django_db
+    @patch("plane.bgtasks.copy_s3_object.S3Storage")
+    def test_concurrent_issue_edit_preserved_during_sync(self, mock_s3_storage, create_user, workspace, project):
+        asset1 = str(uuid.uuid4())
+        issue = Issue.objects.create(
+            name="Original Issue",
+            priority="low",
+            workspace=workspace,
+            project_id=project.id,
+            description_html=f'<p>Issue body</p><image-component src="{asset1}"></image-component>',
+        )
+        FileAsset.objects.create(
+            id=asset1,
+            issue=issue,
+            workspace=workspace,
+            project=project,
+            asset="workspace1/issue-asset.png",
+            attributes={"name": "issue-asset.png", "size": 64, "type": "image/png"},
+            entity_type=FileAsset.EntityTypeContext.ISSUE_DESCRIPTION,
+        )
+        mock_s3_storage.return_value = MagicMock()
+
+        def sync_side_effect(entity_name, html):
+            Issue.objects.filter(pk=issue.id).update(name="Renamed Issue", priority="urgent")
+            return {
+                "description_json": {"type": "doc", "content": []},
+                "description_binary": base64.b64encode(b"issue-binary").decode(),
+            }
+
+        with patch("plane.bgtasks.copy_s3_object.sync_with_external_service", side_effect=sync_side_effect):
+            copy_s3_objects_of_description_and_assets("ISSUE", issue.id, project.id, workspace.slug, create_user.id)
+
+        issue.refresh_from_db()
+        assert issue.name == "Renamed Issue"
+        assert issue.priority == "urgent"
+        assert asset1 not in issue.description_html
+        assert bytes(issue.description_binary) == b"issue-binary"
