@@ -219,9 +219,8 @@ export class WorkItemFilterStore implements IWorkItemFilterStore {
       options: {
         expression: params.expressionOptions,
         // An explicit `showOnMount` wins over the automatic behaviour, so the
-        // filter bar opens exactly in the state the caller asked for. This
-        // keeps the create path consistent with the existing-instance path
-        // above, which applies `showOnMount` through `toggleVisibility`.
+        // filter bar opens exactly in the state the caller asked for. Without
+        // it, the bar opens only when there are active filters.
         visibility:
           params.showOnMount !== undefined
             ? { autoSetVisibility: false, isVisibleOnMount: params.showOnMount }

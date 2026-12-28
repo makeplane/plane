@@ -133,9 +133,9 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
       rich_filters: cloneDeep(filterExpression),
       display_filters: {
         ...cloneDeep(initialWorkItemFilters?.displayFilters),
-        // `displayFilters` is built from the computed display filters, which
-        // only carry the known display keys. Carry the stored value over so a
-        // layout or sort change does not clear the setting.
+        // The computed display filters include this key too, but the setting is
+        // only changed in the view form. Prefer the value stored on the view, so
+        // a layout or sort change cannot overwrite it.
         filters_collapsed_by_default:
           viewDetails?.display_filters?.filters_collapsed_by_default ??
           initialWorkItemFilters?.displayFilters?.filters_collapsed_by_default ??

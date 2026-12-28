@@ -101,7 +101,8 @@ export const ProjectViewLayoutRoot = observer(function ProjectViewLayoutRoot() {
         entityType={EIssuesStoreType.PROJECT_VIEW}
         filtersToShowByLayout={ISSUE_DISPLAY_FILTERS_BY_PAGE.issues.filters}
         initialWorkItemFilters={initialWorkItemFilters}
-        showOnMount={!filtersCollapsedByDefault}
+        // Leave it unset for other views, so the bar opens only when the view has filters.
+        showOnMount={filtersCollapsedByDefault ? false : undefined}
         updateFilters={issuesFilter?.updateFilterExpression.bind(issuesFilter, workspaceSlug, projectId, viewId)}
         projectId={projectId}
         workspaceSlug={workspaceSlug}
