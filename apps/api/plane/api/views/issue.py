@@ -68,6 +68,7 @@ from plane.app.permissions import (
     is_restricted_guest,
     visible_issue_q,
 )
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
     Issue,
@@ -96,7 +97,7 @@ from plane.utils.host import base_host
 from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
-from plane.bgtasks.webhook_task import model_activity
+from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.app.permissions import ROLE
 from plane.utils.external_id import external_pair_conflict
 from plane.utils.openapi import (
@@ -921,16 +922,37 @@ class IssueDetailAPIEndpoint(BaseAPIView):
             workspace__slug=slug, member=request.user, role=20, project_id=project_id, is_active=True
         ).exists():
             detach_sub_issues_not_created_by(issue.id, request.user.id)
-        issue.delete()
-        issue_activity.delay(
-            type="issue.activity.deleted",
-            requested_data=json.dumps({"issue_id": str(pk)}),
-            actor_id=str(request.user.id),
-            issue_id=str(pk),
-            project_id=str(project_id),
-            current_instance=current_instance,
-            epoch=int(timezone.now().timestamp()),
-        )
+        # Update by primary key so the live-row check stays on the outer WHERE.
+        # A joined update compiles to a subquery, and PostgreSQL would not recheck
+        # deleted_at after waiting on a concurrent delete.
+        deleted_at = timezone.now()
+        deleted = Issue.objects.filter(pk=issue.pk).update(deleted_at=deleted_at, updated_at=deleted_at)
+        if deleted:
+            # QuerySet.update skips SoftDeleteModel.delete(), so queue the same cascade.
+            soft_delete_related_objects.delay(issue._meta.app_label, issue._meta.model_name, issue.pk)
+            issue_activity.delay(
+                type="issue.activity.deleted",
+                requested_data=json.dumps({"issue_id": str(pk)}),
+                actor_id=str(request.user.id),
+                issue_id=str(pk),
+                project_id=str(project_id),
+                current_instance=current_instance,
+                epoch=int(timezone.now().timestamp()),
+            )
+            webhook_activity.delay(
+                event="issue",
+                verb="deleted",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=request.user.id,
+                slug=slug,
+                current_site=base_host(request=request, is_app=True),
+                event_id=pk,
+                old_identifier=None,
+                new_identifier=None,
+            )
+
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -1824,16 +1846,36 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         current_instance = json.dumps(IssueCommentSerializer(issue_comment).data, cls=DjangoJSONEncoder)
-        issue_comment.delete()
-        issue_activity.delay(
-            type="comment.activity.deleted",
-            requested_data=json.dumps({"comment_id": str(pk)}),
-            actor_id=str(request.user.id),
-            issue_id=str(issue_id),
-            project_id=str(project_id),
-            current_instance=current_instance,
-            epoch=int(timezone.now().timestamp()),
-        )
+        # Update by primary key so a concurrent delete cannot queue a second webhook.
+        deleted_at = timezone.now()
+        deleted = IssueComment.objects.filter(pk=issue_comment.pk).update(deleted_at=deleted_at, updated_at=deleted_at)
+        if deleted:
+            # QuerySet.update skips SoftDeleteModel.delete(), so queue the same cascade.
+            soft_delete_related_objects.delay(
+                issue_comment._meta.app_label, issue_comment._meta.model_name, issue_comment.pk
+            )
+            issue_activity.delay(
+                type="comment.activity.deleted",
+                requested_data=json.dumps({"comment_id": str(pk)}),
+                actor_id=str(request.user.id),
+                issue_id=str(issue_id),
+                project_id=str(project_id),
+                current_instance=current_instance,
+                epoch=int(timezone.now().timestamp()),
+            )
+            webhook_activity.delay(
+                event="issue_comment",
+                verb="deleted",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=request.user.id,
+                slug=slug,
+                current_site=base_host(request=request, is_app=True),
+                event_id=pk,
+                old_identifier=None,
+                new_identifier=None,
+            )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
