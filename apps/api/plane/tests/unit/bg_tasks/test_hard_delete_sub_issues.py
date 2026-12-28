@@ -280,3 +280,22 @@ def test_parent_that_becomes_due_during_the_run_waits_for_the_next_one(project):
     assert not is_purged(parent)
     child.refresh_from_db()
     assert child.parent_id == parent.pk
+
+
+def test_work_item_restored_during_the_run_is_kept_with_its_sub_item(project):
+    parent = make_issue(project)
+    child = make_issue(project, parent=parent)
+    delete_days_ago(parent, EXPIRED)
+
+    def restore_before_lock(execute, sql, params, many, context):
+        # The purge has listed what is due by now, and is about to lock some of it
+        if "FOR UPDATE" in sql:
+            Issue.all_objects.filter(pk=parent.pk).update(deleted_at=None)
+        return execute(sql, params, many, context)
+
+    with connection.execute_wrapper(restore_before_lock):
+        hard_delete()
+
+    assert not is_purged(parent)
+    child.refresh_from_db()
+    assert child.parent_id == parent.pk

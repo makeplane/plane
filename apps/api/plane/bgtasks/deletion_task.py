@@ -130,9 +130,10 @@ def _purge_with_work_items(model, cutoff, *lookups, batch_size=1):
     for start in range(0, len(expired), batch_size):
         # A save that puts a work item under a locked row waits for this transaction, then fails its foreign key check
         with transaction.atomic():
+            # Checked again under the lock: a row restored since it was listed stays, with everything under it
             batch = list(
                 model.all_objects.select_for_update()
-                .filter(pk__in=expired[start : start + batch_size])
+                .filter(pk__in=expired[start : start + batch_size], deleted_at__lt=cutoff)
                 .values_list("pk", flat=True)
             )
             for lookup in lookups:
