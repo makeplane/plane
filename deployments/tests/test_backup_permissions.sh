@@ -14,16 +14,20 @@ EOF
 chmod +x "$dir/bin/docker"
 touch "$dir/docker-compose.yaml"
 
-(
+run_backup() (
     umask 022
     PATH="$dir/bin:$PATH"
     COMPOSE_CMD="docker compose"
     PLANE_INSTALL_DIR="$dir"
     DOCKER_FILE_PATH="$dir/docker-compose.yaml"
+    # every backup of this test falls in the same minute
+    date() { echo 20260101-0000; }
     # load only the helper functions, not the installer's top-level code
     eval "$(awk '/^function (backup_container_dir|backupData)\(/{p=1} p{print} /^}/{p=0}' "$script")"
     backupData
-) > "$dir/log" 2>&1 || { echo "FAIL $script: backup errored"; cat "$dir/log"; exit 1; }
+) > "$dir/log" 2>&1
+
+run_backup || { echo "FAIL $script: backup errored"; cat "$dir/log"; exit 1; }
 
 archives=$(find "$dir/backup" -type f -name '*.tar.gz' | wc -l)
 open=$(find "$dir/backup" \( -perm -040 -o -perm -004 -o -perm -010 -o -perm -001 \))
@@ -34,6 +38,17 @@ fi
 if [ -n "$open" ]; then
     echo "FAIL $script: backup is accessible to other users:"
     echo "$open"
+    exit 1
+fi
+
+# A second backup in the same minute gets no folder of its own, so it stops instead of writing into the first one
+before=$(cksum "$dir"/backup/*/*.tar.gz)
+if run_backup; then
+    echo "FAIL $script: a backup wrote into a folder that already existed"
+    exit 1
+fi
+if [ "$before" != "$(cksum "$dir"/backup/*/*.tar.gz)" ]; then
+    echo "FAIL $script: the earlier backup was changed"
     exit 1
 fi
 echo OK
