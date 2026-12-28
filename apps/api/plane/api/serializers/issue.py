@@ -398,6 +398,13 @@ class LabelCreateUpdateSerializer(BaseSerializer):
             "deleted_at",
         ]
 
+    def validate_parent(self, value):
+        project_id = self.instance.project_id if self.instance else self.context["project_id"]
+        if value and value.project_id != project_id:
+            raise serializers.ValidationError("Parent label must belong to the same project")
+
+        return value
+
 
 class LabelSerializer(BaseSerializer):
     """
