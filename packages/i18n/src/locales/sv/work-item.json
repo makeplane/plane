@@ -61,7 +61,8 @@
       },
       "extra": {
         "show_sub_issues": "Visa underuppgifter",
-        "show_empty_groups": "Visa tomma grupper"
+        "show_empty_groups": "Visa tomma grupper",
+        "collapse_filters_on_open": "Fäll ihop filter vid öppning"
       }
     },
     "layouts": {
