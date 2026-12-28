@@ -33,7 +33,7 @@ const clientSpanUrls = () =>
   exported["/v1/traces"]
     .flatMap((body) => JSON.parse(body).resourceSpans[0].scopeSpans[0].spans)
     .filter((span) => span.kind === 3)
-    .map((span) => span.attributes.find(({ key }: { key: string }) => key === "http.url").value.stringValue);
+    .map((span) => span.attributes.find(({ key }: { key: string }) => key === "url.full").value.stringValue);
 const seenHeaders: Record<string, IncomingHttpHeaders> = {};
 let collector: string;
 let api: string;
@@ -103,7 +103,7 @@ describe("startOtel", () => {
     expect(seenHeaders.api.traceparent).toBeDefined();
     expect(seenHeaders.thirdParty.traceparent).toBeUndefined();
     // The caller picks the Host header, so as a label it would create a series per made-up value.
-    expect(exported["/v1/metrics"].join()).toContain("http.server.duration");
+    expect(exported["/v1/metrics"].join()).toContain("http.server.request.duration");
     expect(exported["/v1/metrics"].join()).not.toContain("made-up.example");
   });
 
