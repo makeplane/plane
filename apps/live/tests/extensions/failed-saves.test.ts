@@ -245,6 +245,23 @@ it("unloads the page a day after the last person left when it still cannot be sa
   await vi.waitFor(() => expect(server.documents.size).toBe(0), 4000);
 });
 
+it("keeps the page for a day after the last person left, also when they came and went between two retries", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  await leaveUnsaved("member", () => (django.frozen = true));
+
+  vi.setSystemTime(Date.now() + KEEP_UNSAVED_MS - 60_000);
+  const visitor = await open("owner");
+  expect(visitor.read()).toBe("unsaved");
+  visitor.leave();
+  await vi.waitFor(() => expect(server.documents.get(PAGE_ID)?.getConnectionsCount()).toBe(0));
+
+  // A day after the first failed save: the next retry finds nobody on the page
+  vi.setSystemTime(Date.now() + 2 * 60_000);
+  await vi.waitFor(() => expect(django.attempts).toBe(2), 4000);
+  await pause(50);
+  expect(onServer()).toBe("unsaved");
+});
+
 it("tries once more to save the page when the server shuts down", async () => {
   await leaveUnsaved("member", () => (django.down = true));
 
