@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Python imports
+import re
+
 # Third party imports
 from rest_framework import serializers
 
@@ -10,6 +13,9 @@ from plane.db.models import Account, FileAsset, Profile, User, Workspace, Worksp
 from plane.utils.url import contains_url
 
 from .base import BaseSerializer
+
+# Same characters as DISPLAY_NAME_REGEX in packages/utils/src/validation.ts
+HANDLE_PATTERN = re.compile(r"[\w.-]+")
 
 
 class UserSerializer(BaseSerializer):
@@ -21,6 +27,16 @@ class UserSerializer(BaseSerializer):
     def validate_last_name(self, value):
         if contains_url(value):
             raise serializers.ValidationError("Last name cannot contain a URL.")
+        return value
+
+    def validate_display_name(self, value):
+        # The web form sends the stored name with every save, so an unchanged name is always accepted and
+        # kept as stored. The field trims the submitted value, so compare it with the trimmed stored name.
+        if self.instance is not None and value == self.instance.display_name.strip():
+            return self.instance.display_name
+        # A first.last handle is the default display name, but contains_url reads it as a domain
+        if not HANDLE_PATTERN.fullmatch(value) and contains_url(value):
+            raise serializers.ValidationError("Display name cannot contain a URL.")
         return value
 
     def _validate_own_asset(self, value, entity_type):
