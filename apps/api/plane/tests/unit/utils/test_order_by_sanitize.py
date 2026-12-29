@@ -99,6 +99,7 @@ class TestIssueOrderBySanitization:
     @pytest.mark.parametrize(
         "value",
         [
+            "name",
             "created_at",
             "updated_at",
             "sequence_id",
