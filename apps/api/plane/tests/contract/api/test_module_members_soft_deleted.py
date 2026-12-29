@@ -155,6 +155,17 @@ class TestModuleMembersSoftDeleted:
         assert _read_members(api_key_client, module, read) == [user_b]
 
     @pytest.mark.django_db
+    def test_create_response_leaves_out_someone_no_longer_active(self, api_key_client, module, users):
+        """Nothing is prefetched for the module a create returns."""
+        user_a, user_b = users
+        WorkspaceMember.objects.filter(member_id=user_a).update(is_active=False)
+
+        response = api_key_client.post(_base(module), {"name": "Created Module", "members": users}, format="json")
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.data["members"] == [user_b]
+
+    @pytest.mark.django_db
     def test_someone_inactive_in_the_project_cannot_be_added(self, api_key_client, module, users):
         user_a, user_b = users
         ProjectMember.objects.filter(member_id=user_a).update(is_active=False)
