@@ -38,7 +38,7 @@ def soft_delete_related_objects(app_label, model_name, instance_pk, using=None):
         f for f in instance._meta.get_fields() if (f.one_to_many or f.one_to_one) and f.auto_created and not f.concrete
     ]
 
-    # Handle each related field
+    # Handle each related field. The saves only write the deletion: without a current user a full save clears created_by
     for relation in all_related:
         related_name = relation.get_accessor_name()
 
@@ -75,7 +75,7 @@ def soft_delete_related_objects(app_label, model_name, instance_pk, using=None):
                         if hasattr(related_obj, "deleted_at"):
                             if not related_obj.deleted_at:
                                 related_obj.deleted_at = timezone.now()
-                                related_obj.save()
+                                related_obj.save(update_fields=["deleted_at", "updated_at"])
                                 # Recursively handle related objects
                                 soft_delete_related_objects(
                                     related_obj._meta.app_label,
@@ -91,7 +91,7 @@ def soft_delete_related_objects(app_label, model_name, instance_pk, using=None):
                         if hasattr(related_obj, "deleted_at"):
                             if not related_obj.deleted_at:
                                 related_obj.deleted_at = timezone.now()
-                                related_obj.save()
+                                related_obj.save(update_fields=["deleted_at", "updated_at"])
                                 # Recursively handle related objects
                                 soft_delete_related_objects(
                                     related_obj._meta.app_label,
@@ -107,7 +107,7 @@ def soft_delete_related_objects(app_label, model_name, instance_pk, using=None):
     # Finally, soft delete the instance itself if it hasn't been deleted yet
     if hasattr(instance, "deleted_at") and not instance.deleted_at:
         instance.deleted_at = timezone.now()
-        instance.save()
+        instance.save(update_fields=["deleted_at", "updated_at"])
 
 
 # @shared_task
