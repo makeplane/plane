@@ -657,9 +657,20 @@ function backup_container_dir() {
 }
 
 function backupData() {
+    # Backups hold all instance data, so only the user who runs the backup gets access to them
+    umask 077
     local datetime=$(date +"%Y%m%d-%H%M")
     local BACKUP_FOLDER=$PLANE_INSTALL_DIR/backup/$datetime
-    mkdir -p "$BACKUP_FOLDER"
+    mkdir -p "$PLANE_INSTALL_DIR/backup"
+    # Always a new folder: an existing one keeps its own permissions, and its archives would be overwritten
+    if ! mkdir "$BACKUP_FOLDER"; then
+        if [ -d "$BACKUP_FOLDER" ]; then
+            echo "Error: the backup folder $BACKUP_FOLDER already exists. Run the backup again in a minute."
+        else
+            echo "Error: could not create the backup folder $BACKUP_FOLDER. Check its permissions and the free space."
+        fi
+        exit 1
+    fi
 
     # Check if docker-compose.yml exists
     if [ ! -f "$DOCKER_FILE_PATH" ]; then
