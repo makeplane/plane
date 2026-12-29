@@ -6,6 +6,7 @@
 
 import type { Request, Response } from "express";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { logger } from "./config";
 import { loggerMiddleware } from "./middleware";
 
 describe("loggerMiddleware", () => {
@@ -42,5 +43,16 @@ describe("loggerMiddleware", () => {
     for (const secret of ["SESSION_SECRET", "AUTH_SECRET", "APIKEY_SECRET", "LIVE_SECRET"]) {
       expect(logged).not.toContain(secret);
     }
+  });
+
+  it("writes through the shared logger, so a transport added to it also gets request lines", () => {
+    const log = vi.spyOn(logger, "log").mockReturnValue(logger);
+    const req = { method: "GET", url: "/health", originalUrl: "/health", headers: {} } as unknown as Request;
+    const res = { statusCode: 200, end: () => undefined } as unknown as Response;
+
+    loggerMiddleware(req, res, () => undefined);
+    res.end();
+
+    expect(log).toHaveBeenCalledOnce();
   });
 });

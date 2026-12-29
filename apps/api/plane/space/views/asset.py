@@ -15,10 +15,12 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from plane.db.models import DeployBoard, FileAsset, Issue, IssueComment
 from plane.settings.storage import S3Storage
+from plane.throttles.asset import AssetUserRateThrottle
 from plane.utils.path_validator import sanitize_filename
 
 # Module imports
@@ -56,6 +58,9 @@ def _own_comment_assets(manager, deploy_board, user):
 
 
 class EntityAssetEndpoint(BaseAPIView):
+    # The anonymous limit covers GET, which is open to visitors
+    throttle_classes = [AnonRateThrottle, AssetUserRateThrottle]
+
     def get_permissions(self):
         if self.request.method == "GET":
             permission_classes = [AllowAny]

@@ -6,7 +6,7 @@ This directory contains tests for the Plane application. The tests are organized
 
 Tests are organized into the following categories:
 
-- **Unit tests** (`unit/`): Test individual functions or classes in isolation. Grouped by area: `bg_tasks`, `db`, `middleware`, `models`, `observability`, `serializers`, `settings`, `utils`, `views`.
+- **Unit tests** (`unit/`): Test individual functions or classes in isolation. Grouped by area: `bg_tasks`, `core`, `db`, `middleware`, `models`, `observability`, `serializers`, `settings`, `utils`, `views`.
 - **Contract tests**: Test interactions between components and verify API contracts are fulfilled.
   - **API tests**: Test the external API endpoints (under `/api/v1/`).
   - **App tests**: Test the web application API endpoints (under `/api/`).

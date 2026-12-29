@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Vítejte v Plane",
+      "welcome_with_name": "Vítejte v Plane, {name}",
+      "intro": "Jsme rádi, že jste se rozhodli vyzkoušet Plane. Nyní můžete snadno spravovat své projekty. Začněte vytvořením projektu.",
+      "start": "Spustit prohlídku produktu",
+      "skip": "Ne, děkuji, vše si projdu bez průvodce",
+      "sidebar_title": "Začínáme",
+      "sidebar_subtitle": "Využijte možnosti Plane naplno.",
+      "work_items": {
+        "title": "Plánování pomocí pracovních položek",
+        "description": "Pracovní položka je základním stavebním kamenem Plane. Většina pojmů v Plane souvisí s pracovními položkami nebo jejich vlastnostmi."
+      },
+      "cycles": {
+        "title": "Rychlejší postup díky cyklům",
+        "description": "Podobně jako sprinty v agilním vývoji pomáhají cykly Vám i Vašemu týmu postupovat rychleji."
+      },
+      "modules": {
+        "title": "Rozdělení práce do modulů",
+        "description": "Seskupením souvisejících pracovních položek rozdělíte velký projekt na menší moduly."
+      },
+      "views": {
+        "description": "Vytvořte si vlastní filtry, abyste viděli jen pracovní položky, které jsou pro Vás důležité. Filtry můžete uložit a sdílet několika kliknutími."
+      },
+      "pages": {
+        "title": "Dokumentace pomocí stránek",
+        "description": "Na stránky si během schůzky nebo na začátku dne můžete rychle poznamenat pracovní položky."
+      },
+      "create_project": "Vytvořit první projekt"
+    },
     "empty": {
       "quickstart_guide": "Váš průvodce rychlým startem",
       "not_right_now": "Teď ne",
@@ -25,14 +54,10 @@
       },
       "widgets": {
         "title": "Je ticho bez widgetů, zapněte je",
-        "description": "Vypadá to, že všechny vaše widgety jsou vypnuté. Zapněte je\npro lepší zážitek!",
-        "primary_button": {
-          "text": "Spravovat widgety"
-        }
+        "description": "Vypadá to, že všechny vaše widgety jsou vypnuté. Zapněte je\npro lepší zážitek!"
       }
     },
     "quick_links": {
-      "empty": "Uložte si odkazy na důležité věci, které chcete mít po ruce.",
       "add": "Přidat rychlý odkaz",
       "title": "Rychlý odkaz",
       "title_plural": "Rychlé odkazy"
@@ -64,14 +89,6 @@
     },
     "manage_widgets": "Spravovat widgety",
     "title": "Domů",
-    "star_us_on_github": "Ohodnoťte nás na GitHubu",
-    "business_trial_banner": {
-      "title": "Vaše 14denní zkušební verze plánu Business je aktivní!",
-      "description": "Prozkoumejte všechny funkce Business. Až budete připraveni, zvolte předplatné. Nebudete automaticky účtováni.",
-      "trial_ends_today": "Zkušební verze končí dnes",
-      "trial_ends_in_days": "Zkušební verze končí za {days, plural, one {# den} few {# dny} other {# dní}}",
-      "start_subscription": "Zahájit předplatné",
-      "explore_business_features": "Prozkoumat funkce Business"
-    }
+    "star_us_on_github": "Ohodnoťte nás na GitHubu"
   }
 }

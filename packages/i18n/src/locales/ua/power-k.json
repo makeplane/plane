@@ -72,8 +72,7 @@
       "create_cycle": "Новий цикл",
       "create_module": "Новий модуль",
       "create_project": "Новий проєкт",
-      "create_workspace": "Новий робочий простір",
-      "create_project_automation": "Нова автоматизація"
+      "create_workspace": "Новий робочий простір"
     },
     "navigation_actions": {
       "open_workspace": "Відкрити робочий простір",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Перейти до надходжень",
       "nav_project_archives": "Перейти до архівів проєкту",
       "open_project_setting": "Відкрити налаштування проєкту",
-      "nav_project_settings": "Перейти до налаштувань проєкту",
-      "nav_workspace_active_cycle": "Перейти до всіх активних циклів",
-      "nav_project_overview": "Перейти до огляду проєкту"
+      "nav_project_settings": "Перейти до налаштувань проєкту"
     },
     "account_actions": {
       "sign_out": "Вийти",
@@ -125,7 +122,6 @@
       "update_language": "Змінити мову інтерфейсу",
       "toast": {
         "theme": {
-          "success": "Тему успішно оновлено.",
           "error": "Не вдалося оновити тему. Спробуйте ще раз."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Відкрити гарячі клавіші",
       "open_plane_documentation": "Відкрити документацію Plane",
       "join_forum": "Приєднатися до нашого форуму",
-      "report_bug": "Повідомити про помилку",
-      "chat_with_us": "Поспілкуватися з нами"
+      "report_bug": "Повідомити про помилку"
     },
     "page_placeholders": {
       "default": "Введіть команду або пошуковий запит",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Не знайдено результатів",
       "clear_search": "Очистити пошук",
-      "go_to_advanced_search": "Перейти до розширеного пошуку",
       "search_commands": "Пошук команд..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "потім"
     },
     "group_titles": {
-      "actions": "Дії",
       "contextual": "Контекстні",
       "navigation": "Навігація",
       "create": "Створити",

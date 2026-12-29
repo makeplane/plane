@@ -11,7 +11,7 @@ from rest_framework import serializers
 import re
 
 # Module imports
-from plane.db.models import Project, ProjectIdentifier, WorkspaceMember, Estimate
+from plane.db.models import Project, ProjectIdentifier, WorkspaceMember
 
 from plane.utils.content_validator import (
     validate_html_content,
@@ -187,6 +187,12 @@ class ProjectUpdateSerializer(ProjectCreateSerializer):
             raise serializers.ValidationError("Default state should be a state in the project")
         return value
 
+    def validate_estimate(self, value):
+        # Only this project's own estimate (or null) can be linked
+        if value is not None and value.project_id != self.instance.id:
+            raise serializers.ValidationError("Estimate should be an estimate in the project")
+        return value
+
     def validate(self, data):
         data = super().validate(data)
         validate_auto_close_state(self.instance, data)
@@ -203,12 +209,6 @@ class ProjectUpdateSerializer(ProjectCreateSerializer):
             raise serializers.ValidationError("Project identifier cannot contain special characters.")
 
         """Update a project"""
-        if (
-            validated_data.get("estimate", None) is not None
-            and not Estimate.objects.filter(project=instance, id=validated_data.get("estimate").id).exists()
-        ):
-            # Check if the estimate is a estimate in the project
-            raise serializers.ValidationError("Estimate should be a estimate in the project")
         return super().update(instance, validated_data)
 
 
