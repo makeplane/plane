@@ -20,7 +20,7 @@ from rest_framework.response import Response
 
 # Module imports
 from ..base import BaseViewSet
-from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions import allow_permission, is_project_or_workspace_admin, ROLE
 from plane.db.models import (
     Intake,
     IntakeIssue,
@@ -43,9 +43,9 @@ from plane.app.serializers import (
     IntakeIssueDetailSerializer,
     IssueDescriptionVersionDetailSerializer,
 )
+from plane.utils.issue_delete import delete_issue
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import INTAKE_ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
-from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.issue_description_version_task import issue_description_version_task
 from plane.bgtasks.webhook_task import webhook_activity
@@ -572,15 +572,8 @@ class IntakeIssueViewSet(BaseViewSet):
         if intake_issue.status in [-2, -1, 0, 2]:
             # Delete the issue also
             issue = Issue.objects.filter(workspace__slug=slug, project_id=project_id, pk=pk).first()
-            deleted_at = timezone.now()
-            deleted = (
-                Issue.objects.filter(pk=issue.pk).update(deleted_at=deleted_at, updated_at=deleted_at)
-                if issue is not None
-                else 0
-            )
-            if deleted:
-                # QuerySet.update skips SoftDeleteModel.delete(), so queue the same cascade.
-                soft_delete_related_objects.delay(issue._meta.app_label, issue._meta.model_name, issue.pk)
+            is_admin = is_project_or_workspace_admin(request.user.id, project_id, slug)
+            if issue is not None and delete_issue(issue, request.user.id, is_admin=is_admin):
                 webhook_activity.delay(
                     event="issue",
                     verb="deleted",

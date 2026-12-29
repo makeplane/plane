@@ -22,7 +22,7 @@ vi.mock("@plane/editor/lib", () => ({
   DocumentCollaborativeEvents: { lock: { client: "locked" }, unlock: { client: "unlocked" } },
 }));
 
-import { LOCKED_RECHECK_AFTER_MS, PageAccess } from "@/extensions/page-access";
+import { LOCKED_RECHECK_AFTER_MS, PageAccess, RECHECK_AFTER_MS } from "@/extensions/page-access";
 import { onAuthenticate } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
 import { beforeHandleMessage, onStateless } from "@/lib/stateless";
@@ -32,27 +32,39 @@ const PAGE_ID = "11111111-1111-4111-8111-111111111111";
 // The page as Django sees it; each user is known by their cookie.
 let frozen: boolean;
 let guests: Set<string>;
+let refusals: Map<string, number>;
 
 describe("access of open page connections", () => {
   let server: Hocuspocus;
   let pageAccess: PageAccess;
   let sockets: WebSocketServer;
   let providers: HocuspocusProvider[];
+  let saves: { by: string; body: string }[];
 
   beforeEach(async () => {
     frozen = false;
     guests = new Set();
+    refusals = new Map();
     providers = [];
+    const saved: typeof saves = [];
+    saves = saved;
     currentUser.mockReset().mockImplementation((cookie: string) => Promise.resolve({ id: cookie, display_name: "U" }));
     getPageAccess
       .mockReset()
       .mockImplementation((cookie: string) =>
-        Promise.resolve({ project_id: "p", read_only: guests.has(cookie), frozen })
+        refusals.has(cookie)
+          ? Promise.reject(new AppError("refused", { statusCode: refusals.get(cookie) }))
+          : Promise.resolve({ project_id: "p", read_only: guests.has(cookie), frozen })
       );
     pageAccess = new PageAccess();
     server = new Hocuspocus({
       quiet: true,
+      debounce: 300,
       onAuthenticate,
+      onStoreDocument: async ({ context, document }) => {
+        if (refusals.has(context.cookie) || guests.has(context.cookie)) return;
+        saved.push({ by: context.cookie, body: document.getText("body").toJSON() });
+      },
       beforeHandleMessage,
       onStateless,
       extensions: [pageAccess],
@@ -72,16 +84,24 @@ describe("access of open page connections", () => {
   const open = async (user: string) => {
     const { port } = sockets.address() as { port: number };
     const heard: string[] = [];
+    const closed = vi.fn();
     const provider = new HocuspocusProvider({
       url: `ws://127.0.0.1:${port}/?documentType=project_page&workspaceSlug=ws`,
       name: PAGE_ID,
       token: JSON.stringify({ id: user, cookie: user }),
       onStateless: ({ payload }) => heard.push(payload),
+      onClose: () => closed(heard.map((payload) => (payload.startsWith("{") ? JSON.parse(payload).type : payload))),
     });
     providers.push(provider);
     await vi.waitFor(() => expect(provider.isSynced).toBe(true));
     const text = provider.document.getText("body");
-    return { provider, heard, type: (value: string) => text.insert(text.length, value), read: () => text.toJSON() };
+    return {
+      provider,
+      heard,
+      closed,
+      type: (value: string) => text.insert(text.length, value),
+      read: () => text.toJSON(),
+    };
   };
 
   const onServer = () => server.documents.get(PAGE_ID)!.getText("body").toJSON();
@@ -269,6 +289,26 @@ describe("access of open page connections", () => {
     expect(onServer()).toBe(expected);
   });
 
+  it("does not apply an edit that was still waiting when its sender lost access", async () => {
+    const owner = await open("owner");
+    const member = await open("member");
+    let refuse: () => void = vi.fn();
+    getPageAccess.mockImplementation((cookie: string) =>
+      cookie === "owner"
+        ? Promise.resolve({ project_id: "p", read_only: false, frozen: false })
+        : new Promise((_resolve, reject) => (refuse = () => reject(new AppError("gone", { statusCode: 404 }))))
+    );
+
+    const change = refresh();
+    member.type("late");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    refuse();
+    await change;
+    await flushed(owner);
+
+    expect(onServer()).toBe("");
+  });
+
   it("keeps the current access when the check fails", async () => {
     const member = await open("member");
     getPageAccess.mockRejectedValue(new AppError("down", { statusCode: 503 }));
@@ -277,6 +317,175 @@ describe("access of open page connections", () => {
     member.type("edit");
 
     await vi.waitFor(() => expect(onServer()).toBe("edit"));
+  });
+
+  it.each([404, 401, 403])("closes the connection of someone the API now refuses with %s", async (status) => {
+    const owner = await open("owner");
+    const member = await open("member");
+
+    refusals.set("member", status);
+    await refresh();
+
+    // The client stops, instead of reconnecting forever, only if it is told before the close.
+    await vi.waitFor(() => expect(member.closed).toHaveBeenCalledWith(["force_close"]));
+    member.type("after");
+    owner.type("private");
+    await flushed(owner);
+    expect(onServer()).toBe("private");
+    expect(member.read()).toBe("after");
+    expect(owner.closed).not.toHaveBeenCalled();
+  });
+
+  it("closes a connection once when two changes arrive together", async () => {
+    const member = await open("member");
+    const { document } = server.documents.get(PAGE_ID)!.getConnections()[0];
+    let refuse: (error: AppError) => void = vi.fn();
+    getPageAccess.mockReturnValueOnce(new Promise((_resolve, reject) => (refuse = reject)));
+
+    const changes = [refresh(), refresh()];
+    refusals.set("member", 404);
+    refuse(new AppError("refused", { statusCode: 404 }));
+    await Promise.all(changes);
+    await vi.waitFor(() => expect(member.closed).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(document.getConnectionsCount()).toBe(0);
+    expect(member.heard).toHaveLength(1);
+  });
+
+  it("checks everyone again when the page changes a while after their last check", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const owner = await open("owner");
+    const reader = await open("reader");
+    refusals.set("reader", 404);
+    getPageAccess.mockClear();
+
+    owner.type("a");
+    await flushed(owner);
+    expect(getPageAccess).not.toHaveBeenCalled();
+
+    vi.setSystemTime(Date.now() + RECHECK_AFTER_MS);
+    owner.type("b");
+    owner.type("c");
+    await vi.waitFor(() => expect(reader.closed).toHaveBeenCalledOnce());
+    await flushed(owner);
+    // Each once, and the owner again before the pending save is handed to them.
+    expect(getPageAccess.mock.calls.map(([cookie]) => cookie).toSorted()).toEqual(["owner", "owner", "reader"]);
+    expect(owner.closed).not.toHaveBeenCalled();
+  });
+
+  it("notices a lock before the next edit after a while when the lock message never arrived", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const member = await open("member");
+    frozen = true;
+
+    vi.setSystemTime(Date.now() + RECHECK_AFTER_MS);
+    member.type("a");
+    await flushed(member);
+    member.type("b");
+    await flushed(member);
+
+    expect(onServer()).toBe("");
+  });
+
+  it.each([
+    ["applies two quick edits in order once a slow check allows them", false, false, "ab"],
+    ["sends two quick edits that a slow check refused again after an unlock", true, false, "ab"],
+    ["never saves two quick edits that a slow check refused when their writer left before the unlock", true, true, ""],
+  ])("%s", async (_name, locked, leaves, expected) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const writer = await open("writer");
+    const other = await open("other");
+    // The message about the lock never arrived
+    frozen = locked;
+    let answer: () => void = vi.fn();
+    getPageAccess.mockReturnValueOnce(
+      new Promise((resolve) => (answer = () => resolve({ project_id: "p", read_only: false, frozen: locked })))
+    );
+
+    vi.setSystemTime(Date.now() + RECHECK_AFTER_MS);
+    writer.type("a");
+    writer.type("b");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    // The writer sees both at once; the page everyone shares has neither until the check answers
+    expect(writer.read()).toBe("ab");
+    expect(onServer()).toBe("");
+    expect(getPageAccess.mock.calls.filter(([cookie]) => cookie === "writer")).toHaveLength(2);
+
+    answer();
+    await flushed(writer);
+    expect(onServer()).toBe(locked ? "" : "ab");
+    expect(other.read()).toBe(locked ? "" : "ab");
+    if (!locked) return;
+
+    if (leaves) {
+      writer.provider.destroy();
+      await vi.waitFor(() => expect(server.documents.get(PAGE_ID)!.getConnectionsCount()).toBe(1));
+    }
+    frozen = false;
+    await refresh();
+    await flushed(other);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    expect(onServer()).toBe(expected);
+    expect(other.read()).toBe(expected);
+    expect(saves).toEqual(leaves ? [] : [{ by: "writer", body: "ab" }]);
+  });
+
+  it("saves what someone wrote before they lost access through another editor", async () => {
+    guests.add("guest");
+    await open("guest");
+    await open("owner");
+    const member = await open("member");
+    member.type("written in time");
+    await vi.waitFor(() => expect(onServer()).toBe("written in time"));
+
+    refusals.set("member", 404);
+    await refresh();
+
+    await vi.waitFor(() => expect(saves).toEqual([{ by: "owner", body: "written in time" }]));
+  });
+
+  it("saves what someone wrote before they became read-only through another editor", async () => {
+    await open("owner");
+    const member = await open("member");
+    member.type("written in time");
+    await vi.waitFor(() => expect(onServer()).toBe("written in time"));
+
+    guests.add("member");
+    await refresh();
+
+    await vi.waitFor(() => expect(saves).toEqual([{ by: "owner", body: "written in time" }]));
+    expect(member.closed).not.toHaveBeenCalled();
+  });
+
+  it("hands a save only to someone whose access was just confirmed, and only once", async () => {
+    await open("lowered");
+    await open("owner");
+    const members = [await open("first"), await open("second"), await open("member")];
+    // The writer was checked a moment ago, so the edit is on the page before anyone finds out who lost access
+    for (const { connection } of server.documents.get(PAGE_ID)!.connections.values()) {
+      if (!["lowered", "owner", "member"].includes(connection.context.cookie)) connection.context.accessCheckedAt = 0;
+    }
+    guests.add("lowered");
+    for (const user of ["first", "second", "member"]) refusals.set(user, 404);
+
+    members[2].type("written in time");
+
+    await vi.waitFor(() => expect(saves).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(saves).toEqual([{ by: "owner", body: "written in time" }]);
+  });
+
+  it("does not save a page only because someone lost access", async () => {
+    await open("owner");
+    await open("member");
+
+    refusals.set("member", 404);
+    await refresh();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    expect(saves).toEqual([]);
   });
 
   it("relays lock and unlock from someone who may edit, but not from a guest", async () => {

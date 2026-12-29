@@ -93,7 +93,10 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         # Check if any invited user has an higher role
         if len([email for email in emails if int(email.get("role", 5)) > requesting_user.role]):
             return Response(
-                {"error": "You cannot invite a user with higher role"},
+                {
+                    "error": "You cannot invite a user with higher role",
+                    "error_code": ERROR_CODES["INVITE_ROLE_TOO_HIGH"],
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -111,6 +114,7 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             return Response(
                 {
                     "error": "Some users are already member of workspace",
+                    "error_code": ERROR_CODES["INVITE_ALREADY_MEMBER"],
                     "workspace_users": WorkSpaceMemberSerializer(workspace_members, many=True).data,
                 },
                 status=status.HTTP_400_BAD_REQUEST,
@@ -136,7 +140,8 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             except ValidationError:
                 return Response(
                     {
-                        "error": f"Invalid email - {email} provided a valid email address is required to send the invite"  # noqa: E501
+                        "error": f"Invalid email - {email} provided a valid email address is required to send the invite",  # noqa: E501
+                        "error_code": ERROR_CODES["INVITE_INVALID_EMAIL"],
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )

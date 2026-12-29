@@ -188,11 +188,14 @@ class PageViewSet(BaseViewSet):
 
                 serializer = PageDetailSerializer(page, data=request.data, partial=True)
                 page_description = page.description_html
+                page_access = page.access
                 is_valid = serializer.is_valid()
                 if is_valid:
                     serializer.save()
 
             if is_valid:
+                if page.access != page_access:
+                    refresh_live_page_access(page_id)
                 # capture the page transaction
                 if request.data.get("description_html"):
                     page_transaction.delay(
@@ -289,6 +292,7 @@ class PageViewSet(BaseViewSet):
 
         page.access = access
         page.save(update_fields=["access", "updated_at", "updated_by"])
+        refresh_live_page_access(page_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def list(self, request, slug, project_id):
@@ -394,6 +398,7 @@ class PageViewSet(BaseViewSet):
             )
 
         page.delete()
+        refresh_live_page_access(page_id)
         # Delete the user favorite page
         UserFavorite.objects.filter(
             project=project_id,

@@ -8,6 +8,9 @@ from rest_framework import serializers
 # Module imports
 from plane.db.models import StateGroup
 
+# Set by the server: created_by and updated_by in BaseModel.save(), deleted_at on delete
+AUDIT_FIELDS = ("created_by", "updated_by", "deleted_at")
+
 
 def validate_auto_close_state(project, data):
     """While auto-close is on, a project's ``default_state`` must be a cancelled state or null.
@@ -24,6 +27,19 @@ def validate_auto_close_state(project, data):
         raise serializers.ValidationError(
             {"default_state": ["Default state should be a cancelled state while auto-close is on"]}
         )
+
+
+class ReadOnlyAuditFieldsMixin:
+    """Make the audit fields read-only on a ``ModelSerializer``.
+
+    This is not in ``Meta.read_only_fields`` because the ``Meta`` of a subclass replaces its parent's.
+    """
+
+    def get_extra_kwargs(self):
+        extra_kwargs = super().get_extra_kwargs()
+        for field_name in AUDIT_FIELDS:
+            extra_kwargs[field_name] = {**extra_kwargs.get(field_name, {}), "read_only": True}
+        return extra_kwargs
 
 
 def writable_data(serializer, data):

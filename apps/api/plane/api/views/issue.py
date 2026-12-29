@@ -65,6 +65,7 @@ from plane.app.permissions import (
     ProjectEntityPermission,
     ProjectLitePermission,
     ProjectMemberPermission,
+    is_project_or_workspace_admin,
     is_restricted_guest,
     visible_issue_q,
 )
@@ -82,7 +83,6 @@ from plane.db.models import (
     ProjectMember,
     CycleIssue,
     Workspace,
-    WorkspaceMember,
 )
 from plane.settings.storage import S3Storage
 from plane.utils.path_validator import sanitize_filename
@@ -94,11 +94,12 @@ from plane.utils.order_queryset import (
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from .base import BaseAPIView
 from plane.utils.host import base_host
-from plane.utils.issue_delete import detach_sub_issues_not_created_by
+from plane.utils.issue_delete import delete_issue
 from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.app.permissions import ROLE
+from plane.app.views.asset.v2 import can_modify_asset
 from plane.utils.external_id import external_pair_conflict
 from plane.utils.openapi import (
     work_item_docs,
@@ -186,20 +187,6 @@ def user_has_issue_permission(user_id, project_id, allowed_roles=None):
 
 def is_active_project_member(user_id, project_id):
     return ProjectMember.objects.filter(project_id=project_id, member_id=user_id, is_active=True).exists()
-
-
-def is_project_or_workspace_admin(user_id, project_id, slug):
-    """An active project admin, or a workspace admin who is an active project
-    member (the admin rule of the app's `allow_permission`)."""
-    project_member = ProjectMember.objects.filter(
-        workspace__slug=slug, project_id=project_id, member_id=user_id, is_active=True
-    ).first()
-    return project_member is not None and (
-        project_member.role == ROLE.ADMIN.value
-        or WorkspaceMember.objects.filter(
-            workspace__slug=slug, member_id=user_id, role=ROLE.ADMIN.value, is_active=True
-        ).exists()
-    )
 
 
 def guest_cannot_view_issue(user_id, issue, slug):
@@ -919,18 +906,10 @@ class IssueDetailAPIEndpoint(BaseAPIView):
             )
         current_instance = json.dumps(IssueSerializer(issue).data, cls=DjangoJSONEncoder)
         # A creator who is not a project admin only deletes their own sub-work items with it
-        if not ProjectMember.objects.filter(
+        is_admin = ProjectMember.objects.filter(
             workspace__slug=slug, member=request.user, role=20, project_id=project_id, is_active=True
-        ).exists():
-            detach_sub_issues_not_created_by(issue.id, request.user.id)
-        # Update by primary key so the live-row check stays on the outer WHERE.
-        # A joined update compiles to a subquery, and PostgreSQL would not recheck
-        # deleted_at after waiting on a concurrent delete.
-        deleted_at = timezone.now()
-        deleted = Issue.objects.filter(pk=issue.pk).update(deleted_at=deleted_at, updated_at=deleted_at)
-        if deleted:
-            # QuerySet.update skips SoftDeleteModel.delete(), so queue the same cascade.
-            soft_delete_related_objects.delay(issue._meta.app_label, issue._meta.model_name, issue.pk)
+        ).exists()
+        if delete_issue(issue, request.user.id, is_admin=is_admin):
             issue_activity.delay(
                 type="issue.activity.deleted",
                 requested_data=json.dumps({"issue_id": str(pk)}),
@@ -2416,6 +2395,7 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
         responses={
             204: OpenApiResponse(description="Work item attachment uploaded successfully"),
             400: INVALID_REQUEST_RESPONSE,
+            403: FORBIDDEN_RESPONSE,
             404: ATTACHMENT_NOT_FOUND_RESPONSE,
         },
     )
@@ -2451,6 +2431,12 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
                 issue_id=issue_id,
                 entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
             )
+            # Only its uploader or a project admin may confirm an attachment, as in delete
+            if not can_modify_asset(request.user, issue_attachment):
+                return Response(
+                    {"error": "You are not allowed to upload this attachment"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
             current_instance = json.dumps(IssueAttachmentSerializer(issue_attachment).data, cls=DjangoJSONEncoder)
             is_first_confirmation = not issue_attachment.is_uploaded
             # created_by stays as set at creation: delete permission is based on it
