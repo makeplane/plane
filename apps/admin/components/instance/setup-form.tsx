@@ -10,7 +10,6 @@ import { useSearchParams } from "next/navigation";
 import { HideOutline, ShowOutline } from "@makeplane/propel/icons";
 // plane internal packages
 import { API_BASE_URL, E_PASSWORD_STRENGTH } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
 import { InputField } from "@makeplane/propel/components/input-field";
@@ -45,8 +44,6 @@ const defaultFromData: TFormData = {
 };
 
 export function InstanceSetupForm() {
-  // plane hooks
-  const { t } = useTranslation();
   // search params
   const searchParams = useSearchParams();
   const firstNameParam = searchParams?.get("first_name") || undefined;
@@ -127,7 +124,7 @@ export function InstanceSetupForm() {
                   placeholder="Wilber"
                   value={formData.first_name}
                   onChange={(e) => {
-                    const validation = validatePersonName(e.target.value, t);
+                    const validation = validatePersonName(e.target.value);
                     if (validation === true || e.target.value === "") {
                       handleFormChange("first_name", e.target.value);
                     }
@@ -150,7 +147,7 @@ export function InstanceSetupForm() {
                   placeholder="Wright"
                   value={formData.last_name}
                   onChange={(e) => {
-                    const validation = validatePersonName(e.target.value, t);
+                    const validation = validatePersonName(e.target.value);
                     if (validation === true || e.target.value === "") {
                       handleFormChange("last_name", e.target.value);
                     }

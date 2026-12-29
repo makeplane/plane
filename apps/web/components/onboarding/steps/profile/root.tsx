@@ -18,7 +18,7 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { setToast } from "@plane/blocks/toast";
 import type { IUser } from "@plane/types";
 import { EOnboardingSteps } from "@plane/types";
-import { getFileURL, getPasswordStrength, validatePersonName } from "@plane/utils";
+import { SPECIAL_CHARACTERS, getFileURL, getPasswordStrength, validatePersonName } from "@plane/utils";
 // components
 import { UserImageUploadModal } from "@/components/core/modals/user-image-upload-modal";
 // hooks
@@ -206,7 +206,10 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             name="first_name"
             rules={{
               required: "Name is required",
-              validate: (value) => validatePersonName(value, t),
+              validate: (value) => {
+                const result = validatePersonName(value);
+                return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+              },
               maxLength: {
                 value: 50,
                 message: "Name must be within 50 characters.",
