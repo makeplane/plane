@@ -178,7 +178,9 @@ services:
       timeout: 5s
       retries: 5
       # The API waits for the database and for migrations before it listens.
-      start_period: 120s
+      # Swarm restarts a task that fails this check, so leave room for long
+      # migrations on upgrade (install.sh also waits up to 5 minutes).
+      start_period: 300s
     # Short-form depends_on only orders start-up. The long form with
     # "condition: service_healthy" is rejected by "docker stack deploy", which
     # swarm.sh uses with this file; the entrypoint scripts wait for the database.
