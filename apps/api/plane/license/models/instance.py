@@ -60,6 +60,8 @@ class InstanceAdmin(BaseModel):
     instance = models.ForeignKey(Instance, on_delete=models.CASCADE, related_name="admins")
     role = models.PositiveIntegerField(choices=ROLE_CHOICES, default=20)
     is_verified = models.BooleanField(default=False)
+    # Set by the instance setup form only. False for admins added later and for every admin of an older version
+    is_setup_admin = models.BooleanField(default=False)
 
     class Meta:
         unique_together = ["instance", "user"]
