@@ -9,14 +9,14 @@ from datetime import timedelta
 
 # Third party imports
 from celery import shared_task
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 
 # Django imports
 from django.utils import timezone
 
 # Module imports
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.db.models import IntakeIssue, Issue, Project, State
+from plane.db.models import CycleIssue, IntakeIssue, Issue, ModuleIssue, Project, State
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.exception_logger import log_exception
 
@@ -34,27 +34,39 @@ def archive_old_issues():
         # Get all the projects whose archive_in is greater than 0
         projects = Project.objects.filter(archive_in__gt=0)
 
+        now = timezone.now()
         for project in projects:
             project_id = project.id
             archive_in = project.archive_in
 
+            # Only live links to unfinished cycles/modules keep an item open.
+            # Reverse joins bypass soft-delete managers, so check the link rows directly.
+            active_cycle_links = CycleIssue.objects.filter(
+                issue=OuterRef("pk"),
+                deleted_at__isnull=True,
+                cycle__deleted_at__isnull=True,
+            ).filter(Q(cycle__end_date__isnull=True) | Q(cycle__end_date__gte=now))
+            active_module_links = ModuleIssue.objects.filter(
+                issue=OuterRef("pk"),
+                deleted_at__isnull=True,
+                module__deleted_at__isnull=True,
+            ).filter(Q(module__target_date__isnull=True) | Q(module__target_date__gte=now))
+
             # Get all the issues whose updated_at in less that the archive_in month
-            issues = Issue.issue_objects.filter(
-                Q(
+            issues = (
+                Issue.issue_objects.filter(
                     project=project_id,
                     archived_at__isnull=True,
-                    updated_at__lte=(timezone.now() - timedelta(days=archive_in * 30)),
+                    updated_at__lte=(now - timedelta(days=archive_in * 30)),
                     state__group__in=["completed", "cancelled"],
-                ),
-                Q(issue_cycle__isnull=True)
-                | (Q(issue_cycle__cycle__end_date__lt=timezone.now()) & Q(issue_cycle__isnull=False)),
-                Q(issue_module__isnull=True)
-                | (Q(issue_module__module__target_date__lt=timezone.now()) & Q(issue_module__isnull=False)),
-            ).filter(
-                Q(issue_intake__status=1)
-                | Q(issue_intake__status=-1)
-                | Q(issue_intake__status=2)
-                | Q(issue_intake__isnull=True)
+                )
+                .filter(~Exists(active_cycle_links), ~Exists(active_module_links))
+                .filter(
+                    Q(issue_intake__status=1)
+                    | Q(issue_intake__status=-1)
+                    | Q(issue_intake__status=2)
+                    | Q(issue_intake__isnull=True)
+                )
             )
 
             # Check if Issues
@@ -95,35 +107,48 @@ def close_old_issues():
         # Get all the projects whose close_in is greater than 0
         projects = Project.objects.filter(close_in__gt=0).select_related("default_state")
 
+        now = timezone.now()
         for project in projects:
             project_id = project.id
             close_in = project.close_in
 
+            active_cycle_links = CycleIssue.objects.filter(
+                issue=OuterRef("pk"),
+                deleted_at__isnull=True,
+                cycle__deleted_at__isnull=True,
+            ).filter(Q(cycle__end_date__isnull=True) | Q(cycle__end_date__gte=now))
+            active_module_links = ModuleIssue.objects.filter(
+                issue=OuterRef("pk"),
+                deleted_at__isnull=True,
+                module__deleted_at__isnull=True,
+            ).filter(Q(module__target_date__isnull=True) | Q(module__target_date__gte=now))
+
             # Get all the issues whose updated_at in less that the close_in month
-            issues = Issue.issue_objects.filter(
-                Q(
+            issues = (
+                Issue.issue_objects.filter(
                     project=project_id,
                     archived_at__isnull=True,
-                    updated_at__lte=(timezone.now() - timedelta(days=close_in * 30)),
+                    updated_at__lte=(now - timedelta(days=close_in * 30)),
                     state__group__in=["backlog", "unstarted", "started"],
-                ),
-                Q(issue_cycle__isnull=True)
-                | (Q(issue_cycle__cycle__end_date__lt=timezone.now()) & Q(issue_cycle__isnull=False)),
-                Q(issue_module__isnull=True)
-                | (Q(issue_module__module__target_date__lt=timezone.now()) & Q(issue_module__isnull=False)),
-            ).filter(
-                Q(issue_intake__status=1)
-                | Q(issue_intake__status=-1)
-                | Q(issue_intake__status=2)
-                | Q(issue_intake__isnull=True)
+                )
+                .filter(~Exists(active_cycle_links), ~Exists(active_module_links))
+                .filter(
+                    Q(issue_intake__status=1)
+                    | Q(issue_intake__status=-1)
+                    | Q(issue_intake__status=2)
+                    | Q(issue_intake__isnull=True)
+                )
             )
 
             # Check if Issues
             if issues:
-                if project.default_state is None:
-                    close_state = State.objects.filter(group="cancelled").first()
-                else:
-                    close_state = project.default_state
+                close_state = None
+                if project.default_state_id:
+                    close_state = State.objects.filter(id=project.default_state_id, project=project).first()
+                if close_state is None:
+                    close_state = State.objects.filter(project=project, group="cancelled").first()
+                if close_state is None:
+                    continue
 
                 issues_to_update = []
                 for issue in issues:
