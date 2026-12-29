@@ -11,4 +11,6 @@ ERROR_CODES = {
     # pages
     "PAGE_LOCKED": 4701,
     "PAGE_ARCHIVED": 4702,
+    # invitations
+    "INVITE_LIMIT_EXCEEDED": 4801,
 }

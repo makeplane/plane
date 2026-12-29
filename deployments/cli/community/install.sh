@@ -228,6 +228,23 @@ function generateStorageCredentials(){
     fi
 }
 
+function noticeOldTrustedProxies(){
+    # Only a notice: a 0.0.0.0/0 set on purpose looks the same as the old template default.
+    local value=$(getEnvValue "TRUSTED_PROXIES" "$DOCKER_ENV_PATH")
+    # An inline comment, spaces and quotes are not part of the value.
+    value=${value%%[[:space:]]#*}
+    if [ "$FRESH_ENV" == "false" ] && [ "${value//[\"\'[:space:]]/}" == "0.0.0.0/0" ]; then
+        cat >&2 <<EOF
+
+NOTICE: TRUSTED_PROXIES in $DOCKER_ENV_PATH is still 0.0.0.0/0, the default of earlier releases.
+The default is now private_ranges. Your value was not changed.
+To use the new default, set TRUSTED_PROXIES=private_ranges and restart the services.
+Behind an external load balancer or CDN, list its ranges instead, e.g. TRUSTED_PROXIES="private_ranges 203.0.113.0/24"
+
+EOF
+    fi
+}
+
 function buildYourOwnImage(){
     echo "Building images locally..."
 
@@ -385,6 +402,7 @@ function download() {
     echo ""
     echo "In case of 'Upgrade', please check the 'plane.env 'file for any new variables and update them accordingly"
     echo ""
+    noticeOldTrustedProxies
 }
 function startServices() {
     bash -c "$COMPOSE_CMD -f $DOCKER_FILE_PATH --env-file=$DOCKER_ENV_PATH up -d --pull if_not_present --quiet-pull"
@@ -639,9 +657,20 @@ function backup_container_dir() {
 }
 
 function backupData() {
+    # Backups hold all instance data, so only the user who runs the backup gets access to them
+    umask 077
     local datetime=$(date +"%Y%m%d-%H%M")
     local BACKUP_FOLDER=$PLANE_INSTALL_DIR/backup/$datetime
-    mkdir -p "$BACKUP_FOLDER"
+    mkdir -p "$PLANE_INSTALL_DIR/backup"
+    # Always a new folder: an existing one keeps its own permissions, and its archives would be overwritten
+    if ! mkdir "$BACKUP_FOLDER"; then
+        if [ -d "$BACKUP_FOLDER" ]; then
+            echo "Error: the backup folder $BACKUP_FOLDER already exists. Run the backup again in a minute."
+        else
+            echo "Error: could not create the backup folder $BACKUP_FOLDER. Check its permissions and the free space."
+        fi
+        exit 1
+    fi
 
     # Check if docker-compose.yml exists
     if [ ! -f "$DOCKER_FILE_PATH" ]; then

@@ -25,6 +25,7 @@ from plane.api.serializers import (
     ModuleCreateSerializer,
     ModuleUpdateSerializer,
 )
+from plane.api.serializers.module import live_members_prefetch
 from plane.app.permissions import ProjectEntityPermission
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
@@ -96,7 +97,7 @@ class ModuleListCreateAPIEndpoint(BaseAPIView):
             .select_related("project")
             .select_related("workspace")
             .select_related("lead")
-            .prefetch_related("members")
+            .prefetch_related(live_members_prefetch())
             .prefetch_related(
                 Prefetch(
                     "link_module",
@@ -321,7 +322,7 @@ class ModuleListLiteAPIEndpoint(BaseAPIView):
             Module.objects.filter(project_id=project_id, workspace__slug=slug)
             .filter(archived_at__isnull=True)
             .select_related("project", "workspace", "lead")
-            .prefetch_related("members")
+            .prefetch_related(live_members_prefetch())
             .order_by(
                 sanitize_order_by(
                     request.GET.get("order_by", "-created_at"),
@@ -357,7 +358,7 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
             .select_related("project")
             .select_related("workspace")
             .select_related("lead")
-            .prefetch_related("members")
+            .prefetch_related(live_members_prefetch())
             .prefetch_related(
                 Prefetch(
                     "link_module",
@@ -974,7 +975,7 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
             .select_related("project")
             .select_related("workspace")
             .select_related("lead")
-            .prefetch_related("members")
+            .prefetch_related(live_members_prefetch())
             .prefetch_related(
                 Prefetch(
                     "link_module",

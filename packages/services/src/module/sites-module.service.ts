@@ -28,7 +28,7 @@ export class SitesModuleService extends APIService {
    * @throws {Error} If the API request fails
    */
   async list(anchor: string): Promise<TPublicModule[]> {
-    return this.get(`/api/public/anchor/${anchor}/modules/`)
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/modules/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

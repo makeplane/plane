@@ -52,7 +52,9 @@
           "placeholder": "nume@companie.ro",
           "errors": {
             "required": "Avem nevoie de o adresă de email pentru a trimite invitația.",
-            "invalid": "Adresa de email este invalidă"
+            "invalid": "Adresa de email este invalidă",
+            "too_many_emails": "Puteți invita simultan cel mult {limit} de persoane. Eliminați câteva adrese de email și invitați acele persoane separat.",
+            "too_many_requests": "Puteți trimite invitații de cel mult {limit} de ori pe oră. Așteptați cel mult o oră, apoi încercați din nou."
           }
         },
         "leave_input_label": "Introdu numele acestui spațiu de lucru pentru a continua.",
