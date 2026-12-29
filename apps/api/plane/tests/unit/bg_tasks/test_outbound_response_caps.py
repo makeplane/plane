@@ -12,6 +12,7 @@ import base64
 from unittest.mock import patch
 
 import pytest
+import requests
 
 from plane.bgtasks import webhook_task, work_item_link_task
 from plane.bgtasks.webhook_task import MAX_WEBHOOK_RESPONSE_BYTES, webhook_send_task
@@ -31,10 +32,10 @@ DEFAULT_FAVICON_URI = f"data:image/svg+xml;base64,{DEFAULT_FAVICON}"
 class FakeResponse:
     """A streamed response that records how much of its body was read."""
 
-    def __init__(self, body, headers=None):
+    def __init__(self, body, headers=None, status_code=200):
         self.body = body
         self.headers = headers or {}
-        self.status_code = 200
+        self.status_code = status_code
         self.bytes_read = 0
         self.closed = False
 
@@ -134,6 +135,51 @@ class TestWebhookResponseBodyCap:
         assert len(log.response_body) < MAX_WEBHOOK_RESPONSE_BYTES + 100
         assert response.bytes_read < len(response.body)
         assert response.closed
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+class TestWebhookDeliveryStatus:
+    """A non-2xx response is not a delivered webhook.
+
+    The docs say any 2xx is a success, a server error is retried, and a 4xx is
+    a deliberate rejection that is not retried. Neither may be logged as sent.
+    """
+
+    def _webhook(self, workspace):
+        return Webhook.objects.create(workspace=workspace, url="https://example.com/hook")
+
+    def _send(self, webhook, response):
+        with patch.object(webhook_task, "pinned_fetch", return_value=response):
+            webhook_send_task(
+                webhook_id=str(webhook.id),
+                slug=webhook.workspace.slug,
+                event="issue",
+                event_data={"id": "1"},
+                action="POST",
+                current_site="https://plane.example.com",
+                activity=None,
+            )
+
+    def _single_log(self, webhook):
+        logs = list(WebhookLog.objects.filter(webhook=webhook.id))
+        assert len(logs) == 1, f"expected one log row per delivery attempt, got {len(logs)}"
+        return logs[0]
+
+    def test_server_error_raises_so_the_delivery_is_retried(self, workspace):
+        webhook = self._webhook(workspace)
+
+        with pytest.raises(requests.RequestException):
+            self._send(webhook, FakeResponse(b'{"error": "unavailable"}', status_code=503))
+
+        assert self._single_log(webhook).response_status == "503"
+
+    def test_client_error_is_recorded_as_a_failure_and_not_retried(self, workspace):
+        webhook = self._webhook(workspace)
+
+        self._send(webhook, FakeResponse(b'{"error": "gone"}', status_code=404))
+
+        assert self._single_log(webhook).response_status == "404"
 
 
 @pytest.mark.unit
