@@ -8,7 +8,7 @@ import { Duration, Effect } from "effect";
 import sharp from "sharp";
 import { getAllDocumentFormatsFromDocumentEditorBinaryData } from "@plane/editor/server";
 import type { PDFExportMetadata, TipTapDocument } from "@/lib/pdf";
-import { renderPlaneDocToPdfBuffer } from "@/lib/pdf";
+import { renderPdfInWorker } from "@/lib/pdf/render-in-worker";
 import { fetchPublicImage } from "@/lib/public-image-fetch";
 import { getPageService } from "@/services/page/handler";
 import type { TDocumentTypes } from "@/types";
@@ -31,6 +31,8 @@ const MAX_IMAGES = 50;
 const MAX_IMAGE_DOWNLOAD_BYTES = 10 * 1024 * 1024;
 const MAX_TOTAL_IMAGE_BYTES = 30 * 1024 * 1024;
 const IMAGES_DEADLINE_MS = 30_000;
+// Each render runs in its own worker thread, which costs memory and a core; further exports wait their turn.
+const renderSlots = Effect.unsafeMakeSemaphore(2);
 
 type TipTapNode = {
   type: string;
@@ -293,23 +295,31 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
       Effect.gen(function* () {
         yield* Effect.logDebug("PDF_EXPORT: Rendering PDF", { requestId });
 
-        const pdfBuffer = yield* tryAsync(
-          () =>
-            renderPlaneDocToPdfBuffer(contentJSON, {
-              title: options.title,
-              author: options.author,
-              subject: options.subject,
-              pageSize: options.pageSize,
-              pageOrientation: options.pageOrientation,
-              metadata,
-              noAssets: options.noAssets,
-            }),
-          (cause) =>
+        const pdfBuffer = yield* Effect.tryPromise({
+          // The signal aborts when the timeout below interrupts the render.
+          try: (signal) =>
+            renderPdfInWorker(
+              contentJSON,
+              {
+                title: options.title,
+                author: options.author,
+                subject: options.subject,
+                pageSize: options.pageSize,
+                pageOrientation: options.pageOrientation,
+                metadata,
+                noAssets: options.noAssets,
+              },
+              signal
+            ),
+          catch: (cause) =>
             new PdfGenerationError({
               message: "Failed to render PDF",
               cause,
-            })
-        ).pipe(withTimeoutAndRetry("render PDF", { timeoutMs: PDF_RENDER_TIMEOUT_MS, maxRetries: 0 }));
+            }),
+        }).pipe(
+          withTimeoutAndRetry("render PDF", { timeoutMs: PDF_RENDER_TIMEOUT_MS, maxRetries: 0 }),
+          renderSlots.withPermits(1)
+        );
 
         yield* Effect.logInfo("PDF_EXPORT: PDF rendered successfully", {
           requestId,
