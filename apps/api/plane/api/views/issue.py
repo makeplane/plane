@@ -168,6 +168,7 @@ from plane.utils.openapi import (
     WORKSPACE_NOT_FOUND_RESPONSE,
 )
 from plane.bgtasks.work_item_link_task import crawl_work_item_link_title
+from plane.throttles.work_item_link import WorkItemLinkRateThrottle
 
 
 def user_has_issue_permission(user_id, project_id, allowed_roles=None):
@@ -1199,6 +1200,9 @@ class IssueLinkListCreateAPIEndpoint(BaseAPIView):
     permission_classes = [ProjectEntityPermission]
     use_read_replica = True
 
+    def get_throttles(self):
+        return [*super().get_throttles(), WorkItemLinkRateThrottle()]
+
     def get_queryset(self):
         slug = self.kwargs.get("slug")
         issue = Issue.objects.get(
@@ -1313,6 +1317,9 @@ class IssueLinkDetailAPIEndpoint(BaseAPIView):
     model = IssueLink
     serializer_class = IssueLinkSerializer
     use_read_replica = True
+
+    def get_throttles(self):
+        return [*super().get_throttles(), WorkItemLinkRateThrottle()]
 
     def get_queryset(self):
         slug = self.kwargs.get("slug")
