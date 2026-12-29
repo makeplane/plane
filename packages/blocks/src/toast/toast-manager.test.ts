@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -11,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * the module it mocks.
  */
 type ToastPayload = {
-  title?: string;
+  title?: ReactNode;
   description?: string;
   timeout?: number;
   data?: { variant?: string; actions?: { label: string }[]; primaryAction?: { label: string } };
@@ -34,6 +36,10 @@ const { add, update, close, promise } = vi.hoisted(() => ({
 
 vi.mock("@makeplane/propel/components/toast", () => ({
   createToastManager: () => ({ add, update, close, promise }),
+}));
+
+vi.mock("@plane/i18n", () => ({
+  useTranslation: () => ({ t: (key: string) => (key === "loading" ? "Chargement" : key) }),
 }));
 
 import { dismissToast, setPromiseToast, setToast, toastManager, updateToast } from "./toast-manager";
@@ -114,7 +120,12 @@ describe("setToast", () => {
 
   it("falls back to a default title for a bare loading toast", () => {
     setToast({ type: "loading" });
-    expect(add.mock.calls[0][0]).toMatchObject({ title: "Loading..." });
+    expect(renderToStaticMarkup(add.mock.calls[0][0].title)).toBe("Chargement");
+  });
+
+  it("uses the translated default when updating a loading toast", () => {
+    updateToast("toast-1", { type: "loading" });
+    expect(renderToStaticMarkup(update.mock.calls[0][1].title)).toBe("Chargement");
   });
 
   it("coerces a numeric legacy id to a string", () => {
@@ -276,6 +287,6 @@ describe("setPromiseToast", () => {
 
   it("defaults the loading title when the caller omits it", () => {
     setPromiseToast(Promise.resolve(null), { success: { title: "ok" }, error: { title: "no" } });
-    expect(promise.mock.calls[0][1].loading).toMatchObject({ title: "Loading..." });
+    expect(renderToStaticMarkup(promise.mock.calls[0][1].loading.title)).toBe("Chargement");
   });
 });

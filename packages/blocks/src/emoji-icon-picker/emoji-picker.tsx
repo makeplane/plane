@@ -63,6 +63,8 @@ export function EmojiPicker(props: EmojiPickerProps) {
 
   const [searchQuery, setSearchQuery] = useState("");
   const resolvedSearchPlaceholder = searchPlaceholder ?? t("common.search.label");
+  const emojiLabel = t("shared_blocks.emoji");
+  const iconLabel = t("shared_blocks.icon");
 
   const { finalSide, finalAlign } = useMemo(() => {
     if (placement) {
@@ -108,7 +110,7 @@ export function EmojiPicker(props: EmojiPickerProps) {
         showEmojiTab
           ? {
               key: "emoji",
-              label: "Emoji",
+              label: emojiLabel,
               content: (
                 <EmojiRoot
                   onChange={handleEmojiChange}
@@ -122,7 +124,7 @@ export function EmojiPicker(props: EmojiPickerProps) {
           : null,
         {
           key: "icon",
-          label: "Icon",
+          label: iconLabel,
           content: (
             <IconRoot
               defaultColor={defaultIconColor}
@@ -138,6 +140,8 @@ export function EmojiPicker(props: EmojiPickerProps) {
       ].filter((tab): tab is NonNullable<typeof tab> => !!tab),
     [
       defaultIconColor,
+      emojiLabel,
+      iconLabel,
       searchDisabled,
       resolvedSearchPlaceholder,
       iconType,

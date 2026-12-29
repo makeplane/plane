@@ -6,7 +6,8 @@
 
 import { createToastManager } from "@makeplane/propel/components/toast";
 import type { ToastAction, ToastData, ToastVariant } from "@makeplane/propel/components/toast";
-import type { ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
+import { useTranslation } from "@plane/i18n";
 
 /**
  * The imperative toast API Plane has always used, re-homed on Propel's toast manager. The exported
@@ -69,7 +70,10 @@ export type PromiseToastOptions<TData> = {
   error: PromiseToastData<TData>;
 };
 
-const DEFAULT_LOADING_TITLE = "Loading...";
+function LoadingToastTitle() {
+  const { t } = useTranslation();
+  return t("loading");
+}
 
 const VARIANT_BY_TYPE: Record<ToastType, ToastVariant> = {
   success: "success",
@@ -166,7 +170,7 @@ export const toastManager = createToastManager<ToastData>();
 export const setToast = (props: SetToastProps): string => {
   if (props.type === "loading") {
     return toastManager.add({
-      title: props.title ?? DEFAULT_LOADING_TITLE,
+      title: props.title ?? createElement(LoadingToastTitle),
       ...timeoutFor(props.type),
       data: toastDataFor(props.type),
     });
@@ -184,7 +188,7 @@ export const setToast = (props: SetToastProps): string => {
 export const updateToast = (id: string, props: SetToastProps): void => {
   if (props.type === "loading") {
     toastManager.update(id, {
-      title: props.title ?? DEFAULT_LOADING_TITLE,
+      title: props.title ?? createElement(LoadingToastTitle),
       ...timeoutFor(props.type),
       data: toastDataFor(props.type),
     });
@@ -205,7 +209,7 @@ export const updateToast = (id: string, props: SetToastProps): void => {
 export const setPromiseToast = <TData>(promise: Promise<TData>, options: PromiseToastOptions<TData>): void => {
   void toastManager.promise(promise, {
     loading: {
-      title: options.loading ?? DEFAULT_LOADING_TITLE,
+      title: options.loading ?? createElement(LoadingToastTitle),
       ...timeoutFor("loading"),
       data: toastDataFor("loading"),
     },

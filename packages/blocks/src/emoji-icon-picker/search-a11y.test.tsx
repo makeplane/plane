@@ -4,8 +4,9 @@
  * See the LICENSE file for details.
  */
 
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { setLanguage, TranslationProvider } from "@plane/i18n";
 import { EmojiRoot } from "./emoji/emoji";
 import { IconRoot } from "./icon/icon-root";
 
@@ -30,4 +31,33 @@ describe("emoji/icon picker search fields", () => {
     render(<EmojiRoot onChange={vi.fn()} />);
     expect(screen.getByRole("searchbox", { name: "Search" }).getAttribute("aria-label")).toBe("Search");
   });
+});
+
+it("requests localized emoji data when the language changes and falls back to English", async () => {
+  // Keep the picker loading so the test never contacts the emoji CDN.
+  const fetchData = vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise<Response>(() => {}));
+  try {
+    await setLanguage("ja");
+    render(
+      <TranslationProvider>
+        <EmojiRoot onChange={vi.fn()} />
+      </TranslationProvider>
+    );
+    const expectLocale = (locale: string) =>
+      waitFor(() => {
+        const urls = fetchData.mock.calls.map(([url]) => String(url));
+        expect(urls.some((url) => url.endsWith(`/${locale}/messages.json`))).toBe(true);
+        expect(urls.some((url) => url.endsWith(`/${locale}/data.json`))).toBe(true);
+      });
+    await expectLocale("ja");
+    fetchData.mockClear();
+    await act(() => setLanguage("zh-TW"));
+    await expectLocale("zh-hant");
+    fetchData.mockClear();
+    await act(() => setLanguage("cs"));
+    await expectLocale("en");
+  } finally {
+    fetchData.mockRestore();
+    await act(() => setLanguage("en"));
+  }
 });

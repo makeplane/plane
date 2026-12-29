@@ -3,6 +3,17 @@
   "submitting": "Skickar",
   "cancel": "Avbryt",
   "loading": "Laddar",
+  "shared_blocks": {
+    "loading_content": "Laddar innehåll",
+    "loading_options": "Laddar alternativ",
+    "loading_more_rows": "Laddar fler rader",
+    "emoji": "Emoji",
+    "icon": "Ikon",
+    "color_contrast_note": "Färgerna justeras för att säkerställa tillräcklig kontrast.",
+    "password_weak": "Lösenordet är svagt",
+    "password_strong": "Lösenordet är starkt",
+    "password_too_short": "Lösenordet är för kort"
+  },
   "searching": "Söker...",
   "error": "Fel",
   "success": "Klart",

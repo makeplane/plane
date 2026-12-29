@@ -3,6 +3,17 @@
   "submitting": "Envoi en cours",
   "cancel": "Annuler",
   "loading": "Chargement",
+  "shared_blocks": {
+    "loading_content": "Chargement du contenu",
+    "loading_options": "Chargement des options",
+    "loading_more_rows": "Chargement de lignes supplémentaires",
+    "emoji": "Émoji",
+    "icon": "Icône",
+    "color_contrast_note": "Les couleurs seront ajustées pour assurer un contraste suffisant.",
+    "password_weak": "Le mot de passe est faible",
+    "password_strong": "Le mot de passe est fort",
+    "password_too_short": "Le mot de passe est trop court"
+  },
   "searching": "Recherche en cours...",
   "error": "Erreur",
   "success": "Succès",

@@ -3,6 +3,17 @@
   "submitting": "Submitting",
   "cancel": "Cancel",
   "loading": "Loading",
+  "shared_blocks": {
+    "loading_content": "Loading content",
+    "loading_options": "Loading options",
+    "loading_more_rows": "Loading more rows",
+    "emoji": "Emoji",
+    "icon": "Icon",
+    "color_contrast_note": "Colors will be adjusted to ensure sufficient contrast.",
+    "password_weak": "Password is weak",
+    "password_strong": "Password is strong",
+    "password_too_short": "Password is too short"
+  },
   "searching": "Searching...",
   "error": "Error",
   "success": "Success",

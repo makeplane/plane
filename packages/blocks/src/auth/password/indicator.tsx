@@ -25,7 +25,7 @@ export function PasswordStrengthIndicator({
   const { t } = useTranslation();
   const strength = getPasswordStrength(password);
   const criteria = getPasswordCriteria(password);
-  const strengthInfo = getStrengthInfo(strength);
+  const strengthInfo = getStrengthInfo(strength, t);
 
   const isPasswordMeterVisible = isFocused || strength !== E_PASSWORD_STRENGTH.STRENGTH_VALID;
 

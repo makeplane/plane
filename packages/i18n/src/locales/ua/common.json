@@ -3,6 +3,17 @@
   "submitting": "Надсилання",
   "cancel": "Скасувати",
   "loading": "Завантаження",
+  "shared_blocks": {
+    "loading_content": "Завантаження вмісту",
+    "loading_options": "Завантаження варіантів",
+    "loading_more_rows": "Завантаження додаткових рядків",
+    "emoji": "Емодзі",
+    "icon": "Піктограма",
+    "color_contrast_note": "Кольори буде скориговано для забезпечення достатньої контрастності.",
+    "password_weak": "Пароль занадто слабкий",
+    "password_strong": "Пароль надійний",
+    "password_too_short": "Пароль надто короткий"
+  },
   "searching": "Пошук...",
   "error": "Помилка",
   "success": "Успіх",

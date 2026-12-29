@@ -5,15 +5,35 @@
  */
 
 import { useEffect, useRef } from "react";
-import { EmojiPicker } from "frimousse";
+import { EmojiPicker, type Locale } from "frimousse";
 import { Icon } from "@makeplane/propel/components/icon";
 import { InputGroup } from "@makeplane/propel/components/input";
 import { Input } from "@makeplane/propel/elements/input";
 import { SearchOutline } from "@makeplane/propel/icons";
-import { useTranslation } from "@plane/i18n";
+import { type TLanguage, useTranslation } from "@plane/i18n";
 
 /** Emoji cells per row; rows are a fixed grid of 32px cells so every column fits the picker. */
 const EMOJI_COLUMNS = 9;
+
+// Frimousse uses Emojibase locale codes and supports a subset of Plane's languages.
+const EMOJI_LOCALES: Partial<Record<TLanguage, Locale>> = {
+  de: "de",
+  en: "en",
+  es: "es",
+  fr: "fr",
+  it: "it",
+  ja: "ja",
+  ko: "ko",
+  nl: "nl",
+  pl: "pl",
+  "pt-BR": "pt",
+  ru: "ru",
+  sv: "sv",
+  ua: "uk",
+  "vi-VN": "vi",
+  "zh-CN": "zh",
+  "zh-TW": "zh-hant",
+};
 
 type EmojiRootProps = {
   onChange: (value: string) => void;
@@ -23,9 +43,9 @@ type EmojiRootProps = {
   onSearchQueryChange?: (query: string) => void;
 };
 
-export function EmojiRoot(props: EmojiRootProps) {
-  const { onChange, searchPlaceholder, searchDisabled = false, searchQuery, onSearchQueryChange } = props;
-  const { t } = useTranslation();
+export function EmojiRoot(rootProps: EmojiRootProps) {
+  const { onChange, searchPlaceholder, searchDisabled = false, searchQuery, onSearchQueryChange } = rootProps;
+  const { t, currentLocale } = useTranslation();
   const searchLabel = searchPlaceholder ?? t("common.search.label");
   const searchWrapperRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -45,6 +65,7 @@ export function EmojiRoot(props: EmojiRootProps) {
   return (
     <EmojiPicker.Root
       data-slot="emoji-picker"
+      locale={EMOJI_LOCALES[currentLocale] ?? "en"}
       columns={EMOJI_COLUMNS}
       className="isolate flex h-full w-full flex-col"
       onEmojiSelect={(val) => onChange(val.emoji)}

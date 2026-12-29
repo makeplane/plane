@@ -3,6 +3,17 @@
   "submitting": "Wysyłanie",
   "cancel": "Anuluj",
   "loading": "Ładowanie",
+  "shared_blocks": {
+    "loading_content": "Wczytywanie treści",
+    "loading_options": "Wczytywanie opcji",
+    "loading_more_rows": "Wczytywanie kolejnych wierszy",
+    "emoji": "Emoji",
+    "icon": "Ikona",
+    "color_contrast_note": "Kolory zostaną dostosowane, aby zapewnić odpowiedni kontrast.",
+    "password_weak": "Hasło jest słabe",
+    "password_strong": "Hasło jest silne",
+    "password_too_short": "Hasło jest za krótkie"
+  },
   "searching": "Wyszukiwanie...",
   "error": "Błąd",
   "success": "Sukces",

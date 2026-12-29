@@ -3,6 +3,17 @@
   "submitting": "Отправка",
   "cancel": "Отменить",
   "loading": "Загрузка",
+  "shared_blocks": {
+    "loading_content": "Загрузка содержимого",
+    "loading_options": "Загрузка вариантов",
+    "loading_more_rows": "Загрузка дополнительных строк",
+    "emoji": "Эмодзи",
+    "icon": "Значок",
+    "color_contrast_note": "Цвета будут скорректированы для обеспечения достаточной контрастности.",
+    "password_weak": "Слабый пароль",
+    "password_strong": "Сильный пароль",
+    "password_too_short": "Пароль слишком короткий"
+  },
   "searching": "Поиск...",
   "error": "Ошибка",
   "success": "Успешно",

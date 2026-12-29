@@ -3,6 +3,17 @@
   "submitting": "Mengirim",
   "cancel": "Batal",
   "loading": "Memuat",
+  "shared_blocks": {
+    "loading_content": "Memuat konten",
+    "loading_options": "Memuat opsi",
+    "loading_more_rows": "Memuat baris tambahan",
+    "emoji": "Emoji",
+    "icon": "Ikon",
+    "color_contrast_note": "Warna akan disesuaikan agar kontrasnya memadai.",
+    "password_weak": "Password lemah",
+    "password_strong": "Password kuat",
+    "password_too_short": "Password terlalu pendek"
+  },
   "searching": "Mencari...",
   "error": "Kesalahan",
   "success": "Sukses",

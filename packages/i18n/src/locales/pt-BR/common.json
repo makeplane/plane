@@ -3,6 +3,17 @@
   "submitting": "Enviando",
   "cancel": "Cancelar",
   "loading": "Carregando",
+  "shared_blocks": {
+    "loading_content": "Carregando conteúdo",
+    "loading_options": "Carregando opções",
+    "loading_more_rows": "Carregando mais linhas",
+    "emoji": "Emoji",
+    "icon": "Ícone",
+    "color_contrast_note": "As cores serão ajustadas para garantir contraste suficiente.",
+    "password_weak": "Senha fraca",
+    "password_strong": "Senha forte",
+    "password_too_short": "A senha é muito curta"
+  },
   "searching": "Pesquisando...",
   "error": "Erro",
   "success": "Sucesso",
