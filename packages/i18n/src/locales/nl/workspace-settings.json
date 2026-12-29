@@ -52,7 +52,9 @@
           "placeholder": "naam@bedrijf.com",
           "errors": {
             "required": "We hebben een e-mailadres nodig om ze uit te nodigen.",
-            "invalid": "E-mailadres is ongeldig"
+            "invalid": "E-mailadres is ongeldig",
+            "too_many_emails": "Je kunt maximaal {limit} mensen tegelijk uitnodigen. Verwijder enkele e-mailadressen en nodig die mensen apart uit.",
+            "too_many_requests": "Je kunt maximaal {limit} keer per uur uitnodigingen verzenden. Wacht maximaal een uur en probeer het dan opnieuw."
           }
         },
         "leave_input_label": "Typ de naam van deze werkruimte om door te gaan.",

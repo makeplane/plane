@@ -52,7 +52,9 @@
           "placeholder": "namn@foretag.se",
           "errors": {
             "required": "Vi behöver en e-postadress för att skicka inbjudan.",
-            "invalid": "Ogiltig e-postadress"
+            "invalid": "Ogiltig e-postadress",
+            "too_many_emails": "Du kan bjuda in upp till {limit} personer åt gången. Ta bort några e-postadresser och bjud in de personerna separat.",
+            "too_many_requests": "Du kan skicka inbjudningar upp till {limit} gånger per timme. Vänta upp till en timme och försök sedan igen."
           }
         },
         "leave_input_label": "Skriv arbetsytans namn för att fortsätta.",

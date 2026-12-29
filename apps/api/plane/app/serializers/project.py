@@ -27,6 +27,7 @@ from plane.db.models import (
 from plane.utils.content_validator import (
     validate_html_content,
 )
+from plane.utils.serializers import validate_auto_close_state
 
 
 class ProjectSerializer(BaseSerializer):
@@ -36,13 +37,19 @@ class ProjectSerializer(BaseSerializer):
     class Meta:
         model = Project
         fields = "__all__"
-        # Audit fields are set server-side by BaseModel.save().
-        read_only_fields = ["workspace", "deleted_at", "created_by", "updated_by"]
+        # Audit fields are set server-side by BaseModel.save(); archived_at is set by the archive route.
+        read_only_fields = ["workspace", "archived_at", "deleted_at", "created_by", "updated_by"]
 
     def validate_estimate(self, value):
         # Only this project's own estimate (or null) can be linked
         if value is not None and (self.instance is None or value.project_id != self.instance.id):
             raise serializers.ValidationError("Invalid estimate.")
+        return value
+
+    def validate_default_state(self, value):
+        # Only this project's own state (or null) can be linked
+        if value is not None and (self.instance is None or value.project_id != self.instance.id):
+            raise serializers.ValidationError("Invalid state.")
         return value
 
     def validate_name(self, name):
@@ -104,6 +111,8 @@ class ProjectSerializer(BaseSerializer):
                 workspace_id=self.context["workspace_id"], member=user, is_active=True
             ).exists():
                 raise serializers.ValidationError({field: "The provided user is not a member of this workspace."})
+
+        validate_auto_close_state(self.instance, data)
 
         # Validate description content for security
         if "description_html" in data and data["description_html"]:
