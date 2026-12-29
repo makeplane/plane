@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Django imports
+from django.db.models import Exists, OuterRef, Prefetch
+
 # Third party imports
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from plane.utils.date_range import validate_range
@@ -17,7 +21,33 @@ from plane.db.models import (
     ModuleIssue,
     ProjectMember,
     Project,
+    WorkspaceMember,
 )
+
+
+def live_module_members():
+    """Membership rows of people who are still active in the module's workspace and project.
+
+    Removing someone from a workspace or a project only clears ``is_active`` on their
+    membership there; their ``ModuleMember`` rows are left as they are.
+    """
+    return ModuleMember.objects.filter(
+        Exists(
+            WorkspaceMember.objects.filter(
+                workspace_id=OuterRef("workspace_id"), member_id=OuterRef("member_id"), is_active=True
+            )
+        ),
+        Exists(
+            ProjectMember.objects.filter(
+                project_id=OuterRef("project_id"), member_id=OuterRef("member_id"), is_active=True
+            )
+        ),
+    )
+
+
+def live_members_prefetch():
+    """One query for the members of every module on a page; read back by ``live_member_ids``."""
+    return Prefetch("modulemember_set", queryset=live_module_members(), to_attr="live_members")
 
 
 def live_member_ids(module):
@@ -27,7 +57,11 @@ def live_member_ids(module):
     so it still returns members who were removed or replaced. The through rows come from
     the soft-delete manager, which leaves those out.
     """
-    return [str(module_member.member_id) for module_member in module.modulemember_set.all()]
+    members = getattr(module, "live_members", None)
+    if members is None:
+        # Not prefetched: create response, update diff, webhook payloads.
+        members = live_module_members().filter(module=module)
+    return [str(module_member.member_id) for module_member in members]
 
 
 class ModuleCreateSerializer(BaseSerializer):
@@ -88,7 +122,7 @@ class ModuleCreateSerializer(BaseSerializer):
 
         if data.get("members", []):
             data["members"] = ProjectMember.objects.filter(
-                project_id=self.context.get("project_id"), member_id__in=data["members"]
+                project_id=self.context.get("project_id"), member_id__in=data["members"], is_active=True
             ).values_list("member_id", flat=True)
 
         return data
@@ -294,6 +328,7 @@ class ModuleLiteSerializer(BaseSerializer):
         model = Module
         fields = "__all__"
 
+    @extend_schema_field(serializers.ListField(child=serializers.UUIDField()))
     def get_members(self, obj) -> list[str]:
         return live_member_ids(obj)
 
