@@ -175,13 +175,22 @@ LINK_CLASSES = {
     "cursor-pointer",
 }
 
+# Most columns or rows one table cell can span, and how a span is read: like a browser, the whole number that the
+# text starts with. Keep both in sync with limit-cell-spans.ts in packages/editor.
+MAX_CELL_SPAN = 100
+CELL_SPAN_PATTERN = re.compile(r"[ \t\n\f\r]*([+-]?[0-9]+)")
+
 
 def _filter_attribute(tag, attribute, value):
-    """Rewrite link attributes to what the editor writes; keep every other attribute as it is."""
+    """Rewrite link attributes to what the editor writes and limit table cell spans; keep every other attribute."""
     if tag == "a" and attribute == "class":
         return " ".join(name for name in value.split() if name in LINK_CLASSES)
     if tag == "a" and attribute == "target":
         return "_blank"
+    if tag in ("td", "th") and attribute in ("colspan", "rowspan"):
+        span = CELL_SPAN_PATTERN.match(value)
+        # float() reads any number of digits, int() raises above 4300
+        return str(int(min(max(float(span[1]), 1), MAX_CELL_SPAN))) if span else None
     return value
 
 

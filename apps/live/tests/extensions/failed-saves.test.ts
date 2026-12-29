@@ -324,8 +324,23 @@ it("waits for another server's save of the page when the server shuts down", asy
   expect(django.body).toBe("unsaved");
 });
 
-it("saves through the project that lets the user edit now", async () => {
+it("saves what someone wrote before they lost access when another server was saving the page", async () => {
   const member = await open("member");
+  await open("owner");
+  await member.type("unsaved");
+  django.lockedUntil = Date.now() + 1000;
+  django.refused.add("member");
+  await announce();
+  expect(django.attempts).toBe(0);
+
+  await vi.waitFor(() => expect(django.body).toBe("unsaved"), 4000);
+  expect(django.savedBy).toEqual(["owner"]);
+});
+
+it("saves through the project that lets a viewer edit now", async () => {
+  django.guests.add("member");
+  const member = await open("member");
+  django.guests.delete("member");
   django.projects.set("member", "q");
   await announce();
 

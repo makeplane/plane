@@ -39,6 +39,7 @@ import { handleDeleteKeyOnTable } from "./utilities/delete-key-shortcut";
 import { deleteRowOrTable } from "./utilities/delete-row";
 import { insertLineAboveTableAction } from "./utilities/insert-line-above-table-action";
 import { insertLineBelowTableAction } from "./utilities/insert-line-below-table-action";
+import { canAddBeside, canMergeSelection } from "./utilities/limit-cell-spans";
 import { DEFAULT_COLUMN_WIDTH } from ".";
 
 type TableOptions = {
@@ -145,20 +146,20 @@ export const Table = Node.create<TableOptions>({
       addColumnBefore:
         () =>
         ({ state, dispatch }) =>
-          addColumnBefore(state, dispatch),
+          canAddBeside(state, "left") && addColumnBefore(state, dispatch),
       addColumnAfter:
         () =>
         ({ state, dispatch }) =>
-          addColumnAfter(state, dispatch),
+          canAddBeside(state, "right") && addColumnAfter(state, dispatch),
       deleteColumn: deleteColumnOrTable,
       addRowBefore:
         () =>
         ({ state, dispatch }) =>
-          addRowBefore(state, dispatch),
+          canAddBeside(state, "top") && addRowBefore(state, dispatch),
       addRowAfter:
         () =>
         ({ state, dispatch }) =>
-          addRowAfter(state, dispatch),
+          canAddBeside(state, "bottom") && addRowAfter(state, dispatch),
       deleteRow: deleteRowOrTable,
       deleteTable:
         () =>
@@ -167,7 +168,7 @@ export const Table = Node.create<TableOptions>({
       mergeCells:
         () =>
         ({ state, dispatch }) =>
-          mergeCells(state, dispatch),
+          canMergeSelection(state) && mergeCells(state, dispatch),
       splitCell:
         () =>
         ({ state, dispatch }) =>
@@ -191,7 +192,7 @@ export const Table = Node.create<TableOptions>({
       mergeOrSplit:
         () =>
         ({ state, dispatch }) => {
-          if (mergeCells(state, dispatch)) {
+          if (canMergeSelection(state) && mergeCells(state, dispatch)) {
             return true;
           }
 

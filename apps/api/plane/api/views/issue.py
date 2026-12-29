@@ -99,6 +99,7 @@ from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.app.permissions import ROLE
+from plane.app.views.asset.v2 import can_modify_asset
 from plane.utils.external_id import external_pair_conflict
 from plane.utils.openapi import (
     work_item_docs,
@@ -2416,6 +2417,7 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
         responses={
             204: OpenApiResponse(description="Work item attachment uploaded successfully"),
             400: INVALID_REQUEST_RESPONSE,
+            403: FORBIDDEN_RESPONSE,
             404: ATTACHMENT_NOT_FOUND_RESPONSE,
         },
     )
@@ -2451,6 +2453,12 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
                 issue_id=issue_id,
                 entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
             )
+            # Only its uploader or a project admin may confirm an attachment, as in delete
+            if not can_modify_asset(request.user, issue_attachment):
+                return Response(
+                    {"error": "You are not allowed to upload this attachment"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
             current_instance = json.dumps(IssueAttachmentSerializer(issue_attachment).data, cls=DjangoJSONEncoder)
             is_first_confirmation = not issue_attachment.is_uploaded
             # created_by stays as set at creation: delete permission is based on it

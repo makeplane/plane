@@ -27,7 +27,7 @@ import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Button as ButtonElement } from "@makeplane/propel/elements/button";
 import { setToast } from "@plane/blocks/toast";
-import { getInviteLimitMessage } from "@plane/services";
+import { getInviteErrorMessage } from "@plane/services";
 import type { IUser, IWorkspace } from "@plane/types";
 // ui
 import { Select, SelectDropdownPlacementContext } from "@plane/blocks/select";
@@ -277,7 +277,7 @@ export function InviteMembers(props: Props) {
         setToast({
           type: "error",
           title: "Error!",
-          message: getInviteLimitMessage(err, t) ?? err?.error,
+          message: getInviteErrorMessage(err, t),
         });
       });
   };
