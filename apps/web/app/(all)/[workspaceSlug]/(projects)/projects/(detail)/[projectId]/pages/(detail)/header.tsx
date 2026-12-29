@@ -57,7 +57,7 @@ export const PageDetailsHeader = observer(function PageDetailsHeader() {
         key: _page.id,
         label: getPageName(_page.name),
         content: (
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex w-full min-w-0 items-center justify-between gap-2">
             <SwitcherLabel logo_props={_page.logo_props} name={getPageName(_page.name)} LabelIcon={PagesOutline} />
             <PageAccessIcon {..._page} />
           </div>
