@@ -10,7 +10,7 @@ import re
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponseRedirect
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import (
     Case,
     CharField,
@@ -2441,37 +2441,39 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
         if guest_cannot_view_issue(request.user.id, issue, slug):
             raise Issue.DoesNotExist()
 
-        issue_attachment = FileAsset.objects.get(
-            id=pk,
-            workspace__slug=slug,
-            project_id=project_id,
-            issue_id=issue_id,
-            entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
-        )
-        serializer = IssueAttachmentSerializer(issue_attachment)
+        # Locked until the confirmation is saved. The cleanup of unconfirmed uploads locks the row too, so it either
+        # removed the row before this, which is a 404 here, or finds it confirmed and leaves it with its object.
+        with transaction.atomic():
+            issue_attachment = FileAsset.objects.select_for_update(of=("self",)).get(
+                id=pk,
+                workspace__slug=slug,
+                project_id=project_id,
+                issue_id=issue_id,
+                entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
+            )
+            current_instance = json.dumps(IssueAttachmentSerializer(issue_attachment).data, cls=DjangoJSONEncoder)
+            is_first_confirmation = not issue_attachment.is_uploaded
+            # created_by stays as set at creation: delete permission is based on it
+            issue_attachment.is_uploaded = True
+            issue_attachment.save(update_fields=["is_uploaded", "updated_by", "updated_at"])
 
-        # Send this activity only if the attachment is not uploaded before
-        if not issue_attachment.is_uploaded:
+        # Queued only once the confirmation is saved, and only for the first one
+        if is_first_confirmation:
             issue_activity.delay(
                 type="attachment.activity.created",
                 requested_data=None,
                 actor_id=str(self.request.user.id),
                 issue_id=str(self.kwargs.get("issue_id", None)),
                 project_id=str(self.kwargs.get("project_id", None)),
-                current_instance=json.dumps(serializer.data, cls=DjangoJSONEncoder),
+                current_instance=current_instance,
                 epoch=int(timezone.now().timestamp()),
                 notification=True,
                 origin=base_host(request=request, is_app=True),
             )
 
-            # Update the attachment
-            issue_attachment.is_uploaded = True
-            # keep the original created_by: delete permission is based on it
-
         # Get the storage metadata
         if not issue_attachment.storage_metadata:
             get_asset_object_metadata.delay(str(issue_attachment.id))
-        issue_attachment.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
