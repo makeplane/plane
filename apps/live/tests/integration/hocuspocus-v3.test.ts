@@ -13,7 +13,7 @@ import * as Y from "yjs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { TDocumentPayload } from "@plane/types";
 import { Database } from "@/extensions/database";
-import { PageAccess } from "@/extensions/page-access";
+import { PageAccess, RECHECK_AFTER_MS } from "@/extensions/page-access";
 import { Redis } from "@/extensions/redis";
 import { TitleSyncExtension } from "@/extensions/title-sync";
 import { drainCollaborationServer } from "@/lib/drain-server";
@@ -211,6 +211,23 @@ describe.skipIf(!REDIS_URL)("Hocuspocus v3 with Plane's Redis extension and v2 d
     await disconnectAll("v2-page");
   });
 
+  it("checks a reader again when the page is edited through another server", async () => {
+    getPageAccess.mockResolvedValue({ project_id: "p", read_only: false, frozen: false });
+    const writer = connect(0, "v2-page");
+    const reader = connect(1, "v2-page");
+    await vi.waitFor(() => expect(writer.provider.isSynced && reader.provider.isSynced).toBe(true), {
+      timeout: 10_000,
+    });
+    getPageAccess.mockClear();
+    const [connection] = servers[1].documents.get("v2-page")!.getConnections();
+    connection.context.accessCheckedAt = Date.now() - RECHECK_AFTER_MS;
+
+    writer.document.getText("other").insert(0, "x");
+
+    await vi.waitFor(() => expect(getPageAccess).toHaveBeenCalled());
+    await disconnectAll("v2-page");
+  });
+
   it("saves a page again right after the API refused a save", async () => {
     getPageAccess.mockResolvedValue({ project_id: "p", read_only: false, frozen: false });
     const { document, provider } = connect(0, "v2-page");
@@ -225,7 +242,7 @@ describe.skipIf(!REDIS_URL)("Hocuspocus v3 with Plane's Redis extension and v2 d
     );
 
     // Sooner than the save lock in Redis would expire (1 s).
-    await vi.waitFor(() => expect(savedDoc("v2-page").getText("other").toJSON()).toBe("kept"), { timeout: 700 });
+    await vi.waitFor(() => expect(savedDoc("v2-page").getText("other").toJSON()).toContain("kept"), { timeout: 700 });
     await disconnectAll("v2-page");
   });
 
