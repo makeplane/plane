@@ -49,6 +49,11 @@ def create_issue(project):
     return _create_issue
 
 
+def now():
+    """Return the current time, to check that a date was set between two calls"""
+    return datetime.now(timezone.utc)
+
+
 def move(issue, state, **save_kwargs):
     """Move the issue to the state and return the stored completed_at"""
     issue.state = state
@@ -73,7 +78,8 @@ class TestIssueCompletedAt:
         """Test that a finished issue without a date gets one when it moves to another completed state"""
         issue = create_issue(done, completed_at=None)
 
-        assert move(issue, released) is not None
+        before = now()
+        assert before <= move(issue, released) <= now()
 
     @pytest.mark.django_db
     @pytest.mark.parametrize("save_kwargs", [{}, {"update_fields": ["state"]}])
@@ -81,21 +87,24 @@ class TestIssueCompletedAt:
         """Test that completing sets the date, reopening clears it and completing again sets a new one"""
         issue = create_issue(todo)
 
-        first = move(issue, done, **save_kwargs)
-        assert first is not None
+        before = now()
+        assert before <= move(issue, done, **save_kwargs) <= now()
         assert move(issue, todo, **save_kwargs) is None
-        assert move(issue, done, **save_kwargs) > first
+        before = now()
+        assert before <= move(issue, done, **save_kwargs) <= now()
 
     @pytest.mark.django_db
     def test_completing_replaces_leftover_date(self, create_issue, todo, done):
         """Test that a date left on an unfinished issue is replaced when the issue is completed"""
         issue = create_issue(todo, completed_at=FINISHED_AT)
 
-        assert move(issue, done) > FINISHED_AT
+        before = now()
+        assert before <= move(issue, done) <= now()
 
     @pytest.mark.django_db
     def test_create_in_completed_state_sets_date(self, project, done):
         """Test that an issue created in a completed state is dated now, even if a date is passed"""
+        before = now()
         issue = Issue.objects.create(name="Test Issue", project=project, state=done, completed_at=FINISHED_AT)
 
-        assert Issue.objects.get(pk=issue.pk).completed_at > FINISHED_AT
+        assert before <= Issue.objects.get(pk=issue.pk).completed_at <= now()
