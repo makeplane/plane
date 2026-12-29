@@ -5,9 +5,11 @@
  */
 
 import { redirect } from "react-router";
+import { validate as uuidValidate } from "uuid";
 // plane imports
 import { SitesProjectPublishService } from "@plane/services";
 import type { TProjectPublishSettings } from "@plane/types";
+import { SLUG_REGEX } from "@plane/utils";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 import type { Route } from "./+types/page";
@@ -18,7 +20,7 @@ export const clientLoader = async ({ params, request }: Route.ClientLoaderArgs) 
   const { workspaceSlug, projectId } = params;
 
   // Validate required params
-  if (!workspaceSlug || !projectId) {
+  if (!SLUG_REGEX.test(workspaceSlug) || !uuidValidate(projectId)) {
     throw redirect("/404");
   }
 

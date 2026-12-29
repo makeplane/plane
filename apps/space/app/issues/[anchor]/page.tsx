@@ -7,6 +7,7 @@
 import { observer } from "mobx-react";
 import { useParams, useSearchParams } from "next/navigation";
 import useSWR from "swr";
+import { validate as uuidValidate } from "uuid";
 // components
 import { IssuesLayoutsRoot } from "@/components/issues/issue-layouts";
 // hooks
@@ -19,7 +20,8 @@ const IssuesPage = observer(function IssuesPage() {
   const params = useParams<{ anchor: string }>();
   const { anchor } = params;
   const searchParams = useSearchParams();
-  const peekId = searchParams.get("peekId") || undefined;
+  const peekIdParam = searchParams.get("peekId");
+  const peekId = peekIdParam && uuidValidate(peekIdParam) ? peekIdParam : undefined;
   // store
   const { fetchStates } = useStates();
   const { fetchLabels } = useLabel();

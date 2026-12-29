@@ -9,12 +9,14 @@ issues they created and the pages and views they own, matching the project
 list endpoints. Search (``search-issues``, ``search`` and ``entity-search``)
 applies the same rule per result project. Global search also keeps private
 pages and views owner-only for every project member, as the page and view
-lists do.
+lists do, and lists only the workspaces the caller is an active member of, as the
+workspace list does.
 """
 
 from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -187,3 +189,21 @@ class TestGlobalSearchPrivateAccess:
 
         assert others_private not in ids
         assert {others_public, own_private} <= ids
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestGlobalSearchWorkspaces:
+    @pytest.mark.parametrize(
+        ("membership", "found"),
+        [({"is_active": True}, True), ({"is_active": False}, False), ({"deleted_at": timezone.now()}, False)],
+        ids=["active", "inactive", "deleted"],
+    )
+    def test_lists_workspaces_with_an_active_membership(self, workspace, member, membership, found):
+        user, client = member
+        WorkspaceMember.objects.filter(workspace=workspace, member=user).update(**membership)
+
+        response = client.get(f"/api/workspaces/{workspace.slug}/search/", {"entities": "workspace"})
+
+        assert response.status_code == status.HTTP_200_OK
+        assert _ids(response.data["results"]["workspace"]) == ({str(workspace.id)} if found else set())

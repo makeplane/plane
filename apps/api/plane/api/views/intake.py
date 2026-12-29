@@ -26,7 +26,9 @@ from plane.api.serializers import (
     IntakeIssueUpdateSerializer,
 )
 from plane.app.permissions import ProjectLitePermission
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.webhook_task import webhook_activity
 from plane.db.models import Intake, IntakeIssue, Issue, Project, ProjectMember, State, StateGroup, WorkspaceMember
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
@@ -541,7 +543,28 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
         # Check the issue status
         if intake_issue.status in [-2, -1, 0, 2]:
             # Delete the issue also
-            issue.delete()
+            deleted_at = timezone.now()
+            deleted = (
+                Issue.objects.filter(pk=issue.pk).update(deleted_at=deleted_at, updated_at=deleted_at)
+                if issue is not None
+                else 0
+            )
+            if deleted:
+                # QuerySet.update skips SoftDeleteModel.delete(), so queue the same cascade.
+                soft_delete_related_objects.delay(issue._meta.app_label, issue._meta.model_name, issue.pk)
+                webhook_activity.delay(
+                    event="issue",
+                    verb="deleted",
+                    field=None,
+                    old_value=None,
+                    new_value=None,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    current_site=base_host(request=request, is_app=True),
+                    event_id=issue_id,
+                    old_identifier=None,
+                    new_identifier=None,
+                )
 
         intake_issue.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

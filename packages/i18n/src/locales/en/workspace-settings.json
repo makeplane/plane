@@ -52,7 +52,11 @@
           "placeholder": "name@company.com",
           "errors": {
             "required": "We need an email address to invite them.",
-            "invalid": "Email is invalid"
+            "invalid": "Email is invalid",
+            "too_many_emails": "You can invite up to {limit} people at a time. Remove some emails and invite those people separately.",
+            "too_many_requests": "You can send invitations up to {limit} times an hour. Wait up to an hour, then try again.",
+            "role_too_high": "You can't invite someone with a role higher than yours. Choose a lower role.",
+            "already_member": "You're inviting someone who is already a member of this workspace. Remove their email and try again."
           }
         },
         "leave_input_label": "Type in this workspace's name to continue.",

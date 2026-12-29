@@ -12,6 +12,7 @@ import type { HocusPocusServerContext } from "@/types";
 
 const updatePageProperties = vi.fn().mockResolvedValue({});
 const getPageService = vi.hoisted(() => vi.fn());
+vi.mock("@/services/user.service", () => ({ UserService: vi.fn() }));
 vi.mock("@/services/page/handler", () => ({ getPageService }));
 // the built editor package is not needed to exercise title routing
 vi.mock("@plane/editor/server", () => ({
@@ -38,6 +39,48 @@ describe("title saves use the editing connection's credential", () => {
     manager.scheduleUpdate("renamed", ctx("editor"));
     await manager.forceSave();
     expect(getPageService).toHaveBeenCalledWith("project_page", expect.objectContaining({ userId: "editor" }));
+  });
+
+  it("saves a title refused on an archived page once the page is restored, without another rename", async () => {
+    getPageService.mockReturnValue({ updatePageProperties });
+    const ext = new TitleSyncExtension();
+    const manager = new TitleUpdateManager("page", 0);
+    (ext as any).titleUpdateManagers.set("page", manager);
+    // The page was archived before the title save ran, and another change to it arrives while it still is
+    updatePageProperties.mockRejectedValueOnce(new Error("archived")).mockRejectedValueOnce(new Error("archived"));
+    manager.scheduleUpdate("renamed", ctx("editor"));
+    await manager.forceSave();
+    await ext.retryRefusedTitle("page");
+    expect(updatePageProperties).toHaveBeenCalledTimes(2);
+
+    // Restored: Django announces it, and the name catches up with the title in the editor
+    await ext.retryRefusedTitle("page");
+    expect(updatePageProperties).toHaveBeenCalledTimes(3);
+    expect(updatePageProperties).toHaveBeenLastCalledWith(
+      "page",
+      expect.objectContaining({ data: { name: "renamed" } })
+    );
+    expect(getPageService).toHaveBeenLastCalledWith("project_page", expect.objectContaining({ userId: "editor" }));
+
+    // Saved, so later changes to the page send nothing
+    await ext.retryRefusedTitle("page");
+    expect(updatePageProperties).toHaveBeenCalledTimes(3);
+  });
+
+  it("drops a refused title when a newer one is written", async () => {
+    getPageService.mockReturnValue({ updatePageProperties });
+    const ext = new TitleSyncExtension();
+    const manager = new TitleUpdateManager("page", 0);
+    (ext as any).titleUpdateManagers.set("page", manager);
+    updatePageProperties.mockRejectedValueOnce(new Error("locked"));
+    manager.scheduleUpdate("first", ctx("editor"));
+    await manager.forceSave();
+
+    manager.scheduleUpdate("second", ctx("editor"));
+    await ext.retryRefusedTitle("page");
+    await manager.forceSave();
+
+    expect(updatePageProperties.mock.calls.map(([, { data }]) => data.name)).toEqual(["first", "second"]);
   });
 
   const change = (origin: unknown) => {

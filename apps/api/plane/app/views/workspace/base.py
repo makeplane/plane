@@ -46,7 +46,7 @@ from plane.db.models import (
 from plane.app.permissions import ROLE, allow_permission
 from plane.utils.constants import RESTRICTED_WORKSPACE_SLUGS
 from plane.license.utils.instance_value import get_configuration_value
-from plane.bgtasks.workspace_seed_task import workspace_seed
+from plane.core import signals
 from plane.utils.url import contains_url
 from plane.utils.csv_utils import sanitize_csv_row
 
@@ -135,7 +135,10 @@ class WorkSpaceViewSet(BaseViewSet):
                 data["total_members"] = total_members
                 data["role"] = 20
 
-                workspace_seed.delay(serializer.data["id"])
+                # The demo content is queued by a receiver (plane/app/receivers.py)
+                signals.workspace_created.send_robust(
+                    sender=Workspace, workspace=serializer.instance, user=request.user
+                )
 
                 return Response(data, status=status.HTTP_201_CREATED)
             return Response(

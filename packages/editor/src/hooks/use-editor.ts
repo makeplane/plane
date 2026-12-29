@@ -7,6 +7,8 @@
 import { useEditorState, useEditor as useTiptapEditor } from "@tiptap/react";
 import { useImperativeHandle, useEffect } from "react";
 import type { MarkdownStorage } from "tiptap-markdown";
+// constants
+import { CORE_EDITOR_META } from "@/constants/meta";
 // extensions
 import { CoreEditorExtensions } from "@/extensions";
 // helpers
@@ -109,7 +111,11 @@ export const useEditor = (props: TEditorHookProps) => {
       const isUploadInProgress = editor.storage.utility?.uploadInProgress;
       if (!isUploadInProgress) {
         try {
-          editor.commands.setContent(value, { emitUpdate: false, parseOptions: { preserveWhitespace: true } });
+          editor
+            .chain()
+            .setMeta(CORE_EDITOR_META.SKIP_FILE_DELETION, true)
+            .setContent(value, { emitUpdate: false, parseOptions: { preserveWhitespace: true } })
+            .run();
           if (editor.state.selection) {
             const docLength = editor.state.doc.content.size;
             const relativePosition = Math.min(editor.state.selection.from, docLength - 1);

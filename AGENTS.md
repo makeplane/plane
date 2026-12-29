@@ -38,6 +38,14 @@
 - A merge conflict in the lockfile means another PR added a migration to the same app first: merge `preview`, delete your migration, and run `makemigrations` again
 - `migration-check.yml` fails a PR that touches migrations when the lockfile does not match the migration graph
 
+## Backend core app and domain signals
+
+`apps/api/plane/core` is the Django app for backend code the other apps share. It has no models. `plane/core/signals.py` defines the domain signals (business and lifecycle events) and `BetterSignal`, the `Signal` subclass they are instances of; the module docstring lists each signal's kwargs.
+
+- Send a signal where the event happens, with `signals.<name>.send_robust(sender=<Model>, ...)`. A receiver that fails is logged to `plane.exception` and returned, so it cannot break the sender; under pytest it is raised instead
+- Put receivers in the app that reacts, in its `receivers.py`, decorated with `@receiver(signals.<name>, weak=False, dispatch_uid="<app>.<name>")`, and import that module from the app's `AppConfig.ready()` (see `plane/app/apps.py`). A receiver in a module nothing imports is never connected
+- When adding a signal, add its kwargs to the docstring in `plane/core/signals.py`
+
 ## Backend tests (Docker)
 
 The Django/pytest suite for `apps/api` runs in an isolated stack defined by `docker-compose-test.yml` at the repo root.
@@ -49,6 +57,15 @@ Prereq (once): `./setup.sh` — generates `apps/api/.env` from `.env.example`.
 - Teardown: `docker compose -f docker-compose-test.yml down -v`
 
 See `apps/api/tests/RUNNING_TESTS.md` for the full walkthrough and troubleshooting; see `apps/api/plane/tests/TESTING_GUIDE.md` for test conventions and fixtures.
+
+## MCP server
+
+`apps/mcp` is the Plane MCP server: a standalone Python project (FastMCP, calling the API over HTTP with no SDK) with its own `pyproject.toml` and `uv.lock`, outside the pnpm workspace. Its tools call the public API (`apps/api/plane/api`, mounted at `/api/v1/`), so it offers a tool only for a route that API serves. See `apps/mcp/README.md`.
+
+- Set up: `cd apps/mcp && uv sync --extra dev` (uv version in `apps/mcp/mise.toml`, not the one `apps/api` pins)
+- Check: `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` (CI: `pull-request-lint-mcp.yml`)
+- `tests/tools/test_routes.py` checks every request a tool makes against `apps/api/plane/api/urls`. Changing or removing a public API route can fail it; adding a route is the cue to add a tool action
+- `tests/tools/request_contract.json` records the exact request (method, path, query, body) each action sends. When a change to one is intended, rewrite it with `UPDATE_REQUEST_CONTRACT=1 uv run pytest tests/tools/test_request_contract.py` and review the diff
 
 ## Translations
 

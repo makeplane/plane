@@ -999,16 +999,18 @@ class TestWorkItemAttachmentWriteGuestScope:
         assert foreign_attachment.is_deleted is False
 
     @pytest.mark.django_db
-    def test_guest_with_view_all_allowed_matching_foreign_parent_patch(
+    def test_guest_with_view_all_denied_matching_foreign_parent_patch(
         self, guest_client, workspace, project, foreign_issue, foreign_attachment
     ):
+        """guest_view_all_features opens the work item (403, not 404), but confirming an upload
+        still requires being the attachment's uploader or a project admin."""
         _enable_guest_view_all(project)
         response = guest_client.patch(
             _attachment_detail_url(workspace, project, foreign_issue, foreign_attachment),
             data={"is_uploaded": True},
             format="json",
         )
-        assert response.status_code == status.HTTP_204_NO_CONTENT, (
+        assert response.status_code == status.HTTP_403_FORBIDDEN, (
             f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
         )
 
