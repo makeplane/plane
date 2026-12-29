@@ -59,7 +59,9 @@ export const ConfirmWorkspaceMemberRemove = observer(function ConfirmWorkspaceMe
         onClose={handleClose}
         onConfirm={handleDeletion}
         title={t("workspace_settings.settings.members.leave_title")}
-        description={t("workspace_settings.settings.members.leave_confirmation")}
+        description={t("workspace_settings.settings.members.leave_confirmation", {
+          workspaceName: currentWorkspace?.name ?? "",
+        })}
         fields={[
           {
             name: "workspaceName",

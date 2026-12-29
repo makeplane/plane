@@ -7,6 +7,7 @@ import json
 import uuid
 
 # Django imports
+from django.db import transaction
 from django.utils import timezone
 from django.core.serializers.json import DjangoJSONEncoder
 from django.conf import settings
@@ -24,6 +25,7 @@ from plane.db.models import FileAsset, Issue, Workspace
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.app.permissions import allow_permission, issue_hidden_from_guest, ROLE
 from plane.settings.storage import S3Storage
+from plane.throttles.asset import AssetUserRateThrottle
 from plane.utils.path_validator import sanitize_filename
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from plane.utils.host import base_host
@@ -33,6 +35,7 @@ class IssueAttachmentEndpoint(BaseAPIView):
     serializer_class = IssueAttachmentSerializer
     model = FileAsset
     parser_classes = (MultiPartParser, FormParser)
+    throttle_classes = [AssetUserRateThrottle]
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def post(self, request, slug, project_id, issue_id):
@@ -48,11 +51,14 @@ class IssueAttachmentEndpoint(BaseAPIView):
         # The URL issue must belong to the URL workspace + project (404 otherwise).
         Issue.objects.get(pk=issue_id, workspace=workspace, project_id=project_id)
         if serializer.is_valid():
+            # size/is_uploaded are server-derived: the file is stored by this save, so it is complete.
             serializer.save(
                 project_id=project_id,
                 issue_id=issue_id,
                 workspace_id=workspace.id,
                 entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
+                size=serializer.validated_data["asset"].size,
+                is_uploaded=True,
             )
             issue_activity.delay(
                 type="attachment.activity.created",
@@ -116,6 +122,7 @@ class IssueAttachmentEndpoint(BaseAPIView):
 class IssueAttachmentV2Endpoint(BaseAPIView):
     serializer_class = IssueAttachmentSerializer
     model = FileAsset
+    throttle_classes = [AssetUserRateThrottle]
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def post(self, request, slug, project_id, issue_id):
@@ -249,31 +256,33 @@ class IssueAttachmentV2Endpoint(BaseAPIView):
                 {"error": "You are not allowed to view this issue"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        issue_attachment = FileAsset.objects.get(
-            pk=pk, workspace__slug=slug, project_id=project_id, issue_id=issue_id
-        )
-        serializer = IssueAttachmentSerializer(issue_attachment)
+        # Locked until the confirmation is saved. The cleanup of unconfirmed uploads locks the row too, so it either
+        # removed the row before this, which is a 404 here, or finds it confirmed and leaves it with its object.
+        with transaction.atomic():
+            issue_attachment = FileAsset.objects.select_for_update(of=("self",)).get(
+                pk=pk, workspace__slug=slug, project_id=project_id, issue_id=issue_id
+            )
+            current_instance = json.dumps(IssueAttachmentSerializer(issue_attachment).data, cls=DjangoJSONEncoder)
+            is_first_confirmation = not issue_attachment.is_uploaded
+            # created_by stays as set at creation: delete permission is based on it
+            issue_attachment.is_uploaded = True
+            issue_attachment.save(update_fields=["is_uploaded", "updated_by", "updated_at"])
 
-        # Send this activity only if the attachment is not uploaded before
-        if not issue_attachment.is_uploaded:
+        # Queued only once the confirmation is saved, and only for the first one
+        if is_first_confirmation:
             issue_activity.delay(
                 type="attachment.activity.created",
                 requested_data=None,
                 actor_id=str(self.request.user.id),
                 issue_id=str(self.kwargs.get("issue_id", None)),
                 project_id=str(self.kwargs.get("project_id", None)),
-                current_instance=json.dumps(serializer.data, cls=DjangoJSONEncoder),
+                current_instance=current_instance,
                 epoch=int(timezone.now().timestamp()),
                 notification=True,
                 origin=base_host(request=request, is_app=True),
             )
 
-            # Update the attachment — do NOT overwrite created_by; it is set at
-            # creation time and must not be reassigned.
-            issue_attachment.is_uploaded = True
-
         # Get the storage metadata
         if not issue_attachment.storage_metadata:
             get_asset_object_metadata.delay(str(issue_attachment.id))
-        issue_attachment.save()
         return Response(status=status.HTTP_204_NO_CONTENT)

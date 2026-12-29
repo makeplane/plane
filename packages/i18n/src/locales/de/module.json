@@ -1,8 +1,6 @@
 {
   "module": {
-    "label": "{count, plural, one {Modul} other {Module}}",
     "no_module": "Kein Modul",
-    "select": "Module hinzufügen",
     "details_drawer": {
       "progress": {
         "done": "{completed} von {scope, plural, one {# Arbeitselement} other {# Arbeitselementen}} erledigt",
