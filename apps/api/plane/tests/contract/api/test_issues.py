@@ -97,6 +97,30 @@ class TestIssueListOrderByInjection:
 
 
 @pytest.mark.contract
+class TestIssueListOrderByName:
+    """GET /api/v1/workspaces/{slug}/projects/{project_id}/work-items/?order_by=name"""
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize(
+        ("order_by", "expected"),
+        [
+            ("name", ["Apple", "Banana", "Cherry"]),
+            ("-name", ["Cherry", "Banana", "Apple"]),
+        ],
+    )
+    def test_orders_by_name(self, api_key_client, workspace, project, state, create_user, order_by, expected):
+        for name in ["Banana", "Cherry", "Apple"]:
+            Issue.objects.create(name=name, workspace=workspace, project=project, state=state, created_by=create_user)
+
+        response = api_key_client.get(
+            f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/work-items/", {"order_by": order_by}
+        )
+
+        assert response.status_code == status.HTTP_200_OK
+        assert [item["name"] for item in response.data["results"]] == expected
+
+
+@pytest.mark.contract
 class TestIssueByIdentifier:
     """GET /api/v1/workspaces/{slug}/issues/{project_identifier}-{issue_identifier}/
 

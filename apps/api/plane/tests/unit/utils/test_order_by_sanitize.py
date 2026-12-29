@@ -101,6 +101,7 @@ class TestIssueOrderBySanitization:
         [
             "created_at",
             "updated_at",
+            "name",
             "sequence_id",
             "sort_order",
             "target_date",
