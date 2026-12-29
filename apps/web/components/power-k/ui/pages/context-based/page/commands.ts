@@ -55,6 +55,13 @@ export const usePowerKPageContextBasedActions = (): TPowerKCommandConfig[] => {
   // translation
   const { t } = useTranslation();
 
+  const showErrorToast = () =>
+    setToast({
+      type: "error",
+      title: t("toast.error"),
+      message: t("something_went_wrong_please_try_again"),
+    });
+
   const toggleFavorite = useCallback(() => {
     try {
       if (isFavorite) removePageFromFavorites?.();
@@ -70,6 +77,7 @@ export const usePowerKPageContextBasedActions = (): TPowerKCommandConfig[] => {
   const copyPageUrlToClipboard = useCallback(() => {
     const url = new URL(window.location.href);
     copyTextToClipboard(url.href)
+      // oxlint-disable-next-line promise/always-return
       .then(() => {
         setToast({
           type: "success",
@@ -98,12 +106,12 @@ export const usePowerKPageContextBasedActions = (): TPowerKCommandConfig[] => {
           unlock?.({
             shouldSync: true,
             recursive: true,
-          });
+          }).catch(showErrorToast);
         else
           lock?.({
             shouldSync: true,
             recursive: true,
-          });
+          }).catch(showErrorToast);
       },
       modifierShortcut: "shift+l",
       isEnabled: () => !!canCurrentUserLockPage,
@@ -124,11 +132,11 @@ export const usePowerKPageContextBasedActions = (): TPowerKCommandConfig[] => {
         if (access === EPageAccess.PUBLIC)
           makePrivate?.({
             shouldSync: true,
-          });
+          }).catch(showErrorToast);
         else
           makePublic?.({
             shouldSync: true,
-          });
+          }).catch(showErrorToast);
       },
       modifierShortcut: "shift+a",
       isEnabled: () => !!canCurrentUserChangeAccess,
@@ -146,11 +154,11 @@ export const usePowerKPageContextBasedActions = (): TPowerKCommandConfig[] => {
         if (archived_at)
           restore?.({
             shouldSync: true,
-          });
+          }).catch(showErrorToast);
         else
           archive?.({
             shouldSync: true,
-          });
+          }).catch(showErrorToast);
       },
       modifierShortcut: "shift+r",
       isEnabled: () => !!canCurrentUserArchivePage,
