@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - "!apps/api"
+  - "!apps/mcp"
   - "!apps/proxy"
 
 catalog:
