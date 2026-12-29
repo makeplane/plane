@@ -31,7 +31,14 @@ class InstanceEndpoint(BaseAPIView):
             return [InstanceAdminPermission()]
         return [AllowAny()]
 
-    @cache_response(60 * 60 * 2, user=False)
+    def get_throttles(self):
+        # Every page load of web, admin and Space makes this call, so the per-IP limit locks out a shared address
+        if self.request.method == "GET":
+            return []
+        return super().get_throttles()
+
+    # The fixed path keeps query strings from adding cache entries, since nothing limits this GET
+    @cache_response(60 * 60 * 2, path="/api/instances/", user=False)
     @method_decorator(cache_control(private=True, max_age=12))
     def get(self, request):
         instance = Instance.objects.first()
