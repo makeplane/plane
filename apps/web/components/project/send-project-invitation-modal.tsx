@@ -101,9 +101,11 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
     const payload = { ...formData };
 
     await bulkAddMembersToProject(workspaceSlug.toString(), projectId.toString(), payload)
+      // oxlint-disable-next-line promise/always-return
       .then(() => {
         if (onSuccess) onSuccess();
         onClose();
+        reset(defaultValues);
         setToast({
           title: "Success!",
           type: "success",
@@ -112,9 +114,11 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
       })
       .catch((error) => {
         console.error(error);
-      })
-      .finally(() => {
-        reset(defaultValues);
+        setToast({
+          type: "error",
+          title: t("toast.error"),
+          message: error?.error || t("something_went_wrong_please_try_again"),
+        });
       });
   };
 
@@ -206,6 +210,9 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                             onChange={(val: string) => handleMemberChange(index, val, onChange)}
                             variant="select-lg"
                             memberIds={uninvitedPeople}
+                            excludeIds={(watch("members") ?? [])
+                              .filter((_, memberIndex) => memberIndex !== index)
+                              .map((member) => member.member_id)}
                             placeholder="Select co-worker"
                           />
                         )}
