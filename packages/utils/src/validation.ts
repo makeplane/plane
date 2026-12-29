@@ -23,7 +23,7 @@
  * Use case: Accommodates international names like "José", "李明", "محمد", "Müller", "गोकुल"
  * Blocks: Injection-risk characters and special symbols
  */
-export const PERSON_NAME_REGEX = /^[\p{L}\p{M}\s'-]+$/u;
+export const PERSON_NAME_REGEX = /^(?=.*\p{L})[\p{L}\p{M}\s'-]+$/u;
 
 /**
  * Display Name Pattern (for display_name, usernames)
