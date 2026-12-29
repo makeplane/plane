@@ -42,7 +42,7 @@ export class SitesFileService extends FileService {
    * @throws {Error} If the request fails
    */
   private async updateAssetUploadStatus(anchor: string, assetId: string): Promise<void> {
-    return this.patch(`/api/public/assets/v2/anchor/${anchor}/${assetId}/`)
+    return this.patch(`/api/public/assets/v2/anchor/${encodeURIComponent(anchor)}/${encodeURIComponent(assetId)}/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;
@@ -64,7 +64,10 @@ export class SitesFileService extends FileService {
       asset_ids: string[];
     }
   ): Promise<void> {
-    return this.post(`/api/public/assets/v2/anchor/${anchor}/${entityId}/bulk/`, data)
+    return this.post(
+      `/api/public/assets/v2/anchor/${encodeURIComponent(anchor)}/${encodeURIComponent(entityId)}/bulk/`,
+      data
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;
@@ -81,7 +84,7 @@ export class SitesFileService extends FileService {
    */
   async uploadAsset(anchor: string, data: TFileEntityInfo, file: File): Promise<TFileSignedURLResponse> {
     const fileMetaData = await getFileMetaDataForUpload(file);
-    return this.post(`/api/public/assets/v2/anchor/${anchor}/`, {
+    return this.post(`/api/public/assets/v2/anchor/${encodeURIComponent(anchor)}/`, {
       ...data,
       ...fileMetaData,
     })
@@ -107,7 +110,9 @@ export class SitesFileService extends FileService {
   async restoreNewAsset(anchor: string, src: string): Promise<void> {
     // remove the last slash and get the asset id
     const assetId = getAssetIdFromUrl(src);
-    return this.post(`/api/public/assets/v2/anchor/${anchor}/restore/${encodeURIComponent(assetId)}/`)
+    return this.post(
+      `/api/public/assets/v2/anchor/${encodeURIComponent(anchor)}/restore/${encodeURIComponent(assetId)}/`
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;
