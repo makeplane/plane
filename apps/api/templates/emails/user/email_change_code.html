@@ -1,0 +1,13 @@
+{% extends "emails/auth/magic_signin.html" %}
+
+{% block title %}Confirm your email address change{% endblock %}
+
+{% block preheader %}Your code {{code}} to confirm the change is valid for 10 minutes.{% endblock %}
+
+{% block heading %}Confirm your email address change{% endblock %}
+
+{% block instructions %}Enter this code to change the email of your Plane account to
+<strong>{{new_email}}</strong>. It is valid for the next 10 minutes.{% endblock %}
+
+{% block unexpected %}If you did not ask for this change, do not share this code, and change your
+password in Plane.{% endblock %}

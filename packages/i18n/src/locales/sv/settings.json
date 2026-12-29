@@ -25,7 +25,19 @@
             "helper_text": "Verifieringskoden har skickats till din nya e-postadress.",
             "errors": {
               "required": "Engångskod krävs",
-              "invalid": "Ogiltig verifieringskod. Försök igen."
+              "invalid": "Ogiltig verifieringskod. Försök igen.",
+              "expired": "Koden är inte längre giltig. Börja om för att få en ny.",
+              "too_many_attempts": "För många försök. Försök igen senare."
+            }
+          },
+          "current_email_code": {
+            "label": "Kod från din nuvarande e-postadress",
+            "helper_text": "En annan kod har skickats till {email}."
+          },
+          "current_password": {
+            "helper_text": "Din nuvarande e-postadress har aldrig verifierats, så ditt lösenord behövs för att bekräfta ändringen.",
+            "errors": {
+              "invalid": "Fel lösenord. Försök igen."
             }
           }
         },

@@ -25,7 +25,19 @@
             "helper_text": "驗證碼已傳送到你的新電子郵件。",
             "errors": {
               "required": "驗證碼為必填",
-              "invalid": "驗證碼無效，請再試一次。"
+              "invalid": "驗證碼無效，請再試一次。",
+              "expired": "此驗證碼已失效，請重新開始以取得新的驗證碼。",
+              "too_many_attempts": "嘗試次數過多，請稍後再試。"
+            }
+          },
+          "current_email_code": {
+            "label": "目前電子郵件收到的驗證碼",
+            "helper_text": "另一組驗證碼已傳送至 {email}。"
+          },
+          "current_password": {
+            "helper_text": "目前的電子郵件從未驗證過，因此需要輸入密碼來確認變更。",
+            "errors": {
+              "invalid": "密碼錯誤，請再試一次。"
             }
           }
         },

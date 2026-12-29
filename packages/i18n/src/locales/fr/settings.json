@@ -25,7 +25,19 @@
             "helper_text": "Code de vérification envoyé à votre nouvel e-mail.",
             "errors": {
               "required": "Le code unique est requis",
-              "invalid": "Code de vérification invalide. Veuillez réessayer."
+              "invalid": "Code de vérification invalide. Veuillez réessayer.",
+              "expired": "Ce code n’est plus valide. Recommencez pour en recevoir un nouveau.",
+              "too_many_attempts": "Trop de tentatives. Veuillez réessayer plus tard."
+            }
+          },
+          "current_email_code": {
+            "label": "Code reçu à votre adresse e-mail actuelle",
+            "helper_text": "Un autre code a été envoyé à {email}."
+          },
+          "current_password": {
+            "helper_text": "Votre adresse e-mail actuelle n’a jamais été vérifiée. Votre mot de passe est donc nécessaire pour confirmer la modification.",
+            "errors": {
+              "invalid": "Mot de passe incorrect. Veuillez réessayer."
             }
           }
         },

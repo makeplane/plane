@@ -25,7 +25,19 @@
             "helper_text": "Código de verificação enviado para o novo e-mail.",
             "errors": {
               "required": "O código único é obrigatório",
-              "invalid": "Código de verificação inválido. Tente novamente."
+              "invalid": "Código de verificação inválido. Tente novamente.",
+              "expired": "Este código não é mais válido. Comece de novo para receber outro.",
+              "too_many_attempts": "Muitas tentativas. Tente novamente mais tarde."
+            }
+          },
+          "current_email_code": {
+            "label": "Código do e-mail atual",
+            "helper_text": "Outro código foi enviado para {email}."
+          },
+          "current_password": {
+            "helper_text": "O e-mail atual nunca foi verificado, por isso a senha é necessária para confirmar a alteração.",
+            "errors": {
+              "invalid": "Senha incorreta. Tente novamente."
             }
           }
         },

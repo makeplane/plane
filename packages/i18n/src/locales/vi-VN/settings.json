@@ -25,7 +25,19 @@
             "helper_text": "Mã xác minh đã được gửi tới email mới của bạn.",
             "errors": {
               "required": "Mã duy nhất là bắt buộc",
-              "invalid": "Mã xác minh không hợp lệ. Thử lại."
+              "invalid": "Mã xác minh không hợp lệ. Thử lại.",
+              "expired": "Mã này không còn hợp lệ. Hãy bắt đầu lại để nhận mã mới.",
+              "too_many_attempts": "Quá nhiều lần thử. Vui lòng thử lại sau."
+            }
+          },
+          "current_email_code": {
+            "label": "Mã từ email hiện tại của bạn",
+            "helper_text": "Một mã khác đã được gửi tới {email}."
+          },
+          "current_password": {
+            "helper_text": "Email hiện tại của bạn chưa từng được xác minh, vì vậy cần có mật khẩu để xác nhận thay đổi.",
+            "errors": {
+              "invalid": "Mật khẩu không đúng. Vui lòng thử lại."
             }
           }
         },
