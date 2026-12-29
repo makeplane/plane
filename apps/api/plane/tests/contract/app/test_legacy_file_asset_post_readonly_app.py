@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""WEB-10023 / SEC-055: the legacy ``FileAssetEndpoint.post`` must not let the
-client set identity/state fields (project, issue, entity_type, is_uploaded...)."""
+"""WEB-10023 / SEC-055: the legacy ``FileAssetEndpoint.post`` and ``IssueAttachmentEndpoint.post`` must not
+let the client set identity/state fields (project, issue, entity_type, is_uploaded...)."""
 
+from unittest import mock
 from uuid import uuid4
 
 import json
@@ -14,7 +15,8 @@ from django.core.files.storage import FileSystemStorage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework import status
 
-from plane.db.models import FileAsset, Project, ProjectMember
+from plane.db.models import DraftIssue, FileAsset, Issue, IssueComment, Page, Project, ProjectMember
+from plane.tests.factories import UserFactory, WorkspaceFactory
 
 URL = "/api/workspaces/{slug}/file-assets/"
 
@@ -83,3 +85,81 @@ class TestLegacyFileAssetPostReadOnly:
         assert fa.workspace_id == workspace.id
         assert fa.attributes["name"] == "ok.png"
         assert fa.size == 1 and fa.is_uploaded is True
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestLegacyIssueAttachmentPostReadOnly:
+    def test_forged_fields_are_ignored(self, session_client, workspace, other_project):
+        issue = Issue.objects.create(name="issue", project=other_project, workspace=workspace)
+        # Real rows of another workspace, so the values are valid and only the read-only rule drops them
+        user = UserFactory()
+        elsewhere = WorkspaceFactory(owner=user)
+        project = Project.objects.create(name="Elsewhere", identifier="EL", workspace=elsewhere)
+        scope = {"project": project, "workspace": elsewhere}
+        comment = IssueComment.objects.create(issue=Issue.objects.create(name="issue", **scope), **scope)
+
+        with (
+            mock.patch("plane.app.views.issue.attachment.issue_activity"),
+            mock.patch("plane.app.views.issue.attachment.base_host", return_value="http://testserver"),
+        ):
+            resp = session_client.post(
+                f"/api/workspaces/{workspace.slug}/projects/{other_project.id}/issues/{issue.id}/issue-attachments/",
+                {
+                    "asset": _file("ok.png"),
+                    "attributes": json.dumps({"name": "ok.png"}),
+                    "user": str(user.id),
+                    "draft_issue": str(DraftIssue.objects.create(name="draft", **scope).id),
+                    "comment": str(comment.id),
+                    "page": str(Page.objects.create(name="page", owned_by=user, workspace=elsewhere).id),
+                    "entity_type": FileAsset.EntityTypeContext.USER_AVATAR,
+                    "entity_identifier": str(user.id),
+                    "is_uploaded": "false",
+                    "is_deleted": "true",
+                    "is_archived": "true",
+                    "external_id": "x",
+                    "external_source": "x",
+                    "size": 999999,
+                    "storage_metadata": json.dumps({"a": 1}),
+                },
+                format="multipart",
+            )
+
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        asset = FileAsset.objects.filter(id=resp.data["id"]).values().get()
+        expected = {
+            "workspace_id": workspace.id,
+            "project_id": other_project.id,
+            "issue_id": issue.id,
+            "entity_type": FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
+            "attributes": {"name": "ok.png"},
+            "user_id": None,
+            "draft_issue_id": None,
+            "comment_id": None,
+            "page_id": None,
+            "entity_identifier": None,
+            "is_uploaded": True,  # server-set after the file is saved, not client-controlled
+            "is_deleted": False,
+            "is_archived": False,
+            "external_id": None,
+            "external_source": None,
+            "size": 1,  # byte length of the uploaded file
+            "storage_metadata": {},
+        }
+        assert {field: asset[field] for field in expected} == expected
+
+    def test_deleted_at_is_ignored(self, session_client, workspace, other_project):
+        issue = Issue.objects.create(name="issue", project=other_project, workspace=workspace)
+
+        with (
+            mock.patch("plane.app.views.issue.attachment.issue_activity"),
+            mock.patch("plane.app.views.issue.attachment.base_host", return_value="http://testserver"),
+        ):
+            resp = session_client.post(
+                f"/api/workspaces/{workspace.slug}/projects/{other_project.id}/issues/{issue.id}/issue-attachments/",
+                {"asset": _file("ok.png"), "deleted_at": "2026-01-01T00:00:00Z"},
+                format="multipart",
+            )
+
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        assert FileAsset.objects.filter(id=resp.data["id"]).exists()

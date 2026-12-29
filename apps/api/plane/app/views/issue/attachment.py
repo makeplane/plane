@@ -20,6 +20,7 @@ from rest_framework.parsers import MultiPartParser, FormParser
 
 # Module imports
 from .. import BaseAPIView
+from ..asset.v2 import can_modify_asset
 from plane.app.serializers import IssueAttachmentSerializer
 from plane.db.models import FileAsset, Issue, Workspace
 from plane.bgtasks.issue_activities_task import issue_activity
@@ -260,8 +261,18 @@ class IssueAttachmentV2Endpoint(BaseAPIView):
         # removed the row before this, which is a 404 here, or finds it confirmed and leaves it with its object.
         with transaction.atomic():
             issue_attachment = FileAsset.objects.select_for_update(of=("self",)).get(
-                pk=pk, workspace__slug=slug, project_id=project_id, issue_id=issue_id
+                pk=pk,
+                workspace__slug=slug,
+                project_id=project_id,
+                issue_id=issue_id,
+                entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
             )
+            # Only its uploader or a project admin may confirm an attachment, as in delete
+            if not can_modify_asset(request.user, issue_attachment):
+                return Response(
+                    {"error": "You don't have the required permissions."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
             current_instance = json.dumps(IssueAttachmentSerializer(issue_attachment).data, cls=DjangoJSONEncoder)
             is_first_confirmation = not issue_attachment.is_uploaded
             # created_by stays as set at creation: delete permission is based on it
