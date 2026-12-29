@@ -320,20 +320,7 @@ class PageViewSet(BaseViewSet):
         return Response({"archived_at": str(datetime.now())}, status=status.HTTP_200_OK)
 
     def unarchive(self, request, slug, project_id, page_id):
-        page = Page.objects.get(
-            pk=page_id,
-            workspace__slug=slug,
-            projects__id=project_id,
-            project_pages__deleted_at__isnull=True,
-        )
-
-        # only the owner or admin can un archive the page
-        if page.owned_by_id != request.user.id and not ProjectAdminPermission().has_permission(request, self):
-            return Response(
-                {"error": "Only the owner or admin can un archive the page"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
+        # ProjectPagePermission lets only the owner or an admin of a page in this project reach a DELETE
         Page.objects.filter(pk=page_id).update(archived_at=None)
         refresh_live_page_access(page_id)
 

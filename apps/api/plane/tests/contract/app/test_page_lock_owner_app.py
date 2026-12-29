@@ -89,6 +89,8 @@ ACTIONS = {
 }
 DONE = {"lock": (204, True), "unlock": (204, True), "archive": (200, True), "unarchive": (204, True)}
 FORBIDDEN = {action: (403, False) for action in ACTIONS}
+# A project member passes the permission class on POST and is refused in the view
+MEMBER_REFUSED = {"lock": (400, False), "unlock": (403, False), "archive": (400, False), "unarchive": (403, False)}
 
 
 def run_actions(client, workspace, project, page):
@@ -137,12 +139,7 @@ class TestWorkspaceAdminPageActions:
     def test_plain_member_is_refused(self, workspace, project, page):
         client, _ = member_client(workspace, project)
 
-        assert run_actions(client, workspace, project, page) == {
-            "lock": (400, False),
-            "unlock": (403, False),
-            "archive": (400, False),
-            "unarchive": (403, False),
-        }
+        assert run_actions(client, workspace, project, page) == MEMBER_REFUSED
 
     @pytest.mark.parametrize("guest_view_all_features", [True, False])
     def test_guest_is_refused(self, workspace, project, page, guest_view_all_features):
@@ -167,7 +164,7 @@ class TestWorkspaceAdminPageActions:
         client, user = member_client(workspace, project, workspace_role=20)
         WorkspaceMember.objects.filter(workspace=workspace, member=user).update(is_active=False)
 
-        assert not any(changed for _, changed in run_actions(client, workspace, project, page).values())
+        assert run_actions(client, workspace, project, page) == MEMBER_REFUSED
 
     def test_workspace_admin_still_cannot_delete_the_page(self, workspace, project, page):
         client, _ = member_client(workspace, project, workspace_role=20)
