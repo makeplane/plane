@@ -22,6 +22,15 @@ function restoreSingleVolume() {
     backupFolder=$2
     restoreFile=$3
 
+    # A backup is readable only by the user who made it. With user namespace remapping Docker reads it as someone
+    # else, so check before the volume is removed.
+    if ! docker run --rm -e TAR_NAME="$restoreFile" -v "$backupFolder":/backup busybox sh -c 'test -r "/backup/${TAR_NAME}.tar.gz"'; then
+        echo "Error: Docker cannot read ${restoreFile}.tar.gz in $backupFolder. Volume $selectedVolume was not changed."
+        echo "Give the user that the Docker containers run as read access to the backup folder, then restore again."
+        echo ""
+        return 1
+    fi
+
     docker volume rm "$selectedVolume" > /dev/null 2>&1
     
     if [ $? -ne 0 ]; then

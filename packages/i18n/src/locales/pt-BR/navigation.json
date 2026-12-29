@@ -1,11 +1,4 @@
 {
-  "command_k": {
-    "empty_state": {
-      "search": {
-        "title": "Nenhum resultado encontrado"
-      }
-    }
-  },
   "sidebar": {
     "more": "Mais",
     "hide": "Ocultar",
@@ -16,7 +9,6 @@
     "new_work_item": "Novo item",
     "home": "Home",
     "inbox": "Inbox",
-    "workspace": "Workspace",
     "views": "Visualizações",
     "analytics": "Analytics",
     "work_items": "Itens",
@@ -24,13 +16,6 @@
     "modules": "Módulos",
     "intake": "Intake",
     "drafts": "Rascunhos",
-    "favorites": "Favoritos",
-    "pro": "Pro",
-    "upgrade": "Upgrade",
-    "pi_chat": "Chat AI",
-    "epics": "Épicos",
-    "upgrade_plan": "Atualizar plano",
-    "plane_pro": "Plane Pro",
-    "business": "Business"
+    "pro": "Pro"
   }
 }

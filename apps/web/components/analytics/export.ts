@@ -6,27 +6,19 @@
 
 import type { ColumnDef, Row } from "@tanstack/react-table";
 import { download, generateCsv, mkConfig } from "export-to-csv";
+import { getCSVTable } from "@plane/services";
 
-export const csvConfig = (workspaceSlug: string) =>
-  mkConfig({
+export const exportCSV = <T>(rows: Row<T>[], columns: ColumnDef<T>[], workspaceSlug: string) => {
+  if (rows.length === 0) return;
+  const exportColumns = columns.flatMap(({ meta }) =>
+    meta?.export ? [{ label: meta.export.label ?? meta.export.key, value: meta.export.value }] : []
+  );
+  const table = getCSVTable(exportColumns, rows);
+  const csvConfig = mkConfig({
     fieldSeparator: ",",
     filename: `${workspaceSlug}-analytics`,
     decimalSeparator: ".",
-    useKeysAsHeaders: true,
+    columnHeaders: table.columnHeaders,
   });
-
-export const exportCSV = <T>(rows: Row<T>[], columns: ColumnDef<T>[], workspaceSlug: string) => {
-  const rowData = rows.map((row) => {
-    const exportColumns = columns.map((col) => col.meta?.export);
-    const cells = exportColumns.reduce((acc: Record<string, string | number>, col) => {
-      if (col) {
-        const cell = col?.value(row) ?? "-";
-        acc[col.label ?? col.key] = cell;
-      }
-      return acc;
-    }, {});
-    return cells;
-  });
-  const csv = generateCsv(csvConfig(workspaceSlug))(rowData);
-  download(csvConfig(workspaceSlug))(csv);
+  download(csvConfig)(generateCsv(csvConfig)(table.rows));
 };

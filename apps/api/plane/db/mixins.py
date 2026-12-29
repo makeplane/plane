@@ -75,10 +75,7 @@ class SoftDeleteModel(models.Model):
             self.deleted_at = timezone.now()
             self.save(using=using)
 
-            # Extra arguments are options of the cascade task
-            soft_delete_related_objects.delay(
-                self._meta.app_label, self._meta.model_name, self.pk, using=using, **kwargs
-            )
+            soft_delete_related_objects.delay(self._meta.app_label, self._meta.model_name, self.pk, using=using)
 
         else:
             # Perform hard delete if soft deletion is not enabled

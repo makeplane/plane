@@ -72,8 +72,7 @@
       "create_cycle": "Nový cyklus",
       "create_module": "Nový modul",
       "create_project": "Nový projekt",
-      "create_workspace": "Nový pracovní prostor",
-      "create_project_automation": "Nová automatizace"
+      "create_workspace": "Nový pracovní prostor"
     },
     "navigation_actions": {
       "open_workspace": "Otevřít pracovní prostor",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Přejít do příjmu",
       "nav_project_archives": "Přejít na archivy projektu",
       "open_project_setting": "Otevřít nastavení projektu",
-      "nav_project_settings": "Přejít do nastavení projektu",
-      "nav_workspace_active_cycle": "Přejít na všechny aktivní cykly",
-      "nav_project_overview": "Přejít na přehled projektu"
+      "nav_project_settings": "Přejít do nastavení projektu"
     },
     "account_actions": {
       "sign_out": "Odhlásit se",
@@ -125,7 +122,6 @@
       "update_language": "Změnit jazyk rozhraní",
       "toast": {
         "theme": {
-          "success": "Téma úspěšně aktualizováno.",
           "error": "Aktualizace tématu se nezdařila. Zkuste to prosím znovu."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Otevřít klávesové zkratky",
       "open_plane_documentation": "Otevřít dokumentaci Plane",
       "join_forum": "Připojte se k našemu fóru",
-      "report_bug": "Nahlásit chybu",
-      "chat_with_us": "Chatovat s námi"
+      "report_bug": "Nahlásit chybu"
     },
     "page_placeholders": {
       "default": "Zadejte příkaz nebo hledejte",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Nenalezeny žádné výsledky",
       "clear_search": "Vymazat hledání",
-      "go_to_advanced_search": "Přejít na pokročilé hledání",
       "search_commands": "Hledat příkazy..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "pak"
     },
     "group_titles": {
-      "actions": "Akce",
       "contextual": "Kontextové",
       "navigation": "Navigovat",
       "create": "Vytvořit",

@@ -45,14 +45,28 @@ def mock_email_tasks():
         yield send_code
 
 
-def _generate_code(client, send_code):
-    response = client.post(reverse("user-email-verify-code"), {"email": NEW_EMAIL}, format="json")
+def _generate_code(client, send_code, email=NEW_EMAIL):
+    response = client.post(reverse("user-email-verify-code"), {"email": email}, format="json")
     assert response.status_code == status.HTTP_200_OK
     return send_code.call_args.args[1]
 
 
 def _wrong_code(code):
     return "100000" if code != "100000" else "100001"
+
+
+def _spend_guess_budget(client, send_code, email=NEW_EMAIL):
+    """Enter 20 wrong codes from one account: 4 codes with MAX_VERIFY_ATTEMPTS tries each."""
+    for _ in range(4):
+        _clear_request_throttles()
+        code = _generate_code(client, send_code, email)
+        for _ in range(MagicCodeProvider.MAX_VERIFY_ATTEMPTS):
+            _clear_request_throttles()
+            response = client.patch(
+                reverse("user-email-update"), {"email": email, "code": _wrong_code(code)}, format="json"
+            )
+            assert response.status_code == status.HTTP_400_BAD_REQUEST
+    _clear_request_throttles()
 
 
 @pytest.mark.contract
@@ -173,7 +187,7 @@ class TestUserEmailChangeVerification:
 
 @pytest.mark.contract
 class TestUserEmailChangeGuessBudget:
-    """Failed guesses for one target address are capped across codes; issuing a new code does not reset the cap."""
+    """Guesses are capped per account, across codes and addresses; issuing a new code does not reset the cap."""
 
     @pytest.mark.django_db
     def test_code_is_eight_digits(self, session_client, create_user, mock_email_tasks):
@@ -194,6 +208,30 @@ class TestUserEmailChangeGuessBudget:
         code = _generate_code(session_client, mock_email_tasks)
         _clear_request_throttles()
         response = session_client.patch(url, {"email": NEW_EMAIL, "code": code}, format="json")
+        assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+        create_user.refresh_from_db()
+        assert create_user.email != NEW_EMAIL
+
+    @pytest.mark.django_db
+    def test_guess_budget_is_not_shared_between_accounts(self, session_client, create_user, mock_email_tasks):
+        """Wrong codes entered by one account do not count against another account's change to the same address."""
+        other_client = APIClient()
+        other_client.force_authenticate(user=User.objects.create(username="other", email="other@plane.so"))
+        _spend_guess_budget(other_client, mock_email_tasks)
+
+        code = _generate_code(session_client, mock_email_tasks)
+        response = session_client.patch(reverse("user-email-update"), {"email": NEW_EMAIL, "code": code}, format="json")
+        assert response.status_code == status.HTTP_200_OK
+        create_user.refresh_from_db()
+        assert create_user.email == NEW_EMAIL
+
+    @pytest.mark.django_db
+    def test_guess_budget_covers_every_address(self, session_client, create_user, mock_email_tasks):
+        """Moving on to another address does not give the account a new budget."""
+        _spend_guess_budget(session_client, mock_email_tasks, email="first@plane.so")
+
+        code = _generate_code(session_client, mock_email_tasks)
+        response = session_client.patch(reverse("user-email-update"), {"email": NEW_EMAIL, "code": code}, format="json")
         assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
         create_user.refresh_from_db()
         assert create_user.email != NEW_EMAIL

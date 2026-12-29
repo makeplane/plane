@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useRef } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -13,6 +14,8 @@ import { validate as uuidValidate } from "uuid";
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { Button } from "@makeplane/propel/components/button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // constants
@@ -44,6 +47,7 @@ function WorkspaceInvitationPage() {
   const token = searchParams.get("token");
   // store hooks
   const { data: currentUser } = useUser();
+  const { t } = useTranslation();
 
   const { data: invitationDetail, error } = useSWR(
     invitation_id && slug && WORKSPACE_INVITATION(invitation_id.toString()),
@@ -52,26 +56,51 @@ function WorkspaceInvitationPage() {
       : null
   );
 
+  const isRespondingRef = useRef(false);
+
+  const showError = (err: unknown) => {
+    const apiMessage = (err as { error?: unknown } | undefined)?.error;
+    setToast({
+      type: "error",
+      title: t("error"),
+      message: typeof apiMessage === "string" && apiMessage ? apiMessage : t("something_went_wrong_please_try_again"),
+    });
+  };
+
   const handleAccept = () => {
-    if (!invitationDetail || !slug || !invitation_id) return;
+    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    isRespondingRef.current = true;
     workspaceService
       .joinWorkspace(slug, invitation_id, {
         accepted: true,
         token: token,
       })
       .then(() => router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/"))
-      .catch((err: unknown) => console.error(err));
+      .catch((err: unknown) => {
+        isRespondingRef.current = false;
+        console.error(err);
+        showError(err);
+      });
   };
 
   const handleReject = () => {
-    if (!invitationDetail || !token || !slug || !invitation_id) return;
+    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    if (!token) {
+      showError(undefined);
+      return;
+    }
+    isRespondingRef.current = true;
     void workspaceService
       .joinWorkspace(slug, invitation_id, {
         accepted: false,
         token: token,
       })
       .then(() => router.push("/"))
-      .catch((err: unknown) => console.error(err));
+      .catch((err: unknown) => {
+        isRespondingRef.current = false;
+        console.error(err);
+        showError(err);
+      });
   };
 
   return (

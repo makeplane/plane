@@ -12,6 +12,7 @@ import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { ExpandableSearch } from "@makeplane/propel/components/expandable-search";
 import { setToast } from "@plane/blocks/toast";
+import { getInviteLimitMessage } from "@plane/services";
 import type { IWorkspaceBulkInviteFormData } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
@@ -64,7 +65,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
         message: t("workspace_settings.settings.members.invitations_sent_successfully"),
       });
     } catch (error: unknown) {
-      let message = undefined;
+      let message = getInviteLimitMessage(error, t);
       if (error instanceof Error) {
         const err = error as Error & { error?: string };
         message = err.error;

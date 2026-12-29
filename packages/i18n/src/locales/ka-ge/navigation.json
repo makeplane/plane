@@ -1,11 +1,4 @@
 {
-  "command_k": {
-    "empty_state": {
-      "search": {
-        "title": "შედეგები არ მოიძებნა"
-      }
-    }
-  },
   "sidebar": {
     "more": "მეტი",
     "hide": "დამალვა",
@@ -16,7 +9,6 @@
     "new_work_item": "ახალი სამუშაო ელემენტი",
     "home": "მთავარი",
     "inbox": "შეტყობინებები",
-    "workspace": "სამუშაო სივრცე",
     "views": "ხილვები",
     "analytics": "ანალიტიკა",
     "work_items": "სამუშაო ელემენტები",
@@ -24,13 +16,6 @@
     "modules": "მოდულები",
     "intake": "Intake",
     "drafts": "მონახაზები",
-    "favorites": "ფავორიტები",
-    "pro": "Pro",
-    "upgrade": "გააუმჯობესე",
-    "pi_chat": "Plane AI",
-    "epics": "Epics",
-    "upgrade_plan": "Upgrade plan",
-    "plane_pro": "Plane Pro",
-    "business": "Business"
+    "pro": "Pro"
   }
 }
