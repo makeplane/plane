@@ -44,33 +44,40 @@ export function PowerKModalSearchMenu(props: Props) {
 
   useEffect(() => {
     if (activePage || !workspaceSlug) return;
+    // a newer search or an unmount replaces this one: its late reply must not touch the menu
+    let isStale = false;
     setIsSearching(true);
 
     if (debouncedSearchTerm) {
-      workspaceService
-        .searchWorkspace(workspaceSlug.toString(), {
-          ...(projectId ? { project_id: projectId.toString() } : {}),
-          search: debouncedSearchTerm,
-          workspace_search: !projectId ? true : isWorkspaceLevel,
-        })
-        // oxlint-disable-next-line no-shadow oxlint-disable-next-line promise/always-return
-        .then((results) => {
-          setResults(results);
-          const count = Object.keys(results.results).reduce(
-            (accumulator, key) => results.results[key as keyof typeof results.results]?.length + accumulator,
+      void (async () => {
+        try {
+          const response = await workspaceService.searchWorkspace(workspaceSlug.toString(), {
+            ...(projectId ? { project_id: projectId.toString() } : {}),
+            search: debouncedSearchTerm,
+            workspace_search: !projectId ? true : isWorkspaceLevel,
+          });
+          if (isStale) return;
+          setResults(response);
+          const count = Object.keys(response.results).reduce(
+            (accumulator, key) => response.results[key as keyof typeof response.results]?.length + accumulator,
             0
           );
           setResultsCount(count);
-        })
-        .catch(() => {
+        } catch {
+          if (isStale) return;
           setResults(WORKSPACE_DEFAULT_SEARCH_RESULT);
           setResultsCount(0);
-        })
-        .finally(() => setIsSearching(false));
+        } finally {
+          if (!isStale) setIsSearching(false);
+        }
+      })();
     } else {
       setResults(WORKSPACE_DEFAULT_SEARCH_RESULT);
       setIsSearching(false);
     }
+    return () => {
+      isStale = true;
+    };
   }, [debouncedSearchTerm, isWorkspaceLevel, projectId, workspaceSlug, activePage]);
 
   if (activePage) return null;
