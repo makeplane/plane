@@ -195,40 +195,53 @@ export const TabNavigationRoot = observer(function TabNavigationRoot(props: TTab
         <div className="h-5 w-1 shrink-0 border-l border-subtle" />
 
         <div ref={containerRef} className="flex h-full min-w-0 flex-1 items-center overflow-hidden">
-          <Tabs variant="underline" value={activeItem?.key ?? null}>
-            <div className="-mb-3">
-              <TabsList>
-                {/* Render visible tab items */}
-                {visibleItems.map((item) => {
-                  const originalIndex = allNavigationItems.indexOf(item);
+          {/* When no tab fits (e.g. on phones), show only the overflow menu, outside the underline tab list so it
+              lines up with the project actions menu rather than with the tab labels */}
+          {visibleItems.length === 0 && hasOverflow && (
+            <TabNavigationOverflowMenu
+              overflowItems={overflowItems}
+              isActive={isActive}
+              tabPreferences={tabPreferences}
+              onToggleDefault={handleToggleDefaultTab}
+              onShow={handleShowTab}
+            />
+          )}
+          {visibleItems.length > 0 && (
+            <Tabs variant="underline" value={activeItem?.key ?? null}>
+              <div className="-mb-3">
+                <TabsList>
+                  {/* Render visible tab items */}
+                  {visibleItems.map((item) => {
+                    const originalIndex = allNavigationItems.indexOf(item);
 
-                  return (
-                    <TabNavigationVisibleItem
-                      key={item.key}
-                      item={item}
+                    return (
+                      <TabNavigationVisibleItem
+                        key={item.key}
+                        item={item}
+                        tabPreferences={tabPreferences}
+                        onToggleDefault={handleToggleDefaultTab}
+                        onHide={handleHideTab}
+                        itemRef={(el) => {
+                          itemRefs.current[originalIndex] = el;
+                        }}
+                      />
+                    );
+                  })}
+
+                  {/* Render overflow menu if needed */}
+                  {hasOverflow && (
+                    <TabNavigationOverflowMenu
+                      overflowItems={overflowItems}
+                      isActive={isActive}
                       tabPreferences={tabPreferences}
                       onToggleDefault={handleToggleDefaultTab}
-                      onHide={handleHideTab}
-                      itemRef={(el) => {
-                        itemRefs.current[originalIndex] = el;
-                      }}
+                      onShow={handleShowTab}
                     />
-                  );
-                })}
-
-                {/* Render overflow menu if needed */}
-                {hasOverflow && (
-                  <TabNavigationOverflowMenu
-                    overflowItems={overflowItems}
-                    isActive={isActive}
-                    tabPreferences={tabPreferences}
-                    onToggleDefault={handleToggleDefaultTab}
-                    onShow={handleShowTab}
-                  />
-                )}
-              </TabsList>
-            </div>
-          </Tabs>
+                  )}
+                </TabsList>
+              </div>
+            </Tabs>
+          )}
 
           {hasOverflow && (
             <div className="pointer-events-none absolute -z-10 opacity-0" inert aria-hidden>

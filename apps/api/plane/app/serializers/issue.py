@@ -10,6 +10,7 @@ from django.db import IntegrityError
 
 # Third Party imports
 from rest_framework import serializers
+from plane.utils.content_validator import validate_reaction_value
 
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
@@ -115,6 +116,10 @@ class IssueCreateSerializer(BaseSerializer):
             "deleted_at",
             "archived_at",
             "sequence_id",
+            # Written only through state_id and parent_id: the raw fields would override those aliases
+            # (e.g. {"state": null} undoing the triage state the intake view forces)
+            "state",
+            "parent",
         ]
 
     def get_fields(self):
@@ -336,7 +341,7 @@ class IssueCreateSerializer(BaseSerializer):
             except IntegrityError:
                 pass
 
-        # Time updation occues even when other related models are updated
+        # Time updation occurs even when other related models are updated
         instance.updated_at = timezone.now()
         return super().update(instance, validated_data)
 
@@ -393,6 +398,14 @@ class LabelSerializer(BaseSerializer):
 
         if label.exists():
             raise serializers.ValidationError(detail="LABEL_NAME_ALREADY_EXISTS")
+
+        return value
+
+    def validate_parent(self, value):
+        # PUT passes no project in the context, so an update takes it from the label itself
+        project_id = self.instance.project_id if self.instance else self.context["project_id"]
+        if value and value.project_id != project_id:
+            raise serializers.ValidationError(detail="LABEL_PARENT_NOT_IN_PROJECT")
 
         return value
 
@@ -668,6 +681,9 @@ class IssueReactionSerializer(BaseSerializer):
         fields = "__all__"
         read_only_fields = ["workspace", "project", "issue", "actor", "deleted_at"]
 
+    def validate_reaction(self, value):
+        return validate_reaction_value(value)
+
 
 class IssueReactionLiteSerializer(DynamicBaseSerializer):
     display_name = serializers.CharField(source="actor.display_name", read_only=True)
@@ -697,6 +713,9 @@ class CommentReactionSerializer(BaseSerializer):
             "updated_by",
         ]
         read_only_fields = ["workspace", "project", "comment", "actor", "deleted_at", "created_by", "updated_by"]
+
+    def validate_reaction(self, value):
+        return validate_reaction_value(value)
 
 
 class IssueVoteSerializer(BaseSerializer):

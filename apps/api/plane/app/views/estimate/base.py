@@ -7,6 +7,7 @@ import string
 import json
 
 # Django imports
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 # Third party imports
@@ -211,6 +212,26 @@ class EstimatePointEndpoint(BaseViewSet):
         estimate_points = EstimatePoint.objects.filter(
             estimate_id=estimate_id, project_id=project_id, workspace__slug=slug
         )
+        # Resolve both points within this estimate/project/workspace before anything is written
+        old_estimate_point = estimate_points.filter(pk=estimate_point_id).first()
+        if not old_estimate_point:
+            return Response(
+                {"error": "Estimate point not found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        if new_estimate_id:
+            try:
+                replacement_exists = (
+                    estimate_points.filter(pk=new_estimate_id).exclude(pk=old_estimate_point.pk).exists()
+                )
+            except ValidationError:  # not a UUID
+                replacement_exists = False
+            if not replacement_exists:
+                return Response(
+                    {"error": "Replacement estimate point not found"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
         # update all the issues with the new estimate
         if new_estimate_id:
             issues = Issue.objects.filter(
@@ -249,19 +270,6 @@ class EstimatePointEndpoint(BaseViewSet):
                     ),
                     epoch=int(timezone.now().timestamp()),
                 )
-
-        # delete the estimate point — scope to this estimate/project/workspace to prevent cross-tenant key manipulation
-        old_estimate_point = EstimatePoint.objects.filter(
-            pk=estimate_point_id,
-            estimate_id=estimate_id,
-            project_id=project_id,
-            workspace__slug=slug,
-        ).first()
-        if not old_estimate_point:
-            return Response(
-                {"error": "Estimate point not found"},
-                status=status.HTTP_404_NOT_FOUND,
-            )
 
         # rearrange the estimate points
         updated_estimate_points = []

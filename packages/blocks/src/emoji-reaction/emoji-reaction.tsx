@@ -7,7 +7,6 @@
 import { Icon as PropelIcon } from "@makeplane/propel/components/icon";
 import * as React from "react";
 import { AnimatedCounter } from "./animated-counter";
-import { stringToEmoji } from "../emoji-icon-picker/helper";
 import { ReactionOutline } from "@makeplane/propel/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { useTranslation } from "@plane/i18n";
@@ -71,10 +70,8 @@ const EmojiReaction = React.forwardRef(function EmojiReaction(
     const displayUsers = users.slice(0, 5);
     const remainingCount = users.length - displayUsers.length;
 
-    return [
-      stringToEmoji(emoji),
-      `${displayUsers.join(", ")}${remainingCount > 0 ? ` and ${remainingCount} more` : ""}`,
-    ].join(": ");
+    // `emoji` is already the rendered character (callers convert the stored code), so use it as is.
+    return [emoji, `${displayUsers.join(", ")}${remainingCount > 0 ? ` and ${remainingCount} more` : ""}`].join(": ");
   }, [emoji, users]);
 
   const button = (

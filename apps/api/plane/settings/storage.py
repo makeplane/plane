@@ -46,31 +46,27 @@ class S3Storage(S3Boto3Storage):
         # Use the SIGNED_URL_EXPIRATION environment variable for the expiration time (default: 3600 seconds)
         self.signed_url_expiration = int(os.environ.get("SIGNED_URL_EXPIRATION", "3600"))
 
-        if os.environ.get("USE_MINIO") == "1":
-            # Determine protocol based on environment variable
-            if os.environ.get("MINIO_ENDPOINT_SSL") == "1":
-                endpoint_protocol = "https"
-            else:
-                endpoint_protocol = request.scheme if request else "http"
-            # Create an S3 client for MinIO
-            self.s3_client = boto3.client(
+        def make_client(endpoint_url):
+            return boto3.client(
                 "s3",
                 aws_access_key_id=self.aws_access_key_id,
                 aws_secret_access_key=self.aws_secret_access_key,
                 region_name=self.aws_region,
-                endpoint_url=(f"{endpoint_protocol}://{request.get_host()}" if request else self.aws_s3_endpoint_url),
+                endpoint_url=endpoint_url,
                 config=boto3.session.Config(signature_version="s3v4"),
             )
-        else:
-            # Create an S3 client
-            self.s3_client = boto3.client(
-                "s3",
-                aws_access_key_id=self.aws_access_key_id,
-                aws_secret_access_key=self.aws_secret_access_key,
-                region_name=self.aws_region,
-                endpoint_url=self.aws_s3_endpoint_url,
-                config=boto3.session.Config(signature_version="s3v4"),
-            )
+
+        # Presigned URLs make no network call, and with MinIO the signed URL must carry the host the
+        # browser used to reach Plane.
+        request_endpoint = None
+        if os.environ.get("USE_MINIO") == "1" and request:
+            endpoint_protocol = "https" if os.environ.get("MINIO_ENDPOINT_SSL") == "1" else request.scheme
+            request_endpoint = f"{endpoint_protocol}://{request.get_host()}"
+        # Calls the server makes itself (head, copy, upload, delete) use the configured endpoint, never a
+        # host taken from the request, so a forged Host header cannot redirect them or the signed credentials.
+        # ponytail: with no configured endpoint, server calls still fall back to the request host.
+        self.s3_client = make_client(self.aws_s3_endpoint_url or request_endpoint)
+        self.presign_client = make_client(request_endpoint) if request_endpoint else self.s3_client
 
     def generate_presigned_post(self, object_name, file_type, file_size, expiration=None):
         """Generate a presigned URL to upload an S3 object"""
@@ -94,7 +90,7 @@ class S3Storage(S3Boto3Storage):
         # Generate the presigned POST URL
         try:
             # Generate a presigned URL for the S3 object
-            response = self.s3_client.generate_presigned_post(
+            response = self.presign_client.generate_presigned_post(
                 Bucket=self.aws_storage_bucket_name,
                 Key=object_name,
                 Fields=fields,
@@ -144,7 +140,7 @@ class S3Storage(S3Boto3Storage):
             disposition = "attachment"
         params["ResponseContentDisposition"] = self._get_content_disposition(disposition, filename)
         try:
-            response = self.s3_client.generate_presigned_url(
+            response = self.presign_client.generate_presigned_url(
                 "get_object",
                 Params=params,
                 ExpiresIn=expiration,

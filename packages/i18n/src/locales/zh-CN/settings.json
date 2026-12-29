@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "偏好设置",
-      "description": "按照您的工作方式自定义您的应用体验"
+      "description": "按照您的工作方式自定义您的应用体验",
+      "comment_submit_shortcut": {
+        "label": "评论提交快捷键",
+        "description": "选择提交评论的键盘快捷键。"
+      }
     },
     "notifications": {
       "heading": "邮件通知",
-      "description": "及时了解您订阅的工作项。启用此功能以接收通知。",
-      "select_default_view": "选择默认视图",
-      "compact": "紧凑",
-      "full": "全屏"
-    },
-    "security": {
-      "heading": "安全"
+      "description": "及时了解您订阅的工作项。启用此功能以接收通知。"
     },
     "api_tokens": {
       "title": "个人访问令牌",
       "description": "生成安全的 API 令牌，将您的数据与外部系统和应用程序集成。"
-    },
-    "activity": {
-      "heading": "活动",
-      "description": "跟踪您在所有项目和工作项中的最近操作和更改。"
-    },
-    "connections": {
-      "title": "连接",
-      "heading": "连接",
-      "description": "管理您的工作区连接设置。"
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "已分配的工作项",
       "subscribed": "已订阅的工作项",
       "state_distribution": {
-        "title": "按状态分类的工作项",
-        "empty": "创建工作项以在图表中查看按状态分类的工作项，以便更好地分析。"
+        "title": "按状态分类的工作项"
       },
       "priority_distribution": {
-        "title": "按优先级分类的工作项",
-        "empty": "创建工作项以在图表中查看按优先级分类的工作项，以便更好地分析。"
+        "title": "按优先级分类的工作项"
       },
       "recent_activity": {
         "title": "最近活动",
-        "empty": "我们找不到数据。请查看您的输入",
         "button": "下载今天的活动",
         "button_loading": "下载中"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "个人资料",
       "security": "安全",
-      "activity": "活动",
       "preferences": "偏好设置",
       "notifications": "通知",
-      "api-tokens": "个人访问令牌",
-      "connections": "连接"
+      "api-tokens": "个人访问令牌"
     },
     "tabs": {
       "summary": "摘要",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "尚无工作项",
         "description": "订阅您感兴趣的工作项，在这里跟踪所有这些工作项。"
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "系统偏好"
-      },
-      "light": {
-        "label": "浅色"
-      },
-      "dark": {
-        "label": "深色"
-      },
-      "light_contrast": {
-        "label": "浅色高对比度"
-      },
-      "dark_contrast": {
-        "label": "深色高对比度"
-      },
-      "custom": {
-        "label": "自定义主题"
       }
     }
   }

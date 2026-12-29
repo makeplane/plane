@@ -21,7 +21,7 @@ import {
   NewTabOutline,
   PagesOutline,
 } from "@makeplane/propel/icons";
-import { cn } from "@plane/utils";
+import { cn, formatInstanceVersion } from "@plane/utils";
 import { ensureTrailingSlash } from "@/app/compat/next/helper";
 // hooks
 import { useInstance, useTheme } from "@/hooks/store";
@@ -106,7 +106,11 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
             side={isSidebarCollapsed ? "right" : "top"}
             align="end"
             footer={
-              instance?.current_version ? <MenuFooter>Version: v{instance.current_version}</MenuFooter> : undefined
+              instance?.current_version ? (
+                <MenuFooter>
+                  {t("version")}: {formatInstanceVersion(instance.current_version)}
+                </MenuFooter>
+              ) : undefined
             }
           >
             {helpOptions.map(({ name, Icon: HelpIcon, href }) => (

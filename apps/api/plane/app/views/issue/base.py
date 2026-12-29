@@ -10,6 +10,7 @@ import json
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import transaction
 from django.db.models import (
     Count,
     Exists,
@@ -32,7 +33,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, allow_permission
+from plane.app.permissions import ROLE, allow_permission, visible_relation_prefetches
 from plane.app.serializers import (
     IssueCreateSerializer,
     IssueDetailSerializer,
@@ -40,10 +41,11 @@ from plane.app.serializers import (
     IssueSerializer,
     ProjectUserPropertySerializer,
 )
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.issue_description_version_task import issue_description_version_task
 from plane.bgtasks.recent_visited_task import recent_visited_task
-from plane.bgtasks.webhook_task import model_activity
+from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.db.models import (
     CycleIssue,
     FileAsset,
@@ -53,12 +55,12 @@ from plane.db.models import (
     IssueLabel,
     IssueLink,
     IssueReaction,
-    IssueRelation,
     IssueSubscriber,
     ProjectUserProperty,
     ModuleIssue,
     Project,
     ProjectMember,
+    WorkspaceMember,
     UserRecentVisit,
 )
 from plane.utils.filters import ComplexFilterBackend, IssueFilterSet
@@ -69,6 +71,7 @@ from plane.utils.grouper import (
     issue_queryset_grouper,
 )
 from plane.utils.host import base_host
+from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
@@ -117,7 +120,7 @@ class IssueListEndpoint(BaseAPIView):
         # Add select_related, prefetch_related if fields or expand is not None
         if self.fields or self.expand:
             issue_queryset = issue_queryset.select_related("workspace", "project", "state", "parent").prefetch_related(
-                "assignees", "labels", "issue_module__module"
+                "assignees", "labels", "issue_module__module", *visible_relation_prefetches(request.user, self.expand)
             )
 
         # Add annotations
@@ -576,6 +579,7 @@ class IssueViewSet(BaseViewSet):
                     queryset=IssueLink.objects.select_related("created_by"),
                 )
             )
+            .prefetch_related(*visible_relation_prefetches(request.user, self.expand))
             .annotate(
                 is_subscribed=Exists(
                     IssueSubscriber.objects.filter(
@@ -595,7 +599,7 @@ class IssueViewSet(BaseViewSet):
 
         """
         if the role is guest and guest_view_all_features is false and owned by is not
-        the requesting user then dont show the issue
+        the requesting user then don't show the issue
         """
 
         if (
@@ -631,7 +635,12 @@ class IssueViewSet(BaseViewSet):
         queryset = self.apply_annotations(queryset)
 
         skip_activity = request.data.pop("skip_activity", False)
-        is_description_update = request.data.get("description_html") is not None
+        # skip_activity only covers the editor's description migration, so it is ignored when any other field is sent
+        is_description_update = request.data.get("description_html") is not None and set(request.data) <= {
+            "description_html",
+            "description_json",
+            "description_binary",
+        }
 
         issue = (
             queryset.annotate(
@@ -719,26 +728,58 @@ class IssueViewSet(BaseViewSet):
     def destroy(self, request, slug, project_id, pk=None):
         issue = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
 
-        issue.delete()
-        # delete the issue from recent visits
-        UserRecentVisit.objects.filter(
-            project_id=project_id,
-            workspace__slug=slug,
-            entity_identifier=pk,
-            entity_name="issue",
-        ).delete(soft=False)
-        issue_activity.delay(
-            type="issue.activity.deleted",
-            requested_data=json.dumps({"issue_id": str(pk)}),
-            actor_id=str(request.user.id),
-            issue_id=str(pk),
-            project_id=str(project_id),
-            current_instance={},
-            epoch=int(timezone.now().timestamp()),
-            notification=True,
-            origin=base_host(request=request, is_app=True),
-            subscriber=False,
+        # Only admins may delete work items they did not create, through the sub-work-item cascade too
+        is_admin = (
+            ProjectMember.objects.filter(
+                workspace__slug=slug, project_id=project_id, member=request.user, is_active=True, role=ROLE.ADMIN.value
+            ).exists()
+            or WorkspaceMember.objects.filter(
+                workspace__slug=slug, member=request.user, is_active=True, role=ROLE.ADMIN.value
+            ).exists()
         )
+        if not is_admin:
+            detach_sub_issues_not_created_by(issue.id, request.user.id)
+
+        # Update by primary key so the live-row check stays on the outer WHERE.
+        # A joined update compiles to a subquery, and PostgreSQL would not recheck
+        # deleted_at after waiting on a concurrent delete.
+        deleted_at = timezone.now()
+        deleted = Issue.objects.filter(pk=issue.pk).update(deleted_at=deleted_at, updated_at=deleted_at)
+        if deleted:
+            # QuerySet.update skips SoftDeleteModel.delete(), so queue the same cascade.
+            soft_delete_related_objects.delay(issue._meta.app_label, issue._meta.model_name, issue.pk)
+            # delete the issue from recent visits
+            UserRecentVisit.objects.filter(
+                project_id=project_id,
+                workspace__slug=slug,
+                entity_identifier=pk,
+                entity_name="issue",
+            ).delete(soft=False)
+            issue_activity.delay(
+                type="issue.activity.deleted",
+                requested_data=json.dumps({"issue_id": str(pk)}),
+                actor_id=str(request.user.id),
+                issue_id=str(pk),
+                project_id=str(project_id),
+                current_instance={},
+                epoch=int(timezone.now().timestamp()),
+                notification=True,
+                origin=base_host(request=request, is_app=True),
+                subscriber=False,
+            )
+            webhook_activity.delay(
+                event="issue",
+                verb="deleted",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=request.user.id,
+                slug=slug,
+                current_site=base_host(request=request, is_app=True),
+                event_id=pk,
+                old_identifier=None,
+                new_identifier=None,
+            )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -746,21 +787,11 @@ class ProjectUserDisplayPropertyEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def patch(self, request, slug, project_id):
         try:
-            issue_property = ProjectUserProperty.objects.get(
-                user=request.user, 
-                project_id=project_id
-            )
+            issue_property = ProjectUserProperty.objects.get(user=request.user, project_id=project_id)
         except ProjectUserProperty.DoesNotExist:
-            issue_property = ProjectUserProperty.objects.create(
-                user=request.user, 
-                project_id=project_id
-            )
+            issue_property = ProjectUserProperty.objects.create(user=request.user, project_id=project_id)
 
-        serializer = ProjectUserPropertySerializer(
-            issue_property, 
-            data=request.data,
-            partial=True
-        )
+        serializer = ProjectUserPropertySerializer(issue_property, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -781,17 +812,48 @@ class BulkDeleteIssuesEndpoint(BaseAPIView):
             return Response({"error": "Issue IDs are required"}, status=status.HTTP_400_BAD_REQUEST)
 
         issues = Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=issue_ids)
+        candidate_ids = list(issues.values_list("id", flat=True))
 
-        total_issues = len(issues)
+        # Delete only the rows captured above. Re-check afterwards so a concurrent
+        # archive, triage move, delete, or unarchive cannot change which rows
+        # this request removes or notifies. Keep the issue write and the cycle
+        # and module cleanup in one transaction so a cleanup failure cannot
+        # leave association rows for issues this request already deleted.
+        with transaction.atomic():
+            # Lock first so a waiting bulk delete re-checks the live-row predicate
+            # after the winner commits, instead of overwriting deleted_at.
+            locked_ids = list(
+                Issue.issue_objects.select_for_update(of=("self",))
+                .filter(workspace__slug=slug, project_id=project_id, pk__in=candidate_ids)
+                .order_by("pk")
+                .values_list("id", flat=True)
+            )
+            deleted_at = timezone.now()
+            Issue.issue_objects.filter(workspace__slug=slug, project_id=project_id, pk__in=locked_ids).update(
+                deleted_at=deleted_at
+            )
+            deleted_issue_ids = list(
+                Issue.all_objects.filter(pk__in=locked_ids, deleted_at=deleted_at).values_list("id", flat=True)
+            )
+            CycleIssue.objects.filter(issue_id__in=deleted_issue_ids).delete()
+            ModuleIssue.objects.filter(issue_id__in=deleted_issue_ids).delete()
+        total_issues = len(deleted_issue_ids)
 
-        # First, delete all related cycle issues
-        CycleIssue.objects.filter(issue__in=issues).delete()
-
-        # Then, delete all related module issues
-        ModuleIssue.objects.filter(issue__in=issues).delete()
-
-        # Finally, delete the issues themselves
-        issues.delete()
+        current_site = base_host(request=request, is_app=True)
+        for issue_id in deleted_issue_ids:
+            webhook_activity.delay(
+                event="issue",
+                verb="deleted",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=request.user.id,
+                slug=slug,
+                current_site=current_site,
+                event_id=issue_id,
+                old_identifier=None,
+                new_identifier=None,
+            )
 
         return Response(
             {"message": f"{total_issues} issues were deleted"},
@@ -1062,21 +1124,7 @@ class IssueDetailEndpoint(BaseAPIView):
         )
 
         # Add additional prefetch based on expand parameter
-        if self.expand:
-            if "issue_relation" in self.expand:
-                issue = issue.prefetch_related(
-                    Prefetch(
-                        "issue_relation",
-                        queryset=IssueRelation.objects.select_related("related_issue"),
-                    )
-                )
-            if "issue_related" in self.expand:
-                issue = issue.prefetch_related(
-                    Prefetch(
-                        "issue_related",
-                        queryset=IssueRelation.objects.select_related("issue"),
-                    )
-                )
+        issue = issue.prefetch_related(*visible_relation_prefetches(request.user, self.expand))
 
         # Apply filtering from filterset
         issue = self.filter_queryset(issue)
@@ -1105,6 +1153,9 @@ class IssueDetailEndpoint(BaseAPIView):
         )
 
 
+MAX_BULK_DATE_UPDATES = 500
+
+
 class IssueBulkUpdateDateEndpoint(BaseAPIView):
     def validate_dates(self, current_start, current_target, new_start, new_target):
         """
@@ -1129,6 +1180,14 @@ class IssueBulkUpdateDateEndpoint(BaseAPIView):
     def post(self, request, slug, project_id):
         updates = request.data.get("updates", [])
 
+        if not isinstance(updates, list) or len(updates) > MAX_BULK_DATE_UPDATES:
+            return Response(
+                {"error": f"updates must be a list of at most {MAX_BULK_DATE_UPDATES} items"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # One update per work item (the last one wins) so a repeated id cannot multiply the work
+        updates = list({update["id"]: update for update in updates}.values())
         issue_ids = [update["id"] for update in updates]
         epoch = int(timezone.now().timestamp())
 
@@ -1180,7 +1239,7 @@ class IssueBulkUpdateDateEndpoint(BaseAPIView):
                 issues_to_update.append(issue)
 
         # Bulk update issues
-        Issue.objects.bulk_update(issues_to_update, ["start_date", "target_date"])
+        Issue.objects.bulk_update(issues_to_update, ["start_date", "target_date"], batch_size=100)
 
         return Response({"message": "Issues updated successfully"}, status=status.HTTP_200_OK)
 
@@ -1216,20 +1275,14 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Fetch the project
-        project = Project.objects.get(identifier__iexact=project_identifier, workspace__slug=slug)
-
-        # Check if the user is a member of the project
-        if not ProjectMember.objects.filter(
+        # Resolve the project through the caller's active membership so a
+        # missing and a non-member project are indistinguishable (404)
+        project = Project.objects.get(
+            identifier__iexact=project_identifier,
             workspace__slug=slug,
-            project_id=project.id,
-            member=request.user,
-            is_active=True,
-        ).exists():
-            return Response(
-                {"error": "You are not allowed to view this issue"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            project_projectmember__member=request.user,
+            project_projectmember__is_active=True,
+        )
 
         # Fetch the issue
         issue = (
@@ -1306,6 +1359,7 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
                     queryset=IssueLink.objects.select_related("created_by"),
                 )
             )
+            .prefetch_related(*visible_relation_prefetches(request.user, self.expand))
             .annotate(
                 is_subscribed=Exists(
                     IssueSubscriber.objects.filter(
@@ -1337,7 +1391,7 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
 
         """
         if the role is guest and guest_view_all_features is false and owned by is not
-        the requesting user then dont show the issue
+        the requesting user then don't show the issue
         """
 
         if (

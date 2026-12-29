@@ -383,17 +383,17 @@ def track_assignees(
     current_assignees = extract_ids(current_instance, "assignee_ids", "assignees")
 
     added_assignees = requested_assignees - current_assignees
-    dropped_assginees = current_assignees - requested_assignees
+    dropped_assignees = current_assignees - requested_assignees
 
     bulk_subscribers = []
-    for added_asignee in added_assignees:
+    for added_assignee in added_assignees:
         # validate uuids
-        if not is_valid_uuid(added_asignee):
+        if not is_valid_uuid(added_assignee):
             continue
 
         # Same rule as IssueCreateSerializer: active project members with role >= MEMBER
         assignee = User.objects.filter(
-            pk=added_asignee,
+            pk=added_assignee,
             member_project__project_id=project_id,
             member_project__role__gte=15,
             member_project__is_active=True,
@@ -430,7 +430,7 @@ def track_assignees(
     # Create assignees subscribers to the issue and ignore if already
     IssueSubscriber.objects.bulk_create(bulk_subscribers, batch_size=10, ignore_conflicts=True)
 
-    for dropped_assignee in dropped_assginees:
+    for dropped_assignee in dropped_assignees:
         # validate uuids
         if not is_valid_uuid(dropped_assignee):
             continue
@@ -1188,7 +1188,7 @@ def create_comment_reaction_activity(
 ):
     requested_data = json.loads(requested_data) if requested_data is not None else None
     if requested_data and requested_data.get("reaction") is not None:
-        comment_reaction_id, comment_id = (
+        reaction_data = (
             CommentReaction.objects.filter(
                 reaction=requested_data.get("reaction"),
                 project_id=project_id,
@@ -1197,6 +1197,9 @@ def create_comment_reaction_activity(
             .values_list("id", "comment__id")
             .first()
         )
+        if reaction_data is None:
+            return
+        comment_reaction_id, comment_id = reaction_data
         comment = IssueComment.objects.get(pk=comment_id, project_id=project_id)
         if comment is not None and comment_reaction_id is not None and comment_id is not None:
             issue_activities.append(

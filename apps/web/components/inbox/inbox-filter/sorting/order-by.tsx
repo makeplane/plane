@@ -10,6 +10,7 @@ import { INBOX_ISSUE_ORDER_BY_OPTIONS, INBOX_ISSUE_SORT_BY_OPTIONS } from "@plan
 import { useTranslation } from "@plane/i18n";
 import { Button as ButtonElement } from "@makeplane/propel/elements/button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
+import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { TInboxIssueSortingOrderByKeys, TInboxIssueSortingSortByKeys } from "@plane/types";
 // hooks
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
@@ -32,9 +33,14 @@ export const InboxIssueOrderByDropdown = observer(function InboxIssueOrderByDrop
   // The trigger is the native button itself, so the styled element grafts straight onto it.
   const triggerButton =
     windowSize[0] > 1280 ? (
-      <ButtonElement variant="secondary" size="sm" stretch="auto" render={<button type="button" className="px-2" />}>
+      <ButtonElement
+        variant="secondary"
+        size="sm"
+        stretch="auto"
+        render={<button type="button" className="max-w-full min-w-0 px-2" />}
+      >
         {sortIcon}
-        {orderByLabel}
+        <span className="truncate">{orderByLabel}</span>
         <ChevronDownOutline className="size-3" />
       </ButtonElement>
     ) : (
@@ -44,7 +50,9 @@ export const InboxIssueOrderByDropdown = observer(function InboxIssueOrderByDrop
     );
   return (
     <Menu>
-      <MenuTrigger render={triggerButton} />
+      <Tooltip label={orderByLabel} side="bottom">
+        <MenuTrigger render={triggerButton} />
+      </Tooltip>
       <MenuContent side="bottom" align="end">
         {INBOX_ISSUE_ORDER_BY_OPTIONS.map((option) => (
           <MenuItem

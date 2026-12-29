@@ -1,8 +1,6 @@
 {
   "module": {
-    "label": "{count, plural, one {mô-đun} other {mô-đun}}",
     "no_module": "Không có mô-đun",
-    "select": "Thêm mô-đun",
     "details_drawer": {
       "progress": {
         "done": "Đã hoàn thành {completed}/{scope, plural, one {# mục công việc} other {# mục công việc}}",

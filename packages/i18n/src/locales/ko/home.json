@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Plane에 오신 것을 환영합니다",
+      "welcome_with_name": "{name}님, Plane에 오신 것을 환영합니다",
+      "intro": "Plane을 선택해 주셔서 감사합니다. 이제 프로젝트를 손쉽게 관리할 수 있습니다. 프로젝트를 만들어 시작하세요.",
+      "start": "제품 둘러보기",
+      "skip": "건너뛰고 직접 살펴보기",
+      "sidebar_title": "시작해 볼까요?",
+      "sidebar_subtitle": "Plane을 더 알차게 활용하세요.",
+      "work_items": {
+        "title": "작업 항목으로 계획 세우기",
+        "description": "작업 항목은 Plane의 기본 단위입니다. Plane에서 사용하는 개념은 대부분 작업 항목이나 그 속성과 관련이 있습니다."
+      },
+      "cycles": {
+        "title": "사이클로 작업 진행하기",
+        "description": "사이클은 애자일 개발의 스프린트처럼 팀과 함께 작업을 더 빠르게 진행할 수 있도록 도와줍니다."
+      },
+      "modules": {
+        "title": "작업을 모듈로 나누기",
+        "description": "관련 작업 항목을 묶어 큰 프로젝트를 더 작은 모듈로 나눌 수 있습니다."
+      },
+      "views": {
+        "description": "사용자 지정 필터를 만들어 필요한 작업 항목만 표시하세요. 몇 번의 클릭만으로 필터를 저장하고 공유할 수 있습니다."
+      },
+      "pages": {
+        "title": "페이지에 기록하기",
+        "description": "회의 중이나 하루를 시작할 때 페이지에 작업 항목을 빠르게 메모하세요."
+      },
+      "create_project": "첫 프로젝트 만들기"
+    },
     "empty": {
       "quickstart_guide": "빠른 시작 가이드",
       "not_right_now": "지금은 안 함",
@@ -25,14 +54,10 @@
       },
       "widgets": {
         "title": "위젯이 없으면 조용합니다. 켜세요",
-        "description": "모든 위젯이 꺼져 있는 것 같습니다. 지금 활성화하여 경험을 향상시키세요!",
-        "primary_button": {
-          "text": "위젯 관리"
-        }
+        "description": "모든 위젯이 꺼져 있는 것 같습니다. 지금 활성화하여 경험을 향상시키세요!"
       }
     },
     "quick_links": {
-      "empty": "작업과 관련된 링크를 저장하세요.",
       "add": "빠른 링크 추가",
       "title": "빠른 링크",
       "title_plural": "빠른 링크"
@@ -64,14 +89,6 @@
     },
     "manage_widgets": "위젯 관리",
     "title": "홈",
-    "star_us_on_github": "GitHub에서 별표",
-    "business_trial_banner": {
-      "title": "14일 Business 플랜 체험판이 활성화되었습니다!",
-      "description": "모든 Business 기능을 살펴보세요. 준비가 되면 구독을 선택하세요. 자동으로 청구되지 않습니다.",
-      "trial_ends_today": "체험판이 오늘 종료됩니다",
-      "trial_ends_in_days": "체험판 종료까지 {days}일 남음",
-      "start_subscription": "구독 시작",
-      "explore_business_features": "Business 기능 살펴보기"
-    }
+    "star_us_on_github": "GitHub에서 별표"
   }
 }

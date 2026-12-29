@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "Odmietnuť pracovnú položku",
-        "content": "Naozaj chcete odmietnuť pracovnú položku {value}?"
+        "title": "Odmietnuť pracovnú položku"
       },
       "delete": {
         "title": "Zmazať pracovnú položku",
-        "content": "Naozaj chcete zmazať pracovnú položku {value}?",
-        "success": "Pracovná položka bola úspešne zmazaná"
+        "success": "Pracovná položka bola úspešne zmazaná",
+        "removed_from_intake": "Pracovná položka bola odstránená z Intake",
+        "confirm": {
+          "prefix": "Naozaj chcete zmazať pracovnú položku ",
+          "suffix": "?",
+          "deletes_work_item": "Pracovná položka bude natrvalo zmazaná. Túto akciu nie je možné vrátiť späť.",
+          "removes_from_intake": "Bude odstránená z Intake, ale zostane v projekte. Túto akciu nie je možné vrátiť späť."
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "Označiť ako duplikát",
       "move": "Presunúť {value} do pracovných položiek projektu"
     },
-    "source": {
-      "in-app": "v aplikácii"
-    },
     "order_by": {
       "created_at": "Vytvorené dňa",
       "updated_at": "Aktualizované dňa",
       "id": "ID"
     },
-    "label": "Príjem",
     "page_label": "{workspace} - Príjem",
     "modal": {
       "title": "Vytvoriť prijatú pracovnú položku"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "Otvorené",
       "closed": "Uzavreté"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "Žiadne otvorené pracovné položky",
-        "description": "Tu nájdete otvorené pracovné položky. Vytvorte novú."
-      },
-      "sidebar_closed_tab": {
-        "title": "Žiadne uzavreté pracovné položky",
-        "description": "Všetky prijaté alebo odmietnuté pracovné položky nájdete tu."
-      },
-      "sidebar_filter": {
-        "title": "Žiadne zodpovedajúce pracovné položky",
-        "description": "Žiadna položka nezodpovedá filtru v príjme. Vytvorte novú."
-      },
-      "detail": {
-        "title": "Vyberte pracovnú položku pre zobrazenie detailov."
-      }
     }
   }
 }

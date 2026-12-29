@@ -1,8 +1,15 @@
 (plane_proxy) {
+	# Trace context from outside would let any caller force sampling of its requests
+	# and attach its own baggage. Plane starts its traces itself.
+	request_header -traceparent
+	request_header -tracestate
+	request_header -baggage
+
 	request_body {
 		max_size {$FILE_SIZE_LIMIT}
 	}
 
+    redir /spaces /spaces/ permanent
     handle /spaces/* {
         reverse_proxy localhost:3002
     }
@@ -18,6 +25,7 @@
         reverse_proxy localhost:3004
     }
 
+	redir /god-mode /god-mode/ permanent
 	handle_path /god-mode* {
         root * /app/admin
         try_files {path} {path}/ /index.html
@@ -37,7 +45,7 @@
 	servers {
 		max_header_size 25MB
 		client_ip_headers X-Forwarded-For X-Real-IP
-		trusted_proxies static {$TRUSTED_PROXIES:0.0.0.0/0}
+		trusted_proxies static {$TRUSTED_PROXIES:private_ranges}
 	}
 }
 

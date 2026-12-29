@@ -3,7 +3,6 @@
 # See the LICENSE file for details.
 
 # Python imports
-import json
 import secrets
 import os
 import requests
@@ -26,16 +25,12 @@ class Command(BaseCommand):
         parser.add_argument("machine_signature", type=str, help="Machine signature")
 
     def check_for_current_version(self):
-        if os.environ.get("APP_VERSION", False):
-            return os.environ.get("APP_VERSION")
-
-        try:
-            with open("package.json", "r") as file:
-                data = json.load(file)
-                return data.get("version", "v0.1.0")
-        except Exception:
-            self.stdout.write("Error checking for current version")
-            return "v0.1.0"
+        app_version = os.environ.get("APP_VERSION", "").strip()
+        if not app_version:
+            self.stdout.write("APP_VERSION is not set; the instance version will be empty")
+            return ""
+        # Release tags are "v1.5.2"; store "1.5.2", since the admin UI adds the "v".
+        return app_version[1:] if app_version[:1] == "v" and app_version[1:2].isdigit() else app_version
 
     def check_for_latest_version(self, fallback_version):
         try:

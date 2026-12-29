@@ -11,8 +11,6 @@ export GH_REPO=makeplane/plane
 export RELEASE_DOWNLOAD_URL="https://github.com/$GH_REPO/releases/download"
 export FALLBACK_DOWNLOAD_URL="https://raw.githubusercontent.com/$GH_REPO/$BRANCH/deployments/cli/community"
 
-OS_NAME=$(uname)
-
 # Create necessary directories
 mkdir -p $PLANE_INSTALL_DIR/archive
 
@@ -96,6 +94,20 @@ function syncEnvFile(){
     rm -f $PLANE_INSTALL_DIR/plane.env.bak
 }
 
+function generateSecretKeys(){
+    # Fresh installs only: SECRET_KEY keys the encryption of stored instance secrets, so
+    # rotating it on an existing install would make those values undecryptable.
+    if [ "$FRESH_ENV" != "true" ]; then
+        return 0
+    fi
+    local key
+    for key in SECRET_KEY LIVE_SERVER_SECRET_KEY; do
+        if [ "$(getEnvValue "$key" "$DOCKER_ENV_PATH")" == "change-this-key-on-deployment" ]; then
+            updateEnvFile "$key" "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 50)" "$DOCKER_ENV_PATH"
+        fi
+    done
+}
+
 function generateStorageCredentials(){
     # Only the bundled MinIO takes its root login from plane.env; external S3 settings stay untouched.
     local use_minio=$(getEnvValue "USE_MINIO" "$DOCKER_ENV_PATH")
@@ -137,7 +149,8 @@ function getEnvValue() {
         grep -q "^$key=" "$file"
         if [ $? -eq 0 ]; then
             local value
-            value=$(grep "^$key=" "$file" | cut -d'=' -f2)
+            # -f2-: split at the first `=` only, so values containing `=` survive
+            value=$(grep "^$key=" "$file" | cut -d'=' -f2-)
             echo "$value"
         else
             echo ""
@@ -161,14 +174,17 @@ function updateEnvFile() {
         if [ $? -ne 0 ]; then
             echo "$key=$value" >> "$file"
             return
-        else 
-            if [ "$OS_NAME" == "Darwin" ]; then
-                value=$(echo "$value" | sed 's/|/\\|/g')
-                sed -i '' "s|^$key=.*|$key=$value|g" "$file"
-            else
-                value=$(echo "$value" | sed 's/\//\\\//g')
-                sed -i "s/^$key=.*/$key=$value/g" "$file"
-            fi
+        else
+            # awk, not sed: a sed replacement expands & and \ in the value. ENVIRON
+            # (unlike awk -v) passes it through literally. Replace the file with mv,
+            # as sed -i does: syncEnvFile is still reading the old one line by line.
+            local tmp
+            tmp=$(mktemp "$file.XXXXXX") || exit 1
+            cp -p "$file" "$tmp" # keep the file's mode
+            ENV_VALUE="$value" awk -v key="$key" \
+                'index($0, key "=") == 1 { print key "=" ENVIRON["ENV_VALUE"]; next } { print }' \
+                "$file" > "$tmp" && mv "$tmp" "$file"
+            rm -f "$tmp" # only left behind if awk failed
         fi
     else
         echo "File not found: $file"
@@ -231,8 +247,10 @@ function download() {
         fi
     fi
 
+    FRESH_ENV=true
     if [ -f "$DOCKER_ENV_PATH" ];
     then
+        FRESH_ENV=false
         cp "$DOCKER_ENV_PATH" "$PLANE_INSTALL_DIR/archive/$TS.env"
         cp "$DOCKER_ENV_PATH" "$PLANE_INSTALL_DIR/plane.env.bak"
     fi
@@ -241,6 +259,7 @@ function download() {
 
     syncEnvFile
     generateStorageCredentials
+    generateSecretKeys
 
     updateEnvFile "APP_RELEASE" "$APP_RELEASE" "$DOCKER_ENV_PATH"
 

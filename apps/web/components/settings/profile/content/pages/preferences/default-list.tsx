@@ -7,6 +7,8 @@
 import { observer } from "mobx-react";
 // components
 import { ThemeSwitcher } from "@/components/appearance";
+// local imports
+import { CommentShortcutSelector } from "./comment-shortcut-selector";
 
 export const ProfileSettingsDefaultPreferencesList = observer(function ProfileSettingsDefaultPreferencesList() {
   return (
@@ -18,6 +20,7 @@ export const ProfileSettingsDefaultPreferencesList = observer(function ProfileSe
           description: "select_or_customize_your_interface_color_scheme",
         }}
       />
+      <CommentShortcutSelector />
     </div>
   );
 });

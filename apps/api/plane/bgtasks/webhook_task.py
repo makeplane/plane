@@ -165,9 +165,12 @@ def get_model_data(event: str, event_id: Union[str, List[str]], many: bool = Fal
                 issue_id = queryset.id
                 queryset = model.objects.filter(pk=issue_id).prefetch_related(*issue_prefetches).first()
 
-            return serializer(queryset, many=many, context={"expand": ["labels", "assignees"]}).data
+            # Webhook payloads are admin-configured and keep user emails.
+            return serializer(
+                queryset, many=many, context={"expand": ["labels", "assignees"], "include_email": True}
+            ).data
         else:
-            return serializer(queryset, many=many).data
+            return serializer(queryset, many=many, context={"include_email": True}).data
     except ObjectDoesNotExist:
         raise ObjectDoesNotExist(f"No {event} found with id: {event_id}")
 
@@ -236,8 +239,14 @@ def send_webhook_deactivation_email(webhook_id: str, receiver_id: str, current_s
         logger.error(f"Failed to send email: {e}")
 
 
+# Hard limit: the requests timeout only bounds each socket read, so an endpoint dripping bytes could hold a worker
+# for hours. The limit kills the child process, so the whole delivery is bounded.
+WEBHOOK_TIME_LIMIT_SECONDS = 120
+
+
 @shared_task(
     bind=True,
+    time_limit=WEBHOOK_TIME_LIMIT_SECONDS,
     autoretry_for=(requests.RequestException,),
     retry_backoff=600,
     max_retries=5,

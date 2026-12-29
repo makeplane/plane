@@ -7,3 +7,7 @@ from django.apps import AppConfig
 
 class AppApiConfig(AppConfig):
     name = "plane.app"
+
+    def ready(self):
+        # Importing the module connects its @receiver-decorated handlers.
+        from . import receivers  # noqa: F401

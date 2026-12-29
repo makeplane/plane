@@ -72,8 +72,7 @@
       "create_cycle": "Siklus baru",
       "create_module": "Modul baru",
       "create_project": "Proyek baru",
-      "create_workspace": "Ruang kerja baru",
-      "create_project_automation": "Otomatisasi baru"
+      "create_workspace": "Ruang kerja baru"
     },
     "navigation_actions": {
       "open_workspace": "Buka ruang kerja",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Ke intake",
       "nav_project_archives": "Ke arsip proyek",
       "open_project_setting": "Buka pengaturan proyek",
-      "nav_project_settings": "Ke pengaturan proyek",
-      "nav_workspace_active_cycle": "Ke semua siklus aktif",
-      "nav_project_overview": "Ke ikhtisar proyek"
+      "nav_project_settings": "Ke pengaturan proyek"
     },
     "account_actions": {
       "sign_out": "Keluar",
@@ -125,7 +122,6 @@
       "update_language": "Ubah bahasa antarmuka",
       "toast": {
         "theme": {
-          "success": "Tema berhasil diperbarui.",
           "error": "Gagal memperbarui tema. Silakan coba lagi."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Buka pintasan keyboard",
       "open_plane_documentation": "Buka dokumentasi Plane",
       "join_forum": "Gabung dengan Forum kami",
-      "report_bug": "Laporkan bug",
-      "chat_with_us": "Ngobrol dengan kami"
+      "report_bug": "Laporkan bug"
     },
     "page_placeholders": {
       "default": "Ketik perintah atau cari",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Tidak ada hasil yang ditemukan",
       "clear_search": "Hapus pencarian",
-      "go_to_advanced_search": "Ke pencarian lanjutan",
       "search_commands": "Cari perintah..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "lalu"
     },
     "group_titles": {
-      "actions": "Aksi",
       "contextual": "Kontekstual",
       "navigation": "Navigasi",
       "create": "Buat",

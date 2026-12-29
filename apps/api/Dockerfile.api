@@ -21,7 +21,7 @@ ENV GRPC_DEFAULT_SSL_ROOTS_FILE_PATH=/etc/ssl/certs/ca-certificates.crt
 # OS security updates. --available forces reinstall from the current repos;
 # bump APK_SECURITY_PATCH to bust buildx's cached layer (keyed on this command
 # string), otherwise a rebuild silently re-ships the old packages.
-ARG APK_SECURITY_PATCH=2026-11-23
+ARG APK_SECURITY_PATCH=2026-12-21
 RUN echo "apk-security-patch ${APK_SECURITY_PATCH}" && apk update && apk upgrade --available
 
 WORKDIR /code
@@ -68,7 +68,6 @@ RUN rm -rf /usr/local/lib/python3.12/site-packages/pip \
 COPY manage.py manage.py
 COPY plane plane/
 COPY templates templates/
-COPY package.json package.json
 
 RUN apk --no-cache add "bash~=5.3"
 COPY ./bin ./bin/
@@ -76,6 +75,11 @@ COPY ./bin ./bin/
 RUN mkdir -p /code/plane/logs
 RUN chmod +x ./bin/*
 RUN chmod -R 777 /code
+
+# The image's own tag; register_instance stores it as the instance version.
+# Declared last so a new version does not invalidate the cached layers above.
+ARG APP_VERSION
+ENV APP_VERSION=${APP_VERSION}
 
 # Expose container port and run entry point script
 EXPOSE 8000
