@@ -157,3 +157,4 @@ uv run pytest -m unit --cov=plane
 5. **Don't test the framework** - Focus on testing your business logic, not Django/DRF itself.
 6. **Write readable assertions** - Use plain `assert` statements with clear messaging.
 7. **Focus on coverage** - Aim for ≥90% code coverage for critical components.
+8. **Expect signal receivers to raise** - A failing receiver of a `plane.core.signals` signal is only logged in production, but under pytest `send_robust` raises it. Mock what the receiver calls, for example its Celery task with `mock_celery`.

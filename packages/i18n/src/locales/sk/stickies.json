@@ -1,9 +1,6 @@
 {
   "stickies": {
     "title": "Vaše poznámky",
-    "placeholder": "kliknutím začnite písať",
-    "all": "Všetky poznámky",
-    "no-data": "Zapisujte nápady a myšlienky. Pridajte prvú poznámku.",
     "add": "Pridať poznámku",
     "search_placeholder": "Hľadať podľa názvu",
     "delete": "Zmazať poznámku",
@@ -19,10 +16,7 @@
       },
       "search": {
         "title": "Nenašli sa žiadne poznámky.",
-        "description": "Skúste iný výraz alebo vytvorte novú.",
-        "primary_button": {
-          "text": "Pridať poznámku"
-        }
+        "description": "Skúste iný výraz alebo vytvorte novú."
       }
     },
     "toasts": {
@@ -37,10 +31,6 @@
       "not_created": {
         "title": "Vytvorenie zlyhalo",
         "message": "Poznámku sa nepodarilo vytvoriť"
-      },
-      "updated": {
-        "title": "Poznámka aktualizovaná",
-        "message": "Poznámka bola úspešne aktualizovaná"
       },
       "not_updated": {
         "title": "Aktualizácia zlyhala",
