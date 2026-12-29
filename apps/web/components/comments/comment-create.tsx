@@ -18,6 +18,7 @@ import { isCommentEmpty, isCommentSubmissionValid } from "@plane/utils";
 import { LiteTextEditor } from "@/components/editor/lite-text";
 import { IssueCommentToolbar } from "@/components/editor/lite-text/toolbar";
 // hooks
+import { useLocalStorageDraft, getStoredDraft } from "@/hooks/use-local-storage-draft";
 import { useUserProfile } from "@/hooks/store/user";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 // services
@@ -50,6 +51,9 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
   } = useUserProfile();
   // derived values
   const workspaceId = workspaceStore.getWorkspaceBySlug(workspaceSlug)?.id as string;
+  // Restore any saved draft as the initial form value
+  const savedDraft = getStoredDraft(workspaceSlug, "comment", entityId, "comment_html");
+
   // form info
   const {
     handleSubmit,
@@ -59,8 +63,20 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
     reset,
   } = useForm<Partial<TIssueComment>>({
     defaultValues: {
-      comment_html: "<p></p>",
+      comment_html: savedDraft ?? "<p></p>",
     },
+  });
+
+  const commentHTML = watch("comment_html");
+
+  // Persist unsent comment drafts to localStorage so they survive tab closes,
+  // refreshes and navigation. Cleared on successful submit.
+  const { clearDraft } = useLocalStorageDraft({
+    workspaceSlug,
+    entityType: "comment",
+    entityId,
+    field: "comment_html",
+    value: commentHTML,
   });
 
   const onSubmit = async (formData: Partial<TIssueComment>) => {
@@ -79,6 +95,8 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
         }
         setUploadedAssetIds([]);
       }
+      // Clear the localStorage draft on successful submit
+      clearDraft();
     } catch (error) {
       console.error(error);
     } finally {
@@ -89,7 +107,6 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
     }
   };
 
-  const commentHTML = watch("comment_html");
   const isEmpty = isCommentEmpty(commentHTML ?? undefined);
   const canSubmit = !isEmpty && isEditorReady && !!editorRef.current?.isEditorReadyToDiscard();
 
