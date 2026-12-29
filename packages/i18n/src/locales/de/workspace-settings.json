@@ -52,7 +52,9 @@
           "placeholder": "name@unternehmen.de",
           "errors": {
             "required": "Eine E-Mail-Adresse ist erforderlich.",
-            "invalid": "E-Mail ist ungültig"
+            "invalid": "E-Mail ist ungültig",
+            "too_many_emails": "Es können maximal {limit} Personen gleichzeitig eingeladen werden. Einige E-Mail-Adressen entfernen und diese Personen separat einladen.",
+            "too_many_requests": "Einladungen können maximal {limit}-mal pro Stunde gesendet werden. Bis zu einer Stunde warten und dann erneut versuchen."
           }
         },
         "leave_input_label": "Geben Sie zum Fortfahren den Namen dieses Arbeitsbereichs ein.",
