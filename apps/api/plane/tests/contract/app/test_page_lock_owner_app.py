@@ -160,6 +160,13 @@ class TestWorkspaceAdminPageActions:
 
         assert run_actions(client, workspace, project, page) == FORBIDDEN
 
+    def test_admin_of_another_project_is_refused(self, workspace, page):
+        # unlock and unarchive leave tying the page to the project in the URL to ProjectPagePermission
+        other = Project.objects.create(name="Other", identifier="OT", workspace=workspace)
+        client, _ = member_client(workspace, other, workspace_role=20, project_role=20)
+
+        assert run_actions(client, workspace, other, page) == FORBIDDEN
+
     def test_former_workspace_admin_is_refused(self, workspace, project, page):
         client, user = member_client(workspace, project, workspace_role=20)
         WorkspaceMember.objects.filter(workspace=workspace, member=user).update(is_active=False)
