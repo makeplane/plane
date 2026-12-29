@@ -164,6 +164,26 @@ SAFE_PROTOCOLS = {"http", "https", "mailto", "tel"}
 # url(), etc.) could overlay the page or load remote content, so it is dropped.
 ALLOWED_STYLE_PROPERTIES = {"color", "background-color", "text-align", "width", "min-width"}
 
+# Classes the editor writes on links (packages/editor custom-link extension). Other classes on a
+# link are dropped; the editor does not render them.
+LINK_CLASSES = {
+    "text-accent-secondary",
+    "underline",
+    "underline-offset-[3px]",
+    "hover:text-accent-primary",
+    "transition-colors",
+    "cursor-pointer",
+}
+
+
+def _filter_attribute(tag, attribute, value):
+    """Rewrite link attributes to what the editor writes; keep every other attribute as it is."""
+    if tag == "a" and attribute == "class":
+        return " ".join(name for name in value.split() if name in LINK_CLASSES)
+    if tag == "a" and attribute == "target":
+        return "_blank"
+    return value
+
 
 def _compute_html_sanitization_diff(before_html: str, after_html: str):
     """
@@ -231,6 +251,7 @@ def validate_html_content(html_content: str):
             html_content,
             tags=ALLOWED_TAGS,
             attributes=ATTRIBUTES,
+            attribute_filter=_filter_attribute,
             url_schemes=SAFE_PROTOCOLS,
             filter_style_properties=ALLOWED_STYLE_PROPERTIES,
         )

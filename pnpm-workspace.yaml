@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - "!apps/api"
+  - "!apps/mcp"
   - "!apps/proxy"
 
 catalog:
@@ -24,6 +25,13 @@ catalog:
   "@hocuspocus/server": "3.4.4"
   "@hypermod/utils": "^0.7.1"
   "@makeplane/propel": "0.9.7"
+  # Keep in step with the "@opentelemetry/core" override: this is the release built on 2.11.0.
+  # 0.222.0 fixes CVE-2026-128080 / GHSA-3v2p-hm54-8qcq (incoming query strings written
+  # unredacted onto server spans). 0.221.0 dropped the old HTTP semconv names.
+  "@opentelemetry/api": "1.9.1"
+  "@opentelemetry/instrumentation-http": "0.222.0"
+  "@opentelemetry/sdk-node": "0.222.0"
+  "@opentelemetry/winston-transport": "0.32.0"
   "@radix-ui/react-scroll-area": "^1.2.3"
   "@react-pdf/renderer": "^4.8.1"
   "@react-pdf/types": "^2.13.1"
@@ -87,7 +95,7 @@ catalog:
   "@vitest/coverage-v8": "^4.1.12"
   "ast-types": "0.14.2"
   "autoprefixer": "^10.4.19"
-  "axios": "1.20.0"
+  "axios": "1.22.0"
   "buffer": "^6.0.3"
   "chroma-js": "^3.2.0"
   "class-variance-authority": "0.7.1"
@@ -162,7 +170,9 @@ catalog:
   "remark-stringify": "^11.0.0"
   # 2.18.0 fixes GHSA-cv27-6wvh-8x7j, GHSA-x3q4-9hxx-gx8m and GHSA-374f-7chj-9948 but
   # adds an iframe-fallback stack overflow (GHSA-c9rx-x947-fp3h) that 2.18.1 fixes.
-  "sanitize-html": "2.18.1"
+  # 2.18.2 fixes GHSA-8g6g-w2rq-xcmc (SMIL attributeName extra-colon XSS). 2.19.0
+  # also fixes GHSA-w6cg-jj4j-v96r, a default-option URL-comment DoS, plus later XSS/DoS.
+  "sanitize-html": "2.19.0"
   "serve": "14.2.5"
   "sharp": "^0.35.5"
   "smooth-scroll-into-view-if-needed": "^2.0.2"
@@ -272,7 +282,8 @@ overrides:
   postcss: 8.5.25
   # No 6.x fix for CVE-2026-104844 (fixed 7.1.6). @tailwindcss/typography pins 6.0.10 but
   # only uses parser()/selector(); 7.0.0's sole break is safe insertion during iteration.
-  postcss-selector-parser: 7.1.6
+  # 7.1.8 fixes CVE-2026-144684 / GHSA-67xj-gfww-g738 (quadratic selector parsing).
+  postcss-selector-parser: 7.1.8
   axios: "catalog:"
   # EXACT pin, bump the number. CVE-2026-111755 / CVE-2026-111756 fixed in 1.16.1,
   # GHSA-mrwp-f3q8-3g9p in 1.16.2.
@@ -297,9 +308,9 @@ overrides:
   "ws@7": 7.5.14
   # CVE-2026-137199 (critical, Windows batch-file injection) fixed in 7.1.0; every consumer declares ^7.
   cross-spawn: ">=7.1.0 <8"
-  "@opentelemetry/core": 2.8.0
-  "@opentelemetry/resources": 2.8.0
-  "@opentelemetry/sdk-trace-base": 2.8.0
+  "@opentelemetry/core": 2.11.0
+  "@opentelemetry/resources": 2.11.0
+  "@opentelemetry/sdk-trace-base": 2.11.0
   morgan: 1.12.1
   # Prototype pollution and unbounded query-cache growth, both reachable as DoS
   # (CVE-2026-73088 / CVE-2026-73089). browserslist is build tooling only
@@ -332,6 +343,13 @@ overrides:
   # 6.2.0 and 8.0.0 only went ESM-only, so the API css-select calls is unchanged. Its CJS
   # build loads css-what through require(esm), which needs Node >= 20.19 / 22.12.
   css-what: 8.1.0
+  # EXACT pin, bump the number. CVE-2026-133245 (surrogate crash) has no 7.x fix; 8.x is
+  # ESM-only, so jsdom loads it through require(esm), like css-what above.
+  parse5: 8.1.1
+  # EXACT pin, bump the number. CVE-2026-145164/145165 fixed in 4.1.0, no 3.x fix. 4.x is ESM-only
+  # and drops isTag, which css-select 5's default adapter needs; its only consumer,
+  # node-html-parser 6, always passes its own adapter.
+  domutils: 4.1.2
   # vite's optional peer, no longer installed (nothing sets minify: "terser"). Floor in case
   # it returns: CVE-2026-140012 (sourcesContent leak) fixed in 5.51.3.
   terser: ">=5.51.3 <6"
@@ -343,6 +361,8 @@ allowBuilds:
   msgpackr-extract: true
   turbo: true
   sharp: false
+  # Only prints a version warning.
+  protobufjs: false
 
 minimumReleaseAgeExclude:
   - "@storybook/addon-docs@10.4.6"

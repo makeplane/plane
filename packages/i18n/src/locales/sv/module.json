@@ -1,0 +1,12 @@
+{
+  "module": {
+    "no_module": "Ingen modul",
+    "details_drawer": {
+      "progress": {
+        "done": "Klart: {completed} av {scope, plural, one {# arbetsuppgift} other {# arbetsuppgifter}}",
+        "points_done": "Klart: {completed} av {scope, plural, one {# poäng} other {# poäng}}",
+        "empty": "Lägg till arbetsuppgifter i modulen för att följa förloppet."
+      }
+    }
+  }
+}

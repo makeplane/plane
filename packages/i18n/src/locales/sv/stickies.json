@@ -1,0 +1,49 @@
+{
+  "stickies": {
+    "title": "Dina Stickies",
+    "add": "Lägg till Sticky",
+    "search_placeholder": "Sök efter titel",
+    "delete": "Ta bort Sticky",
+    "delete_confirmation": "Vill du verkligen ta bort denna Sticky?",
+    "empty_state": {
+      "simple": "Skriv ner en idé, fånga en snilleblixt eller notera en tanke. Lägg till en Sticky för att komma igång.",
+      "general": {
+        "title": "Stickies är snabba anteckningar och att göra-uppgifter som du skriver ner i farten.",
+        "description": "Fånga tankar och idéer utan krångel genom att skapa Stickies som du kommer åt när som helst och var som helst.",
+        "primary_button": {
+          "text": "Lägg till Sticky"
+        }
+      },
+      "search": {
+        "title": "Det matchar ingen av dina Stickies.",
+        "description": "Prova ett annat sökord eller hör av dig till oss\nom du är säker på att din sökning stämmer. "
+      }
+    },
+    "toasts": {
+      "errors": {
+        "wrong_name": "Namnet på Sticky kan inte vara längre än 100 tecken.",
+        "already_exists": "Det finns redan en Sticky utan beskrivning"
+      },
+      "created": {
+        "title": "Sticky skapad",
+        "message": "Sticky har skapats"
+      },
+      "not_created": {
+        "title": "Sticky kunde inte skapas",
+        "message": "Det gick inte att skapa Sticky"
+      },
+      "not_updated": {
+        "title": "Sticky kunde inte uppdateras",
+        "message": "Det gick inte att uppdatera Sticky"
+      },
+      "removed": {
+        "title": "Sticky borttagen",
+        "message": "Sticky har tagits bort"
+      },
+      "not_removed": {
+        "title": "Sticky kunde inte tas bort",
+        "message": "Det gick inte att ta bort Sticky"
+      }
+    }
+  }
+}

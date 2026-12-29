@@ -46,7 +46,7 @@ def browser():
 
 def clear_magic_codes(email):
     ri = redis_instance()
-    for key in ri.scan_iter(f"magic_{email}*"):
+    for key in ri.scan_iter(f"*magic_{email}*"):
         ri.delete(key)
 
 

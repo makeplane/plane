@@ -67,6 +67,7 @@ export const DeleteWorkspaceForm = observer(function DeleteWorkspaceForm(props: 
           name: "workspaceName",
           label: t("workspace_settings.settings.members.leave_input_label"),
           expectedValue: data?.name ?? "",
+          placeholder: "",
         },
       ]}
       confirmLabel={t("confirm")}

@@ -1,0 +1,118 @@
+{
+  "account_settings": {
+    "profile": {
+      "change_email_modal": {
+        "title": "Byt e-postadress",
+        "description": "Ange en ny e-postadress för att få en verifieringslänk.",
+        "toasts": {
+          "success_title": "Klart",
+          "success_message": "E-postadressen har uppdaterats. Logga in igen."
+        },
+        "form": {
+          "email": {
+            "label": "Ny e-postadress",
+            "placeholder": "Ange din e-postadress",
+            "errors": {
+              "required": "E-postadress krävs",
+              "invalid": "Ogiltig e-postadress",
+              "exists": "E-postadressen används redan. Använd en annan.",
+              "validation_failed": "E-postverifieringen misslyckades. Försök igen."
+            }
+          },
+          "code": {
+            "label": "Engångskod",
+            "placeholder": "123456",
+            "helper_text": "Verifieringskoden har skickats till din nya e-postadress.",
+            "errors": {
+              "required": "Engångskod krävs",
+              "invalid": "Ogiltig verifieringskod. Försök igen."
+            }
+          }
+        },
+        "actions": {
+          "continue": "Fortsätt",
+          "confirm": "Bekräfta",
+          "cancel": "Avbryt"
+        },
+        "states": {
+          "sending": "Skickar"
+        }
+      }
+    },
+    "preferences": {
+      "heading": "Preferenser",
+      "description": "Anpassa appupplevelsen efter hur du arbetar",
+      "comment_submit_shortcut": {
+        "label": "Kortkommando för att skicka kommentarer",
+        "description": "Välj kortkommando för att skicka kommentarer."
+      }
+    },
+    "notifications": {
+      "heading": "E-postaviseringar",
+      "description": "Håll dig uppdaterad om arbetsuppgifter som du prenumererar på. Aktivera detta för att få aviseringar."
+    },
+    "api_tokens": {
+      "title": "Personliga åtkomsttoken",
+      "description": "Generera säkra API-token för att integrera din data med externa system och applikationer."
+    }
+  },
+  "profile": {
+    "label": "Profil",
+    "page_label": "Ditt arbete",
+    "work": "Arbete",
+    "details": {
+      "joined_on": "Gick med",
+      "time_zone": "Tidszon"
+    },
+    "stats": {
+      "workload": "Arbetsbelastning",
+      "overview": "Översikt",
+      "created": "Skapade arbetsuppgifter",
+      "assigned": "Tilldelade arbetsuppgifter",
+      "subscribed": "Prenumererade arbetsuppgifter",
+      "state_distribution": {
+        "title": "Arbetsuppgifter efter status"
+      },
+      "priority_distribution": {
+        "title": "Arbetsuppgifter efter prioritet"
+      },
+      "recent_activity": {
+        "title": "Senaste aktivitet",
+        "button": "Ladda ner dagens aktivitet",
+        "button_loading": "Laddar ner"
+      }
+    },
+    "actions": {
+      "profile": "Profil",
+      "security": "Säkerhet",
+      "preferences": "Preferenser",
+      "notifications": "Aviseringar",
+      "api-tokens": "Personliga åtkomsttoken"
+    },
+    "tabs": {
+      "summary": "Sammanfattning",
+      "assigned": "Tilldelade",
+      "created": "Skapade",
+      "subscribed": "Prenumererade",
+      "activity": "Aktivitet"
+    },
+    "empty_state": {
+      "activity": {
+        "title": "Ingen aktivitet ännu",
+        "description": "Kom igång genom att skapa en ny arbetsuppgift. Lägg till detaljer och egenskaper och utforska mer i Plane för att se din aktivitet."
+      },
+      "assigned": {
+        "title": "Inga arbetsuppgifter är tilldelade till dig",
+        "description": "Arbetsuppgifter som tilldelats dig kan följas härifrån."
+      },
+      "created": {
+        "title": "Inga arbetsuppgifter ännu",
+        "description": "Alla arbetsuppgifter du skapar samlas här så att du kan följa dem direkt."
+      },
+      "subscribed": {
+        "title": "Inga arbetsuppgifter ännu",
+        "description": "Prenumerera på arbetsuppgifter du är intresserad av och följ alla här."
+      }
+    }
+  }
+}
