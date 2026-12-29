@@ -7,14 +7,36 @@ from django.contrib.auth import login
 from django.conf import settings
 
 # Module imports
+from plane.authentication.utils.password_limit import remember_browser
 from plane.utils.host import base_host
 from plane.utils.ip_address import get_client_ip
 
 ADMIN_SESSION_KEY = "_plane_god_mode"
 
 
+# What every sign-in sets. User.save() makes a new token whenever token_updated_at is set
+SIGN_IN_FIELDS = (
+    "last_active",
+    "last_login_time",
+    "last_login_ip",
+    "last_login_uagent",
+    "token",
+    "token_updated_at",
+    "updated_at",
+)
+
+
+def save_sign_in(user, *changed):
+    """Save only what this sign-in set, plus the ``changed`` fields.
+
+    The rest of ``user`` may be older than the row: its email, password or name may have been saved since it was read.
+    """
+    user.save(update_fields=[*SIGN_IN_FIELDS, *changed])
+
+
 def user_login(request, user, is_app=False, is_admin=False, is_space=False):
     login(request=request, user=user)
+    remember_browser(request, user)
 
     # If is admin cookie set the custom age
     if is_admin:

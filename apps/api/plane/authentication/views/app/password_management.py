@@ -29,6 +29,7 @@ from plane.license.utils.instance_value import get_configuration_value
 from plane.authentication.utils.host import base_host
 from plane.authentication.utils.account_claim import end_unverified_access
 from plane.authentication.utils.password import forgot_password_email_allowed, is_password_strong
+from plane.authentication.utils.password_limit import remember_browser
 from plane.authentication.adapter.error import (
     AuthenticationException,
     AUTHENTICATION_ERROR_CODES,
@@ -174,6 +175,8 @@ class ResetPasswordEndpoint(View):
                     end_unverified_access(user)
                 user.is_email_verified = True
                 user.save(update_fields=["is_email_verified"])
+            # The link came from the account's mailbox, so this browser may use the new password
+            remember_browser(request, user)
 
             url = urljoin(
                 base_host(request=request, is_app=True),
