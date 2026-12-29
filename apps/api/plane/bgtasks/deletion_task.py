@@ -23,9 +23,12 @@ PURGE_BATCH_SIZE = 500
 
 
 @shared_task
-def soft_delete_related_objects(app_label, model_name, instance_pk, using=None):
+def soft_delete_related_objects(app_label, model_name, instance_pk, using=None, sub_issues_created_by=None):
     """
     Soft delete related objects for a given model instance
+
+    With ``sub_issues_created_by`` (a user id), only the sub-work items and drafts that user created
+    are deleted; the others are detached from their parent.
     """
     # Get the model class using app registry
     model_class = apps.get_model(app_label, model_name)
@@ -85,10 +88,18 @@ def soft_delete_related_objects(app_label, model_name, instance_pk, using=None):
                                     related_obj._meta.model_name,
                                     related_obj.pk,
                                     using,
+                                    sub_issues_created_by,
                                 )
                 else:
                     # Handle other relationships
                     related_queryset = getattr(instance, related_name)(manager="objects").all()
+
+                    # Applied to the tree as it is when this task runs
+                    if sub_issues_created_by and related_name in ("parent_issue", "draft_parent_issue"):
+                        related_queryset.exclude(created_by_id=sub_issues_created_by).update(
+                            parent=None, updated_at=timezone.now()
+                        )
+                        related_queryset = related_queryset.filter(created_by_id=sub_issues_created_by)
 
                     for related_obj in related_queryset:
                         if hasattr(related_obj, "deleted_at"):
@@ -101,6 +112,7 @@ def soft_delete_related_objects(app_label, model_name, instance_pk, using=None):
                                     related_obj._meta.model_name,
                                     related_obj.pk,
                                     using,
+                                    sub_issues_created_by,
                                 )
             except Exception as e:
                 # Log the error (with traceback) and continue with the remaining relations

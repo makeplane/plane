@@ -239,7 +239,7 @@ def test_concurrent_app_delete_queues_one_issue_deleted_webhook(workspace, proje
     with (
         mock.patch("plane.app.views.issue.base.issue_activity"),
         mock.patch("plane.app.views.issue.base.webhook_activity") as webhook_activity,
-        mock.patch("plane.app.views.issue.base.soft_delete_related_objects"),
+        mock.patch("plane.utils.issue_delete.soft_delete_related_objects"),
     ):
         _run_while_row_locked(Issue, issue.id, [delete_issue, delete_issue])
 
