@@ -20,6 +20,7 @@
     "check:sync": "tsx scripts/sync-check.ts --ci",
     "hardcoded:check": "tsx scripts/hardcoded-check.ts",
     "check:hardcoded": "tsx scripts/hardcoded-check.ts --ci",
+    "test": "tsx --test scripts/lib/*.test.ts src/core/*.test.ts",
     "test:hardcoded": "tsx --test scripts/lib/hardcoded.test.ts",
     "check:lint": "oxlint --max-warnings=9 .",
     "check:types": "pnpm run generate:types && tsc --noEmit",

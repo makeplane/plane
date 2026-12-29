@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "Preferințe",
-      "description": "Personalizează experiența aplicației așa cum lucrezi"
+      "description": "Personalizează experiența aplicației așa cum lucrezi",
+      "comment_submit_shortcut": {
+        "label": "Comandă rapidă pentru trimiterea comentariilor",
+        "description": "Alegeți comanda rapidă de la tastatură pentru a trimite comentarii."
+      }
     },
     "notifications": {
       "heading": "Notificări prin e-mail",
-      "description": "Rămâi la curent cu activitățile la care ești abonat. Activează această opțiune pentru a primi notificări.",
-      "select_default_view": "Selectează vizualizarea implicită",
-      "compact": "Compact",
-      "full": "Ecran complet"
-    },
-    "security": {
-      "heading": "Securitate"
+      "description": "Rămâi la curent cu activitățile la care ești abonat. Activează această opțiune pentru a primi notificări."
     },
     "api_tokens": {
       "title": "Tokenuri de acces personale",
       "description": "Generează tokenuri API securizate pentru a integra datele tale cu sisteme și aplicații externe."
-    },
-    "activity": {
-      "heading": "Activitate",
-      "description": "Urmărește acțiunile și modificările tale recente din toate proiectele și activitățile."
-    },
-    "connections": {
-      "title": "Conexiuni",
-      "heading": "Conexiuni",
-      "description": "Gestionează setările conexiunilor spațiului tău de lucru."
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "Activități atribuite",
       "subscribed": "Activități urmărite",
       "state_distribution": {
-        "title": "Activități după stare",
-        "empty": "Creează activități pentru a le vedea distribuite pe stări în grafic, pentru o analiză mai bună."
+        "title": "Activități după stare"
       },
       "priority_distribution": {
-        "title": "Activități după prioritate",
-        "empty": "Creează activități pentru a le vedea distribuite pe priorități în grafic, pentru o analiză mai bună."
+        "title": "Activități după prioritate"
       },
       "recent_activity": {
         "title": "Activitate recentă",
-        "empty": "Nu am găsit date. Te rugăm să verifici activitățile tale.",
         "button": "Descarcă activitatea de azi",
         "button_loading": "Se descarcă"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "Profil",
       "security": "Securitate",
-      "activity": "Activitate",
       "preferences": "Preferințe",
       "notifications": "Notificări",
-      "api-tokens": "Tokenuri de acces personale",
-      "connections": "Conexiuni"
+      "api-tokens": "Tokenuri de acces personale"
     },
     "tabs": {
       "summary": "Sumar",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "Nicio activitate urmărită",
         "description": "Abonează-te la activitățile care te interesează și urmărește-le pe toate aici."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Preferință sistem"
-      },
-      "light": {
-        "label": "Luminos"
-      },
-      "dark": {
-        "label": "Întunecat"
-      },
-      "light_contrast": {
-        "label": "Luminos cu contrast ridicat"
-      },
-      "dark_contrast": {
-        "label": "Întunecat cu contrast ridicat"
-      },
-      "custom": {
-        "label": "Temă personalizată"
       }
     }
   }

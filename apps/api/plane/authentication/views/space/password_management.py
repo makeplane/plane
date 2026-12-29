@@ -29,6 +29,7 @@ from plane.license.utils.instance_value import get_configuration_value
 from plane.authentication.utils.host import base_host
 from plane.authentication.utils.account_claim import end_unverified_access
 from plane.authentication.utils.password import forgot_password_email_allowed, is_password_strong
+from plane.authentication.utils.password_limit import remember_browser
 from plane.authentication.adapter.error import (
     AuthenticationException,
     AUTHENTICATION_ERROR_CODES,
@@ -101,7 +102,8 @@ class ForgotPasswordSpaceEndpoint(APIView):
                 return Response(exc.get_error_dict(), status=status.HTTP_429_TOO_MANY_REQUESTS)
             # Get the reset token for user
             uidb64, token = generate_password_token(user=user)
-            current_site = base_host(request=request, is_space=True)
+            # The page that sets a new password is in the app; Space has none
+            current_site = base_host(request=request, is_app=True)
             # send the forgot password email
             forgot_password.delay(user.first_name, user.email, uidb64, token, current_site)
             return Response(
@@ -165,6 +167,8 @@ class ResetPasswordSpaceEndpoint(View):
                     end_unverified_access(user)
                 user.is_email_verified = True
                 user.save(update_fields=["is_email_verified"])
+            # The link came from the account's mailbox, so this browser may use the new password
+            remember_browser(request, user)
 
             return HttpResponseRedirect(base_host(request=request, is_space=True))
         except (DjangoUnicodeDecodeError, ValueError, ValidationError, User.DoesNotExist):
