@@ -7,6 +7,9 @@
 Before the fix, the middleware chose the admin cookie by path but trusted any session in it, so an
 instance admin's ordinary app session key, sent as ``admin-session-id``, reached
 ``/api/instances/admins/me/`` and ``/api/instances/configurations/`` without the admin sign-in.
+
+Only paths under ``/api/instances/`` are god-mode. Any path containing "instances" used to count, so a
+workspace with the slug ``my-instances`` was read with the admin cookie and answered 401.
 """
 
 from uuid import uuid4
@@ -17,11 +20,12 @@ from django.core.cache import cache
 from django.test import Client
 from django.utils import timezone
 
-from plane.db.models import User
+from plane.db.models import User, Workspace, WorkspaceMember
 from plane.license.models import Instance, InstanceAdmin
 
 PASSWORD = "Admin-pass-123!"
 ADMIN_PATHS = ["/api/instances/admins/me/", "/api/instances/configurations/"]
+WORKSPACE_PATH = "/api/workspaces/my-instances/"
 
 
 def browser():
@@ -73,3 +77,50 @@ class TestAdminSessionScope:
         assert "error_code" not in response.url
 
         assert client.get(path).status_code == 200
+
+    @pytest.mark.parametrize("path", ADMIN_PATHS)
+    def test_app_session_cookie_is_refused(self, admin, path):
+        app = browser()
+        app.force_login(admin)
+
+        assert app.get(path).status_code in (401, 403)
+
+
+@pytest.fixture
+def lookalike_workspace(admin):
+    workspace = Workspace.objects.create(name="My instances", slug="my-instances", owner=admin)
+    WorkspaceMember.objects.create(workspace=workspace, member=admin, role=20)
+    return workspace
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestWorkspaceSlugContainingInstances:
+    def test_app_session_is_read(self, admin, lookalike_workspace):
+        app = browser()
+        app.force_login(admin)
+
+        assert app.get(WORKSPACE_PATH).status_code == 200
+
+    def test_admin_cookie_is_not_read(self, admin, lookalike_workspace):
+        god = browser()
+        god.post("/api/instances/admins/sign-in/", {"email": admin.email, "password": PASSWORD})
+        assert god.get(ADMIN_PATHS[0]).status_code == 200
+        assert settings.SESSION_COOKIE_NAME not in god.cookies
+
+        assert god.get(WORKSPACE_PATH).status_code == 401
+
+    def test_response_refreshes_the_cookie_of_the_path(self, admin, lookalike_workspace, settings):
+        settings.SESSION_SAVE_EVERY_REQUEST = True
+        client = browser()
+        client.post("/api/instances/admins/sign-in/", {"email": admin.email, "password": PASSWORD})
+        client.force_login(admin)
+
+        app_response = client.get(WORKSPACE_PATH)
+        admin_response = client.get(ADMIN_PATHS[0])
+
+        assert (app_response.status_code, list(app_response.cookies)) == (200, [settings.SESSION_COOKIE_NAME])
+        assert (admin_response.status_code, list(admin_response.cookies)) == (
+            200,
+            [settings.ADMIN_SESSION_COOKIE_NAME],
+        )
