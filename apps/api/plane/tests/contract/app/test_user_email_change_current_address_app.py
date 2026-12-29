@@ -246,15 +246,15 @@ class TestUnverifiedAccount:
         assert (account.email, account.is_email_verified) == (NEW_EMAIL, True)
         assert account.first_name == "Renamed"
 
-    @pytest.mark.parametrize("instance_admin", [False, True])
-    def test_first_proof_ends_earlier_api_tokens(self, verified_user, send_code, instance_admin):
-        """As on a first code or OAuth sign-in, which also leaves instance admins alone."""
+    @pytest.mark.parametrize("admin", [None, "setup", "added"])
+    def test_first_proof_ends_earlier_api_tokens(self, verified_user, send_code, admin):
+        """As on a first code or OAuth sign-in, which also leaves the setup admin alone."""
         api_token = APIToken.objects.create(user=verified_user)
-        if instance_admin:
+        if admin:
             instance = Instance.objects.create(
                 instance_name="Test", instance_id="test", current_version="1.0.0", last_checked_at=timezone.now()
             )
-            InstanceAdmin.objects.create(user=verified_user, instance=instance)
+            InstanceAdmin.objects.create(user=verified_user, instance=instance, is_setup_admin=admin == "setup")
         call_command("change_email", verified_user.email, OTHER_EMAIL)
         verified_user.refresh_from_db()
         client = _client(verified_user)
@@ -267,7 +267,7 @@ class TestUnverifiedAccount:
         api_token.refresh_from_db()
         assert (verified_user.email, verified_user.is_email_verified) == (NEW_EMAIL, True)
         assert verified_user.check_password(PASSWORD)
-        assert api_token.is_active is instance_admin
+        assert api_token.is_active is (admin == "setup")
 
     @pytest.mark.parametrize("meanwhile", ["operator_changes_email", "password_changes"])
     def test_refused_if_the_account_changed_since_it_was_confirmed(

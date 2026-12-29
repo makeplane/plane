@@ -10,9 +10,8 @@ from django.core.cache import cache
 from django.db import transaction
 
 # Module imports
-from plane.authentication.utils.account_claim import end_unverified_access
+from plane.authentication.utils.account_claim import end_unverified_access, is_setup_admin
 from plane.db.models import Session, User
-from plane.license.models import InstanceAdmin
 
 
 def email_change_code_keys(user, new_email):
@@ -56,6 +55,6 @@ def change_account_email(user, new_email, is_email_verified):
         Session.objects.filter(user_id=str(user.id)).delete()
         # The first proof of a mailbox also ends API tokens, with the same exemption as on sign-in
         first_proof = is_email_verified and not account.is_email_verified
-        if first_proof and not InstanceAdmin.objects.filter(user=user).exists():
+        if first_proof and not is_setup_admin(user):
             end_unverified_access(user)
     return True

@@ -47,5 +47,5 @@ class Command(BaseCommand):
             "The password and API tokens still work. If someone else may have access to the account, also run:\n"
             f"  python manage.py reset_password {new_email}\n"
             "API tokens end when the user next proves the address, for example by signing in with a code. "
-            "Those of an instance admin have to be revoked."
+            "Those of the admin who set up the instance have to be revoked."
         )
