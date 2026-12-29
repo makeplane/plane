@@ -13,6 +13,7 @@ from django.utils.deprecation import MiddlewareMixin
 from django.utils.http import http_date
 
 from plane.authentication.utils.login import ADMIN_SESSION_KEY
+from plane.authentication.utils.password_limit import set_known_browser_cookie
 
 
 class SessionMiddleware(MiddlewareMixin):
@@ -40,6 +41,7 @@ class SessionMiddleware(MiddlewareMixin):
         session every time, save the changes and set a session cookie or delete
         the session cookie if the session has been emptied.
         """
+        set_known_browser_cookie(request, response)
         try:
             accessed = request.session.accessed
             modified = request.session.modified

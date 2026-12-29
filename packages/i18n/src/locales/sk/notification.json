@@ -28,14 +28,6 @@
       "detail": {
         "title": "Nie je vybrané žiadne oznámenie",
         "description": "Vyberte oznámenie a zobrazte jeho podrobnosti."
-      },
-      "all": {
-        "title": "Žiadne priradené položky",
-        "description": "Aktualizácie k priradeným položkám sa zobrazia tu."
-      },
-      "mentions": {
-        "title": "Žiadne zmienky",
-        "description": "Zobrazia sa tu zmienky o vás."
       }
     },
     "tabs": {

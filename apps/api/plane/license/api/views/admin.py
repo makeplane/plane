@@ -31,10 +31,11 @@ from plane.license.api.serializers import (
 from plane.license.models import Instance, InstanceAdmin
 from plane.db.models import User, Profile
 from plane.utils.cache import cache_response, invalidate_cache
-from plane.authentication.utils.login import user_login
+from plane.authentication.utils.login import save_sign_in, user_login
 from plane.authentication.utils.host import base_host, user_ip
 from plane.authentication.rate_limit import throttle_auth_redirect
 from plane.authentication.utils.password import is_password_strong
+from plane.authentication.utils.password_limit import finish_password_check, start_password_check
 from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
@@ -333,11 +334,12 @@ class InstanceAdminSignInEndpoint(View):
         # Fetch the user
         user = User.objects.filter(email=email).first()
 
-        # Error out if the user is not present
-        if not user:
+        # Emails without an account are counted too, so they get the same answers
+        password_check = start_password_check(request, None if user is None or user.is_bot else user, email)
+        if password_check is None:
             exc = AuthenticationException(
-                error_code=AUTHENTICATION_ERROR_CODES["ADMIN_USER_DOES_NOT_EXIST"],
-                error_message="ADMIN_USER_DOES_NOT_EXIST",
+                error_code=AUTHENTICATION_ERROR_CODES["PASSWORD_SIGN_IN_LIMITED"],
+                error_message="PASSWORD_SIGN_IN_LIMITED",
                 payload={"email": email},
             )
             url = urljoin(
@@ -353,23 +355,14 @@ class InstanceAdminSignInEndpoint(View):
         # is not reachable today, but the guard closes the path regardless.
         # Reuse ADMIN_AUTHENTICATION_FAILED so no bot-specific admin error code
         # is disclosed to the caller.
-        if user.is_bot:
+        if user is None or user.is_bot:
+            # Burn a hash so a missing account or a bot takes as long as a wrong password
+            make_password(password)
+            finish_password_check(password_check, wrong=True)
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                 error_message="ADMIN_AUTHENTICATION_FAILED",
                 payload={"email": email},
-            )
-            url = urljoin(
-                base_host(request=request, is_admin=True),
-                "?" + urlencode(exc.get_error_dict()),
-            )
-            return HttpResponseRedirect(url)
-
-        # is_active
-        if not user.is_active:
-            exc = AuthenticationException(
-                error_code=AUTHENTICATION_ERROR_CODES["ADMIN_USER_DEACTIVATED"],
-                error_message="ADMIN_USER_DEACTIVATED",
             )
             url = urljoin(
                 base_host(request=request, is_admin=True),
@@ -378,11 +371,25 @@ class InstanceAdminSignInEndpoint(View):
             return HttpResponseRedirect(url)
 
         # Check password of the user
-        if not user.check_password(password):
+        is_right = user.check_password(password)
+        finish_password_check(password_check, wrong=not is_right)
+        if not is_right:
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                 error_message="ADMIN_AUTHENTICATION_FAILED",
                 payload={"email": email},
+            )
+            url = urljoin(
+                base_host(request=request, is_admin=True),
+                "?" + urlencode(exc.get_error_dict()),
+            )
+            return HttpResponseRedirect(url)
+
+        # is_active (only revealed once the password is proven)
+        if not user.is_active:
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["ADMIN_USER_DEACTIVATED"],
+                error_message="ADMIN_USER_DEACTIVATED",
             )
             url = urljoin(
                 base_host(request=request, is_admin=True),
@@ -403,13 +410,12 @@ class InstanceAdminSignInEndpoint(View):
             )
             return HttpResponseRedirect(url)
         # settings last active for the user
-        user.is_active = True
         user.last_active = timezone.now()
         user.last_login_time = timezone.now()
         user.last_login_ip = get_client_ip(request=request)
         user.last_login_uagent = request.META.get("HTTP_USER_AGENT")
         user.token_updated_at = timezone.now()
-        user.save()
+        save_sign_in(user)
 
         # get tokens for user
         user_login(request=request, user=user, is_admin=True)

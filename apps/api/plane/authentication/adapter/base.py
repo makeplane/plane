@@ -29,6 +29,7 @@ from plane.utils.host import base_host
 from plane.utils.ip_address import get_client_ip
 from plane.authentication.utils.account_claim import end_unverified_access
 from plane.authentication.utils.password import is_password_strong
+from plane.authentication.utils.login import save_sign_in
 
 from .error import AUTHENTICATION_ERROR_CODES, AuthenticationException
 
@@ -244,7 +245,8 @@ class Adapter:
             # Return None if upload fails, so original URL can be used as fallback
             return None
 
-    def save_user_data(self, user):
+    def save_user_data(self, user, changed=()):
+        """Save the sign-in, and the ``changed`` fields that the sign-in set on the user before."""
         # Update user details
         user.last_login_medium = self.provider
         user.last_active = timezone.now()
@@ -258,7 +260,8 @@ class Adapter:
         # Save first so activation is persisted before the email side-effect fires.
         was_inactive = not user.is_active
         user.is_active = True
-        user.save()
+        # is_active only if it changed, so an account deactivated since it was read stays deactivated
+        save_sign_in(user, "last_login_medium", *changed, *(["is_active"] if was_inactive else []))
         if was_inactive:
             try:
                 user_activation_email.delay(base_host(request=self.request), user.id)
@@ -278,7 +281,7 @@ class Adapter:
                 asset.delete()
                 user.avatar_asset = None
                 user.avatar = ""
-                user.save()
+                user.save(update_fields=["avatar_asset", "avatar", "updated_at"])
             return
         except FileAsset.DoesNotExist:
             # Not the user's own asset: drop the link without touching the asset
@@ -317,7 +320,8 @@ class Adapter:
         else:
             user.avatar = avatar
 
-        user.save()
+        # Only what the sync copies: the rest of the user may have been saved since it was read
+        user.save(update_fields=["first_name", "last_name", "display_name", "avatar_asset", "avatar", "updated_at"])
         return user
 
     def complete_login_or_signup(self):
@@ -359,6 +363,8 @@ class Adapter:
 
         # True = new user (signup), False = returning user (login)
         is_signup = not bool(user)
+        # What this sign-in sets on the user from here on; save_user_data saves nothing else
+        changed = []
         # If user is not present, create a new user
         if not user:
             # New user
@@ -399,6 +405,7 @@ class Adapter:
                 # If avatar upload fails, set the avatar to the original URL
                 else:
                     user.avatar = avatar
+                changed += ["avatar_asset", "avatar"]
 
             # Create profile
             Profile.objects.create(user=user)
@@ -414,15 +421,17 @@ class Adapter:
                 user.save(update_fields=["password"])
                 end_unverified_access(user)
                 user.is_password_autoset = True
+                changed.append("is_password_autoset")
             # A magic code or OAuth sign-in proves control of the mailbox
             user.is_email_verified = True
+            changed.append("is_email_verified")
 
         # Check if IDP sync is enabled and user is not signing up
         if self.check_sync_enabled() and not is_signup:
             user = self.sync_user_data(user=user)
 
         # Save user data
-        user = self.save_user_data(user=user)
+        user = self.save_user_data(user=user, changed=changed)
 
         # Call callback if present
         if self.callback:

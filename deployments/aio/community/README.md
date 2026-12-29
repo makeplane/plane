@@ -96,6 +96,7 @@ docker run --name myaio --rm -it \
 
 - `SITE_ADDRESS`: Server bind address (default: `:80`). Set it to your domain (e.g. `plane.example.com`) to have Caddy serve HTTPS on 443 with an automatic certificate.
 - `APP_PROTOCOL`: `http` or `https` (default: `http`). Used to build `WEB_URL` and `CORS_ALLOWED_ORIGINS` from `DOMAIN_NAME`.
+- `TRUSTED_PROXIES`: Proxies whose `X-Forwarded-For` header the bundled proxy trusts (default: `private_ranges`). Behind a load balancer or CDN, add its ranges if they are public, space-separated (e.g. `-e TRUSTED_PROXIES="private_ranges 203.0.113.0/24"`), and raise `NUM_PROXIES` (default: `1`) by one per extra hop (e.g. `-e NUM_PROXIES=2`). Otherwise every client is rate-limited as the load balancer's IP. Do not set `TRUSTED_PROXIES` to `0.0.0.0/0`: with `NUM_PROXIES` above `1`, a client that reaches the proxy directly could forge its IP and bypass the sign-in rate limit.
 
 #### Security & Secrets
 

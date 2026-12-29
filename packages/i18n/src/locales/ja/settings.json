@@ -41,30 +41,19 @@
     },
     "preferences": {
       "heading": "環境設定",
-      "description": "あなたの働き方に合わせてアプリの体験をカスタマイズします"
+      "description": "あなたの働き方に合わせてアプリの体験をカスタマイズします",
+      "comment_submit_shortcut": {
+        "label": "コメント送信のショートカット",
+        "description": "コメントを送信するキーボードショートカットを選択してください。"
+      }
     },
     "notifications": {
       "heading": "メール通知",
-      "description": "購読している作業項目の最新情報を受け取ります。通知を受け取るには有効にしてください。",
-      "select_default_view": "デフォルト表示を選択",
-      "compact": "コンパクト",
-      "full": "全画面"
-    },
-    "security": {
-      "heading": "セキュリティ"
+      "description": "購読している作業項目の最新情報を受け取ります。通知を受け取るには有効にしてください。"
     },
     "api_tokens": {
       "title": "個人アクセストークン",
       "description": "外部システムやアプリケーションとデータを統合するための安全なAPIトークンを生成します。"
-    },
-    "activity": {
-      "heading": "アクティビティ",
-      "description": "すべてのプロジェクトと作業項目にわたる最近のアクションと変更を追跡します。"
-    },
-    "connections": {
-      "title": "接続",
-      "heading": "接続",
-      "description": "ワークスペースの接続設定を管理します。"
     }
   },
   "profile": {
@@ -82,16 +71,13 @@
       "assigned": "割り当てられた作業項目",
       "subscribed": "購読中の作業項目",
       "state_distribution": {
-        "title": "状態別作業項目",
-        "empty": "より良い分析のために、作業項目を作成してグラフで状態別に表示します。"
+        "title": "状態別作業項目"
       },
       "priority_distribution": {
-        "title": "優先度別作業項目",
-        "empty": "より良い分析のために、作業項目を作成してグラフで優先度別に表示します。"
+        "title": "優先度別作業項目"
       },
       "recent_activity": {
         "title": "最近のアクティビティ",
-        "empty": "データが見つかりませんでした。入力内容を確認してください",
         "button": "今日のアクティビティをダウンロード",
         "button_loading": "ダウンロード中"
       }
@@ -99,11 +85,9 @@
     "actions": {
       "profile": "プロフィール",
       "security": "セキュリティ",
-      "activity": "アクティビティ",
       "preferences": "環境設定",
       "notifications": "通知",
-      "api-tokens": "個人アクセストークン",
-      "connections": "接続"
+      "api-tokens": "個人アクセストークン"
     },
     "tabs": {
       "summary": "サマリー",
@@ -128,28 +112,6 @@
       "subscribed": {
         "title": "作業項目がまだありません",
         "description": "興味のある作業項目を購読して、ここですべてを追跡できます。"
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "システム設定"
-      },
-      "light": {
-        "label": "ライト"
-      },
-      "dark": {
-        "label": "ダーク"
-      },
-      "light_contrast": {
-        "label": "ライトハイコントラスト"
-      },
-      "dark_contrast": {
-        "label": "ダークハイコントラスト"
-      },
-      "custom": {
-        "label": "カスタムテーマ"
       }
     }
   }

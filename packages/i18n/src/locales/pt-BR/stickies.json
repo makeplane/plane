@@ -1,9 +1,6 @@
 {
   "stickies": {
     "title": "Seus stickies",
-    "placeholder": "clique para digitar aqui",
-    "all": "Todos os stickies",
-    "no-data": "Anote uma ideia, capture um insight ou registre uma onda cerebral. Adicione um sticky para começar.",
     "add": "Adicionar sticky",
     "search_placeholder": "Pesquisar por título",
     "delete": "Excluir sticky",
@@ -19,10 +16,7 @@
       },
       "search": {
         "title": "Isso não corresponde a nenhum de seus stickies.",
-        "description": "Tente um termo diferente ou nos informe\nse você tem certeza de que sua pesquisa está correta.",
-        "primary_button": {
-          "text": "Adicionar sticky"
-        }
+        "description": "Tente um termo diferente ou nos informe\nse você tem certeza de que sua pesquisa está correta."
       }
     },
     "toasts": {
@@ -37,10 +31,6 @@
       "not_created": {
         "title": "Sticky não criado",
         "message": "O sticky não pôde ser criado"
-      },
-      "updated": {
-        "title": "Sticky atualizado",
-        "message": "O sticky foi atualizado com sucesso"
       },
       "not_updated": {
         "title": "Sticky não atualizado",

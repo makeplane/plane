@@ -174,7 +174,6 @@ class WorkSpaceMemberInvitePublicSerializer(BaseSerializer):
             "email",
             "workspace",
             "role",
-            "message",
             "accepted",
             "responded_at",
             "created_at",
@@ -202,7 +201,7 @@ class WorkspaceUserLinkSerializer(BaseSerializer):
     class Meta:
         model = WorkspaceUserLink
         fields = "__all__"
-        read_only_fields = ["workspace", "owner"]
+        read_only_fields = ["workspace", "project", "owner"]
 
     def to_internal_value(self, data):
         url = data.get("url", "")
