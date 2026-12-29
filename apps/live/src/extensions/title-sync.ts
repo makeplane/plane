@@ -6,7 +6,7 @@
 
 // hocuspocus
 import { Connection } from "@hocuspocus/server";
-import type { Extension, Hocuspocus, Document } from "@hocuspocus/server";
+import type { Extension, Hocuspocus, Document, onConfigurePayload } from "@hocuspocus/server";
 import { getSchema } from "@tiptap/core";
 import type { JSONContent } from "@tiptap/core";
 import { prosemirrorJSONToYDoc } from "@tiptap/y-tiptap";
@@ -19,11 +19,14 @@ import {
   generateTitleProsemirrorJson,
 } from "@plane/editor/server";
 import { logger } from "@plane/logger";
+import { Redis } from "@/extensions/redis";
 import { AppError } from "@/lib/errors";
 import { REDIS_TRANSACTION_ORIGIN } from "@/lib/yjs/redis-origin";
 // helpers
 import { getPageService } from "@/services/page/handler";
 import type { HocusPocusServerContext, OnLoadDocumentPayloadWithContext } from "@/types";
+import { AdminCommand } from "@/types/admin-commands";
+import type { RefreshAccessCommandData } from "@/types/admin-commands";
 import { broadcastMessageToPage } from "@/utils/broadcast-message";
 import { TitleUpdateManager } from "./title-update/title-update-manager";
 
@@ -145,6 +148,19 @@ export class TitleSyncExtension implements Extension {
     } else if (origin !== REDIS_TRANSACTION_ORIGIN) {
       logger.warn(`TitleSync: not saving title for ${documentName}; unrecognised transaction origin`);
     }
+  }
+
+  async onConfigure({ instance }: onConfigurePayload) {
+    const redisExt = instance.configuration.extensions.find((ext) => ext instanceof Redis);
+    // Django publishes this after it changed a page, for example unlocked or restored it
+    redisExt?.onAdminCommand<RefreshAccessCommandData>(AdminCommand.REFRESH_ACCESS, ({ docId }) =>
+      this.retryRefusedTitle(docId)
+    );
+  }
+
+  /** A title that Django refused while the page was locked or archived may be accepted now. */
+  async retryRefusedTitle(documentName: string) {
+    await this.titleUpdateManagers.get(documentName)?.retryRefused();
   }
 
   /**
