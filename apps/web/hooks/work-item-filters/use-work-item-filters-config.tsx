@@ -397,9 +397,9 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     [isFilterEnabled, projects, operatorConfigs, filterLabels.project_id]
   );
 
-  return {
-    areAllConfigsInitialized,
-    configs: [
+  // memoized so the filters are only registered again when one of them changes
+  const configs = useMemo(
+    () => [
       stateFilterConfig,
       stateGroupFilterConfig,
       assigneeFilterConfig,
@@ -416,6 +416,28 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       createdByFilterConfig,
       subscriberFilterConfig,
     ],
+    [
+      stateFilterConfig,
+      stateGroupFilterConfig,
+      assigneeFilterConfig,
+      priorityFilterConfig,
+      projectFilterConfig,
+      mentionFilterConfig,
+      labelFilterConfig,
+      cycleFilterConfig,
+      moduleFilterConfig,
+      startDateFilterConfig,
+      targetDateFilterConfig,
+      createdAtFilterConfig,
+      updatedAtFilterConfig,
+      createdByFilterConfig,
+      subscriberFilterConfig,
+    ]
+  );
+
+  return {
+    areAllConfigsInitialized,
+    configs,
     configMap: {
       project_id: projectFilterConfig,
       state_group: stateGroupFilterConfig,
