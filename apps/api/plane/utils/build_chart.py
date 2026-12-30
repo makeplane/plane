@@ -85,11 +85,11 @@ def process_grouped_data(
         key = item["key"]
         if key not in response:
             response[key] = {
-                "key": key if key else "none",
+                "key": key if key is not None and key != "" else "none",
                 "name": (item.get("display_name", key) if item.get("display_name", key) else "None"),
                 "count": 0,
             }
-        group_key = str(item["group_key"]) if item["group_key"] else "none"
+        group_key = str(item["group_key"]) if item["group_key"] is not None and item["group_key"] != "" else "none"
         schema[group_key] = item.get("group_name", item["group_key"])
         schema[group_key] = schema[group_key] if schema[group_key] else "None"
         response[key][group_key] = response[key].get(group_key, 0) + item["count"]
@@ -142,7 +142,7 @@ def build_simple_chart_response(
 
     return [
         {
-            "key": item["key"] if item["key"] else "None",
+            "key": item["key"] if item["key"] is not None and item["key"] != "" else "None",
             "name": item["display_name"] if item["display_name"] else "None",
             "count": item["count"],
         }
