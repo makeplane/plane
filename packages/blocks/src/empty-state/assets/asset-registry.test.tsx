@@ -81,6 +81,8 @@ describe("empty-state decorative illustration loading", () => {
           />
         </ErrorBoundary>
       );
+      const loadingPlaceholder = container.querySelector("svg.asset-size");
+      expect(loadingPlaceholder).not.toBeNull();
 
       await waitFor(() =>
         expect(diagnostic).toHaveBeenCalledWith(
@@ -88,6 +90,8 @@ describe("empty-state decorative illustration loading", () => {
           expect.any(Error)
         )
       );
+      // The error is logged before the failed state renders, so wait for the loading placeholder to go.
+      await waitFor(() => expect(loadingPlaceholder?.isConnected).toBe(false));
       expect(screen.queryByRole("alert")).toBeNull();
       expect(screen.getByRole("heading", { name: "Document your project" })).toBeDefined();
       expect(screen.getByText("Capture notes and organize information.")).toBeDefined();
