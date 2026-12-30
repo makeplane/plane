@@ -17,6 +17,8 @@ import {
 } from "@plane/blocks/entity-detail";
 import { useTranslation } from "@plane/i18n";
 import type { TIssueServiceType, TWorkItemWidgets } from "@plane/types";
+// components
+import { ApplyTemplateAction } from "@/components/work-item-templates/apply-action";
 // local imports
 import { IssueAttachmentActionButton } from "./attachments";
 import { IssueLinksActionButton } from "./links";
@@ -108,6 +110,12 @@ export function IssueDetailWidgetActionButtons(props: Props) {
             )}
           </EntityDetailWidgetToolbarGroup>
         )}
+        <ApplyTemplateAction
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          issueId={issueId}
+          disabled={disabled}
+        />
       </EntityDetailWidgetToolbar>
     </TooltipProvider>
   );

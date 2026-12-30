@@ -342,6 +342,40 @@
       "max_days": "Use at most {max} days.",
       "assignee": "An assignee is no longer in the workspace. Choose another one.",
       "project": "The default project is no longer available. Choose another one."
+    },
+    "apply": {
+      "action": "Apply template",
+      "title": "Apply a template",
+      "template": "Template",
+      "select_template": "Choose a template",
+      "no_templates": "There are no active templates. Create one on the “Templates” page.",
+      "project": "Project for the tasks",
+      "start_date": "Start date",
+      "moved_start": "The start date is on a weekend, so days are counted from {date}.",
+      "same_project": "Tasks will become sub-work items of the product and count toward its progress.",
+      "other_project": "Tasks will be related to the product and will not count toward its progress.",
+      "task": "Task",
+      "start": "Start",
+      "due": "Due",
+      "choose": "Choose a template to see its tasks.",
+      "submit": "{count, plural, one {Create # task} other {Create # tasks}}",
+      "created": "{count, plural, one {# task created} other {# tasks created}}",
+      "created_in": "Project: {project}",
+      "done": "Done",
+      "other_tasks": "Tasks of other teams",
+      "warnings": {
+        "closed": "The product is already closed.",
+        "applied": "This template was already applied to the product: {date}, {name}. Tasks will be created again.",
+        "applied_unknown": "This template was already applied to the product: {date}. Tasks will be created again.",
+        "assignee": "{name} is not a project member",
+        "assignee_unknown": "The assignee from the template is not a project member",
+        "after_end": "Later than the product’s due date, {date}"
+      },
+      "errors": {
+        "template": "The template was disabled or deleted. Choose another one.",
+        "project": "You cannot create tasks in this project. Choose another one.",
+        "assignee": "An assignee is no longer a project member. Choose another one."
+      }
     }
   }
 }

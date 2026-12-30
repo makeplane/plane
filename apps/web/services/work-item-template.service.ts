@@ -5,7 +5,14 @@
  */
 
 import { API_BASE_URL } from "@plane/constants";
-import type { TWorkItemTemplate, TWorkItemTemplatePayload } from "@plane/types";
+import type {
+  TProductTemplateTask,
+  TWorkItemTemplate,
+  TWorkItemTemplateApplied,
+  TWorkItemTemplateApplyPayload,
+  TWorkItemTemplatePayload,
+  TWorkItemTemplatePlan,
+} from "@plane/types";
 // services
 import { APIService } from "@/services/api.service";
 
@@ -39,5 +46,34 @@ export class WorkItemTemplateService extends APIService {
 
   remove(workspaceSlug: string, id: string): Promise<void> {
     return data(this.delete(`/api/workspaces/${workspaceSlug}/work-item-templates/${id}/`));
+  }
+
+  private productUrl(workspaceSlug: string, projectId: string, productId: string) {
+    return `/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${productId}`;
+  }
+
+  /** Counts the tasks without creating them. */
+  preview(
+    workspaceSlug: string,
+    projectId: string,
+    productId: string,
+    payload: TWorkItemTemplateApplyPayload
+  ): Promise<TWorkItemTemplatePlan> {
+    const url = `${this.productUrl(workspaceSlug, projectId, productId)}/apply-template/`;
+    return data(this.post(url, { ...payload, preview: true }));
+  }
+
+  apply(
+    workspaceSlug: string,
+    projectId: string,
+    productId: string,
+    payload: TWorkItemTemplateApplyPayload
+  ): Promise<TWorkItemTemplateApplied> {
+    return data(this.post(`${this.productUrl(workspaceSlug, projectId, productId)}/apply-template/`, payload));
+  }
+
+  /** Tasks that templates created for the product, in the projects the user is in. */
+  productTasks(workspaceSlug: string, projectId: string, productId: string): Promise<TProductTemplateTask[]> {
+    return data(this.get(`${this.productUrl(workspaceSlug, projectId, productId)}/template-tasks/`));
   }
 }

@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 import type { TIssueServiceType, TWorkItemWidgets } from "@plane/types";
 // components
 import { ProductMeetings } from "@/components/meetings/product-meetings";
+import { ProductTemplateTasks } from "@/components/work-item-templates/product-tasks";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useTimeLineRelationOptions } from "@/components/relations";
@@ -66,6 +67,7 @@ export const IssueDetailWidgetCollapsibles = observer(function IssueDetailWidget
         />
       )}
       {isProduct && <ProductMeetings workspaceSlug={workspaceSlug} projectId={projectId} productId={issueId} />}
+      {isProduct && <ProductTemplateTasks workspaceSlug={workspaceSlug} projectId={projectId} productId={issueId} />}
       {shouldRenderRelations && (
         <RelationsCollapsible
           workspaceSlug={workspaceSlug}

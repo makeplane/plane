@@ -104,3 +104,16 @@ export const getTemplateErrorKey = (error: unknown): string => {
   if (text.includes("Only the author")) return "work_item_template.read_only";
   return "something_went_wrong_please_try_again";
 };
+
+export const productTasksKey = (workspaceSlug: string, productId: string) =>
+  `PRODUCT_TEMPLATE_TASKS_${workspaceSlug}_${productId}`;
+
+/** Translation key for a refused application. */
+export const getApplyErrorKey = (error: unknown): string => {
+  const text = JSON.stringify(error ?? "");
+  if (text.includes("TEMPLATE_NOT_FOUND")) return "work_item_template.apply.errors.template";
+  if (text.includes("PROJECT_NOT_FOUND") || text.includes("PROJECT_NOT_WRITABLE"))
+    return "work_item_template.apply.errors.project";
+  if (text.includes("not a member of the project")) return "work_item_template.apply.errors.assignee";
+  return "something_went_wrong_please_try_again";
+};
