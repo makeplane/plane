@@ -15,6 +15,12 @@ from rest_framework.response import Response
 from rest_framework import status
 
 
+# Items of the workspace section of the sidebar, ordered by the user.
+WORKSPACE_KEYS = (
+    WorkspaceUserPreference.UserPreferenceKeys.VIEWS,
+    WorkspaceUserPreference.UserPreferenceKeys.ANALYTICS,
+    WorkspaceUserPreference.UserPreferenceKeys.ARCHIVES,
+)
 # Items of the personal part of the sidebar, ordered by the user.
 PERSONAL_KEYS = (
     WorkspaceUserPreference.UserPreferenceKeys.STICKIES,
@@ -47,6 +53,7 @@ class WorkspaceUserPreferenceViewSet(BaseAPIView):
             WorkspaceUserPreference.UserPreferenceKeys.HOME,
             WorkspaceUserPreference.UserPreferenceKeys.WORKSPACE_SECTION,
             WorkspaceUserPreference.UserPreferenceKeys.CURRENT_ACTIVITY,
+            WorkspaceUserPreference.UserPreferenceKeys.WORK_ITEM_TEMPLATES,
         }
 
         if create_preference_keys:
@@ -57,6 +64,12 @@ class WorkspaceUserPreferenceViewSet(BaseAPIView):
                 personal = dict(get_preference.filter(key__in=PERSONAL_KEYS).values_list("key", "sort_order"))
                 personal.update({key: order for key, order in orders.items() if key in PERSONAL_KEYS})
                 orders[activity] = min(personal.values(), default=65535) - 1
+            templates = WorkspaceUserPreference.UserPreferenceKeys.WORK_ITEM_TEMPLATES
+            if templates in orders:
+                # last in the workspace section until the user moves it
+                section = dict(get_preference.filter(key__in=WORKSPACE_KEYS).values_list("key", "sort_order"))
+                section.update({key: order for key, order in orders.items() if key in WORKSPACE_KEYS})
+                orders[templates] = max(section.values(), default=65535) + 1
             WorkspaceUserPreference.objects.bulk_create(
                 [
                     WorkspaceUserPreference(
