@@ -7,6 +7,7 @@ import os
 from functools import wraps
 
 # Third party imports
+from django_redis import get_redis_connection
 from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
 from rest_framework import status
 from rest_framework.response import Response
@@ -24,15 +25,42 @@ from plane.throttles.client import ClientNetworkMixin
 from plane.utils.path_validator import get_safe_redirect_url
 
 
+# Atomic INCR + first-time EXPIRE: counts one more use of a key, in a window that starts
+# with its first use. Counting in one step keeps the count right under concurrent requests;
+# reading it, comparing and writing it back in separate steps would race and let parallel
+# requests exceed the cap.
+INCREMENT_COUNTER_SCRIPT = (
+    'local count = redis.call("INCR", KEYS[1]) '
+    "if count == 1 then "
+    '    redis.call("EXPIRE", KEYS[1], tonumber(ARGV[1])) '
+    "end "
+    "return count"
+)
+
+
 class AuthenticationThrottle(ClientNetworkMixin, SimpleRateThrottle):
     # Rate is configurable per-deployment via the AUTHENTICATION_RATE_LIMIT
     # env var (DRF format: "<num>/<period>" where period is second/minute/hour/day).
     rate = os.environ.get("AUTHENTICATION_RATE_LIMIT", "10/minute")
     scope = "authentication"
+    # Not the key of the request list that older versions keep, so both can run during an upgrade
+    cache_format = "throttle_%(scope)s_count_%(ident)s"
 
     def get_cache_key(self, request, view):
         # Key on the client for every caller, signed in or not.
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+
+    def allow_request(self, request, view):
+        # SimpleRateThrottle reads its request list, compares and writes it back in separate
+        # steps, so requests that arrive together all pass. Here one step counts the request.
+        # The key gets the cache's prefix, as the request list had.
+        self.key = self.cache.make_key(self.get_cache_key(request, view))
+        count = get_redis_connection().eval(INCREMENT_COUNTER_SCRIPT, 1, self.key, self.duration)
+        return count <= self.num_requests
+
+    def wait(self):
+        # The window ends when the count does
+        return max(get_redis_connection().ttl(self.key), 1)
 
     def throttle_failure_view(self, request, *args, **kwargs):
         try:
@@ -55,8 +83,7 @@ def authentication_throttle_allows(request):
     False if it should be rejected with a RATE_LIMIT_EXCEEDED error.
     """
     throttle = AuthenticationThrottle()
-    # SimpleRateThrottle.allow_request only reads request.META and
-    # request.user, both available on a plain Django HttpRequest.
+    # allow_request only reads request.META, which a plain Django HttpRequest has.
     return throttle.allow_request(request, None)
 
 

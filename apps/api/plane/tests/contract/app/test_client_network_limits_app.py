@@ -8,6 +8,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+from django.core.cache import cache
 from django.core.cache.backends.locmem import LocMemCache
 from django.test import Client
 from django.utils import timezone
@@ -40,6 +41,7 @@ def clean_limits(monkeypatch, settings):
     monkeypatch.setattr(SimpleRateThrottle, "cache", LocMemCache(f"throttle-{uuid4().hex}", {}))
     ri = redis_instance()
     yield
+    cache.delete_pattern("throttle_authentication_*")
     for key in ri.scan_iter(f"*{EMAIL}*"):
         ri.delete(key)
 
