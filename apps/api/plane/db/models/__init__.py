@@ -89,6 +89,13 @@ from .meeting import MeetingDetail, MeetingParticipant
 
 from .product import ProductDetail, ProductPriority, ProductType
 
+from .work_item_template import (
+    TemplateApplication,
+    TemplateApplicationItem,
+    WorkItemTemplate,
+    WorkItemTemplateStep,
+)
+
 from .recent_visit import UserRecentVisit
 
 from .label import Label
