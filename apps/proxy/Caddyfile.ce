@@ -5,6 +5,10 @@
 
 	encode zstd gzip
 
+	# Build output under assets/ has content hashes in its file names, so it can be cached for good.
+	@hashed_assets path /assets/* /spaces/assets/* /god-mode/assets/*
+	header @hashed_assets Cache-Control "public, max-age=31536000, immutable"
+
   redir /spaces /spaces/ permanent
 	reverse_proxy /spaces/* space:3000
 
