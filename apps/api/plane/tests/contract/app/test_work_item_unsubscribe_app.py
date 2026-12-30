@@ -31,7 +31,7 @@ def url(workspace, issue):
 @pytest.mark.contract
 class TestWorkItemUnsubscribe:
     @pytest.mark.django_db
-    def test_second_unsubscribe_succeeds(self, session_client, create_user, issue, url):
+    def test_second_unsubscribe_succeeds(self, session_client, create_user, issue, url, mock_celery):
         IssueSubscriber.objects.create(issue=issue, subscriber=create_user, project=issue.project)
 
         first = session_client.delete(url)
@@ -58,4 +58,6 @@ class TestWorkItemUnsubscribe:
             kwargs={"slug": workspace.slug, "project_id": issue.project_id, "issue_id": uuid4()},
         )
 
-        assert session_client.delete(url).status_code == status.HTTP_404_NOT_FOUND
+        response = session_client.delete(url)
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
