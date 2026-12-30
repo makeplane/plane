@@ -30,6 +30,9 @@ class ProjectMemberSerializer(BaseSerializer):
             raise serializers.ValidationError("Member is required", code="INVALID_MEMBER")
         if not WorkspaceMember.objects.filter(workspace__slug=slug, member=value, is_active=True).exists():
             raise serializers.ValidationError("Member not found in workspace", code="INVALID_MEMBER")
+        # A membership stays with its user: an update may repeat the member, not replace them
+        if self.instance is not None and value.id != self.instance.member_id:
+            raise serializers.ValidationError("Member cannot be changed", code="INVALID_MEMBER")
         return value
 
     def validate_role(self, value):

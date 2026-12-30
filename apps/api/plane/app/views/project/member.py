@@ -36,6 +36,114 @@ def _without_personal_fields(data, project_member, user):
     return data
 
 
+def member_update_refusal(user, project_member, data):
+    """The response that refuses `user` changing `project_member` with `data`, or None when they may.
+
+    The public API's project member PATCH calls this too, so both routes follow the same role rules.
+    """
+    # Fetch the target's workspace role (used to cap the new project role)
+    target_workspace_role = WorkspaceMember.objects.get(
+        workspace_id=project_member.workspace_id, member=project_member.member, is_active=True
+    ).role
+    # Fetch the requester's workspace role to decide if they may bypass project-role checks
+    requester_workspace_role = WorkspaceMember.objects.get(
+        workspace_id=project_member.workspace_id, member=user, is_active=True
+    ).role
+    is_workspace_admin = requester_workspace_role == ROLE.ADMIN.value
+
+    # Check if the user is not editing their own role if they are not an admin
+    if user.id == project_member.member_id and not is_workspace_admin:
+        return Response(
+            {"error": "You cannot update your own role"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    # Check while updating user roles
+    requested_project_member = ProjectMember.objects.get(
+        project_id=project_member.project_id,
+        workspace_id=project_member.workspace_id,
+        member=user,
+        is_active=True,
+    )
+
+    if "role" in data:
+        # Only Admins can modify roles
+        if requested_project_member.role < ROLE.ADMIN.value and not is_workspace_admin:
+            return Response(
+                {"error": "You do not have permission to update roles"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        # Cannot modify a member whose role is equal to or higher than your own
+        if project_member.role >= requested_project_member.role and not is_workspace_admin:
+            return Response(
+                {"error": "You cannot update the role of a member with a role equal to or higher than your own"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        new_role = int(data.get("role"))
+
+        # Cannot assign a role equal to or higher than your own
+        if new_role >= requested_project_member.role and not is_workspace_admin:
+            return Response(
+                {"error": "You cannot assign a role equal to or higher than your own"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        # Cannot assign a role higher than the target's workspace role
+        if target_workspace_role in [5] and new_role in [15, 20]:
+            return Response(
+                {"error": "You cannot add a user with role higher than the workspace role"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    # Guard privileged `is_active` mutations (member (de)activation). These are NOT
+    # covered by the role block above, so without this check a GUEST could PATCH
+    # {"is_active": false} while omitting "role" to deactivate any member — including
+    # admins — and take over the project. Mirror the role block and destroy(): only a
+    # project admin (or workspace admin) may (de)activate a member, and never one whose
+    # role is equal to or higher than the requester's own.
+    if "is_active" in data:
+        if requested_project_member.role < ROLE.ADMIN.value and not is_workspace_admin:
+            return Response(
+                {"error": "You do not have permission to update member status"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        if project_member.role >= requested_project_member.role and not is_workspace_admin:
+            return Response(
+                {"error": "You cannot update the status of a member with a role equal to or higher than your own"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+    return None
+
+
+def member_removal_refusal(user, project_member):
+    """The response that refuses `user` removing `project_member`, or None when they may.
+
+    The public API's project member DELETE calls this too, so both routes follow the same role rules.
+    """
+    # check requesting user role
+    requesting_project_member = ProjectMember.objects.get(
+        workspace_id=project_member.workspace_id,
+        member=user,
+        project_id=project_member.project_id,
+        is_active=True,
+    )
+    # User cannot remove himself
+    if str(project_member.id) == str(requesting_project_member.id):
+        return Response(
+            {"error": "You cannot remove yourself from the workspace. Please use leave workspace"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    # User cannot deactivate higher role
+    if requesting_project_member.role < project_member.role:
+        return Response(
+            {"error": "You cannot remove a user having role higher than you"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    return None
+
+
 class ProjectMemberViewSet(BaseViewSet):
     serializer_class = ProjectMemberAdminSerializer
     model = ProjectMember
@@ -266,79 +374,9 @@ class ProjectMemberViewSet(BaseViewSet):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        # Fetch the target's workspace role (used to cap the new project role)
-        target_workspace_role = WorkspaceMember.objects.get(
-            workspace__slug=slug, member=project_member.member, is_active=True
-        ).role
-        # Fetch the requester's workspace role to decide if they may bypass project-role checks
-        requester_workspace_role = WorkspaceMember.objects.get(
-            workspace__slug=slug, member=request.user, is_active=True
-        ).role
-        is_workspace_admin = requester_workspace_role == ROLE.ADMIN.value
-
-        # Check if the user is not editing their own role if they are not an admin
-        if request.user.id == project_member.member_id and not is_workspace_admin:
-            return Response(
-                {"error": "You cannot update your own role"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        # Check while updating user roles
-        requested_project_member = ProjectMember.objects.get(
-            project_id=project_id,
-            workspace__slug=slug,
-            member=request.user,
-            is_active=True,
-        )
-
-        if "role" in request.data:
-            # Only Admins can modify roles
-            if requested_project_member.role < ROLE.ADMIN.value and not is_workspace_admin:
-                return Response(
-                    {"error": "You do not have permission to update roles"},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-
-            # Cannot modify a member whose role is equal to or higher than your own
-            if project_member.role >= requested_project_member.role and not is_workspace_admin:
-                return Response(
-                    {"error": "You cannot update the role of a member with a role equal to or higher than your own"},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-
-            new_role = int(request.data.get("role"))
-
-            # Cannot assign a role equal to or higher than your own
-            if new_role >= requested_project_member.role and not is_workspace_admin:
-                return Response(
-                    {"error": "You cannot assign a role equal to or higher than your own"},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-
-            # Cannot assign a role higher than the target's workspace role
-            if target_workspace_role in [5] and new_role in [15, 20]:
-                return Response(
-                    {"error": "You cannot add a user with role higher than the workspace role"},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-        # Guard privileged `is_active` mutations (member (de)activation). These are NOT
-        # covered by the role block above, so without this check a GUEST could PATCH
-        # {"is_active": false} while omitting "role" to deactivate any member — including
-        # admins — and take over the project. Mirror the role block and destroy(): only a
-        # project admin (or workspace admin) may (de)activate a member, and never one whose
-        # role is equal to or higher than the requester's own.
-        if "is_active" in request.data:
-            if requested_project_member.role < ROLE.ADMIN.value and not is_workspace_admin:
-                return Response(
-                    {"error": "You do not have permission to update member status"},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
-
-            if project_member.role >= requested_project_member.role and not is_workspace_admin:
-                return Response(
-                    {"error": "You cannot update the status of a member with a role equal to or higher than your own"},
-                    status=status.HTTP_403_FORBIDDEN,
-                )
+        refusal = member_update_refusal(request.user, project_member, request.data)
+        if refusal is not None:
+            return refusal
 
         serializer = ProjectMemberSerializer(project_member, data=request.data, partial=True)
 
@@ -358,25 +396,9 @@ class ProjectMemberViewSet(BaseViewSet):
             member__is_bot=False,
             is_active=True,
         )
-        # check requesting user role
-        requesting_project_member = ProjectMember.objects.get(
-            workspace__slug=slug,
-            member=request.user,
-            project_id=project_id,
-            is_active=True,
-        )
-        # User cannot remove himself
-        if str(project_member.id) == str(requesting_project_member.id):
-            return Response(
-                {"error": "You cannot remove yourself from the workspace. Please use leave workspace"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        # User cannot deactivate higher role
-        if requesting_project_member.role < project_member.role:
-            return Response(
-                {"error": "You cannot remove a user having role higher than you"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        refusal = member_removal_refusal(request.user, project_member)
+        if refusal is not None:
+            return refusal
 
         project_member.is_active = False
         project_member.save()

@@ -20,6 +20,7 @@ from plane.api.serializers import (
     ProjectMemberLiteAPISerializer,
 )
 from plane.api.serializers.user import is_workspace_guest
+from plane.app.views.project.member import member_removal_refusal, member_update_refusal
 from plane.db.models import User, Workspace, WorkspaceMember, Project, ProjectMember
 from plane.utils.permissions import ProjectMemberPermission, WorkSpaceAdminPermission, ProjectAdminPermission
 from plane.utils.openapi import (
@@ -234,6 +235,10 @@ class ProjectMemberDetailAPIEndpoint(ProjectMemberListCreateAPIEndpoint):
             return Response({"member": ["Member not found in workspace"]}, status=status.HTTP_400_BAD_REQUEST)
         serializer = ProjectMemberSerializer(project_member, data=request.data, partial=True, context={"slug": slug})
         serializer.is_valid(raise_exception=True)
+        # Same role rules as the web app; checked on the validated body, where role is one of the three roles
+        refusal = member_update_refusal(request.user, project_member, serializer.validated_data)
+        if refusal is not None:
+            return refusal
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -247,6 +252,10 @@ class ProjectMemberDetailAPIEndpoint(ProjectMemberListCreateAPIEndpoint):
     )
     def delete(self, request, slug, project_id, pk):
         project_member = ProjectMember.objects.get(project_id=project_id, workspace__slug=slug, pk=pk)
+        # Same role rules as the web app
+        refusal = member_removal_refusal(request.user, project_member)
+        if refusal is not None:
+            return refusal
         project_member.is_active = False
         project_member.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
