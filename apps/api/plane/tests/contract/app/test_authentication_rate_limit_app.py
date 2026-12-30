@@ -134,8 +134,10 @@ class TestAuthenticationRateLimit:
         assert "error_code=5900" in url and f"error_message={REFUSED}" in url
 
     def test_request_list_kept_by_an_older_version_is_left_alone(self, address):
-        cache.set(f"throttle_authentication_{address}", [time.time()], 60)
+        key, requests = f"throttle_authentication_{address}", [time.time()]
+        cache.set(key, requests, 60)
         assert not _is_refused(_send(SIGN_IN, address))
+        assert cache.get(key) == requests
 
     def test_request_fails_when_the_count_cannot_be_kept(self, address):
         with patch("plane.authentication.rate_limit.get_redis_connection", side_effect=RedisConnectionError):

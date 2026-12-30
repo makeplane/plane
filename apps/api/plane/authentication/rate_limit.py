@@ -59,8 +59,8 @@ class AuthenticationThrottle(ClientNetworkMixin, SimpleRateThrottle):
         return count <= self.num_requests
 
     def wait(self):
-        # The window ends when the count does
-        return max(get_redis_connection().ttl(self.key), 1)
+        # The window ends when the count does. Milliseconds, so the wait is rounded up, not down.
+        return max(get_redis_connection().pttl(self.key) / 1000, 1)
 
     def throttle_failure_view(self, request, *args, **kwargs):
         try:
