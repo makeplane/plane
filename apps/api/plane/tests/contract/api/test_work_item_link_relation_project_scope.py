@@ -100,3 +100,32 @@ def test_issue_in_url_project_is_created(api_key_client, workspace, own_project,
 
     assert response.status_code == status.HTTP_201_CREATED, response.content
     assert _rows(endpoint, own_issue) == 1
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_dependency_expansion_respects_other_project_membership(
+    api_key_client, create_user, workspace, own_project, own_issue, sibling_issue
+):
+    IssueRelation.objects.create(
+        workspace=workspace,
+        project=own_project,
+        issue=own_issue,
+        related_issue=sibling_issue,
+        relation_type="blocked_by",
+    )
+    url = f"/api/v1/workspaces/{workspace.slug}/projects/{own_project.id}/work-items/"
+    params = {"expand": "dependencies", "fields": "dependencies"}
+    response = api_key_client.get(url, params)
+    assert response.status_code == status.HTTP_200_OK
+    (row,) = response.data["results"]
+    assert set(row) == {"dependencies"}
+    assert not any(row["dependencies"].values())
+
+    ProjectMember.objects.create(project=sibling_issue.project, workspace=workspace, member=create_user, role=15)
+    response = api_key_client.get(url, params)
+    assert response.status_code == status.HTTP_200_OK
+    (row,) = response.data["results"]
+    assert row["dependencies"]["blocked_by"] == [
+        {"project_id": str(sibling_issue.project_id), "issue_id": str(sibling_issue.id)}
+    ]
