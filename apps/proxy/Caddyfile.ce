@@ -3,6 +3,8 @@
 		max_size {$FILE_SIZE_LIMIT}
 	}
 
+	encode zstd gzip
+
   redir /spaces /spaces/ permanent
 	reverse_proxy /spaces/* space:3000
 
