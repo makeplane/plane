@@ -28,7 +28,7 @@ from django.db import models
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
-from plane.app.permissions import ProjectEntityPermission, is_restricted_guest
+from plane.app.permissions import ROLE, ProjectEntityPermission, allow_permission, is_restricted_guest
 from plane.app.serializers import ModuleDetailSerializer
 from plane.db.models import Issue, Module, ModuleLink, UserFavorite, Project
 from plane.utils.analytics_plot import burndown_plot
@@ -272,6 +272,8 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
             .order_by("-is_favorite", "-created_at")
         )
 
+    # Same role rule as module detail (ModuleViewSet.retrieve)
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def get(self, request, slug, project_id, pk=None):
         if pk is None:
             queryset = self.get_queryset()

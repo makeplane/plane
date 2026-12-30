@@ -84,8 +84,7 @@ def setup(db, workspace, create_user):
     )
 
 
-def totals(user, s):
-    """What each external API cycle and module endpoint reports to ``user``."""
+def getter(user, s):
     client = APIClient()
     client.credentials(HTTP_X_API_KEY=APIToken.objects.create(user=user, label="Test").token)
     url = f"/api/v1/workspaces/{s.project.workspace.slug}/projects/{s.project.id}"
@@ -97,23 +96,37 @@ def totals(user, s):
             return response.data
         return next(item for item in response.data["results"] if str(item["id"]) == str(obj.id))
 
+    return get
+
+
+def totals(user, s):
+    """What each external API cycle and module endpoint a project guest may read reports to ``user``."""
+    get = getter(user, s)
     cycles = get("cycles/", s.cycle)
     cycle = get(f"cycles/{s.cycle.id}/", s.cycle)
-    archived_cycles = get("archived-cycles/", s.archived_cycle)
     cycles_lite = get("cycles-lite/", s.cycle)
     modules = get("modules/", s.module)
-    module = get(f"modules/{s.module.id}/", s.module)
-    archived_modules = get("archived-modules/", s.archived_module)
     return {
         "cycles": (cycles["total_issues"], cycles["completed_issues"], cycles["progress_snapshot"]),
         "cycle": (cycle["total_issues"], cycle["completed_issues"], cycle["progress_snapshot"]),
+        "cycles lite": cycles_lite["progress_snapshot"],
+        "modules": (modules["total_issues"], modules["completed_issues"]),
+    }
+
+
+def admin_member_totals(user, s):
+    """What module detail and the archived lists report to ``user``. They refuse a project guest, but let
+    in a workspace admin who is a guest of the project."""
+    get = getter(user, s)
+    archived_cycles = get("archived-cycles/", s.archived_cycle)
+    module = get(f"modules/{s.module.id}/", s.module)
+    archived_modules = get("archived-modules/", s.archived_module)
+    return {
         "archived cycles": (
             archived_cycles["completed_issues"],
             archived_cycles["total_estimates"],
             archived_cycles["progress_snapshot"],
         ),
-        "cycles lite": cycles_lite["progress_snapshot"],
-        "modules": (modules["total_issues"], modules["completed_issues"]),
         "module": (module["total_issues"], module["completed_issues"]),
         "archived modules": (archived_modules["total_issues"], archived_modules["completed_issues"]),
     }
@@ -126,9 +139,14 @@ class TestExternalApiCycleModuleTotalsRestrictedGuest:
         assert totals(setup.guest, setup) == {
             "cycles": (1, 0, {}),
             "cycle": (1, 0, {}),
-            "archived cycles": (0, 1, {}),
             "cycles lite": {},
             "modules": (1, 0),
+        }
+
+    def test_workspace_admin_who_is_a_restricted_guest_gets_totals_over_their_own_work_items(self, setup):
+        WorkspaceMember.objects.filter(member=setup.guest).update(role=20)
+        assert admin_member_totals(setup.guest, setup) == {
+            "archived cycles": (0, 1, {}),
             "module": (1, 0),
             "archived modules": (1, 0),
         }
@@ -137,13 +155,15 @@ class TestExternalApiCycleModuleTotalsRestrictedGuest:
         expected = {
             "cycles": (2, 1, SNAPSHOT),
             "cycle": (2, 1, SNAPSHOT),
-            "archived cycles": (1, 6, SNAPSHOT),
             "cycles lite": SNAPSHOT,
             "modules": (2, 1),
-            "module": (2, 1),
-            "archived modules": (2, 1),
         }
-        assert totals(setup.member, setup) == expected
-        assert totals(create_user, setup) == expected
+        for user in (setup.member, create_user):
+            assert totals(user, setup) == expected
+            assert admin_member_totals(user, setup) == {
+                "archived cycles": (1, 6, SNAPSHOT),
+                "module": (2, 1),
+                "archived modules": (2, 1),
+            }
         Project.objects.filter(id=setup.project.id).update(guest_view_all_features=True)
         assert totals(setup.guest, setup) == expected

@@ -793,6 +793,15 @@ class ModuleLinkViewSet(BaseViewSet):
     model = ModuleLink
     serializer_class = ModuleLinkSerializer
 
+    # Links are part of module detail, so reading them follows its role rule
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+
     def perform_create(self, serializer):
         # The URL module must belong to the URL workspace + project (404 otherwise).
         Module.objects.get(
