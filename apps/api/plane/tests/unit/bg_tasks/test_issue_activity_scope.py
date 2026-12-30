@@ -238,7 +238,7 @@ def test_estimate_clear_is_recorded(scope):
 
     activity = IssueActivity.objects.get(issue=scope["issue"])
     assert activity.field == f"estimate_{point.estimate.type}"
-    assert activity.verb == "removed"
+    assert (activity.verb, activity.comment) == ("removed", "removed the estimate point")
     assert (activity.old_value, activity.old_identifier) == ("3", point.id)
     assert (activity.new_value, activity.new_identifier) == (None, None)
 

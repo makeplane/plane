@@ -503,7 +503,7 @@ def track_estimate_points(
                 field=f"estimate_{typed_estimate.estimate.type}" if typed_estimate else "estimate_point",
                 project_id=project_id,
                 workspace_id=workspace_id,
-                comment="updated the estimate point to ",
+                comment="removed the estimate point" if new_estimate is None else "updated the estimate point to ",
                 epoch=epoch,
             )
         )
