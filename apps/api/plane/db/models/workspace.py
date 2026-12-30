@@ -482,6 +482,8 @@ class WorkspaceUserPreference(BaseModel):
         WORKSPACE_SECTION = "workspace_section", "Workspace section"
         # the "Current activity" page, shown until turned off, right under the home item at first
         CURRENT_ACTIVITY = "current_activity", "Current activity"
+        # the "Templates" page in the workspace section, pinned until turned off
+        WORK_ITEM_TEMPLATES = "work_item_templates", "Work item templates"
 
     workspace = models.ForeignKey(
         "db.Workspace",

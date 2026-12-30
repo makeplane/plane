@@ -134,6 +134,18 @@ export const coreRoutes: RouteConfigEntry[] = [
           ),
         ]),
 
+        // Work item templates; the id "new" opens an empty editor
+        layout("./(all)/[workspaceSlug]/(projects)/work-item-templates/layout.tsx", [
+          route(
+            ":workspaceSlug/work-item-templates",
+            "./(all)/[workspaceSlug]/(projects)/work-item-templates/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/work-item-templates/:templateId",
+            "./(all)/[workspaceSlug]/(projects)/work-item-templates/[templateId]/page.tsx"
+          ),
+        ]),
+
         // Workspace Views
         layout("./(all)/[workspaceSlug]/(projects)/workspace-views/layout.tsx", [
           route(":workspaceSlug/workspace-views", "./(all)/[workspaceSlug]/(projects)/workspace-views/page.tsx"),
