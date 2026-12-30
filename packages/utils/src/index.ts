@@ -13,6 +13,7 @@ export * from "./comment";
 export * from "./common";
 export * from "./cycle";
 export * from "./datetime";
+export * from "./datetime-locale";
 export * from "./distribution-update";
 export * from "./editor";
 export * from "./emoji";

@@ -7,6 +7,8 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { Calendar } from "@makeplane/propel/components/calendar";
+import { useTranslation } from "@plane/i18n";
+import { getDateFnsLocale, isEnglishDateLocale } from "@plane/utils";
 import type { DateSelectCommonProps } from "./date-select-shell";
 import { DateSelectShell } from "./date-select-shell";
 import { buildDisabledMatchers, DEFAULT_DATE_FORMAT_TOKEN } from "./date-select.utils";
@@ -27,7 +29,7 @@ export function DateSelect(props: DateSelectProps) {
   const {
     value,
     onChange,
-    formatToken = DEFAULT_DATE_FORMAT_TOKEN,
+    formatToken,
     minDate,
     maxDate,
     weekStartsOn,
@@ -36,10 +38,14 @@ export function DateSelect(props: DateSelectProps) {
     clearable = false,
     onClose,
   } = props;
+  // translation
+  const { currentLocale } = useTranslation();
   // states
   const [isOpen, setIsOpen] = useState(props.defaultOpen ?? false);
   // derived values
-  const formatted = value ? format(value, formatToken) : "";
+  const dateFnsLocale = getDateFnsLocale(currentLocale);
+  const effectiveFormatToken = formatToken ?? (isEnglishDateLocale(currentLocale) ? DEFAULT_DATE_FORMAT_TOKEN : "PP");
+  const formatted = value ? format(value, effectiveFormatToken, { locale: dateFnsLocale }) : "";
   const disabledMatchers = buildDisabledMatchers(minDate, maxDate);
 
   const handleOpenChange = (open: boolean) => {
@@ -63,6 +69,7 @@ export function DateSelect(props: DateSelectProps) {
     >
       <Calendar
         mode="single"
+        locale={dateFnsLocale}
         selected={value ?? undefined}
         defaultMonth={value ?? defaultMonth}
         disabled={disabledMatchers}
