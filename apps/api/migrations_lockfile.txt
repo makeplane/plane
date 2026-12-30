@@ -4,6 +4,6 @@
 # A merge conflict here means another PR added a migration to the same app first:
 # merge preview, delete your migration, and run makemigrations again.
 
-db: 0135_product_type_requirements_template
+db: 0136_work_item_templates
 
 license: 0006_instance_is_current_version_deprecated

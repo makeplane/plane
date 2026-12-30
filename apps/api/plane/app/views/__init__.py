@@ -241,6 +241,12 @@ from .user.base import AccountEndpoint, ProfileEndpoint, UserSessionEndpoint
 from .timezone.base import TimezoneEndpoint
 
 from .meeting.base import MeetingTaskEndpoint, ProjectMeetingListEndpoint
+from .work_item_template.base import (
+    ApplyWorkItemTemplateEndpoint,
+    ProductTemplateTaskListEndpoint,
+    WorkItemTemplateDetailEndpoint,
+    WorkItemTemplateListEndpoint,
+)
 from .product.base import ProductTypeDetailEndpoint, ProductTypeListEndpoint, WorkspaceProductListEndpoint
 from .current_activity import CurrentActivityEndpoint
 from .product_board.base import (

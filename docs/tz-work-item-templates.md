@@ -160,15 +160,16 @@
 
 - `GET/POST workspaces/<slug>/work-item-templates/`
 - `GET/PATCH/DELETE workspaces/<slug>/work-item-templates/<id>/`: шаги приходят и сохраняются целиком вместе с шаблоном.
-- `POST workspaces/<slug>/projects/<project_id>/products/<product_id>/apply-template/` с телом `{template_id, target_project_id, start_date, steps: [{index, assignee_id?, start_date?, target_date?}], preview: bool}`. При `preview=true` возвращает рассчитанные задачи и предупреждения, ничего не создаёт.
-- `GET .../products/<product_id>/template-tasks/`: задачи из применений для блока 5.2, с учётом прав чтения.
+- `POST workspaces/<slug>/projects/<project_id>/issues/<product_id>/apply-template/` с телом `{template_id, target_project_id, start_date, steps: [{index, assignee_id?, start_date?, target_date?}], preview: bool}`. При `preview=true` возвращает рассчитанные задачи и предупреждения, ничего не создаёт.
+- `GET workspaces/<slug>/projects/<project_id>/issues/<product_id>/template-tasks/`: задачи из применений для блока 5.2, с учётом прав чтения.
 
 Создание задач идёт через тот же сериализатор, что и обычное создание, чтобы сработали проверки, история и уведомления.
 
 ### 7.4. Права
 
 - Шаблоны: чтение и создание для участников пространства с ролью не ниже Member; правка и удаление для `created_by` и админа пространства.
-- Применение: существующая проверка права записи в `target_project`; чтение продукта через помощник чтения из ТЗ по командам.
+- Применение: право записи (Member или Admin) в проекте продукта и в `target_project`. Для проекта из тела запроса действует то же правило, что у `allow_permission`: участник с ролью Member или выше, либо админ пространства, состоящий в проекте.
+- Список «Задачи других команд»: право записи в проекте продукта; показываются только задачи проектов, где читатель состоит.
 
 ## 8. Этапы и приёмка
 
