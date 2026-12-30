@@ -73,7 +73,8 @@ EMAIL_UPDATE_GUESSES_WINDOW = 86400
 def is_only_admin_of_others(member_model, scope, user):
     """Whether the user is the only active admin of a project or workspace that has other active members.
 
-    ``scope`` is the field that groups the memberships: ``project_id`` or ``workspace_id``. Bots don't count.
+    ``scope`` is the relation that groups the memberships: ``project`` or ``workspace``. Bots don't count, and neither
+    does a deleted project or workspace, whose memberships are only removed later by a background task.
     """
     others = member_model.objects.filter(
         ~Q(member=user), **{scope: OuterRef(scope)}, is_active=True, member__is_bot=False
@@ -84,6 +85,7 @@ def is_only_admin_of_others(member_model, scope, user):
         member=user,
         is_active=True,
         role=ROLE.ADMIN.value,
+        **{"workspace__deleted_at__isnull": True, f"{scope}__deleted_at__isnull": True},
     ).exists()
 
 
@@ -393,13 +395,13 @@ class UserEndpoint(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if is_only_admin_of_others(ProjectMember, "project_id", user):
+        if is_only_admin_of_others(ProjectMember, "project", user):
             return Response(
                 {"error": "You cannot deactivate account as you are the only admin in some projects."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if is_only_admin_of_others(WorkspaceMember, "workspace_id", user):
+        if is_only_admin_of_others(WorkspaceMember, "workspace", user):
             return Response(
                 {"error": "You cannot deactivate account as you are the only admin in some workspaces."},
                 status=status.HTTP_400_BAD_REQUEST,

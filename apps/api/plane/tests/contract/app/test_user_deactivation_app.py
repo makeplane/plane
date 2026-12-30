@@ -8,6 +8,7 @@ from unittest import mock
 from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 
 from plane.db.models import Profile, Project, ProjectMember, User, WorkspaceMember
@@ -99,5 +100,15 @@ class TestUserDeactivation:
         WorkspaceMember.objects.filter(member=user).update(role=MEMBER)
         ProjectMember.objects.filter(member=user).update(role=MEMBER)
         add_person(workspace, MEMBER, project, MEMBER)
+
+        assert_deactivated(session_client.delete(URL), user)
+
+    @pytest.mark.parametrize("deleted", ["project", "workspace"])
+    def test_a_deleted_project_or_workspace_does_not_block(self, session_client, user, workspace, project, deleted):
+        # Only the parent is marked as deleted, as it is until the background task removes the memberships
+        role = ADMIN if deleted == "project" else MEMBER
+        add_person(workspace, role, project, MEMBER)
+        parent = project if deleted == "project" else workspace
+        type(parent).objects.filter(pk=parent.pk).update(deleted_at=timezone.now())
 
         assert_deactivated(session_client.delete(URL), user)
