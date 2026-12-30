@@ -12,6 +12,7 @@ Covers the credential-hygiene guarantees of the external API request logger:
 
 import hashlib
 import hmac
+import uuid
 from unittest.mock import Mock, patch
 
 import pytest
@@ -20,7 +21,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.http import HttpResponse
 from django.test import RequestFactory
 
-from plane.middleware.logger import APITokenLogMiddleware
+from plane.middleware.logger import APITokenLogMiddleware, RequestLoggerMiddleware
 
 
 @pytest.fixture
@@ -78,3 +79,14 @@ class TestAPITokenLogMiddleware:
         with patch("plane.middleware.logger.process_logs") as process_logs:
             middleware.process_request(request, HttpResponse(b"{}"), request_body=b"")
             assert not process_logs.delay.called
+
+
+@pytest.mark.unit
+def test_request_log_user_id_is_a_string(request_factory):
+    # OTLP log attributes cannot hold a UUID.
+    user_id = uuid.uuid4()
+    request = request_factory.get("/api/users/me/")
+    request.user = Mock(id=user_id, is_authenticated=True)
+    with patch("plane.middleware.logger.api_logger") as api_logger:
+        RequestLoggerMiddleware(Mock(return_value=HttpResponse(b"{}")))(request)
+    assert api_logger.info.call_args.kwargs["extra"]["user_id"] == str(user_id)

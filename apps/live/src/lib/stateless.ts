@@ -8,6 +8,7 @@ import { IncomingMessage, MessageType } from "@hocuspocus/server";
 import type { beforeHandleMessagePayload, onStatelessPayload } from "@hocuspocus/server";
 import { DocumentCollaborativeEvents } from "@plane/editor/lib";
 import type { TDocumentEventsServer } from "@plane/editor/lib";
+import type { HocusPocusServerContext } from "@/types";
 
 /**
  * Broadcast the client event to all the clients so that they can update their state
@@ -15,8 +16,9 @@ import type { TDocumentEventsServer } from "@plane/editor/lib";
  */
 export const onStateless = async ({ payload, document, connection }: onStatelessPayload) => {
   const response = DocumentCollaborativeEvents[payload as TDocumentEventsServer]?.client;
-  // A read-only connection may not announce page events to the other clients.
-  if (response && !connection.readOnly) {
+  // Only someone who may edit may announce page events to the other clients. A locked page makes every connection
+  // read-only, but the person who locked or unlocked it still has to announce that.
+  if (response && (connection.context as HocusPocusServerContext).canEdit) {
     document.broadcastStateless(response);
   }
 };

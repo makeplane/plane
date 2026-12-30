@@ -11,6 +11,7 @@ import { CORE_EXTENSIONS } from "@/constants/extension";
 import { isValidCssColor } from "@/helpers/common";
 // local imports
 import { DEFAULT_COLUMN_WIDTH } from "./table";
+import { limitCellSpans } from "./table/utilities/limit-cell-spans";
 
 type TableHeaderOptions = {
   HTMLAttributes: Record<string, unknown>;
@@ -48,6 +49,10 @@ export const TableHeader = Node.create<TableHeaderOptions>({
         default: "none",
       },
     };
+  },
+
+  onBeforeCreate() {
+    limitCellSpans(this.type);
   },
 
   tableRole: "header_cell",

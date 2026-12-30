@@ -52,7 +52,11 @@
           "placeholder": "nome@empresa.com",
           "errors": {
             "required": "Precisamos de um endereço de e-mail para convidá-los.",
-            "invalid": "E-mail inválido"
+            "invalid": "E-mail inválido",
+            "too_many_emails": "Você pode convidar até {limit} pessoas por vez. Remova alguns e-mails e convide essas pessoas separadamente.",
+            "too_many_requests": "Você pode enviar convites até {limit} vezes por hora. Aguarde no máximo uma hora e tente novamente.",
+            "role_too_high": "Você não pode convidar alguém com uma função superior à sua. Escolha uma função inferior.",
+            "already_member": "Você está convidando alguém que já é membro deste espaço de trabalho. Remova o e-mail dessa pessoa e tente novamente."
           }
         },
         "leave_input_label": "Digite o nome deste espaço de trabalho para continuar.",

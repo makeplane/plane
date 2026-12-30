@@ -52,7 +52,11 @@
           "placeholder": "name@company.com",
           "errors": {
             "required": "我们需要一个电子邮件地址来邀请他们。",
-            "invalid": "电子邮件无效"
+            "invalid": "电子邮件无效",
+            "too_many_emails": "每次最多可邀请 {limit} 人。请移除部分电子邮件，然后单独邀请这些人员。",
+            "too_many_requests": "每小时最多可发送 {limit} 次邀请。请最多等待一小时，然后重试。",
+            "role_too_high": "您无法邀请他人担任高于您自己的角色。请选择较低的角色。",
+            "already_member": "您邀请的人员中有人已是此工作区的成员。请移除其电子邮件，然后重试。"
           }
         },
         "leave_input_label": "输入此工作区的名称以继续。",

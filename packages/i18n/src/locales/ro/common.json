@@ -653,5 +653,32 @@
     "properties": {
       "subscriber": "Abonat"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Numele este obligatoriu",
+      "max_length": "Numele trebuie să aibă cel mult 50 de caractere",
+      "special_characters": "Numele nu poate conține caractere speciale precum {characters}",
+      "allowed_characters": "Numele poate conține doar litere, spații, cratime și apostrofe"
+    },
+    "display_name": {
+      "max_length": "Numele afișat trebuie să aibă cel mult 50 de caractere",
+      "special_characters": "Numele afișat nu poate conține caractere speciale precum {characters}",
+      "allowed_characters": "Numele afișat poate conține doar litere, cifre, puncte, cratime și caractere de subliniere"
+    },
+    "workspace_name": {
+      "required": "Numele spațiului de lucru este obligatoriu",
+      "max_length": "Numele spațiului de lucru trebuie să aibă cel mult 80 de caractere",
+      "special_characters": "Numele spațiului de lucru nu poate conține caractere speciale precum {characters}",
+      "allowed_characters": "Numele spațiului de lucru poate conține doar litere, cifre, spații, cratime și caractere de subliniere",
+      "alphanumeric": "Numele spațiului de lucru trebuie să conțină cel puțin o literă sau o cifră"
+    },
+    "slug": {
+      "required": "Slug-ul este obligatoriu",
+      "max_length": "Slug-ul trebuie să aibă cel mult 48 de caractere",
+      "special_characters": "Slug-ul nu poate conține caractere speciale precum {characters}",
+      "allowed_characters": "Slug-ul poate conține doar litere, cifre, cratime și caractere de subliniere"
+    }
+  },
+  "untitled": "Fără titlu"
 }

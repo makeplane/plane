@@ -653,5 +653,32 @@
     "properties": {
       "subscriber": "Abonnee"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Naam is verplicht",
+      "max_length": "Naam mag maximaal 50 tekens bevatten",
+      "special_characters": "Namen mogen geen speciale tekens bevatten zoals {characters}",
+      "allowed_characters": "Namen mogen alleen letters, spaties, koppeltekens en apostrofs bevatten"
+    },
+    "display_name": {
+      "max_length": "Weergavenaam mag maximaal 50 tekens bevatten",
+      "special_characters": "Weergavenaam mag geen speciale tekens bevatten zoals {characters}",
+      "allowed_characters": "Weergavenaam mag alleen letters, cijfers, punten, koppeltekens en onderstrepingstekens bevatten"
+    },
+    "workspace_name": {
+      "required": "Naam van werkruimte is verplicht",
+      "max_length": "Naam van werkruimte mag maximaal 80 tekens bevatten",
+      "special_characters": "Naam van werkruimte mag geen speciale tekens bevatten zoals {characters}",
+      "allowed_characters": "Naam van werkruimte mag alleen letters, cijfers, spaties, koppeltekens en onderstrepingstekens bevatten",
+      "alphanumeric": "Naam van werkruimte moet minimaal één letter of cijfer bevatten"
+    },
+    "slug": {
+      "required": "Slug is verplicht",
+      "max_length": "Slug mag maximaal 48 tekens bevatten",
+      "special_characters": "Slug mag geen speciale tekens bevatten zoals {characters}",
+      "allowed_characters": "Slug mag alleen letters, cijfers, koppeltekens en onderstrepingstekens bevatten"
+    }
+  },
+  "untitled": "Naamloos"
 }

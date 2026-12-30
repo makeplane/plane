@@ -653,5 +653,32 @@
     "properties": {
       "subscriber": "Iscritto"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Il nome è obbligatorio",
+      "max_length": "Il nome non può superare i 50 caratteri",
+      "special_characters": "I nomi non possono contenere caratteri speciali come {characters}",
+      "allowed_characters": "I nomi possono contenere solo lettere, spazi, trattini e apostrofi"
+    },
+    "display_name": {
+      "max_length": "Il nome visualizzato non può superare i 50 caratteri",
+      "special_characters": "Il nome visualizzato non può contenere caratteri speciali come {characters}",
+      "allowed_characters": "Il nome visualizzato può contenere solo lettere, numeri, punti, trattini e trattini bassi"
+    },
+    "workspace_name": {
+      "required": "Il nome dello spazio di lavoro è obbligatorio",
+      "max_length": "Il nome dello spazio di lavoro non può superare gli 80 caratteri",
+      "special_characters": "Il nome dello spazio di lavoro non può contenere caratteri speciali come {characters}",
+      "allowed_characters": "Il nome dello spazio di lavoro può contenere solo lettere, numeri, spazi, trattini e trattini bassi",
+      "alphanumeric": "Il nome dello spazio di lavoro deve contenere almeno una lettera o un numero"
+    },
+    "slug": {
+      "required": "Lo slug è obbligatorio",
+      "max_length": "Lo slug non può superare i 48 caratteri",
+      "special_characters": "Lo slug non può contenere caratteri speciali come {characters}",
+      "allowed_characters": "Lo slug può contenere solo lettere, numeri, trattini e trattini bassi"
+    }
+  },
+  "untitled": "Senza titolo"
 }

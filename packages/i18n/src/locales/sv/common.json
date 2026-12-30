@@ -653,5 +653,32 @@
     "properties": {
       "subscriber": "Prenumerant"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Namn är obligatoriskt",
+      "max_length": "Namnet får vara högst 50 tecken långt",
+      "special_characters": "Namn får inte innehålla specialtecken som {characters}",
+      "allowed_characters": "Namn får bara innehålla bokstäver, mellanslag, bindestreck och apostrofer"
+    },
+    "display_name": {
+      "max_length": "Visningsnamnet får vara högst 50 tecken långt",
+      "special_characters": "Visningsnamnet får inte innehålla specialtecken som {characters}",
+      "allowed_characters": "Visningsnamnet får bara innehålla bokstäver, siffror, punkter, bindestreck och understreck"
+    },
+    "workspace_name": {
+      "required": "Arbetsytans namn är obligatoriskt",
+      "max_length": "Arbetsytans namn får vara högst 80 tecken långt",
+      "special_characters": "Arbetsytans namn får inte innehålla specialtecken som {characters}",
+      "allowed_characters": "Arbetsytans namn får bara innehålla bokstäver, siffror, mellanslag, bindestreck och understreck",
+      "alphanumeric": "Arbetsytans namn måste innehålla minst en bokstav eller siffra"
+    },
+    "slug": {
+      "required": "Slug är obligatorisk",
+      "max_length": "Sluggen får vara högst 48 tecken lång",
+      "special_characters": "Sluggen får inte innehålla specialtecken som {characters}",
+      "allowed_characters": "Sluggen får bara innehålla bokstäver, siffror, bindestreck och understreck"
+    }
+  },
+  "untitled": "Namnlös"
 }

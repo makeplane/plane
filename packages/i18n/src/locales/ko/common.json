@@ -653,5 +653,32 @@
     "properties": {
       "subscriber": "구독자"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "이름은 필수입니다",
+      "max_length": "이름은 50자 이하여야 합니다",
+      "special_characters": "이름에는 {characters} 같은 특수 문자를 사용할 수 없습니다",
+      "allowed_characters": "이름에는 문자, 공백, 하이픈 및 아포스트로피만 사용할 수 있습니다"
+    },
+    "display_name": {
+      "max_length": "표시 이름은 50자 이하여야 합니다",
+      "special_characters": "표시 이름에는 {characters} 같은 특수 문자를 사용할 수 없습니다",
+      "allowed_characters": "표시 이름에는 문자, 숫자, 마침표, 하이픈 및 밑줄만 사용할 수 있습니다"
+    },
+    "workspace_name": {
+      "required": "작업 공간 이름은 필수입니다",
+      "max_length": "작업 공간 이름은 80자 이하여야 합니다",
+      "special_characters": "작업 공간 이름에는 {characters} 같은 특수 문자를 사용할 수 없습니다",
+      "allowed_characters": "작업 공간 이름에는 문자, 숫자, 공백, 하이픈 및 밑줄만 사용할 수 있습니다",
+      "alphanumeric": "작업 공간 이름에는 문자 또는 숫자가 하나 이상 포함되어야 합니다"
+    },
+    "slug": {
+      "required": "슬러그는 필수입니다",
+      "max_length": "슬러그는 48자 이하여야 합니다",
+      "special_characters": "슬러그에는 {characters} 같은 특수 문자를 사용할 수 없습니다",
+      "allowed_characters": "슬러그에는 문자, 숫자, 하이픈 및 밑줄만 사용할 수 있습니다"
+    }
+  },
+  "untitled": "제목 없음"
 }

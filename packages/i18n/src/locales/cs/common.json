@@ -653,5 +653,32 @@
     "properties": {
       "subscriber": "Odběratel"
     }
-  }
+  },
+  "validation": {
+    "person_name": {
+      "required": "Jméno je povinné",
+      "max_length": "Jméno může mít nejvýše 50 znaků",
+      "special_characters": "Jméno nesmí obsahovat speciální znaky jako {characters}",
+      "allowed_characters": "Jméno může obsahovat pouze písmena, mezery, pomlčky a apostrofy"
+    },
+    "display_name": {
+      "max_length": "Zobrazované jméno může mít nejvýše 50 znaků",
+      "special_characters": "Zobrazované jméno nesmí obsahovat speciální znaky jako {characters}",
+      "allowed_characters": "Zobrazované jméno může obsahovat pouze písmena, číslice, tečky, pomlčky a podtržítka"
+    },
+    "workspace_name": {
+      "required": "Název pracovního prostoru je povinný",
+      "max_length": "Název pracovního prostoru může mít nejvýše 80 znaků",
+      "special_characters": "Název pracovního prostoru nesmí obsahovat speciální znaky jako {characters}",
+      "allowed_characters": "Název pracovního prostoru může obsahovat pouze písmena, číslice, mezery, pomlčky a podtržítka",
+      "alphanumeric": "Název pracovního prostoru musí obsahovat alespoň jedno písmeno nebo číslici"
+    },
+    "slug": {
+      "required": "Slug je povinný",
+      "max_length": "Slug může mít nejvýše 48 znaků",
+      "special_characters": "Slug nesmí obsahovat speciální znaky jako {characters}",
+      "allowed_characters": "Slug může obsahovat pouze písmena, číslice, pomlčky a podtržítka"
+    }
+  },
+  "untitled": "Bez názvu"
 }
