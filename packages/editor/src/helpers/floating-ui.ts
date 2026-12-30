@@ -22,7 +22,8 @@ export type UpdateFloatingUIFloaterPosition = (
 };
 
 export const updateFloatingUIFloaterPosition: UpdateFloatingUIFloaterPosition = (editor, element, options) => {
-  document.body.appendChild(element);
+  // Callers run this on every key press. Re-appending an attached element makes the browser restyle the whole page.
+  if (element.parentElement !== document.body) document.body.appendChild(element);
 
   const virtualElement: ReferenceElement = {
     getBoundingClientRect: () => posToDOMRect(editor.view, editor.state.selection.from, editor.state.selection.to),
