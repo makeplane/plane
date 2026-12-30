@@ -3,16 +3,10 @@
   "submitting": "提交中",
   "cancel": "取消",
   "loading": "加载中",
-  "shared_blocks": {
-    "loading_content": "正在加载内容",
-    "loading_options": "正在加载选项",
-    "loading_more_rows": "正在加载更多行",
+  "emoji_icon_picker": {
     "emoji": "表情符号",
     "icon": "图标",
-    "color_contrast_note": "颜色将进行调整，以确保足够的对比度。",
-    "password_weak": "密码强度较弱",
-    "password_strong": "密码强度较强",
-    "password_too_short": "密码太短"
+    "color_contrast_note": "颜色将进行调整，以确保足够的对比度。"
   },
   "searching": "搜索中…",
   "error": "错误",

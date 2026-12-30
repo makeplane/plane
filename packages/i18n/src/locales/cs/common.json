@@ -3,16 +3,10 @@
   "submitting": "Odesílání",
   "cancel": "Zrušit",
   "loading": "Načítání",
-  "shared_blocks": {
-    "loading_content": "Načítání obsahu",
-    "loading_options": "Načítání možností",
-    "loading_more_rows": "Načítání dalších řádků",
+  "emoji_icon_picker": {
     "emoji": "Emoji",
     "icon": "Ikona",
-    "color_contrast_note": "Barvy se upraví, aby byl zajištěn dostatečný kontrast.",
-    "password_weak": "Heslo je slabé",
-    "password_strong": "Heslo je silné",
-    "password_too_short": "Heslo je příliš krátké"
+    "color_contrast_note": "Barvy se upraví, aby byl zajištěn dostatečný kontrast."
   },
   "searching": "Hledání...",
   "error": "Chyba",

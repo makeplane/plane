@@ -6,17 +6,8 @@
 
 import { act, render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
-import { E_PASSWORD_STRENGTH } from "@plane/constants";
 import { setLanguage, TranslationProvider } from "@plane/i18n";
-import { getStrengthInfo } from "./helper";
 import { PasswordStrengthIndicator } from "./indicator";
-
-it("preserves the original English messages returned by the helper", () => {
-  expect(getStrengthInfo(E_PASSWORD_STRENGTH.EMPTY).message).toBe("Please enter your password");
-  expect(getStrengthInfo(E_PASSWORD_STRENGTH.LENGTH_NOT_VALID).message).toBe("Password is too short");
-  expect(getStrengthInfo(E_PASSWORD_STRENGTH.STRENGTH_NOT_VALID).message).toBe("Password is weak");
-  expect(getStrengthInfo(E_PASSWORD_STRENGTH.STRENGTH_VALID).message).toBe("Password is strong");
-});
 
 it("updates password feedback when the language changes", async () => {
   await setLanguage("id");

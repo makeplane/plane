@@ -31,8 +31,12 @@
       "show_more": "Mostrar más elementos de la ruta de navegación"
     },
     "common": {
+      "loading_content": "Cargando contenido",
       "more_actions": "Más acciones",
-      "remove": "Eliminar"
+      "remove": "Eliminar",
+      "loading_options": "Cargando opciones",
+      "loading_progress": "Cargando...",
+      "loading_more_rows": "Cargando más filas"
     },
     "color_picker": {
       "open": "Abrir selector de color",

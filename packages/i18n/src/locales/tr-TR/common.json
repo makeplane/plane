@@ -3,16 +3,10 @@
   "submitting": "Gönderiliyor",
   "cancel": "İptal",
   "loading": "Yükleniyor",
-  "shared_blocks": {
-    "loading_content": "İçerik yükleniyor",
-    "loading_options": "Seçenekler yükleniyor",
-    "loading_more_rows": "Daha fazla satır yükleniyor",
+  "emoji_icon_picker": {
     "emoji": "Emoji",
     "icon": "Simge",
-    "color_contrast_note": "Yeterli kontrastı sağlamak için renkler ayarlanacak.",
-    "password_weak": "Şifre zayıf",
-    "password_strong": "Şifre güçlü",
-    "password_too_short": "Şifre çok kısa"
+    "color_contrast_note": "Yeterli kontrastı sağlamak için renkler ayarlanacak."
   },
   "searching": "Aranıyor...",
   "error": "Hata",

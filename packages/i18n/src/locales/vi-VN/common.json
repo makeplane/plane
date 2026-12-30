@@ -3,16 +3,10 @@
   "submitting": "Đang gửi",
   "cancel": "Hủy",
   "loading": "Đang tải",
-  "shared_blocks": {
-    "loading_content": "Đang tải nội dung",
-    "loading_options": "Đang tải các tùy chọn",
-    "loading_more_rows": "Đang tải thêm hàng",
+  "emoji_icon_picker": {
     "emoji": "Biểu tượng cảm xúc",
     "icon": "Biểu tượng",
-    "color_contrast_note": "Màu sắc sẽ được điều chỉnh để đảm bảo độ tương phản đủ rõ.",
-    "password_weak": "Mật khẩu yếu",
-    "password_strong": "Mật khẩu mạnh",
-    "password_too_short": "Mật khẩu quá ngắn"
+    "color_contrast_note": "Màu sắc sẽ được điều chỉnh để đảm bảo độ tương phản đủ rõ."
   },
   "searching": "Đang tìm kiếm...",
   "error": "Lỗi",

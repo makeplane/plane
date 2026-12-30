@@ -39,7 +39,9 @@ vi.mock("@makeplane/propel/components/toast", () => ({
 }));
 
 vi.mock("@plane/i18n", () => ({
-  useTranslation: () => ({ t: (key: string) => (key === "loading" ? "Chargement" : key) }),
+  useTranslation: () => ({
+    t: (key: string) => (key === "aria_labels.common.loading_progress" ? "Chargement..." : key),
+  }),
 }));
 
 import { dismissToast, setPromiseToast, setToast, toastManager, updateToast } from "./toast-manager";
@@ -120,12 +122,12 @@ describe("setToast", () => {
 
   it("falls back to a default title for a bare loading toast", () => {
     setToast({ type: "loading" });
-    expect(renderToStaticMarkup(add.mock.calls[0][0].title)).toBe("Chargement");
+    expect(renderToStaticMarkup(add.mock.calls[0][0].title)).toBe("Chargement...");
   });
 
   it("uses the translated default when updating a loading toast", () => {
     updateToast("toast-1", { type: "loading" });
-    expect(renderToStaticMarkup(update.mock.calls[0][1].title)).toBe("Chargement");
+    expect(renderToStaticMarkup(update.mock.calls[0][1].title)).toBe("Chargement...");
   });
 
   it("coerces a numeric legacy id to a string", () => {
@@ -287,6 +289,6 @@ describe("setPromiseToast", () => {
 
   it("defaults the loading title when the caller omits it", () => {
     setPromiseToast(Promise.resolve(null), { success: { title: "ok" }, error: { title: "no" } });
-    expect(renderToStaticMarkup(promise.mock.calls[0][1].loading.title)).toBe("Chargement");
+    expect(renderToStaticMarkup(promise.mock.calls[0][1].loading.title)).toBe("Chargement...");
   });
 });

@@ -3,16 +3,10 @@
   "submitting": "送出中",
   "cancel": "取消",
   "loading": "載入中",
-  "shared_blocks": {
-    "loading_content": "正在載入內容",
-    "loading_options": "正在載入選項",
-    "loading_more_rows": "正在載入更多列",
+  "emoji_icon_picker": {
     "emoji": "表情符號",
     "icon": "圖示",
-    "color_contrast_note": "系統會調整色彩，以確保對比度足夠。",
-    "password_weak": "密碼強度弱",
-    "password_strong": "密碼強度強",
-    "password_too_short": "密碼太短"
+    "color_contrast_note": "系統會調整色彩，以確保對比度足夠。"
   },
   "searching": "搜尋中…",
   "error": "錯誤",

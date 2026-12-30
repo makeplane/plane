@@ -3,16 +3,10 @@
   "submitting": "Bezig met verzenden",
   "cancel": "Annuleren",
   "loading": "Laden",
-  "shared_blocks": {
-    "loading_content": "Inhoud laden",
-    "loading_options": "Opties laden",
-    "loading_more_rows": "Meer rijen laden",
+  "emoji_icon_picker": {
     "emoji": "Emoji",
     "icon": "Pictogram",
-    "color_contrast_note": "De kleuren worden aangepast voor voldoende contrast.",
-    "password_weak": "Wachtwoord is zwak",
-    "password_strong": "Wachtwoord is sterk",
-    "password_too_short": "Het wachtwoord is te kort"
+    "color_contrast_note": "De kleuren worden aangepast voor voldoende contrast."
   },
   "searching": "Zoeken...",
   "error": "Fout",

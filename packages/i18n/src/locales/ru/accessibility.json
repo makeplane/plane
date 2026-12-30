@@ -31,8 +31,12 @@
       "show_more": "Показать больше элементов навигационной цепочки"
     },
     "common": {
+      "loading_content": "Загрузка содержимого",
       "more_actions": "Другие действия",
-      "remove": "Удалить"
+      "remove": "Удалить",
+      "loading_options": "Загрузка вариантов",
+      "loading_progress": "Загрузка…",
+      "loading_more_rows": "Загрузка дополнительных строк"
     },
     "color_picker": {
       "open": "Открыть выбор цвета",

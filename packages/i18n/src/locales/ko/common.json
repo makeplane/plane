@@ -3,16 +3,10 @@
   "submitting": "제출 중",
   "cancel": "취소",
   "loading": "로딩 중",
-  "shared_blocks": {
-    "loading_content": "콘텐츠를 불러오는 중",
-    "loading_options": "옵션을 불러오는 중",
-    "loading_more_rows": "추가 행을 불러오는 중",
+  "emoji_icon_picker": {
     "emoji": "이모지",
     "icon": "아이콘",
-    "color_contrast_note": "충분한 대비를 확보하도록 색상이 조정됩니다.",
-    "password_weak": "비밀번호가 약합니다",
-    "password_strong": "비밀번호가 강합니다",
-    "password_too_short": "비밀번호가 너무 짧습니다"
+    "color_contrast_note": "충분한 대비를 확보하도록 색상이 조정됩니다."
   },
   "searching": "검색 중...",
   "error": "오류",

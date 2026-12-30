@@ -22,10 +22,10 @@ it("translates an open loading toast when the language changes and preserves cus
     setToast({ type: "loading" });
     setToast({ type: "loading", title: "Exporting" });
   });
-  expect(await screen.findByText("Loading")).toBeDefined();
+  expect(await screen.findByText("Loading...")).toBeDefined();
 
   await act(() => setLanguage("fr"));
-  expect(await screen.findByText("Chargement")).toBeDefined();
-  expect(screen.queryByText("Loading")).toBeNull();
+  expect(await screen.findByText("Chargement...")).toBeDefined();
+  expect(screen.queryByText("Loading...")).toBeNull();
   expect(screen.getByText("Exporting")).toBeDefined();
 });

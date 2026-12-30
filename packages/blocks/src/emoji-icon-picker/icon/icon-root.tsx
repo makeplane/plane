@@ -147,7 +147,7 @@ export function IconRoot(props: IconRootProps) {
         </div>
         <div className="flex min-h-6 w-full items-center gap-2 py-1 pr-3 pl-4">
           <InfoOutline className="h-3 w-3 shrink-0" />
-          <p className="text-caption-sm-regular">{t("shared_blocks.color_contrast_note")}</p>
+          <p className="text-caption-sm-regular">{t("emoji_icon_picker.color_contrast_note")}</p>
         </div>
       </div>
       <div className="mt-2 grid grid-cols-8 justify-items-center gap-1 px-2.5">

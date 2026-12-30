@@ -3,16 +3,10 @@
   "submitting": "Se trimite",
   "cancel": "Anulează",
   "loading": "Se încarcă",
-  "shared_blocks": {
-    "loading_content": "Se încarcă conținutul",
-    "loading_options": "Se încarcă opțiunile",
-    "loading_more_rows": "Se încarcă mai multe rânduri",
+  "emoji_icon_picker": {
     "emoji": "Emoji",
     "icon": "Pictogramă",
-    "color_contrast_note": "Culorile vor fi ajustate pentru a asigura un contrast suficient.",
-    "password_weak": "Parola este slabă",
-    "password_strong": "Parola este puternică",
-    "password_too_short": "Parola este prea scurtă"
+    "color_contrast_note": "Culorile vor fi ajustate pentru a asigura un contrast suficient."
   },
   "searching": "Se caută...",
   "error": "Eroare",

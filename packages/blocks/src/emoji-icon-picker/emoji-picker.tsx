@@ -63,8 +63,8 @@ export function EmojiPicker(props: EmojiPickerProps) {
 
   const [searchQuery, setSearchQuery] = useState("");
   const resolvedSearchPlaceholder = searchPlaceholder ?? t("common.search.label");
-  const emojiLabel = t("shared_blocks.emoji");
-  const iconLabel = t("shared_blocks.icon");
+  const emojiLabel = t("emoji_icon_picker.emoji");
+  const iconLabel = t("emoji_icon_picker.icon");
 
   const { finalSide, finalAlign } = useMemo(() => {
     if (placement) {

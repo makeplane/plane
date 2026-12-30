@@ -3,16 +3,10 @@
   "submitting": "Надсилання",
   "cancel": "Скасувати",
   "loading": "Завантаження",
-  "shared_blocks": {
-    "loading_content": "Завантаження вмісту",
-    "loading_options": "Завантаження варіантів",
-    "loading_more_rows": "Завантаження додаткових рядків",
+  "emoji_icon_picker": {
     "emoji": "Емодзі",
     "icon": "Піктограма",
-    "color_contrast_note": "Кольори буде скориговано для забезпечення достатньої контрастності.",
-    "password_weak": "Пароль занадто слабкий",
-    "password_strong": "Пароль надійний",
-    "password_too_short": "Пароль надто короткий"
+    "color_contrast_note": "Кольори буде скориговано для забезпечення достатньої контрастності."
   },
   "searching": "Пошук...",
   "error": "Помилка",

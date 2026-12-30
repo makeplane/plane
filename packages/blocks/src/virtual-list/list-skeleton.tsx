@@ -4,8 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
+import { useTranslation } from "@plane/i18n";
 import { Skeleton } from "../skeleton/root";
 
 type VirtualListSkeletonProps = {
@@ -26,9 +26,11 @@ type VirtualListSkeletonProps = {
  */
 export function VirtualListSkeleton({ rows = 3, rowHeight = 52, className }: VirtualListSkeletonProps) {
   const { t } = useTranslation();
-
   return (
-    <Skeleton ariaLabel={t("shared_blocks.loading_more_rows")} className={cn("flex w-full flex-col gap-2", className)}>
+    <Skeleton
+      ariaLabel={t("aria_labels.common.loading_more_rows")}
+      className={cn("flex w-full flex-col gap-2", className)}
+    >
       {Array.from({ length: Math.max(1, rows) }).map((_, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- static, identical placeholder rows
         <Skeleton.Item key={index} height={`${rowHeight}px`} width="100%" className="rounded-md" />

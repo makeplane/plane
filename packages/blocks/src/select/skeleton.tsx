@@ -16,9 +16,8 @@ type SelectOptionsSkeletonProps = {
 // `flex items-center gap-2 px-2 py-1.5` of a real `Combobox.Option`), shown while options load.
 export function SelectOptionsSkeleton({ rows = 3 }: SelectOptionsSkeletonProps) {
   const { t } = useTranslation();
-
   return (
-    <Skeleton ariaLabel={t("shared_blocks.loading_options")} className="flex w-full flex-col">
+    <Skeleton ariaLabel={t("aria_labels.common.loading_options")} className="flex w-full flex-col">
       {Array.from({ length: Math.max(1, rows) }).map((_, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- static, identical placeholder rows
         <div key={index} className="flex items-center gap-2 px-2 py-1.5">

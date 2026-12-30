@@ -72,7 +72,7 @@ export type PromiseToastOptions<TData> = {
 
 function LoadingToastTitle() {
   const { t } = useTranslation();
-  return t("loading");
+  return t("aria_labels.common.loading_progress");
 }
 
 const VARIANT_BY_TYPE: Record<ToastType, ToastVariant> = {

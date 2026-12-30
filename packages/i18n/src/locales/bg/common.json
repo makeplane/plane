@@ -3,16 +3,10 @@
   "submitting": "Изпращане",
   "cancel": "Отказ",
   "loading": "Зареждане",
-  "shared_blocks": {
-    "loading_content": "Зареждане на съдържанието",
-    "loading_options": "Зареждане на опциите",
-    "loading_more_rows": "Зареждане на още редове",
+  "emoji_icon_picker": {
     "emoji": "Емоджи",
     "icon": "Икона",
-    "color_contrast_note": "Цветовете ще бъдат коригирани, за да се осигури достатъчен контраст.",
-    "password_weak": "Паролата е слаба",
-    "password_strong": "Паролата е силна",
-    "password_too_short": "Паролата е твърде кратка"
+    "color_contrast_note": "Цветовете ще бъдат коригирани, за да се осигури достатъчен контраст."
   },
   "searching": "Търсене...",
   "error": "Грешка",

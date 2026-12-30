@@ -13,9 +13,9 @@ import { TickCircleOutline } from "@makeplane/propel/icons";
 
 const STRENGTH_MESSAGE_KEYS: Record<E_PASSWORD_STRENGTH, TTranslationKeys> = {
   [E_PASSWORD_STRENGTH.EMPTY]: "auth.common.password.errors.empty",
-  [E_PASSWORD_STRENGTH.LENGTH_NOT_VALID]: "shared_blocks.password_too_short",
-  [E_PASSWORD_STRENGTH.STRENGTH_NOT_VALID]: "shared_blocks.password_weak",
-  [E_PASSWORD_STRENGTH.STRENGTH_VALID]: "shared_blocks.password_strong",
+  [E_PASSWORD_STRENGTH.LENGTH_NOT_VALID]: "auth.common.password.errors.too_short",
+  [E_PASSWORD_STRENGTH.STRENGTH_NOT_VALID]: "auth.common.password.errors.strength.weak",
+  [E_PASSWORD_STRENGTH.STRENGTH_VALID]: "auth.common.password.errors.strength.strong",
 };
 
 export interface PasswordStrengthIndicatorProps {

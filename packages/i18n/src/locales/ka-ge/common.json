@@ -3,16 +3,10 @@
   "submitting": "იგზავნება",
   "cancel": "გაუქმება",
   "loading": "ჩატვირთვა",
-  "shared_blocks": {
-    "loading_content": "შიგთავსი იტვირთება",
-    "loading_options": "ვარიანტები იტვირთება",
-    "loading_more_rows": "დამატებითი რიგები იტვირთება",
+  "emoji_icon_picker": {
     "emoji": "ემოჯი",
     "icon": "ხატულა",
-    "color_contrast_note": "საკმარისი კონტრასტისთვის ფერები დაკორექტირდება.",
-    "password_weak": "პაროლი სუსტია",
-    "password_strong": "პაროლი ძლიერია",
-    "password_too_short": "პაროლი ძალიან მოკლეა"
+    "color_contrast_note": "საკმარისი კონტრასტისთვის ფერები დაკორექტირდება."
   },
   "searching": "ძიება მიმდინარეობს...",
   "error": "შეცდომა",

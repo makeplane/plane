@@ -23,7 +23,7 @@ function SkeletonRoot({ children, className = "", ariaLabel }: SkeletonProps) {
       data-slot="skeleton"
       className={cn("animate-pulse", className)}
       role="status"
-      aria-label={ariaLabel ?? t("shared_blocks.loading_content")}
+      aria-label={ariaLabel ?? t("aria_labels.common.loading_content")}
     >
       {children}
     </div>

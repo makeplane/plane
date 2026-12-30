@@ -3,16 +3,10 @@
   "submitting": "Invio in corso",
   "cancel": "Annulla",
   "loading": "Caricamento",
-  "shared_blocks": {
-    "loading_content": "Caricamento dei contenuti",
-    "loading_options": "Caricamento delle opzioni",
-    "loading_more_rows": "Caricamento di altre righe",
+  "emoji_icon_picker": {
     "emoji": "Emoji",
     "icon": "Icona",
-    "color_contrast_note": "I colori verranno regolati per garantire un contrasto sufficiente.",
-    "password_weak": "La password è debole",
-    "password_strong": "La password è forte",
-    "password_too_short": "La password è troppo corta"
+    "color_contrast_note": "I colori verranno regolati per garantire un contrasto sufficiente."
   },
   "searching": "Ricerca in corso...",
   "error": "Errore",

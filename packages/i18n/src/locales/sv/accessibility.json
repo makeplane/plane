@@ -31,8 +31,12 @@
       "show_more": "Visa fler delar av länkstigen"
     },
     "common": {
+      "loading_content": "Laddar innehåll",
       "more_actions": "Fler åtgärder",
-      "remove": "Ta bort"
+      "remove": "Ta bort",
+      "loading_options": "Laddar alternativ",
+      "loading_progress": "Laddar...",
+      "loading_more_rows": "Laddar fler rader"
     },
     "color_picker": {
       "open": "Öppna färgväljare",
