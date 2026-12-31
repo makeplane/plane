@@ -20,6 +20,7 @@ from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 
+from plane.authentication.rate_limit import AuthenticationThrottle
 from plane.db.models import User, WorkspaceMemberInvite
 from plane.license.models import Instance
 from plane.settings.redis import redis_instance
@@ -55,6 +56,16 @@ def _link(invite, token):
 
 def _error_code(response):
     return parse_qs(urlparse(response.url).query).get("error_code", [None])[0]
+
+
+def _clear_magic_keys(email):
+    """Redis outlives the test database: start from no code and no issue count."""
+    ri = redis_instance()
+    ri.delete(f"magic_{email}", *ri.scan_iter(f"*magic_{email}*"))
+
+
+def _request_code(url_name, email):
+    return Client().post(reverse(url_name), {"email": email}, content_type="application/json")
 
 
 def _password_sign_up(email, next_path=None):
@@ -94,7 +105,7 @@ class TestSignUpDisabledInvitee:
 
     def test_magic_code_sign_up_by_an_invitee_is_allowed(self, invite):
         ri = redis_instance()
-        ri.delete(f"magic_{INVITEE_EMAIL}", *ri.scan_iter(f"*magic_{INVITEE_EMAIL}*"))
+        _clear_magic_keys(INVITEE_EMAIL)
         with patch("plane.bgtasks.magic_link_code_task.magic_link.delay"):
             Client().post(reverse("magic-generate"), {"email": INVITEE_EMAIL}, content_type="application/json")
         code = json.loads(ri.get(f"magic_{INVITEE_EMAIL}"))["token"]
@@ -105,3 +116,49 @@ class TestSignUpDisabledInvitee:
 
         assert _error_code(response) is None
         assert User.objects.get(email=INVITEE_EMAIL).is_email_verified is True
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+@pytest.mark.parametrize("url_name", ["magic-generate", "space-magic-generate"])
+class TestSignUpDisabledMagicCode:
+    UNINVITED = "uninvited@plane.so"
+    MEMBER = "member@plane.so"
+
+    @pytest.fixture(autouse=True)
+    def magic_link(self, db):
+        User.objects.create(email=self.MEMBER, username=uuid.uuid4().hex)
+        for email in [self.UNINVITED, self.MEMBER, INVITEE_EMAIL]:
+            _clear_magic_keys(email)
+        with patch("plane.bgtasks.magic_link_code_task.magic_link.delay") as delay:
+            yield delay
+
+    def test_uninvited_email_is_sent_nothing_and_answered_like_an_account(self, url_name, magic_link):
+        response = _request_code(url_name, self.UNINVITED)
+
+        assert (response.status_code, response.json()) == (200, {"key": f"magic_{self.UNINVITED}"})
+        magic_link.assert_not_called()
+
+    @pytest.mark.parametrize("email", [MEMBER, INVITEE_EMAIL])
+    def test_account_or_invitee_is_sent_a_code(self, url_name, email, invite, magic_link):
+        response = _request_code(url_name, email)
+
+        assert (response.status_code, response.json()) == (200, {"key": f"magic_{email}"})
+        assert magic_link.call_args.args[0] == email
+
+    def test_uninvited_email_is_sent_a_code_when_sign_up_is_enabled(self, url_name, magic_link, monkeypatch):
+        monkeypatch.setenv("ENABLE_SIGNUP", "1")
+
+        assert _request_code(url_name, self.UNINVITED).status_code == 200
+
+        assert magic_link.call_args.args[0] == self.UNINVITED
+
+    def test_request_limit_answers_an_uninvited_email_like_an_account(self, url_name, monkeypatch):
+        monkeypatch.setattr(AuthenticationThrottle, "rate", "1000/minute")
+
+        def refusal(email):
+            responses = [_request_code(url_name, email) for _ in range(5)]
+            assert [r.status_code for r in responses] == [200, 200, 200, 200, 400]
+            return responses[-1].json()["error_code"]
+
+        assert refusal(self.UNINVITED) == refusal(self.MEMBER)

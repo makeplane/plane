@@ -55,7 +55,9 @@ class MagicGenerateEndpoint(APIView):
             adapter = MagicCodeProvider(request=request, key=email)
             key, token = adapter.initiate()
             # If the smtp is configured send through here
-            magic_link.delay(email, key, token)
+            # The response is the same either way, so it does not reveal whether an account exists
+            if adapter.may_send_code():
+                magic_link.delay(email, key, token)
             return Response({"key": str(key)}, status=status.HTTP_200_OK)
         except AuthenticationException as e:
             params = e.get_error_dict()

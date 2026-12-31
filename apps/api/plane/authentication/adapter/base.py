@@ -99,16 +99,17 @@ class Adapter:
             )
         return
 
-    def __check_signup(self, email):
-        """Check if sign up is enabled or not and raise exception if not enabled"""
-
-        # Get configuration value
+    def is_signup_disabled(self):
         (ENABLE_SIGNUP,) = get_configuration_value([
             {"key": "ENABLE_SIGNUP", "default": os.environ.get("ENABLE_SIGNUP", "1")}
         ])
+        return ENABLE_SIGNUP == "0"
+
+    def __check_signup(self, email):
+        """Check if sign up is enabled or not and raise exception if not enabled"""
 
         # With sign up disabled only an invitee can sign up, and only by proving the address is theirs
-        if ENABLE_SIGNUP == "0" and not self.__is_proven_invitee(email):
+        if self.is_signup_disabled() and not self.__is_proven_invitee(email):
             self.logger.warning("Sign up is disabled and invite is not present")
             # Raise exception
             raise AuthenticationException(

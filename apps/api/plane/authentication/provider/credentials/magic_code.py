@@ -19,7 +19,7 @@ from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
 )
-from plane.db.models import User
+from plane.db.models import User, WorkspaceMemberInvite
 from plane.authentication.rate_limit import AuthenticationThrottle
 
 
@@ -151,7 +151,8 @@ class MagicCodeProvider(CredentialAdapter):
             )
         if issued > self.MAX_CODES_PER_WINDOW_TOTAL or issued_by_ip > self.MAX_CODES_PER_WINDOW:
             email = str(self.key)
-            if User.objects.filter(email=email).exists():
+            # With sign up disabled the SIGN_UP variant would tell an outsider there is no account
+            if self.is_signup_disabled() or User.objects.filter(email=email).exists():
                 raise AuthenticationException(
                     error_code=AUTHENTICATION_ERROR_CODES["EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN"],
                     error_message="EMAIL_CODE_ATTEMPT_EXHAUSTED_SIGN_IN",
@@ -176,6 +177,15 @@ class MagicCodeProvider(CredentialAdapter):
         # with a fresh budget of MAX_VERIFY_ATTEMPTS.
         ri.delete(self._verify_attempts_key(key), self._verify_ips_key(key))
         return key, token
+
+    def may_send_code(self):
+        """With sign up disabled only an account or an invitee is emailed a code."""
+        email = str(self.key)
+        return (
+            not self.is_signup_disabled()
+            or User.objects.filter(email=email).exists()
+            or WorkspaceMemberInvite.objects.filter(email=email).exists()
+        )
 
     @staticmethod
     def _raise_for_email(error, email):
