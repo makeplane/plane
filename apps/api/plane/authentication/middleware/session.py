@@ -12,6 +12,9 @@ from django.utils.cache import patch_vary_headers
 from django.utils.deprecation import MiddlewareMixin
 from django.utils.http import http_date
 
+from plane.authentication.utils.login import ADMIN_SESSION_KEY
+from plane.authentication.utils.password_limit import set_known_browser_cookie
+
 
 class SessionMiddleware(MiddlewareMixin):
     def __init__(self, get_response):
@@ -22,9 +25,15 @@ class SessionMiddleware(MiddlewareMixin):
     def process_request(self, request):
         if "instances" in request.path:
             session_key = request.COOKIES.get(settings.ADMIN_SESSION_COOKIE_NAME)
+            session = self.SessionStore(session_key)
+            # The cookie name alone proves nothing: an app session's key sent as the admin cookie would
+            # otherwise open god-mode without its separate sign-in. Treat such a session as signed out.
+            if session_key and not session.get(ADMIN_SESSION_KEY):
+                session = self.SessionStore(None)
+            request.session = session
         else:
             session_key = request.COOKIES.get(settings.SESSION_COOKIE_NAME)
-        request.session = self.SessionStore(session_key)
+            request.session = self.SessionStore(session_key)
 
     def process_response(self, request, response):
         """
@@ -32,6 +41,7 @@ class SessionMiddleware(MiddlewareMixin):
         session every time, save the changes and set a session cookie or delete
         the session cookie if the session has been emptied.
         """
+        set_known_browser_cookie(request, response)
         try:
             accessed = request.session.accessed
             modified = request.session.modified

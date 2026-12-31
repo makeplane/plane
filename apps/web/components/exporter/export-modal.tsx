@@ -56,11 +56,11 @@ export const Exporter = observer(function Exporter(props: Props) {
   const { projectsWithCreatePermissions } = useUser();
   const { t } = useTranslation();
 
-  const wsProjectIdsWithCreatePermisisons = projectsWithCreatePermissions
+  const wsProjectIdsWithCreatePermissions = projectsWithCreatePermissions
     ? intersection(workspaceProjectIds, Object.keys(projectsWithCreatePermissions))
     : [];
 
-  const wsProjectIdsWithCreatePermissionsSet = new Set(wsProjectIdsWithCreatePermisisons);
+  const wsProjectIdsWithCreatePermissionsSet = new Set(wsProjectIdsWithCreatePermissions);
 
   const [value, setValue] = useState<string[]>([]);
   const [multiple, setMultiple] = useState<boolean>(false);

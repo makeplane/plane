@@ -18,6 +18,7 @@ from django.db import models
 from django.db.models.functions import Cast, Concat
 
 # Module imports
+from plane.app.permissions.base import visible_issue_q
 from plane.db.models import Issue
 from plane.license.utils.instance_value import get_email_configuration
 from plane.utils.analytics_plot import build_graph_plot
@@ -277,7 +278,7 @@ def generate_segmented_rows(
 
     if segmented == MODULE_ID:
         for index, segm in enumerate(row_zero[2:]):
-            module = next((mod for mod in label_details if str(mod[MODULE_ID]) == str(segm)), None)
+            module = next((mod for mod in module_details if str(mod[MODULE_ID]) == str(segm)), None)
             if module:
                 row_zero[index + 2] = module["issue_module__module__name"]
 
@@ -355,6 +356,8 @@ def analytic_export_task(email, data, slug, user_id):
             project__project_projectmember__member_id=user_id,
             project__project_projectmember__is_active=True,
             project__project_projectmember__deleted_at__isnull=True,
+            # A guest of a project without guest_view_all_features only sees the work items they created
+            pk__in=Issue.objects.filter(visible_issue_q(user_id)).values("id"),
         )
         queryset = Issue.issue_objects.filter(**filters, workspace__slug=slug)
 

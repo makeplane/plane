@@ -15,10 +15,12 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from plane.db.models import DeployBoard, FileAsset, Issue, IssueComment
 from plane.settings.storage import S3Storage
+from plane.throttles.asset import AssetUserRateThrottle
 from plane.utils.path_validator import sanitize_filename
 
 # Module imports
@@ -36,7 +38,29 @@ def _is_own_board_comment(comment_id, deploy_board, user):
     ).exists()
 
 
+def _own_comment_assets(manager, deploy_board, user):
+    """The user's own comment-image assets: unbound, or on their own EXTERNAL comment of the board.
+
+    Keeps a removed project member from changing the attachments and description images they uploaded earlier.
+    """
+    return manager.filter(
+        Q(comment_id__isnull=True)
+        | Q(
+            comment__project_id=deploy_board.project_id,
+            comment__access="EXTERNAL",
+            comment__actor=user,
+        ),
+        workspace=deploy_board.workspace,
+        project_id=deploy_board.project_id,
+        created_by=user,
+        entity_type=FileAsset.EntityTypeContext.COMMENT_DESCRIPTION,
+    )
+
+
 class EntityAssetEndpoint(BaseAPIView):
+    # The anonymous limit covers GET, which is open to visitors
+    throttle_classes = [AnonRateThrottle, AssetUserRateThrottle]
+
     def get_permissions(self):
         if self.request.method == "GET":
             permission_classes = [AllowAny]
@@ -57,16 +81,23 @@ class EntityAssetEndpoint(BaseAPIView):
         visible_issues = Issue.issue_objects.filter(
             project_id=deploy_board.project_id, workspace_id=deploy_board.workspace_id
         ).values("id")
-        asset = FileAsset.objects.filter(
-            Q(
-                entity_type=FileAsset.EntityTypeContext.ISSUE_DESCRIPTION,
-                issue_id__in=visible_issues,
-            )
-            | Q(
+        visible = Q(
+            entity_type=FileAsset.EntityTypeContext.ISSUE_DESCRIPTION,
+            issue_id__in=visible_issues,
+        ) | Q(
+            entity_type=FileAsset.EntityTypeContext.COMMENT_DESCRIPTION,
+            comment__access="EXTERNAL",
+            comment__issue_id__in=visible_issues,
+        )
+        # An image in a comment not yet posted is unbound; only its uploader may load it meanwhile
+        if request.user.is_authenticated:
+            visible |= Q(
                 entity_type=FileAsset.EntityTypeContext.COMMENT_DESCRIPTION,
-                comment__access="EXTERNAL",
-                comment__issue_id__in=visible_issues,
-            ),
+                comment__isnull=True,
+                created_by=request.user,
+            )
+        asset = FileAsset.objects.filter(
+            visible,
             workspace_id=deploy_board.workspace_id,
             project_id=deploy_board.project_id,
             pk=pk,
@@ -195,12 +226,7 @@ class EntityAssetEndpoint(BaseAPIView):
             return Response({"error": "Project is not published"}, status=status.HTTP_404_NOT_FOUND)
 
         # A public-site user may only update assets they created.
-        asset = FileAsset.objects.filter(
-            id=pk,
-            workspace=deploy_board.workspace,
-            project_id=deploy_board.project_id,
-            created_by=request.user,
-        ).first()
+        asset = _own_comment_assets(FileAsset.objects, deploy_board, request.user).filter(id=pk).first()
         if asset is None:
             return Response({"error": "The requested asset could not be found."}, status=status.HTTP_404_NOT_FOUND)
         # get the storage metadata
@@ -222,12 +248,7 @@ class EntityAssetEndpoint(BaseAPIView):
         if not deploy_board:
             return Response({"error": "Project is not published"}, status=status.HTTP_404_NOT_FOUND)
         # A public-site user may only delete assets they created.
-        asset = FileAsset.objects.filter(
-            id=pk,
-            workspace=deploy_board.workspace,
-            project_id=deploy_board.project_id,
-            created_by=request.user,
-        ).first()
+        asset = _own_comment_assets(FileAsset.objects, deploy_board, request.user).filter(id=pk).first()
         if asset is None:
             return Response({"error": "The requested asset could not be found."}, status=status.HTTP_404_NOT_FOUND)
         # Check deleted assets
@@ -249,12 +270,7 @@ class AssetRestoreEndpoint(BaseAPIView):
             return Response({"error": "Project is not published"}, status=status.HTTP_404_NOT_FOUND)
 
         # A public-site user may only restore assets they created.
-        asset = FileAsset.all_objects.filter(
-            id=pk,
-            workspace=deploy_board.workspace,
-            project_id=deploy_board.project_id,
-            created_by=request.user,
-        ).first()
+        asset = _own_comment_assets(FileAsset.all_objects, deploy_board, request.user).filter(id=pk).first()
         if asset is None:
             return Response({"error": "The requested asset could not be found."}, status=status.HTTP_404_NOT_FOUND)
         asset.is_deleted = False
@@ -290,25 +306,10 @@ class EntityBulkAssetEndpoint(BaseAPIView):
             return Response({"error": "No asset ids provided."}, status=status.HTTP_400_BAD_REQUEST)
 
         # A public-site user may only rebind assets they created.
-        assets = FileAsset.objects.filter(
-            id__in=asset_ids,
-            workspace=deploy_board.workspace,
-            project_id=deploy_board.project_id,
-            created_by=request.user,
-        )
-
-        asset = assets.first()
-
-        # Check if the asset is uploaded
-        if not asset:
+        assets = _own_comment_assets(FileAsset.objects, deploy_board, request.user).filter(id__in=asset_ids)
+        if not assets.update(comment_id=entity_id):
             return Response(
                 {"error": "The requested asset could not be found."},
                 status=status.HTTP_404_NOT_FOUND,
             )
-
-        # Only the caller's own comment images are bound
-        assets.filter(
-            entity_type=FileAsset.EntityTypeContext.COMMENT_DESCRIPTION,
-            created_by=request.user,
-        ).update(comment_id=entity_id)
         return Response(status=status.HTTP_204_NO_CONTENT)

@@ -24,8 +24,7 @@ SCOUT_NAME = "Plane"
 
 LOG_DIR = os.path.join(BASE_DIR, "logs")  # noqa
 
-if not os.path.exists(LOG_DIR):
-    os.makedirs(LOG_DIR)
+os.makedirs(LOG_DIR, exist_ok=True)
 
 # Logging configuration
 LOGGING = {
@@ -97,3 +96,9 @@ LOGGING = {
         },
     },
 }
+
+# OpenTelemetry APM: trace-correlate the JSON logs when OTEL is enabled.
+# No-op (log schema unchanged) otherwise. Shared with settings/local.py.
+from plane.observability.logging import extend_logging_config  # noqa: E402
+
+extend_logging_config(LOGGING)

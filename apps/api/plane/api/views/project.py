@@ -296,6 +296,14 @@ class ProjectListCreateAPIEndpoint(BaseAPIView):
                         ]
                     )
 
+                    # Same as PATCH: intake work items need the project's default intake to exist.
+                    if serializer.instance.intake_view:
+                        Intake.objects.create(
+                            name=f"{serializer.instance.name} Intake",
+                            project=serializer.instance,
+                            is_default=True,
+                        )
+
                     project = self.get_queryset().filter(pk=serializer.instance.id).first()
 
                     # Defer the activity-log task until the surrounding
@@ -439,10 +447,11 @@ class ProjectListLiteAPIEndpoint(BaseAPIView):
         if not include_archived:
             projects = projects.filter(archived_at__isnull=True)
 
+        # sort_order is a per-member annotation on the full list; Project has no such column.
         projects = projects.order_by(
             sanitize_order_by(
                 request.GET.get("order_by", "-created_at"),
-                PROJECT_ORDER_BY_ALLOWLIST,
+                PROJECT_ORDER_BY_ALLOWLIST - {"sort_order"},
                 default="-created_at",
             )
         )

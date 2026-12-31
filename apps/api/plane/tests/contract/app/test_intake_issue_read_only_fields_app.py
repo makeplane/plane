@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Read-only work item fields sent through ``IntakeIssueViewSet.partial_update`` are
-ignored and not recorded as activity."""
+"""Read-only fields sent through ``IntakeIssueViewSet.partial_update`` are ignored, and work item
+fields are not recorded as activity either."""
 
 import pytest
 from rest_framework import status
 
 from plane.celery import app as celery_app
-from plane.db.models import Intake, IntakeIssue, Issue, IssueActivity, Project, ProjectMember, State
+from plane.db.models import Intake, IntakeIssue, Issue, IssueActivity, Project, ProjectMember, State, User
 
 
 @pytest.fixture(autouse=True)
@@ -55,3 +55,22 @@ def test_intake_update_ignores_archived_at_and_records_no_archive_activity(sessi
     activities = IssueActivity.objects.filter(issue_id=intake_issue.id)
     assert activities.filter(field="name").exists()
     assert not activities.filter(field="archived_at").exists()
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+def test_intake_update_ignores_created_by(session_client, workspace, create_user, intake_issue):
+    other_user = User.objects.create(email="other-user@plane.so", username="other_user")
+    IntakeIssue.objects.filter(issue=intake_issue).update(created_by=create_user)
+
+    response = session_client.patch(
+        f"/api/workspaces/{workspace.slug}/projects/{intake_issue.project_id}/intake-issues/{intake_issue.id}/",
+        {"status": 1, "created_by": str(other_user.id), "updated_by": str(other_user.id)},
+        format="json",
+    )
+
+    assert response.status_code == status.HTTP_200_OK, response.data
+    saved = IntakeIssue.objects.get(issue=intake_issue)
+    assert saved.status == 1
+    assert saved.created_by_id == create_user.id
+    assert saved.updated_by_id == create_user.id

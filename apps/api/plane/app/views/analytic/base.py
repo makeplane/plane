@@ -30,9 +30,11 @@ from plane.db.models import (
     Module,
 )
 
+from plane.throttles.export import ExportRateThrottle
 from plane.utils.analytics_plot import build_graph_plot, VALID_ANALYTICS_FIELDS, VALID_YAXIS
 from plane.utils.issue_filters import issue_filters
 from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions.base import visible_issue_q
 
 
 class AnalyticsEndpoint(BaseAPIView):
@@ -42,7 +44,7 @@ class AnalyticsEndpoint(BaseAPIView):
         y_axis = request.GET.get("y_axis", False)
         segment = request.GET.get("segment", False)
 
-        # Check for x-axis and y-axis as thery are required parameters
+        # Check for x-axis and y-axis as they are required parameters
         if not x_axis or not y_axis or x_axis not in VALID_ANALYTICS_FIELDS or y_axis not in VALID_YAXIS:
             return Response(
                 {"error": "x-axis and y-axis dimensions are required and the values should be valid"},
@@ -63,6 +65,8 @@ class AnalyticsEndpoint(BaseAPIView):
             project__project_projectmember__member=request.user,
             project__project_projectmember__is_active=True,
             project__project_projectmember__deleted_at__isnull=True,
+            # A guest of a project without guest_view_all_features only sees the work items they created
+            pk__in=Issue.objects.filter(visible_issue_q(request.user)).values("id"),
         )
 
         # Get the issues for the workspace with the additional filters applied
@@ -204,6 +208,7 @@ class SavedAnalyticEndpoint(BaseAPIView):
             project__project_projectmember__member=request.user,
             project__project_projectmember__is_active=True,
             project__project_projectmember__deleted_at__isnull=True,
+            pk__in=Issue.objects.filter(visible_issue_q(request.user)).values("id"),
             **filter,
         )
 
@@ -233,13 +238,15 @@ class SavedAnalyticEndpoint(BaseAPIView):
 
 
 class ExportAnalyticsEndpoint(BaseAPIView):
+    throttle_classes = [ExportRateThrottle]
+
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
     def post(self, request, slug):
         x_axis = request.data.get("x_axis", False)
         y_axis = request.data.get("y_axis", False)
         segment = request.data.get("segment", False)
 
-        # Check for x-axis and y-axis as thery are required parameters
+        # Check for x-axis and y-axis as they are required parameters
         if not x_axis or not y_axis or x_axis not in VALID_ANALYTICS_FIELDS or y_axis not in VALID_YAXIS:
             return Response(
                 {"error": "x-axis and y-axis dimensions are required and the values should be valid"},
@@ -270,6 +277,7 @@ class DefaultAnalyticsEndpoint(BaseAPIView):
             project__project_projectmember__member=request.user,
             project__project_projectmember__is_active=True,
             project__project_projectmember__deleted_at__isnull=True,
+            pk__in=Issue.objects.filter(visible_issue_q(request.user)).values("id"),
             **filters,
         )
 
@@ -442,10 +450,17 @@ class ProjectStatsEndpoint(BaseAPIView):
         if project_ids:
             projects = projects.filter(id__in=project_ids.split(","))
 
+        # In a project where the caller is a guest without guest_view_all_features, count only their own work items
+        restricted_project_ids = ProjectMember.objects.filter(
+            member=request.user, is_active=True, role=ROLE.GUEST.value, project__guest_view_all_features=False
+        ).values("project_id")
+        hidden_from_guest = Q(project_id__in=restricted_project_ids) & ~Q(created_by=request.user)
+
         annotations = {}
         if "total_issues" in requested_fields:
             annotations["total_issues"] = (
                 Issue.issue_objects.filter(project_id=OuterRef("pk"))
+                .exclude(hidden_from_guest)
                 .order_by()
                 .annotate(count=Func(F("id"), function="Count"))
                 .values("count")
@@ -454,6 +469,7 @@ class ProjectStatsEndpoint(BaseAPIView):
         if "completed_issues" in requested_fields:
             annotations["completed_issues"] = (
                 Issue.issue_objects.filter(project_id=OuterRef("pk"), state__group__in=["completed", "cancelled"])
+                .exclude(hidden_from_guest)
                 .order_by()
                 .annotate(count=Func(F("id"), function="Count"))
                 .values("count")

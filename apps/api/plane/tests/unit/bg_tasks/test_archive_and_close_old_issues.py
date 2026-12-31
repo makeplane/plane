@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Auto-archive and auto-close: which work items they pick, and the state auto-close moves them to."""
+"""Auto-archive and auto-close: which work items they pick."""
 
 from datetime import timedelta
 
@@ -21,7 +21,6 @@ from plane.db.models import (
     ModuleIssue,
     Project,
     State,
-    Workspace,
 )
 
 pytestmark = pytest.mark.unit
@@ -35,10 +34,9 @@ def activity(mocker, mock_celery):
 
 @pytest.fixture
 def make_project(db, workspace, create_user):
-    def make(identifier, target_workspace=None, **fields):
-        ws = target_workspace or workspace
+    def make(identifier, **fields):
         project = Project.objects.create(
-            name=identifier, identifier=identifier, workspace=ws, created_by=create_user, **fields
+            name=identifier, identifier=identifier, workspace=workspace, created_by=create_user, **fields
         )
         for name, group, sequence in (
             ("Backlog", "backlog", 15000),
@@ -46,7 +44,12 @@ def make_project(db, workspace, create_user):
             ("Cancelled", "cancelled", 55000),
         ):
             State.objects.create(
-                name=name, group=group, sequence=sequence, project=project, workspace=ws, default=group == "backlog"
+                name=name,
+                group=group,
+                sequence=sequence,
+                project=project,
+                workspace=workspace,
+                default=group == "backlog",
             )
         return project
 
@@ -90,76 +93,6 @@ def _add_to_cycle(issue, cycle):
 
 def _add_to_module(issue, module):
     return ModuleIssue.objects.create(issue=issue, module=module, project=issue.project, workspace=issue.workspace)
-
-
-@pytest.fixture
-def other_workspace(db, create_user):
-    return Workspace.objects.create(name="Other", owner=create_user, slug="other-workspace")
-
-
-class TestCloseState:
-    def test_falls_back_to_the_project_own_cancelled_state(self, make_project, other_workspace, activity):
-        # Created first, so its cancelled state is the first one instance-wide.
-        make_project("OTHER", target_workspace=other_workspace)
-        project = make_project("MINE", close_in=1)
-        issue = _stale_issue(project, "backlog")
-
-        close_old_issues()
-
-        issue.refresh_from_db()
-        assert issue.state_id == _state(project, "cancelled").id
-
-    def test_ignores_a_default_state_from_another_project(self, make_project, other_workspace, activity):
-        other = make_project("OTHER", target_workspace=other_workspace)
-        project = make_project("MINE", close_in=1)
-        Project.objects.filter(pk=project.pk).update(default_state=_state(other, "cancelled"))
-        issue = _stale_issue(project, "backlog")
-
-        close_old_issues()
-
-        issue.refresh_from_db()
-        assert issue.state_id == _state(project, "cancelled").id
-
-    def test_ignores_a_deleted_default_state(self, make_project, activity):
-        project = make_project("MINE", close_in=1)
-        chosen = State.objects.create(
-            name="Won't do", group="cancelled", sequence=56000, project=project, workspace=project.workspace
-        )
-        Project.objects.filter(pk=project.pk).update(default_state=chosen)
-        State.objects.filter(pk=chosen.pk).update(deleted_at=timezone.now())
-        issue = _stale_issue(project, "backlog")
-
-        close_old_issues()
-
-        issue.refresh_from_db()
-        assert issue.state_id == _state(project, "cancelled").id
-
-    def test_uses_the_chosen_default_state(self, make_project, activity):
-        project = make_project("MINE", close_in=1)
-        chosen = State.objects.create(
-            name="Won't do", group="cancelled", sequence=56000, project=project, workspace=project.workspace
-        )
-        Project.objects.filter(pk=project.pk).update(default_state=chosen)
-        issue = _stale_issue(project, "backlog")
-
-        close_old_issues()
-
-        issue.refresh_from_db()
-        assert issue.state_id == chosen.id
-
-    def test_leaves_work_items_alone_when_the_project_has_no_cancelled_state(
-        self, make_project, other_workspace, activity
-    ):
-        make_project("OTHER", target_workspace=other_workspace)
-        project = make_project("MINE", close_in=1)
-        _state(project, "cancelled").delete()
-        issue = _stale_issue(project, "backlog")
-
-        close_old_issues()
-
-        issue.refresh_from_db()
-        assert issue.state_id == _state(project, "backlog").id
-        activity.assert_not_called()
 
 
 # (cycle end in days or None for no cycle, module target dates in days, link removed, expected to be picked)

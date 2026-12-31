@@ -171,9 +171,13 @@ class IntakeIssuePublicViewSet(BaseViewSet):
         )
 
         # Create an Issue Activity
+        # Only the validated fields are recorded; extra body keys (e.g. assignee_ids) must not reach the worker
         issue_activity.delay(
             type="issue.activity.created",
-            requested_data=json.dumps(request.data, cls=DjangoJSONEncoder),
+            requested_data=json.dumps(
+                {"name": issue.name, "priority": issue.priority, "description_html": safe_description_html},
+                cls=DjangoJSONEncoder,
+            ),
             actor_id=str(request.user.id),
             issue_id=str(issue.id),
             project_id=str(project_deploy_board.project_id),

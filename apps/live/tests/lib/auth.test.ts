@@ -45,9 +45,9 @@ describe("onAuthenticate page authorization", () => {
     currentUser.mockResolvedValue({ id: "user-1", display_name: "U" });
   });
 
-  it("rejects a connection to a page the user cannot access", async () => {
+  it.each([401, 403, 404])("rejects a connection the API refuses with %s", async (statusCode) => {
     // APIService rejects with an AppError carrying the response status.
-    getPageAccess.mockRejectedValue(new AppError("Page not found", { statusCode: 404 }));
+    getPageAccess.mockRejectedValue(new AppError("Page not found", { statusCode }));
     await expect(connect().result).rejects.toMatchObject({ code: "AUTH_PAGE_ACCESS_DENIED" });
     expect(getPageAccess).toHaveBeenCalledWith("session=abc", "ws", PAGE_ID, "view");
   });
@@ -77,5 +77,23 @@ describe("onAuthenticate page authorization", () => {
     await expect(result).resolves.toEqual({ user: { id: "user-1", name: "U" } });
     expect(context.projectId).toBe("real-project");
     expect(connectionConfig.readOnly).toBe(true);
+  });
+
+  it("marks the socket authenticated only after the page check passes", async () => {
+    const markAuthenticated = vi.fn();
+    const args = (context: object) => ({
+      requestHeaders: {},
+      requestParameters: new URLSearchParams({ workspaceSlug: "ws", documentType: "project_page" }),
+      context: context as HocusPocusServerContext,
+      token: JSON.stringify({ id: "user-1", cookie: "session=abc" }),
+      documentName: PAGE_ID,
+      connectionConfig: { readOnly: false },
+    });
+    getPageAccess.mockRejectedValue(new AppError("Page not found", { statusCode: 404 }));
+    await expect(onAuthenticate(args({ markAuthenticated }))).rejects.toBeDefined();
+    expect(markAuthenticated).not.toHaveBeenCalled();
+    getPageAccess.mockResolvedValue({ project_id: "p", read_only: false });
+    await onAuthenticate(args({ markAuthenticated }));
+    expect(markAuthenticated).toHaveBeenCalledOnce();
   });
 });

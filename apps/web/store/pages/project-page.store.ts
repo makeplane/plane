@@ -45,7 +45,7 @@ export interface IProjectPageStore {
   // helper actions
   getCurrentProjectPageIdsByTab: (pageType: TPageNavigationTabs) => string[] | undefined;
   getCurrentProjectPageIds: (projectId: string) => string[];
-  getCurrentProjectFilteredPageIdsByTab: (pageType: TPageNavigationTabs) => string[] | undefined;
+  getCurrentProjectFilteredPageIdsByTab: (pageType: TPageNavigationTabs, untitledLabel: string) => string[] | undefined;
   getPageById: (pageId: string) => TProjectPage | undefined;
   updateFilters: <T extends keyof TPageFilters>(filterKey: T, filterValue: TPageFilters[T]) => void;
   clearAllFilters: () => void;
@@ -162,8 +162,9 @@ export class ProjectPageStore implements IProjectPageStore {
   /**
    * @description get the current project filtered page ids based on the pageType
    * @param {TPageNavigationTabs} pageType
+   * @param {string} untitledLabel - Translated name of unnamed pages, so search matches what the list shows
    */
-  getCurrentProjectFilteredPageIdsByTab = computedFn((pageType: TPageNavigationTabs) => {
+  getCurrentProjectFilteredPageIdsByTab = computedFn((pageType: TPageNavigationTabs, untitledLabel: string) => {
     const { projectId } = this.store.router;
     if (!projectId) return undefined;
 
@@ -172,7 +173,7 @@ export class ProjectPageStore implements IProjectPageStore {
     let filteredPages = pagesByType.filter(
       (p) =>
         p.project_ids?.includes(projectId) &&
-        getPageName(p.name).toLowerCase().includes(this.filters.searchQuery.toLowerCase()) &&
+        getPageName(p.name, untitledLabel).toLowerCase().includes(this.filters.searchQuery.toLowerCase()) &&
         shouldFilterPage(p, this.filters.filters)
     );
     filteredPages = orderPages(filteredPages, this.filters.sortKey, this.filters.sortBy);

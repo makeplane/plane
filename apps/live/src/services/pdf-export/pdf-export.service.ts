@@ -4,11 +4,12 @@
  * See the LICENSE file for details.
  */
 
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
 import sharp from "sharp";
 import { getAllDocumentFormatsFromDocumentEditorBinaryData } from "@plane/editor/server";
 import type { PDFExportMetadata, TipTapDocument } from "@/lib/pdf";
 import { renderPlaneDocToPdfBuffer } from "@/lib/pdf";
+import { INLINE_RASTER_IMAGE } from "@/lib/pdf/node-renderers";
 import { fetchPublicImage } from "@/lib/public-image-fetch";
 import { getPageService } from "@/services/page/handler";
 import type { TDocumentTypes } from "@/types";
@@ -26,6 +27,17 @@ const IMAGE_TIMEOUT_MS = 8000;
 const CONTENT_FETCH_TIMEOUT_MS = 7000;
 const PDF_RENDER_TIMEOUT_MS = 15000;
 const IMAGE_MAX_DIMENSION = 1200;
+// Bounds on what one export may download and hold in memory; images past a bound render as placeholders.
+const MAX_IMAGES = 50;
+const MAX_IMAGE_DOWNLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_IMAGE_PIXELS = 40_000_000;
+const MAX_TOTAL_IMAGE_BYTES = 30 * 1024 * 1024;
+const IMAGES_DEADLINE_MS = 30_000;
+// Shared by all exports, and leaves two of libuv's four default threads free for other work.
+const encodeSlots = Effect.unsafeMakeSemaphore(2);
+
+// Only bitmap images are drawn, as for inline data: an SVG renders as the placeholder.
+sharp.block({ operation: ["VipsForeignLoadSvg"] });
 
 type TipTapNode = {
   type: string;
@@ -33,13 +45,29 @@ type TipTapNode = {
   content?: TipTapNode[];
 };
 
+type ImageDownload = (signal: AbortSignal) => Promise<Buffer>;
+
 const isExternalUrl = (src: string) => /^https?:\/\//i.test(src);
+const isInlineImage = (src: string) => INLINE_RASTER_IMAGE.test(src);
+
+const readInlineImage = async (src: string): Promise<Buffer> => {
+  const image = Buffer.from(src.slice(src.indexOf(",") + 1), "base64");
+  if (image.length > MAX_IMAGE_DOWNLOAD_BYTES) throw new Error("Image is larger than 10 MB");
+  return image;
+};
 
 // An uploaded asset's URL comes from the API (a presigned storage URL, which may be internal by design).
-const downloadAsset = async (url: string): Promise<Buffer> => {
-  const response = await fetch(url);
+const downloadAsset = async (url: string, signal: AbortSignal): Promise<Buffer> => {
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`Image fetch returned ${response.status}`);
-  return Buffer.from(await response.arrayBuffer());
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of response.body ?? []) {
+    size += chunk.length;
+    if (size > MAX_IMAGE_DOWNLOAD_BYTES) throw new Error("Image is larger than 10 MB");
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
 };
 
 /**
@@ -55,8 +83,7 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
     },
 
     /**
-     * Extracts image sources (uploaded asset IDs and external URLs) from document content. Inline data needs no
-     * download.
+     * Extracts image sources (uploaded asset IDs, external URLs and inline PNG or JPEG data) from document content.
      */
     extractImageSources: (doc: TipTapNode): string[] => {
       const assetIds: string[] = [];
@@ -64,7 +91,7 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
       const traverse = (node: TipTapNode) => {
         if ((node.type === "imageComponent" || node.type === "image") && node.attrs?.src) {
           const src = node.attrs.src as string;
-          if (src && !src.startsWith("data:")) {
+          if (src && (!src.startsWith("data:") || isInlineImage(src))) {
             assetIds.push(src);
           }
         }
@@ -154,7 +181,8 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
 
     /**
      * Downloads images and re-encodes them as inline JPEG data for PDF embedding, keyed by their source.
-     * Uploaded assets are fetched from the URL the API resolves; external URLs only through fetchPublicImage.
+     * Uploaded assets are fetched from the URL the API resolves; external URLs only through fetchPublicImage;
+     * inline data is only re-encoded.
      */
     processImages: (
       pageService: ReturnType<typeof getPageService>,
@@ -173,38 +201,20 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
           count: sources.length,
         });
 
-        const externalUrls = sources.filter(isExternalUrl);
-        const assetIds = sources.filter((src) => !isExternalUrl(src));
+        const limited = sources.slice(0, MAX_IMAGES);
+        const externalUrls = limited.filter(isExternalUrl);
+        const inlineImages = limited.filter(isInlineImage);
+        const assetIds = limited.filter((src) => !isExternalUrl(src) && !isInlineImage(src));
 
-        // Resolve URLs first
-        const resolvedUrlMap = yield* tryAsync(
-          async () => {
-            const urlMap = new Map<string, string>();
-            for (const assetId of assetIds) {
-              // oxlint-disable-next-line no-await-in-loop
-              const url = await pageService.resolveImageAssetUrl?.(workspaceSlug, assetId, projectId);
-              if (url) urlMap.set(assetId, url);
-            }
-            return urlMap;
-          },
-          () => new Map<string, string>()
-        ).pipe(recoverWithDefault(new Map<string, string>()));
-
-        const downloads: Array<[string, () => Promise<Buffer>]> = [
-          ...Array.from(resolvedUrlMap, ([assetId, url]): [string, () => Promise<Buffer>] => [
-            assetId,
-            () => downloadAsset(url),
-          ]),
-          ...externalUrls.map((url): [string, () => Promise<Buffer>] => [url, () => fetchPublicImage(url)]),
-        ];
-
-        if (downloads.length === 0) {
-          return {};
-        }
+        // Filled as images finish, so a deadline keeps what is done.
+        const resolved: Record<string, string> = {};
+        let totalBytes = 0;
 
         // Process each image
-        const processSingleImage = ([assetId, download]: [string, () => Promise<Buffer>]) =>
-          Effect.gen(function* () {
+        const processSingleImage = ([source, download]: [string, ImageDownload]) => {
+          // Inline data is the whole image, so it is not logged.
+          const assetId = isInlineImage(source) ? "inline image" : source;
+          return Effect.gen(function* () {
             const imageBuffer = yield* tryAsync(
               download,
               (cause) =>
@@ -213,15 +223,16 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
                   assetId,
                   cause,
                 })
-            );
+            ).pipe(withTimeoutAndRetry(`fetch image ${assetId}`, { timeoutMs: IMAGE_TIMEOUT_MS, maxRetries: 1 }));
 
             const processedBuffer = yield* tryAsync(
               () =>
-                sharp(imageBuffer)
+                sharp(imageBuffer, { limitInputPixels: MAX_IMAGE_PIXELS })
                   .rotate()
                   .flatten({ background: { r: 255, g: 255, b: 255 } })
                   .resize(IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION, { fit: "inside", withoutEnlargement: true })
                   .jpeg({ quality: 85 })
+                  .timeout({ seconds: IMAGE_TIMEOUT_MS / 1000 })
                   .toBuffer(),
               (cause) =>
                 new PdfImageProcessingError({
@@ -229,15 +240,19 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
                   assetId,
                   cause,
                 })
+            ).pipe(
+              // Interrupting the wait would not stop sharp, so a slot is held until the job itself has settled.
+              Effect.uninterruptible,
+              encodeSlots.withPermits(1),
+              // The deadline still ends the export's wait on time; the job then settles in the background.
+              Effect.disconnect
             );
 
-            const base64 = processedBuffer.toString("base64");
-            return [assetId, `data:image/jpeg;base64,${base64}`] as const;
+            totalBytes += processedBuffer.length;
+            if (totalBytes > MAX_TOTAL_IMAGE_BYTES) return null;
+            resolved[source] = `data:image/jpeg;base64,${processedBuffer.toString("base64")}`;
+            return null;
           }).pipe(
-            withTimeoutAndRetry(`process image ${assetId}`, {
-              timeoutMs: IMAGE_TIMEOUT_MS,
-              maxRetries: 1,
-            }),
             Effect.tapError((error) =>
               Effect.logWarning("PDF_EXPORT: Image processing failed", {
                 requestId,
@@ -245,15 +260,43 @@ export class PdfExportService extends Effect.Service<PdfExportService>()("PdfExp
                 error,
               })
             ),
-            Effect.catchAll(() => Effect.succeed(null as readonly [string, string] | null))
+            Effect.catchAll(() => Effect.succeed(null))
           );
+        };
 
-        const pairs = yield* Effect.forEach(downloads, processSingleImage, {
-          concurrency: IMAGE_CONCURRENCY,
-        });
+        yield* Effect.gen(function* () {
+          // Resolve URLs first (inside the deadline: each lookup is a network call)
+          const resolvedUrlMap = yield* tryAsync(
+            async (signal) => {
+              const urlMap = new Map<string, string>();
+              for (const assetId of assetIds) {
+                signal.throwIfAborted();
+                // oxlint-disable-next-line no-await-in-loop
+                const url = await pageService.resolveImageAssetUrl?.(workspaceSlug, assetId, projectId);
+                if (url) urlMap.set(assetId, url);
+              }
+              return urlMap;
+            },
+            () => new Map<string, string>()
+          ).pipe(recoverWithDefault(new Map<string, string>()));
 
-        const filtered = pairs.filter((p): p is readonly [string, string] => p !== null);
-        return Object.fromEntries(filtered);
+          const downloads: Array<[string, ImageDownload]> = [
+            ...Array.from(resolvedUrlMap, ([assetId, url]): [string, ImageDownload] => [
+              assetId,
+              (signal) => downloadAsset(url, signal),
+            ]),
+            ...externalUrls.map((url): [string, ImageDownload] => [url, () => fetchPublicImage(url)]),
+            ...inlineImages.map((src): [string, ImageDownload] => [src, () => readInlineImage(src)]),
+          ];
+
+          if (downloads.length === 0) return;
+
+          yield* Effect.forEach(downloads, processSingleImage, { concurrency: IMAGE_CONCURRENCY });
+        }).pipe(
+          Effect.timeout(Duration.millis(IMAGES_DEADLINE_MS)),
+          Effect.catchAll(() => Effect.logWarning("PDF_EXPORT: Image processing deadline reached", { requestId }))
+        );
+        return { ...resolved };
       }),
 
     /**

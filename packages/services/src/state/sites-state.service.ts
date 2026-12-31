@@ -28,7 +28,7 @@ export class SitesStateService extends APIService {
    * @throws {Error} If the API request fails
    */
   async list(anchor: string): Promise<IState[]> {
-    return this.get(`/api/public/anchor/${anchor}/states/`)
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/states/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

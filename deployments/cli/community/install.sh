@@ -113,7 +113,8 @@ function getEnvValue() {
         grep -q "^$key=" "$file"
         if [ $? -eq 0 ]; then
             local value
-            value=$(grep "^$key=" "$file" | cut -d'=' -f2)
+            # -f2-: split at the first `=` only, so values containing `=` survive
+            value=$(grep "^$key=" "$file" | cut -d'=' -f2-)
             echo "$value"
         else
             echo ""
@@ -136,14 +137,17 @@ function updateEnvFile() {
         if [ $? -ne 0 ]; then
             echo "$key=$value" >> "$file"
             return
-        else 
-            if [ "$OS_NAME" == "Darwin" ]; then
-                value=$(echo "$value" | sed 's/|/\\|/g')
-                sed -i '' "s|^$key=.*|$key=$value|g" "$file"
-            else
-                value=$(echo "$value" | sed 's/\//\\\//g')
-                sed -i "s/^$key=.*/$key=$value/g" "$file"
-            fi
+        else
+            # awk, not sed: a sed replacement expands & and \ in the value. ENVIRON
+            # (unlike awk -v) passes it through literally. Replace the file with mv,
+            # as sed -i does: syncEnvFile is still reading the old one line by line.
+            local tmp
+            tmp=$(mktemp "$file.XXXXXX") || exit 1
+            cp -p "$file" "$tmp" # keep the file's mode
+            ENV_VALUE="$value" awk -v key="$key" \
+                'index($0, key "=") == 1 { print key "=" ENVIRON["ENV_VALUE"]; next } { print }' \
+                "$file" > "$tmp" && mv "$tmp" "$file"
+            rm -f "$tmp" # only left behind if awk failed
         fi
     else
         echo "File not found: $file"
@@ -182,6 +186,20 @@ function syncEnvFile(){
     echo "Environment variables synced successfully" >&2
 }
 
+function generateSecretKeys(){
+    # Fresh installs only: SECRET_KEY keys the encryption of stored instance secrets, so
+    # rotating it on an existing install would make those values undecryptable.
+    if [ "$FRESH_ENV" != "true" ]; then
+        return 0
+    fi
+    local key
+    for key in SECRET_KEY LIVE_SERVER_SECRET_KEY; do
+        if [ "$(getEnvValue "$key" "$DOCKER_ENV_PATH")" == "change-this-key-on-deployment" ]; then
+            updateEnvFile "$key" "$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 50)" "$DOCKER_ENV_PATH"
+        fi
+    done
+}
+
 function generateStorageCredentials(){
     # Only the bundled MinIO takes its root login from plane.env; external S3 settings stay untouched.
     local use_minio=$(getEnvValue "USE_MINIO" "$DOCKER_ENV_PATH")
@@ -207,6 +225,23 @@ function generateStorageCredentials(){
         echo "NOTICE: Default object-storage credentials were rotated; the new AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY are in plane.env" >&2
     else
         echo "Generated object-storage credentials (AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY) in plane.env" >&2
+    fi
+}
+
+function noticeOldTrustedProxies(){
+    # Only a notice: a 0.0.0.0/0 set on purpose looks the same as the old template default.
+    local value=$(getEnvValue "TRUSTED_PROXIES" "$DOCKER_ENV_PATH")
+    # An inline comment, spaces and quotes are not part of the value.
+    value=${value%%[[:space:]]#*}
+    if [ "$FRESH_ENV" == "false" ] && [ "${value//[\"\'[:space:]]/}" == "0.0.0.0/0" ]; then
+        cat >&2 <<EOF
+
+NOTICE: TRUSTED_PROXIES in $DOCKER_ENV_PATH is still 0.0.0.0/0, the default of earlier releases.
+The default is now private_ranges. Your value was not changed.
+To use the new default, set TRUSTED_PROXIES=private_ranges and restart the services.
+Behind an external load balancer or CDN, list its ranges instead, e.g. TRUSTED_PROXIES="private_ranges 203.0.113.0/24"
+
+EOF
     fi
 }
 
@@ -322,8 +357,10 @@ function download() {
         fi
     fi
 
+    FRESH_ENV=true
     if [ -f "$DOCKER_ENV_PATH" ];
     then
+        FRESH_ENV=false
         cp "$DOCKER_ENV_PATH" "$PLANE_INSTALL_DIR/archive/$TS.env"
         cp "$DOCKER_ENV_PATH" "$PLANE_INSTALL_DIR/plane.env.bak"
     fi
@@ -332,6 +369,7 @@ function download() {
 
     syncEnvFile
     generateStorageCredentials
+    generateSecretKeys
 
     if [ "$LOCAL_BUILD" == "true" ]; then
         export DOCKERHUB_USER="myplane"
@@ -364,6 +402,7 @@ function download() {
     echo ""
     echo "In case of 'Upgrade', please check the 'plane.env 'file for any new variables and update them accordingly"
     echo ""
+    noticeOldTrustedProxies
 }
 function startServices() {
     bash -c "$COMPOSE_CMD -f $DOCKER_FILE_PATH --env-file=$DOCKER_ENV_PATH up -d --pull if_not_present --quiet-pull"
@@ -618,9 +657,20 @@ function backup_container_dir() {
 }
 
 function backupData() {
+    # Backups hold all instance data, so only the user who runs the backup gets access to them
+    umask 077
     local datetime=$(date +"%Y%m%d-%H%M")
     local BACKUP_FOLDER=$PLANE_INSTALL_DIR/backup/$datetime
-    mkdir -p "$BACKUP_FOLDER"
+    mkdir -p "$PLANE_INSTALL_DIR/backup"
+    # Always a new folder: an existing one keeps its own permissions, and its archives would be overwritten
+    if ! mkdir "$BACKUP_FOLDER"; then
+        if [ -d "$BACKUP_FOLDER" ]; then
+            echo "Error: the backup folder $BACKUP_FOLDER already exists. Run the backup again in a minute."
+        else
+            echo "Error: could not create the backup folder $BACKUP_FOLDER. Check its permissions and the free space."
+        fi
+        exit 1
+    fi
 
     # Check if docker-compose.yml exists
     if [ ! -f "$DOCKER_FILE_PATH" ]; then
