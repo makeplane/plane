@@ -72,8 +72,7 @@
       "create_cycle": "新規サイクル",
       "create_module": "新規モジュール",
       "create_project": "新規プロジェクト",
-      "create_workspace": "新規ワークスペース",
-      "create_project_automation": "新規自動化"
+      "create_workspace": "新規ワークスペース"
     },
     "navigation_actions": {
       "open_workspace": "ワークスペースを開く",
@@ -103,9 +102,7 @@
       "nav_project_intake": "インテークに移動",
       "nav_project_archives": "プロジェクトのアーカイブに移動",
       "open_project_setting": "プロジェクトの設定を開く",
-      "nav_project_settings": "プロジェクトの設定に移動",
-      "nav_workspace_active_cycle": "すべてのアクティブサイクルに移動",
-      "nav_project_overview": "プロジェクトの概要に移動"
+      "nav_project_settings": "プロジェクトの設定に移動"
     },
     "account_actions": {
       "sign_out": "サインアウト",
@@ -125,7 +122,6 @@
       "update_language": "インターフェースの言語を変更",
       "toast": {
         "theme": {
-          "success": "テーマを正常に更新しました。",
           "error": "テーマの更新に失敗しました。もう一度お試しください。"
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "キーボードショートカットを開く",
       "open_plane_documentation": "Planeのドキュメントを開く",
       "join_forum": "フォーラムに参加",
-      "report_bug": "バグを報告",
-      "chat_with_us": "チャットでお問い合わせ"
+      "report_bug": "バグを報告"
     },
     "page_placeholders": {
       "default": "コマンドを入力または検索",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "結果が見つかりません",
       "clear_search": "検索をクリア",
-      "go_to_advanced_search": "詳細検索に移動",
       "search_commands": "コマンドを検索…"
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "次に"
     },
     "group_titles": {
-      "actions": "アクション",
       "contextual": "コンテキスト",
       "navigation": "ナビゲーション",
       "create": "作成",

@@ -76,7 +76,7 @@ export const InboxSidebar = observer(function InboxSidebar(props: IInboxSidebarP
   useEffect(() => {
     if (workspaceSlug && projectId && currentTab && filteredInboxIssueIds.length > 0) {
       if (inboxIssueId === undefined) {
-        router.push(
+        router.replace(
           `/${workspaceSlug}/projects/${projectId}/intake?currentTab=${currentTab}&inboxIssueId=${filteredInboxIssueIds[0]}`
         );
       }

@@ -6,7 +6,7 @@
 
 import { useCallback } from "react";
 import { useTranslation as useI18nextTranslation } from "react-i18next";
-import { SUPPORTED_LANGUAGES, LANGUAGE_STORAGE_KEY } from "../constants/language";
+import { FALLBACK_LANGUAGE, LANGUAGE_BY_TAG, LANGUAGE_STORAGE_KEY, SUPPORTED_LANGUAGES } from "../constants/language";
 import type { TLanguage, ILanguageOption } from "../types";
 
 export type TTranslationStore = {
@@ -61,7 +61,7 @@ export function useTranslation(): TTranslationStore {
   return {
     t: (key: string, params?: Record<string, unknown>) =>
       coerceToString(key, params === undefined ? t(key) : t(key, params)),
-    currentLocale: i18n.language as TLanguage,
+    currentLocale: LANGUAGE_BY_TAG.get(i18n.language) ?? FALLBACK_LANGUAGE,
     changeLanguage,
     languages: SUPPORTED_LANGUAGES,
   };

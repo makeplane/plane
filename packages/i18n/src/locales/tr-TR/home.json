@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Plane'e hoş geldiniz",
+      "welcome_with_name": "Plane'e hoş geldiniz, {name}",
+      "intro": "Plane'i denemeye karar vermenize sevindik. Artık projelerinizi kolayca yönetebilirsiniz. Başlamak için bir proje oluşturun.",
+      "start": "Ürün turuna başlayın",
+      "skip": "Teşekkürler, kendim keşfedeceğim",
+      "sidebar_title": "Haydi başlayalım",
+      "sidebar_subtitle": "Plane'den daha fazla yararlanın.",
+      "work_items": {
+        "title": "İş öğeleriyle plan yapın",
+        "description": "İş öğesi, Plane'in temel yapı taşıdır. Plane'deki kavramların çoğu iş öğeleriyle veya bunların özellikleriyle ilişkilidir."
+      },
+      "cycles": {
+        "title": "Döngülerle ilerleyin",
+        "description": "Döngüler, çevik yazılım geliştirmedeki sprintler gibi sizin ve ekibinizin daha hızlı ilerlemesine yardımcı olur."
+      },
+      "modules": {
+        "title": "İşleri modüllere ayırın",
+        "description": "İlgili iş öğelerini gruplandırarak büyük bir projeyi daha küçük modüllere ayırabilirsiniz."
+      },
+      "views": {
+        "description": "Yalnızca önemsediğiniz iş öğelerini gösteren özel filtreler oluşturun. Filtrelerinizi birkaç tıklamayla kaydedip paylaşabilirsiniz."
+      },
+      "pages": {
+        "title": "Çalışmalarınızı sayfalara kaydedin",
+        "description": "Toplantı sırasında veya güne başlarken iş öğelerini hızlıca not almak için sayfaları kullanın."
+      },
+      "create_project": "İlk projenizi oluşturun"
+    },
     "empty": {
       "quickstart_guide": "Hızlı başlangıç rehberiniz",
       "not_right_now": "Şimdi değil",
@@ -25,14 +54,10 @@
       },
       "widgets": {
         "title": "Widget'lar Kapalıyken Sessiz, Onları Açın",
-        "description": "Görünüşe göre tüm widget'larınız kapalı. Deneyiminizi geliştirmek için şimdi etkinleştirin!",
-        "primary_button": {
-          "text": "Widget'ları yönet"
-        }
+        "description": "Görünüşe göre tüm widget'larınız kapalı. Deneyiminizi geliştirmek için şimdi etkinleştirin!"
       }
     },
     "quick_links": {
-      "empty": "Kolay erişim için hızlı bağlantılar ekleyin.",
       "add": "Hızlı bağlantı ekle",
       "title": "Hızlı Bağlantı",
       "title_plural": "Hızlı Bağlantılar"
@@ -64,14 +89,6 @@
     },
     "manage_widgets": "Widget'ları yönet",
     "title": "Ana Sayfa",
-    "star_us_on_github": "Bizi GitHub'da yıldızlayın",
-    "business_trial_banner": {
-      "title": "14 günlük Business planı denemeniz aktif!",
-      "description": "Tüm Business özelliklerini keşfedin. Hazır olduğunuzda abone olmayı seçin. Otomatik olarak faturalandırılmayacaksınız.",
-      "trial_ends_today": "Deneme bugün sona eriyor",
-      "trial_ends_in_days": "Deneme {days} gün içinde sona eriyor",
-      "start_subscription": "Aboneliği başlat",
-      "explore_business_features": "Business özelliklerini keşfet"
-    }
+    "star_us_on_github": "Bizi GitHub'da yıldızlayın"
   }
 }

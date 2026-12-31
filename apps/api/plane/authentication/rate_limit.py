@@ -20,17 +20,18 @@ from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
 )
 from plane.authentication.utils.host import base_host
+from plane.throttles.client import ClientNetworkMixin
 from plane.utils.path_validator import get_safe_redirect_url
 
 
-class AuthenticationThrottle(SimpleRateThrottle):
+class AuthenticationThrottle(ClientNetworkMixin, SimpleRateThrottle):
     # Rate is configurable per-deployment via the AUTHENTICATION_RATE_LIMIT
     # env var (DRF format: "<num>/<period>" where period is second/minute/hour/day).
     rate = os.environ.get("AUTHENTICATION_RATE_LIMIT", "10/minute")
     scope = "authentication"
 
     def get_cache_key(self, request, view):
-        # Key on the client IP for every caller, signed in or not.
+        # Key on the client for every caller, signed in or not.
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
 
     def throttle_failure_view(self, request, *args, **kwargs):
@@ -95,7 +96,7 @@ def throttle_auth_redirect(*, is_app=False, is_space=False, is_admin=False):
     return decorator
 
 
-class EmailVerificationThrottle(UserRateThrottle):
+class EmailVerificationThrottle(ClientNetworkMixin, UserRateThrottle):
     """
     Throttle for email verification code generation.
     Limits to 3 requests per hour per user to prevent abuse.

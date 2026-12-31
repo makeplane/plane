@@ -72,8 +72,7 @@
       "create_cycle": "Chu kỳ mới",
       "create_module": "Mô-đun mới",
       "create_project": "Dự án mới",
-      "create_workspace": "Không gian làm việc mới",
-      "create_project_automation": "Tự động hóa mới"
+      "create_workspace": "Không gian làm việc mới"
     },
     "navigation_actions": {
       "open_workspace": "Mở một không gian làm việc",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Đi đến thu thập",
       "nav_project_archives": "Đi đến lưu trữ dự án",
       "open_project_setting": "Mở một cài đặt dự án",
-      "nav_project_settings": "Đi đến cài đặt dự án",
-      "nav_workspace_active_cycle": "Đi đến tất cả chu kỳ đang hoạt động",
-      "nav_project_overview": "Đi đến tổng quan dự án"
+      "nav_project_settings": "Đi đến cài đặt dự án"
     },
     "account_actions": {
       "sign_out": "Đăng xuất",
@@ -125,7 +122,6 @@
       "update_language": "Thay đổi ngôn ngữ giao diện",
       "toast": {
         "theme": {
-          "success": "Đã cập nhật chủ đề thành công.",
           "error": "Không thể cập nhật chủ đề. Vui lòng thử lại."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Mở phím tắt",
       "open_plane_documentation": "Mở tài liệu Plane",
       "join_forum": "Tham gia diễn đàn của chúng tôi",
-      "report_bug": "Báo lỗi",
-      "chat_with_us": "Trò chuyện với chúng tôi"
+      "report_bug": "Báo lỗi"
     },
     "page_placeholders": {
       "default": "Nhập lệnh hoặc tìm kiếm",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Không tìm thấy kết quả",
       "clear_search": "Xóa tìm kiếm",
-      "go_to_advanced_search": "Đi đến tìm kiếm nâng cao",
       "search_commands": "Tìm kiếm lệnh..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "rồi"
     },
     "group_titles": {
-      "actions": "Hành động",
       "contextual": "Theo ngữ cảnh",
       "navigation": "Điều hướng",
       "create": "Tạo",

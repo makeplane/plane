@@ -222,6 +222,11 @@ class TestIssueOutboxDuringRabbitMQOutage:
         assert not Issue.objects.filter(pk=issue_id).exists()
         assert Issue.all_objects.filter(pk=issue_id, deleted_at__isnull=False).exists()
         assert TaskOutbox.objects.count() >= 7
+        # The deleted webhook is persisted with the delete instead of being lost with the broker.
+        deleted_webhooks = TaskOutbox.objects.filter(
+            task_name="plane.bgtasks.webhook_task.webhook_activity", task_kwargs__verb="deleted"
+        )
+        assert [row.task_kwargs["event_id"] for row in deleted_webhooks] == [str(issue_id)]
 
         # Replay everything once RabbitMQ comes back online.
         _drain_outbox_in_process()

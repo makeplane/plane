@@ -20,10 +20,11 @@ from .. import BaseViewSet
 from plane.app.serializers import IssueCommentSerializer, CommentReactionSerializer
 from plane.app.permissions import allow_permission, issue_hidden_from_guest, ROLE
 from plane.db.models import IssueComment, ProjectMember, CommentReaction, Project, Issue
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.outbox_task import enqueue_outbox_task, outbox_atomic
 from plane.utils.host import base_host
-from plane.bgtasks.webhook_task import model_activity
+from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from .relation import issue_in_project
 
 # Only the content and visibility are client-writable; actor, parent and the
@@ -210,19 +211,46 @@ class IssueCommentViewSet(BaseViewSet):
         )
         current_instance = json.dumps(IssueCommentSerializer(issue_comment).data, cls=DjangoJSONEncoder)
         with outbox_atomic():
-            issue_comment.delete()
-            enqueue_outbox_task(
-                issue_activity,
-                type="comment.activity.deleted",
-                requested_data=json.dumps({"comment_id": str(pk)}),
-                actor_id=str(request.user.id),
-                issue_id=str(issue_id),
-                project_id=str(project_id),
-                current_instance=current_instance,
-                epoch=int(timezone.now().timestamp()),
-                notification=True,
-                origin=base_host(request=request, is_app=True),
+            # Update by primary key so a concurrent delete cannot queue a second webhook.
+            deleted_at = timezone.now()
+            deleted = IssueComment.objects.filter(pk=issue_comment.pk).update(
+                deleted_at=deleted_at, updated_at=deleted_at
             )
+            if deleted:
+                # QuerySet.update skips SoftDeleteModel.delete(), so queue the same cascade.
+                enqueue_outbox_task(
+                    soft_delete_related_objects,
+                    issue_comment._meta.app_label,
+                    issue_comment._meta.model_name,
+                    issue_comment.pk,
+                )
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="comment.activity.deleted",
+                    requested_data=json.dumps({"comment_id": str(pk)}),
+                    actor_id=str(request.user.id),
+                    issue_id=str(issue_id),
+                    project_id=str(project_id),
+                    current_instance=current_instance,
+                    epoch=int(timezone.now().timestamp()),
+                    notification=True,
+                    origin=base_host(request=request, is_app=True),
+                )
+                enqueue_outbox_task(
+                    webhook_activity,
+                    event="issue_comment",
+                    verb="deleted",
+                    field=None,
+                    old_value=None,
+                    new_value=None,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    current_site=base_host(request=request, is_app=True),
+                    event_id=pk,
+                    old_identifier=None,
+                    new_identifier=None,
+                    workspace_id=str(issue_comment.workspace_id),
+                )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

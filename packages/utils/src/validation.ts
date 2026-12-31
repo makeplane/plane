@@ -59,31 +59,34 @@ export const SLUG_REGEX = /^[\p{L}\p{N}_-]+$/u;
 // VALIDATION FUNCTIONS
 // =============================================================================
 
+// Pass as `characters` when translating a returned key: the message format reads literal braces as syntax.
+export const SPECIAL_CHARACTERS = "< > ' \" { } [ ] * ^ ! # %";
+
 /**
  * @description Validates person names (first name, last name)
  * @param {string} name - Name to validate
- * @returns {boolean | string} true if valid, error message if invalid
+ * @returns {true | string} true if valid, translation key of the error if invalid
  * @example
  * validatePersonName("John") // returns true
  * validatePersonName("O'Brien") // returns true
  * validatePersonName("Jean-Paul") // returns true
- * validatePersonName("John<script>") // returns error message
+ * validatePersonName("John<script>") // returns a translation key
  */
-export const validatePersonName = (name: string): boolean | string => {
+export const validatePersonName = (name: string): true | string => {
   if (!name || name.trim() === "") {
-    return "Name is required";
+    return "validation.person_name.required";
   }
 
   if (name.length > 50) {
-    return "Name must be 50 characters or less";
+    return "validation.person_name.max_length";
   }
 
   if (hasInjectionRiskChars(name)) {
-    return "Names cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+    return "validation.person_name.special_characters";
   }
 
   if (!PERSON_NAME_REGEX.test(name)) {
-    return "Names can only contain letters, spaces, hyphens, and apostrophes";
+    return "validation.person_name.allowed_characters";
   }
 
   return true;
@@ -91,15 +94,15 @@ export const validatePersonName = (name: string): boolean | string => {
 
 /**
  * @description Validates optional person names (e.g. optional last name). Returns true if empty or omitted, otherwise validates name constraints.
- * @param {string} [name] - Name to validate
- * @returns {boolean | string} true if valid or empty, error message if invalid
+ * @param {string | undefined} name - Name to validate
+ * @returns {true | string} true if valid or empty, translation key of the error if invalid
  * @example
  * validateOptionalPersonName("") // returns true
  * validateOptionalPersonName(undefined) // returns true
  * validateOptionalPersonName("John") // returns true
- * validateOptionalPersonName("John<script>") // returns error message
+ * validateOptionalPersonName("John<script>") // returns a translation key
  */
-export const validateOptionalPersonName = (name?: string): boolean | string => {
+export const validateOptionalPersonName = (name: string | undefined): true | string => {
   if (!name || name.trim() === "") {
     return true;
   }
@@ -110,28 +113,28 @@ export const validateOptionalPersonName = (name?: string): boolean | string => {
 /**
  * @description Validates display names and usernames
  * @param {string} displayName - Display name to validate
- * @returns {boolean | string} true if valid, error message if invalid
+ * @returns {true | string} true if valid, translation key of the error if invalid
  * @example
  * validateDisplayName("john_doe") // returns true
  * validateDisplayName("john.doe-123") // returns true
- * validateDisplayName("john doe") // returns error message (spaces not allowed)
- * validateDisplayName("john<>doe") // returns error message
+ * validateDisplayName("john doe") // returns a translation key (spaces not allowed)
+ * validateDisplayName("john<>doe") // returns a translation key
  */
-export const validateDisplayName = (displayName: string): boolean | string => {
+export const validateDisplayName = (displayName: string): true | string => {
   if (!displayName || displayName.trim() === "") {
     return true; // Display name is optional in most cases
   }
 
   if (displayName.length > 50) {
-    return "Display name must be 50 characters or less";
+    return "validation.display_name.max_length";
   }
 
   if (hasInjectionRiskChars(displayName)) {
-    return "Display name cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+    return "validation.display_name.special_characters";
   }
 
   if (!DISPLAY_NAME_REGEX.test(displayName)) {
-    return "Display name can only contain letters, numbers, periods, hyphens, and underscores";
+    return "validation.display_name.allowed_characters";
   }
 
   return true;
@@ -175,31 +178,31 @@ export const validateCompanyName = (companyName: string, required: boolean = fal
  * @description Validates company and organization names
  * @param {string} workspaceName - Workspace name to validate
  * @param {boolean} required - Whether the field is required
- * @returns {boolean | string} true if valid, error message if invalid
+ * @returns {true | string} true if valid, translation key of the error if invalid
  * @example
  * validateWorkspaceName("Acme Corp") // returns true
  * validateWorkspaceName("Acme_Corp-123") // returns true
- * validateWorkspaceName("Acme{Corp}") // returns error message
+ * validateWorkspaceName("Acme{Corp}") // returns a translation key
  */
-export const validateWorkspaceName = (workspaceName: string, required: boolean = false): boolean | string => {
+export const validateWorkspaceName = (workspaceName: string, required: boolean = false): true | string => {
   if (!workspaceName || workspaceName.trim() === "") {
-    return required ? "Workspace name is required" : true;
+    return required ? "validation.workspace_name.required" : true;
   }
 
   if (workspaceName.length > 80) {
-    return "Workspace name must be 80 characters or less";
+    return "validation.workspace_name.max_length";
   }
 
   if (hasInjectionRiskChars(workspaceName)) {
-    return "Workspace name cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+    return "validation.workspace_name.special_characters";
   }
 
   if (!COMPANY_NAME_REGEX.test(workspaceName)) {
-    return "Workspace name can only contain letters, numbers, spaces, hyphens, and underscores";
+    return "validation.workspace_name.allowed_characters";
   }
 
   if (!HAS_ALPHANUMERIC_REGEX.test(workspaceName)) {
-    return "Workspace name must contain at least one letter or number";
+    return "validation.workspace_name.alphanumeric";
   }
 
   return true;
@@ -208,27 +211,27 @@ export const validateWorkspaceName = (workspaceName: string, required: boolean =
 /**
  * @description Validates URL slugs and identifiers
  * @param {string} slug - Slug to validate
- * @returns {boolean | string} true if valid, error message if invalid
+ * @returns {true | string} true if valid, translation key of the error if invalid
  * @example
  * validateSlug("my-workspace") // returns true
  * validateSlug("my_workspace_123") // returns true
- * validateSlug("my workspace") // returns error message (spaces not allowed)
+ * validateSlug("my workspace") // returns a translation key (spaces not allowed)
  */
-export const validateSlug = (slug: string): boolean | string => {
+export const validateSlug = (slug: string): true | string => {
   if (!slug || slug.trim() === "") {
-    return "Slug is required";
+    return "validation.slug.required";
   }
 
   if (slug.length > 48) {
-    return "Slug must be 48 characters or less";
+    return "validation.slug.max_length";
   }
 
   if (hasInjectionRiskChars(slug)) {
-    return "Slug cannot contain special characters like < > ' \" { } [ ] * ^ ! # %";
+    return "validation.slug.special_characters";
   }
 
   if (!SLUG_REGEX.test(slug)) {
-    return "Slug can only contain letters, numbers, hyphens, and underscores";
+    return "validation.slug.allowed_characters";
   }
 
   return true;

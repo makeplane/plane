@@ -163,6 +163,20 @@ def is_restricted_guest(user_id, project_id, slug):
     ).exists()
 
 
+def is_project_or_workspace_admin(user_id, project_id, slug):
+    """An active project admin, or a workspace admin who is an active project
+    member (the admin rule of the app's `allow_permission`)."""
+    project_member = ProjectMember.objects.filter(
+        workspace__slug=slug, project_id=project_id, member_id=user_id, is_active=True
+    ).first()
+    return project_member is not None and (
+        project_member.role == ROLE.ADMIN.value
+        or WorkspaceMember.objects.filter(
+            workspace__slug=slug, member_id=user_id, role=ROLE.ADMIN.value, is_active=True
+        ).exists()
+    )
+
+
 def visible_issue_q(user):
     """Issue filter for work items `user` may view, across projects: every
     issue in a project where they are an active member above GUEST or a GUEST

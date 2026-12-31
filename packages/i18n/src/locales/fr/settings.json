@@ -25,7 +25,19 @@
             "helper_text": "Code de vérification envoyé à votre nouvel e-mail.",
             "errors": {
               "required": "Le code unique est requis",
-              "invalid": "Code de vérification invalide. Veuillez réessayer."
+              "invalid": "Code de vérification invalide. Veuillez réessayer.",
+              "expired": "Ce code n’est plus valide. Recommencez pour en recevoir un nouveau.",
+              "too_many_attempts": "Trop de tentatives. Veuillez réessayer plus tard."
+            }
+          },
+          "current_email_code": {
+            "label": "Code reçu à votre adresse e-mail actuelle",
+            "helper_text": "Un autre code a été envoyé à {email}."
+          },
+          "current_password": {
+            "helper_text": "Votre adresse e-mail actuelle n’a jamais été vérifiée. Votre mot de passe est donc nécessaire pour confirmer la modification.",
+            "errors": {
+              "invalid": "Mot de passe incorrect. Veuillez réessayer."
             }
           }
         },
@@ -41,30 +53,19 @@
     },
     "preferences": {
       "heading": "Préférences",
-      "description": "Personnalisez votre expérience de l’application selon votre façon de travailler"
+      "description": "Personnalisez votre expérience de l’application selon votre façon de travailler",
+      "comment_submit_shortcut": {
+        "label": "Raccourci pour soumettre des commentaires",
+        "description": "Choisissez le raccourci clavier pour soumettre des commentaires."
+      }
     },
     "notifications": {
       "heading": "Notifications par e-mail",
-      "description": "Restez informé des éléments de travail auxquels vous êtes abonné. Activez cette option pour être notifié.",
-      "select_default_view": "Sélectionner la vue par défaut",
-      "compact": "Compact",
-      "full": "Plein écran"
-    },
-    "security": {
-      "heading": "Sécurité"
+      "description": "Restez informé des éléments de travail auxquels vous êtes abonné. Activez cette option pour être notifié."
     },
     "api_tokens": {
       "title": "Jetons d’accès personnel",
       "description": "Générez des jetons API sécurisés pour intégrer vos données avec des systèmes et applications externes."
-    },
-    "activity": {
-      "heading": "Activité",
-      "description": "Suivez vos actions et modifications récentes dans tous les projets et éléments de travail."
-    },
-    "connections": {
-      "title": "Connexions",
-      "heading": "Connexions",
-      "description": "Gérez les paramètres de connexion de votre espace de travail."
     }
   },
   "profile": {
@@ -82,16 +83,13 @@
       "assigned": "Éléments de travail assignés",
       "subscribed": "Éléments de travail suivis",
       "state_distribution": {
-        "title": "Éléments de travail par état",
-        "empty": "Créez des éléments de travail pour les visualiser par état dans le graphique pour une meilleure analyse."
+        "title": "Éléments de travail par état"
       },
       "priority_distribution": {
-        "title": "Éléments de travail par priorité",
-        "empty": "Créez des éléments de travail pour les visualiser par priorité dans le graphique pour une meilleure analyse."
+        "title": "Éléments de travail par priorité"
       },
       "recent_activity": {
         "title": "Activité récente",
-        "empty": "Nous n’avons pas trouvé de données. Veuillez consulter vos contributions",
         "button": "Télécharger l'activité du jour",
         "button_loading": "Téléchargement"
       }
@@ -99,11 +97,9 @@
     "actions": {
       "profile": "Profil",
       "security": "Sécurité",
-      "activity": "Activité",
       "preferences": "Préférences",
       "notifications": "Notifications",
-      "api-tokens": "Jetons d’accès personnel",
-      "connections": "Connexions"
+      "api-tokens": "Jetons d’accès personnel"
     },
     "tabs": {
       "summary": "Résumé",
@@ -128,28 +124,6 @@
       "subscribed": {
         "title": "Aucun élément de travail pour le moment",
         "description": "Abonnez-vous aux éléments de travail qui vous intéressent, suivez-les tous ici."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Préférence système"
-      },
-      "light": {
-        "label": "Clair"
-      },
-      "dark": {
-        "label": "Sombre"
-      },
-      "light_contrast": {
-        "label": "Contraste clair élevé"
-      },
-      "dark_contrast": {
-        "label": "Contraste sombre élevé"
-      },
-      "custom": {
-        "label": "Thème personnalisé"
       }
     }
   }

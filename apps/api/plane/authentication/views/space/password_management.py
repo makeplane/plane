@@ -23,12 +23,13 @@ from django.views import View
 
 # Module imports
 from plane.bgtasks.forgot_password_task import forgot_password
-from plane.license.models import Instance, InstanceAdmin
+from plane.license.models import Instance
 from plane.db.models import User
 from plane.license.utils.instance_value import get_configuration_value
 from plane.authentication.utils.host import base_host
-from plane.authentication.utils.account_claim import end_unverified_access
+from plane.authentication.utils.account_claim import end_unverified_access, is_setup_admin
 from plane.authentication.utils.password import forgot_password_email_allowed, is_password_strong
+from plane.authentication.utils.password_limit import remember_browser
 from plane.authentication.adapter.error import (
     AuthenticationException,
     AUTHENTICATION_ERROR_CODES,
@@ -101,7 +102,8 @@ class ForgotPasswordSpaceEndpoint(APIView):
                 return Response(exc.get_error_dict(), status=status.HTTP_429_TOO_MANY_REQUESTS)
             # Get the reset token for user
             uidb64, token = generate_password_token(user=user)
-            current_site = base_host(request=request, is_space=True)
+            # The page that sets a new password is in the app; Space has none
+            current_site = base_host(request=request, is_app=True)
             # send the forgot password email
             forgot_password.delay(user.first_name, user.email, uidb64, token, current_site)
             return Response(
@@ -158,13 +160,15 @@ class ResetPasswordSpaceEndpoint(View):
             # Saved before ending access, so the old password can't open a session that outlives it
             user.save()
             # The reset link is only sent to the account's mailbox; if this is its first proof, end the
-            # access of whoever signed it up. Instance admins are exempt, as on sign-in. The account is
+            # access of whoever signed it up. The setup admin is exempt, as on sign-in. The account is
             # marked verified only after the cleanup, so a failed cleanup runs again on the next proof
             if not user.is_email_verified:
-                if not InstanceAdmin.objects.filter(user=user).exists():
+                if not is_setup_admin(user):
                     end_unverified_access(user)
                 user.is_email_verified = True
                 user.save(update_fields=["is_email_verified"])
+            # The link came from the account's mailbox, so this browser may use the new password
+            remember_browser(request, user)
 
             return HttpResponseRedirect(base_host(request=request, is_space=True))
         except (DjangoUnicodeDecodeError, ValueError, ValidationError, User.DoesNotExist):
