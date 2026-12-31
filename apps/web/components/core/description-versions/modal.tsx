@@ -70,20 +70,21 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
   const { getWorkspaceBySlug } = useWorkspace();
   // derived values
   const activeVersionId = activeVersionDetails?.id;
+  const isVersionLoading = !activeVersionId || activeVersionDescription === undefined;
   const workspaceId = getWorkspaceBySlug(workspaceSlug)?.id;
   const versionCreator = activeVersionDetails?.owned_by ? getUserDetails(activeVersionDetails.owned_by) : null;
   // translation
   const { t } = useTranslation();
 
   const handleCopyMarkdown = useCallback(() => {
-    if (!editorRef.current) return;
+    if (!editorRef.current || isVersionLoading) return;
     editorRef.current.copyMarkdownToClipboard();
     setToast({
       type: "success",
       title: t("toast.success"),
       message: "Markdown copied to clipboard.",
     });
-  }, [t]);
+  }, [isVersionLoading, t]);
 
   if (!workspaceId) return null;
 
@@ -193,6 +194,7 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
                 type="button"
                 variant="ghost"
                 size="sm"
+                disabled={isVersionLoading}
                 onClick={handleCopyMarkdown}
                 icon={<Icon icon={CopyOutline} />}
                 aria-label={t("common.actions.copy_markdown")}
@@ -212,9 +214,11 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
               variant="primary"
               size="md"
               stretch="auto"
+              disabled={isVersionLoading}
               label={t("common.actions.restore")}
               onClick={() => {
-                handleRestore(activeVersionDescription ?? "<p></p>");
+                if (isVersionLoading) return;
+                handleRestore(activeVersionDescription);
                 handleClose();
               }}
             />

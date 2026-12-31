@@ -53,30 +53,33 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
   const {
     data: versionDetails,
     error: versionDetailsError,
+    isLoading: isVersionDetailsLoading,
     mutate: mutateVersionDetails,
   } = useSWR(
     pageId && activeVersion ? `PAGE_VERSION_${activeVersion}` : null,
     pageId && activeVersion ? () => fetchVersionDetails(pageId, activeVersion) : null
   );
 
+  const isVersionUnavailable = !versionDetails || isVersionDetailsLoading;
+
   const handleRestoreVersion = async () => {
-    if (!restoreEnabled) return;
+    if (!restoreEnabled || isVersionUnavailable || isRestoring) return;
     setIsRestoring(true);
-    await handleRestore(versionDetails?.description_html ?? "<p></p>")
-      .then(() => {
-        setToast({
-          type: "success",
-          title: t("page_navigation_pane.tabs.version_history.restore_success"),
-        });
-        handleClose();
-      })
-      .catch(() =>
-        setToast({
-          type: "error",
-          title: t("page_navigation_pane.tabs.version_history.restore_failed"),
-        })
-      )
-      .finally(() => setIsRestoring(false));
+    try {
+      await handleRestore(versionDetails.description_html ?? "<p></p>");
+      setToast({
+        type: "success",
+        title: t("page_navigation_pane.tabs.version_history.restore_success"),
+      });
+      handleClose();
+    } catch {
+      setToast({
+        type: "error",
+        title: t("page_navigation_pane.tabs.version_history.restore_failed"),
+      });
+    } finally {
+      setIsRestoring(false);
+    }
   };
 
   const handleRetry = async () => {
@@ -125,6 +128,7 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
                 variant="primary"
                 size="sm"
                 stretch="auto"
+                disabled={isVersionUnavailable || isRestoring}
                 label={
                   isRestoring ? t("page_navigation_pane.tabs.version_history.restoring") : t("common.actions.restore")
                 }
