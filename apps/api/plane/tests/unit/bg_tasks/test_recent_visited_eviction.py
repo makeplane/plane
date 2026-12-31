@@ -30,6 +30,7 @@ def _add_visits(workspace, user, count):
 
 @pytest.mark.unit
 @pytest.mark.django_db
+@pytest.mark.usefixtures("mock_celery")
 class TestRecentVisitEviction:
     def test_full_list_drops_the_least_recently_visited_item(self, workspace, create_user):
         visits = _add_visits(workspace, create_user, 20)
@@ -42,3 +43,12 @@ class TestRecentVisitEviction:
         assert visits[0].pk in kept
         assert visits[1].pk not in kept
         assert len(kept) == 20
+
+    def test_list_above_the_limit_is_trimmed_to_the_latest_visits(self, workspace, create_user):
+        visits = _add_visits(workspace, create_user, 23)
+        new_item = uuid4()
+
+        recent_visited_task("issue", new_item, create_user.id, None, workspace.slug)
+
+        kept = set(UserRecentVisit.objects.filter(user=create_user).values_list("entity_identifier", flat=True))
+        assert kept == {visit.entity_identifier for visit in visits[-19:]} | {new_item}
