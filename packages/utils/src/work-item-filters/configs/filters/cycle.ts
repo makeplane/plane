@@ -17,6 +17,7 @@ import { createFilterConfig, getMultiSelectConfig, createOperatorConfigEntry } f
 export type TCreateCycleFilterParams = TCreateFilterConfigParams &
   IFilterIconConfig<TCycleGroups> & {
     cycles: ICycle[];
+    getCycleLabel?: (cycle: ICycle) => string;
   };
 
 /**
@@ -29,7 +30,7 @@ export const getCycleMultiSelectConfig = (params: TCreateCycleFilterParams, sing
     {
       items: params.cycles,
       getId: (cycle) => cycle.id,
-      getLabel: (cycle) => cycle.name,
+      getLabel: params.getCycleLabel ?? ((cycle) => cycle.name),
       getValue: (cycle) => cycle.id,
       getIconData: (cycle) => cycle.status || "draft",
     },

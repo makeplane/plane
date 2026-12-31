@@ -219,9 +219,25 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         filterIcon: CyclesOutline,
         getOptionIcon: (cycleGroup) => <CycleGroupIcon cycleGroup={cycleGroup} className="h-3.5 w-3.5 flex-shrink-0" />,
         cycles: cycles ?? [],
+        // workspace views list cycles from many projects, so prefix each with its project identifier
+        getCycleLabel: projectId
+          ? undefined
+          : (cycle) => {
+              const projectIdentifier = getProjectById(cycle.project_id)?.identifier;
+              return projectIdentifier ? `${projectIdentifier} · ${cycle.name}` : cycle.name;
+            },
         ...operatorConfigs,
       }),
-    [isFilterEnabled, projectId, project?.cycle_view, cycleIds, cycles, operatorConfigs, filterLabels.cycle_id]
+    [
+      isFilterEnabled,
+      projectId,
+      project?.cycle_view,
+      cycleIds,
+      cycles,
+      operatorConfigs,
+      filterLabels.cycle_id,
+      getProjectById,
+    ]
   );
 
   // module filter config
