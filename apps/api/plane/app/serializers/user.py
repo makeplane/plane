@@ -128,7 +128,7 @@ class UserMeSettingsSerializer(BaseSerializer):
         read_only_fields = fields
 
     def get_workspace(self, obj):
-        workspace_invites = WorkspaceMemberInvite.objects.filter(email=obj.email).count()
+        workspace_invites = WorkspaceMemberInvite.objects.filter(email__iexact=obj.email).count()
 
         # profile
         profile = Profile.objects.get(user=obj)

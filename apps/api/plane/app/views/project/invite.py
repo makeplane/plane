@@ -137,7 +137,7 @@ class UserProjectInvitationsViewset(BaseViewSet):
         return self.filter_queryset(
             super()
             .get_queryset()
-            .filter(email=self.request.user.email)
+            .filter(email__iexact=self.request.user.email)
             .select_related("workspace", "workspace__owner", "project")
         )
 

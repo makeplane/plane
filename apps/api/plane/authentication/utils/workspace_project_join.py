@@ -29,7 +29,7 @@ def process_workspace_project_invitations(user):
         return
 
     # Check if user has any accepted invites for workspace and add them to workspace
-    workspace_member_invites = WorkspaceMemberInvite.objects.filter(email=user.email, accepted=True)
+    workspace_member_invites = WorkspaceMemberInvite.objects.filter(email__iexact=user.email, accepted=True)
 
     WorkspaceMember.objects.bulk_create(
         [
@@ -52,7 +52,7 @@ def process_workspace_project_invitations(user):
         )
 
     # Check if user has any project invites
-    project_member_invites = ProjectMemberInvite.objects.filter(email=user.email, accepted=True)
+    project_member_invites = ProjectMemberInvite.objects.filter(email__iexact=user.email, accepted=True)
 
     # Add user to workspace
     WorkspaceMember.objects.bulk_create(
