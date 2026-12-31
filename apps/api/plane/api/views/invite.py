@@ -99,8 +99,9 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         workspace = Workspace.objects.get(slug=slug)
         serializer = WorkspaceInviteSerializer(data=request.data, context={"slug": slug})
         serializer.is_valid(raise_exception=True)
+        # Tokens are matched by equality, never decoded; an email in the payload overflows max_length=255.
         token = jwt.encode(
-            {"email": serializer.validated_data["email"], "timestamp": datetime.now().timestamp()},
+            {"timestamp": datetime.now().timestamp()},
             settings.SECRET_KEY,
             algorithm="HS256",
         )
