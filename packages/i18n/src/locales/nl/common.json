@@ -308,8 +308,6 @@
   },
   "common": {
     "all": "Alle",
-    "no_items_in_this_group": "Geen items in deze groep",
-    "drop_here_to_move": "Sleep hierheen om te verplaatsen",
     "states": "Statussen",
     "state": "Status",
     "state_groups": "Statusgroepen",
