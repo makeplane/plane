@@ -60,6 +60,19 @@ class ProjectMemberSerializer(BaseSerializer):
                 )
         return attrs
 
+    def create(self, validated_data):
+        # Removing a member only deactivates their row, so adding them again reactivates it.
+        # The role is reset like a new member's, so an omitted role can't restore an old admin role.
+        project_member = ProjectMember.objects.filter(
+            project_id=validated_data["project_id"], member=validated_data["member"], is_active=False
+        ).first()
+        if project_member is None:
+            return super().create(validated_data)
+        project_member.role = validated_data.get("role", ROLE.GUEST.value)
+        project_member.is_active = True
+        project_member.save()
+        return project_member
+
     class Meta:
         model = ProjectMember
         fields = ["id", "member", "role"]
