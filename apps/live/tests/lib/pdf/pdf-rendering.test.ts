@@ -14,18 +14,36 @@ import type { TipTapDocument, PDFExportMetadata } from "@/lib/pdf";
 
 const PDF_HEADER = "%PDF-";
 
-/**
- * Helper to extract text content from a PDF buffer
- */
+async function extractPdfPageTexts(buffer: Buffer): Promise<string[]> {
+  const parser = new PDFParse(new Uint8Array(buffer));
+  try {
+    const result = await parser.getText();
+    return result.pages.map((page) => page.text);
+  } finally {
+    await parser.destroy();
+  }
+}
+
 async function extractPdfText(buffer: Buffer): Promise<string> {
-  const uint8 = new Uint8Array(buffer);
-  const parser = new PDFParse(uint8);
-  const result = await parser.getText();
-  return result.pages.map((p) => p.text).join("\n");
+  return (await extractPdfPageTexts(buffer)).join("\n");
 }
 
 describe("PDF Rendering Integration", () => {
   describe("renderPlaneDocToPdfBuffer", () => {
+    it("should keep every line of a code block taller than one page", async () => {
+      const lines = Array.from({ length: 100 }, (_, i) => `code_line_${String(i + 1).padStart(3, "0")}`);
+      const doc: TipTapDocument = {
+        type: "doc",
+        content: [{ type: "codeBlock", content: [{ type: "text", text: lines.join("\n") }] }],
+      };
+
+      const pages = await extractPdfPageTexts(await renderPlaneDocToPdfBuffer(doc));
+      const markersByPage = pages.map((page) => page.match(/\bcode_line_\d{3}\b/g) ?? []);
+
+      expect(markersByPage.flat()).toEqual(lines);
+      expect(markersByPage.filter((markers) => markers.length > 0).length).toBeGreaterThan(1);
+    });
+
     it("should render empty document to valid PDF", async () => {
       const doc: TipTapDocument = {
         type: "doc",
