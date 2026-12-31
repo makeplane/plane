@@ -141,11 +141,6 @@
         "auto_close_status": "自动关闭状态"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "添加估算系统"
-      }
-    },
     "features": {
       "cycles": {
         "title": "周期",

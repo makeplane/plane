@@ -174,7 +174,6 @@
   "deactivate_your_account_description": "Once deactivated, you can't be assigned work items and be billed for your workspace. To reactivate your account, you will need an invite to a workspace at this email address.",
   "deactivating": "Deactivating",
   "confirm": "Confirm",
-  "confirming": "Confirming",
   "draft_created": "Draft created",
   "issue_created_successfully": "Work item created successfully",
   "draft_creation_failed": "Draft creation failed",

@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Bắt đầu dự án đầu tiên của bạn"
         }
-      },
-      "filter": {
-        "title": "Không có dự án phù hợp",
-        "description": "Không phát hiện dự án nào phù hợp với điều kiện tìm kiếm.\nTạo dự án mới."
       }
     },
     "card": {

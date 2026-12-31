@@ -141,11 +141,6 @@
         "auto_close_status": "Estado de cierre automático"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Agregar sistema de estimación"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Ciclos",

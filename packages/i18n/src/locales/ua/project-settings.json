@@ -141,11 +141,6 @@
         "auto_close_status": "Стан для автоматичного закриття"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Додати систему оцінок"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Цикли",

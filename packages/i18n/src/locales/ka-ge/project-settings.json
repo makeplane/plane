@@ -141,11 +141,6 @@
         "auto_close_status": "ავტო-დახურვის სტატუსი"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "შეფასების სისტემის დამატება"
-      }
-    },
     "features": {
       "cycles": {
         "title": "ციკლები",

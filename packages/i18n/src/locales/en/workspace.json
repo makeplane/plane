@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Start your first project"
         }
-      },
-      "filter": {
-        "title": "No matching projects",
-        "description": "No projects detected with the matching criteria.\n Create a new project instead."
       }
     },
     "card": {

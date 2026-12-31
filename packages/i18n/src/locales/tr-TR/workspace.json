@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "İlk projenizi başlatın"
         }
-      },
-      "filter": {
-        "title": "Eşleşen proje yok",
-        "description": "Eşleşen kriterlerle proje bulunamadı.\n Bunun yerine yeni bir proje oluşturun."
       }
     },
     "card": {

@@ -141,11 +141,6 @@
         "auto_close_status": "Stav pre automatické uzatvorenie"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Pridať systém odhadov"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Cykly",

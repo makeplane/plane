@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "開始您的第一個專案"
         }
-      },
-      "filter": {
-        "title": "沒有符合的專案",
-        "description": "找不到符合篩選條件的專案。\n改為建立新專案。"
       }
     },
     "card": {

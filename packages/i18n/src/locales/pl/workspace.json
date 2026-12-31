@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Rozpocznij pierwszy projekt"
         }
-      },
-      "filter": {
-        "title": "Brak pasujących projektów",
-        "description": "Nie znaleziono projektów spełniających kryteria.\nUtwórz nowy."
       }
     },
     "card": {

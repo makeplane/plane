@@ -141,11 +141,6 @@
         "auto_close_status": "Trạng thái tự động đóng"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Thêm hệ thống ước tính"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Chu kỳ",

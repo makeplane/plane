@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Start je eerste project"
         }
-      },
-      "filter": {
-        "title": "Geen overeenkomende projecten",
-        "description": "Geen projecten gevonden die aan de criteria voldoen.\nMaak in plaats daarvan een nieuw project aan."
       }
     },
     "card": {

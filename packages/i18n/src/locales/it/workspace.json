@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Inizia il tuo primo progetto"
         }
-      },
-      "filter": {
-        "title": "Nessun progetto corrispondente",
-        "description": "Nessun progetto rilevato con i criteri di ricerca corrispondenti.\n Crea un nuovo progetto invece."
       }
     },
     "card": {

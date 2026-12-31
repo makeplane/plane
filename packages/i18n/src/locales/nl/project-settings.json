@@ -141,11 +141,6 @@
         "auto_close_status": "Status bij automatisch sluiten"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Inschattingssysteem toevoegen"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Cycli",

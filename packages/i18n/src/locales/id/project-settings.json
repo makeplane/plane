@@ -141,11 +141,6 @@
         "auto_close_status": "Status penutupan otomatis"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Tambah sistem perkiraan"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Siklus",

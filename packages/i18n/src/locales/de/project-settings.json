@@ -141,11 +141,6 @@
         "auto_close_status": "Auto-Schließ-Status"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Schätzungssystem hinzufügen"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Zyklen",

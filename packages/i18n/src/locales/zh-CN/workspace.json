@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "开始您的第一个项目"
         }
-      },
-      "filter": {
-        "title": "没有匹配的项目",
-        "description": "未检测到符合匹配条件的项目。\n创建一个新项目。"
       }
     },
     "card": {

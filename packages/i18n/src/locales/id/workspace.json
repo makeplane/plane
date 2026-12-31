@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Mulai proyek pertama Anda"
         }
-      },
-      "filter": {
-        "title": "Tidak ada proyek yang cocok",
-        "description": "Tidak ada proyek yang terdeteksi dengan kriteria yang cocok.\n Buat proyek baru sebagai gantinya."
       }
     },
     "card": {

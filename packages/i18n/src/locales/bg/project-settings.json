@@ -141,11 +141,6 @@
         "auto_close_status": "Състояние при автоматично затваряне"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Добави система за оценки"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Цикли",

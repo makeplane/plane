@@ -141,11 +141,6 @@
         "auto_close_status": "자동 닫기 상태"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "추정 시스템 추가"
-      }
-    },
     "features": {
       "cycles": {
         "title": "사이클",

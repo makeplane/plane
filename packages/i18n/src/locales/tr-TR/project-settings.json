@@ -141,11 +141,6 @@
         "auto_close_status": "Otomatik kapatma durumu"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Tahmin sistemi ekle"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Döngüler",

@@ -141,11 +141,6 @@
         "auto_close_status": "Stare închidere automată"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Adaugă sistem de estimare"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Cicluri",

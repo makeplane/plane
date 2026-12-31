@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Starta ditt första projekt"
         }
-      },
-      "filter": {
-        "title": "Inga matchande projekt",
-        "description": "Inga projekt hittades som matchar kriterierna.\n Skapa ett nytt projekt i stället."
       }
     },
     "card": {
