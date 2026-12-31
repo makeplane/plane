@@ -148,6 +148,14 @@ class TestUploadThrottles:
 
         assert [api_client.get(url).status_code for _ in range(3)] == [404, 404, 429]
 
+    def test_public_board_files_count_one_ipv6_network_as_one_client(self, api_client, board, monkeypatch, settings):
+        settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK, "NUM_PROXIES": 1}
+        monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, "anon", "1/minute")
+        url = f"/api/public/assets/v2/anchor/{board.anchor}/{uuid4()}/"
+        addresses = ["2001:db8:0:1::1", "2001:db8:0:1:ffff::9", "2001:db8:0:2::1"]
+
+        assert [api_client.get(url, HTTP_X_FORWARDED_FOR=ip).status_code for ip in addresses] == [404, 429, 404]
+
     @pytest.mark.parametrize("route", ["legacy issue attachment", "legacy workspace", "legacy user"])
     def test_a_file_stored_by_the_request_is_marked_uploaded(self, session_client, uploads, route):
         """The cleanup of unconfirmed uploads removes the objects of rows that are not marked uploaded."""
