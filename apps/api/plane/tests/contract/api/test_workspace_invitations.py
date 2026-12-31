@@ -39,6 +39,17 @@ class TestPublicWorkspaceInvitationCreate:
         assert invite.email == response.data["email"] == "invitee@plane.so"
 
     @pytest.mark.django_db
+    def test_queues_the_email_for_a_long_valid_address(self, api_key_client, workspace, create_user, send, settings):
+        settings.APP_BASE_URL = APP_URL
+        email = f"{'a' * 64}@{'b' * 63}.com"
+
+        response = _invite(api_key_client, workspace, email)
+
+        assert response.status_code == status.HTTP_201_CREATED
+        invite = WorkspaceMemberInvite.objects.get(pk=response.data["id"])
+        send.assert_called_once_with(email, workspace.id, invite.token, APP_URL, create_user.email)
+
+    @pytest.mark.django_db
     def test_refuses_an_active_member(self, api_key_client, workspace, send):
         member = UserFactory(email="member@plane.so")
         WorkspaceMember.objects.create(workspace=workspace, member=member, role=15)
