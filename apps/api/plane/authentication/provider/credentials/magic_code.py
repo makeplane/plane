@@ -184,7 +184,7 @@ class MagicCodeProvider(CredentialAdapter):
         return (
             not self.is_signup_disabled()
             or User.objects.filter(email=email).exists()
-            or WorkspaceMemberInvite.objects.filter(email=email).exists()
+            or WorkspaceMemberInvite.objects.filter(email__iexact=email).exists()
         )
 
     @staticmethod

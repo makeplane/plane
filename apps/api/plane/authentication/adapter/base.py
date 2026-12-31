@@ -126,7 +126,8 @@ class Adapter:
         A magic code or OAuth sign-up proves it. A password sign-up does not, so it must carry the
         invite link's token, which reaches the form as next_path.
         """
-        invites = WorkspaceMemberInvite.objects.filter(email=email)
+        # Case-insensitive: the public API stores the invite as typed, and sign-up lowercases the email
+        invites = WorkspaceMemberInvite.objects.filter(email__iexact=email)
         if self.user_data.get("user", {}).get("is_password_autoset"):
             return invites.exists()
         next_path = self.request.POST.get("next_path") or ""
