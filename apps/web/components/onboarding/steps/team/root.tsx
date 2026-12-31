@@ -26,6 +26,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { setToast } from "@plane/blocks/toast";
+import { getInviteErrorMessage } from "@plane/services";
 import { EOnboardingSteps } from "@plane/types";
 import { cn } from "@plane/utils";
 // hooks
@@ -268,13 +269,13 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
           title: "Success!",
           message: "Invitations sent successfully.",
         });
-        await nextStep();
+        return nextStep();
       })
       .catch((err) => {
         setToast({
           type: "error",
           title: "Error!",
-          message: err?.error,
+          message: getInviteErrorMessage(err, t),
         });
       });
   };

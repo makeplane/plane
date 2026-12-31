@@ -5,6 +5,7 @@
  */
 
 import { Editor } from "@tiptap/core";
+import type { Content } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CustomLinkExtension, isDangerousHref } from "../custom-link";
@@ -32,11 +33,11 @@ describe("isDangerousHref", () => {
   });
 });
 
-describe("CustomLinkExtension click handler", () => {
+describe("CustomLinkExtension", () => {
   let editor: Editor;
   const open = vi.spyOn(window, "open").mockImplementation(() => null);
 
-  const createEditor = (content: string) => {
+  const createEditor = (content: Content) => {
     editor = new Editor({
       element: document.createElement("div"),
       content,
@@ -67,10 +68,52 @@ describe("CustomLinkExtension click handler", () => {
     expect(open).toHaveBeenCalledWith(anchor.href, "_blank", "noopener,noreferrer");
   });
 
+  it("opens a link stored with target _self in a new tab", () => {
+    createEditor(`<p><a href="https://example.com/page" target="_self">link</a></p>`);
+
+    expect(click(editor.view.dom.querySelector("a") as HTMLAnchorElement)).toBe(true);
+    expect(open).toHaveBeenCalledWith("https://example.com/page", "_blank", "noopener,noreferrer");
+  });
+
   it("does nothing for a click outside a link", () => {
     createEditor(`<p>text <a href="https://example.com/page">link</a></p>`);
 
     expect(click(editor.view.dom.querySelector("p") as HTMLElement)).toBeFalsy();
     expect(open).not.toHaveBeenCalled();
+  });
+
+  describe("stored link attributes", () => {
+    const href = "https://example.com/page";
+    const stored = { href, target: "_self", rel: "external", class: "stored-class" };
+    const renderedAttributes = () => {
+      const anchor = editor.view.dom.querySelector("a") as HTMLAnchorElement;
+      return Object.fromEntries([...anchor.attributes].map(({ name, value }) => [name, value]));
+    };
+    const configured = () => ({ ...CustomLinkExtension.options.HTMLAttributes, href });
+
+    it("renders the configured target, rel and class for a link parsed from HTML", () => {
+      createEditor(`<p><a href="${href}" target="_self" rel="external" class="stored-class">link</a></p>`);
+
+      expect(renderedAttributes()).toEqual(configured());
+      expect(editor.getHTML()).not.toMatch(/_self|external|stored-class/);
+    });
+
+    it("renders the configured target, rel and class for a link loaded from JSON", () => {
+      createEditor({
+        type: "doc",
+        content: [
+          { type: "paragraph", content: [{ type: "text", text: "link", marks: [{ type: "link", attrs: stored }] }] },
+        ],
+      });
+
+      expect(renderedAttributes()).toEqual(configured());
+    });
+
+    it("renders the same attributes for a link the user adds", () => {
+      createEditor("<p>link</p>");
+      editor.chain().setTextSelection({ from: 1, to: 5 }).setLink({ href }).run();
+
+      expect(renderedAttributes()).toEqual(configured());
+    });
   });
 });

@@ -17,7 +17,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { IWorkspace } from "@plane/types";
 // ui
 import { Select } from "@plane/blocks/select";
-import { validateWorkspaceName, validateSlug } from "@plane/utils";
+import { SPECIAL_CHARACTERS, validateWorkspaceName, validateSlug } from "@plane/utils";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -129,7 +129,10 @@ export const CreateWorkspaceForm = observer(function CreateWorkspaceForm(props: 
               name="name"
               rules={{
                 required: t("common.errors.required"),
-                validate: (value) => validateWorkspaceName(value, true),
+                validate: (value) => {
+                  const result = validateWorkspaceName(value, true);
+                  return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+                },
                 maxLength: {
                   value: 80,
                   message: t("workspace_creation.errors.validation.name_length"),
@@ -178,7 +181,7 @@ export const CreateWorkspaceForm = observer(function CreateWorkspaceForm(props: 
             render={({ field: { onChange, value, ref } }) => (
               <Field name="workspaceUrl" invalid={invalidSlug || Boolean(errors.slug)}>
                 <InputGroup size="2xl">
-                  <span className="text-caption-md-regular whitespace-nowrap text-secondary">
+                  <span className="text-body-md-regular whitespace-nowrap text-secondary">
                     {window && window.location.host}/
                   </span>
                   <Input

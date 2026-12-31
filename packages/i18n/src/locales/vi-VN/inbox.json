@@ -24,13 +24,18 @@
     },
     "modals": {
       "decline": {
-        "title": "Từ chối mục công việc",
-        "content": "Bạn có chắc chắn muốn từ chối mục công việc {value} không?"
+        "title": "Từ chối mục công việc"
       },
       "delete": {
         "title": "Xóa mục công việc",
-        "content": "Bạn có chắc chắn muốn xóa mục công việc {value} không?",
-        "success": "Đã xóa mục công việc thành công"
+        "success": "Đã xóa mục công việc thành công",
+        "removed_from_intake": "Đã gỡ mục công việc khỏi Intake",
+        "confirm": {
+          "prefix": "Bạn có chắc chắn muốn xóa mục công việc ",
+          "suffix": " không?",
+          "deletes_work_item": "Mục công việc sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.",
+          "removes_from_intake": "Mục này sẽ bị gỡ khỏi Intake nhưng vẫn còn trong dự án. Hành động này không thể hoàn tác."
+        }
       }
     },
     "errors": {
@@ -49,15 +54,11 @@
       "mark_as_duplicate": "Đánh dấu là trùng lặp",
       "move": "Di chuyển {value} đến mục công việc dự án"
     },
-    "source": {
-      "in-app": "Trong ứng dụng"
-    },
     "order_by": {
       "created_at": "Thời gian tạo",
       "updated_at": "Thời gian cập nhật",
       "id": "ID"
     },
-    "label": "Thu thập",
     "page_label": "{workspace} - Thu thập",
     "modal": {
       "title": "Tạo mục công việc thu thập"
@@ -65,23 +66,6 @@
     "tabs": {
       "open": "Chưa xử lý",
       "closed": "Đã xử lý"
-    },
-    "empty_state": {
-      "sidebar_open_tab": {
-        "title": "Không có mục công việc chưa xử lý",
-        "description": "Tìm mục công việc chưa xử lý tại đây. Tạo mục công việc mới."
-      },
-      "sidebar_closed_tab": {
-        "title": "Không có mục công việc đã xử lý",
-        "description": "Tất cả mục công việc đã chấp nhận hoặc từ chối có thể được tìm thấy ở đây."
-      },
-      "sidebar_filter": {
-        "title": "Không có mục công việc phù hợp",
-        "description": "Không có mục công việc trong thu thập phù hợp với bộ lọc của bạn. Tạo mục công việc mới."
-      },
-      "detail": {
-        "title": "Chọn một mục công việc để xem chi tiết."
-      }
     }
   }
 }

@@ -20,7 +20,7 @@ import type { IUser, TUserProfile, TOnboardingSteps } from "@plane/types";
 import { PasswordStrengthIndicator } from "@plane/blocks/auth";
 import { Spinner } from "@plane/blocks/spinner";
 // components
-import { cn, getFileURL, getPasswordStrength, validatePersonName } from "@plane/utils";
+import { SPECIAL_CHARACTERS, cn, getFileURL, getPasswordStrength, validatePersonName } from "@plane/utils";
 import { UserImageUploadModal } from "@/components/core/modals/user-image-upload-modal";
 // hooks
 import { useUser, useUserProfile } from "@/hooks/store/user";
@@ -306,7 +306,10 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     name="first_name"
                     rules={{
                       required: "First name is required",
-                      validate: validatePersonName,
+                      validate: (value) => {
+                        const result = validatePersonName(value);
+                        return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+                      },
                       maxLength: {
                         value: 50,
                         message: "First name must be within 50 characters.",
@@ -347,7 +350,10 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     name="last_name"
                     rules={{
                       required: "Last name is required",
-                      validate: validatePersonName,
+                      validate: (value) => {
+                        const result = validatePersonName(value);
+                        return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+                      },
                       maxLength: {
                         value: 50,
                         message: "Last name must be within 50 characters.",

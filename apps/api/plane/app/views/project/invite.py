@@ -254,9 +254,11 @@ class ProjectJoinEndpoint(BaseAPIView):
                         member=user,
                         role=(15 if project_invite.role >= 15 else project_invite.role),
                     )
-                else:
-                    # Else make him active
+                elif not workspace_member.is_active:
+                    # Reactivate with the invite's role, capped like a new member;
+                    # the role held before deactivation is not restored.
                     workspace_member.is_active = True
+                    workspace_member.role = 15 if project_invite.role >= 15 else project_invite.role
                     workspace_member.save()
 
                 # Check if the user was already a member of the invited project
@@ -277,9 +279,10 @@ class ProjectJoinEndpoint(BaseAPIView):
                         member=user,
                         role=project_invite.role,
                     )
-                else:
+                elif not project_member.is_active:
                     # The invitation's role is what the inviting admin chose; the
                     # stale role on a deactivated row must not survive the rejoin.
+                    # The role of an active membership is left as it is.
                     project_member.is_active = True
                     project_member.role = project_invite.role
                     project_member.save()

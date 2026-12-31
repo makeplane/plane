@@ -60,6 +60,9 @@ dependencies = [
     # certifi arrives transitively via requests/httpx; floor at the bundle that
     # drops the compromised emSign ECC Root CA - G3 (GHSA-6q48-6c7w-9gw2)
     "certifi>=2026.10.19",
+    # sqlparse arrives transitively via Django; 0.6.1 fixes CVE-2026-112307
+    # (PHP snippet `$` interpolation). Django itself only requires >=0.3.1.
+    "sqlparse>=0.6.1",
     # requests — used directly for webhook delivery & link unfurling; pinned to
     # >=2.32 for the get_connection_with_tls_context adapter hook (SSRF IP pinning)
     "requests==2.33.0",
@@ -75,6 +78,19 @@ dependencies = [
     "opentelemetry-instrumentation-django==0.66b2",
     "opentelemetry-exporter-otlp==1.45.2",
     "opentelemetry-exporter-otlp-proto-grpc==1.45.2",
+    "opentelemetry-exporter-otlp-proto-http==1.45.2",
+    # Required for http.server.* spans + metrics on the ASGI serving path (uvicorn worker).
+    # DjangoInstrumentor declares it only as an optional ASGI extra; without it
+    # _is_asgi_supported=False and every ASGI request is skipped (no server span/metric).
+    "opentelemetry-instrumentation-asgi==0.66b2",
+    "opentelemetry-instrumentation-celery==0.66b2",
+    "opentelemetry-instrumentation-logging==0.66b2",
+    "opentelemetry-instrumentation-psycopg==0.66b2",
+    "opentelemetry-instrumentation-redis==0.66b2",
+    "opentelemetry-instrumentation-requests==0.66b2",
+    # [instruments] extra: this package imports httpx at module scope but declares it
+    # only under that extra, so request it rather than rely on httpx arriving transitively.
+    "opentelemetry-instrumentation-httpx[instruments]==0.66b2",
     # OpenAPI Specification
     "drf-spectacular==0.29.0",
     # html sanitizer

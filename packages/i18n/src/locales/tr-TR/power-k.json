@@ -72,8 +72,7 @@
       "create_cycle": "Yeni döngü",
       "create_module": "Yeni modül",
       "create_project": "Yeni proje",
-      "create_workspace": "Yeni çalışma alanı",
-      "create_project_automation": "Yeni otomasyon"
+      "create_workspace": "Yeni çalışma alanı"
     },
     "navigation_actions": {
       "open_workspace": "Bir çalışma alanı aç",
@@ -103,9 +102,7 @@
       "nav_project_intake": "Talebe git",
       "nav_project_archives": "Proje arşivlerine git",
       "open_project_setting": "Bir proje ayarı aç",
-      "nav_project_settings": "Proje ayarlarına git",
-      "nav_workspace_active_cycle": "Tüm aktif döngülere git",
-      "nav_project_overview": "Proje genel bakışına git"
+      "nav_project_settings": "Proje ayarlarına git"
     },
     "account_actions": {
       "sign_out": "Çıkış yap",
@@ -125,7 +122,6 @@
       "update_language": "Arayüz dilini değiştir",
       "toast": {
         "theme": {
-          "success": "Tema başarıyla güncellendi.",
           "error": "Tema güncellenemedi. Lütfen tekrar deneyin."
         },
         "timezone": {
@@ -142,8 +138,7 @@
       "open_keyboard_shortcuts": "Klavye kısayollarını aç",
       "open_plane_documentation": "Plane belgelerini aç",
       "join_forum": "Forumumuza katılın",
-      "report_bug": "Hata bildir",
-      "chat_with_us": "Bizimle sohbet edin"
+      "report_bug": "Hata bildir"
     },
     "page_placeholders": {
       "default": "Bir komut yazın veya arayın",
@@ -171,7 +166,6 @@
     "search_menu": {
       "no_results": "Sonuç bulunamadı",
       "clear_search": "Aramayı temizle",
-      "go_to_advanced_search": "Gelişmiş aramaya git",
       "search_commands": "Komut ara..."
     },
     "footer": {
@@ -183,7 +177,6 @@
       "sequence_separator": "sonra"
     },
     "group_titles": {
-      "actions": "Eylemler",
       "contextual": "Bağlamsal",
       "navigation": "Gezin",
       "create": "Oluştur",

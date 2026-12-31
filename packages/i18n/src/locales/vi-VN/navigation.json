@@ -1,11 +1,4 @@
 {
-  "command_k": {
-    "empty_state": {
-      "search": {
-        "title": "Không tìm thấy kết quả"
-      }
-    }
-  },
   "sidebar": {
     "more": "Thêm",
     "hide": "Ẩn",
@@ -16,7 +9,6 @@
     "new_work_item": "Mục công việc mới",
     "home": "Trang chủ",
     "inbox": "Hộp thư đến",
-    "workspace": "Không gian làm việc",
     "views": "Chế độ xem",
     "analytics": "Phân tích",
     "work_items": "Mục công việc",
@@ -24,13 +16,6 @@
     "modules": "Mô-đun",
     "intake": "Thu thập",
     "drafts": "Bản nháp",
-    "favorites": "Yêu thích",
-    "pro": "Phiên bản Pro",
-    "upgrade": "Nâng cấp",
-    "pi_chat": "Plane AI",
-    "epics": "Epics",
-    "upgrade_plan": "Nâng cấp gói",
-    "plane_pro": "Plane Pro",
-    "business": "Doanh nghiệp"
+    "pro": "Phiên bản Pro"
   }
 }

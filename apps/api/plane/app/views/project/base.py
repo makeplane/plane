@@ -380,7 +380,8 @@ class ProjectViewSet(BaseViewSet):
             model_activity.delay(
                 model_name="project",
                 model_id=str(project.id),
-                requested_data=request.data,
+                # archived_at is ignored on save, so it is not reported as a change either.
+                requested_data={key: value for key, value in request.data.items() if key != "archived_at"},
                 current_instance=current_instance,
                 actor_id=request.user.id,
                 slug=slug,
@@ -578,14 +579,11 @@ class DeployBoardViewSet(BaseViewSet):
         reactions = request.data.get("is_reactions_enabled", False)
         intake = request.data.get("intake", None)
         votes = request.data.get("is_votes_enabled", False)
-        views = request.data.get(
-            "views",
+        view_props = request.data.get(
+            "view_props",
             {
                 "list": True,
                 "kanban": True,
-                "calendar": True,
-                "gantt": True,
-                "spreadsheet": True,
             },
         )
 
@@ -603,7 +601,7 @@ class DeployBoardViewSet(BaseViewSet):
             entity_name="project", entity_identifier=project_id, project_id=project_id
         )
         project_deploy_board.intake_id = intake
-        project_deploy_board.view_props = views
+        project_deploy_board.view_props = view_props
         project_deploy_board.is_votes_enabled = votes
         project_deploy_board.is_comments_enabled = comments
         project_deploy_board.is_reactions_enabled = reactions

@@ -6,7 +6,7 @@
 
 A user's notification preference row stays owned by that user, and a user's
 avatar/cover can only link (and replace) the user's own asset of the matching
-entity type.
+entity type. The ``avatar`` text field cannot be set through ``users/me``.
 """
 
 from unittest.mock import patch
@@ -135,3 +135,59 @@ class TestUserAssetOwner:
         create_user.refresh_from_db()
         assert create_user.avatar_asset_id == new_avatar.id
         assert FileAsset.all_objects.get(pk=previous.pk).is_deleted is True
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestAvatarTextField:
+    """The ``avatar`` text field is set by the server (provider sign-in), never by a profile update."""
+
+    PROVIDER_AVATAR = "https://avatars.provider.example/u/1.png"
+
+    @pytest.mark.parametrize("value", ["@other-host.example/x.png", "https://other-host.example/x.png", ""])
+    def test_patch_keeps_avatar_text(self, session_client, create_user, value):
+        # Set on the authenticated object itself: the endpoint saves request.user
+        create_user.avatar = self.PROVIDER_AVATAR
+        create_user.save()
+
+        response = session_client.patch(USER_URL, {"avatar": value, "first_name": "Renamed"}, format="json")
+
+        assert response.status_code == status.HTTP_200_OK
+        create_user.refresh_from_db()
+        assert create_user.first_name == "Renamed"
+        assert create_user.avatar == self.PROVIDER_AVATAR
+
+    def test_web_client_avatar_removal(self, session_client, create_user):
+        """The web app removes an uploaded avatar on the asset route, then sends ``avatar_url: ""``."""
+        avatar = _asset(create_user, FileAsset.EntityTypeContext.USER_AVATAR)
+        create_user.avatar_asset = avatar
+        # Provider sign-up stores both; avatar_url falls back to the text once the asset is gone
+        create_user.avatar = self.PROVIDER_AVATAR
+        create_user.save()
+
+        response = session_client.delete(_user_asset_url(avatar.id))
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        # A real request loads the user afresh; the forced test login reuses this object
+        create_user.refresh_from_db()
+        response = session_client.patch(USER_URL, {"avatar_url": ""}, format="json")
+        assert response.status_code == status.HTTP_200_OK
+
+        create_user.refresh_from_db()
+        assert create_user.avatar_asset_id is None
+        assert create_user.avatar_url is None
+
+    def test_unlinked_upload_delete_keeps_avatar(self, session_client, create_user):
+        """Deleting an upload that never became the avatar leaves the current picture alone."""
+        current = _asset(create_user, FileAsset.EntityTypeContext.USER_AVATAR)
+        unlinked = _asset(create_user, FileAsset.EntityTypeContext.USER_AVATAR)
+        create_user.avatar_asset = current
+        create_user.avatar = self.PROVIDER_AVATAR
+        create_user.save()
+
+        response = session_client.delete(_user_asset_url(unlinked.id))
+
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        create_user.refresh_from_db()
+        assert create_user.avatar_asset_id == current.id
+        assert create_user.avatar == self.PROVIDER_AVATAR
+        assert FileAsset.all_objects.get(pk=unlinked.pk).is_deleted is True

@@ -25,10 +25,12 @@ from plane.api.serializers import (
     IntakeIssueCreateSerializer,
     IntakeIssueUpdateSerializer,
 )
-from plane.app.permissions import ProjectLitePermission
+from plane.app.permissions import ProjectLitePermission, is_project_or_workspace_admin
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.webhook_task import webhook_activity
 from plane.db.models import Intake, IntakeIssue, Issue, Project, ProjectMember, State, StateGroup, WorkspaceMember
 from plane.utils.host import base_host
+from plane.utils.issue_delete import delete_issue
 from plane.utils.serializers import writable_data
 from plane.utils.content_validator import validate_html_content
 from .base import BaseAPIView
@@ -541,7 +543,21 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
         # Check the issue status
         if intake_issue.status in [-2, -1, 0, 2]:
             # Delete the issue also
-            issue.delete()
+            is_admin = is_project_or_workspace_admin(request.user.id, project_id, slug)
+            if issue is not None and delete_issue(issue, request.user.id, is_admin=is_admin):
+                webhook_activity.delay(
+                    event="issue",
+                    verb="deleted",
+                    field=None,
+                    old_value=None,
+                    new_value=None,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    current_site=base_host(request=request, is_app=True),
+                    event_id=issue_id,
+                    old_identifier=None,
+                    new_identifier=None,
+                )
 
         intake_issue.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

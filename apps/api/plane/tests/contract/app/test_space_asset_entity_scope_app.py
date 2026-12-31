@@ -14,6 +14,7 @@ from rest_framework import status
 
 from plane.db.models import FileAsset, Issue, IssueComment, State
 from plane.tests.contract.app.test_space_asset_mutation_scope_app import (  # noqa: F401
+    BULK_URL,
     DELETE_URL,
     RESTORE_URL,
     _asset,
@@ -63,3 +64,29 @@ class TestSpaceAssetEntityScope:
         assert response.status_code == status.HTTP_404_NOT_FOUND
         asset.refresh_from_db()
         assert asset.is_deleted is False
+
+    def test_bulk_does_not_move_asset_off_internal_comment(self, workspace, project, board, owner, internal_comment):
+        """Moving it to an own EXTERNAL comment would publish it and make it deletable."""
+        board.is_comments_enabled = True
+        board.save(update_fields=["is_comments_enabled"])
+        external_comment = IssueComment.objects.create(
+            issue=internal_comment.issue,
+            project=project,
+            workspace=workspace,
+            comment_html="<p>c</p>",
+            access="EXTERNAL",
+            actor=owner,
+        )
+        asset = _asset(workspace, project, owner)
+        FileAsset.objects.filter(pk=asset.pk).update(comment_id=internal_comment.id)
+        client = _client(owner)
+        response = client.post(
+            BULK_URL.format(anchor=board.anchor, entity_id=external_comment.id),
+            {"asset_ids": [str(asset.id)]},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        response = client.delete(DELETE_URL.format(anchor=board.anchor, pk=asset.id))
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        asset.refresh_from_db()
+        assert asset.comment_id == internal_comment.id and asset.is_deleted is False
