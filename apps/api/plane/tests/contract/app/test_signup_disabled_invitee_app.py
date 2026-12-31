@@ -19,9 +19,10 @@ from django.core.cache import cache
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from plane.authentication.rate_limit import AuthenticationThrottle
-from plane.db.models import User, WorkspaceMemberInvite
+from plane.db.models import User, WorkspaceMember, WorkspaceMemberInvite
 from plane.license.models import Instance
 from plane.settings.redis import redis_instance
 
@@ -124,6 +125,29 @@ class TestSignUpDisabledInvitee:
 
         assert _error_code(response) is None
         assert User.objects.filter(email="mixed.invitee@plane.so").exists()
+
+    def test_mixed_case_invitee_who_signs_up_ends_up_a_workspace_member(self, workspace):
+        invite = WorkspaceMemberInvite.objects.create(
+            workspace=workspace, email="Mixed.Invitee@plane.so", token="mixed-token", role=15
+        )
+        ri = redis_instance()
+        _clear_magic_keys("mixed.invitee@plane.so")
+        with patch("plane.bgtasks.magic_link_code_task.magic_link.delay"):
+            Client().post(
+                reverse("magic-generate"), {"email": "mixed.invitee@plane.so"}, content_type="application/json"
+            )
+        code = json.loads(ri.get("magic_mixed.invitee@plane.so"))["token"]
+        Client(HTTP_USER_AGENT="Mozilla/5.0").post(
+            reverse("magic-sign-up"), {"email": "mixed.invitee@plane.so", "code": code}
+        )
+        user = User.objects.get(email="mixed.invitee@plane.so")
+        client = APIClient()
+        client.force_authenticate(user=user)
+
+        response = client.post(reverse("user-workspace-invitations"), {"invitations": [str(invite.id)]}, format="json")
+
+        assert response.status_code == 204
+        assert WorkspaceMember.objects.filter(workspace=workspace, member=user, is_active=True).exists()
 
     def test_uninvited_email_is_rejected(self):
         response = _password_sign_up("nobody@plane.so")
