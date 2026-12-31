@@ -107,13 +107,16 @@ class IssueSubscriberViewSet(BaseViewSet):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def unsubscribe(self, request, slug, project_id, issue_id):
-        issue_subscriber = IssueSubscriber.objects.get(
+        Issue.objects.get(pk=issue_id, workspace__slug=slug, project_id=project_id)
+        issue_subscriber = IssueSubscriber.objects.filter(
             project=project_id,
             subscriber=request.user,
             workspace__slug=slug,
             issue=issue_id,
-        )
-        issue_subscriber.delete()
+        ).first()
+        # Already unsubscribed, for example in another tab
+        if issue_subscriber is not None:
+            issue_subscriber.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def subscription_status(self, request, slug, project_id, issue_id):
