@@ -198,12 +198,8 @@ class TestIssueMetaIntake:
             "project_identifier": project.identifier,
         }
 
-    def test_restricted_guest_resolves_own_pending_intake_issue(
-        self, workspace, project, intake, triage_state, guest
-    ):
-        issue = _make_pending_intake_issue(
-            "Guest own intake", project, workspace, intake, triage_state, author=guest
-        )
+    def test_restricted_guest_resolves_own_pending_intake_issue(self, workspace, project, intake, triage_state, guest):
+        issue = _make_pending_intake_issue("Guest own intake", project, workspace, intake, triage_state, author=guest)
         client = _client_for(guest)
 
         meta = client.get(_meta_url(workspace, project, issue.id))
@@ -284,9 +280,7 @@ class TestIssueMetaIntake:
         meta = _client_for(member).get(_meta_url(workspace, project, issue.id))
         assert meta.status_code == status.HTTP_404_NOT_FOUND, meta.data
 
-    def test_member_gets_404_for_pending_intake_issue_in_other_project(
-        self, workspace, project, create_user, member
-    ):
+    def test_member_gets_404_for_pending_intake_issue_in_other_project(self, workspace, project, create_user, member):
         other_project = Project.objects.create(
             name="Other Project", identifier="OTH", workspace=workspace, created_by=create_user, intake_view=True
         )
@@ -298,9 +292,7 @@ class TestIssueMetaIntake:
             color="#4E5355",
             sequence=65000,
         )
-        other_intake = Intake.objects.create(
-            name="Intake", project=other_project, workspace=workspace, is_default=True
-        )
+        other_intake = Intake.objects.create(name="Intake", project=other_project, workspace=workspace, is_default=True)
         other_issue = _make_pending_intake_issue(
             "Other project intake", other_project, workspace, other_intake, other_triage, author=create_user
         )
