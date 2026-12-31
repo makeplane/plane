@@ -84,6 +84,10 @@ export const shouldFilterProject = (
   if (displayFilters.my_projects && !project.member_role) fallsInFilters = false;
   if (displayFilters.archived_projects && !project.archived_at) fallsInFilters = false;
   if (project.archived_at) fallsInFilters = displayFilters.archived_projects ? fallsInFilters : false;
+  if (!displayFilters.archived_projects && displayFilters.completion_status) {
+    if (displayFilters.completion_status === "completed" && !project.is_completed) fallsInFilters = false;
+    if (displayFilters.completion_status === "uncompleted" && project.is_completed) fallsInFilters = false;
+  }
 
   return fallsInFilters;
 };

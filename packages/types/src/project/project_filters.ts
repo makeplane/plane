@@ -13,9 +13,12 @@ export type TProjectOrderByOptions =
   | "members_length"
   | "-members_length";
 
+export type TProjectCompletionFilter = "uncompleted" | "completed";
+
 export type TProjectDisplayFilters = {
   my_projects?: boolean;
   archived_projects?: boolean;
+  completion_status?: TProjectCompletionFilter;
   order_by?: TProjectOrderByOptions;
 };
 

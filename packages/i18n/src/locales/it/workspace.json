@@ -104,6 +104,10 @@
       "my_projects": "I miei progetti",
       "archived_projects": "Archiviati"
     },
+    "completion_filter": {
+      "uncompleted": "Non completati",
+      "completed": "Completati"
+    },
     "common": {
       "months_count": "{months, plural, one {# mese} other {# mesi}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Nessun progetto corrispondente",
         "description": "Nessun progetto rilevato con i criteri di ricerca corrispondenti.\n Crea un nuovo progetto invece."
+      },
+      "completed": {
+        "title": "Nessun progetto completato",
+        "description": "I progetti vengono visualizzati qui quando hanno almeno un elemento di lavoro attivo e tutti gli elementi di lavoro attivi appartengono al gruppo di stato completato."
+      },
+      "uncompleted": {
+        "title": "Nessun progetto non completato",
+        "description": "Tutti i tuoi progetti sono completati. Passa alla scheda Completati per visualizzarli."
       }
     },
     "card": {

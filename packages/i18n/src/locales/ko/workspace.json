@@ -104,6 +104,10 @@
       "my_projects": "내 프로젝트",
       "archived_projects": "아카이브"
     },
+    "completion_filter": {
+      "uncompleted": "미완료",
+      "completed": "완료됨"
+    },
     "common": {
       "months_count": "{months, plural, one{# 개월} other{# 개월}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "일치하는 프로젝트 없음",
         "description": "일치하는 프로젝트가 없습니다. 대신 새 프로젝트를 생성하세요."
+      },
+      "completed": {
+        "title": "완료된 프로젝트가 없습니다",
+        "description": "활성 작업 항목이 하나 이상 있고 모든 활성 작업 항목이 완료 상태 그룹에 있을 때 여기에 표시됩니다."
+      },
+      "uncompleted": {
+        "title": "미완료 프로젝트가 없습니다",
+        "description": "모든 프로젝트가 완료되었습니다. 확인하려면 \"완료됨\" 탭으로 전환하세요."
       }
     },
     "card": {

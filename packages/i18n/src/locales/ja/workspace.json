@@ -104,6 +104,10 @@
       "my_projects": "自分のプロジェクト",
       "archived_projects": "アーカイブ済み"
     },
+    "completion_filter": {
+      "uncompleted": "未完了",
+      "completed": "完了"
+    },
     "common": {
       "months_count": "{months, plural, one{# ヶ月} other{# ヶ月}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "一致するプロジェクトがありません",
         "description": "条件に一致するプロジェクトが見つかりません。\n代わりに新しいプロジェクトを作成してください。"
+      },
+      "completed": {
+        "title": "完了したプロジェクトはありません",
+        "description": "アクティブな作業項目が1件以上あり、すべてのアクティブな作業項目が完了状態グループに入るとここに表示されます。"
+      },
+      "uncompleted": {
+        "title": "未完了のプロジェクトはありません",
+        "description": "すべてのプロジェクトが完了しています。「完了」タブに切り替えて確認できます。"
       }
     },
     "card": {

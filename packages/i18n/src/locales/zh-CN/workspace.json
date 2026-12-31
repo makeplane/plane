@@ -104,6 +104,10 @@
       "my_projects": "我的项目",
       "archived_projects": "已归档"
     },
+    "completion_filter": {
+      "uncompleted": "未完成",
+      "completed": "已完成"
+    },
     "common": {
       "months_count": "{months, plural, one{# 个月} other{# 个月}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "没有匹配的项目",
         "description": "未检测到符合匹配条件的项目。\n创建一个新项目。"
+      },
+      "completed": {
+        "title": "暂无已完成项目",
+        "description": "当项目包含至少一个活跃工作项且所有活跃工作项都处于已完成状态组时，会显示在此处。"
+      },
+      "uncompleted": {
+        "title": "暂无未完成项目",
+        "description": "您的所有项目都已完成。切换到“已完成”标签页即可查看。"
       }
     },
     "card": {

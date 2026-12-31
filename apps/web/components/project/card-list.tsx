@@ -39,7 +39,7 @@ export const ProjectCardList = observer(function ProjectCardList(props: TProject
     filteredProjectIds: storeFilteredProjectIds,
     getProjectById,
   } = useProject();
-  const { currentWorkspaceDisplayFilters, currentWorkspaceFilters } = useProjectFilter();
+  const { currentWorkspaceDisplayFilters, currentWorkspaceFilters, searchQuery } = useProjectFilter();
   const { allowPermissions } = useUserPermissions();
 
   // derived values
@@ -75,30 +75,41 @@ export const ProjectCardList = observer(function ProjectCardList(props: TProject
       />
     );
 
-  if (filteredProjectIds.length === 0)
-    return (
-      <EmptyStateDetailed
-        title={
-          currentWorkspaceDisplayFilters?.archived_projects &&
-          calculateTotalFilters(currentWorkspaceFilters ?? {}) === 0
-            ? t("workspace_empty_state.projects_archived.title")
-            : t("common_empty_state.search.title")
-        }
-        description={
-          currentWorkspaceDisplayFilters?.archived_projects &&
-          calculateTotalFilters(currentWorkspaceFilters ?? {}) === 0
-            ? t("workspace_empty_state.projects_archived.description")
-            : t("common_empty_state.search.description")
-        }
-        assetKey={
-          currentWorkspaceDisplayFilters?.archived_projects &&
-          calculateTotalFilters(currentWorkspaceFilters ?? {}) === 0
-            ? "archive"
-            : "search"
-        }
-        assetClassName="size-40"
-      />
-    );
+  if (filteredProjectIds.length === 0) {
+    const hasNoFilters =
+      calculateTotalFilters(currentWorkspaceFilters ?? {}) === 0 &&
+      !searchQuery &&
+      !currentWorkspaceDisplayFilters?.my_projects;
+    const isArchivedEmpty = currentWorkspaceDisplayFilters?.archived_projects && hasNoFilters;
+    const isCompletedEmpty =
+      !currentWorkspaceDisplayFilters?.archived_projects &&
+      currentWorkspaceDisplayFilters?.completion_status === "completed" &&
+      hasNoFilters;
+    const isUncompletedEmpty =
+      !currentWorkspaceDisplayFilters?.archived_projects &&
+      currentWorkspaceDisplayFilters?.completion_status === "uncompleted" &&
+      hasNoFilters;
+
+    let title = t("common_empty_state.search.title");
+    let description = t("common_empty_state.search.description");
+    let assetKey: "archive" | "project" | "search" = "search";
+
+    if (isArchivedEmpty) {
+      title = t("workspace_empty_state.projects_archived.title");
+      description = t("workspace_empty_state.projects_archived.description");
+      assetKey = "archive";
+    } else if (isCompletedEmpty) {
+      title = t("workspace_projects.empty_state.completed.title");
+      description = t("workspace_projects.empty_state.completed.description");
+      assetKey = "project";
+    } else if (isUncompletedEmpty) {
+      title = t("workspace_projects.empty_state.uncompleted.title");
+      description = t("workspace_projects.empty_state.uncompleted.description");
+      assetKey = "project";
+    }
+
+    return <EmptyStateDetailed title={title} description={description} assetKey={assetKey} assetClassName="size-40" />;
+  }
 
   return (
     <ContentWrapper>

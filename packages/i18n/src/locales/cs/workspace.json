@@ -104,6 +104,10 @@
       "my_projects": "Moje projekty",
       "archived_projects": "Archivované"
     },
+    "completion_filter": {
+      "uncompleted": "Nedokončené",
+      "completed": "Dokončené"
+    },
     "common": {
       "months_count": "{months, plural, one{# měsíc} few{# měsíce} other{# měsíců}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "Žádné odpovídající projekty",
         "description": "Nenalezeny projekty odpovídající kritériím.\n Vytvořte nový."
+      },
+      "completed": {
+        "title": "Žádné dokončené projekty",
+        "description": "Projekty se zde zobrazí, jakmile obsahují alespoň jednu aktivní pracovní položku a všechny aktivní pracovní položky jsou ve skupině dokončených stavů."
+      },
+      "uncompleted": {
+        "title": "Žádné nedokončené projekty",
+        "description": "Všechny vaše projekty jsou dokončené. Přepněte na kartu Dokončené pro jejich zobrazení."
       }
     },
     "card": {

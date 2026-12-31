@@ -104,6 +104,10 @@
       "my_projects": "我的專案",
       "archived_projects": "已封存"
     },
+    "completion_filter": {
+      "uncompleted": "未完成",
+      "completed": "已完成"
+    },
     "common": {
       "months_count": "{months, plural, one{# 個月} other{# 個月}}"
     },
@@ -125,6 +129,14 @@
       "filter": {
         "title": "沒有符合的專案",
         "description": "找不到符合篩選條件的專案。\n改為建立新專案。"
+      },
+      "completed": {
+        "title": "目前沒有已完成的專案",
+        "description": "當專案包含至少一個使用中的工作事項且所有使用中的工作事項都位於已完成狀態群組時，會顯示在此處。"
+      },
+      "uncompleted": {
+        "title": "目前沒有未完成的專案",
+        "description": "您的所有專案都已完成。切換至「已完成」分頁即可檢視。"
       }
     },
     "card": {
