@@ -8,27 +8,22 @@ import { useCallback, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
-import { EIssueFilterType, ISSUE_LAYOUTS, ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
+import { EIssueFilterType, ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { BoardOutline, CalendarOutline, ChevronDownOutline, ListOutline } from "@makeplane/propel/icons";
-import type { IIssueDisplayFilterOptions, IIssueDisplayProperties, EIssueLayoutTypes } from "@plane/types";
-import { EIssuesStoreType } from "@plane/types";
-import { Icon } from "@makeplane/propel/components/icon";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
+import { ChevronDownOutline } from "@makeplane/propel/icons";
+import type { IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
+import { EIssuesStoreType, EIssueLayoutTypes } from "@plane/types";
 // components
 import { WorkItemsModal } from "@/components/analytics/work-items/modal";
-import { DisplayFiltersSelection, FiltersDropdown } from "@/components/issues/issue-layouts/filters";
-import { IssueLayoutIcon } from "@/components/issues/issue-layouts/layout-icon";
+import {
+  DisplayFiltersSelection,
+  FiltersDropdown,
+  MobileLayoutSelection,
+} from "@/components/issues/issue-layouts/filters";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useProject } from "@/hooks/store/use-project";
-
-const SUPPORTED_LAYOUTS = [
-  { key: "list", titleTranslationKey: "issue.layouts.list", icon: ListOutline },
-  { key: "kanban", titleTranslationKey: "issue.layouts.kanban", icon: BoardOutline },
-  { key: "calendar", titleTranslationKey: "issue.layouts.calendar", icon: CalendarOutline },
-];
 
 export const CycleIssuesMobileHeader = observer(function CycleIssuesMobileHeader() {
   // router
@@ -98,27 +93,11 @@ export const CycleIssuesMobileHeader = observer(function CycleIssuesMobileHeader
         cycleDetails={cycleDetails ?? undefined}
       />
       <div className="flex justify-evenly border-b border-subtle bg-surface-1 py-2 md:hidden">
-        <Menu>
-          <MenuTrigger
-            render={
-              <button type="button" className="flex flex-grow justify-center text-body-xs-regular text-secondary" />
-            }
-          >
-            {t("common.layout")}
-          </MenuTrigger>
-          <MenuContent side="bottom" align="start">
-            {SUPPORTED_LAYOUTS.map((layout, index) => (
-              <MenuItem
-                key={layout.key}
-                label={t(layout.titleTranslationKey)}
-                icon={<Icon icon={<IssueLayoutIcon layout={ISSUE_LAYOUTS[index].key} className="size-3" />} />}
-                onClick={() => {
-                  handleLayoutChange(ISSUE_LAYOUTS[index].key);
-                }}
-              />
-            ))}
-          </MenuContent>
-        </Menu>
+        <MobileLayoutSelection
+          layouts={[EIssueLayoutTypes.LIST, EIssueLayoutTypes.KANBAN, EIssueLayoutTypes.CALENDAR]}
+          onChange={handleLayoutChange}
+          activeLayout={activeLayout}
+        />
         <div className="flex flex-grow items-center justify-center border-l border-subtle text-body-xs-regular text-secondary">
           <FiltersDropdown
             title={t("common.display")}
