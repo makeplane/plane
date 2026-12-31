@@ -97,6 +97,34 @@ class TestSignUpDisabledInvitee:
         assert _error_code(response) == "5015"
         assert not User.objects.filter(email="squatter@plane.so").exists()
 
+    def test_password_sign_up_by_a_mixed_case_invitee_with_the_token_is_allowed(self, workspace):
+        # The public API stores the invite as typed, while sign-up lowercases the email
+        invite = WorkspaceMemberInvite.objects.create(
+            workspace=workspace, email="Mixed.Invitee@plane.so", token="mixed-token", role=15
+        )
+
+        response = _password_sign_up("mixed.invitee@plane.so", _link(invite, invite.token))
+
+        assert _error_code(response) is None
+        assert User.objects.filter(email="mixed.invitee@plane.so").exists()
+
+    def test_magic_code_sign_up_by_a_mixed_case_invitee_is_allowed(self, workspace):
+        WorkspaceMemberInvite.objects.create(workspace=workspace, email="Mixed.Invitee@plane.so", token="mixed-token")
+        ri = redis_instance()
+        _clear_magic_keys("mixed.invitee@plane.so")
+        with patch("plane.bgtasks.magic_link_code_task.magic_link.delay"):
+            Client().post(
+                reverse("magic-generate"), {"email": "mixed.invitee@plane.so"}, content_type="application/json"
+            )
+        code = json.loads(ri.get("magic_mixed.invitee@plane.so"))["token"]
+
+        response = Client(HTTP_USER_AGENT="Mozilla/5.0").post(
+            reverse("magic-sign-up"), {"email": "mixed.invitee@plane.so", "code": code}
+        )
+
+        assert _error_code(response) is None
+        assert User.objects.filter(email="mixed.invitee@plane.so").exists()
+
     def test_uninvited_email_is_rejected(self):
         response = _password_sign_up("nobody@plane.so")
 
@@ -145,6 +173,16 @@ class TestSignUpDisabledMagicCode:
 
         assert (response.status_code, response.json()) == (200, {"key": f"magic_{email}"})
         assert magic_link.call_args.args[0] == email
+
+    def test_mixed_case_invitee_is_sent_a_code(self, url_name, workspace, magic_link):
+        # The public API stores the invite as typed; the endpoints lowercase the request
+        WorkspaceMemberInvite.objects.create(workspace=workspace, email="Mixed.Invitee@plane.so", token="mixed-token")
+        _clear_magic_keys("mixed.invitee@plane.so")
+
+        response = _request_code(url_name, "mixed.invitee@plane.so")
+
+        assert (response.status_code, response.json()) == (200, {"key": "magic_mixed.invitee@plane.so"})
+        assert magic_link.call_args.args[0] == "mixed.invitee@plane.so"
 
     def test_uninvited_email_is_sent_a_code_when_sign_up_is_enabled(self, url_name, magic_link, monkeypatch):
         monkeypatch.setenv("ENABLE_SIGNUP", "1")
