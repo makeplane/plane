@@ -17,9 +17,10 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from plane.authentication.utils.redirection_path import get_redirection_path
 from plane.authentication.utils.workspace_project_join import process_workspace_project_invitations
 from plane.authentication.views.app.password_management import generate_password_token
-from plane.db.models import Project, ProjectMember, ProjectMemberInvite, WorkspaceMember, WorkspaceMemberInvite
+from plane.db.models import Profile, Project, ProjectMember, ProjectMemberInvite, WorkspaceMember, WorkspaceMemberInvite
 from plane.tests.factories import UserFactory
 
 INVITEE_EMAIL = "invitee@plane.so"
@@ -43,8 +44,8 @@ def smtp(monkeypatch):
     return _set
 
 
-def _invitee(is_email_verified):
-    user = UserFactory(email=INVITEE_EMAIL, is_email_verified=is_email_verified)
+def _invitee(is_email_verified, email=INVITEE_EMAIL):
+    user = UserFactory(email=email, is_email_verified=is_email_verified)
     client = APIClient()
     client.force_authenticate(user=user)
     return user, client
@@ -159,3 +160,61 @@ class TestWorkspaceInvitationVerifiedEmail:
         assert "error_code" not in response.url
         user.refresh_from_db()
         assert user.is_email_verified is True
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestMixedCaseInvites:
+    # The public API stores the invite as typed; the account's email is lowercase
+    MIXED = "Mixed.Invitee@plane.so"
+    LOWER = "mixed.invitee@plane.so"
+
+    def test_mixed_case_invite_is_listed_and_accepted_by_the_invitee(self, workspace, smtp):
+        smtp(True)
+        invite = WorkspaceMemberInvite.objects.create(workspace=workspace, email=self.MIXED, token="t", role=15)
+        user, client = _invitee(is_email_verified=True, email=self.LOWER)
+        url = reverse("user-workspace-invitations")
+
+        list_response = client.get(url)
+        accept_response = client.post(url, {"invitations": [str(invite.id)]}, format="json")
+
+        assert [str(item["id"]) for item in list_response.data] == [str(invite.id)]
+        assert accept_response.status_code == status.HTTP_204_NO_CONTENT
+        assert _is_member(workspace, user)
+
+    def test_mixed_case_accepted_invites_are_applied_on_sign_in(self, workspace, smtp):
+        smtp(True)
+        WorkspaceMemberInvite.objects.create(workspace=workspace, email=self.MIXED, token="t", role=15, accepted=True)
+        project = Project.objects.create(name="Mixed", identifier="MIX", workspace=workspace)
+        ProjectMemberInvite.objects.create(project=project, email=self.MIXED, token="p", role=15, accepted=True)
+        user, _ = _invitee(is_email_verified=True, email=self.LOWER)
+
+        process_workspace_project_invitations(user=user)
+
+        assert _is_member(workspace, user)
+        assert ProjectMember.objects.filter(project=project, member=user, role=15).exists()
+
+    def test_redirection_sends_a_mixed_case_invitee_to_the_invitations(self, workspace, smtp):
+        smtp(True)
+        WorkspaceMemberInvite.objects.create(workspace=workspace, email=self.MIXED, token="t", role=15)
+        user, _ = _invitee(is_email_verified=True, email=self.LOWER)
+        Profile.objects.update_or_create(user=user, defaults={"is_onboarded": True})
+
+        assert get_redirection_path(user) == "invitations"
+
+    def test_mixed_case_invite_admits_no_other_address(self, workspace, smtp):
+        smtp(True)
+        invite = WorkspaceMemberInvite.objects.create(
+            workspace=workspace, email=self.MIXED, token="t", role=15, accepted=True
+        )
+        other, client = _invitee(is_email_verified=True, email="other@plane.so")
+        lookalike, _ = _invitee(is_email_verified=True, email="mixed.invitee2@plane.so")
+        url = reverse("user-workspace-invitations")
+
+        assert client.get(url).data == []
+        client.post(url, {"invitations": [str(invite.id)]}, format="json")
+        process_workspace_project_invitations(user=other)
+        process_workspace_project_invitations(user=lookalike)
+
+        assert not _is_member(workspace, other)
+        assert not _is_member(workspace, lookalike)

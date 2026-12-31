@@ -425,7 +425,7 @@ class UserEndpoint(BaseViewSet):
         WorkspaceMember.objects.bulk_update(workspaces_to_deactivate, ["is_active"], batch_size=100)
 
         # Delete all workspace invites
-        WorkspaceMemberInvite.objects.filter(email=user.email).delete()
+        WorkspaceMemberInvite.objects.filter(email__iexact=user.email).delete()
 
         # Delete all sessions
         Session.objects.filter(user_id=request.user.id).delete()

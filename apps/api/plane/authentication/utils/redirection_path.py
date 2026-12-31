@@ -39,7 +39,7 @@ def get_redirection_path(user):
         return f"{fallback_workspace.slug}"
 
     # Redirect to invitations if the user has unaccepted invitations
-    if WorkspaceMemberInvite.objects.filter(email=user.email).count():
+    if WorkspaceMemberInvite.objects.filter(email__iexact=user.email).count():
         return "invitations"
 
     # Redirect the user to create workspace

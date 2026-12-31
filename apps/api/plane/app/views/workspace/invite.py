@@ -306,12 +306,12 @@ class UserWorkspaceInvitationsViewSet(BaseViewSet):
 
     def get_queryset(self):
         return self.filter_queryset(
-            super().get_queryset().filter(email=self.request.user.email).select_related("workspace")
+            super().get_queryset().filter(email__iexact=self.request.user.email).select_related("workspace")
         )
 
     def list(self, request):
         # Self-service route with no `slug`, so the role decorators do not
-        # apply. Authorization is the `email=request.user.email` filter in
+        # apply. Authorization is the `email__iexact=request.user.email` filter in
         # get_queryset() above, as for create() below: callers see only
         # invitations addressed to their own email. Neither action asks for
         # the emailed invite token, so both require a verified email.
@@ -330,7 +330,7 @@ class UserWorkspaceInvitationsViewSet(BaseViewSet):
 
         invitations = request.data.get("invitations", [])
         workspace_invitations = WorkspaceMemberInvite.objects.filter(
-            pk__in=invitations, email=request.user.email
+            pk__in=invitations, email__iexact=request.user.email
         ).order_by("-created_at")
 
         # If the user is already a member of workspace and was deactivated then activate the user
