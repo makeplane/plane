@@ -406,13 +406,12 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
    */
   archive = async ({ shouldSync = true, archived_at }: { shouldSync?: boolean; archived_at?: string | null }) => {
     if (!this.id) return undefined;
+    const archivedAtBeforeArchive = this.archived_at;
 
     try {
       runInAction(() => {
         this.archived_at = archived_at ?? new Date().toISOString();
       });
-
-      if (this.rootStore.favorite.entityMap[this.id]) this.rootStore.favorite.removeFavoriteFromStore(this.id);
 
       if (shouldSync) {
         const response = await this.services.archive();
@@ -423,9 +422,12 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
     } catch (error) {
       console.error(error);
       runInAction(() => {
-        this.archived_at = null;
+        this.archived_at = archivedAtBeforeArchive;
       });
+      throw error;
     }
+
+    if (this.rootStore.favorite.entityMap[this.id]) this.rootStore.favorite.removeFavoriteFromStore(this.id);
   };
 
   /**
