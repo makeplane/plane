@@ -15,7 +15,8 @@ import { getSupportedDateOperators } from "./shared";
 /**
  * Date property filter specific params
  */
-export type TCreateDatePropertyFilterParams = TCustomPropertyFilterParams<Date> & TCreateDateFilterParams;
+export type TCreateDatePropertyFilterParams = TCustomPropertyFilterParams<Date> &
+  Omit<TCreateDateFilterParams, "label">;
 
 /**
  * Get the date property filter config
@@ -31,5 +32,5 @@ export const getDatePropertyFilterConfig =
       label: params.propertyDisplayName,
       icon: params.filterIcon,
       allowMultipleFilters: true,
-      supportedOperatorConfigsMap: getSupportedDateOperators(params),
+      supportedOperatorConfigsMap: getSupportedDateOperators({ ...params, label: params.propertyDisplayName }),
     });

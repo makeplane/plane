@@ -31,10 +31,11 @@ from plane.license.api.serializers import (
 from plane.license.models import Instance, InstanceAdmin
 from plane.db.models import User, Profile
 from plane.utils.cache import cache_response, invalidate_cache
-from plane.authentication.utils.login import user_login
+from plane.authentication.utils.login import save_sign_in, user_login
 from plane.authentication.utils.host import base_host, user_ip
 from plane.authentication.rate_limit import throttle_auth_redirect
 from plane.authentication.utils.password import is_password_strong
+from plane.authentication.utils.password_limit import finish_password_check, start_password_check
 from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
@@ -64,6 +65,22 @@ class InstanceAdminEndpoint(BaseAPIView):
 
         # Fetch the user
         user = User.objects.get(email=email)
+
+        if InstanceAdmin.objects.filter(instance=instance, user=user).exists():
+            return Response(
+                {"error": "This account is already an instance admin."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not user.is_email_verified:
+            return Response(
+                {
+                    "error": "This account's email is not verified. Ask the user to sign in with an emailed code "
+                    "or an OAuth provider, or to reset their password, then try again. If this instance cannot send "
+                    "email, run the create_instance_admin command with --force."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         instance_admin = InstanceAdmin.objects.create(instance=instance, user=user, role=role)
         serializer = InstanceAdminSerializer(instance_admin)
@@ -264,7 +281,7 @@ class InstanceAdminSignUpEndpoint(View):
                 user.save()
 
                 # Register the user as an instance admin
-                _ = InstanceAdmin.objects.create(user=user, instance=instance)
+                _ = InstanceAdmin.objects.create(user=user, instance=instance, is_setup_admin=True)
                 # Make the setup flag True
                 instance.is_setup_done = True
                 instance.instance_name = company_name
@@ -333,6 +350,20 @@ class InstanceAdminSignInEndpoint(View):
         # Fetch the user
         user = User.objects.filter(email=email).first()
 
+        # Emails without an account are counted too, so they get the same answers
+        password_check = start_password_check(request, None if user is None or user.is_bot else user, email)
+        if password_check is None:
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["PASSWORD_SIGN_IN_LIMITED"],
+                error_message="PASSWORD_SIGN_IN_LIMITED",
+                payload={"email": email},
+            )
+            url = urljoin(
+                base_host(request=request, is_admin=True),
+                "?" + urlencode(exc.get_error_dict()),
+            )
+            return HttpResponseRedirect(url)
+
         # Reject bot service accounts (defense-in-depth for the same intent as
         # BOT_USER_LOGIN_FORBIDDEN on the app/space flow). Bots are internal
         # identities that act only via API tokens and must never sign in to the
@@ -343,6 +374,7 @@ class InstanceAdminSignInEndpoint(View):
         if user is None or user.is_bot:
             # Burn a hash so a missing account or a bot takes as long as a wrong password
             make_password(password)
+            finish_password_check(password_check, wrong=True)
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                 error_message="ADMIN_AUTHENTICATION_FAILED",
@@ -355,7 +387,9 @@ class InstanceAdminSignInEndpoint(View):
             return HttpResponseRedirect(url)
 
         # Check password of the user
-        if not user.check_password(password):
+        is_right = user.check_password(password)
+        finish_password_check(password_check, wrong=not is_right)
+        if not is_right:
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                 error_message="ADMIN_AUTHENTICATION_FAILED",
@@ -392,13 +426,12 @@ class InstanceAdminSignInEndpoint(View):
             )
             return HttpResponseRedirect(url)
         # settings last active for the user
-        user.is_active = True
         user.last_active = timezone.now()
         user.last_login_time = timezone.now()
         user.last_login_ip = get_client_ip(request=request)
         user.last_login_uagent = request.META.get("HTTP_USER_AGENT")
         user.token_updated_at = timezone.now()
-        user.save()
+        save_sign_in(user)
 
         # get tokens for user
         user_login(request=request, user=user, is_admin=True)

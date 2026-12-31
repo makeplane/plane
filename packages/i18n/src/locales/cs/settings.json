@@ -25,7 +25,19 @@
             "helper_text": "Ověřovací kód byl odeslán na váš nový e-mail.",
             "errors": {
               "required": "Jedinečný kód je povinný",
-              "invalid": "Neplatný ověřovací kód. Zkuste to znovu."
+              "invalid": "Neplatný ověřovací kód. Zkuste to znovu.",
+              "expired": "Tento kód již není platný. Chcete-li získat nový, začněte znovu.",
+              "too_many_attempts": "Příliš mnoho pokusů. Zkuste to prosím později."
+            }
+          },
+          "current_email_code": {
+            "label": "Kód ze současného e-mailu",
+            "helper_text": "Další kód byl odeslán na {email}."
+          },
+          "current_password": {
+            "helper_text": "Současný e-mail nebyl nikdy ověřen, proto je k potvrzení změny potřeba heslo.",
+            "errors": {
+              "invalid": "Nesprávné heslo. Zkuste to znovu."
             }
           }
         },
@@ -41,30 +53,19 @@
     },
     "preferences": {
       "heading": "Předvolby",
-      "description": "Přizpůsobte si prostředí aplikace podle toho, jak pracujete"
+      "description": "Přizpůsobte si prostředí aplikace podle toho, jak pracujete",
+      "comment_submit_shortcut": {
+        "label": "Klávesová zkratka pro odeslání komentáře",
+        "description": "Vyberte klávesovou zkratku pro odesílání komentářů."
+      }
     },
     "notifications": {
       "heading": "E-mailová oznámení",
-      "description": "Zůstaňte v obraze u pracovních položek, které odebíráte. Aktivujte toto pro zasílání oznámení.",
-      "select_default_view": "Vybrat výchozí zobrazení",
-      "compact": "Kompaktní",
-      "full": "Celá obrazovka"
-    },
-    "security": {
-      "heading": "Zabezpečení"
+      "description": "Zůstaňte v obraze u pracovních položek, které odebíráte. Aktivujte toto pro zasílání oznámení."
     },
     "api_tokens": {
       "title": "Osobní přístupové tokeny",
       "description": "Generujte bezpečné API tokeny pro integraci vašich dat s externími systémy a aplikacemi."
-    },
-    "activity": {
-      "heading": "Aktivita",
-      "description": "Sledujte vaše nedávné akce a změny napříč všemi projekty a pracovními položkami."
-    },
-    "connections": {
-      "title": "Spojení",
-      "heading": "Spojení",
-      "description": "Spravujte nastavení spojení vašeho pracovního prostoru."
     }
   },
   "profile": {
@@ -82,16 +83,13 @@
       "assigned": "Přiřazené položky",
       "subscribed": "Odebírané položky",
       "state_distribution": {
-        "title": "Položky podle stavu",
-        "empty": "Vytvářejte položky pro analýzu stavů."
+        "title": "Položky podle stavu"
       },
       "priority_distribution": {
-        "title": "Položky podle priority",
-        "empty": "Vytvářejte položky pro analýzu priorit."
+        "title": "Položky podle priority"
       },
       "recent_activity": {
         "title": "Nedávná aktivita",
-        "empty": "Nenalezena žádná aktivita.",
         "button": "Stáhnout dnešní aktivitu",
         "button_loading": "Stahování"
       }
@@ -99,11 +97,9 @@
     "actions": {
       "profile": "Profil",
       "security": "Zabezpečení",
-      "activity": "Aktivita",
       "preferences": "Předvolby",
       "notifications": "Oznámení",
-      "api-tokens": "Osobní přístupové tokeny",
-      "connections": "Spojení"
+      "api-tokens": "Osobní přístupové tokeny"
     },
     "tabs": {
       "summary": "Shrnutí",
@@ -128,28 +124,6 @@
       "subscribed": {
         "title": "Žádné odebírané pracovní položky",
         "description": "Odebírejte pracovní položky, které vás zajímají, a sledujte je zde."
-      }
-    }
-  },
-  "themes": {
-    "theme_options": {
-      "system_preference": {
-        "label": "Systémové předvolby"
-      },
-      "light": {
-        "label": "Světlé"
-      },
-      "dark": {
-        "label": "Tmavé"
-      },
-      "light_contrast": {
-        "label": "Světlý vysoký kontrast"
-      },
-      "dark_contrast": {
-        "label": "Tmavý vysoký kontrast"
-      },
-      "custom": {
-        "label": "Vlastní téma"
       }
     }
   }

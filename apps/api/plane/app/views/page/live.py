@@ -21,10 +21,12 @@ class PageLiveAccessEndpoint(BaseAPIView):
     private page, and guests only reach their own pages unless the project enables
     guest_view_all_features. A denial is always a 404 so it never confirms the page exists.
 
-    `?action=view` answers {project_id, read_only}; `?action=edit` answers {project_id} only for a
-    user who may change the page. Lock and archive are left to the editor: a read-only flag
-    would outlast an unlock. It reads the primary (BaseAPIView.use_read_replica is False), so a
-    revoked membership is never granted from a lagging replica.
+    `?action=view` answers {project_id, read_only, frozen}; `?action=edit` answers {project_id} only
+    for a user whose role may change the page. frozen means the page is locked or archived, so nobody
+    may change it for now. It is not part of read_only because it ends: the live server asks again
+    when the page is unlocked or restored (refresh_live_page_access) and then lets people edit. It
+    reads the primary (BaseAPIView.use_read_replica is False), so a revoked membership is never
+    granted from a lagging replica.
     """
 
     def get(self, request, slug, page_id):
@@ -41,10 +43,19 @@ class PageLiveAccessEndpoint(BaseAPIView):
             project__project_projectmember__member=request.user,
             project__project_projectmember__is_active=True,
             project__project_projectmember__deleted_at__isnull=True,
-        ).values_list("project_id", "project__project_projectmember__role", "page__owned_by_id", "page__access")
+        ).values_list(
+            "project_id",
+            "project__project_projectmember__role",
+            "page__owned_by_id",
+            "page__access",
+            "page__is_locked",
+            "page__archived_at",
+        )
 
         read_only_link = None
-        for project_id, role, owner_id, access in links:
+        frozen = False
+        for project_id, role, owner_id, access, is_locked, archived_at in links:
+            frozen = is_locked or archived_at is not None
             is_owner = owner_id == request.user.id
             if not is_owner:
                 if access == Page.PRIVATE_ACCESS:
@@ -64,8 +75,8 @@ class PageLiveAccessEndpoint(BaseAPIView):
                 # a page linked to several projects: keep looking for a link that allows editing
                 read_only_link = read_only_link or project_id
                 continue
-            return Response({"project_id": str(project_id), "read_only": False})
+            return Response({"project_id": str(project_id), "read_only": False, "frozen": frozen})
 
         if read_only_link:
-            return Response({"project_id": str(read_only_link), "read_only": True})
+            return Response({"project_id": str(read_only_link), "read_only": True, "frozen": frozen})
         return Response({"error": "Page not found"}, status=status.HTTP_404_NOT_FOUND)

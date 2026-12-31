@@ -17,7 +17,7 @@ import { Toggle } from "@makeplane/propel/components/toggle";
 import { TickCircleOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import type { IUser, IWorkspace } from "@plane/types";
-import { validateWorkspaceName, validateSlug } from "@plane/utils";
+import { SPECIAL_CHARACTERS, validateWorkspaceName, validateSlug } from "@plane/utils";
 // hooks
 import { useInstance } from "@/hooks/store/use-instance";
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -141,7 +141,10 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
           name="name"
           rules={{
             required: t("common.errors.required"),
-            validate: (value) => validateWorkspaceName(value, true),
+            validate: (value) => {
+              const result = validateWorkspaceName(value, true);
+              return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+            },
             maxLength: {
               value: 80,
               message: t("workspace_creation.errors.validation.name_length"),

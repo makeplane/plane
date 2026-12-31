@@ -16,7 +16,7 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
 import { InstanceWorkspaceService } from "@plane/services";
 import type { IWorkspace } from "@plane/types";
-import { validateSlug, validateWorkspaceName } from "@plane/utils";
+import { SPECIAL_CHARACTERS, validateSlug, validateWorkspaceName } from "@plane/utils";
 // components
 import { setToast } from "@plane/blocks/toast";
 // hooks
@@ -106,7 +106,10 @@ export function WorkspaceCreateForm() {
           control={control}
           name="name"
           rules={{
-            validate: (value) => validateWorkspaceName(value, true),
+            validate: (value) => {
+              const result = validateWorkspaceName(value, true);
+              return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+            },
           }}
           render={({ field: { value, ref, onChange } }) => (
             <InputField
@@ -134,7 +137,10 @@ export function WorkspaceCreateForm() {
           control={control}
           name="slug"
           rules={{
-            validate: (value) => validateSlug(value),
+            validate: (value) => {
+              const result = validateSlug(value);
+              return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+            },
           }}
           render={({ field: { onChange, value, ref } }) => (
             <InputField

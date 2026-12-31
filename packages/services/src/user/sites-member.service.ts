@@ -28,7 +28,7 @@ export class SitesMemberService extends APIService {
    * @throws {Error} If the API request fails
    */
   async list(anchor: string): Promise<TPublicMember[]> {
-    return this.get(`/api/public/anchor/${anchor}/members/`)
+    return this.get(`/api/public/anchor/${encodeURIComponent(anchor)}/members/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

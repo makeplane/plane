@@ -21,11 +21,13 @@ from plane.app.permissions import ProjectEntityPermission, issue_hidden_from_gue
 from plane.db.models import Issue, IssueLink
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.work_item_link_task import crawl_work_item_link_title
+from plane.throttles.work_item_link import WorkItemLinkRateThrottle
 from plane.utils.host import base_host
 
 
 class IssueLinkViewSet(BaseViewSet):
     permission_classes = [ProjectEntityPermission]
+    throttle_classes = [WorkItemLinkRateThrottle]
 
     model = IssueLink
     serializer_class = IssueLinkSerializer

@@ -1,4 +1,10 @@
 (plane_proxy) {
+	# Trace context from outside would let any caller force sampling of its requests
+	# and attach its own baggage. Plane starts its traces itself.
+	request_header -traceparent
+	request_header -tracestate
+	request_header -baggage
+
 	request_body {
 		max_size {$FILE_SIZE_LIMIT}
 	}
@@ -17,6 +23,11 @@
 
 	reverse_proxy /static/* api:8000
 
+	# MCP server (apps/mcp), running only when it is switched on. /mcp must equal its
+	# MCP_PATH_PREFIX. Only /mcp/http/* is taken, so a workspace whose slug is "mcp"
+	# keeps its pages.
+	reverse_proxy /mcp/http/* mcp:8211
+
 	reverse_proxy /{$BUCKET_NAME}/* plane-minio:9000
 	reverse_proxy /{$BUCKET_NAME} plane-minio:9000
 
@@ -30,7 +41,7 @@
 	servers {
 		max_header_size 25MB
 		client_ip_headers X-Forwarded-For X-Real-IP
-		trusted_proxies static {$TRUSTED_PROXIES:0.0.0.0/0}
+		trusted_proxies static {$TRUSTED_PROXIES:private_ranges}
 	}
 }
 
