@@ -3,12 +3,15 @@
 # See the LICENSE file for details.
 
 import re
+import smtplib
+import socket
+import ssl
 import time
 
 import pytest
 
 from plane.utils import email as email_utils
-from plane.utils.email import generate_plain_text_from_html
+from plane.utils.email import generate_plain_text_from_html, is_temporary_email_error
 
 
 @pytest.mark.unit
@@ -90,3 +93,38 @@ class TestGeneratePlainTextFromHtml:
 
         assert time.perf_counter() - start < 1
         assert text_content == "\n\n\n\n"
+
+
+@pytest.mark.unit
+class TestIsTemporaryEmailError:
+    @pytest.mark.parametrize(
+        "error",
+        [
+            ConnectionRefusedError(),
+            TimeoutError(),
+            socket.gaierror(),
+            smtplib.SMTPServerDisconnected(),
+            smtplib.SMTPConnectError(421, b"too many connections"),
+            smtplib.SMTPAuthenticationError(454, b"temporary authentication failure"),
+            smtplib.SMTPDataError(451, b"try again later"),
+            smtplib.SMTPRecipientsRefused({"a@plane.so": (450, b"greylisted")}),
+        ],
+        ids=repr,
+    )
+    def test_unreachable_server_and_4xx_answers_are_temporary(self, error):
+        assert is_temporary_email_error(error)
+
+    @pytest.mark.parametrize(
+        "error",
+        [
+            smtplib.SMTPAuthenticationError(535, b"bad credentials"),
+            smtplib.SMTPSenderRefused(550, b"not allowed", "team@plane.so"),
+            smtplib.SMTPRecipientsRefused({"a@plane.so": (550, b"no such user")}),
+            smtplib.SMTPNotSupportedError(),
+            ssl.SSLCertVerificationError(),
+            ValueError(),
+        ],
+        ids=repr,
+    )
+    def test_refusals_and_wrong_settings_are_permanent(self, error):
+        assert not is_temporary_email_error(error)

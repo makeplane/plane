@@ -15,12 +15,12 @@ from django.template.loader import render_to_string
 # Module imports
 from plane.authentication.utils.email_change import is_current_address_code_live
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html
-from plane.utils.exception_logger import log_exception
+from plane.utils.email import generate_plain_text_from_html, retry_or_log_email_error
 
 
-@shared_task
-def send_email_update_magic_code(email, token, new_email=None):
+# Codes expire in 10 minutes, so the retries finish in under 4
+@shared_task(bind=True, max_retries=4)
+def send_email_update_magic_code(self, email, token, new_email=None):
     """
     Send a code that confirms an email change.
 
@@ -73,12 +73,12 @@ def send_email_update_magic_code(email, token, new_email=None):
         logging.getLogger("plane.worker").info("Email sent successfully.")
         return
     except Exception as e:
-        log_exception(e)
+        retry_or_log_email_error(self, e, first_wait=15)
         return
 
 
-@shared_task
-def send_email_update_confirmation(email):
+@shared_task(bind=True, max_retries=5)
+def send_email_update_confirmation(self, email):
     """
     Send a confirmation email to the user after their email address has been successfully updated.
 
@@ -124,5 +124,5 @@ def send_email_update_confirmation(email):
         logging.getLogger("plane.worker").info(f"Email update confirmation sent successfully to {email}.")
         return
     except Exception as e:
-        log_exception(e)
+        retry_or_log_email_error(self, e)
         return

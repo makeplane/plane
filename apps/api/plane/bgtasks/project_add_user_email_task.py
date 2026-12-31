@@ -15,14 +15,13 @@ from django.template.loader import render_to_string
 
 # Module imports
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html, get_name_for_email
-from plane.utils.exception_logger import log_exception
+from plane.utils.email import generate_plain_text_from_html, get_name_for_email, retry_or_log_email_error
 from plane.db.models import ProjectMember
 from plane.db.models import User
 
 
-@shared_task
-def project_add_user_email(current_site, project_member_id, invitor_id):
+@shared_task(bind=True, max_retries=5)
+def project_add_user_email(self, current_site, project_member_id, invitor_id):
     try:
         # Get the invitor
         invitor = User.objects.get(pk=invitor_id)
@@ -85,5 +84,5 @@ def project_add_user_email(current_site, project_member_id, invitor_id):
         logging.getLogger("plane.worker").info("Email sent successfully.")
         return
     except Exception as e:
-        log_exception(e)
+        retry_or_log_email_error(self, e)
         return

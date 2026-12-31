@@ -15,12 +15,12 @@ from django.template.loader import render_to_string
 
 # Module imports
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html
-from plane.utils.exception_logger import log_exception
+from plane.utils.email import generate_plain_text_from_html, retry_or_log_email_error
 
 
-@shared_task
-def magic_link(email, key, token):
+# Codes expire in 10 minutes, so the retries finish in under 4
+@shared_task(bind=True, max_retries=4)
+def magic_link(self, email, key, token):
     try:
         (
             EMAIL_HOST,
@@ -60,5 +60,5 @@ def magic_link(email, key, token):
         logging.getLogger("plane.worker").info("Email sent successfully.")
         return
     except Exception as e:
-        log_exception(e)
+        retry_or_log_email_error(self, e, first_wait=15)
         return

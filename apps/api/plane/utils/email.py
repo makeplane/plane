@@ -5,11 +5,14 @@
 # Python imports
 import html
 import re
+import smtplib
+import ssl
 
 # Django imports
 from django.utils.html import strip_tags
 
 # Module imports
+from plane.utils.exception_logger import log_exception
 from plane.utils.url import contains_url
 
 _STYLE_OPEN_RE = re.compile(r"<style", re.IGNORECASE)
@@ -74,3 +77,33 @@ def get_name_for_email(user):
         if name and not contains_url(name):
             return name
     return user.email
+
+
+def is_temporary_email_error(error):
+    """True if the mail server was unreachable or answered with a 4xx code."""
+    if isinstance(error, smtplib.SMTPRecipientsRefused):
+        return all(400 <= code < 500 for code, _ in error.recipients.values())
+    if isinstance(error, smtplib.SMTPResponseException):
+        return 400 <= error.smtp_code < 500
+    if isinstance(error, smtplib.SMTPServerDisconnected):
+        return True
+    # Both are OSErrors, but they need a settings change
+    if isinstance(error, (smtplib.SMTPException, ssl.SSLCertVerificationError)):
+        return False
+    return isinstance(error, OSError)
+
+
+def retry_or_log_email_error(task, error, first_wait=60):
+    """
+    Retry an email task after a temporary error, doubling the wait each time.
+    Permanent errors and the last failed attempt are only logged.
+
+    Args:
+        task: The bound Celery task (`self`)
+        error: The exception the task caught
+        first_wait: Seconds before the first retry
+    """
+    if is_temporary_email_error(error) and task.request.retries < task.max_retries:
+        log_exception(error, warning=True)
+        raise task.retry(exc=error, countdown=first_wait * 2**task.request.retries)
+    log_exception(error)
