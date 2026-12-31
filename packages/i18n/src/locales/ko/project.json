@@ -7,20 +7,20 @@
     }
   },
   "project_cycles": {
-    "add_cycle": "주기 추가",
+    "add_cycle": "사이클 추가",
     "more_details": "자세히 보기",
-    "update_cycle": "주기 업데이트",
-    "create_cycle": "주기 생성",
-    "no_matching_cycles": "일치하는 주기 없음",
-    "remove_filters_to_see_all_cycles": "모든 주기를 보려면 필터를 제거하세요",
-    "remove_search_criteria_to_see_all_cycles": "모든 주기를 보려면 검색 기준을 제거하세요",
+    "update_cycle": "사이클 업데이트",
+    "create_cycle": "사이클 생성",
+    "no_matching_cycles": "일치하는 사이클 없음",
+    "remove_filters_to_see_all_cycles": "모든 사이클을 보려면 필터를 제거하세요",
+    "remove_search_criteria_to_see_all_cycles": "모든 사이클을 보려면 검색 기준을 제거하세요",
     "start_date": "시작일",
     "end_date": "종료일",
     "in_your_timezone": "내 시간대",
     "transfer_work_items": "{count}개의 작업 항목 이전",
     "date_range": "날짜 범위",
     "active_cycle": {
-      "label": "활성 주기",
+      "label": "활성 사이클",
       "progress": "진행",
       "priority_issue": "우선순위 작업 항목",
       "assignees": "담당자",
@@ -28,10 +28,10 @@
       "labels": "레이블"
     },
     "upcoming_cycle": {
-      "label": "다가오는 주기"
+      "label": "다가오는 사이클"
     },
     "completed_cycle": {
-      "label": "완료된 주기"
+      "label": "완료된 사이클"
     },
     "status": {
       "days_left": "남은 일수",
@@ -43,58 +43,58 @@
     "action": {
       "restore": {
         "success": {
-          "title": "주기 복원됨",
-          "description": "주기가 복원되었습니다."
+          "title": "사이클 복원됨",
+          "description": "사이클이 복원되었습니다."
         },
         "failed": {
-          "title": "주기 복원 실패",
-          "description": "주기를 복원할 수 없습니다. 다시 시도해주세요."
+          "title": "사이클 복원 실패",
+          "description": "사이클을 복원할 수 없습니다. 다시 시도해주세요."
         }
       },
       "favorite": {
-        "loading": "주기를 즐겨찾기에 추가 중",
+        "loading": "사이클을 즐겨찾기에 추가 중",
         "success": {
-          "description": "주기가 즐겨찾기에 추가되었습니다.",
+          "description": "사이클이 즐겨찾기에 추가되었습니다.",
           "title": "성공!"
         },
         "failed": {
-          "description": "주기를 즐겨찾기에 추가할 수 없습니다. 다시 시도해주세요.",
+          "description": "사이클을 즐겨찾기에 추가할 수 없습니다. 다시 시도해주세요.",
           "title": "오류!"
         }
       },
       "unfavorite": {
-        "loading": "주기를 즐겨찾기에서 제거 중",
+        "loading": "사이클을 즐겨찾기에서 제거 중",
         "success": {
-          "description": "주기가 즐겨찾기에서 제거되었습니다.",
+          "description": "사이클이 즐겨찾기에서 제거되었습니다.",
           "title": "성공!"
         },
         "failed": {
-          "description": "주기를 즐겨찾기에서 제거할 수 없습니다. 다시 시도해주세요.",
+          "description": "사이클을 즐겨찾기에서 제거할 수 없습니다. 다시 시도해주세요.",
           "title": "오류!"
         }
       },
       "update": {
         "success": {
-          "description": "주기가 성공적으로 업데이트되었습니다.",
+          "description": "사이클이 성공적으로 업데이트되었습니다.",
           "title": "성공!"
         },
         "failed": {
-          "description": "주기 업데이트 중 오류 발생. 다시 시도해주세요.",
+          "description": "사이클 업데이트 중 오류 발생. 다시 시도해주세요.",
           "title": "오류!"
         },
         "error": {
-          "already_exists": "주어진 날짜에 이미 주기가 있습니다. 초안 주기를 생성하려면 두 날짜를 모두 제거하세요."
+          "already_exists": "주어진 날짜에 이미 사이클이 있습니다. 초안 사이클을 생성하려면 두 날짜를 모두 제거하세요."
         }
       }
     },
     "empty_state": {
       "completed_no_issues": {
-        "title": "주기에 작업 항목 없음",
-        "description": "주기에 작업 항목이 없습니다. 작업 항목이 전송되었거나 숨겨져 있습니다. 숨겨진 작업 항목을 보려면 표시 속성을 적절히 업데이트하세요."
+        "title": "사이클에 작업 항목 없음",
+        "description": "사이클에 작업 항목이 없습니다. 작업 항목이 전송되었거나 숨겨져 있습니다. 숨겨진 작업 항목을 보려면 표시 속성을 적절히 업데이트하세요."
       },
       "active": {
-        "title": "활성 주기 없음",
-        "description": "활성 주기에는 오늘 날짜가 범위 내에 포함된 모든 기간이 포함됩니다. 여기에서 활성 주기의 진행 상황과 세부 정보를 확인하세요."
+        "title": "활성 사이클 없음",
+        "description": "활성 사이클에는 오늘 날짜가 범위 내에 포함된 모든 기간이 포함됩니다. 여기에서 활성 사이클의 진행 상황과 세부 정보를 확인하세요."
       }
     }
   },
@@ -134,8 +134,8 @@
         }
       },
       "cycle": {
-        "title": "이 프로젝트에 주기가 활성화되지 않았습니다.",
-        "description": "작업을 시간 상자로 나누고, 프로젝트 마감일에서 역으로 날짜를 설정하며, 팀으로서 실질적인 진전을 이루세요. 프로젝트에 주기 기능을 활성화하여 사용하세요.",
+        "title": "이 프로젝트에 사이클이 활성화되지 않았습니다.",
+        "description": "작업을 시간 상자로 나누고, 프로젝트 마감일에서 역으로 날짜를 설정하며, 팀으로서 실질적인 진전을 이루세요. 프로젝트에 사이클 기능을 활성화하여 사용하세요.",
         "primary_button": {
           "text": "기능 관리"
         }
