@@ -4,11 +4,16 @@
 
 import copy
 
+from django import forms
 from django.db import models
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django_filters import FilterSet, filters
 
-from plane.db.models import Issue
+from plane.db.models import CycleIssue, Issue
+
+# Value of a relation filter that matches work items with no related object
+# (same convention as the legacy GET filters, e.g. cycle=None).
+NO_VALUE = "None"
 
 
 class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
@@ -16,6 +21,21 @@ class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
 
 
 class CharInFilter(filters.BaseInFilter, filters.CharFilter):
+    pass
+
+
+class UUIDOrNoneField(forms.UUIDField):
+    def to_python(self, value):
+        if value == NO_VALUE:
+            return NO_VALUE
+        return super().to_python(value)
+
+
+class UUIDOrNoneFilter(filters.UUIDFilter):
+    field_class = UUIDOrNoneField
+
+
+class UUIDOrNoneInFilter(filters.BaseInFilter, UUIDOrNoneFilter):
     pass
 
 
@@ -138,8 +158,8 @@ class IssueFilterSet(BaseFilterSet):
     assignee_id = filters.UUIDFilter(method="filter_assignee_id")
     assignee_id__in = UUIDInFilter(method="filter_assignee_id_in", lookup_expr="in")
 
-    cycle_id = filters.UUIDFilter(method="filter_cycle_id")
-    cycle_id__in = UUIDInFilter(method="filter_cycle_id_in", lookup_expr="in")
+    cycle_id = UUIDOrNoneFilter(method="filter_cycle_id")
+    cycle_id__in = UUIDOrNoneInFilter(method="filter_cycle_id_in", lookup_expr="in")
 
     module_id = filters.UUIDFilter(method="filter_module_id")
     module_id__in = UUIDInFilter(method="filter_module_id_in", lookup_expr="in")
@@ -227,18 +247,42 @@ class IssueFilterSet(BaseFilterSet):
         )
 
     def filter_cycle_id(self, queryset, name, value):
-        """Filter by cycle ID, excluding soft deleted cycles"""
-        return Q(
-            issue_cycle__cycle_id=value,
-            issue_cycle__deleted_at__isnull=True,
-        )
+        """Filter by cycle ID, excluding soft deleted cycles; None matches work items without a cycle"""
+        return self._cycle_q([value])
 
     def filter_cycle_id_in(self, queryset, name, value):
-        """Filter by cycle IDs (in), excluding soft deleted cycles"""
-        return Q(
-            issue_cycle__cycle_id__in=value,
-            issue_cycle__deleted_at__isnull=True,
+        """Filter by cycle IDs (in), excluding soft deleted cycles; None matches work items without a cycle"""
+        return self._cycle_q(value)
+
+    def _cycle_q(self, values):
+        # Exists instead of a join: OR-ing a join with NOT EXISTS turns it into a LEFT JOIN,
+        # which returns a work item once per stale (soft deleted) cycle link.
+        # CycleIssue.objects already skips links removed from a cycle (soft deleted).
+        cycle_ids = [value for value in values if value != NO_VALUE]
+        q = (
+            Q(
+                Exists(
+                    CycleIssue.objects.filter(
+                        issue_id=OuterRef("pk"),
+                        cycle_id__in=cycle_ids,
+                        cycle__deleted_at__isnull=True,
+                    )
+                )
+            )
+            if cycle_ids
+            else Q()
         )
+        if NO_VALUE in values:
+            # Matches legacy filter_cycle and issue cycle_id annotations: archived cycles
+            # still count as assigned; only active (non-deleted) links to non-deleted cycles do.
+            has_cycle = Exists(
+                CycleIssue.objects.filter(
+                    issue_id=OuterRef("pk"),
+                    cycle__deleted_at__isnull=True,
+                )
+            )
+            q |= Q(~has_cycle)
+        return q
 
     def filter_module_id(self, queryset, name, value):
         """Filter by module ID, excluding soft deleted modules"""
