@@ -25,6 +25,10 @@ class TestUUIDUtils:
         assert is_valid_uuid("") is False
         assert is_valid_uuid("00000000-0000-0000-0000-000000000000") is False  # This is a valid UUID but version 1
 
+    @pytest.mark.parametrize("value", [None, 0, False, 1.5, [], {}, b"not-a-uuid"])
+    def test_is_valid_uuid_with_non_string_input(self, value):
+        assert is_valid_uuid(value) is False
+
     def test_convert_uuid_to_integer(self):
         """Test convert_uuid_to_integer function"""
         # Create a known UUID
