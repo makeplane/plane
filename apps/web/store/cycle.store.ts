@@ -46,6 +46,7 @@ export interface ICycleStore {
   currentProjectActiveCycleId: string | null;
   currentProjectArchivedCycleIds: string[] | null;
   currentProjectActiveCycle: ICycle | null;
+  workspaceCycleIds: string[];
 
   // computed actions
   getFilteredCycleIds: (projectId: string, sortByManual: boolean) => string[] | null;
@@ -130,6 +131,7 @@ export class CycleStore implements ICycleStore {
       currentProjectActiveCycleId: computed,
       currentProjectArchivedCycleIds: computed,
       currentProjectActiveCycle: computed,
+      workspaceCycleIds: computed,
 
       // actions
       setEstimateType: action,
@@ -159,6 +161,16 @@ export class CycleStore implements ICycleStore {
   }
 
   // computed
+  /**
+   * returns the cycle ids of all joined projects with cycles enabled, for workspace-level filters
+   */
+  get workspaceCycleIds() {
+    const { joinedProjectIds, getProjectById } = this.rootStore.projectRoot.project;
+    return joinedProjectIds
+      .filter((projectId) => getProjectById(projectId)?.cycle_view)
+      .flatMap((projectId) => this.getProjectCycleIds(projectId) ?? []);
+  }
+
   /**
    * returns all cycle ids for a project
    */
