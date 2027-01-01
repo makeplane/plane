@@ -61,6 +61,11 @@ export interface IIssueSubIssuesStore extends IIssueSubIssuesStoreActions {
   // actions
   fetchOtherProjectProperties: (workspaceSlug: string, projectIds: string[]) => Promise<void>;
   setSubIssueHelpers: (parentIssueId: string, key: TSubIssueHelpersKeys, value: string) => void;
+  syncSubIssueParent: (
+    issueId: string,
+    oldParentId: string | null | undefined,
+    newParentId: string | null | undefined
+  ) => void;
 }
 
 export class IssueSubIssuesStore implements IIssueSubIssuesStore {
@@ -86,6 +91,7 @@ export class IssueSubIssuesStore implements IIssueSubIssuesStore {
       loader: observable.ref,
       // actions
       setSubIssueHelpers: action,
+      syncSubIssueParent: action,
       fetchSubIssues: action,
       createSubIssues: action,
       updateSubIssue: action,
@@ -204,6 +210,22 @@ export class IssueSubIssuesStore implements IIssueSubIssuesStore {
 
     return;
   };
+  syncSubIssueParent = (
+    issueId: string,
+    oldParentId: string | null | undefined,
+    newParentId: string | null | undefined
+  ) => {
+    if (oldParentId === newParentId) return;
+    runInAction(() => {
+      if (oldParentId && this.subIssues[oldParentId]) {
+        pull(this.subIssues[oldParentId], issueId);
+      }
+      if (newParentId) {
+        const existing = this.subIssues[newParentId];
+        set(this.subIssues, [newParentId], existing ? uniq(concat(existing, issueId)) : [issueId]);
+      }
+    });
+  };
 
   updateSubIssue = async (
     workspaceSlug: string,
@@ -223,12 +245,8 @@ export class IssueSubIssuesStore implements IIssueSubIssuesStore {
       );
 
     // parent update
-    if (issueData.hasOwnProperty("parent_id") && issueData.parent_id !== oldIssue.parent_id) {
-      runInAction(() => {
-        if (oldIssue.parent_id) pull(this.subIssues[oldIssue.parent_id], issueId);
-        if (issueData.parent_id)
-          set(this.subIssues, [issueData.parent_id], concat(this.subIssues[issueData.parent_id], issueId));
-      });
+    if (Object.prototype.hasOwnProperty.call(issueData, "parent_id") && issueData.parent_id !== oldIssue.parent_id) {
+      this.syncSubIssueParent(issueId, oldIssue.parent_id, issueData.parent_id);
     }
 
     // state update
