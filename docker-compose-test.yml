@@ -42,7 +42,7 @@ services:
       retries: 10
 
   test-redis:
-    image: valkey/valkey:7.2.11-alpine
+    image: valkey/valkey:8.1.13-alpine
     networks:
       - test_env
     tmpfs:
