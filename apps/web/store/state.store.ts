@@ -218,7 +218,16 @@ export class StateStore implements IStateStore {
    */
   fetchProjectStates = async (workspaceSlug: string, projectId: string) => {
     const statesResponse = await this.stateService.getStates(workspaceSlug, projectId);
+    // A response that lands after the user moved to another workspace would
+    // write this project's states into the store the new workspace is using.
+    if (this.router.workspaceSlug !== workspaceSlug) return statesResponse;
     runInAction(() => {
+      const incomingIds = new Set(statesResponse.map((state) => state.id));
+      Object.keys(this.stateMap).forEach((stateId) => {
+        if (this.stateMap[stateId]?.project_id === projectId && !incomingIds.has(stateId)) {
+          delete this.stateMap[stateId];
+        }
+      });
       statesResponse.forEach((state) => {
         set(this.stateMap, [state.id], state);
       });
@@ -249,7 +258,21 @@ export class StateStore implements IStateStore {
    */
   fetchWorkspaceStates = async (workspaceSlug: string) => {
     const statesResponse = await this.stateService.getWorkspaceStates(workspaceSlug);
+    // Same guard as fetchProjectStates: a late response for a workspace the
+    // user has left must not prune the store the current workspace is using.
+    if (this.router.workspaceSlug !== workspaceSlug) return statesResponse;
     runInAction(() => {
+      const incomingIds = new Set(statesResponse.map((state) => state.id));
+      // stateMap is app-wide, so only this workspace's states are candidates
+      // for pruning. Deleting every id the response omits also dropped the
+      // states cached for workspaces the user had visited earlier.
+      const workspaceId = statesResponse[0]?.workspace_id;
+      Object.keys(this.stateMap).forEach((stateId) => {
+        const cachedState = this.stateMap[stateId];
+        if (workspaceId && cachedState?.workspace_id === workspaceId && !incomingIds.has(stateId)) {
+          delete this.stateMap[stateId];
+        }
+      });
       statesResponse.forEach((state) => {
         set(this.stateMap, [state.id], state);
       });
