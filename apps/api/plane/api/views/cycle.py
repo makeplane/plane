@@ -35,7 +35,7 @@ from plane.api.serializers import (
     CycleUpdateSerializer,
     IssueSerializer,
 )
-from plane.app.permissions import ProjectAdminPermission, ProjectEntityPermission
+from plane.app.permissions import ROLE, ProjectAdminPermission, ProjectEntityPermission, allow_permission
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
     Cycle,
@@ -815,6 +815,8 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
             ),
         },
     )
+    # Same role rule as the app's archived cycles
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def get(self, request, slug, project_id):
         """List archived cycles
 

@@ -117,7 +117,7 @@ def distribution(data):
 
 
 def totals(user, s):
-    """What each cycle and module endpoint reports to ``user``."""
+    """What each cycle and module endpoint a project guest may read reports to ``user``."""
     client = client_for(user)
     workspace_url = f"/api/workspaces/{s.project.workspace.slug}"
     project_url = f"{workspace_url}/projects/{s.project.id}"
@@ -126,8 +126,6 @@ def totals(user, s):
     cycle = row(client.get(f"{project_url}/cycles/"), s.cycle)
     progress = client.get(f"{cycle_url}/progress/").data
     module = row(client.get(f"{project_url}/modules/"), s.module)
-    archived = row(client.get(f"{project_url}/archived-modules/"), s.archived_module)
-    archived_detail = client.get(f"{project_url}/archived-modules/{s.archived_module.id}/").data
     workspace_cycle = row(client.get(f"{workspace_url}/cycles/"), s.cycle)
     workspace_module = row(client.get(f"{workspace_url}/modules/"), s.module)
     return {
@@ -136,6 +134,19 @@ def totals(user, s):
         "cycle analytics": distribution(client.get(f"{cycle_url}/analytics/?type=issues").data),
         "cycle analytics points": distribution(client.get(f"{cycle_url}/analytics/?type=points").data),
         "module list": (module["total_issues"], module["completed_issues"], module["total_estimate_points"]),
+        "workspace cycles": (workspace_cycle["total_issues"], workspace_cycle["completed_issues"]),
+        "workspace modules": (workspace_module["total_issues"], workspace_module["completed_issues"]),
+    }
+
+
+def archived_module_totals(user, s):
+    """What the archived module list and detail report to ``user``. Like module detail, they refuse a
+    project guest, but let in a workspace admin who is a guest of the project."""
+    client = client_for(user)
+    project_url = f"/api/workspaces/{s.project.workspace.slug}/projects/{s.project.id}"
+    archived = row(client.get(f"{project_url}/archived-modules/"), s.archived_module)
+    archived_detail = client.get(f"{project_url}/archived-modules/{s.archived_module.id}/").data
+    return {
         "archived module list": (archived["total_issues"], archived["completed_issues"]),
         "archived module": (
             archived_detail["total_issues"],
@@ -145,8 +156,6 @@ def totals(user, s):
         ),
         "archived module analytics": distribution(archived_detail["distribution"]),
         "archived module analytics points": distribution(archived_detail["estimate_distribution"]),
-        "workspace cycles": (workspace_cycle["total_issues"], workspace_cycle["completed_issues"]),
-        "workspace modules": (workspace_module["total_issues"], workspace_module["completed_issues"]),
     }
 
 
@@ -156,12 +165,15 @@ ONLY_GUEST_WORK_ITEM = {
     "cycle analytics": ([], ["Notes"], 1, 1),
     "cycle analytics points": ([], ["Notes"], 1.0, 1.0),
     "module list": (1, 0, 1.0),
+    "workspace cycles": (1, 0),
+    "workspace modules": (1, 0),
+}
+
+ARCHIVED_MODULE_ONLY_GUEST_WORK_ITEM = {
     "archived module list": (1, 0),
     "archived module": (1, 0, 1.0, 0),
     "archived module analytics": ([], ["Notes"], 1, 1),
     "archived module analytics points": ([], ["Notes"], 1.0, 1.0),
-    "workspace cycles": (1, 0),
-    "workspace modules": (1, 0),
 }
 
 EVERY_WORK_ITEM = {
@@ -170,12 +182,15 @@ EVERY_WORK_ITEM = {
     "cycle analytics": (["member"], ["Notes", "Roadmap"], 1, 2),
     "cycle analytics points": (["member"], ["Notes", "Roadmap"], 1.0, 6.0),
     "module list": (2, 1, 6.0),
+    "workspace cycles": (2, 1),
+    "workspace modules": (2, 1),
+}
+
+ARCHIVED_MODULE_EVERY_WORK_ITEM = {
     "archived module list": (2, 1),
     "archived module": (2, 1, 6.0, 1),
     "archived module analytics": (["member"], ["Notes", "Roadmap"], 1, 2),
     "archived module analytics points": (["member"], ["Notes", "Roadmap"], 1.0, 6.0),
-    "workspace cycles": (2, 1),
-    "workspace modules": (2, 1),
 }
 
 SNAPSHOT = {
@@ -197,8 +212,9 @@ class TestCycleModuleTotalsRestrictedGuest:
         assert totals(setup.guest, setup) == ONLY_GUEST_WORK_ITEM
 
     def test_member_and_unrestricted_guest_get_totals_over_every_work_item(self, setup, create_user):
-        assert totals(setup.member, setup) == EVERY_WORK_ITEM
-        assert totals(create_user, setup) == EVERY_WORK_ITEM
+        for user in (setup.member, create_user):
+            assert totals(user, setup) == EVERY_WORK_ITEM
+            assert archived_module_totals(user, setup) == ARCHIVED_MODULE_EVERY_WORK_ITEM
         Project.objects.filter(id=setup.project.id).update(guest_view_all_features=True)
         assert totals(setup.guest, setup) == EVERY_WORK_ITEM
 
@@ -232,8 +248,9 @@ class TestCycleModuleTotalsRestrictedGuest:
         }
 
     def test_detail_totals_match_for_a_workspace_admin_who_is_a_restricted_guest(self, setup):
-        """Cycle and module detail are admin/member endpoints, but they also let in a workspace admin who is a
-        guest of the project; their totals, distributions and burndown must then all cover the same work items."""
+        """Cycle and module detail and archived modules are admin/member endpoints, but they also let in a
+        workspace admin who is a guest of the project; their totals, distributions and burndown must then all
+        cover the same work items."""
         WorkspaceMember.objects.filter(member=setup.guest).update(role=20)
         Cycle.objects.filter(id=setup.cycle.id).update(progress_snapshot=SNAPSHOT)
         client = client_for(setup.guest)
@@ -247,3 +264,4 @@ class TestCycleModuleTotalsRestrictedGuest:
         assert (module["total_issues"], module["sub_issues"]) == (1, 0)
         assert distribution(module["distribution"]) == ([], ["Notes"], 1, 1)
         assert distribution(module["estimate_distribution"]) == ([], ["Notes"], 1.0, 1.0)
+        assert archived_module_totals(setup.guest, setup) == ARCHIVED_MODULE_ONLY_GUEST_WORK_ITEM

@@ -26,7 +26,7 @@ from plane.api.serializers import (
     ModuleUpdateSerializer,
 )
 from plane.api.serializers.module import live_members_prefetch
-from plane.app.permissions import ProjectEntityPermission
+from plane.app.permissions import ROLE, ProjectEntityPermission, allow_permission
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
     Issue,
@@ -531,6 +531,8 @@ class ModuleDetailAPIEndpoint(BaseAPIView):
             404: OpenApiResponse(description="Module not found"),
         },
     )
+    # Same role rule as the app's module detail
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def get(self, request, slug, project_id, pk):
         """Retrieve module
 
@@ -1084,6 +1086,8 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
             404: OpenApiResponse(description="Project not found"),
         },
     )
+    # Same role rule as the app's archived modules
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def get(self, request, slug, project_id):
         """List archived modules
 
