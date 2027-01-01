@@ -94,15 +94,20 @@ def _created_delivery_key(webhook_id: Any, event: str, event_id: Any) -> str:
     return f"webhook:created:{webhook_id}:{event}:{event_id}"
 
 
-def _claim_created_delivery(webhook_id: Any, event: str, event_id: Any) -> bool:
-    """Claim a one-time delivery slot for a created event to prevent duplicates."""
+def _claim_created_delivery(webhook_id: Any, event: str, event_id: Any) -> tuple[bool, bool]:
+    """Claim a one-time delivery slot for a created event.
+
+    Returns ``(should_dispatch, acquired)`` so callers only release a slot
+    they actually acquired, not one permitted via fail-open on cache errors.
+    """
     key = _created_delivery_key(webhook_id, event, event_id)
     try:
-        return bool(cache.add(key, 1, timeout=CREATED_WEBHOOK_DEDUP_TTL_SECONDS))
+        acquired = bool(cache.add(key, 1, timeout=CREATED_WEBHOOK_DEDUP_TTL_SECONDS))
+        return acquired, acquired
     except Exception as e:
         # Fail open if the cache backend is temporarily unavailable.
         log_exception(e, warning=True)
-        return True
+        return True, False
 
 
 def _release_created_delivery(webhook_id: Any, event: str, event_id: Any) -> None:
@@ -503,10 +508,12 @@ def webhook_activity(
         actor_data = get_model_data(event="user", event_id=actor_id)
 
         for webhook in webhooks:
-            is_created = verb == "created" and bool(event_id)
-            if is_created and not _claim_created_delivery(webhook.id, event, event_id):
-                logger.info(f"Skipping duplicate created webhook {webhook.id} for {event}:{event_id}")
-                continue
+            acquired_claim = False
+            if verb == "created" and bool(event_id):
+                should_dispatch, acquired_claim = _claim_created_delivery(webhook.id, event, event_id)
+                if not should_dispatch:
+                    logger.info(f"Skipping duplicate created webhook {webhook.id} for {event}:{event_id}")
+                    continue
 
             try:
                 webhook_send_task.delay(
@@ -527,7 +534,7 @@ def webhook_activity(
                     delivery_id=str(uuid.uuid4()),
                 )
             except Exception:
-                if is_created:
+                if acquired_claim:
                     _release_created_delivery(webhook.id, event, event_id)
                 raise
         return

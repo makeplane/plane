@@ -204,3 +204,30 @@ class TestCreatedWebhookDeduplication:
             )
 
         assert send_delay.call_count == 2
+
+    def test_fail_open_enqueue_failure_does_not_release_another_claim(self, workspace, create_user):
+        webhook = Webhook.objects.create(workspace=workspace, url="https://example.com/hook", issue=True)
+        issue_id = str(uuid4())
+        key = webhook_task._created_delivery_key(webhook.id, "issue", issue_id)
+        cache.set(key, 1, timeout=60)
+
+        with (
+            mock.patch.object(webhook_task.cache, "add", side_effect=RuntimeError("redis down")),
+            mock.patch.object(webhook_task, "get_model_data", return_value={"id": issue_id}),
+            mock.patch.object(webhook_task.webhook_send_task, "delay", side_effect=RuntimeError("broker down")),
+        ):
+            webhook_activity(
+                event="issue",
+                verb="created",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=str(create_user.id),
+                slug=workspace.slug,
+                current_site="https://plane.example.com",
+                event_id=issue_id,
+                old_identifier=None,
+                new_identifier=None,
+            )
+
+        assert cache.get(key) == 1
