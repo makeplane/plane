@@ -2,14 +2,15 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Activity for work items added to a module through the public API.
+"""Activity for work items whose module changes through the public API.
 
 POST /api/v1/workspaces/<slug>/projects/<project_id>/modules/<module_id>/module-issues/
+DELETE /api/v1/workspaces/<slug>/projects/<project_id>/modules/<module_id>/
 
-The view queued a single module.activity.created task with no work item and a
-"modules_list" payload, but the task records one work item per call and reads
-"module_id" (the shape the web app sends). The task found no module and
-returned, so the added work items never showed the module in their activity.
+The task records one work item per call and reads "module_id" (the shape the web
+app sends). Both views queued a single call with no work item instead. Adding
+work items recorded nothing, and deleting a module recorded one activity that
+belonged to no work item, so neither showed up in a work item's activity.
 """
 
 from unittest import mock
@@ -65,6 +66,13 @@ def _add_to_module(client, module, issues):
     assert ModuleIssue.objects.filter(module=module).count() == len(issues)
 
 
+def _delete_module(client, module):
+    url = f"/api/v1/workspaces/{module.workspace.slug}/projects/{module.project_id}/modules/{module.id}/"
+    response = client.delete(url)
+    assert response.status_code == status.HTTP_204_NO_CONTENT
+    assert not Module.objects.filter(pk=module.id).exists()
+
+
 @pytest.mark.contract
 class TestModuleIssueActivity:
     @pytest.mark.django_db
@@ -82,3 +90,19 @@ class TestModuleIssueActivity:
         calls = [call.kwargs for call in queued_activity.delay.call_args_list]
         assert sorted(call["issue_id"] for call in calls) == sorted(str(issue.id) for issue in issues)
         assert all(call["notification"] is True for call in calls)
+
+    @pytest.mark.django_db
+    def test_deleting_the_module_is_recorded_on_each_work_item(self, api_key_client, module, issues, queued_activity):
+        _add_to_module(api_key_client, module, issues)
+
+        _delete_module(api_key_client, module)
+
+        for issue in issues:
+            activity = IssueActivity.objects.filter(issue=issue, field="modules", verb="deleted")
+            assert list(activity.values_list("old_value", "old_identifier")) == [(module.name, module.id)]
+
+    @pytest.mark.django_db
+    def test_deleting_an_empty_module_records_nothing(self, api_key_client, module, queued_activity):
+        _delete_module(api_key_client, module)
+
+        assert not IssueActivity.objects.filter(project=module.project).exists()
