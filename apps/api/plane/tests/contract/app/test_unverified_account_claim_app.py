@@ -31,6 +31,7 @@ from plane.authentication.provider.oauth.google import GoogleOAuthProvider
 from plane.bgtasks.deletion_task import hard_delete
 from plane.db.models import APIToken, User
 from plane.license.models import Instance, InstanceAdmin
+from plane.license.utils.setup_token import get_or_create_setup_token
 from plane.settings.redis import redis_instance
 
 EMAIL = "claimed@plane.so"
@@ -90,7 +91,12 @@ def setup_admin(setup_instance):
     client = browser()
     response = client.post(
         "/api/instances/admins/sign-up/",
-        {"email": SETUP_EMAIL, "password": SIGNUP_PASSWORD, "first_name": "Setup"},
+        {
+            "email": SETUP_EMAIL,
+            "password": SIGNUP_PASSWORD,
+            "first_name": "Setup",
+            "setup_token": get_or_create_setup_token(),
+        },
     )
     assert "error_code" not in response.url
     return User.objects.get(email=SETUP_EMAIL), client

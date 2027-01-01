@@ -12,4 +12,10 @@ helm repo update
 helm install plane makeplane/plane-ce --namespace plane-ce --create-namespace
 ```
 
+Open `/god-mode` to create the instance admin. The form asks for a setup token, which the API writes to its log at each start until setup is done:
+
+```bash
+kubectl logs --namespace plane-ce deployment/plane-api-wl | grep "Setup token"
+```
+
 See the [Kubernetes self-hosting guide](https://developers.plane.so/self-hosting/methods/kubernetes) for the values you need to set (domain, ingress, external services).

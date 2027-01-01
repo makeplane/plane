@@ -88,6 +88,16 @@ docker run --name myaio --rm -it \
     makeplane/plane-aio-community:latest
 ```
 
+### Create the Instance Admin
+
+Open `/god-mode` on your domain to set up the instance. The form asks for a setup token, which the API writes to its log at each start until setup is done:
+
+```bash
+docker exec plane-aio grep "Setup token" /app/logs/access/api.log | tail -n 1
+```
+
+Replace `plane-aio` with your container name.
+
 ## Configuration Options
 
 ### Optional Environment Variables
