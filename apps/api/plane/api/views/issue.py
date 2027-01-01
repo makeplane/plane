@@ -2788,6 +2788,12 @@ class IssueRelationListCreateAPIEndpoint(BaseAPIView):
             .values_list("id", flat=True)
         )
 
+        if issue_id in issues:
+            return Response(
+                {"error": "A work item cannot be related to itself"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         IssueRelation.objects.bulk_create(
             [
                 IssueRelation(
