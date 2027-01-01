@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Erstes Projekt erstellen"
         }
-      },
-      "filter": {
-        "title": "Keine passenden Projekte",
-        "description": "Keine Projekte entsprechen Ihren Kriterien.\nErstellen Sie ein neues."
       }
     },
     "card": {

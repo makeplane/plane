@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Začnite prvý projekt"
         }
-      },
-      "filter": {
-        "title": "Žiadne zodpovedajúce projekty",
-        "description": "Nenašli sa projekty zodpovedajúce kritériám.\n Vytvorte nový."
       }
     },
     "card": {

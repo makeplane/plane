@@ -174,7 +174,6 @@
   "deactivate_your_account_description": "Une fois votre compte désactivé, vous ne pourrez plus être associé à des éléments de travail ni être facturé pour votre espace de travail. Pour réactiver votre compte, vous aurez besoin d'une invitation à un espace de travail avec cette adresse e-mail.",
   "deactivating": "Désactivation",
   "confirm": "Confirmer",
-  "confirming": "Confirmation",
   "draft_created": "Brouillon créé",
   "issue_created_successfully": "Élément de travail créé avec succès",
   "draft_creation_failed": "Échec de la création du brouillon",

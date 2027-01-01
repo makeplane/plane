@@ -174,7 +174,6 @@
   "deactivate_your_account_description": "계정을 비활성화하면 작업 항목에 할당될 수 없으며 작업 공간에 대한 청구가 발생하지 않습니다. 계정을 다시 활성화하려면 이 이메일 주소로 작업 공간 초대가 필요합니다.",
   "deactivating": "비활성화 중",
   "confirm": "확인",
-  "confirming": "확인 중",
   "draft_created": "초안 생성됨",
   "issue_created_successfully": "작업 항목이 성공적으로 생성되었습니다",
   "draft_creation_failed": "초안 생성 실패",

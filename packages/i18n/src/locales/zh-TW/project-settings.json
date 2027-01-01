@@ -141,11 +141,6 @@
         "auto_close_status": "自動關閉狀態"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "新增評估系統"
-      }
-    },
     "features": {
       "cycles": {
         "title": "週期",

@@ -174,7 +174,6 @@
   "deactivate_your_account_description": "Una vez desactivada, no se te podrán asignar elementos de trabajo ni se te facturará por tu espacio de trabajo. Para reactivar tu cuenta, necesitarás una invitación a un espacio de trabajo con esta dirección de correo electrónico.",
   "deactivating": "Desactivando",
   "confirm": "Confirmar",
-  "confirming": "Confirmando",
   "draft_created": "Borrador creado",
   "issue_created_successfully": "Elemento de trabajo creado exitosamente",
   "draft_creation_failed": "Error al crear borrador",

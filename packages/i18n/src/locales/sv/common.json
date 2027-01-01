@@ -174,7 +174,6 @@
   "deactivate_your_account_description": "När kontot har inaktiverats kan du inte tilldelas arbetsuppgifter och inte debiteras för din arbetsyta. För att återaktivera kontot behöver du en inbjudan till en arbetsyta på den här e-postadressen.",
   "deactivating": "Inaktiverar",
   "confirm": "Bekräfta",
-  "confirming": "Bekräftar",
   "draft_created": "Utkast skapat",
   "issue_created_successfully": "Arbetsuppgiften har skapats",
   "draft_creation_failed": "Det gick inte att skapa utkastet",

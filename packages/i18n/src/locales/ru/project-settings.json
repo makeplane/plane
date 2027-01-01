@@ -141,11 +141,6 @@
         "auto_close_status": "Статус автоматического закрытия"
       }
     },
-    "empty_state": {
-      "estimates": {
-        "primary_button": "Добавить систему оценок"
-      }
-    },
     "features": {
       "cycles": {
         "title": "Циклы",

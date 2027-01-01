@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Începe primul tău proiect"
         }
-      },
-      "filter": {
-        "title": "Niciun proiect care să corespundă filtrului",
-        "description": "Nu s-au găsit proiecte care să corespundă criteriilor aplicate.\n Creează un proiect nou."
       }
     },
     "card": {

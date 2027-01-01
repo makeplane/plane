@@ -121,10 +121,6 @@
         "primary_button": {
           "text": "Inicia tu primer proyecto"
         }
-      },
-      "filter": {
-        "title": "No hay proyectos coincidentes",
-        "description": "No se detectaron proyectos con los criterios coincidentes.\n Crea un nuevo proyecto en su lugar."
       }
     },
     "card": {
