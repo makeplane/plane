@@ -3,7 +3,7 @@
 # See the LICENSE file for details.
 
 from plane.db.models import ProjectMember, Page, Project
-from plane.app.permissions import ROLE
+from plane.app.permissions import ROLE, ProjectAdminPermission
 
 
 from rest_framework.permissions import BasePermission, SAFE_METHODS
@@ -68,7 +68,14 @@ class ProjectPagePermission(BasePermission):
                 return self._has_private_page_action_access(request, slug, page, project_id)
 
         # Handle public page access
-        return self._has_public_page_action_access(request, role)
+        if self._has_public_page_action_access(request, role):
+            return True
+
+        # For these actions only, a workspace admin who is a project member counts as a project admin,
+        # as in allow_permission. Page deletion is also a DELETE and stays with the stored project role.
+        if getattr(view, "action", None) in ("lock", "unlock", "archive", "unarchive"):
+            return ProjectAdminPermission().has_permission(request, view)
+        return False
 
     def _check_project_member_access(self, request, slug, project_id):
         """

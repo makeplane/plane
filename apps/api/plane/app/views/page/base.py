@@ -55,7 +55,7 @@ from plane.bgtasks.page_transaction_task import page_transaction
 from plane.bgtasks.page_version_task import track_page_version
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.bgtasks.copy_s3_object import copy_s3_objects_of_description_and_assets
-from plane.app.permissions import ProjectPagePermission
+from plane.app.permissions import ProjectAdminPermission, ProjectPagePermission
 
 
 class PageViewSet(BaseViewSet):
@@ -233,12 +233,7 @@ class PageViewSet(BaseViewSet):
         )
 
         # only the owner or an admin can lock the page, as for archive
-        if (
-            ProjectMember.objects.filter(
-                project_id=project_id, member=request.user, is_active=True, role__lte=15
-            ).exists()
-            and request.user.id != page.owned_by_id
-        ):
+        if page.owned_by_id != request.user.id and not ProjectAdminPermission().has_permission(request, self):
             return Response(
                 {"error": "Only the owner or admin can lock the page"},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -310,12 +305,7 @@ class PageViewSet(BaseViewSet):
         )
 
         # only the owner or admin can archive the page
-        if (
-            ProjectMember.objects.filter(
-                project_id=project_id, member=request.user, is_active=True, role__lte=15
-            ).exists()
-            and request.user.id != page.owned_by_id
-        ):
+        if page.owned_by_id != request.user.id and not ProjectAdminPermission().has_permission(request, self):
             return Response(
                 {"error": "Only the owner or admin can archive the page"},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -334,25 +324,7 @@ class PageViewSet(BaseViewSet):
         return Response({"archived_at": str(datetime.now())}, status=status.HTTP_200_OK)
 
     def unarchive(self, request, slug, project_id, page_id):
-        page = Page.objects.get(
-            pk=page_id,
-            workspace__slug=slug,
-            projects__id=project_id,
-            project_pages__deleted_at__isnull=True,
-        )
-
-        # only the owner or admin can un archive the page
-        if (
-            ProjectMember.objects.filter(
-                project_id=project_id, member=request.user, is_active=True, role__lte=15
-            ).exists()
-            and request.user.id != page.owned_by_id
-        ):
-            return Response(
-                {"error": "Only the owner or admin can un archive the page"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
+        # ProjectPagePermission lets only the owner or an admin of a page in this project reach a DELETE
         Page.objects.filter(pk=page_id).update(archived_at=None)
         refresh_live_page_access(page_id)
 
