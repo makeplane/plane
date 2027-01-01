@@ -15,6 +15,8 @@ from django.template.loader import render_to_string
 
 # Django imports
 from django.utils import timezone
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
 
 # Module imports
 from plane.db.models import EmailNotificationLog, Issue, User
@@ -156,6 +158,85 @@ def process_html_content(content):
     return processed_content_list
 
 
+# Block level tags that end a line in the plain text version of a comment
+COMMENT_BLOCK_TAGS = ["p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre", "tr"]
+# Hold blocks that end their own lines
+COMMENT_CONTAINER_TAGS = ["ul", "ol", "table"]
+
+
+def unfinished_line(previous_nodes):
+    """Whether the text just before a point, back to the nearest block, still needs a line break.
+
+    ``previous_nodes`` are the nodes before that point, nearest first.
+    """
+    for node in previous_nodes:
+        if node.name in [*COMMENT_BLOCK_TAGS, *COMMENT_CONTAINER_TAGS]:
+            return False
+        text = node.get_text()
+        if text.strip():
+            return not text.rstrip(" ").endswith("\n")
+        if "\n" in text:
+            return False
+    return False
+
+
+def comment_html_to_text(comment_html):
+    """Plain text for the email from a comment's rich text.
+
+    Every tag is dropped, so nothing from the comment can become markup in the email (the template escapes the
+    result). Paragraphs, line breaks and list items are kept as line breaks so a multi paragraph comment is not
+    squashed into one block.
+    """
+    if comment_html is None:
+        return None
+    soup = BeautifulSoup(comment_html, "html.parser")
+    for br in soup.find_all("br"):
+        br.append("\n")
+    # Text directly inside a block, next to a nested one (a list item holding a list), goes on its own line
+    for block in soup.find_all([*COMMENT_BLOCK_TAGS, *COMMENT_CONTAINER_TAGS]):
+        if unfinished_line(block.previous_siblings):
+            if block.name == "li":
+                block.insert_before("\n")  # not inside, the bullet goes there
+            else:
+                block.insert(0, "\n")
+    for li in soup.find_all("li"):
+        nodes = [node for node in li.contents if node.name or node.get_text().strip()]
+        own = next((node for node in nodes if node.name not in ["ul", "ol"]), None)
+        # The bullet marks the item's own text, which can come after a nested list or be missing
+        if not nodes or own is nodes[0]:
+            li.insert(0, "\u2022 ")
+        elif own:
+            own.insert_before("\u2022 ")
+    for block in soup.find_all(COMMENT_BLOCK_TAGS):
+        # A block that holds other blocks (a list item wrapping a paragraph) gets its line break from the inner one
+        if not block.find(COMMENT_BLOCK_TAGS) or unfinished_line(reversed(block.contents)):
+            block.append("\n")
+    for cell in soup.find_all(["td", "th"]):
+        previous_cell = cell.find_previous_sibling(["td", "th"])
+        if previous_cell and not previous_cell.get_text().endswith("\n"):
+            previous_cell.append(" ")
+    text = soup.get_text().replace("\r\n", "\n")
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def comment_text_to_email_html(text):
+    """Escape the text from ``comment_html_to_text`` and turn its line breaks into ``<br>``.
+
+    The newline is kept after each ``<br>`` so the text/plain part of the email, which is made by stripping the
+    tags, still has the line breaks (Django's ``linebreaksbr`` filter would replace the newline).
+    """
+    if text is None:
+        return None
+    # Safe to mark: the text is escaped first, so the only markup in the result is the <br> added here
+    return mark_safe(escape(text).replace("\n", "<br>\n"))
+
+
+def comments_html_to_text(content):
+    if content is None:
+        return None
+    return [comment_text_to_email_html(comment_html_to_text(html_content)) for html_content in content]
+
+
 @shared_task
 def send_email_notification(issue_id, notification_data, receiver_id, email_notification_ids):
     # Convert UUIDs to a sorted, concatenated string
@@ -203,6 +284,7 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
                 mention = changes.pop("mention", False)
                 actors_involved.append(actor_id)
                 if comment:
+                    comment["new_value"] = comments_html_to_text(comment.get("new_value"))
                     comments.append(
                         {
                             "actor_comments": comment,
@@ -214,7 +296,7 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
                         }
                     )
                 if mention:
-                    mention["new_value"] = process_html_content(mention.get("new_value"))
+                    mention["new_value"] = comments_html_to_text(process_html_content(mention.get("new_value")))
                     mention["old_value"] = process_html_content(mention.get("old_value"))
                     comments.append(
                         {
