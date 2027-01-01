@@ -9,6 +9,8 @@ from typing import Any, Dict, List, Union
 
 from dateutil.parser import parse as dateutil_parse
 
+from .filterset import NO_VALUE
+
 
 class LegacyToRichFiltersConverter:
     # Default mapping from legacy filter names to new rich filter field names
@@ -38,6 +40,9 @@ class LegacyToRichFiltersConverter:
         "created_by_id",
         "project_id",
     }
+
+    # UUID fields where NO_VALUE ("None") matches work items with no related object
+    DEFAULT_NO_VALUE_FIELDS = {"cycle_id"}
 
     # Default valid choices for choice fields
     DEFAULT_VALID_CHOICES = {
@@ -184,6 +189,8 @@ class LegacyToRichFiltersConverter:
     def _validate_value(self, rich_field_name: str, value: Any) -> bool:
         """Validate a single value based on field type"""
         if rich_field_name in self.UUID_FIELDS:
+            if rich_field_name in self.DEFAULT_NO_VALUE_FIELDS and value == NO_VALUE:
+                return True
             return self._validate_uuid(value)
         elif rich_field_name in self.VALID_CHOICES:
             return self._validate_choice(rich_field_name, value)
