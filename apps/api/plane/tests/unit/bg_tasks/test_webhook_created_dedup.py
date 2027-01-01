@@ -9,6 +9,7 @@ from uuid import uuid4
 
 import pytest
 from django.core.cache import cache
+from django.core.exceptions import ObjectDoesNotExist
 
 from plane.bgtasks import webhook_task
 from plane.bgtasks.webhook_task import webhook_activity, webhook_send_task
@@ -121,3 +122,85 @@ class TestCreatedWebhookDeduplication:
 
         log = WebhookLog.objects.get(webhook=webhook.id)
         assert f"'X-Plane-Delivery': '{delivery_id}'" in log.request_headers
+
+    def test_missing_model_does_not_burn_dedup_slot(self, workspace, create_user):
+        Webhook.objects.create(workspace=workspace, url="https://example.com/hook", issue=True)
+        issue_id = str(uuid4())
+
+        with (
+            mock.patch.object(
+                webhook_task,
+                "get_model_data",
+                side_effect=[ObjectDoesNotExist("not visible yet"), {"id": issue_id}, {"id": str(create_user.id)}],
+            ),
+            mock.patch.object(webhook_task.webhook_send_task, "delay") as send_delay,
+        ):
+            webhook_activity(
+                event="issue",
+                verb="created",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=str(create_user.id),
+                slug=workspace.slug,
+                current_site="https://plane.example.com",
+                event_id=issue_id,
+                old_identifier=None,
+                new_identifier=None,
+            )
+            webhook_activity(
+                event="issue",
+                verb="created",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=str(create_user.id),
+                slug=workspace.slug,
+                current_site="https://plane.example.com",
+                event_id=issue_id,
+                old_identifier=None,
+                new_identifier=None,
+            )
+
+        assert send_delay.call_count == 1
+
+    def test_enqueue_failure_releases_dedup_slot(self, workspace, create_user):
+        Webhook.objects.create(workspace=workspace, url="https://example.com/hook", issue=True)
+        issue_id = str(uuid4())
+
+        with (
+            mock.patch.object(webhook_task, "get_model_data", return_value={"id": issue_id}),
+            mock.patch.object(
+                webhook_task.webhook_send_task,
+                "delay",
+                side_effect=[RuntimeError("broker down"), None],
+            ) as send_delay,
+        ):
+            webhook_activity(
+                event="issue",
+                verb="created",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=str(create_user.id),
+                slug=workspace.slug,
+                current_site="https://plane.example.com",
+                event_id=issue_id,
+                old_identifier=None,
+                new_identifier=None,
+            )
+            webhook_activity(
+                event="issue",
+                verb="created",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=str(create_user.id),
+                slug=workspace.slug,
+                current_site="https://plane.example.com",
+                event_id=issue_id,
+                old_identifier=None,
+                new_identifier=None,
+            )
+
+        assert send_delay.call_count == 2

@@ -90,15 +90,28 @@ MAX_WEBHOOK_RESPONSE_SECONDS = 30
 CREATED_WEBHOOK_DEDUP_TTL_SECONDS = 300
 
 
+def _created_delivery_key(webhook_id: Any, event: str, event_id: Any) -> str:
+    return f"webhook:created:{webhook_id}:{event}:{event_id}"
+
+
 def _claim_created_delivery(webhook_id: Any, event: str, event_id: Any) -> bool:
     """Claim a one-time delivery slot for a created event to prevent duplicates."""
-    key = f"webhook:created:{webhook_id}:{event}:{event_id}"
+    key = _created_delivery_key(webhook_id, event, event_id)
     try:
         return bool(cache.add(key, 1, timeout=CREATED_WEBHOOK_DEDUP_TTL_SECONDS))
     except Exception as e:
         # Fail open if the cache backend is temporarily unavailable.
         log_exception(e, warning=True)
         return True
+
+
+def _release_created_delivery(webhook_id: Any, event: str, event_id: Any) -> None:
+    """Release a claimed delivery slot when enqueueing fails."""
+    key = _created_delivery_key(webhook_id, event, event_id)
+    try:
+        cache.delete(key)
+    except Exception as e:
+        log_exception(e, warning=True)
 
 
 def get_issue_prefetches():
@@ -480,28 +493,43 @@ def webhook_activity(
         if event == "issue_comment":
             webhooks = webhooks.filter(issue_comment=True)
 
+        webhooks = list(webhooks)
+        if not webhooks:
+            return
+
+        # Resolve payloads once before claiming dedup slots so ObjectDoesNotExist
+        # or transient DB errors do not burn the one-time created delivery slot.
+        event_data = {"id": event_id} if verb == "deleted" else get_model_data(event=event, event_id=event_id)
+        actor_data = get_model_data(event="user", event_id=actor_id)
+
         for webhook in webhooks:
-            if verb == "created" and event_id is not None and not _claim_created_delivery(webhook.id, event, event_id):
+            is_created = verb == "created" and bool(event_id)
+            if is_created and not _claim_created_delivery(webhook.id, event, event_id):
                 logger.info(f"Skipping duplicate created webhook {webhook.id} for {event}:{event_id}")
                 continue
 
-            webhook_send_task.delay(
-                webhook_id=webhook.id,
-                slug=slug,
-                event=event,
-                event_data=({"id": event_id} if verb == "deleted" else get_model_data(event=event, event_id=event_id)),
-                action=verb,
-                current_site=current_site,
-                activity={
-                    "field": field,
-                    "new_value": new_value,
-                    "old_value": old_value,
-                    "actor": get_model_data(event="user", event_id=actor_id),
-                    "old_identifier": old_identifier,
-                    "new_identifier": new_identifier,
-                },
-                delivery_id=str(uuid.uuid4()),
-            )
+            try:
+                webhook_send_task.delay(
+                    webhook_id=webhook.id,
+                    slug=slug,
+                    event=event,
+                    event_data=event_data,
+                    action=verb,
+                    current_site=current_site,
+                    activity={
+                        "field": field,
+                        "new_value": new_value,
+                        "old_value": old_value,
+                        "actor": actor_data,
+                        "old_identifier": old_identifier,
+                        "new_identifier": new_identifier,
+                    },
+                    delivery_id=str(uuid.uuid4()),
+                )
+            except Exception:
+                if is_created:
+                    _release_created_delivery(webhook.id, event, event_id)
+                raise
         return
     except Exception as e:
         # Return if a does not exist error occurs
