@@ -39,11 +39,12 @@ export function ProdErrorComponent({ onGoHome, onReload }: ProdErrorComponentPro
   return (
     <DefaultLayout>
       {/* The blocks illustration is themed through CSS tokens, so no theme lookup is needed here. */}
-      <div className="size-full px-6">
+      <div className="size-full overflow-y-auto px-6 py-4">
         <EmptyStateDetailed
           align="center"
           assetKey="server-error"
           assetClassName="size-40"
+          rootClassName="h-auto min-h-full"
           title="🚧 Looks like something went wrong!"
           description="We track these errors automatically and working on getting things back up and running. If the problem persists feel free to contact us. In the meantime, try refreshing."
           customButton={

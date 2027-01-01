@@ -19,8 +19,8 @@ export function MaintenanceView() {
   // derived values
   const maintenanceModeImage = resolvedTheme === "dark" ? maintenanceModeDarkModeImage : maintenanceModeLightModeImage;
   return (
-    <DefaultLayout>
-      <div className="relative container mx-auto flex h-full w-full max-w-xl flex-col items-center justify-center gap-2 gap-y-6 bg-surface-1 text-center">
+    <DefaultLayout className="overflow-y-auto">
+      <div className="relative container mx-auto flex min-h-full w-full max-w-xl flex-col items-center justify-center gap-2 gap-y-6 bg-surface-1 text-center">
         <div className="relative w-full">
           <img
             src={maintenanceModeImage}
