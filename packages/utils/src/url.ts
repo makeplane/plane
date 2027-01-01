@@ -8,7 +8,7 @@ import tlds from "./tlds";
 
 const PROTOCOL_REGEX = /^[a-zA-Z]+:\/\//;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const LOCALHOST_ADDRESSES = ["localhost", "127.0.0.1", "0.0.0.0"];
+const LOCALHOST_ADDRESSES = ["localhost", "127.0.0.1", "0.0.0.0", "::1"];
 const HTTP_PROTOCOL = "http://";
 const MAILTO_PROTOCOL = "mailto:";
 const DEFAULT_PROTOCOL = HTTP_PROTOCOL;
@@ -74,8 +74,11 @@ export function validateIPAddress(ip: string): {
  * @returns True if the URL points to localhost, false otherwise
  */
 export function isLocalhost(url: string): boolean {
-  const hostname = extractHostname(url);
-  return LOCALHOST_ADDRESSES.includes(hostname);
+  const hostname = extractHostname(url).toLowerCase().replace(/\.+$/, "");
+  if (!hostname) return false;
+  if (LOCALHOST_ADDRESSES.includes(hostname)) return true;
+  if (hostname.endsWith(".localhost")) return true;
+  return isValidIPv4(hostname) && hostname.startsWith("127.");
 }
 
 /**
@@ -84,23 +87,30 @@ export function isLocalhost(url: string): boolean {
  * @returns The cleaned hostname
  */
 export function extractHostname(url: string): string {
-  let hostname = url;
+  let authority = url.trim();
 
   // Remove protocol if present
-  if (hostname.includes("://")) {
-    hostname = hostname.split("://")[1];
+  const schemeEnd = authority.indexOf("://");
+  if (schemeEnd !== -1) {
+    authority = authority.slice(schemeEnd + 3);
   }
+
+  // Strip path, query, and hash before userinfo so '@' in paths cannot spoof authority
+  authority = authority.split(/[/?#]/, 1)[0] ?? "";
 
   // Remove auth credentials if present
-  const atIndex = hostname.indexOf("@");
+  const atIndex = authority.lastIndexOf("@");
   if (atIndex !== -1) {
-    hostname = hostname.substring(atIndex + 1);
+    authority = authority.slice(atIndex + 1);
   }
 
-  // Remove path, query, hash, and port in one pass
-  hostname = hostname.split("/")[0].split("?")[0].split("#")[0].split(":")[0];
+  // Handle bracketed IPv6 hosts like [::1]:8080
+  if (authority.startsWith("[")) {
+    const closeBracket = authority.indexOf("]");
+    return closeBracket !== -1 ? authority.slice(1, closeBracket) : authority;
+  }
 
-  return hostname;
+  return authority.split(":", 1)[0] ?? "";
 }
 
 /**
@@ -327,4 +337,99 @@ export function isValidNextPath(url: string): boolean {
     // If URL constructor fails, it's an invalid path
     return false;
   }
+}
+
+const isPrivateOrReservedIPv4 = (ip: string): boolean => {
+  if (!isValidIPv4(ip)) return false;
+  const octets = ip.split(".").map(Number);
+  const [a, b] = octets;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64.0.0/10
+  if (a === 169 && b === 254) return true; // Link-local / cloud metadata
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 0 && octets[2] === 0) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 198 && (b === 18 || b === 19)) return true; // Benchmarking
+  if (a >= 224) return true; // Multicast & reserved
+  return false;
+};
+
+/**
+ * Checks whether an IPv4 or IPv6 literal belongs to a private, loopback, link-local,
+ * multicast, or otherwise reserved address range.
+ */
+export function isPrivateOrReservedIP(ip: string): boolean {
+  if (!ip || typeof ip !== "string") return false;
+  const normalized = ip
+    .replace(/^\[|\]$/g, "")
+    .split("%")[0]
+    .toLowerCase();
+
+  if (isValidIPv4(normalized)) {
+    return isPrivateOrReservedIPv4(normalized);
+  }
+
+  if (!isValidIPv6(normalized)) return false;
+  if (normalized === "::" || normalized === "::1") return true;
+
+  // IPv4-mapped IPv6 in dotted form (::ffff:127.0.0.1)
+  if (normalized.startsWith("::ffff:")) {
+    const tail = normalized.slice(7);
+    if (isValidIPv4(tail)) {
+      return isPrivateOrReservedIPv4(tail);
+    }
+    // WHATWG URL normalizes ::ffff:127.0.0.1 to ::ffff:7f00:1
+    const hexParts = tail.split(":");
+    if (hexParts.length === 2 && hexParts.every((p) => /^[0-9a-f]{1,4}$/.test(p))) {
+      const hi = Number.parseInt(hexParts[0], 16);
+      const lo = Number.parseInt(hexParts[1], 16);
+      const ipv4 = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+      return isPrivateOrReservedIPv4(ipv4);
+    }
+  }
+
+  const firstHextet = normalized.split(":")[0];
+  if (firstHextet) {
+    const val = Number.parseInt(firstHextet, 16);
+    if ((val & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
+    if ((val & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
+    if ((val & 0xff00) === 0xff00) return true; // ff00::/8 multicast
+  }
+
+  return false;
+}
+
+const DISALLOWED_EXTERNAL_HOSTNAMES = new Set(["localhost", "metadata.google.internal", "metadata.goog"]);
+
+/**
+ * Validates that a URL (e.g., webhook endpoint) uses HTTP/HTTPS, has no embedded credentials,
+ * and does not target localhost, internal hostnames, or private/reserved IP ranges (SSRF guard).
+ */
+export function isSafeExternalURL(url: string): boolean {
+  if (!url || typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return false;
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+  if (parsed.username || parsed.password) return false;
+
+  const host = parsed.hostname
+    .replace(/^\[|\]$/g, "")
+    .replace(/\.+$/, "")
+    .toLowerCase();
+  if (!host) return false;
+  if (DISALLOWED_EXTERNAL_HOSTNAMES.has(host)) return false;
+  if (host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) {
+    return false;
+  }
+  if (isPrivateOrReservedIP(host)) return false;
+
+  return true;
 }
