@@ -22,6 +22,7 @@ export class AppError extends Error {
   method?: string;
   url?: string;
   code?: string;
+  errorCode?: number;
   context?: Record<string, any>;
 
   constructor(messageOrError: string | unknown, data?: Partial<Omit<AppError, "name" | "message">>) {
@@ -53,6 +54,7 @@ export class AppError extends Error {
       this.method = axiosError.config?.method?.toUpperCase();
       this.url = axiosError.config?.url;
       this.code = axiosError.code;
+      this.errorCode = responseData?.error_code;
       return;
     }
 

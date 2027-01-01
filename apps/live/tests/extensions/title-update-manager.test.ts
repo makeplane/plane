@@ -57,4 +57,20 @@ describe("TitleUpdateManager", () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(mockGetPageService).toHaveBeenCalledTimes(1);
   });
+
+  it("rejects the forced save when the title could not be stored", async () => {
+    mockGetPageService.mockClear().mockReturnValue({ updatePageProperties: mockUpdatePageProperties });
+    mockUpdatePageProperties.mockClear().mockRejectedValue(new Error("network down"));
+    const manager = new TitleUpdateManager("doc-3", 5000);
+
+    manager.scheduleUpdate("Renamed", contextFor("u1"));
+
+    await expect(manager.forceSave()).rejects.toThrow("was not saved");
+
+    // The pending title is kept, so the next forced save stores it once the API recovers.
+    mockUpdatePageProperties.mockResolvedValue({});
+    await expect(manager.forceSave()).resolves.toBeUndefined();
+    expect((mockUpdatePageProperties.mock.calls[1] as [string, { data: unknown }])[1].data).toEqual({ name: "Renamed" });
+    manager.cancel();
+  });
 });

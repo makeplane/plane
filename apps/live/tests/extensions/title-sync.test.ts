@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { Connection } from "@hocuspocus/server";
+import { Connection, Hocuspocus } from "@hocuspocus/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TitleUpdateManager } from "@/extensions/title-update/title-update-manager";
 import { REDIS_TRANSACTION_ORIGIN } from "@/lib/yjs/redis-origin";
@@ -49,7 +49,7 @@ describe("title saves use the editing connection's credential", () => {
     // The page was archived before the title save ran, and another change to it arrives while it still is
     updatePageProperties.mockRejectedValueOnce(new Error("archived")).mockRejectedValueOnce(new Error("archived"));
     manager.scheduleUpdate("renamed", ctx("editor"));
-    await manager.forceSave();
+    await expect(manager.forceSave()).rejects.toThrow("was not saved");
     await ext.retryRefusedTitle("page");
     expect(updatePageProperties).toHaveBeenCalledTimes(2);
 
@@ -74,7 +74,7 @@ describe("title saves use the editing connection's credential", () => {
     (ext as any).titleUpdateManagers.set("page", manager);
     updatePageProperties.mockRejectedValueOnce(new Error("locked"));
     manager.scheduleUpdate("first", ctx("editor"));
-    await manager.forceSave();
+    await expect(manager.forceSave()).rejects.toThrow("was not saved");
 
     manager.scheduleUpdate("second", ctx("editor"));
     await ext.retryRefusedTitle("page");
@@ -100,5 +100,50 @@ describe("title saves use the editing connection's credential", () => {
   it("does not save changes relayed from another replica or of unknown origin", () => {
     expect(change(REDIS_TRANSACTION_ORIGIN)).not.toHaveBeenCalled();
     expect(change(null)).not.toHaveBeenCalled();
+  });
+});
+
+describe("title save on document unload", () => {
+  afterEach(() => vi.clearAllMocks());
+
+  it("keeps the document loaded when the title save fails and saves it on the next unload", async () => {
+    const saveTitle = vi.fn().mockRejectedValue(new Error("api down"));
+    getPageService.mockReturnValue({ updatePageProperties: saveTitle });
+    const ext = new TitleSyncExtension();
+    const server = new Hocuspocus({ quiet: true, extensions: [ext] });
+
+    const direct = await server.openDirectConnection("page", ctx("editor"));
+    const document = server.documents.get("page")!;
+    (ext as any).titleUpdateManagers.get("page").scheduleUpdate("renamed", ctx("editor"));
+    await direct.disconnect();
+    await server.unloadDocument(document);
+
+    expect(server.documents.has("page")).toBe(true);
+
+    saveTitle.mockResolvedValue({});
+    await server.unloadDocument(document);
+
+    expect(server.documents.has("page")).toBe(false);
+    expect(saveTitle).toHaveBeenLastCalledWith("page", expect.objectContaining({ data: { name: "renamed" } }));
+  });
+
+  it("unloads an idle document once the background title retry succeeds", async () => {
+    const saveTitle = vi.fn().mockRejectedValue(new Error("api down"));
+    getPageService.mockReturnValue({ updatePageProperties: saveTitle });
+    const ext = new TitleSyncExtension();
+    const server = new Hocuspocus({ quiet: true, extensions: [ext] });
+
+    const direct = await server.openDirectConnection("page", ctx("editor"));
+    const document = server.documents.get("page")!;
+    (ext as any).titleUpdateManagers.get("page").scheduleUpdate("renamed", ctx("editor"));
+    await direct.disconnect();
+    await server.unloadDocument(document);
+    expect(server.documents.has("page")).toBe(true);
+
+    // Django announces the page changed, and the refused title is saved again
+    saveTitle.mockResolvedValue({});
+    await ext.retryRefusedTitle("page");
+
+    await vi.waitFor(() => expect(server.documents.has("page")).toBe(false));
   });
 });
