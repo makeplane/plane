@@ -9,10 +9,14 @@ is already used on the same work item (409). The same pair on a different work
 item in the project is allowed, matching how work item attachments are scoped.
 """
 
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
 import pytest
+from django.db import connection
 from rest_framework import status
+from rest_framework.test import APIClient
 
 from plane.db.models import Issue, IssueComment, Project, ProjectMember, State
 
@@ -121,6 +125,29 @@ class TestIssueCommentExternalIdCreate:
 
         assert first.status_code == status.HTTP_201_CREATED
         assert second.status_code == status.HTTP_201_CREATED
+
+    @pytest.mark.django_db(transaction=True)
+    def test_same_pair_sent_at_once_conflicts(self, workspace, project, issue_a, api_token):
+        """Two creates sent at once used to both pass the check and make two comments (#10673)."""
+        barrier = threading.Barrier(2)
+
+        def create():
+            client = APIClient()
+            client.credentials(HTTP_X_API_KEY=api_token.token)
+            try:
+                barrier.wait(timeout=10)
+                return client.post(_comments_url(workspace, project, issue_a), _payload("race-1"), format="json")
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(create) for _ in range(2)]
+            created, conflict = sorted((f.result() for f in futures), key=lambda r: r.status_code)
+
+        assert created.status_code == status.HTTP_201_CREATED
+        assert conflict.status_code == status.HTTP_409_CONFLICT
+        assert conflict.data["id"] == str(created.data["id"])
+        assert IssueComment.objects.filter(issue=issue_a, external_id="race-1").count() == 1
 
 
 @pytest.mark.contract
