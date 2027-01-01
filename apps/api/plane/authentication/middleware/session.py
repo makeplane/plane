@@ -22,8 +22,13 @@ class SessionMiddleware(MiddlewareMixin):
         engine = import_module(settings.SESSION_ENGINE)
         self.SessionStore = engine.SessionStore
 
+    @staticmethod
+    def is_admin_path(request):
+        # path_info is what the URL conf matches; every god-mode route sits under this prefix (plane/urls.py)
+        return request.path_info.startswith("/api/instances/")
+
     def process_request(self, request):
-        if "instances" in request.path:
+        if self.is_admin_path(request):
             session_key = request.COOKIES.get(settings.ADMIN_SESSION_COOKIE_NAME)
             session = self.SessionStore(session_key)
             # The cookie name alone proves nothing: an app session's key sent as the admin cookie would
@@ -50,7 +55,7 @@ class SessionMiddleware(MiddlewareMixin):
             return response
         # First check if we need to delete this cookie.
         # The session should be deleted only if the session is entirely empty.
-        is_admin_path = "instances" in request.path
+        is_admin_path = self.is_admin_path(request)
         cookie_name = settings.ADMIN_SESSION_COOKIE_NAME if is_admin_path else settings.SESSION_COOKIE_NAME
 
         if cookie_name in request.COOKIES and empty:
