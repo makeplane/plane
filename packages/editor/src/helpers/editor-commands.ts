@@ -93,6 +93,9 @@ export const toggleBlockquote = (editor: Editor, range?: Range) => {
   else editor.chain().focus().toggleBlockquote().run();
 };
 
+// Blocks that cannot contain a table: a table inside them is invalid, so the table goes after them instead.
+const TABLE_HOST_BLOCKED_EXTENSIONS: string[] = [CORE_EXTENSIONS.CODE_BLOCK, CORE_EXTENSIONS.HEADING];
+
 export const insertTableCommand = (editor: Editor, range?: Range) => {
   if (typeof window !== "undefined") {
     const selection = window.getSelection();
@@ -105,8 +108,23 @@ export const insertTableCommand = (editor: Editor, range?: Range) => {
       }
     }
   }
-  if (range) editor.chain().focus().deleteRange(range).clearNodes().insertTable({ rows: 3, cols: 3 }).run();
-  else editor.chain().focus().clearNodes().insertTable({ rows: 3, cols: 3 }).run();
+  if (range) editor.chain().focus().deleteRange(range).run();
+
+  // `clearNodes` below flattens the block the caret sits in, which is what we want for a paragraph but
+  // strips the formatting off a code block or a heading. Start a fresh paragraph after those blocks and
+  // insert the table there, so the original block keeps its formatting and its content.
+  const caretBlock = editor.state.selection.$from.parent.type.name;
+  if (TABLE_HOST_BLOCKED_EXTENSIONS.includes(caretBlock)) {
+    const afterBlock = editor.state.selection.$from.after(editor.state.selection.$from.depth);
+    editor
+      .chain()
+      .focus()
+      .insertContentAt(afterBlock, { type: CORE_EXTENSIONS.PARAGRAPH })
+      .setTextSelection(afterBlock + 1)
+      .run();
+  }
+
+  editor.chain().focus().clearNodes().insertTable({ rows: 3, cols: 3 }).run();
 };
 
 export const insertImage = ({
