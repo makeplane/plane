@@ -1,0 +1,165 @@
+{
+  "workspace_creation": {
+    "heading": "أنشئ مساحة العمل الخاصة بك",
+    "subheading": "لبدء استخدام Plane، عليك إنشاء مساحة عمل أو الانضمام إلى واحدة.",
+    "form": {
+      "name": {
+        "label": "سمِّ مساحة العمل",
+        "placeholder": "الاسم المألوف وسهل التمييز هو الأفضل دائمًا."
+      },
+      "url": {
+        "label": "عيّن عنوان URL لمساحة العمل",
+        "placeholder": "اكتب عنوان URL أو الصقه",
+        "edit_slug": "يمكنك تعديل المعرّف النصي (Slug) لعنوان URL فقط"
+      },
+      "organization_size": {
+        "label": "كم عدد الأشخاص الذين سيستخدمون مساحة العمل هذه؟",
+        "placeholder": "اختر نطاقًا"
+      }
+    },
+    "errors": {
+      "creation_disabled": {
+        "title": "يمكن لمسؤول المثيل فقط إنشاء مساحات العمل",
+        "description": "إذا كنت تعرف عنوان البريد الإلكتروني لمسؤول المثيل، فانقر على الزر أدناه للتواصل معه.",
+        "request_button": "مراسلة مسؤول المثيل"
+      },
+      "validation": {
+        "name_length": "يجب ألا يتجاوز الاسم 80 حرفًا.",
+        "url_alphanumeric": "يمكن أن تحتوي عناوين URL على ('-') والأحرف الأبجدية الرقمية فقط.",
+        "url_length": "يجب ألا يتجاوز عنوان URL 48 حرفًا.",
+        "url_already_taken": "عنوان URL لمساحة العمل مستخدم بالفعل!"
+      }
+    },
+    "request_email": {
+      "subject": "طلب مساحة عمل جديدة",
+      "body": "مرحبًا مسؤول (مسؤولي) المثيل،\n\nيُرجى إنشاء مساحة عمل جديدة بعنوان URL [/workspace-name] لغرض [سبب إنشاء مساحة العمل].\n\nشكرًا،\n{firstName} {lastName}\n{email}"
+    },
+    "button": {
+      "default": "إنشاء مساحة العمل",
+      "loading": "جارٍ إنشاء مساحة العمل"
+    },
+    "toast": {
+      "success": {
+        "title": "تم بنجاح",
+        "message": "أُنشئت مساحة العمل بنجاح"
+      },
+      "error": {
+        "title": "خطأ",
+        "message": "تعذّر إنشاء مساحة العمل. يُرجى المحاولة مرة أخرى."
+      }
+    }
+  },
+  "workspace_analytics": {
+    "label": "التحليلات",
+    "page_label": "{workspace} - التحليلات",
+    "total": "إجمالي {entity}",
+    "started_work_items": "{entity} المبدوءة",
+    "backlog_work_items": "{entity} في قائمة الانتظار",
+    "un_started_work_items": "{entity} غير المبدوءة",
+    "completed_work_items": "{entity} المكتملة",
+    "project_insights": "رؤى المشروع",
+    "summary_of_projects": "ملخص المشاريع",
+    "all_projects": "جميع المشاريع",
+    "trend_on_charts": "الاتجاه على المخططات",
+    "active_projects": "المشاريع النشطة",
+    "customized_insights": "رؤى مخصصة",
+    "created_vs_resolved": "المُنشأة مقابل المحلولة"
+  },
+  "workspace_projects": {
+    "label": "{count, plural, zero {مشاريع} one {مشروع} two {المشاريع} few {مشاريع} many {مشروعًا} other {مشروع}}",
+    "create": {
+      "label": "إضافة مشروع"
+    },
+    "network": {
+      "label": "الشبكة",
+      "private": {
+        "title": "خاص",
+        "description": "متاح بالدعوة فقط"
+      },
+      "public": {
+        "title": "عام",
+        "description": "يمكن لأي شخص في مساحة العمل الانضمام باستثناء الضيوف"
+      }
+    },
+    "error": {
+      "permission": "ليست لديك صلاحية لتنفيذ هذا الإجراء.",
+      "cycle_delete": "تعذّر حذف الدورة",
+      "module_delete": "تعذّر حذف الوحدة",
+      "issue_delete": "تعذّر حذف عنصر العمل"
+    },
+    "state": {
+      "backlog": "قائمة الانتظار",
+      "unstarted": "غير مبدوء",
+      "started": "مبدوء",
+      "completed": "مكتمل",
+      "cancelled": "ملغى"
+    },
+    "sort": {
+      "manual": "يدوي",
+      "name": "الاسم",
+      "created_at": "تاريخ الإنشاء",
+      "members_length": "عدد الأعضاء"
+    },
+    "scope": {
+      "my_projects": "مشاريعي",
+      "archived_projects": "المؤرشفة"
+    },
+    "common": {
+      "months_count": "{months, plural, zero{# شهر} one{شهر واحد} two{شهران} few{# أشهر} many{# شهرًا} other{# شهر}}"
+    },
+    "empty_state": {
+      "general": {
+        "title": "لا توجد مشاريع نشطة",
+        "description": "اعتبر كل مشروع الإطار الأساسي للعمل الموجّه نحو هدف. المشاريع هي المكان الذي توجد فيه المهام والدورات والوحدات، وتساعدك مع زملائك على تحقيق ذلك الهدف. أنشئ مشروعًا جديدًا أو صفِّ المشاريع المؤرشفة.",
+        "primary_button": {
+          "text": "ابدأ مشروعك الأول"
+        }
+      },
+      "no_projects": {
+        "title": "لا يوجد مشروع",
+        "description": "لإنشاء عناصر عمل أو إدارة عملك، عليك إنشاء مشروع أو أن تكون جزءًا من أحدها.",
+        "primary_button": {
+          "text": "ابدأ مشروعك الأول"
+        }
+      },
+      "filter": {
+        "title": "لا توجد مشاريع مطابقة",
+        "description": "لم يُعثر على مشاريع تطابق المعايير.\n أنشئ مشروعًا جديدًا بدلًا من ذلك."
+      }
+    },
+    "card": {
+      "joined": "منضم",
+      "archived": "مؤرشف",
+      "no_lead": "لا يوجد مسؤول"
+    }
+  },
+  "workspace_views": {
+    "add_view": "إضافة طريقة عرض",
+    "delete_view": {
+      "title": "هل أنت متأكد من رغبتك في حذف طريقة العرض هذه؟",
+      "content": "إذا أكدت، فستُحذف نهائيًا جميع خيارات الفرز والتصفية والعرض إضافةً إلى التخطيط الذي اخترته لطريقة العرض هذه دون أي إمكانية لاستعادتها."
+    }
+  },
+  "workspace_draft_issues": {
+    "draft_an_issue": "صياغة مسودة عنصر عمل",
+    "delete_modal": {
+      "title": "حذف المسودة",
+      "description": "هل أنت متأكد من رغبتك في حذف هذه المسودة؟ لا يمكن التراجع عن ذلك."
+    },
+    "toasts": {
+      "created": {
+        "success": "أُنشئت المسودة",
+        "error": "تعذّر إنشاء عنصر العمل. يُرجى المحاولة مرة أخرى."
+      },
+      "deleted": {
+        "success": "حُذفت المسودة"
+      }
+    }
+  },
+  "instance_workspaces": {
+    "empty_state": {
+      "title": "لا توجد مساحات عمل بعد",
+      "description": "تظهر هنا مساحات العمل التي أُنشئت على هذا المثيل."
+    }
+  }
+}

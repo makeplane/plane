@@ -1,0 +1,158 @@
+{
+  "workspace_settings": {
+    "page_label": "{workspace} - الإعدادات العامة",
+    "key_created": "أُنشئ المفتاح",
+    "copy_key": "انسخ هذا المفتاح السري واحفظه في Plane Pages. لن تتمكن من رؤية هذا المفتاح بعد النقر على إغلاق. نُزّل ملف CSV يحتوي على المفتاح.",
+    "token_copied": "نُسخ الرمز المميز إلى الحافظة.",
+    "settings": {
+      "general": {
+        "title": "عام",
+        "upload_logo": "رفع الشعار",
+        "edit_logo": "تعديل الشعار",
+        "name": "اسم مساحة العمل",
+        "company_size": "حجم الشركة",
+        "url": "عنوان URL لمساحة العمل",
+        "workspace_timezone": "المنطقة الزمنية لمساحة العمل",
+        "update_workspace": "تحديث مساحة العمل",
+        "delete_workspace": "حذف مساحة العمل هذه",
+        "delete_workspace_description": "عند حذف مساحة عمل، ستُزال جميع البيانات والموارد الموجودة فيها نهائيًا ولا يمكن استعادتها.",
+        "delete_modal": {
+          "title": "هل تريد بالتأكيد حذف مساحة العمل هذه؟",
+          "success_title": "حُذفت مساحة العمل.",
+          "success_message": "ستنتقل قريبًا إلى صفحة ملفك الشخصي.",
+          "error_title": "لم تنجح العملية.",
+          "error_message": "يُرجى المحاولة مرة أخرى.",
+          "confirm_description": "أنت على وشك حذف مساحة العمل {workspaceName}. ستفقد الوصول إلى جميع بيانات العمل في مساحة العمل هذه، ولا يمكن استعادتها."
+        },
+        "errors": {
+          "company_size": {
+            "select_a_range": "اختر حجم المؤسسة"
+          }
+        }
+      },
+      "members": {
+        "title": "الأعضاء",
+        "add_member": "إضافة عضو",
+        "pending_invites": "الدعوات المعلّقة",
+        "invitations_sent_successfully": "أُرسلت الدعوات بنجاح",
+        "leave_confirmation": "هل تريد بالتأكيد مغادرة مساحة العمل {workspaceName}؟ لن تتمكن بعد ذلك من الوصول إلى مساحة العمل هذه. لا يمكن التراجع عن هذا الإجراء.",
+        "details": {
+          "full_name": "الاسم الكامل",
+          "display_name": "الاسم المعروض",
+          "email_address": "عنوان البريد الإلكتروني",
+          "account_type": "نوع الحساب",
+          "authentication": "المصادقة",
+          "joining_date": "تاريخ الانضمام"
+        },
+        "modal": {
+          "title": "ادعُ أشخاصًا للتعاون",
+          "description": "ادعُ أشخاصًا للتعاون في مساحة عملك.",
+          "button": "إرسال الدعوات",
+          "button_loading": "جارٍ إرسال الدعوات",
+          "placeholder": "name@company.com",
+          "errors": {
+            "required": "نحتاج إلى عنوان بريد إلكتروني لدعوتهم.",
+            "invalid": "البريد الإلكتروني غير صالح"
+          }
+        },
+        "leave_input_label": "اكتب اسم مساحة العمل هذه للمتابعة.",
+        "description": "أدر الوصول إلى مساحة العمل هذه.",
+        "leave_title": "مغادرة مساحة العمل؟"
+      },
+      "billing_and_plans": {
+        "heading": "الفوترة والخطط",
+        "description": "اختر خطتك، وأدر اشتراكاتك، وقم بالترقية بسهولة مع نمو احتياجاتك.",
+        "title": "الفوترة والخطط"
+      },
+      "exports": {
+        "heading": "عمليات التصدير",
+        "description": "صدّر بيانات مشروعك بتنسيقات متعددة واطّلع على سجل عمليات التصدير مع روابط التنزيل.",
+        "title": "عمليات التصدير",
+        "exporting": "جارٍ التصدير",
+        "previous_exports": "عمليات التصدير السابقة",
+        "export_separate_files": "تصدير البيانات في ملفات منفصلة",
+        "exporting_projects": "جارٍ تصدير المشروع",
+        "format": "التنسيق",
+        "filters_info": "طبّق عوامل التصفية لتصدير عناصر عمل محددة وفق معاييرك.",
+        "modal": {
+          "title": "تصدير إلى",
+          "toasts": {
+            "success": {
+              "title": "نجح التصدير",
+              "message": "ستتمكن من تنزيل الملف المُصدَّر بتنسيق {entity} من قائمة عمليات التصدير السابقة."
+            },
+            "error": {
+              "message": "لم ينجح التصدير. يُرجى المحاولة مرة أخرى."
+            }
+          }
+        }
+      },
+      "webhooks": {
+        "description": "أتمِت إرسال الإشعارات إلى الخدمات الخارجية عند وقوع أحداث في المشروع.",
+        "title": "Webhooks",
+        "add_webhook": "إضافة Webhook",
+        "modal": {
+          "title": "إنشاء Webhook",
+          "details": "تفاصيل Webhook",
+          "payload": "عنوان URL للحمولة",
+          "question": "ما الأحداث التي تريد أن تُشغّل Webhook هذا؟",
+          "error": "عنوان URL مطلوب"
+        },
+        "secret_key": {
+          "title": "المفتاح السري",
+          "message": "أنشئ رمزًا مميزًا لتوقيع حمولة Webhook"
+        },
+        "options": {
+          "all": "أرسل إليّ كل شيء",
+          "individual": "اختيار أحداث فردية"
+        },
+        "toasts": {
+          "created": {
+            "title": "أُنشئ Webhook",
+            "message": "أُنشئ Webhook بنجاح"
+          },
+          "not_created": {
+            "title": "لم يُنشأ Webhook",
+            "message": "تعذّر إنشاء Webhook"
+          },
+          "not_updated": {
+            "title": "لم يُحدَّث Webhook",
+            "message": "تعذّر تحديث Webhook"
+          },
+          "secret_key_copied": {
+            "message": "نُسخ المفتاح السري إلى الحافظة."
+          },
+          "secret_key_not_copied": {
+            "message": "حدث خطأ أثناء نسخ المفتاح السري."
+          }
+        }
+      },
+      "api_tokens": {
+        "title": "رموز الوصول",
+        "add_token": "إضافة رمز وصول",
+        "create_token": "إنشاء رمز",
+        "never_expires": "لا تنتهي صلاحيته",
+        "generate_token": "إنشاء رمز",
+        "generating": "جارٍ الإنشاء",
+        "delete": {
+          "title": "حذف رمز الوصول",
+          "description": "لن يتمكن أي تطبيق يستخدم هذا الرمز من الوصول إلى بيانات Plane بعد الآن. لا يمكن التراجع عن هذا الإجراء.",
+          "success": {
+            "title": "تم بنجاح!",
+            "message": "حُذف الرمز بنجاح"
+          },
+          "error": {
+            "title": "خطأ!",
+            "message": "تعذّر حذف الرمز"
+          }
+        },
+        "columns": {
+          "expires": "تنتهي صلاحيته",
+          "last_used": "آخر استخدام"
+        },
+        "expired": "منتهي الصلاحية",
+        "not_used_yet": "لم يُستخدم بعد"
+      }
+    }
+  }
+}
