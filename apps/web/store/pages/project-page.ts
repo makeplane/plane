@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { computed, makeObservable } from "mobx";
+import { set } from "lodash-es";
+import { computed, makeObservable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 // constants
 import { EPageAccess, EUserPermissions } from "@plane/constants";
@@ -57,7 +58,13 @@ export class ProjectPage extends BasePage implements TProjectPage {
       },
       duplicate: async () => {
         if (!workspaceSlug || !projectId || !page.id) throw new Error("Missing required fields.");
-        return await projectPageService.duplicate(workspaceSlug, projectId, page.id);
+        const duplicatedPage = await projectPageService.duplicate(workspaceSlug, projectId, page.id);
+        if (duplicatedPage?.id) {
+          runInAction(() => {
+            set(store.projectPages.data, [duplicatedPage.id], new ProjectPage(store, duplicatedPage));
+          });
+        }
+        return duplicatedPage;
       },
     });
     makeObservable(this, {
