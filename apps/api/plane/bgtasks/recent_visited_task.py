@@ -13,6 +13,8 @@ from celery import shared_task
 from plane.db.models import UserRecentVisit, Workspace
 from plane.utils.exception_logger import log_exception
 
+MAX_RECENT_VISITS = 20
+
 
 @shared_task
 def recent_visited_task(entity_name, entity_identifier, user_id, project_id, slug):
@@ -34,14 +36,10 @@ def recent_visited_task(entity_name, entity_identifier, user_id, project_id, slu
             except DatabaseError:
                 pass
         else:
-            recent_visited_count = UserRecentVisit.objects.filter(user_id=user_id, workspace_id=workspace.id).count()
-            if recent_visited_count == 20:
-                recent_visited = (
-                    UserRecentVisit.objects.filter(user_id=user_id, workspace_id=workspace.id)
-                    .order_by("created_at")
-                    .first()
-                )
-                recent_visited.delete()
+            # Keep the 19 most recently visited items, so the new one makes 20
+            user_visits = UserRecentVisit.objects.filter(user_id=user_id, workspace_id=workspace.id)
+            stale_visits = user_visits.order_by("-visited_at").values("pk")[MAX_RECENT_VISITS - 1 :]
+            user_visits.filter(pk__in=stale_visits).delete()
 
             # Set the audit fields in the INSERT itself: a follow-up save can hit a row
             # that a concurrent task already evicted (the cap-at-20 delete above).
