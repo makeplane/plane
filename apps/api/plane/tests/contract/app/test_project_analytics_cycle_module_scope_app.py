@@ -97,6 +97,14 @@ class TestProjectAnalyticsCycleModuleScope:
         keys = [row["key"] for row in _chart(session_client, project, param, own[param])["data"]]
         assert keys == ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04", "2026-01-05"]
 
+    def test_chart_is_empty_without_an_end_date(self, session_client, workspace, create_user, param):
+        project = _project(workspace, create_user)
+        own = _cycle_and_module(project, create_user)
+        # The dates are optional, so a start date can be stored on its own
+        Cycle.objects.filter(id=own["cycle_id"]).update(end_date=None)
+        Module.objects.filter(id=own["module_id"]).update(target_date=None)
+        assert _chart(session_client, project, param, own[param]) == EMPTY_CHART
+
     def test_chart_ignores_another_workspace(self, session_client, workspace, create_user, param):
         other_workspace = Workspace.objects.create(name="Other", owner=create_user, slug=f"other-{uuid4().hex[:8]}")
         WorkspaceMember.objects.create(workspace=other_workspace, member=create_user, role=20)
