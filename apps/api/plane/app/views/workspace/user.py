@@ -528,7 +528,10 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
                 workspace__slug=slug,
                 subscriber_id=user_id,
                 project__archived_at__isnull=True,
+                issue__archived_at__isnull=True,
+                issue__is_draft=False,
             )
+            .exclude(issue__state__group="triage")
             .filter(**subscriber_filters)
             .distinct()
             .count()
