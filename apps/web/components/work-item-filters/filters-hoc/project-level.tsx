@@ -97,7 +97,20 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
   const updateViewLabel = useMemo(() => props.updateViewOptions?.label, [props.updateViewOptions?.label]);
   const hasAdditionalChanges = useMemo(
     () =>
-      !isEqual(initialWorkItemFilters?.displayFilters, viewDetails?.display_filters) ||
+      !isEqual(
+        {
+          ...initialWorkItemFilters?.displayFilters,
+          // A view saved before this setting existed omits the key, while the
+          // computed display filters always include it. Treat an omitted value
+          // as `false` on both sides so a legacy view is not reported as
+          // changed, while a change from `false` to `true` still is.
+          filters_collapsed_by_default: initialWorkItemFilters?.displayFilters?.filters_collapsed_by_default ?? false,
+        },
+        {
+          ...viewDetails?.display_filters,
+          filters_collapsed_by_default: viewDetails?.display_filters?.filters_collapsed_by_default ?? false,
+        }
+      ) ||
       !isEqual(
         removeNilKeys(initialWorkItemFilters?.displayProperties),
         removeNilKeys(viewDetails?.display_properties)
@@ -118,10 +131,19 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
   const getViewFilterPayload: (filterExpression: TWorkItemFilterExpression) => Partial<IProjectView> = useCallback(
     (filterExpression: TWorkItemFilterExpression) => ({
       rich_filters: cloneDeep(filterExpression),
-      display_filters: cloneDeep(initialWorkItemFilters?.displayFilters),
+      display_filters: {
+        ...cloneDeep(initialWorkItemFilters?.displayFilters),
+        // The computed display filters include this key too, but the setting is
+        // only changed in the view form. Prefer the value stored on the view, so
+        // a layout or sort change cannot overwrite it.
+        filters_collapsed_by_default:
+          viewDetails?.display_filters?.filters_collapsed_by_default ??
+          initialWorkItemFilters?.displayFilters?.filters_collapsed_by_default ??
+          false,
+      },
       display_properties: cloneDeep(initialWorkItemFilters?.displayProperties),
     }),
-    [initialWorkItemFilters]
+    [initialWorkItemFilters, viewDetails]
   );
 
   const handleViewSave = useCallback(
