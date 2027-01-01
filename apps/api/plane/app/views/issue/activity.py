@@ -6,7 +6,7 @@
 from itertools import chain
 
 # Django imports
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch, Q, prefetch_related_objects
 from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
 
@@ -20,6 +20,13 @@ from .relation import issue_in_project
 from plane.app.serializers import IssueActivitySerializer, IssueCommentSerializer
 from plane.app.permissions import ProjectEntityPermission, allow_permission, issue_hidden_from_guest, ROLE
 from plane.db.models import IssueActivity, IssueComment, CommentReaction, IntakeIssue
+
+
+def _prefetch_history_assets(rows):
+    # Skip empty lookups when the history uses plain URLs or has no images.
+    prefetch_related_objects([row.actor for row in rows if row.actor and row.actor.avatar_asset_id], "avatar_asset")
+    prefetch_related_objects([row.project for row in rows if row.project.cover_image_asset_id], "cover_image_asset")
+    prefetch_related_objects([row.workspace for row in rows if row.workspace.logo_asset_id], "logo_asset")
 
 
 class IssueActivityEndpoint(BaseAPIView):
@@ -86,13 +93,16 @@ class IssueActivityEndpoint(BaseAPIView):
                     to_attr="source_data",
                 )
             )
+            _prefetch_history_assets(issue_activities)
             issue_activities = IssueActivitySerializer(issue_activities, many=True).data
             return Response(issue_activities, status=status.HTTP_200_OK)
 
         if request.GET.get("activity_type", None) == "issue-comment":
+            _prefetch_history_assets(issue_comments)
             issue_comments = IssueCommentSerializer(issue_comments, many=True).data
             return Response(issue_comments, status=status.HTTP_200_OK)
 
+        _prefetch_history_assets([*issue_activities, *issue_comments])
         result_list = sorted(
             chain(
                 IssueActivitySerializer(issue_activities, many=True).data,
