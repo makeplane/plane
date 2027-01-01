@@ -6,7 +6,8 @@
 import random
 
 # Django imports
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
+from django.db.models import Q
 
 # Third Party imports
 from rest_framework.response import Response
@@ -16,8 +17,9 @@ from rest_framework import status
 from .. import BaseViewSet, BaseAPIView
 from plane.app.serializers import LabelSerializer
 from plane.app.permissions import allow_permission, ProjectBasePermission, ROLE
-from plane.db.models import Project, Label
+from plane.db.models import IssueView, Project, Label
 from plane.utils.cache import invalidate_cache
+from plane.utils.filters.cleanup import remove_values_from_rich_filters
 
 
 class LabelViewSet(BaseViewSet):
@@ -87,7 +89,37 @@ class LabelViewSet(BaseViewSet):
     @allow_permission([ROLE.ADMIN])
     @invalidate_cache(path="/api/workspaces/:slug/labels/", url_params=True, user=False)
     def destroy(self, request, *args, **kwargs):
-        return super().destroy(request, *args, **kwargs)
+        label = self.get_object()
+        with transaction.atomic():
+            remove_label_from_saved_views(label)
+            return super().destroy(request, *args, **kwargs)
+
+
+def remove_label_from_saved_views(label):
+    """
+    Drop a deleted label from the filters of the saved views that use it, so a
+    view does not keep filtering on a label id that no longer exists.
+    """
+    label_id = str(label.id)
+    views = IssueView.objects.filter(
+        Q(rich_filters__icontains=label_id) | Q(filters__icontains=label_id),
+        workspace_id=label.workspace_id,
+    )
+    for view in views:
+        update_fields = []
+
+        rich_filters, changed = remove_values_from_rich_filters(view.rich_filters, "label_id", [label_id])
+        if changed:
+            view.rich_filters = rich_filters
+            update_fields.append("rich_filters")
+
+        labels = view.filters.get("labels") if isinstance(view.filters, dict) else None
+        if isinstance(labels, list) and label_id in [str(value) for value in labels]:
+            view.filters = {**view.filters, "labels": [value for value in labels if str(value) != label_id] or None}
+            update_fields += ["filters", "query"]
+
+        if update_fields:
+            view.save(update_fields=update_fields + ["updated_at"])
 
 
 class BulkCreateIssueLabelsEndpoint(BaseAPIView):
