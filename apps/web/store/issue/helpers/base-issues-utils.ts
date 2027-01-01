@@ -279,11 +279,26 @@ export const getFilteredWorkItems = (workItems: TIssue[], filters: IIssueFilterO
  */
 export const getOrderedWorkItems = (workItems: TIssue[], orderByKey: TIssueOrderByOptions): string[] => {
   switch (orderByKey) {
+    case "updated_at":
+      return getIssueIds(orderBy(workItems, (item) => convertToISODateString(item["updated_at"]), ["asc"]));
+
     case "-updated_at":
       return getIssueIds(orderBy(workItems, (item) => convertToISODateString(item["updated_at"]), ["desc"]));
 
+    case "created_at":
+      return getIssueIds(orderBy(workItems, (item) => convertToISODateString(item["created_at"]), ["asc"]));
+
     case "-created_at":
       return getIssueIds(orderBy(workItems, (item) => convertToISODateString(item["created_at"]), ["desc"]));
+
+    case "start_date":
+      return getIssueIds(
+        orderBy(
+          workItems,
+          [getSortOrderToFilterEmptyValues.bind(null, "start_date"), "start_date"], //preferring sorting based on empty values to always keep the empty values below
+          ["asc", "asc"]
+        )
+      );
 
     case "-start_date":
       return getIssueIds(
@@ -293,6 +308,31 @@ export const getOrderedWorkItems = (workItems: TIssue[], orderByKey: TIssueOrder
           ["asc", "desc"]
         )
       );
+
+    case "target_date":
+      return getIssueIds(
+        orderBy(
+          workItems,
+          [getSortOrderToFilterEmptyValues.bind(null, "target_date"), "target_date"], //preferring sorting based on empty values to always keep the empty values below
+          ["asc", "asc"]
+        )
+      );
+
+    case "-target_date":
+      return getIssueIds(
+        orderBy(
+          workItems,
+          [getSortOrderToFilterEmptyValues.bind(null, "target_date"), "target_date"], //preferring sorting based on empty values to always keep the empty values below
+          ["asc", "desc"]
+        )
+      );
+
+    case "priority": {
+      const sortArray = ISSUE_PRIORITIES.map((i) => i.key);
+      return getIssueIds(
+        orderBy(workItems, (currentIssue: TIssue) => indexOf(sortArray, currentIssue?.priority), ["desc"])
+      );
+    }
 
     case "-priority": {
       const sortArray = ISSUE_PRIORITIES.map((i) => i.key);
