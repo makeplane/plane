@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { orderBy, isEmpty, update, set } from "lodash-es";
+import { orderBy, isEmpty, isEqual, update, set } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 // plane imports
@@ -82,6 +82,12 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
     snoozed: false,
     archived: false,
     read: false,
+  };
+
+  // bumped whenever a tab's unread count changes, so a late mark all response can't overwrite a newer count
+  private countVersions: Record<TNotificationTab, number> = {
+    [ENotificationTab.ALL]: 0,
+    [ENotificationTab.MENTIONS]: 0,
   };
 
   constructor(protected store: CoreRootStore) {
@@ -287,6 +293,7 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
    */
   setUnreadNotificationsCount = (type: "increment" | "decrement", newCount: number = 1): void => {
     const validCount = Math.max(0, Math.abs(newCount));
+    this.countVersions[this.currentNotificationTab]++;
 
     switch (this.currentNotificationTab) {
       case ENotificationTab.ALL:
@@ -320,6 +327,8 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
       if (unreadNotificationCount)
         runInAction(() => {
           set(this, "unreadNotificationsCount", unreadNotificationCount);
+          this.countVersions[ENotificationTab.ALL]++;
+          this.countVersions[ENotificationTab.MENTIONS]++;
         });
       return unreadNotificationCount || undefined;
     } catch (error) {
@@ -371,26 +380,62 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
     try {
       this.loader = ENotificationLoader.MARK_ALL_AS_READY;
       const queryParams = this.generateNotificationQueryParams(ENotificationQueryParamType.INIT);
+      const tab = this.currentNotificationTab;
+      const isMentionsTab = tab === ENotificationTab.MENTIONS;
+      const countVersion = this.countVersions[tab];
       const params = {
         type: queryParams.type,
         snoozed: queryParams.snoozed,
         archived: queryParams.archived,
         read: queryParams.read,
+        mentioned: isMentionsTab,
       };
-      await workspaceNotificationService.markAllNotificationsAsRead(workspaceSlug, params);
+      const unreadCount = await workspaceNotificationService.markAllNotificationsAsRead(workspaceSlug, params);
+      // user moved to another workspace while the request was running
+      if (this.store.router.workspaceSlug !== workspaceSlug) return;
+
+      // the server sends back the counts after marking, filters can leave some unread.
+      // only this tab's count is taken, the other one may have changed since
+      const countKey = isMentionsTab ? "mention_unread_notifications_count" : "total_unread_notifications_count";
+      if (unreadCount?.[countKey] !== undefined && countVersion === this.countVersions[tab]) {
+        runInAction(() => {
+          set(this.unreadNotificationsCount, countKey, unreadCount[countKey]);
+          this.countVersions[tab]++;
+        });
+      } else {
+        // the count changed while the request was running, so the response may be outdated
+        await this.getUnreadNotificationsCount(workspaceSlug).catch(() => undefined);
+      }
+
+      // filters changed in the meantime, so the loaded list is not what was marked.
+      // reload it instead, rows from the new filter may have been marked too
+      const { type, snoozed, archived } = this.generateNotificationQueryParams(ENotificationQueryParamType.INIT);
+      if (type !== params.type || snoozed !== params.snoozed || archived !== params.archived) {
+        const reloadParams = this.generateNotificationQueryParams(ENotificationQueryParamType.CURRENT);
+        const response = await workspaceNotificationService
+          .fetchNotifications(workspaceSlug, reloadParams)
+          .catch(() => undefined);
+        // skip the rows if the workspace or filters changed again during the reload
+        const isStale =
+          this.store.router.workspaceSlug !== workspaceSlug ||
+          !isEqual(reloadParams, this.generateNotificationQueryParams(ENotificationQueryParamType.CURRENT));
+        if (response?.results && !isStale) {
+          runInAction(() => this.mutateNotifications(response.results ?? []));
+        }
+        return;
+      }
+
+      // the map keeps notifications from other workspaces visited earlier
+      const workspaceId = this.store.workspaceRoot.getWorkspaceBySlug(workspaceSlug)?.id;
       runInAction(() => {
-        update(
-          this.unreadNotificationsCount,
-          this.currentNotificationTab === ENotificationTab.ALL
-            ? "total_unread_notifications_count"
-            : "mention_unread_notifications_count",
-          () => 0
-        );
-        Object.values(this.notifications).forEach((notification) =>
-          notification.mutateNotification({
-            read_at: new Date().toUTCString(),
-          })
-        );
+        Object.values(this.notifications)
+          .filter((n) => n.workspace === workspaceId)
+          .filter((n) => (isMentionsTab ? n.is_mentioned_notification : !n.is_mentioned_notification))
+          .forEach((notification) =>
+            notification.mutateNotification({
+              read_at: new Date().toUTCString(),
+            })
+          );
       });
     } catch (error) {
       console.error("WorkspaceNotificationStore -> markAllNotificationsAsRead -> error", error);
