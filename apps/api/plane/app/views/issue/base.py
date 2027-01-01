@@ -38,6 +38,7 @@ from plane.app.permissions import (
     allow_permission,
     is_project_or_workspace_admin,
     is_restricted_guest,
+    issue_hidden_from_guest,
     visible_relation_prefetches,
 )
 from plane.app.serializers import (
@@ -1237,7 +1238,12 @@ class IssueBulkUpdateDateEndpoint(BaseAPIView):
 class IssueMetaEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="PROJECT")
     def get(self, request, slug, project_id, issue_id):
-        issue = Issue.issue_objects.only("sequence_id", "project__identifier").get(
+        if issue_hidden_from_guest(request, slug, project_id, issue_id):
+            return Response(
+                {"error": "You are not allowed to view this issue"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        issue = Issue.objects.only("sequence_id", "project__identifier").get(
             id=issue_id, project_id=project_id, workspace__slug=slug
         )
         return Response(

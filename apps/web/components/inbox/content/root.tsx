@@ -49,17 +49,11 @@ export const InboxContentRoot = observer(function InboxContentRoot(props: TInbox
   const inboxIssue = getIssueInboxByIssueId(inboxIssueId);
   const { allowPermissions, getProjectRoleByWorkspaceSlugAndProjectId } = useUserPermissions();
 
-  // derived values
-  const isIssueAvailable = getIsIssueAvailable(inboxIssueId?.toString() || "");
-
-  useEffect(() => {
-    if (!isIssueAvailable && inboxIssueId && !isNotificationEmbed) {
-      router.replace(`/${workspaceSlug}/projects/${projectId}/intake?currentTab=${currentTab}`);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isIssueAvailable, isNotificationEmbed]);
-
-  useSWR(
+  const {
+    data: fetchedInboxIssue,
+    error: fetchInboxIssueError,
+    isValidating: isFetchingInboxIssue,
+  } = useSWR(
     workspaceSlug && projectId && inboxIssueId
       ? `PROJECT_INBOX_ISSUE_DETAIL_${workspaceSlug}_${projectId}_${inboxIssueId}`
       : null,
@@ -69,8 +63,21 @@ export const InboxContentRoot = observer(function InboxContentRoot(props: TInbox
     {
       revalidateOnFocus: false,
       revalidateIfStale: false,
+      revalidateOnMount: true,
     }
   );
+
+  // derived values
+  const isFetchSettled = !isFetchingInboxIssue && (!!fetchedInboxIssue || !!fetchInboxIssueError);
+  const isFetchedById = isFetchSettled && !fetchInboxIssueError && !!fetchedInboxIssue && !!inboxIssue;
+  const isIssueAvailable = getIsIssueAvailable(inboxIssueId?.toString() || "") || isFetchedById;
+
+  useEffect(() => {
+    if (isFetchSettled && !isIssueAvailable && inboxIssueId && !isNotificationEmbed) {
+      router.replace(`/${workspaceSlug}/projects/${projectId}/intake?currentTab=${currentTab}`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isFetchSettled, isIssueAvailable, isNotificationEmbed]);
 
   const isEditable =
     allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT, workspaceSlug, projectId) ||
@@ -80,7 +87,7 @@ export const InboxContentRoot = observer(function InboxContentRoot(props: TInbox
   const isOwner = inboxIssue?.issue.created_by === currentUser?.id;
   const readOnly = !isOwner && isGuest;
 
-  if (!inboxIssue) return <></>;
+  if (!inboxIssue || !isIssueAvailable) return <></>;
 
   const isIssueDisabled = [-1, 1, 2].includes(inboxIssue.status);
 
