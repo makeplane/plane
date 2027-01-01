@@ -96,7 +96,7 @@ from .base import BaseAPIView
 from plane.utils.host import base_host
 from plane.utils.issue_delete import delete_issue
 from plane.utils.serializers import writable_data
-from plane.utils.issue_relation_mapper import get_actual_relation
+from plane.utils.issue_relation_mapper import get_actual_relation, get_inverse_relation
 from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.app.permissions import ROLE
 from plane.app.views.asset.v2 import can_modify_asset
@@ -287,6 +287,41 @@ class WorkspaceIssueAPIEndpoint(BaseAPIView):
             )
 
 
+_DEPENDENCY_TYPES = ("blocking", "blocked_by", "start_after", "start_before", "finish_after", "finish_before")
+_RELATION_TYPES = (*_DEPENDENCY_TYPES, "duplicate", "relates_to")
+
+
+def _relations_by_issue(user, slug, issue_ids):
+    """Read both directions for a page of visible work items in one query."""
+    grouped = {pk: {kind: [] for kind in _RELATION_TYPES} for pk in issue_ids}
+    visible_ids = Issue.objects.filter(visible_issue_q(user), workspace__slug=slug).values("id")
+    relations = IssueRelation.objects.filter(
+        Q(issue_id__in=issue_ids, related_issue_id__in=visible_ids)
+        | Q(related_issue_id__in=issue_ids, issue_id__in=visible_ids),
+        workspace__slug=slug,
+        relation_type__in=("blocked_by", "start_before", "finish_before", "duplicate", "relates_to"),
+    ).values_list("issue_id", "issue__project_id", "related_issue_id", "related_issue__project_id", "relation_type")
+
+    # Symmetric relations may be stored in both directions. Keep the first
+    # reference in queryset order without scanning the list for every edge.
+    seen = set()
+
+    def add(source, kind, target, project_id):
+        if source not in grouped:
+            return
+        if kind in ("duplicate", "relates_to"):
+            key = (source, kind, target)
+            if key in seen:
+                return
+            seen.add(key)
+        grouped[source][kind].append({"project_id": str(project_id), "issue_id": str(target)})
+
+    for source, source_project, target, target_project, kind in relations:
+        add(source, kind, target, target_project)
+        add(target, get_inverse_relation(kind), source, source_project)
+    return grouped
+
+
 class IssueListCreateAPIEndpoint(BaseAPIView):
     """
     This viewset provides `list` and `create` on issue level
@@ -317,10 +352,35 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
             .order_by(self.kwargs.get("order_by", "-created_at"))
         ).distinct()
 
+    def _serialize_issues(self, issues):
+        fields, expand = self.fields, self.expand
+        rows = IssueSerializer(issues, many=True, fields=fields, expand=expand, context={"request": self.request}).data
+        requested = {"relations", "dependencies"}.intersection(expand or [])
+        if fields:
+            requested.intersection_update(fields)
+        if not requested or not rows:
+            return rows
+
+        # Use the page's model IDs even when the client omitted id from fields.
+        issue_ids = [issue.pk for issue in issues]
+        grouped = _relations_by_issue(self.request.user, self.kwargs["slug"], issue_ids)
+        for row, pk in zip(rows, issue_ids, strict=True):
+            if "relations" in requested:
+                row["relations"] = grouped[pk]
+            if "dependencies" in requested:
+                row["dependencies"] = {kind: grouped[pk][kind] for kind in _DEPENDENCY_TYPES}
+        return rows
+
     @work_item_docs(
         operation_id="list_work_items",
         summary="List work items",
-        description="Retrieve a paginated list of all work items in a project. Supports filtering, ordering, and field selection through query parameters.",  # noqa: E501
+        description=(
+            "List work items in a project with pagination, filtering, ordering and field selection. "
+            "Use expand=relations for the same groups as the work item's relations endpoint, or "
+            "expand=dependencies for blocking and start/finish constraints only. Each group lists visible "
+            "{project_id, issue_id} pairs. When using fields, include the expansion name, e.g. "
+            "?fields=id,relations&expand=relations."
+        ),
         parameters=[
             CURSOR_PARAMETER,
             PER_PAGE_PARAMETER,
@@ -374,10 +434,7 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
             )
             if guest_cannot_view_issue(request.user.id, issue, slug):
                 raise Issue.DoesNotExist()
-            return Response(
-                IssueSerializer(issue, fields=self.fields, expand=self.expand, context={"request": self.request}).data,
-                status=status.HTTP_200_OK,
-            )
+            return Response(self._serialize_issues([issue])[0], status=status.HTTP_200_OK)
 
         # Restricted guests (GUEST role, guest_view_all_features disabled) may
         # only see work items they created -- mirrors IssueViewSet.list.
@@ -468,9 +525,7 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
             request=request,
             queryset=(issue_queryset),
             total_count_queryset=total_issue_queryset,
-            on_results=lambda issues: IssueSerializer(
-                issues, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
-            ).data,
+            on_results=self._serialize_issues,
         )
 
     @work_item_docs(
@@ -2626,86 +2681,8 @@ class IssueRelationListCreateAPIEndpoint(BaseAPIView):
         if guest_cannot_view_issue(request.user.id, issue, slug):
             raise Issue.DoesNotExist()
 
-        # Only list related work items the caller may view.
-        visible_issue_ids = Issue.objects.filter(visible_issue_q(request.user)).values("id")
-        relations = IssueRelation.objects.filter(
-            Q(issue_id=issue_id, related_issue_id__in=visible_issue_ids)
-            | Q(related_issue_id=issue_id, issue_id__in=visible_issue_ids),
-            workspace__slug=slug,
-        ).values(
-            "relation_type",
-            "issue_id",
-            "related_issue_id",
-            issue_project_id=F("issue__project_id"),
-            related_issue_project_id=F("related_issue__project_id"),
-        )
-
-        response_data = {
-            "blocking": [],
-            "blocked_by": [],
-            "duplicate": [],
-            "relates_to": [],
-            "start_after": [],
-            "start_before": [],
-            "finish_after": [],
-            "finish_before": [],
-        }
-        seen_duplicate = set()
-        seen_relates_to = set()
-
-        for rel in relations:
-            rt = rel["relation_type"]
-            if rt == "blocked_by":
-                if str(rel["related_issue_id"]) == str(issue_id):
-                    response_data["blocking"].append(
-                        {"project_id": str(rel["issue_project_id"]), "issue_id": str(rel["issue_id"])}
-                    )
-                if str(rel["issue_id"]) == str(issue_id):
-                    response_data["blocked_by"].append(
-                        {"project_id": str(rel["related_issue_project_id"]), "issue_id": str(rel["related_issue_id"])}
-                    )
-            elif rt == "duplicate":
-                if str(rel["issue_id"]) == str(issue_id) and rel["related_issue_id"] not in seen_duplicate:
-                    seen_duplicate.add(rel["related_issue_id"])
-                    response_data["duplicate"].append(
-                        {"project_id": str(rel["related_issue_project_id"]), "issue_id": str(rel["related_issue_id"])}
-                    )
-                if str(rel["related_issue_id"]) == str(issue_id) and rel["issue_id"] not in seen_duplicate:
-                    seen_duplicate.add(rel["issue_id"])
-                    response_data["duplicate"].append(
-                        {"project_id": str(rel["issue_project_id"]), "issue_id": str(rel["issue_id"])}
-                    )
-            elif rt == "relates_to":
-                if str(rel["issue_id"]) == str(issue_id) and rel["related_issue_id"] not in seen_relates_to:
-                    seen_relates_to.add(rel["related_issue_id"])
-                    response_data["relates_to"].append(
-                        {"project_id": str(rel["related_issue_project_id"]), "issue_id": str(rel["related_issue_id"])}
-                    )
-                if str(rel["related_issue_id"]) == str(issue_id) and rel["issue_id"] not in seen_relates_to:
-                    seen_relates_to.add(rel["issue_id"])
-                    response_data["relates_to"].append(
-                        {"project_id": str(rel["issue_project_id"]), "issue_id": str(rel["issue_id"])}
-                    )
-            elif rt == "start_before":
-                if str(rel["related_issue_id"]) == str(issue_id):
-                    response_data["start_after"].append(
-                        {"project_id": str(rel["issue_project_id"]), "issue_id": str(rel["issue_id"])}
-                    )
-                if str(rel["issue_id"]) == str(issue_id):
-                    response_data["start_before"].append(
-                        {"project_id": str(rel["related_issue_project_id"]), "issue_id": str(rel["related_issue_id"])}
-                    )
-            elif rt == "finish_before":
-                if str(rel["related_issue_id"]) == str(issue_id):
-                    response_data["finish_after"].append(
-                        {"project_id": str(rel["issue_project_id"]), "issue_id": str(rel["issue_id"])}
-                    )
-                if str(rel["issue_id"]) == str(issue_id):
-                    response_data["finish_before"].append(
-                        {"project_id": str(rel["related_issue_project_id"]), "issue_id": str(rel["related_issue_id"])}
-                    )
-
-        return Response(response_data, status=status.HTTP_200_OK)
+        grouped = _relations_by_issue(request.user, slug, [issue.pk])
+        return Response(grouped[issue.pk], status=status.HTTP_200_OK)
 
     @work_item_relation_docs(
         operation_id="create_work_item_relation",

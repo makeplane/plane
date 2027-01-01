@@ -22,6 +22,8 @@ from unittest import mock
 from uuid import uuid4
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from rest_framework import status
 
 from plane.db.models import (
@@ -198,6 +200,16 @@ class TestWorkItemExternalIdLookupGuestScope:
         response = guest_client.get(self._url(workspace, project, "own-ext-id"))
         assert response.status_code == status.HTTP_200_OK
         assert str(response.data["id"]) == str(own_issue.id)
+
+    @pytest.mark.django_db
+    def test_expand_relations_without_id(self, api_key_client, workspace, project, foreign_issue, issue_relation):
+        url = self._url(workspace, project, "own-ext-id")
+        response = api_key_client.get(f"{url}&fields=relations&expand=relations")
+        assert response.status_code == status.HTTP_200_OK
+        assert set(response.data) == {"relations"}
+        assert response.data["relations"]["relates_to"] == [
+            {"project_id": str(project.id), "issue_id": str(foreign_issue.id)}
+        ]
 
     @pytest.mark.django_db
     def test_guest_with_view_all_allowed_foreign_issue_by_external_id(
@@ -1104,6 +1116,67 @@ def issue_relation(db, workspace, project, own_issue, foreign_issue):
 
 def _relations_url(workspace, project, issue):
     return f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/work-items/{issue.id}/relations/"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestWorkItemRelationExpansion:
+    @pytest.mark.parametrize(
+        ("forward", "reverse"),
+        [("blocked_by", "blocking"), ("start_before", "start_after"), ("finish_before", "finish_after")],
+    )
+    def test_dependencies_in_both_directions(
+        self, api_key_client, workspace, project, own_issue, foreign_issue, issue_relation, forward, reverse
+    ):
+        issue_relation.relation_type = forward
+        issue_relation.save(update_fields=["relation_type"])
+        url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/work-items/"
+        params = {"expand": "relations,dependencies", "fields": "id,relations,dependencies"}
+        with CaptureQueriesContext(connection) as queries:
+            response = api_key_client.get(url, params)
+        assert response.status_code == status.HTTP_200_OK
+        rows = {str(row["id"]): row for row in response.data["results"]}
+        for source, target, kind in [(foreign_issue, own_issue, forward), (own_issue, foreign_issue, reverse)]:
+            row = rows[str(source.id)]
+            expected = [{"project_id": str(project.id), "issue_id": str(target.id)}]
+            assert row["relations"][kind] == row["dependencies"][kind] == expected
+            assert "relates_to" not in row["dependencies"]
+            assert "duplicate" not in row["dependencies"]
+        assert sum('FROM "issue_relations"' in query["sql"] for query in queries) == 1
+
+    def test_guest_expansion_omits_hidden_neighbor(self, guest_client, workspace, project, own_issue, issue_relation):
+        response = guest_client.get(_list_url(workspace, project), {"expand": "relations"})
+        assert response.status_code == status.HTTP_200_OK
+        (row,) = response.data["results"]
+        assert str(row["id"]) == str(own_issue.id)
+        assert not any(row["relations"].values())
+
+    def test_reciprocal_links_to_an_item_outside_the_page(
+        self, api_key_client, workspace, project, own_issue, foreign_issue, issue_relation
+    ):
+        IssueRelation.objects.create(
+            workspace=workspace,
+            project=project,
+            issue=own_issue,
+            related_issue=foreign_issue,
+            relation_type="relates_to",
+        )
+        response = api_key_client.get(_list_url(workspace, project), {"expand": "relations", "per_page": 1})
+        assert response.status_code == status.HTTP_200_OK
+        (row,) = response.data["results"]
+        other = foreign_issue if str(row["id"]) == str(own_issue.id) else own_issue
+        assert row["relations"]["relates_to"] == [{"project_id": str(project.id), "issue_id": str(other.id)}]
+        assert "dependencies" not in row
+
+    @pytest.mark.parametrize("params", [{}, {"expand": "relations,dependencies", "fields": "id"}])
+    def test_no_relation_query_unless_requested(self, api_key_client, workspace, project, issue_relation, params):
+        with CaptureQueriesContext(connection) as queries:
+            response = api_key_client.get(_list_url(workspace, project), params)
+        assert response.status_code == status.HTTP_200_OK
+        for row in response.data["results"]:
+            assert "relations" not in row
+            assert "dependencies" not in row
+        assert not any('FROM "issue_relations"' in query["sql"] for query in queries)
 
 
 @pytest.mark.contract
