@@ -20,7 +20,7 @@ from django.db.models import Prefetch, Q
 
 # Module imports
 from plane.app.permissions import ROLE, visible_relation_prefetches
-from plane.db.models import ExporterHistory, Issue, IssueAssignee, IssueComment, IssueSubscriber
+from plane.db.models import ExporterHistory, Issue, IssueAssignee, IssueComment, IssueSubscriber, StateGroup
 from plane.utils.exception_logger import log_exception
 from plane.utils.porters.exporter import DataExporter
 from plane.utils.porters.serializers.issue import IssueExportSerializer
@@ -149,6 +149,7 @@ def issue_export_task(
 
         # Build base queryset for issues; guests on projects without
         # guest_view_all_features only get the issues they created.
+        # Intake requests stay in the triage state until they are accepted.
         workspace_issues = (
             Issue.objects.filter(
                 Q(project__project_projectmember__role__gt=ROLE.GUEST.value)
@@ -161,6 +162,7 @@ def issue_export_task(
                 project__project_projectmember__deleted_at__isnull=True,
                 project__archived_at__isnull=True,
             )
+            .exclude(state__group=StateGroup.TRIAGE.value)
             .select_related(
                 "project",
                 "workspace",
