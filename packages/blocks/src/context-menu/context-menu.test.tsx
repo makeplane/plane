@@ -94,6 +94,19 @@ describe("ContextMenu opening and anchoring", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("leaves right clicks alone when every menu item is hidden", () => {
+    const onOuterContextMenu = vi.fn();
+    render(
+      <Harness
+        items={[{ key: "hidden", title: "Hidden", shouldRender: false, action: vi.fn() }]}
+        onOuterContextMenu={onOuterContextMenu}
+      />
+    );
+    expect(rightClick(screen.getByTestId("target"))).toBe(true);
+    expect(onOuterContextMenu).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
   it("pins the surface to the cursor of the latest right click", async () => {
     render(<Harness items={[{ key: "copy", title: "Copy link", action: vi.fn() }]} />);
     await openMenu(120, 80);

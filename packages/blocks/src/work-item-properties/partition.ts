@@ -66,10 +66,9 @@ const widthAt = (item: PropertyPartitionItem, tier: number) => item.tierWidths[t
  * Splits a row of property chips into the ones that fit `budget` and the ones that collapse into
  * the "+N" menu.
  *
- * 1. Membership: walk the items from most to least important (lowest `hidePriority` first, ties in
- *    row order) at their smallest rendering, keeping room for the "+N" trigger while anything is
- *    still left over, and stop at the first item that does not fit. Because every width used here
- *    is fixed, a wider budget can only ever add items, never drop one.
+ * 1. Membership: find the longest prefix of the priority order (ties in row order) that fits
+ *    at the smallest tiers, including the "+N" trigger only when some items are hidden.
+ *    A longer prefix can fit even if a shorter one did not, because the trigger can shrink or disappear.
  * 2. Richness: hand the room that is left over to the visible items that can grow, most important
  *    first, each taking its richest rendering that still fits. This never touches room already
  *    promised to another visible item, so a richer rendering cannot push a sibling out.
@@ -90,20 +89,21 @@ export function partitionWorkItemProperties(options: PropertyPartitionOptions): 
     .toSorted((a, b) => a.item.hidePriority - b.item.hidePriority || a.order - b.order)
     .map(({ item }) => item);
 
-  const fitted: PropertyPartitionItem[] = [];
+  let visibleCount = 0;
   let used = 0;
-  for (const item of ranked) {
-    const leadingGap = fitted.length > 0 ? gap : 0;
-    const leftOver = ranked.length - fitted.length - 1;
-    const triggerRoom = leftOver > 0 ? gap + triggerWidth(leftOver) : 0;
-    const width = widthAt(item, smallestTier(item));
-    if (used + leadingGap + width + triggerRoom > budget) break;
-    used += leadingGap + width;
-    fitted.push(item);
+  let slack = 0;
+  for (const [index, item] of ranked.entries()) {
+    used += (index > 0 ? gap : 0) + widthAt(item, smallestTier(item));
+    const hiddenCount = ranked.length - index - 1;
+    const triggerRoom = hiddenCount > 0 ? gap + triggerWidth(hiddenCount) : 0;
+    const remaining = budget - used - triggerRoom;
+    if (remaining >= 0) {
+      visibleCount = index + 1;
+      slack = remaining;
+    }
   }
 
-  const hiddenCount = items.length - fitted.length;
-  let slack = budget - used - (hiddenCount > 0 ? gap + triggerWidth(hiddenCount) : 0);
+  const fitted = ranked.slice(0, visibleCount);
   const tierByKey = new Map<string, number>();
   for (const item of fitted) {
     const baseTier = smallestTier(item);
