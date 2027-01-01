@@ -3,6 +3,11 @@
   "submitting": "送出中",
   "cancel": "取消",
   "loading": "載入中",
+  "emoji_icon_picker": {
+    "emoji": "表情符號",
+    "icon": "圖示",
+    "color_contrast_note": "系統會調整色彩，以確保對比度足夠。"
+  },
   "searching": "搜尋中…",
   "error": "錯誤",
   "success": "成功",

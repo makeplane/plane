@@ -3,6 +3,11 @@
   "submitting": "Изпращане",
   "cancel": "Отказ",
   "loading": "Зареждане",
+  "emoji_icon_picker": {
+    "emoji": "Емоджи",
+    "icon": "Икона",
+    "color_contrast_note": "Цветовете ще бъдат коригирани, за да се осигури достатъчен контраст."
+  },
   "searching": "Търсене...",
   "error": "Грешка",
   "success": "Успех",

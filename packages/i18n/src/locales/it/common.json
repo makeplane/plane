@@ -3,6 +3,11 @@
   "submitting": "Invio in corso",
   "cancel": "Annulla",
   "loading": "Caricamento",
+  "emoji_icon_picker": {
+    "emoji": "Emoji",
+    "icon": "Icona",
+    "color_contrast_note": "I colori verranno regolati per garantire un contrasto sufficiente."
+  },
   "searching": "Ricerca in corso...",
   "error": "Errore",
   "success": "Successo",

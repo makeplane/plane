@@ -3,6 +3,11 @@
   "submitting": "제출 중",
   "cancel": "취소",
   "loading": "로딩 중",
+  "emoji_icon_picker": {
+    "emoji": "이모지",
+    "icon": "아이콘",
+    "color_contrast_note": "충분한 대비를 확보하도록 색상이 조정됩니다."
+  },
   "searching": "검색 중...",
   "error": "오류",
   "success": "성공",

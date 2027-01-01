@@ -3,6 +3,11 @@
   "submitting": "Đang gửi",
   "cancel": "Hủy",
   "loading": "Đang tải",
+  "emoji_icon_picker": {
+    "emoji": "Biểu tượng cảm xúc",
+    "icon": "Biểu tượng",
+    "color_contrast_note": "Màu sắc sẽ được điều chỉnh để đảm bảo độ tương phản đủ rõ."
+  },
   "searching": "Đang tìm kiếm...",
   "error": "Lỗi",
   "success": "Thành công",

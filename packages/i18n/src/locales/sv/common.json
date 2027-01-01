@@ -3,6 +3,11 @@
   "submitting": "Skickar",
   "cancel": "Avbryt",
   "loading": "Laddar",
+  "emoji_icon_picker": {
+    "emoji": "Emoji",
+    "icon": "Ikon",
+    "color_contrast_note": "Färgerna justeras för att säkerställa tillräcklig kontrast."
+  },
   "searching": "Söker...",
   "error": "Fel",
   "success": "Klart",

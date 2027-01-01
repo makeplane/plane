@@ -106,6 +106,7 @@ export function IconRoot(props: IconRootProps) {
                   if (/^[0-9A-Fa-f]{6}$/.test(value)) setActiveColor(adjustColorForContrast(`#${value}`));
                 }}
                 className="block flex-grow rounded-sm border-[0.5px] border-none border-subtle bg-transparent px-3 py-2 pl-0 text-caption-sm-regular text-secondary placeholder-(--text-color-placeholder) ring-0 focus:outline-none"
+                // oxlint-disable-next-line jsx-a11y/no-autofocus -- focus the hex editor when the picker shows it
                 autoFocus
               />
             </div>
@@ -144,9 +145,9 @@ export function IconRoot(props: IconRootProps) {
             )}
           </button>
         </div>
-        <div className="flex h-6 w-full items-center gap-2 py-1 pr-3 pl-4">
-          <InfoOutline className="h-3 w-3" />
-          <p className="text-caption-sm-regular"> Colors will be adjusted to ensure sufficient contrast.</p>
+        <div className="flex min-h-6 w-full items-center gap-2 py-1 pr-3 pl-4">
+          <InfoOutline className="h-3 w-3 shrink-0" />
+          <p className="text-caption-sm-regular">{t("emoji_icon_picker.color_contrast_note")}</p>
         </div>
       </div>
       <div className="mt-2 grid grid-cols-8 justify-items-center gap-1 px-2.5">

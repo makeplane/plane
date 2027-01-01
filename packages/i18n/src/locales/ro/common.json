@@ -3,6 +3,11 @@
   "submitting": "Se trimite",
   "cancel": "Anulează",
   "loading": "Se încarcă",
+  "emoji_icon_picker": {
+    "emoji": "Emoji",
+    "icon": "Pictogramă",
+    "color_contrast_note": "Culorile vor fi ajustate pentru a asigura un contrast suficient."
+  },
   "searching": "Se caută...",
   "error": "Eroare",
   "success": "Succes",

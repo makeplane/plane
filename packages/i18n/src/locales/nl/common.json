@@ -3,6 +3,11 @@
   "submitting": "Bezig met verzenden",
   "cancel": "Annuleren",
   "loading": "Laden",
+  "emoji_icon_picker": {
+    "emoji": "Emoji",
+    "icon": "Pictogram",
+    "color_contrast_note": "De kleuren worden aangepast voor voldoende contrast."
+  },
   "searching": "Zoeken...",
   "error": "Fout",
   "success": "Gelukt",

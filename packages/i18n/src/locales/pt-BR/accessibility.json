@@ -31,8 +31,12 @@
       "show_more": "Mostrar mais itens da trilha de navegação"
     },
     "common": {
+      "loading_content": "Carregando conteúdo",
       "more_actions": "Mais ações",
-      "remove": "Remover"
+      "remove": "Remover",
+      "loading_options": "Carregando opções",
+      "loading_progress": "Carregando...",
+      "loading_more_rows": "Carregando mais linhas"
     },
     "color_picker": {
       "open": "Abrir seletor de cor",

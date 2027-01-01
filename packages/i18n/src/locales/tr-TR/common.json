@@ -3,6 +3,11 @@
   "submitting": "Gönderiliyor",
   "cancel": "İptal",
   "loading": "Yükleniyor",
+  "emoji_icon_picker": {
+    "emoji": "Emoji",
+    "icon": "Simge",
+    "color_contrast_note": "Yeterli kontrastı sağlamak için renkler ayarlanacak."
+  },
   "searching": "Aranıyor...",
   "error": "Hata",
   "success": "Başarılı",

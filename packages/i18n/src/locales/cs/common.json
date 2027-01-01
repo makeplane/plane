@@ -3,6 +3,11 @@
   "submitting": "Odesílání",
   "cancel": "Zrušit",
   "loading": "Načítání",
+  "emoji_icon_picker": {
+    "emoji": "Emoji",
+    "icon": "Ikona",
+    "color_contrast_note": "Barvy se upraví, aby byl zajištěn dostatečný kontrast."
+  },
   "searching": "Hledání...",
   "error": "Chyba",
   "success": "Úspěch",

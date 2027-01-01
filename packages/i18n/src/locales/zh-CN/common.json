@@ -3,6 +3,11 @@
   "submitting": "提交中",
   "cancel": "取消",
   "loading": "加载中",
+  "emoji_icon_picker": {
+    "emoji": "表情符号",
+    "icon": "图标",
+    "color_contrast_note": "颜色将进行调整，以确保足够的对比度。"
+  },
   "searching": "搜索中…",
   "error": "错误",
   "success": "成功",
