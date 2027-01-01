@@ -196,7 +196,7 @@ catalog:
   "vite-tsconfig-paths": "^5.1.4"
   "vitest": "^4.1.12"
   "winston": "^3.17.0"
-  "ws": "8.23.0"
+  "ws": "8.23.4"
   "y-indexeddb": "^9.0.12"
   "y-protocols": "^1.0.6"
   "yjs": "^13.6.20"
@@ -303,9 +303,10 @@ overrides:
   zod: "catalog:"
   tmp: 0.2.7
   form-data: 4.0.6
-  # CVE-2026-140009 (unbounded pong DoS) fixed in 8.23.0 and 7.5.14.
-  "ws@8": 8.23.0
-  "ws@7": 7.5.14
+  # EXACT pins, bump the numbers. CVE-2026-162250/162251 fixed in 8.23.4 and 7.5.16,
+  # CVE-2026-162252/162253 in 8.23.2 and 7.5.15.
+  "ws@8": 8.23.4
+  "ws@7": 7.5.16
   # CVE-2026-137199 (critical, Windows batch-file injection) fixed in 7.1.0; every consumer declares ^7.
   cross-spawn: ">=7.1.0 <8"
   "@opentelemetry/core": 2.11.0
