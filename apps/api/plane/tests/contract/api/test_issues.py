@@ -97,6 +97,38 @@ class TestIssueListOrderByInjection:
 
 
 @pytest.mark.contract
+class TestWorkItemNameOrdering:
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("route", ["work-items", "issues"])
+    @pytest.mark.parametrize(
+        ("order_by", "expected"),
+        [
+            ("name", ["Apple", "Banana", "Cherry"]),
+            ("-name", ["Cherry", "Banana", "Apple"]),
+            ("due_date", ["Apple", "Cherry", "Banana"]),
+        ],
+    )
+    def test_name_ordering_and_unknown_field_fallback(
+        self, api_key_client, workspace, project, state, create_user, route, order_by, expected
+    ):
+        # Creation order intentionally differs from both alphabetical orders.
+        for name in ("Banana", "Cherry", "Apple"):
+            Issue.objects.create(
+                name=name,
+                workspace=workspace,
+                project=project,
+                state=state,
+                created_by=create_user,
+            )
+
+        url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/{route}/"
+        response = api_key_client.get(url, {"order_by": order_by})
+
+        assert response.status_code == status.HTTP_200_OK, response.data
+        assert [item["name"] for item in response.data["results"]] == expected
+
+
+@pytest.mark.contract
 class TestIssueByIdentifier:
     """GET /api/v1/workspaces/{slug}/issues/{project_identifier}-{issue_identifier}/
 

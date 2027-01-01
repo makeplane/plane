@@ -16,6 +16,7 @@ STATE_ORDER = ["backlog", "unstarted", "started", "completed", "cancelled"]
 # ---------------------------------------------------------------------------
 
 ISSUE_ORDER_BY_ALLOWLIST = frozenset({
+    "name",
     "created_at",
     "updated_at",
     "sequence_id",
