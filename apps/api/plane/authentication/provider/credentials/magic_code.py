@@ -197,6 +197,12 @@ class MagicCodeProvider(CredentialAdapter):
             return None
         return data if isinstance(data, dict) and "token" in data and "email" in data else None
 
+    @classmethod
+    def is_live(cls, key, code):
+        """Whether ``code`` is still the one stored under ``key``."""
+        data = cls._read_record(redis_instance().get(key))
+        return data is not None and str(data["token"]) == str(code)
+
     def set_user_data(self):
         email = str(self.key).replace("magic_", "", 1)
         try:

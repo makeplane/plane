@@ -4,13 +4,14 @@
 
 """Account and invite emails are retried after a temporary mail server error, but not after a refusal."""
 
-import logging
+import json
 import smtplib
+from functools import partial
 from unittest import mock
 
 import pytest
 from django.core import mail
-from django.core.mail import get_connection
+from django.core.cache import cache
 from django.core.mail.backends.locmem import EmailBackend
 
 from plane.bgtasks.forgot_password_task import forgot_password
@@ -22,6 +23,8 @@ from plane.bgtasks.user_deactivation_email_task import user_deactivation_email
 from plane.bgtasks.user_email_update_task import send_email_update_confirmation, send_email_update_magic_code
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.db.models import Project, ProjectMember, ProjectMemberInvite, WorkspaceMemberInvite
+from plane.settings.redis import redis_instance
+from plane.utils.email import CONNECT_TIMEOUT
 
 SITE = "http://testserver"
 INVITEE = "invitee@plane.so"
@@ -49,9 +52,11 @@ def task_args(workspace, create_user):
     ProjectMemberInvite.objects.create(
         workspace=workspace, project=project, email=INVITEE, token="project-token", role=15
     )
+    login_key = f"magic_{create_user.email}"
+    redis_instance().set(login_key, json.dumps({"email": create_user.email, "token": "123456"}), ex=60)
     return {
         "forgot_password": ("Test", create_user.email, "uid", "token", SITE),
-        "magic_link": (create_user.email, "key", "123456"),
+        "magic_link": (create_user.email, login_key, "123456"),
         "project_add_user_email": (SITE, str(member.id), str(create_user.id)),
         "project_invitation": (INVITEE, str(project.id), "project-token", SITE, create_user.email),
         "send_email_update_confirmation": (create_user.email,),
@@ -108,12 +113,12 @@ class TestEmailTaskRetries:
     def test_only_the_last_attempt_is_logged_as_an_error(self, name, task_args, mail_server, caplog):
         send = mail_server(ConnectionRefusedError("down"))
 
-        with caplog.at_level(logging.WARNING, logger="plane.exception"):
-            result = TASKS[name].apply(args=task_args[name])
+        result = TASKS[name].apply(args=task_args[name])
 
-        levels = [record.levelname for record in caplog.records if record.name == "plane.exception"]
+        logged = [(r.name, r.levelname) for r in caplog.records if r.name.startswith("plane.")]
         assert send.call_count == TASKS[name].max_retries + 1
-        assert levels == ["WARNING"] * TASKS[name].max_retries + ["ERROR"]
+        # Production hides warnings from plane.exception, so the retries go to the worker log
+        assert logged == [("plane.worker", "WARNING")] * TASKS[name].max_retries + [("plane.exception", "ERROR")]
         assert result.successful()
 
     @pytest.mark.parametrize(
@@ -134,18 +139,59 @@ class TestEmailTaskRetries:
         assert len(waits) == TASKS[name].max_retries
         assert sum(waits) <= lifetime * 0.6
 
-    @pytest.mark.parametrize("name", ["magic_link", "send_email_update_magic_code"])
-    def test_last_attempt_starts_before_the_code_expires_if_the_server_hangs(self, name, task_args, mail_server):
-        mail_server(TimeoutError("timed out"))
-        task = TASKS[name]
+    @pytest.mark.parametrize("name", TASKS)
+    def test_every_attempt_limits_the_time_to_connect(self, name, task_args):
+        timeouts = []
 
-        with (
-            mock.patch.object(task, "retry", wraps=task.retry) as retry,
-            mock.patch(f"{task.__module__}.get_connection", wraps=get_connection) as connect,
-        ):
-            task.apply(args=task_args[name])
+        def _open(backend):
+            timeouts.append(backend.timeout)
+            raise TimeoutError("timed out")
 
-        waits = [call.kwargs["countdown"] for call in retry.call_args_list]
-        timeouts = [call.kwargs.get("timeout", float("inf")) for call in connect.call_args_list]
-        assert len(timeouts) == task.max_retries + 1
-        assert sum(waits) + sum(timeouts[:-1]) < CODE_LIFETIME
+        with mock.patch.object(EmailBackend, "open", autospec=True, side_effect=_open):
+            TASKS[name].apply(args=task_args[name])
+
+        assert timeouts == [CONNECT_TIMEOUT] * (TASKS[name].max_retries + 1)
+
+
+@pytest.mark.unit
+class TestCodeIsCheckedBeforeSending:
+    """The code is checked once connected, because connecting can take longer than the code lives."""
+
+    @pytest.fixture(params=["magic_link", "new_address"])
+    def code(self, request):
+        """Stores "11111111" as the live code; gives the function that changes it and the task call."""
+        if request.param == "magic_link":
+            key = "magic_email-retries@plane.so"
+            save, delete = partial(redis_instance().set, ex=60), redis_instance().delete
+            call = (magic_link, ("email-retries@plane.so", key, "11111111"), {})
+        else:
+            key = "magic_email_update_email-retries"
+            save, delete = partial(cache.set, timeout=60), cache.delete
+            call = (send_email_update_magic_code, (INVITEE, "11111111"), {"code_key": key})
+
+        def _replace_with(token):
+            if token:
+                save(key, json.dumps({"email": "email-retries@plane.so", "token": token}))
+            else:
+                delete(key)
+
+        _replace_with("11111111")
+        yield _replace_with, call
+        delete(key)
+
+    def test_live_code_is_sent(self, code, db):
+        _, (task, args, kwargs) = code
+
+        task.apply(args=args, kwargs=kwargs)
+
+        assert len(mail.outbox) == 1
+
+    @pytest.mark.parametrize("newer_code", [None, "22222222"], ids=["expired", "replaced"])
+    def test_dead_code_is_not_sent(self, code, db, newer_code):
+        replace_with, (task, args, kwargs) = code
+
+        with mock.patch.object(EmailBackend, "open", side_effect=lambda: replace_with(newer_code)) as connect:
+            task.apply(args=args, kwargs=kwargs)
+
+        assert connect.call_count == 1
+        assert mail.outbox == []

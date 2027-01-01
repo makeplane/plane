@@ -14,11 +14,12 @@ from django.core.mail import EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
 
 # Module imports
+from plane.authentication.provider.credentials.magic_code import MagicCodeProvider
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html, retry_or_log_email_error
+from plane.utils.email import generate_plain_text_from_html, open_mail_connection, retry_or_log_email_error
 
 
-# Codes expire in 10 minutes. Even if every attempt times out, the last one starts within 6
+# Codes expire in 10 minutes, so this retries sooner than the other emails
 @shared_task(bind=True, max_retries=4)
 def magic_link(self, email, key, token):
     try:
@@ -46,7 +47,6 @@ def magic_link(self, email, key, token):
             password=EMAIL_HOST_PASSWORD,
             use_tls=EMAIL_USE_TLS == "1",
             use_ssl=EMAIL_USE_SSL == "1",
-            timeout=30,
         )
 
         msg = EmailMultiAlternatives(
@@ -57,7 +57,11 @@ def magic_link(self, email, key, token):
             connection=connection,
         )
         msg.attach_alternative(html_content, "text/html")
-        msg.send()
+        with open_mail_connection(connection):
+            # A retry can come after the code expired or a newer one replaced it
+            if not MagicCodeProvider.is_live(key, token):
+                return
+            msg.send()
         logging.getLogger("plane.worker").info("Email sent successfully.")
         return
     except Exception as e:

@@ -15,7 +15,7 @@ from django.template.loader import render_to_string
 
 # Module imports
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html, retry_or_log_email_error
+from plane.utils.email import generate_plain_text_from_html, open_mail_connection, retry_or_log_email_error
 
 
 @shared_task(bind=True, max_retries=5)
@@ -63,7 +63,8 @@ def forgot_password(self, first_name, email, uidb64, token, current_site):
             connection=connection,
         )
         msg.attach_alternative(html_content, "text/html")
-        msg.send()
+        with open_mail_connection(connection):
+            msg.send()
         logging.getLogger("plane.worker").info("Email sent successfully")
         return
     except Exception as e:

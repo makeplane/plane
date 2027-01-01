@@ -16,7 +16,12 @@ from django.template.loader import render_to_string
 # Module imports
 from plane.db.models import Project, ProjectMemberInvite, User
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html, get_name_for_email, retry_or_log_email_error
+from plane.utils.email import (
+    generate_plain_text_from_html,
+    get_name_for_email,
+    open_mail_connection,
+    retry_or_log_email_error,
+)
 
 
 @shared_task(bind=True, max_retries=5)
@@ -73,7 +78,8 @@ def project_invitation(self, email, project_id, token, current_site, invitor):
         )
 
         msg.attach_alternative(html_content, "text/html")
-        msg.send()
+        with open_mail_connection(connection):
+            msg.send()
         logging.getLogger("plane.worker").info("Email sent successfully.")
         return
     except (Project.DoesNotExist, ProjectMemberInvite.DoesNotExist):

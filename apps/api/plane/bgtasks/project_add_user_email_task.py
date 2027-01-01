@@ -15,7 +15,12 @@ from django.template.loader import render_to_string
 
 # Module imports
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html, get_name_for_email, retry_or_log_email_error
+from plane.utils.email import (
+    generate_plain_text_from_html,
+    get_name_for_email,
+    open_mail_connection,
+    retry_or_log_email_error,
+)
 from plane.db.models import ProjectMember
 from plane.db.models import User
 
@@ -79,7 +84,8 @@ def project_add_user_email(self, current_site, project_member_id, invitor_id):
         # Attach the html content
         msg.attach_alternative(html_content, "text/html")
         # Send the email
-        msg.send()
+        with open_mail_connection(connection):
+            msg.send()
         # Log the success
         logging.getLogger("plane.worker").info("Email sent successfully.")
         return

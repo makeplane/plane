@@ -15,7 +15,12 @@ from celery import shared_task
 # Module imports
 from plane.db.models import User
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html, get_name_for_email, retry_or_log_email_error
+from plane.utils.email import (
+    generate_plain_text_from_html,
+    get_name_for_email,
+    open_mail_connection,
+    retry_or_log_email_error,
+)
 
 
 @shared_task(bind=True, max_retries=5)
@@ -62,7 +67,8 @@ def user_deactivation_email(self, current_site, user_id):
 
         # Attach HTML content
         msg.attach_alternative(html_content, "text/html")
-        msg.send()
+        with open_mail_connection(connection):
+            msg.send()
         logging.getLogger("plane.worker").info("Email sent successfully.")
         return
     except Exception as e:
