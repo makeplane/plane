@@ -10,7 +10,7 @@ import re
 # Django imports
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponseRedirect
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import (
     Case,
     CharField,
@@ -96,6 +96,7 @@ from .base import BaseAPIView
 from plane.utils.host import base_host
 from plane.utils.issue_delete import delete_issue
 from plane.utils.serializers import writable_data
+from plane.utils.uuid import convert_uuid_to_integer
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.bgtasks.webhook_task import model_activity, webhook_activity
 from plane.app.permissions import ROLE
@@ -510,31 +511,32 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
         )
 
         if serializer.is_valid():
-            if (
-                request.data.get("external_id")
-                and request.data.get("external_source")
-                and Issue.objects.filter(
-                    project_id=project_id,
-                    workspace__slug=slug,
-                    external_source=request.data.get("external_source"),
-                    external_id=request.data.get("external_id"),
-                ).exists()
-            ):
-                issue = Issue.objects.filter(
-                    workspace__slug=slug,
-                    project_id=project_id,
-                    external_id=request.data.get("external_id"),
-                    external_source=request.data.get("external_source"),
-                ).first()
-                return Response(
-                    {
-                        "error": "Issue with the same external id and external source already exists",
-                        "id": str(issue.id),
-                    },
-                    status=status.HTTP_409_CONFLICT,
-                )
+            external_id = request.data.get("external_id")
+            external_source = request.data.get("external_source")
+            if external_id and external_source:
+                with transaction.atomic():
+                    # Same lock as Issue.save(), taken early so that two creates with one pair can't both pass the check
+                    with connection.cursor() as cursor:
+                        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [convert_uuid_to_integer(project.id)])
 
-            serializer.save()
+                    issue = Issue.objects.filter(
+                        workspace__slug=slug,
+                        project_id=project_id,
+                        external_id=external_id,
+                        external_source=external_source,
+                    ).first()
+                    if issue:
+                        return Response(
+                            {
+                                "error": "Issue with the same external id and external source already exists",
+                                "id": str(issue.id),
+                            },
+                            status=status.HTTP_409_CONFLICT,
+                        )
+
+                    serializer.save()
+            else:
+                serializer.save()
 
             # Track the issue
             issue_activity.delay(
@@ -1567,36 +1569,37 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
         if guest_cannot_view_issue(request.user.id, issue, slug):
             raise Issue.DoesNotExist()
 
-        # Validation check if the comment already exists on this work item
-        if (
-            request.data.get("external_id")
-            and request.data.get("external_source")
-            and IssueComment.objects.filter(
-                project_id=project_id,
-                workspace__slug=slug,
-                issue_id=issue_id,
-                external_source=request.data.get("external_source"),
-                external_id=request.data.get("external_id"),
-            ).exists()
-        ):
-            issue_comment = IssueComment.objects.filter(
-                workspace__slug=slug,
-                project_id=project_id,
-                issue_id=issue_id,
-                external_id=request.data.get("external_id"),
-                external_source=request.data.get("external_source"),
-            ).first()
-            return Response(
-                {
-                    "error": "Work item comment with the same external id and external source already exists",
-                    "id": str(issue_comment.id),
-                },
-                status=status.HTTP_409_CONFLICT,
-            )
-
+        external_id = request.data.get("external_id")
+        external_source = request.data.get("external_source")
         serializer = IssueCommentCreateSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save(project_id=project_id, issue_id=issue_id, actor=request.user)
+        with transaction.atomic():
+            # Validation check if the comment already exists on this work item
+            if external_id and external_source:
+                # Creates on this work item take turns, so that two with one pair can't both pass the check
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_advisory_xact_lock(%s)", [convert_uuid_to_integer(issue.id)])
+
+                issue_comment = IssueComment.objects.filter(
+                    workspace__slug=slug,
+                    project_id=project_id,
+                    issue_id=issue_id,
+                    external_id=external_id,
+                    external_source=external_source,
+                ).first()
+                if issue_comment:
+                    return Response(
+                        {
+                            "error": "Work item comment with the same external id and external source already exists",
+                            "id": str(issue_comment.id),
+                        },
+                        status=status.HTTP_409_CONFLICT,
+                    )
+
+            is_valid = serializer.is_valid()
+            if is_valid:
+                serializer.save(project_id=project_id, issue_id=issue_id, actor=request.user)
+
+        if is_valid:
             issue_comment = IssueComment.objects.get(pk=serializer.instance.id)
             saved_data = with_saved_comment_html(request.data, issue_comment)
 
