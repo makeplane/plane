@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+from unittest.mock import Mock
+
 import pytest
 
-from plane.utils.order_queryset import ISSUE_GROUP_BY_ALLOWLIST, sanitize_order_by
+from plane.utils.order_queryset import ISSUE_GROUP_BY_ALLOWLIST, STATE_ORDER, order_issue_queryset, sanitize_order_by
 
 
 @pytest.mark.unit
@@ -63,3 +65,23 @@ class TestSanitizeOrderByStillWorks:
     def test_invalid_field_falls_back_to_default(self):
         allowed = frozenset({"created_at"})
         assert sanitize_order_by("not_a_field", allowed, default="-created_at") == "-created_at"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("requested_order", "expected_order", "default_rank"),
+    [("state__group", "state_order", len(STATE_ORDER)), ("-state__group", "-state_order", -1)],
+)
+def test_state_group_sort_uses_one_rank_for_both_directions(requested_order, expected_order, default_rank):
+    queryset = Mock()
+
+    _, pagination_order = order_issue_queryset(queryset, requested_order)
+
+    ranks = queryset.annotate.call_args.kwargs["state_order"]
+    assert [case.condition.children[0] for case in ranks.cases] == [
+        ("state__group", state) for state in STATE_ORDER
+    ]
+    assert [case.result.value for case in ranks.cases] == list(range(len(STATE_ORDER)))
+    assert ranks.default.value == default_rank
+    queryset.annotate.return_value.order_by.assert_called_once_with(expected_order, "-created_at")
+    assert pagination_order == expected_order

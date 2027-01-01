@@ -39,6 +39,34 @@ describe("TitleUpdateManager", () => {
     expect((mockUpdatePageProperties.mock.calls[0] as [string, { data: unknown }])[1].data).toEqual({ name: "Second" });
   });
 
+  it("still cancels the current save when an older aborted save settles late", async () => {
+    vi.useFakeTimers();
+    mockGetPageService.mockClear().mockReturnValue({ updatePageProperties: mockUpdatePageProperties });
+    mockUpdatePageProperties.mockReset();
+    const first = Promise.withResolvers<void>();
+    const second = Promise.withResolvers<void>();
+    mockUpdatePageProperties
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+      .mockResolvedValueOnce({});
+    const manager = new TitleUpdateManager("doc-3", 100);
+
+    manager.scheduleUpdate("First", contextFor("u1"));
+    await vi.advanceTimersByTimeAsync(100);
+    manager.scheduleUpdate("Second", contextFor("u2"));
+    await vi.advanceTimersByTimeAsync(125);
+    expect(mockUpdatePageProperties.mock.calls[0]?.[1].abortSignal.aborted).toBe(true);
+
+    first.resolve();
+    await vi.advanceTimersByTimeAsync(0);
+    manager.scheduleUpdate("Third", contextFor("u3"));
+    await vi.advanceTimersByTimeAsync(125);
+
+    expect(mockUpdatePageProperties).toHaveBeenCalledTimes(3);
+    expect(mockUpdatePageProperties.mock.calls[1]?.[1].abortSignal.aborted).toBe(true);
+    second.resolve();
+  });
+
   it("saves with the latest change's context when the document unloads before the debounce fires", async () => {
     vi.useFakeTimers();
     mockGetPageService.mockClear().mockReturnValue({ updatePageProperties: mockUpdatePageProperties });

@@ -172,15 +172,15 @@ def order_issue_queryset(issue_queryset, order_by_param="-created_at"):
         order_by_param = "priority_order" if order_by_param.startswith("-") else "-priority_order"
     # State Ordering
     elif order_by_param in ["state__group", "-state__group"]:
-        state_order = STATE_ORDER if order_by_param in ["state__name", "state__group"] else STATE_ORDER[::-1]
+        descending = order_by_param.startswith("-")
+        order_by_param = "-state_order" if descending else "state_order"
         issue_queryset = issue_queryset.annotate(
             state_order=Case(
-                *[When(state__group=state_group, then=Value(i)) for i, state_group in enumerate(state_order)],
-                default=Value(len(state_order)),
+                *[When(state__group=state_group, then=Value(i)) for i, state_group in enumerate(STATE_ORDER)],
+                default=Value(-1 if descending else len(STATE_ORDER)),
                 output_field=CharField(),
             )
-        ).order_by("state_order", "-created_at")
-        order_by_param = "-state_order" if order_by_param.startswith("-") else "state_order"
+        ).order_by(order_by_param, "-created_at")
     # assignee and label ordering
     elif order_by_param in [
         "labels__name",
