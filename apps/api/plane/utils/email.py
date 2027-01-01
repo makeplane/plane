@@ -4,13 +4,22 @@
 
 # Python imports
 import html
+import logging
 import re
+import smtplib
+import ssl
+from contextlib import contextmanager
 
 # Django imports
 from django.utils.html import strip_tags
 
 # Module imports
+from plane.utils.exception_logger import log_exception
 from plane.utils.url import contains_url
+
+# Seconds to wait while connecting, for each address of the mail server, and then for each of its answers
+CONNECT_TIMEOUT = 30
+ANSWER_TIMEOUT = 300
 
 _STYLE_OPEN_RE = re.compile(r"<style", re.IGNORECASE)
 _STYLE_CLOSE_RE = re.compile(r"</style>", re.IGNORECASE)
@@ -74,3 +83,51 @@ def get_name_for_email(user):
         if name and not contains_url(name):
             return name
     return user.email
+
+
+@contextmanager
+def open_mail_connection(connection):
+    """
+    Keep `connection` open for the block. Connecting times out sooner than sending.
+
+    A server can take an email and be slow to confirm it. Giving up at that point
+    would make the retry send a second copy.
+    """
+    connection.timeout = CONNECT_TIMEOUT
+    with connection:
+        smtp = getattr(connection, "connection", None)
+        if isinstance(smtp, smtplib.SMTP):
+            smtp.sock.settimeout(ANSWER_TIMEOUT)
+        yield
+
+
+def is_temporary_email_error(error):
+    """True if the mail server was unreachable or answered with a 4xx code."""
+    if isinstance(error, smtplib.SMTPRecipientsRefused):
+        return all(400 <= code < 500 for code, _ in error.recipients.values())
+    if isinstance(error, smtplib.SMTPResponseException):
+        return 400 <= error.smtp_code < 500
+    if isinstance(error, smtplib.SMTPServerDisconnected):
+        return True
+    # Both are OSErrors, but they need a settings change
+    if isinstance(error, (smtplib.SMTPException, ssl.SSLCertVerificationError)):
+        return False
+    return isinstance(error, OSError)
+
+
+def retry_or_log_email_error(task, error, first_wait=60):
+    """
+    Retry an email task after a temporary error, doubling the wait each time.
+    Permanent errors and the last failed attempt are only logged.
+
+    Args:
+        task: The bound Celery task (`self`)
+        error: The exception the task caught
+        first_wait: Seconds before the first retry
+    """
+    if is_temporary_email_error(error) and task.request.retries < task.max_retries:
+        wait = first_wait * 2**task.request.retries
+        # Not log_exception: production only prints errors from its logger
+        logging.getLogger("plane.worker").warning(f"{task.name} failed, retrying in {wait} seconds: {error}")
+        raise task.retry(exc=error, countdown=wait)
+    log_exception(error)

@@ -182,7 +182,7 @@ class UserEndpoint(BaseViewSet):
             new_key, current_key = email_change_code_keys(user, new_email)
 
             # Send magic code to the new email
-            send_email_update_magic_code.delay(new_email, self._issue_code(new_key))
+            send_email_update_magic_code.delay(new_email, self._issue_code(new_key), code_key=new_key)
 
             # Send another one to the current email, unless the password confirms the change
             if not needs_password:

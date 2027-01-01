@@ -3,12 +3,18 @@
 # See the LICENSE file for details.
 
 import re
+import smtplib
+import socket
+import ssl
+import threading
 import time
+from contextlib import suppress
 
 import pytest
+from django.core.mail import EmailMessage, get_connection
 
 from plane.utils import email as email_utils
-from plane.utils.email import generate_plain_text_from_html
+from plane.utils.email import generate_plain_text_from_html, is_temporary_email_error, open_mail_connection
 
 
 @pytest.mark.unit
@@ -90,3 +96,92 @@ class TestGeneratePlainTextFromHtml:
 
         assert time.perf_counter() - start < 1
         assert text_content == "\n\n\n\n"
+
+
+@pytest.mark.unit
+class TestIsTemporaryEmailError:
+    @pytest.mark.parametrize(
+        "error",
+        [
+            ConnectionRefusedError(),
+            TimeoutError(),
+            socket.gaierror(),
+            smtplib.SMTPServerDisconnected(),
+            smtplib.SMTPConnectError(421, b"too many connections"),
+            smtplib.SMTPAuthenticationError(454, b"temporary authentication failure"),
+            smtplib.SMTPDataError(451, b"try again later"),
+            smtplib.SMTPRecipientsRefused({"a@plane.so": (450, b"greylisted")}),
+        ],
+        ids=repr,
+    )
+    def test_unreachable_server_and_4xx_answers_are_temporary(self, error):
+        assert is_temporary_email_error(error)
+
+    @pytest.mark.parametrize(
+        "error",
+        [
+            smtplib.SMTPAuthenticationError(535, b"bad credentials"),
+            smtplib.SMTPSenderRefused(550, b"not allowed", "team@plane.so"),
+            smtplib.SMTPRecipientsRefused({"a@plane.so": (550, b"no such user")}),
+            smtplib.SMTPNotSupportedError(),
+            ssl.SSLCertVerificationError(),
+            ValueError(),
+        ],
+        ids=repr,
+    )
+    def test_refusals_and_wrong_settings_are_permanent(self, error):
+        assert not is_temporary_email_error(error)
+
+
+@pytest.mark.unit
+class TestOpenMailConnection:
+    @pytest.fixture
+    def slow_server(self):
+        """An SMTP server that greets after `greeting` seconds and confirms an email after `confirm` seconds."""
+        listener = socket.create_server(("127.0.0.1", 0))
+        received = []
+
+        def _serve(greeting, confirm):
+            client, _ = listener.accept()
+            # The client may hang up first
+            with suppress(OSError), client, client.makefile("rwb", buffering=0) as stream:
+                time.sleep(greeting)
+                stream.write(b"220 ready\r\n")
+                while line := stream.readline():
+                    if line.upper().startswith(b"DATA"):
+                        stream.write(b"354 go ahead\r\n")
+                        while stream.readline() != b".\r\n":
+                            pass
+                        received.append(line)
+                        time.sleep(confirm)
+                    stream.write(b"250 ok\r\n")
+
+        def _start(greeting=0, confirm=0):
+            threading.Thread(target=_serve, args=(greeting, confirm), daemon=True).start()
+            return get_connection(
+                "django.core.mail.backends.smtp.EmailBackend", host="127.0.0.1", port=listener.getsockname()[1]
+            )
+
+        yield _start, received
+        listener.close()
+
+    def test_email_confirmed_late_is_not_an_error(self, slow_server, monkeypatch):
+        start, received = slow_server
+        monkeypatch.setattr(email_utils, "CONNECT_TIMEOUT", 0.3)
+        connection = start(confirm=0.6)
+
+        with open_mail_connection(connection):
+            sent = EmailMessage("Hi", "Hello", "a@plane.so", ["b@plane.so"], connection=connection).send()
+
+        assert sent == 1
+        assert len(received) == 1
+
+    def test_server_that_never_greets_times_out(self, slow_server, monkeypatch):
+        start, _ = slow_server
+        monkeypatch.setattr(email_utils, "CONNECT_TIMEOUT", 0.1)
+
+        with pytest.raises((OSError, smtplib.SMTPException)) as error:
+            with open_mail_connection(start(greeting=0.5)):
+                pytest.fail("connected")
+
+        assert is_temporary_email_error(error.value)

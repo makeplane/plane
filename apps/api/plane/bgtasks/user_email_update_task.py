@@ -13,14 +13,14 @@ from django.core.mail import EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
 
 # Module imports
-from plane.authentication.utils.email_change import is_current_address_code_live
+from plane.authentication.utils.email_change import is_code_live, is_current_address_code_live
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html
-from plane.utils.exception_logger import log_exception
+from plane.utils.email import generate_plain_text_from_html, open_mail_connection, retry_or_log_email_error
 
 
-@shared_task
-def send_email_update_magic_code(email, token, new_email=None):
+# Codes expire in 10 minutes, so this retries sooner than the other emails
+@shared_task(bind=True, max_retries=4)
+def send_email_update_magic_code(self, email, token, new_email=None, code_key=None):
     """
     Send a code that confirms an email change.
 
@@ -28,12 +28,9 @@ def send_email_update_magic_code(email, token, new_email=None):
         email: The address the code is sent to
         token: The code
         new_email: The address the account would move to; only given when the code goes to the current address
+        code_key: The cache key of the code; only given when the code goes to the new address
     """
     try:
-        # This mail names the new address, so it is dropped if the request was superseded while queued
-        if new_email and not is_current_address_code_live(email, new_email, token):
-            return
-
         (
             EMAIL_HOST,
             EMAIL_HOST_USER,
@@ -69,16 +66,22 @@ def send_email_update_magic_code(email, token, new_email=None):
             connection=connection,
         )
         msg.attach_alternative(html_content, "text/html")
-        msg.send()
+        with open_mail_connection(connection):
+            # A retry can come after the code expired or a newer request replaced it
+            if new_email and not is_current_address_code_live(email, new_email, token):
+                return
+            if code_key and not is_code_live(code_key, token):
+                return
+            msg.send()
         logging.getLogger("plane.worker").info("Email sent successfully.")
         return
     except Exception as e:
-        log_exception(e)
+        retry_or_log_email_error(self, e, first_wait=15)
         return
 
 
-@shared_task
-def send_email_update_confirmation(email):
+@shared_task(bind=True, max_retries=5)
+def send_email_update_confirmation(self, email):
     """
     Send a confirmation email to the user after their email address has been successfully updated.
 
@@ -120,9 +123,10 @@ def send_email_update_confirmation(email):
             connection=connection,
         )
         msg.attach_alternative(html_content, "text/html")
-        msg.send()
+        with open_mail_connection(connection):
+            msg.send()
         logging.getLogger("plane.worker").info(f"Email update confirmation sent successfully to {email}.")
         return
     except Exception as e:
-        log_exception(e)
+        retry_or_log_email_error(self, e)
         return

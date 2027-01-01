@@ -27,13 +27,18 @@ def email_change_code_keys(user, new_email):
     )
 
 
+def is_code_live(key, code):
+    """Whether the code is still the one stored under `key`."""
+    stored = cache.get(key)
+    return bool(stored) and json.loads(stored).get("token") == code
+
+
 def is_current_address_code_live(email, new_email, code):
     """Whether the code sent to the account's current address can still confirm the change."""
     user = User.objects.filter(email=email).first()
     if user is None:
         return False
-    stored = cache.get(email_change_code_keys(user, new_email)[1])
-    return bool(stored) and json.loads(stored).get("token") == code
+    return is_code_live(email_change_code_keys(user, new_email)[1], code)
 
 
 def change_account_email(user, new_email, is_email_verified):

@@ -15,12 +15,11 @@ from django.template.loader import render_to_string
 
 # Module imports
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html
-from plane.utils.exception_logger import log_exception
+from plane.utils.email import generate_plain_text_from_html, open_mail_connection, retry_or_log_email_error
 
 
-@shared_task
-def forgot_password(first_name, email, uidb64, token, current_site):
+@shared_task(bind=True, max_retries=5)
+def forgot_password(self, first_name, email, uidb64, token, current_site):
     try:
         relative_link = f"/accounts/reset-password/?uidb64={uidb64}&token={token}&email={email}"
         abs_url = str(current_site) + relative_link
@@ -64,9 +63,10 @@ def forgot_password(first_name, email, uidb64, token, current_site):
             connection=connection,
         )
         msg.attach_alternative(html_content, "text/html")
-        msg.send()
+        with open_mail_connection(connection):
+            msg.send()
         logging.getLogger("plane.worker").info("Email sent successfully")
         return
     except Exception as e:
-        log_exception(e)
+        retry_or_log_email_error(self, e)
         return

@@ -15,12 +15,16 @@ from celery import shared_task
 # Module imports
 from plane.db.models import User
 from plane.license.utils.instance_value import get_email_configuration
-from plane.utils.email import generate_plain_text_from_html, get_name_for_email
-from plane.utils.exception_logger import log_exception
+from plane.utils.email import (
+    generate_plain_text_from_html,
+    get_name_for_email,
+    open_mail_connection,
+    retry_or_log_email_error,
+)
 
 
-@shared_task
-def user_activation_email(current_site, user_id):
+@shared_task(bind=True, max_retries=5)
+def user_activation_email(self, current_site, user_id):
     try:
         # Send email to user when account is activated
         user = User.objects.get(id=user_id)
@@ -61,9 +65,10 @@ def user_activation_email(current_site, user_id):
         )
 
         msg.attach_alternative(html_content, "text/html")
-        msg.send()
+        with open_mail_connection(connection):
+            msg.send()
         logging.getLogger("plane.worker").info("Email sent successfully.")
         return
     except Exception as e:
-        log_exception(e)
+        retry_or_log_email_error(self, e)
         return

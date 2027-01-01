@@ -500,6 +500,19 @@ class TestCodeMail:
         send_email_update_magic_code(*queued_mail)
         assert outbox.outbox == []
 
+    def test_replaced_new_address_mail_is_not_sent(self, outbox, session_client, verified_user, send_code):
+        _request_codes(session_client, send_code)
+        (first,) = [call for call in send_code.call_args_list if call.args[0] == NEW_EMAIL]
+        _request_codes(session_client, send_code)
+        (second,) = [call for call in send_code.call_args_list if call.args[0] == NEW_EMAIL]
+
+        send_email_update_magic_code(*first.args, **first.kwargs)
+        assert outbox.outbox == []
+
+        send_email_update_magic_code(*second.args, **second.kwargs)
+        (message,) = outbox.outbox
+        assert second.args[1] in message.alternatives[0][0]
+
     def test_new_address_mail_is_unchanged(self, outbox):
         send_email_update_magic_code(NEW_EMAIL, "12345678")
         (message,) = outbox.outbox
