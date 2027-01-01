@@ -65,6 +65,8 @@ from plane.db.models import (
     ModuleIssue,
     Project,
     ProjectMember,
+    State,
+    StateGroup,
     UserRecentVisit,
 )
 from plane.utils.filters import ComplexFilterBackend, IssueFilterSet
@@ -83,6 +85,52 @@ from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPagina
 from plane.utils.timezone_converter import user_timezone_converter
 
 from .. import BaseAPIView, BaseViewSet
+
+
+def _cascade_completed_state_to_sub_issues(issue, actor_id, project_id, request):
+    """When a work item is moved to a completed state, also complete its open sub-issues.
+
+    Sub-issues already in a completed or cancelled state are left untouched.
+    Each updated sub-issue gets its own activity log entry and notification.
+    """
+    if not issue.state or issue.state.group != StateGroup.COMPLETED.value:
+        return
+
+    # Find the project's completed state (prefer the default, then first by sequence)
+    completed_state = (
+        State.objects.filter(
+            project_id=project_id,
+            group=StateGroup.COMPLETED.value,
+            deleted_at__isnull=True,
+        )
+        .order_by("-default", "sequence")
+        .first()
+    )
+    if not completed_state:
+        return
+
+    # Find sub-issues not already in a completed or cancelled state
+    sub_issues = Issue.issue_objects.filter(parent_id=issue.id, project_id=project_id).exclude(
+        state__group__in=[StateGroup.COMPLETED.value, StateGroup.CANCELLED.value]
+    )
+
+    for sub_issue in sub_issues:
+        old_state_id = str(sub_issue.state_id) if sub_issue.state_id else None
+        sub_issue.state = completed_state
+        # save() triggers _sync_completed_at which sets completed_at automatically
+        sub_issue.save()
+
+        issue_activity.delay(
+            type="issue.activity.updated",
+            requested_data=json.dumps({"state_id": str(completed_state.id)}, cls=DjangoJSONEncoder),
+            actor_id=str(actor_id),
+            issue_id=str(sub_issue.id),
+            project_id=str(project_id),
+            current_instance=json.dumps({"state_id": old_state_id}, cls=DjangoJSONEncoder),
+            epoch=int(timezone.now().timestamp()),
+            notification=True,
+            origin=base_host(request=request, is_app=True),
+        )
 
 
 class IssueListEndpoint(BaseAPIView):
@@ -695,6 +743,16 @@ class IssueViewSet(BaseViewSet):
             serializer.save()
             # Read-only fields are ignored on save, so they are not reported as changes either.
             accepted_data = writable_data(serializer, request.data)
+
+            # Auto-complete sub-issues when the parent is moved to a completed state
+            if "state_id" in accepted_data:
+                _cascade_completed_state_to_sub_issues(
+                    issue=serializer.instance,
+                    actor_id=request.user.id,
+                    project_id=project_id,
+                    request=request,
+                )
+
             # Check if the update is a migration description update
             is_migration_description_update = skip_activity and is_description_update
             # Log all the updates
