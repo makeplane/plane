@@ -414,3 +414,69 @@ class TestProjectV1LeadAssigneeMembership:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         project.refresh_from_db()
         assert project.project_lead_id is None
+
+
+@pytest.mark.contract
+class TestProjectV1Network:
+    """POST/PATCH /api/v1 must honour Project.network (0 = secret, 2 = public)."""
+
+    @pytest.mark.django_db
+    @pytest.mark.parametrize("network", [0, 2])
+    def test_create_honours_network(self, api_key_client, workspace, create_user, network):
+        response = api_key_client.post(
+            f"/api/v1/workspaces/{workspace.slug}/projects/",
+            {"name": "Net Project", "identifier": "NET", "network": network},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_201_CREATED, f"Got {response.status_code}: {response.data!r}"
+        assert response.data["network"] == network
+        assert Project.objects.get(id=response.data["id"]).network == network
+
+    @pytest.mark.django_db
+    def test_create_defaults_to_public(self, api_key_client, workspace, create_user):
+        response = api_key_client.post(
+            f"/api/v1/workspaces/{workspace.slug}/projects/",
+            {"name": "Default Net", "identifier": "DNET"},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_201_CREATED
+        assert Project.objects.get(id=response.data["id"]).network == 2
+
+    @pytest.mark.django_db
+    def test_create_rejects_invalid_network(self, api_key_client, workspace, create_user):
+        response = api_key_client.post(
+            f"/api/v1/workspaces/{workspace.slug}/projects/",
+            {"name": "Bad Net", "identifier": "BNET", "network": 5},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert Project.objects.count() == 0
+
+    @pytest.mark.django_db
+    @mock.patch("plane.api.views.project.model_activity")
+    @pytest.mark.parametrize("start,target", [(2, 0), (0, 2)])
+    def test_update_changes_network(self, _activity, api_key_client, workspace, create_user, start, target):
+        project = Project.objects.create(name="P", identifier="PN", workspace=workspace, network=start)
+        ProjectMember.objects.create(project=project, member=create_user, role=20)
+        response = api_key_client.patch(
+            f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/",
+            {"network": target},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_200_OK, f"Got {response.status_code}: {response.data!r}"
+        project.refresh_from_db()
+        assert project.network == target
+
+    @pytest.mark.django_db
+    @mock.patch("plane.api.views.project.model_activity")
+    def test_update_without_network_keeps_it(self, _activity, api_key_client, workspace, create_user):
+        project = Project.objects.create(name="P", identifier="PK", workspace=workspace, network=0)
+        ProjectMember.objects.create(project=project, member=create_user, role=20)
+        response = api_key_client.patch(
+            f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/",
+            {"description": "changed"},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_200_OK
+        project.refresh_from_db()
+        assert project.network == 0
