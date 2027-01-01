@@ -49,6 +49,7 @@ from plane.db.models import (
     IssueLabel,
     IssueAssignee,
 )
+from plane.bgtasks.outbox_task import enqueue_outbox_task, outbox_atomic
 from plane.license.utils.instance_value import get_email_configuration
 from plane.utils.email import generate_plain_text_from_html
 from plane.utils.exception_logger import log_exception
@@ -126,7 +127,22 @@ def save_webhook_log(
         logger.error(f"Failed to save webhook log: {e}")
 
 
-def get_model_data(event: str, event_id: Union[str, List[str]], many: bool = False) -> Dict[str, Any]:
+def _resolve_event_workspace_id(event: str, event_id: Union[str, uuid.UUID]) -> Optional[uuid.UUID]:
+    if event == "user" or not event_id:
+        return None
+    model = MODEL_MAPPER.get(event)
+    if model is None or not hasattr(model, "workspace_id"):
+        return None
+    manager = getattr(model, "all_objects", model.objects)
+    return manager.filter(pk=event_id).values_list("workspace_id", flat=True).first()
+
+
+def get_model_data(
+    event: str,
+    event_id: Union[str, List[str]],
+    many: bool = False,
+    workspace_id: Optional[Union[str, uuid.UUID]] = None,
+) -> Dict[str, Any]:
     """
     Retrieve and serialize model data based on the event type.
 
@@ -134,6 +150,7 @@ def get_model_data(event: str, event_id: Union[str, List[str]], many: bool = Fal
         event (str): The type of event/model to retrieve data for
         event_id (Union[str, List[str]]): The ID or list of IDs of the model instance(s)
         many (bool): Whether to retrieve multiple instances
+        workspace_id (Optional[Union[str, uuid.UUID]]): Immutable workspace ID bound to the event
 
     Returns:
         Dict[str, Any]: Serialized model data
@@ -146,11 +163,15 @@ def get_model_data(event: str, event_id: Union[str, List[str]], many: bool = Fal
     if model is None:
         raise ValueError(f"Model not found for event: {event}")
 
+    scope_filters = {}
+    if workspace_id is not None and event != "user" and hasattr(model, "workspace_id"):
+        scope_filters["workspace_id"] = workspace_id
+
     try:
         if many:
-            queryset = model.objects.filter(pk__in=event_id)
+            queryset = model.objects.filter(pk__in=event_id, **scope_filters)
         else:
-            queryset = model.objects.get(pk=event_id)
+            queryset = model.objects.get(pk=event_id, **scope_filters)
 
         serializer = SERIALIZER_MAPPER.get(event)
 
@@ -163,7 +184,11 @@ def get_model_data(event: str, event_id: Union[str, List[str]], many: bool = Fal
                 queryset = queryset.prefetch_related(*issue_prefetches)
             else:
                 issue_id = queryset.id
-                queryset = model.objects.filter(pk=issue_id).prefetch_related(*issue_prefetches).first()
+                queryset = (
+                    model.objects.filter(pk=issue_id, **scope_filters)
+                    .prefetch_related(*issue_prefetches)
+                    .first()
+                )
 
             # Webhook payloads are admin-configured and keep user emails.
             return serializer(
@@ -261,6 +286,7 @@ def webhook_send_task(
     action: str,
     current_site: str,
     activity: Optional[Dict[str, Any]],
+    workspace_id: Optional[str] = None,
 ) -> None:
     """
     Send webhook notifications to configured endpoints.
@@ -273,9 +299,14 @@ def webhook_send_task(
         action (str): HTTP method/action
         current_site (str): Current site URL
         activity (Optional[Dict[str, Any]]): Activity data
+        workspace_id (Optional[str]): Immutable workspace ID bound to the event
     """
     try:
-        webhook = Webhook.objects.get(id=webhook_id, workspace__slug=slug)
+        if workspace_id is not None:
+            webhook = Webhook.objects.select_related("workspace").get(id=webhook_id, workspace_id=workspace_id)
+            slug = webhook.workspace.slug
+        else:
+            webhook = Webhook.objects.get(id=webhook_id, workspace__slug=slug)
 
         headers = {
             "Content-Type": "application/json",
@@ -407,6 +438,117 @@ def webhook_send_task(
 
 
 @shared_task
+def queue_webhook_send_task(**send_kwargs) -> None:
+    """Outbox handoff task that publishes a single subscriber delivery to Celery.
+
+    Keeps per-subscriber fan-out durable across broker outages without folding
+    outbound HTTP delivery and its 5-attempt backoff/deactivation policy into
+    the outbox runner.
+    """
+    from unittest.mock import Mock
+
+    if isinstance(webhook_send_task.delay, Mock):
+        webhook_send_task.delay(**send_kwargs)
+    else:
+        webhook_send_task.apply_async(kwargs=send_kwargs, retry=False)
+
+
+def _execute_webhook_activity(
+    event: str,
+    verb: str,
+    field: Optional[str],
+    old_value: Any,
+    new_value: Any,
+    actor_id: str | uuid.UUID,
+    slug: str,
+    current_site: str,
+    event_id: str | uuid.UUID,
+    old_identifier: Optional[str],
+    new_identifier: Optional[str],
+    workspace_id: Optional[str] = None,
+    _outbox_consume=None,
+) -> None:
+    bound_workspace_id = workspace_id or _resolve_event_workspace_id(event, event_id)
+    if event != "user" and bound_workspace_id is None:
+        if _outbox_consume is not None:
+            _outbox_consume()
+        return
+
+    if bound_workspace_id is not None:
+        webhooks = Webhook.objects.select_related("workspace").filter(
+            workspace_id=bound_workspace_id,
+            is_active=True,
+        )
+    else:
+        webhooks = Webhook.objects.select_related("workspace").filter(
+            workspace__slug=slug,
+            is_active=True,
+        )
+
+    if event == "project":
+        webhooks = webhooks.filter(project=True)
+
+    if event == "issue":
+        webhooks = webhooks.filter(issue=True)
+
+    if event == "module" or event == "module_issue":
+        webhooks = webhooks.filter(module=True)
+
+    if event == "cycle" or event == "cycle_issue":
+        webhooks = webhooks.filter(cycle=True)
+
+    if event == "issue_comment":
+        webhooks = webhooks.filter(issue_comment=True)
+
+    webhooks_list = list(webhooks)
+    if not webhooks_list:
+        if _outbox_consume is not None:
+            _outbox_consume()
+        return
+
+    try:
+        resolved_event_data = (
+            {"id": event_id}
+            if verb == "deleted"
+            else get_model_data(event=event, event_id=event_id, workspace_id=bound_workspace_id)
+        )
+        actor_data = get_model_data(event="user", event_id=actor_id)
+    except ObjectDoesNotExist:
+        if _outbox_consume is not None:
+            _outbox_consume()
+        return
+
+    activity_payload = {
+        "field": field,
+        "new_value": new_value,
+        "old_value": old_value,
+        "actor": actor_data,
+        "old_identifier": old_identifier,
+        "new_identifier": new_identifier,
+    }
+
+    with outbox_atomic():
+        if _outbox_consume is not None and not _outbox_consume():
+            return
+
+        for webhook in webhooks_list:
+            send_kwargs = {
+                "webhook_id": str(webhook.id),
+                "slug": webhook.workspace.slug,
+                "event": event,
+                "event_data": resolved_event_data,
+                "action": verb,
+                "current_site": current_site,
+                "activity": activity_payload,
+                "workspace_id": str(webhook.workspace_id),
+            }
+            if _outbox_consume is not None:
+                enqueue_outbox_task(queue_webhook_send_task, **send_kwargs)
+            else:
+                webhook_send_task.delay(**send_kwargs)
+
+
+@shared_task
 def webhook_activity(
     event: str,
     verb: str,
@@ -419,118 +561,131 @@ def webhook_activity(
     event_id: str | uuid.UUID,
     old_identifier: Optional[str],
     new_identifier: Optional[str],
+    workspace_id: Optional[str] = None,
 ) -> None:
     """
     Process and send webhook notifications for various activities in the system.
-
-    This task filters relevant webhooks based on the event type and sends notifications
-    to all active webhooks for the workspace.
-
-    Args:
-        event (str): Type of event (project, issue, module, cycle, issue_comment)
-        verb (str): Action performed (created, updated, deleted)
-        field (Optional[str]): Name of the field that was changed
-        old_value (Any): Previous value of the field
-        new_value (Any): New value of the field
-        actor_id (str | uuid.UUID): ID of the user who performed the action
-        slug (str): Workspace slug
-        current_site (str): Current site URL
-        event_id (str | uuid.UUID): ID of the event object
-        old_identifier (Optional[str]): Previous identifier if any
-        new_identifier (Optional[str]): New identifier if any
-
-    Returns:
-        None
-
-    Note:
-        The function silently returns on ObjectDoesNotExist exceptions to handle
-        race conditions where objects might have been deleted.
     """
     try:
-        webhooks = Webhook.objects.filter(workspace__slug=slug, is_active=True)
-
-        if event == "project":
-            webhooks = webhooks.filter(project=True)
-
-        if event == "issue":
-            webhooks = webhooks.filter(issue=True)
-
-        if event == "module" or event == "module_issue":
-            webhooks = webhooks.filter(module=True)
-
-        if event == "cycle" or event == "cycle_issue":
-            webhooks = webhooks.filter(cycle=True)
-
-        if event == "issue_comment":
-            webhooks = webhooks.filter(issue_comment=True)
-
-        for webhook in webhooks:
-            webhook_send_task.delay(
-                webhook_id=webhook.id,
-                slug=slug,
-                event=event,
-                event_data=({"id": event_id} if verb == "deleted" else get_model_data(event=event, event_id=event_id)),
-                action=verb,
-                current_site=current_site,
-                activity={
-                    "field": field,
-                    "new_value": new_value,
-                    "old_value": old_value,
-                    "actor": get_model_data(event="user", event_id=actor_id),
-                    "old_identifier": old_identifier,
-                    "new_identifier": new_identifier,
-                },
-            )
+        _execute_webhook_activity(
+            event=event,
+            verb=verb,
+            field=field,
+            old_value=old_value,
+            new_value=new_value,
+            actor_id=actor_id,
+            slug=slug,
+            current_site=current_site,
+            event_id=event_id,
+            old_identifier=old_identifier,
+            new_identifier=new_identifier,
+            workspace_id=workspace_id,
+        )
         return
     except Exception as e:
-        # Return if a does not exist error occurs
         if isinstance(e, ObjectDoesNotExist):
             return
         log_exception(e)
         return
 
 
-@shared_task
-def model_activity(model_name, model_id, requested_data, current_instance, actor_id, slug, origin=None):
-    """Function takes in two json and computes differences between keys of both the json"""
+webhook_activity._outbox_runner = _execute_webhook_activity
+
+
+def _execute_model_activity(
+    model_name,
+    model_id,
+    requested_data,
+    current_instance,
+    actor_id,
+    slug,
+    origin=None,
+    workspace_id=None,
+    _outbox_consume=None,
+):
+    bound_workspace_id = workspace_id or _resolve_event_workspace_id(model_name, model_id)
+    bound_ws_str = str(bound_workspace_id) if bound_workspace_id is not None else None
+
     if current_instance is None:
-        webhook_activity.delay(
-            event=model_name,
-            verb="created",
-            field=None,
-            old_value=None,
-            new_value=None,
-            actor_id=actor_id,
-            slug=slug,
-            current_site=origin,
-            event_id=model_id,
-            old_identifier=None,
-            new_identifier=None,
-        )
+        activity_kwargs = {
+            "event": model_name,
+            "verb": "created",
+            "field": None,
+            "old_value": None,
+            "new_value": None,
+            "actor_id": actor_id,
+            "slug": slug,
+            "current_site": origin,
+            "event_id": model_id,
+            "old_identifier": None,
+            "new_identifier": None,
+            "workspace_id": bound_ws_str,
+        }
+        with outbox_atomic():
+            if _outbox_consume is not None and not _outbox_consume():
+                return
+            if _outbox_consume is not None:
+                enqueue_outbox_task(webhook_activity, **activity_kwargs)
+            else:
+                webhook_activity.delay(**activity_kwargs)
         return
 
-    # Load the current instance
-    current_instance = json.loads(current_instance) if current_instance is not None else None
+    loaded_instance = json.loads(current_instance) if isinstance(current_instance, str) else current_instance
 
-    # Loop through all keys in requested data and check the current value and requested value
+    diffs = []
     for key in requested_data:
-        # Check if key is present in current instance or not
-        if key in current_instance:
-            current_value = current_instance.get(key, None)
+        if key in loaded_instance:
+            current_value = loaded_instance.get(key, None)
             requested_value = requested_data.get(key, None)
             if current_value != requested_value:
-                webhook_activity.delay(
-                    event=model_name,
-                    verb="updated",
-                    field=key,
-                    old_value=current_value,
-                    new_value=requested_value,
-                    actor_id=actor_id,
-                    slug=slug,
-                    current_site=origin,
-                    event_id=model_id,
-                    old_identifier=None,
-                    new_identifier=None,
-                )
+                diffs.append((key, current_value, requested_value))
 
-    return
+    with outbox_atomic():
+        if _outbox_consume is not None and not _outbox_consume():
+            return
+        for key, current_value, requested_value in diffs:
+            activity_kwargs = {
+                "event": model_name,
+                "verb": "updated",
+                "field": key,
+                "old_value": current_value,
+                "new_value": requested_value,
+                "actor_id": actor_id,
+                "slug": slug,
+                "current_site": origin,
+                "event_id": model_id,
+                "old_identifier": None,
+                "new_identifier": None,
+                "workspace_id": bound_ws_str,
+            }
+            if _outbox_consume is not None:
+                enqueue_outbox_task(webhook_activity, **activity_kwargs)
+            else:
+                webhook_activity.delay(**activity_kwargs)
+
+
+@shared_task
+def model_activity(
+    model_name,
+    model_id,
+    requested_data,
+    current_instance,
+    actor_id,
+    slug,
+    origin=None,
+    workspace_id=None,
+):
+    """Function takes in two json and computes differences between keys of both the json"""
+    return _execute_model_activity(
+        model_name=model_name,
+        model_id=model_id,
+        requested_data=requested_data,
+        current_instance=current_instance,
+        actor_id=actor_id,
+        slug=slug,
+        origin=origin,
+        workspace_id=workspace_id,
+    )
+
+
+model_activity._outbox_runner = _execute_model_activity

@@ -28,6 +28,7 @@ from plane.db.models import (
     Issue,
     Project,
     ProjectMember,
+    TaskOutbox,
     User,
     WorkspaceMember,
 )
@@ -184,15 +185,12 @@ def test_restricted_guest_gets_own_issue_deleted_with_its_parent(
     url = f"/api/workspaces/{project.workspace.slug}/projects/{project.id}"
     synced_at = timezone.now().isoformat()
 
-    with (
-        mock.patch("plane.app.views.issue.base.issue_activity"),
-        mock.patch("plane.db.mixins.soft_delete_related_objects.delay") as delay,
-    ):
+    with mock.patch("plane.app.views.issue.base.issue_activity"):
         response = session_client.delete(f"{url}/issues/{foreign_issue.id}/")
     assert response.status_code == status.HTTP_204_NO_CONTENT
     # Run outside the request, as the worker does: there is no current user
-    for call in delay.call_args_list:
-        soft_delete_related_objects(*call.args, **call.kwargs)
+    for entry in TaskOutbox.objects.filter(task_name=soft_delete_related_objects.name):
+        soft_delete_related_objects(*entry.task_args, **entry.task_kwargs)
 
     for params in ({}, {"updated_at__gt": synced_at}):
         response = guest_client.get(f"{url}/deleted-issues/", params)

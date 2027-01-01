@@ -71,6 +71,7 @@ from plane.app.permissions import (
 )
 from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.outbox_task import enqueue_outbox_task, outbox_atomic
 from plane.db.models import (
     Issue,
     IssueActivity,
@@ -534,32 +535,37 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
                     status=status.HTTP_409_CONFLICT,
                 )
 
-            serializer.save()
+            with outbox_atomic():
+                serializer.save()
+                response_data = serializer.data
 
-            # Track the issue
-            issue_activity.delay(
-                type="issue.activity.created",
-                requested_data=json.dumps(self.request.data, cls=DjangoJSONEncoder),
-                actor_id=str(request.user.id),
-                issue_id=str(serializer.data.get("id", None)),
-                project_id=str(project_id),
-                current_instance=None,
-                epoch=int(timezone.now().timestamp()),
-                notification=True,
-                origin=base_host(request=request, is_app=True),
-            )
+                # Track the issue
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="issue.activity.created",
+                    requested_data=json.dumps(self.request.data, cls=DjangoJSONEncoder),
+                    actor_id=str(request.user.id),
+                    issue_id=str(response_data.get("id", None)),
+                    project_id=str(project_id),
+                    current_instance=None,
+                    epoch=int(timezone.now().timestamp()),
+                    notification=True,
+                    origin=base_host(request=request, is_app=True),
+                )
 
-            # Send the model activity
-            model_activity.delay(
-                model_name="issue",
-                model_id=str(serializer.data["id"]),
-                requested_data=request.data,
-                current_instance=None,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+                # Send the model activity
+                enqueue_outbox_task(
+                    model_activity,
+                    model_name="issue",
+                    model_id=str(response_data["id"]),
+                    requested_data=request.data,
+                    current_instance=None,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    origin=base_host(request=request, is_app=True),
+                    workspace_id=str(project.workspace_id),
+                )
+            return Response(response_data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -698,31 +704,36 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                 if serializer.is_valid():
                     # If the serializer is valid, save the issue and dispatch
                     # the update issue activity worker event.
-                    serializer.save()
-                    # Read-only fields are ignored on save, so they are not reported as changes either.
-                    accepted_data = writable_data(serializer, request.data)
-                    issue_activity.delay(
-                        type="issue.activity.updated",
-                        requested_data=json.dumps(accepted_data, cls=DjangoJSONEncoder),
-                        actor_id=str(request.user.id),
-                        issue_id=str(issue.id),
-                        project_id=str(project_id),
-                        current_instance=current_instance,
-                        epoch=int(timezone.now().timestamp()),
-                        notification=True,
-                        origin=base_host(request=request, is_app=True),
-                    )
-                    # Send the model activity for webhook dispatch
-                    model_activity.delay(
-                        model_name="issue",
-                        model_id=str(issue.id),
-                        requested_data=accepted_data,
-                        current_instance=current_instance,
-                        actor_id=request.user.id,
-                        slug=slug,
-                        origin=base_host(request=request, is_app=True),
-                    )
-                    return Response(serializer.data, status=status.HTTP_200_OK)
+                    with outbox_atomic():
+                        serializer.save()
+                        response_data = serializer.data
+                        # Read-only fields are ignored on save, so they are not reported as changes either.
+                        accepted_data = writable_data(serializer, request.data)
+                        enqueue_outbox_task(
+                            issue_activity,
+                            type="issue.activity.updated",
+                            requested_data=json.dumps(accepted_data, cls=DjangoJSONEncoder),
+                            actor_id=str(request.user.id),
+                            issue_id=str(issue.id),
+                            project_id=str(project_id),
+                            current_instance=current_instance,
+                            epoch=int(timezone.now().timestamp()),
+                            notification=True,
+                            origin=base_host(request=request, is_app=True),
+                        )
+                        # Send the model activity for webhook dispatch
+                        enqueue_outbox_task(
+                            model_activity,
+                            model_name="issue",
+                            model_id=str(issue.id),
+                            requested_data=accepted_data,
+                            current_instance=current_instance,
+                            actor_id=request.user.id,
+                            slug=slug,
+                            origin=base_host(request=request, is_app=True),
+                            workspace_id=str(project.workspace_id),
+                        )
+                    return Response(response_data, status=status.HTTP_200_OK)
                 return Response(
                     # If the serializer is not valid, respond with 400 bad
                     # request
@@ -762,30 +773,35 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                 # If the serializer is valid, save the issue and dispatch the
                 # issue activity worker event as created
                 if serializer.is_valid():
-                    serializer.save()
+                    with outbox_atomic():
+                        serializer.save()
+                        response_data = serializer.data
 
-                    issue_activity.delay(
-                        type="issue.activity.created",
-                        requested_data=json.dumps(self.request.data, cls=DjangoJSONEncoder),
-                        actor_id=str(request.user.id),
-                        issue_id=str(serializer.data.get("id", None)),
-                        project_id=str(project_id),
-                        current_instance=None,
-                        epoch=int(timezone.now().timestamp()),
-                        notification=True,
-                        origin=base_host(request=request, is_app=True),
-                    )
-                    # Send the model activity for webhook dispatch
-                    model_activity.delay(
-                        model_name="issue",
-                        model_id=str(serializer.data["id"]),
-                        requested_data=request.data,
-                        current_instance=None,
-                        actor_id=request.user.id,
-                        slug=slug,
-                        origin=base_host(request=request, is_app=True),
-                    )
-                    return Response(serializer.data, status=status.HTTP_201_CREATED)
+                        enqueue_outbox_task(
+                            issue_activity,
+                            type="issue.activity.created",
+                            requested_data=json.dumps(self.request.data, cls=DjangoJSONEncoder),
+                            actor_id=str(request.user.id),
+                            issue_id=str(response_data.get("id", None)),
+                            project_id=str(project_id),
+                            current_instance=None,
+                            epoch=int(timezone.now().timestamp()),
+                            notification=True,
+                            origin=base_host(request=request, is_app=True),
+                        )
+                        # Send the model activity for webhook dispatch
+                        enqueue_outbox_task(
+                            model_activity,
+                            model_name="issue",
+                            model_id=str(response_data["id"]),
+                            requested_data=request.data,
+                            current_instance=None,
+                            actor_id=request.user.id,
+                            slug=slug,
+                            origin=base_host(request=request, is_app=True),
+                            workspace_id=str(project.workspace_id),
+                        )
+                    return Response(response_data, status=status.HTTP_201_CREATED)
                 return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         else:
             return Response(
@@ -844,31 +860,36 @@ class IssueDetailAPIEndpoint(BaseAPIView):
                     status=status.HTTP_409_CONFLICT,
                 )
 
-            serializer.save()
-            # Read-only fields are ignored on save, so they are not reported as changes either.
-            accepted_data = writable_data(serializer, request.data)
-            issue_activity.delay(
-                type="issue.activity.updated",
-                requested_data=json.dumps(accepted_data, cls=DjangoJSONEncoder),
-                actor_id=str(request.user.id),
-                issue_id=str(pk),
-                project_id=str(project_id),
-                current_instance=current_instance,
-                epoch=int(timezone.now().timestamp()),
-                notification=True,
-                origin=base_host(request=request, is_app=True),
-            )
-            # Send the model activity for webhook dispatch
-            model_activity.delay(
-                model_name="issue",
-                model_id=str(pk),
-                requested_data=accepted_data,
-                current_instance=current_instance,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
-            return Response(serializer.data, status=status.HTTP_200_OK)
+            with outbox_atomic():
+                serializer.save()
+                response_data = serializer.data
+                # Read-only fields are ignored on save, so they are not reported as changes either.
+                accepted_data = writable_data(serializer, request.data)
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="issue.activity.updated",
+                    requested_data=json.dumps(accepted_data, cls=DjangoJSONEncoder),
+                    actor_id=str(request.user.id),
+                    issue_id=str(pk),
+                    project_id=str(project_id),
+                    current_instance=current_instance,
+                    epoch=int(timezone.now().timestamp()),
+                    notification=True,
+                    origin=base_host(request=request, is_app=True),
+                )
+                # Send the model activity for webhook dispatch
+                enqueue_outbox_task(
+                    model_activity,
+                    model_name="issue",
+                    model_id=str(pk),
+                    requested_data=accepted_data,
+                    current_instance=current_instance,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    origin=base_host(request=request, is_app=True),
+                    workspace_id=str(project.workspace_id),
+                )
+            return Response(response_data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     @work_item_docs(
@@ -909,30 +930,33 @@ class IssueDetailAPIEndpoint(BaseAPIView):
         is_admin = ProjectMember.objects.filter(
             workspace__slug=slug, member=request.user, role=20, project_id=project_id, is_active=True
         ).exists()
-        if delete_issue(issue, request.user.id, is_admin=is_admin):
-            issue_activity.delay(
-                type="issue.activity.deleted",
-                requested_data=json.dumps({"issue_id": str(pk)}),
-                actor_id=str(request.user.id),
-                issue_id=str(pk),
-                project_id=str(project_id),
-                current_instance=current_instance,
-                epoch=int(timezone.now().timestamp()),
-            )
-            webhook_activity.delay(
-                event="issue",
-                verb="deleted",
-                field=None,
-                old_value=None,
-                new_value=None,
-                actor_id=request.user.id,
-                slug=slug,
-                current_site=base_host(request=request, is_app=True),
-                event_id=pk,
-                old_identifier=None,
-                new_identifier=None,
-            )
-
+        with outbox_atomic():
+            if delete_issue(issue, request.user.id, is_admin=is_admin):
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="issue.activity.deleted",
+                    requested_data=json.dumps({"issue_id": str(pk)}),
+                    actor_id=str(request.user.id),
+                    issue_id=str(pk),
+                    project_id=str(project_id),
+                    current_instance=current_instance,
+                    epoch=int(timezone.now().timestamp()),
+                )
+                enqueue_outbox_task(
+                    webhook_activity,
+                    event="issue",
+                    verb="deleted",
+                    field=None,
+                    old_value=None,
+                    new_value=None,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    current_site=base_host(request=request, is_app=True),
+                    event_id=pk,
+                    old_identifier=None,
+                    new_identifier=None,
+                    workspace_id=str(issue.workspace_id),
+                )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -1271,18 +1295,20 @@ class IssueLinkListCreateAPIEndpoint(BaseAPIView):
         Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=issue_id, project__archived_at__isnull=True)
         serializer = IssueLinkCreateSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save(project_id=project_id, issue_id=issue_id)
-            crawl_work_item_link_title.delay(serializer.instance.id, serializer.instance.url)
-            link = IssueLink.objects.get(pk=serializer.instance.id)
-            issue_activity.delay(
-                type="link.activity.created",
-                requested_data=json.dumps(serializer.data, cls=DjangoJSONEncoder),
-                issue_id=str(self.kwargs.get("issue_id")),
-                project_id=str(self.kwargs.get("project_id")),
-                actor_id=str(link.created_by_id),
-                current_instance=None,
-                epoch=int(timezone.now().timestamp()),
-            )
+            with outbox_atomic():
+                serializer.save(project_id=project_id, issue_id=issue_id)
+                enqueue_outbox_task(crawl_work_item_link_title, serializer.instance.id, serializer.instance.url)
+                link = IssueLink.objects.get(pk=serializer.instance.id)
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="link.activity.created",
+                    requested_data=json.dumps(serializer.data, cls=DjangoJSONEncoder),
+                    issue_id=str(self.kwargs.get("issue_id")),
+                    project_id=str(self.kwargs.get("project_id")),
+                    actor_id=str(link.created_by_id),
+                    current_instance=None,
+                    epoch=int(timezone.now().timestamp()),
+                )
             serializer = IssueLinkSerializer(link)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -1408,19 +1434,21 @@ class IssueLinkDetailAPIEndpoint(BaseAPIView):
         previous_url = issue_link.url
         serializer = IssueLinkSerializer(issue_link, data=request.data, partial=True)
         if serializer.is_valid():
-            serializer.save()
-            updated_url = serializer.data.get("url")
-            if updated_url and updated_url != previous_url:
-                crawl_work_item_link_title.delay(serializer.data.get("id"), updated_url)
-            issue_activity.delay(
-                type="link.activity.updated",
-                requested_data=requested_data,
-                actor_id=str(request.user.id),
-                issue_id=str(issue_id),
-                project_id=str(project_id),
-                current_instance=current_instance,
-                epoch=int(timezone.now().timestamp()),
-            )
+            with outbox_atomic():
+                serializer.save()
+                updated_url = serializer.data.get("url")
+                if updated_url and updated_url != previous_url:
+                    enqueue_outbox_task(crawl_work_item_link_title, serializer.data.get("id"), updated_url)
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="link.activity.updated",
+                    requested_data=requested_data,
+                    actor_id=str(request.user.id),
+                    issue_id=str(issue_id),
+                    project_id=str(project_id),
+                    current_instance=current_instance,
+                    epoch=int(timezone.now().timestamp()),
+                )
             serializer = IssueLinkSerializer(issue_link)
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -1445,16 +1473,18 @@ class IssueLinkDetailAPIEndpoint(BaseAPIView):
         """
         issue_link = IssueLink.objects.get(workspace__slug=slug, project_id=project_id, issue_id=issue_id, pk=pk)
         current_instance = json.dumps(IssueLinkSerializer(issue_link).data, cls=DjangoJSONEncoder)
-        issue_activity.delay(
-            type="link.activity.deleted",
-            requested_data=json.dumps({"link_id": str(pk)}),
-            actor_id=str(request.user.id),
-            issue_id=str(issue_id),
-            project_id=str(project_id),
-            current_instance=current_instance,
-            epoch=int(timezone.now().timestamp()),
-        )
-        issue_link.delete()
+        with outbox_atomic():
+            issue_link.delete()
+            enqueue_outbox_task(
+                issue_activity,
+                type="link.activity.deleted",
+                requested_data=json.dumps({"link_id": str(pk)}),
+                actor_id=str(request.user.id),
+                issue_id=str(issue_id),
+                project_id=str(project_id),
+                current_instance=current_instance,
+                epoch=int(timezone.now().timestamp()),
+            )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -1596,30 +1626,34 @@ class IssueCommentListCreateAPIEndpoint(BaseAPIView):
 
         serializer = IssueCommentCreateSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save(project_id=project_id, issue_id=issue_id, actor=request.user)
-            issue_comment = IssueComment.objects.get(pk=serializer.instance.id)
-            saved_data = with_saved_comment_html(request.data, issue_comment)
+            with outbox_atomic():
+                serializer.save(project_id=project_id, issue_id=issue_id, actor=request.user)
+                issue_comment = IssueComment.objects.get(pk=serializer.instance.id)
+                saved_data = with_saved_comment_html(request.data, issue_comment)
 
-            issue_activity.delay(
-                type="comment.activity.created",
-                requested_data=json.dumps(serializer.data, cls=DjangoJSONEncoder),
-                actor_id=str(issue_comment.created_by_id),
-                issue_id=str(self.kwargs.get("issue_id")),
-                project_id=str(self.kwargs.get("project_id")),
-                current_instance=None,
-                epoch=int(timezone.now().timestamp()),
-            )
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="comment.activity.created",
+                    requested_data=json.dumps(serializer.data, cls=DjangoJSONEncoder),
+                    actor_id=str(issue_comment.created_by_id),
+                    issue_id=str(self.kwargs.get("issue_id")),
+                    project_id=str(self.kwargs.get("project_id")),
+                    current_instance=None,
+                    epoch=int(timezone.now().timestamp()),
+                )
 
-            # Send the model activity
-            model_activity.delay(
-                model_name="issue_comment",
-                model_id=str(serializer.instance.id),
-                requested_data=saved_data,
-                current_instance=None,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
+                # Send the model activity
+                enqueue_outbox_task(
+                    model_activity,
+                    model_name="issue_comment",
+                    model_id=str(serializer.instance.id),
+                    requested_data=saved_data,
+                    current_instance=None,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    origin=base_host(request=request, is_app=True),
+                    workspace_id=str(issue_comment.workspace_id),
+                )
 
             serializer = IssueCommentSerializer(issue_comment)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -1771,29 +1805,33 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
 
         serializer = IssueCommentCreateSerializer(issue_comment, data=request.data, partial=True)
         if serializer.is_valid():
-            serializer.save()
-            saved_data = with_saved_comment_html(request.data, serializer.instance)
-            issue_activity.delay(
-                type="comment.activity.updated",
-                requested_data=json.dumps(saved_data, cls=DjangoJSONEncoder),
-                actor_id=str(request.user.id),
-                issue_id=str(issue_id),
-                project_id=str(project_id),
-                current_instance=current_instance,
-                epoch=int(timezone.now().timestamp()),
-            )
-            # Send the model activity
-            model_activity.delay(
-                model_name="issue_comment",
-                model_id=str(pk),
-                requested_data=saved_data,
-                current_instance=current_instance,
-                actor_id=request.user.id,
-                slug=slug,
-                origin=base_host(request=request, is_app=True),
-            )
+            with outbox_atomic():
+                serializer.save()
+                saved_data = with_saved_comment_html(request.data, serializer.instance)
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="comment.activity.updated",
+                    requested_data=json.dumps(saved_data, cls=DjangoJSONEncoder),
+                    actor_id=str(request.user.id),
+                    issue_id=str(issue_id),
+                    project_id=str(project_id),
+                    current_instance=current_instance,
+                    epoch=int(timezone.now().timestamp()),
+                )
+                # Send the model activity
+                enqueue_outbox_task(
+                    model_activity,
+                    model_name="issue_comment",
+                    model_id=str(pk),
+                    requested_data=saved_data,
+                    current_instance=current_instance,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    origin=base_host(request=request, is_app=True),
+                    workspace_id=str(issue_comment.workspace_id),
+                )
 
-            issue_comment = IssueComment.objects.get(pk=serializer.instance.id)
+                issue_comment = IssueComment.objects.get(pk=serializer.instance.id)
             serializer = IssueCommentSerializer(issue_comment)
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -1832,36 +1870,45 @@ class IssueCommentDetailAPIEndpoint(BaseAPIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         current_instance = json.dumps(IssueCommentSerializer(issue_comment).data, cls=DjangoJSONEncoder)
-        # Update by primary key so a concurrent delete cannot queue a second webhook.
-        deleted_at = timezone.now()
-        deleted = IssueComment.objects.filter(pk=issue_comment.pk).update(deleted_at=deleted_at, updated_at=deleted_at)
-        if deleted:
-            # QuerySet.update skips SoftDeleteModel.delete(), so queue the same cascade.
-            soft_delete_related_objects.delay(
-                issue_comment._meta.app_label, issue_comment._meta.model_name, issue_comment.pk
+        with outbox_atomic():
+            # Update by primary key so a concurrent delete cannot queue a second webhook.
+            deleted_at = timezone.now()
+            deleted = IssueComment.objects.filter(pk=issue_comment.pk).update(
+                deleted_at=deleted_at, updated_at=deleted_at
             )
-            issue_activity.delay(
-                type="comment.activity.deleted",
-                requested_data=json.dumps({"comment_id": str(pk)}),
-                actor_id=str(request.user.id),
-                issue_id=str(issue_id),
-                project_id=str(project_id),
-                current_instance=current_instance,
-                epoch=int(timezone.now().timestamp()),
-            )
-            webhook_activity.delay(
-                event="issue_comment",
-                verb="deleted",
-                field=None,
-                old_value=None,
-                new_value=None,
-                actor_id=request.user.id,
-                slug=slug,
-                current_site=base_host(request=request, is_app=True),
-                event_id=pk,
-                old_identifier=None,
-                new_identifier=None,
-            )
+            if deleted:
+                # QuerySet.update skips SoftDeleteModel.delete(), so queue the same cascade.
+                enqueue_outbox_task(
+                    soft_delete_related_objects,
+                    issue_comment._meta.app_label,
+                    issue_comment._meta.model_name,
+                    issue_comment.pk,
+                )
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="comment.activity.deleted",
+                    requested_data=json.dumps({"comment_id": str(pk)}),
+                    actor_id=str(request.user.id),
+                    issue_id=str(issue_id),
+                    project_id=str(project_id),
+                    current_instance=current_instance,
+                    epoch=int(timezone.now().timestamp()),
+                )
+                enqueue_outbox_task(
+                    webhook_activity,
+                    event="issue_comment",
+                    verb="deleted",
+                    field=None,
+                    old_value=None,
+                    new_value=None,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    current_site=base_host(request=request, is_app=True),
+                    event_id=pk,
+                    old_identifier=None,
+                    new_identifier=None,
+                    workspace_id=str(issue_comment.workspace_id),
+                )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -2278,26 +2325,27 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        issue_attachment.is_deleted = True
-        issue_attachment.deleted_at = timezone.now()
-        issue_attachment.save()
+        with outbox_atomic():
+            issue_attachment.is_deleted = True
+            issue_attachment.deleted_at = timezone.now()
+            issue_attachment.save()
 
-        issue_activity.delay(
-            type="attachment.activity.deleted",
-            requested_data=None,
-            actor_id=str(self.request.user.id),
-            issue_id=str(issue_id),
-            project_id=str(project_id),
-            current_instance=None,
-            epoch=int(timezone.now().timestamp()),
-            notification=True,
-            origin=base_host(request=request, is_app=True),
-        )
+            enqueue_outbox_task(
+                issue_activity,
+                type="attachment.activity.deleted",
+                requested_data=None,
+                actor_id=str(self.request.user.id),
+                issue_id=str(issue_id),
+                project_id=str(project_id),
+                current_instance=None,
+                epoch=int(timezone.now().timestamp()),
+                notification=True,
+                origin=base_host(request=request, is_app=True),
+            )
 
-        # Get the storage metadata
-        if not issue_attachment.storage_metadata:
-            get_asset_object_metadata.delay(str(issue_attachment.id))
-        issue_attachment.save()
+            # Get the storage metadata
+            if not issue_attachment.storage_metadata:
+                enqueue_outbox_task(get_asset_object_metadata, str(issue_attachment.id))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @issue_attachment_docs(
@@ -2443,23 +2491,24 @@ class IssueAttachmentDetailAPIEndpoint(BaseAPIView):
             issue_attachment.is_uploaded = True
             issue_attachment.save(update_fields=["is_uploaded", "updated_by", "updated_at"])
 
-        # Queued only once the confirmation is saved, and only for the first one
-        if is_first_confirmation:
-            issue_activity.delay(
-                type="attachment.activity.created",
-                requested_data=None,
-                actor_id=str(self.request.user.id),
-                issue_id=str(self.kwargs.get("issue_id", None)),
-                project_id=str(self.kwargs.get("project_id", None)),
-                current_instance=current_instance,
-                epoch=int(timezone.now().timestamp()),
-                notification=True,
-                origin=base_host(request=request, is_app=True),
-            )
+            # Queued with the confirmation, and only for the first one
+            if is_first_confirmation:
+                enqueue_outbox_task(
+                    issue_activity,
+                    type="attachment.activity.created",
+                    requested_data=None,
+                    actor_id=str(self.request.user.id),
+                    issue_id=str(self.kwargs.get("issue_id", None)),
+                    project_id=str(self.kwargs.get("project_id", None)),
+                    current_instance=current_instance,
+                    epoch=int(timezone.now().timestamp()),
+                    notification=True,
+                    origin=base_host(request=request, is_app=True),
+                )
 
-        # Get the storage metadata
-        if not issue_attachment.storage_metadata:
-            get_asset_object_metadata.delay(str(issue_attachment.id))
+            # Get the storage metadata
+            if not issue_attachment.storage_metadata:
+                enqueue_outbox_task(get_asset_object_metadata, str(issue_attachment.id))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -2788,34 +2837,36 @@ class IssueRelationListCreateAPIEndpoint(BaseAPIView):
             .values_list("id", flat=True)
         )
 
-        IssueRelation.objects.bulk_create(
-            [
-                IssueRelation(
-                    issue_id=(issue if is_reverse else issue_id),
-                    related_issue_id=(issue_id if is_reverse else issue),
-                    relation_type=actual_relation,
-                    project_id=project_id,
-                    workspace_id=project.workspace_id,
-                    created_by=request.user,
-                    updated_by=request.user,
-                )
-                for issue in issues
-            ],
-            batch_size=10,
-            ignore_conflicts=True,
-        )
+        with outbox_atomic():
+            IssueRelation.objects.bulk_create(
+                [
+                    IssueRelation(
+                        issue_id=(issue if is_reverse else issue_id),
+                        related_issue_id=(issue_id if is_reverse else issue),
+                        relation_type=actual_relation,
+                        project_id=project_id,
+                        workspace_id=project.workspace_id,
+                        created_by=request.user,
+                        updated_by=request.user,
+                    )
+                    for issue in issues
+                ],
+                batch_size=10,
+                ignore_conflicts=True,
+            )
 
-        issue_activity.delay(
-            type="issue_relation.activity.created",
-            requested_data=json.dumps({"relation_type": relation_type, "issues": issues}, cls=DjangoJSONEncoder),
-            actor_id=str(request.user.id),
-            issue_id=str(issue_id),
-            project_id=str(project_id),
-            current_instance=None,
-            epoch=int(timezone.now().timestamp()),
-            notification=True,
-            origin=base_host(request=request, is_app=True),
-        )
+            enqueue_outbox_task(
+                issue_activity,
+                type="issue_relation.activity.created",
+                requested_data=json.dumps({"relation_type": relation_type, "issues": issues}, cls=DjangoJSONEncoder),
+                actor_id=str(request.user.id),
+                issue_id=str(issue_id),
+                project_id=str(project_id),
+                current_instance=None,
+                epoch=int(timezone.now().timestamp()),
+                notification=True,
+                origin=base_host(request=request, is_app=True),
+            )
 
         # Re-fetch with select_related to avoid N+1 queries in serializers.
         # bulk_create with ignore_conflicts=True may not return PKs,

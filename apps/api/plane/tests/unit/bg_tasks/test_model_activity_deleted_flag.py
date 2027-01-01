@@ -12,7 +12,7 @@ import pytest
 
 from plane.bgtasks.webhook_task import model_activity
 
-pytestmark = pytest.mark.unit
+pytestmark = [pytest.mark.unit, pytest.mark.django_db]
 
 
 def test_model_activity_does_not_treat_deleted_true_as_a_hard_delete():

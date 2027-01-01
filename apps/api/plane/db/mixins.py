@@ -71,11 +71,20 @@ class SoftDeleteModel(models.Model):
 
     def delete(self, using=None, soft=True, *args, **kwargs):
         if soft:
-            # Soft delete the current instance
-            self.deleted_at = timezone.now()
-            self.save(using=using)
+            from plane.bgtasks.outbox_task import enqueue_outbox_task, outbox_atomic
 
-            soft_delete_related_objects.delay(self._meta.app_label, self._meta.model_name, self.pk, using=using)
+            with outbox_atomic():
+                # Soft delete the current instance
+                self.deleted_at = timezone.now()
+                self.save(using=using)
+
+                enqueue_outbox_task(
+                    soft_delete_related_objects,
+                    self._meta.app_label,
+                    self._meta.model_name,
+                    self.pk,
+                    using=using,
+                )
 
         else:
             # Perform hard delete if soft deletion is not enabled
