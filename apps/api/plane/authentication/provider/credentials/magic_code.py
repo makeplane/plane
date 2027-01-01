@@ -20,7 +20,7 @@ from plane.authentication.adapter.error import (
     AuthenticationException,
 )
 from plane.db.models import User
-from plane.authentication.rate_limit import AuthenticationThrottle
+from plane.authentication.rate_limit import INCREMENT_COUNTER_SCRIPT, AuthenticationThrottle
 
 
 class MagicCodeProvider(CredentialAdapter):
@@ -53,17 +53,9 @@ class MagicCodeProvider(CredentialAdapter):
     CODE_DIGITS = 8
     LONG_CODE_DIGITS = 12
 
-    # Atomic INCR + first-time EXPIRE for the verify-attempt and issued-code
-    # counters. Using dedicated counter keys with this script makes the
-    # increment safe under concurrent requests; a plain JSON read/modify/write
-    # would race and let parallel requests exceed the cap.
-    _INCREMENT_COUNTER_SCRIPT = (
-        'local count = redis.call("INCR", KEYS[1]) '
-        'if count == 1 then '
-        '    redis.call("EXPIRE", KEYS[1], tonumber(ARGV[1])) '
-        'end '
-        'return count'
-    )
+    # The verify-attempt and issued-code counters use dedicated counter keys with the
+    # atomic counter script; a plain JSON read/modify/write would race.
+    _INCREMENT_COUNTER_SCRIPT = INCREMENT_COUNTER_SCRIPT
 
     # Deletes a code and its counters if the code is still the one read as ARGV[1]. Returns 0
     # when it is not: another request used it, or a new code replaced it.
