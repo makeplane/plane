@@ -176,9 +176,12 @@ class ComplexFilterBackend(filters.BaseFilterBackend):
         if not isinstance(node, dict):
             return None
 
+        # Logical operator keys are case-insensitive, matching _validate_structure
+        operators = {key.lower(): key for key in node if isinstance(key, str)}
+
         # 'or' combination - OR of child Q objects
-        if "or" in node:
-            children = node["or"]
+        if "or" in operators:
+            children = node[operators["or"]]
             if not isinstance(children, list) or not children:
                 return None
             combined_q = Q()
@@ -190,8 +193,8 @@ class ComplexFilterBackend(filters.BaseFilterBackend):
             return combined_q
 
         # 'and' combination - AND of child Q objects
-        if "and" in node:
-            children = node["and"]
+        if "and" in operators:
+            children = node[operators["and"]]
             if not isinstance(children, list) or not children:
                 return None
             combined_q = Q()
@@ -203,8 +206,8 @@ class ComplexFilterBackend(filters.BaseFilterBackend):
             return combined_q
 
         # 'not' negation - negate the child Q object
-        if "not" in node:
-            child = node["not"]
+        if "not" in operators:
+            child = node[operators["not"]]
             if not isinstance(child, dict):
                 return None
             child_q = self._evaluate_node(child, view, queryset)
