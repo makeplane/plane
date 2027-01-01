@@ -41,11 +41,13 @@ export const orderModules = (modules: IModule[], orderByKey: TModuleOrderByOptio
       },
     ]);
   if (["issues_length", "-issues_length"].includes(orderByKey))
-    orderedModules = sortBy(modules, [(m) => (orderByKey === "issues_length" ? m.total_issues : !m.total_issues)]);
+    orderedModules = sortBy(modules, [(m) => (orderByKey === "issues_length" ? m.total_issues : -m.total_issues)]);
   if (orderByKey === "target_date") orderedModules = sortBy(modules, [(m) => m.target_date]);
-  if (orderByKey === "-target_date") orderedModules = sortBy(modules, [(m) => !m.target_date]);
+  if (orderByKey === "-target_date")
+    orderedModules = sortBy(modules, [(m) => !m.target_date, (m) => -new Date(m.target_date as string).getTime()]);
   if (orderByKey === "created_at") orderedModules = sortBy(modules, [(m) => m.created_at]);
-  if (orderByKey === "-created_at") orderedModules = sortBy(modules, [(m) => !m.created_at]);
+  if (orderByKey === "-created_at")
+    orderedModules = sortBy(modules, [(m) => !m.created_at, (m) => -new Date(m.created_at).getTime()]);
 
   if (orderByKey === "sort_order") orderedModules = sortBy(modules, [(m) => m.sort_order]);
   return orderedModules;
