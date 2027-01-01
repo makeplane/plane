@@ -52,13 +52,9 @@ export const RecentActivityWidget = observer(function RecentActivityWidget(props
             workspaceSlug.toString(),
             filter === filters[0].name ? undefined : filter
           )
-      : null,
-    {
-      revalidateIfStale: false,
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-    }
+      : null
   );
+  const accessibleRecents = recents?.filter((recent) => recent.entity_data);
 
   const resolveRecent = (activity: TActivityEntityData) => {
     switch (activity.entity_name) {
@@ -74,7 +70,7 @@ export const RecentActivityWidget = observer(function RecentActivityWidget(props
     }
   };
 
-  if (!isLoading && recents?.length === 0)
+  if (!isLoading && accessibleRecents?.length === 0)
     return (
       <div ref={ref} className="max-h-[500px] overflow-y-auto">
         <div className="mb-3 flex items-center justify-between">
@@ -95,10 +91,7 @@ export const RecentActivityWidget = observer(function RecentActivityWidget(props
       </div>
       <div className="vertical-scrollbar scrollbar-sm flex max-h-[228px] flex-col overflow-y-auto">
         {isLoading && <WidgetLoader widgetKey={WIDGET_KEY} />}
-        {!isLoading &&
-          recents
-            ?.filter((recent) => recent.entity_data)
-            .map((activity) => <div key={activity.id}>{resolveRecent(activity)}</div>)}
+        {!isLoading && accessibleRecents?.map((activity) => <div key={activity.id}>{resolveRecent(activity)}</div>)}
       </div>
     </div>
   );

@@ -70,6 +70,7 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
   workspaceUserInfo: Record<string, IWorkspaceMemberMe> = {};
   projectUserInfo: Record<string, Record<string, TProjectMembership>> = {};
   workspaceProjectsPermissions: Record<string, IUserProjectsRole> = {};
+  private workspaceProjectMembershipVersions: Record<string, number> = {};
   // observables
 
   constructor(protected store: RootStore) {
@@ -302,11 +303,17 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
    */
   fetchUserProjectPermissions = async (workspaceSlug: string): Promise<IUserProjectsRole> => {
     try {
+      const membershipVersion = this.workspaceProjectMembershipVersions[workspaceSlug] ?? 0;
       const response = await workspaceService.getWorkspaceUserProjectsRole(workspaceSlug);
+      let permissions = response;
       runInAction(() => {
+        if (membershipVersion !== (this.workspaceProjectMembershipVersions[workspaceSlug] ?? 0)) {
+          permissions = this.workspaceProjectsPermissions[workspaceSlug] ?? {};
+          return;
+        }
         set(this.workspaceProjectsPermissions, [workspaceSlug], response);
       });
-      return response;
+      return permissions;
     } catch (error) {
       console.error("Error fetching user project permissions", error);
       throw error;
@@ -325,6 +332,8 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
       const projectMemberRole = this.getWorkspaceRoleByWorkspaceSlug(workspaceSlug) ?? EUserPermissions.MEMBER;
       if (response) {
         runInAction(() => {
+          this.workspaceProjectMembershipVersions[workspaceSlug] =
+            (this.workspaceProjectMembershipVersions[workspaceSlug] ?? 0) + 1;
           set(this.workspaceProjectsPermissions, [workspaceSlug, projectId], projectMemberRole);
         });
         void this.fetchWorkspaceLevelProjectEntities(workspaceSlug, projectId);
@@ -345,6 +354,8 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
     try {
       await userService.leaveProject(workspaceSlug, projectId);
       runInAction(() => {
+        this.workspaceProjectMembershipVersions[workspaceSlug] =
+          (this.workspaceProjectMembershipVersions[workspaceSlug] ?? 0) + 1;
         unset(this.workspaceProjectsPermissions, [workspaceSlug, projectId]);
         unset(this.projectUserInfo, [workspaceSlug, projectId]);
         unset(this.store.projectRoot.project.projectMap, [projectId]);
