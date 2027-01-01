@@ -714,7 +714,7 @@ class IssueRetrievePublicEndpoint(BaseAPIView):
     permission_classes = [AllowAny]
 
     def get(self, request, anchor, issue_id):
-        deploy_board = DeployBoard.objects.get(anchor=anchor)
+        deploy_board = DeployBoard.objects.get(anchor=anchor, entity_name="project")
 
         issue_queryset = (
             Issue.issue_objects.filter(
