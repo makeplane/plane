@@ -272,7 +272,8 @@ export class WorkspaceService extends APIService {
     return this.get(`/api/workspaces/${workspaceSlug}/views/${viewId}/`)
       .then((response) => response?.data)
       .catch((error) => {
-        throw error?.response?.data;
+        // The whole response, so callers can tell a missing view (404) from a network or server failure.
+        throw error?.response;
       });
   }
 

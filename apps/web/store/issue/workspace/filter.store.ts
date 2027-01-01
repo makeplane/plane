@@ -15,6 +15,7 @@ import type {
   IIssueDisplayProperties,
   TIssueKanbanFilters,
   IIssueFilters,
+  IWorkspaceView,
   TIssueParams,
   TStaticViewTypes,
   IssuePaginationOptions,
@@ -169,15 +170,22 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
       sub_group_by: _filters?.kanban_filters?.sub_group_by || [],
     };
 
+    // Set only when the view is not in the global view store yet, e.g. it was created elsewhere after the list loaded
+    let uncachedView: IWorkspaceView | undefined;
+    const { globalView } = this.rootIssueStore.rootStore;
+
     // Get the view details if the view is not a static view
     if (STATIC_VIEW_TYPES.includes(viewId) === false) {
-      const _filters = await this.issueFilterService.getViewDetails(workspaceSlug, viewId);
-      richFilters = _filters?.rich_filters;
-      displayFilters = this.computedDisplayFilters(_filters?.display_filters, {
+      // Checked before the request, so a view deleted while it is in flight is not added back
+      const isViewCached = !!globalView.getViewDetailsById(viewId);
+      const viewDetails = await this.issueFilterService.getViewDetails(workspaceSlug, viewId);
+      if (!isViewCached) uncachedView = viewDetails;
+      richFilters = viewDetails?.rich_filters;
+      displayFilters = this.computedDisplayFilters(viewDetails?.display_filters, {
         layout: EIssueLayoutTypes.SPREADSHEET,
         order_by: "-created_at",
       });
-      displayProperties = this.computedDisplayProperties(_filters?.display_properties);
+      displayProperties = this.computedDisplayProperties(viewDetails?.display_properties);
     }
 
     // override existing order by if ordered by manual sort_order
@@ -186,6 +194,8 @@ export class WorkspaceIssuesFilter extends IssueFilterHelperStore implements IWo
     }
 
     runInAction(() => {
+      // Same response as the filters below, so the filter controls and the work items always match
+      if (uncachedView && !globalView.getViewDetailsById(viewId)) set(globalView.globalViewMap, viewId, uncachedView);
       set(this.filters, [viewId, "richFilters"], richFilters);
       set(this.filters, [viewId, "displayFilters"], displayFilters);
       set(this.filters, [viewId, "displayProperties"], displayProperties);
