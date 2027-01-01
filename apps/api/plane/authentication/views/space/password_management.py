@@ -50,7 +50,7 @@ class ForgotPasswordSpaceEndpoint(APIView):
     throttle_classes = [AuthenticationThrottle]
 
     def post(self, request):
-        email = request.data.get("email")
+        email = (request.data.get("email") or "").strip().lower()
 
         # Check instance configuration
         instance = Instance.objects.first()
