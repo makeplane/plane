@@ -20,6 +20,7 @@ from rest_framework.response import Response
 from plane.app.permissions import allow_permission, ROLE
 from plane.app.serializers import ModuleIssueSerializer
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.utils.module_webhooks import module_relation_snapshot, send_module_relation_webhooks
 from plane.db.models import (
     Issue,
     FileAsset,
@@ -224,6 +225,7 @@ class ModuleIssueViewSet(BaseViewSet):
                 pk__in=issues,
             ).values_list("id", flat=True)
         )
+        previous_modules = module_relation_snapshot(project, issues)
         _ = ModuleIssue.objects.bulk_create(
             [
                 ModuleIssue(
@@ -254,6 +256,9 @@ class ModuleIssueViewSet(BaseViewSet):
             )
             for issue in issues
         ]
+        send_module_relation_webhooks(
+            project, previous_modules, request.user.id, base_host(request=request, is_app=True)
+        )
         return Response({"message": "success"}, status=status.HTTP_201_CREATED)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -264,6 +269,7 @@ class ModuleIssueViewSet(BaseViewSet):
         project = Project.objects.get(pk=project_id)
         # The URL issue must belong to the URL workspace + project (404 otherwise).
         Issue.objects.get(pk=issue_id, project_id=project_id, workspace__slug=slug)
+        previous_modules = module_relation_snapshot(project, [issue_id])
         # Only link body modules that belong to the URL workspace + project.
         modules = [
             str(module_id)
@@ -332,6 +338,9 @@ class ModuleIssueViewSet(BaseViewSet):
             )
             module_issue.delete()
 
+        send_module_relation_webhooks(
+            project, previous_modules, request.user.id, base_host(request=request, is_app=True)
+        )
         return Response({"message": "success"}, status=status.HTTP_201_CREATED)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -346,6 +355,8 @@ class ModuleIssueViewSet(BaseViewSet):
         # Already removed (e.g. a repeated delete): nothing to do
         if existing is None:
             return Response(status=status.HTTP_204_NO_CONTENT)
+        project = existing.project
+        previous_modules = module_relation_snapshot(project, [issue_id])
         issue_activity.delay(
             type="module.activity.deleted",
             requested_data=json.dumps({"module_id": str(module_id)}),
@@ -358,4 +369,7 @@ class ModuleIssueViewSet(BaseViewSet):
             origin=base_host(request=request, is_app=True),
         )
         module_issue.delete()
+        send_module_relation_webhooks(
+            project, previous_modules, request.user.id, base_host(request=request, is_app=True)
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
