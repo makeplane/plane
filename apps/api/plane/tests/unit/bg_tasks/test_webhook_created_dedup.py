@@ -10,6 +10,7 @@ from uuid import uuid4
 import pytest
 from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist
+from django.test import override_settings
 
 from plane.bgtasks import webhook_task
 from plane.bgtasks.webhook_task import webhook_activity, webhook_send_task
@@ -20,8 +21,19 @@ pytestmark = pytest.mark.unit
 
 @pytest.mark.django_db
 class TestCreatedWebhookDeduplication:
-    def setup_method(self):
-        cache.clear()
+    @pytest.fixture(autouse=True)
+    def isolated_cache(self):
+        with override_settings(
+            CACHES={
+                "default": {
+                    "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+                    "LOCATION": "webhook-created-dedup-test",
+                }
+            }
+        ):
+            cache.clear()
+            yield
+            cache.clear()
 
     def test_duplicate_created_webhook_activity_only_enqueues_once(self, workspace, create_user):
         webhook = Webhook.objects.create(workspace=workspace, url="https://example.com/hook", issue=True)
