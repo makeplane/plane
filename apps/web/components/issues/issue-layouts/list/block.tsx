@@ -334,7 +334,9 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                   "lg:flex": !isSidebarCollapsed,
                 })}
                 onClick={(e) => {
-                  e.preventDefault();
+                  if (e.target instanceof Node && e.currentTarget.contains(e.target)) {
+                    e.preventDefault();
+                  }
                   e.stopPropagation();
                 }}
               >
