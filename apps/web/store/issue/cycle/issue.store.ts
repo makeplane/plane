@@ -410,13 +410,12 @@ export class CycleIssues extends BaseIssuesStore implements ICycleIssues {
     this.addIssue(data);
 
     // call overridden create issue
-    const response = await this.createIssue(workspaceSlug, projectId, data, cycleId);
-
-    // remove temp Issue from store list
-    runInAction(() => {
-      this.removeIssueFromList(data.id);
-      this.rootIssueStore.issues.removeIssue(data.id);
-    });
+    let response: TIssue;
+    try {
+      response = await this.createIssue(workspaceSlug, projectId, data, cycleId);
+    } finally {
+      this.removeOptimisticIssue(data.id);
+    }
 
     const currentModuleIds =
       data.module_ids && data.module_ids.length > 0 ? data.module_ids.filter((moduleId) => moduleId != "None") : [];
