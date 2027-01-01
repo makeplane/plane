@@ -10,6 +10,7 @@ item in the project is allowed, matching how work item attachments are scoped.
 """
 
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
@@ -18,6 +19,7 @@ from django.db import connection
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from plane.api.serializers import IssueCommentCreateSerializer
 from plane.db.models import Issue, IssueComment, Project, ProjectMember, State
 
 
@@ -129,20 +131,45 @@ class TestIssueCommentExternalIdCreate:
     @pytest.mark.django_db(transaction=True)
     def test_same_pair_sent_at_once_conflicts(self, workspace, project, issue_a, api_token):
         """Two creates sent at once used to both pass the check and make two comments (#10673)."""
-        barrier = threading.Barrier(2)
+        saving, release = threading.Event(), threading.Event()
+        real_save = IssueCommentCreateSerializer.save
+
+        def held_save(self, **kwargs):
+            saving.set()
+            release.wait(timeout=30)
+            return real_save(self, **kwargs)
 
         def create():
             client = APIClient()
             client.credentials(HTTP_X_API_KEY=api_token.token)
             try:
-                barrier.wait(timeout=10)
                 return client.post(_comments_url(workspace, project, issue_a), _payload("race-1"), format="json")
             finally:
                 connection.close()
 
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            futures = [pool.submit(create) for _ in range(2)]
-            created, conflict = sorted((f.result() for f in futures), key=lambda r: r.status_code)
+        with (
+            mock.patch.object(IssueCommentCreateSerializer, "save", held_save),
+            ThreadPoolExecutor(max_workers=2) as pool,
+        ):
+            first = pool.submit(create)
+            try:
+                assert saving.wait(timeout=10)
+                # The first create is past the check but not saved, so the second has to be waiting for its lock
+                second = pool.submit(create)
+                deadline = time.monotonic() + 5
+                waiting = 0
+                while not waiting and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                    with connection.cursor() as cursor:
+                        cursor.execute(
+                            "SELECT count(*) FROM pg_locks JOIN pg_database ON pg_database.oid = pg_locks.database"
+                            " WHERE datname = current_database() AND locktype = 'advisory' AND NOT granted"
+                        )
+                        waiting = cursor.fetchone()[0]
+                assert waiting == 1
+            finally:
+                release.set()
+            created, conflict = first.result(), second.result()
 
         assert created.status_code == status.HTTP_201_CREATED
         assert conflict.status_code == status.HTTP_409_CONFLICT
