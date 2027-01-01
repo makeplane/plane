@@ -166,6 +166,11 @@ from .module.issue import ModuleIssueViewSet
 from .module.archive import ModuleArchiveUnarchiveEndpoint
 
 from .api import ApiTokenEndpoint
+from .workspace.api_token import (
+    WorkspaceApiTokenEndpoint,
+    WorkspaceApiTokenRevocationEndpoint,
+    WorkspaceApiTokenRevokeEndpoint,
+)
 
 from .page.base import (
     PageViewSet,

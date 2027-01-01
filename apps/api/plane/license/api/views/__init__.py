@@ -26,3 +26,9 @@ from .workspace import (
     InstanceWorkSpaceAvailabilityCheckEndpoint,
     InstanceWorkSpaceEndpoint,
 )
+
+from .api_token import (
+    InstanceApiTokenEndpoint,
+    InstanceApiTokenRevocationEndpoint,
+    InstanceApiTokenRevokeEndpoint,
+)

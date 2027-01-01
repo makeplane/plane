@@ -16,6 +16,9 @@ from plane.license.api.views import (
     InstanceAdminUserMeEndpoint,
     InstanceAdminSignOutEndpoint,
     InstanceAdminUserSessionEndpoint,
+    InstanceApiTokenEndpoint,
+    InstanceApiTokenRevocationEndpoint,
+    InstanceApiTokenRevokeEndpoint,
     InstanceWorkSpaceAvailabilityCheckEndpoint,
     InstanceWorkSpaceEndpoint,
 )
@@ -71,4 +74,15 @@ urlpatterns = [
         name="instance-workspace-availability",
     ),
     path("workspaces/", InstanceWorkSpaceEndpoint.as_view(), name="instance-workspace"),
+    path("api-tokens/", InstanceApiTokenEndpoint.as_view(), name="instance-api-tokens"),
+    path(
+        "api-tokens/<uuid:pk>/revoke/",
+        InstanceApiTokenRevokeEndpoint.as_view(),
+        name="instance-api-token-revoke",
+    ),
+    path(
+        "api-tokens/revocations/",
+        InstanceApiTokenRevocationEndpoint.as_view(),
+        name="instance-api-token-revocations",
+    ),
 ]
