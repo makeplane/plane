@@ -31,7 +31,8 @@ def cache_response(timeout=60 * 60, path=None, user=True):
         def _wrapped_view(instance, request, *args, **kwargs):
             # Function to generate cache key
             auth_header = None if request.user.is_anonymous else str(request.user.id) if user else None
-            custom_path = path if path is not None else request.get_full_path()
+            # Cached views ignore the query string, so it must not create separate entries
+            custom_path = path if path is not None else request.path
             key = generate_cache_key(custom_path, auth_header)
             cached_result = cache.get(key)
 
@@ -60,7 +61,7 @@ def invalidate_cache_directly(path=None, url_params=False, user=True, request=No
             path_with_values = path_with_values.replace(f":{key}", str(value))
         custom_path = path_with_values
     else:
-        custom_path = path if path is not None else request.get_full_path()
+        custom_path = path if path is not None else request.path
     auth_header = None if request and request.user.is_anonymous else str(request.user.id) if user else None
     key = generate_cache_key(custom_path, auth_header)
 
