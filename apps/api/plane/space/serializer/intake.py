@@ -35,7 +35,8 @@ class IssueStateIntakeSerializer(BaseSerializer):
     state_detail = StateLiteSerializer(read_only=True, source="state")
     project_detail = ProjectLiteSerializer(read_only=True, source="project")
     label_details = LabelLiteSerializer(read_only=True, source="labels", many=True)
-    assignee_details = UserLiteSerializer(read_only=True, source="assignees", many=True)
+    assignees = serializers.SerializerMethodField()
+    assignee_details = serializers.SerializerMethodField()
     sub_issues_count = serializers.IntegerField(read_only=True)
     bridge_id = serializers.UUIDField(read_only=True)
     issue_intake = IntakeIssueLiteSerializer(read_only=True, many=True)
@@ -43,3 +44,13 @@ class IssueStateIntakeSerializer(BaseSerializer):
     class Meta:
         model = Issue
         fields = "__all__"
+
+    def get_assignees(self, obj):
+        # Removing an assignee soft-deletes its IssueAssignee row, but the
+        # many-to-many joins that table without the soft-delete filter.
+        return [link.assignee_id for link in obj.issue_assignee.all()]
+
+    def get_assignee_details(self, obj):
+        return UserLiteSerializer(
+            [link.assignee for link in obj.issue_assignee.all()], many=True
+        ).data

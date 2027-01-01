@@ -764,7 +764,8 @@ class IssueStateSerializer(DynamicBaseSerializer):
     label_details = LabelLiteSerializer(read_only=True, source="labels", many=True)
     state_detail = StateLiteSerializer(read_only=True, source="state")
     project_detail = ProjectLiteSerializer(read_only=True, source="project")
-    assignee_details = UserLiteSerializer(read_only=True, source="assignees", many=True)
+    assignees = serializers.SerializerMethodField()
+    assignee_details = serializers.SerializerMethodField()
     sub_issues_count = serializers.IntegerField(read_only=True)
     attachment_count = serializers.IntegerField(read_only=True)
     link_count = serializers.IntegerField(read_only=True)
@@ -772,6 +773,26 @@ class IssueStateSerializer(DynamicBaseSerializer):
     class Meta:
         model = Issue
         fields = "__all__"
+
+    def get_assignees(self, obj):
+        # Removing an assignee soft-deletes its IssueAssignee row, but the
+        # many-to-many joins that table without the soft-delete filter.
+        return [link.assignee_id for link in obj.issue_assignee.all()]
+
+    def get_assignee_details(self, obj):
+        return UserLiteSerializer(
+            [link.assignee for link in obj.issue_assignee.all()], many=True
+        ).data
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # The dynamic expansion path reads the many-to-many manager directly,
+        # so make the expanded assignees use the same active links.
+        if "assignees" in (self.expand or []):
+            data["assignees"] = UserLiteSerializer(
+                [link.assignee for link in instance.issue_assignee.all()], many=True
+            ).data
+        return data
 
 
 class IssueIntakeSerializer(DynamicBaseSerializer):
