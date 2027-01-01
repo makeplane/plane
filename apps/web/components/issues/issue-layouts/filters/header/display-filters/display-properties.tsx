@@ -21,6 +21,7 @@ type Props = {
   handleUpdate: (updatedDisplayProperties: Partial<IIssueDisplayProperties>) => void;
   cycleViewDisabled?: boolean;
   moduleViewDisabled?: boolean;
+  estimateDisabled?: boolean;
   isEpic?: boolean;
 };
 
@@ -31,12 +32,13 @@ export const FilterDisplayProperties = observer(function FilterDisplayProperties
     handleUpdate,
     cycleViewDisabled = false,
     moduleViewDisabled = false,
+    estimateDisabled = false,
     isEpic = false,
   } = props;
   // hooks
   const { t } = useTranslation();
 
-  // Filter out "cycle" and "module" keys if cycleViewDisabled or moduleViewDisabled is true
+  // Filter out "cycle", "module" and "estimate" keys when that feature is off for the project
   // Also filter out display properties that should not be rendered
   const filteredDisplayProperties = ISSUE_DISPLAY_PROPERTIES.filter((property) => {
     if (!displayPropertiesToRender.includes(property.key)) return false;
@@ -45,6 +47,8 @@ export const FilterDisplayProperties = observer(function FilterDisplayProperties
         return !cycleViewDisabled;
       case "modules":
         return !moduleViewDisabled;
+      case "estimate":
+        return !estimateDisabled;
       default:
         return true;
     }

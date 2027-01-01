@@ -6,6 +6,7 @@
 
 import { isEmpty } from "lodash-es";
 import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
 import { MenuSeparator } from "@makeplane/propel/components/menu";
 import type {
   IIssueDisplayFilterOptions,
@@ -21,6 +22,8 @@ import {
   FilterOrderBy,
   FilterSubGroupBy,
 } from "@/components/issues/issue-layouts/filters";
+// hooks
+import { useProjectEstimates } from "@/hooks/store/estimates";
 
 type Props = {
   displayFilters: IIssueDisplayFilterOptions | undefined;
@@ -32,6 +35,8 @@ type Props = {
   cycleViewDisabled?: boolean;
   moduleViewDisabled?: boolean;
   isEpic?: boolean;
+  /** Project the menu is rendered for, when it may differ from the route's (e.g. a view form opened from Power K). */
+  projectId?: string;
 };
 
 export const DisplayFiltersSelection = observer(function DisplayFiltersSelection(props: Props) {
@@ -45,7 +50,16 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
     cycleViewDisabled = false,
     moduleViewDisabled = false,
     isEpic = false,
+    projectId: propProjectId,
   } = props;
+  // router
+  const { projectId: routeProjectId } = useParams();
+  // store hooks
+  const { areEstimateEnabledByProjectId } = useProjectEstimates();
+  // Prefer the project the caller renders this menu for, then the route's. Workspace views have neither and
+  // mix projects, so Estimate stays listed there.
+  const projectId = propProjectId ?? routeProjectId?.toString();
+  const estimateDisabled = !!projectId && !areEstimateEnabledByProjectId(projectId);
 
   const isDisplayFilterEnabled = (displayFilter: keyof IIssueDisplayFilterOptions) =>
     Object.keys(layoutDisplayFiltersOptions?.display_filters ?? {}).includes(displayFilter);
@@ -79,6 +93,7 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
           handleUpdate={handleDisplayPropertiesUpdate}
           cycleViewDisabled={cycleViewDisabled}
           moduleViewDisabled={moduleViewDisabled}
+          estimateDisabled={estimateDisabled}
           isEpic={isEpic}
         />
       )}
