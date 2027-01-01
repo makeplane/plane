@@ -8,7 +8,7 @@ from django.core.validators import validate_email
 from rest_framework import serializers
 
 # Module imports
-from plane.db.models import WorkspaceMemberInvite
+from plane.db.models import WorkspaceMember, WorkspaceMemberInvite
 from .base import BaseSerializer
 from plane.app.permissions.base import ROLE
 
@@ -43,7 +43,7 @@ class WorkspaceInviteSerializer(BaseSerializer):
             validate_email(value)
         except ValidationError:
             raise serializers.ValidationError("Invalid email address", code="INVALID_EMAIL_ADDRESS")
-        return value
+        return value.lower()
 
     def validate_role(self, value):
         if value not in [ROLE.ADMIN.value, ROLE.MEMBER.value, ROLE.GUEST.value]:
@@ -52,9 +52,9 @@ class WorkspaceInviteSerializer(BaseSerializer):
 
     def validate(self, data):
         slug = self.context["slug"]
-        if (
-            data.get("email")
-            and WorkspaceMemberInvite.objects.filter(email=data["email"], workspace__slug=slug).exists()
-        ):
+        email = data.get("email")
+        if email and WorkspaceMember.objects.filter(member__email=email, workspace__slug=slug, is_active=True).exists():
+            raise serializers.ValidationError("User is already a member", code="EMAIL_ALREADY_MEMBER")
+        if email and WorkspaceMemberInvite.objects.filter(email__iexact=email, workspace__slug=slug).exists():
             raise serializers.ValidationError("Email already invited", code="EMAIL_ALREADY_INVITED")
         return data

@@ -2,7 +2,14 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Python imports
+from datetime import datetime
+
+# Django imports
+from django.conf import settings
+
 # Third party imports
+import jwt
 from rest_framework.response import Response
 from rest_framework import status
 from drf_spectacular.utils import (
@@ -15,9 +22,11 @@ from drf_spectacular.utils import (
 
 # Module imports
 from plane.api.views.base import BaseViewSet
+from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.db.models import WorkspaceMemberInvite, Workspace
 from plane.api.serializers import WorkspaceInviteSerializer
 from plane.utils.permissions import WorkspaceOwnerPermission
+from plane.utils.host import base_host
 from plane.utils.openapi.parameters import WORKSPACE_SLUG_PARAMETER
 
 
@@ -90,7 +99,20 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         workspace = Workspace.objects.get(slug=slug)
         serializer = WorkspaceInviteSerializer(data=request.data, context={"slug": slug})
         serializer.is_valid(raise_exception=True)
-        serializer.save(workspace=workspace, created_by=request.user)
+        # Tokens are matched by equality, never decoded; an email in the payload overflows max_length=255.
+        token = jwt.encode(
+            {"timestamp": datetime.now().timestamp()},
+            settings.SECRET_KEY,
+            algorithm="HS256",
+        )
+        invite = serializer.save(workspace=workspace, created_by=request.user, token=token)
+        workspace_invitation.delay(
+            invite.email,
+            workspace.id,
+            invite.token,
+            base_host(request=request, is_app=True),
+            request.user.email,
+        )
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     @extend_schema(
