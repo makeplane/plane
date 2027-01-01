@@ -5,7 +5,7 @@
 # Django imports
 from django.contrib.postgres.aggregates import ArrayAgg
 from django.contrib.postgres.fields import ArrayField
-from django.db.models import Q, UUIDField, Value, F, Case, When, JSONField, CharField
+from django.db.models import Q, UUIDField, Value, F, FilteredRelation, Case, When, JSONField, CharField, Subquery
 from django.db.models.functions import Cast, Coalesce, JSONObject, Concat
 from django.db.models import QuerySet
 
@@ -36,11 +36,22 @@ def issue_queryset_grouper(
     GROUP_FILTER_MAPPER = {
         "assignees__id": Q(issue_assignee__deleted_at__isnull=True),
         "labels__id": Q(label_issue__deleted_at__isnull=True),
-        "issue_module__module_id": Q(issue_module__deleted_at__isnull=True),
     }
 
-    for group_key in [group_by, sub_group_by]:
-        if group_key in GROUP_FILTER_MAPPER:
+    for group_key in {group_by, sub_group_by}:
+        if group_key == "issue_module__module_id":
+            queryset = queryset.annotate(
+                active_issue_module=FilteredRelation(
+                    "issue_module",
+                    condition=Q(
+                        issue_module__deleted_at__isnull=True,
+                        issue_module__module_id__in=Subquery(
+                            Module.objects.filter(archived_at__isnull=True).values("id")
+                        ),
+                    ),
+                )
+            ).annotate(**{group_key: F("active_issue_module__module_id")})
+        elif group_key in GROUP_FILTER_MAPPER:
             queryset = queryset.filter(GROUP_FILTER_MAPPER[group_key])
 
     annotations_map = {
@@ -63,7 +74,7 @@ def issue_queryset_grouper(
             Value([], output_field=ArrayField(UUIDField())),
         )
         for key, (field, condition) in annotations_map.items()
-        if FIELD_MAPPER.get(key) != group_by or FIELD_MAPPER.get(key) != sub_group_by
+        if FIELD_MAPPER.get(key) not in {group_by, sub_group_by}
     }
 
     return queryset.annotate(**default_annotations)
@@ -205,7 +216,11 @@ def issue_group_values(
                 WorkspaceMember.objects.filter(workspace__slug=slug, is_active=True).values_list("member_id", flat=True)
             )
     if field == "issue_module__module_id":
-        queryset = Module.objects.filter(workspace__slug=slug, project_id=project_id).values_list("id", flat=True)
+        queryset = Module.objects.filter(
+            workspace__slug=slug,
+            project_id=project_id,
+            archived_at__isnull=True,
+        ).values_list("id", flat=True)
         return list(queryset) + ["None"]
     if field == "cycle_id":
         queryset = Cycle.objects.filter(workspace__slug=slug, project_id=project_id).values_list("id", flat=True)
