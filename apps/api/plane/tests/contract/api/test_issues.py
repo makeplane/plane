@@ -2,8 +2,14 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from unittest import mock
+
 import pytest
+from django.db import connection
 from rest_framework import status
+from rest_framework.test import APIClient
 
 from plane.db.models import Issue, Project, ProjectMember, State
 
@@ -125,3 +131,37 @@ class TestIssueByIdentifier:
 
         assert response.status_code == status.HTTP_200_OK
         assert str(response.data["id"]) == str(issue.id)
+
+
+@pytest.mark.contract
+class TestIssueExternalIdConcurrentCreate:
+    """Two creates sent at once with one external_id/external_source pair used to
+    both pass the duplicate check and make two work items (#10673)."""
+
+    @pytest.mark.django_db(transaction=True)
+    def test_second_create_conflicts(self, workspace, project, state, api_token):
+        url = f"/api/v1/workspaces/{workspace.slug}/projects/{project.id}/work-items/"
+        payload = {"name": "Work item", "external_source": "probe", "external_id": "race-1"}
+        barrier = threading.Barrier(2)
+
+        def create():
+            client = APIClient()
+            client.credentials(HTTP_X_API_KEY=api_token.token)
+            try:
+                barrier.wait(timeout=10)
+                return client.post(url, payload, format="json")
+            finally:
+                connection.close()
+
+        with (
+            mock.patch("plane.api.views.issue.issue_activity"),
+            mock.patch("plane.api.views.issue.model_activity"),
+            ThreadPoolExecutor(max_workers=2) as pool,
+        ):
+            futures = [pool.submit(create) for _ in range(2)]
+            created, conflict = sorted((f.result() for f in futures), key=lambda r: r.status_code)
+
+        assert created.status_code == status.HTTP_201_CREATED
+        assert conflict.status_code == status.HTTP_409_CONFLICT
+        assert conflict.data["id"] == str(created.data["id"])
+        assert Issue.objects.filter(project=project, external_source="probe", external_id="race-1").count() == 1
