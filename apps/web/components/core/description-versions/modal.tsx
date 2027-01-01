@@ -121,9 +121,10 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
             <div className="flex flex-shrink-0 items-center">
               <button
                 type="button"
+                aria-label={t("prev")}
                 onClick={() => handleNavigation("prev")}
                 className={cn(
-                  "grid size-6 place-items-center rounded-sm text-secondary transition-colors outline-none",
+                  "grid size-6 place-items-center rounded-sm text-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
                   {
                     "hover:bg-layer-1": !isPrevDisabled,
                     "opacity-50": isPrevDisabled,
@@ -135,9 +136,10 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
               </button>
               <button
                 type="button"
+                aria-label={t("next")}
                 onClick={() => handleNavigation("next")}
                 className={cn(
-                  "grid size-6 place-items-center rounded-sm text-secondary transition-colors outline-none",
+                  "grid size-6 place-items-center rounded-sm text-secondary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
                   {
                     "hover:bg-layer-1": !isNextDisabled,
                     "opacity-50": isNextDisabled,
