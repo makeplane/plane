@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { uniq, pull, set, debounce, update, concat } from "lodash-es";
+import { uniq, pull, set, debounce, update, orderBy } from "lodash-es";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 import { v4 as uuidv4 } from "uuid";
@@ -121,8 +121,9 @@ export class IssueAttachmentStore implements IIssueAttachmentStore {
     if (attachments && attachments.length > 0) {
       const newAttachmentIds = attachments.map((attachment) => attachment.id);
       runInAction(() => {
-        update(this.attachments, [issueId], (attachmentIds = []) => uniq(concat(attachmentIds, newAttachmentIds)));
         attachments.forEach((attachment) => set(this.attachmentMap, attachment.id, attachment));
+        const ids = uniq([...(this.attachments[issueId] ?? []), ...newAttachmentIds]);
+        this.attachments[issueId] = orderBy(ids, (id) => Date.parse(this.attachmentMap[id].created_at), "desc");
       });
     }
   };
@@ -165,8 +166,7 @@ export class IssueAttachmentStore implements IIssueAttachmentStore {
 
       if (response && response.id) {
         runInAction(() => {
-          update(this.attachments, [issueId], (attachmentIds = []) => uniq(concat(attachmentIds, [response.id])));
-          set(this.attachmentMap, response.id, response);
+          this.addAttachments(issueId, [response]);
           this.rootIssueStore.issues.updateIssue(issueId, {
             attachment_count: this.getAttachmentsCountByIssueId(issueId),
           });
