@@ -6,6 +6,7 @@
  */
 
 import type { CSSProperties } from "react";
+import { extractClosestEdge } from "@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge";
 import { extractInstruction } from "@atlaskit/pragmatic-drag-and-drop-hitbox/tree-item";
 import { clone, isNil, pull, uniq, concat } from "lodash-es";
 import scrollIntoView from "smooth-scroll-into-view-if-needed";
@@ -461,7 +462,9 @@ export const getDestinationFromDropPayload = (payload: IPragmaticDropPayload): G
     subGroupId: destinationColumnData.subGroupId as string,
     columnId: destinationColumnData.columnId as string,
     id: destinationIssueData?.id as string | undefined,
-    canAddIssueBelow: extractedInstruction === "reorder-below",
+    canAddIssueBelow:
+      extractedInstruction === "reorder-below" ||
+      (destinationIssueData && extractClosestEdge(destinationIssueData) === "bottom"),
   };
 };
 
