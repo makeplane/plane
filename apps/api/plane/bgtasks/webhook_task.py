@@ -16,6 +16,7 @@ from celery import shared_task
 
 # Django imports
 from django.conf import settings
+from django.core.cache import cache
 from django.db.models import Prefetch
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.core.serializers.json import DjangoJSONEncoder
@@ -85,6 +86,19 @@ logger = logging.getLogger("plane.worker")
 # Limits on how much of a webhook response is read and stored in the webhook log
 MAX_WEBHOOK_RESPONSE_BYTES = 10 * 1024
 MAX_WEBHOOK_RESPONSE_SECONDS = 30
+# Window to deduplicate duplicate "created" webhook dispatches for the same entity
+CREATED_WEBHOOK_DEDUP_TTL_SECONDS = 300
+
+
+def _claim_created_delivery(webhook_id: Any, event: str, event_id: Any) -> bool:
+    """Claim a one-time delivery slot for a created event to prevent duplicates."""
+    key = f"webhook:created:{webhook_id}:{event}:{event_id}"
+    try:
+        return bool(cache.add(key, 1, timeout=CREATED_WEBHOOK_DEDUP_TTL_SECONDS))
+    except Exception as e:
+        # Fail open if the cache backend is temporarily unavailable.
+        log_exception(e, warning=True)
+        return True
 
 
 def get_issue_prefetches():
@@ -261,6 +275,7 @@ def webhook_send_task(
     action: str,
     current_site: str,
     activity: Optional[Dict[str, Any]],
+    delivery_id: Optional[str] = None,
 ) -> None:
     """
     Send webhook notifications to configured endpoints.
@@ -273,6 +288,7 @@ def webhook_send_task(
         action (str): HTTP method/action
         current_site (str): Current site URL
         activity (Optional[Dict[str, Any]]): Activity data
+        delivery_id (Optional[str]): Stable delivery UUID shared across retries
     """
     try:
         webhook = Webhook.objects.get(id=webhook_id, workspace__slug=slug)
@@ -280,7 +296,7 @@ def webhook_send_task(
         headers = {
             "Content-Type": "application/json",
             "User-Agent": "Autopilot",
-            "X-Plane-Delivery": str(uuid.uuid4()),
+            "X-Plane-Delivery": delivery_id or str(uuid.uuid4()),
             "X-Plane-Event": event,
         }
 
@@ -465,6 +481,10 @@ def webhook_activity(
             webhooks = webhooks.filter(issue_comment=True)
 
         for webhook in webhooks:
+            if verb == "created" and event_id is not None and not _claim_created_delivery(webhook.id, event, event_id):
+                logger.info(f"Skipping duplicate created webhook {webhook.id} for {event}:{event_id}")
+                continue
+
             webhook_send_task.delay(
                 webhook_id=webhook.id,
                 slug=slug,
@@ -480,6 +500,7 @@ def webhook_activity(
                     "old_identifier": old_identifier,
                     "new_identifier": new_identifier,
                 },
+                delivery_id=str(uuid.uuid4()),
             )
         return
     except Exception as e:

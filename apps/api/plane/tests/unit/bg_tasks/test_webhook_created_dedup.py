@@ -1,0 +1,123 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""Unit tests for created webhook deduplication and delivery ID stability."""
+
+from unittest import mock
+from uuid import uuid4
+
+import pytest
+from django.core.cache import cache
+
+from plane.bgtasks import webhook_task
+from plane.bgtasks.webhook_task import webhook_activity, webhook_send_task
+from plane.db.models import Webhook, WebhookLog
+
+pytestmark = pytest.mark.unit
+
+
+@pytest.mark.django_db
+class TestCreatedWebhookDeduplication:
+    def setup_method(self):
+        cache.clear()
+
+    def test_duplicate_created_webhook_activity_only_enqueues_once(self, workspace, create_user):
+        webhook = Webhook.objects.create(workspace=workspace, url="https://example.com/hook", issue=True)
+        issue_id = str(uuid4())
+
+        with (
+            mock.patch.object(webhook_task, "get_model_data", return_value={"id": issue_id}),
+            mock.patch.object(webhook_task.webhook_send_task, "delay") as send_delay,
+        ):
+            for _ in range(2):
+                webhook_activity(
+                    event="issue",
+                    verb="created",
+                    field=None,
+                    old_value=None,
+                    new_value=None,
+                    actor_id=str(create_user.id),
+                    slug=workspace.slug,
+                    current_site="https://plane.example.com",
+                    event_id=issue_id,
+                    old_identifier=None,
+                    new_identifier=None,
+                )
+
+        assert send_delay.call_count == 1
+        assert send_delay.call_args.kwargs["webhook_id"] == webhook.id
+        assert send_delay.call_args.kwargs["delivery_id"]
+
+    def test_updated_webhook_activity_is_not_deduplicated(self, workspace, create_user):
+        Webhook.objects.create(workspace=workspace, url="https://example.com/hook", issue=True)
+        issue_id = str(uuid4())
+
+        with (
+            mock.patch.object(webhook_task, "get_model_data", return_value={"id": issue_id}),
+            mock.patch.object(webhook_task.webhook_send_task, "delay") as send_delay,
+        ):
+            for _ in range(2):
+                webhook_activity(
+                    event="issue",
+                    verb="updated",
+                    field="name",
+                    old_value="Before",
+                    new_value="After",
+                    actor_id=str(create_user.id),
+                    slug=workspace.slug,
+                    current_site="https://plane.example.com",
+                    event_id=issue_id,
+                    old_identifier=None,
+                    new_identifier=None,
+                )
+
+        assert send_delay.call_count == 2
+
+    def test_cache_failure_fails_open_without_dropping_webhook(self, workspace, create_user):
+        Webhook.objects.create(workspace=workspace, url="https://example.com/hook", issue=True)
+        issue_id = str(uuid4())
+
+        with (
+            mock.patch.object(webhook_task.cache, "add", side_effect=RuntimeError("redis down")),
+            mock.patch.object(webhook_task, "get_model_data", return_value={"id": issue_id}),
+            mock.patch.object(webhook_task.webhook_send_task, "delay") as send_delay,
+        ):
+            webhook_activity(
+                event="issue",
+                verb="created",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=str(create_user.id),
+                slug=workspace.slug,
+                current_site="https://plane.example.com",
+                event_id=issue_id,
+                old_identifier=None,
+                new_identifier=None,
+            )
+
+        assert send_delay.call_count == 1
+
+    def test_webhook_send_task_uses_supplied_delivery_id(self, workspace):
+        webhook = Webhook.objects.create(workspace=workspace, url="https://example.com/hook")
+        delivery_id = str(uuid4())
+        fake_response = mock.MagicMock(status_code=200, headers={"Content-Type": "application/json"})
+
+        with (
+            mock.patch.object(webhook_task, "pinned_fetch", return_value=fake_response),
+            mock.patch.object(webhook_task, "read_capped_body", return_value=(b'{"ok": true}', False)),
+        ):
+            webhook_send_task(
+                webhook_id=str(webhook.id),
+                slug=workspace.slug,
+                event="issue",
+                event_data={"id": "1"},
+                action="created",
+                current_site="https://plane.example.com",
+                activity=None,
+                delivery_id=delivery_id,
+            )
+
+        log = WebhookLog.objects.get(webhook=webhook.id)
+        assert f"'X-Plane-Delivery': '{delivery_id}'" in log.request_headers
