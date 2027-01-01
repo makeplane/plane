@@ -92,18 +92,23 @@ export function partitionWorkItemProperties(options: PropertyPartitionOptions): 
 
   const fitted: PropertyPartitionItem[] = [];
   let used = 0;
+  let fittedTriggerRoom = 0;
   for (const item of ranked) {
     const leadingGap = fitted.length > 0 ? gap : 0;
+    const width = widthAt(item, smallestTier(item));
+    const chipsWidth = used + leadingGap + width;
+    if (chipsWidth > budget) break;
+
     const leftOver = ranked.length - fitted.length - 1;
     const triggerRoom = leftOver > 0 ? gap + triggerWidth(leftOver) : 0;
-    const width = widthAt(item, smallestTier(item));
-    if (used + leadingGap + width + triggerRoom > budget) break;
+    if (chipsWidth + triggerRoom > budget) break;
+
     used += leadingGap + width;
+    fittedTriggerRoom = triggerRoom;
     fitted.push(item);
   }
 
-  const hiddenCount = items.length - fitted.length;
-  let slack = budget - used - (hiddenCount > 0 ? gap + triggerWidth(hiddenCount) : 0);
+  let slack = budget - used - fittedTriggerRoom;
   const tierByKey = new Map<string, number>();
   for (const item of fitted) {
     const baseTier = smallestTier(item);
