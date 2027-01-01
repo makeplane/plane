@@ -20,8 +20,8 @@ export function StarUsOnGitHubLink() {
 
   return (
     <>
-      {/* labelled tertiary button from md up; icon-only below, as the label used to hide there */}
-      <span className="hidden shrink-0 md:flex">
+      {/* labelled button from lg up; icon-only below, where the label would push the user menu off screen */}
+      <span className="hidden shrink-0 lg:flex">
         <Button
           variant="tertiary"
           size="md"
@@ -32,7 +32,7 @@ export function StarUsOnGitHubLink() {
           label={label}
         />
       </span>
-      <span className="flex shrink-0 md:hidden">
+      <span className="flex shrink-0 lg:hidden">
         <IconButton
           variant="tertiary"
           size="md"
