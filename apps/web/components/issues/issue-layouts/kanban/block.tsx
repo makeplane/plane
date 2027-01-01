@@ -29,7 +29,9 @@ import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifi
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
+import { useMultipleSelectStore } from "@/hooks/store/use-multiple-select-store";
 import { useProject } from "@/hooks/store/use-project";
+import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-redirection";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
@@ -56,6 +58,7 @@ interface IssueBlockProps {
 interface IssueDetailsBlockProps {
   cardRef: React.RefObject<HTMLElement | null>;
   issue: TIssue;
+  groupId: string;
   displayProperties: IIssueDisplayProperties | undefined;
   updateIssue: ((projectId: string | null, issueId: string, data: Partial<TIssue>) => Promise<void>) | undefined;
   quickActions: TRenderQuickActions;
@@ -64,13 +67,16 @@ interface IssueDetailsBlockProps {
 }
 
 const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props: IssueDetailsBlockProps) {
-  const { cardRef, issue, updateIssue, quickActions, isReadOnly, displayProperties, isEpic = false } = props;
+  const { cardRef, issue, groupId, updateIssue, quickActions, isReadOnly, displayProperties, isEpic = false } = props;
   // refs
   const menuActionRef = useRef<HTMLButtonElement | null>(null);
   // states
   const [isMenuActive, setIsMenuActive] = useState(false);
   // hooks
   const { isMobile } = usePlatformOS();
+  const isBulkOperationsEnabled = useBulkOperationStatus();
+  const { isSelectionActive, getIsEntitySelected, updateSelectedEntityDetails } = useMultipleSelectStore();
+  const isSelected = getIsEntitySelected(issue.id);
 
   const customActionButton = (
     // The quick-action menu grafts its trigger behaviour (and accessible name) onto this element via
@@ -97,7 +103,30 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 
   return (
     <>
-      <div className="relative">
+      <div className="relative flex items-center gap-1.5">
+        {isBulkOperationsEnabled && !isReadOnly && (
+          <input
+            type="checkbox"
+            checked={isSelected}
+            aria-label={`Select ${issue.name}`}
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
+            onChange={(e) => {
+              e.stopPropagation();
+              updateSelectedEntityDetails(
+                { entityID: issue.id, groupID: groupId },
+                e.target.checked ? "add" : "remove"
+              );
+            }}
+            className={cn(
+              "accent-accent-primary size-3.5 shrink-0 cursor-pointer transition-opacity",
+              isSelected || isSelectionActive
+                ? "opacity-100"
+                : "opacity-0 group-focus-within/kanban-block:opacity-100 group-hover/kanban-block:opacity-100"
+            )}
+          />
+        )}
         {issue.project_id && (
           <IssueIdentifier
             issueId={issue.id}
@@ -239,6 +268,10 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
     // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
   }, [cardRef?.current, issue?.id, isDragAllowed, canDropOverIssue, setIsCurrentBlockDragging, setIsDraggingOverBlock]);
 
+  // hooks
+  const { getIsEntitySelected } = useMultipleSelectStore();
+  const isSelected = getIsEntitySelected(issueId);
+
   if (!issue) return null;
 
   return (
@@ -268,7 +301,8 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
           className={cn(
             "block w-full rounded-lg border border-subtle-1 bg-layer-2 p-3 text-body-xs-regular outline-[0.5px] outline-transparent transition-all hover:border-strong hover:shadow-raised-200",
             { "hover:cursor-pointer": isDragAllowed },
-            { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
+            { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) || isSelected },
+            { "ring-1 ring-accent-strong/40": isSelected },
             { "z-[100] bg-layer-1": isCurrentBlockDragging }
           )}
           onClick={() => handleIssuePeekOverview(issue)}
@@ -285,6 +319,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
             <KanbanIssueDetailsBlock
               cardRef={cardRef}
               issue={issue}
+              groupId={groupId}
               displayProperties={displayProperties}
               updateIssue={updateIssue}
               quickActions={quickActions}

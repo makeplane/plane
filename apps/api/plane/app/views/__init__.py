@@ -131,6 +131,11 @@ from .issue.base import (
 from .issue.activity import IssueActivityEndpoint
 
 from .issue.archive import IssueArchiveViewSet, BulkArchiveIssuesEndpoint
+from .issue.bulk import (
+    BulkMoveIssuesEndpoint,
+    BulkOperationIssuesEndpoint,
+    BulkSubscribeIssuesEndpoint,
+)
 
 from .issue.attachment import (
     IssueAttachmentEndpoint,
@@ -225,6 +230,7 @@ from .notification.base import (
 )
 
 from .exporter.base import ExportIssuesEndpoint
+from .exporter.recap import WorkRecapExportEndpoint, WorkRecapPreviewEndpoint
 
 
 from .webhook.base import (
