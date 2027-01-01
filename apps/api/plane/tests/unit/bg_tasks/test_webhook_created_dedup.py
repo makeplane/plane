@@ -226,7 +226,9 @@ class TestCreatedWebhookDeduplication:
         with (
             mock.patch.object(webhook_task.cache, "add", side_effect=RuntimeError("redis down")),
             mock.patch.object(webhook_task, "get_model_data", return_value={"id": issue_id}),
-            mock.patch.object(webhook_task.webhook_send_task, "delay", side_effect=RuntimeError("broker down")),
+            mock.patch.object(
+                webhook_task.webhook_send_task, "delay", side_effect=RuntimeError("broker down")
+            ) as send_delay,
         ):
             webhook_activity(
                 event="issue",
@@ -242,4 +244,5 @@ class TestCreatedWebhookDeduplication:
                 new_identifier=None,
             )
 
+        assert send_delay.call_count == 1
         assert cache.get(key) == 1
