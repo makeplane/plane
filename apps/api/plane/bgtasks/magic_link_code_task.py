@@ -18,7 +18,7 @@ from plane.license.utils.instance_value import get_email_configuration
 from plane.utils.email import generate_plain_text_from_html, retry_or_log_email_error
 
 
-# Codes expire in 10 minutes, so the retries finish in under 4
+# Codes expire in 10 minutes. Even if every attempt times out, the last one starts within 6
 @shared_task(bind=True, max_retries=4)
 def magic_link(self, email, key, token):
     try:
@@ -46,6 +46,7 @@ def magic_link(self, email, key, token):
             password=EMAIL_HOST_PASSWORD,
             use_tls=EMAIL_USE_TLS == "1",
             use_ssl=EMAIL_USE_SSL == "1",
+            timeout=30,
         )
 
         msg = EmailMultiAlternatives(

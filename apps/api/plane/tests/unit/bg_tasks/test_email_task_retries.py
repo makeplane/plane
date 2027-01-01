@@ -10,6 +10,7 @@ from unittest import mock
 
 import pytest
 from django.core import mail
+from django.core.mail import get_connection
 from django.core.mail.backends.locmem import EmailBackend
 
 from plane.bgtasks.forgot_password_task import forgot_password
@@ -132,3 +133,19 @@ class TestEmailTaskRetries:
         waits = [call.kwargs["countdown"] for call in retry.call_args_list]
         assert len(waits) == TASKS[name].max_retries
         assert sum(waits) <= lifetime * 0.6
+
+    @pytest.mark.parametrize("name", ["magic_link", "send_email_update_magic_code"])
+    def test_last_attempt_starts_before_the_code_expires_if_the_server_hangs(self, name, task_args, mail_server):
+        mail_server(TimeoutError("timed out"))
+        task = TASKS[name]
+
+        with (
+            mock.patch.object(task, "retry", wraps=task.retry) as retry,
+            mock.patch(f"{task.__module__}.get_connection", wraps=get_connection) as connect,
+        ):
+            task.apply(args=task_args[name])
+
+        waits = [call.kwargs["countdown"] for call in retry.call_args_list]
+        timeouts = [call.kwargs.get("timeout", float("inf")) for call in connect.call_args_list]
+        assert len(timeouts) == task.max_retries + 1
+        assert sum(waits) + sum(timeouts[:-1]) < CODE_LIFETIME
