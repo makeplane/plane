@@ -1,0 +1,21 @@
+{
+  "sidebar": {
+    "more": "เพิ่มเติม",
+    "hide": "ซ่อน",
+    "stickies": "Stickies",
+    "your_work": "งานของคุณ",
+    "projects": "โปรเจกต์",
+    "pages": "หน้า",
+    "new_work_item": "รายการงานใหม่",
+    "home": "หน้าแรก",
+    "inbox": "กล่องขาเข้า",
+    "views": "มุมมอง",
+    "analytics": "การวิเคราะห์",
+    "work_items": "รายการงาน",
+    "cycles": "ไซเคิล",
+    "modules": "โมดูล",
+    "intake": "Intake",
+    "drafts": "ฉบับร่าง",
+    "pro": "Pro"
+  }
+}

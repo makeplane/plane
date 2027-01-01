@@ -1,0 +1,12 @@
+{
+  "module": {
+    "no_module": "ไม่มีโมดูล",
+    "details_drawer": {
+      "progress": {
+        "done": "เสร็จสิ้น {completed} จาก {scope, plural, one {# รายการงาน} other {# รายการงาน}}",
+        "points_done": "เสร็จสิ้น {completed} จาก {scope, plural, one {# คะแนน} other {# คะแนน}}",
+        "empty": "เพิ่มรายการงานลงในโมดูลเพื่อติดตามความคืบหน้า"
+      }
+    }
+  }
+}
