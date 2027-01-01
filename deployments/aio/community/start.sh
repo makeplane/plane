@@ -15,6 +15,7 @@ print_header(){
     echo "    SITE_ADDRESS (default: ':80')"
     echo "    FILE_SIZE_LIMIT (default: 5242880)"
     echo "    APP_PROTOCOL (http or https)"
+    echo "    CORS_ALLOWED_ORIGINS (default: http(s)://DOMAIN_NAME, comma-separated)"
     echo ""
     echo "Required secrets (no default, set a unique value for each):"
     echo "    SECRET_KEY, LIVE_SERVER_SECRET_KEY"
@@ -48,6 +49,9 @@ check_required_env(){
 update_env_value(){
     local key="$1"
     local value="$2"
+    # Third argument: write an empty value over the stored record. Off by
+    # default so an unset optional variable never blanks an operator's value.
+    local allow_empty="${3:-}"
 
     # check if the file exists
     if [ ! -f "plane.env" ]; then
@@ -61,8 +65,8 @@ update_env_value(){
         return 0
     fi
 
-    # if key and value are not empty, update the value
-    if [ -n "$key" ] && [ -n "$value" ]; then
+    # update the value when there is one, or when an empty override is allowed
+    if [ -n "$key" ] && { [ -n "$value" ] || [ -n "$allow_empty" ]; }; then
         # awk reads key/value from the environment so the value is written verbatim
         UEV_KEY="$key" UEV_VAL="$value" awk '
             index($0, ENVIRON["UEV_KEY"] "=") == 1 { print ENVIRON["UEV_KEY"] "=" ENVIRON["UEV_VAL"]; next }
@@ -158,6 +162,18 @@ validate_domain_name() {
     return 1
 }
 
+# Honor operator-supplied CORS_ALLOWED_ORIGINS. Overwriting it with DOMAIN_NAME on
+# every boot made extra frontend origins, and an explicitly empty override, a
+# no-op. An unset variable takes the hostname defaults; an empty one is kept as
+# the operator's override, so it has to be written even when empty.
+set_cors_allowed_origins(){
+    if [ -z "${CORS_ALLOWED_ORIGINS+x}" ]; then
+        update_env_value "CORS_ALLOWED_ORIGINS" "http://$DOMAIN_NAME,https://$DOMAIN_NAME"
+    else
+        update_env_value "CORS_ALLOWED_ORIGINS" "$CORS_ALLOWED_ORIGINS" allow-empty
+    fi
+}
+
 update_env_file(){
     echo "Updating environment file..."
     # check if DOMAIN_NAME is valid IP address
@@ -178,7 +194,7 @@ update_env_file(){
         update_env_value "SITE_ADDRESS" ":80"
     fi
     update_env_value "WEB_URL" "$app_protocol://$DOMAIN_NAME"
-    update_env_value "CORS_ALLOWED_ORIGINS" "http://$DOMAIN_NAME,https://$DOMAIN_NAME"
+    set_cors_allowed_origins
 
     # update database url
     update_env_value "DATABASE_URL" "$DATABASE_URL"
@@ -229,4 +245,6 @@ main(){
     exec /usr/local/bin/supervisord -c /etc/supervisor/conf.d/supervisor.conf
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi
