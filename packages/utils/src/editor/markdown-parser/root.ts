@@ -135,7 +135,10 @@ export function convertHTMLToMarkdown(args: TArgs): string {
     .use(remarkGfm)
     .use(remarkStringify, {
       handlers: {
-        text: (node: { value: string }): string => node.value,
+        // Escape pipe characters so they don't break Markdown table cells.
+        // In GFM tables, a literal `|` inside a cell must be written as `\|`.
+        // Outside tables, `\|` still renders as `|` in CommonMark/GFM parsers.
+        text: (node: { value: string }): string => node.value.replace(/\|/g, "\\|"),
       },
     })
     .processSync(updatedDescriptionHtml);

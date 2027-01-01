@@ -10,7 +10,7 @@
         "description": "Rifiutato"
       },
       "snoozed": {
-        "title": "Snoozed",
+        "title": "Posticipato",
         "description": "{days, plural, one {# giorno} other {# giorni}} rimanenti"
       },
       "accepted": {
@@ -39,15 +39,15 @@
       }
     },
     "errors": {
-      "snooze_permission": "Solo gli amministratori del progetto possono snoozare/non snoozare gli elementi di lavoro",
+      "snooze_permission": "Solo gli amministratori del progetto possono posticipare gli elementi di lavoro o annullarne il posticipo",
       "accept_permission": "Solo gli amministratori del progetto possono accettare gli elementi di lavoro",
       "decline_permission": "Solo gli amministratori del progetto possono rifiutare gli elementi di lavoro"
     },
     "actions": {
       "accept": "Accetta",
       "decline": "Rifiuta",
-      "snooze": "Snoozed",
-      "unsnooze": "Annulla snooze",
+      "snooze": "Posticipa",
+      "unsnooze": "Annulla posticipo",
       "copy": "Copia link dell'elemento di lavoro",
       "delete": "Elimina",
       "open": "Apri elemento di lavoro",

@@ -9,20 +9,20 @@
       "refresh": "Aggiorna",
       "filters": "Filtri Notifiche",
       "show_unread": "Mostra non lette",
-      "show_snoozed": "Mostra snoozate",
+      "show_snoozed": "Mostra posticipate",
       "show_archived": "Mostra archiviate",
       "mark_archive": "Archivia",
       "mark_unarchive": "Rimuovi da archivio",
-      "mark_snooze": "Snoozed",
-      "mark_unsnooze": "Annulla snooze"
+      "mark_snooze": "Posticipa",
+      "mark_unsnooze": "Annulla posticipo"
     },
     "toasts": {
       "read": "Notifica segnata come letta",
       "unread": "Notifica segnata come non letta",
       "archived": "Notifica archiviata",
       "unarchived": "Notifica rimossa dall'archivio",
-      "snoozed": "Notifica snoozata",
-      "unsnoozed": "Notifica desnoozata"
+      "snoozed": "Notifica posticipata",
+      "unsnoozed": "Posticipo annullato"
     },
     "empty_state": {
       "detail": {
