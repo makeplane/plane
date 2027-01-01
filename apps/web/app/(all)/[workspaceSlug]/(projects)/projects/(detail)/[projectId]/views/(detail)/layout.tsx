@@ -9,11 +9,12 @@ import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 // local components
 import { ProjectViewIssuesHeader } from "./[viewId]/header";
+import { ProjectViewIssuesMobileHeader } from "./[viewId]/mobile-header";
 
 export default function ProjectViewIssuesLayout() {
   return (
     <>
-      <AppHeader header={<ProjectViewIssuesHeader />} />
+      <AppHeader header={<ProjectViewIssuesHeader />} mobileHeader={<ProjectViewIssuesMobileHeader />} />
       <ContentWrapper>
         <Outlet />
       </ContentWrapper>

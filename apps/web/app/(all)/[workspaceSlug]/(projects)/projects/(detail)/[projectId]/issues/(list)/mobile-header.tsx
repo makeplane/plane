@@ -20,6 +20,7 @@ import {
   FiltersDropdown,
   MobileLayoutSelection,
 } from "@/components/issues/issue-layouts/filters";
+import { RefreshWorkItemsButton } from "@/components/issues/refresh-button";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import { useProject } from "@/hooks/store/use-project";
@@ -104,6 +105,9 @@ export const ProjectIssuesMobileHeader = observer(function ProjectIssuesMobileHe
         >
           {t("common.analytics")}
         </button>
+        <div className="flex shrink-0 items-center justify-center border-l border-subtle px-2">
+          <RefreshWorkItemsButton storeType={EIssuesStoreType.PROJECT} />
+        </div>
       </div>
     </>
   );

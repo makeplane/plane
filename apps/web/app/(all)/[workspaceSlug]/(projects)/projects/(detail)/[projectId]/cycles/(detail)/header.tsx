@@ -51,6 +51,7 @@ import useLocalStorage from "@/hooks/use-local-storage";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
+import { RefreshWorkItemsButton } from "@/components/issues/refresh-button";
 
 /** The breadcrumb switcher offers every cycle of the project, completed ones included. */
 const ALL_CYCLE_STATUSES: TCycleGroups[] = CYCLE_STATUS.map((status) => status.value);
@@ -204,6 +205,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
               />
             </div>
             <WorkItemFiltersToggle entityType={EIssuesStoreType.CYCLE} entityId={cycleId} />
+            <RefreshWorkItemsButton storeType={EIssuesStoreType.CYCLE} />
             <FiltersDropdown
               title={t("common.display")}
               placement="bottom-end"

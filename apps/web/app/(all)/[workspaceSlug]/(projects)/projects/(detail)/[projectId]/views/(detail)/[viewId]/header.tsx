@@ -50,6 +50,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
+import { RefreshWorkItemsButton } from "@/components/issues/refresh-button";
 
 export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader() {
   // refs
@@ -208,10 +209,11 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
             />
           </a>
         )}
-        <>
+        {/* on phones layout, display and refresh are in the mobile header */}
+        <div className="hidden md:contents">
           {!viewDetails.is_locked && (
             <>
-              {/* five layout buttons do not fit a phone header next to the view name, so a layout menu is used there */}
+              {/* five layout buttons do not fit a narrow header next to the view name, so a layout menu is used there */}
               <div className="hidden @4xl:flex">
                 <LayoutSelection
                   layouts={[
@@ -240,7 +242,10 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
               </div>
             </>
           )}
-          {viewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.PROJECT_VIEW} entityId={viewId} />}
+        </div>
+        {viewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.PROJECT_VIEW} entityId={viewId} />}
+        <div className="hidden md:contents">
+          <RefreshWorkItemsButton storeType={EIssuesStoreType.PROJECT_VIEW} />
           {!viewDetails.is_locked && (
             <FiltersDropdown
               title={t("common.display")}
@@ -264,7 +269,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
               />
             </FiltersDropdown>
           )}
-        </>
+        </div>
         {canUserCreateIssue && (
           <>
             {/* the labelled button needs more room than a phone header has, so it is an icon button below md */}
