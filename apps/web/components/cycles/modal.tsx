@@ -49,7 +49,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
   const handleCreateCycle = async (payload: Partial<ICycle>) => {
     if (!workspaceSlug || !projectId) return;
 
-    const selectedProjectId = payload.project_id ?? projectId.toString();
+    const selectedProjectId = payload.project_id || projectId.toString();
     await createCycle(workspaceSlug, selectedProjectId, payload)
       .then((_res) => {
         // mutate when the current cycle creation is active
@@ -80,7 +80,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
   const handleUpdateCycle = async (cycleId: string, payload: Partial<ICycle>) => {
     if (!workspaceSlug || !projectId) return;
 
-    const selectedProjectId = payload.project_id ?? projectId.toString();
+    const selectedProjectId = payload.project_id || projectId.toString();
     await updateCycleDetails(workspaceSlug, selectedProjectId, cycleId, payload)
       .then((_res) => {
         return setToast({
@@ -112,6 +112,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
       end_date: renderFormattedPayloadDate(formData.end_date) ?? null,
     };
 
+    const selectedProjectId = payload.project_id || projectId.toString();
     let isDateValid: boolean = true;
 
     if (payload.start_date && payload.end_date) {
@@ -122,7 +123,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
         const hasDateChanged = payload.start_date !== originalStartDate || payload.end_date !== originalEndDate;
 
         if (hasDateChanged) {
-          isDateValid = await dateChecker(projectId, {
+          isDateValid = await dateChecker(selectedProjectId, {
             start_date: payload.start_date,
             end_date: payload.end_date,
             cycle_id: data.id,
@@ -130,7 +131,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
         }
       } else {
         // Create new cycle - always check dates
-        isDateValid = await dateChecker(projectId, {
+        isDateValid = await dateChecker(selectedProjectId, {
           start_date: payload.start_date,
           end_date: payload.end_date,
         });
