@@ -7,6 +7,16 @@
         "points_done": "{completed} von {scope, plural, one {# Punkt} other {# Punkten}} erledigt",
         "empty": "Fügen Sie dem Modul Arbeitselemente hinzu, um den Fortschritt zu verfolgen."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Modul erfolgreich erstellt.",
+        "error": "Modul konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
+      },
+      "update": {
+        "success": "Modul erfolgreich aktualisiert.",
+        "error": "Modul konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut."
+      }
     }
   }
 }

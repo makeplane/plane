@@ -7,6 +7,16 @@
         "points_done": "已完成 {completed}/{scope, plural, one {# 點} other {# 點}}",
         "empty": "將工作事項加入模組以追蹤進度。"
       }
+    },
+    "toast": {
+      "create": {
+        "success": "模組建立成功。",
+        "error": "無法建立模組。請再試一次。"
+      },
+      "update": {
+        "success": "模組更新成功。",
+        "error": "無法更新模組。請再試一次。"
+      }
     }
   }
 }

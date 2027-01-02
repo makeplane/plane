@@ -7,6 +7,16 @@
         "points_done": "{completed} di {scope, plural, one {# punto} many {# di punti} other {# punti}} completati",
         "empty": "Aggiunga elementi di lavoro al modulo per monitorare l’avanzamento."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Modulo creato con successo.",
+        "error": "Impossibile creare il modulo. Riprovi."
+      },
+      "update": {
+        "success": "Modulo aggiornato con successo.",
+        "error": "Impossibile aggiornare il modulo. Riprovi."
+      }
     }
   }
 }

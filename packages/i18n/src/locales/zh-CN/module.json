@@ -7,6 +7,16 @@
         "points_done": "已完成 {completed}/{scope, plural, one {# 点} other {# 点}}",
         "empty": "向模块添加工作项以跟踪进度。"
       }
+    },
+    "toast": {
+      "create": {
+        "success": "模块创建成功。",
+        "error": "无法创建模块。请重试。"
+      },
+      "update": {
+        "success": "模块更新成功。",
+        "error": "无法更新模块。请重试。"
+      }
     }
   }
 }

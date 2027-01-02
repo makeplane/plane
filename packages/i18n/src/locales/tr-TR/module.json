@@ -7,6 +7,16 @@
         "points_done": "{scope, plural, one {# puandan} other {# puandan}} {completed} puan tamamlandı",
         "empty": "İlerlemeyi takip etmek için modüle iş öğeleri ekleyin."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Modül başarıyla oluşturuldu.",
+        "error": "Modül oluşturulamadı. Lütfen tekrar deneyin."
+      },
+      "update": {
+        "success": "Modül başarıyla güncellendi.",
+        "error": "Modül güncellenemedi. Lütfen tekrar deneyin."
+      }
     }
   }
 }

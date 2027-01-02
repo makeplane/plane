@@ -7,6 +7,16 @@
         "points_done": "{completed} de {scope, plural, one {# ponto} many {# de pontos} other {# pontos}} concluídos",
         "empty": "Adicione itens de trabalho ao módulo para acompanhar o progresso."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Módulo criado com sucesso.",
+        "error": "Não foi possível criar o módulo. Por favor, tente novamente."
+      },
+      "update": {
+        "success": "Módulo atualizado com sucesso.",
+        "error": "Não foi possível atualizar o módulo. Por favor, tente novamente."
+      }
     }
   }
 }

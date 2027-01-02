@@ -7,6 +7,16 @@
         "points_done": "{completed} dari {scope, plural, one {# poin} other {# poin}} selesai",
         "empty": "Tambahkan item kerja ke modul untuk melacak progres."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Modul berhasil dibuat.",
+        "error": "Modul tidak dapat dibuat. Silakan coba lagi."
+      },
+      "update": {
+        "success": "Modul berhasil diperbarui.",
+        "error": "Modul tidak dapat diperbarui. Silakan coba lagi."
+      }
     }
   }
 }

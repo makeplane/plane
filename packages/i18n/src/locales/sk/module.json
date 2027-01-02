@@ -7,6 +7,16 @@
         "points_done": "Hotovo {completed} z {scope, plural, one {# bodu} few {# bodov} many {# bodu} other {# bodov}}",
         "empty": "Pridajte do modulu pracovné položky a sledujte priebeh."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Modul bol úspešne vytvorený.",
+        "error": "Modul sa nepodarilo vytvoriť. Skúste to prosím znova."
+      },
+      "update": {
+        "success": "Modul bol úspešne aktualizovaný.",
+        "error": "Modul sa nepodarilo aktualizovať. Skúste to prosím znova."
+      }
     }
   }
 }
