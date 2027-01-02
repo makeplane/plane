@@ -16,28 +16,32 @@ from plane.utils.timezone_converter import convert_to_utc
 
 class CycleWriteSerializer(BaseSerializer):
     def validate(self, data):
-        if (
-            data.get("start_date", None) is not None
-            and data.get("end_date", None) is not None
-            and data.get("start_date", None) > data.get("end_date", None)
-        ):
-            raise serializers.ValidationError("Start date cannot exceed end date")
+        if "start_date" not in data and "end_date" not in data:
+            return data
+
+        if data.get("start_date") is not None and data.get("end_date") is not None:
+            if data["start_date"] > data["end_date"]:
+                raise serializers.ValidationError("Start date cannot exceed end date")
         validate_range(data, self.instance, "start_date", "end_date")
-        if data.get("start_date", None) is not None and data.get("end_date", None) is not None:
-            project_id = (
-                self.initial_data.get("project_id", None)
-                or (self.instance and self.instance.project_id)
-                or self.context.get("project_id", None)
-            )
-            data["start_date"] = convert_to_utc(
-                date=str(data.get("start_date").date()),
-                project_id=project_id,
-                is_start_date=True,
-            )
-            data["end_date"] = convert_to_utc(
-                date=str(data.get("end_date", None).date()),
-                project_id=project_id,
-            )
+        project_id = self.context["project_id"]
+        for field in ("start_date", "end_date"):
+            if data.get(field) is not None:
+                data[field] = convert_to_utc(
+                    date=str(data[field].date()), project_id=project_id, is_start_date=field == "start_date"
+                )
+
+        start = data.get("start_date", getattr(self.instance, "start_date", None))
+        end = data.get("end_date", getattr(self.instance, "end_date", None))
+        if start is None or end is None:
+            return data
+        if start > end:
+            raise serializers.ValidationError("Start date cannot exceed end date")
+
+        conflicts = Cycle.objects.filter(project_id=project_id, start_date__lte=end, end_date__gte=start)
+        if self.instance is not None:
+            conflicts = conflicts.exclude(pk=self.instance.pk)
+        if conflicts.exists():
+            raise serializers.ValidationError("Another cycle already exists on the selected dates.")
         return data
 
     class Meta:
