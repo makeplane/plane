@@ -118,7 +118,7 @@
   "project_identifier_already_taken": "ID dự án đã được sử dụng.",
   "project_cover_image_alt": "Ảnh bìa dự án",
   "name_is_required": "Tên là bắt buộc",
-  "title_should_be_less_than_255_characters": "Tiêu đề phải ít hơn 255 ký tự",
+  "title_should_be_less_than_255_characters": "Tiêu đề tối đa 255 ký tự",
   "project_name": "Tên dự án",
   "project_id": "ID dự án",
   "project_id_tooltip_content": "Giúp xác định duy nhất mục công việc trong dự án của bạn. Tối đa 50 ký tự.",

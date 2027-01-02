@@ -118,7 +118,7 @@
   "project_identifier_already_taken": "Identifikátor projektu už je zabraný.",
   "project_cover_image_alt": "Úvodní obrázek projektu",
   "name_is_required": "Název je povinný",
-  "title_should_be_less_than_255_characters": "Název by měl být kratší než 255 znaků",
+  "title_should_be_less_than_255_characters": "Název může mít nejvýše 255 znaků",
   "project_name": "Název projektu",
   "project_id": "ID projektu",
   "project_id_tooltip_content": "Pomáhá jednoznačně identifikovat pracovní položky v projektu. Max. 50 znaků.",
