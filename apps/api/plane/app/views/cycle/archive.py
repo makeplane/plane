@@ -33,6 +33,7 @@ from plane.app.permissions import allow_permission, ROLE
 from plane.db.models import Cycle, UserFavorite, Issue, Label, User, Project
 from plane.utils.analytics_plot import burndown_plot
 from plane.utils.estimate import estimate_value_as_float
+from plane.utils.label import current_label_fields
 
 # Module imports
 from .. import BaseAPIView
@@ -426,9 +427,7 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
                         workspace__slug=slug,
                         project_id=project_id,
                     )
-                    .annotate(label_name=F("labels__name"))
-                    .annotate(color=F("labels__color"))
-                    .annotate(label_id=F("labels__id"))
+                    .annotate(**current_label_fields())
                     .values("label_name", "color", "label_id")
                     .annotate(total_estimates=Sum(estimate_value_as_float()))
                     .annotate(
@@ -539,9 +538,7 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
                     workspace__slug=slug,
                     project_id=project_id,
                 )
-                .annotate(label_name=F("labels__name"))
-                .annotate(color=F("labels__color"))
-                .annotate(label_id=F("labels__id"))
+                .annotate(**current_label_fields())
                 .values("label_name", "color", "label_id")
                 .annotate(total_issues=Count("id", filter=Q(archived_at__isnull=True, is_draft=False)))
                 .annotate(
