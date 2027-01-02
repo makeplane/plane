@@ -16,6 +16,7 @@ from celery import shared_task
 
 # Django imports
 from django.conf import settings
+from django.core.cache import cache
 from django.db.models import Prefetch
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.core.serializers.json import DjangoJSONEncoder
@@ -85,6 +86,37 @@ logger = logging.getLogger("plane.worker")
 # Limits on how much of a webhook response is read and stored in the webhook log
 MAX_WEBHOOK_RESPONSE_BYTES = 10 * 1024
 MAX_WEBHOOK_RESPONSE_SECONDS = 30
+# Window to deduplicate duplicate "created" webhook dispatches for the same entity
+CREATED_WEBHOOK_DEDUP_TTL_SECONDS = 300
+
+
+def _created_delivery_key(webhook_id: Any, event: str, event_id: Any) -> str:
+    return f"webhook:created:{webhook_id}:{event}:{event_id}"
+
+
+def _claim_created_delivery(webhook_id: Any, event: str, event_id: Any) -> tuple[bool, bool]:
+    """Claim a one-time delivery slot for a created event.
+
+    Returns ``(should_dispatch, acquired)`` so callers only release a slot
+    they actually acquired, not one permitted via fail-open on cache errors.
+    """
+    key = _created_delivery_key(webhook_id, event, event_id)
+    try:
+        acquired = bool(cache.add(key, 1, timeout=CREATED_WEBHOOK_DEDUP_TTL_SECONDS))
+        return acquired, acquired
+    except Exception as e:
+        # Fail open if the cache backend is temporarily unavailable.
+        log_exception(e, warning=True)
+        return True, False
+
+
+def _release_created_delivery(webhook_id: Any, event: str, event_id: Any) -> None:
+    """Release a claimed delivery slot when enqueueing fails."""
+    key = _created_delivery_key(webhook_id, event, event_id)
+    try:
+        cache.delete(key)
+    except Exception as e:
+        log_exception(e, warning=True)
 
 
 def get_issue_prefetches():
@@ -261,6 +293,7 @@ def webhook_send_task(
     action: str,
     current_site: str,
     activity: Optional[Dict[str, Any]],
+    delivery_id: Optional[str] = None,
 ) -> None:
     """
     Send webhook notifications to configured endpoints.
@@ -273,6 +306,7 @@ def webhook_send_task(
         action (str): HTTP method/action
         current_site (str): Current site URL
         activity (Optional[Dict[str, Any]]): Activity data
+        delivery_id (Optional[str]): Stable delivery UUID shared across retries
     """
     try:
         webhook = Webhook.objects.get(id=webhook_id, workspace__slug=slug)
@@ -280,7 +314,7 @@ def webhook_send_task(
         headers = {
             "Content-Type": "application/json",
             "User-Agent": "Autopilot",
-            "X-Plane-Delivery": str(uuid.uuid4()),
+            "X-Plane-Delivery": delivery_id or str(uuid.uuid4()),
             "X-Plane-Event": event,
         }
 
@@ -464,23 +498,46 @@ def webhook_activity(
         if event == "issue_comment":
             webhooks = webhooks.filter(issue_comment=True)
 
+        webhooks = list(webhooks)
+        if not webhooks:
+            return
+
+        # Resolve payloads once before claiming dedup slots so ObjectDoesNotExist
+        # or transient DB errors do not burn the one-time created delivery slot.
+        event_data = {"id": event_id} if verb == "deleted" else get_model_data(event=event, event_id=event_id)
+        actor_data = get_model_data(event="user", event_id=actor_id)
+
         for webhook in webhooks:
-            webhook_send_task.delay(
-                webhook_id=webhook.id,
-                slug=slug,
-                event=event,
-                event_data=({"id": event_id} if verb == "deleted" else get_model_data(event=event, event_id=event_id)),
-                action=verb,
-                current_site=current_site,
-                activity={
-                    "field": field,
-                    "new_value": new_value,
-                    "old_value": old_value,
-                    "actor": get_model_data(event="user", event_id=actor_id),
-                    "old_identifier": old_identifier,
-                    "new_identifier": new_identifier,
-                },
-            )
+            acquired_claim = False
+            if verb == "created" and bool(event_id):
+                should_dispatch, acquired_claim = _claim_created_delivery(webhook.id, event, event_id)
+                if not should_dispatch:
+                    logger.info(f"Skipping duplicate created webhook {webhook.id} for {event}:{event_id}")
+                    continue
+
+            try:
+                webhook_send_task.delay(
+                    webhook_id=webhook.id,
+                    slug=slug,
+                    event=event,
+                    event_data=event_data,
+                    action=verb,
+                    current_site=current_site,
+                    activity={
+                        "field": field,
+                        "new_value": new_value,
+                        "old_value": old_value,
+                        "actor": actor_data,
+                        "old_identifier": old_identifier,
+                        "new_identifier": new_identifier,
+                    },
+                    delivery_id=str(uuid.uuid4()),
+                )
+            except Exception as e:
+                if acquired_claim:
+                    _release_created_delivery(webhook.id, event, event_id)
+                log_exception(e)
+                continue
         return
     except Exception as e:
         # Return if a does not exist error occurs
