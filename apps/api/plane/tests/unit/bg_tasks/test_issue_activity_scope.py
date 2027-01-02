@@ -231,6 +231,55 @@ def test_estimate_activity_skips_points_outside_project(scope):
     ).exists()
 
 
+def test_estimate_clear_is_recorded(scope):
+    point = _estimate_point(scope["project"], "3")
+
+    _run(scope, "issue.activity.updated", {"estimate_point": None}, {"estimate_point": str(point.id)})
+
+    activity = IssueActivity.objects.get(issue=scope["issue"])
+    assert activity.field == f"estimate_{point.estimate.type}"
+    assert (activity.verb, activity.comment) == ("removed", "removed the estimate point")
+    assert (activity.old_value, activity.old_identifier) == ("3", point.id)
+    assert (activity.new_value, activity.new_identifier) == (None, None)
+
+
+def test_estimate_clear_keeps_other_changes(scope):
+    point = _estimate_point(scope["project"], "3")
+
+    _run(
+        scope,
+        "issue.activity.updated",
+        {"name": "Renamed", "estimate_point": None},
+        {"name": "Home issue", "estimate_point": str(point.id)},
+    )
+
+    fields = IssueActivity.objects.filter(issue=scope["issue"]).values_list("field", flat=True)
+    assert sorted(fields) == [f"estimate_{point.estimate.type}", "name"]
+
+
+def test_estimate_clear_is_recorded_when_old_point_is_deleted(scope):
+    point = _estimate_point(scope["project"], "3")
+    EstimatePoint.objects.filter(pk=point.id).delete()
+
+    _run(scope, "issue.activity.updated", {"estimate_point": None}, {"estimate_point": str(point.id)})
+
+    activity = IssueActivity.objects.get(issue=scope["issue"])
+    assert (activity.field, activity.verb, activity.old_identifier) == ("estimate_point", "removed", point.id)
+
+
+def test_estimate_change_is_recorded(scope):
+    old = _estimate_point(scope["project"], "3")
+    new = EstimatePoint.objects.create(
+        estimate=old.estimate, value="5", project=scope["project"], workspace=old.workspace
+    )
+
+    _run(scope, "issue.activity.updated", {"estimate_point": str(new.id)}, {"estimate_point": str(old.id)})
+
+    activity = IssueActivity.objects.get(issue=scope["issue"])
+    assert (activity.field, activity.verb) == (f"estimate_{new.estimate.type}", "updated")
+    assert (activity.old_value, activity.new_value) == ("3", "5")
+
+
 def test_assignee_removal_recorded_for_deactivated_member(scope):
     workspace = scope["project"].workspace
     former = User.objects.create(email="former@plane.so", username="former", display_name="former-name")
