@@ -680,5 +680,15 @@
       "allowed_characters": "Slug yalnızca harfler, rakamlar, tireler ve alt çizgiler içerebilir"
     }
   },
-  "untitled": "Başlıksız"
+  "untitled": "Başlıksız",
+  "instance_language": {
+    "label": "Varsayılan dil",
+    "description": "Yeni kullanıcılar bu dille başlar ve tercihlerinden dili değiştirebilir. Mevcut kullanıcıların dili değişmez.",
+    "managed": "DEFAULT_LANGUAGE ortam değişkeniyle yönetilir.",
+    "placeholder": "Dil seçin",
+    "save": "Dili kaydet",
+    "updated": "Varsayılan dil güncellendi",
+    "update_failed": "Varsayılan dil güncellenemedi",
+    "general_description": "Kurulum ayrıntılarını, yeni kullanıcılar için varsayılan dili ve telemetri tercihlerini yönetin."
+  }
 }
