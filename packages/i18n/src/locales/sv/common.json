@@ -680,5 +680,15 @@
       "allowed_characters": "Sluggen får bara innehålla bokstäver, siffror, bindestreck och understreck"
     }
   },
-  "untitled": "Namnlös"
+  "untitled": "Namnlös",
+  "instance_language": {
+    "label": "Standardspråk",
+    "description": "Nya användare börjar med det här språket och kan ändra det i sina inställningar. Befintliga användare behåller sitt språk.",
+    "managed": "Hanteras av miljövariabeln DEFAULT_LANGUAGE.",
+    "placeholder": "Välj ett språk",
+    "save": "Spara språk",
+    "updated": "Standardspråket har uppdaterats",
+    "update_failed": "Det gick inte att uppdatera standardspråket",
+    "general_description": "Hantera instansuppgifter, standardspråk för nya användare och inställningar för telemetri."
+  }
 }

@@ -680,5 +680,15 @@
       "allowed_characters": "Slug mag alleen letters, cijfers, koppeltekens en onderstrepingstekens bevatten"
     }
   },
-  "untitled": "Naamloos"
+  "untitled": "Naamloos",
+  "instance_language": {
+    "label": "Standaardtaal",
+    "description": "Nieuwe gebruikers beginnen met deze taal en kunnen die in hun voorkeuren wijzigen. Bestaande gebruikers behouden hun taal.",
+    "managed": "Beheerd via de omgevingsvariabele DEFAULT_LANGUAGE.",
+    "placeholder": "Selecteer een taal",
+    "save": "Taal opslaan",
+    "updated": "Standaardtaal bijgewerkt",
+    "update_failed": "Kan de standaardtaal niet bijwerken",
+    "general_description": "Beheer uw instantiegegevens, de standaardtaal voor nieuwe gebruikers en de telemetrievoorkeuren."
+  }
 }
