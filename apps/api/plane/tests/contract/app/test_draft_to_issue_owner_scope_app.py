@@ -43,6 +43,8 @@ def _no_activity(db):
     / WEB_URL, unset in the test env) so the conversion path runs cleanly."""
     with (
         mock.patch("plane.app.views.workspace.draft.issue_activity"),
+        mock.patch("plane.app.views.workspace.draft.issue_description_version_task"),
+        mock.patch("plane.app.views.workspace.draft.model_activity"),
         mock.patch("plane.app.views.workspace.draft.base_host", return_value="http://testserver"),
         # draft.delete() cascades via a Celery task (soft-delete); stub the broker.
         mock.patch("plane.db.mixins.soft_delete_related_objects"),

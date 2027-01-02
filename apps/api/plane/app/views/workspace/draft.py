@@ -41,6 +41,8 @@ from plane.db.models import (
 )
 from .. import BaseViewSet
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.issue_description_version_task import issue_description_version_task
+from plane.bgtasks.webhook_task import model_activity
 from plane.utils.issue_filters import issue_filters
 from plane.utils.host import base_host
 
@@ -367,6 +369,23 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
                 issue_id=serializer.data.get("id", None),
                 entity_type=FileAsset.EntityTypeContext.ISSUE_DESCRIPTION,
                 draft_issue_id=None,
+            )
+
+            # Send the webhook and keep the first description version, as for any new work item
+            model_activity.delay(
+                model_name="issue",
+                model_id=str(serializer.data["id"]),
+                requested_data=request.data,
+                current_instance=None,
+                actor_id=request.user.id,
+                slug=slug,
+                origin=base_host(request=request, is_app=True),
+            )
+            issue_description_version_task.delay(
+                updated_issue=json.dumps(request.data, cls=DjangoJSONEncoder),
+                issue_id=str(serializer.data["id"]),
+                user_id=request.user.id,
+                is_creating=True,
             )
 
             # delete the draft issue
