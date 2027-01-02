@@ -7,6 +7,16 @@
         "points_done": "{completed} van {scope, plural, one {# punt} other {# punten}} voltooid",
         "empty": "Voeg werkitems toe aan de module om de voortgang te volgen."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Module succesvol aangemaakt.",
+        "error": "Module kon niet worden aangemaakt. Probeer het opnieuw."
+      },
+      "update": {
+        "success": "Module succesvol bijgewerkt.",
+        "error": "Module kon niet worden bijgewerkt. Probeer het opnieuw."
+      }
     }
   }
 }

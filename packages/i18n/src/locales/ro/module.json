@@ -7,6 +7,16 @@
         "points_done": "{completed} din {scope, plural, one {# punct} few {# puncte} other {# de puncte}} finalizate",
         "empty": "Adăugați activități în modul pentru a urmări progresul."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Modulul a fost creat cu succes.",
+        "error": "Modulul nu a putut fi creat. Vă rugăm să încercați din nou."
+      },
+      "update": {
+        "success": "Modulul a fost actualizat cu succes.",
+        "error": "Modulul nu a putut fi actualizat. Vă rugăm să încercați din nou."
+      }
     }
   }
 }

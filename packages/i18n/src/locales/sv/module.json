@@ -7,6 +7,16 @@
         "points_done": "Klart: {completed} av {scope, plural, one {# poäng} other {# poäng}}",
         "empty": "Lägg till arbetsuppgifter i modulen för att följa förloppet."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Modulen har skapats.",
+        "error": "Det gick inte att skapa modulen. Försök igen."
+      },
+      "update": {
+        "success": "Modulen har uppdaterats.",
+        "error": "Det gick inte att uppdatera modulen. Försök igen."
+      }
     }
   }
 }

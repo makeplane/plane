@@ -7,6 +7,16 @@
         "points_done": "{completed} of {scope, plural, one {# point} other {# points}} done",
         "empty": "Add work items to the module to track progress."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Module created successfully.",
+        "error": "Module could not be created. Please try again."
+      },
+      "update": {
+        "success": "Module updated successfully.",
+        "error": "Module could not be updated. Please try again."
+      }
     }
   }
 }

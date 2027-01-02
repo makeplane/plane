@@ -59,45 +59,44 @@ export const CreateUpdateModuleModal = observer(function CreateUpdateModuleModal
     if (!workspaceSlug || !projectId) return;
 
     const selectedProjectId = payload.project_id ?? projectId.toString();
-    await createModule(workspaceSlug.toString(), selectedProjectId, payload)
-      .then((_res) => {
-        handleClose();
-        setToast({
-          type: "success",
-          title: "Success!",
-          message: "Module created successfully.",
-        });
-      })
-      .catch((err) => {
-        setToast({
-          type: "error",
-          title: "Error!",
-          message: err?.detail ?? err?.error ?? "Module could not be created. Please try again.",
-        });
+    try {
+      await createModule(workspaceSlug.toString(), selectedProjectId, payload);
+      handleClose();
+      setToast({
+        type: "success",
+        title: t("toast.success"),
+        message: t("module.toast.create.success"),
       });
+    } catch (err) {
+      const error = err as { detail?: string; error?: string } | undefined;
+      setToast({
+        type: "error",
+        title: t("toast.error"),
+        message: error?.detail ?? error?.error ?? t("module.toast.create.error"),
+      });
+    }
   };
 
   const handleUpdateModule = async (payload: Partial<IModule>) => {
     if (!workspaceSlug || !projectId || !data) return;
 
     const selectedProjectId = payload.project_id ?? projectId.toString();
-    await updateModuleDetails(workspaceSlug.toString(), selectedProjectId, data.id, payload)
-      .then((_res) => {
-        handleClose();
-
-        setToast({
-          type: "success",
-          title: "Success!",
-          message: "Module updated successfully.",
-        });
-      })
-      .catch((err) => {
-        setToast({
-          type: "error",
-          title: "Error!",
-          message: err?.detail ?? err?.error ?? "Module could not be updated. Please try again.",
-        });
+    try {
+      await updateModuleDetails(workspaceSlug.toString(), selectedProjectId, data.id, payload);
+      handleClose();
+      setToast({
+        type: "success",
+        title: t("toast.success"),
+        message: t("module.toast.update.success"),
       });
+    } catch (err) {
+      const error = err as { detail?: string; error?: string } | undefined;
+      setToast({
+        type: "error",
+        title: t("toast.error"),
+        message: error?.detail ?? error?.error ?? t("module.toast.update.error"),
+      });
+    }
   };
 
   const handleFormSubmit = async (formData: Partial<IModule>) => {

@@ -7,6 +7,16 @@
         "points_done": "Đã hoàn thành {completed}/{scope, plural, one {# điểm} other {# điểm}}",
         "empty": "Thêm mục công việc vào mô-đun để theo dõi tiến độ."
       }
+    },
+    "toast": {
+      "create": {
+        "success": "Mô-đun đã được tạo thành công.",
+        "error": "Không thể tạo mô-đun. Vui lòng thử lại."
+      },
+      "update": {
+        "success": "Mô-đun đã được cập nhật thành công.",
+        "error": "Không thể cập nhật mô-đun. Vui lòng thử lại."
+      }
     }
   }
 }
