@@ -18,6 +18,8 @@ export class TitleUpdateManager {
   private documentName: string;
   private debounceManager: DebounceManager;
   private lastTitle: string | null = null;
+  // The last title whose save failed, with the context of whoever wrote it
+  private refused: [title: string, context: HocusPocusServerContext] | null = null;
 
   /**
    * Create a new TitleUpdateManager instance
@@ -38,6 +40,7 @@ export class TitleUpdateManager {
   scheduleUpdate(title: string, context: HocusPocusServerContext): void {
     // Store the latest title
     this.lastTitle = title;
+    this.refused = null;
 
     // Schedule the update with the debounce manager
     this.debounceManager.schedule(this.updateTitle.bind(this), title, context);
@@ -47,10 +50,28 @@ export class TitleUpdateManager {
    * Update the title - will be called by the debounce manager
    */
   private async updateTitle(title: string, context: HocusPocusServerContext, signal?: AbortSignal): Promise<void> {
+    // A save that a newer title replaced did not fail
+    if (!(await this.save(title, context, signal)) && !signal?.aborted && this.lastTitle === title) {
+      this.refused = [title, context];
+    }
+  }
+
+  /**
+   * Saves a title whose save failed once more. Called when Django changed the page: one that was locked or archived
+   * just after it was renamed may be editable again, and nothing else brings its name up to date. A title that is
+   * refused again is kept for the next change.
+   */
+  async retryRefused(): Promise<void> {
+    const refused = this.refused;
+    if (refused && (await this.save(...refused)) && this.refused === refused) this.refused = null;
+  }
+
+  /** Whether the title was saved. */
+  private async save(title: string, context: HocusPocusServerContext, signal?: AbortSignal): Promise<boolean> {
     const service = getPageService(context.documentType, context);
     if (!service.updatePageProperties) {
       logger.warn(`No updateTitle method found for document ${this.documentName}`);
-      return;
+      return true;
     }
 
     try {
@@ -63,11 +84,13 @@ export class TitleUpdateManager {
       if (this.lastTitle === title) {
         this.lastTitle = null;
       }
+      return true;
     } catch (error) {
       const appError = new AppError(error, {
         context: { operation: "updateTitle", documentName: this.documentName },
       });
       logger.error("Error updating title", appError);
+      return false;
     }
   }
 
@@ -90,5 +113,6 @@ export class TitleUpdateManager {
   cancel(): void {
     this.debounceManager.cancel();
     this.lastTitle = null;
+    this.refused = null;
   }
 }

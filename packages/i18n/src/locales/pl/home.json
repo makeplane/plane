@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Witamy w Plane",
+      "welcome_with_name": "Witamy w Plane, {name}",
+      "intro": "Dziękujemy za wypróbowanie Plane. Teraz można łatwo zarządzać projektami. Na początek wystarczy utworzyć projekt.",
+      "start": "Rozpocznij prezentację",
+      "skip": "Nie, dziękuję, wolę poznać produkt samodzielnie",
+      "sidebar_title": "Zaczynamy",
+      "sidebar_subtitle": "Odkryj więcej możliwości Plane.",
+      "work_items": {
+        "title": "Planowanie z użyciem elementów pracy",
+        "description": "Element pracy to podstawowy składnik Plane. Większość pojęć w Plane wiąże się z elementami pracy lub ich właściwościami."
+      },
+      "cycles": {
+        "title": "Szybsze postępy dzięki cyklom",
+        "description": "Cykle pomagają każdej osobie i całemu zespołowi szybciej osiągać cele, podobnie jak sprinty w zwinnym tworzeniu oprogramowania."
+      },
+      "modules": {
+        "title": "Podział pracy na moduły",
+        "description": "Grupowanie powiązanych elementów pracy pozwala podzielić duży projekt na mniejsze moduły."
+      },
+      "views": {
+        "description": "Własne filtry pozwalają wyświetlać tylko istotne elementy pracy. Wystarczy kilka kliknięć, aby zapisać filtry i je udostępnić."
+      },
+      "pages": {
+        "title": "Dokumentacja na stronach",
+        "description": "Na stronach można szybko zapisywać elementy pracy podczas spotkania lub na początku dnia."
+      },
+      "create_project": "Utwórz pierwszy projekt"
+    },
     "empty": {
       "quickstart_guide": "Twój przewodnik szybkiego startu",
       "not_right_now": "Nie teraz",

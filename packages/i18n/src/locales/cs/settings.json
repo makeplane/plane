@@ -25,7 +25,19 @@
             "helper_text": "Ověřovací kód byl odeslán na váš nový e-mail.",
             "errors": {
               "required": "Jedinečný kód je povinný",
-              "invalid": "Neplatný ověřovací kód. Zkuste to znovu."
+              "invalid": "Neplatný ověřovací kód. Zkuste to znovu.",
+              "expired": "Tento kód již není platný. Chcete-li získat nový, začněte znovu.",
+              "too_many_attempts": "Příliš mnoho pokusů. Zkuste to prosím později."
+            }
+          },
+          "current_email_code": {
+            "label": "Kód ze současného e-mailu",
+            "helper_text": "Další kód byl odeslán na {email}."
+          },
+          "current_password": {
+            "helper_text": "Současný e-mail nebyl nikdy ověřen, proto je k potvrzení změny potřeba heslo.",
+            "errors": {
+              "invalid": "Nesprávné heslo. Zkuste to znovu."
             }
           }
         },

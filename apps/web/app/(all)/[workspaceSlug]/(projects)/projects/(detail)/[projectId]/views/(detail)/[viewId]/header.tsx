@@ -76,7 +76,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
 
   const handleLayoutChange = useCallback(
     (layout: EIssueLayoutTypes) => {
-      if (!workspaceSlug || !projectId || !viewId) return;
+      if (!workspaceSlug || !projectId || !viewId || layout === activeLayout) return;
       updateFilters(
         workspaceSlug.toString(),
         projectId.toString(),
@@ -85,7 +85,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
         viewId.toString()
       );
     },
-    [workspaceSlug, projectId, viewId, updateFilters]
+    [workspaceSlug, projectId, viewId, activeLayout, updateFilters]
   );
 
   const handleDisplayFilters = useCallback(

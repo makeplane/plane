@@ -1,0 +1,94 @@
+{
+  "home": {
+    "tour": {
+      "welcome": "Välkommen till Plane",
+      "welcome_with_name": "Välkommen till Plane, {name}",
+      "intro": "Vad kul att du vill testa Plane. Nu kan du enkelt hantera dina projekt. Skapa ett projekt för att komma igång.",
+      "start": "Ta en produktrundtur",
+      "skip": "Nej tack, jag utforskar på egen hand",
+      "sidebar_title": "Nu sätter vi igång",
+      "sidebar_subtitle": "Få ut mer av Plane.",
+      "work_items": {
+        "title": "Planera med arbetsuppgifter",
+        "description": "Arbetsuppgiften är byggstenen i Plane. De flesta begrepp i Plane är kopplade till arbetsuppgifter eller deras egenskaper."
+      },
+      "cycles": {
+        "title": "Kom framåt med cykler",
+        "description": "Cykler hjälper dig och ditt team att göra framsteg snabbare, ungefär som sprintar i agil utveckling."
+      },
+      "modules": {
+        "title": "Dela upp arbetet i moduler",
+        "description": "Dela upp ett stort projekt i mindre moduler genom att gruppera relaterade arbetsuppgifter."
+      },
+      "views": {
+        "description": "Skapa anpassade filter som bara visar de arbetsuppgifter som är viktiga för dig. Spara och dela dina filter med några få klick."
+      },
+      "pages": {
+        "title": "Dokumentera med sidor",
+        "description": "Använd sidor för att snabbt skriva ner arbetsuppgifter under ett möte eller i början av dagen."
+      },
+      "create_project": "Skapa ditt första projekt"
+    },
+    "empty": {
+      "quickstart_guide": "Din snabbstartsguide",
+      "not_right_now": "Inte just nu",
+      "create_project": {
+        "title": "Skapa ett projekt",
+        "description": "Det mesta börjar med ett projekt i Plane.",
+        "cta": "Kom igång"
+      },
+      "invite_team": {
+        "title": "Bjud in ditt team",
+        "description": "Bygg, leverera och hantera tillsammans med kollegor.",
+        "cta": "Bjud in dem"
+      },
+      "configure_workspace": {
+        "title": "Konfigurera din arbetsyta.",
+        "description": "Slå på eller av funktioner och anpassa mer därtill.",
+        "cta": "Konfigurera arbetsytan"
+      },
+      "personalize_account": {
+        "title": "Gör Plane till ditt eget.",
+        "description": "Välj bild, färger och mer.",
+        "cta": "Anpassa nu"
+      },
+      "widgets": {
+        "title": "Det är tomt utan widgetar – slå på dem",
+        "description": "Det ser ut som att alla dina widgetar är avstängda. Aktivera dem\nnu för en bättre upplevelse."
+      }
+    },
+    "quick_links": {
+      "add": "Lägg till snabblänk",
+      "title": "Snabblänk",
+      "title_plural": "Snabblänkar"
+    },
+    "recents": {
+      "title": "Senaste",
+      "empty": {
+        "project": "Dina senaste projekt visas här så snart du har besökt ett.",
+        "page": "Dina senaste sidor visas här så snart du har besökt en.",
+        "issue": "Dina senaste arbetsuppgifter visas här så snart du har besökt en.",
+        "default": "Du har inget under Senaste än."
+      },
+      "filters": {
+        "all": "Alla",
+        "projects": "Projekt",
+        "pages": "Sidor",
+        "issues": "Arbetsuppgifter"
+      }
+    },
+    "new_at_plane": {
+      "title": "Nytt i Plane"
+    },
+    "quick_tutorial": {
+      "title": "Snabbguide"
+    },
+    "widget": {
+      "reordered_successfully": "Widgeten har ändrat ordning.",
+      "reordering_failed": "Ett fel uppstod när ordningen på widgeten skulle ändras."
+    },
+    "manage_widgets": "Hantera widgetar",
+    "title": "Start",
+    "star_us_on_github": "Ge oss en stjärna på GitHub"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "aria_labels": {
+    "projects_sidebar": {
+      "main_sidebar": "Huvudsidopanel",
+      "resize_sidebar": "Ändra storlek på sidopanelen",
+      "sidebar_peek_view": "Förhandsvisning av sidopanelen",
+      "workspace_logo": "Logotyp för arbetsyta",
+      "open_workspace_switcher": "Öppna växlare för arbetsyta",
+      "open_user_menu": "Öppna användarmeny",
+      "open_extended_sidebar": "Öppna utökad sidopanel",
+      "close_extended_sidebar": "Stäng utökad sidopanel",
+      "create_favorites_folder": "Skapa favoritmapp",
+      "open_folder": "Öppna mapp",
+      "close_folder": "Stäng mapp",
+      "enter_folder_name": "Ange mappnamn",
+      "create_new_project": "Skapa nytt projekt",
+      "toggle_quick_actions_menu": "Växla snabbåtgärdsmeny",
+      "open_project_menu": "Öppna projektmeny",
+      "close_project_menu": "Stäng projektmeny",
+      "collapse_sidebar": "Fäll ihop sidopanelen",
+      "expand_sidebar": "Expandera sidopanelen",
+      "edition_badge": "Öppna dialogrutan för betalplaner"
+    },
+    "auth_forms": {
+      "clear_email": "Rensa e-postadress",
+      "show_password": "Visa lösenord",
+      "hide_password": "Dölj lösenord"
+    },
+    "breadcrumb": {
+      "trail": "Länkstig",
+      "show_more": "Visa fler delar av länkstigen"
+    },
+    "common": {
+      "more_actions": "Fler åtgärder",
+      "remove": "Ta bort"
+    },
+    "color_picker": {
+      "open": "Öppna färgväljare",
+      "swatches": "Förinställda färger",
+      "hex_input": "Hexfärg"
+    },
+    "project_board": {
+      "collapse_group": "Fäll ihop grupp"
+    },
+    "pagination": {
+      "root": "Sidnavigering",
+      "previous_page": "Gå till föregående sida",
+      "next_page": "Gå till nästa sida",
+      "go_to_page": "Gå till sida {page}"
+    }
+  }
+}

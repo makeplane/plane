@@ -83,36 +83,40 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   }, [fetchNextIssues, workspaceSlug, globalViewId]);
 
   // Fetch global views
-  const { isLoading: globalViewsLoading } = useSWR(
+  const { data: globalViews, isLoading: globalViewsLoading } = useSWR(
     workspaceSlug ? `WORKSPACE_GLOBAL_VIEWS_${workspaceSlug}` : null,
-    async () => {
-      if (workspaceSlug) {
-        await fetchAllGlobalViews(workspaceSlug);
-      }
-    },
+    async () => (workspaceSlug ? await fetchAllGlobalViews(workspaceSlug) : undefined),
     { revalidateIfStale: false, revalidateOnFocus: false }
   );
+  const isMissingView = !isDefaultView && !viewDetails && !!globalViews;
 
   // Fetch issues
   const { isLoading: issuesLoading } = useSWR(
     workspaceSlug && globalViewId ? `WORKSPACE_GLOBAL_VIEW_ISSUES_${workspaceSlug}_${globalViewId}` : null,
     async () => {
-      if (workspaceSlug && globalViewId) {
+      if (workspaceSlug && globalViewId && !isMissingView) {
         clear();
         toggleLoading(true);
-        await fetchFilters(workspaceSlug, globalViewId);
-        await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
-          canGroup: false,
-          perPageCount: 100,
-        });
-        toggleLoading(false);
+        try {
+          await fetchFilters(workspaceSlug, globalViewId);
+          await fetchIssues(workspaceSlug, globalViewId, groupedIssueIds ? "mutation" : "init-loader", {
+            canGroup: false,
+            perPageCount: 100,
+          });
+        } finally {
+          toggleLoading(false);
+        }
       }
     },
-    { revalidateIfStale: false, revalidateOnFocus: false }
+    {
+      revalidateIfStale: false,
+      revalidateOnFocus: false,
+      shouldRetryOnError: () => !isMissingView,
+    }
   );
 
   // Empty state
-  if (!isLoading && !globalViewsLoading && !issuesLoading && !viewDetails && !isDefaultView) {
+  if (!isLoading && !issuesLoading && isMissingView) {
     return (
       <EmptyStateDetailed
         title="View does not exist"

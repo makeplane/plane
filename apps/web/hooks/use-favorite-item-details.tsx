@@ -60,7 +60,7 @@ export const useFavoriteItemDetails = (workspaceSlug: string, favorite: IFavorit
       itemIcon = <FavoriteItemIcon type="project" logo={currentProjectDetails?.logo_props || favoriteItemLogoProps} />;
       break;
     case "page":
-      itemTitle = getPageName(pageDetail?.name ?? favoriteItemName);
+      itemTitle = getPageName(pageDetail?.name ?? favoriteItemName, t("untitled"));
       itemIcon = <FavoriteItemIcon type="page" logo={pageDetail?.logo_props ?? favoriteItemLogoProps} />;
       break;
     case "view":

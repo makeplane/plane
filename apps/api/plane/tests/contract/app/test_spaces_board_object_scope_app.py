@@ -38,6 +38,7 @@ from plane.db.models import (
     IssueVote,
     Project,
     ProjectMember,
+    ProjectPublicMember,
     State,
     User,
     Workspace,
@@ -761,3 +762,61 @@ class TestSpacesBoardHiddenReads:
         assert len(session_client.get(url).data) == 1
         Issue.objects.filter(pk=board["issue"].pk).update(archived_at=timezone.now())
         assert session_client.get(url).data == []
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestSpacesBoardHiddenWrites:
+    """Comments, reactions and votes are writable only on work items the board shows, as they are readable."""
+
+    @pytest.fixture(params=["archived", "draft", "triage"])
+    def hidden_board(self, request, board):
+        issue = Issue.objects.filter(pk=board["issue"].pk)
+        if request.param == "archived":
+            issue.update(archived_at=timezone.now())
+        elif request.param == "draft":
+            issue.update(is_draft=True)
+        else:
+            State.objects.filter(pk=board["issue"].state_id).update(group="triage")
+        return board
+
+    def test_cannot_react_to_comment(self, attacker_client, hidden_board):
+        response = attacker_client.post(
+            comment_reactions_url(hidden_board["anchor"], hidden_board["comment"].id),
+            {"reaction": "128512"},
+            format="json",
+        )
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+        assert not CommentReaction.objects.filter(comment=hidden_board["comment"]).exists()
+        assert not ProjectPublicMember.objects.filter(project=hidden_board["project"]).exists()
+
+    def test_cannot_change_own_comment_reactions_and_vote(self, session_client, hidden_board, create_user):
+        anchor, issue, comment = (hidden_board[key] for key in ("anchor", "issue", "comment"))
+        scope = {"project": hidden_board["project"], "workspace": issue.workspace, "actor": create_user}
+        CommentReaction.objects.create(comment=comment, reaction="tada", **scope)
+        IssueReaction.objects.create(issue=issue, reaction="smile", **scope)
+        IssueVote.objects.create(issue=issue, vote=1, **scope)
+        comment_url = comment_detail_url(anchor, issue.id, comment.id)
+
+        answers = {
+            "edit comment": session_client.patch(comment_url, {"comment_html": "<p>edited</p>"}, format="json"),
+            "delete comment reaction": session_client.delete(comment_reaction_detail_url(anchor, comment.id, "tada")),
+            "delete reaction": session_client.delete(issue_reaction_detail_url(anchor, issue.id, "smile")),
+            "delete vote": session_client.delete(votes_url(anchor, issue.id)),
+            "delete comment": session_client.delete(comment_url),
+        }
+
+        assert {name: answer.status_code for name, answer in answers.items()} == dict.fromkeys(answers, 404)
+        assert IssueComment.objects.get(pk=comment.pk).comment_html == comment.comment_html
+        assert CommentReaction.objects.filter(comment=comment).exists()
+        assert IssueReaction.objects.filter(issue=issue).exists()
+        assert IssueVote.objects.filter(issue=issue).exists()
+
+    def test_can_delete_own_vote_on_issue_the_board_shows(self, session_client, board, create_user):
+        issue = board["issue"]
+        IssueVote.objects.create(
+            issue=issue, project=board["project"], workspace=issue.workspace, actor=create_user, vote=1
+        )
+        response = session_client.delete(votes_url(board["anchor"], issue.id))
+        assert response.status_code == status.HTTP_204_NO_CONTENT
+        assert not IssueVote.objects.filter(issue=issue).exists()

@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Le damos la bienvenida a Plane",
+      "welcome_with_name": "Le damos la bienvenida a Plane, {name}",
+      "intro": "Nos alegra que haya decidido probar Plane. Ahora puede gestionar sus proyectos con facilidad. Cree un proyecto para empezar.",
+      "start": "Iniciar visita guiada",
+      "skip": "No, gracias. Prefiero explorar por mi cuenta",
+      "sidebar_title": "Empecemos",
+      "sidebar_subtitle": "Saque más partido a Plane.",
+      "work_items": {
+        "title": "Planifique con elementos de trabajo",
+        "description": "Los elementos de trabajo son la base de Plane. La mayoría de los conceptos de Plane se relacionan con los elementos de trabajo o sus propiedades."
+      },
+      "cycles": {
+        "title": "Avance con los ciclos",
+        "description": "Al igual que los sprints en el desarrollo ágil, los ciclos le ayudan a usted y a su equipo a avanzar más rápido."
+      },
+      "modules": {
+        "title": "Divida el trabajo en módulos",
+        "description": "Agrupe los elementos de trabajo relacionados para dividir un proyecto grande en módulos más pequeños."
+      },
+      "views": {
+        "description": "Cree filtros personalizados para ver solo los elementos de trabajo que le interesan. Guarde y comparta sus filtros con unos pocos clics."
+      },
+      "pages": {
+        "title": "Documente su trabajo en páginas",
+        "description": "Use las páginas para anotar rápidamente elementos de trabajo durante una reunión o al comenzar el día."
+      },
+      "create_project": "Crear su primer proyecto"
+    },
     "empty": {
       "quickstart_guide": "Guía de inicio rápido",
       "not_right_now": "Ahora no",

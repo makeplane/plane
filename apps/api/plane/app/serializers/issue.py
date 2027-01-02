@@ -14,7 +14,7 @@ from plane.utils.content_validator import validate_reaction_value
 
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
-from .asset import validate_uploaded_file
+from .asset import FileAssetSerializer, validate_uploaded_file
 from .user import UserLiteSerializer
 from .state import StateLiteSerializer
 from .project import ProjectLiteSerializer
@@ -401,6 +401,14 @@ class LabelSerializer(BaseSerializer):
 
         return value
 
+    def validate_parent(self, value):
+        # PUT passes no project in the context, so an update takes it from the label itself
+        project_id = self.instance.project_id if self.instance else self.context["project_id"]
+        if value and value.project_id != project_id:
+            raise serializers.ValidationError(detail="LABEL_PARENT_NOT_IN_PROJECT")
+
+        return value
+
 
 class LabelLiteSerializer(BaseSerializer):
     class Meta:
@@ -635,15 +643,7 @@ class IssueAttachmentSerializer(BaseSerializer):
     class Meta:
         model = FileAsset
         fields = "__all__"
-        read_only_fields = [
-            "created_by",
-            "updated_by",
-            "created_at",
-            "updated_at",
-            "workspace",
-            "project",
-            "issue",
-        ]
+        read_only_fields = FileAssetSerializer.Meta.read_only_fields
 
     def validate_asset(self, value):
         return validate_uploaded_file(value)

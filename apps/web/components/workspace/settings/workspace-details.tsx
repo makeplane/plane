@@ -20,7 +20,7 @@ import { EditOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import type { IWorkspace } from "@plane/types";
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
-import { cn, copyUrlToClipboard, getFileURL, validateWorkspaceName } from "@plane/utils";
+import { SPECIAL_CHARACTERS, cn, copyUrlToClipboard, getFileURL, validateWorkspaceName } from "@plane/utils";
 // components
 import { WorkspaceImageUploadModal } from "@/components/core/modals/workspace-image-upload-modal";
 import { TimezoneSelect } from "@/components/global/timezone-select";
@@ -198,7 +198,10 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                 control={control}
                 name="name"
                 rules={{
-                  validate: (value) => validateWorkspaceName(value, true),
+                  validate: (value) => {
+                    const result = validateWorkspaceName(value, true);
+                    return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+                  },
                 }}
                 render={({ field: { value, onChange, ref } }) => (
                   <InputField

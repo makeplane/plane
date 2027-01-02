@@ -1,0 +1,54 @@
+{
+  "page_navigation_pane": {
+    "tabs": {
+      "outline": {
+        "label": "Disposition",
+        "empty_state": {
+          "title": "Rubriker saknas",
+          "description": "Lägg till några rubriker på den här sidan för att se dem här."
+        }
+      },
+      "info": {
+        "label": "Info",
+        "document_info": {
+          "words": "Ord",
+          "characters": "Tecken",
+          "paragraphs": "Stycken",
+          "read_time": "Lästid"
+        },
+        "actors_info": {
+          "edited_by": "Redigerad av",
+          "created_by": "Skapad av"
+        },
+        "version_history": {
+          "label": "Versionshistorik",
+          "current_version": "Aktuell version"
+        }
+      },
+      "version_history": {
+        "view_only": "Endast visning",
+        "loading_details": "Läser in versionsdetaljer",
+        "load_error_description": "Det gick inte att läsa in versionen. Försök igen.",
+        "list_error_description": "Det gick inte att läsa in versionshistoriken.",
+        "try_again": "Försök igen",
+        "restoring": "Återställer",
+        "restore_success": "Sidversionen har återställts.",
+        "restore_failed": "Det gick inte att återställa sidversionen."
+      },
+      "assets": {
+        "label": "Filer",
+        "download_button": "Ladda ner",
+        "empty_state": {
+          "title": "Bilder saknas",
+          "description": "Lägg till bilder för att se dem här."
+        }
+      }
+    },
+    "open_button": "Öppna navigeringspanel",
+    "close_button": "Stäng navigeringspanel",
+    "outline_floating_button": "Öppna disposition"
+  },
+  "page_content_limit_banner": {
+    "message": "Innehållsgränsen har nåtts och realtidssynkronisering är avstängd. Skapa en ny sida eller använd undersidor för att fortsätta synkronisera."
+  }
+}

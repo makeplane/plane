@@ -209,13 +209,32 @@ class S3Storage(S3Boto3Storage):
             return False
 
     def delete_files(self, object_names):
-        """Delete an S3 object"""
+        """Delete S3 objects and return the names of those that are gone"""
         try:
-            self.s3_client.delete_objects(
+            response = self.s3_client.delete_objects(
                 Bucket=self.aws_storage_bucket_name,
                 Delete={"Objects": [{"Key": object_name} for object_name in object_names]},
             )
-            return True
         except ClientError as e:
             log_exception(e)
-            return False
+            return self._delete_one_by_one(object_names)
+
+        # S3 answers 200 even when it could not delete some of the objects
+        errors = response.get("Errors", [])
+        if errors:
+            log_exception(ClientError({"Error": errors[0]}, "DeleteObjects"))
+        failed = {error.get("Key") for error in errors}
+        return [object_name for object_name in object_names if object_name not in failed]
+
+    def _delete_one_by_one(self, object_names):
+        """For S3-compatible stores that refuse bulk deletes"""
+        deleted = []
+        for object_name in object_names:
+            try:
+                self.s3_client.delete_object(Bucket=self.aws_storage_bucket_name, Key=object_name)
+            except ClientError as e:
+                # Not only bulk deletes are refused, so do not try every other object as well
+                log_exception(e)
+                break
+            deleted.append(object_name)
+        return deleted

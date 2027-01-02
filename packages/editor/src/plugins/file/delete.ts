@@ -16,6 +16,7 @@ import type { TFileHandler } from "@/types";
 // local imports
 import type { NodeFileMapType } from "../../constants/utility";
 import type { TFileNode } from "./types";
+import { isRemoteChange } from "./utils";
 
 const DELETE_PLUGIN_KEY = new PluginKey("delete-utility");
 
@@ -27,7 +28,7 @@ export const TrackFileDeletionPlugin = (editor: Editor, deleteHandler: TFileHand
         [nodeType: string]: Set<string> | undefined;
       } = {};
       if (!transactions.some((tr) => tr.docChanged)) return null;
-      if (transactions.some((tr) => tr.getMeta(CORE_EDITOR_META.SKIP_FILE_DELETION))) return null;
+      const skipFileDeletion = transactions.some((tr) => tr.getMeta(CORE_EDITOR_META.SKIP_FILE_DELETION));
 
       newState.doc.descendants((node) => {
         const nodeType = node.type.name as keyof NodeFileMapType;
@@ -61,12 +62,13 @@ export const TrackFileDeletionPlugin = (editor: Editor, deleteHandler: TFileHand
         const nodeFileSetDetails = NODE_FILE_MAP[nodeType];
         if (!nodeFileSetDetails || !src) return;
         try {
-          editor.storage[nodeType]?.[nodeFileSetDetails.fileSetName]?.set(src, true);
           // update assets list storage value
           editor.commands.updateAssetsList?.({
             idToRemove: node.attrs.id,
           });
-          await deleteHandler(src);
+          if (skipFileDeletion) return;
+          editor.storage[nodeType]?.[nodeFileSetDetails.fileSetName]?.set(src, true);
+          if (!isRemoteChange(transactions)) await deleteHandler(src);
         } catch (error) {
           console.error("Error deleting file via delete utility plugin:", error);
         }

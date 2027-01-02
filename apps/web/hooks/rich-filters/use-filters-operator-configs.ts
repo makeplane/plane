@@ -16,7 +16,11 @@ export type TUseFiltersOperatorConfigsProps = {
   workspaceSlug: string;
 };
 
-export const useFiltersOperatorConfigs = (_props: TUseFiltersOperatorConfigsProps): TFiltersOperatorConfigs => ({
+// shared across renders, since the filter configs are memoized on this object
+const FILTERS_OPERATOR_CONFIGS: TFiltersOperatorConfigs = {
   allowedOperators: new Set(Object.values(CORE_OPERATORS)),
   allowNegative: false,
-});
+};
+
+export const useFiltersOperatorConfigs = (_props: TUseFiltersOperatorConfigsProps): TFiltersOperatorConfigs =>
+  FILTERS_OPERATOR_CONFIGS;

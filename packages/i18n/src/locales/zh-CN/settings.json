@@ -25,7 +25,19 @@
             "helper_text": "验证码已发送至你的新邮箱。",
             "errors": {
               "required": "验证码为必填项",
-              "invalid": "验证码无效，请重试。"
+              "invalid": "验证码无效，请重试。",
+              "expired": "此验证码已失效，请重新开始以获取新的验证码。",
+              "too_many_attempts": "尝试次数过多，请稍后再试。"
+            }
+          },
+          "current_email_code": {
+            "label": "当前邮箱收到的验证码",
+            "helper_text": "另一个验证码已发送至 {email}。"
+          },
+          "current_password": {
+            "helper_text": "当前邮箱从未验证过，因此需要输入密码来确认更改。",
+            "errors": {
+              "invalid": "密码错误，请重试。"
             }
           }
         },

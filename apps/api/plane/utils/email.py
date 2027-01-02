@@ -9,6 +9,9 @@ import re
 # Django imports
 from django.utils.html import strip_tags
 
+# Module imports
+from plane.utils.url import contains_url
+
 _STYLE_OPEN_RE = re.compile(r"<style", re.IGNORECASE)
 _STYLE_CLOSE_RE = re.compile(r"</style>", re.IGNORECASE)
 
@@ -61,3 +64,13 @@ def generate_plain_text_from_html(html_content):
     text_content = "\n\n" + text_content.lstrip().rstrip() + "\n\n"
 
     return text_content
+
+
+def get_name_for_email(user):
+    """Return the name an email shows for a user: a one-line name without a URL, or else the email address."""
+    for name in (user.first_name, user.display_name):
+        # An email subject cannot contain line breaks
+        name = " ".join(name.split())
+        if name and not contains_url(name):
+            return name
+    return user.email

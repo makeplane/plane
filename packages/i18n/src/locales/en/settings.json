@@ -25,7 +25,19 @@
             "helper_text": "Verification code sent to your new email.",
             "errors": {
               "required": "Unique code is required",
-              "invalid": "Invalid verification code. Please try again."
+              "invalid": "Invalid verification code. Please try again.",
+              "expired": "This code is no longer valid. Start again to get a new one.",
+              "too_many_attempts": "Too many attempts. Please try again later."
+            }
+          },
+          "current_email_code": {
+            "label": "Code from your current email",
+            "helper_text": "Another code was sent to {email}."
+          },
+          "current_password": {
+            "helper_text": "Your current email was never verified, so your password is needed to confirm the change.",
+            "errors": {
+              "invalid": "Incorrect password. Please try again."
             }
           }
         },

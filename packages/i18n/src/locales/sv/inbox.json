@@ -1,0 +1,71 @@
+{
+  "inbox_issue": {
+    "status": {
+      "pending": {
+        "title": "Väntande",
+        "description": "Väntande"
+      },
+      "declined": {
+        "title": "Avvisad",
+        "description": "Avvisad"
+      },
+      "snoozed": {
+        "title": "Uppskjuten",
+        "description": "{days, plural, one{# dag} other{# dagar}} kvar"
+      },
+      "accepted": {
+        "title": "Godkänd",
+        "description": "Godkänd"
+      },
+      "duplicate": {
+        "title": "Dubblett",
+        "description": "Dubblett"
+      }
+    },
+    "modals": {
+      "decline": {
+        "title": "Avvisa arbetsuppgift"
+      },
+      "delete": {
+        "title": "Ta bort arbetsuppgift",
+        "success": "Arbetsuppgiften har tagits bort",
+        "removed_from_intake": "Arbetsuppgiften har tagits bort från Intake",
+        "confirm": {
+          "prefix": "Vill du verkligen ta bort arbetsuppgiften ",
+          "suffix": "?",
+          "deletes_work_item": "Arbetsuppgiften tas bort permanent. Den här åtgärden kan inte ångras.",
+          "removes_from_intake": "Den tas bort från Intake men finns kvar i projektet. Den här åtgärden kan inte ångras."
+        }
+      }
+    },
+    "errors": {
+      "snooze_permission": "Endast projektadministratörer kan skjuta upp eller ångra uppskjutning av arbetsuppgifter",
+      "accept_permission": "Endast projektadministratörer kan godkänna arbetsuppgifter",
+      "decline_permission": "Endast projektadministratörer kan avvisa arbetsuppgifter"
+    },
+    "actions": {
+      "accept": "Godkänn",
+      "decline": "Avvisa",
+      "snooze": "Skjut upp",
+      "unsnooze": "Ångra uppskjutning",
+      "copy": "Kopiera länk till arbetsuppgift",
+      "delete": "Ta bort",
+      "open": "Öppna arbetsuppgift",
+      "mark_as_duplicate": "Markera som dubblett",
+      "move": "Flytta {value} till projektets arbetsuppgifter"
+    },
+    "order_by": {
+      "created_at": "Skapad",
+      "updated_at": "Uppdaterad",
+      "id": "ID"
+    },
+    "page_label": "{workspace} - Intake",
+    "modal": {
+      "title": "Skapa arbetsuppgift i Intake"
+    },
+    "tabs": {
+      "open": "Öppna",
+      "closed": "Stängda"
+    }
+  }
+}

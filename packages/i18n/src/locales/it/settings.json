@@ -25,7 +25,19 @@
             "helper_text": "Codice di verifica inviato alla tua nuova email.",
             "errors": {
               "required": "Il codice univoco è obbligatorio",
-              "invalid": "Codice di verifica non valido. Riprova."
+              "invalid": "Codice di verifica non valido. Riprova.",
+              "expired": "Questo codice non è più valido. Ricominciare per riceverne uno nuovo.",
+              "too_many_attempts": "Troppi tentativi. Riprovare più tardi."
+            }
+          },
+          "current_email_code": {
+            "label": "Codice dell'email attuale",
+            "helper_text": "Un altro codice è stato inviato a {email}."
+          },
+          "current_password": {
+            "helper_text": "L'email attuale non è mai stata verificata, quindi per confermare la modifica è necessaria la password.",
+            "errors": {
+              "invalid": "Password errata. Riprovare."
             }
           }
         },

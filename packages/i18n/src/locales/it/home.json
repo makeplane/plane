@@ -1,5 +1,34 @@
 {
   "home": {
+    "tour": {
+      "welcome": "Le diamo il benvenuto in Plane",
+      "welcome_with_name": "Le diamo il benvenuto in Plane, {name}",
+      "intro": "Siamo lieti che abbia scelto di provare Plane. Ora può gestire i suoi progetti con facilità. Per iniziare, crei un progetto.",
+      "start": "Avviare il tour guidato",
+      "skip": "No, grazie. Preferisco esplorare in autonomia",
+      "sidebar_title": "Iniziamo",
+      "sidebar_subtitle": "Sfrutti al meglio Plane.",
+      "work_items": {
+        "title": "Pianificare con gli elementi di lavoro",
+        "description": "Gli elementi di lavoro sono alla base di Plane. La maggior parte dei concetti di Plane è legata agli elementi di lavoro o alle loro proprietà."
+      },
+      "cycles": {
+        "title": "Procedere per cicli",
+        "description": "Come gli sprint nello sviluppo agile, i cicli aiutano lei e il suo team a fare progressi più rapidamente."
+      },
+      "modules": {
+        "title": "Suddividere il lavoro in moduli",
+        "description": "Raggruppi gli elementi di lavoro correlati per suddividere un progetto di grandi dimensioni in moduli più piccoli."
+      },
+      "views": {
+        "description": "Crei filtri personalizzati per visualizzare solo gli elementi di lavoro che le interessano. Può salvare e condividere i filtri in pochi clic."
+      },
+      "pages": {
+        "title": "Documentare il lavoro con le pagine",
+        "description": "Usi le pagine per annotare rapidamente gli elementi di lavoro durante una riunione o all’inizio della giornata."
+      },
+      "create_project": "Creare il primo progetto"
+    },
     "empty": {
       "quickstart_guide": "La tua guida rapida",
       "not_right_now": "Non ora",

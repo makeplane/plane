@@ -30,7 +30,7 @@ import { handleCoverImageChange } from "@/helpers/cover-image.helper";
 import { useInstance } from "@/hooks/store/use-instance";
 import { useUser, useUserProfile } from "@/hooks/store/user";
 // utils
-import { validatePersonName, validateOptionalPersonName, validateDisplayName } from "@plane/utils";
+import { SPECIAL_CHARACTERS, validatePersonName, validateOptionalPersonName, validateDisplayName } from "@plane/utils";
 
 type TUserProfileForm = {
   avatar_url: string;
@@ -259,7 +259,10 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               name="first_name"
               rules={{
                 required: "Please enter first name",
-                validate: validatePersonName,
+                validate: (value) => {
+                  const result = validatePersonName(value);
+                  return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+                },
               }}
               render={({ field: { value, onChange, ref } }) => (
                 <InputField
@@ -284,7 +287,10 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               control={control}
               name="last_name"
               rules={{
-                validate: validateOptionalPersonName,
+                validate: (value) => {
+                  const result = validateOptionalPersonName(value);
+                  return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+                },
               }}
               render={({ field: { value, onChange, ref } }) => (
                 <InputField
@@ -309,7 +315,10 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               name="display_name"
               rules={{
                 required: "Display name is required.",
-                validate: validateDisplayName,
+                validate: (value) => {
+                  const result = validateDisplayName(value);
+                  return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+                },
               }}
               render={({ field: { value, onChange, ref } }) => (
                 <InputField
