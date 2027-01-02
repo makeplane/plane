@@ -10,19 +10,26 @@ import { describe, it, expect } from "vitest";
 import { PDFParse } from "pdf-parse";
 import sharp from "sharp";
 import { renderPlaneDocToPdfBuffer } from "@/lib/pdf";
-import type { TipTapDocument, PDFExportMetadata } from "@/lib/pdf";
+import type { TipTapDocument, TipTapNode, PDFExportMetadata } from "@/lib/pdf";
 
 const PDF_HEADER = "%PDF-";
 
 /**
- * Helper to extract text content from a PDF buffer
+ * Helpers to extract text content from a PDF buffer
  */
-async function extractPdfText(buffer: Buffer): Promise<string> {
+async function extractPdfPages(buffer: Buffer): Promise<string[]> {
   const uint8 = new Uint8Array(buffer);
   const parser = new PDFParse(uint8);
   const result = await parser.getText();
-  return result.pages.map((p) => p.text).join("\n");
+  return result.pages.map((p) => p.text);
 }
+
+async function extractPdfText(buffer: Buffer): Promise<string> {
+  return (await extractPdfPages(buffer)).join("\n");
+}
+
+const paragraph = (text: string): TipTapNode => ({ type: "paragraph", content: [{ type: "text", text }] });
+const paragraphs = (count: number, text: string) => Array.from({ length: count }, () => paragraph(text));
 
 describe("PDF Rendering Integration", () => {
   describe("renderPlaneDocToPdfBuffer", () => {
@@ -799,6 +806,60 @@ describe("PDF Rendering Integration", () => {
 
       expect(requests).toBe(0);
       expect(text).not.toContain("[Image");
+    });
+  });
+
+  describe("page breaks", () => {
+    const lines = Array.from({ length: 90 }, (_, i) => `line_${String(i + 1).padStart(2, "0")}`);
+    const nested = (list: string, item: string): TipTapNode => ({
+      type: list,
+      content: [
+        {
+          type: item,
+          content: [
+            paragraph("Parent"),
+            { type: list, content: lines.map((line) => ({ type: item, content: [paragraph(line)] })) },
+          ],
+        },
+      ],
+    });
+
+    it.each<[string, TipTapNode]>([
+      ["bullet list item", nested("bulletList", "listItem")],
+      ["numbered list item", nested("orderedList", "listItem")],
+      ["task", nested("taskList", "taskItem")],
+      ["quote", { type: "blockquote", content: lines.map(paragraph) }],
+    ])("should keep every line of a %s taller than one page", async (_name, node) => {
+      const doc: TipTapDocument = { type: "doc", content: [...paragraphs(10, "Intro"), node, paragraph("The end")] };
+
+      const pages = await extractPdfPages(await renderPlaneDocToPdfBuffer(doc));
+      const linesByPage = pages.map((page) => page.match(/line_\d{2}/g) ?? []);
+
+      expect(linesByPage.flat()).toEqual(lines);
+      // A4 fits about 40 lines: more on one page means they ran off its bottom edge
+      expect(Math.max(...linesByPage.map((found) => found.length))).toBeLessThan(45);
+      expect(pages.at(-1)).toContain("The end");
+    });
+
+    it("should not leave the number of a list item behind when its text moves to the next page", async () => {
+      // Three lines of text: react-pdf's default line breaks never split a paragraph this short
+      const item: TipTapNode = { type: "listItem", content: [paragraph(`Item ${"word ".repeat(45)}`)] };
+      // The item starts a little lower in each document, from well inside the first page to the top of the second
+      const docs = Array.from(
+        { length: 8 },
+        (_, i): TipTapDocument => ({
+          type: "doc",
+          content: [...paragraphs(23 + i, "Intro"), { type: "orderedList", content: [item] }],
+        })
+      );
+
+      const exported = await Promise.all(
+        docs.map(async (doc) => extractPdfPages(await renderPlaneDocToPdfBuffer(doc)))
+      );
+      const pagesWithNumber = exported.flat().filter((page) => /^1\./m.test(page));
+
+      expect(pagesWithNumber).toHaveLength(docs.length);
+      for (const page of pagesWithNumber) expect(page).toContain("Item");
     });
   });
 });

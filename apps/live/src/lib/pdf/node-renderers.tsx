@@ -97,6 +97,10 @@ const getFlexAlignStyle = (textAlign: string | null | undefined): Style => {
   return {};
 };
 
+// By default react-pdf keeps two lines of a paragraph together, so at the end of a page it can move the whole paragraph
+// and leave the bullet, number or checkbox of its list item behind.
+const LIST_ITEM_LINE_BREAKS = { orphans: 1, widows: 1 };
+
 export const nodeRenderers: NodeRendererRegistry = {
   doc: (_node: TipTapNode, children: ReactElement[], ctx: PDFRenderContext): ReactElement => (
     <View key={ctx.getKey()}>{children}</View>
@@ -113,10 +117,14 @@ export const nodeRenderers: NodeRendererRegistry = {
     const resolvedBgColor =
       background && background !== "default" ? resolveColorForPdf(background, "background") : null;
     const bgStyle = resolvedBgColor ? { backgroundColor: resolvedBgColor } : {};
+    const parentType = node.attrs?._parentType;
+    const isInListItem = parentType === CORE_EXTENSIONS.LIST_ITEM || parentType === CORE_EXTENSIONS.TASK_ITEM;
 
     return (
       <View key={ctx.getKey()} style={[pdfStyles.paragraphWrapper, flexStyle, bgStyle]}>
-        <Text style={[pdfStyles.paragraph, alignStyle, bgStyle]}>{children}</Text>
+        <Text style={[pdfStyles.paragraph, alignStyle, bgStyle]} {...(isInListItem ? LIST_ITEM_LINE_BREAKS : {})}>
+          {children}
+        </Text>
       </View>
     );
   },
@@ -137,7 +145,7 @@ export const nodeRenderers: NodeRendererRegistry = {
   },
 
   blockquote: (_node: TipTapNode, children: ReactElement[], ctx: PDFRenderContext): ReactElement => (
-    <View key={ctx.getKey()} style={pdfStyles.blockquote} wrap={false}>
+    <View key={ctx.getKey()} style={pdfStyles.blockquote}>
       {children}
     </View>
   ),
@@ -181,7 +189,7 @@ export const nodeRenderers: NodeRendererRegistry = {
     const flexStyle = getFlexAlignStyle(textAlign);
 
     return (
-      <View key={ctx.getKey()} style={[pdfStyles.listItem, flexStyle]} wrap={false}>
+      <View key={ctx.getKey()} style={[pdfStyles.listItem, flexStyle]}>
         <View style={pdfStyles.listItemBullet}>
           <Text>{bullet}</Text>
         </View>
@@ -199,9 +207,11 @@ export const nodeRenderers: NodeRendererRegistry = {
   taskItem: (node: TipTapNode, children: ReactElement[], ctx: PDFRenderContext): ReactElement => {
     const checked = node.attrs?.checked === true;
     return (
-      <View key={ctx.getKey()} style={pdfStyles.taskItem} wrap={false}>
-        <View style={checked ? [pdfStyles.taskCheckbox, pdfStyles.taskCheckboxChecked] : pdfStyles.taskCheckbox}>
-          {checked && <CheckIcon size={8} color="#ffffff" />}
+      <View key={ctx.getKey()} style={pdfStyles.taskItem}>
+        <View style={pdfStyles.taskCheckboxLine} wrap={false}>
+          <View style={checked ? [pdfStyles.taskCheckbox, pdfStyles.taskCheckboxChecked] : pdfStyles.taskCheckbox}>
+            {checked && <CheckIcon size={8} color="#ffffff" />}
+          </View>
         </View>
         <View style={pdfStyles.listItemContent}>{children}</View>
       </View>

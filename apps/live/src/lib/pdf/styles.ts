@@ -15,12 +15,15 @@ import {
   TEXT_COLORS,
 } from "./colors";
 
+const PAGE_FONT_SIZE = 11;
+const PAGE_LINE_HEIGHT = 1.6;
+
 export const pdfStyles = StyleSheet.create({
   page: {
     padding: 40,
     fontFamily: "Inter",
-    fontSize: 11,
-    lineHeight: 1.6,
+    fontSize: PAGE_FONT_SIZE,
+    lineHeight: PAGE_LINE_HEIGHT,
     color: TEXT_COLORS.primary,
   },
   title: {
@@ -86,7 +89,6 @@ export const pdfStyles = StyleSheet.create({
     fontStyle: "normal", // Matches editor: font-style: normal
     fontWeight: 400, // Matches editor: font-weight: 400
     color: TEXT_COLORS.primary,
-    breakInside: "avoid",
   },
   codeBlock: {
     backgroundColor: BACKGROUND_COLORS.layer1, // bg-layer-1 equivalent
@@ -121,7 +123,6 @@ export const pdfStyles = StyleSheet.create({
     gap: 6,
     marginBottom: 4,
     paddingRight: 10,
-    breakInside: "avoid",
   },
   listItemBullet: {},
   listItemContent: {
@@ -137,7 +138,9 @@ export const pdfStyles = StyleSheet.create({
     marginBottom: 4,
     alignItems: "flex-start",
     paddingRight: 10,
-    breakInside: "avoid",
+  },
+  taskCheckboxLine: {
+    height: PAGE_FONT_SIZE * PAGE_LINE_HEIGHT, // One line of text, so the checkbox changes page together with its text
   },
   taskCheckbox: {
     width: 12,
