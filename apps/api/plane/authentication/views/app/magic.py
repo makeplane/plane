@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 # Django imports
+from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.http import HttpResponseRedirect
 from django.views import View
@@ -82,6 +83,22 @@ class MagicSignInEndpoint(View):
             )
             return HttpResponseRedirect(url)
 
+        try:
+            validate_email(email)
+        except ValidationError:
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["INVALID_EMAIL_MAGIC_SIGN_IN"],
+                error_message="INVALID_EMAIL_MAGIC_SIGN_IN",
+                payload={"email": email},
+            )
+            params = exc.get_error_dict()
+            url = get_safe_redirect_url(
+                base_url=base_host(request=request, is_app=True),
+                next_path=next_path,
+                params=params,
+            )
+            return HttpResponseRedirect(url)
+
         # Existing User
         existing_user = User.objects.filter(email=email).first()
 
@@ -109,12 +126,15 @@ class MagicSignInEndpoint(View):
             profile, _ = Profile.objects.get_or_create(user=user)
             # Login the user and record his device info
             user_login(request=request, user=user, is_app=True)
-            if user.is_password_autoset and profile.is_onboarded:
+            if next_path:
+                # Back to the page that asked for the sign-in, e.g. an invite link
+                path = str(next_path)
+            elif user.is_password_autoset and profile.is_onboarded:
                 # Redirect to the home page
                 path = "/"
             else:
                 # Get the redirection path
-                path = str(next_path) if next_path else str(get_redirection_path(user=user))
+                path = str(get_redirection_path(user=user))
             # redirect to referer path
             url = get_safe_redirect_url(
                 base_url=base_host(request=request, is_app=True),

@@ -206,7 +206,7 @@ export const LINK_COLORS = {
   hover: BRAND_COLORS[900],
 } as const;
 
-// Mention colors (from pi-chat-editor mention styles: bg-accent-primary/20 text-accent-primary)
+// Mention colors (bg-accent-primary/20 text-accent-primary)
 export const MENTION_COLORS = {
   background: "#e0e9ff", // accent-primary with ~20% opacity on white
   text: BRAND_COLORS.default,

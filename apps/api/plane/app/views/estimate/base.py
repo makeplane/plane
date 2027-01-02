@@ -7,6 +7,7 @@ import string
 import json
 
 # Django imports
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 # Third party imports
@@ -15,7 +16,7 @@ from rest_framework import status
 
 # Module imports
 from ..base import BaseViewSet, BaseAPIView
-from plane.app.permissions import ProjectEntityPermission, allow_permission, ROLE
+from plane.app.permissions import ProjectAdminPermission, ProjectEntityPermission, allow_permission, ROLE
 from plane.db.models import Project, Estimate, EstimatePoint, Issue
 from plane.app.serializers import (
     EstimateSerializer,
@@ -23,6 +24,7 @@ from plane.app.serializers import (
     EstimateReadSerializer,
 )
 from plane.utils.cache import invalidate_cache
+from plane.utils.estimate import NON_NUMERIC_ESTIMATE_ERROR, is_numeric_estimate
 from plane.bgtasks.issue_activities_task import issue_activity
 
 
@@ -51,6 +53,13 @@ class BulkEstimatePointEndpoint(BaseViewSet):
     model = Estimate
     serializer_class = EstimateSerializer
 
+    def get_permissions(self):
+        # ProjectEntityPermission refuses writes from a workspace admin who is a project guest.
+        # Anything that is not a known read gets the admin rule.
+        if getattr(self, "action", None) in ("list", "retrieve"):
+            return [ProjectEntityPermission()]
+        return [ProjectAdminPermission()]
+
     def list(self, request, slug, project_id):
         estimates = (
             Estimate.objects.filter(workspace__slug=slug, project_id=project_id)
@@ -60,12 +69,21 @@ class BulkEstimatePointEndpoint(BaseViewSet):
         serializer = EstimateReadSerializer(estimates, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    @allow_permission([ROLE.ADMIN])
     @invalidate_cache(path="/api/workspaces/:slug/estimates/", url_params=True, user=False)
     def create(self, request, slug, project_id):
         estimate = request.data.get("estimate")
         estimate_name = estimate.get("name", generate_random_name())
         estimate_type = estimate.get("type", "categories")
         last_used = estimate.get("last_used", False)
+
+        # Validate the points first so a rejected request leaves no estimate behind
+        serializer = EstimatePointSerializer(
+            data=request.data.get("estimate_points"), many=True, context={"estimate_type": estimate_type}
+        )
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
         estimate = Estimate.objects.create(
             name=estimate_name,
             project_id=project_id,
@@ -73,13 +91,7 @@ class BulkEstimatePointEndpoint(BaseViewSet):
             type=estimate_type,
         )
 
-        estimate_points = request.data.get("estimate_points", [])
-
-        serializer = EstimatePointSerializer(data=request.data.get("estimate_points"), many=True)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-        estimate_points = EstimatePoint.objects.bulk_create(
+        EstimatePoint.objects.bulk_create(
             [
                 EstimatePoint(
                     estimate=estimate,
@@ -91,7 +103,7 @@ class BulkEstimatePointEndpoint(BaseViewSet):
                     created_by=request.user,
                     updated_by=request.user,
                 )
-                for estimate_point in estimate_points
+                for estimate_point in serializer.validated_data
             ],
             batch_size=10,
             ignore_conflicts=True,
@@ -105,6 +117,7 @@ class BulkEstimatePointEndpoint(BaseViewSet):
         serializer = EstimateReadSerializer(estimate)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    @allow_permission([ROLE.ADMIN])
     @invalidate_cache(path="/api/workspaces/:slug/estimates/", url_params=True, user=False)
     def partial_update(self, request, slug, project_id, estimate_id):
         if not len(request.data.get("estimate_points", [])):
@@ -118,15 +131,16 @@ class BulkEstimatePointEndpoint(BaseViewSet):
         if request.data.get("estimate"):
             estimate.name = request.data.get("estimate").get("name", estimate.name)
             estimate.type = request.data.get("estimate").get("type", estimate.type)
-            estimate.save()
 
         estimate_points_data = request.data.get("estimate_points", [])
 
-        estimate_points = EstimatePoint.objects.filter(
-            pk__in=[estimate_point.get("id") for estimate_point in estimate_points_data],
-            workspace__slug=slug,
-            project_id=project_id,
-            estimate_id=estimate_id,
+        # Every point of the estimate, not just the ones in the payload: a points estimate must end up all numeric
+        estimate_points = list(
+            EstimatePoint.objects.filter(
+                workspace__slug=slug,
+                project_id=project_id,
+                estimate_id=estimate_id,
+            )
         )
 
         updated_estimate_points = []
@@ -138,11 +152,18 @@ class BulkEstimatePointEndpoint(BaseViewSet):
                 estimate_point.key = estimate_point_data[0].get("key", estimate_point.key)
                 updated_estimate_points.append(estimate_point)
 
+        # Nothing is saved before this check
+        if estimate.type == "points" and not all(is_numeric_estimate(point.value) for point in estimate_points):
+            return Response({"error": NON_NUMERIC_ESTIMATE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
+
+        if request.data.get("estimate"):
+            estimate.save()
         EstimatePoint.objects.bulk_update(updated_estimate_points, ["key", "value"], batch_size=10)
 
         estimate_serializer = EstimateReadSerializer(estimate)
         return Response(estimate_serializer.data, status=status.HTTP_200_OK)
 
+    @allow_permission([ROLE.ADMIN])
     @invalidate_cache(path="/api/workspaces/:slug/estimates/", url_params=True, user=False)
     def destroy(self, request, slug, project_id, estimate_id):
         estimate = Estimate.objects.get(pk=estimate_id, workspace__slug=slug, project_id=project_id)
@@ -151,7 +172,7 @@ class BulkEstimatePointEndpoint(BaseViewSet):
 
 
 class EstimatePointEndpoint(BaseViewSet):
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    @allow_permission([ROLE.ADMIN])
     def create(self, request, slug, project_id, estimate_id):
         #  TODO: add a key validation if the same key already exists
         if not request.data.get("key") or not request.data.get("value"):
@@ -172,13 +193,15 @@ class EstimatePointEndpoint(BaseViewSet):
             )
         key = request.data.get("key", 0)
         value = request.data.get("value", "")
+        if estimate.type == "points" and not is_numeric_estimate(value):
+            return Response({"error": NON_NUMERIC_ESTIMATE_ERROR}, status=status.HTTP_400_BAD_REQUEST)
         estimate_point = EstimatePoint.objects.create(
             estimate_id=estimate_id, project_id=project_id, key=key, value=value
         )
         serializer = EstimatePointSerializer(estimate_point).data
         return Response(serializer, status=status.HTTP_200_OK)
 
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    @allow_permission([ROLE.ADMIN])
     def partial_update(self, request, slug, project_id, estimate_id, estimate_point_id):
         #  TODO: add a key validation if the same key already exists
         estimate_point = EstimatePoint.objects.get(
@@ -193,12 +216,32 @@ class EstimatePointEndpoint(BaseViewSet):
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    @allow_permission([ROLE.ADMIN])
     def destroy(self, request, slug, project_id, estimate_id, estimate_point_id):
         new_estimate_id = request.data.get("new_estimate_id", None)
         estimate_points = EstimatePoint.objects.filter(
             estimate_id=estimate_id, project_id=project_id, workspace__slug=slug
         )
+        # Resolve both points within this estimate/project/workspace before anything is written
+        old_estimate_point = estimate_points.filter(pk=estimate_point_id).first()
+        if not old_estimate_point:
+            return Response(
+                {"error": "Estimate point not found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        if new_estimate_id:
+            try:
+                replacement_exists = (
+                    estimate_points.filter(pk=new_estimate_id).exclude(pk=old_estimate_point.pk).exists()
+                )
+            except ValidationError:  # not a UUID
+                replacement_exists = False
+            if not replacement_exists:
+                return Response(
+                    {"error": "Replacement estimate point not found"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
         # update all the issues with the new estimate
         if new_estimate_id:
             issues = Issue.objects.filter(
@@ -237,19 +280,6 @@ class EstimatePointEndpoint(BaseViewSet):
                     ),
                     epoch=int(timezone.now().timestamp()),
                 )
-
-        # delete the estimate point — scope to this estimate/project/workspace to prevent cross-tenant key manipulation
-        old_estimate_point = EstimatePoint.objects.filter(
-            pk=estimate_point_id,
-            estimate_id=estimate_id,
-            project_id=project_id,
-            workspace__slug=slug,
-        ).first()
-        if not old_estimate_point:
-            return Response(
-                {"error": "Estimate point not found"},
-                status=status.HTTP_404_NOT_FOUND,
-            )
 
         # rearrange the estimate points
         updated_estimate_points = []

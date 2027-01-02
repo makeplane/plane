@@ -51,7 +51,19 @@ class TestPageLiveAccess:
         response = session_client.get(_url(workspace.slug, page.id))
 
         assert response.status_code == status.HTTP_200_OK
-        assert response.json() == {"project_id": str(project.id), "read_only": read_only}
+        assert response.json() == {"project_id": str(project.id), "read_only": read_only, "frozen": False}
+
+    @pytest.mark.parametrize("state", [{"is_locked": True}, {"archived_at": timezone.now().date()}])
+    @pytest.mark.parametrize("role,read_only", [(20, False), (5, True)])
+    def test_locked_or_archived_page_is_frozen(self, session_client, workspace, create_user, role, read_only, state):
+        project = _project(workspace, "LVU", guest_view_all_features=True)
+        _join(workspace, project, create_user, role)
+        page = _page(workspace, project, _other_user())
+        Page.objects.filter(pk=page.pk).update(**state)
+
+        response = session_client.get(_url(workspace.slug, page.id))
+
+        assert response.json() == {"project_id": str(project.id), "read_only": read_only, "frozen": True}
 
     def test_non_member_denied(self, session_client, workspace, create_user):
         project = _project(workspace, "LVB")
@@ -102,7 +114,7 @@ class TestPageLiveAccess:
 
         response = session_client.get(_url(workspace.slug, page.id))
 
-        assert response.json() == {"project_id": str(admin_project.id), "read_only": False}
+        assert response.json() == {"project_id": str(admin_project.id), "read_only": False, "frozen": False}
 
     def test_other_workspace_slug_denied(self, session_client, workspace, create_user):
         project = _project(workspace, "LVF")
@@ -153,7 +165,7 @@ class TestPageLiveAccess:
         view = session_client.get(_url(workspace.slug, page.id))
         edit = session_client.get(_url(workspace.slug, page.id, "edit"))
 
-        assert view.json() == {"project_id": str(project.id), "read_only": True}
+        assert view.json() == {"project_id": str(project.id), "read_only": True, "frozen": False}
         assert edit.status_code == status.HTTP_404_NOT_FOUND
 
     def test_edit_answers_project_only_for_a_user_who_may_change_the_page(self, session_client, workspace, create_user):

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Your Plane login code</title>
+    <title>{% block title %}Your Plane login code{% endblock %}</title>
 
     <style>
       /* Basic resets for email clients */
@@ -73,7 +73,7 @@
         visibility: hidden;
       "
     >
-      Your Plane login code {{code}} is valid for 10 minutes.
+      {% block preheader %}Your Plane login code {{code}} is valid for 10 minutes.{% endblock %}
     </span>
 
     <!-- Outer Wrapper -->
@@ -152,7 +152,7 @@
                       color: #111111;
                     "
                   >
-                    Your login code for Plane
+                    {% block heading %}Your login code for Plane{% endblock %}
                   </h1>
 
                   <!-- Code chip -->
@@ -184,8 +184,8 @@
                       color: #5f5e5e;
                     "
                   >
-                    This code is valid for the next 10 minutes. Enter it on the
-                    sign-in page to complete your login.
+                    {% block instructions %}This code is valid for the next 10 minutes. Enter it on the
+                    sign-in page to complete your login.{% endblock %}
                   </p>
 
                   <!-- Secondary info -->
@@ -208,8 +208,8 @@
                         border: 1px solid #e9e9e9;
                       "
                       >{{email}}</span
-                    >. If you were not expecting a sign-in code, you can safely
-                    ignore this message.
+                    >. {% block unexpected %}If you were not expecting a sign-in code, you can safely
+                    ignore this message.{% endblock %}
                   </p>
                 </td>
               </tr>

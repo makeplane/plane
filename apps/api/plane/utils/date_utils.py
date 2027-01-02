@@ -6,7 +6,10 @@ from datetime import datetime, timedelta, date
 from django.utils import timezone
 from typing import Dict, Optional, List, Union, Tuple, Any
 
-from plane.db.models import User
+from django.db.models import Q
+
+from plane.db.models import ProjectMember, User
+from plane.db.models.project import ROLE
 
 
 def get_analytics_date_range(
@@ -42,34 +45,34 @@ def get_analytics_date_range(
     elif date_filter == "last_7_days":
         return {
             "current": {
-                "gte": datetime.combine(today - timedelta(days=7), datetime.min.time()),
+                "gte": datetime.combine(today - timedelta(days=6), datetime.min.time()),
                 "lte": datetime.combine(today, datetime.max.time()),
             },
             "previous": {
-                "gte": datetime.combine(today - timedelta(days=14), datetime.min.time()),
-                "lte": datetime.combine(today - timedelta(days=8), datetime.max.time()),
+                "gte": datetime.combine(today - timedelta(days=13), datetime.min.time()),
+                "lte": datetime.combine(today - timedelta(days=7), datetime.max.time()),
             },
         }
     elif date_filter == "last_30_days":
         return {
             "current": {
-                "gte": datetime.combine(today - timedelta(days=30), datetime.min.time()),
+                "gte": datetime.combine(today - timedelta(days=29), datetime.min.time()),
                 "lte": datetime.combine(today, datetime.max.time()),
             },
             "previous": {
-                "gte": datetime.combine(today - timedelta(days=60), datetime.min.time()),
-                "lte": datetime.combine(today - timedelta(days=31), datetime.max.time()),
+                "gte": datetime.combine(today - timedelta(days=59), datetime.min.time()),
+                "lte": datetime.combine(today - timedelta(days=30), datetime.max.time()),
             },
         }
     elif date_filter == "last_3_months":
         return {
             "current": {
-                "gte": datetime.combine(today - timedelta(days=90), datetime.min.time()),
+                "gte": datetime.combine(today - timedelta(days=89), datetime.min.time()),
                 "lte": datetime.combine(today, datetime.max.time()),
             },
             "previous": {
-                "gte": datetime.combine(today - timedelta(days=180), datetime.min.time()),
-                "lte": datetime.combine(today - timedelta(days=91), datetime.max.time()),
+                "gte": datetime.combine(today - timedelta(days=179), datetime.min.time()),
+                "lte": datetime.combine(today - timedelta(days=90), datetime.max.time()),
             },
         }
     elif date_filter == "custom" and start_date and end_date:
@@ -114,9 +117,9 @@ def get_chart_period_range(
             today - timedelta(days=1),
             today - timedelta(days=1),
         ),
-        "last_7_days": (today - timedelta(days=7), today),
-        "last_30_days": (today - timedelta(days=30), today),
-        "last_3_months": (today - timedelta(days=90), today),
+        "last_7_days": (today - timedelta(days=6), today),
+        "last_30_days": (today - timedelta(days=29), today),
+        "last_3_months": (today - timedelta(days=89), today),
     }
 
     return period_ranges.get(date_filter, None)
@@ -157,6 +160,11 @@ def get_analytics_filters(
         "project__project_projectmember__is_active": True,
         "project__deleted_at__isnull": True,
         "project__archived_at__isnull": True,
+        # These filters also count cycles, modules, pages and views, so a project where the user is a guest
+        # without guest_view_all_features is left out entirely rather than narrowed to their own work items
+        "project__in": ProjectMember.objects.filter(member=user, is_active=True)
+        .filter(Q(role__gt=ROLE.GUEST.value) | Q(project__guest_view_all_features=True))
+        .values("project_id"),
     }
 
     # Project filters

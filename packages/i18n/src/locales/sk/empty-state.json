@@ -1,26 +1,8 @@
 {
   "common_empty_state": {
-    "progress": {
-      "title": "Zatiaľ nie sú k dispozícii žiadne metriky pokroku.",
-      "description": "Začnite nastavovať hodnoty vlastností v pracovných položkách, aby ste tu videli metriky pokroku."
-    },
-    "updates": {
-      "title": "Zatiaľ žiadne aktualizácie.",
-      "description": "Akonáhle členovia projektu pridajú aktualizácie, zobrazia sa tu"
-    },
     "search": {
       "title": "Žiadne zodpovedajúce výsledky.",
       "description": "Neboli nájdené žiadne výsledky. Skúste upraviť vyhľadávacie výrazy."
-    },
-    "not_found": {
-      "title": "Ojej! Niečo sa zdá byť v neporiadku",
-      "description": "Momentálne sa nám nedarí načítať váš účet plane. Môže ísť o chybu siete.",
-      "cta_primary": "Skúste znovu načítať"
-    },
-    "server_error": {
-      "title": "Chyba servera",
-      "description": "Nemôžeme sa pripojiť a načítať údaje z nášho servera. Nebojte sa, pracujeme na tom.",
-      "cta_primary": "Skúste znovu načítať"
     }
   },
   "project_empty_state": {
@@ -67,15 +49,8 @@
       "description": "Pohľady sú uložené filtre, ktoré vám pomáhajú rýchlo pristupovať k informáciám, ktoré používate najčastejšie. Spolupracujte bez námahy, zatiaľ čo spolupracovníci zdieľajú a prispôsobujú pohľady svojim špecifickým potrebám.",
       "cta_primary": "Vytvoriť pohľad"
     },
-    "no_work_items_in_project": {
-      "title": "V projekte zatiaľ nie sú žiadne pracovné položky",
-      "description": "Pridajte pracovné položky do svojho projektu a rozdeľte svoju prácu na sledovateľné časti pomocou pohľadov.",
-      "cta_primary": "Pridať pracovnú položku"
-    },
     "work_item_filter": {
-      "title": "Neboli nájdené žiadne pracovné položky",
-      "description": "Váš aktuálny filter nevrátil žiadne výsledky. Skúste zmeniť filtre.",
-      "cta_primary": "Pridať pracovnú položku"
+      "title": "Neboli nájdené žiadne pracovné položky"
     },
     "pages": {
       "title": "Dokumentujte všetko — od poznámok po PRD",
@@ -93,24 +68,9 @@
     },
     "intake_main": {
       "title": "Vyberte príchodzí pracovnú položku na zobrazenie jej podrobností"
-    },
-    "epics": {
-      "title": "Premeňte zložité projekty na štruktúrované epiky.",
-      "description": "Epik vám pomôže organizovať veľké ciele do menších, sledovateľných úloh.",
-      "cta_primary": "Vytvoriť epik",
-      "cta_secondary": "Dokumentácia"
-    },
-    "epic_work_items": {
-      "title": "K tomuto epiku ste ešte nepridali pracovné položky.",
-      "description": "Začnite pridaním niektorých pracovných položiek k tomuto epiku a sledujte ich tu.",
-      "cta_secondary": "Pridať pracovné položky"
     }
   },
   "workspace_empty_state": {
-    "archive_epics": {
-      "title": "Zatiaľ žiadne archivované epiky",
-      "description": "Môžete archivovať dokončené alebo zrušené epiky. Nájdete ich tu po archivácii."
-    },
     "archive_work_items": {
       "title": "Zatiaľ žiadne archivované pracovné položky",
       "description": "Ručne alebo pomocou automatizácie môžete archivovať dokončené alebo zrušené pracovné položky. Nájdete ich tu, akonáhle budú archivované.",
@@ -136,9 +96,6 @@
     "your_work_by_priority": {
       "title": "Zatiaľ nie je priradená žiadna pracovná položka"
     },
-    "your_work_by_state": {
-      "title": "Zatiaľ nie je priradená žiadna pracovná položka"
-    },
     "views": {
       "title": "Zatiaľ žiadne pohľady",
       "description": "Pridajte pracovné položky do svojho projektu a používajte pohľady na jednoduché filtrovanie, triedenie a sledovanie pokroku.",
@@ -153,47 +110,8 @@
       "title": "Žiadne archivované projekty",
       "description": "Vyzerá to, že všetky vaše projekty sú stále aktívne—skvelá práca!"
     },
-    "analytics_projects": {
-      "title": "Vytvorte projekty na vizualizáciu metrík projektu tu."
-    },
     "analytics_work_items": {
       "title": "Vytvorte projekty s pracovnými položkami a priradenými osobami na začatie sledovania výkonu, pokroku a dopadu tímu tu."
-    },
-    "analytics_no_cycle": {
-      "title": "Vytvorte cykly na organizáciu práce do časovo obmedzených fáz a sledovanie pokroku naprieč šprintmi."
-    },
-    "analytics_no_module": {
-      "title": "Vytvorte moduly na organizáciu svojej práce a sledovanie pokroku naprieč rôznymi fázami."
-    },
-    "analytics_no_intake": {
-      "title": "Nastavte príjem na správu prichádzajúcich požiadaviek a sledovanie, ako sú prijímané a odmietané"
-    },
-    "home_widget_stickies": {
-      "title": "Poznamenajte si nápad, zachyťte aha moment alebo zaznamenajte náhly nápad. Pridajte poznámku a začnite."
-    },
-    "stickies": {
-      "title": "Zachyťte nápady okamžite",
-      "description": "Vytvárajte poznámky pre rýchle poznámky a úlohy a majte ich pri sebe, kamkoľvek idete.",
-      "cta_primary": "Vytvoriť prvú poznámku",
-      "cta_secondary": "Dokumentácia"
-    },
-    "active_cycles": {
-      "title": "Žiadne aktívne cykly",
-      "description": "Momentálne nemáte žiadne prebiehajúce cykly. Aktívne cykly sa tu zobrazia, keď budú zahŕňať dnešný dátum."
-    },
-    "dashboard": {
-      "title": "Vizualizujte svoj pokrok pomocou prehľadov",
-      "description": "Vytvárajte prispôsobiteľné prehľady na sledovanie metrík, meranie výsledkov a efektívnu prezentáciu poznatkov.",
-      "cta_primary": "Vytvoriť nový prehľad"
-    },
-    "wiki": {
-      "title": "Napíšte poznámku, dokument alebo celú vedomostnú bázu.",
-      "description": "Stránky sú priestorom pre zachytenie myšlienok v Plane. Robte poznámky zo stretnutí, jednoducho ich formátujte, vkladajte pracovné položky, usporiadajte ich pomocou knižnice komponentov a udržujte všetko v kontexte vášho projektu.",
-      "cta_primary": "Vytvorte svoju stránku"
-    },
-    "project_overview_state_sidebar": {
-      "title": "Povoliť stavy projektu",
-      "description": "Povoľte stavy projektu na zobrazenie a správu vlastností ako stav, priorita, termíny a ďalšie."
     }
   },
   "settings_empty_state": {
@@ -216,55 +134,10 @@
       "description": "Generujte bezpečné API tokeny na pripojenie vášho pracovného priestoru s externými systémami a aplikáciami.",
       "cta_primary": "Pridať API token"
     },
-    "workspace_tokens": {
-      "title": "Zatiaľ žiadne API tokeny",
-      "description": "Generujte bezpečné API tokeny na pripojenie vášho pracovného priestoru s externými systémami a aplikáciami.",
-      "cta_primary": "Pridať API token"
-    },
     "webhooks": {
       "title": "Zatiaľ nebol pridaný žiadny Webhook",
       "description": "Automatizujte oznámenia externým službám pri výskyte udalostí projektu.",
       "cta_primary": "Pridať webhook"
-    },
-    "work_item_types": {
-      "title": "Vytvárajte a prispôsobujte typy pracovných položiek",
-      "description": "Definujte jedinečné typy pracovných položiek pre váš projekt. Každý typ môže mať svoje vlastné vlastnosti, pracovné postupy a polia - prispôsobené potrebám vášho projektu a tímu.",
-      "cta_primary": "Povoliť"
-    },
-    "work_item_type_properties": {
-      "title": "Definujte vlastnosť a podrobnosti, ktoré chcete zachytiť pre tento typ pracovnej položky. Prispôsobte ho pracovnému postupu vášho projektu.",
-      "cta_secondary": "Pridať vlastnosť"
-    },
-    "templates": {
-      "title": "Zatiaľ žiadne šablóny",
-      "description": "Skráťte dobu nastavenia vytváraním šablón pre pracovné položky a stránky — a začnite novú prácu počas niekoľkých sekúnd.",
-      "cta_primary": "Vytvorte svoju prvú šablónu"
-    },
-    "recurring_work_items": {
-      "title": "Zatiaľ žiadna opakujúca sa pracovná položka",
-      "description": "Nastavte opakujúce sa pracovné položky na automatizáciu opakujúcich sa úloh a jednoduché dodržiavanie harmonogramu.",
-      "cta_primary": "Vytvoriť opakujúcu sa pracovnú položku"
-    },
-    "worklogs": {
-      "title": "Sledujte časové výkazy pre všetkých členov",
-      "description": "Zaznamenávajte čas na pracovných položkách na zobrazenie podrobných časových výkazov pre akéhokoľvek člena tímu naprieč projektmi."
-    },
-    "group_syncing": {
-      "title": "Zatiaľ žiadne mapovania skupín"
-    },
-    "template_setting": {
-      "title": "Zatiaľ žiadne šablóny",
-      "description": "Skráťte dobu nastavenia vytváraním šablón pre projekty, pracovné položky a stránky — a začnite novú prácu počas niekoľkých sekúnd.",
-      "cta_primary": "Vytvoriť šablónu"
-    },
-    "workflows": {
-      "title": "Zatiaľ žiadne pracovné postupy",
-      "description": "Vytvorte pracovné postupy na riadenie priebehu svojich pracovných položiek.",
-      "cta_primary": "Pridať nový pracovný postup",
-      "states": {
-        "title": "Pridať stavy",
-        "description": "Vyberte stavy, cez ktoré pracovná položka prechádza."
-      }
     }
   }
 }

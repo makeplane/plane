@@ -67,19 +67,22 @@ describe("empty-state decorative illustration loading", () => {
     ["compact", EmptyStateCompact, "PageHorizontalStackIllustration"],
     ["detailed", EmptyStateDetailed, "PageVerticalStackIllustration"],
   ] as const) {
-    it(`keeps ${name} text and actions usable when its illustration chunk rejects`, async () => {
+    it(`keeps ${name} text, actions and illustration space when its illustration chunk rejects`, async () => {
       const onClick = vi.fn();
       const diagnostic = vi.spyOn(console, "error").mockImplementation(() => undefined);
-      render(
+      const { container } = render(
         <ErrorBoundary>
           <EmptyState
             assetKey="page"
+            assetClassName="asset-size"
             title="Document your project"
             description="Capture notes and organize information."
             actions={[{ label: "Create page", onClick }]}
           />
         </ErrorBoundary>
       );
+      const loadingPlaceholder = container.querySelector("svg.asset-size");
+      expect(loadingPlaceholder).not.toBeNull();
 
       await waitFor(() =>
         expect(diagnostic).toHaveBeenCalledWith(
@@ -87,9 +90,12 @@ describe("empty-state decorative illustration loading", () => {
           expect.any(Error)
         )
       );
+      // The error is logged before the failed state renders, so wait for the loading placeholder to go.
+      await waitFor(() => expect(loadingPlaceholder?.isConnected).toBe(false));
       expect(screen.queryByRole("alert")).toBeNull();
       expect(screen.getByRole("heading", { name: "Document your project" })).toBeDefined();
       expect(screen.getByText("Capture notes and organize information.")).toBeDefined();
+      expect(container.querySelector("svg.asset-size")).not.toBeNull();
       const action = screen.getByRole("button", { name: "Create page" });
       const user = userEvent.setup();
       await user.click(action);

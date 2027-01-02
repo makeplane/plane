@@ -1,0 +1,54 @@
+[project]
+name = "plane-ce-mcp-server"
+version = "0.1.0"
+description = "A Model Context Protocol server for Plane Community Edition"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "AGPL-3.0-only"}
+authors = [
+    {name = "Plane Engineering", email = "support@plane.so"}
+]
+keywords = ["mcp", "plane", "fastmcp", "ai", "automation"]
+
+dependencies = [
+    "fastmcp==3.4.11",
+    "mcp==1.30.0",
+    # The HTTP client for Plane's API and for file storage; urllib3 is used for bounded reads.
+    "requests==2.34.2",
+    "urllib3>=2.8.0,<3",
+    # 2026.10.19 removes the emSign ECC Root CA - G3 (eMudhra CA incident, 2026-10-20).
+    "certifi>=2026.10.19",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+plane-ce-mcp-server = "plane_mcp.__main__:main"
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["plane_mcp*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]

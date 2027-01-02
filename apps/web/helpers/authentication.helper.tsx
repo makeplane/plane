@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 // plane imports
 import { SUPPORT_EMAIL } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 
 export enum EPageTypes {
   PUBLIC = "PUBLIC",
@@ -60,6 +61,7 @@ export enum EAuthenticationErrorCodes {
   // Sign In
   USER_DOES_NOT_EXIST = "5060",
   AUTHENTICATION_FAILED_SIGN_IN = "5065",
+  PASSWORD_SIGN_IN_LIMITED = "5066",
   REQUIRED_EMAIL_PASSWORD_SIGN_IN = "5070",
   INVALID_EMAIL_SIGN_IN = "5075",
   INVALID_EMAIL_MAGIC_SIGN_IN = "5080",
@@ -108,6 +110,22 @@ export type TAuthErrorInfo = {
   title: string;
   message: ReactNode;
 };
+
+/**
+ * Carries the current page's next_path over to another auth screen, so moving
+ * between sign-in and sign-up keeps the page to return to once signed in
+ * (an invite link, with its token, for one).
+ */
+export const withNextPath = (href: string): string => {
+  const nextPath = new URLSearchParams(window.location.search).get("next_path");
+  if (!nextPath) return href;
+  return `${href}${href.includes("?") ? "&" : "?"}next_path=${encodeURIComponent(nextPath)}`;
+};
+
+function PasswordSignInLimitedMessage() {
+  const { t } = useTranslation();
+  return <>{t("auth.common.password.errors.too_many_wrong")}</>;
+}
 
 // TODO: move all error messages to translation files
 const errorCodeMessages: {
@@ -167,7 +185,7 @@ const errorCodeMessages: {
         Your account is already registered.&nbsp;
         <Link
           className="font-medium underline underline-offset-4 transition-all hover:font-bold"
-          href={`/sign-in${email ? `?email=${encodeURIComponent(email)}` : ``}`}
+          href={withNextPath(`/sign-in${email ? `?email=${encodeURIComponent(email)}` : ``}`)}
         >
           Sign In
         </Link>
@@ -203,7 +221,7 @@ const errorCodeMessages: {
         No account found.&nbsp;
         <Link
           className="font-medium underline underline-offset-4 transition-all hover:font-bold"
-          href={`/${email ? `?email=${encodeURIComponent(email)}` : ``}`}
+          href={withNextPath(`/${email ? `?email=${encodeURIComponent(email)}` : ``}`)}
         >
           Create one
         </Link>
@@ -218,6 +236,10 @@ const errorCodeMessages: {
   [EAuthenticationErrorCodes.AUTHENTICATION_FAILED_SIGN_IN]: {
     title: `Authentication failed`,
     message: () => `Authentication failed. Please try again.`,
+  },
+  [EAuthenticationErrorCodes.PASSWORD_SIGN_IN_LIMITED]: {
+    title: "",
+    message: () => <PasswordSignInLimitedMessage />,
   },
   [EAuthenticationErrorCodes.INVALID_EMAIL_SIGN_IN]: {
     title: `Invalid email`,
@@ -397,6 +419,7 @@ export const authErrorHandler = (errorCode: EAuthenticationErrorCodes, email?: s
     EAuthenticationErrorCodes.MAGIC_SIGN_UP_EMAIL_CODE_REQUIRED,
     EAuthenticationErrorCodes.USER_DOES_NOT_EXIST,
     EAuthenticationErrorCodes.AUTHENTICATION_FAILED_SIGN_IN,
+    EAuthenticationErrorCodes.PASSWORD_SIGN_IN_LIMITED,
     EAuthenticationErrorCodes.REQUIRED_EMAIL_PASSWORD_SIGN_IN,
     EAuthenticationErrorCodes.INVALID_EMAIL_SIGN_IN,
     EAuthenticationErrorCodes.INVALID_EMAIL_MAGIC_SIGN_IN,

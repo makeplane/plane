@@ -25,10 +25,12 @@ from plane.api.serializers import (
     IntakeIssueCreateSerializer,
     IntakeIssueUpdateSerializer,
 )
-from plane.app.permissions import ProjectLitePermission
+from plane.app.permissions import ProjectLitePermission, is_project_or_workspace_admin
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.bgtasks.webhook_task import webhook_activity
 from plane.db.models import Intake, IntakeIssue, Issue, Project, ProjectMember, State, StateGroup, WorkspaceMember
 from plane.utils.host import base_host
+from plane.utils.issue_delete import delete_issue
 from plane.utils.serializers import writable_data
 from plane.utils.content_validator import validate_html_content
 from .base import BaseAPIView
@@ -120,9 +122,11 @@ class IntakeIssueListCreateAPIEndpoint(BaseAPIView):
         return self.paginate(
             request=request,
             queryset=(issue_queryset),
-            on_results=lambda intake_issues: IntakeIssueSerializer(
-                intake_issues, many=True, fields=self.fields, expand=self.expand
-            ).data,
+            on_results=lambda intake_issues: (
+                IntakeIssueSerializer(
+                    intake_issues, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+                ).data
+            ),
         )
 
     @intake_docs(
@@ -154,6 +158,13 @@ class IntakeIssueListCreateAPIEndpoint(BaseAPIView):
         """
         if not request.data.get("issue", {}).get("name", False):
             return Response({"error": "Name is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        name_max_length = Issue._meta.get_field("name").max_length
+        if len(str(request.data["issue"]["name"])) > name_max_length:
+            return Response(
+                {"error": f"Name must be at most {name_max_length} characters"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         intake = Intake.objects.filter(workspace__slug=slug, project_id=project_id).first()
 
@@ -290,7 +301,9 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
         Retrieve details of a specific intake work item.
         """
         intake_issue_queryset = self.get_queryset().get(issue_id=issue_id)
-        intake_issue_data = IntakeIssueSerializer(intake_issue_queryset, fields=self.fields, expand=self.expand).data
+        intake_issue_data = IntakeIssueSerializer(
+            intake_issue_queryset, fields=self.fields, expand=self.expand, context={"request": self.request}
+        ).data
         return Response(intake_issue_data, status=status.HTTP_200_OK)
 
     @intake_docs(
@@ -353,6 +366,19 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
             return Response(
                 {"error": "You cannot edit intake work items"},
                 status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Only the work item's creator, a project admin or a workspace admin can update it
+        if not (
+            project_member.role == 20
+            or Issue.objects.filter(pk=issue_id, project_id=project_id, created_by=request.user).exists()
+            or WorkspaceMember.objects.filter(
+                workspace__slug=slug, member=request.user, role=20, is_active=True
+            ).exists()
+        ):
+            return Response(
+                {"error": "Only admin or creator can update the work item"},
+                status=status.HTTP_403_FORBIDDEN,
             )
 
         # Get issue data
@@ -517,7 +543,21 @@ class IntakeIssueDetailAPIEndpoint(BaseAPIView):
         # Check the issue status
         if intake_issue.status in [-2, -1, 0, 2]:
             # Delete the issue also
-            issue.delete()
+            is_admin = is_project_or_workspace_admin(request.user.id, project_id, slug)
+            if issue is not None and delete_issue(issue, request.user.id, is_admin=is_admin):
+                webhook_activity.delay(
+                    event="issue",
+                    verb="deleted",
+                    field=None,
+                    old_value=None,
+                    new_value=None,
+                    actor_id=request.user.id,
+                    slug=slug,
+                    current_site=base_host(request=request, is_app=True),
+                    event_id=issue_id,
+                    old_identifier=None,
+                    new_identifier=None,
+                )
 
         intake_issue.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

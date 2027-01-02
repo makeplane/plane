@@ -1,26 +1,8 @@
 {
   "common_empty_state": {
-    "progress": {
-      "title": "There're no progress metrics to show yet.",
-      "description": "Start setting property values in work items to see progress metrics here."
-    },
-    "updates": {
-      "title": "No updates yet.",
-      "description": "Once project members add updates it will appear here"
-    },
     "search": {
       "title": "No matching results.",
       "description": "No results found. Try adjusting your search terms."
-    },
-    "not_found": {
-      "title": "Oops! Something seems wrong",
-      "description": "We are unable to fetch your plane account currently. This might be a network error.",
-      "cta_primary": "Try reloading"
-    },
-    "server_error": {
-      "title": "Server error",
-      "description": "We are unable to connect and fetch data from our server. Don't worry, we are working on it.",
-      "cta_primary": "Try reloading"
     }
   },
   "project_empty_state": {
@@ -67,15 +49,8 @@
       "description": "Views are saved filters that help you quickly access the information you use most. Collaborate effortlessly as teammates share and tailor views to their specific needs.",
       "cta_primary": "Create view"
     },
-    "no_work_items_in_project": {
-      "title": "No work items in the project yet",
-      "description": "Add work items to your project and slice your work into trackable pieces with views.",
-      "cta_primary": "Add work item"
-    },
     "work_item_filter": {
-      "title": "No work items found",
-      "description": "Your current filter didn't return any results. Try changing the filters.",
-      "cta_primary": "Add work item"
+      "title": "No work items found"
     },
     "pages": {
       "title": "Document everything — from notes to PRDs",
@@ -93,24 +68,9 @@
     },
     "intake_main": {
       "title": "Select an Intake work item to view its details"
-    },
-    "epics": {
-      "title": "Turn complex projects into structured epics.",
-      "description": "An epic helps you organize big goals into smaller, trackable tasks.",
-      "cta_primary": "Create an Epic",
-      "cta_secondary": "Documentation"
-    },
-    "epic_work_items": {
-      "title": "You haven't added work items to this epic yet.",
-      "description": "Start by adding some work items to this epic and track them here.",
-      "cta_secondary": "Add work items"
     }
   },
   "workspace_empty_state": {
-    "archive_epics": {
-      "title": "No archived epics yet",
-      "description": "You can archive epics that are completed or cancelled. Find them here once archived."
-    },
     "archive_work_items": {
       "title": "No archived work items yet",
       "description": "Manually or through automation, you can archive work items that are completed or cancelled. Find them here once archived.",
@@ -136,9 +96,6 @@
     "your_work_by_priority": {
       "title": "No work item assigned yet"
     },
-    "your_work_by_state": {
-      "title": "No work item assigned yet"
-    },
     "views": {
       "title": "No Views yet",
       "description": "Add work items to your project and use views to filter, sort, and monitor progress effortlessly.",
@@ -153,47 +110,8 @@
       "title": "No projects archived",
       "description": "Looks like all your projects are still active—great job!"
     },
-    "analytics_projects": {
-      "title": "Create projects to visualize project metrics here."
-    },
     "analytics_work_items": {
       "title": "Create projects with work items and assignees to start tracking performance, progress, and team impact here."
-    },
-    "analytics_no_cycle": {
-      "title": "Create cycles to organise work into time-bound phases and track progress across sprints."
-    },
-    "analytics_no_module": {
-      "title": "Create modules to organize your work and track progress across different stages."
-    },
-    "analytics_no_intake": {
-      "title": "Set up intake to manage incoming requests and track how they're accepted and rejected"
-    },
-    "home_widget_stickies": {
-      "title": "Jot down an idea, capture an aha, or record a brainwave. Add a sticky to get started."
-    },
-    "stickies": {
-      "title": "Capture ideas instantly",
-      "description": "Create stickies for quick notes and to-dos, and keep them with you wherever you go.",
-      "cta_primary": "Create first sticky",
-      "cta_secondary": "Documentation"
-    },
-    "active_cycles": {
-      "title": "No active cycles",
-      "description": "You don't have any ongoing cycles right now. Active cycles appear here when they include today's date."
-    },
-    "dashboard": {
-      "title": "Visualize your progress with dashboards",
-      "description": "Build customizable dashboards to track metrics, measure outcomes, and present insights effectively.",
-      "cta_primary": "Create new dashboard"
-    },
-    "wiki": {
-      "title": "Write a note, a doc, or a full knowledge base.",
-      "description": "Pages are thought spotting space in Plane. Take down meeting notes, format them easily, embed work items, lay them out using a library of components, and keep them all in your project's context.",
-      "cta_primary": "Create your page"
-    },
-    "project_overview_state_sidebar": {
-      "title": "Enable project states",
-      "description": "Enable Project States to view and manage properties like state, priority, due dates and more."
     }
   },
   "settings_empty_state": {
@@ -216,55 +134,10 @@
       "description": "Generate secure API tokens to connect your workspace with external systems and applications.",
       "cta_primary": "Add access token"
     },
-    "workspace_tokens": {
-      "title": "No Access tokens yet",
-      "description": "Generate secure API tokens to connect your workspace with external systems and applications.",
-      "cta_primary": "Add access token"
-    },
     "webhooks": {
       "title": "No Webhook added yet",
       "description": "Automate notifications to external services when project events occur.",
       "cta_primary": "Add webhook"
-    },
-    "work_item_types": {
-      "title": "Create and customize work item types",
-      "description": "Define unique work item types for your project. Each type can have its own properties, workflows, and fields - tailored to your project and team's needs.",
-      "cta_primary": "Enable"
-    },
-    "work_item_type_properties": {
-      "title": "Define the property and details you want to capture for this work item type. Customize it to match your project's workflow.",
-      "cta_secondary": "Add property"
-    },
-    "templates": {
-      "title": "No templates yet",
-      "description": "Reduce setup time by creating templates for work items, and pages — and start new work in seconds.",
-      "cta_primary": "Create your first template"
-    },
-    "recurring_work_items": {
-      "title": "No recurring work item yet",
-      "description": "Set up recurring work items to automate repeat tasks and stay on schedule effortlessly.",
-      "cta_primary": "Create recurring work item"
-    },
-    "worklogs": {
-      "title": "Track timesheets for all members",
-      "description": "Log time on work items to view detailed timesheets for any team member across projects."
-    },
-    "group_syncing": {
-      "title": "No group mappings yet"
-    },
-    "template_setting": {
-      "title": "No templates yet",
-      "description": "Reduce setup time by creating templates for projects, work items, and pages — and start new work in seconds.",
-      "cta_primary": "Create template"
-    },
-    "workflows": {
-      "title": "No workflows yet",
-      "description": "Create workflows to manage the progress of your work items.",
-      "cta_primary": "Add new workflow",
-      "states": {
-        "title": "Add states",
-        "description": "Select the states through which the work item progresses."
-      }
     }
   }
 }

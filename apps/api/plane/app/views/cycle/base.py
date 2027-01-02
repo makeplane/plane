@@ -34,7 +34,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
-from plane.app.permissions import allow_permission, ROLE
+from plane.app.permissions import allow_permission, is_restricted_guest, ROLE
 from plane.app.serializers import (
     CycleSerializer,
     CycleUserPropertiesSerializer,
@@ -54,6 +54,7 @@ from plane.db.models import (
     UserRecentVisit,
 )
 from plane.utils.analytics_plot import burndown_plot
+from plane.utils.estimate import estimate_value_as_float
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.utils.host import base_host
 from plane.utils.cycle_transfer_issues import transfer_cycle_issues
@@ -88,6 +89,11 @@ class CycleViewSet(BaseViewSet):
         # Convert project local time back to UTC for comparison (start_date is stored in UTC)
         current_time_in_utc = current_time_in_project_tz.astimezone(pytz.utc)
 
+        # A guest without guest_view_all_features only counts the work items they created
+        visible = Q()
+        if is_restricted_guest(self.request.user.id, self.kwargs.get("project_id"), self.kwargs.get("slug")):
+            visible = Q(issue_cycle__issue__created_by=self.request.user)
+
         return self.filter_queryset(
             super()
             .get_queryset()
@@ -117,6 +123,7 @@ class CycleViewSet(BaseViewSet):
                     "issue_cycle__issue__id",
                     distinct=True,
                     filter=Q(
+                        visible,
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
                         issue_cycle__deleted_at__isnull=True,
@@ -129,6 +136,7 @@ class CycleViewSet(BaseViewSet):
                     "issue_cycle__issue__id",
                     distinct=True,
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group="completed",
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -142,6 +150,7 @@ class CycleViewSet(BaseViewSet):
                     "issue_cycle__issue__id",
                     distinct=True,
                     filter=Q(
+                        visible,
                         issue_cycle__issue__state__group__in=["cancelled"],
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
@@ -172,7 +181,8 @@ class CycleViewSet(BaseViewSet):
                         "issue_cycle__issue__assignees__id",
                         distinct=True,
                         filter=~Q(issue_cycle__issue__assignees__id__isnull=True)
-                        & (Q(issue_cycle__issue__issue_assignee__deleted_at__isnull=True)),
+                        & (Q(issue_cycle__issue__issue_assignee__deleted_at__isnull=True))
+                        & visible,
                     ),
                     Value([], output_field=ArrayField(UUIDField())),
                 )
@@ -200,6 +210,9 @@ class CycleViewSet(BaseViewSet):
 
         # Convert project local time back to UTC for comparison (start_date is stored in UTC)
         current_time_in_utc = current_time_in_project_tz.astimezone(pytz.utc)
+
+        # The progress snapshot covers every work item, so a guest without guest_view_all_features doesn't get it
+        hide_snapshot = is_restricted_guest(request.user.id, project_id, slug)
 
         # Current Cycle
         if cycle_view == "current":
@@ -233,6 +246,9 @@ class CycleViewSet(BaseViewSet):
             )
             datetime_fields = ["start_date", "end_date"]
             data = user_timezone_converter(data, datetime_fields, project_timezone)
+            if hide_snapshot:
+                for cycle in data:
+                    cycle["progress_snapshot"] = {}
 
             if data:
                 return Response(data, status=status.HTTP_200_OK)
@@ -266,6 +282,9 @@ class CycleViewSet(BaseViewSet):
         )
         datetime_fields = ["start_date", "end_date"]
         data = user_timezone_converter(data, datetime_fields, project_timezone)
+        if hide_snapshot:
+            for cycle in data:
+                cycle["progress_snapshot"] = {}
         return Response(data, status=status.HTTP_200_OK)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -357,7 +376,7 @@ class CycleViewSet(BaseViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-        serializer = CycleWriteSerializer(cycle, data=request.data, partial=True, context={"project_id": project_id})
+        serializer = CycleWriteSerializer(cycle, data=request_data, partial=True, context={"project_id": project_id})
         if serializer.is_valid():
             serializer.save()
             cycle = queryset.values(
@@ -405,11 +424,17 @@ class CycleViewSet(BaseViewSet):
                 origin=base_host(request=request, is_app=True),
             )
 
+            # As in retrieve: the progress snapshot covers every work item
+            if is_restricted_guest(request.user.id, project_id, slug):
+                cycle["progress_snapshot"] = {}
             return Response(cycle, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def retrieve(self, request, slug, project_id, pk):
+        # A guest without guest_view_all_features only counts the work items they created, as in get_queryset,
+        # and doesn't get the progress snapshot, which covers every work item
+        restricted_guest = is_restricted_guest(request.user.id, project_id, slug)
         queryset = self.get_queryset().filter(archived_at__isnull=True).filter(pk=pk)
         data = (
             self.get_queryset()
@@ -417,6 +442,7 @@ class CycleViewSet(BaseViewSet):
             .filter(archived_at__isnull=True)
             .annotate(
                 sub_issues=Issue.issue_objects.filter(
+                    Q(created_by=request.user) if restricted_guest else Q(),
                     project_id=self.kwargs.get("project_id"),
                     parent__isnull=False,
                     issue_cycle__cycle_id=pk,
@@ -465,6 +491,8 @@ class CycleViewSet(BaseViewSet):
         project_timezone = project.timezone
         datetime_fields = ["start_date", "end_date"]
         data = user_timezone_converter(data, datetime_fields, project_timezone)
+        if restricted_guest:
+            data["progress_snapshot"] = {}
 
         recent_visited_task.delay(
             slug=slug,
@@ -666,15 +694,20 @@ class CycleProgressEndpoint(BaseAPIView):
         cycle = Cycle.objects.filter(workspace__slug=slug, project_id=project_id, id=cycle_id).first()
         if not cycle:
             return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
+        # A guest without guest_view_all_features only counts the work items they created,
+        # so they get live totals instead of the progress snapshot, which covers every work item
+        restricted_guest = is_restricted_guest(request.user.id, project_id, slug)
+        visible = Q(created_by=request.user) if restricted_guest else Q()
         aggregate_estimates = (
             Issue.issue_objects.filter(
+                visible,
                 estimate_point__estimate__type="points",
                 issue_cycle__cycle_id=cycle_id,
                 issue_cycle__deleted_at__isnull=True,
                 workspace__slug=slug,
                 project_id=project_id,
             )
-            .annotate(value_as_float=Cast("estimate_point__value", FloatField()))
+            .annotate(value_as_float=estimate_value_as_float())
             .aggregate(
                 backlog_estimate_point=Sum(
                     Case(
@@ -714,7 +747,7 @@ class CycleProgressEndpoint(BaseAPIView):
                 total_estimate_points=Sum("value_as_float", default=Value(0), output_field=FloatField()),
             )
         )
-        if cycle.progress_snapshot:
+        if cycle.progress_snapshot and not restricted_guest:
             backlog_issues = cycle.progress_snapshot.get("backlog_issues", 0)
             unstarted_issues = cycle.progress_snapshot.get("unstarted_issues", 0)
             started_issues = cycle.progress_snapshot.get("started_issues", 0)
@@ -723,6 +756,7 @@ class CycleProgressEndpoint(BaseAPIView):
             total_issues = cycle.progress_snapshot.get("total_issues", 0)
         else:
             backlog_issues = Issue.issue_objects.filter(
+                visible,
                 issue_cycle__cycle_id=cycle_id,
                 issue_cycle__deleted_at__isnull=True,
                 workspace__slug=slug,
@@ -731,6 +765,7 @@ class CycleProgressEndpoint(BaseAPIView):
             ).count()
 
             unstarted_issues = Issue.issue_objects.filter(
+                visible,
                 issue_cycle__cycle_id=cycle_id,
                 issue_cycle__deleted_at__isnull=True,
                 workspace__slug=slug,
@@ -739,6 +774,7 @@ class CycleProgressEndpoint(BaseAPIView):
             ).count()
 
             started_issues = Issue.issue_objects.filter(
+                visible,
                 issue_cycle__cycle_id=cycle_id,
                 issue_cycle__deleted_at__isnull=True,
                 workspace__slug=slug,
@@ -747,6 +783,7 @@ class CycleProgressEndpoint(BaseAPIView):
             ).count()
 
             cancelled_issues = Issue.issue_objects.filter(
+                visible,
                 issue_cycle__cycle_id=cycle_id,
                 issue_cycle__deleted_at__isnull=True,
                 workspace__slug=slug,
@@ -755,6 +792,7 @@ class CycleProgressEndpoint(BaseAPIView):
             ).count()
 
             completed_issues = Issue.issue_objects.filter(
+                visible,
                 issue_cycle__cycle_id=cycle_id,
                 issue_cycle__deleted_at__isnull=True,
                 workspace__slug=slug,
@@ -763,6 +801,7 @@ class CycleProgressEndpoint(BaseAPIView):
             ).count()
 
             total_issues = Issue.issue_objects.filter(
+                visible,
                 issue_cycle__cycle_id=cycle_id,
                 issue_cycle__deleted_at__isnull=True,
                 workspace__slug=slug,
@@ -792,6 +831,11 @@ class CycleAnalyticsEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def get(self, request, slug, project_id, cycle_id):
         analytic_type = request.GET.get("type", "issues")
+        # A guest without guest_view_all_features only counts the work items they created,
+        # so they get live distributions instead of the progress snapshot, which covers every work item
+        restricted_guest = is_restricted_guest(request.user.id, project_id, slug)
+        visible = Q(created_by=request.user) if restricted_guest else Q()
+        visible_in_cycle = Q(issue_cycle__issue__created_by=request.user) if restricted_guest else Q()
         cycle = (
             Cycle.objects.filter(workspace__slug=slug, project_id=project_id, id=cycle_id)
             .annotate(
@@ -799,6 +843,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                     "issue_cycle__issue__id",
                     distinct=True,
                     filter=Q(
+                        visible_in_cycle,
                         issue_cycle__issue__archived_at__isnull=True,
                         issue_cycle__issue__is_draft=False,
                         issue_cycle__issue__deleted_at__isnull=True,
@@ -823,7 +868,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
         else issues were not transferred to the new cycle then generate the stats from the cycle issue bridge tables
         """
 
-        if cycle.progress_snapshot:
+        if cycle.progress_snapshot and not restricted_guest:
             distribution = cycle.progress_snapshot.get("distribution", {})
             return Response(
                 {
@@ -848,6 +893,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
         if analytic_type == "points" and estimate_type:
             assignee_distribution = (
                 Issue.issue_objects.filter(
+                    visible,
                     issue_cycle__cycle_id=cycle_id,
                     issue_cycle__deleted_at__isnull=True,
                     workspace__slug=slug,
@@ -876,10 +922,10 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                     )
                 )
                 .values("display_name", "assignee_id", "avatar_url")
-                .annotate(total_estimates=Sum(Cast("estimate_point__value", FloatField())))
+                .annotate(total_estimates=Sum(estimate_value_as_float()))
                 .annotate(
                     completed_estimates=Sum(
-                        Cast("estimate_point__value", FloatField()),
+                        estimate_value_as_float(),
                         filter=Q(
                             completed_at__isnull=False,
                             archived_at__isnull=True,
@@ -889,7 +935,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                 )
                 .annotate(
                     pending_estimates=Sum(
-                        Cast("estimate_point__value", FloatField()),
+                        estimate_value_as_float(),
                         filter=Q(
                             completed_at__isnull=True,
                             archived_at__isnull=True,
@@ -902,6 +948,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
 
             label_distribution = (
                 Issue.issue_objects.filter(
+                    visible,
                     issue_cycle__cycle_id=cycle_id,
                     issue_cycle__deleted_at__isnull=True,
                     workspace__slug=slug,
@@ -911,10 +958,10 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                 .annotate(color=F("labels__color"))
                 .annotate(label_id=F("labels__id"))
                 .values("label_name", "color", "label_id")
-                .annotate(total_estimates=Sum(Cast("estimate_point__value", FloatField())))
+                .annotate(total_estimates=Sum(estimate_value_as_float()))
                 .annotate(
                     completed_estimates=Sum(
-                        Cast("estimate_point__value", FloatField()),
+                        estimate_value_as_float(),
                         filter=Q(
                             completed_at__isnull=False,
                             archived_at__isnull=True,
@@ -924,7 +971,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                 )
                 .annotate(
                     pending_estimates=Sum(
-                        Cast("estimate_point__value", FloatField()),
+                        estimate_value_as_float(),
                         filter=Q(
                             completed_at__isnull=True,
                             archived_at__isnull=True,
@@ -940,11 +987,13 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                 project_id=project_id,
                 plot_type="points",
                 cycle_id=cycle_id,
+                visible=visible,
             )
 
         if analytic_type == "issues":
             assignee_distribution = (
                 Issue.issue_objects.filter(
+                    visible,
                     issue_cycle__cycle_id=cycle_id,
                     issue_cycle__deleted_at__isnull=True,
                     project_id=project_id,
@@ -1004,6 +1053,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
 
             label_distribution = (
                 Issue.issue_objects.filter(
+                    visible,
                     issue_cycle__cycle_id=cycle_id,
                     issue_cycle__deleted_at__isnull=True,
                     project_id=project_id,
@@ -1042,6 +1092,7 @@ class CycleAnalyticsEndpoint(BaseAPIView):
                 project_id=project_id,
                 cycle_id=cycle_id,
                 plot_type="issues",
+                visible=visible,
             )
 
         return Response(

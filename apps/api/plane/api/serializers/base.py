@@ -8,12 +8,15 @@ from django.db import models
 # Third party imports
 from rest_framework import serializers
 
+# Module imports
+from plane.utils.serializers import ReadOnlyAuditFieldsMixin
+
 
 # Distinguishes "the instance has no such attribute" from "the attribute is None".
 _MISSING = object()
 
 
-class BaseSerializer(serializers.ModelSerializer):
+class BaseSerializer(ReadOnlyAuditFieldsMixin, serializers.ModelSerializer):
     """
     Base serializer providing common functionality for all model serializers.
 
@@ -120,9 +123,9 @@ class BaseSerializer(serializers.ModelSerializer):
                         # relation raises RelatedObjectDoesNotExist, an AttributeError.
                         related = getattr(instance, expand, _MISSING)
                         if isinstance(related, models.Manager):
-                            response[expand] = expansion[expand](related, many=True).data
+                            response[expand] = expansion[expand](related, many=True, context=self.context).data
                         elif isinstance(related, models.Model):
-                            response[expand] = expansion[expand](related).data
+                            response[expand] = expansion[expand](related, context=self.context).data
                         elif related is None:
                             # A null relation stays null, matching the unexpanded
                             # response. Serializing None emits an object built from the

@@ -28,14 +28,6 @@
       "detail": {
         "title": "Seçili bildirim yok",
         "description": "Ayrıntılarını görüntülemek için bir bildirim seçin."
-      },
-      "all": {
-        "title": "Atanan iş öğesi yok",
-        "description": "Size atanan iş öğelerinin güncellemelerini\n burada görebilirsiniz"
-      },
-      "mentions": {
-        "title": "Atanan iş öğesi yok",
-        "description": "Size atanan iş öğelerinin güncellemelerini\n burada görebilirsiniz"
       }
     },
     "tabs": {

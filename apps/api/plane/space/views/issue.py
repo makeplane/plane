@@ -38,6 +38,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from .base import BaseAPIView, BaseViewSet
 
 # fetch the space app grouper function separately
+from plane.space.serializer.issue import IssueVoteListPublicSerializer
 from plane.space.utils.grouper import (
     issue_group_values,
     issue_on_results,
@@ -71,7 +72,7 @@ from plane.utils.issue_filters import issue_filters
 
 
 # Public Spaces board writes must bind caller-supplied object ids to the board's
-# project + workspace. Shared by every create() so the check can't drift between
+# project + workspace. Shared by every write so the check can't drift between
 # endpoints or be forgotten on a new one.
 def _issue_in_board_scope(issue_id, project_deploy_board):
     """A board-visible issue in the board's project + workspace.
@@ -88,12 +89,13 @@ def _issue_in_board_scope(issue_id, project_deploy_board):
 
 
 def _comment_in_board_scope(comment_id, project_deploy_board):
-    """A public (EXTERNAL) comment in the board's project + workspace."""
+    """A public (EXTERNAL) comment on a board-visible issue in the board's project + workspace."""
     return IssueComment.objects.filter(
         id=comment_id,
         project_id=project_deploy_board.project_id,
         workspace_id=project_deploy_board.workspace_id,
         access="EXTERNAL",
+        issue__in=Issue.issue_objects.filter(project_id=project_deploy_board.project_id),
     ).exists()
 
 
@@ -103,11 +105,16 @@ def _public_comment_content(data):
     return {key: data[key] for key in ("comment_html", "comment_json") if key in data}
 
 
+# Subscriber, mention and intake relations are not public data, so they are not filterable on a board
+NON_PUBLIC_FILTERS = {"subscriber", "mentions", "intake_status", "inbox_status"}
+
+
 class ProjectIssuesPublicEndpoint(BaseAPIView):
     permission_classes = [AllowAny]
 
     def get(self, request, anchor):
-        filters = issue_filters(request.query_params, "GET")
+        public_params = {k: v for k, v in request.query_params.items() if k not in NON_PUBLIC_FILTERS}
+        filters = issue_filters(public_params, "GET")
         order_by_param = request.GET.get("order_by", "-created_at")
 
         deploy_board = DeployBoard.objects.filter(anchor=anchor, entity_name="project").first()
@@ -269,6 +276,8 @@ class IssueCommentPublicViewSet(BaseViewSet):
                     .filter(project_id=project_deploy_board.project_id)
                     .filter(issue_id=self.kwargs.get("issue_id"))
                     .filter(access="EXTERNAL")
+                    # Only comments on work items the board shows (not draft, archived or triage).
+                    .filter(issue__in=Issue.issue_objects.filter(project_id=project_deploy_board.project_id))
                     .select_related("project")
                     .select_related("workspace")
                     .select_related("issue")
@@ -339,6 +348,8 @@ class IssueCommentPublicViewSet(BaseViewSet):
                 {"error": "Comments are not enabled for this project"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if not _issue_in_board_scope(issue_id, project_deploy_board):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
         # Bind the comment to this board + issue, matching create()/get_queryset().
         comment = IssueComment.objects.get(
             pk=pk,
@@ -373,6 +384,8 @@ class IssueCommentPublicViewSet(BaseViewSet):
                 {"error": "Comments are not enabled for this project"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if not _issue_in_board_scope(issue_id, project_deploy_board):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
         # Bind the comment to this board + issue, matching create()/get_queryset().
         comment = IssueComment.objects.get(
             pk=pk,
@@ -468,6 +481,8 @@ class IssueReactionPublicViewSet(BaseViewSet):
                 {"error": "Reactions are not enabled for this project board"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if not _issue_in_board_scope(issue_id, project_deploy_board):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
         # Bind the reaction to this board's project, not just its workspace,
         # matching create() - otherwise a reaction on an issue in a different
         # project of the same workspace could be reached through this board.
@@ -509,6 +524,7 @@ class CommentReactionPublicViewSet(BaseViewSet):
                     # through the public board, matching create()'s
                     # _comment_in_board_scope check.
                     .filter(comment__access="EXTERNAL")
+                    .filter(comment__issue__in=Issue.issue_objects.filter(project_id=project_deploy_board.project_id))
                     .order_by("-created_at")
                     .distinct()
                 )
@@ -571,6 +587,8 @@ class CommentReactionPublicViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if not _comment_in_board_scope(comment_id, project_deploy_board):
+            return Response({"error": "Comment not found"}, status=status.HTTP_404_NOT_FOUND)
         # Only a reaction on a public (EXTERNAL) comment bound to this board
         # can be removed through it, matching create() and get_queryset().
         comment_reaction = CommentReaction.objects.get(
@@ -604,15 +622,22 @@ class IssueVotePublicViewSet(BaseViewSet):
     model = IssueVote
     serializer_class = IssueVoteSerializer
 
+    def get_serializer_class(self):
+        if self.action == "list":
+            return IssueVoteListPublicSerializer
+        return IssueVoteSerializer
+
     def get_queryset(self):
         try:
-            project_deploy_board = DeployBoard.objects.get(
-                workspace__slug=self.kwargs.get("anchor"), entity_name="project"
-            )
-            if project_deploy_board.is_votes_enabled:
+            project_deploy_board = DeployBoard.objects.get(anchor=self.kwargs.get("anchor"), entity_name="project")
+            # Only issues the board shows (not draft, archived or triage).
+            if project_deploy_board.is_votes_enabled and _issue_in_board_scope(
+                self.kwargs.get("issue_id"), project_deploy_board
+            ):
                 return (
                     super()
                     .get_queryset()
+                    .select_related("actor")
                     .filter(issue_id=self.kwargs.get("issue_id"))
                     .filter(workspace_id=project_deploy_board.workspace_id)
                     .filter(project_id=project_deploy_board.project_id)
@@ -664,6 +689,8 @@ class IssueVotePublicViewSet(BaseViewSet):
 
     def destroy(self, request, anchor, issue_id):
         project_deploy_board = DeployBoard.objects.get(anchor=anchor, entity_name="project")
+        if not _issue_in_board_scope(issue_id, project_deploy_board):
+            return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
         issue_vote = IssueVote.objects.get(
             issue_id=issue_id,
             actor_id=request.user.id,

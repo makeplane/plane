@@ -6,7 +6,8 @@
 
 import { Link } from "react-router";
 // helpers
-import { SUPPORT_EMAIL } from "@plane/constants";
+import { SUPPORT_EMAIL, WEB_BASE_URL } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 
 export enum EPageTypes {
   INIT = "INIT",
@@ -46,6 +47,7 @@ export enum EAuthenticationErrorCodes {
   USER_ACCOUNT_DEACTIVATED = "5019",
   USER_DOES_NOT_EXIST = "5060",
   AUTHENTICATION_FAILED_SIGN_IN = "5065",
+  PASSWORD_SIGN_IN_LIMITED = "5066",
   REQUIRED_EMAIL_PASSWORD_SIGN_IN = "5070",
   INVALID_EMAIL_SIGN_IN = "5075",
   INVALID_EMAIL_MAGIC_SIGN_IN = "5080",
@@ -83,6 +85,8 @@ export enum EAuthenticationErrorCodes {
   ADMIN_AUTHENTICATION_FAILED = "5175",
   ADMIN_USER_ALREADY_EXIST = "5180",
   ADMIN_USER_DOES_NOT_EXIST = "5185",
+  // Rate limit
+  RATE_LIMIT_EXCEEDED = "5900",
 }
 
 export type TAuthErrorInfo = {
@@ -91,6 +95,21 @@ export type TAuthErrorInfo = {
   title: string;
   message: React.ReactNode;
 };
+
+function PasswordSignInLimitedMessage() {
+  const { t } = useTranslation();
+  return (
+    <div>
+      {t("auth.common.password.errors.too_many_wrong")}&nbsp;
+      <a
+        className="font-medium underline underline-offset-4 transition-all hover:font-bold"
+        href={`${WEB_BASE_URL}/accounts/forgot-password`}
+      >
+        {t("auth.common.forgot_password")}
+      </a>
+    </div>
+  );
+}
 
 const errorCodeMessages: {
   [key in EAuthenticationErrorCodes]: { title: string; message: (email?: string) => React.ReactNode };
@@ -192,6 +211,10 @@ const errorCodeMessages: {
   [EAuthenticationErrorCodes.AUTHENTICATION_FAILED_SIGN_IN]: {
     title: `Authentication failed`,
     message: () => `Authentication failed. Please try again.`,
+  },
+  [EAuthenticationErrorCodes.PASSWORD_SIGN_IN_LIMITED]: {
+    title: "",
+    message: () => <PasswordSignInLimitedMessage />,
   },
   [EAuthenticationErrorCodes.INVALID_EMAIL_SIGN_IN]: {
     title: `Invalid email`,
@@ -341,6 +364,10 @@ const errorCodeMessages: {
       </div>
     ),
   },
+  [EAuthenticationErrorCodes.RATE_LIMIT_EXCEEDED]: {
+    title: `Too many attempts`,
+    message: () => `Rate limit exceeded. Please try again later.`,
+  },
 };
 
 export const authErrorHandler = (errorCode: EAuthenticationErrorCodes, email?: string): TAuthErrorInfo | undefined => {
@@ -359,6 +386,7 @@ export const authErrorHandler = (errorCode: EAuthenticationErrorCodes, email?: s
     EAuthenticationErrorCodes.MAGIC_SIGN_UP_EMAIL_CODE_REQUIRED,
     EAuthenticationErrorCodes.USER_DOES_NOT_EXIST,
     EAuthenticationErrorCodes.AUTHENTICATION_FAILED_SIGN_IN,
+    EAuthenticationErrorCodes.PASSWORD_SIGN_IN_LIMITED,
     EAuthenticationErrorCodes.REQUIRED_EMAIL_PASSWORD_SIGN_IN,
     EAuthenticationErrorCodes.INVALID_EMAIL_SIGN_IN,
     EAuthenticationErrorCodes.INVALID_EMAIL_MAGIC_SIGN_IN,
@@ -391,6 +419,7 @@ export const authErrorHandler = (errorCode: EAuthenticationErrorCodes, email?: s
     EAuthenticationErrorCodes.ADMIN_USER_DOES_NOT_EXIST,
     EAuthenticationErrorCodes.BOT_USER_LOGIN_FORBIDDEN,
     EAuthenticationErrorCodes.USER_ACCOUNT_DEACTIVATED,
+    EAuthenticationErrorCodes.RATE_LIMIT_EXCEEDED,
   ];
 
   if (bannerAlertErrorCodes.includes(errorCode))

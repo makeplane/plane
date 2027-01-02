@@ -1,3 +1,4 @@
+// oxlint-disable no-shadow
 /**
  * Copyright (c) 2023-present Plane Software, Inc. and contributors
  * SPDX-License-Identifier: AGPL-3.0-only
@@ -233,7 +234,7 @@ export const getGroupId = (groupId: string) => {
  * @param obj
  * @returns
  */
-export const removeNillKeys = <T,>(obj: T) =>
+export const removeNilKeys = <T,>(obj: T) =>
   Object.fromEntries(Object.entries(obj ?? {}).filter(([key, value]) => key && !isNil(value)));
 
 /**

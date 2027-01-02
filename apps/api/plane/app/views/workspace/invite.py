@@ -19,18 +19,23 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import WorkSpaceAdminPermission
+from plane.app.permissions import ROLE, WorkSpaceAdminPermission
 from plane.app.serializers import (
     WorkSpaceMemberInviteSerializer,
     WorkSpaceMemberInvitePublicSerializer,
     WorkSpaceMemberSerializer,
 )
 from plane.app.views.base import BaseAPIView
+from plane.authentication.utils.workspace_project_join import can_claim_invites_by_email
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite
+from plane.throttles.invite import WorkspaceInviteUserRateThrottle
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
+from plane.utils.error_codes import ERROR_CODES
 from plane.utils.host import base_host
 from .. import BaseViewSet
+
+MAX_INVITES_PER_REQUEST = 50
 
 
 class WorkspaceInvitationsViewset(BaseViewSet):
@@ -40,6 +45,7 @@ class WorkspaceInvitationsViewset(BaseViewSet):
     model = WorkspaceMemberInvite
 
     permission_classes = [WorkSpaceAdminPermission]
+    throttle_classes = [WorkspaceInviteUserRateThrottle]
 
     def get_queryset(self):
         return self.filter_queryset(
@@ -49,11 +55,37 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             .select_related("workspace", "workspace__owner", "created_by")
         )
 
+    def get_serializer_class(self):
+        # Only admins get the invite token and link; members still see email and role.
+        is_admin = WorkspaceMember.objects.filter(
+            workspace__slug=self.kwargs.get("slug"), member=self.request.user, role=ROLE.ADMIN.value, is_active=True
+        ).exists()
+        return WorkSpaceMemberInviteSerializer if is_admin else WorkSpaceMemberInvitePublicSerializer
+
     def create(self, request, slug):
         emails = request.data.get("emails", [])
         # Check if email is provided
         if not emails:
             return Response({"error": "Emails are required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Each entry is an object with an email and, optionally, an integer role
+        if not isinstance(emails, list) or not all(
+            isinstance(email, dict) and isinstance(email.get("email"), str) and str(email.get("role", 5)).isdecimal()
+            for email in emails
+        ):
+            return Response(
+                {"error": "Emails must be a list of objects with an email and a role"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if len(emails) > MAX_INVITES_PER_REQUEST:
+            return Response(
+                {
+                    "error": f"You can invite at most {MAX_INVITES_PER_REQUEST} people at a time",
+                    "error_code": ERROR_CODES["INVITE_LIMIT_EXCEEDED"],
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         # check for role level of the requesting user
         requesting_user = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
@@ -61,17 +93,20 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         # Check if any invited user has an higher role
         if len([email for email in emails if int(email.get("role", 5)) > requesting_user.role]):
             return Response(
-                {"error": "You cannot invite a user with higher role"},
+                {
+                    "error": "You cannot invite a user with higher role",
+                    "error_code": ERROR_CODES["INVITE_ROLE_TOO_HIGH"],
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         # Get the workspace object
         workspace = Workspace.objects.get(slug=slug)
 
-        # Check if user is already a member of workspace
+        # Check if user is already a member of workspace; user emails are stored lowercased
         workspace_members = WorkspaceMember.objects.filter(
             workspace_id=workspace.id,
-            member__email__in=[email.get("email") for email in emails],
+            member__email__in=[email.get("email").strip().lower() for email in emails],
             is_active=True,
         ).select_related("member", "member__avatar_asset")
 
@@ -79,6 +114,7 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             return Response(
                 {
                     "error": "Some users are already member of workspace",
+                    "error_code": ERROR_CODES["INVITE_ALREADY_MEMBER"],
                     "workspace_users": WorkSpaceMemberSerializer(workspace_members, many=True).data,
                 },
                 status=status.HTTP_400_BAD_REQUEST,
@@ -104,7 +140,8 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             except ValidationError:
                 return Response(
                     {
-                        "error": f"Invalid email - {email} provided a valid email address is required to send the invite"  # noqa: E501
+                        "error": f"Invalid email - {email} provided a valid email address is required to send the invite",  # noqa: E501
+                        "error_code": ERROR_CODES["INVITE_INVALID_EMAIL"],
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
@@ -128,7 +165,7 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         return Response({"message": "Emails sent successfully"}, status=status.HTTP_200_OK)
 
     def partial_update(self, request, slug, pk):
-        # SECURITY: only ``role`` is writable, capped at the requester's own role as in create().
+        # SECURITY: only ``role`` is writable; both the current and the new role are capped at the requester's own role.
         if not isinstance(request.data, dict) or set(request.data) != {"role"}:
             return Response(
                 {"error": "Only the role of an invitation can be updated"},
@@ -141,17 +178,23 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         requesting_user = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
-        if serializer.validated_data["role"] > requesting_user.role:
+        if max(serializer.validated_data["role"], workspace_member_invite.role) > requesting_user.role:
             return Response(
                 {"error": "You cannot invite a user with higher role"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         serializer.save()
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(self.get_serializer(workspace_member_invite).data, status=status.HTTP_200_OK)
 
     def destroy(self, request, slug, pk):
         workspace_member_invite = WorkspaceMemberInvite.objects.get(pk=pk, workspace__slug=slug)
+        requesting_user = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
+        if workspace_member_invite.role > requesting_user.role:
+            return Response(
+                {"error": "You cannot remove an invitation with a role higher than yours"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         workspace_member_invite.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -212,17 +255,18 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                     workspace_member = WorkspaceMember.objects.filter(
                         workspace=workspace_invite.workspace, member=user
                     ).first()
-                    if workspace_member is not None:
-                        workspace_member.is_active = True
-                        workspace_member.role = workspace_invite.role
-                        workspace_member.save()
-                    else:
+                    if workspace_member is None:
                         # Create a Workspace
                         _ = WorkspaceMember.objects.create(
                             workspace=workspace_invite.workspace,
                             member=user,
                             role=workspace_invite.role,
                         )
+                    elif not workspace_member.is_active:
+                        # The role of an active membership is left as it is
+                        workspace_member.is_active = True
+                        workspace_member.role = workspace_invite.role
+                        workspace_member.save()
 
                     # Set the user last_workspace_id to the accepted workspace
                     user.last_workspace_id = workspace_invite.workspace.id
@@ -269,12 +313,21 @@ class UserWorkspaceInvitationsViewSet(BaseViewSet):
         # Self-service route with no `slug`, so the role decorators do not
         # apply. Authorization is the `email=request.user.email` filter in
         # get_queryset() above, as for create() below: callers see only
-        # invitations addressed to their own email.
+        # invitations addressed to their own email. Neither action asks for
+        # the emailed invite token, so both require a verified email.
+        if not can_claim_invites_by_email(request.user):
+            return Response([], status=status.HTTP_200_OK)
         return super().list(request)
 
     @invalidate_cache(path="/api/workspaces/", user=False)
     @invalidate_cache(path="/api/users/me/workspaces/", multiple=True)
     def create(self, request):
+        if not can_claim_invites_by_email(request.user):
+            return Response(
+                {"error": "Verify your email to accept workspace invitations"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         invitations = request.data.get("invitations", [])
         workspace_invitations = WorkspaceMemberInvite.objects.filter(
             pk__in=invitations, email=request.user.email
@@ -288,10 +341,10 @@ class UserWorkspaceInvitationsViewSet(BaseViewSet):
                 request=request,
                 multiple=True,
             )
-            # Update the WorkspaceMember for this specific invitation
-            WorkspaceMember.objects.filter(workspace_id=invitation.workspace_id, member=request.user).update(
-                is_active=True, role=invitation.role
-            )
+            # Reactivate with the invitation's role; the role of an active membership is left as it is
+            WorkspaceMember.objects.filter(
+                workspace_id=invitation.workspace_id, member=request.user, is_active=False
+            ).update(is_active=True, role=invitation.role)
 
         # Bulk create the user for all the workspaces
         WorkspaceMember.objects.bulk_create(

@@ -8,19 +8,20 @@ from itertools import groupby
 
 # Django import
 from django.db import models
-from django.db.models import Case, CharField, Count, F, Sum, Value, When, FloatField
+from django.db.models import Case, CharField, Count, F, Q, Sum, Value, When
 from django.db.models.functions import (
     Coalesce,
     Concat,
     ExtractMonth,
     ExtractYear,
     TruncDate,
-    Cast,
 )
 from django.utils import timezone
 
 # Module imports
 from plane.db.models import Issue, Project
+from plane.utils.estimate import estimate_to_float as _estimate_to_float, estimate_value_as_float
+from plane.utils.date_range import clamp_end
 
 VALID_ANALYTICS_FIELDS = [
     "state_id",
@@ -108,7 +109,7 @@ def build_graph_plot(queryset, x_axis, y_axis, segment=None):
 
     # Estimate
     else:
-        queryset = queryset.annotate(estimate=Sum(Cast("estimate_point__value", FloatField()))).order_by(x_axis)
+        queryset = queryset.annotate(estimate=Sum(estimate_value_as_float())).order_by(x_axis)
         queryset = queryset.annotate(segment=F(segment)) if segment else queryset
         queryset = (
             queryset.values("dimension", "segment", "estimate") if segment else queryset.values("dimension", "estimate")
@@ -120,7 +121,8 @@ def build_graph_plot(queryset, x_axis, y_axis, segment=None):
     return sort_data(grouped_data, temp_axis)
 
 
-def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_id=None):
+def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_id=None, visible=Q()):
+    # `visible` narrows the work items, e.g. to a restricted guest's own; queryset.total_issues must match it
     # Total Issues in Cycle or Module
     total_issues = queryset.total_issues
     # check whether the estimate is a point or not
@@ -132,6 +134,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
     ).exists()
     if estimate_type and plot_type == "points" and cycle_id:
         issue_estimates = Issue.issue_objects.filter(
+            visible,
             workspace__slug=slug,
             project_id=project_id,
             issue_cycle__cycle_id=cycle_id,
@@ -139,11 +142,12 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
             estimate_point__isnull=False,
         ).values_list("estimate_point__value", flat=True)
 
-        issue_estimates = [float(value) for value in issue_estimates]
+        issue_estimates = [_estimate_to_float(value) for value in issue_estimates]
         total_estimate_points = sum(issue_estimates)
 
     if estimate_type and plot_type == "points" and module_id:
         issue_estimates = Issue.issue_objects.filter(
+            visible,
             workspace__slug=slug,
             project_id=project_id,
             issue_module__module_id=module_id,
@@ -151,7 +155,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
             estimate_point__isnull=False,
         ).values_list("estimate_point__value", flat=True)
 
-        issue_estimates = [float(value) for value in issue_estimates]
+        issue_estimates = [_estimate_to_float(value) for value in issue_estimates]
         total_estimate_points = sum(issue_estimates)
 
     if cycle_id:
@@ -159,7 +163,9 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
             # Get all dates between the two dates
             date_range = [
                 (queryset.start_date + timedelta(days=x)).date()
-                for x in range((queryset.end_date.date() - queryset.start_date.date()).days + 1)
+                for x in range(
+                    (clamp_end(queryset.start_date, queryset.end_date) - queryset.start_date.date()).days + 1
+                )
             ]
         else:
             date_range = []
@@ -169,6 +175,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
         if plot_type == "points":
             completed_issues_estimate_point_distribution = (
                 Issue.issue_objects.filter(
+                    visible,
                     workspace__slug=slug,
                     project_id=project_id,
                     issue_cycle__cycle_id=cycle_id,
@@ -183,6 +190,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
         else:
             completed_issues_distribution = (
                 Issue.issue_objects.filter(
+                    visible,
                     workspace__slug=slug,
                     project_id=project_id,
                     issue_cycle__cycle_id=cycle_id,
@@ -199,7 +207,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
         # Get all dates between the two dates
         date_range = [
             (queryset.start_date + timedelta(days=x))
-            for x in range((queryset.target_date - queryset.start_date).days + 1)
+            for x in range((clamp_end(queryset.start_date, queryset.target_date) - queryset.start_date).days + 1)
         ]
 
         chart_data = {str(date): 0 for date in date_range}
@@ -207,6 +215,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
         if plot_type == "points":
             completed_issues_estimate_point_distribution = (
                 Issue.issue_objects.filter(
+                    visible,
                     workspace__slug=slug,
                     project_id=project_id,
                     issue_module__module_id=module_id,
@@ -221,6 +230,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
         else:
             completed_issues_distribution = (
                 Issue.issue_objects.filter(
+                    visible,
                     workspace__slug=slug,
                     project_id=project_id,
                     issue_module__module_id=module_id,
@@ -238,7 +248,7 @@ def burndown_plot(queryset, slug, project_id, plot_type, cycle_id=None, module_i
             cumulative_pending_issues = total_estimate_points
             total_completed = 0
             total_completed = sum(
-                float(item["estimate_point__value"])
+                _estimate_to_float(item["estimate_point__value"])
                 for item in completed_issues_estimate_point_distribution
                 if item["date"] is not None and item["date"] <= date
             )

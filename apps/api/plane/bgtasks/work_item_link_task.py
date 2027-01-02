@@ -8,6 +8,7 @@ import socket
 
 # Third party imports
 from celery import shared_task
+from celery.exceptions import SoftTimeLimitExceeded
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse, urljoin
@@ -18,7 +19,7 @@ from typing import Optional
 from plane.db.models import IssueLink
 from plane.utils.exception_logger import log_exception
 from plane.utils.ip_address import is_blocked_ip
-from plane.utils.url_security import pinned_fetch, pinned_fetch_following_redirects
+from plane.utils.url_security import pinned_fetch, pinned_fetch_following_redirects, read_capped_body
 
 logger = logging.getLogger("plane.worker")
 
@@ -70,6 +71,11 @@ def validate_url_ip(url: str) -> None:
 
 MAX_REDIRECTS = 5
 
+# Limits on what is read from a crawled page and its favicon
+MAX_TITLE_HTML_BYTES = 1024 * 1024
+MAX_FAVICON_BYTES = 100 * 1024
+MAX_BODY_READ_SECONDS = 5
+
 
 def safe_get(
     url: str,
@@ -87,7 +93,9 @@ def safe_get(
         timeout: Request timeout in seconds
 
     Returns:
-        A tuple of (final Response object, final URL after redirects)
+        A tuple of (final Response object, final URL after redirects). The
+        response is streamed: read its body with read_capped_body, which also
+        closes it.
 
     Raises:
         ValueError: If any URL in the redirect chain points to a private IP
@@ -99,6 +107,7 @@ def safe_get(
         headers=headers,
         timeout=timeout,
         max_redirects=MAX_REDIRECTS,
+        stream=True,
     )
 
 
@@ -125,7 +134,9 @@ def crawl_work_item_link_title_and_favicon(url: str) -> Dict[str, Any]:
         try:
             response, final_url = safe_get(url, headers=headers)
 
-            soup = BeautifulSoup(response.content, "html.parser")
+            # A page larger than the cap is parsed up to the cap
+            content, _ = read_capped_body(response, MAX_TITLE_HTML_BYTES, MAX_BODY_READ_SECONDS)
+            soup = BeautifulSoup(content, "html.parser")
             title_tag = soup.find("title")
             title = title_tag.get_text().strip() if title_tag else None
 
@@ -147,6 +158,15 @@ def crawl_work_item_link_title_and_favicon(url: str) -> Dict[str, Any]:
 
         return result
 
+    except SoftTimeLimitExceeded:
+        # The time for the whole crawl is up, so the favicon is not fetched either
+        logger.warning("Work item link crawl stopped at its time limit")
+        return {
+            "title": None,
+            "favicon": f"data:image/svg+xml;base64,{DEFAULT_FAVICON}",
+            "url": url,
+            "favicon_url": None,
+        }
     except Exception as e:
         log_exception(e)
         return {
@@ -228,8 +248,12 @@ def fetch_and_encode_favicon(
         # Get content type
         content_type = response.headers.get("content-type", "image/x-icon")
 
+        content, truncated = read_capped_body(response, MAX_FAVICON_BYTES, MAX_BODY_READ_SECONDS)
+        if truncated:
+            raise ValueError("Favicon is too large or took too long to download")
+
         # Convert to base64
-        favicon_base64 = base64.b64encode(response.content).decode("utf-8")
+        favicon_base64 = base64.b64encode(content).decode("utf-8")
 
         # Return as data URI
         return {
@@ -245,14 +269,21 @@ def fetch_and_encode_favicon(
         }
 
 
-@shared_task
+# The requests timeout only bounds each socket read, so the whole crawl gets its own limits. The soft limit raises
+# SoftTimeLimitExceeded inside the crawl, so the task still saves its result. The hard limit kills the child process:
+# it covers what the soft limit cannot interrupt, such as a DNS lookup.
+CRAWL_SOFT_TIME_LIMIT_SECONDS = 10
+CRAWL_TIME_LIMIT_SECONDS = 15
+
+
+@shared_task(soft_time_limit=CRAWL_SOFT_TIME_LIMIT_SECONDS, time_limit=CRAWL_TIME_LIMIT_SECONDS)
 def crawl_work_item_link_title(id: str, url: str) -> None:
     meta_data = crawl_work_item_link_title_and_favicon(url)
 
     try:
         issue_link = IssueLink.objects.get(id=id)
     except IssueLink.DoesNotExist:
-        logger.warning(f"IssueLink not found for the id {id} and the url {url}")
+        logger.warning(f"IssueLink not found for the id {id}")
         return
 
     issue_link.metadata = meta_data

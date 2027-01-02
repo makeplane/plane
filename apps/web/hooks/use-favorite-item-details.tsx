@@ -5,6 +5,7 @@
  */
 
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import type { IFavorite } from "@plane/types";
 // components
 import { getPageName } from "@plane/utils";
@@ -23,6 +24,8 @@ import { EPageStoreType, usePage } from "@/hooks/store";
 import { useAdditionalFavoriteItemDetails } from "@/hooks/use-additional-favorite-item-details";
 
 export const useFavoriteItemDetails = (workspaceSlug: string, favorite: IFavorite) => {
+  // plane hooks
+  const { t } = useTranslation();
   const {
     entity_identifier: favoriteItemId,
     entity_data: { logo_props: favoriteItemLogoProps },
@@ -56,7 +59,7 @@ export const useFavoriteItemDetails = (workspaceSlug: string, favorite: IFavorit
       itemIcon = <FavoriteItemIcon type="project" logo={currentProjectDetails?.logo_props || favoriteItemLogoProps} />;
       break;
     case "page":
-      itemTitle = getPageName(pageDetail?.name ?? favoriteItemName);
+      itemTitle = getPageName(pageDetail?.name ?? favoriteItemName, t("untitled"));
       itemIcon = <FavoriteItemIcon type="page" logo={pageDetail?.logo_props ?? favoriteItemLogoProps} />;
       break;
     case "view":

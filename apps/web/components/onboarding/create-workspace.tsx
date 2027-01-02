@@ -19,7 +19,7 @@ import type { IUser, IWorkspace, TOnboardingSteps } from "@plane/types";
 // ui
 import { Select } from "@plane/blocks/select";
 import { Spinner } from "@plane/blocks/spinner";
-import { validateWorkspaceName, validateSlug } from "@plane/utils";
+import { SPECIAL_CHARACTERS, validateWorkspaceName, validateSlug } from "@plane/utils";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserProfile, useUserSettings } from "@/hooks/store/user";
@@ -143,7 +143,10 @@ export const CreateWorkspace = observer(function CreateWorkspace(props: Props) {
             name="name"
             rules={{
               required: t("common.errors.required"),
-              validate: (value) => validateWorkspaceName(value, true),
+              validate: (value) => {
+                const result = validateWorkspaceName(value, true);
+                return result === true || t(result, { characters: SPECIAL_CHARACTERS });
+              },
               maxLength: {
                 value: 80,
                 message: t("workspace_creation.errors.validation.name_length"),

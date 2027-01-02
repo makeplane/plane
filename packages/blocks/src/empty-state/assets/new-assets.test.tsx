@@ -18,9 +18,10 @@ const COMPACT_KEYS = [
 ] as const satisfies readonly HorizontalStackAssetType[];
 const DETAILED_KEYS = ["archive"] as const satisfies readonly VerticalStackAssetType[];
 
+// An illustration's placeholder is an empty svg, so only an svg with content is the loaded one.
 const findIllustration = async (container: HTMLElement) => {
-  await waitFor(() => expect(container.querySelector("svg")).not.toBeNull());
-  return container.querySelector("svg") as SVGSVGElement;
+  await waitFor(() => expect(container.querySelector("svg:not(:empty)")).not.toBeNull());
+  return container.querySelector("svg:not(:empty)") as SVGSVGElement;
 };
 
 afterEach(() => {

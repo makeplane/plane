@@ -5,6 +5,8 @@
 import os
 from unittest.mock import Mock, patch
 import pytest
+from botocore.exceptions import ClientError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from plane.settings.storage import S3Storage
 
 
@@ -207,6 +209,36 @@ class TestS3StorageSignedURLExpiration:
 
 
 @pytest.mark.unit
+class TestS3StorageDefaultStorage:
+    """S3Storage is STORAGES["default"]; FileField saves go through S3Boto3Storage._save.
+
+    ``__init__`` never called ``super().__init__()``, so ``location`` was missing and
+    every direct file upload raised ``AttributeError: 'S3Storage' object has no
+    attribute 'location'``.
+    """
+
+    @patch("plane.settings.storage.boto3")
+    def test_base_storage_attributes_are_initialised(self, mock_boto3):
+        mock_boto3.client.return_value = Mock()
+
+        storage = S3Storage()
+
+        assert storage.location == ""
+        assert storage._normalize_name("ws/file.png") == "ws/file.png"
+
+    @patch("plane.settings.storage.boto3")
+    def test_filefield_uploads_carry_no_acl(self, mock_boto3, settings):
+        """No ACL is sent, even when the AWS_DEFAULT_ACL setting names one."""
+        settings.AWS_DEFAULT_ACL = "public-read"
+
+        storage = S3Storage()
+        upload = SimpleUploadedFile("a.png", b"x", content_type="image/png")
+
+        assert storage.default_acl is None
+        assert "ACL" not in storage._get_write_parameters("ws/a.png", upload)
+
+
+@pytest.mark.unit
 class TestS3StorageObjectMetadata:
     """``get_object_metadata`` returns None for a missing object without reporting it."""
 
@@ -214,11 +246,47 @@ class TestS3StorageObjectMetadata:
     @patch("plane.settings.storage.log_exception")
     @patch("plane.settings.storage.boto3")
     def test_missing_object_is_not_logged(self, mock_boto3, mock_log, code, logged):
-        from botocore.exceptions import ClientError
-
         client = Mock()
         client.head_object.side_effect = ClientError({"Error": {"Code": code}}, "HeadObject")
         mock_boto3.client.return_value = client
 
         assert S3Storage().get_object_metadata("ws/missing.png") is None
         assert mock_log.called is logged
+
+
+@pytest.mark.unit
+class TestS3StorageDeleteFiles:
+    """delete_files returns the names that are gone, so a caller can keep the rest."""
+
+    @staticmethod
+    def _error(operation, code="NotImplemented"):
+        return ClientError({"Error": {"Code": code}, "ResponseMetadata": {"HTTPStatusCode": 501}}, operation)
+
+    @patch("plane.settings.storage.boto3")
+    def test_every_name_is_returned_when_all_are_deleted(self, mock_boto3):
+        client = mock_boto3.client.return_value
+        client.delete_objects.return_value = {"Deleted": [{"Key": "a"}, {"Key": "b"}]}
+
+        assert S3Storage().delete_files(["a", "b"]) == ["a", "b"]
+        client.delete_object.assert_not_called()
+
+    @patch("plane.settings.storage.log_exception")
+    @patch("plane.settings.storage.boto3")
+    def test_a_name_reported_in_errors_is_left_out_and_logged(self, mock_boto3, mock_log):
+        mock_boto3.client.return_value.delete_objects.return_value = {
+            "Deleted": [{"Key": "a"}],
+            "Errors": [{"Key": "b", "Code": "AccessDenied", "Message": "Access Denied"}],
+        }
+
+        assert S3Storage().delete_files(["a", "b"]) == ["a"]
+        assert "AccessDenied" in str(mock_log.call_args.args[0])
+
+    @patch("plane.settings.storage.log_exception")
+    @patch("plane.settings.storage.boto3")
+    def test_refused_bulk_delete_stops_at_the_first_refused_single_delete(self, mock_boto3, mock_log):
+        client = mock_boto3.client.return_value
+        client.delete_objects.side_effect = self._error("DeleteObjects")
+        client.delete_object.side_effect = [{}, self._error("DeleteObject", "SlowDown"), {}]
+
+        assert S3Storage().delete_files(["a", "b", "c"]) == ["a"]
+        assert client.delete_object.call_count == 2
