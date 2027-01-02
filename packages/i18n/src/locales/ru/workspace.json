@@ -105,7 +105,7 @@
       "archived_projects": "Архивные"
     },
     "common": {
-      "months_count": "{months, plural, one{# месяц} other{# месяцев}}"
+      "months_count": "{months, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяцев}}"
     },
     "empty_state": {
       "general": {
