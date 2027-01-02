@@ -51,6 +51,8 @@ class ForgotPasswordEndpoint(APIView):
 
     def post(self, request):
         email = request.data.get("email")
+        if isinstance(email, str):
+            email = email.strip().lower()
 
         # Check instance configuration
         instance = Instance.objects.first()
