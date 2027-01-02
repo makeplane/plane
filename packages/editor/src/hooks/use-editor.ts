@@ -60,6 +60,9 @@ export const useEditor = (props: TEditorHookProps) => {
       immediatelyRender: false,
       shouldRerenderOnTransaction: false,
       autofocus,
+      // Each block takes its direction from its first strong character, so RTL paragraphs
+      // (e.g. Arabic with a few English words) lay out right to left.
+      textDirection: "auto",
       parseOptions: { preserveWhitespace: true },
       editorProps: {
         ...CoreEditorProps({

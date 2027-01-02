@@ -95,13 +95,14 @@ ul[data-type="taskList"] li {
 
 ul[data-type="taskList"] li > label {
   position: absolute;
-  left: -5px;
-  margin: 0.1rem 0.15rem 0 0;
+  inset-inline-start: -5px;
+  margin: 0.1rem 0 0;
+  margin-inline-end: 0.15rem;
   user-select: none;
 }
 
 ul[data-type="taskList"] li > div {
-  margin-left: 1.15rem;
+  margin-inline-start: 1.15rem;
 }
 
 ul[data-type="taskList"] li > label input[type="checkbox"] {
@@ -137,7 +138,7 @@ ul[data-type="taskList"] li > label input[type="checkbox"]:checked:hover {
 
 @media screen and (max-width: 768px) {
   ul[data-type="taskList"] li > label {
-    margin-right: 0.5rem;
+    margin-inline-end: 0.5rem;
   }
 }
 
@@ -157,7 +158,7 @@ ul[data-type="taskList"] li > label input[type="checkbox"] {
   height: 1rem;
   position: relative;
   @apply border-md border-subtle-1;
-  margin-right: 0.2rem;
+  margin-inline-end: 0.2rem;
   margin-top: 0.15rem;
 
   &:active {
@@ -326,6 +327,21 @@ ul[data-type="taskList"] ul[data-type="taskList"] {
   margin-top: 0.6rem;
 }
 /* end numbered, bulleted and to-do lists spacing */
+
+/* A list takes the direction of its first item, so an RTL list puts its markers on the right.
+   Sub-lists follow the outermost list so the nesting stays readable. Every block has dir="auto",
+   so a list cannot detect its direction from its own text. */
+.ProseMirror
+  :is(ul, ol):not(li *):has(
+    > li:first-child > p:first-child:dir(rtl),
+    > li:first-child > div > p:first-child:dir(rtl)
+  ) {
+  direction: rtl;
+
+  & :is(ul, ol, li) {
+    direction: rtl;
+  }
+}
 
 h1.editor-heading-block,
 h2.editor-heading-block,
