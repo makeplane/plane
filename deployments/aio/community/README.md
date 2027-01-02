@@ -118,6 +118,10 @@ In v1.4.0 to v1.4.2 a container started without `SECRET_KEY` received a generate
 
 - `API_KEY_RATE_LIMIT`: API key rate limit (default: `60/minute`)
 
+#### Background Worker
+
+- `CELERY_WORKER_CONCURRENCY`: Number of Celery worker processes (default: one per CPU core). Lower it if the worker runs out of memory on a host with many cores.
+
 ## Port Mapping
 
 The following ports are exposed:

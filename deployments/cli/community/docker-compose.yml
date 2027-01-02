@@ -181,6 +181,7 @@ services:
       - logs_worker:/code/plane/logs
     environment:
       <<: [*app-env, *db-env, *redis-env, *minio-env, *aws-s3-env, *proxy-env, *otel-env]
+      CELERY_WORKER_CONCURRENCY: ${CELERY_WORKER_CONCURRENCY:-}
     depends_on:
       - api
       - plane-db
