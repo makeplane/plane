@@ -6,11 +6,19 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
+import { now } from "mobx-utils";
 import { ClockOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Row } from "@plane/blocks/layout";
-import { cn, calculateTimeAgo, renderFormattedDate, renderFormattedTime, getFileURL } from "@plane/utils";
+import {
+  cn,
+  calculateTimeAgo,
+  renderFormattedDate,
+  renderFormattedTime,
+  getFileURL,
+  isNotificationSnoozed,
+} from "@plane/utils";
 // hooks
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
 import { useNotification } from "@/hooks/store/notifications/use-notification";
@@ -129,7 +137,7 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
               {notification?.data?.issue?.name}
             </div>
             <div className="flex-shrink-0">
-              {notification?.snoozed_till ? (
+              {notification?.snoozed_till && isNotificationSnoozed(notification.snoozed_till, now(60_000)) ? (
                 <p className="flex flex-shrink-0 items-center justify-end gap-x-1 text-tertiary">
                   <ClockOutline className="h-4 w-4" />
                   <span>

@@ -6,11 +6,13 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import { observer } from "mobx-react";
+import { now } from "mobx-utils";
 import { ClockOutline } from "@makeplane/propel/icons";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 // plane imports
 import { NOTIFICATION_SNOOZE_OPTIONS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import { isNotificationSnoozed } from "@plane/utils";
 import { setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -37,6 +39,7 @@ export const NotificationItemSnoozeOption = observer(function NotificationItemSn
   const { isMobile } = usePlatformOS();
   const { t } = useTranslation();
   const { asJson: data, snoozeNotification, unSnoozeNotification } = notification;
+  const isSnoozed = isNotificationSnoozed(data.snoozed_till, now(60_000));
 
   const handleNotificationSnoozeDate = async (snoozeTill: Date | undefined) => {
     if (snoozeTill) {
@@ -90,7 +93,7 @@ export const NotificationItemSnoozeOption = observer(function NotificationItemSn
           selected afterwards, so this is a Menu rather than a Select. */}
       <Menu onOpenChange={setIsSnoozeStateModalOpen}>
         <Tooltip
-          label={data.snoozed_till ? t("notification.options.mark_unsnooze") : t("notification.options.mark_snooze")}
+          label={isSnoozed ? t("notification.options.mark_unsnooze") : t("notification.options.mark_snooze")}
           disabled={isMobile}
         >
           <MenuTrigger
@@ -99,9 +102,7 @@ export const NotificationItemSnoozeOption = observer(function NotificationItemSn
                 showTooltip={false}
                 variant="ghost"
                 size="xs"
-                aria-label={
-                  data.snoozed_till ? t("notification.options.mark_unsnooze") : t("notification.options.mark_snooze")
-                }
+                aria-label={isSnoozed ? t("notification.options.mark_unsnooze") : t("notification.options.mark_snooze")}
                 icon={<ClockOutline className="size-4 text-icon-secondary" />}
                 // The notification row opens the peek view on click; keep the trigger's press to itself.
                 onClick={(e) => {
@@ -116,7 +117,7 @@ export const NotificationItemSnoozeOption = observer(function NotificationItemSn
           />
         </Tooltip>
         <MenuContent side="bottom" align="end">
-          {data.snoozed_till && (
+          {isSnoozed && (
             <MenuItem
               label={t("notification.options.mark_unsnooze")}
               onClick={(e) => {
