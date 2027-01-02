@@ -107,6 +107,7 @@
   "something_went_wrong": "Niečo sa pokazilo",
   "failed_to_reorder_favorite": "Zmena poradia obľúbeného zlyhala",
   "favorite_removed_successfully": "Obľúbené bolo úspešne odstránené",
+  "favorite_unavailable": "Nedostupné",
   "project_link_copied_to_clipboard": "Odkaz na projekt bol skopírovaný do schránky",
   "link_copied": "Odkaz skopírovaný",
   "add_project": "Pridať projekt",

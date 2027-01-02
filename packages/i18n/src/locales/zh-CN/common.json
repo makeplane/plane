@@ -107,6 +107,7 @@
   "something_went_wrong": "出现错误",
   "failed_to_reorder_favorite": "重新排序收藏失败",
   "favorite_removed_successfully": "收藏移除成功",
+  "favorite_unavailable": "不可用",
   "project_link_copied_to_clipboard": "项目链接已复制到剪贴板",
   "link_copied": "链接已复制",
   "add_project": "添加项目",

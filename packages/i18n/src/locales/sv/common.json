@@ -107,6 +107,7 @@
   "something_went_wrong": "Något gick fel",
   "failed_to_reorder_favorite": "Det gick inte att ändra ordning på favoriten",
   "favorite_removed_successfully": "Favoriten har tagits bort",
+  "favorite_unavailable": "Inte tillgänglig",
   "project_link_copied_to_clipboard": "Projektlänken har kopierats till urklipp",
   "link_copied": "Länk kopierad",
   "add_project": "Lägg till projekt",

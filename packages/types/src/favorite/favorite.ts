@@ -14,7 +14,7 @@ export type IFavorite = {
     id?: string;
     name: string;
     logo_props?: TLogoProps | undefined;
-  };
+  } | null;
   is_folder: boolean;
   sort_order: number;
   parent: string | null;

@@ -107,6 +107,7 @@
   "something_went_wrong": "Что-то пошло не так",
   "failed_to_reorder_favorite": "Ошибка изменения порядка избранного",
   "favorite_removed_successfully": "Избранное успешно удалено",
+  "favorite_unavailable": "Недоступно",
   "project_link_copied_to_clipboard": "Ссылка на проект скопирована в буфер обмена",
   "link_copied": "Ссылка скопирована",
   "add_project": "Добавить проект",
