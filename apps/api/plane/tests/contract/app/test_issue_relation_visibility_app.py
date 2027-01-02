@@ -195,6 +195,16 @@ def _requested_issue_ids(activity):
 @pytest.mark.contract
 @pytest.mark.django_db
 class TestRelationCreateVisibility:
+    @pytest.mark.parametrize("relation_type", ["unknown", "", ["blocked_by"]])
+    def test_invalid_type_does_not_create_relation(
+        self, _activity, member_client, workspace, home_project, home_issue, other_issue, relation_type
+    ):
+        payload = {"relation_type": relation_type, "issues": [str(other_issue.id)]}
+        response = member_client.post(relation_url(workspace, home_project, home_issue), payload, format="json")
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert not IssueRelation.objects.filter(issue=home_issue, related_issue=other_issue).exists()
+
     @pytest.mark.parametrize("relation_type", ["blocked_by", "blocking"])
     def test_create_skips_work_items_the_caller_cannot_view(
         self,
