@@ -9,7 +9,7 @@ import logging
 import secrets
 
 # Django imports
-from django.db.models import Case, Count, IntegerField, Q, When
+from django.db.models import Exists, OuterRef, Q
 from django.contrib.auth import logout
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -24,6 +24,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 
 # Module imports
+from plane.app.permissions import ROLE
 from plane.app.serializers import (
     AccountSerializer,
     IssueActivitySerializer,
@@ -67,6 +68,25 @@ EMAIL_UPDATE_CURRENT_CODES_PER_USER = 5
 # The confirmation from the current account (code or password) has its own count with the same limit.
 EMAIL_UPDATE_GUESSES_PER_USER = 20
 EMAIL_UPDATE_GUESSES_WINDOW = 86400
+
+
+def is_only_admin_of_others(member_model, scope, user):
+    """Whether the user is the only active admin of a project or workspace that has other active members.
+
+    ``scope`` is the relation that groups the memberships: ``project`` or ``workspace``. Bots don't count, and neither
+    does a deleted project or workspace, whose memberships are only removed later by a background task.
+    """
+    others = member_model.objects.filter(
+        ~Q(member=user), **{scope: OuterRef(scope)}, is_active=True, member__is_bot=False
+    )
+    return member_model.objects.filter(
+        Exists(others),
+        ~Exists(others.filter(role=ROLE.ADMIN.value)),
+        member=user,
+        is_active=True,
+        role=ROLE.ADMIN.value,
+        **{"workspace__deleted_at__isnull": True, f"{scope}__deleted_at__isnull": True},
+    ).exists()
 
 
 class UserEndpoint(BaseViewSet):
@@ -375,54 +395,20 @@ class UserEndpoint(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        projects_to_deactivate = []
-        workspaces_to_deactivate = []
+        if is_only_admin_of_others(ProjectMember, "project", user):
+            return Response(
+                {"error": "You cannot deactivate account as you are the only admin in some projects."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        projects = ProjectMember.objects.filter(member=request.user, is_active=True).annotate(
-            other_admin_exists=Count(
-                Case(
-                    When(Q(role=20, is_active=True) & ~Q(member=request.user), then=1),
-                    default=0,
-                    output_field=IntegerField(),
-                )
-            ),
-            total_members=Count("id"),
-        )
+        if is_only_admin_of_others(WorkspaceMember, "workspace", user):
+            return Response(
+                {"error": "You cannot deactivate account as you are the only admin in some workspaces."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        for project in projects:
-            if project.other_admin_exists > 0 or (project.total_members == 1):
-                project.is_active = False
-                projects_to_deactivate.append(project)
-            else:
-                return Response(
-                    {"error": "You cannot deactivate account as you are the only admin in some projects."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-        workspaces = WorkspaceMember.objects.filter(member=request.user, is_active=True).annotate(
-            other_admin_exists=Count(
-                Case(
-                    When(Q(role=20, is_active=True) & ~Q(member=request.user), then=1),
-                    default=0,
-                    output_field=IntegerField(),
-                )
-            ),
-            total_members=Count("id"),
-        )
-
-        for workspace in workspaces:
-            if workspace.other_admin_exists > 0 or (workspace.total_members == 1):
-                workspace.is_active = False
-                workspaces_to_deactivate.append(workspace)
-            else:
-                return Response(
-                    {"error": "You cannot deactivate account as you are the only admin in some workspaces."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-        ProjectMember.objects.bulk_update(projects_to_deactivate, ["is_active"], batch_size=100)
-
-        WorkspaceMember.objects.bulk_update(workspaces_to_deactivate, ["is_active"], batch_size=100)
+        ProjectMember.objects.filter(member=user, is_active=True).update(is_active=False, updated_at=timezone.now())
+        WorkspaceMember.objects.filter(member=user, is_active=True).update(is_active=False, updated_at=timezone.now())
 
         # Delete all workspace invites
         WorkspaceMemberInvite.objects.filter(email=user.email).delete()
