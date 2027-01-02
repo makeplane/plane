@@ -147,21 +147,27 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
             )}
           </>
         ) : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="md"
-            stretch="full"
-            onClick={() => toggleParentIssueModal(issue.id)}
-            disabled={disabled}
-          >
-            <span className="grow text-left text-body-xs-regular text-placeholder">{t("issue.add.parent")}</span>
-            {!disabled && (
-              <span className="shrink-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-                <Icon icon={EditOutline} />
+          <Tooltip label={t("issue.add.parent")} disabled={isMobile}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="md"
+              stretch="full"
+              onClick={() => toggleParentIssueModal(issue.id)}
+              disabled={disabled}
+            >
+              {/* The button never wraps and centers its content, so a long translation must truncate
+                  here or it overflows both sides of the column, over the property label. */}
+              <span className="min-w-0 grow truncate text-left text-body-xs-regular text-placeholder">
+                {t("issue.add.parent")}
               </span>
-            )}
-          </Button>
+              {!disabled && (
+                <span className="shrink-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+                  <Icon icon={EditOutline} />
+                </span>
+              )}
+            </Button>
+          </Tooltip>
         )}
       </div>
     </>
