@@ -29,6 +29,7 @@ from plane.db.models import (
     IssueLink,
     CycleIssue,
 )
+from plane.db.models.issue import IssueRelationChoices
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.utils.host import base_host
@@ -253,6 +254,12 @@ class IssueRelationViewSet(BaseViewSet):
         if relation_type is None:
             return Response(
                 {"message": "Issue relation type is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not isinstance(relation_type, str) or get_actual_relation(relation_type) not in IssueRelationChoices.values:
+            return Response(
+                {"message": "Invalid issue relation type"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
