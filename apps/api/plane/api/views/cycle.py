@@ -47,6 +47,7 @@ from plane.db.models import (
     UserFavorite,
 )
 from plane.utils.cycle_transfer_issues import transfer_cycle_issues
+from plane.utils.estimate import estimate_value_as_float
 from plane.utils.order_queryset import CYCLE_ORDER_BY_ALLOWLIST, ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.utils.host import base_host
 from .base import BaseAPIView
@@ -769,10 +770,20 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
                     ),
                 )
             )
-            .annotate(total_estimates=Sum("issue_cycle__issue__estimate_point__key", filter=visible))
+            .annotate(
+                total_estimates=Sum(
+                    estimate_value_as_float("issue_cycle__issue__"),
+                    filter=Q(
+                        visible,
+                        issue_cycle__issue__archived_at__isnull=True,
+                        issue_cycle__issue__is_draft=False,
+                        issue_cycle__deleted_at__isnull=True,
+                    ),
+                )
+            )
             .annotate(
                 completed_estimates=Sum(
-                    "issue_cycle__issue__estimate_point__key",
+                    estimate_value_as_float("issue_cycle__issue__"),
                     filter=Q(
                         visible,
                         issue_cycle__issue__state__group="completed",
@@ -784,7 +795,7 @@ class CycleArchiveUnarchiveAPIEndpoint(BaseAPIView):
             )
             .annotate(
                 started_estimates=Sum(
-                    "issue_cycle__issue__estimate_point__key",
+                    estimate_value_as_float("issue_cycle__issue__"),
                     filter=Q(
                         visible,
                         issue_cycle__issue__state__group="started",
