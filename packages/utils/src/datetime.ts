@@ -6,19 +6,24 @@
 
 import { differenceInDays, format, formatDistanceToNow, isAfter, isEqual, isValid, parseISO } from "date-fns";
 import { isNumber } from "lodash-es";
+import { getDateFnsLocale, isEnglishDateLocale, toBcp47DateLocale } from "./datetime-locale";
+
+const ENGLISH_DEFAULT_DATE_FORMAT = "MMM dd, yyyy";
 
 // Format Date Helpers
 /**
- * @returns {string | null} formatted date in the desired format or platform default format (MMM dd, yyyy)
+ * @returns {string | undefined} formatted date in the desired format or locale default format
  * @description Returns date in the formatted format
  * @param {Date | string} date
- * @param {string} formatToken (optional) // default MMM dd, yyyy
- * @example renderFormattedDate("2024-01-01", "MM-DD-YYYY") // Jan 01, 2024
+ * @param {string} formatToken (optional)
+ * @param {string} locale (optional)
+ * @example renderFormattedDate("2024-01-01", "dd/MM/yyyy") // 01/01/2024
  * @example renderFormattedDate("2024-01-01") // Jan 01, 2024
  */
 export const renderFormattedDate = (
   date: string | Date | undefined | null,
-  formatToken: string = "MMM dd, yyyy"
+  formatToken?: string,
+  locale?: string
 ): string | undefined => {
   // Parse the date to check if it is valid
   const parsedDate = getDate(date);
@@ -26,33 +31,39 @@ export const renderFormattedDate = (
   if (!parsedDate) return;
   // Check if the parsed date is valid before formatting
   if (!isValid(parsedDate)) return; // Return null for invalid dates
+  const dateFnsLocale = getDateFnsLocale(locale);
+  const defaultFormatToken = isEnglishDateLocale(locale) ? ENGLISH_DEFAULT_DATE_FORMAT : "PP";
+  const resolvedToken = formatToken || defaultFormatToken;
   let formattedDate;
   try {
-    // Format the date in the format provided or default format (MMM dd, yyyy)
-    formattedDate = format(parsedDate, formatToken);
+    // Format the date in the format provided or locale-aware default format
+    formattedDate = format(parsedDate, resolvedToken, { locale: dateFnsLocale });
   } catch (_e) {
-    // Format the date in format (MMM dd, yyyy) in case of any error
-    formattedDate = format(parsedDate, "MMM dd, yyyy");
+    // Fall back to the locale-aware default format if a custom token is invalid
+    formattedDate = format(parsedDate, defaultFormatToken, { locale: dateFnsLocale });
   }
   return formattedDate;
 };
 
 /**
- * @returns {string} formatted date in the format of MMM dd
+ * @returns {string} formatted date without year in the active locale
  * @description Returns date in the formatted format
  * @param {string | Date} date
- * @example renderShortDateFormat("2024-01-01") // Jan 01
+ * @param {string} locale (optional)
+ * @example renderFormattedDateWithoutYear("2024-01-01") // Jan 01
  */
-export const renderFormattedDateWithoutYear = (date: string | Date): string => {
+export const renderFormattedDateWithoutYear = (date: string | Date, locale?: string): string => {
   // Parse the date to check if it is valid
   const parsedDate = getDate(date);
   // return if undefined
   if (!parsedDate) return "";
   // Check if the parsed date is valid before formatting
   if (!isValid(parsedDate)) return ""; // Return empty string for invalid dates
-  // Format the date in short format (MMM dd)
-  const formattedDate = format(parsedDate, "MMM dd");
-  return formattedDate;
+  if (isEnglishDateLocale(locale)) {
+    // Preserve exact English short format (MMM dd)
+    return format(parsedDate, "MMM dd", { locale: getDateFnsLocale(locale) });
+  }
+  return new Intl.DateTimeFormat(toBcp47DateLocale(locale), { month: "short", day: "numeric" }).format(parsedDate);
 };
 
 /**
@@ -82,7 +93,11 @@ export const renderFormattedPayloadDate = (date: Date | string | undefined | nul
  * @example renderFormattedTime("2024-01-01 13:00:00") // 13:00
  * @example renderFormattedTime("2024-01-01 13:00:00", "12-hour") // 01:00 PM
  */
-export const renderFormattedTime = (date: string | Date, timeFormat: "12-hour" | "24-hour" = "24-hour"): string => {
+export const renderFormattedTime = (
+  date: string | Date,
+  timeFormat: "12-hour" | "24-hour" = "24-hour",
+  locale?: string
+): string => {
   // Parse the date to check if it is valid
   const parsedDate = new Date(date);
   // return if undefined
@@ -91,7 +106,7 @@ export const renderFormattedTime = (date: string | Date, timeFormat: "12-hour" |
   if (!isValid(parsedDate)) return ""; // Return empty string for invalid dates
   // Format the date in 12 hour format if in12HourFormat is true
   if (timeFormat === "12-hour") {
-    const formattedTime = format(parsedDate, "hh:mm a");
+    const formattedTime = format(parsedDate, "hh:mm a", { locale: getDateFnsLocale(locale) });
     return formattedTime;
   }
   // Format the date in 24 hour format
@@ -168,14 +183,14 @@ export const findHowManyDaysLeft = (
  * @param {string | Date} time
  * @example calculateTimeAgo("2023-01-01") // 1 year ago
  */
-export const calculateTimeAgo = (time: string | number | Date | null): string => {
+export const calculateTimeAgo = (time: string | number | Date | null, locale?: string): string => {
   if (!time) return "";
   // Parse the time to check if it is valid
   const parsedTime = typeof time === "string" || typeof time === "number" ? parseISO(String(time)) : time;
   // return if undefined
   if (!parsedTime) return ""; // Return empty string for invalid dates
   // Format the time in the form of amount of time passed since the event happened
-  const distance = formatDistanceToNow(parsedTime, { addSuffix: true });
+  const distance = formatDistanceToNow(parsedTime, { addSuffix: true, locale: getDateFnsLocale(locale) });
   return distance;
 };
 
@@ -491,25 +506,42 @@ export const checkDateCriteria = (dateToCheck: Date | null, filterDate: Date, ty
  */
 export const formatDateRange = (
   parsedStartDate: Date | null | undefined,
-  parsedEndDate: Date | null | undefined
+  parsedEndDate: Date | null | undefined,
+  locale?: string
 ): string => {
   // If no dates are provided
   if (!parsedStartDate && !parsedEndDate) {
     return "";
   }
 
+  const dateFnsLocale = getDateFnsLocale(locale);
+  const isEnglish = isEnglishDateLocale(locale);
+
   // If only start date is provided
   if (parsedStartDate && !parsedEndDate) {
-    return format(parsedStartDate, "MMM dd, yyyy");
+    return format(parsedStartDate, isEnglish ? ENGLISH_DEFAULT_DATE_FORMAT : "PP", { locale: dateFnsLocale });
   }
 
   // If only end date is provided
   if (!parsedStartDate && parsedEndDate) {
-    return format(parsedEndDate, "MMM dd, yyyy");
+    return format(parsedEndDate, isEnglish ? ENGLISH_DEFAULT_DATE_FORMAT : "PP", { locale: dateFnsLocale });
   }
 
   // If both dates are provided
   if (parsedStartDate && parsedEndDate) {
+    if (!isEnglish) {
+      try {
+        return new Intl.DateTimeFormat(toBcp47DateLocale(locale), { dateStyle: "medium" }).formatRange(
+          parsedStartDate,
+          parsedEndDate
+        );
+      } catch (_e) {
+        const startFormatted = format(parsedStartDate, "PP", { locale: dateFnsLocale });
+        const endFormatted = format(parsedEndDate, "PP", { locale: dateFnsLocale });
+        return `${startFormatted} - ${endFormatted}`;
+      }
+    }
+
     const startYear = parsedStartDate.getFullYear();
     const startMonth = parsedStartDate.getMonth();
     const endYear = parsedEndDate.getFullYear();
@@ -517,21 +549,21 @@ export const formatDateRange = (
 
     // Same year, same month
     if (startYear === endYear && startMonth === endMonth) {
-      const startDay = format(parsedStartDate, "dd");
-      const endDay = format(parsedEndDate, "dd");
-      return `${format(parsedStartDate, "MMM")} ${startDay} - ${endDay}, ${startYear}`;
+      const startDay = format(parsedStartDate, "dd", { locale: dateFnsLocale });
+      const endDay = format(parsedEndDate, "dd", { locale: dateFnsLocale });
+      return `${format(parsedStartDate, "MMM", { locale: dateFnsLocale })} ${startDay} - ${endDay}, ${startYear}`;
     }
 
     // Same year, different month
     if (startYear === endYear) {
-      const startFormatted = format(parsedStartDate, "MMM dd");
-      const endFormatted = format(parsedEndDate, "MMM dd");
+      const startFormatted = format(parsedStartDate, "MMM dd", { locale: dateFnsLocale });
+      const endFormatted = format(parsedEndDate, "MMM dd", { locale: dateFnsLocale });
       return `${startFormatted} - ${endFormatted}, ${startYear}`;
     }
 
     // Different year
-    const startFormatted = format(parsedStartDate, "MMM dd, yyyy");
-    const endFormatted = format(parsedEndDate, "MMM dd, yyyy");
+    const startFormatted = format(parsedStartDate, ENGLISH_DEFAULT_DATE_FORMAT, { locale: dateFnsLocale });
+    const endFormatted = format(parsedEndDate, ENGLISH_DEFAULT_DATE_FORMAT, { locale: dateFnsLocale });
     return `${startFormatted} - ${endFormatted}`;
   }
 

@@ -5,9 +5,10 @@
  */
 
 import { useState } from "react";
+import { TranslationProvider, setLanguage } from "@plane/i18n";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DateRangeValue } from "./date-range-select";
 import { DateRangeSelect } from "./date-range-select";
 import { DateSelect } from "./date-select";
@@ -460,5 +461,71 @@ describe("DateRangeSelect", () => {
     const range = onChange.mock.calls[0]?.[0] as DateRangeValue;
     expect(range.from?.getDate()).toBe(2);
     expect(range.to?.getDate()).toBe(4);
+  });
+});
+
+describe("localized DateSelect and DateRangeSelect (#8581)", () => {
+  afterEach(async () => {
+    await setLanguage("en");
+  });
+
+  it("formats the trigger label and calendar caption in the active Italian locale", async () => {
+    await setLanguage("it");
+    render(
+      <TranslationProvider>
+        <DateSelect
+          value={new Date(2025, 5, 10)}
+          onChange={vi.fn()}
+          variant="select-md"
+          placeholder="Set date"
+          defaultOpen
+        />
+      </TranslationProvider>
+    );
+
+    expect(screen.getByRole("button", { name: "10 giu 2025" })).toBeDefined();
+    expect(popup().getByRole("button", { name: /choose the month, giugno/i })).toBeDefined();
+    expect(day("10 giugno 2025")).toBeDefined();
+    expect(popup().queryByRole("button", { name: /june/i })).toBeNull();
+  });
+
+  it("formats the trigger label in Simplified Chinese and honors an explicit formatToken", async () => {
+    await setLanguage("zh-CN");
+    const { rerender } = render(
+      <TranslationProvider>
+        <DateSelect value={new Date(2025, 5, 10)} onChange={vi.fn()} variant="select-md" placeholder="Set date" />
+      </TranslationProvider>
+    );
+    expect(screen.getByRole("button", { name: "2025-06-10" })).toBeDefined();
+
+    rerender(
+      <TranslationProvider>
+        <DateSelect
+          value={new Date(2025, 5, 10)}
+          onChange={vi.fn()}
+          variant="select-md"
+          placeholder="Set date"
+          formatToken="dd/MM/yyyy"
+        />
+      </TranslationProvider>
+    );
+    expect(screen.getByRole("button", { name: "10/06/2025" })).toBeDefined();
+  });
+
+  it("formats DateRangeSelect in the active locale when formatToken is omitted", async () => {
+    await setLanguage("it");
+    render(
+      <TranslationProvider>
+        <DateRangeSelect
+          value={{ from: new Date(2025, 5, 10), to: new Date(2025, 5, 24) }}
+          onChange={vi.fn()}
+          variant="select-md"
+          placeholder="Set dates"
+          mergeDates
+        />
+      </TranslationProvider>
+    );
+
+    expect(screen.getByRole("button", { name: "10 giu 2025 - 24 giu 2025" })).toBeDefined();
   });
 });

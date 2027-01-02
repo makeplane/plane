@@ -22,9 +22,8 @@ import type {
 import { EIssuesStoreType, EIssueLayoutTypes } from "@plane/types";
 // ui
 import { Spinner } from "@plane/blocks/spinner";
-import { renderFormattedPayloadDate, cn } from "@plane/utils";
-// constants
-import { MONTHS_LIST } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
+import { renderFormattedDate, renderFormattedPayloadDate, cn } from "@plane/utils";
 // helpers
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
@@ -96,6 +95,8 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   //refs
   const scrollableContainerRef = useRef<HTMLDivElement | null>(null);
+  // hooks
+  const { currentLocale } = useTranslation();
   // store hooks
   const {
     issues: { viewFlags },
@@ -205,11 +206,7 @@ export const CalendarChart = observer(function CalendarChart(props: Props) {
 
             {/* mobile view */}
             <div className="md:hidden">
-              <p className="p-4 text-h5-semibold">
-                {`${selectedDate.getDate()} ${
-                  MONTHS_LIST[selectedDate.getMonth() + 1].title
-                }, ${selectedDate.getFullYear()}`}
-              </p>
+              <p className="p-4 text-h5-semibold">{renderFormattedDate(selectedDate, "PPP", currentLocale)}</p>
               <CalendarIssueBlocks
                 date={selectedDate}
                 issueIdList={issueIdList}

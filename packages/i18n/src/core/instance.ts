@@ -27,6 +27,16 @@ i18nInstance
 const initialLng =
   typeof window !== "undefined" ? localStorage.getItem(LANGUAGE_STORAGE_KEY) || FALLBACK_LANGUAGE : FALLBACK_LANGUAGE;
 
+if (typeof document !== "undefined") {
+  document.documentElement.lang = initialLng;
+}
+
+i18nInstance.on("languageChanged", (lng) => {
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = LANGUAGE_BY_TAG.get(lng) ?? lng;
+  }
+});
+
 export const initPromise = i18nInstance
   .init({
     lng: initialLng,
