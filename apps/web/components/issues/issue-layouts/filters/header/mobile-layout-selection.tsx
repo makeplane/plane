@@ -49,7 +49,7 @@ export function MobileLayoutSelection({
               icon={<PropelIcon icon={<IssueLayoutIcon layout={layout.key} className="h-3 w-3" />} />}
               label={t(layout.i18n_label)}
               onClick={() => {
-                onChange(layout.key);
+                if (layout.key !== activeLayout) onChange(layout.key);
               }}
             />
           ))}
