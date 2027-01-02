@@ -1,0 +1,12 @@
+{
+  "issue": "งาน",
+  "create_issue": "สร้างงาน",
+  "assignee": "ผู้รับมอบหมาย",
+  "priority": "ความสำคัญ",
+  "due_date": "กำหนดส่ง",
+  "status": "สถานะ",
+  "description": "คำอธิบาย",
+  "comments": "ความคิดเห็น",
+  "attachments": "ไฟล์แนบ",
+  "labels": "ป้ายกำกับ"
+}
