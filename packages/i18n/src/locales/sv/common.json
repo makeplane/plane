@@ -307,6 +307,13 @@
     }
   },
   "common": {
+    "sub_group_by": "Undergruppera efter",
+    "filter_messages": {
+      "all_applied": "Alla filter har tillämpats",
+      "configuration_error": "Fel i filterkonfigurationen",
+      "configuration_invalid": "Det här filtret är felaktigt konfigurerat och kan inte tillämpas"
+    },
+    "project_work_item_count": "Arbetsuppgifter i det här projektet: {count, number}",
     "all": "Alla",
     "no_items_in_this_group": "Inga objekt i den här gruppen",
     "drop_here_to_move": "Släpp här för att flytta",
