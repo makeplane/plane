@@ -533,10 +533,11 @@ def webhook_activity(
                     },
                     delivery_id=str(uuid.uuid4()),
                 )
-            except Exception:
+            except Exception as e:
                 if acquired_claim:
                     _release_created_delivery(webhook.id, event, event_id)
-                raise
+                log_exception(e)
+                continue
         return
     except Exception as e:
         # Return if a does not exist error occurs

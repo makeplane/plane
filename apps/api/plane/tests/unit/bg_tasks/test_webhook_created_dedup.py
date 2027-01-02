@@ -246,3 +246,58 @@ class TestCreatedWebhookDeduplication:
 
         assert send_delay.call_count == 1
         assert cache.get(key) == 1
+
+    def test_multi_webhook_middle_enqueue_failure_continues_remaining_webhooks(self, workspace, create_user):
+        w1 = Webhook.objects.create(workspace=workspace, url="https://example.com/hook-1", issue=True)
+        w2 = Webhook.objects.create(workspace=workspace, url="https://example.com/hook-2", issue=True)
+        w3 = Webhook.objects.create(workspace=workspace, url="https://example.com/hook-3", issue=True)
+        issue_id = str(uuid4())
+
+        with (
+            mock.patch.object(webhook_task, "get_model_data", return_value={"id": issue_id}),
+            mock.patch.object(
+                webhook_task.webhook_send_task,
+                "delay",
+                side_effect=[None, RuntimeError("broker down"), None, None],
+            ) as send_delay,
+        ):
+            webhook_activity(
+                event="issue",
+                verb="created",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=str(create_user.id),
+                slug=workspace.slug,
+                current_site="https://plane.example.com",
+                event_id=issue_id,
+                old_identifier=None,
+                new_identifier=None,
+            )
+
+            attempted_ids = [call.kwargs["webhook_id"] for call in send_delay.call_args_list]
+            assert len(attempted_ids) == 3
+            assert set(attempted_ids) == {w1.id, w2.id, w3.id}
+
+            first_id, middle_id, last_id = attempted_ids
+            assert cache.get(webhook_task._created_delivery_key(first_id, "issue", issue_id)) == 1
+            assert cache.get(webhook_task._created_delivery_key(middle_id, "issue", issue_id)) is None
+            assert cache.get(webhook_task._created_delivery_key(last_id, "issue", issue_id)) == 1
+
+            # A subsequent dispatch retries only the failed middle webhook.
+            webhook_activity(
+                event="issue",
+                verb="created",
+                field=None,
+                old_value=None,
+                new_value=None,
+                actor_id=str(create_user.id),
+                slug=workspace.slug,
+                current_site="https://plane.example.com",
+                event_id=issue_id,
+                old_identifier=None,
+                new_identifier=None,
+            )
+
+        assert send_delay.call_count == 4
+        assert send_delay.call_args_list[3].kwargs["webhook_id"] == middle_id
