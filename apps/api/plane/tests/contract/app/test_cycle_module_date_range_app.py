@@ -80,3 +80,25 @@ class TestDateRangeCap:
         ModuleIssue.objects.create(module=module, issue=issue, project=setup, workspace=setup.workspace)
         response = session_client.get(f"{base(workspace, setup)}/modules/{module.id}/")
         assert response.status_code == status.HTTP_200_OK
+
+
+@pytest.mark.contract
+def test_cycle_date_overlap_on_create_and_update(session_client, workspace, setup):
+    url = f"{base(workspace, setup)}/cycles/"
+
+    def create(name, start, end):
+        return session_client.post(
+            url,
+            {"name": name, "start_date": f"2090-01-{start}T00:00:00Z", "end_date": f"2090-01-{end}T00:00:00Z"},
+            format="json",
+        )
+
+    assert create("First", "02", "05").status_code == status.HTTP_201_CREATED
+    assert create("Contains first", "01", "06").status_code == status.HTTP_400_BAD_REQUEST
+    assert create("Same last day", "05", "07").status_code == status.HTTP_400_BAD_REQUEST
+    second = create("Second", "06", "08")
+    assert second.status_code == status.HTTP_201_CREATED
+    detail = f"{url}{second.data['id']}/"
+    for day, expected in [("07", status.HTTP_200_OK), ("04", status.HTTP_400_BAD_REQUEST)]:
+        response = session_client.patch(detail, {"start_date": f"2090-01-{day}T00:00:00Z"}, format="json")
+        assert response.status_code == expected
