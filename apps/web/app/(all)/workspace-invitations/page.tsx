@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -24,7 +24,8 @@ import { SLUG_REGEX } from "@plane/utils";
 // helpers
 import { EPageTypes } from "@/helpers/authentication.helper";
 // hooks
-import { useUser } from "@/hooks/store/user";
+import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useUser, useUserProfile, useUserSettings } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 // wrappers
 import { AuthenticationWrapper } from "@/lib/wrappers/authentication-wrapper";
@@ -47,6 +48,9 @@ function WorkspaceInvitationPage() {
   const token = searchParams.get("token");
   // store hooks
   const { data: currentUser } = useUser();
+  const { fetchUserProfile } = useUserProfile();
+  const { fetchWorkspaces } = useWorkspace();
+  const { fetchCurrentUserSettings } = useUserSettings();
   const { t } = useTranslation();
 
   const { data: invitationDetail, error } = useSWR(
@@ -57,6 +61,9 @@ function WorkspaceInvitationPage() {
   );
 
   const isRespondingRef = useRef(false);
+  const [acceptedInvitationId, setAcceptedInvitationId] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const isAccepted = !!invitation_id && acceptedInvitationId === invitation_id;
 
   const showError = (err: unknown) => {
     const apiMessage = (err as { error?: unknown } | undefined)?.error;
@@ -67,15 +74,44 @@ function WorkspaceInvitationPage() {
     });
   };
 
+  const refreshAfterAccept = async () => {
+    if (!invitationDetail || !slug) return;
+    isRespondingRef.current = true;
+    setIsRefreshing(true);
+    try {
+      void fetchCurrentUserSettings(true).catch((err: unknown) => {
+        console.error(err);
+      });
+      const [, workspaces] = await Promise.all([fetchUserProfile(), fetchWorkspaces()]);
+      const isWorkspaceVisible = workspaces?.some(
+        (workspace) => workspace.id === invitationDetail.workspace.id || workspace.slug === slug
+      );
+      if (!isWorkspaceVisible) throw new Error("Accepted workspace is not visible yet");
+      router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/");
+    } catch (err: unknown) {
+      isRespondingRef.current = false;
+      setIsRefreshing(false);
+      console.error(err);
+      showError(err);
+    }
+  };
+
   const handleAccept = () => {
     if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    if (isAccepted) {
+      void refreshAfterAccept();
+      return;
+    }
     isRespondingRef.current = true;
     workspaceService
       .joinWorkspace(slug, invitation_id, {
         accepted: true,
         token: token,
       })
-      .then(() => router.push(invitationDetail.email === currentUser?.email ? `/${slug}` : "/"))
+      .then(() => {
+        setAcceptedInvitationId(invitation_id);
+        return refreshAfterAccept();
+      })
       .catch((err: unknown) => {
         isRespondingRef.current = false;
         console.error(err);
@@ -84,7 +120,7 @@ function WorkspaceInvitationPage() {
   };
 
   const handleReject = () => {
-    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current) return;
+    if (!invitationDetail || !slug || !invitation_id || isRespondingRef.current || isAccepted) return;
     if (!token) {
       showError(undefined);
       return;
@@ -107,7 +143,7 @@ function WorkspaceInvitationPage() {
     <AuthenticationWrapper pageType={EPageTypes.PUBLIC}>
       <div className="flex h-full w-full flex-col items-center justify-center px-3">
         {invitationDetail && !invitationDetail.responded_at ? (
-          error ? (
+          error && !isAccepted ? (
             <EmptyStateDetailed
               align="center"
               assetKey="invalid-link"
@@ -120,10 +156,22 @@ function WorkspaceInvitationPage() {
               assetKey="inbox"
               title={`You have been invited to ${invitationDetail.workspace.name}`}
               description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
-              actions={[
-                { label: "Accept", variant: "primary", onClick: handleAccept },
-                { label: "Ignore", variant: "secondary", onClick: handleReject },
-              ]}
+              actions={
+                isAccepted
+                  ? [
+                      {
+                        label: t("common.continue"),
+                        variant: "primary",
+                        onClick: handleAccept,
+                        loading: isRefreshing,
+                        disabled: isRefreshing,
+                      },
+                    ]
+                  : [
+                      { label: "Accept", variant: "primary", onClick: handleAccept },
+                      { label: "Ignore", variant: "secondary", onClick: handleReject },
+                    ]
+              }
             />
           )
         ) : error || invitationDetail?.responded_at || !invitation_id || !slug ? (

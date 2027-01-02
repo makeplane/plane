@@ -11,6 +11,7 @@ import jwt
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.db import transaction
 from django.utils import timezone
 
 # Third party modules
@@ -27,8 +28,9 @@ from plane.app.serializers import (
 )
 from plane.app.views.base import BaseAPIView
 from plane.authentication.utils.workspace_project_join import can_claim_invites_by_email
+from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
-from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite
+from plane.db.models import Profile, User, Workspace, WorkspaceMember, WorkspaceMemberInvite
 from plane.throttles.invite import WorkspaceInviteUserRateThrottle
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
 from plane.utils.error_codes import ERROR_CODES
@@ -172,20 +174,30 @@ class WorkspaceInvitationsViewset(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        workspace_member_invite = WorkspaceMemberInvite.objects.get(pk=pk, workspace__slug=slug)
-        serializer = WorkSpaceMemberInviteSerializer(workspace_member_invite, data=request.data, partial=True)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            # Lock only the invitation row and update only its role so a concurrent
+            # acceptance cannot be undone by a stale full-row serializer save.
+            workspace_member_invite = WorkspaceMemberInvite.objects.select_for_update().get(pk=pk)
+            if workspace_member_invite.workspace.slug != slug:
+                return Response(
+                    {"error": "The required object does not exist."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
 
-        requesting_user = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
-        if max(serializer.validated_data["role"], workspace_member_invite.role) > requesting_user.role:
-            return Response(
-                {"error": "You cannot invite a user with higher role"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            serializer = WorkSpaceMemberInviteSerializer(workspace_member_invite, data=request.data, partial=True)
+            if not serializer.is_valid():
+                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        serializer.save()
-        return Response(self.get_serializer(workspace_member_invite).data, status=status.HTTP_200_OK)
+            requesting_user = WorkspaceMember.objects.get(workspace__slug=slug, member=request.user, is_active=True)
+            if max(serializer.validated_data["role"], workspace_member_invite.role) > requesting_user.role:
+                return Response(
+                    {"error": "You cannot invite a user with higher role"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            workspace_member_invite.role = serializer.validated_data["role"]
+            workspace_member_invite.save(update_fields=["role", "updated_by", "updated_at"])
+            return Response(self.get_serializer(workspace_member_invite).data, status=status.HTTP_200_OK)
 
     def destroy(self, request, slug, pk):
         workspace_member_invite = WorkspaceMemberInvite.objects.get(pk=pk, workspace__slug=slug)
@@ -213,34 +225,47 @@ class WorkspaceJoinEndpoint(BaseAPIView):
     )
     @invalidate_cache(path="/api/users/me/settings/", multiple=True)
     def post(self, request, slug, pk):
-        workspace_invite = WorkspaceMemberInvite.objects.get(pk=pk, workspace__slug=slug)
+        # Serialize acceptance writes so failures roll back the invite response and
+        # concurrent onboarding updates are not overwritten.
+        with transaction.atomic():
+            # Lock only the invitation row; joining workspace__slug here would also lock the workspace row.
+            workspace_invite = WorkspaceMemberInvite.objects.select_for_update().get(pk=pk)
+            if workspace_invite.workspace.slug != slug:
+                return Response(
+                    {"error": "The required object does not exist."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
 
-        token = request.data.get("token", "")
+            token = request.data.get("token", "")
 
-        # Validate the token to verify the user received the invitation email
-        if not token or workspace_invite.token != token:
-            return Response(
-                {"error": "You do not have permission to join the workspace"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            # Validate the token to verify the user received the invitation email
+            if not token or workspace_invite.token != token:
+                return Response(
+                    {"error": "You do not have permission to join the workspace"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
 
-        # Require an authenticated session — the accepting user must be the
-        # person who was invited.  Without this check an attacker who registers
-        # with the invited address (email-squat) and obtains the token via the
-        # GET endpoint can steal the workspace membership (GHSA-4vj8-p63v-8p24).
-        if not request.user.is_authenticated:
-            return Response(
-                {"error": "Authentication required to accept workspace invitation"},
-                status=status.HTTP_401_UNAUTHORIZED,
-            )
-        if request.user.email.lower() != workspace_invite.email.lower():
-            return Response(
-                {"error": "You do not have permission to accept this invitation"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            # Require an authenticated session — the accepting user must be the
+            # person who was invited.  Without this check an attacker who registers
+            # with the invited address (email-squat) and obtains the token via the
+            # GET endpoint can steal the workspace membership (GHSA-4vj8-p63v-8p24).
+            if not request.user.is_authenticated:
+                return Response(
+                    {"error": "Authentication required to accept workspace invitation"},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
+            if request.user.email.lower() != workspace_invite.email.lower():
+                return Response(
+                    {"error": "You do not have permission to accept this invitation"},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
 
-        # If already responded then return error
-        if workspace_invite.responded_at is None:
+            if workspace_invite.responded_at is not None:
+                return Response(
+                    {"error": "You have already responded to the invitation request"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
             workspace_invite.accepted = request.data.get("accepted", False)
             workspace_invite.responded_at = timezone.now()
             workspace_invite.save()
@@ -268,12 +293,28 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                         workspace_member.role = workspace_invite.role
                         workspace_member.save()
 
-                    # Set the user last_workspace_id to the accepted workspace
-                    user.last_workspace_id = workspace_invite.workspace.id
-                    user.save()
+                    # Persist the accepted workspace and join step on the profile. New users
+                    # joining through a direct invite link otherwise stay stuck in onboarding.
+                    profile, _ = Profile.objects.select_for_update().get_or_create(user=user)
+                    profile.last_workspace_id = workspace_invite.workspace.id
+                    onboarding_step = dict(profile.onboarding_step) if isinstance(profile.onboarding_step, dict) else {}
+                    onboarding_step["workspace_join"] = True
+                    profile.onboarding_step = onboarding_step
+                    if onboarding_step.get("profile_complete"):
+                        profile.is_onboarded = True
+                    profile.save(update_fields=["last_workspace_id", "onboarding_step", "is_onboarded", "updated_at"])
 
-                    # Delete the invitation
-                    workspace_invite.delete()
+                    # Soft delete the invitation locally and publish cleanup only after commit.
+                    workspace_invite.deleted_at = timezone.now()
+                    workspace_invite.save(update_fields=["deleted_at", "updated_at"])
+                    invite_app_label = workspace_invite._meta.app_label
+                    invite_model_name = workspace_invite._meta.model_name
+                    invite_pk = workspace_invite.pk
+
+                    def _dispatch_soft_delete():
+                        soft_delete_related_objects.delay(invite_app_label, invite_model_name, invite_pk)
+
+                    transaction.on_commit(_dispatch_soft_delete, robust=True)
 
                 return Response(
                     {"message": "Workspace Invitation Accepted"},
@@ -285,11 +326,6 @@ class WorkspaceJoinEndpoint(BaseAPIView):
                 {"message": "Workspace Invitation was not accepted"},
                 status=status.HTTP_200_OK,
             )
-
-        return Response(
-            {"error": "You have already responded to the invitation request"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
 
     def get(self, request, slug, pk):
         workspace_invitation = WorkspaceMemberInvite.objects.get(workspace__slug=slug, pk=pk)

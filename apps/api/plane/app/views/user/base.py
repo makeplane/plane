@@ -9,6 +9,7 @@ import logging
 import secrets
 
 # Django imports
+from django.db import transaction
 from django.db.models import Case, Count, IntegerField, Q, When
 from django.contrib.auth import logout
 from django.utils import timezone
@@ -479,17 +480,18 @@ class UserSessionEndpoint(BaseAPIView):
 
 class UpdateUserOnBoardedEndpoint(BaseAPIView):
     def patch(self, request):
-        profile = Profile.objects.get(user_id=request.user.id)
-        profile.is_onboarded = request.data.get("is_onboarded", False)
-        profile.save()
-        return Response({"message": "Updated successfully"}, status=status.HTTP_200_OK)
+        with transaction.atomic():
+            profile = Profile.objects.select_for_update().get(user_id=request.user.id)
+            profile.is_onboarded = request.data.get("is_onboarded", False)
+            profile.save()
+            return Response({"message": "Updated successfully"}, status=status.HTTP_200_OK)
 
 
 class UpdateUserTourCompletedEndpoint(BaseAPIView):
     def patch(self, request):
         profile = Profile.objects.get(user_id=request.user.id)
         profile.is_tour_completed = request.data.get("is_tour_completed", False)
-        profile.save()
+        profile.save(update_fields=["is_tour_completed", "updated_at"])
         return Response({"message": "Updated successfully"}, status=status.HTTP_200_OK)
 
 
@@ -530,7 +532,7 @@ class AccountEndpoint(BaseAPIView):
 
 
 class ProfileEndpoint(BaseAPIView):
-    @method_decorator(cache_control(private=True, max_age=12))
+    @method_decorator(cache_control(private=True, max_age=0))
     @method_decorator(vary_on_cookie)
     def get(self, request):
         profile = Profile.objects.get(user=request.user)
@@ -538,9 +540,16 @@ class ProfileEndpoint(BaseAPIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def patch(self, request):
-        profile = Profile.objects.get(user=request.user)
-        serializer = ProfileSerializer(profile, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            profile = Profile.objects.select_for_update().get(user=request.user)
+            serializer = ProfileSerializer(profile, data=request.data, partial=True)
+            if serializer.is_valid():
+                stored_step = profile.onboarding_step if isinstance(profile.onboarding_step, dict) else {}
+                if "onboarding_step" in serializer.validated_data and stored_step.get("workspace_join") is True:
+                    incoming_step = serializer.validated_data["onboarding_step"]
+                    merged_step = dict(incoming_step) if isinstance(incoming_step, dict) else {}
+                    merged_step["workspace_join"] = True
+                    serializer.validated_data["onboarding_step"] = merged_step
+                serializer.save()
+                return Response(serializer.data, status=status.HTTP_200_OK)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
